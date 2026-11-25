@@ -1,0 +1,5 @@
+node_modules
+data/*
+!data/mausritter/
+workspace/state.json
+.agents

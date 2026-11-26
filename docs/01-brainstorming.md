@@ -324,6 +324,7 @@
 - Architektur festgelegt, siehe [02-architektur.md](02-architektur.md): Web-App (React + Vite) und Agenten-App (Electron + React) als npm Workspaces mit den Libs `design-system` und `shared`, Backend nach World Builder (Clean Architecture, Aspire, GraphQL/Relay, MCP) mit MongoDB, Login über Keycloak.
 
 - Aufgabe von der Web-App ist die gleiche wie die der Agenten-App, nur ist die Agenten-App agentenunterstützt. Seiten und Fachkomponenten liegen deshalb in `@dm-tool/shared`.
+- Kein BlockNote: Texte sind plain Markdown, bearbeitet mit CodeMirror 6, angezeigt mit react-markdown und eigener Auto-Verlinkung. Damit ist die Frage nach dem Editor für längere Texte erledigt.
 
 ## Offene Fragen
 
@@ -337,7 +338,6 @@
 - Wie kommen Inhalte von der Agenten-App in die WebApp: Freigabe pro Eintrag (wie `status: canon`), Sync über Git, oder eine gemeinsame Datenbank?
 - Was braucht ein Spieler während der Session: nur den eigenen Charakter, oder auch eine geteilte Ansicht (z. B. Initiative-Reihenfolge, Handouts, Karte)? Wenn die Agenten-App auch für Spieler ist, gehört das dorthin und nicht in die WebApp.
 - Welche Fragen darf der WebApp-Assistent beantworten, und wer trägt die Kosten?
-- Editor für längere Texte (Welt-Artikel, Szenen): Markdown, Blöcke oder beides? Siehe Input vom 2026-11-20.
 - Verlauf und Rückgängig: reicht Git-Historie (bei Dateien als Quelle), oder braucht es eine Versionsansicht in der Oberfläche?
 - Contributors: dürfen sie direkt veröffentlichen (`canon`), oder braucht es eine Freigabe durch den Owner (Review wie bei einem Pull Request)?
 - Spieler-Logs: für die ganze Gruppe sichtbar, oder privat mit optionaler Freigabe? Darf der Spielleiter Spieler-Logs kommentieren oder als «kanonisch» markieren?

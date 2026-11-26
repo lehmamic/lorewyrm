@@ -58,8 +58,8 @@ Gleicher Lib-Stack wie `world-builder/src/world-builder/package.json`, ohne Next
 | Styling | `next-yak` | Vite-Tauglichkeit prüfen, sonst Wechsel (siehe Offene Punkte) |
 | Formulare | `react-hook-form` | |
 | i18n | Lingui (EN/DE, `@lingui/vite-plugin`) | ein Katalog pro Feature wie in `lingui.config.ts` |
-| Editor | BlockNote | wie die Artikel im World Builder |
-| Sanitizing | DOMPurify | |
+| Markdown-Editor | CodeMirror 6 (`@codemirror/lang-markdown`) | statt BlockNote: Texte sind plain Markdown, Autovervollständigung für Verweise |
+| Markdown-Anzeige | `react-markdown` + `remark-gfm` + eigenes remark-Plugin | Auto-Verlinkung erwähnter Einträge, Popups; kein rohes HTML, daher kein DOMPurify |
 | Telemetrie | OpenTelemetry (Web SDK) | ersetzt `@vercel/otel` |
 | Lint | ESLint, TypeScript | |
 

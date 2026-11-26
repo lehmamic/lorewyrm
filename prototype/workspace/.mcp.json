@@ -1,0 +1,1 @@
+{ "mcpServers": { "dmtool": { "command": "../node_modules/.bin/tsx", "args": ["../server/mcp.ts"] } } }

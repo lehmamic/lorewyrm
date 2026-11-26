@@ -1,0 +1,34 @@
+/* Studio + Encounters: styles for the a11y fixes (links that replaced buttons, tree chevron button, long lists). */
+
+/* context-bar modes are links now: same look as the segment buttons */
+.seg a { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; padding: 4px 10px; color: var(--muted); border-radius: 4px; font-size: 12px; font-weight: 600; flex: 1; white-space: nowrap; transition: background .15s; }
+.seg a.on { background: var(--surface-3); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
+.seg a:not(.on):hover { background: var(--hover); color: var(--text); }
+.mode-seg a { gap: 6px; padding: 5px 14px; font-size: 13px; }
+.mode-seg a.on, .mode-seg a.on:hover { background: var(--grad-brand); color: #fff; }
+.context-bar .mode-seg a { padding: 0 14px; }
+
+/* dashboard cards and rows are links now: keep the text colours of the former buttons */
+a.lead-card, a.lead-card:hover { color: var(--text); }
+a.campaign-row, a.campaign-row:hover { color: var(--text); }
+
+/* reference rows rendered as <a data-ref>: look like the rows they were, not like inline references */
+a.row-btn[data-ref]:not(.card), a.row-btn[data-ref]:not(.card):hover { color: var(--text-2); font-weight: inherit; border-bottom: 0; }
+a.row-btn[data-ref]:not(.card):hover { color: var(--text); }
+a.log-mini[data-ref]:not(.card), a.log-mini[data-ref]:not(.card):hover { display: block; color: inherit; font-weight: inherit; border-bottom: 0; border-radius: var(--r-sm); }
+a.log-mini[data-ref]:not(.card):hover { background: var(--hover); }
+
+/* tree rows: the chevron is its own button, laid over the placeholder inside the row button */
+.crud-list li.tree-row { position: relative; }
+.tree-chev-btn { position: absolute; top: 50%; transform: translateY(-50%); border: 0; background: none; padding: 0; }
+/* long lists: let the browser skip rendering rows off screen */
+.crud-list li.tree-row { content-visibility: auto; contain-intrinsic-size: auto 36px; }
+/* content-visibility clips to the row: keep focus ring and drop markers inside it */
+.crud-list li.tree-row .tree-item:focus-visible, .crud-list li.tree-row .tree-chev-btn:focus-visible { outline-offset: -2px; }
+.crud-list li.tree-row.drop-before::before { top: 0; }
+.crud-list li.tree-row.drop-after::after { bottom: 0; }
+
+.crud-empty { padding: 8px 6px; }
+
+/* "Woher" items that were not taken are not controls */
+.flow-item.other { cursor: default; }

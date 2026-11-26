@@ -1,0 +1,9 @@
+/* components-2: DateTimePicker clear button as a sibling of the field button (no button inside a button) */
+.dtp-wrap { position: relative; display: inline-flex; max-width: 100%; vertical-align: middle; }
+.dtp-wrap > .dtp { flex: 1 1 auto; }
+.dtp.has-clear { padding-right: 34px; }
+.dtp-wrap > .dtp-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 0; border: 0; background: transparent; cursor: pointer; }
+.dtp-wrap > .dtp-clear:hover { background: var(--hover); color: var(--text); }
+
+/* menu and switcher entries that became links (navigation) keep the button look */
+a.menu-item, a.switcher-item { text-decoration: none; }

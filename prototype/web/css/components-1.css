@@ -1,0 +1,13 @@
+/* components-1: Rich, Editor, Entity, StatBlock, SceneGraph, MetaEditor (web interface guideline fixes) */
+
+/* combobox suggestion lists: the keyboard-active option looks like the hovered one */
+.dropdown li.hi { background: var(--hover); }
+
+/* open points: checkbox and text share one label (overrides `.form label`, which stacks) */
+.open-todo .open-todo-label { display: flex; flex-direction: row; align-items: flex-start; gap: 8px; flex: 1; min-width: 0; font-size: inherit; font-weight: inherit; color: inherit; cursor: pointer; }
+/* the remove button is hidden until hover; keyboard focus shows it too */
+.open-todo:focus-within .icon-btn, .open-todo .icon-btn:focus-visible { opacity: 1; }
+
+/* stat block autosave status («Speichert…» / «Gespeichert») */
+.sb-save-status { min-width: 9ch; text-align: right; font-variant-numeric: tabular-nums; }
+.sb-status-row { justify-content: flex-end; min-height: 18px; }

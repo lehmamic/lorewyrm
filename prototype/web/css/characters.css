@@ -1,0 +1,26 @@
+/* characters (CharacterPages.tsx, Create.tsx): captions that used to be orphan <label>s are now <span class="lbl">; same look */
+.kv-grid .lbl { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.abil-card .lbl { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.cs-abil .lbl, .cs-box .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; text-align: center; padding: 0; background: none; border-radius: 0; }
+.cs-prof .lbl { display: block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.cs-def .lbl { width: 100%; text-align: left; }
+.cs-coins .lbl { display: flex; align-items: center; gap: 4px; }
+
+/* stepper: steps are buttons now; the button carries the li's padding so the whole step is the hit area */
+.stepper li:has(> .unbutton) { padding: 0; cursor: default; }
+.stepper li > .unbutton { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r); }
+.stepper li > .unbutton:hover { color: var(--text); }
+
+/* autosave status */
+.save-status { display: inline-flex; align-items: center; gap: 6px; }
+.save-status.is-error { color: var(--danger); }
+
+/* portrait upload: visually hidden file input inside the label button, focus ring on the label */
+.portrait-pick label.btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* XP bar animates transform, not width */
+.cs-xp-bar span { transform-origin: left center; transition: transform .3s var(--ease); }
+
+/* long spell lists: skip rendering of chips off screen */
+.spell-picks .spell-pick { content-visibility: auto; contain-intrinsic-size: auto 150px auto 28px; }
+.spell-pick > button:first-child:not(:disabled):hover { color: var(--text); }

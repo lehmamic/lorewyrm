@@ -325,6 +325,7 @@
 
 - Aufgabe von der Web-App ist die gleiche wie die der Agenten-App, nur ist die Agenten-App agentenunterstützt. Seiten und Fachkomponenten liegen deshalb in `@dm-tool/shared`.
 - Kein BlockNote: Texte sind plain Markdown, bearbeitet mit CodeMirror 6, angezeigt mit react-markdown und eigener Auto-Verlinkung. Damit ist die Frage nach dem Editor für längere Texte erledigt.
+- BFF der Web-App liegt in der API. Das Studio läuft auch unter Windows. Ein lokaler Cache im Studio (offline lesen am Spieltisch) wäre evtl. cool, ist aber nicht im Start-Scope.
 
 ## Offene Fragen
 

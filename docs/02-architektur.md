@@ -8,15 +8,15 @@ dessen Regeln aus `AGENTS.md` und `docs/07-software-architecture`, `docs/08-code
 | Container | Technologie | Aufgabe |
 |---|---|---|
 | Web-App | React + Vite (`src/web`) | Alle Funktionen des Tools im Browser |
-| Agenten-App («Studio») | Electron + React + Vite (`src/studio`) | Dieselben Funktionen, zusätzlich mit lokalem Agenten |
+| Agenten-App («Studio») | Electron + React + Vite (`src/studio`), macOS und Windows | Dieselben Funktionen, zusätzlich mit lokalem Agenten |
+| API | ASP.NET Core + Hot Chocolate (`src/DmTool.Server`) | GraphQL `/graphql`, MCP `/mcp`, BFF für die Web-App |
+| Datenbank | MongoDB | Aggregate als Dokumente |
+| Identity Provider | Keycloak | Login, Registrierung, Tokens |
+| App Host | .NET Aspire (`src/DmTool.AppHost`) | Lokale Orchestrierung, Telemetrie, Publish |
 
 Web-App und Studio haben dieselbe Aufgabe und denselben Funktionsumfang. Das Studio ergänzt nur die
 Agenten-Unterstützung. Deshalb liegen Seiten und Fachkomponenten in `@dm-tool/shared`, die beiden Apps sind
 dünne Hüllen darum (Routing, Login, im Studio der Agent).
-| API | ASP.NET Core + Hot Chocolate (`src/DmTool.Server`) | GraphQL `/graphql`, MCP `/mcp` |
-| Datenbank | MongoDB | Aggregate als Dokumente |
-| Identity Provider | Keycloak | Login, Registrierung, Tokens |
-| App Host | .NET Aspire (`src/DmTool.AppHost`) | Lokale Orchestrierung, Telemetrie, Publish |
 
 ```
 Web-App ──▶ API (BFF-Cookie) ─┐
@@ -55,7 +55,7 @@ Gleicher Lib-Stack wie `world-builder/src/world-builder/package.json`, ohne Next
 | UI | React 19 | |
 | Build | Vite (Studio: `electron-vite`) | ersetzt Next.js |
 | Daten | Relay (`react-relay`, `relay-compiler`, `vite-plugin-relay`) | ein `schema.graphql`, vom Server exportiert |
-| Styling | `next-yak` | Vite-Tauglichkeit prüfen, sonst Wechsel (siehe Offene Punkte) |
+| Styling | `next-yak` ≥ 9.1 mit `viteYak` (`next-yak/vite`), braucht Vite ≥ 7 | Plugin vor `@vitejs/plugin-react`, Theme über `yak.context.ts` |
 | Formulare | `react-hook-form` | |
 | i18n | Lingui (EN/DE, `@lingui/vite-plugin`) | ein Katalog pro Feature wie in `lingui.config.ts` |
 | Markdown-Editor | CodeMirror 6 (`@codemirror/lang-markdown`) | statt BlockNote: Texte sind plain Markdown, Autovervollständigung für Verweise |
@@ -95,6 +95,11 @@ Werteblock, Zauberkarte) samt Fragmenten, weil beide Apps sie gleich brauchen. R
   Agenten-Oberfläche (Chat, Sessions, Freigaben).
 - `preload` gibt dem Renderer nur eine schmale, typisierte IPC-API (`contextIsolation` an, kein
   `nodeIntegration`).
+- Läuft auf macOS und Windows. Build und Signierung mit `electron-builder`. Pfade, Shell-Aufrufe und Prozesse
+  der Agenten-CLIs plattformneutral (`node-pty` für die Terminals). CI baut und testet beide Plattformen.
+- Lokaler Cache (Option, nicht im Start-Scope): Das Studio persistiert den Relay-Store lokal (z. B. SQLite),
+  damit Kampagne und Referenzen am Spieltisch auch ohne Netz lesbar sind. Schreiben bleibt vorerst online.
+  Die Architektur hält das offen, weil alle Daten über Relay laufen.
 
 ## Backend
 
@@ -131,9 +136,20 @@ DmTool.Server ──▶ DmTool.Infrastructure ──▶ DmTool.Application ─�
 
 - Realm `dm-tool` mit eigenem Theme (Vorlage `WorldBuilder.AppHost/Keycloak/`), Texte EN/DE.
 - **API:** nur Bearer, prüft gegen JWKS, leitet nie auf Login um (ADR-007).
-- **Web-App:** Backend-for-Frontend wie ADR-008, das Token kommt nie in den Browser. Weil Next.js wegfällt,
-  übernimmt die API (oder ein kleiner BFF-Host) Code-Austausch und Session-Cookie, die Vite-App ruft
-  `/graphql` same-origin mit Cookie auf.
+- **Web-App:** Backend-for-Frontend in der API (wie ADR-008, aber ohne Next.js). Das Token kommt nie in den
+  Browser.
+  - Die API macht Login und Logout mit Keycloak über den OpenID-Connect-Handler von ASP.NET Core und hält die
+    Session in einem verschlüsselten, `HttpOnly`-, `Secure`-, `SameSite=Strict`-Cookie. Der Refresh läuft
+    nur serverseitig.
+  - Endpunkte: `/bff/login`, `/bff/logout` (mit Redirect auf den End-Session-Endpunkt von Keycloak),
+    `/bff/user`.
+  - Web-App und API laufen unter derselben Origin: Das Ingress leitet `/graphql`, `/mcp` und `/bff` an die
+    API weiter, den Rest an den Web-Container. Damit gibt es kein CORS.
+  - CSRF-Schutz: `SameSite=Strict`, dazu verlangt die API auf `/graphql` einen eigenen Header
+    (`X-CSRF: 1`).
+  - Die API kennt zwei Schemes: Cookie (Web-App) und Bearer (Studio, Agent). Beide führen zum selben
+    `ICurrentUser`.
+  - Plain ASP.NET Core, kein Duende BFF (Lizenz).
 - **Studio:** OIDC Authorization Code + PKCE über den System-Browser mit Loopback-Redirect (RFC 8252). Tokens
   liegen verschlüsselt über Electrons `safeStorage`, Refresh nur im `main`-Prozess.
 - **Agent:** spricht über das Studio bzw. mit dem Token des Users mit `/mcp`. Er darf genau, was der User in der
@@ -168,8 +184,6 @@ Vorlage `WorldBuilder.AppHost/AppHost.cs`:
 
 ## Offene Punkte
 
-- `next-yak` unter Vite: läuft es, oder wechseln wir (z. B. auf Linaria/wyw-in-js)?
-- BFF für die Web-App: in der API oder als eigener Host?
-- Offline am Spieltisch: braucht das Studio einen lokalen Cache, oder reicht online? (siehe Brainstorming,
-  Server-Architektur)
-- Läuft das Studio auch unter Windows (Spieler)?
+- `electron-vite` muss Vite ≥ 7 unterstützen (wegen `next-yak`). Sonst Studio direkt mit Vite und
+  `vite-plugin-electron` bauen.
+- Lokaler Cache im Studio: wann, und ob auch Offline-Schreiben (Konflikte beim Sync) dazugehört.

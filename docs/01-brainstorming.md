@@ -323,6 +323,8 @@
 
 - Architektur festgelegt, siehe [02-architektur.md](02-architektur.md): Web-App (React + Vite) und Agenten-App (Electron + React) als npm Workspaces mit den Libs `design-system` und `shared`, Backend nach World Builder (Clean Architecture, Aspire, GraphQL/Relay, MCP) mit MongoDB, Login über Keycloak.
 
+- Aufgabe von der Web-App ist die gleiche wie die der Agenten-App, nur ist die Agenten-App agentenunterstützt. Seiten und Fachkomponenten liegen deshalb in `@dm-tool/shared`.
+
 ## Offene Fragen
 
 - Generische Regelsysteme im richtigen Produkt: Wie viel lässt sich als Daten beschreiben (Attribute, Proben, Ressourcen, Inventar-Modell, Schwierigkeit), und was bleibt Code pro System? Wie kommen Regeldaten eines neuen Systems ins Tool (Import pro Regelwerk wie hier, oder ein Format, das Verlage oder die Community liefern)? Darf eine Welt mehrere Systeme haben (Elarion mit D&D und Mausritter)?

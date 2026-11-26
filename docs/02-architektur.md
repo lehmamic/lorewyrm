@@ -7,8 +7,12 @@ dessen Regeln aus `AGENTS.md` und `docs/07-software-architecture`, `docs/08-code
 
 | Container | Technologie | Aufgabe |
 |---|---|---|
-| Web-App | React + Vite (`src/web`) | Gruppe: Referenzen, Kampagnen, Sessions, Logs |
-| Agenten-App («Studio») | Electron + React + Vite (`src/studio`) | Vorbereiten, Worldwriting, Session leiten, lokaler Agent |
+| Web-App | React + Vite (`src/web`) | Alle Funktionen des Tools im Browser |
+| Agenten-App («Studio») | Electron + React + Vite (`src/studio`) | Dieselben Funktionen, zusätzlich mit lokalem Agenten |
+
+Web-App und Studio haben dieselbe Aufgabe und denselben Funktionsumfang. Das Studio ergänzt nur die
+Agenten-Unterstützung. Deshalb liegen Seiten und Fachkomponenten in `@dm-tool/shared`, die beiden Apps sind
+dünne Hüllen darum (Routing, Login, im Studio der Agent).
 | API | ASP.NET Core + Hot Chocolate (`src/DmTool.Server`) | GraphQL `/graphql`, MCP `/mcp` |
 | Datenbank | MongoDB | Aggregate als Dokumente |
 | Identity Provider | Keycloak | Login, Registrierung, Tokens |
@@ -80,14 +84,15 @@ Texte ausser über Props.
 ### `@dm-tool/shared`
 
 Relay-Environment-Fabrik (Web: `/graphql` mit Cookie, Studio: Bearer), Basis für Mutation-Hooks,
-Lingui-Setup, `ids.ts`, `schema-enums.ts`, `format-date.ts`. Fachkomponenten, die beide Apps brauchen
-(z. B. Werteblock, Zauberkarte), samt Fragmenten. Relay läuft dafür als Multi-Projekt-Konfiguration im Root.
+Lingui-Setup, `ids.ts`, `schema-enums.ts`, `format-date.ts`. Dazu alle Seiten und Fachkomponenten (z. B. Kampagne, Session,
+Werteblock, Zauberkarte) samt Fragmenten, weil beide Apps sie gleich brauchen. Relay läuft dafür als Multi-Projekt-Konfiguration im Root.
 
 ### Studio
 
 - Electron `main` startet und verwaltet die lokalen Agenten-CLIs (Claude Code, Codex, Gemini), Vorlage
   `Dg.AgentWorkspace` und Magpie.
-- `renderer` ist eine React-App mit demselben Stack wie die Web-App.
+- `renderer` ist eine React-App mit demselben Stack und denselben Seiten wie die Web-App, ergänzt um die
+  Agenten-Oberfläche (Chat, Sessions, Freigaben).
 - `preload` gibt dem Renderer nur eine schmale, typisierte IPC-API (`contextIsolation` an, kein
   `nodeIntegration`).
 

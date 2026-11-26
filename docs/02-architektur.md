@@ -1,0 +1,170 @@
+# Architektur
+
+Vorlage ist das Repo `world-builder` (`~/Data/Repositories/world-builder`). Wo nichts anderes steht, gelten
+dessen Regeln aus `AGENTS.md` und `docs/07-software-architecture`, `docs/08-code` und `docs/14-decision-log`.
+
+## Übersicht
+
+| Container | Technologie | Aufgabe |
+|---|---|---|
+| Web-App | React + Vite (`src/web`) | Gruppe: Referenzen, Kampagnen, Sessions, Logs |
+| Agenten-App («Studio») | Electron + React + Vite (`src/studio`) | Vorbereiten, Worldwriting, Session leiten, lokaler Agent |
+| API | ASP.NET Core + Hot Chocolate (`src/DmTool.Server`) | GraphQL `/graphql`, MCP `/mcp` |
+| Datenbank | MongoDB | Aggregate als Dokumente |
+| Identity Provider | Keycloak | Login, Registrierung, Tokens |
+| App Host | .NET Aspire (`src/DmTool.AppHost`) | Lokale Orchestrierung, Telemetrie, Publish |
+
+```
+Web-App ──▶ API (BFF-Cookie) ─┐
+Studio  ──▶ API (Bearer)  ────┼──▶ MongoDB
+Agent   ──▶ API /mcp (Bearer)─┘        Keycloak ◀── alle (OIDC)
+```
+
+## Repo-Struktur
+
+```
+package.json                  npm workspaces: src/web, src/studio, src/packages/*
+src/
+  packages/design-system/     Tokens, Komponenten, Theme (keine Fachlogik, kein Relay)
+  packages/shared/            Relay-Environment, Mutation-Hooks-Basis, i18n, Ids, Enums, Formatierung
+  web/                        Vite-App
+  studio/                     Electron-App (main, preload, renderer)
+  DmTool.Domain/
+  DmTool.Application/
+  DmTool.Infrastructure/
+  DmTool.Server/
+  DmTool.AppHost/
+  DmTool.*.Tests/             ein Testprojekt pro Projekt
+  DmTool.ArchitectureTests/
+  DmTool.IntegrationTests/
+  DmTool.Testing/             geteilte Bogus-Faker und Test-Helfer
+  Directory.Packages.props    zentrale Paketversionen
+  DmTool.slnx
+```
+
+## Frontend (Web-App und Studio)
+
+Gleicher Lib-Stack wie `world-builder/src/world-builder/package.json`, ohne Next.js:
+
+| Thema | Lib | Hinweis zur Vorlage |
+|---|---|---|
+| UI | React 19 | |
+| Build | Vite (Studio: `electron-vite`) | ersetzt Next.js |
+| Daten | Relay (`react-relay`, `relay-compiler`, `vite-plugin-relay`) | ein `schema.graphql`, vom Server exportiert |
+| Styling | `next-yak` | Vite-Tauglichkeit prüfen, sonst Wechsel (siehe Offene Punkte) |
+| Formulare | `react-hook-form` | |
+| i18n | Lingui (EN/DE, `@lingui/vite-plugin`) | ein Katalog pro Feature wie in `lingui.config.ts` |
+| Editor | BlockNote | wie die Artikel im World Builder |
+| Sanitizing | DOMPurify | |
+| Telemetrie | OpenTelemetry (Web SDK) | ersetzt `@vercel/otel` |
+| Lint | ESLint, TypeScript | |
+
+Regeln aus der Vorlage, die wir übernehmen:
+
+- Daten nur über Relay. Fragmente liegen bei der Komponente, die sie rendert.
+- Jede Mutation in einem `use<Name>Mutation`-Hook mit `{ execute, isProcessing }`.
+- Styled Components in `<name>.styled.tsx`, kein Inline-Styling.
+- String-Enums nach dem Muster aus `AGENTS.md` (`StatusTone`).
+- Wiederverwendbare Komponenten gehören ins Design System.
+
+Wegfallend, weil Next-spezifisch: `createPage`/`createLayout`, Server Components, `server-only`.
+Routing: TanStack Router oder React Router, Seiten laden ihre Query mit `useQueryLoader` vor.
+
+### `@dm-tool/design-system`
+
+Herkunft: `world-builder/src/world-builder/app/tokens/*.css` (colors, spacing, typography, elevation, motion,
+fonts) und `components/ui/` (core, forms, feedback, layout, navigation). Dazu `ThemeProvider` und
+`ThemeToggle`. Dark Mode zuerst, Tokens aus `prototype/web/styles.css` übernehmen. Keine Relay-Fragmente, keine
+Texte ausser über Props.
+
+### `@dm-tool/shared`
+
+Relay-Environment-Fabrik (Web: `/graphql` mit Cookie, Studio: Bearer), Basis für Mutation-Hooks,
+Lingui-Setup, `ids.ts`, `schema-enums.ts`, `format-date.ts`. Fachkomponenten, die beide Apps brauchen
+(z. B. Werteblock, Zauberkarte), samt Fragmenten. Relay läuft dafür als Multi-Projekt-Konfiguration im Root.
+
+### Studio
+
+- Electron `main` startet und verwaltet die lokalen Agenten-CLIs (Claude Code, Codex, Gemini), Vorlage
+  `Dg.AgentWorkspace` und Magpie.
+- `renderer` ist eine React-App mit demselben Stack wie die Web-App.
+- `preload` gibt dem Renderer nur eine schmale, typisierte IPC-API (`contextIsolation` an, kein
+  `nodeIntegration`).
+
+## Backend
+
+Clean Architecture wie World Builder (ADR-001), Abhängigkeiten nur nach innen:
+
+```
+DmTool.Server ──▶ DmTool.Infrastructure ──▶ DmTool.Application ──▶ DmTool.Domain
+```
+
+Übernommen aus der Vorlage:
+
+- **Domain:** Aggregate von `Entity<TId>`, Vogen-Ids (ADR-006), statische Factory, private Setter,
+  `DomainException`. Nur NodaTime und Vogen (ADR-004).
+- **Application:** ein `ICommand<T>`/`IQuery<T>` pro Use Case unter `<Aggregate>/Commands|Queries/<UseCase>/`,
+  Mediator als Source Generator (ADR-002). Behaviors `RequestLoggingBehavior` und `UnitOfWorkBehavior`.
+  Mapperly auf Response-Records, keine Entities nach aussen. Aktueller User nur über `ICurrentUser`.
+- **Infrastructure:** Adapter für die Ports, Registrierung in `AddInfrastructure()`.
+- **Server:** GraphQL nach Relay-Spec (ADR-014): `…Model`, `…Node`, `…Queries`, `…Mutations`,
+  `…DataLoaders`, Payloads mit `[Error<…>]`, Connections mit Keyset-Paging. MCP-Tools auf der API, die dieselben
+  Messages schicken (ADR-010). `Program.cs` komponiert nur.
+- Paketversionen zentral in `Directory.Packages.props`, ein Typ pro Datei, keine Kommentare ausser nötig.
+
+### Abweichung: MongoDB statt Marten/PostgreSQL
+
+- Treiber `MongoDB.Driver`, Aspire: `Aspire.Hosting.MongoDB` und `Aspire.MongoDB.Driver`.
+- Repositories fragen nur über die LINQ-API des Treibers ab, keine rohen BSON-Filter-Strings (analog ADR-015).
+- Vogen-Ids und NodaTime brauchen eigene BSON-Serializer in der Infrastructure.
+- Unit of Work über `IClientSessionHandle` mit Transaktion. Dafür muss Mongo als Replica Set laufen, lokal
+  (Aspire) und in Tests (Testcontainers mit Replica Set).
+- Indizes pro Collection zentral deklariert (wie `DocumentIndexes`), Keyset-Paging mit Id als Tiebreaker.
+- Keycloak kann nicht auf MongoDB laufen: Keycloak bekommt eine eigene PostgreSQL (wie ADR-012), nur dafür.
+
+## Authentifizierung (Keycloak)
+
+- Realm `dm-tool` mit eigenem Theme (Vorlage `WorldBuilder.AppHost/Keycloak/`), Texte EN/DE.
+- **API:** nur Bearer, prüft gegen JWKS, leitet nie auf Login um (ADR-007).
+- **Web-App:** Backend-for-Frontend wie ADR-008, das Token kommt nie in den Browser. Weil Next.js wegfällt,
+  übernimmt die API (oder ein kleiner BFF-Host) Code-Austausch und Session-Cookie, die Vite-App ruft
+  `/graphql` same-origin mit Cookie auf.
+- **Studio:** OIDC Authorization Code + PKCE über den System-Browser mit Loopback-Redirect (RFC 8252). Tokens
+  liegen verschlüsselt über Electrons `safeStorage`, Refresh nur im `main`-Prozess.
+- **Agent:** spricht über das Studio bzw. mit dem Token des Users mit `/mcp`. Er darf genau, was der User in der
+  Kampagne darf.
+- Profil gehört der Anwendung, verknüpft über `sub` (ADR-009). Rechte (Rolle in der Kampagne, Freischaltung
+  lizenzierter Bücher) entscheidet die Domain, die API gibt sie als `viewerCan…` aus.
+
+## Tests
+
+| Projekt | Inhalt |
+|---|---|
+| `DmTool.<Projekt>.Tests` | Unit Tests pro Projekt (Domain, Application, Infrastructure, Server) |
+| `DmTool.ArchitectureTests` | ArchUnitNET: Layering, Assembly-Referenzen, Konventionen, Identity, Entry Points, Datum/Zeit (Vorlage: `WorldBuilder.ArchitectureTests`) |
+| `DmTool.IntegrationTests` | Repositories und API (`WebApplicationFactory`) gegen MongoDB aus Testcontainers (`Testcontainers.MongoDb`) |
+| `DmTool.Testing` | Geteilte Bogus-Faker (`WorldFaker`, `CampaignFaker`, …) und Helfer wie `MutableClock` |
+
+- Framework: xUnit v3 (`xunit.v3`), Runner `xunit.runner.visualstudio`.
+- Testdaten: Bogus. Faker, die mehr als ein Testprojekt braucht, liegen in `DmTool.Testing`.
+- Mocking: NSubstitute mit `NSubstitute.Analyzers.CSharp`. Auto-Mocking über
+  `AutoFixture.AutoNSubstitute`, nur als Container für den System under Test, die Daten kommen von Bogus.
+- Testcontainers-Fixture als xUnit-Collection (Vorlage `PostgresFixture`/`PostgresCollection`).
+- Frontend: Vitest und Testing Library in den Packages und Apps.
+
+## Aspire (AppHost)
+
+Vorlage `WorldBuilder.AppHost/AppHost.cs`:
+
+- Ressourcen: `mongo` (Replica Set, Data Volume, persistent), `keycloak` mit eigener PostgreSQL, `mailpit`,
+  `server`, `web` (`AddViteApp`). Das Studio läuft ausserhalb von Aspire und zeigt auf die lokale API.
+- Secrets als Aspire-Parameter, Realm-URL als eine Konstante für alle.
+- Publish: ein Container pro Web-App und API (ADR-005).
+
+## Offene Punkte
+
+- `next-yak` unter Vite: läuft es, oder wechseln wir (z. B. auf Linaria/wyw-in-js)?
+- BFF für die Web-App: in der API oder als eigener Host?
+- Offline am Spieltisch: braucht das Studio einen lokalen Cache, oder reicht online? (siehe Brainstorming,
+  Server-Architektur)
+- Läuft das Studio auch unter Windows (Spieler)?

@@ -4,14 +4,14 @@ export const Page = styled.main`
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: 900px;
-  padding: 28px 36px;
+  max-width: var(--layout-content-max);
+  padding: var(--layout-page-padding-y) var(--layout-page-padding-x);
 `;
 
 export const Title = styled.h1`
   margin: 0;
-  font-size: var(--text-2xl);
-  letter-spacing: -0.015em;
+  font-size: var(--font-size-2xl);
+  letter-spacing: var(--tracking-tight);
 `;
 
 export const Actions = styled.div`

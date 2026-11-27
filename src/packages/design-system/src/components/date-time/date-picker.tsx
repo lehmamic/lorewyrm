@@ -1,0 +1,115 @@
+import { CalendarDays, X } from 'lucide-react';
+import { Popover } from 'radix-ui';
+import { useRef, useState } from 'react';
+import { Calendar } from './calendar';
+import { formatIsoDate, isValidIsoDate, type IsoDate, type WeekStartsOn } from './date-utils';
+import { PickerClear, PickerContent, PickerTrigger, PickerValue, PickerWrapper } from './picker.styled';
+
+export type DatePickerProps = {
+  value?: IsoDate | '';
+  onChange: (value: IsoDate | '') => void;
+  placeholder: string;
+  previousMonthLabel: string;
+  nextMonthLabel: string;
+  clearLabel?: string;
+  locale?: string;
+  weekStartsOn?: WeekStartsOn;
+  min?: IsoDate;
+  max?: IsoDate;
+  isDateDisabled?: (value: IsoDate) => boolean;
+  formatOptions?: Intl.DateTimeFormatOptions;
+  disabled?: boolean;
+  id?: string;
+  name?: string;
+  'aria-label'?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
+};
+
+export function DatePicker({
+  value = '',
+  onChange,
+  placeholder,
+  previousMonthLabel,
+  nextMonthLabel,
+  clearLabel,
+  locale,
+  weekStartsOn,
+  min,
+  max,
+  isDateDisabled,
+  formatOptions,
+  disabled,
+  id,
+  name,
+  'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+}: DatePickerProps) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const hasValue = isValidIsoDate(value);
+  const display = hasValue ? formatIsoDate(value, locale, formatOptions) : placeholder;
+  const canClear = Boolean(clearLabel) && hasValue && !disabled;
+
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <PickerWrapper>
+        <Popover.Trigger asChild>
+          <PickerTrigger
+            ref={triggerRef}
+            type="button"
+            id={id}
+            disabled={disabled}
+            data-empty={!hasValue}
+            $hasClear={canClear}
+            aria-label={ariaLabel ? `${ariaLabel}: ${display}` : undefined}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={ariaInvalid || undefined}
+          >
+            <CalendarDays aria-hidden />
+            <PickerValue>{display}</PickerValue>
+          </PickerTrigger>
+        </Popover.Trigger>
+        {canClear && (
+          <PickerClear
+            type="button"
+            aria-label={clearLabel}
+            onClick={() => {
+              onChange('');
+              triggerRef.current?.focus();
+            }}
+          >
+            <X aria-hidden />
+          </PickerClear>
+        )}
+        {name && <input type="hidden" name={name} value={value} />}
+      </PickerWrapper>
+      <Popover.Portal>
+        <PickerContent
+          align="start"
+          sideOffset={6}
+          collisionPadding={8}
+          aria-label={ariaLabel ?? placeholder}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+        >
+          <Calendar
+            value={hasValue ? value : undefined}
+            onChange={(next) => {
+              onChange(next);
+              setOpen(false);
+            }}
+            previousMonthLabel={previousMonthLabel}
+            nextMonthLabel={nextMonthLabel}
+            locale={locale}
+            weekStartsOn={weekStartsOn}
+            min={min}
+            max={max}
+            isDateDisabled={isDateDisabled}
+            autoFocus
+          />
+        </PickerContent>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}

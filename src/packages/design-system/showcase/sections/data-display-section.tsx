@@ -1,9 +1,206 @@
-import { Section, SectionTitle } from '../showcase.styled';
+import { Heart, Map as MapIcon, ScrollText, Shield, Sparkles, Swords } from 'lucide-react';
+import { useState } from 'react';
+import { Badge } from '../../src/components/core/badge';
+import { Button } from '../../src/components/core/button';
+import { ButtonVariant } from '../../src/components/core/button-variant';
+import { ControlSize } from '../../src/components/core/control-size';
+import { IconTile } from '../../src/components/core/icon-tile';
+import { Tone } from '../../src/components/core/tone';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../src/components/data-display/card';
+import { CardVariant } from '../../src/components/data-display/card-variant';
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from '../../src/components/data-display/description-list';
+import { DescriptionListLayout } from '../../src/components/data-display/description-list-layout';
+import { EmptyState } from '../../src/components/data-display/empty-state';
+import { Progress } from '../../src/components/data-display/progress';
+import { ProgressSize } from '../../src/components/data-display/progress-size';
+import { Stat } from '../../src/components/data-display/stat';
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../src/components/data-display/table';
+import { Tag } from '../../src/components/data-display/tag';
+import { Example, ExampleTitle, Grid, Row, Section, SectionTitle, Stack } from '../showcase.styled';
+
+const monsters = [
+  { name: 'Goblin', type: 'Humanoid', challenge: '1/4', hitPoints: 7 },
+  { name: 'Owlbear', type: 'Monstrosity', challenge: '3', hitPoints: 59 },
+  { name: 'Young Green Dragon', type: 'Dragon', challenge: '8', hitPoints: 136 },
+];
+
+const initialConditions = ['Poisoned', 'Prone', 'Frightened'];
 
 export function DataDisplaySection() {
+  const [selected, setSelected] = useState('Owlbear');
+  const [conditions, setConditions] = useState(initialConditions);
+
   return (
     <Section id="data-display">
-      <SectionTitle>DataDisplay</SectionTitle>
+      <SectionTitle>Data Display</SectionTitle>
+
+      <Example>
+        <ExampleTitle>Cards</ExampleTitle>
+        <Grid>
+          <Card>
+            <CardHeader>
+              <CardTitle>Lost Mine of Phandelver</CardTitle>
+              <CardDescription>Next session on Friday</CardDescription>
+            </CardHeader>
+            <CardContent>Four players, level 3. The party just reached Cragmaw Hideout.</CardContent>
+            <CardFooter>
+              <Badge tone={Tone.Success}>Active</Badge>
+              <Badge>D&amp;D 2024</Badge>
+            </CardFooter>
+          </Card>
+          <Card asChild variant={CardVariant.Interactive}>
+            <a href="#data-display">
+              <CardHeader>
+                <Row>
+                  <IconTile tone={Tone.World} icon={<MapIcon />} />
+                  <CardTitle>Interactive Card</CardTitle>
+                </Row>
+                <CardDescription>The whole card is a link with hover and focus states.</CardDescription>
+              </CardHeader>
+            </a>
+          </Card>
+          <Card variant={CardVariant.Hero}>
+            <CardHeader>
+              <CardTitle>Hero Card</CardTitle>
+              <CardDescription>Gradient border and soft glow for the lead item.</CardDescription>
+            </CardHeader>
+            <CardFooter>
+              <Button variant={ButtonVariant.Primary} size={ControlSize.Small}>
+                Continue Session
+              </Button>
+            </CardFooter>
+          </Card>
+        </Grid>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Table</ExampleTitle>
+        <Table>
+          <TableCaption>Click a row to select it.</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead numeric>CR</TableHead>
+              <TableHead numeric>HP</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {monsters.map((monster) => (
+              <TableRow
+                key={monster.name}
+                interactive
+                selected={monster.name === selected}
+                onClick={() => setSelected(monster.name)}
+              >
+                <TableCell>
+                  <Row>
+                    <IconTile tone={Tone.Monster} icon={<Swords />} />
+                    {monster.name}
+                  </Row>
+                </TableCell>
+                <TableCell>{monster.type}</TableCell>
+                <TableCell numeric>{monster.challenge}</TableCell>
+                <TableCell numeric>{monster.hitPoints}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Stats and Progress</ExampleTitle>
+        <Row>
+          <Stat icon={<Shield aria-hidden />} label="Armor Class" value={17} />
+          <Stat icon={<Heart aria-hidden />} label="Hit Points" value="38 / 52" hint="Temporary 5" />
+          <Stat icon={<Sparkles aria-hidden />} label="Spell Slots" value={4} />
+        </Row>
+        <Stack>
+          <Progress value={62} label="Experience" valueLabel="6200 of 10000 XP" />
+          <Progress value={38} max={52} label="Hit Points" tone={Tone.Success} size={ProgressSize.Small} />
+          <Progress value={12} label="Danger" tone={Tone.Danger} size={ProgressSize.Small} />
+        </Stack>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Description List</ExampleTitle>
+        <DescriptionList>
+          <DescriptionItem>
+            <DescriptionTerm>Armor Class</DescriptionTerm>
+            <DescriptionDetails>15 (leather, shield)</DescriptionDetails>
+          </DescriptionItem>
+          <DescriptionItem>
+            <DescriptionTerm>Speed</DescriptionTerm>
+            <DescriptionDetails>30 ft.</DescriptionDetails>
+          </DescriptionItem>
+          <DescriptionItem>
+            <DescriptionTerm>Senses</DescriptionTerm>
+            <DescriptionDetails>Darkvision 60 ft.</DescriptionDetails>
+          </DescriptionItem>
+          <DescriptionItem>
+            <DescriptionTerm>Languages</DescriptionTerm>
+            <DescriptionDetails>Common, Goblin</DescriptionDetails>
+          </DescriptionItem>
+        </DescriptionList>
+        <DescriptionList layout={DescriptionListLayout.Inline}>
+          <DescriptionItem>
+            <DescriptionTerm>System</DescriptionTerm>
+            <DescriptionDetails>D&amp;D 2024</DescriptionDetails>
+          </DescriptionItem>
+          <DescriptionItem>
+            <DescriptionTerm>Game Master</DescriptionTerm>
+            <DescriptionDetails>Mira Stonehand</DescriptionDetails>
+          </DescriptionItem>
+        </DescriptionList>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Tags</ExampleTitle>
+        <Row>
+          {conditions.map((condition) => (
+            <Tag
+              key={condition}
+              tone={Tone.Rule}
+              onRemove={() => setConditions((current) => current.filter((item) => item !== condition))}
+              removeLabel={`Remove ${condition}`}
+            >
+              {condition}
+            </Tag>
+          ))}
+          <Tag>Humanoid</Tag>
+          <Tag tone={Tone.Spell} icon={<Sparkles aria-hidden />}>
+            Concentration
+          </Tag>
+          {conditions.length < initialConditions.length && (
+            <Button size={ControlSize.ExtraSmall} variant={ButtonVariant.Ghost} onClick={() => setConditions(initialConditions)}>
+              Reset
+            </Button>
+          )}
+        </Row>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Empty State</ExampleTitle>
+        <EmptyState
+          icon={<ScrollText />}
+          title="No Session Logs Yet"
+          description="Write down what happened after each session so players can catch up."
+          action={<Button variant={ButtonVariant.Primary}>Write First Log</Button>}
+        />
+      </Example>
     </Section>
   );
 }

@@ -2,12 +2,18 @@
   "name": "dm-tool",
   "private": true,
   "type": "module",
-  "workspaces": ["src/packages/*", "src/web", "src/studio"],
+  "workspaces": [
+    "src/packages/*",
+    "src/web",
+    "src/studio"
+  ],
   "scripts": {
     "dev:web": "npm run dev --workspace=@dm-tool/web",
     "dev:studio": "npm run dev --workspace=@dm-tool/studio",
+    "showcase": "npm run showcase --workspace=@dm-tool/design-system",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

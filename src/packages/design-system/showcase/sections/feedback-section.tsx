@@ -1,9 +1,70 @@
-import { Section, SectionTitle } from '../showcase.styled';
+import { Button } from '../../src/components/core/button';
+import { ButtonVariant } from '../../src/components/core/button-variant';
+import { ControlSize } from '../../src/components/core/control-size';
+import { Tone } from '../../src/components/core/tone';
+import { Alert } from '../../src/components/feedback/alert';
+import { toast } from '../../src/components/feedback/toast-store';
+import { Toaster } from '../../src/components/feedback/toaster';
+import { Example, ExampleTitle, Row, Section, SectionTitle, Stack } from '../showcase.styled';
 
 export function FeedbackSection() {
   return (
     <Section id="feedback">
       <SectionTitle>Feedback</SectionTitle>
+
+      <Example>
+        <ExampleTitle>Alert</ExampleTitle>
+        <Stack>
+          <Alert tone={Tone.Info} title="Prep tip" description="Link NPCs to scenes so they show up in the session view." />
+          <Alert tone={Tone.Success} title="Session saved" description="All changes are stored." />
+          <Alert
+            tone={Tone.Warning}
+            title="Unsaved changes"
+            description="Save before you leave this page."
+            action={
+              <Button size={ControlSize.Small} variant={ButtonVariant.Secondary}>
+                Save
+              </Button>
+            }
+          />
+          <Alert tone={Tone.Danger} title="DM only" description="Players never see secret fields." />
+          <Alert tone={Tone.Neutral} description="Plain note without a title." />
+        </Stack>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Toast</ExampleTitle>
+        <Row>
+          <Button onClick={() => toast({ title: 'Session saved' })}>Neutral</Button>
+          <Button
+            onClick={() =>
+              toast({ title: 'Monster added', description: 'Goblin Boss joined the encounter.', tone: Tone.Success })
+            }
+          >
+            Success
+          </Button>
+          <Button
+            onClick={() =>
+              toast({
+                title: 'NPC removed',
+                tone: Tone.Warning,
+                action: { label: 'Undo', onClick: () => toast({ title: 'NPC restored', tone: Tone.Success }) },
+              })
+            }
+          >
+            With Action
+          </Button>
+          <Button
+            variant={ButtonVariant.Destructive}
+            onClick={() =>
+              toast({ title: 'Could not save', description: 'Check your connection and try again.', tone: Tone.Danger })
+            }
+          >
+            Danger
+          </Button>
+        </Row>
+        <Toaster closeLabel="Dismiss" regionLabel="Notifications" />
+      </Example>
     </Section>
   );
 }

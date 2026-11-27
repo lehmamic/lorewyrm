@@ -5,7 +5,7 @@ Proposals for the Lorewyrm logo and app icon. Nothing is chosen yet.
 | Variant | Idea |
 |---|---|
 | `eye` | The eye of a dragon: an almond with a slit pupil (recommended) |
-| `head` | A faceted dragon head in profile with a swept-back horn |
+| `head` | A dragon head in profile from separate plates: two horns, jaws with a fang, slit eye, spiked neck. Needs a simplified cut below 24 px |
 | `wing` | One spread dragon wing with three membrane panels |
 | `ouroboros` | A horned dragon biting its own tail, the campaign as a loop |
 | `screen` | The game master screen, kept from the first round |

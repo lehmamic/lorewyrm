@@ -124,6 +124,7 @@ DmTool.Server ──▶ DmTool.Infrastructure ──▶ DmTool.Application ─�
 
 ### Abweichung: MongoDB statt Marten/PostgreSQL
 
+- Kein Event Sourcing: Aggregate werden als aktueller Zustand gespeichert. Historie bei Bedarf als Snapshot pro Speichern.
 - Treiber `MongoDB.Driver`, Aspire: `Aspire.Hosting.MongoDB` und `Aspire.MongoDB.Driver`.
 - Repositories fragen nur über die LINQ-API des Treibers ab, keine rohen BSON-Filter-Strings (analog ADR-015).
 - Vogen-Ids und NodaTime brauchen eigene BSON-Serializer in der Infrastructure.

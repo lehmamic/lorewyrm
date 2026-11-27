@@ -327,6 +327,10 @@
 - Kein BlockNote: Texte sind plain Markdown, bearbeitet mit CodeMirror 6, angezeigt mit react-markdown und eigener Auto-Verlinkung. Damit ist die Frage nach dem Editor für längere Texte erledigt.
 - BFF der Web-App liegt in der API. Das Studio läuft auch unter Windows. Ein lokaler Cache im Studio (offline lesen am Spieltisch) wäre evtl. cool, ist aber nicht im Start-Scope.
 
+2026-11-27:
+
+- Kein Event Sourcing: Wir bleiben bei MongoDB mit Aggregaten als Dokumenten. Eine Versionsansicht pro Dokument bliebe trotzdem möglich (Snapshot pro Speichern).
+
 ## Offene Fragen
 
 - Generische Regelsysteme im richtigen Produkt: Wie viel lässt sich als Daten beschreiben (Attribute, Proben, Ressourcen, Inventar-Modell, Schwierigkeit), und was bleibt Code pro System? Wie kommen Regeldaten eines neuen Systems ins Tool (Import pro Regelwerk wie hier, oder ein Format, das Verlage oder die Community liefern)? Darf eine Welt mehrere Systeme haben (Elarion mit D&D und Mausritter)?

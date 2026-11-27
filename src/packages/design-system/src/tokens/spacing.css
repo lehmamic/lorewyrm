@@ -1,11 +1,56 @@
 :root {
+  --space-0: 0;
+  --space-px: 1px;
+  --space-0-5: 2px;
   --space-1: 4px;
+  --space-1-5: 6px;
   --space-2: 8px;
+  --space-2-5: 10px;
   --space-3: 12px;
+  --space-3-5: 14px;
   --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --r-sm: 6px;
-  --r: 8px;
-  --r-lg: 12px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  --border-width: 1px;
+  --border-width-thick: 1.5px;
+
+  --control-height-xs: 22px;
+  --control-height-sm: 28px;
+  --control-height-md: 34px;
+  --control-height-lg: 40px;
+
+  --icon-size-xs: 12px;
+  --icon-size-sm: 14px;
+  --icon-size-md: 16px;
+  --icon-size-lg: 20px;
+
+  --layout-sidebar-width: 232px;
+  --layout-side-panel-width: 460px;
+  --layout-list-width: 272px;
+  --layout-content-max: 900px;
+  --layout-page-padding-y: 28px;
+  --layout-page-padding-x: 36px;
+
+  --popover-min-width: 220px;
+  --popover-max-height: 380px;
+  --dialog-width-sm: 420px;
+  --dialog-width-md: 560px;
+  --dialog-width-lg: 720px;
+  --sheet-width: 460px;
+  --tooltip-max-width: 260px;
+  --toast-width: 380px;
 }

@@ -1,15 +1,23 @@
-import { Button } from '../components/core/button';
+import { Moon, Sun } from 'lucide-react';
+import { IconButton } from '../components/core/icon-button';
 import { Theme } from './theme';
 import { useTheme } from './theme-provider';
 
-export function ThemeToggle({ darkLabel, lightLabel }: { darkLabel: string; lightLabel: string }) {
-  const { theme, setTheme } = useTheme();
+type ThemeToggleProps = {
+  darkLabel: string;
+  lightLabel: string;
+};
 
-  const isDark = theme === Theme.Dark;
+export function ThemeToggle({ darkLabel, lightLabel }: ThemeToggleProps) {
+  const { resolvedTheme, setTheme } = useTheme();
+
+  const isDark = resolvedTheme === Theme.Dark;
 
   return (
-    <Button variant="ghost" onClick={() => setTheme(isDark ? Theme.Light : Theme.Dark)}>
-      {isDark ? lightLabel : darkLabel}
-    </Button>
+    <IconButton
+      label={isDark ? lightLabel : darkLabel}
+      icon={isDark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+      onClick={() => setTheme(isDark ? Theme.Light : Theme.Dark)}
+    />
   );
 }

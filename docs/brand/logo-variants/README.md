@@ -1,14 +1,14 @@
 # Logo variants
 
-Proposals for the DM Tool logo and app icon. Nothing is chosen yet.
+Proposals for the Lorewyrm logo and app icon. Nothing is chosen yet.
 
 | Variant | Idea |
 |---|---|
-| `facet` | A d20 reduced to a hexagon with one front face |
-| `screen` | The game master screen: three panels, the middle one solid (recommended) |
-| `spark-d` | A solid D with a four point spark cut out of its counter |
-| `branch` | One scene with two possible next steps |
-| `folio` | A bookmark ribbon with a spark |
+| `eye` | The eye of a dragon: an almond with a slit pupil (recommended) |
+| `ouroboros` | A wyrm biting its own tail, the campaign as a loop |
+| `wyrm-l` | The L of Lorewyrm as one body with head and tail |
+| `serpent` | A wyrm in motion, drawn as a W with a head |
+| `screen` | The game master screen, kept from the first round |
 
 Files per variant:
 

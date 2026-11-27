@@ -1,7 +1,7 @@
 # DM-Tool
 
-Tool für Spielleitungen: Web-App für die Gruppe, Studio (Electron) für die Spielleitung mit lokalem Agenten.
+Tool for game masters: a web app for the group and the Studio (Electron) for the game master, with a local agent.
 
-- Architektur: [`docs/02-architektur.md`](docs/02-architektur.md)
-- Regeln für Agenten und Befehle: [`AGENTS.md`](AGENTS.md)
-- Prototyp: [`prototype/`](prototype/)
+- Architecture: [`docs/02-architecture.md`](docs/02-architecture.md)
+- Agent rules and commands: [`AGENTS.md`](AGENTS.md)
+- Prototype: [`prototype/`](prototype/)

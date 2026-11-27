@@ -2,364 +2,364 @@
 
 ## Input 2026-11-20
 
-- Mir fehlt ein Tool, das mich bei der Vorbereitung und Durchführung meiner D&D-Kampagnen und Sessions unterstützt.
-- Ich habe eine Weltenbeschreibung für die Welt „Elarion“. Sie soll in Elarion-Kampagnen eingebunden werden. Die Weltenartikel könnten später auch direkt im DM Tool leben.
-  Die Weltenbeschreibung liegt heute im Repo `elarion` (Weltenwiki als Astro-Site, plus Kampagnenmaterial für D&D 5e / Daggerheart).
-- Falls Artikel im Tool geschrieben werden: Editor mit Blöcken (Block Notes) oder einfaches Markdown. Markdown wirkt eher zu simpel.
-- Automatische Verlinkung von Artikeln: Gibt es einen Artikel z. B. über „Trafalgar“ und wird Trafalgar in einem anderen Artikel erwähnt, erzeugt der Lesemodus automatisch einen Link darauf.
-- Handlungsstränge grafisch dargestellt sehen.
-- Verschiedene Regelsysteme unterstützen, in erster Linie D&D 5.5e.
-- Vollständig zweisprachig: Englisch und Deutsch.
-- Die D&D-Bücher liegen bereits übersetzt (EN/DE) im Repo `dnd-books` (DnD Scrapper, `~/Data/Repositories/DnDScrapper`).
+- I am missing a tool that supports me in preparing and running my D&D campaigns and sessions.
+- I have a world description for the world "Elarion". It should be integrated into Elarion campaigns. The world articles could later also live directly in the DM Tool.
+  Today the world description lives in the repo `elarion` (world wiki as an Astro site, plus campaign material for D&D 5e / Daggerheart).
+- If articles are written in the tool: an editor with blocks (Block Notes) or simple Markdown. Markdown seems rather too simple.
+- Automatic linking of articles: if there is an article about "Trafalgar", for example, and Trafalgar is mentioned in another article, the reading mode automatically creates a link to it.
+- See storylines displayed graphically.
+- Support different rule systems, primarily D&D 5.5e.
+- Fully bilingual: English and German.
+- The D&D books are already available translated (EN/DE) in the repo `dnd-books` (DnD Scrapper, `~/Data/Repositories/DnDScrapper`).
 
 ## Input 2026-11-23
 
-- Plot, NSCs usw. in einer grafischen Übersicht verwalten. Einzelne Schritte evtl. als Markdown oder Block Notes (Markdown wäre fast cooler).
-- Alle Referenzen browsen, durchsuchen und verlinken können, z. B. Monster-Stats, Items, Zauber, Talente, Hintergründe.
-- Ein Tool wie Magpie (für Code-Entwicklung) finde ich cool. So etwas als Support für die Session-Vorbereitung wäre spannend. Oder doch lieber eine Web-App, auf die alle Teilnehmer Zugriff haben (Referenzen, Session-Management, Worldbuilding, Session-Logs)?
-- Bilder und Karten unterstützen.
-- Session-Management: Sessions planen, Gruppen verwalten, Spieler einladen (Invite).
-- Evtl. Anbindung an WhatsApp-Gruppen, z. B. für Notifications aus dem Tool.
-- Hilfe bei der Terminfindung: z. B. 3 Sessions mit jeweils mehreren Datumsvorschlägen. Spieler können abstimmen oder Gegenvorschläge machen.
-- Serientermine einrichten, z. B. „erster Sonntag im Monat“ oder „jeden Mittwoch“.
-- Kompletter Character-Creation-Workflow und Character Sheet, inklusive Level-up.
-- Druckausgabe: Character Sheet, Zauberkarten und Monsterkarten, jeweils übersetzt (EN/DE).
-- KI-Agent (z. B. über Claude Code Sessions): Fragen stellen und direkt beantwortet bekommen. Auch im Character-Creation-Workflow, der auch komplett vom Agent geführt sein kann.
-- NSC-Templates mit Name, Motivation, Hintergrund, Loot, Beziehungen und Locations.
-  - NSCs haben Stat Blocks: alle Standard-Stat-Blocks zuweisbar, eigene Stat Blocks erstellbar.
-  - Beziehungen und Locations grafisch dargestellt, evtl. mit Drill-down.
-  - Während einer Session muss alles einfach, intuitiv und schnell auffindbar, navigierbar und zugreifbar sein.
-- Encounter-Manager mit Schwierigkeitsberechnung.
-  - Generische Monster planbar (z. B. Goblin-Krieger), aber auch Unique-Gegner wie „Einauge“, der den Stat Block des Goblin-Bosses referenziert.
-  - Integriert mit einem Initiative-Tracker.
-  - NSCs und freundliche Charaktere inbegriffen.
-  - Loot pro Encounter festlegbar.
-  - Encounters in die grafische Drill-down-Übersicht (Kampagne → Session → Plot) eingebunden.
-- Überall verlinken (Texte, Character-Workflow, Character Sheet usw.): Wird z. B. ein Zauber oder Item erwähnt, wird es verlinkt. Ein Popup zeigt eine Kurzversion, falls der ganze Eintrag nicht hineinpasst.
-- Login über Keycloak.
-- Agent-Unterstützung beim Schreiben. Bisherige Erfahrungen: Texte klangen stark nach LLM. Ziel: Sie sollen wie von einem professionellen Autor klingen.
+- Manage plot, NPCs etc. in a graphical overview. Individual steps possibly as Markdown or Block Notes (Markdown would almost be cooler).
+- Be able to browse, search and link all references, e.g. monster stats, items, spells, feats, backgrounds.
+- I find a tool like Magpie (for code development) cool. Something like that as support for session preparation would be exciting. Or rather a web app that all participants have access to (references, session management, worldbuilding, session logs)?
+- Support images and maps.
+- Session management: plan sessions, manage groups, invite players (invite).
+- Possibly a connection to WhatsApp groups, e.g. for notifications from the tool.
+- Help with scheduling: e.g. 3 sessions, each with several date proposals. Players can vote or make counter-proposals.
+- Set up recurring dates, e.g. "first Sunday of the month" or "every Wednesday".
+- Complete character creation workflow and character sheet, including level-up.
+- Print output: character sheet, spell cards and monster cards, each translated (EN/DE).
+- AI agent (e.g. via Claude Code sessions): ask questions and get them answered directly. Also in the character creation workflow, which can also be led entirely by the agent.
+- NPC templates with name, motivation, background, loot, relationships and locations.
+  - NPCs have stat blocks: all standard stat blocks can be assigned, custom stat blocks can be created.
+  - Relationships and locations displayed graphically, possibly with drill-down.
+  - During a session everything must be easy, intuitive and quick to find, navigate and access.
+- Encounter manager with difficulty calculation.
+  - Generic monsters can be planned (e.g. goblin warrior), but also unique enemies like "One-Eye", who references the goblin boss's stat block.
+  - Integrated with an initiative tracker.
+  - NPCs and friendly characters included.
+  - Loot can be set per encounter.
+  - Encounters integrated into the graphical drill-down overview (campaign → session → plot).
+- Link everywhere (texts, character workflow, character sheet etc.): if e.g. a spell or item is mentioned, it is linked. A popup shows a short version if the whole entry does not fit.
+- Login via Keycloak.
+- Agent support when writing. Previous experience: texts sounded strongly like an LLM. Goal: they should sound as if written by a professional author.
 
-## Input 2026-11-23 (nach dem ersten Prototyp)
+## Input 2026-11-23 (after the first prototype)
 
-- Look: modern statt RPG-mässig. Moderne Apps arbeiten auch mit Farbverläufen.
-- Eine Welt kann mehrere Kampagnen haben. Jede Kampagne hat ihre eigene Gruppe.
-- Eine Kampagne oder Session kann auch in einer Welt spielen, für die es keine eigene Weltbeschreibung gibt, z. B. Faerûn.
-- Wie erstelle ich eine Welt und eine Kampagne? Mit Übersicht usw.
-- Der Prototyp vermischt zwei Achsen: WebApp vs. Agenten-App und Vorbereitungsmodus vs. Spielmodus.
-- In der Agenten-App ist alles möglich: alles lesen, bearbeiten usw., mit voller Agenten-Unterstützung, z. B. Claude Code (wie Magpie).
-- Die WebApp kann auch einen Assistenten haben, der aber vermutlich eingeschränkt ist, z. B. über Gemini.
-- Die WebApp ist dann evtl. weniger dafür da, das Spiel zu begleiten.
-- Die Agenten-App hat Tabs wie Magpie (Dashboard, Desk, Fokus), aber eben mit Planung, Worldwriting o. ä. und «eine Session durchführen».
-- Im Prototyp geht Erstellen und Bearbeiten nur per Assistent. Es sollte auch alles manuell möglich sein, ganzes CRUD.
-- Ein Spielleiter kann in einer anderen Kampagne auch Spieler sein.
-- Spieler können Session-Logs schreiben.
-- Eine Welt kann mehrere Contributors haben.
-- In der lokalen App soll man wie in Magpie mit dem lokalen Claude Code, OpenAI Codex oder Gemini arbeiten können (Referenz: Repo `Dg.AgentWorkspace`).
-- Eine einzelne Session kann durchaus in einer anderen Welt spielen. Die Frage ist, wie sehr wir das einmodellieren. Beispiel: In der Elarion-Kampagne kommen die Helden evtl. nach Faerûn, z. B. mit dem Zirkus.
-- Evtl. die Session-App (Agenten-App) auch für Spieler machen, z. B. Charakter erstellen usw. Dann haben wir das Session-Problem nicht in der WebApp.
-- Das «Angemeldet als» kann schöner nach Standard gemacht werden, mit Profil und einem Settings-Screen.
-- Der Agent kann in diesen Settings definiert werden.
-- Die App hat ein Command+P-Interface, ähnlich zu VS Code oder Magpie.
+- Look: modern instead of RPG-style. Modern apps also work with colour gradients.
+- A world can have several campaigns. Each campaign has its own group.
+- A campaign or session can also take place in a world for which there is no world description of its own, e.g. Faerûn.
+- How do I create a world and a campaign? With an overview etc.
+- The prototype mixes two axes: WebApp vs. agent app and preparation mode vs. play mode.
+- In the agent app everything is possible: read everything, edit etc., with full agent support, e.g. Claude Code (like Magpie).
+- The WebApp can also have an assistant, but it is probably restricted, e.g. via Gemini.
+- The WebApp is then possibly less about accompanying the game.
+- The agent app has tabs like Magpie (Dashboard, Desk, Focus), but with planning, worldwriting or similar and "run a session".
+- In the prototype, creating and editing is only possible via the assistant. Everything should also be possible manually, full CRUD.
+- A game master can also be a player in another campaign.
+- Players can write session logs.
+- A world can have several contributors.
+- In the local app you should be able to work with the local Claude Code, OpenAI Codex or Gemini, like in Magpie (reference: repo `Dg.AgentWorkspace`).
+- A single session may well take place in another world. The question is how much we model this. Example: in the Elarion campaign the heroes might come to Faerûn, e.g. with the circus.
+- Possibly make the session app (agent app) also for players, e.g. create a character etc. Then we don't have the session problem in the WebApp.
+- The "Logged in as" ("Angemeldet als") can be made nicer, following the standard, with a profile and a settings screen.
+- The agent can be defined in these settings.
+- The app has a Command+P interface, similar to VS Code or Magpie.
 
-## Input 2026-11-23 (Review-Kommentare im Prototyp)
+## Input 2026-11-23 (review comments in the prototype)
 
-- Das Konto wird durch Ausloggen/Einloggen definiert, ein «Konto wechseln» braucht es nicht.
-- Die Settings (Kampagnenwelten) sind systemabhängig. Das System nicht auf D&D 5.5e einschränken, geplant sind z. B. auch Shadowrun oder Daggerheart. Zum Start konzentrieren wir uns auf D&D 5.5e. Die neuen Settings nicht vergessen.
-- Die Farbe einer Welt (bzw. Kampagne) soll später auch wechselbar/editierbar sein.
-- Ein Titelbild soll auch möglich sein.
-- Planung, Worldwriting und Session leiten wirken oben noch unübersichtlich, planlos und unzusammenhängend. Grundsätzlich sind wir in einer Kampagne (auch für One-Shots) und planen diese oder leiten eine Session darin, oder wir sind im Worldbuilding.
-- Die Kampagnenauswahl sollte etwas abgesetzt sein, sie ist nicht auf dem gleichen Level wie die anderen Reiter, sondern eher eine Unterauswahl.
-- Eine Welt kann theoretisch für mehrere Regelsysteme gelten. Das System gehört eher auf die Ebene der Kampagnenerstellung.
-- Bei offiziellen Settings ist die Systemwahl nützlich, weil Settings oft an ein Regelwerk gebunden sind. Sie fungiert dort eher als Filter.
-- Den Workflow-Ansatz beim Anlegen (Schritte) finde ich gut.
-- Beim Anlegen einer Kampagne mit neuer Welt oder offiziellem Setting die Weltenerstellung 1:1 übernehmen, es ist ja dasselbe.
-- Spielrhythmus: kann auch mehrmals wöchentlich oder mehrmals monatlich sein.
-- Im Monatsrhythmus kann es auch mehrere Tage in derselben Woche geben.
-- Die Termine können zu verschiedenen Zeiten stattfinden.
-- Idee: Die App hat ein MCP, so dass der Agent die App direkt steuern kann.
-- Requirement: Die Bücher sind ein Lizenzprodukt. Sichtbar dürfen sie nur für Teilnehmer von Kampagnen sein, für die ich das freigeschaltet habe. Alle anderen haben nur Zugriff auf die Inhalte, die durch das SRD definiert sind.
-- Das Kompendium ist in der Agenten-App genauso wichtig, wenn nicht noch wichtiger.
-- NSCs: Orte sollen aus den Kampagnendokumenten und aus der Welt auswählbar sein, Beute aus den Gegenständen des Kompendiums.
-- Was bedeuten der Session-Status «Idee» und die farbigen Status-Punkte? Das muss man verstehen oder lernen können.
-- Die Anzahl der Terminvorschläge einer Umfrage selbst festlegen (Default 3).
-- (Gilt für die App:) Bei Welten und Kampagnen fehlt die Mitgliederverwaltung.
-- Es fehlt die Charaktererstellung. Ich möchte wie die Spieler einen vollständigen, funktionierenden D&D-Charaktererstellungs-Workflow und Editor haben.
-- Ich möchte auch für Spieler Charaktere erstellen und ihnen zuweisen können.
-- Ein Spieler kann mehrere Charaktere haben (die können ja auch sterben).
-- Für gewisse NSCs macht es evtl. Sinn, auch Charaktere erstellen zu können.
+- The account is defined by logging out/logging in, a "Switch account" is not needed.
+- The settings (campaign worlds) are system-dependent. Do not restrict the system to D&D 5.5e, e.g. Shadowrun or Daggerheart are also planned. To start, we focus on D&D 5.5e. Don't forget the new settings.
+- The colour of a world (or campaign) should later also be changeable/editable.
+- A cover image should also be possible.
+- Planning, worldwriting and running a session still look cluttered, aimless and disconnected at the top. Basically we are in a campaign (also for one-shots) and plan it or run a session in it, or we are in worldbuilding.
+- The campaign selection should be somewhat set apart; it is not on the same level as the other tabs, but rather a sub-selection.
+- A world can theoretically apply to several rule systems. The system belongs rather at the level of campaign creation.
+- For official settings the system choice is useful, because settings are often tied to a rule set. There it acts more as a filter.
+- I like the workflow approach when creating (steps).
+- When creating a campaign with a new world or official setting, take over world creation 1:1, it is the same thing after all.
+- Play rhythm: can also be several times a week or several times a month.
+- In a monthly rhythm there can also be several days in the same week.
+- The dates can take place at different times.
+- Idea: the app has an MCP, so that the agent can control the app directly.
+- Requirement: the books are a licensed product. They may only be visible to participants of campaigns for which I have unlocked them. Everyone else only has access to the content defined by the SRD.
+- The compendium is just as important in the agent app, if not even more so.
+- NPCs: locations should be selectable from the campaign documents and from the world, loot from the items in the compendium.
+- What do the session status "Idea" ("Idee") and the coloured status dots mean? You have to be able to understand or learn that.
+- Set the number of date proposals for a poll yourself (default 3).
+- (Applies to the app:) Member management is missing for worlds and campaigns.
+- Character creation is missing. Like the players, I want a complete, working D&D character creation workflow and editor.
+- I also want to be able to create characters for players and assign them to them.
+- A player can have several characters (they can die, after all).
+- For certain NPCs it may make sense to be able to create characters as well.
 
-## Input 2026-11-24 (Review-Kommentare im Prototyp)
+## Input 2026-11-24 (review comments in the prototype)
 
-- Wenn, dann sollten alle Texte, die mehr als nur eine Zeile sind, Markdown sein. Das gilt grundsätzlich im ganzen System.
-- NSCs sollten wie alle anderen «Artikel» einen Haupt-Content haben, plus ihre spezifischen Felder.
-- NSC-Beute: Es kann mehrere Sachen geben, und auch hier sollen beim Überfahren mit der Maus die Daten angezeigt werden.
-- NSCs mit Charakterbogen gehören nicht in die Mitgliederverwaltung, NSCs haben nichts mit Spielern zu tun.
-- Charaktere sind im Prototyp global, global gibt es aber kein definiertes System. Deshalb eher in der Kampagne. Tricky: Wie macht man es, dass z. B. in einer neuen Kampagne Charaktere weitergespielt werden?
-- Referenz für den Charakterbogen: Screenshot eines Charakters in D&D Beyond (Zwerg Paladin 1 in der Kampagne Elarion). Kopfzeile mit Stufe und XP, Kurze und Lange Rast, Heroische Inspiration, TP mit Heilen/Schaden, passive Werte und Sinne, Übung und Training, Verteidigung und Zustände, Reiter Aktionen, Zauber, Inventar, Merkmale, Hintergrund, Notizen.
-- Wo gebe ich die Termine für eine Terminumfrage ein?
-- Wir haben einen Rhythmus für die Sessions eingegeben. Wie widerspiegelt sich der in der Sessionplanung?
-- Braucht es den Dokumenttyp «Teil» wirklich? Können wir das nicht als «Plot» abkürzen? Ein Plot kann aus mehreren Szenen bestehen. Quests sind doch auch einfach Plots.
-- Pro Encounter müsste ich definieren, welche Spieler daran teilnehmen. Erst daraus lässt sich die Schwierigkeit berechnen.
-- Für die Schwierigkeit die Standard-Encounter-Logik aus dem DMG 2024 verwenden.
-- Stand jetzt kann man nur Standard-Monster bzw. Wertekästen hinzufügen. Eigene Wertekästen müssen erfassbar sein, so dass man sie im Encounter, aber auch bei den NSCs verwenden kann.
-- Die Kampagnenauswahl in der Kontextleiste ist noch nicht gleich ausgerichtet und gleich gross wie die Navigation.
-- Vorschlag: Alles, was ein «Dokument» ist (z. B. NSCs, Plots, Orte), bekommt im Editor ein zweispaltiges Layout. Links ein grosses Content-Feld, rechts die Zusatz-Metadaten wie Ort, Wertekasten usw.
+- If anything, all texts that are more than a single line should be Markdown. This applies throughout the whole system.
+- NPCs should, like all other "articles", have a main content, plus their specific fields.
+- NPC loot: there can be several things, and here too the data should be shown on mouse hover.
+- NPCs with a character sheet do not belong in member management, NPCs have nothing to do with players.
+- In the prototype characters are global, but globally there is no defined system. Therefore rather in the campaign. Tricky: how do you make it possible, e.g., to keep playing characters in a new campaign?
+- Reference for the character sheet: screenshot of a character in D&D Beyond (dwarf paladin 1 in the Elarion campaign). Header with level and XP, short and long rest, heroic inspiration, HP with heal/damage, passive values and senses, proficiencies and training, defences and conditions, tabs actions, spells, inventory, features, background, notes.
+- Where do I enter the dates for a date poll?
+- We entered a rhythm for the sessions. How is it reflected in session planning?
+- Do we really need the document type "Part"? Can't we shorten that to "Plot"? A plot can consist of several scenes. Quests are simply plots too.
+- Per encounter I would have to define which players take part. Only from that can the difficulty be calculated.
+- For the difficulty, use the standard encounter logic from the DMG 2024.
+- As of now you can only add standard monsters or stat blocks. It must be possible to enter custom stat blocks, so that you can use them in the encounter, but also for the NPCs.
+- The campaign selection in the context bar is not yet aligned the same way and the same size as the navigation.
+- Proposal: everything that is a "document" (e.g. NPCs, plots, locations) gets a two-column layout in the editor. On the left a large content field, on the right the additional metadata such as location, stat block etc.
 
-## Input 2026-11-24 (weitere Review-Kommentare)
+## Input 2026-11-24 (further review comments)
 
-- Ich kann keinen Plot anlegen, der Anlegen-Knopf ist immer gesperrt.
-- Die Kampagnen-Zuweisung würde ich nicht in der Charaktererstellung machen. Wenn wir globale Charaktere haben, gehört die Zuweisung in die Kampagnen.
-- Globale Charaktere gehören immer dem eingeloggten Benutzer. Wenn die Spielleitung Charaktere für einen anderen Benutzer erstellt oder zuweist, liegen diese unter der Kampagne. Dafür braucht es evtl. einen eigenen Navigationspunkt «Charaktere» in der Kampagne.
-- Wenn wir globale Charaktere haben, muss man bei der Charaktererstellung das System festlegen.
-- Auch das Kompendium ist regelsystemspezifisch. Auf der globalen Ebene gibt es kein System, deshalb gehört das Kompendium auf die Kampagnenebene.
-- Im Dokument-Editor: Der Metadaten-Block sollte auf gleicher Höhe wie das Hauptfeld beginnen, das Layout wirkt verzerrt. Keine eigene Scrollbar für den Block, wenn, dann scrollt der ganze Editor.
-- Werteblock: Fertigkeiten als Zeilen erfassen, jede Zeile mit zwei Feldern (Fertigkeit und Wert)?
-- Werteblock: im Lesemodus nur den Wertekasten zeigen (wie bei den NSCs), Bearbeiten öffnet die Eingabefelder?
-- Beute im Encounter: kein Browser-Popup, sondern ein schönes Design. Mit Suche in den Gegenständen, aber auch Freitext. Würfelwerte sollen erkannt werden, z. B. 1W6 oder englisch 1D6.
-- Was bedeuten die farbigen Status-Punkte? Per Mouseover erklären statt mit einer Legende.
-- Für UX- und Design-Arbeit immer den Skill ui-ux-pro-max verwenden (im AGENTS.md des Projekts festgehalten).
+- I can't create a plot, the create button is always disabled.
+- I would not do the campaign assignment in character creation. If we have global characters, the assignment belongs in the campaigns.
+- Global characters always belong to the logged-in user. If the game master creates or assigns characters for another user, they sit under the campaign. This may require a separate navigation item "Characters" in the campaign.
+- If we have global characters, the system must be set during character creation.
+- The compendium is also rule-system-specific. At the global level there is no system, so the compendium belongs at the campaign level.
+- In the document editor: the metadata block should start at the same height as the main field, the layout looks distorted. No separate scrollbar for the block; if anything, the whole editor scrolls.
+- Stat block: enter skills as rows, each row with two fields (skill and value)?
+- Stat block: in reading mode show only the stat block (as with the NPCs), editing opens the input fields?
+- Loot in the encounter: no browser popup, but a nice design. With search in the items, but also free text. Dice values should be recognised, e.g. 1W6 or in English 1D6.
+- What do the coloured status dots mean? Explain them on mouseover instead of with a legend.
+- For UX and design work always use the skill ui-ux-pro-max (recorded in the project's AGENTS.md).
 
-## Input 2026-11-24 (Review-Kommentare, dritte Runde)
+## Input 2026-11-24 (review comments, third round)
 
-- Im Charakter-Builder muss nicht erwähnt werden, dass die Zuweisung in der Kampagne geschieht.
-- Zur Fraktion eines NSC müsste es eigentlich einen Artikel-Typ geben. Im Elarion-Wiki gibt es das schon. Artikel sollten im Worldbuilding, aber auch in Kampagnen möglich sein. Die Artikel-Kategorien von Elarion können wir übernehmen.
-- Auch der Ort eines NSC sollte ein Artikel-Lookup sein. Wir wollen das alles schlussendlich grafisch mit Drilldown anzeigen.
-- Initiative stimmt nicht ganz mit den D&D-Regeln überein: Monster vom gleichen Typ haben die gleiche Initiative.
-- Werteblock: Warum braucht es zwei Kacheln ineinander?
-- Magpie hat einen schönen Verlauf im Hintergrund (grosses, weiches violettes Licht auf dunklem Grund). So etwas Ähnliches wäre auch für das DM Tool schön.
+- The character builder does not need to mention that the assignment happens in the campaign.
+- There should actually be an article type for an NPC's faction. The Elarion wiki already has this. Articles should be possible in worldbuilding, but also in campaigns. We can take over the article categories from Elarion.
+- The location of an NPC should also be an article lookup. Ultimately we want to display all of this graphically with drill-down.
+- Initiative does not quite match the D&D rules: monsters of the same type have the same initiative.
+- Stat block: why do we need two tiles nested inside each other?
+- Magpie has a nice gradient in the background (large, soft violet light on a dark background). Something similar would also be nice for the DM Tool.
 
-## Input 2026-11-24 (Spieler in der Agenten-App)
+## Input 2026-11-24 (players in the agent app)
 
-- Spieler können auch eine Kampagne, in der sie nur mitspielen, in der Agenten-App öffnen. Dort dürfen sie nur das machen, was Spieler dürfen, und sehen nur, was sie sehen dürfen.
+- Players can also open a campaign in which they only play in the agent app. There they may only do what players are allowed to do, and only see what they are allowed to see.
 
-## Input 2026-11-24 (Artikel als Grundstruktur, Session leiten)
+## Input 2026-11-24 (articles as the basic structure, running a session)
 
-- Artikel haben eine Kategorie (siehe Elarion-Repo) und sind hierarchisch: Ein Artikel kann einen Parent haben. Plot, Ort, Notiz usw. sind alles Artikel, auch in der Kampagne. Diese Grundstruktur wollen wir so beibehalten. Ein Plot kann in der Kampagne aber eine besondere Behandlung haben.
-- Wenn ich eine Session leite, möchte ich per Knopfdruck von Teil zu Teil navigieren. Vermutlich ist ein Teil eine Szene?
+- Articles have a category (see the Elarion repo) and are hierarchical: an article can have a parent. Plot, location, note etc. are all articles, also in the campaign. We want to keep this basic structure. In the campaign, however, a plot can get special treatment.
+- When I run a session, I want to navigate from part to part at the push of a button. Presumably a part is a scene?
 
-## Input 2026-11-24 (Szenen als Baum)
+## Input 2026-11-24 (scenes as a tree)
 
-- Beim Spielen kann ich nicht immer nur mit «Weiter» weitergehen. Vielleicht habe ich einen Teil frei gemacht und muss dann eine Szene überspringen oder zurückgehen.
-- Es ist eher ein Baum als eine Liste: Je nach Wahl der Spieler gibt es mehrere Möglichkeiten, welche Szene als nächste kommt.
-- Wäre mega cool, das auch grafisch zu sehen.
+- When playing I can't always just move on with "Next" ("Weiter"). Maybe I have improvised a part and then have to skip a scene or go back.
+- It is more a tree than a list: depending on the players' choices, there are several possibilities for which scene comes next.
+- It would be super cool to see this graphically as well.
 
-## Input 2026-11-24 (Umsetzung Szenen-Graph)
+## Input 2026-11-24 (implementing the scene graph)
 
-- «Ja mach mal, wir können immer noch korrigieren»: Artikel-Struktur, Szenen-Graph und Leiten mit Übergängen umsetzen.
+- "Yes, go ahead, we can always correct it": implement the article structure, scene graph and running with transitions.
 
-## Input 2026-11-24 (Teil 1 als Szenen)
+## Input 2026-11-24 (Part 1 as scenes)
 
-- «Bau mir kurz den Weg nach Greyford mit Plot und Szenen nach»: Phase 1, Teil 1 als Szenen-Graph mit Verzweigungen (Bache, Gefangener, Wald, Fenn im Stich lassen, mitfahren oder stellen).
-- Dabei aufgefallen: Ein längerer Plot (18 Szenen) wird mit «alles einpassen» unlesbar klein. Der Graph bleibt jetzt lesbar gross und wird verschoben.
+- "Quickly rebuild the road to Greyford for me with plot and scenes": Phase 1, Part 1 as a scene graph with branches (stream, prisoner, forest, abandon Fenn, ride along or confront).
+- Noticed along the way: a longer plot (18 scenes) becomes unreadably small with "fit everything". The graph now stays readably large and is panned.
 
-## Input 2026-11-24 (Leiten ohne Graph)
+## Input 2026-11-24 (running without a graph)
 
-- Der Graph links ist beim Spielen zu unübersichtlich. Der Block «Wie geht es weiter?» ist interessant, und zwar so: links alle möglichen Eingangsszenen (der genommene Weg markiert, die anderen wie deaktiviert), in der Mitte der jetzige Schritt, rechts alle möglichen nächsten Schritte. «Schritt zurück» und die Auswahl darunter bleiben.
+- The graph on the left is too cluttered while playing. The block "What happens next?" ("Wie geht es weiter?") is interesting, namely like this: on the left all possible entry scenes (the path taken marked, the others as if disabled), in the middle the current step, on the right all possible next steps. "Step back" ("Schritt zurück") and the selection below it stay.
 
-## Input 2026-11-24 (Reihenfolge)
+## Input 2026-11-24 (order)
 
-- Plots, ihre Kinder usw. sortieren können, also die Reihenfolge ändern.
+- Be able to sort plots, their children etc., i.e. change the order.
 
-## Input 2026-11-24 (Strasse nach Greyford, gröber)
+## Input 2026-11-24 (road to Greyford, coarser)
 
-- Die Strasse nach Greyford war zu fein zerstückelt. Ungefähr diese Szenen: Intro, Der Wagen steckt fest, Der erste Überfall, Die Stunde danach, Der zweite Überfall, Flucht hinter die Mauern, Angekommen.
-- Realistischere Struktur: Arc 1 → Phase 1 → Die Strasse nach Greyford.
-- Plots enthalten nur eine Zusammenfassung, worum es geht. Die Details stehen in den Szenen, die man beim Spielen sieht.
-- Der Spielleiter spielt nicht mit dem Prototyp, nutzt ihn aber, um die Struktur «real life» durchzudenken.
+- The road to Greyford was split up too finely. Roughly these scenes: Intro, The wagon is stuck, The first ambush, The hour after, The second ambush, Escape behind the walls, Arrived.
+- More realistic structure: Arc 1 → Phase 1 → The road to Greyford.
+- Plots contain only a summary of what it is about. The details are in the scenes, which you see while playing.
+- The game master does not play with the prototype, but uses it to think through the structure "real life".
 
-## Input 2026-11-24 (Quests als Plots)
+## Input 2026-11-24 (quests as plots)
 
-- Für jede Quest einen eigenen Plot machen: Zusammenfassung im Plot, Details in Szenen.
+- Make a separate plot for each quest: summary in the plot, details in scenes.
 
-## Input 2026-11-24 (Leseansicht wie Editor)
+## Input 2026-11-24 (reading view like the editor)
 
-- Die Leseansicht der Szenen wie die Bearbeitungsansicht gestalten: Metadaten wie «Wie geht es weiter?» und Encounter in die rechte Seitenleiste.
+- Design the reading view of the scenes like the editing view: metadata such as "What happens next?" ("Wie geht es weiter?") and encounters in the right sidebar.
 
-## Input 2026-11-25 (Mausritter als zweites System)
+## Input 2026-11-25 (Mausritter as a second system)
 
-- «Wir haben das Regelbuch für Mausritter als Markdown. Ich möchte jetzt Mausritter als zusätzliches System in den Prototyp reinbringen. Zu beachten: Ich kann Mausritter als System für eine neue Kampagne auswählen. Alle Seiten in einer Mausritter-Kampagne, die systemabhängig sind, zeigen die Mausritter-Version der Seite. Auch die Logik sollte angepasst werden. Betroffen sind: gesamtes Kompendium, Charakterbögen und Charaktererstellung, Monster, Werteblöcke, Begegnungs-Schwierigkeitsberechnung und Initiative. In der richtigen Applikation sollte dies (Datenstruktur etc.) vermutlich generisch sein, im Prototyp lasse ich dir freie Hand.»
-- «Du hast auch die Fotos, um zu sehen, wie z. B. ein Charakterbogen aussieht.»
+- "We have the rulebook for Mausritter as Markdown. I now want to bring Mausritter into the prototype as an additional system. Note: I can select Mausritter as the system for a new campaign. All pages in a Mausritter campaign that are system-dependent show the Mausritter version of the page. The logic should also be adapted. Affected are: the entire compendium, character sheets and character creation, monsters, stat blocks, encounter difficulty calculation and initiative. In the real application this (data structure etc.) should probably be generic; in the prototype I give you a free hand."
+- "You also have the photos, to see what e.g. a character sheet looks like."
 
-## Anforderungen
+## Requirements
 
-- **Lizenz der Bücher:** Die Inhalte aus den Büchern (Spielerhandbuch, Monsterhandbuch, Spielleiterhandbuch 2024, inkl. Übersetzungen) sind ein Lizenzprodukt. Volltext, Wertekästen und Kurzversionen dieser Inhalte sieht nur, wer Teilnehmer (Spielleitung oder Spieler) einer Kampagne ist, für die der Lizenzinhaber die Bücher freigeschaltet hat. Alle anderen sehen nur die Inhalte des SRD 5.2.1 (CC-BY-4.0).
-  - Die Freischaltung gilt pro Kampagne und wirkt im Kontext dieser Kampagne. Wer in Kampagne A freigeschaltet ist und in Kampagne B nicht, sieht in B nur das SRD.
-  - Gilt überall, wo Inhalte erscheinen: Kompendium, Suche und Befehlsleiste, Auto-Verlinkung und Kurzversion beim Überfahren, Wertekästen von NSCs, Encounter, Druck, WebApp-Assistent und beide MCP-Server bzw. Agenten.
-  - Nicht freigeschaltete Einträge sind nicht nur ausgeblendet, sondern werden vom Server gar nicht ausgeliefert. Ein Verweis auf einen Buch-Eintrag zeigt dann höchstens den Namen mit dem Hinweis «nur im Buch».
-  - Machbarkeit: Das SRD 5.2.1 liegt in `dnd-books` als PDF und Text vor (EN und DE). Damit lässt sich jeder Kompendium-Eintrag als «SRD» oder «Buch» markieren.
+- **Licence of the books:** The content from the books (Player's Handbook, Monster Manual, Dungeon Master's Guide 2024, incl. translations) is a licensed product. Full text, stat blocks and short versions of this content are only visible to those who are participants (game master or player) of a campaign for which the licence holder has unlocked the books. Everyone else only sees the content of the SRD 5.2.1 (CC-BY-4.0).
+  - The unlock applies per campaign and takes effect in the context of that campaign. Anyone unlocked in campaign A and not in campaign B only sees the SRD in B.
+  - Applies everywhere content appears: compendium, search and command bar, auto-linking and short version on hover, NPC stat blocks, encounters, print, WebApp assistant and both MCP servers or agents.
+  - Entries that are not unlocked are not just hidden, but are not delivered by the server at all. A reference to a book entry then shows at most the name with the note "only in the book".
+  - Feasibility: the SRD 5.2.1 is available in `dnd-books` as PDF and text (EN and DE). This makes it possible to mark every compendium entry as "SRD" or "book".
 
-- **Markdown überall:** Jedes Textfeld, das mehr als eine Zeile hat, ist Markdown, mit Vorschau und automatischer Verlinkung (NSC-Felder, Logs, Live-Notizen, Pitch, Beschreibungen, Charakterdetails, Werteblock-Abschnitte). Einzeilige Felder bleiben Text.
+- **Markdown everywhere:** Every text field that has more than one line is Markdown, with preview and automatic linking (NPC fields, logs, live notes, pitch, descriptions, character details, stat block sections). Single-line fields stay text.
 
-- **Artikel als Grundstruktur:** Alle Texte in Welt und Kampagne sind Artikel mit Kategorie (Liste aus Elarion) und optionalem Parent. Plot, Szene, Ort und Notiz sind Kategorien, keine eigenen Typen. Die Kampagne kennt zusätzlich die Kategorie Szene. Der Plot bekommt in der Kampagne eine eigene Ansicht (geordnete Szenen, Status).
-- **Session leiten Szene für Szene:** Szenen bilden einen Graphen, keine Liste: Eine Szene hat Übergänge zu möglichen Folgeszenen, jeweils mit kurzer Bedingung («wenn sie dem Boten folgen»). Im Modus Leiten zeigt die aktuelle Szene ihre Übergänge als Knöpfe. Springen zu jeder Szene, Zurück und Überspringen gehen jederzeit. Was improvisiert wurde, lässt sich als freier Abschnitt festhalten.
-- **Szenen-Graph:** Die Szenen eines Plots bzw. einer Session sind grafisch sichtbar (Knoten und Pfeile). Beim Leiten markiert der Graph die aktuelle Szene, den bisher gespielten Weg und offene Pfade.
+- **Articles as the basic structure:** All texts in world and campaign are articles with a category (list from Elarion) and an optional parent. Plot, scene, location and note are categories, not types of their own. The campaign additionally knows the category scene. In the campaign the plot gets its own view (ordered scenes, status).
+- **Running a session scene by scene:** Scenes form a graph, not a list: a scene has transitions to possible follow-up scenes, each with a short condition ("if they follow the messenger"). In Run mode the current scene shows its transitions as buttons. Jumping to any scene, going back and skipping are possible at any time. What was improvised can be recorded as a free section.
+- **Scene graph:** The scenes of a plot or a session are visible graphically (nodes and arrows). While running, the graph marks the current scene, the path played so far and open paths.
 
-## Ziel
+## Goal
 
-## Ideen
+## Ideas
 
-- Hybrid statt Entweder-oder: Web-App als gemeinsame Basis (Referenzen, Welt, Session-Logs). Darin ein DM-Bereich für die Vorbereitung mit KI-Unterstützung im Stil von Magpie. Spieler sehen nur, was der DM freigibt.
-- Datenmodell: Welt → Kampagnen → Gruppe, Sessions, Encounter, NSCs. Die Kampagne ist der Arbeitskontext: Sessions, Encounter, Plot und Gruppe gehören zu ihr, die Welt wird geteilt.
-- Zwei Arten von Welten: eigene Welt (mit Wiki, z. B. Elarion) und offizielles Setting (z. B. Faerûn, Eberron) als blosser Rahmen ohne eigene Beschreibung, höchstens mit Notizen und Quellenangabe.
-- Kampagnentypen: Kampagne (mehrere Arcs) und One-Shot.
-- Anlegen als geführter Ablauf in Schritten (bestätigt): Welt wählen oder neu anlegen → Grunddaten (Name, Pitch, Regelsystem, Startstufe) → Gruppe einladen → Rhythmus (Serientermin). Danach Kampagnen-Übersicht mit «Nächste Schritte» als Onboarding. Alternativ mit dem KI-Assistenten im Gespräch anlegen.
-  - Eine neue Welt im Kampagnen-Ablauf wird mit genau demselben Formular angelegt wie über «Neue Welt» (ein Baustein, zwei Einstiege).
-  - Keine Vorschaukarte neben dem Formular; das Ergebnis sieht man danach auf der Übersicht.
-  - Session-Lebenslauf: **Entwurf** (ohne Termin, Inhalt wird schon geplant) → **Terminumfrage** → **Geplant** (Termin fix) → **Gespielt**. Jeder Status hat Farbe und Erklärung (Legende, Tooltip), damit die farbigen Punkte lernbar sind.
-  - Terminumfrage: Anzahl der Vorschläge frei (Default 3), vorbefüllt aus dem Serientermin, einzelne Daten änderbar, eigene ergänzen.
-  - Rhythmus als Liste von Terminen: jeder Termin hat Wochentag und Uhrzeit, im Monatsrhythmus zusätzlich die Wochen (1.–4., letzte). So geht «jeden Dienstag 19:00 und Samstag 14:00» genauso wie «in der 1. Woche Freitag 19:00 und Samstag 14:00». Daneben «nach Absprache».
-- Kampagnen-Umschalter in der Seitenleiste, gruppiert nach Welt.
-- Zwei Oberflächen mit klaren Rollen (löst den Hybrid-Gedanken oben ab):
-  - **Agenten-App** = das Werkzeug des DM. Voller Zugriff (lesen, bearbeiten, anlegen), Agent auf dem Niveau von Claude Code, lokal wie Magpie. Modi als Tabs: Dashboard (alle Kampagnen, nächste Sessions, offene Vorbereitung), Planung (Board pro Session/Arc mit Aufgaben, Agenten arbeiten parallel), Worldwriting (ein Artikel/NSC/Dokument im Fokus, Agent daneben), Session durchführen (Szenen, Initiative, Nachschlagen, Live-Notizen, die zum Session-Log werden).
-  - **WebApp** = das Fenster für die Gruppe. Termine und Umfragen, Kompendium, freigegebene Welt-Artikel, Session-Logs, Charakterbögen. Eingeschränkter Assistent (z. B. Gemini): beantwortet Regel- und Weltfragen aus freigegebenen Inhalten, bearbeitet nichts und sieht keine DM-Geheimnisse.
-- Manuell zuerst, Agent als Beschleuniger: Jede Entität (Welt, Kampagne, Arc/Phase, Session, NSC, Ort, Quest, Encounter, Welt-Artikel, Charakter) lässt sich ohne Agent anlegen, lesen, bearbeiten und löschen. Der Agent nutzt dieselben Operationen (über den MCP-Server) und kann nichts, was die Oberfläche nicht auch kann. So bleibt das Tool ohne Agent voll nutzbar, und was der Agent anlegt, lässt sich von Hand nachbearbeiten.
-  - Bearbeiten direkt in der Ansicht (inline), Löschen mit Rückgängig statt Bestätigungsdialog.
-  - Gilt für beide Oberflächen im Rahmen ihrer Rechte: in der Agenten-App alles; in der WebApp das, was Spieler dürfen (eigener Charakter, Abstimmungen, eigene Notizen).
-- Agenten wie in Magpie: ein Adapter pro Agenten-CLI (Claude Code, OpenAI Codex, Gemini CLI), lokal installiert und mit dem eigenen Login bzw. Abo des Nutzers. Jeder Adapter weiss, wie man startet, fortsetzt und den MCP-Server des DM Tools mitgibt. Magpie lässt die Sessions als echte Terminal-Sessions in tmux laufen (überleben einen Neustart, auch von aussen fortsetzbar) und nutzt headless `claude -p` nur für kleine Hintergrund-Jobs. Das passt auch hier: Arbeitssessions im Terminal, kleine Jobs (Log-Entwurf, Zusammenfassung, Stilprüfung) headless.
-- Rollen hängen an der Kampagne bzw. Welt, nicht am Konto. Ein Konto, mehrere Rollen:
-  - Kampagne: Spielleiter (evtl. mehrere, Co-DM) oder Spieler. Wer in Kampagne A leitet, kann in Kampagne B mitspielen und sieht dort nur, was Spieler sehen.
-  - Welt: Owner und Contributors. Contributors schreiben am Wiki mit; die Geheimnisse einer Kampagne bleiben bei deren Spielleitung.
-  - Die Oberfläche richtet sich nach der Rolle im aktuellen Kontext: als Spieler die WebApp, als Spielleiter oder Contributor zusätzlich die Agenten-App.
-- Session-Logs mit mehreren Autoren: Der Spielleiter schreibt seinen Log (was tatsächlich passiert ist, inkl. Geheimnissen), Spieler schreiben eigene Einträge (Tagebuch aus Sicht des Charakters, Zusammenfassung, Notizen). Jeder bearbeitet und löscht nur seine eigenen Einträge.
-- Den Spielmodus des DM gibt es damit nur in der Agenten-App. Im Spiel nutzen die Spieler die WebApp höchstens für ihren eigenen Charakter (Bogen, Zauberkarten, eigene TP). Siehe weiter unten: evtl. wandert auch das in die Agenten-App.
-- Agenten-App-Bereiche: Dashboard · Kampagnen · Worldbuilding · **Kompendium**. Das Kompendium gehört gleichrangig dazu, beim Vorbereiten und am Tisch braucht man es ständig.
-- Verknüpfen statt Freitext, wo es eine Quelle gibt: Felder wie Ort, Beute oder Wertekasten eines NSC bieten Vorschläge aus Kampagnendokumenten, Welt und Kompendium an; freier Text bleibt möglich. Gewählte Einträge werden verlinkt.
-- Mitgliederverwaltung in der App, pro Kontext:
-  - Kampagne: Spielleitung (auch mehrere, Co-SL) und Spieler; einladen (Name oder E-Mail), Rolle ändern, entfernen, Einladung offen/angenommen. Pro Spieler sieht man seine Charaktere in dieser Kampagne.
-  - Welt: Owner, Contributors (schreiben mit), evtl. Leser; einladen, entfernen, Owner übertragen.
-  - Erreichbar als eigener Modus in der Kontextleiste (Kampagne: Planen · Leiten · Mitglieder; Welt: Wiki · Mitglieder).
-- Charaktere als eigenes Konzept, unabhängig von der Kampagne angelegt und ihr zugewiesen:
-  - Ein Charakter gehört einem Spieler (oder der Spielleitung, z. B. vorgefertigte Charaktere für One-Shots) und ist einer Kampagne zugewiesen. Ein Spieler kann mehrere Charaktere haben, pro Kampagne meist einen aktiven; Status aktiv, tot, im Ruhestand, Entwurf. Tote Charaktere bleiben mit Geschichte erhalten.
-  - Die Spielleitung kann Charaktere für Spieler erstellen und zuweisen; der Spieler sieht und bearbeitet sie dann selbst.
-  - Wichtige NSCs können einen vollen Charakterbogen statt eines Monster-Wertekastens haben (z. B. ein Rivale, der mit der Gruppe levelt).
-  - Erstellungs-Workflow nach Spielerhandbuch 2024, geführt in Schritten: Klasse → Herkunft (Hintergrund mit Attributserhöhung und Herkunftstalent, Spezies) → Attributswerte (Standardreihe, Punktekauf oder Würfeln) → Fertigkeiten → Ausrüstung (A/B oder Gold) → Zauber → Details (Name, Gesinnung, Aussehen, Hintergrundgeschichte) → Übersicht. Jeder Schritt erklärt die Optionen mit Texten aus dem Buch (Lizenz beachten) und rechnet live mit (TP, RK, Rettungswürfe, Fertigkeiten, Zauber-SG).
-  - Charakterbogen als Editor: alle Werte berechnet, manuell überschreibbar; Stufenaufstieg geführt (TP, neue Klassenmerkmale, Unterklasse ab Stufe 3, Attributserhöhung/Talent, neue Zauber); Spielwerte im Spiel (aktuelle TP, temporäre TP, Trefferwürfel, Zauberplätze, Zustände).
-  - Der Agent kann den Workflow auch im Gespräch führen.
-- Zwei MCP-Server mit klarer Trennung:
-  - **Daten-MCP** (gibt es im Prototyp als `dmtool`): lesen und CRUD auf Welten, Kampagnen, NSCs, Sessions usw. Funktioniert auch ohne laufende App, z. B. aus dem Terminal.
-  - **App-MCP** (neu): steuert die laufende App. Der Agent sieht, was offen ist (wie Magpies `current_view`), und kann zeigen statt nur beschreiben: zu einer Seite navigieren, einen Eintrag im Seitenpanel öffnen, ein Element hervorheben, Kampagne oder Welt wechseln, einen Editor mit Entwurf öffnen (Speichern bleibt beim Menschen), eine Meldung zeigen.
-  - Am Spieltisch besonders nützlich: «zeig mir den Wertekasten von Einauge», «nächster in der Initiative», «öffne die Szene im Anker», ohne dass der DM klickt.
-  - Grenze: Der App-MCP bedient nur die Oberfläche. Ändern von Daten läuft über den Daten-MCP, damit Rechte und Rückgängig an einer Stelle bleiben. Alles, was der Agent in der App tut, ist sichtbar (z. B. kurz hervorgehoben) und bricht ab, sobald der Mensch selbst klickt oder tippt.
-  - Technisch: Die App meldet ihren Zustand und empfängt Befehle über eine lokale Verbindung (WebSocket bzw. IPC in der Desktop-App); der App-MCP ist ein dünner Adapter darauf.
-- Folge für die Architektur: Wenn die Agenten-App «alles lesen und bearbeiten» soll und Claude Code der Agent ist, liegt nahe, dass Dateien (Markdown + Frontmatter, wie heute in `elarion`) die Quelle der Wahrheit sind. Die WebApp zeigt dann den freigegebenen Stand. Das ist dasselbe Muster wie bei `elarion`: Repo als Werkstatt, Astro-Site als veröffentlichte Ansicht.
-- Weltwechsel einer Session, möglichst schlank modelliert: Die Kampagne hat eine Heimatwelt. Eine Session (oder später ein Arc bzw. eine Phase) kann eine abweichende Welt angeben, z. B. «Session 14 spielt in Faerûn». Wirkung: Verlinkung und Suche greifen dann zuerst auf die Inhalte dieser Welt, der Assistent bekommt sie als Kontext, und auf der Welt-Seite von Faerûn taucht die Elarion-Kampagne als Gast auf. Mehr braucht es vorerst nicht, keine Mehrwelten-Kampagne als eigener Typ.
-- Agenten-App auch für Spieler (löst die Frage, was Spieler während der Session brauchen): Spieler nutzen dieselbe App mit eingeschränkten Rechten. Darin Charaktererschaffung (auf Wunsch vom Agenten geführt), Charakterbogen, Zauberkarten, eigene Notizen und Logs, während der Session der eigene Charakter. Die WebApp bleibt dann schlank: Termine, Kompendium, freigegebene Welt, Logs lesen. Die Rollen-Logik von oben gilt unverändert, nur die Oberfläche wird geteilt: Spielleitung sieht Planung, Worldwriting und Session leiten, Spieler sehen Charakter und Session mitspielen.
-- Profil und Einstellungen nach Standard: Avatar mit Profilmenü (Name, Profil & Einstellungen, Darstellung, Abmelden), in der WebApp unten in der Seitenleiste, in der Agenten-App oben rechts. Ein Settings-Screen mit Abschnitten: Profil, Darstellung (Theme, Sprache), Agent, Benachrichtigungen, Konto.
-  - Agent in den Settings statt im Chat: welcher Agent (Claude Code, Codex, Gemini, mit Erkennung, ob die CLI installiert ist), Modell, Verbindung testen. Das ist eine Einstellung pro Rechner, weil die CLI lokal installiert ist. Der Chat zeigt nur noch, welcher Agent aktiv ist, mit Link zu den Settings.
-- Befehlsleiste ⌘P wie in VS Code und Magpie (Vorlage: Magpie `docs/03-screens.md`, «Command bar ⌘P»): eine Leiste über die ganze App, ⌘P öffnet sie überall, ⌘⇧P mit `>` direkt für Befehle.
-  - Unscharfe Suche (Buchstaben in Reihenfolge), Treffer gruppiert (Sessions, NSCs & Orte, Welt, Kompendium, Kampagnen, Befehle) und nach dem besten Treffer sortiert, höchstens 5 pro Gruppe.
-  - Präfixe: `>` Befehle, `#` Kompendium, `@` Welt und Kampagneninhalte, `!` Sessions. Leer: nächste Session und zuletzt Gewähltes.
-  - Befehle: Gehe zu (Modi, Settings), Kampagne wechseln, Neu (NSC, Dokument, Artikel, Session, Encounter, Kampagne, Welt), Theme und Sprache, Agent fragen. Befehle mit Text («Neuer NSC…», «Agent fragen…») schalten die Leiste in einen Eingabemodus.
-- Navigation der Agenten-App nach Kontext statt nach Tätigkeit: oben drei Bereiche, **Dashboard** (alles über Kampagnen und Welten hinweg), **Kampagnen** und **Worldbuilding**. Wer in einer Kampagne ist, sieht darunter eine abgesetzte Kontextleiste: welche Kampagne (Auswahl als Unterebene), und darin die Modi **Planen** und **Leiten**. Im Worldbuilding entsprechend: welche Welt, darin das Wiki. One-Shots sind Kampagnen.
-- Mehrere Regelsysteme: Das System ist eine Eigenschaft der Kampagne (eine Kampagne spielt nach einem System). Eine eigene Welt ist systemneutral und bekommt kein System; dieselbe Welt kann Kampagnen in verschiedenen Systemen tragen. Offizielle Settings gehören zu einem System (Faerûn zu D&D, die Sechste Welt zu Shadowrun); beim Anlegen filtert die Systemwahl die Liste der Settings. Kompendium, Wertekästen, Encounter-Schwierigkeit und Charakterbogen hängen am System. Start: nur D&D 5.5e (2024) aktiv, Daggerheart und Shadowrun als «geplant» sichtbar. Die Liste der Settings pro System ist pflegbar, dazu freie Eingabe für Settings, die (noch) fehlen.
-- Welten und Kampagnen haben ein Erscheinungsbild: Farbe und optionales Titelbild, beides jederzeit änderbar. Das Titelbild ersetzt den Farbverlauf im Banner und auf Karten, die Farbe bleibt für kleine Marker (Punkte, Avatare).
-- Konto: Anmelden und Abmelden über Keycloak, kein Kontowechsel in der App.
+- Hybrid instead of either-or: web app as a shared base (references, world, session logs). Within it a DM area for preparation with AI support in the style of Magpie. Players only see what the DM releases.
+- Data model: world → campaigns → group, sessions, encounters, NPCs. The campaign is the working context: sessions, encounters, plot and group belong to it, the world is shared.
+- Two kinds of worlds: own world (with wiki, e.g. Elarion) and official setting (e.g. Faerûn, Eberron) as a mere frame without its own description, at most with notes and a source reference.
+- Campaign types: campaign (several arcs) and one-shot.
+- Creation as a guided flow in steps (confirmed): choose a world or create a new one → basic data (name, pitch, rule system, starting level) → invite group → rhythm (recurring date). Afterwards a campaign overview with "Next steps" as onboarding. Alternatively create it in conversation with the AI assistant.
+  - A new world in the campaign flow is created with exactly the same form as via "New world" ("Neue Welt") (one building block, two entry points).
+  - No preview card next to the form; you see the result afterwards on the overview.
+  - Session lifecycle: **Draft** (without a date, content is already being planned) → **Date poll** → **Scheduled** (date fixed) → **Played**. Each status has a colour and an explanation (legend, tooltip), so that the coloured dots can be learned.
+  - Date poll: number of proposals free (default 3), prefilled from the recurring date, individual dates changeable, add your own.
+  - Rhythm as a list of dates: each date has a weekday and time, in a monthly rhythm additionally the weeks (1st–4th, last). This way "every Tuesday 19:00 and Saturday 14:00" works just as well as "in the 1st week Friday 19:00 and Saturday 14:00". Alongside that, "by arrangement".
+- Campaign switcher in the sidebar, grouped by world.
+- Two interfaces with clear roles (replaces the hybrid idea above):
+  - **Agent app** = the DM's tool. Full access (read, edit, create), agent at the level of Claude Code, local like Magpie. Modes as tabs: Dashboard (all campaigns, next sessions, open preparation), Planning (board per session/arc with tasks, agents work in parallel), Worldwriting (one article/NPC/document in focus, agent alongside), Run session (scenes, initiative, look-up, live notes that become the session log).
+  - **WebApp** = the window for the group. Dates and polls, compendium, released world articles, session logs, character sheets. Restricted assistant (e.g. Gemini): answers rules and world questions from released content, edits nothing and sees no DM secrets.
+- Manual first, agent as accelerator: every entity (world, campaign, arc/phase, session, NPC, location, quest, encounter, world article, character) can be created, read, edited and deleted without an agent. The agent uses the same operations (via the MCP server) and can do nothing the interface cannot also do. This way the tool stays fully usable without an agent, and whatever the agent creates can be reworked by hand.
+  - Editing directly in the view (inline), deleting with undo instead of a confirmation dialog.
+  - Applies to both interfaces within their permissions: in the agent app everything; in the WebApp what players are allowed to do (own character, votes, own notes).
+- Agents like in Magpie: one adapter per agent CLI (Claude Code, OpenAI Codex, Gemini CLI), installed locally and with the user's own login or subscription. Each adapter knows how to start, resume and pass along the DM Tool's MCP server. Magpie runs the sessions as real terminal sessions in tmux (they survive a restart and can also be resumed from outside) and uses headless `claude -p` only for small background jobs. That fits here too: working sessions in the terminal, small jobs (log draft, summary, style check) headless.
+- Roles are tied to the campaign or world, not to the account. One account, several roles:
+  - Campaign: game master (possibly several, co-DM) or player. Whoever runs campaign A can play in campaign B and there sees only what players see.
+  - World: owner and contributors. Contributors co-write the wiki; the secrets of a campaign stay with its game master.
+  - The interface depends on the role in the current context: as a player the WebApp, as a game master or contributor additionally the agent app.
+- Session logs with several authors: the game master writes their log (what actually happened, incl. secrets), players write their own entries (diary from the character's point of view, summary, notes). Each person edits and deletes only their own entries.
+- The DM's play mode thus exists only in the agent app. During play, players use the WebApp at most for their own character (sheet, spell cards, own HP). See further below: possibly that moves to the agent app too.
+- Agent app areas: Dashboard · Campaigns · Worldbuilding · **Compendium**. The compendium belongs there on an equal footing; you need it constantly when preparing and at the table.
+- Linking instead of free text where there is a source: fields such as an NPC's location, loot or stat block offer suggestions from campaign documents, world and compendium; free text remains possible. Selected entries are linked.
+- Member management in the app, per context:
+  - Campaign: game master (also several, co-GM) and players; invite (name or email), change role, remove, invitation open/accepted. For each player you see their characters in this campaign.
+  - World: owner, contributors (co-write), possibly readers; invite, remove, transfer owner.
+  - Reachable as a separate mode in the context bar (campaign: Plan · Run · Members; world: Wiki · Members).
+- Characters as a concept of their own, created independently of the campaign and assigned to it:
+  - A character belongs to a player (or the game master, e.g. pre-made characters for one-shots) and is assigned to a campaign. A player can have several characters, usually one active per campaign; status active, dead, retired, draft. Dead characters are kept with their history.
+  - The game master can create characters for players and assign them; the player then sees and edits them themselves.
+  - Important NPCs can have a full character sheet instead of a monster stat block (e.g. a rival who levels up with the group).
+  - Creation workflow following the Player's Handbook 2024, guided in steps: class → origin (background with ability score increase and origin feat, species) → ability scores (standard array, point buy or rolling) → skills → equipment (A/B or gold) → spells → details (name, alignment, appearance, backstory) → overview. Each step explains the options with texts from the book (observe the licence) and calculates live (HP, AC, saving throws, skills, spell save DC).
+  - Character sheet as an editor: all values calculated, manually overridable; guided level-up (HP, new class features, subclass from level 3, ability score increase/feat, new spells); play values during play (current HP, temporary HP, hit dice, spell slots, conditions).
+  - The agent can also lead the workflow in conversation.
+- Two MCP servers with a clear separation:
+  - **Data MCP** (exists in the prototype as `dmtool`): read and CRUD on worlds, campaigns, NPCs, sessions etc. Also works without a running app, e.g. from the terminal.
+  - **App MCP** (new): controls the running app. The agent sees what is open (like Magpie's `current_view`) and can show instead of only describe: navigate to a page, open an entry in the side panel, highlight an element, switch campaign or world, open an editor with a draft (saving stays with the human), show a message.
+  - Especially useful at the gaming table: "show me One-Eye's stat block", "next in initiative", "open the scene in the anchor", without the DM clicking.
+  - Boundary: the App MCP only operates the interface. Changing data goes via the Data MCP, so that permissions and undo stay in one place. Everything the agent does in the app is visible (e.g. briefly highlighted) and stops as soon as the human clicks or types themselves.
+  - Technically: the app reports its state and receives commands via a local connection (WebSocket or IPC in the desktop app); the App MCP is a thin adapter on top of it.
+- Consequence for the architecture: if the agent app is to "read and edit everything" and Claude Code is the agent, it seems natural that files (Markdown + frontmatter, as in `elarion` today) are the source of truth. The WebApp then shows the released state. This is the same pattern as with `elarion`: repo as the workshop, Astro site as the published view.
+- World change of a session, modelled as leanly as possible: the campaign has a home world. A session (or later an arc or a phase) can specify a different world, e.g. "Session 14 takes place in Faerûn". Effect: linking and search then look first at the content of that world, the assistant gets it as context, and on the world page of Faerûn the Elarion campaign appears as a guest. Nothing more is needed for now, no multi-world campaign as a type of its own.
+- Agent app also for players (answers the question of what players need during the session): players use the same app with restricted permissions. In it: character creation (led by the agent if desired), character sheet, spell cards, own notes and logs, during the session their own character. The WebApp then stays lean: dates, compendium, released world, reading logs. The role logic from above applies unchanged, only the interface is shared: the game master sees Planning, Worldwriting and Run session, players see Character and Play session.
+- Profile and settings following the standard: avatar with profile menu (name, profile & settings, appearance, log out), in the WebApp at the bottom of the sidebar, in the agent app at the top right. A settings screen with sections: profile, appearance (theme, language), agent, notifications, account.
+  - Agent in the settings instead of in the chat: which agent (Claude Code, Codex, Gemini, with detection of whether the CLI is installed), model, test connection. This is a per-machine setting, because the CLI is installed locally. The chat only shows which agent is active, with a link to the settings.
+- Command bar ⌘P like in VS Code and Magpie (template: Magpie `docs/03-screens.md`, "Command bar ⌘P"): one bar across the whole app, ⌘P opens it everywhere, ⌘⇧P with `>` directly for commands.
+  - Fuzzy search (letters in order), results grouped (sessions, NPCs & locations, world, compendium, campaigns, commands) and sorted by best match, at most 5 per group.
+  - Prefixes: `>` commands, `#` compendium, `@` world and campaign content, `!` sessions. Empty: next session and recently chosen.
+  - Commands: Go to (modes, settings), Switch campaign, New (NPC, document, article, session, encounter, campaign, world), theme and language, Ask agent. Commands with text ("New NPC…" ("Neuer NSC…"), "Ask agent…" ("Agent fragen…")) switch the bar into an input mode.
+- Navigation of the agent app by context instead of by activity: at the top three areas, **Dashboard** (everything across campaigns and worlds), **Campaigns** and **Worldbuilding**. Whoever is in a campaign sees a context bar set apart below it: which campaign (selection as a sub-level), and within it the modes **Plan** and **Run**. In worldbuilding correspondingly: which world, and within it the wiki. One-shots are campaigns.
+- Several rule systems: the system is a property of the campaign (a campaign plays by one system). An own world is system-neutral and gets no system; the same world can carry campaigns in different systems. Official settings belong to a system (Faerûn to D&D, the Sixth World to Shadowrun); when creating, the system choice filters the list of settings. Compendium, stat blocks, encounter difficulty and character sheet depend on the system. Start: only D&D 5.5e (2024) active, Daggerheart and Shadowrun visible as "planned". The list of settings per system is maintainable, plus free input for settings that are (still) missing.
+- Worlds and campaigns have an appearance: colour and an optional cover image, both changeable at any time. The cover image replaces the colour gradient in the banner and on cards; the colour remains for small markers (dots, avatars).
+- Account: log in and log out via Keycloak, no account switching in the app.
 
-- NSCs sind Artikel wie alle anderen: Name, Rolle, Fraktion und Ort oben, dann ein Haupttext in Markdown, dann die NSC-Felder (Aussehen, Hintergrund, Motivation, Beziehungen, Geheimnis, Gerüchte) als kleine Markdown-Felder. Beute ist eine Liste: Gegenstände aus dem Kompendium (mit Kurzversion beim Überfahren) oder freie Einträge wie «30 GM».
-- Dokumenttypen vereinfachen: **Plot** ersetzt «Teil» und «Quest». Ein Plot ist ein Handlungsstrang oder Auftrag und besteht aus Szenen; eine Szene kann einem Plot zugeordnet sein, der Plot listet seine Szenen. Daneben bleiben Szene, Ort und Notiz.
-- Charaktere gehören zu einer Kampagne, weil die Kampagne das Regelsystem festlegt. Weiterspielen in einer neuen Kampagne: «In andere Kampagne übernehmen» kopiert den Charakter in eine Kampagne mit demselben System; die Kopie merkt sich ihre Herkunft, das Original kann in den Ruhestand. Die Spielleitung der neuen Kampagne kann in der Mitgliederverwaltung pro Spieler einen Charakter aus einer früheren Kampagne übernehmen.
-- NSC-Charakterbögen hängen am NSC (im NSC-Editor «Charakterbogen anlegen»), nicht an der Mitgliederverwaltung.
-- Charakterbogen nach dem Vorbild von D&D Beyond, in unserem Design: Kopf mit XP-Balken, Kurze und Lange Rast, Heroische Inspiration; TP mit Heilen/Schaden und temporären TP; passive Wahrnehmung, Nachforschungen, Motiv erkennen und Sinne; Übung und Training; Verteidigung und Zustände; Reiter Aktionen (Angriffe aus dem Inventar mit Treffer und Schaden), Zauber (Plätze abhaken), Inventar (strukturierte Gegenstände, ausgerüstet ja/nein, RK aus Rüstung und Schild), Merkmale, Hintergrund, Notizen.
-- Encounter nach DMG 2024: Pro Encounter wählt man die Teilnehmer (Standard: alle aktiven Charaktere der Gruppe, verbündete NSC-Charaktere optional). Das Budget ist die Summe der XP pro Charakter nach Stufe für Niedrig, Mittel und Hoch; die XP der Gegner werden ohne Multiplikator addiert.
-- Eigene Werteblöcke als Eintrag der Kampagne (wie NSCs): alle Felder eines Monster-Wertekastens, HG mit XP automatisch, Abschnitte (Merkmale, Aktionen, Bonusaktionen, Reaktionen, Legendäre Aktionen) in Markdown, Start auch als Kopie eines Kompendium-Monsters. Verwendbar im Encounter und als Wertekasten eines NSC.
-- Spielrhythmus in der Sessionplanung sichtbar: Der Rhythmus steht über der Session-Liste (änderbar), darunter die nächsten freien Termine daraus; ein Klick legt eine Session an diesem Termin an. «Neue Session» nimmt den nächsten freien Termin. Die Terminumfrage schlägt die freien Termine vor.
-- Terminumfrage als eigener Ablauf: Status «Terminumfrage» öffnet die Einrichtung der Vorschläge; während sie läuft, sieht die Spielleitung pro Vorschlag die Stimmen, kann Vorschläge ergänzen oder entfernen und einen Termin festlegen.
+- NPCs are articles like all others: name, role, faction and location at the top, then a main text in Markdown, then the NPC fields (appearance, background, motivation, relationships, secret, rumours) as small Markdown fields. Loot is a list: items from the compendium (with short version on hover) or free entries like "30 GP".
+- Simplify document types: **Plot** replaces "Part" and "Quest". A plot is a storyline or assignment and consists of scenes; a scene can be assigned to a plot, the plot lists its scenes. Alongside that, scene, location and note remain.
+- Characters belong to a campaign, because the campaign defines the rule system. Continuing to play in a new campaign: "Transfer to another campaign" copies the character into a campaign with the same system; the copy remembers its origin, the original can retire. The game master of the new campaign can take over a character from an earlier campaign per player in member management.
+- NPC character sheets are attached to the NPC (in the NPC editor "Create character sheet" ("Charakterbogen anlegen")), not to member management.
+- Character sheet modelled on D&D Beyond, in our design: header with XP bar, short and long rest, heroic inspiration; HP with heal/damage and temporary HP; passive perception, investigation, insight and senses; proficiencies and training; defences and conditions; tabs actions (attacks from the inventory with hit and damage), spells (tick off slots), inventory (structured items, equipped yes/no, AC from armour and shield), features, background, notes.
+- Encounters following the DMG 2024: per encounter you choose the participants (default: all active characters of the group, allied NPC characters optional). The budget is the sum of the XP per character by level for Low, Moderate and High; the enemies' XP are added without a multiplier.
+- Custom stat blocks as an entry of the campaign (like NPCs): all fields of a monster stat block, CR with XP automatically, sections (traits, actions, bonus actions, reactions, legendary actions) in Markdown, can also start as a copy of a compendium monster. Usable in the encounter and as an NPC's stat block.
+- Play rhythm visible in session planning: the rhythm is shown above the session list (changeable), below it the next free dates derived from it; a click creates a session on that date. "New session" ("Neue Session") takes the next free date. The date poll proposes the free dates.
+- Date poll as a flow of its own: the status "Date poll" ("Terminumfrage") opens the setup of the proposals; while it is running, the game master sees the votes per proposal, can add or remove proposals and fix a date.
 
-- Einheitlicher Dokument-Editor, zweispaltig: links Titel und ein grosses Markdown-Feld für den Inhalt, rechts eine Metadaten-Spalte je nach Typ (NSC: Rolle, Fraktion, Ort, Wertekasten, Charakterbogen, Beute, dann die Detailfelder; Dokument: Typ, zugehöriger Plot; Welt-Artikel: Kurzbeschreibung, Kategorie, Status). Auf schmalen Bildschirmen rutscht die Metadaten-Spalte unter den Inhalt.
+- Unified document editor, two columns: on the left the title and a large Markdown field for the content, on the right a metadata column depending on the type (NPC: role, faction, location, stat block, character sheet, loot, then the detail fields; document: type, associated plot; world article: short description, category, status). On narrow screens the metadata column slides below the content.
 
-- Charaktere global pro Benutzer: Der Bereich «Meine Charaktere» zeigt die eigenen Charaktere über alle Systeme; beim Erstellen wählt man zuerst das System. Zugewiesen wird in der Kampagne (Kontextmodus «Charaktere»): Spieler weisen eigene Charaktere mit passendem System zu, die Spielleitung erstellt Charaktere für Spieler direkt in der Kampagne. Ein Charakter spielt jeweils in einer Kampagne, frühere Kampagnen bleiben als Verlauf.
-- Kompendium pro Kampagne, weil es am Regelsystem hängt: als Kontextmodus der Kampagne statt als globaler Bereich.
-- Status-Punkte (Sessions, Encounter, Artikel) erklären sich per Tooltip statt mit einer Legende.
-- Beute mit Würfelwerten: «2W6 GM» wird als Würfel erkannt (auch englisch 2d6), mit Durchschnitt und Knopf zum Würfeln.
-- Artikel als eigener Dokumenttyp, in der Welt und in der Kampagne, mit den Kategorien des Elarion-Wikis (Allgemein, Geografie, Siedlung, Bauwerk, Reich, Person, Organisation, Volk, Kultur, Religion, Gottheit, Mythos, Brauch, Sprache, Titel, Beruf, Militär, Konflikt, Gegenstand, Material, Fahrzeug, Technik, Zauber, Naturgesetz, Dokument, Text, Plot, Bericht).
-- Fraktion und Ort eines NSC verweisen auf Artikel (Kampagne oder Welt), nicht auf freien Text. Fehlt der Artikel, legt man ihn direkt aus dem Feld an. Die Verweise sind die Grundlage für die grafische Ansicht mit Drilldown.
-- Initiative nach PHB 2024: Gleiche Monster teilen sich einen Wurf und handeln zusammen, benannte NSCs würfeln einzeln.
-- Hintergrund mit dezentem, statischem Lichtverlauf (wie Magpie), in Dark und Light Mode.
-- Spieler in der Agenten-App: Eine Kampagne, in der man mitspielt, öffnet sich im Studio mit den Modi Sessions, Charaktere, Kompendium (statt Planen, Leiten, Mitglieder). Der Assistent arbeitet dort mit Spieler-Rechten: Er sieht Gruppe, Sessions, Logs (Logs der Spielleitung erst nach der Session), freigegebene NSCs ohne Geheimnisse, Welt und Kompendium, aber keine Kampagnendokumente, Encounter, Pläne oder Vorbereitungsaufgaben. Er kann Logs unter dem eigenen Namen schreiben und bei Terminumfragen abstimmen.
-- Die Rechte gelten im MCP-Server selbst, nicht nur in der Oberfläche: Jedes Werkzeug prüft die Rolle des Benutzers in der Kampagne, wie die HTTP-API. Fremde Kampagnen sind gesperrt.
-- Der Agent eines Spielers hat keinen Dateizugriff (die Dateien im Workspace enthalten alle Geheimnisse) und läuft in einem eigenen, leeren Ordner.
+- Characters global per user: the area "My characters" ("Meine Charaktere") shows your own characters across all systems; when creating, you first choose the system. Assignment happens in the campaign (context mode "Characters"): players assign their own characters with a matching system, the game master creates characters for players directly in the campaign. A character plays in one campaign at a time; earlier campaigns remain as history.
+- Compendium per campaign, because it depends on the rule system: as a context mode of the campaign instead of a global area.
+- Status dots (sessions, encounters, articles) explain themselves via tooltip instead of a legend.
+- Loot with dice values: "2W6 GM" is recognised as dice (also English 2d6), with average and a button to roll.
+- Article as a document type of its own, in the world and in the campaign, with the categories of the Elarion wiki (General, Geography, Settlement, Building, Realm, Person, Organisation, People, Culture, Religion, Deity, Myth, Custom, Language, Title, Profession, Military, Conflict, Item, Material, Vehicle, Technology, Spell, Law of nature, Document, Text, Plot, Report).
+- An NPC's faction and location refer to articles (campaign or world), not to free text. If the article is missing, you create it directly from the field. The references are the basis for the graphical view with drill-down.
+- Initiative following PHB 2024: identical monsters share one roll and act together, named NPCs roll individually.
+- Background with a subtle, static light gradient (like Magpie), in dark and light mode.
+- Players in the agent app: a campaign in which you play opens in the Studio with the modes Sessions, Characters, Compendium (instead of Plan, Run, Members). The assistant works there with player permissions: it sees the group, sessions, logs (the game master's logs only after the session), released NPCs without secrets, world and compendium, but no campaign documents, encounters, plans or preparation tasks. It can write logs under the player's own name and vote in date polls.
+- The permissions apply in the MCP server itself, not only in the interface: every tool checks the user's role in the campaign, like the HTTP API. Other people's campaigns are locked.
+- A player's agent has no file access (the files in the workspace contain all secrets) and runs in its own, empty folder.
 
-- **Session als Ablauf:** Der Session-Plan ist ein Ausschnitt aus dem Szenen-Graphen der Plots: Startszene plus die Szenen, die realistisch drankommen. Leiten zeigt immer eine Szene (Vorlesetext, Ablauf, anwesende NSCs, aufdeckbare Hinweise, Encounter) und darunter die Übergänge. Der gespielte Weg wird als Pfad gespeichert, auch wenn er springt oder zurückgeht. Improvisierte Teile sind Notizen auf dem Pfad. Nicht gespielte Szenen bleiben im Plot. Aus dem Pfad entsteht ein Entwurf für den DM-Log.
+- **Session as a flow:** The session plan is a section of the plots' scene graph: start scene plus the scenes that are realistically going to come up. Run always shows one scene (read-aloud text, sequence, NPCs present, clues that can be revealed, encounters) and below it the transitions. The path played is saved as a path, even if it jumps or goes back. Improvised parts are notes on the path. Scenes not played stay in the plot. A draft for the DM log is created from the path.
 
-## Entscheidungen
+## Decisions
 
-- Regelsysteme (2026-11-25, Prototyp): Das System hängt an der Kampagne (`ruleset`) und am Charakter (`system`). Kompendium-Einträge und Werteblöcke tragen ein `system` (D&D-Einträge ohne Feld gelten als D&D 2024). Im Client sehen Suche, Befehlsleiste und alle Auswahlen nur das Kompendium des Systems der aktiven Kampagne; Verweise lösen trotzdem über alles auf. Systemabhängige Seiten (Charakter-Erstellung und -Bogen, Werteblock-Editor, Schwierigkeit, Rundentracker) wählen ihre Variante nach dem System; die Mausritter-Teile liegen in `web/systems/mausritter` und `server/mausritter.ts`. Systemeigene Charakterdaten liegen in einem eigenen Objekt (`ch.mr`).
-- Mausritter hat keine Schwierigkeitsberechnung im Regelbuch. Das Tool nutzt eine Faustregel (Runden, die die Gruppe braucht, gegen Runden, die die Gegner brauchen) und sagt das in der Oberfläche. Dazu Reaktionswurf und Moral, die im Regelbuch die Begegnung entscheiden.
+- Rule systems (2026-11-25, prototype): the system is attached to the campaign (`ruleset`) and to the character (`system`). Compendium entries and stat blocks carry a `system` (D&D entries without the field count as D&D 2024). In the client, search, command bar and all selections only see the compendium of the active campaign's system; references still resolve across everything. System-dependent pages (character creation and sheet, stat block editor, difficulty, round tracker) choose their variant by the system; the Mausritter parts live in `web/systems/mausritter` and `server/mausritter.ts`. System-specific character data lives in an object of its own (`ch.mr`).
+- Mausritter has no difficulty calculation in the rulebook. The tool uses a rule of thumb (rounds the group needs versus rounds the enemies need) and says so in the interface. In addition, reaction roll and morale, which decide the encounter in the rulebook.
 
-- Kampagnen-Artikel haben beim Lesen und Bearbeiten dasselbe Layout: Text links, Metadaten rechts (Einordnung, Kommt von, Wie geht es weiter?, Unterartikel, Encounter). Der Szenen-Graph eines Plots steht unter dem Text, weil er Breite braucht.
+- Campaign articles have the same layout when reading and editing: text on the left, metadata on the right (Classification, Comes from ("Kommt von"), What happens next? ("Wie geht es weiter?"), Sub-articles, Encounters). The scene graph of a plot sits below the text, because it needs width.
 
-- Plot und Szene teilen sich den Text: Der Plot fasst zusammen (worum es geht, Rahmen, Offenes), die Szene enthält alles, was man am Tisch braucht (Vorlesetext, Proben, Gegner, Beute, Varianten). Eine Szene ist ein Abschnitt, den man am Stück spielt, nicht jeder Absatz.
-- Phasen sind Plots: Arc → Phase → Teil oder Quest → Szene.
+- Plot and scene share the text: the plot summarises (what it is about, framing, open points), the scene contains everything you need at the table (read-aloud text, checks, enemies, loot, variants). A scene is a section you play in one go, not every paragraph.
+- Phases are plots: Arc → Phase → Part or Quest → Scene.
 
-- Reihenfolge: Jeder Artikel kann ein Feld `order` haben, die Position unter seinen Geschwistern. Ohne `order` gilt die bisherige Sortierung (Gruppe, dann Name). Geändert wird im Baum unter Planen durch Ziehen oder Alt+↑/↓, und zwar nur unter Geschwistern. Den Parent ändert «Gehört zu» im Editor.
+- Order: every article can have a field `order`, its position among its siblings. Without `order` the previous sorting applies (group, then name). It is changed in the tree under Plan by dragging or Alt+↑/↓, and only among siblings. The parent is changed by "Belongs to" ("Gehört zu") in the editor.
 
-- Leiten zeigt keinen Graph, sondern drei Spalten: Woher (genommener Weg markiert, andere Eingänge gedämpft), Jetzt, Wohin. Der Graph bleibt in der Plot-Ansicht zum Planen.
+- Run shows no graph, but three columns: From where (path taken marked, other entries dimmed), Now, Where to. The graph remains in the plot view for planning.
 
 2026-11-23:
 
-- Spieler können in mehreren Gruppen sein: ein Konto, mehrere Kampagnen.
-- Eine Session kann in einer anderen Welt als die Kampagne spielen (siehe Ideen: Weltwechsel einer Session).
-- Teilen von NSCs, Orten und Encountern zwischen Kampagnen derselben Welt: vorerst ausgeklammert. Sie gehören jeweils einer Kampagne.
-- Offizielle Settings: Inhalte aus Quellenbüchern verlinkbar machen, wenn wir sie aus offizieller Quelle bekommen, ohne zu bezahlen. Sonst bleibt es bei Name, Notizen und Quellenangabe. Zu prüfen: Das SRD 5.2.1 (CC-BY) enthält nach meinem Stand Regeln, aber keine Setting-Inhalte wie Faerûn-Orte.
-- Agenten-App: komplett eigenständig, keine Erweiterung von Magpie. Wir dürfen uns stark von Magpie inspirieren lassen und Code übernehmen.
-- Mehrere Regelsysteme ja (z. B. Daggerheart, Shadowrun), zum Start nur D&D 5.5e (2024).
-- One-Shots sind Kampagnen (Typ One-Shot), kein eigenes Konzept.
-- Die App läuft lokal, dazu bauen wir einen Server (für Sync zwischen den Rechnern der Gruppe und für die WebApp). Die Architektur definieren wir später, wenn es konkret wird.
+- Players can be in several groups: one account, several campaigns.
+- A session can take place in a different world than the campaign (see Ideas: world change of a session).
+- Sharing NPCs, locations and encounters between campaigns of the same world: left out for now. Each belongs to one campaign.
+- Official settings: make content from sourcebooks linkable if we get it from an official source without paying. Otherwise it stays at name, notes and source reference. To check: as far as I know, the SRD 5.2.1 (CC-BY) contains rules, but no setting content such as Faerûn locations.
+- Agent app: completely standalone, not an extension of Magpie. We may draw heavily on Magpie for inspiration and take over code.
+- Several rule systems yes (e.g. Daggerheart, Shadowrun), to start only D&D 5.5e (2024).
+- One-shots are campaigns (type one-shot), not a concept of their own.
+- The app runs locally, and we also build a server (for sync between the group's machines and for the WebApp). We define the architecture later, when it becomes concrete.
 
 2026-11-24:
 
-- Mehrzeilige Texte sind im ganzen System Markdown.
-- Die Encounter-Schwierigkeit folgt dem DMG 2024 und rechnet mit den Charakteren, die am Encounter teilnehmen.
-- Artikel-Kategorien wie im Elarion-Wiki, für Welt und Kampagne gleich.
-- Die Agenten-App ist für alle Kampagnenmitglieder, nicht nur für die Spielleitung. Was jemand sieht und darf, hängt an der Rolle in der jeweiligen Kampagne, auch für den Agenten.
+- Multi-line texts are Markdown throughout the whole system.
+- The encounter difficulty follows the DMG 2024 and calculates with the characters taking part in the encounter.
+- Article categories as in the Elarion wiki, the same for world and campaign.
+- The agent app is for all campaign members, not only for the game master. What someone sees and may do depends on their role in the respective campaign, also for the agent.
 
-- Artikel sind die Grundstruktur für Welt und Kampagne: Kategorie plus Parent, wie in Elarion. Plot, Ort und Notiz sind Kategorien. Damit ist auch die Frage erledigt, ob «Artikel» den Typ «Ort» ersetzt: ja.
+- Articles are the basic structure for world and campaign: category plus parent, as in Elarion. Plot, location and note are categories. This also settles the question of whether "article" replaces the type "location": yes.
 
-- Szenen bilden einen Graphen: Eine Szene hat Übergänge (Folgeszene plus Bedingung als Text). Übergänge dürfen über Plot-Grenzen gehen. Freie Szenen (ohne Übergänge, jederzeit anspringbar) sind erlaubt. Zustände wie «Hinweis gefunden» gibt es vorerst nicht, die Bedingung ist nur Text.
-- Beim Leiten wird der gespielte Weg pro Session gespeichert (Szenen und improvisierte Notizen, in Reihenfolge). «Schritt zurück» macht den letzten Schritt rückgängig, ein Sprung zu einer anderen Szene wird als Schritt festgehalten.
-- Importierte Dokumente bekommen ihren Parent aus dem Ordner wie in Elarion (alles in einem Arc gehört zum Plot des Arcs).
+- Scenes form a graph: a scene has transitions (follow-up scene plus condition as text). Transitions may cross plot boundaries. Free scenes (without transitions, can be jumped to at any time) are allowed. States such as "clue found" do not exist for now; the condition is only text.
+- While running, the path played is saved per session (scenes and improvised notes, in order). "Step back" undoes the last step; a jump to another scene is recorded as a step.
+- Imported documents get their parent from the folder as in Elarion (everything in an arc belongs to the arc's plot).
 
 2026-11-26:
 
-- Architektur festgelegt, siehe [02-architektur.md](02-architektur.md): Web-App (React + Vite) und Agenten-App (Electron + React) als npm Workspaces mit den Libs `design-system` und `shared`, Backend nach World Builder (Clean Architecture, Aspire, GraphQL/Relay, MCP) mit MongoDB, Login über Keycloak.
+- Architecture defined, see [02-architecture.md](02-architecture.md): web app (React + Vite) and agent app (Electron + React) as npm workspaces with the libs `design-system` and `shared`, backend following World Builder (Clean Architecture, Aspire, GraphQL/Relay, MCP) with MongoDB, login via Keycloak.
 
-- Aufgabe von der Web-App ist die gleiche wie die der Agenten-App, nur ist die Agenten-App agentenunterstützt. Seiten und Fachkomponenten liegen deshalb in `@dm-tool/shared`.
-- Kein BlockNote: Texte sind plain Markdown, bearbeitet mit CodeMirror 6, angezeigt mit react-markdown und eigener Auto-Verlinkung. Damit ist die Frage nach dem Editor für längere Texte erledigt.
-- BFF der Web-App liegt in der API. Das Studio läuft auch unter Windows. Ein lokaler Cache im Studio (offline lesen am Spieltisch) wäre evtl. cool, ist aber nicht im Start-Scope.
+- The purpose of the web app is the same as that of the agent app, only the agent app is agent-supported. Pages and domain components therefore live in `@dm-tool/shared`.
+- No BlockNote: texts are plain Markdown, edited with CodeMirror 6, displayed with react-markdown and our own auto-linking. This settles the question of the editor for longer texts.
+- The web app's BFF lives in the API. The Studio also runs on Windows. A local cache in the Studio (reading offline at the gaming table) might be cool, but is not in the initial scope.
 
 2026-11-27:
 
-- Kein Event Sourcing: Wir bleiben bei MongoDB mit Aggregaten als Dokumenten. Eine Versionsansicht pro Dokument bliebe trotzdem möglich (Snapshot pro Speichern).
-- Deployment auf einem Kubernetes-Cluster, Infrastruktur-Setup mit Terraform. Es darf keine Breaking Changes geben, alles muss rolling migrierbar sein.
-- CI wird GitHub Actions. MongoDB Atlas (Free Tier). Veraltete APIs werden abgebaut, sobald es zwei Wochen lang keine Nutzung mehr gab. Kubernetes-Anbieter wird DigitalOcean, ein eigener Hetzner-Rechner oder Bare Metal; bei Hetzner läuft auch MongoDB dort.
+- No event sourcing: we stay with MongoDB with aggregates as documents. A version view per document would still be possible (snapshot per save).
+- Deployment on a Kubernetes cluster, infrastructure setup with Terraform. There must be no breaking changes, everything must be migratable in a rolling fashion.
+- CI will be GitHub Actions. MongoDB Atlas (free tier). Deprecated APIs are removed as soon as there has been no usage for two weeks. The Kubernetes provider will be DigitalOcean, our own Hetzner machine or bare metal; with Hetzner, MongoDB runs there too.
 
-## Offene Fragen
+## Open questions
 
-- Generische Regelsysteme im richtigen Produkt: Wie viel lässt sich als Daten beschreiben (Attribute, Proben, Ressourcen, Inventar-Modell, Schwierigkeit), und was bleibt Code pro System? Wie kommen Regeldaten eines neuen Systems ins Tool (Import pro Regelwerk wie hier, oder ein Format, das Verlage oder die Community liefern)? Darf eine Welt mehrere Systeme haben (Elarion mit D&D und Mausritter)?
-- Mausritter-Schwierigkeit: Reicht die Faustregel, oder lieber nur Hinweise (Kriegsbundgröße, Rüstung, Moral) ohne Einstufung?
-- Szenen-Graph: Bei mehreren Abzweigungen aus einer Szene überlappen die Bedingungen der Pfeile. Kürzere Bedingungen schreiben, oder die Pfeile entlang der Layout-Punkte zeichnen?
+- Generic rule systems in the real product: how much can be described as data (attributes, checks, resources, inventory model, difficulty), and what remains code per system? How does the rules data of a new system get into the tool (import per rule set as here, or a format supplied by publishers or the community)? May a world have several systems (Elarion with D&D and Mausritter)?
+- Mausritter difficulty: is the rule of thumb enough, or rather only hints (warband size, armour, morale) without a rating?
+- Scene graph: with several branches from one scene, the conditions on the arrows overlap. Write shorter conditions, or draw the arrows along the layout points?
 
-- Server-Architektur (später, wenn es konkret wird): Was liegt lokal, was auf dem Server? Wie verträgt sich das mit Dateien als Quelle der Wahrheit (lokale Dateien + Sync, oder Server als Quelle und lokaler Cache)? Wie funktioniert es offline am Spieltisch?
-- Agenten-App für Spieler: Brauchen Spieler eine eigene Agenten-CLI (Claude Code, Codex, Gemini) mit eigenem Abo, oder ist der Agent für sie optional und alles geht auch von Hand? Muss die App auf Windows laufen?
-- Weltwechsel: nur pro Session, oder auch pro Arc bzw. Phase? Und können Gegenstände, NSCs oder Notizen aus der Gastwelt in die Heimatwelt «mitgenommen» werden?
-- Wie kommen Inhalte von der Agenten-App in die WebApp: Freigabe pro Eintrag (wie `status: canon`), Sync über Git, oder eine gemeinsame Datenbank?
-- Was braucht ein Spieler während der Session: nur den eigenen Charakter, oder auch eine geteilte Ansicht (z. B. Initiative-Reihenfolge, Handouts, Karte)? Wenn die Agenten-App auch für Spieler ist, gehört das dorthin und nicht in die WebApp.
-- Welche Fragen darf der WebApp-Assistent beantworten, und wer trägt die Kosten?
-- Verlauf und Rückgängig: reicht Git-Historie (bei Dateien als Quelle), oder braucht es eine Versionsansicht in der Oberfläche?
-- Contributors: dürfen sie direkt veröffentlichen (`canon`), oder braucht es eine Freigabe durch den Owner (Review wie bei einem Pull Request)?
-- Spieler-Logs: für die ganze Gruppe sichtbar, oder privat mit optionaler Freigabe? Darf der Spielleiter Spieler-Logs kommentieren oder als «kanonisch» markieren?
-- Co-DM: teilen sich zwei Spielleiter eine Kampagne mit allen Geheimnissen?
-- Welche offiziellen Settings gehören in die Startliste für D&D 5.5e, und welche sind mit «die neuen Settings» gemeint (z. B. die 2024/2025 neu aufgelegten)?
-- Titelbilder: wo gespeichert (lokal neben den Dateien, auf dem Server), wie gross, und dürfen KI-generierte Bilder rein?
-- Charaktere: Darf ein Charakter gleichzeitig in mehreren Kampagnen spielen (z. B. One-Shot neben der Hauptkampagne)? Reicht «zuweisen» zum Weiterspielen, oder soll es derselbe Charakter mit einer gemeinsamen Geschichte über mehrere Kampagnen sein? Und wenn die neue Kampagne ein anderes System hat (Konvertierung)? Wer darf einen Charakter töten bzw. in den Ruhestand schicken (Spieler, Spielleitung, beide)? Multiclassing von Anfang an?
-- Mitglieder: Gibt es «Leser» bei Welten (nur lesen, nicht schreiben)? Darf eine Kampagne mehrere Spielleiter mit gleichen Rechten haben?
-- Lizenz: Wer ist Lizenzinhaber (der Spielleiter, der die Bücher gekauft hat)? Reicht ein Haken pro Kampagne, oder braucht es einen Nachweis? Was passiert mit Inhalten, die ein Agent aus Buch-Inhalten geschrieben hat (z. B. ein NSC mit Buch-Wertekasten), wenn jemand ohne Freischaltung sie sieht?
-- App-MCP: Welche Befehle braucht es wirklich (Navigation, Seitenpanel, Hervorheben, Initiative)? Darf der Agent Formulare vorbefüllen, oder nur zeigen? Ein Server für beides oder zwei getrennte?
-- Agenten im Chat-Panel (headless, strukturiert) oder als echtes Terminal wie in Magpie (volle Agenten-Oberfläche, Rückfragen, Freigaben)?
-- Plot statt Teil und Quest: Reicht ein Typ «Plot», oder braucht eine Quest eigene Felder (Auftraggeber, Belohnung, Status offen/erledigt)? Können Plots verschachtelt sein (Haupt-Plot mit Neben-Plots)?
-- Werteblöcke: nur pro Kampagne, oder auch auf Welt-Ebene, damit mehrere Kampagnen derselben Welt sie teilen?
-- Artikel der Kampagne und Artikel der Welt: Wann wird ein Kampagnen-Artikel (z. B. eine Fraktion, die nur in dieser Kampagne vorkommt) zum Welt-Artikel befördert?
-- Weitere Verweisfelder: Sollen auch Beziehungen (NSC zu NSC) und die kategorie-spezifischen Felder aus Elarion (Herrscher, Hauptstadt, Sitz, Heimat …) Verweise werden?
-- Codex und Gemini für Spieler: Dort lässt sich der Dateizugriff noch nicht sperren, deshalb vorerst nur Claude Code. Bei einer echten Architektur (Server als Quelle, lokale Kopie nur mit den freigegebenen Daten) löst sich das, weil der Rechner eines Spielers die Geheimnisse gar nicht erst hat.
-- Szenen-Graph: Braucht es später Zustände statt Text-Bedingungen (Hinweis gefunden, NSC tot), damit der Graph zeigt, welche Wege noch offen sind? Sollen sich Szenen-Positionen im Graph von Hand verschieben lassen, oder reicht das automatische Layout?
-- Hierarchie: Muss eine Szene immer Kind eines Plots sein, oder darf sie lose in der Kampagne hängen (heute erlaubt)? Neben-Plots sind möglich (Plot mit Plot als Parent), der Szenen-Graph eines Plots zeigt auch die Szenen seiner Neben-Plots.
+- Server architecture (later, when it becomes concrete): what lives locally, what on the server? How does that fit with files as the source of truth (local files + sync, or server as the source and a local cache)? How does it work offline at the gaming table?
+- Agent app for players: do players need their own agent CLI (Claude Code, Codex, Gemini) with their own subscription, or is the agent optional for them and everything also works by hand? Does the app have to run on Windows?
+- World change: only per session, or also per arc or phase? And can items, NPCs or notes from the guest world be "taken along" into the home world?
+- How does content get from the agent app into the WebApp: release per entry (like `status: canon`), sync via Git, or a shared database?
+- What does a player need during the session: only their own character, or also a shared view (e.g. initiative order, handouts, map)? If the agent app is also for players, that belongs there and not in the WebApp.
+- Which questions may the WebApp assistant answer, and who bears the costs?
+- History and undo: is Git history enough (with files as the source), or is a version view in the interface needed?
+- Contributors: may they publish directly (`canon`), or is approval by the owner needed (review like a pull request)?
+- Player logs: visible to the whole group, or private with optional release? May the game master comment on player logs or mark them as "canonical"?
+- Co-DM: do two game masters share one campaign with all its secrets?
+- Which official settings belong in the starting list for D&D 5.5e, and which are meant by "the new settings" (e.g. those newly republished in 2024/2025)?
+- Cover images: where are they stored (locally next to the files, on the server), how large, and are AI-generated images allowed?
+- Characters: may a character play in several campaigns at the same time (e.g. a one-shot alongside the main campaign)? Is "assign" enough for continuing to play, or should it be the same character with a shared history across several campaigns? And what if the new campaign has a different system (conversion)? Who may kill a character or send it into retirement (player, game master, both)? Multiclassing from the start?
+- Members: are there "readers" for worlds (read only, not write)? May a campaign have several game masters with equal rights?
+- Licence: who is the licence holder (the game master who bought the books)? Is a checkbox per campaign enough, or is proof needed? What happens to content an agent has written from book content (e.g. an NPC with a book stat block) when someone without an unlock sees it?
+- App MCP: which commands are really needed (navigation, side panel, highlighting, initiative)? May the agent prefill forms, or only show? One server for both or two separate ones?
+- Agents in the chat panel (headless, structured) or as a real terminal like in Magpie (full agent interface, follow-up questions, approvals)?
+- Plot instead of Part and Quest: is one type "Plot" enough, or does a quest need fields of its own (quest giver, reward, status open/done)? Can plots be nested (main plot with side plots)?
+- Stat blocks: only per campaign, or also at world level, so that several campaigns of the same world can share them?
+- Campaign articles and world articles: when is a campaign article (e.g. a faction that only appears in this campaign) promoted to a world article?
+- Further reference fields: should relationships (NPC to NPC) and the category-specific fields from Elarion (ruler, capital, seat, homeland …) also become references?
+- Codex and Gemini for players: there, file access cannot yet be blocked, so for now only Claude Code. With a real architecture (server as the source, local copy only with the released data) this resolves itself, because a player's machine does not have the secrets in the first place.
+- Scene graph: will states instead of text conditions (clue found, NPC dead) be needed later, so that the graph shows which paths are still open? Should scene positions in the graph be movable by hand, or is the automatic layout enough?
+- Hierarchy: must a scene always be a child of a plot, or may it hang loose in the campaign (allowed today)? Side plots are possible (plot with a plot as parent); the scene graph of a plot also shows the scenes of its side plots.

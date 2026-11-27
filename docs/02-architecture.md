@@ -1,0 +1,354 @@
+# Architecture
+
+The template is the repo `world-builder` (`~/Data/Repositories/world-builder`). Unless stated otherwise, its
+rules from `AGENTS.md` and `docs/07-software-architecture`, `docs/08-code` and `docs/14-decision-log` apply.
+
+## Overview
+
+| Container | Technology | Purpose |
+|---|---|---|
+| Web app | React + Vite (`src/web`) | All features of the tool in the browser |
+| Agent app ("Studio") | Electron + React + Vite (`src/studio`), macOS and Windows | The same features, plus a local agent |
+| API | ASP.NET Core + Hot Chocolate (`src/DmTool.Server`) | GraphQL `/graphql`, MCP `/mcp`, BFF for the web app |
+| Database | MongoDB | Aggregates as documents |
+| Identity Provider | Keycloak | Login, registration, tokens |
+| App Host | .NET Aspire (`src/DmTool.AppHost`) | Local orchestration, telemetry, publish |
+
+The web app and Studio have the same purpose and the same feature set. Studio only adds agent support.
+That is why pages and domain components live in `@dm-tool/shared`, and the two apps are thin shells around
+them (routing, login, and in Studio the agent).
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        Web[Web app]
+    end
+    subgraph Desktop["Desktop (macOS, Windows)"]
+        Studio[Studio]
+        Agent["Agent CLI<br/>Claude Code, Codex, Gemini"]
+    end
+    API["API<br/>/graphql · /mcp · /bff"]
+    Mongo[(MongoDB)]
+    KC[Keycloak]
+    KCDB[(PostgreSQL<br/>Keycloak only)]
+
+    Web -- "GraphQL, Cookie" --> API
+    Studio -- "GraphQL, Bearer" --> API
+    Studio -- starts --> Agent
+    Agent -- "MCP, Bearer" --> API
+    API --> Mongo
+    API -- "OIDC (BFF), JWKS" --> KC
+    Studio -- "OIDC + PKCE" --> KC
+    KC --> KCDB
+```
+
+## Repo structure
+
+```
+package.json                  npm workspaces: src/web, src/studio, src/packages/*
+src/
+  packages/design-system/     tokens, components, theme (no domain logic, no Relay)
+  packages/shared/            Relay environment, mutation hook base, i18n, ids, enums, formatting
+  web/                        Vite app
+  studio/                     Electron app (main, preload, renderer)
+  DmTool.Domain/
+  DmTool.Application/
+  DmTool.Infrastructure/
+  DmTool.Server/
+  DmTool.AppHost/
+  DmTool.*.Tests/             one test project per project
+  DmTool.ArchitectureTests/
+  DmTool.IntegrationTests/
+  DmTool.Testing/             shared Bogus fakers and test helpers
+  Directory.Packages.props    central package versions
+  DmTool.slnx
+```
+
+```mermaid
+flowchart TD
+    Web[web] --> Shared["@dm-tool/shared"]
+    Studio[studio] --> Shared
+    Shared --> DS["@dm-tool/design-system"]
+    Web --> DS
+    Studio --> DS
+```
+
+## Frontend (web app and Studio)
+
+Same lib stack as `world-builder/src/world-builder/package.json`, without Next.js:
+
+| Topic | Lib | Note on the template |
+|---|---|---|
+| UI | React 19 | |
+| Build | Vite (Studio: `electron-vite`) | replaces Next.js |
+| Data | Relay (`react-relay`, `relay-compiler`, `vite-plugin-relay`) | one `schema.graphql`, exported by the server |
+| Styling | `next-yak` ≥ 9.1 with `viteYak` (`next-yak/vite`), needs Vite ≥ 7 | plugin before `@vitejs/plugin-react`, theme via `yak.context.ts` |
+| Forms | `react-hook-form` | |
+| i18n | Lingui (EN/DE, `@lingui/vite-plugin`) | one catalog per feature as in `lingui.config.ts` |
+| Markdown editor | CodeMirror 6 (`@codemirror/lang-markdown`) | instead of BlockNote: texts are plain Markdown, autocompletion for references |
+| Markdown display | `react-markdown` + `remark-gfm` + custom remark plugin | auto-linking of mentioned entries, popups; no raw HTML, so no DOMPurify |
+| Telemetry | OpenTelemetry (Web SDK) | replaces `@vercel/otel` |
+| Lint | ESLint, TypeScript | |
+
+Rules from the template that we adopt:
+
+- Data only via Relay. Fragments live with the component that renders them.
+- Every mutation in a `use<Name>Mutation` hook with `{ execute, isProcessing }`.
+- Styled components in `<name>.styled.tsx`, no inline styling.
+- String enums following the pattern from `AGENTS.md` (`StatusTone`).
+- Reusable components belong in the design system.
+
+Dropped because they are Next-specific: `createPage`/`createLayout`, Server Components, `server-only`.
+Routing: TanStack Router or React Router, pages preload their query with `useQueryLoader`.
+
+### `@dm-tool/design-system`
+
+Origin: `world-builder/src/world-builder/app/tokens/*.css` (colors, spacing, typography, elevation, motion,
+fonts) and `components/ui/` (core, forms, feedback, layout, navigation). Plus `ThemeProvider` and
+`ThemeToggle`. Dark mode first, take the tokens from `prototype/web/styles.css`. No Relay fragments, no
+texts except via props.
+
+### `@dm-tool/shared`
+
+Relay environment factory (web: `/graphql` with cookie, Studio: Bearer), base for mutation hooks,
+Lingui setup, `ids.ts`, `schema-enums.ts`, `format-date.ts`. Plus all pages and domain components (e.g. campaign, session,
+stat block, spell card) including fragments, because both apps need them in the same way. For this, Relay runs as a multi-project configuration in the root.
+
+### Studio
+
+- Electron `main` starts and manages the local agent CLIs (Claude Code, Codex, Gemini), templates
+  `Dg.AgentWorkspace` and Magpie.
+- `renderer` is a React app with the same stack and the same pages as the web app, extended with the
+  agent UI (chat, sessions, approvals).
+- `preload` gives the renderer only a narrow, typed IPC API (`contextIsolation` on, no
+  `nodeIntegration`).
+- Runs on macOS and Windows. Build and signing with `electron-builder`. Paths, shell calls and processes
+  of the agent CLIs are platform-neutral (`node-pty` for the terminals). CI builds and tests both platforms.
+- Local cache (option, not in the initial scope): Studio persists the Relay store locally (e.g. SQLite),
+  so that the campaign and references can be read at the game table even without a network. Writing stays online for now.
+  The architecture keeps this open, because all data goes through Relay.
+
+## Backend
+
+Clean Architecture like World Builder (ADR-001), dependencies only point inwards:
+
+```mermaid
+flowchart LR
+    Server["DmTool.Server<br/>GraphQL, MCP, BFF, DI"] --> Infra["DmTool.Infrastructure<br/>MongoDB adapter"]
+    Infra --> App["DmTool.Application<br/>Use cases, ports"]
+    App --> Domain["DmTool.Domain<br/>Aggregates, rules"]
+```
+
+Adopted from the template:
+
+- **Domain:** aggregates derived from `Entity<TId>`, Vogen ids (ADR-006), static factory, private setters,
+  `DomainException`. Only NodaTime and Vogen (ADR-004).
+- **Application:** one `ICommand<T>`/`IQuery<T>` per use case under `<Aggregate>/Commands|Queries/<UseCase>/`,
+  Mediator as a source generator (ADR-002). Behaviors `RequestLoggingBehavior` and `UnitOfWorkBehavior`.
+  Mapperly to response records, no entities exposed to the outside. Current user only via `ICurrentUser`.
+- **Infrastructure:** adapters for the ports, registration in `AddInfrastructure()`.
+- **Server:** GraphQL following the Relay spec (ADR-014): `…Model`, `…Node`, `…Queries`, `…Mutations`,
+  `…DataLoaders`, payloads with `[Error<…>]`, connections with keyset paging. MCP tools on the API that send the same
+  messages (ADR-010). `Program.cs` only composes.
+- Package versions centrally in `Directory.Packages.props`, one type per file, no comments unless necessary.
+
+### Deviation: MongoDB instead of Marten/PostgreSQL
+
+- No event sourcing: aggregates are stored as their current state. History, if needed, as a snapshot per save.
+- Driver `MongoDB.Driver`, Aspire: `Aspire.Hosting.MongoDB` and `Aspire.MongoDB.Driver`.
+- Repositories query only via the driver's LINQ API, no raw BSON filter strings (analogous to ADR-015).
+- Vogen ids and NodaTime need their own BSON serializers in the infrastructure.
+- Unit of work via `IClientSessionHandle` with a transaction. For this, Mongo must run as a replica set, locally
+  (Aspire) and in tests (Testcontainers with a replica set).
+- Indexes declared centrally per collection (like `DocumentIndexes`), keyset paging with the id as tiebreaker.
+- Keycloak cannot run on MongoDB: Keycloak gets its own PostgreSQL (like ADR-012), only for that.
+
+## Authentication (Keycloak)
+
+- Realm `dm-tool` with its own theme (template `WorldBuilder.AppHost/Keycloak/`), texts EN/DE.
+- **API:** `/graphql` and `/mcp` accept a Bearer token (validated against JWKS) or the BFF cookie and never redirect to
+  login (ADR-007). Only `/bff/login` starts the login.
+- **Web app:** backend-for-frontend in the API (like ADR-008, but without Next.js). The token never reaches the
+  browser.
+  - The API performs login and logout with Keycloak via the OpenID Connect handler of ASP.NET Core and keeps the
+    session in an encrypted `HttpOnly`, `Secure`, `SameSite=Strict` cookie. The refresh runs
+    only on the server side.
+  - Endpoints: `/bff/login`, `/bff/logout` (with a redirect to Keycloak's end-session endpoint),
+    `/bff/user`.
+  - The web app and the API run under the same origin: the ingress forwards `/graphql`, `/mcp` and `/bff` to the
+    API, and everything else to the web container. So there is no CORS.
+  - CSRF protection: `SameSite=Strict`, and in addition the API requires a custom header on `/graphql`
+    (`X-CSRF: 1`).
+  - The API knows two schemes: cookie (web app) and Bearer (Studio, agent). Both lead to the same
+    `ICurrentUser`.
+  - Plain ASP.NET Core, no Duende BFF (license).
+
+```mermaid
+sequenceDiagram
+    participant B as Browser (web app)
+    participant A as API
+    participant K as Keycloak
+    B->>A: GET /bff/login
+    A-->>B: 302 to Keycloak
+    B->>K: Login
+    K-->>B: 302 to /signin-oidc with code
+    B->>A: Code
+    A->>K: Exchange code for tokens
+    A-->>B: Session cookie (HttpOnly, SameSite=Strict)
+    B->>A: POST /graphql with cookie and X-CSRF
+    A-->>B: Data
+```
+
+- **Studio:** OIDC Authorization Code + PKCE via the system browser with a loopback redirect (RFC 8252). Tokens
+  are stored encrypted via Electron's `safeStorage`, refresh only in the `main` process.
+
+```mermaid
+sequenceDiagram
+    participant M as Studio (main)
+    participant S as System browser
+    participant K as Keycloak
+    participant A as API
+    M->>S: Open login URL with PKCE
+    S->>K: Login
+    K-->>M: Redirect to http://127.0.0.1:<port> with code
+    M->>K: Exchange code + verifier for tokens
+    M->>M: Tokens in safeStorage
+    M->>A: POST /graphql with Bearer
+    A-->>M: Data
+```
+
+- **Agent:** talks to `/mcp` through the Studio, using the user's token. It may do exactly what the user may do in the
+  campaign.
+- The profile belongs to the application, linked via `sub` (ADR-009). Permissions (role in the campaign, unlocking
+  licensed books) are decided by the domain, and the API exposes them as `viewerCan…`.
+
+## Tests
+
+| Project | Content |
+|---|---|
+| `DmTool.<Project>.Tests` | Unit tests per project (Domain, Application, Infrastructure, Server) |
+| `DmTool.ArchitectureTests` | ArchUnitNET: layering, assembly references, conventions, identity, entry points, date/time (template: `WorldBuilder.ArchitectureTests`) |
+| `DmTool.IntegrationTests` | Repositories and API (`WebApplicationFactory`) against MongoDB from Testcontainers (`Testcontainers.MongoDb`) |
+| `DmTool.Testing` | Shared Bogus fakers (`WorldFaker`, `CampaignFaker`, …) and helpers such as `MutableClock` |
+
+- Framework: xUnit v3 (`xunit.v3`), runner `xunit.runner.visualstudio`.
+- Test data: Bogus. Fakers needed by more than one test project live in `DmTool.Testing`.
+- Mocking: NSubstitute with `NSubstitute.Analyzers.CSharp`. Auto-mocking via
+  `AutoFixture.AutoNSubstitute`, only as a container for the system under test, the data comes from Bogus.
+- Testcontainers fixture as an xUnit collection (template `PostgresFixture`/`PostgresCollection`).
+- Frontend: Vitest and Testing Library in the packages and apps.
+
+## Aspire (AppHost)
+
+Template `WorldBuilder.AppHost/AppHost.cs`:
+
+- Resources: `mongo` (replica set, data volume, persistent), `keycloak` with its own PostgreSQL, `mailpit`,
+  `server`, `web` (`AddViteApp`). Studio runs outside of Aspire and points to the local API.
+- Secrets as Aspire parameters, realm URL as one constant for all.
+- Publish: one container each for the web app and the API (ADR-005), Kubernetes manifests via
+  `AddKubernetesEnvironment` (as in World Builder), see Deployment.
+
+## Deployment
+
+Everything runs on one Kubernetes cluster. Terraform provides the infrastructure, Aspire generates the
+workloads.
+
+```mermaid
+flowchart LR
+    User((Browser)) --> Ingress
+    StudioApp((Studio)) --> Ingress
+    subgraph Cluster["Kubernetes cluster"]
+        Ingress["Ingress + cert-manager"]
+        Web["web<br/>nginx, static<br/>≥ 2 pods"]
+        API["server<br/>≥ 2 pods"]
+        KC["keycloak<br/>≥ 2 pods"]
+        Job["migrate<br/>Job"]
+    end
+    Mongo[("MongoDB<br/>Atlas or on Hetzner")]
+    PG[("PostgreSQL<br/>Keycloak only")]
+    Ingress -- "/" --> Web
+    Ingress -- "/graphql, /mcp, /bff" --> API
+    Ingress -- "auth.…" --> KC
+    API --> Mongo
+    Job --> Mongo
+    KC --> PG
+```
+
+### Split
+
+| What | With what | Where |
+|---|---|---|
+| Cluster, node pools, registry, MongoDB, PostgreSQL, DNS, ingress controller, cert-manager, secrets | Terraform | `infrastructure/` |
+| Deployments, services, ingress rules, ConfigMaps of the app | Aspire (`aspire publish`, Kubernetes environment) | generated from `DmTool.AppHost` |
+
+- CI/CD with GitHub Actions: build, tests, schema diff and container images on every PR, deploy from `main`.
+- Terraform state remote (HCP Terraform as in World Builder), `plan` on every PR, `apply` only from `main`
+  (template `.github/workflows/terraform.yml`).
+
+### Providers
+
+The Kubernetes provider is still open: DigitalOcean, a dedicated machine at Hetzner, or bare metal. This
+determines where the databases run:
+
+| Cluster | MongoDB | PostgreSQL (Keycloak) |
+|---|---|---|
+| DigitalOcean | MongoDB Atlas (Free Tier M0), Terraform provider `mongodbatlas` | DigitalOcean Managed PostgreSQL |
+| Hetzner | on Hetzner, in the cluster via an operator (e.g. MongoDB Community Operator), replica set with 3 members | on Hetzner, in the cluster via CloudNativePG |
+| Bare metal | MongoDB Atlas (Free Tier M0) *(assumption)* | in the cluster via CloudNativePG |
+
+- Atlas M0 is a replica set, so transactions work. Limits: 512 MB storage, shared resources, no
+  backups. We do backups ourselves with `mongodump` as a CronJob until we move to a paid tier.
+- If databases run in the cluster, they need persistent volumes, backups to an object storage and their own
+  `PodDisruptionBudget`s.
+- After the Vite build, the web app is only static files (the BFF lives in the API) and runs as an
+  nginx container.
+
+### Rolling updates
+
+- Every deployment: `RollingUpdate` with `maxUnavailable: 0`, `maxSurge: 1`, at least two replicas,
+  `PodDisruptionBudget`.
+- Readiness via `/health`, liveness via `/alive`. Graceful shutdown: `preStop` pause, so that the ingress removes the
+  pod before it stops.
+- During a rollout, the old and new versions run at the same time against the same database. Every change
+  must tolerate this.
+- Background work (e.g. mail outbox) may no longer assume a single replica as in World Builder:
+  entries are claimed atomically (`FindOneAndUpdate` with a lease), so that every replica can process them,
+  but none twice.
+
+### No breaking changes
+
+**Data (MongoDB): Expand and Contract**
+
+1. *Expand:* Add the new field or new shape. The code reads the old and the new shape and writes the new one.
+2. *Migrate:* An idempotent migration job (Kubernetes job before the rollout) rewrites existing documents.
+   Completed migrations are recorded in a `migrations` collection.
+3. *Contract:* Only in a later release, when no pod and no document needs the old shape any more,
+   is it removed.
+
+- Every document carries a `schemaVersion`.
+- Indexes are created idempotently, never renamed or replaced in a single step.
+- Renaming is always: add the new field, migrate, remove the old field later.
+
+**API (GraphQL, MCP): additive only**
+
+- Fields, arguments, types and MCP tools are added. Anything that should go away is first marked `@deprecated` (MCP: marked as
+  deprecated).
+- It is removed once it has had no usage for two weeks. For this, the API counts every call of a
+  deprecated field or tool as a metric (OpenTelemetry, with client and version as tags). A dashboard shows
+  the last call per deprecated element.
+- New arguments are optional, enums only get new values, and clients must tolerate unknown values.
+- CI compares the exported `schema.graphql` with the one from `main` and fails on breaking changes
+  (e.g. `@graphql-inspector/cli diff`).
+- Studio is installed and lags behind. The API states a `minimumStudioVersion`, Studio
+  updates itself via `electron-updater` and only locks itself below this version. Until then, the
+  API must serve older Studios. The two-week rule applies here too: if an old Studio still calls a deprecated
+  field, it stays.
+
+**Keycloak:** realm changes additive only (new clients, roles, scopes). A client or a role is only
+removed when no release uses it any more.
+
+## Open points
+
+- Local cache in Studio: when, and whether offline writing (conflicts during sync) is part of it.
+- Kubernetes provider: DigitalOcean, a dedicated Hetzner machine or bare metal.
+- Where the metrics for the usage of deprecated APIs go (Datadog, Grafana; the Aspire dashboard is not enough).

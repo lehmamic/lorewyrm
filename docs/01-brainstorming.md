@@ -331,6 +331,7 @@
 
 - Kein Event Sourcing: Wir bleiben bei MongoDB mit Aggregaten als Dokumenten. Eine Versionsansicht pro Dokument bliebe trotzdem möglich (Snapshot pro Speichern).
 - Deployment auf einem Kubernetes-Cluster, Infrastruktur-Setup mit Terraform. Es darf keine Breaking Changes geben, alles muss rolling migrierbar sein.
+- CI wird GitHub Actions. MongoDB Atlas (Free Tier). Veraltete APIs werden abgebaut, sobald es zwei Wochen lang keine Nutzung mehr gab. Kubernetes-Anbieter wird DigitalOcean, ein eigener Hetzner-Rechner oder Bare Metal; bei Hetzner läuft auch MongoDB dort.
 
 ## Offene Fragen
 

@@ -264,8 +264,8 @@ flowchart LR
         KC["keycloak<br/>≥ 2 Pods"]
         Job["migrate<br/>Job"]
     end
-    Mongo[("MongoDB<br/>managed, Replica Set")]
-    PG[("PostgreSQL<br/>managed, Keycloak")]
+    Mongo[("MongoDB<br/>Atlas oder auf Hetzner")]
+    PG[("PostgreSQL<br/>nur Keycloak")]
     Ingress -- "/" --> Web
     Ingress -- "/graphql, /mcp, /bff" --> API
     Ingress -- "auth.…" --> KC
@@ -278,12 +278,28 @@ flowchart LR
 
 | Was | Womit | Wo |
 |---|---|---|
-| Cluster, Node Pools, Registry, managed MongoDB und PostgreSQL, DNS, Ingress-Controller, cert-manager, Secrets | Terraform | `infrastructure/` |
+| Cluster, Node Pools, Registry, MongoDB, PostgreSQL, DNS, Ingress-Controller, cert-manager, Secrets | Terraform | `infrastructure/` |
 | Deployments, Services, Ingress-Regeln, ConfigMaps der App | Aspire (`aspire publish`, Kubernetes-Umgebung) | generiert aus `DmTool.AppHost` |
 
+- CI/CD mit GitHub Actions: Build, Tests, Schema-Diff und Container-Images auf jedem PR, Deploy von `main`.
 - Terraform-State remote (HCP Terraform wie im World Builder), `plan` auf jedem PR, `apply` nur von `main`
   (Vorlage `.github/workflows/terraform.yml`).
-- Datenbanken laufen nicht im Cluster, sondern managed mit Backups.
+
+### Anbieter
+
+Der Kubernetes-Anbieter ist noch offen: DigitalOcean, ein eigener Rechner bei Hetzner oder Bare Metal. Davon
+hängt ab, wo die Datenbanken laufen:
+
+| Cluster | MongoDB | PostgreSQL (Keycloak) |
+|---|---|---|
+| DigitalOcean | MongoDB Atlas (Free Tier M0), Terraform-Provider `mongodbatlas` | DigitalOcean Managed PostgreSQL |
+| Hetzner | auf Hetzner, im Cluster über einen Operator (z. B. MongoDB Community Operator), Replica Set mit 3 Membern | auf Hetzner, im Cluster über CloudNativePG |
+| Bare Metal | MongoDB Atlas (Free Tier M0) *(Annahme)* | im Cluster über CloudNativePG |
+
+- Atlas M0 ist ein Replica Set, Transaktionen gehen also. Grenzen: 512 MB Speicher, geteilte Ressourcen, keine
+  Backups. Backups machen wir selbst per `mongodump` als CronJob, bis wir auf eine bezahlte Stufe gehen.
+- Laufen Datenbanken im Cluster, brauchen sie Persistent Volumes, Backups in einen Object Storage und eigene
+  `PodDisruptionBudget`s.
 - Die Web-App ist nach dem Vite-Build nur noch statische Dateien (der BFF liegt in der API) und läuft als
   nginx-Container.
 
@@ -315,14 +331,18 @@ flowchart LR
 
 **API (GraphQL, MCP): nur additiv**
 
-- Felder, Argumente, Typen und MCP-Tools kommen dazu. Entfernen erst nach `@deprecated` und wenn kein
-  unterstützter Client sie mehr nutzt.
+- Felder, Argumente, Typen und MCP-Tools kommen dazu. Was wegfallen soll, wird erst `@deprecated` (MCP: als
+  veraltet markiert).
+- Abgebaut wird, sobald es zwei Wochen lang keine Nutzung mehr gab. Dafür zählt die API jeden Aufruf eines
+  veralteten Felds oder Tools als Metrik (OpenTelemetry, mit Client und Version als Tag). Ein Dashboard zeigt
+  pro veraltetem Element den letzten Aufruf.
 - Neue Argumente sind optional, Enums bekommen nur neue Werte, und Clients müssen unbekannte Werte vertragen.
 - CI vergleicht das exportierte `schema.graphql` mit dem von `main` und bricht bei Breaking Changes ab
   (z. B. `@graphql-inspector/cli diff`).
 - Das Studio ist installiert und hinkt hinterher. Die API nennt eine `minimumStudioVersion`, das Studio
   aktualisiert sich über `electron-updater` und sperrt sich erst unterhalb dieser Version. Bis dahin muss die
-  API ältere Studios bedienen.
+  API ältere Studios bedienen. Die Zwei-Wochen-Regel gilt auch hier: Ruft ein altes Studio ein veraltetes
+  Feld noch auf, bleibt es.
 
 **Keycloak:** Realm-Änderungen nur additiv (neue Clients, Rollen, Scopes). Ein Client oder eine Rolle wird
 erst entfernt, wenn kein Release mehr sie nutzt.
@@ -332,6 +352,5 @@ erst entfernt, wenn kein Release mehr sie nutzt.
 - `electron-vite` muss Vite ≥ 7 unterstützen (wegen `next-yak`). Sonst Studio direkt mit Vite und
   `vite-plugin-electron` bauen.
 - Lokaler Cache im Studio: wann, und ob auch Offline-Schreiben (Konflikte beim Sync) dazugehört.
-- Kubernetes-Anbieter: DigitalOcean wie im World Builder (Registry dort schon gesetzt), oder ein anderer?
-- Managed MongoDB: beim Cluster-Anbieter oder MongoDB Atlas?
-- Wie lange unterstützt die API eine alte Studio-Version (Frist für `@deprecated`)?
+- Kubernetes-Anbieter: DigitalOcean, eigener Hetzner-Rechner oder Bare Metal.
+- Wohin die Metriken für die Nutzung veralteter APIs gehen (Datadog, Grafana, Aspire-Dashboard reicht nicht).

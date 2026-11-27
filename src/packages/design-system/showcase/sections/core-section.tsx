@@ -12,6 +12,9 @@ import { IconButton } from '../../src/components/core/icon-button';
 import { IconTile } from '../../src/components/core/icon-tile';
 import { IconTileSize } from '../../src/components/core/icon-tile-size';
 import { Kbd, KbdGroup } from '../../src/components/core/kbd';
+import { Logo } from '../../src/components/core/logo';
+import { LogoSize } from '../../src/components/core/logo-size';
+import { LogoVariant } from '../../src/components/core/logo-variant';
 import { Separator } from '../../src/components/core/separator';
 import { Skeleton } from '../../src/components/core/skeleton';
 import { SkeletonShape } from '../../src/components/core/skeleton-shape';
@@ -45,6 +48,23 @@ export function CoreSection() {
   return (
     <Section id="core">
       <SectionTitle>Core</SectionTitle>
+
+      <Example>
+        <ExampleTitle>Logo</ExampleTitle>
+        <Row>
+          <Logo label="Lorewyrm" size={LogoSize.Large} />
+          <Logo label="Lorewyrm" />
+          <Logo label="Lorewyrm" size={LogoSize.Small} />
+        </Row>
+        <Row>
+          {[LogoSize.ExtraLarge, LogoSize.Large, LogoSize.Medium, LogoSize.Small].map((size) => (
+            <Logo key={size} label="Lorewyrm" variant={LogoVariant.Tile} size={size} />
+          ))}
+          {[LogoSize.ExtraLarge, LogoSize.Large, LogoSize.Medium, LogoSize.Small].map((size) => (
+            <Logo key={size} label="Lorewyrm" variant={LogoVariant.Mark} size={size} />
+          ))}
+        </Row>
+      </Example>
 
       <Example>
         <ExampleTitle>Button Variants</ExampleTitle>

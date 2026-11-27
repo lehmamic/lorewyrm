@@ -11,6 +11,9 @@ export { IconButton, type IconButtonProps } from './components/core/icon-button'
 export { IconTile, type IconTileProps } from './components/core/icon-tile';
 export { IconTileSize } from './components/core/icon-tile-size';
 export { Kbd, KbdGroup, type KbdProps } from './components/core/kbd';
+export { Logo, type LogoProps } from './components/core/logo';
+export { LogoSize } from './components/core/logo-size';
+export { LogoVariant } from './components/core/logo-variant';
 export { Separator, type SeparatorProps } from './components/core/separator';
 export { Skeleton, type SkeletonProps } from './components/core/skeleton';
 export { SkeletonShape } from './components/core/skeleton-shape';

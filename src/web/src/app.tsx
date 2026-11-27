@@ -1,10 +1,10 @@
-import { ThemeProvider, Toaster } from '@dm-tool/design-system';
+import { Logo, LogoSize, ThemeProvider, Toaster } from '@dm-tool/design-system';
 import { HomePage } from '@dm-tool/shared';
 
 export function App() {
   return (
     <ThemeProvider storageKey="dm-tool-theme">
-      <HomePage title="Lorewyrm" />
+      <HomePage title="Lorewyrm" logo={<Logo size={LogoSize.Large} />} />
       <Toaster regionLabel="Notifications" closeLabel="Dismiss" />
     </ThemeProvider>
   );

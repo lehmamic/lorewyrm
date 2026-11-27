@@ -36,9 +36,10 @@ export const StyledLogoTile = styled.span<{ $size: LogoSize }>`
   place-items: center;
   width: ${({ $size }) => height($size)};
   height: ${({ $size }) => height($size)};
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--grad-brand);
-  color: var(--on-accent);
+  background: var(--surface);
+  color: var(--text);
 
   & svg {
     width: 82%;

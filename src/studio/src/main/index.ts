@@ -21,6 +21,10 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (process.env.ELECTRON_RENDERER_URL && process.platform === 'darwin') {
+    app.dock?.setIcon(join(import.meta.dirname, '../../build/icon.png'));
+  }
+
   ipcMain.handle('studio:version', () => app.getVersion());
 
   createWindow();

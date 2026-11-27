@@ -1,5 +1,6 @@
 {
   "name": "@dm-tool/studio",
+  "productName": "Lorewyrm Studio",
   "version": "0.1.0",
   "private": true,
   "type": "module",

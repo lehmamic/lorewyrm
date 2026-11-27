@@ -1,5 +1,5 @@
-appId: ch.dmtool.studio
-productName: DM Tool Studio
+appId: app.lorewyrm.studio
+productName: Lorewyrm Studio
 directories:
   output: release
 files:

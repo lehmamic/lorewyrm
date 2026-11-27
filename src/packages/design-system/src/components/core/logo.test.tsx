@@ -33,6 +33,13 @@ describe('Logo', () => {
     expect(container.querySelector('path')).toHaveAttribute('d', logoMarkSmallPath);
   });
 
+  it('is decorative without a label', () => {
+    const { container } = render(<Logo variant={LogoVariant.Tile} />);
+
+    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
   it('hides the inner svg of the tile from assistive technology', async () => {
     const { container } = render(<Logo label="Lorewyrm" variant={LogoVariant.Tile} />);
 

@@ -4,7 +4,7 @@ import { HomePage } from '@dm-tool/shared';
 export function App() {
   return (
     <ThemeProvider storageKey="dm-tool-theme">
-      <HomePage title="DM Tool" />
+      <HomePage title="Lorewyrm" />
       <Toaster regionLabel="Notifications" closeLabel="Dismiss" />
     </ThemeProvider>
   );

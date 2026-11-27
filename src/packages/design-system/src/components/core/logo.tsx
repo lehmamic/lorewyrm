@@ -4,7 +4,7 @@ import { LogoVariant } from './logo-variant';
 import { StyledLogo, StyledLogoTile, WordmarkSuffix } from './logo.styled';
 
 export type LogoProps = {
-  label: string;
+  label?: string;
   variant?: LogoVariant;
   size?: LogoSize;
   className?: string;
@@ -12,10 +12,11 @@ export type LogoProps = {
 
 export function Logo({ label, variant = LogoVariant.Full, size = LogoSize.Medium, className }: LogoProps) {
   const markPath = size === LogoSize.Small ? logoMarkSmallPath : logoMarkPath;
+  const accessibility = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
 
   if (variant === LogoVariant.Tile) {
     return (
-      <StyledLogoTile $size={size} className={className} role="img" aria-label={label}>
+      <StyledLogoTile $size={size} className={className} {...accessibility}>
         <svg viewBox="0 0 64 64" aria-hidden focusable="false">
           <path fillRule="evenodd" d={markPath} />
         </svg>
@@ -25,7 +26,7 @@ export function Logo({ label, variant = LogoVariant.Full, size = LogoSize.Medium
 
   if (variant === LogoVariant.Mark) {
     return (
-      <StyledLogo $size={size} className={className} viewBox="0 0 64 64" role="img" aria-label={label} focusable="false">
+      <StyledLogo $size={size} className={className} viewBox="0 0 64 64" focusable="false" {...accessibility}>
         <path fillRule="evenodd" d={markPath} />
       </StyledLogo>
     );
@@ -36,9 +37,8 @@ export function Logo({ label, variant = LogoVariant.Full, size = LogoSize.Medium
       $size={size}
       className={className}
       viewBox={`0 0 ${80 + wordmarkWidth} 64`}
-      role="img"
-      aria-label={label}
       focusable="false"
+      {...accessibility}
     >
       <path fillRule="evenodd" d={markPath} />
       <g transform="translate(80 43)">

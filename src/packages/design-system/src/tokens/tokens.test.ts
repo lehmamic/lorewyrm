@@ -60,6 +60,22 @@ describe('design tokens', () => {
     expect(rawColors).toEqual([]);
   });
 
+  it('uses only semantic tokens outside the token files', () => {
+    const primitives = new Set(
+      [...readFileSync(join(tokensDirectory, 'primitives.css'), 'utf8').matchAll(/(--[a-z0-9-]+)\s*:/g)].map(
+        (match) => match[1],
+      ),
+    );
+    const primitiveReferences = sources.flatMap(({ path, content }) =>
+      [...content.matchAll(/var\((--[a-z0-9-]+)/g)]
+        .map((match) => match[1])
+        .filter((token) => primitives.has(token))
+        .map((token) => `${path}: ${token}`),
+    );
+
+    expect(primitiveReferences).toEqual([]);
+  });
+
   it('uses no inline styles', () => {
     const inlineStyles = sources.filter(({ content }) => /\bstyle=\{/.test(content)).map(({ path }) => path);
 

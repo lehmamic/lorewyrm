@@ -3,6 +3,7 @@
   --grad-brand-hover: linear-gradient(135deg, var(--blue-500) 0%, var(--indigo-500) 50%, var(--purple-500) 100%);
   --on-accent: var(--white);
   --on-danger: var(--white);
+  --knob: var(--white);
   --brand: var(--indigo-500);
 }
 

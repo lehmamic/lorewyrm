@@ -41,8 +41,7 @@ export const listItem = css`
     color: var(--text);
   }
 
-  &[data-disabled],
-  &[data-disabled='true'] {
+  &[data-disabled]:not([data-disabled='false']) {
     opacity: 0.45;
     cursor: not-allowed;
   }

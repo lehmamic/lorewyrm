@@ -15,8 +15,7 @@ export const SwitchRoot = styled(Switch.Root)<{ $size: ControlSize }>`
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--surface-3);
-  box-shadow: inset 0 0 0 var(--border-width) var(--border-strong);
+  background: var(--border-strong);
   cursor: pointer;
   transition: var(--transition-colors), filter var(--duration-fast) var(--ease-out);
   ${focusRing};
@@ -50,7 +49,7 @@ export const SwitchThumb = styled(Switch.Thumb)`
   width: var(--switch-thumb);
   height: var(--switch-thumb);
   border-radius: var(--radius-full);
-  background: var(--white);
+  background: var(--knob);
   box-shadow: var(--shadow-xs);
   transition: transform var(--duration-base) var(--ease-spring);
 

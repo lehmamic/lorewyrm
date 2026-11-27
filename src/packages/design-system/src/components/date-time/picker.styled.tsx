@@ -94,6 +94,7 @@ export const PickerContent = styled(Popover.Content)<{ $compact?: boolean }>`
 
 export const PickerSection = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding-top: var(--space-2-5);
@@ -119,13 +120,16 @@ export const PickerSpacer = styled.span`
 
 export const PresetList = styled.div`
   display: flex;
-  flex: 1;
+  flex: 1 0 100%;
+  order: 1;
   flex-wrap: wrap;
   gap: var(--space-1);
   min-width: 0;
 `;
 
 export const PresetChip = styled.button`
+  flex: none;
+  white-space: nowrap;
   padding: var(--space-0-5) var(--space-2);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-full);

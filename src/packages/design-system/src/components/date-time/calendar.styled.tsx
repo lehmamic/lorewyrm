@@ -101,7 +101,7 @@ export const CalendarDay = styled.button`
   }
 
   &[data-selected='true'] {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, var(--white)), var(--accent));
+    background: var(--grad-brand);
     box-shadow: var(--shadow-brand);
     color: var(--on-accent);
     font-weight: var(--font-weight-bold);
@@ -109,7 +109,7 @@ export const CalendarDay = styled.button`
   }
 
   &[data-selected='true']:hover {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, var(--white)), var(--accent));
+    background: var(--grad-brand);
   }
 
   &[data-selected='true']::after {

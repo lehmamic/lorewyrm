@@ -11,6 +11,7 @@
     "dev:web": "npm run dev --workspace=@dm-tool/web",
     "dev:studio": "npm run dev --workspace=@dm-tool/studio",
     "showcase": "npm run showcase --workspace=@dm-tool/design-system",
+    "build:brand": "npm run build:brand --workspace=@dm-tool/design-system",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"

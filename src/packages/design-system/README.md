@@ -54,6 +54,13 @@ Every component has a test next to it with behavior checks (keyboard included) a
 `src/tokens/tokens.test.ts` guards the rules below for the whole package: every `var(--…)` is defined, no raw
 colors, no inline styles, no native `<select>` or date/time inputs, and dark and light mode define the same tokens.
 
+## Brand assets
+
+`src/components/core/logo-paths.ts` is the single source of the Lorewyrm mark and wordmark. `npm run build:brand`
+(`scripts/build-brand.ts`) generates the SVGs in `docs/brand/`, the favicons in `src/web/public/` and the Studio
+icons in `src/studio/build/` from it, with colors from `src/tokens/primitives.css`. The wordmark paths are Plus Jakarta
+Sans converted to outlines; a new wordmark has to be converted again before it goes into `logo-paths.ts`.
+
 ## Tokens
 
 All values live in `src/tokens/` as CSS custom properties, in three layers:

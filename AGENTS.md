@@ -33,6 +33,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 - `npm install` in the root, then `npm run typecheck`, `npm test` and `npm run build`.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.
+- `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.
 - `npm run dev:web`, `npm run dev:studio`.
 - `dotnet build src/DmTool.slnx`, `dotnet test src/DmTool.slnx`.
 - Everything together locally: `aspire run` in `src/` (Mongo, server, web).

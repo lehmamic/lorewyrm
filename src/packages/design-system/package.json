@@ -8,11 +8,12 @@
     "./tokens.css": "./src/tokens/index.css"
   },
   "scripts": {
-    "typecheck": "tsc -p .",
+    "typecheck": "tsc -p . && tsc -p scripts",
     "test": "vitest run",
     "test:watch": "vitest",
     "showcase": "vite --config showcase/vite.config.ts",
-    "build:showcase": "vite build --config showcase/vite.config.ts"
+    "build:showcase": "vite build --config showcase/vite.config.ts",
+    "build:brand": "node scripts/build-brand.ts"
   },
   "peerDependencies": {
     "next-yak": "^9.11.0",
@@ -26,6 +27,7 @@
     "radix-ui": "^1.8.1"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",

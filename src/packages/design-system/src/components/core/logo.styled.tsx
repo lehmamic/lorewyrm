@@ -41,8 +41,8 @@ export const StyledLogoTile = styled.span<{ $size: LogoSize }>`
   color: var(--on-accent);
 
   & svg {
-    width: 76%;
-    height: 76%;
+    width: 82%;
+    height: 82%;
     fill: currentColor;
   }
 
@@ -52,8 +52,8 @@ export const StyledLogoTile = styled.span<{ $size: LogoSize }>`
       border-radius: var(--radius-xs);
 
       & svg {
-        width: 88%;
-        height: 88%;
+        width: 92%;
+        height: 92%;
       }
     `}
 

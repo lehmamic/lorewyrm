@@ -15,12 +15,13 @@ on a tile is white, the wordmark is `--text` with "wyrm" in `--muted`. The font 
 | `lorewyrm-logo-dark.svg`, `lorewyrm-logo-light.svg` | Mark and wordmark for dark and light backgrounds |
 | `lorewyrm-app-icon.svg` | Brand gradient tile with the white mark, 512×512 |
 | `lorewyrm-app-icon-dark.svg` | Dark tile with a gradient mark, 512×512 |
-| `lorewyrm-favicon.svg` | Gradient tile with the simplified mark |
+| `lorewyrm-favicon.svg` | Dark tile with the simplified gradient mark |
 
 In code, use the `Logo` component from `@dm-tool/design-system` (`full`, `mark`, `tile`). It switches to the
 simplified mark at `LogoSize.Small`.
 
-Derived files:
+Derived files use the dark tile (`--surface` with a `--border` frame) with the mark in the brand gradient. The mark
+fills about 72 % of the tile width, the simplified mark about 85 %.
 
 - `src/web/public/`: `favicon.svg`, `favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180, full bleed).
 - `src/studio/build/`: `icon.icns` (macOS, tile at 824 of 1024 with the simplified mark at 16 and 32), `icon.ico`

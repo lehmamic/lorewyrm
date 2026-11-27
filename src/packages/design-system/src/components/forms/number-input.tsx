@@ -1,8 +1,53 @@
 import { Minus, Plus } from 'lucide-react';
-import { useState, type KeyboardEvent, type Ref } from 'react';
+import { useMemo, useState, type KeyboardEvent, type Ref } from 'react';
 import { ControlSize } from '../core/control-size';
 import { useFieldControl } from './field-context';
 import { NumberField, NumberGroup, StepButton } from './number-input.styled';
+
+function decimalsOf(value: number): number {
+  const text = String(value);
+  const exponent = text.match(/e-(\d+)$/);
+
+  if (exponent) {
+    return Number(exponent[1]);
+  }
+
+  return text.includes('.') ? text.split('.')[1].length : 0;
+}
+
+function roundTo(value: number, decimals: number): number {
+  return Number(value.toFixed(Math.min(decimals, 20)));
+}
+
+function numberFormatFor(locale: string | undefined) {
+  const format = new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 });
+  const parts = new Intl.NumberFormat(locale).formatToParts(-12345.6);
+  const decimal = parts.find((part) => part.type === 'decimal')?.value ?? '.';
+  const group = parts.find((part) => part.type === 'group')?.value ?? '';
+  const minus = parts.find((part) => part.type === 'minusSign')?.value ?? '-';
+
+  return {
+    format: (value: number) => format.format(value),
+    parse: (text: string): number | null => {
+      const normalized = text
+        .trim()
+        .split(group || '\u0000')
+        .join('')
+        .replace(/\s/g, '')
+        .split(minus)
+        .join('-')
+        .split(decimal)
+        .join('.');
+
+      if (normalized === '') {
+        return null;
+      }
+
+      const parsed = Number(normalized);
+      return Number.isNaN(parsed) ? null : parsed;
+    },
+  };
+}
 
 export type NumberInputProps = {
   value?: number | null;
@@ -14,6 +59,7 @@ export type NumberInputProps = {
   decrementLabel: string;
   incrementLabel: string;
   size?: ControlSize;
+  locale?: string;
   invalid?: boolean;
   disabled?: boolean;
   name?: string;
@@ -35,6 +81,7 @@ export function NumberInput({
   decrementLabel,
   incrementLabel,
   size = ControlSize.Medium,
+  locale,
   invalid,
   disabled,
   className,
@@ -51,6 +98,9 @@ export function NumberInput({
     disabled,
   });
 
+  const numberFormat = useMemo(() => numberFormatFor(locale), [locale]);
+  const precision = Math.max(decimalsOf(step), Number.isFinite(min) ? decimalsOf(min) : 0);
+
   const clamp = (next: number) => Math.min(max, Math.max(min, next));
 
   const commit = (next: number | null) => {
@@ -63,17 +113,19 @@ export function NumberInput({
     onValueChange?.(clamped);
   };
 
+  const draftValue = () => (draft === null ? current : numberFormat.parse(draft));
+
   const commitDraft = () => {
     if (draft !== null) {
-      const parsed = Number(draft.replace(',', '.'));
-      commit(draft.trim() === '' || Number.isNaN(parsed) ? null : parsed);
+      commit(numberFormat.parse(draft));
       setDraft(null);
     }
   };
 
   const stepBy = (direction: number) => {
+    const base = draftValue() ?? (Number.isFinite(min) ? min : 0);
     setDraft(null);
-    commit(clamp((current ?? (Number.isFinite(min) ? min : 0)) + direction * step));
+    commit(roundTo(clamp(base + direction * step), precision));
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -116,7 +168,7 @@ export function NumberInput({
         aria-valuenow={current ?? undefined}
         aria-valuemin={Number.isFinite(min) ? min : undefined}
         aria-valuemax={Number.isFinite(max) ? max : undefined}
-        value={draft ?? (current === null ? '' : String(current))}
+        value={draft ?? (current === null ? '' : numberFormat.format(current))}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commitDraft}
         onKeyDown={onKeyDown}

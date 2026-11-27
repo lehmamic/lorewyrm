@@ -79,3 +79,14 @@ describe('Switch', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe('Checkbox indeterminate', () => {
+  it('shows the indeterminate state when uncontrolled', () => {
+    render(<Checkbox label="Some selected" defaultChecked="indeterminate" />);
+
+    const checkbox = screen.getByRole('checkbox', { name: 'Some selected' });
+
+    expect(checkbox).toHaveAttribute('aria-checked', 'mixed');
+    expect(checkbox).toHaveAttribute('data-state', 'indeterminate');
+  });
+});

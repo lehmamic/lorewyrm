@@ -28,7 +28,7 @@ describe('Combobox', () => {
     const onValueChange = vi.fn();
     renderCombobox({ onValueChange });
 
-    await userEvent.click(screen.getByRole('combobox', { name: 'Target' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Target' }));
     await userEvent.keyboard('innk');
 
     expect(screen.queryByRole('option', { name: 'Goblin' })).not.toBeInTheDocument();
@@ -37,14 +37,14 @@ describe('Combobox', () => {
     await userEvent.keyboard('{Enter}');
 
     expect(onValueChange).toHaveBeenCalledWith('mira');
-    expect(screen.getByRole('combobox', { name: 'Target' })).toHaveTextContent('Mira');
+    expect(screen.getByRole('button', { name: 'Target' })).toHaveTextContent('Mira');
   });
 
   it('moves through the options with the arrow keys', async () => {
     const onValueChange = vi.fn();
     renderCombobox({ onValueChange });
 
-    await userEvent.click(screen.getByRole('combobox', { name: 'Target' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Target' }));
     await userEvent.keyboard('{ArrowDown}{Enter}');
 
     expect(onValueChange).toHaveBeenCalledWith('bandit');
@@ -53,7 +53,7 @@ describe('Combobox', () => {
   it('shows the empty text when nothing matches', async () => {
     renderCombobox();
 
-    await userEvent.click(screen.getByRole('combobox', { name: 'Target' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Target' }));
     await userEvent.keyboard('zzz');
 
     expect(screen.getByText('Nothing found')).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe('Combobox', () => {
     const onCreate = vi.fn();
     renderCombobox({ onCreate, createLabel: (query) => `Create “${query}”` });
 
-    await userEvent.click(screen.getByRole('combobox', { name: 'Target' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Target' }));
     await userEvent.keyboard('Owlbear');
     await userEvent.click(screen.getByRole('option', { name: 'Create “Owlbear”' }));
 
@@ -73,7 +73,7 @@ describe('Combobox', () => {
   it('closes with escape and returns focus to the trigger', async () => {
     renderCombobox();
 
-    const trigger = screen.getByRole('combobox', { name: 'Target' });
+    const trigger = screen.getByRole('button', { name: 'Target' });
     await userEvent.click(trigger);
     await userEvent.keyboard('{Escape}');
 
@@ -84,7 +84,7 @@ describe('Combobox', () => {
   it('has no axe violations when open', async () => {
     const { baseElement } = renderCombobox({ defaultValue: 'goblin' });
 
-    await userEvent.click(screen.getByRole('combobox', { name: 'Target' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Target' }));
 
     await expectNoAxeViolations(baseElement);
   });

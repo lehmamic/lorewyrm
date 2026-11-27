@@ -27,7 +27,15 @@ export function IconButton({
   ...props
 }: IconButtonProps) {
   const button = (
-    <StyledButton $variant={variant} $size={size} $iconOnly type={type} aria-label={label} {...props}>
+    <StyledButton
+      $variant={variant}
+      $size={size}
+      $iconOnly
+      type={type}
+      aria-label={label}
+      {...props}
+      aria-describedby={props['aria-describedby']}
+    >
       {icon}
     </StyledButton>
   );

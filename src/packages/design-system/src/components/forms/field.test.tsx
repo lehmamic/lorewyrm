@@ -5,6 +5,7 @@ import { Field } from './field';
 import { useFieldControl } from './field-context';
 import { Input } from './input';
 import { Label } from './label';
+import { RadioGroup, RadioGroupItem } from './radio-group';
 
 function CustomControl() {
   const control = useFieldControl();
@@ -60,5 +61,30 @@ describe('Field', () => {
     );
 
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('Field with group controls', () => {
+  it('names a radio group with the field label', () => {
+    render(
+      <Field label="Rule System">
+        <RadioGroup defaultValue="dnd">
+          <RadioGroupItem value="dnd" label="D&D 2024" />
+          <RadioGroupItem value="mausritter" label="Mausritter" />
+        </RadioGroup>
+      </Field>,
+    );
+
+    expect(screen.getByRole('radiogroup', { name: 'Rule System' })).toBeInTheDocument();
+  });
+
+  it('keeps the label connected when the control has its own id', () => {
+    render(
+      <Field label="Campaign Name">
+        <Input id="own-id" />
+      </Field>,
+    );
+
+    expect(screen.getByRole('textbox', { name: 'Campaign Name' })).toBeInTheDocument();
   });
 });

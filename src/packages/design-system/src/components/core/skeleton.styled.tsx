@@ -9,7 +9,7 @@ export const StyledSkeleton = styled.span<{ $shape: SkeletonShape; $width?: stri
   height: ${({ $height }) => $height ?? 'auto'};
   border-radius: var(--radius-sm);
   background: var(--surface-3);
-  animation: ${pulse} 1.6s var(--ease-in-out) infinite;
+  animation: ${pulse} var(--duration-pulse) var(--ease-in-out) infinite;
 
   ${({ $shape }) =>
     $shape === SkeletonShape.Text &&

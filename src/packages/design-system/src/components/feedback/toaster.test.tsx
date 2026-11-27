@@ -8,7 +8,7 @@ import { Toaster } from './toaster';
 
 describe('Toaster', () => {
   it('shows a toast and dismisses it with the close button', async () => {
-    render(<Toaster closeLabel="Close" />);
+    render(<Toaster closeLabel="Close" regionLabel="Notifications" />);
 
     act(() => {
       toast({ title: 'Session saved', description: 'Session 12 is stored.', tone: Tone.Success });
@@ -24,7 +24,7 @@ describe('Toaster', () => {
 
   it('runs the action', async () => {
     const onClick = vi.fn();
-    render(<Toaster />);
+    render(<Toaster regionLabel="Notifications" />);
 
     act(() => {
       toast({ title: 'Monster removed', action: { label: 'Undo', onClick } });
@@ -36,7 +36,7 @@ describe('Toaster', () => {
   });
 
   it('dismisses a toast by id', async () => {
-    render(<Toaster />);
+    render(<Toaster regionLabel="Notifications" />);
 
     let id = '';
     act(() => {
@@ -50,7 +50,7 @@ describe('Toaster', () => {
   });
 
   it('has no close button without closeLabel', async () => {
-    render(<Toaster />);
+    render(<Toaster regionLabel="Notifications" />);
 
     act(() => {
       toast({ title: 'Plain' });

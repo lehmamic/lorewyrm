@@ -52,6 +52,7 @@ export const ToastRoot = styled(Toast.Root)`
   }
 
   &[data-swipe='end'] {
+    transform: translateY(var(--radix-toast-swipe-end-y));
     animation: ${fadeOut} var(--duration-fast) var(--ease-in);
   }
 `;

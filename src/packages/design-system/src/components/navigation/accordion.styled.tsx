@@ -80,6 +80,13 @@ export const StyledAccordionContent = styled(Accordion.Content)`
   &[data-state='closed'] {
     animation: ${collapse} var(--duration-fast) var(--ease-in);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state='open'],
+    &[data-state='closed'] {
+      animation: none !important;
+    }
+  }
 `;
 
 export const AccordionContentInner = styled.div`

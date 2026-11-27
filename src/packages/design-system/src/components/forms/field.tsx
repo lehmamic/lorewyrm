@@ -18,19 +18,20 @@ export type FieldProps = {
 export function Field({ label, description, error, required = false, disabled = false, id, className, children }: FieldProps) {
   const generatedId = useId();
   const controlId = id ?? `${generatedId}-control`;
+  const labelId = `${generatedId}-label`;
   const descriptionId = description ? `${generatedId}-description` : undefined;
   const errorId = `${generatedId}-error`;
   const invalid = Boolean(error);
 
   const value = useMemo(
-    () => ({ id: controlId, descriptionId, errorId: invalid ? errorId : undefined, invalid, required, disabled }),
-    [controlId, descriptionId, errorId, invalid, required, disabled],
+    () => ({ id: controlId, labelId, descriptionId, errorId: invalid ? errorId : undefined, invalid, required, disabled }),
+    [controlId, labelId, descriptionId, errorId, invalid, required, disabled],
   );
 
   return (
     <FieldContext.Provider value={value}>
       <FieldRoot className={className}>
-        <Label htmlFor={controlId} required={required} disabled={disabled}>
+        <Label id={labelId} htmlFor={controlId} required={required} disabled={disabled}>
           {label}
         </Label>
         {children}

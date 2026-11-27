@@ -27,6 +27,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowAction,
 } from '../../src/components/data-display/table';
 import { Tag } from '../../src/components/data-display/tag';
 import { Example, ExampleTitle, Grid, Row, Section, SectionTitle, Stack } from '../showcase.styled';
@@ -104,12 +105,13 @@ export function DataDisplaySection() {
                 key={monster.name}
                 interactive
                 selected={monster.name === selected}
-                onClick={() => setSelected(monster.name)}
               >
                 <TableCell>
                   <Row>
                     <IconTile tone={Tone.Monster} icon={<Swords />} />
-                    {monster.name}
+                    <TableRowAction aria-pressed={monster.name === selected} onClick={() => setSelected(monster.name)}>
+                      {monster.name}
+                    </TableRowAction>
                   </Row>
                 </TableCell>
                 <TableCell>{monster.type}</TableCell>

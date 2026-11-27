@@ -20,6 +20,10 @@ export const NumberGroup = styled.div`
   &:has([aria-invalid='true']) {
     border-color: var(--danger);
   }
+
+  &:has([aria-invalid='true']):focus-within {
+    box-shadow: var(--focus-halo-danger);
+  }
 `;
 
 export const NumberField = styled.input`

@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
+import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
+import { Slot } from 'radix-ui';
 import { ButtonVariant } from './button-variant';
 import { ButtonSpinnerOverlay, HiddenWhileLoading, StyledButton, StyledButtonSlot } from './button.styled';
 import { ControlSize } from './control-size';
@@ -29,9 +30,29 @@ export function Button({
   ...props
 }: ButtonProps) {
   if (asChild) {
+    const inactive = disabled || isLoading;
+    const { onClick, ...slotProps } = props;
+
     return (
-      <StyledButtonSlot $variant={variant} $size={size} $fullWidth={fullWidth} {...props}>
-        {children}
+      <StyledButtonSlot
+        $variant={variant}
+        $size={size}
+        $fullWidth={fullWidth}
+        aria-disabled={inactive || undefined}
+        aria-busy={isLoading || undefined}
+        onClick={(event: MouseEvent<HTMLButtonElement>) => {
+          if (inactive) {
+            event.preventDefault();
+            return;
+          }
+
+          onClick?.(event);
+        }}
+        {...slotProps}
+      >
+        {iconStart}
+        <Slot.Slottable>{children}</Slot.Slottable>
+        {isLoading ? <Spinner /> : iconEnd}
       </StyledButtonSlot>
     );
   }

@@ -22,7 +22,8 @@ export function Checkbox({ label, description, invalid, className, ...props }: C
   const box = (
     <CheckboxRoot className={label ? undefined : className} {...props} {...control}>
       <CheckboxIndicator>
-        {props.checked === 'indeterminate' ? <Minus aria-hidden /> : <Check aria-hidden />}
+        <Check aria-hidden />
+        <Minus aria-hidden />
       </CheckboxIndicator>
     </CheckboxRoot>
   );

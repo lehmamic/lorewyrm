@@ -1,4 +1,4 @@
-import { css, styled } from 'next-yak';
+import { css, keyframes, styled } from 'next-yak';
 import { Progress } from 'radix-ui';
 import { toneColor } from '../../styles/tone';
 import { Tone } from '../core/tone';
@@ -25,6 +25,15 @@ export const ProgressRoot = styled(Progress.Root)<{ $size: ProgressSize }>`
     `}
 `;
 
+const indeterminateSlide = keyframes`
+  from {
+    transform: translateX(-100%) scaleX(0.4);
+  }
+  to {
+    transform: translateX(100%) scaleX(0.4);
+  }
+`;
+
 export const ProgressIndicator = styled(Progress.Indicator)<{ $tone: Tone; $offset: string }>`
   width: 100%;
   height: 100%;
@@ -33,4 +42,17 @@ export const ProgressIndicator = styled(Progress.Indicator)<{ $tone: Tone; $offs
   transform: translateX(${({ $offset }) => $offset});
   transform-origin: left center;
   transition: transform var(--duration-slower) var(--ease-out);
+
+  &[data-state='indeterminate'] {
+    transform-origin: center;
+    animation: ${indeterminateSlide} var(--duration-pulse) var(--ease-in-out) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state='indeterminate'] {
+      opacity: 0.6;
+      transform: none;
+      animation: none !important;
+    }
+  }
 `;

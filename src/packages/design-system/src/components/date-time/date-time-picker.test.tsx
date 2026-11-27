@@ -90,6 +90,14 @@ describe('DateTimePicker', () => {
     expect(screen.queryByRole('button', { name: 'Today' })).not.toBeInTheDocument();
   });
 
+  it('disables today when today is outside the allowed range', async () => {
+    render(<ControlledDateTimePicker todayLabel="Today" max="2027-01-10" />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Pick a Date…' }));
+
+    expect(screen.getByRole('button', { name: 'Today' })).toBeDisabled();
+  });
+
   it('picks today, clears and closes with the footer', async () => {
     const onChange = vi.fn();
     render(

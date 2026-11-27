@@ -3,7 +3,7 @@ import { ProgressSize } from './progress-size';
 import { ProgressIndicator, ProgressRoot } from './progress.styled';
 
 export type ProgressProps = {
-  value: number | null;
+  value?: number | null;
   max?: number;
   label: string;
   valueLabel?: string;
@@ -21,12 +21,13 @@ export function Progress({
   size = ProgressSize.Medium,
   className,
 }: ProgressProps) {
-  const clamped = value === null ? 0 : Math.min(Math.max(value, 0), max);
+  const indeterminate = value === null || value === undefined;
+  const clamped = indeterminate ? 0 : Math.min(Math.max(value, 0), max);
   const percent = max > 0 ? (clamped / max) * 100 : 0;
 
   return (
     <ProgressRoot
-      value={value === null ? null : clamped}
+      value={indeterminate ? null : clamped}
       max={max}
       aria-label={label}
       aria-valuetext={valueLabel}
@@ -34,7 +35,7 @@ export function Progress({
       $size={size}
       className={className}
     >
-      <ProgressIndicator $tone={tone} $offset={`-${100 - percent}%`} />
+      <ProgressIndicator $tone={tone} $offset={indeterminate ? '0%' : `-${100 - percent}%`} />
     </ProgressRoot>
   );
 }

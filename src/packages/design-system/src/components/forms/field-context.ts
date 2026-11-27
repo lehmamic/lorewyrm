@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 
 export type FieldContextValue = {
   id: string;
+  labelId: string;
   descriptionId?: string;
   errorId?: string;
   invalid: boolean;
@@ -29,10 +30,14 @@ export function useFieldControl(own: FieldControlProps = {}): FieldControlProps 
   const describedBy = [own['aria-describedby'], field.descriptionId, field.errorId].filter(Boolean).join(' ');
 
   return {
-    id: own.id ?? field.id,
+    id: field.id,
     'aria-describedby': describedBy || undefined,
     'aria-invalid': own['aria-invalid'] ?? (field.invalid ? true : undefined),
     'aria-required': own['aria-required'] ?? (field.required ? true : undefined),
     disabled: own.disabled ?? (field.disabled || undefined),
   };
+}
+
+export function useFieldLabelId(): string | undefined {
+  return useContext(FieldContext)?.labelId;
 }

@@ -21,7 +21,7 @@ export const fadeOut = keyframes`
 export const popIn = keyframes`
   from {
     opacity: 0;
-    transform: translateY(-3px) scale(0.98);
+    transform: translateY(calc(var(--motion-distance-sm) * -1)) scale(0.98);
   }
   to {
     opacity: 1;
@@ -43,7 +43,7 @@ export const popOut = keyframes`
 export const dialogIn = keyframes`
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.98);
+    transform: translateY(var(--motion-distance-md)) scale(0.98);
   }
   to {
     opacity: 1;
@@ -72,7 +72,7 @@ export const slideOutRight = keyframes`
 export const slideInUp = keyframes`
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(var(--motion-distance-lg));
   }
   to {
     opacity: 1;

@@ -22,7 +22,6 @@ export const SheetClose = RadixDialog.Close;
 
 export type SheetContentProps = ComponentProps<typeof RadixDialog.Content> & {
   side?: SheetSide;
-  modal?: boolean;
   children: ReactNode;
 };
 

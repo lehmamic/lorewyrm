@@ -1,6 +1,6 @@
 import { css, styled } from 'next-yak';
 import { Tabs } from 'radix-ui';
-import { focusRing } from '../../styles/focus';
+import { focusRingInset } from '../../styles/focus';
 import { ControlSize } from '../core/control-size';
 import { TabsVariant } from './tabs-variant';
 
@@ -49,7 +49,7 @@ export const StyledTabsTrigger = styled(Tabs.Trigger)<ListProps>`
   cursor: pointer;
   transition: var(--transition-colors);
 
-  ${focusRing};
+  ${focusRingInset};
 
   &:hover:not(:disabled) {
     color: var(--text);

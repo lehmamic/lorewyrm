@@ -5,7 +5,7 @@ export function App() {
   return (
     <ThemeProvider storageKey="dm-tool-theme">
       <HomePage title="DM Tool Studio" />
-      <Toaster />
+      <Toaster regionLabel="Notifications" closeLabel="Dismiss" />
     </ThemeProvider>
   );
 }

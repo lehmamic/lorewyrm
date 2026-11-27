@@ -59,3 +59,44 @@ describe('NumberInput', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe('NumberInput editing', () => {
+  it('steps from a typed value that is not committed yet', async () => {
+    const onValueChange = vi.fn();
+    renderNumberInput({ defaultValue: 5, onValueChange });
+
+    const input = screen.getByRole('spinbutton', { name: 'Hit points' });
+    await userEvent.clear(input);
+    await userEvent.type(input, '20{ArrowUp}');
+
+    expect(onValueChange).toHaveBeenLastCalledWith(21);
+    expect(input).toHaveValue('21');
+  });
+
+  it('rounds decimal steps to the precision of the step', async () => {
+    const onValueChange = vi.fn();
+    renderNumberInput({ defaultValue: 0.1, step: 0.1, onValueChange, locale: 'en-US' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Increase' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Increase' }));
+
+    expect(onValueChange).toHaveBeenLastCalledWith(0.3);
+  });
+
+  it('formats and parses with the locale', async () => {
+    const onValueChange = vi.fn();
+    renderNumberInput({ defaultValue: 1.5, step: 0.5, onValueChange, locale: 'de-CH' });
+
+    const input = screen.getByRole('spinbutton', { name: 'Hit points' });
+    expect(input).toHaveValue('1.5');
+
+    renderNumberInput({ defaultValue: 1.5, step: 0.5, onValueChange, locale: 'de-DE', 'aria-label': 'Speed' });
+    const german = screen.getByRole('spinbutton', { name: 'Speed' });
+    expect(german).toHaveValue('1,5');
+
+    await userEvent.clear(german);
+    await userEvent.type(german, '2,5{Enter}');
+
+    expect(onValueChange).toHaveBeenLastCalledWith(2.5);
+  });
+});

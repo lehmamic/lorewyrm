@@ -1,5 +1,13 @@
-import type { HTMLAttributes, Ref, TdHTMLAttributes, ThHTMLAttributes } from 'react';
-import { StyledTable, StyledTableCell, StyledTableHead, StyledTableRow, TableContainer } from './table.styled';
+import type { ButtonHTMLAttributes, HTMLAttributes, Ref, TdHTMLAttributes, ThHTMLAttributes } from 'react';
+import {
+  StyledTable,
+  StyledTableCell,
+  StyledTableHead,
+  StyledTableRow,
+  StyledTableRowAction,
+  StyledTableRowActionSlot,
+  TableContainer,
+} from './table.styled';
 
 export { TableBody, TableCaption, TableFooter, TableHeader } from './table.styled';
 
@@ -48,4 +56,17 @@ export type TableCellProps = TdHTMLAttributes<HTMLTableCellElement> & {
 
 export function TableCell({ numeric, ...props }: TableCellProps) {
   return <StyledTableCell $numeric={numeric} {...props} />;
+}
+
+export type TableRowActionProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  asChild?: boolean;
+  ref?: Ref<HTMLButtonElement>;
+};
+
+export function TableRowAction({ asChild, type = 'button', ...props }: TableRowActionProps) {
+  if (asChild) {
+    return <StyledTableRowActionSlot data-row-action="" {...props} />;
+  }
+
+  return <StyledTableRowAction data-row-action="" type={type} {...props} />;
 }

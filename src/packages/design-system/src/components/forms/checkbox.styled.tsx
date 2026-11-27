@@ -46,4 +46,9 @@ export const CheckboxIndicator = styled(Checkbox.Indicator)`
     height: var(--icon-size-xs);
     stroke-width: 3;
   }
+
+  &[data-state='checked'] > svg:last-child,
+  &[data-state='indeterminate'] > svg:first-child {
+    display: none;
+  }
 `;

@@ -30,13 +30,13 @@ export { EmptyState, type EmptyStateProps } from './components/data-display/empt
 export { Progress, type ProgressProps } from './components/data-display/progress';
 export { ProgressSize } from './components/data-display/progress-size';
 export { Stat, type StatProps } from './components/data-display/stat';
-export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, type TableCellProps, type TableHeadProps, type TableProps, type TableRowProps } from './components/data-display/table';
+export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableRowAction, type TableCellProps, type TableHeadProps, type TableProps, type TableRowActionProps, type TableRowProps } from './components/data-display/table';
 export { Tag, type TagProps } from './components/data-display/tag';
 
 export { Checkbox, type CheckboxProps } from './components/forms/checkbox';
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/forms/combobox';
 export { Field, type FieldProps } from './components/forms/field';
-export { useFieldControl, type FieldControlProps } from './components/forms/field-context';
+export { useFieldControl, useFieldLabelId, type FieldControlProps } from './components/forms/field-context';
 export { Input, type InputProps } from './components/forms/input';
 export { Label, type LabelProps } from './components/forms/label';
 export { NumberInput, type NumberInputProps } from './components/forms/number-input';

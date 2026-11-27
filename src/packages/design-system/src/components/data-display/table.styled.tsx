@@ -1,5 +1,5 @@
 import { css, styled } from 'next-yak';
-import { focusRingInset } from '../../styles/focus';
+import { Slot } from 'radix-ui';
 
 export const TableContainer = styled.div`
   position: relative;
@@ -38,13 +38,17 @@ export const StyledTableRow = styled.tr<{ $interactive?: boolean; $selected?: bo
   ${({ $interactive }) =>
     $interactive &&
     css`
+      position: relative;
       cursor: pointer;
 
       &:hover {
         background: var(--hover);
       }
 
-      ${focusRingInset};
+      &:has([data-row-action]:focus-visible) {
+        outline: var(--focus-ring-width) solid var(--focus-ring-color);
+        outline-offset: calc(var(--focus-ring-width) * -1);
+      }
     `}
 
   ${({ $selected }) =>
@@ -94,4 +98,33 @@ export const TableCaption = styled.caption`
   color: var(--muted);
   font-size: var(--font-size-xs);
   text-align: left;
+`;
+
+const rowActionStyles = css`
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+`;
+
+export const StyledTableRowAction = styled.button`
+  ${rowActionStyles};
+`;
+
+export const StyledTableRowActionSlot = styled(Slot.Root)`
+  ${rowActionStyles};
 `;

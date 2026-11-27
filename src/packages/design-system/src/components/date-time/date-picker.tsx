@@ -1,6 +1,7 @@
 import { CalendarDays, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useRef, useState } from 'react';
+import { useFieldControl, useFieldLabelId } from '../forms/field-context';
 import { Calendar } from './calendar';
 import { formatIsoDate, isValidIsoDate, type IsoDate, type WeekStartsOn } from './date-utils';
 import { PickerClear, PickerContent, PickerTrigger, PickerValue, PickerWrapper } from './picker.styled';
@@ -46,11 +47,20 @@ export function DatePicker({
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
 }: DatePickerProps) {
+  const control = useFieldControl({
+    id,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid ? true : undefined,
+    disabled,
+  });
+  const fieldLabelId = useFieldLabelId();
+  const isDisabled = Boolean(control.disabled);
+  const valueId = fieldLabelId && !ariaLabel && control.id ? `${control.id}-value` : undefined;
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const hasValue = isValidIsoDate(value);
   const display = hasValue ? formatIsoDate(value, locale, formatOptions) : placeholder;
-  const canClear = Boolean(clearLabel) && hasValue && !disabled;
+  const canClear = Boolean(clearLabel) && hasValue && !isDisabled;
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -59,16 +69,18 @@ export function DatePicker({
           <PickerTrigger
             ref={triggerRef}
             type="button"
-            id={id}
-            disabled={disabled}
+            id={control.id}
+            disabled={isDisabled}
             data-empty={!hasValue}
             $hasClear={canClear}
             aria-label={ariaLabel ? `${ariaLabel}: ${display}` : undefined}
-            aria-describedby={ariaDescribedBy}
-            aria-invalid={ariaInvalid || undefined}
+            aria-labelledby={valueId ? `${fieldLabelId} ${valueId}` : undefined}
+            aria-describedby={control['aria-describedby']}
+            aria-invalid={control['aria-invalid']}
+            aria-required={control['aria-required']}
           >
             <CalendarDays aria-hidden />
-            <PickerValue>{display}</PickerValue>
+            <PickerValue id={valueId}>{display}</PickerValue>
           </PickerTrigger>
         </Popover.Trigger>
         {canClear && (

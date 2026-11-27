@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe';
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from './table';
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowAction } from './table';
 
 describe('Table', () => {
   it('renders an accessible table with column headers', async () => {
@@ -17,8 +17,10 @@ describe('Table', () => {
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow interactive onClick={onClick}>
-            <TableCell>Goblin</TableCell>
+          <TableRow interactive>
+            <TableCell>
+              <TableRowAction onClick={onClick}>Goblin</TableRowAction>
+            </TableCell>
             <TableCell numeric>0.25</TableCell>
           </TableRow>
           <TableRow selected>
@@ -33,8 +35,47 @@ describe('Table', () => {
     expect(screen.getByRole('columnheader', { name: 'CR' })).toHaveAttribute('scope', 'col');
     expect(screen.getByText('Owlbear').closest('tr')).toHaveAttribute('data-selected', 'true');
 
-    await userEvent.click(screen.getByText('Goblin'));
+    await userEvent.click(screen.getByRole('button', { name: 'Goblin' }));
     expect(onClick).toHaveBeenCalledOnce();
     await expectNoAxeViolations(container);
+  });
+
+  it('makes the row action reachable by keyboard', async () => {
+    const onClick = vi.fn();
+    render(
+      <Table>
+        <TableBody>
+          <TableRow interactive>
+            <TableCell>
+              <TableRowAction onClick={onClick}>Bandit</TableRowAction>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Bandit' })).toHaveFocus();
+
+    await userEvent.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('renders a link as row action with asChild', () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow interactive>
+            <TableCell>
+              <TableRowAction asChild>
+                <a href="/monsters/bandit">Bandit</a>
+              </TableRowAction>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Bandit' })).toHaveAttribute('data-row-action');
   });
 });

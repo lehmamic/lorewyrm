@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { Tooltip as RadixTooltip } from 'radix-ui';
 import { TooltipContent, TooltipShortcut } from './tooltip.styled';
 
@@ -14,8 +14,14 @@ type TooltipProps = {
   children: ReactNode;
 };
 
+const TooltipProviderPresent = createContext(false);
+
 export function TooltipProvider({ children, delayDuration = 300 }: { children: ReactNode; delayDuration?: number }) {
-  return <RadixTooltip.Provider delayDuration={delayDuration}>{children}</RadixTooltip.Provider>;
+  return (
+    <TooltipProviderPresent.Provider value>
+      <RadixTooltip.Provider delayDuration={delayDuration}>{children}</RadixTooltip.Provider>
+    </TooltipProviderPresent.Provider>
+  );
 }
 
 export function Tooltip({
@@ -29,17 +35,19 @@ export function Tooltip({
   onOpenChange,
   children,
 }: TooltipProps) {
-  return (
-    <RadixTooltip.Provider delayDuration={delayDuration ?? 300}>
-      <RadixTooltip.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} delayDuration={delayDuration}>
-        <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
-        <RadixTooltip.Portal>
-          <TooltipContent side={side} align={align} sideOffset={6} collisionPadding={8}>
-            {content}
-            {shortcut && <TooltipShortcut translate="no">{shortcut}</TooltipShortcut>}
-          </TooltipContent>
-        </RadixTooltip.Portal>
-      </RadixTooltip.Root>
-    </RadixTooltip.Provider>
+  const hasProvider = useContext(TooltipProviderPresent);
+
+  const tooltip = (
+    <RadixTooltip.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} delayDuration={delayDuration}>
+      <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
+      <RadixTooltip.Portal>
+        <TooltipContent side={side} align={align} sideOffset={6} collisionPadding={8}>
+          {content}
+          {shortcut && <TooltipShortcut translate="no">{shortcut}</TooltipShortcut>}
+        </TooltipContent>
+      </RadixTooltip.Portal>
+    </RadixTooltip.Root>
   );
+
+  return hasProvider ? tooltip : <TooltipProvider>{tooltip}</TooltipProvider>;
 }

@@ -1,6 +1,7 @@
 import { Clock, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useMemo, useRef, useState } from 'react';
+import { useFieldControl, useFieldLabelId } from '../forms/field-context';
 import { formatHour, formatIsoTime, pad, parseIsoTime, toIsoTime, type IsoTime } from './date-utils';
 import { PickerClear, PickerContent, PickerSection, PickerTrigger, PickerValue, PickerWrapper } from './picker.styled';
 import { TimeColumn } from './time-column';
@@ -49,11 +50,20 @@ export function TimePicker({
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
 }: TimePickerProps) {
+  const control = useFieldControl({
+    id,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid ? true : undefined,
+    disabled,
+  });
+  const fieldLabelId = useFieldLabelId();
+  const isDisabled = Boolean(control.disabled);
+  const valueId = fieldLabelId && !ariaLabel && control.id ? `${control.id}-value` : undefined;
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const parts = parseIsoTime(value);
   const display = parts ? formatIsoTime(value, locale) : placeholder;
-  const canClear = Boolean(clearLabel) && parts !== null && !disabled;
+  const canClear = Boolean(clearLabel) && parts !== null && !isDisabled;
 
   const hourOptions = useMemo(
     () => Array.from({ length: 24 }, (_, hour) => ({ value: hour, label: formatHour(hour, locale) })),
@@ -79,16 +89,18 @@ export function TimePicker({
           <PickerTrigger
             ref={triggerRef}
             type="button"
-            id={id}
-            disabled={disabled}
+            id={control.id}
+            disabled={isDisabled}
             data-empty={!parts}
             $hasClear={canClear}
             aria-label={ariaLabel ? `${ariaLabel}: ${display}` : undefined}
-            aria-describedby={ariaDescribedBy}
-            aria-invalid={ariaInvalid || undefined}
+            aria-labelledby={valueId ? `${fieldLabelId} ${valueId}` : undefined}
+            aria-describedby={control['aria-describedby']}
+            aria-invalid={control['aria-invalid']}
+            aria-required={control['aria-required']}
           >
             <Clock aria-hidden />
-            <PickerValue>{display}</PickerValue>
+            <PickerValue id={valueId}>{display}</PickerValue>
           </PickerTrigger>
         </Popover.Trigger>
         {canClear && (

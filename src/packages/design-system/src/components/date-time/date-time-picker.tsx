@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '../core/button';
 import { ButtonVariant } from '../core/button-variant';
 import { ControlSize } from '../core/control-size';
+import { useFieldControl, useFieldLabelId } from '../forms/field-context';
 import { Calendar } from './calendar';
 import {
   formatIsoDateTime,
   isValidIsoTime,
+  isWithinRange,
   joinIsoDateTime,
   parseIsoDateTime,
   todayIsoDate,
@@ -82,12 +84,23 @@ export function DateTimePicker({
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
 }: DateTimePickerProps) {
+  const control = useFieldControl({
+    id,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid ? true : undefined,
+    disabled,
+  });
+  const fieldLabelId = useFieldLabelId();
+  const isDisabled = Boolean(control.disabled);
+  const valueId = fieldLabelId && !ariaLabel && control.id ? `${control.id}-value` : undefined;
+  const today = todayIsoDate();
+  const todaySelectable = isWithinRange(today, min, max) && !isDateDisabled?.(today);
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const parts = parseIsoDateTime(value);
   const [time, setTime] = useState<IsoTime>(parts?.time ?? defaultTime);
   const display = parts ? formatIsoDateTime(value, locale) : placeholder;
-  const canClear = Boolean(clearLabel) && parts !== null && !disabled;
+  const canClear = Boolean(clearLabel) && parts !== null && !isDisabled;
 
   useEffect(() => {
     if (parts) {
@@ -119,16 +132,18 @@ export function DateTimePicker({
           <PickerTrigger
             ref={triggerRef}
             type="button"
-            id={id}
-            disabled={disabled}
+            id={control.id}
+            disabled={isDisabled}
             data-empty={!parts}
             $hasClear={canClear}
             aria-label={ariaLabel ? `${ariaLabel}: ${display}` : undefined}
-            aria-describedby={ariaDescribedBy}
-            aria-invalid={ariaInvalid || undefined}
+            aria-labelledby={valueId ? `${fieldLabelId} ${valueId}` : undefined}
+            aria-describedby={control['aria-describedby']}
+            aria-invalid={control['aria-invalid']}
+            aria-required={control['aria-required']}
           >
             <CalendarDays aria-hidden />
-            <PickerValue>{display}</PickerValue>
+            <PickerValue id={valueId}>{display}</PickerValue>
           </PickerTrigger>
         </Popover.Trigger>
         {canClear && (
@@ -186,7 +201,12 @@ export function DateTimePicker({
           {(todayLabel || clearLabel || doneLabel) && (
             <PickerFooter>
               {todayLabel && (
-                <Button variant={ButtonVariant.Ghost} size={ControlSize.ExtraSmall} onClick={() => pickDate(todayIsoDate())}>
+                <Button
+                  variant={ButtonVariant.Ghost}
+                  size={ControlSize.ExtraSmall}
+                  disabled={!todaySelectable}
+                  onClick={() => pickDate(todayIsoDate())}
+                >
                   {todayLabel}
                 </Button>
               )}

@@ -6,10 +6,10 @@ export const SpinnerIcon = styled.svg`
   width: 1em;
   height: 1em;
   color: currentColor;
-  animation: ${spin} 0.8s linear infinite;
+  animation: ${spin} var(--duration-spin) linear infinite;
 
   @media (prefers-reduced-motion: reduce) {
-    animation-duration: 1.6s !important;
+    animation-duration: var(--duration-pulse) !important;
     animation-iteration-count: infinite !important;
   }
 `;

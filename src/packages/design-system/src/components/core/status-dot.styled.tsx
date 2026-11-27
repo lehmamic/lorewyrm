@@ -39,7 +39,7 @@ export const Dot = styled.span<{ $tone: Tone; $pulse?: boolean }>`
         border-radius: inherit;
         background: inherit;
         transform-origin: center;
-        animation: ${ping} 1.6s var(--ease-out) infinite;
+        animation: ${ping} var(--duration-pulse) var(--ease-out) infinite;
       }
 
       @media (prefers-reduced-motion: reduce) {

@@ -19,7 +19,7 @@ import {
 
 type ToasterProps = {
   closeLabel?: string;
-  regionLabel?: string;
+  regionLabel: string;
   duration?: number;
 };
 
@@ -71,7 +71,7 @@ export function Toaster({ closeLabel, regionLabel, duration = 5000 }: ToasterPro
           </ToastRoot>
         );
       })}
-      <ToastViewport />
+      <ToastViewport label={regionLabel} />
     </Toast.Provider>
   );
 }

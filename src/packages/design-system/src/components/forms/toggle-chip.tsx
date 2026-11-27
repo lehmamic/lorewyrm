@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { Toggle, ToggleGroup } from 'radix-ui';
 import { Tone } from '../core/tone';
 import { toneColor, toneSoft } from '../../styles/tone';
+import { useFieldLabelId } from './field-context';
 import { ChipButton, ToggleChipGroupRoot } from './toggle-chip.styled';
 
 function toneProps(tone: Tone) {
@@ -42,7 +43,11 @@ export type ToggleChipGroupProps = {
 };
 
 export function ToggleChipGroup(props: ToggleChipGroupProps) {
-  return <ToggleChipGroupRoot type="multiple" {...props} />;
+  const labelId = useFieldLabelId();
+
+  return (
+    <ToggleChipGroupRoot type="multiple" aria-labelledby={props['aria-label'] ? undefined : labelId} {...props} />
+  );
 }
 
 export type ToggleChipGroupItemProps = Omit<ComponentProps<typeof ToggleGroup.Item>, 'asChild'> & {

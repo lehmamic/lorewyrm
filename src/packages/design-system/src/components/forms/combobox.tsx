@@ -128,9 +128,6 @@ export function Combobox({
         <ComboboxTrigger
           ref={ref}
           type="button"
-          role="combobox"
-          aria-haspopup="listbox"
-          aria-expanded={open}
           aria-label={props['aria-label']}
           data-empty={selected ? undefined : 'true'}
           data-size={size}

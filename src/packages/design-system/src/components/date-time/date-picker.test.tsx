@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe';
+import { Field } from '../forms/field';
 import { DatePicker, type DatePickerProps } from './date-picker';
 
 function ControlledDatePicker(props: Partial<DatePickerProps>) {
@@ -99,5 +100,18 @@ describe('DatePicker', () => {
     await userEvent.click(screen.getByRole('button', { name: /Session Date/ }));
 
     await expectNoAxeViolations(document.body);
+  });
+
+  it('takes label, description and error from a Field', () => {
+    render(
+      <Field label="Session Date" description="Players get a reminder." error="Pick a date.">
+        <ControlledDatePicker />
+      </Field>,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Session Date Pick a Date…' });
+
+    expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    expect(trigger).toHaveAccessibleDescription('Players get a reminder. Pick a date.');
   });
 });

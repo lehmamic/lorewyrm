@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ControlSize } from '../core/control-size';
+import { useFieldLabelId } from './field-context';
 import { SegmentedItem, SegmentedRoot } from './segmented-control.styled';
 
 export type SegmentedControlOption = {
@@ -34,6 +35,7 @@ export function SegmentedControl({
 }: SegmentedControlProps) {
   const [inner, setInner] = useState(defaultValue ?? '');
   const current = value ?? inner;
+  const labelId = useFieldLabelId();
 
   return (
     <SegmentedRoot
@@ -46,6 +48,7 @@ export function SegmentedControl({
           onValueChange?.(next);
         }
       }}
+      aria-labelledby={props['aria-label'] ? undefined : labelId}
       {...props}
     >
       {options.map((option) => (

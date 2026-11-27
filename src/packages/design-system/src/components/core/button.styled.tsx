@@ -36,7 +36,7 @@ const buttonStyles = css<ButtonStyleProps>`
   ${focusRing};
 
   &:active:not(:disabled):not([aria-disabled='true']) {
-    transform: translateY(0.5px) scale(0.985);
+    transform: translateY(var(--motion-distance-xs)) scale(0.985);
   }
 
   &:disabled,
@@ -182,7 +182,7 @@ const buttonStyles = css<ButtonStyleProps>`
       padding: 0;
       background: none;
       color: var(--accent-text);
-      text-underline-offset: 3px;
+      text-underline-offset: var(--underline-offset);
 
       &:hover:not(:disabled):not([aria-disabled='true']) {
         color: var(--accent-hover);

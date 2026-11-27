@@ -33,7 +33,7 @@ export const fieldBase = css`
   }
 
   &[aria-invalid='true']:focus-visible {
-    box-shadow: 0 0 0 3px var(--danger-soft);
+    box-shadow: var(--focus-halo-danger);
   }
 
   &:disabled {

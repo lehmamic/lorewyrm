@@ -27,7 +27,7 @@ export const InputGroup = styled.div<{ $disabled?: boolean }>`
   }
 
   &:has([aria-invalid='true']):focus-within {
-    box-shadow: 0 0 0 3px var(--danger-soft);
+    box-shadow: var(--focus-halo-danger);
   }
 
   ${({ $disabled }) =>

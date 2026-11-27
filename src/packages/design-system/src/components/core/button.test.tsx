@@ -49,6 +49,22 @@ describe('Button', () => {
     expect(screen.getByRole('link', { name: 'Campaigns' })).toHaveAttribute('href', '/campaigns');
   });
 
+  it('keeps icons and the disabled state with asChild', async () => {
+    const onClick = vi.fn();
+    render(
+      <Button asChild disabled iconStart={<Plus aria-hidden data-testid="icon" />} onClick={onClick}>
+        <a href="/campaigns/new">New Campaign</a>
+      </Button>,
+    );
+
+    const link = screen.getByRole('link', { name: 'New Campaign' });
+    await userEvent.click(link);
+
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    expect(link).toContainElement(screen.getByTestId('icon'));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it('has no axe violations', async () => {
     const { container } = render(
       <>

@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { RadioGroup as RadixRadioGroup } from 'radix-ui';
 import { ChoiceDescription, ChoiceRow, ChoiceText } from './choice.styled';
-import { useFieldControl } from './field-context';
+import { useFieldControl, useFieldLabelId } from './field-context';
 import { RadioGroupRoot, RadioIndicator, RadioItem } from './radio-group.styled';
 
 export type RadioGroupProps = ComponentProps<typeof RadixRadioGroup.Root> & {
@@ -15,11 +15,13 @@ export function RadioGroup({ orientation, invalid, ...props }: RadioGroupProps) 
     'aria-invalid': invalid ? true : undefined,
     disabled: props.disabled,
   });
+  const labelId = useFieldLabelId();
 
   return (
     <RadioGroupRoot
       $horizontal={orientation === 'horizontal'}
       orientation={orientation}
+      aria-labelledby={props['aria-label'] ? undefined : labelId}
       {...props}
       id={control.id}
       aria-describedby={control['aria-describedby']}

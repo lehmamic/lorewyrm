@@ -18,10 +18,28 @@ Web-App und Studio haben dieselbe Aufgabe und denselben Funktionsumfang. Das Stu
 Agenten-Unterstützung. Deshalb liegen Seiten und Fachkomponenten in `@dm-tool/shared`, die beiden Apps sind
 dünne Hüllen darum (Routing, Login, im Studio der Agent).
 
-```
-Web-App ──▶ API (BFF-Cookie) ─┐
-Studio  ──▶ API (Bearer)  ────┼──▶ MongoDB
-Agent   ──▶ API /mcp (Bearer)─┘        Keycloak ◀── alle (OIDC)
+```mermaid
+flowchart LR
+    subgraph Browser
+        Web[Web-App]
+    end
+    subgraph Desktop["Desktop (macOS, Windows)"]
+        Studio[Studio]
+        Agent["Agenten-CLI<br/>Claude Code, Codex, Gemini"]
+    end
+    API["API<br/>/graphql · /mcp · /bff"]
+    Mongo[(MongoDB)]
+    KC[Keycloak]
+    KCDB[(PostgreSQL<br/>nur Keycloak)]
+
+    Web -- "GraphQL, Cookie" --> API
+    Studio -- "GraphQL, Bearer" --> API
+    Studio -- startet --> Agent
+    Agent -- "MCP, Bearer" --> API
+    API --> Mongo
+    API -- "OIDC (BFF), JWKS" --> KC
+    Studio -- "OIDC + PKCE" --> KC
+    KC --> KCDB
 ```
 
 ## Repo-Struktur
@@ -44,6 +62,15 @@ src/
   DmTool.Testing/             geteilte Bogus-Faker und Test-Helfer
   Directory.Packages.props    zentrale Paketversionen
   DmTool.slnx
+```
+
+```mermaid
+flowchart TD
+    Web[web] --> Shared["@dm-tool/shared"]
+    Studio[studio] --> Shared
+    Shared --> DS["@dm-tool/design-system"]
+    Web --> DS
+    Studio --> DS
 ```
 
 ## Frontend (Web-App und Studio)
@@ -105,8 +132,11 @@ Werteblock, Zauberkarte) samt Fragmenten, weil beide Apps sie gleich brauchen. R
 
 Clean Architecture wie World Builder (ADR-001), Abhängigkeiten nur nach innen:
 
-```
-DmTool.Server ──▶ DmTool.Infrastructure ──▶ DmTool.Application ──▶ DmTool.Domain
+```mermaid
+flowchart LR
+    Server["DmTool.Server<br/>GraphQL, MCP, BFF, DI"] --> Infra["DmTool.Infrastructure<br/>MongoDB-Adapter"]
+    Infra --> App["DmTool.Application<br/>Use Cases, Ports"]
+    App --> Domain["DmTool.Domain<br/>Aggregate, Regeln"]
 ```
 
 Übernommen aus der Vorlage:
@@ -136,7 +166,8 @@ DmTool.Server ──▶ DmTool.Infrastructure ──▶ DmTool.Application ─�
 ## Authentifizierung (Keycloak)
 
 - Realm `dm-tool` mit eigenem Theme (Vorlage `WorldBuilder.AppHost/Keycloak/`), Texte EN/DE.
-- **API:** nur Bearer, prüft gegen JWKS, leitet nie auf Login um (ADR-007).
+- **API:** `/graphql` und `/mcp` nehmen Bearer (prüft gegen JWKS) oder das BFF-Cookie an und leiten nie auf
+  Login um (ADR-007). Nur `/bff/login` startet den Login.
 - **Web-App:** Backend-for-Frontend in der API (wie ADR-008, aber ohne Next.js). Das Token kommt nie in den
   Browser.
   - Die API macht Login und Logout mit Keycloak über den OpenID-Connect-Handler von ASP.NET Core und hält die
@@ -151,8 +182,41 @@ DmTool.Server ──▶ DmTool.Infrastructure ──▶ DmTool.Application ─�
   - Die API kennt zwei Schemes: Cookie (Web-App) und Bearer (Studio, Agent). Beide führen zum selben
     `ICurrentUser`.
   - Plain ASP.NET Core, kein Duende BFF (Lizenz).
+
+```mermaid
+sequenceDiagram
+    participant B as Browser (Web-App)
+    participant A as API
+    participant K as Keycloak
+    B->>A: GET /bff/login
+    A-->>B: 302 zu Keycloak
+    B->>K: Login
+    K-->>B: 302 zu /signin-oidc mit Code
+    B->>A: Code
+    A->>K: Code gegen Tokens tauschen
+    A-->>B: Session-Cookie (HttpOnly, SameSite=Strict)
+    B->>A: POST /graphql mit Cookie und X-CSRF
+    A-->>B: Daten
+```
+
 - **Studio:** OIDC Authorization Code + PKCE über den System-Browser mit Loopback-Redirect (RFC 8252). Tokens
   liegen verschlüsselt über Electrons `safeStorage`, Refresh nur im `main`-Prozess.
+
+```mermaid
+sequenceDiagram
+    participant M as Studio (main)
+    participant S as System-Browser
+    participant K as Keycloak
+    participant A as API
+    M->>S: Login-URL mit PKCE öffnen
+    S->>K: Login
+    K-->>M: Redirect auf http://127.0.0.1:<port> mit Code
+    M->>K: Code + Verifier gegen Tokens tauschen
+    M->>M: Tokens in safeStorage
+    M->>A: POST /graphql mit Bearer
+    A-->>M: Daten
+```
+
 - **Agent:** spricht über das Studio bzw. mit dem Token des Users mit `/mcp`. Er darf genau, was der User in der
   Kampagne darf.
 - Profil gehört der Anwendung, verknüpft über `sub` (ADR-009). Rechte (Rolle in der Kampagne, Freischaltung

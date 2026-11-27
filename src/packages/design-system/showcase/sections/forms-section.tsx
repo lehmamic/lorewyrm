@@ -1,0 +1,226 @@
+import { BookOpen, Eye, Mail, Pencil, Skull, Sparkles, User } from 'lucide-react';
+import { useState } from 'react';
+import { ControlSize } from '../../src/components/core/control-size';
+import { Tone } from '../../src/components/core/tone';
+import { Checkbox } from '../../src/components/forms/checkbox';
+import { Combobox, type ComboboxOption } from '../../src/components/forms/combobox';
+import { Field } from '../../src/components/forms/field';
+import { Input } from '../../src/components/forms/input';
+import { NumberInput } from '../../src/components/forms/number-input';
+import { RadioGroup, RadioGroupItem } from '../../src/components/forms/radio-group';
+import { SearchInput } from '../../src/components/forms/search-input';
+import { SegmentedControl } from '../../src/components/forms/segmented-control';
+import { Select } from '../../src/components/forms/select';
+import { Switch } from '../../src/components/forms/switch';
+import { Textarea } from '../../src/components/forms/textarea';
+import { ToggleChip, ToggleChipGroup, ToggleChipGroupItem } from '../../src/components/forms/toggle-chip';
+import { Example, ExampleTitle, Grid, Row, Section, SectionTitle, Stack } from '../showcase.styled';
+
+const rarities = [
+  { value: 'common', label: 'Common' },
+  { value: 'uncommon', label: 'Uncommon' },
+  { value: 'rare', label: 'Rare' },
+  {
+    label: 'Magic',
+    options: [
+      { value: 'very-rare', label: 'Very Rare' },
+      { value: 'legendary', label: 'Legendary' },
+      { value: 'artifact', label: 'Artifact', disabled: true },
+    ],
+  },
+];
+
+const initialTargets: ComboboxOption[] = [
+  { value: 'goblin', label: 'Goblin', group: 'Monsters', icon: <Skull aria-hidden /> },
+  { value: 'bandit', label: 'Bandit', group: 'Monsters', icon: <Skull aria-hidden /> },
+  { value: 'owlbear', label: 'Owlbear', group: 'Monsters', icon: <Skull aria-hidden /> },
+  { value: 'mira', label: 'Mira', description: 'Innkeeper', group: 'NPCs', keywords: ['innkeeper'], icon: <User aria-hidden /> },
+  { value: 'thorn', label: 'Thorn', description: 'Ranger', group: 'NPCs', icon: <User aria-hidden /> },
+];
+
+export function FormsSection() {
+  const [name, setName] = useState('');
+  const [rarity, setRarity] = useState<string>();
+  const [targets, setTargets] = useState(initialTargets);
+  const [target, setTarget] = useState<string | null>('mira');
+  const [hitPoints, setHitPoints] = useState<number | null>(12);
+  const [mode, setMode] = useState('read');
+  const [filters, setFilters] = useState(['spell']);
+
+  return (
+    <Section id="forms">
+      <SectionTitle>Forms</SectionTitle>
+
+      <Grid>
+        <Example>
+          <ExampleTitle>Field with Input</ExampleTitle>
+          <Field label="Campaign Name" description="Players see this name." required>
+            <Input name="campaign" autoComplete="off" placeholder="The Lost Mine…" value={name} onChange={(event) => setName(event.target.value)} />
+          </Field>
+          <Field label="Email" error="Enter an email address like dm@example.com.">
+            <Input type="email" name="email" autoComplete="email" spellCheck={false} iconStart={<Mail />} defaultValue="dm@" />
+          </Field>
+          <Field label="Disabled" disabled>
+            <Input defaultValue="Locked" />
+          </Field>
+        </Example>
+
+        <Example>
+          <ExampleTitle>Sizes</ExampleTitle>
+          <Input aria-label="Small input" size={ControlSize.Small} placeholder="Small…" />
+          <Input aria-label="Medium input" placeholder="Medium…" />
+          <Input aria-label="Large input" size={ControlSize.Large} placeholder="Large…" />
+          <SearchInput aria-label="Search the compendium" placeholder="Search the compendium…" clearLabel="Clear search" />
+        </Example>
+
+        <Example>
+          <ExampleTitle>Textarea</ExampleTitle>
+          <Field label="Session Notes" description="Grows with its content.">
+            <Textarea autoResize placeholder="What happened tonight…" />
+          </Field>
+          <Field label="Secret" error="Keep it under 500 characters.">
+            <Textarea minRows={2} defaultValue="The innkeeper is a doppelganger." />
+          </Field>
+        </Example>
+      </Grid>
+
+      <Grid>
+        <Example>
+          <ExampleTitle>Select</ExampleTitle>
+          <Field label="Rarity">
+            <Select options={rarities} placeholder="Pick a rarity…" value={rarity} onValueChange={setRarity} />
+          </Field>
+          <Field label="Rarity (invalid)" error="Pick a rarity.">
+            <Select options={rarities} placeholder="Pick a rarity…" />
+          </Field>
+          <Select aria-label="Disabled select" options={rarities} defaultValue="rare" disabled />
+        </Example>
+
+        <Example>
+          <ExampleTitle>Combobox</ExampleTitle>
+          <Field label="Target" description="Type to filter, or create a new NPC.">
+            <Combobox
+              options={targets}
+              value={target}
+              onValueChange={setTarget}
+              placeholder="Pick a target…"
+              searchPlaceholder="Search monsters and NPCs…"
+              emptyText="Nothing found."
+              onCreate={(query) => {
+                const value = query.toLowerCase();
+                setTargets((current) => [...current, { value, label: query, group: 'NPCs', icon: <User aria-hidden /> }]);
+                setTarget(value);
+              }}
+              createLabel={(query) => `Create NPC “${query}”`}
+            />
+          </Field>
+          <Combobox
+            aria-label="Small combobox"
+            size={ControlSize.Small}
+            options={targets}
+            placeholder="Small…"
+            searchPlaceholder="Search…"
+            emptyText="Nothing found."
+          />
+        </Example>
+
+        <Example>
+          <ExampleTitle>Number Input</ExampleTitle>
+          <Field label="Hit Points" description="Arrow keys step, Page Up/Down step by 10.">
+            <NumberInput
+              value={hitPoints}
+              onValueChange={setHitPoints}
+              min={0}
+              max={45}
+              decrementLabel="Decrease hit points"
+              incrementLabel="Increase hit points"
+            />
+          </Field>
+          <NumberInput
+            aria-label="Initiative"
+            size={ControlSize.Small}
+            defaultValue={3}
+            decrementLabel="Decrease initiative"
+            incrementLabel="Increase initiative"
+          />
+        </Example>
+      </Grid>
+
+      <Grid>
+        <Example>
+          <ExampleTitle>Checkbox</ExampleTitle>
+          <Stack>
+            <Checkbox label="Visible to players" defaultChecked />
+            <Checkbox label="Secret" description="Only the DM sees this field." />
+            <Checkbox label="Some selected" checked="indeterminate" />
+            <Checkbox label="Disabled" disabled />
+          </Stack>
+        </Example>
+
+        <Example>
+          <ExampleTitle>Radio Group</ExampleTitle>
+          <RadioGroup aria-label="Rule system" defaultValue="dnd">
+            <RadioGroupItem value="dnd" label="D&D 2024" description="Rules from the 2024 Player’s Handbook." />
+            <RadioGroupItem value="mausritter" label="Mausritter" />
+            <RadioGroupItem value="other" label="Other" disabled />
+          </RadioGroup>
+        </Example>
+
+        <Example>
+          <ExampleTitle>Switch</ExampleTitle>
+          <Stack>
+            <Switch label="Notifications" defaultChecked />
+            <Switch label="Compact" size={ControlSize.Small} />
+            <Switch label="Disabled" disabled />
+          </Stack>
+        </Example>
+      </Grid>
+
+      <Example>
+        <ExampleTitle>Segmented Control</ExampleTitle>
+        <Row>
+          <SegmentedControl
+            aria-label="Mode"
+            value={mode}
+            onValueChange={setMode}
+            options={[
+              { value: 'read', label: 'Read', icon: <Eye aria-hidden /> },
+              { value: 'edit', label: 'Edit', icon: <Pencil aria-hidden /> },
+            ]}
+          />
+          <SegmentedControl
+            aria-label="Language"
+            size={ControlSize.Small}
+            defaultValue="en"
+            options={[
+              { value: 'en', label: 'EN' },
+              { value: 'de', label: 'DE' },
+              { value: 'fr', label: 'FR', disabled: true },
+            ]}
+          />
+        </Row>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Toggle Chips</ExampleTitle>
+        <Row>
+          <ToggleChipGroup aria-label="Filter by kind" value={filters} onValueChange={setFilters}>
+            <ToggleChipGroupItem value="spell" tone={Tone.Spell} icon={<Sparkles aria-hidden />}>
+              Spells
+            </ToggleChipGroupItem>
+            <ToggleChipGroupItem value="monster" tone={Tone.Monster} icon={<Skull aria-hidden />}>
+              Monsters
+            </ToggleChipGroupItem>
+            <ToggleChipGroupItem value="rule" tone={Tone.Rule} icon={<BookOpen aria-hidden />}>
+              Rules
+            </ToggleChipGroupItem>
+            <ToggleChipGroupItem value="npc" tone={Tone.Npc} disabled>
+              NPCs
+            </ToggleChipGroupItem>
+          </ToggleChipGroup>
+          <ToggleChip defaultPressed>Only Mine</ToggleChip>
+        </Row>
+      </Example>
+    </Section>
+  );
+}

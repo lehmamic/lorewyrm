@@ -1,0 +1,171 @@
+import { useState } from 'react';
+import { BookOpen, Castle, Home, ScrollText, Settings, Swords, Users } from 'lucide-react';
+import { ControlSize } from '../../src/components/core/control-size';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../src/components/navigation/accordion';
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '../../src/components/navigation/breadcrumb';
+import { NavItem, NavList, NavSection } from '../../src/components/navigation/sidebar-nav';
+import { StepState } from '../../src/components/navigation/step-state';
+import { Stepper, type StepperStep } from '../../src/components/navigation/stepper';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../src/components/navigation/tabs';
+import { TabsVariant } from '../../src/components/navigation/tabs-variant';
+import { Example, ExampleTitle, Grid, Section, SectionTitle, Stack } from '../showcase.styled';
+
+const stepIds = ['system', 'world', 'party', 'review'];
+const stepLabels = ['System', 'World', 'Party', 'Review'];
+
+export function NavigationSection() {
+  const [current, setCurrent] = useState(1);
+  const [activeNav, setActiveNav] = useState('sessions');
+
+  const steps: StepperStep[] = stepIds.map((id, index) => ({
+    id,
+    label: stepLabels[index],
+    state: index < current ? StepState.Done : index === current ? StepState.Current : StepState.Upcoming,
+    stateLabel: index < current ? 'completed' : undefined,
+  }));
+
+  return (
+    <Section id="navigation">
+      <SectionTitle>Navigation</SectionTitle>
+
+      <Example>
+        <ExampleTitle>Tabs · Pill</ExampleTitle>
+        <Tabs defaultValue="monsters">
+          <TabsList aria-label="Compendium">
+            <TabsTrigger value="monsters" icon={<Swords aria-hidden />} count={128}>
+              Monsters
+            </TabsTrigger>
+            <TabsTrigger value="spells" icon={<ScrollText aria-hidden />} count={412}>
+              Spells
+            </TabsTrigger>
+            <TabsTrigger value="items">Items</TabsTrigger>
+            <TabsTrigger value="rules" disabled>
+              Rules
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="monsters">Monster list</TabsContent>
+          <TabsContent value="spells">Spell list</TabsContent>
+          <TabsContent value="items">Item list</TabsContent>
+        </Tabs>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Tabs · Pill small</ExampleTitle>
+        <Tabs defaultValue="read" size={ControlSize.Small}>
+          <TabsList aria-label="Mode">
+            <TabsTrigger value="read">Read</TabsTrigger>
+            <TabsTrigger value="edit">Edit</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Tabs · Underline</ExampleTitle>
+        <Tabs defaultValue="overview" variant={TabsVariant.Underline}>
+          <TabsList aria-label="Campaign">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="sessions" count={12}>
+              Sessions
+            </TabsTrigger>
+            <TabsTrigger value="npcs">NPCs</TabsTrigger>
+          </TabsList>
+          <TabsContent value="overview">Campaign overview</TabsContent>
+          <TabsContent value="sessions">Session list</TabsContent>
+          <TabsContent value="npcs">NPC list</TabsContent>
+        </Tabs>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Breadcrumb</ExampleTitle>
+        <Breadcrumb label="Breadcrumb">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href="#navigation">Worlds</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbEllipsis label="More levels" />
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink href="#navigation">Elarion</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>The Sunken Capital of Vel’Thorien</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </Example>
+
+      <Grid>
+        <Example>
+          <ExampleTitle>Sidebar navigation</ExampleTitle>
+          <NavList label="Main">
+            <NavItem href="#navigation" icon={<Home aria-hidden />} active={activeNav === 'home'} onClick={() => setActiveNav('home')}>
+              Home
+            </NavItem>
+            <NavSection label="Campaign">
+              <NavItem
+                href="#navigation"
+                icon={<Swords aria-hidden />}
+                badge={3}
+                active={activeNav === 'sessions'}
+                onClick={() => setActiveNav('sessions')}
+              >
+                Sessions
+              </NavItem>
+              <NavItem href="#navigation" icon={<Users aria-hidden />} active={activeNav === 'party'} onClick={() => setActiveNav('party')}>
+                Party
+              </NavItem>
+              <NavItem href="#navigation" icon={<Castle aria-hidden />} active={activeNav === 'world'} onClick={() => setActiveNav('world')}>
+                A world with a remarkably long name that truncates
+              </NavItem>
+            </NavSection>
+            <NavSection label="Library">
+              <NavItem href="#navigation" icon={<BookOpen aria-hidden />} active={activeNav === 'books'} onClick={() => setActiveNav('books')}>
+                Books
+              </NavItem>
+              <NavItem asChild icon={<Settings aria-hidden />}>
+                <a href="#navigation">Settings</a>
+              </NavItem>
+            </NavSection>
+          </NavList>
+        </Example>
+
+        <Example>
+          <ExampleTitle>Accordion</ExampleTitle>
+          <Accordion type="single" collapsible defaultValue="senses">
+            <AccordionItem value="senses">
+              <AccordionTrigger>Senses</AccordionTrigger>
+              <AccordionContent>Darkvision 60 ft., passive Perception 12</AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="languages">
+              <AccordionTrigger>Languages</AccordionTrigger>
+              <AccordionContent>Common, Goblin</AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="actions">
+              <AccordionTrigger>Actions</AccordionTrigger>
+              <AccordionContent>Scimitar. Melee Weapon Attack: +4 to hit, reach 5 ft., one target.</AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </Example>
+      </Grid>
+
+      <Example>
+        <ExampleTitle>Stepper</ExampleTitle>
+        <Stack>
+          <Stepper label="Create campaign" steps={steps} onStepClick={(id) => setCurrent(stepIds.indexOf(id))} />
+        </Stack>
+      </Example>
+    </Section>
+  );
+}

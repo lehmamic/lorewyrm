@@ -103,10 +103,13 @@ Routing: TanStack Router or React Router, pages preload their query with `useQue
 
 ### `@dm-tool/design-system`
 
-Origin: `world-builder/src/world-builder/app/tokens/*.css` (colors, spacing, typography, elevation, motion,
-fonts) and `components/ui/` (core, forms, feedback, layout, navigation). Plus `ThemeProvider` and
-`ThemeToggle`. Dark mode first, take the tokens from `prototype/web/styles.css`. No Relay fragments, no
-texts except via props.
+Origin: the tokens and look of `prototype/web/styles.css`, made consistent, with the token structure of
+`world-builder/src/world-builder/app/tokens/*.css` (primitives, semantic colors per theme, typography, spacing,
+elevation, motion, focus, fonts). Components follow shadcn/ui: compound components on Radix primitives
+(`radix-ui`), `cmdk` for command menus and comboboxes, `lucide-react` icons, styled with `next-yak`. Plus
+`ThemeProvider` (dark, light, system) and `ThemeToggle`. Dark mode first. No Relay fragments, no texts except via
+props. Tested with Vitest, Testing Library and axe; a showcase app (`npm run showcase`) shows every token and
+component. Details: `src/packages/design-system/README.md`.
 
 ### `@dm-tool/shared`
 

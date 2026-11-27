@@ -1,23 +1,83 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { TooltipProvider } from '../components/overlays/tooltip';
 import { Theme } from './theme';
+
+type ResolvedTheme = Exclude<Theme, 'system'>;
 
 type ThemeContextValue = {
   theme: Theme;
+  resolvedTheme: ResolvedTheme;
   setTheme: (theme: Theme) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-export function ThemeProvider({ children, initialTheme = Theme.Dark }: { children: ReactNode; initialTheme?: Theme }) {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
+const darkQuery = '(prefers-color-scheme: dark)';
+
+function readStoredTheme(storageKey: string | undefined): Theme | null {
+  if (!storageKey) {
+    return null;
+  }
+
+  try {
+    const stored = window.localStorage.getItem(storageKey);
+    return stored === Theme.Dark || stored === Theme.Light || stored === Theme.System ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function systemTheme(): ResolvedTheme {
+  return (window.matchMedia(darkQuery).matches ? Theme.Dark : Theme.Light) as ResolvedTheme;
+}
+
+type ThemeProviderProps = {
+  children: ReactNode;
+  initialTheme?: Theme;
+  storageKey?: string;
+};
+
+export function ThemeProvider({ children, initialTheme = Theme.Dark, storageKey }: ThemeProviderProps) {
+  const [theme, setThemeState] = useState<Theme>(() => readStoredTheme(storageKey) ?? initialTheme);
+  const [system, setSystem] = useState<ResolvedTheme>(() => systemTheme());
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    const query = window.matchMedia(darkQuery);
+    const update = () => setSystem((query.matches ? Theme.Dark : Theme.Light) as ResolvedTheme);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
-  const value = useMemo(() => ({ theme, setTheme }), [theme]);
+  const resolvedTheme = theme === Theme.System ? system : (theme as ResolvedTheme);
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  useEffect(() => {
+    document.documentElement.dataset.theme = resolvedTheme;
+  }, [resolvedTheme]);
+
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      theme,
+      resolvedTheme,
+      setTheme: (next) => {
+        setThemeState(next);
+
+        if (storageKey) {
+          try {
+            window.localStorage.setItem(storageKey, next);
+          } catch {
+            return;
+          }
+        }
+      },
+    }),
+    [theme, resolvedTheme, storageKey],
+  );
+
+  return (
+    <ThemeContext.Provider value={value}>
+      <TooltipProvider>{children}</TooltipProvider>
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme(): ThemeContextValue {

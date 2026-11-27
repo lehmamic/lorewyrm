@@ -16,3 +16,5 @@ release/
 [Oo]bj/
 *.user
 .aspire/
+dist-showcase/
+.swc/

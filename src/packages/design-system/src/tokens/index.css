@@ -1,19 +1,9 @@
+@import './fonts.css';
+@import './primitives.css';
 @import './colors.css';
-@import './elevation.css';
-@import './spacing.css';
 @import './typography.css';
+@import './spacing.css';
+@import './elevation.css';
 @import './motion.css';
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  background: var(--glow), var(--bg);
-  background-attachment: fixed;
-  color: var(--text);
-  font: var(--text-base) / 1.55 var(--font);
-  -webkit-font-smoothing: antialiased;
-}
+@import './focus.css';
+@import './base.css';

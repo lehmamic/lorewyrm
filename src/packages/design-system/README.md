@@ -1,0 +1,90 @@
+# @dm-tool/design-system
+
+Tokens, components and theme for the web app and the Studio. Extracted from the clickable prototype
+(`prototype/web/styles.css`) and made consistent. The look is modern and clean (Linear, Notion, Raycast): dark
+slate surfaces, one blue accent, a blue → indigo → violet brand gradient for primary actions and a soft ambient
+glow behind the app. Dark mode first, light mode is complete.
+
+Component APIs follow [shadcn/ui](https://ui.shadcn.com): compound components on [Radix](https://www.radix-ui.com)
+primitives (`radix-ui`), [cmdk](https://cmdk.paco.me) for command menus and comboboxes, and
+[lucide](https://lucide.dev) icons. Styling is `next-yak`.
+
+## Usage
+
+```tsx
+import '@dm-tool/design-system/tokens.css';
+import { Button, ButtonVariant, ThemeProvider } from '@dm-tool/design-system';
+
+export function App() {
+  return (
+    <ThemeProvider storageKey="dm-tool-theme">
+      <Button variant={ButtonVariant.Primary}>New Campaign</Button>
+    </ThemeProvider>
+  );
+}
+```
+
+`ThemeProvider` sets `data-theme` on `<html>` (`dark`, `light`, or `system` following the OS) and provides the
+tooltip context. Mount `<Toaster />` once near the root to show toasts from `toast()`.
+
+## Components
+
+| Group | Components |
+|---|---|
+| Core (`components/core`) | `Button` (primary, secondary, ghost, destructive, link; xs–lg; loading; `asChild`), `IconButton`, `Badge`, `Kbd`, `Separator`, `Avatar`, `AvatarGroup`, `Skeleton`, `Spinner`, `Heading`, `Text`, `VisuallyHidden`, `IconTile`, `StatusDot`, enums `ControlSize`, `Tone` |
+| Forms (`components/forms`) | `Label`, `Field` (+ `useFieldControl`), `Input`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select` (+ compound parts), `Combobox`, `SegmentedControl`, `ToggleChip`, `ToggleChipGroup`, `NumberInput` |
+| Date & time (`components/date-time`) | `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, ISO date helpers (`parseIsoDate`, `formatIsoDateTime`, …) |
+| Overlays (`components/overlays`) | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `DropdownMenu`, `HoverCard`, `Tooltip`, `Command`, `CommandDialog` |
+| Navigation (`components/navigation`) | `Tabs` (pill, underline), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
+| Feedback (`components/feedback`) | `Alert`, `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
+| Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `DescriptionList`, `Tag`, `Progress`, `Stat` |
+| Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme` |
+
+Date and time values are ISO strings: `YYYY-MM-DD`, `HH:MM` and `YYYY-MM-DDTHH:MM` (`''` for none), formatted for
+display with `Intl` and the `locale` prop.
+
+## Showcase and tests
+
+```bash
+npm run showcase                                  # all tokens and components, http://localhost:6006
+npm test --workspace=@dm-tool/design-system       # Vitest, Testing Library, axe
+```
+
+Every component has a test next to it with behavior checks (keyboard included) and an axe accessibility check.
+`src/tokens/tokens.test.ts` guards the rules below for the whole package: every `var(--…)` is defined, no raw
+colors, no inline styles, no native `<select>` or date/time inputs, and dark and light mode define the same tokens.
+
+## Tokens
+
+All values live in `src/tokens/` as CSS custom properties, in three layers:
+
+| Layer | File | Examples |
+|---|---|---|
+| Primitives | `primitives.css` | `--ink-900`, `--slate-200`, `--blue-500`, `--violet-400`. Never use them in components. |
+| Semantic | `colors.css`, `elevation.css` | `--bg`, `--surface`, `--surface-2`, `--surface-3`, `--surface-overlay`, `--hover`, `--active`, `--border`, `--border-strong`, `--text`, `--text-2`, `--muted`, `--accent`, `--accent-text`, `--accent-soft`, `--brand`, `--grad-brand`, `--success`, `--warning`, `--danger`, `--info` (each with `-soft`), entity kinds `--spell`, `--monster`, `--item`, `--rule`, `--world`, `--npc`, `--doc`, `--dm`, shadows `--shadow-xs` … `--shadow-lg`, `--shadow-popover` |
+| Scales | `typography.css`, `spacing.css`, `motion.css`, `focus.css` | `--font-size-2xs` (11) … `--font-size-3xl` (32), `--font-weight-*`, `--line-height-*`, `--tracking-*`, `--space-1` (4px grid, `--space-N` = N × 4px, plus `-0-5`, `-1-5`, `-2-5`, `-3-5`), `--radius-xs` … `--radius-full`, `--control-height-xs` … `--control-height-lg`, `--icon-size-*`, `--layout-*`, `--z-*`, `--duration-*`, `--ease-*`, `--transition-colors`, `--focus-ring-*`, `--focus-halo` |
+
+Semantic colors and shadows are defined per theme (`:root[data-theme='dark' | 'light']`). Reduced motion sets all
+durations to 1ms.
+
+Rules:
+
+- Components use semantic tokens only. A missing value means a missing token: add it to `src/tokens/` for both
+  themes, do not inline it.
+- Tones (`Tone` enum: neutral, accent, brand, success, warning, danger, info and the entity kinds) map to colors
+  through `src/styles/tone.ts`.
+- Shared CSS lives in `src/styles/`: `focus.ts` (focus ring), `field.ts` (inputs and field triggers), `surface.ts`
+  (popover surface, list items, group labels), `motion.ts` (keyframes), `tone.ts`.
+
+## Conventions
+
+- One component per file, kebab-case, styled components in `<name>.styled.tsx` next to it. Interpolated mixins end
+  with `;` (`${focusRing};`), otherwise `next-yak` cannot resolve them.
+- Variants and sizes are string enums (`ButtonVariant`, `ControlSize`, `Tone`, …); compare against the constants.
+- No texts inside the design system. Visible texts and accessible names come through props. Optional affordances
+  appear only when their label is given (for example the close button of a dialog only with `closeLabel`).
+- No native `<select>`, `<input type="date|time|datetime-local">`: use `Select`, `Combobox`, `DatePicker`,
+  `TimePicker`, `DateTimePicker`.
+- Icon-only buttons are `IconButton` with a required `label` (accessible name and tooltip).
+- Links that look like buttons use `<Button asChild><a href="…">…</a></Button>`.
+- Dates and numbers are formatted with `Intl`; components take a `locale` prop where they format.

@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="DmTool.Domain/DmTool.Domain.csproj" />
+    <Project Path="DmTool.Application/DmTool.Application.csproj" />
+    <Project Path="DmTool.Infrastructure/DmTool.Infrastructure.csproj" />
+    <Project Path="DmTool.Server/DmTool.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="DmTool.Domain.Tests/DmTool.Domain.Tests.csproj" />
+    <Project Path="DmTool.Application.Tests/DmTool.Application.Tests.csproj" />
+    <Project Path="DmTool.Infrastructure.Tests/DmTool.Infrastructure.Tests.csproj" />
+    <Project Path="DmTool.Server.Tests/DmTool.Server.Tests.csproj" />
+    <Project Path="DmTool.ArchitectureTests/DmTool.ArchitectureTests.csproj" />
+    <Project Path="DmTool.IntegrationTests/DmTool.IntegrationTests.csproj" />
+    <Project Path="DmTool.Testing/DmTool.Testing.csproj" />
+  </Folder>
+  <Folder Name="/aspire/">
+    <Project Path="DmTool.AppHost/DmTool.AppHost.csproj" />
+  </Folder>
+</Solution>

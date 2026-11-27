@@ -1,0 +1,10 @@
+appId: ch.dmtool.studio
+productName: DM Tool Studio
+directories:
+  output: release
+files:
+  - out/**/*
+mac:
+  target: dmg
+win:
+  target: nsis

@@ -8,13 +8,9 @@ export const Page = styled.main`
   padding: var(--layout-page-padding-y) var(--layout-page-padding-x);
 `;
 
-export const Header = styled.header`
+export const Title = styled.h1`
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-`;
-
-export const Title = styled.h1`
   margin: 0;
   font-size: var(--font-size-2xl);
   letter-spacing: var(--tracking-tight);

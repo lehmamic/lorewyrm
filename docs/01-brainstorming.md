@@ -330,6 +330,7 @@
 2026-11-27:
 
 - Kein Event Sourcing: Wir bleiben bei MongoDB mit Aggregaten als Dokumenten. Eine Versionsansicht pro Dokument bliebe trotzdem möglich (Snapshot pro Speichern).
+- Deployment auf einem Kubernetes-Cluster, Infrastruktur-Setup mit Terraform. Es darf keine Breaking Changes geben, alles muss rolling migrierbar sein.
 
 ## Offene Fragen
 

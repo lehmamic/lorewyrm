@@ -245,10 +245,93 @@ Vorlage `WorldBuilder.AppHost/AppHost.cs`:
 - Ressourcen: `mongo` (Replica Set, Data Volume, persistent), `keycloak` mit eigener PostgreSQL, `mailpit`,
   `server`, `web` (`AddViteApp`). Das Studio läuft ausserhalb von Aspire und zeigt auf die lokale API.
 - Secrets als Aspire-Parameter, Realm-URL als eine Konstante für alle.
-- Publish: ein Container pro Web-App und API (ADR-005).
+- Publish: ein Container pro Web-App und API (ADR-005), Kubernetes-Manifeste über
+  `AddKubernetesEnvironment` (wie im World Builder), siehe Deployment.
+
+## Deployment
+
+Alles läuft auf einem Kubernetes-Cluster. Terraform stellt die Infrastruktur bereit, Aspire erzeugt die
+Workloads.
+
+```mermaid
+flowchart LR
+    User((Browser)) --> Ingress
+    StudioApp((Studio)) --> Ingress
+    subgraph Cluster["Kubernetes-Cluster"]
+        Ingress["Ingress + cert-manager"]
+        Web["web<br/>nginx, statisch<br/>≥ 2 Pods"]
+        API["server<br/>≥ 2 Pods"]
+        KC["keycloak<br/>≥ 2 Pods"]
+        Job["migrate<br/>Job"]
+    end
+    Mongo[("MongoDB<br/>managed, Replica Set")]
+    PG[("PostgreSQL<br/>managed, Keycloak")]
+    Ingress -- "/" --> Web
+    Ingress -- "/graphql, /mcp, /bff" --> API
+    Ingress -- "auth.…" --> KC
+    API --> Mongo
+    Job --> Mongo
+    KC --> PG
+```
+
+### Aufteilung
+
+| Was | Womit | Wo |
+|---|---|---|
+| Cluster, Node Pools, Registry, managed MongoDB und PostgreSQL, DNS, Ingress-Controller, cert-manager, Secrets | Terraform | `infrastructure/` |
+| Deployments, Services, Ingress-Regeln, ConfigMaps der App | Aspire (`aspire publish`, Kubernetes-Umgebung) | generiert aus `DmTool.AppHost` |
+
+- Terraform-State remote (HCP Terraform wie im World Builder), `plan` auf jedem PR, `apply` nur von `main`
+  (Vorlage `.github/workflows/terraform.yml`).
+- Datenbanken laufen nicht im Cluster, sondern managed mit Backups.
+- Die Web-App ist nach dem Vite-Build nur noch statische Dateien (der BFF liegt in der API) und läuft als
+  nginx-Container.
+
+### Rolling Updates
+
+- Jedes Deployment: `RollingUpdate` mit `maxUnavailable: 0`, `maxSurge: 1`, mindestens zwei Replicas,
+  `PodDisruptionBudget`.
+- Readiness über `/health`, Liveness über `/alive`. Graceful Shutdown: `preStop`-Pause, damit das Ingress den
+  Pod austrägt, bevor er stoppt.
+- Während eines Rollouts laufen alte und neue Version gleichzeitig gegen dieselbe Datenbank. Jede Änderung
+  muss das aushalten.
+- Hintergrundarbeit (z. B. Mail-Outbox) darf nicht mehr eine einzige Replica annehmen wie im World Builder:
+  Einträge werden atomar beansprucht (`FindOneAndUpdate` mit Lease), sodass jede Replica sie abarbeiten
+  kann, aber keine doppelt.
+
+### Keine Breaking Changes
+
+**Daten (MongoDB): Expand and Contract**
+
+1. *Expand:* Neues Feld oder neue Form dazu. Der Code liest alte und neue Form, schreibt die neue.
+2. *Migrate:* Ein idempotenter Migrations-Job (Kubernetes-Job vor dem Rollout) schreibt bestehende Dokumente
+   um. Erledigte Migrationen stehen in einer Collection `migrations`.
+3. *Contract:* Erst in einem späteren Release, wenn kein Pod und kein Dokument mehr die alte Form braucht,
+   wird sie entfernt.
+
+- Jedes Dokument trägt eine `schemaVersion`.
+- Indizes werden idempotent angelegt, nie in einem Schritt umbenannt oder ersetzt.
+- Umbenennen ist immer: neues Feld dazu, migrieren, altes Feld später entfernen.
+
+**API (GraphQL, MCP): nur additiv**
+
+- Felder, Argumente, Typen und MCP-Tools kommen dazu. Entfernen erst nach `@deprecated` und wenn kein
+  unterstützter Client sie mehr nutzt.
+- Neue Argumente sind optional, Enums bekommen nur neue Werte, und Clients müssen unbekannte Werte vertragen.
+- CI vergleicht das exportierte `schema.graphql` mit dem von `main` und bricht bei Breaking Changes ab
+  (z. B. `@graphql-inspector/cli diff`).
+- Das Studio ist installiert und hinkt hinterher. Die API nennt eine `minimumStudioVersion`, das Studio
+  aktualisiert sich über `electron-updater` und sperrt sich erst unterhalb dieser Version. Bis dahin muss die
+  API ältere Studios bedienen.
+
+**Keycloak:** Realm-Änderungen nur additiv (neue Clients, Rollen, Scopes). Ein Client oder eine Rolle wird
+erst entfernt, wenn kein Release mehr sie nutzt.
 
 ## Offene Punkte
 
 - `electron-vite` muss Vite ≥ 7 unterstützen (wegen `next-yak`). Sonst Studio direkt mit Vite und
   `vite-plugin-electron` bauen.
 - Lokaler Cache im Studio: wann, und ob auch Offline-Schreiben (Konflikte beim Sync) dazugehört.
+- Kubernetes-Anbieter: DigitalOcean wie im World Builder (Registry dort schon gesetzt), oder ein anderer?
+- Managed MongoDB: beim Cluster-Anbieter oder MongoDB Atlas?
+- Wie lange unterstützt die API eine alte Studio-Version (Frist für `@deprecated`)?

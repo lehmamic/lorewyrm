@@ -1,10 +1,11 @@
-import { ThemeProvider } from '@dm-tool/design-system';
+import { ThemeProvider, Toaster } from '@dm-tool/design-system';
 import { HomePage } from '@dm-tool/shared';
 
 export function App() {
   return (
-    <ThemeProvider>
+    <ThemeProvider storageKey="dm-tool-theme">
       <HomePage title="DM Tool" />
+      <Toaster />
     </ThemeProvider>
   );
 }

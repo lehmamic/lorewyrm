@@ -31,7 +31,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 ## Commands
 
-- `npm install` in the root, then `npm run typecheck` and `npm run build`.
+- `npm install` in the root, then `npm run typecheck`, `npm test` and `npm run build`.
+- `npm run showcase`: all design system tokens and components on http://localhost:6006.
 - `npm run dev:web`, `npm run dev:studio`.
 - `dotnet build src/DmTool.slnx`, `dotnet test src/DmTool.slnx`.
 - Everything together locally: `aspire run` in `src/` (Mongo, server, web).
@@ -48,6 +49,11 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `@dm-tool/shared`. `src/web` and `src/studio/src/renderer` hold only routing, login and (in the Studio) the agent.
 - **NEVER** use raw colors, spacing or fonts, always the tokens from
   `src/packages/design-system/src/tokens/`. Dark mode first.
+- **MUST** build UI from `@dm-tool/design-system` (see its `README.md`) before writing own styled elements. Its
+  components follow shadcn/ui on Radix primitives. **NEVER** use native `<select>` or date/time inputs: use
+  `Select`, `Combobox`, `DatePicker`, `TimePicker`, `DateTimePicker`.
+- **MUST** add a test with an axe check (`expectNoAxeViolations`) for every new design system component and show
+  it in the showcase. `src/tokens/tokens.test.ts` guards tokens, raw colors, inline styles and native controls.
 - **NEVER** load API data outside Relay. Fragments live with the component that renders them.
 - **MUST** wrap every mutation in a `use<Name>Mutation` hook returning `{ execute, isProcessing }`.
 - **ALWAYS** build string enums with this pattern and compare against the constants:

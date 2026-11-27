@@ -27,6 +27,22 @@ export function App() {
 `ThemeProvider` sets `data-theme` on `<html>` (`dark`, `light`, or `system` following the OS) and provides the
 tooltip context. Mount `<Toaster />` once near the root to show toasts from `toast()`.
 
+## Components
+
+| Group | Components |
+|---|---|
+| Core (`components/core`) | `Button` (primary, secondary, ghost, destructive, link; xs–lg; loading; `asChild`), `IconButton`, `Badge`, `Kbd`, `Separator`, `Avatar`, `AvatarGroup`, `Skeleton`, `Spinner`, `Heading`, `Text`, `VisuallyHidden`, `IconTile`, `StatusDot`, enums `ControlSize`, `Tone` |
+| Forms (`components/forms`) | `Label`, `Field` (+ `useFieldControl`), `Input`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select` (+ compound parts), `Combobox`, `SegmentedControl`, `ToggleChip`, `ToggleChipGroup`, `NumberInput` |
+| Date & time (`components/date-time`) | `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, ISO date helpers (`parseIsoDate`, `formatIsoDateTime`, …) |
+| Overlays (`components/overlays`) | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `DropdownMenu`, `HoverCard`, `Tooltip`, `Command`, `CommandDialog` |
+| Navigation (`components/navigation`) | `Tabs` (pill, underline), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
+| Feedback (`components/feedback`) | `Alert`, `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
+| Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `DescriptionList`, `Tag`, `Progress`, `Stat` |
+| Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme` |
+
+Date and time values are ISO strings: `YYYY-MM-DD`, `HH:MM` and `YYYY-MM-DDTHH:MM` (`''` for none), formatted for
+display with `Intl` and the `locale` prop.
+
 ## Showcase and tests
 
 ```bash

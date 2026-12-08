@@ -29,8 +29,10 @@ resource "keycloak_realm" "realm" {
   duplicate_emails_allowed = false
   reset_password_allowed   = false
   remember_me              = true
-  # No SMTP yet: accounts are created in the admin console, not by self-registration
-  registration_allowed = false
+  # Self-registration with the email as username. No SMTP yet, so emails are not verified.
+  registration_allowed           = true
+  registration_email_as_username = true
+  verify_email                   = false
 
   access_token_lifespan    = "5m"
   sso_session_idle_timeout = "30m"
@@ -39,6 +41,16 @@ resource "keycloak_realm" "realm" {
   internationalization {
     supported_locales = ["en", "de"]
     default_locale    = "en"
+  }
+
+  # Registration is public, so slow down password guessing
+  security_defenses {
+    brute_force_detection {
+      max_login_failures         = 10
+      wait_increment_seconds     = 60
+      max_failure_wait_seconds   = 900
+      failure_reset_time_seconds = 43200
+    }
   }
 }
 

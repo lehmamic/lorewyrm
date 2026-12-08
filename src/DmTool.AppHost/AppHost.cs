@@ -1,5 +1,6 @@
 #pragma warning disable ASPIRECOMPUTE003
 
+using Aspire.Hosting.Kubernetes.Resources;
 using DmTool.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -56,7 +57,11 @@ server.PublishWithContainerFiles(web, "./wwwroot");
 if (isPublishing)
 {
     // Cloudflare tunnel -> Traefik -> server: the server builds its redirect URIs from X-Forwarded-Proto.
-    server.WithEnvironment("ASPNETCORE_FORWARDEDHEADERS_ENABLED", "true");
+    server
+        .WithEnvironment("ASPNETCORE_FORWARDEDHEADERS_ENABLED", "true")
+        .PublishAsKubernetesService(service =>
+            service.Workload!.PodTemplate.Spec.ImagePullSecrets.Add(
+                new LocalObjectReferenceV1 { Name = DeploymentSettings.RegistryPullSecret }));
 
     k8s.AddIngress("public")
         .WithIngressClass("traefik")

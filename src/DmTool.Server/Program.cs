@@ -2,6 +2,7 @@ using DmTool.Application;
 using DmTool.Infrastructure;
 using DmTool.Server.Authentication;
 using DmTool.Server.Bff;
+using DmTool.Server.DataProtection;
 using DmTool.Server.GraphQL;
 using ModelContextProtocol.AspNetCore;
 
@@ -19,6 +20,7 @@ builder.AddApiGraphQL();
 
 builder.Services.AddApplication();
 builder.AddInfrastructure();
+builder.AddPersistentDataProtection();
 
 builder.Services.AddOpenTelemetry()
     .WithMetrics(metrics => metrics.AddMeter(Mediator.Mediator.MeterName))

@@ -1,0 +1,104 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to k3s
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.2.3
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.15.9
+          cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
+          terraform_wrapper: false
+
+      - name: Install Aspire CLI
+        run: |
+          curl -sSL https://aspire.dev/install.sh | bash
+          echo "$HOME/.aspire/bin" >> "$GITHUB_PATH"
+
+      # Deploy parameters come from the Terraform state of this repo: Keycloak client secret and Atlas connection string
+      - name: Read deploy parameters
+        working-directory: infrastructure
+        run: |
+          terraform init -input=false > /dev/null
+          web_client_secret=$(terraform output -json web_client_secrets | jq -r .prd)
+          connection_string=$(terraform output -raw mongodb_connection_string)
+          echo "::add-mask::$web_client_secret"
+          echo "::add-mask::$connection_string"
+          {
+            echo "Parameters__web_client_secret=$web_client_secret"
+            echo "ConnectionStrings__dmtool=$connection_string"
+          } >> "$GITHUB_ENV"
+
+      - name: Setup doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Log in to the container registry
+        run: doctl registry login --expiry-seconds 3600
+
+      - name: Write kubeconfig
+        env:
+          KUBECONFIG_HETZNER: ${{ secrets.KUBECONFIG_HETZNER }}
+        run: |
+          mkdir -p ~/.kube
+          printf '%s\n' "$KUBECONFIG_HETZNER" > ~/.kube/config
+          chmod 600 ~/.kube/config
+          kubectl config use-context hetzner
+
+      - name: Open tunnel to the Kubernetes API
+        env:
+          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_ID }}
+          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET }}
+        run: |
+          sudo curl -fsSL -o /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          sudo chmod +x /usr/local/bin/cloudflared
+          nohup cloudflared access tcp --hostname k3s-api.lehmamic.ch --url 127.0.0.1:16443 > "$RUNNER_TEMP/cloudflared.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if kubectl get namespace lorewyrm > /dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/cloudflared.log"
+          kubectl get namespace lorewyrm
+          exit 1
+
+      - name: Deploy
+        working-directory: src
+        run: aspire deploy --non-interactive
+
+      - name: Show rollout
+        if: always()
+        run: kubectl -n lorewyrm get deployments,pods,ingress || true

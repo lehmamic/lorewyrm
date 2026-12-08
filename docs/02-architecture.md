@@ -298,6 +298,8 @@ flowchart LR
 | Deployments, services, ingress rules, ConfigMaps of the app | Aspire (`aspire publish`, Kubernetes environment) | generated from `DmTool.AppHost` |
 
 - CI/CD with GitHub Actions: build, tests, schema diff and container images on every PR, deploy from `main`.
+- ASP.NET Core data protection keys (session cookies, OIDC state) live in MongoDB, collection `dataProtectionKeys`,
+  so sessions survive restarts and work across pods.
 - Terraform state remote (HCP Terraform as in World Builder), `plan` on every PR, `apply` only from `main`
   (template `.github/workflows/terraform.yml`).
 

@@ -279,7 +279,7 @@ flowchart LR
         KC["keycloak<br/>≥ 2 pods"]
         Job["migrate<br/>Job"]
     end
-    Mongo[("MongoDB<br/>Atlas or on Hetzner")]
+    Mongo[("MongoDB Atlas<br/>M0, Frankfurt")]
     PG[("PostgreSQL<br/>Keycloak only")]
     Ingress -- "lorewyrm.…" --> API
     Ingress -- "auth.…" --> KC
@@ -294,6 +294,7 @@ flowchart LR
 |---|---|---|
 | Cluster, registry, Keycloak, PostgreSQL (Keycloak), DNS, Cloudflare tunnel, ingress controller | Terraform | repo `infrastructure-as-code` |
 | Keycloak realms, clients, scopes of the DM Tool | Terraform (HCP workspace `lorewyrm`) | `infrastructure/` |
+| MongoDB Atlas project, cluster (M0, AWS Frankfurt), database user, IP access list | Terraform (HCP workspace `lorewyrm`) | `infrastructure/` |
 | Deployments, services, ingress rules, ConfigMaps of the app | Aspire (`aspire publish`, Kubernetes environment) | generated from `DmTool.AppHost` |
 
 - CI/CD with GitHub Actions: build, tests, schema diff and container images on every PR, deploy from `main`.

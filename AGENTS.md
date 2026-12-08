@@ -15,7 +15,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 | Path | Content |
 |---|---|
-| `infrastructure/` | Terraform: Keycloak realms and clients (HCP workspace `lorewyrm`) |
+| `infrastructure/` | Terraform: Keycloak realms and clients, MongoDB Atlas (HCP workspace `lorewyrm`) |
 | `src/packages/design-system/` | `@dm-tool/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
 | `src/packages/shared/` | `@dm-tool/shared`: pages and domain components for web app and Studio, Relay environment, i18n |
 | `src/web/` | `@dm-tool/web`: Vite app, a thin shell around `@dm-tool/shared` |

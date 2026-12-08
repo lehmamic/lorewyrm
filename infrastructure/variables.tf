@@ -21,3 +21,14 @@ variable "hostname" {
   type        = string
   default     = "lorewyrm.lehmamic.ch"
 }
+
+variable "atlas_org_id" {
+  description = "MongoDB Atlas organization that owns the project lorewyrm"
+  type        = string
+}
+
+variable "cluster_egress_ip" {
+  description = "Public IPv4 of the k3s node, the source address of the server pods (output k3s_ip in infrastructure-as-code)"
+  type        = string
+  default     = "46.224.149.126"
+}

@@ -11,3 +11,15 @@ output "local_test_user_password" {
   value     = random_password.local_test_user.result
   sensitive = true
 }
+
+output "mongodb_connection_string" {
+  description = "Value of the deploy parameter dmtool (ConnectionStrings__dmtool)"
+  value = format(
+    "mongodb+srv://%s:%s@%s/%s?retryWrites=true&w=majority&appName=lorewyrm",
+    mongodbatlas_database_user.server.username,
+    random_password.mongodb_server.result,
+    trimprefix(mongodbatlas_advanced_cluster.lorewyrm.connection_strings.standard_srv, "mongodb+srv://"),
+    local.mongodb_database,
+  )
+  sensitive = true
+}

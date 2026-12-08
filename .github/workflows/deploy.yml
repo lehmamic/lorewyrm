@@ -16,6 +16,7 @@ concurrency:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   deploy:
@@ -62,13 +63,12 @@ jobs:
             echo "ConnectionStrings__dmtool=$connection_string"
           } >> "$GITHUB_ENV"
 
-      - name: Setup doctl
-        uses: digitalocean/action-doctl@v2
-        with:
-          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-
       - name: Log in to the container registry
-        run: doctl registry login --expiry-seconds 3600
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Write kubeconfig
         env:
@@ -102,3 +102,18 @@ jobs:
       - name: Show rollout
         if: always()
         run: kubectl -n lorewyrm get deployments,pods,ingress || true
+
+      # GHCR's free tier has 500 MB for private images: keep only the latest versions
+      - name: Delete old server images
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: lorewyrm/server
+          package-type: container
+          min-versions-to-keep: 3
+
+      - name: Delete old web images
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: lorewyrm/web
+          package-type: container
+          min-versions-to-keep: 1

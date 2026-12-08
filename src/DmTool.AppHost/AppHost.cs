@@ -5,7 +5,7 @@ using DmTool.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var registry = builder.AddContainerRegistry("registry", "registry.digitalocean.com", "lehmamic");
+var registry = builder.AddContainerRegistry("registry", "ghcr.io", "lehmamic/lorewyrm");
 
 var k8s = builder
     .AddKubernetesEnvironment("k8s")

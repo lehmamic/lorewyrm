@@ -6,7 +6,7 @@ internal static class DeploymentSettings
 
     public const string PublicHostname = "lorewyrm.lehmamic.ch";
 
-    public const string RegistryPullSecret = "registry-lehmamic";
+    public const string RegistryPullSecret = "registry-ghcr";
 
     private const string KeycloakUrl = "https://auth.lehmamic.ch";
 

@@ -44,7 +44,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   writes to `~/.aspire/secrets`, which this AppHost does not read, and logs the value in `~/.aspire/logs`.
 - Keycloak realms and clients: Terraform in `infrastructure/` (see its `README.md`).
 - Deploy: workflow `.github/workflows/deploy.yml` on every push to `main` that touches `src/` (or by hand). It runs
-  `aspire deploy` in `src/` (Helm into the k3s cluster, namespace `lorewyrm`, image pull secret `registry-lehmamic`
+  `aspire deploy` in `src/` (Helm into the k3s cluster, namespace `lorewyrm`, image pull secret `registry-ghcr`
   from `infrastructure-as-code`) with `Parameters__web_client_secret` and `ConnectionStrings__dmtool` from the
   Terraform outputs. `aspire publish -o <dir>` only generates the chart.
 

@@ -261,8 +261,8 @@ Template `WorldBuilder.AppHost/AppHost.cs`:
   `infrastructure/`), published also the connection string `dmtool`.
 - Publish: one container, the API, which also serves the built web app (`PublishWithContainerFiles`, deviates from
   ADR-005). Helm chart via `AddKubernetesEnvironment` into the namespace `lorewyrm`, images in
-  `registry.digitalocean.com/lehmamic`, Ingress `lorewyrm.lehmamic.ch` for Traefik. TLS ends at Cloudflare, the
-  tunnel reaches Traefik over HTTP, so the API trusts `X-Forwarded-*` (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`).
+  `ghcr.io/lehmamic/lorewyrm` (private, pull secret `registry-ghcr`), Ingress `lorewyrm.lehmamic.ch` for Traefik.
+  TLS ends at Cloudflare, the tunnel reaches Traefik over HTTP, so the API trusts `X-Forwarded-*` (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`).
 
 ## Deployment
 

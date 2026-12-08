@@ -18,3 +18,7 @@ release/
 .aspire/
 dist-showcase/
 .swc/
+
+.terraform/
+*.tfstate
+*.tfstate.*

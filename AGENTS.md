@@ -15,6 +15,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 | Path | Content |
 |---|---|
+| `infrastructure/` | Terraform: Keycloak realms and clients (HCP workspace `lorewyrm`) |
 | `src/packages/design-system/` | `@dm-tool/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
 | `src/packages/shared/` | `@dm-tool/shared`: pages and domain components for web app and Studio, Relay environment, i18n |
 | `src/web/` | `@dm-tool/web`: Vite app, a thin shell around `@dm-tool/shared` |
@@ -36,7 +37,13 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.
 - `npm run dev:web`, `npm run dev:studio`.
 - `dotnet build src/DmTool.slnx`, `dotnet test src/DmTool.slnx`.
-- Everything together locally: `aspire run` in `src/` (Mongo, server, web).
+- Everything together locally: `aspire run` in `src/` (Mongo, server, web on http://localhost:5173). Sign-in goes to
+  the realm `lorewyrm-local` on https://auth.lehmamic.ch. Once:
+  `aspire secret set Parameters:web-client-secret <secret>` (`terraform output -json web_client_secrets` in
+  `infrastructure/`, key `local`).
+- Keycloak realms and clients: Terraform in `infrastructure/` (see its `README.md`).
+- Deploy: `aspire deploy` in `src/` (Helm into the k3s cluster, namespace `lorewyrm`), `aspire publish -o <dir>` only
+  generates the chart.
 
 ## Code comments
 

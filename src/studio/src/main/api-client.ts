@@ -1,0 +1,26 @@
+import type { OidcSession } from './auth/oidc-session';
+import type { StudioConfig } from './studio-config';
+
+export type GraphQLRequest = {
+  query: string;
+  variables?: Record<string, unknown>;
+};
+
+export async function executeGraphQL(
+  config: StudioConfig,
+  session: OidcSession,
+  request: GraphQLRequest,
+): Promise<unknown> {
+  const accessToken = await session.accessToken();
+  if (!accessToken) {
+    throw new Error('Not signed in.');
+  }
+
+  const response = await fetch(`${config.apiUrl}/graphql`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(request),
+  });
+
+  return response.json();
+}

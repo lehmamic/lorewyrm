@@ -1,5 +1,8 @@
 import { app, BrowserWindow, ipcMain } from 'electron';
 import { join } from 'node:path';
+import { executeGraphQL, type GraphQLRequest } from './api-client';
+import { OidcSession } from './auth/oidc-session';
+import { loadStudioConfig } from './studio-config';
 
 function createWindow() {
   const window = new BrowserWindow({
@@ -26,6 +29,14 @@ app.whenReady().then(() => {
   }
 
   ipcMain.handle('studio:version', () => app.getVersion());
+
+  const config = loadStudioConfig();
+  const session = new OidcSession(config);
+
+  ipcMain.handle('studio:auth:user', () => session.user());
+  ipcMain.handle('studio:auth:sign-in', () => session.signIn());
+  ipcMain.handle('studio:auth:sign-out', () => session.signOut());
+  ipcMain.handle('studio:graphql', (_event, request: GraphQLRequest) => executeGraphQL(config, session, request));
 
   createWindow();
 });

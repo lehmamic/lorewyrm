@@ -168,7 +168,15 @@ Adopted from the template:
 
 ## Authentication (Keycloak)
 
-- Realm `dm-tool` with its own theme (template `WorldBuilder.AppHost/Keycloak/`), texts EN/DE.
+- Keycloak runs on the shared k3s cluster (`https://auth.lehmamic.ch`), set up in the repo `infrastructure-as-code`
+  (`platform/keycloak.tf`). Realms, clients and scopes are Terraform in this repo (`infrastructure/`, own HCP
+  workspace `lorewyrm`):
+  - Realm `lorewyrm` for production, realm `lorewyrm-local` for local development (`aspire run` and the Studio in
+    development sign in against it, test user `test`). No local Keycloak container.
+  - Clients `lorewyrm-web` (confidential, the API's BFF) and `lorewyrm-studio` (public, PKCE, redirect
+    `http://127.0.0.1:47813/callback`). The client scope `lorewyrm-api` puts the audience `lorewyrm-api` into the access
+    token, the API accepts nothing else.
+  - Own theme (template `WorldBuilder.AppHost/Keycloak/`), texts EN/DE: still open.
 - **API:** `/graphql` and `/mcp` accept a Bearer token (validated against JWKS) or the BFF cookie and never redirect to
   login (ADR-007). Only `/bff/login` starts the login.
 - **Web app:** backend-for-frontend in the API (like ADR-008, but without Next.js). The token never reaches the
@@ -178,8 +186,9 @@ Adopted from the template:
     only on the server side.
   - Endpoints: `/bff/login`, `/bff/logout` (with a redirect to Keycloak's end-session endpoint),
     `/bff/user`.
-  - The web app and the API run under the same origin: the ingress forwards `/graphql`, `/mcp` and `/bff` to the
-    API, and everything else to the web container. So there is no CORS.
+  - The web app and the API run under the same origin: the API serves the built web app from `wwwroot`, locally the
+    Vite dev server proxies `/graphql`, `/mcp`, `/bff`, `/signin-oidc` and `/signout-callback-oidc` to the API. So
+    there is no CORS.
   - CSRF protection: `SameSite=Strict`, and in addition the API requires a custom header on `/graphql`
     (`X-CSRF: 1`).
   - The API knows two schemes: cookie (web app) and Bearer (Studio, agent). Both lead to the same
@@ -245,11 +254,15 @@ sequenceDiagram
 
 Template `WorldBuilder.AppHost/AppHost.cs`:
 
-- Resources: `mongo` (replica set, data volume, persistent), `keycloak` with its own PostgreSQL, `mailpit`,
-  `server`, `web` (`AddViteApp`). Studio runs outside of Aspire and points to the local API.
-- Secrets as Aspire parameters, realm URL as one constant for all.
-- Publish: one container each for the web app and the API (ADR-005), Kubernetes manifests via
-  `AddKubernetesEnvironment` (as in World Builder), see Deployment.
+- Resources: `mongo` (replica set, data volume, persistent), `server`, `web` (`AddViteApp`, fixed port 5173 because
+  Keycloak only accepts registered redirect URIs). Keycloak is the cluster's (realm `lorewyrm-local` locally,
+  `lorewyrm` published). Studio runs outside of Aspire and points to the local API.
+- Secrets as Aspire parameters: `web-client-secret` (from `terraform output -json web_client_secrets` in
+  `infrastructure/`), published also the connection string `dmtool`.
+- Publish: one container, the API, which also serves the built web app (`PublishWithContainerFiles`, deviates from
+  ADR-005). Helm chart via `AddKubernetesEnvironment` into the namespace `lorewyrm`, images in
+  `registry.digitalocean.com/lehmamic`, Ingress `lorewyrm.lehmamic.ch` for Traefik. TLS ends at Cloudflare, the
+  tunnel reaches Traefik over HTTP, so the API trusts `X-Forwarded-*` (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`).
 
 ## Deployment
 
@@ -261,16 +274,14 @@ flowchart LR
     User((Browser)) --> Ingress
     StudioApp((Studio)) --> Ingress
     subgraph Cluster["Kubernetes cluster"]
-        Ingress["Ingress + cert-manager"]
-        Web["web<br/>nginx, static<br/>≥ 2 pods"]
-        API["server<br/>≥ 2 pods"]
+        Ingress["Traefik (behind the Cloudflare tunnel)"]
+        API["server<br/>API + web app<br/>≥ 2 pods"]
         KC["keycloak<br/>≥ 2 pods"]
         Job["migrate<br/>Job"]
     end
     Mongo[("MongoDB<br/>Atlas or on Hetzner")]
     PG[("PostgreSQL<br/>Keycloak only")]
-    Ingress -- "/" --> Web
-    Ingress -- "/graphql, /mcp, /bff" --> API
+    Ingress -- "lorewyrm.…" --> API
     Ingress -- "auth.…" --> KC
     API --> Mongo
     Job --> Mongo
@@ -281,7 +292,8 @@ flowchart LR
 
 | What | With what | Where |
 |---|---|---|
-| Cluster, node pools, registry, MongoDB, PostgreSQL, DNS, ingress controller, cert-manager, secrets | Terraform | `infrastructure/` |
+| Cluster, registry, Keycloak, PostgreSQL (Keycloak), DNS, Cloudflare tunnel, ingress controller | Terraform | repo `infrastructure-as-code` |
+| Keycloak realms, clients, scopes of the DM Tool | Terraform (HCP workspace `lorewyrm`) | `infrastructure/` |
 | Deployments, services, ingress rules, ConfigMaps of the app | Aspire (`aspire publish`, Kubernetes environment) | generated from `DmTool.AppHost` |
 
 - CI/CD with GitHub Actions: build, tests, schema diff and container images on every PR, deploy from `main`.
@@ -303,8 +315,8 @@ determines where the databases run:
   backups. We do backups ourselves with `mongodump` as a CronJob until we move to a paid tier.
 - If databases run in the cluster, they need persistent volumes, backups to an object storage and their own
   `PodDisruptionBudget`s.
-- After the Vite build, the web app is only static files (the BFF lives in the API) and runs as an
-  nginx container.
+- After the Vite build, the web app is only static files (the BFF lives in the API), the API container serves them.
+- The cluster is k3s on Hetzner (`infrastructure-as-code`). MongoDB for production is not provisioned yet.
 
 ### Rolling updates
 

@@ -103,13 +103,13 @@ jobs:
         if: always()
         run: kubectl -n lorewyrm get deployments,pods,ingress || true
 
-      # GHCR's free tier has 500 MB for private images: keep only the latest versions
+      # GHCR free tier: 500 MB for private images. One image is 3 package versions, so 9 keeps the last 3 images.
       - name: Delete old server images
         uses: actions/delete-package-versions@v5
         with:
           package-name: lorewyrm/server
           package-type: container
-          min-versions-to-keep: 3
+          min-versions-to-keep: 9
 
       - name: Delete old web images
         uses: actions/delete-package-versions@v5

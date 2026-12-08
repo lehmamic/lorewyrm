@@ -1,11 +1,15 @@
 using DmTool.Application;
 using DmTool.Infrastructure;
+using DmTool.Server.Authentication;
+using DmTool.Server.Bff;
 using DmTool.Server.GraphQL;
 using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+
+builder.AddApiAuthentication();
 
 builder.Services
     .AddMcpServer()
@@ -22,11 +26,25 @@ builder.Services.AddOpenTelemetry()
 
 var app = builder.Build();
 
-app.MapGraphQL();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
-app.MapMcp("/mcp");
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.UseMiddleware<CsrfHeaderMiddleware>();
+
+app.MapBff();
+
+app.MapGraphQL().RequireAuthorization();
+
+app.MapMcp("/mcp").RequireAuthorization();
 
 app.MapDefaultEndpoints();
+
+app.MapFallbackToFile("index.html");
+
+app.AssertApiEndpointsAreProtected();
 
 app.RunWithGraphQLCommands(args);
 

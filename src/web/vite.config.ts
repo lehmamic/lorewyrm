@@ -15,6 +15,8 @@ export default defineConfig({
       '/graphql': apiUrl,
       '/mcp': apiUrl,
       '/bff': apiUrl,
+      '/signin-oidc': apiUrl,
+      '/signout-callback-oidc': apiUrl,
     },
   },
 });

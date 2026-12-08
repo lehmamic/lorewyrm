@@ -1,22 +1,67 @@
+#pragma warning disable ASPIRECOMPUTE003
+
+using DmTool.AppHost;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-var mongo = builder
-    .AddMongoDB("mongo")
-    .WithDataVolume()
-    .WithLifetime(ContainerLifetime.Persistent);
+var registry = builder.AddContainerRegistry("registry", "registry.digitalocean.com", "lehmamic");
 
-var database = mongo.AddDatabase("dmtool");
+var k8s = builder
+    .AddKubernetesEnvironment("k8s")
+    .WithContainerRegistry(registry)
+    .WithHelm(helm => helm.WithNamespace("lorewyrm"));
+
+var webClientSecret = builder.AddParameter("web-client-secret", secret: true);
+
+var isPublishing = builder.ExecutionContext.IsPublishMode;
+
+IResourceBuilder<IResourceWithConnectionString> database;
+
+if (isPublishing)
+{
+    database = builder.AddConnectionString(DeploymentSettings.DatabaseName);
+}
+else
+{
+    var mongo = builder
+        .AddMongoDB("mongo")
+        .WithDataVolume()
+        .WithLifetime(ContainerLifetime.Persistent);
+
+    database = mongo.AddDatabase(DeploymentSettings.DatabaseName);
+}
 
 var server = builder
     .AddProject<Projects.DmTool_Server>("server")
     .WithReference(database)
     .WaitFor(database)
+    .WithEnvironment("Authentication__Keycloak__Authority", DeploymentSettings.KeycloakAuthority(isPublishing))
+    .WithEnvironment("Authentication__Keycloak__WebClientSecret", webClientSecret)
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
 
-builder
+var web = builder
     .AddViteApp("web", "../web")
+    .WithEndpoint("http", endpoint =>
+    {
+        // Fixed, because Keycloak only accepts the redirect URIs registered for the realm lorewyrm-local.
+        endpoint.Port = 5173;
+        endpoint.IsProxied = false;
+    })
     .WithReference(server)
     .WaitFor(server);
+
+server.PublishWithContainerFiles(web, "./wwwroot");
+
+if (isPublishing)
+{
+    // Cloudflare tunnel -> Traefik -> server: the server builds its redirect URIs from X-Forwarded-Proto.
+    server.WithEnvironment("ASPNETCORE_FORWARDEDHEADERS_ENABLED", "true");
+
+    k8s.AddIngress("public")
+        .WithIngressClass("traefik")
+        .WithHostname(DeploymentSettings.PublicHostname)
+        .WithPath("/", server.GetEndpoint("http"));
+}
 
 builder.Build().Run();

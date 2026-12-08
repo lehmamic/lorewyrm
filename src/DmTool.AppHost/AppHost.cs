@@ -59,9 +59,11 @@ if (isPublishing)
     // The generated Dockerfile builds src/web on its own and misses the npm workspaces in src/packages.
     var repositoryRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", ".."));
     web.WithAnnotation(
-        new DockerfileBuildAnnotation(repositoryRoot, Path.Combine(repositoryRoot, "src", "web", "Dockerfile"), stage: null),
+        new DockerfileBuildAnnotation(repositoryRoot, Path.Combine(repositoryRoot, "src", "web", "Dockerfile"), stage: null)
+        {
+            HasEntrypoint = false,
+        },
         ResourceAnnotationMutationBehavior.Replace);
-
     // Cloudflare tunnel -> Traefik -> server: the server builds its redirect URIs from X-Forwarded-Proto.
     server
         .WithEnvironment("ASPNETCORE_FORWARDEDHEADERS_ENABLED", "true")

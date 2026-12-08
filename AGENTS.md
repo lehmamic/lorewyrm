@@ -39,8 +39,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `dotnet build src/DmTool.slnx`, `dotnet test src/DmTool.slnx`.
 - Everything together locally: `aspire run` in `src/` (Mongo, server, web on http://localhost:5173). Sign-in goes to
   the realm `lorewyrm-local` on https://auth.lehmamic.ch. Once:
-  `aspire secret set Parameters:web-client-secret <secret>` (`terraform output -json web_client_secrets` in
-  `infrastructure/`, key `local`).
+  `dotnet user-secrets set "Parameters:web-client-secret" <secret> --project src/DmTool.AppHost`
+  (`terraform output -json web_client_secrets` in `infrastructure/`, key `local`). Not `aspire secret set`: the CLI
+  writes to `~/.aspire/secrets`, which this AppHost does not read, and logs the value in `~/.aspire/logs`.
 - Keycloak realms and clients: Terraform in `infrastructure/` (see its `README.md`).
 - Deploy: `aspire deploy` in `src/` (Helm into the k3s cluster, namespace `lorewyrm`), `aspire publish -o <dir>` only
   generates the chart.

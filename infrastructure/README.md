@@ -35,6 +35,6 @@ terraform init && terraform plan
 ## Outputs
 
 - `terraform output issuers`
-- `terraform output -json web_client_secrets`: `local` for `aspire secret set Parameters:web-client-secret`, `prd`
+- `terraform output -json web_client_secrets`: `local` for `dotnet user-secrets set "Parameters:web-client-secret"` (see `AGENTS.md`), `prd`
   for the deployment
 - `terraform output -raw local_test_user_password`: user `test` in `lorewyrm-local`

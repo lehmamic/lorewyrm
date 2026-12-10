@@ -24,7 +24,10 @@ export function useStudioSession(): AppSession {
   }, []);
 
   const signOut = useCallback(() => {
-    void window.studio.auth.signOut().finally(() => setUser(null));
+    window.studio.auth
+      .signOut()
+      .catch((error: unknown) => console.error('Sign-out failed', error))
+      .finally(() => setUser(null));
   }, []);
 
   return { user, isLoading, signIn, signOut };

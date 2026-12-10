@@ -55,10 +55,12 @@ export function LocaleProvider({ children, initial, loadMessages }: LocaleProvid
       setActiveLocale(locale);
     };
 
-    void Promise.all([
+    Promise.all([
       loadWithFallback(loadSharedMessages, locale),
       loadMessages ? loadWithFallback(loadMessages, locale) : {},
-    ]).then(([shared, app]) => activate({ ...shared, ...app }));
+    ])
+      .then(([shared, app]) => activate({ ...shared, ...app }))
+      .catch((error: unknown) => console.error('Failed to load messages', error));
 
     return () => {
       cancelled = true;

@@ -6,6 +6,12 @@ import { executeGraphQL, type GraphQLRequest } from './api-client';
 import { OidcSession } from './auth/oidc-session';
 import { loadStudioConfig } from './studio-config';
 
+function logLoadError(error: unknown) {
+  if ((error as { code?: string }).code !== 'ERR_ABORTED') {
+    console.error('Failed to load renderer', error);
+  }
+}
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
@@ -19,9 +25,9 @@ function createWindow() {
   });
 
   if (process.env.ELECTRON_RENDERER_URL) {
-    void window.loadURL(process.env.ELECTRON_RENDERER_URL);
+    window.loadURL(process.env.ELECTRON_RENDERER_URL).catch(logLoadError);
   } else {
-    void window.loadFile(join(import.meta.dirname, '../renderer/index.html'));
+    window.loadFile(join(import.meta.dirname, '../renderer/index.html')).catch(logLoadError);
   }
 }
 

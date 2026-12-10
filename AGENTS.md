@@ -34,6 +34,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 - `npm install` in the root, then `npm run typecheck`, `npm test` and `npm run build`.
 - `npm run lint` (ESLint with typed rules, compiles Relay first), `npm run lint:fix` (also sorts the imports).
+- Once per clone, for `git blame` without the formatting commit: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 - `npm run format` (Prettier writes), `npm run format:check` (CI). Rules and reasons:
   `docs/14-decision-log/adr-001-eslint-and-prettier.md`.
 - `npm run typecheck` runs TypeScript 7 (package `typescript-7`). The package `typescript` is 6.0, only for

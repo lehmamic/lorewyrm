@@ -1,0 +1,25 @@
+import { Button, ButtonVariant, EmptyState } from '@dm-tool/design-system';
+import { useLingui } from '@lingui/react/macro';
+import { Compass } from 'lucide-react';
+import { Link } from 'react-router';
+import { AppPath } from '../../routing/app-path';
+import { Page } from '../page';
+
+export function NotFoundPage() {
+  const { t } = useLingui();
+
+  return (
+    <Page title={t`Page not found`}>
+      <EmptyState
+        icon={<Compass />}
+        title={t`This page does not exist`}
+        description={t`The link may be outdated or mistyped.`}
+        action={
+          <Button asChild variant={ButtonVariant.Secondary}>
+            <Link to={AppPath.Dashboard}>{t`Back to the dashboard`}</Link>
+          </Button>
+        }
+      />
+    </Page>
+  );
+}

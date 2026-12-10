@@ -4,6 +4,7 @@ import { DataDisplaySection } from './sections/data-display-section';
 import { DateTimeSection } from './sections/date-time-section';
 import { FeedbackSection } from './sections/feedback-section';
 import { FormsSection } from './sections/forms-section';
+import { LayoutSection } from './sections/layout-section';
 import { NavigationSection } from './sections/navigation-section';
 import { OverlaysSection } from './sections/overlays-section';
 import { TokensSection } from './sections/tokens-section';
@@ -15,6 +16,7 @@ const sections = [
   { id: 'forms', title: 'Forms' },
   { id: 'date-time', title: 'Date & Time' },
   { id: 'overlays', title: 'Overlays' },
+  { id: 'layout', title: 'Layout' },
   { id: 'navigation', title: 'Navigation' },
   { id: 'feedback', title: 'Feedback' },
   { id: 'data-display', title: 'Data Display' },
@@ -42,6 +44,7 @@ export function App() {
           <FormsSection />
           <DateTimeSection />
           <OverlaysSection />
+          <LayoutSection />
           <NavigationSection />
           <FeedbackSection />
           <DataDisplaySection />

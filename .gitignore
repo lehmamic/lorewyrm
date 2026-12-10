@@ -11,6 +11,7 @@ dist/
 out/
 release/
 *.tsbuildinfo
+__generated__/
 
 [Bb]in/
 [Oo]bj/

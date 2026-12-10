@@ -22,5 +22,9 @@ export async function executeGraphQL(
     body: JSON.stringify(request),
   });
 
+  if (!response.ok && !response.headers.get('content-type')?.includes('json')) {
+    throw new Error(`GraphQL request failed with ${response.status}.`);
+  }
+
   return response.json();
 }

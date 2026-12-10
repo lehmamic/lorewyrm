@@ -1,0 +1,56 @@
+# @dm-tool/shared
+
+Pages, domain components and the app frame that the web app and the Studio share: routing, Relay, Lingui, the app
+shell and the settings. The apps (`src/web`, `src/studio/src/renderer`) render `AppRoot` and add only what is theirs.
+
+```tsx
+<AppRoot
+  title="Lorewyrm"
+  session={session}
+  fetchGraphQL={fetchGraphQL}
+  createRouter={(routes) => createBrowserRouter(routes)}
+  settingsExtensions={[agentSettingsExtension]}
+  loadMessages={loadStudioMessages}
+/>
+```
+
+`AppRoot` provides theme, locale and toasts, shows the sign-in page while signed out and, once signed in, the Relay
+environment, the session (`useSession`) and the router with the app shell.
+
+## Routes
+
+`createAppRoutes` in `src/routing/` holds the route tree: `/` Dashboard, `/campaigns`, `/worlds`,
+`/settings/:section` and a not-found page. A route sets the context bar through its `handle`
+(`{ context: ContextKind.Campaign }`). Paths live in `AppPath`.
+
+## Data
+
+Queries and fragments use Relay against `src/schema.graphql`. Artifacts are generated into `__generated__/` next to
+the component by `npm run relay` (root `relay.config.json`, project `shared`; `web` and `studio` build on it).
+`QueryBoundary` wraps a query component with a loading and an error fallback.
+
+## Texts
+
+All visible texts go through Lingui macros. English is the source, German lives in `src/locales/de.po`
+(`npm run lingui:extract` updates it). The Studio has its own catalog for its texts and passes it as
+`loadMessages`. The language is chosen per device (`dm-tool-locale`), defaulting to the browser language.
+
+## Deleting
+
+Deletes have no confirmation dialog. Delete at once and offer undo:
+
+```tsx
+const showUndoToast = useUndoToast();
+
+function remove(monster: Monster) {
+  deleteMonster(monster.id);
+  showUndoToast({ title: t`${monster.name} deleted`, onUndo: () => restoreMonster(monster) });
+}
+```
+
+The toast stays 10 seconds. `onUndo` runs only when Undo is clicked, never on dismiss or timeout.
+
+## Tests
+
+`npm test --workspace=@dm-tool/shared` (Vitest, Testing Library, axe). `src/test/render-app.tsx` renders the routes
+with all providers, a memory router and a Relay environment with a mocked fetch.

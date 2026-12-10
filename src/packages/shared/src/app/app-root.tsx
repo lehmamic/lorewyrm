@@ -1,0 +1,86 @@
+import { useState } from 'react';
+import { Spinner, ThemeProvider, Toaster } from '@dm-tool/design-system';
+import { useLingui } from '@lingui/react/macro';
+import { RelayEnvironmentProvider } from 'react-relay';
+import { RouterProvider, type DataRouter, type RouteObject } from 'react-router';
+import type { AccountUser } from '../account/account-user';
+import { LocaleProvider } from '../i18n/locale-provider';
+import type { LoadMessages } from '../i18n/load-messages';
+import type { SettingsExtension } from '../pages/settings/settings-extension';
+import { SignInPage } from '../pages/sign-in/sign-in-page';
+import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
+import { createAppRoutes } from '../routing/create-app-routes';
+import type { AppSession } from '../session/app-session';
+import { SessionProvider } from '../session/session-context';
+import { LoadingScreen } from './app-root.styled';
+
+export const themeStorageKey = 'dm-tool-theme';
+
+export type CreateRouter = (routes: RouteObject[]) => DataRouter;
+
+export type AppRootProps = {
+  title: string;
+  session: AppSession;
+  fetchGraphQL: FetchGraphQL;
+  createRouter: CreateRouter;
+  settingsExtensions?: SettingsExtension[];
+  loadMessages?: LoadMessages;
+};
+
+type SignedInAppProps = Pick<AppRootProps, 'fetchGraphQL' | 'createRouter' | 'settingsExtensions'> & {
+  user: AccountUser;
+  signOut: () => void;
+};
+
+function SignedInApp({ user, signOut, fetchGraphQL, createRouter, settingsExtensions }: SignedInAppProps) {
+  const [environment] = useState(() => createRelayEnvironment(fetchGraphQL));
+  const [router] = useState(() => createRouter(createAppRoutes({ settingsExtensions })));
+
+  return (
+    <RelayEnvironmentProvider environment={environment}>
+      <SessionProvider session={{ user, signOut }}>
+        <RouterProvider router={router} />
+      </SessionProvider>
+    </RelayEnvironmentProvider>
+  );
+}
+
+function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'loadMessages'>) {
+  const { t } = useLingui();
+  const [hasResolved, setHasResolved] = useState(false);
+
+  if (!session.isLoading && !hasResolved) {
+    setHasResolved(true);
+  }
+
+  if (!hasResolved && !session.user) {
+    return (
+      <LoadingScreen>
+        <Spinner label={t`Loading`} />
+      </LoadingScreen>
+    );
+  }
+
+  if (!session.user) {
+    return <SignInPage title={title} isLoading={session.isLoading} onSignIn={session.signIn} />;
+  }
+
+  return <SignedInApp user={session.user} signOut={session.signOut} {...props} />;
+}
+
+function LocalizedToaster() {
+  const { t } = useLingui();
+
+  return <Toaster regionLabel={t`Notifications`} closeLabel={t`Dismiss`} />;
+}
+
+export function AppRoot({ loadMessages, ...props }: AppRootProps) {
+  return (
+    <ThemeProvider storageKey={themeStorageKey}>
+      <LocaleProvider loadMessages={loadMessages}>
+        <SessionGate {...props} />
+        <LocalizedToaster />
+      </LocaleProvider>
+    </ThemeProvider>
+  );
+}

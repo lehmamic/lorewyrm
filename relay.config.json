@@ -1,0 +1,28 @@
+{
+  "root": ".",
+  "sources": {
+    "src/packages/shared/src": "shared",
+    "src/web/src": "web",
+    "src/studio/src/renderer/src": "studio"
+  },
+  "excludes": ["**/node_modules/**", "**/__generated__/**", "**/__mocks__/**"],
+  "projects": {
+    "shared": {
+      "schema": "src/schema.graphql",
+      "language": "typescript",
+      "eagerEsModules": true
+    },
+    "web": {
+      "base": "shared",
+      "schema": "src/schema.graphql",
+      "language": "typescript",
+      "eagerEsModules": true
+    },
+    "studio": {
+      "base": "shared",
+      "schema": "src/schema.graphql",
+      "language": "typescript",
+      "eagerEsModules": true
+    }
+  }
+}

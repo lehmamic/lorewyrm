@@ -1,0 +1,20 @@
+import type { ReactNode } from 'react';
+import { Theme } from '@dm-tool/design-system';
+import { useLingui } from '@lingui/react/macro';
+import { Monitor, Moon, Sun } from 'lucide-react';
+
+export type ThemeOption = {
+  value: Theme;
+  label: string;
+  icon: ReactNode;
+};
+
+export function useThemeOptions(): ThemeOption[] {
+  const { t } = useLingui();
+
+  return [
+    { value: Theme.Dark, label: t`Dark`, icon: <Moon aria-hidden /> },
+    { value: Theme.Light, label: t`Light`, icon: <Sun aria-hidden /> },
+    { value: Theme.System, label: t`System`, icon: <Monitor aria-hidden /> },
+  ];
+}

@@ -14,11 +14,23 @@
     "build:brand": "npm run build:brand --workspace=@dm-tool/design-system",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "relay": "relay-compiler",
+    "lingui:extract": "lingui extract --clean",
+    "schema:export": "DMTOOL_UPDATE_SCHEMA=1 dotnet run --project src/DmTool.Server.Tests -- -class DmTool.Server.Tests.GraphQL.GraphQLSchemaTests"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@lingui/babel-plugin-lingui-macro": "^6.12.0",
+    "@lingui/cli": "^6.12.0",
+    "@lingui/conf": "^6.12.0",
+    "@lingui/format-po": "^6.12.0",
+    "@lingui/vite-plugin": "^6.12.0",
+    "@rolldown/plugin-babel": "^0.3.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "babel-plugin-relay": "^21.0.1",
+    "relay-compiler": "^21.0.1",
     "typescript": "^7.0.2"
   }
 }

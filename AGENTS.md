@@ -36,6 +36,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.
 - `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.
 - `npm run dev:web`, `npm run dev:studio`.
+- `npm run relay`: Relay artifacts (`__generated__/`, git-ignored) for all projects from the root `relay.config.json`.
+  `dev`, `build`, `typecheck` and `test` of each workspace run it first.
+- `npm run lingui:extract`: updates the `.po` catalogs from the root `lingui.config.ts`.
+- `npm run schema:export`: writes `src/schema.graphql` from the server. `GraphQLSchemaTests` fails when it is stale.
 - `dotnet build src/DmTool.slnx`, `dotnet test src/DmTool.slnx`.
 - Everything together locally: `aspire run` in `src/` (Mongo, server, web on http://localhost:5173). Sign-in goes to
   the realm `lorewyrm-local` on https://auth.lehmamic.ch. Once:
@@ -66,6 +70,12 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **MUST** add a test with an axe check (`expectNoAxeViolations`) for every new design system component and show
   it in the showcase. `src/tokens/tokens.test.ts` guards tokens, raw colors, inline styles and native controls.
 - **NEVER** load API data outside Relay. Fragments live with the component that renders them.
+- **MUST** route every visible text through Lingui macros (`useLingui().t`, `<Trans>`) and translate it to German in
+  the `de.po` of its package (`npm run lingui:extract` shows no missing entries).
+- **MUST** define routes once in `@dm-tool/shared` (`createAppRoutes`). The apps only pick the router (browser in
+  the web, hash in the Studio) and pass extras like the Studio settings section `agent`.
+- **NEVER** ask for confirmation before deleting: delete at once and offer undo with `useUndoToast` from
+  `@dm-tool/shared`.
 - **MUST** wrap every mutation in a `use<Name>Mutation` hook returning `{ execute, isProcessing }`.
 - **ALWAYS** build string enums with this pattern and compare against the constants:
 

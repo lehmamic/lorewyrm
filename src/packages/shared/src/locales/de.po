@@ -1,0 +1,270 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-10 10:35+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "A summary before every session."
+msgstr "Eine Zusammenfassung vor jeder Session."
+
+#: src/packages/shared/src/pages/settings/account-settings.tsx
+#: src/packages/shared/src/pages/settings/settings-page.tsx
+msgid "Account"
+msgstr "Konto"
+
+#: src/packages/shared/src/pages/settings/account-settings.tsx
+msgid "API version"
+msgstr "API-Version"
+
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+#: src/packages/shared/src/pages/settings/settings-page.tsx
+msgid "Appearance"
+msgstr "Darstellung"
+
+#: src/packages/shared/src/shell/area-navigation.tsx
+msgid "Areas"
+msgstr "Bereiche"
+
+#: src/packages/shared/src/pages/settings/profile-settings.tsx
+msgid "Avatar"
+msgstr "Avatar"
+
+#: src/packages/shared/src/pages/not-found/not-found-page.tsx
+msgid "Back to the dashboard"
+msgstr "Zurück zum Dashboard"
+
+#: src/packages/shared/src/pages/worlds/worlds-page.tsx
+msgid "Build the worlds your campaigns are set in."
+msgstr "Baue die Welten, in denen deine Kampagnen spielen."
+
+#: src/packages/shared/src/shell/shell-context-bar.tsx
+msgid "Campaign"
+msgstr "Kampagne"
+
+#: src/packages/shared/src/shell/shell-context-bar.tsx
+msgid "Campaign context"
+msgstr "Kampagnenkontext"
+
+#: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
+#: src/packages/shared/src/shell/area-navigation.tsx
+msgid "Campaigns"
+msgstr "Kampagnen"
+
+#: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
+msgid "Campaigns you lead or play in will be listed here."
+msgstr "Hier erscheinen die Kampagnen, die du leitest oder in denen du mitspielst."
+
+#: src/packages/shared/src/shell/use-theme-options.tsx
+msgid "Dark"
+msgstr "Dunkel"
+
+#: src/packages/shared/src/shell/area-navigation.tsx
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Date polls, fixed dates and new session logs."
+msgstr "Terminumfragen, fixe Termine und neue Session-Logs."
+
+#: src/packages/shared/src/app/app-root.tsx
+msgid "Dismiss"
+msgstr "Schliessen"
+
+#: src/packages/shared/src/pages/settings/profile-settings.tsx
+msgid "Display name"
+msgstr "Anzeigename"
+
+#: src/packages/shared/src/pages/settings/profile-settings.tsx
+msgid "Email"
+msgstr "E-Mail"
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Email summary"
+msgstr "E-Mail-Zusammenfassung"
+
+#: src/packages/shared/src/pages/settings/account-settings.tsx
+msgid "Ends your session on this device."
+msgstr "Beendet deine Sitzung auf diesem Gerät."
+
+#: src/packages/shared/src/pages/settings/profile-settings.tsx
+msgid "Generated from your initials."
+msgstr "Aus deinen Initialen erzeugt."
+
+#: src/packages/shared/src/pages/settings/profile-settings.tsx
+msgid "How your game master and group see you."
+msgstr "So sehen dich Spielleitung und Gruppe."
+
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Language"
+msgstr "Sprache"
+
+#: src/packages/shared/src/shell/use-theme-options.tsx
+msgid "Light"
+msgstr "Hell"
+
+#: src/packages/shared/src/app/app-root.tsx
+msgid "Loading"
+msgstr "Wird geladen"
+
+#: src/packages/shared/src/shell/app-shell-layout.tsx
+msgid "Lorewyrm home"
+msgstr "Lorewyrm Startseite"
+
+#: src/packages/shared/src/pages/settings/profile-settings.tsx
+msgid "Managed in your Lorewyrm account."
+msgstr "Wird in deinem Lorewyrm-Konto verwaltet."
+
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Missing translations fall back to English."
+msgstr "Fehlt eine Übersetzung, erscheint der englische Text."
+
+#: src/packages/shared/src/shell/shell-context-bar.tsx
+msgid "No campaign yet"
+msgstr "Noch keine Kampagne"
+
+#: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
+msgid "No campaigns yet"
+msgstr "Noch keine Kampagnen"
+
+#: src/packages/shared/src/shell/shell-context-bar.tsx
+msgid "No world yet"
+msgstr "Noch keine Welt"
+
+#: src/packages/shared/src/pages/worlds/worlds-page.tsx
+msgid "No worlds yet"
+msgstr "Noch keine Welten"
+
+#: src/packages/shared/src/pages/settings/account-settings.tsx
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+#: src/packages/shared/src/pages/settings/profile-settings.tsx
+msgid "Not provided"
+msgstr "Nicht angegeben"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Nothing planned yet"
+msgstr "Noch nichts geplant"
+
+#: src/packages/shared/src/app/app-root.tsx
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+#: src/packages/shared/src/pages/settings/settings-page.tsx
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: src/packages/shared/src/pages/not-found/not-found-page.tsx
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+#: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
+msgid "Plan and run your campaigns and one-shots."
+msgstr "Plane und leite deine Kampagnen und One-Shots."
+
+#: src/packages/shared/src/pages/sign-in/sign-in-page.tsx
+msgid "Plan campaigns, build worlds and run your sessions."
+msgstr "Kampagnen planen, Welten bauen und Sessions leiten."
+
+#: src/packages/shared/src/pages/settings/profile-settings.tsx
+#: src/packages/shared/src/pages/settings/settings-page.tsx
+msgid "Profile"
+msgstr "Profil"
+
+#: src/packages/shared/src/shell/profile-menu.tsx
+msgid "Profile and settings"
+msgstr "Profil und Einstellungen"
+
+#: src/packages/shared/src/pages/settings/settings-page.tsx
+#: src/packages/shared/src/shell/profile-menu.tsx
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: src/packages/shared/src/pages/settings/settings-page.tsx
+msgid "Settings sections"
+msgstr "Einstellungsbereiche"
+
+#: src/packages/shared/src/pages/sign-in/sign-in-page.tsx
+msgid "Sign in"
+msgstr "Anmelden"
+
+#: src/packages/shared/src/pages/settings/account-settings.tsx
+#: src/packages/shared/src/shell/profile-menu.tsx
+msgid "Sign out"
+msgstr "Abmelden"
+
+#: src/packages/shared/src/pages/settings/account-settings.tsx
+msgid "Sign-in"
+msgstr "Anmeldung"
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Stored on this device until notifications are sent by the server."
+msgstr "Auf diesem Gerät gespeichert, bis der Server Benachrichtigungen verschickt."
+
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Stored on this device."
+msgstr "Auf diesem Gerät gespeichert."
+
+#: src/packages/shared/src/shell/use-theme-options.tsx
+msgid "System"
+msgstr "System"
+
+#: src/packages/shared/src/pages/not-found/not-found-page.tsx
+msgid "The link may be outdated or mistyped."
+msgstr "Der Link ist vielleicht veraltet oder falsch geschrieben."
+
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+#: src/packages/shared/src/shell/profile-menu.tsx
+msgid "Theme"
+msgstr "Design"
+
+#: src/packages/shared/src/pages/not-found/not-found-page.tsx
+msgid "This page does not exist"
+msgstr "Diese Seite gibt es nicht"
+
+#: src/packages/shared/src/feedback/use-undo-toast.ts
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Upcoming sessions and open tasks from your campaigns will show up here."
+msgstr "Hier erscheinen kommende Sessions und offene Aufgaben aus deinen Kampagnen."
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Welcome, {name}"
+msgstr "Willkommen, {name}"
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "WhatsApp group"
+msgstr "WhatsApp-Gruppe"
+
+#: src/packages/shared/src/shell/shell-context-bar.tsx
+msgid "World"
+msgstr "Welt"
+
+#: src/packages/shared/src/shell/shell-context-bar.tsx
+msgid "World context"
+msgstr "Weltkontext"
+
+#: src/packages/shared/src/pages/worlds/worlds-page.tsx
+#: src/packages/shared/src/shell/area-navigation.tsx
+msgid "Worldbuilding"
+msgstr "Worldbuilding"
+
+#: src/packages/shared/src/pages/worlds/worlds-page.tsx
+msgid "Worlds you own or contribute to will be listed here."
+msgstr "Hier erscheinen die Welten, die dir gehören oder an denen du mitarbeitest."
+
+#: src/packages/shared/src/pages/settings/account-settings.tsx
+msgid "You sign in with your Lorewyrm account."
+msgstr "Du meldest dich mit deinem Lorewyrm-Konto an."
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Your campaigns, worlds and next sessions at a glance."
+msgstr "Deine Kampagnen, Welten und nächsten Sessions auf einen Blick."
+
+#: src/packages/shared/src/pages/settings/profile-settings.tsx
+msgid "Your name and email come from your Lorewyrm account."
+msgstr "Name und E-Mail kommen aus deinem Lorewyrm-Konto."

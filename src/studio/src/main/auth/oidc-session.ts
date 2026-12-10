@@ -13,6 +13,7 @@ type ProviderMetadata = {
 
 export type SessionUser = {
   displayName: string;
+  email?: string;
 };
 
 const refreshMarginMs = 30 * 1000;
@@ -160,5 +161,5 @@ function userFromIdToken(idToken: string | null): SessionUser | null {
     sub: string;
   };
 
-  return { displayName: payload.name ?? payload.preferred_username ?? payload.email ?? payload.sub };
+  return { displayName: payload.name ?? payload.preferred_username ?? payload.email ?? payload.sub, email: payload.email };
 }

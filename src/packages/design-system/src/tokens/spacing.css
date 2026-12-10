@@ -45,6 +45,9 @@
   --layout-content-max: 900px;
   --layout-page-padding-y: 28px;
   --layout-page-padding-x: 36px;
+  --layout-header-height: 52px;
+  --layout-context-bar-height: 46px;
+  --layout-settings-nav-width: 200px;
 
   --popover-min-width: 220px;
   --popover-max-height: 380px;

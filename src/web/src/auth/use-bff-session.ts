@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { AccountUser } from '@dm-tool/shared';
+import type { AccountUser, AppSession } from '@dm-tool/shared';
 
 type BffUser = {
   subject: string;
@@ -7,14 +7,7 @@ type BffUser = {
   email: string | null;
 };
 
-export type BffSession = {
-  user: AccountUser | null;
-  isLoading: boolean;
-  signIn: () => void;
-  signOut: () => void;
-};
-
-export function useBffSession(): BffSession {
+export function useBffSession(): AppSession {
   const [user, setUser] = useState<AccountUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -28,7 +21,7 @@ export function useBffSession(): BffSession {
           return;
         }
         const body = (await response.json()) as BffUser;
-        setUser({ displayName: body.displayName ?? body.email ?? body.subject });
+        setUser({ displayName: body.displayName ?? body.email ?? body.subject, email: body.email ?? undefined });
       })
       .catch(() => {
         if (!controller.signal.aborted) {

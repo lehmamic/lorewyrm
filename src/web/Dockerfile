@@ -9,6 +9,11 @@ COPY src/web/package.json src/web/
 COPY src/studio/package.json src/studio/
 RUN --mount=type=cache,target=/root/.npm npm ci --workspace=@dm-tool/web --include-workspace-root
 
+COPY relay.config.json lingui.config.ts ./
+COPY tooling tooling
+COPY src/schema.graphql src/
 COPY src/packages src/packages
 COPY src/web src/web
+# relay.config.json lists the Studio sources too; the compiler requires every source folder to exist
+RUN mkdir -p src/studio/src/renderer/src
 RUN npm run build --workspace=@dm-tool/web && mv src/web/dist /app/dist

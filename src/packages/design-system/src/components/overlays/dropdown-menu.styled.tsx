@@ -76,6 +76,7 @@ export const MenuIndicator = styled.span`
 `;
 
 export const MenuRadioDot = styled.span`
+  display: block;
   width: var(--space-1-5);
   height: var(--space-1-5);
   border-radius: var(--radius-full);

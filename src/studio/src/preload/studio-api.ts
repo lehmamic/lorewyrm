@@ -1,5 +1,6 @@
 export type StudioUser = {
   displayName: string;
+  email?: string;
 };
 
 export type StudioGraphQLRequest = {

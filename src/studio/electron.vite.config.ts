@@ -1,9 +1,5 @@
-import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
-import { viteYak } from 'next-yak/vite';
-import { resolve } from 'node:path';
-
-const repositoryRoot = resolve(import.meta.dirname, '../..');
+import { appPlugins } from '../../tooling/vite-plugins';
 
 export default defineConfig({
   main: {},
@@ -18,6 +14,6 @@ export default defineConfig({
     },
   },
   renderer: {
-    plugins: [viteYak({ basePath: repositoryRoot }), react()],
+    plugins: appPlugins(),
   },
 });

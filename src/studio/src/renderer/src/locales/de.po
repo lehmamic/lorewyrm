@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-10 10:35+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/studio/src/renderer/src/settings/agent-settings-extension.tsx
+#: src/studio/src/renderer/src/settings/agent-settings.tsx
+msgid "Agent"
+msgstr "Agent"
+
+#: src/studio/src/renderer/src/settings/agent-settings.tsx
+msgid "Agent settings come with the local agent"
+msgstr "Die Agent-Einstellungen kommen mit dem lokalen Agenten"
+
+#: src/studio/src/renderer/src/settings/agent-settings.tsx
+msgid "Settings for the local agent on this computer."
+msgstr "Einstellungen für den lokalen Agenten auf diesem Computer."
+
+#: src/studio/src/renderer/src/settings/agent-settings.tsx
+msgid "You will choose the agent, the model and its tools here."
+msgstr "Hier wählst du später den Agenten, das Modell und seine Werkzeuge."

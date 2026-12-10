@@ -79,6 +79,10 @@ export { Alert } from './components/feedback/alert';
 export { dismissToast, toast, useToasts, type ToastAction, type ToastEntry, type ToastOptions } from './components/feedback/toast-store';
 export { Toaster } from './components/feedback/toaster';
 
+export { AppShell, AppShellActions, AppShellBrand, AppShellHeader, AppShellMain, AppShellNav, AppShellNavItem, type AppShellNavItemProps, type AppShellNavProps, type AppShellProps } from './components/layout/app-shell';
+export { ContextBar, ContextBarActions, ContextBarContent, ContextBarLabel, type ContextBarProps } from './components/layout/context-bar';
+export { SettingRow, SettingsLayout, SettingsSection, type SettingRowProps, type SettingsLayoutProps, type SettingsSectionProps } from './components/layout/settings-layout';
+
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './components/navigation/accordion';
 export { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from './components/navigation/breadcrumb';
 export { NavItem, NavList, NavSection } from './components/navigation/sidebar-nav';

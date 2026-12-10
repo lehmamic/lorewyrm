@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AccountUser } from '@dm-tool/shared';
+import type { AccountUser, AppSession } from '@dm-tool/shared';
 
-export type StudioSession = {
-  user: AccountUser | null;
-  isLoading: boolean;
-  signIn: () => void;
-  signOut: () => void;
-};
-
-export function useStudioSession(): StudioSession {
+export function useStudioSession(): AppSession {
   const [user, setUser] = useState<AccountUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 

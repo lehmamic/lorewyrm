@@ -1,0 +1,88 @@
+import { Children, isValidElement, type AnchorHTMLAttributes, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { Slot } from 'radix-ui';
+import {
+  AppShellActionsRoot,
+  AppShellBrandRoot,
+  AppShellHeaderRoot,
+  AppShellMainRoot,
+  AppShellNavLink,
+  AppShellNavRoot,
+  AppShellNavSlot,
+  AppShellRoot,
+  AppShellTop,
+} from './app-shell.styled';
+
+export type AppShellProps = ComponentProps<'div'> & {
+  header: ReactNode;
+  contextBar?: ReactNode;
+};
+
+export function AppShell({ header, contextBar, children, ...props }: AppShellProps) {
+  return (
+    <AppShellRoot {...props}>
+      <AppShellTop>
+        {header}
+        {contextBar}
+      </AppShellTop>
+      {children}
+    </AppShellRoot>
+  );
+}
+
+export function AppShellHeader(props: ComponentProps<'header'>) {
+  return <AppShellHeaderRoot {...props} />;
+}
+
+export function AppShellBrand(props: ComponentProps<'div'>) {
+  return <AppShellBrandRoot {...props} />;
+}
+
+export type AppShellNavProps = ComponentProps<'nav'> & {
+  label: string;
+};
+
+export function AppShellNav({ label, ...props }: AppShellNavProps) {
+  return <AppShellNavRoot aria-label={label} {...props} />;
+}
+
+export type AppShellNavItemProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+  asChild?: boolean;
+  active?: boolean;
+  icon?: ReactNode;
+};
+
+export function AppShellNavItem({ asChild, active, icon, children, ...props }: AppShellNavItemProps) {
+  const current = active ? 'page' : undefined;
+
+  if (asChild && isValidElement(children)) {
+    const child = Children.only(children) as ReactElement<{ children?: ReactNode }>;
+
+    return (
+      <AppShellNavSlot aria-current={current} {...props}>
+        <Slot.Slottable child={child}>
+          {(content: ReactNode) => (
+            <>
+              {icon}
+              {content}
+            </>
+          )}
+        </Slot.Slottable>
+      </AppShellNavSlot>
+    );
+  }
+
+  return (
+    <AppShellNavLink aria-current={current} {...props}>
+      {icon}
+      {children}
+    </AppShellNavLink>
+  );
+}
+
+export function AppShellActions(props: ComponentProps<'div'>) {
+  return <AppShellActionsRoot {...props} />;
+}
+
+export function AppShellMain(props: ComponentProps<'main'>) {
+  return <AppShellMainRoot {...props} />;
+}

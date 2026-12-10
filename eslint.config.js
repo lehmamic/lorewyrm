@@ -38,6 +38,8 @@ export default defineConfig(
     },
     rules: {
       '@typescript-eslint/no-floating-promises': 'error',
+      // Why: the ambient *.po module type lives in @dm-tool/shared and is pulled in by path where it is needed.
+      '@typescript-eslint/triple-slash-reference': ['error', { path: 'always', types: 'prefer-import', lib: 'always' }],
       // Why: React ignores what an event handler returns, so an async onClick is fine.
       '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
     },

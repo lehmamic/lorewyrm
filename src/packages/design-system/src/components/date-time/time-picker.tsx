@@ -71,17 +71,19 @@ export function TimePicker({
     [locale],
   );
 
+  const valueMinutes = parts?.minutes;
+
   const minuteOptions = useMemo(() => {
     const step = Math.min(60, Math.max(1, Math.floor(minuteStep)));
     const values = Array.from({ length: Math.ceil(60 / step) }, (_, index) => index * step);
 
-    if (parts && !values.includes(parts.minutes)) {
-      values.push(parts.minutes);
+    if (valueMinutes !== undefined && !values.includes(valueMinutes)) {
+      values.push(valueMinutes);
       values.sort((a, b) => a - b);
     }
 
     return values.map((minute) => ({ value: minute, label: pad(minute) }));
-  }, [minuteStep, parts?.minutes]);
+  }, [minuteStep, valueMinutes]);
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>

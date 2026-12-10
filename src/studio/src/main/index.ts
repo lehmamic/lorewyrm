@@ -19,13 +19,13 @@ function createWindow() {
   });
 
   if (process.env.ELECTRON_RENDERER_URL) {
-    window.loadURL(process.env.ELECTRON_RENDERER_URL);
+    void window.loadURL(process.env.ELECTRON_RENDERER_URL);
   } else {
-    window.loadFile(join(import.meta.dirname, '../renderer/index.html'));
+    void window.loadFile(join(import.meta.dirname, '../renderer/index.html'));
   }
 }
 
-app.whenReady().then(() => {
+void app.whenReady().then(() => {
   if (process.env.ELECTRON_RENDERER_URL && process.platform === 'darwin') {
     app.dock?.setIcon(join(import.meta.dirname, '../../build/icon.png'));
   }

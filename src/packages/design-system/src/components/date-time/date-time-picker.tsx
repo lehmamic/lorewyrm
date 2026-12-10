@@ -103,11 +103,13 @@ export function DateTimePicker({
   const display = parts ? formatIsoDateTime(value, locale) : placeholder;
   const canClear = Boolean(clearLabel) && parts !== null && !isDisabled;
 
+  const valueTime = parts?.time;
+
   useEffect(() => {
-    if (parts) {
-      setTime(parts.time);
+    if (valueTime) {
+      setTime(valueTime);
     }
-  }, [parts?.time]);
+  }, [valueTime]);
 
   const effectiveTime = isValidIsoTime(time) ? time : defaultTime;
 

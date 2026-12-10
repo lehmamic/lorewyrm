@@ -55,7 +55,7 @@ export function LocaleProvider({ children, initial, loadMessages }: LocaleProvid
       setActiveLocale(locale);
     };
 
-    Promise.all([
+    void Promise.all([
       loadWithFallback(loadSharedMessages, locale),
       loadMessages ? loadWithFallback(loadMessages, locale) : {},
     ]).then(([shared, app]) => activate({ ...shared, ...app }));

@@ -33,6 +33,12 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 ## Commands
 
 - `npm install` in the root, then `npm run typecheck`, `npm test` and `npm run build`.
+- `npm run smoke`: starts the **built** web app (`vite preview`, headless Chromium) and the **built** Studio
+  (`src/studio/out`, Playwright `_electron`, temporary user data) without a backend, and fails on an empty `#root`,
+  an uncaught error, a console error or an API call that is not stubbed. Run `npm run build` before; it builds
+  nothing. Specs live in `smoke/`; a new route is one line in `smoke/smoke-routes.ts`, a route that loads data stubs
+  it in `smoke/stub-api.ts` (web) and the `studio:graphql` handler in `smoke/studio.smoke.ts`. Once per Playwright
+  version: `npx playwright install --only-shell chromium`. `SMOKE_WEB_PORT` overrides the preview port (4319).
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.
 - `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.
 - `npm run dev:web`, `npm run dev:studio`.

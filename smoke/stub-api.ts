@@ -1,8 +1,17 @@
 import type { Page } from '@playwright/test';
+
 import type { ErrorCollector } from './collect-errors';
 import { smokeUser } from './smoke-routes';
 
-const apiPatterns = ['**/bff/**', '**/graphql', '**/graphql?*', '**/mcp', '**/mcp/**', '**/signin-oidc*', '**/signout-callback-oidc*'];
+const apiPatterns = [
+  '**/bff/**',
+  '**/graphql',
+  '**/graphql?*',
+  '**/mcp',
+  '**/mcp/**',
+  '**/signin-oidc*',
+  '**/signout-callback-oidc*',
+];
 
 export const ApiSession = {
   SignedOut: 'signed-out' as ApiSession,

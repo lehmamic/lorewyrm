@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { relative } from 'node:path';
+
 import { repositoryRoot, studioMainPath, webIndexPath } from './paths';
 
 export function assertBuildOutputs() {

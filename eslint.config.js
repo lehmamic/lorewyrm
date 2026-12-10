@@ -90,6 +90,12 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
+    files: ['smoke/**'],
+    languageOptions: { globals: globals.node },
+    // Why: Playwright reads the fixtures from the first parameter, so a hook without fixtures needs `{}`.
+    rules: { 'no-empty-pattern': 'off' },
+  },
+  {
     files: ['**/*.test.{ts,tsx}', '**/src/test/**'],
     rules: { 'max-classes-per-file': 'off' },
   },

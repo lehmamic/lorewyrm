@@ -17,10 +17,12 @@ var webClientSecret = builder.AddParameter("web-client-secret", secret: true);
 var isPublishing = builder.ExecutionContext.IsPublishMode;
 
 IResourceBuilder<IResourceWithConnectionString> database;
+IResourceBuilder<IResourceWithConnectionString> mail;
 
 if (isPublishing)
 {
     database = builder.AddConnectionString(DeploymentSettings.DatabaseName);
+    mail = builder.AddConnectionString(DeploymentSettings.MailConnectionName);
 }
 else
 {
@@ -30,12 +32,26 @@ else
         .WithLifetime(ContainerLifetime.Persistent);
 
     database = mongo.AddDatabase(DeploymentSettings.DatabaseName);
+
+    var mailpit = builder
+        .AddContainer("mailpit", "axllent/mailpit", "v1.21")
+        .WithHttpEndpoint(port: 8025, targetPort: 8025, name: "ui")
+        .WithEndpoint(port: 1025, targetPort: 1025, name: "smtp")
+        .WithLifetime(ContainerLifetime.Persistent);
+
+    var smtp = mailpit.GetEndpoint("smtp");
+
+    mail = builder.AddConnectionString(
+        DeploymentSettings.MailConnectionName,
+        ReferenceExpression.Create(
+            $"Endpoint=smtp://{smtp.Property(EndpointProperty.Host)}:{smtp.Property(EndpointProperty.Port)};From=noreply@lorewyrm.local"));
 }
 
 var server = builder
     .AddProject<Projects.DmTool_Server>("server")
     .WithReference(database)
     .WaitFor(database)
+    .WithReference(mail)
     .WithEnvironment("Authentication__Keycloak__Authority", DeploymentSettings.KeycloakAuthority(isPublishing))
     .WithEnvironment("Authentication__Keycloak__WebClientSecret", webClientSecret)
     .WithHttpHealthCheck("/health")

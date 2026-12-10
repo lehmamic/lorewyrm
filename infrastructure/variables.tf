@@ -32,3 +32,14 @@ variable "cluster_egress_ip" {
   type        = string
   default     = "46.224.149.126"
 }
+
+variable "mailtrap_api_token" {
+  description = "Mailtrap Sending API token with access to the sending domain, the SMTP password"
+  type        = string
+  sensitive   = true
+}
+
+variable "mail_from" {
+  description = "Sender address on the domain verified in Mailtrap Sending"
+  type        = string
+}

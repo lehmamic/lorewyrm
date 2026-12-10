@@ -177,6 +177,18 @@ Adopted from the template:
     `http://127.0.0.1:47813/callback`). The client scope `lorewyrm-api` puts the audience `lorewyrm-api` into the access
     token, the API accepts nothing else.
   - Own theme (template `WorldBuilder.AppHost/Keycloak/`), texts EN/DE: still open.
+  - Both realms send their mails (email verification, password reset) through Mailtrap Sending; the Keycloak in the
+    cluster cannot reach a local Mailpit.
+
+## Mail
+
+- The server sends its own mail (for example invitations) through an outbox: `IMailOutbox` stores the mail in the
+  collection `outgoingMails`, the `MailDispatcher` sends it over SMTP (MailKit) and retries with a growing delay, so
+  an unreachable SMTP server only delays the mail. It assumes a single server replica.
+- The app host passes the SMTP server as the connection string `mail`
+  (`Endpoint=smtp://host:587;Username=…;Password=…;From=…;FromName=…`): locally Mailpit, published Mailtrap Sending
+  (Terraform output `mail_connection_string`).
+- Once there is a unit of work, the outbox joins its transaction so a rolled back command sends no mail.
 - **API:** `/graphql` and `/mcp` accept a Bearer token (validated against JWKS) or the BFF cookie and never redirect to
   login (ADR-007). Only `/bff/login` starts the login.
 - **Web app:** backend-for-frontend in the API (like ADR-008, but without Next.js). The token never reaches the

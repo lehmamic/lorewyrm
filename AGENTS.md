@@ -15,14 +15,14 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 | Path | Content |
 |---|---|
-| `infrastructure/` | Terraform: Keycloak realms and clients, MongoDB Atlas (HCP workspace `lorewyrm`) |
+| `infrastructure/` | Terraform: Keycloak realms and clients (SMTP through Mailtrap), MongoDB Atlas (HCP workspace `lorewyrm`) |
 | `src/packages/design-system/` | `@dm-tool/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
 | `src/packages/shared/` | `@dm-tool/shared`: pages and domain components for web app and Studio, Relay environment, i18n |
 | `src/web/` | `@dm-tool/web`: Vite app, a thin shell around `@dm-tool/shared` |
 | `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows |
 | `src/DmTool.Domain/` | Aggregates, Vogen ids, rules. Only NodaTime and Vogen |
 | `src/DmTool.Application/` | Use cases (Mediator), ports, Mapperly responses |
-| `src/DmTool.Infrastructure/` | MongoDB adapters |
+| `src/DmTool.Infrastructure/` | MongoDB adapters, mail (SMTP) |
 | `src/DmTool.Server/` | GraphQL (Hot Chocolate), MCP, BFF, composition root |
 | `src/DmTool.AppHost/` | .NET Aspire: local orchestration and publish |
 | `src/DmTool.<Project>.Tests/` | Unit tests per project |
@@ -37,16 +37,17 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.
 - `npm run dev:web`, `npm run dev:studio`.
 - `dotnet build src/DmTool.slnx`, `dotnet test src/DmTool.slnx`.
-- Everything together locally: `aspire run` in `src/` (Mongo, server, web on http://localhost:5173). Sign-in goes to
-  the realm `lorewyrm-local` on https://auth.lehmamic.ch. Once:
+- Everything together locally: `aspire run` in `src/` (Mongo, Mailpit, server, web on http://localhost:5173). Mails
+  the server sends land in Mailpit on http://localhost:8025. Sign-in goes to the realm `lorewyrm-local` on
+  https://auth.lehmamic.ch, whose mails go out through Mailtrap. Once:
   `dotnet user-secrets set "Parameters:web-client-secret" <secret> --project src/DmTool.AppHost`
   (`terraform output -json web_client_secrets` in `infrastructure/`, key `local`). Not `aspire secret set`: the CLI
   writes to `~/.aspire/secrets`, which this AppHost does not read, and logs the value in `~/.aspire/logs`.
 - Keycloak realms and clients: Terraform in `infrastructure/` (see its `README.md`).
 - Deploy: workflow `.github/workflows/deploy.yml` on every push to `main` that touches `src/` (or by hand). It runs
   `aspire deploy` in `src/` (Helm into the k3s cluster, namespace `lorewyrm`, image pull secret `registry-ghcr`
-  from `infrastructure-as-code`) with `Parameters__web_client_secret` and `ConnectionStrings__dmtool` from the
-  Terraform outputs. `aspire publish -o <dir>` only generates the chart.
+  from `infrastructure-as-code`) with `Parameters__web_client_secret`, `ConnectionStrings__dmtool` and
+  `ConnectionStrings__mail` from the Terraform outputs. `aspire publish -o <dir>` only generates the chart.
 
 ## Code comments
 

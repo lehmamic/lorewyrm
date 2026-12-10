@@ -23,3 +23,16 @@ output "mongodb_connection_string" {
   )
   sensitive = true
 }
+
+output "mail_connection_string" {
+  description = "Value of the deploy parameter mail (ConnectionStrings__mail)"
+  value = format(
+    "Endpoint=smtp://%s:%d;Username=%s;Password=%s;From=%s;FromName=Lorewyrm",
+    local.mailtrap_smtp_host,
+    local.mailtrap_smtp_port,
+    local.mailtrap_smtp_username,
+    var.mailtrap_api_token,
+    var.mail_from,
+  )
+  sensitive = true
+}

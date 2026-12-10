@@ -56,11 +56,14 @@ jobs:
           terraform init -input=false > /dev/null
           web_client_secret=$(terraform output -json web_client_secrets | jq -r .prd)
           connection_string=$(terraform output -raw mongodb_connection_string)
+          mail_connection_string=$(terraform output -raw mail_connection_string)
           echo "::add-mask::$web_client_secret"
           echo "::add-mask::$connection_string"
+          echo "::add-mask::$mail_connection_string"
           {
             echo "Parameters__web_client_secret=$web_client_secret"
             echo "ConnectionStrings__dmtool=$connection_string"
+            echo "ConnectionStrings__mail=$mail_connection_string"
           } >> "$GITHUB_ENV"
 
       - name: Log in to the container registry

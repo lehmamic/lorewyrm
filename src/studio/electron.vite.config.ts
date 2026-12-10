@@ -16,5 +16,9 @@ export default defineConfig({
   },
   renderer: {
     plugins: appPlugins(),
+    build: {
+      // The CSP has no data: source, so fonts and images must stay files
+      assetsInlineLimit: 0,
+    },
   },
 });

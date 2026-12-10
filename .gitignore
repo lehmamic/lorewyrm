@@ -23,3 +23,6 @@ dist-showcase/
 .terraform/
 *.tfstate
 *.tfstate.*
+
+smoke/test-results/
+playwright-report/

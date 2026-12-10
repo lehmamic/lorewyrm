@@ -16,6 +16,8 @@ export default defineConfig(
     '**/out/',
     '**/release/',
     '**/__generated__/',
+    '.claude/',
+    'smoke/test-results/',
   ]),
 
   js.configs.recommended,
@@ -32,6 +34,7 @@ export default defineConfig(
           'src/packages/design-system/tsconfig.json',
           'src/packages/design-system/scripts/tsconfig.json',
           'src/packages/shared/tsconfig.json',
+          'smoke/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
       },

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 const packageRoot = join(import.meta.dirname, '../..');
@@ -18,7 +19,9 @@ function filesIn(directory: string, extensions: string[]): string[] {
 }
 
 const tokenCss = filesIn(tokensDirectory, ['.css']).map((path) => readFileSync(path, 'utf8'));
-const definedTokens = new Set(tokenCss.flatMap((css) => [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((match) => match[1])));
+const definedTokens = new Set(
+  tokenCss.flatMap((css) => [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((match) => match[1])),
+);
 
 const sourceFiles = [
   ...filesIn(join(packageRoot, 'src'), ['.ts', '.tsx']),

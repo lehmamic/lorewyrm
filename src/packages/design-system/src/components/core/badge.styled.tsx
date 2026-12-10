@@ -1,4 +1,5 @@
 import { css, styled } from 'next-yak';
+
 import { toneColor, toneSoft } from '../../styles/tone';
 import { BadgeVariant } from './badge-variant';
 import { Tone } from './tone';
@@ -44,7 +45,11 @@ export const StyledBadge = styled.span<{ $tone: Tone; $variant: BadgeVariant }>`
     $variant === BadgeVariant.Solid &&
     css<{ $tone: Tone }>`
       background: ${({ $tone }) =>
-        $tone === Tone.Brand ? 'var(--grad-brand)' : $tone === Tone.Neutral ? 'var(--border-strong)' : toneColor($tone)};
+        $tone === Tone.Brand
+          ? 'var(--grad-brand)'
+          : $tone === Tone.Neutral
+            ? 'var(--border-strong)'
+            : toneColor($tone)};
       color: ${({ $tone }) => ($tone === Tone.Neutral ? 'var(--text)' : 'var(--on-accent)')};
     `}
 `;

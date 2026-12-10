@@ -1,5 +1,6 @@
-import type { ComponentProps } from 'react';
 import { Separator as RadixSeparator } from 'radix-ui';
+import type { ComponentProps } from 'react';
+
 import { StyledSeparator } from './separator.styled';
 
 export type SeparatorProps = ComponentProps<typeof RadixSeparator.Root>;

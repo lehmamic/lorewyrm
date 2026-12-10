@@ -1,5 +1,6 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
-import { normalizeTimeInput, type IsoTime } from './date-utils';
+import { type KeyboardEvent, useEffect, useState } from 'react';
+
+import { type IsoTime, normalizeTimeInput } from './date-utils';
 import { TimeTextInput } from './picker.styled';
 
 type TimeTextFieldProps = {

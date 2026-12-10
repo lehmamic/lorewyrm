@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, Ref, TdHTMLAttributes, ThHTMLAttributes } from 'react';
+
 import {
   StyledTable,
   StyledTableCell,
@@ -31,12 +32,7 @@ export type TableRowProps = HTMLAttributes<HTMLTableRowElement> & {
 
 export function TableRow({ interactive, selected, ...props }: TableRowProps) {
   return (
-    <StyledTableRow
-      $interactive={interactive}
-      $selected={selected}
-      data-selected={selected || undefined}
-      {...props}
-    />
+    <StyledTableRow $interactive={interactive} $selected={selected} data-selected={selected || undefined} {...props} />
   );
 }
 

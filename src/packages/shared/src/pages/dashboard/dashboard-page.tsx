@@ -1,6 +1,8 @@
-import { EmptyState } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
 import { CalendarDays } from 'lucide-react';
+
+import { EmptyState } from '@dm-tool/design-system';
+
 import { useSession } from '../../session/session-context';
 import { Page } from '../page';
 

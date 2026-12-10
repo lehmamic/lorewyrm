@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { Sparkles } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { IconTile } from './icon-tile';
 import { Tone } from './tone';

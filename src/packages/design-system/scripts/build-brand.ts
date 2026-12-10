@@ -1,6 +1,8 @@
-import { Resvg } from '@resvg/resvg-js';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+
+import { Resvg } from '@resvg/resvg-js';
+
 import {
   logoMarkPath,
   logoMarkSmallPath,
@@ -62,7 +64,10 @@ function placedMark(kind: MarkKind, fill: string, offset: number, size: number):
 
 type DarkTileOptions = { size?: number; offset?: number; radius?: number; canvas?: number; frame?: boolean };
 
-function darkTile(kind: MarkKind, { size = 512, offset = 0, radius = 112, canvas = 512, frame = true }: DarkTileOptions = {}) {
+function darkTile(
+  kind: MarkKind,
+  { size = 512, offset = 0, radius = 112, canvas = 512, frame = true }: DarkTileOptions = {},
+) {
   const borderWidth = round(size / 64);
   const border = frame
     ? `<rect x="${offset + borderWidth / 2}" y="${offset + borderWidth / 2}" width="${size - borderWidth}" height="${size - borderWidth}" rx="${radius - borderWidth / 2}" fill="none" stroke="${colors.borderDark}" stroke-width="${borderWidth}"/>`

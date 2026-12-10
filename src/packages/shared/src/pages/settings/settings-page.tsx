@@ -1,8 +1,10 @@
-import { type ReactNode } from 'react';
-import { NavItem, NavList, SettingsLayout } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
 import { Bell, CircleUserRound, Palette, ShieldCheck } from 'lucide-react';
+import { type ReactNode } from 'react';
 import { Navigate, NavLink, useParams } from 'react-router';
+
+import { NavItem, NavList, SettingsLayout } from '@dm-tool/design-system';
+
 import { settingsPath } from '../../routing/app-path';
 import { Page } from '../page';
 import { AccountSettings } from './account-settings';
@@ -24,11 +26,31 @@ export function SettingsPage({ extensions = [] }: { extensions?: SettingsExtensi
   const { section } = useParams();
 
   const entries: SettingsEntry[] = [
-    { id: SettingsSectionId.Profile, label: t`Profile`, icon: <CircleUserRound aria-hidden />, element: <ProfileSettings /> },
-    { id: SettingsSectionId.Appearance, label: t`Appearance`, icon: <Palette aria-hidden />, element: <AppearanceSettings /> },
+    {
+      id: SettingsSectionId.Profile,
+      label: t`Profile`,
+      icon: <CircleUserRound aria-hidden />,
+      element: <ProfileSettings />,
+    },
+    {
+      id: SettingsSectionId.Appearance,
+      label: t`Appearance`,
+      icon: <Palette aria-hidden />,
+      element: <AppearanceSettings />,
+    },
     ...extensions,
-    { id: SettingsSectionId.Notifications, label: t`Notifications`, icon: <Bell aria-hidden />, element: <NotificationSettings /> },
-    { id: SettingsSectionId.Account, label: t`Account`, icon: <ShieldCheck aria-hidden />, element: <AccountSettings /> },
+    {
+      id: SettingsSectionId.Notifications,
+      label: t`Notifications`,
+      icon: <Bell aria-hidden />,
+      element: <NotificationSettings />,
+    },
+    {
+      id: SettingsSectionId.Account,
+      label: t`Account`,
+      icon: <ShieldCheck aria-hidden />,
+      element: <AccountSettings />,
+    },
   ];
 
   const active = entries.find((entry) => entry.id === section);

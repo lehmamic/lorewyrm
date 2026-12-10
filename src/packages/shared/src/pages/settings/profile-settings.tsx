@@ -1,5 +1,7 @@
-import { Avatar, AvatarSize, SettingRow, SettingsSection } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
+
+import { Avatar, AvatarSize, SettingRow, SettingsSection } from '@dm-tool/design-system';
+
 import { useSession } from '../../session/session-context';
 
 export function ProfileSettings() {

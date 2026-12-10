@@ -1,11 +1,15 @@
 import { Search, X } from 'lucide-react';
-import { useRef, useState, type ChangeEvent, type InputHTMLAttributes, type Ref } from 'react';
+import { type ChangeEvent, type InputHTMLAttributes, type Ref, useRef, useState } from 'react';
+
 import { ControlSize } from '../core/control-size';
 import { useFieldControl } from './field-context';
 import { GroupedInput, InputGroup } from './input.styled';
 import { ClearButton } from './search-input.styled';
 
-export type SearchInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'type' | 'value' | 'defaultValue'> & {
+export type SearchInputProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'size' | 'type' | 'value' | 'defaultValue'
+> & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -28,7 +32,11 @@ export function SearchInput({
   const [inner, setInner] = useState(defaultValue ?? '');
   const inputRef = useRef<HTMLInputElement | null>(null);
   const current = value ?? inner;
-  const control = useFieldControl({ id: props.id, 'aria-describedby': props['aria-describedby'], disabled: props.disabled });
+  const control = useFieldControl({
+    id: props.id,
+    'aria-describedby': props['aria-describedby'],
+    disabled: props.disabled,
+  });
 
   const setRefs = (node: HTMLInputElement | null) => {
     inputRef.current = node;

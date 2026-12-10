@@ -1,7 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
+
 import { Tooltip } from '../overlays/tooltip';
-import { ButtonVariant } from './button-variant';
 import { StyledButton } from './button.styled';
+import { ButtonVariant } from './button-variant';
 import { ControlSize } from './control-size';
 
 export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> & {

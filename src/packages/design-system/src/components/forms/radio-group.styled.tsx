@@ -1,5 +1,6 @@
 import { css, styled } from 'next-yak';
 import { RadioGroup } from 'radix-ui';
+
 import { focusRing } from '../../styles/focus';
 
 export const RadioGroupRoot = styled(RadioGroup.Root)<{ $horizontal?: boolean }>`

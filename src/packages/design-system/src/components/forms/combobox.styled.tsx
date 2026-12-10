@@ -1,6 +1,7 @@
-import { styled } from 'next-yak';
 import { Command } from 'cmdk';
+import { styled } from 'next-yak';
 import { Popover } from 'radix-ui';
+
 import { fieldTrigger } from '../../styles/field';
 import { groupLabel, listItem, popoverSurface } from '../../styles/surface';
 import { fieldSizeStyles } from './field-size-styles';

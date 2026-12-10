@@ -1,5 +1,7 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
 import { join } from 'node:path';
+
+import { app, BrowserWindow, ipcMain } from 'electron';
+
 import { executeGraphQL, type GraphQLRequest } from './api-client';
 import { OidcSession } from './auth/oidc-session';
 import { loadStudioConfig } from './studio-config';

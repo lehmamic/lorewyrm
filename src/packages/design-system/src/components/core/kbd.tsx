@@ -1,4 +1,5 @@
 import type { HTMLAttributes, Ref } from 'react';
+
 import { KbdGroup as StyledKbdGroup, StyledKbd } from './kbd.styled';
 
 export type KbdProps = HTMLAttributes<HTMLElement> & {

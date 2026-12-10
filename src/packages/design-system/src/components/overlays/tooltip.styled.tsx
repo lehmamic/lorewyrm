@@ -1,5 +1,6 @@
 import { styled } from 'next-yak';
 import { Tooltip } from 'radix-ui';
+
 import { fadeIn } from '../../styles/motion';
 
 export const TooltipContent = styled(Tooltip.Content)`

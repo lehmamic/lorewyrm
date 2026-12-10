@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { DateTimePicker, type DateTimePickerProps } from './date-time-picker';
 
@@ -100,9 +101,7 @@ describe('DateTimePicker', () => {
 
   it('picks today, clears and closes with the footer', async () => {
     const onChange = vi.fn();
-    render(
-      <ControlledDateTimePicker todayLabel="Today" clearLabel="Clear" doneLabel="Done" onChange={onChange} />,
-    );
+    render(<ControlledDateTimePicker todayLabel="Today" clearLabel="Clear" doneLabel="Done" onChange={onChange} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Pick a Date…' }));
     await userEvent.click(screen.getByRole('button', { name: 'Today' }));

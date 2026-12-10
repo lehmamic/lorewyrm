@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Plus, Search } from 'lucide-react';
-import { useMemo, useState, type ReactNode, type Ref } from 'react';
 import { Popover } from 'radix-ui';
+import { type ReactNode, type Ref, useMemo, useState } from 'react';
+
 import { ControlSize } from '../core/control-size';
 import {
   ComboboxContent,
@@ -143,7 +144,12 @@ export function Combobox({
       </Popover.Trigger>
       {name && <input type="hidden" name={name} value={current ?? ''} />}
       <Popover.Portal>
-        <ComboboxContent aria-label={props['aria-label'] ?? searchPlaceholder} align="start" sideOffset={4} collisionPadding={8}>
+        <ComboboxContent
+          aria-label={props['aria-label'] ?? searchPlaceholder}
+          align="start"
+          sideOffset={4}
+          collisionPadding={8}
+        >
           <CommandRoot loop>
             <SearchRow>
               <Search aria-hidden />

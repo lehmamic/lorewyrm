@@ -1,5 +1,6 @@
 import { styled } from 'next-yak';
 import { HoverCard, Popover } from 'radix-ui';
+
 import { popoverSurface } from '../../styles/surface';
 
 export const PopoverPanel = styled(Popover.Content)`

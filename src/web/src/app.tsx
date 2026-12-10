@@ -1,5 +1,7 @@
-import { AppRoot } from '@dm-tool/shared';
 import { createBrowserRouter } from 'react-router';
+
+import { AppRoot } from '@dm-tool/shared';
+
 import { useBffSession } from './auth/use-bff-session';
 import { fetchGraphQL } from './relay/fetch-graphql';
 

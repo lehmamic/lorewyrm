@@ -1,4 +1,5 @@
 import { styled } from 'next-yak';
+
 import { focusRing } from '../../styles/focus';
 
 export const ClearButton = styled.button`

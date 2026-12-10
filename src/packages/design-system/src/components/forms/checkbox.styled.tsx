@@ -1,5 +1,6 @@
 import { styled } from 'next-yak';
 import { Checkbox } from 'radix-ui';
+
 import { focusRing } from '../../styles/focus';
 
 export const CheckboxRoot = styled(Checkbox.Root)`

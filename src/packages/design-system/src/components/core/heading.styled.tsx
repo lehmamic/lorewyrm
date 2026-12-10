@@ -1,4 +1,5 @@
 import { css, styled } from 'next-yak';
+
 import { HeadingSize } from './heading-size';
 
 const headingStyles = css<{ $size: HeadingSize }>`

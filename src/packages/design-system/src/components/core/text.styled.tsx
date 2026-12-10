@@ -1,4 +1,5 @@
 import { css, styled } from 'next-yak';
+
 import { TextColor, TextSize, TextWeight } from './text-variant';
 
 function sizeValue(size?: TextSize): string {

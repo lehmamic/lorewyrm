@@ -1,9 +1,9 @@
-import type { ComponentProps, ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { Dialog as RadixDialog } from 'radix-ui';
+import type { ComponentProps, ReactNode } from 'react';
+
 import { ControlSize } from '../core/control-size';
 import { IconButton } from '../core/icon-button';
-import { DialogSize } from './dialog-size';
 import {
   DialogBody as StyledDialogBody,
   DialogCloseSlot,
@@ -14,6 +14,7 @@ import {
   DialogPanel,
   DialogTitle as StyledDialogTitle,
 } from './dialog.styled';
+import { DialogSize } from './dialog-size';
 
 export const Dialog = RadixDialog.Root;
 export const DialogTrigger = RadixDialog.Trigger;

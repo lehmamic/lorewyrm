@@ -1,9 +1,9 @@
-import type { ComponentProps, ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { Dialog as RadixDialog } from 'radix-ui';
+import type { ComponentProps, ReactNode } from 'react';
+
 import { ControlSize } from '../core/control-size';
 import { IconButton } from '../core/icon-button';
-import { SheetSide } from './sheet-side';
 import {
   SheetActions,
   SheetBody as StyledSheetBody,
@@ -15,6 +15,7 @@ import {
   SheetPanel,
   SheetTitle as StyledSheetTitle,
 } from './sheet.styled';
+import { SheetSide } from './sheet-side';
 
 export const Sheet = RadixDialog.Root;
 export const SheetTrigger = RadixDialog.Trigger;

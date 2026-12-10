@@ -1,5 +1,7 @@
-import { ContextBar, ContextBarContent, ContextBarLabel } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
+
+import { ContextBar, ContextBarContent, ContextBarLabel } from '@dm-tool/design-system';
+
 import { ContextKind } from '../routing/context-kind';
 
 export function ShellContextBar({ kind }: { kind: ContextKind }) {

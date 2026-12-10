@@ -1,4 +1,5 @@
 import { css, styled } from 'next-yak';
+
 import { pulse } from '../../styles/motion';
 import { SkeletonShape } from './skeleton-shape';
 

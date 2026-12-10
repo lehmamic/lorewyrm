@@ -1,5 +1,6 @@
 import { fetchQuery, graphql } from 'relay-runtime';
 import { describe, expect, it, vi } from 'vitest';
+
 import type { createRelayEnvironmentTestQuery } from './__generated__/createRelayEnvironmentTestQuery.graphql';
 import { createRelayEnvironment, type FetchGraphQL } from './create-relay-environment';
 
@@ -19,6 +20,9 @@ describe('createRelayEnvironment', () => {
     ).toPromise();
 
     expect(data?.apiVersion).toBe('2.0.0');
-    expect(fetchGraphQL).toHaveBeenCalledWith({ query: expect.stringContaining('query createRelayEnvironmentTestQuery'), variables: {} });
+    expect(fetchGraphQL).toHaveBeenCalledWith({
+      query: expect.stringContaining('query createRelayEnvironmentTestQuery'),
+      variables: {},
+    });
   });
 });

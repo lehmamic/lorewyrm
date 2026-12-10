@@ -1,5 +1,6 @@
 import { keyframes, styled } from 'next-yak';
 import { Accordion } from 'radix-ui';
+
 import { focusRing } from '../../styles/focus';
 
 const expand = keyframes`

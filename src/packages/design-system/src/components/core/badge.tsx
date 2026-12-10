@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
-import { BadgeVariant } from './badge-variant';
+
 import { BadgeLabel, StyledBadge } from './badge.styled';
+import { BadgeVariant } from './badge-variant';
 import { Tone } from './tone';
 
 export type BadgeProps = HTMLAttributes<HTMLSpanElement> & {

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { LogOut, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { Button } from '../core/button';
 import {
@@ -96,7 +97,10 @@ describe('DropdownMenu', () => {
     await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Compact Mode' }));
     await userEvent.click(screen.getByRole('button', { name: 'Account' }));
 
-    expect(await screen.findByRole('menuitemcheckbox', { name: 'Compact Mode' })).toHaveAttribute('aria-checked', 'true');
+    expect(await screen.findByRole('menuitemcheckbox', { name: 'Compact Mode' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   });
 
   it('opens a submenu with ArrowRight', async () => {

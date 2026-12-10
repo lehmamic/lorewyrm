@@ -1,8 +1,10 @@
-import { SegmentedControl, SettingRow, SettingsSection, Theme, useTheme } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
-import { useLocale } from '../../i18n/locale-provider';
+
+import { SegmentedControl, SettingRow, SettingsSection, Theme, useTheme } from '@dm-tool/design-system';
+
 import { Locale } from '../../i18n/locale';
+import { useLocale } from '../../i18n/locale-provider';
 import { useThemeOptions } from '../../shell/use-theme-options';
 
 export function AppearanceSettings() {
@@ -23,11 +25,7 @@ export function AppearanceSettings() {
           options={themeOptions.map((option) => ({ value: option.value, label: option.label, icon: option.icon }))}
         />
       </SettingRow>
-      <SettingRow
-        label={t`Language`}
-        hint={t`Missing translations fall back to English.`}
-        labelId={languageLabelId}
-      >
+      <SettingRow label={t`Language`} hint={t`Missing translations fall back to English.`} labelId={languageLabelId}>
         <SegmentedControl
           aria-labelledby={languageLabelId}
           value={locale}

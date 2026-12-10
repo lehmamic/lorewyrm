@@ -1,4 +1,5 @@
 import { styled } from 'next-yak';
+
 import { focusRing } from '../../styles/focus';
 import { toneColor, toneSoft } from '../../styles/tone';
 import { Tone } from '../core/tone';

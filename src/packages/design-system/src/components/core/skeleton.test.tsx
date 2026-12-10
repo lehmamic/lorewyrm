@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { Skeleton } from './skeleton';
 import { SkeletonShape } from './skeleton-shape';

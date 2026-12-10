@@ -1,8 +1,9 @@
-import babel, { defineRolldownBabelPreset } from '@rolldown/plugin-babel';
+import { resolve } from 'node:path';
+
 import { lingui } from '@lingui/vite-plugin';
+import babel, { defineRolldownBabelPreset } from '@rolldown/plugin-babel';
 import react from '@vitejs/plugin-react';
 import { viteYak } from 'next-yak/vite';
-import { resolve } from 'node:path';
 import type { PluginOption } from 'vite';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');

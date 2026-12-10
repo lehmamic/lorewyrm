@@ -1,4 +1,5 @@
 import type { SVGAttributes } from 'react';
+
 import { SpinnerIcon } from './spinner.styled';
 
 type SpinnerProps = SVGAttributes<SVGSVGElement> & {

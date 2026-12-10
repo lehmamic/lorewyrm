@@ -1,6 +1,7 @@
 import type { HTMLAttributes, Ref } from 'react';
-import { CardVariant } from './card-variant';
+
 import { StyledCard, StyledCardSlot } from './card.styled';
+import { CardVariant } from './card-variant';
 
 export { CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './card.styled';
 

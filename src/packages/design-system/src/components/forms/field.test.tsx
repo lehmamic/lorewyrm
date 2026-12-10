@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { Field } from './field';
 import { useFieldControl } from './field-context';
@@ -9,7 +10,11 @@ import { RadioGroup, RadioGroupItem } from './radio-group';
 
 function CustomControl() {
   const control = useFieldControl();
-  return <button type="button" {...control}>Custom</button>;
+  return (
+    <button type="button" {...control}>
+      Custom
+    </button>
+  );
 }
 
 describe('Field', () => {

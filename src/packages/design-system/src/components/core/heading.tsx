@@ -1,6 +1,7 @@
 import type { HTMLAttributes, Ref } from 'react';
-import { HeadingSize } from './heading-size';
+
 import { Heading1, Heading2, Heading3, Heading4, Heading5, Heading6 } from './heading.styled';
+import { HeadingSize } from './heading-size';
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 

@@ -60,7 +60,9 @@ export const fieldTrigger = css`
     flex: none;
     margin-left: auto;
     color: var(--muted);
-    transition: transform var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   &[data-state='open'] > svg:last-child {

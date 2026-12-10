@@ -1,8 +1,9 @@
-import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
 import { Tabs as RadixTabs } from 'radix-ui';
+import { type ComponentProps, createContext, type ReactNode, useContext } from 'react';
+
 import { ControlSize } from '../core/control-size';
-import { TabsVariant } from './tabs-variant';
 import { StyledTabsContent, StyledTabsList, StyledTabsTrigger, TabsCount } from './tabs.styled';
+import { TabsVariant } from './tabs-variant';
 
 type TabsStyle = {
   variant: TabsVariant;

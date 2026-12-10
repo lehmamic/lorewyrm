@@ -1,6 +1,6 @@
 import { Tone } from '../core/tone';
-import { ProgressSize } from './progress-size';
 import { ProgressIndicator, ProgressRoot } from './progress.styled';
+import { ProgressSize } from './progress-size';
 
 export type ProgressProps = {
   value?: number | null;

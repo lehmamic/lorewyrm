@@ -1,8 +1,9 @@
+import { Trans as TransById } from '@lingui/react';
+import { Trans } from '@lingui/react/macro';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Trans } from '@lingui/react/macro';
-import { Trans as TransById } from '@lingui/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { detectLocale, Locale, localeStorageKey } from './locale';
 import { LocaleProvider, useLocale } from './locale-provider';
 
@@ -43,7 +44,11 @@ describe('LocaleProvider', () => {
   it('starts with the language of the browser', async () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-CH']);
 
-    render(<LocaleProvider><Example /></LocaleProvider>);
+    render(
+      <LocaleProvider>
+        <Example />
+      </LocaleProvider>,
+    );
 
     expect(await screen.findByText('Einstellungen')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('de');
@@ -53,14 +58,22 @@ describe('LocaleProvider', () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-CH']);
     window.localStorage.setItem(localeStorageKey, Locale.English);
 
-    render(<LocaleProvider><Example /></LocaleProvider>);
+    render(
+      <LocaleProvider>
+        <Example />
+      </LocaleProvider>,
+    );
 
     expect(await screen.findByText('Settings')).toBeInTheDocument();
   });
 
   it('switches the language at once and stores it', async () => {
     const user = userEvent.setup();
-    render(<LocaleProvider initial={Locale.English}><Example /></LocaleProvider>);
+    render(
+      <LocaleProvider initial={Locale.English}>
+        <Example />
+      </LocaleProvider>,
+    );
 
     await user.click(await screen.findByRole('button', { name: 'de' }));
 
@@ -72,7 +85,11 @@ describe('LocaleProvider', () => {
   it('merges app messages over the shared catalog', async () => {
     const loadMessages = vi.fn(async () => ({}));
 
-    render(<LocaleProvider initial={Locale.German} loadMessages={loadMessages}><Example /></LocaleProvider>);
+    render(
+      <LocaleProvider initial={Locale.German} loadMessages={loadMessages}>
+        <Example />
+      </LocaleProvider>,
+    );
 
     expect(await screen.findByText('Einstellungen')).toBeInTheDocument();
     expect(loadMessages).toHaveBeenCalledWith(Locale.German);
@@ -88,7 +105,11 @@ describe('LocaleProvider', () => {
       return { 'app.only': 'English app text' };
     });
 
-    render(<LocaleProvider initial={Locale.German} loadMessages={loadMessages}><Example /></LocaleProvider>);
+    render(
+      <LocaleProvider initial={Locale.German} loadMessages={loadMessages}>
+        <Example />
+      </LocaleProvider>,
+    );
 
     expect(await screen.findByText('English app text')).toBeInTheDocument();
     expect(screen.getByText('Einstellungen')).toBeInTheDocument();
@@ -102,7 +123,11 @@ describe('LocaleProvider', () => {
       throw new Error('chunk failed');
     });
 
-    render(<LocaleProvider initial={Locale.German} loadMessages={loadMessages}><Example /></LocaleProvider>);
+    render(
+      <LocaleProvider initial={Locale.German} loadMessages={loadMessages}>
+        <Example />
+      </LocaleProvider>,
+    );
 
     expect(await screen.findByText('App source text')).toBeInTheDocument();
     expect(screen.getByText('Einstellungen')).toBeInTheDocument();

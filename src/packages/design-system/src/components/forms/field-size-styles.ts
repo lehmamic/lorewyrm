@@ -1,4 +1,5 @@
 import { css } from 'next-yak';
+
 import { ControlSize } from '../core/control-size';
 
 export const fieldSizeStyles = css`

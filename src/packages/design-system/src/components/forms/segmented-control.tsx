@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+
 import { ControlSize } from '../core/control-size';
 import { useFieldLabelId } from './field-context';
 import { SegmentedItem, SegmentedRoot } from './segmented-control.styled';

@@ -1,7 +1,8 @@
 import { CircleAlert } from 'lucide-react';
-import { useId, useMemo, type ReactNode } from 'react';
-import { FieldContext } from './field-context';
+import { type ReactNode, useId, useMemo } from 'react';
+
 import { FieldDescription, FieldError, FieldRoot } from './field.styled';
+import { FieldContext } from './field-context';
 import { Label } from './label';
 
 export type FieldProps = {
@@ -15,7 +16,16 @@ export type FieldProps = {
   children: ReactNode;
 };
 
-export function Field({ label, description, error, required = false, disabled = false, id, className, children }: FieldProps) {
+export function Field({
+  label,
+  description,
+  error,
+  required = false,
+  disabled = false,
+  id,
+  className,
+  children,
+}: FieldProps) {
   const generatedId = useId();
   const controlId = id ?? `${generatedId}-control`;
   const labelId = `${generatedId}-label`;
@@ -24,7 +34,15 @@ export function Field({ label, description, error, required = false, disabled = 
   const invalid = Boolean(error);
 
   const value = useMemo(
-    () => ({ id: controlId, labelId, descriptionId, errorId: invalid ? errorId : undefined, invalid, required, disabled }),
+    () => ({
+      id: controlId,
+      labelId,
+      descriptionId,
+      errorId: invalid ? errorId : undefined,
+      invalid,
+      required,
+      disabled,
+    }),
     [controlId, labelId, descriptionId, errorId, invalid, required, disabled],
   );
 

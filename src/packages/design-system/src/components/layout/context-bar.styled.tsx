@@ -8,9 +8,7 @@ export const ContextBarRoot = styled.div`
   min-height: var(--layout-context-bar-height);
   padding: var(--space-1-5) var(--space-3-5) var(--space-1-5) var(--space-4);
   border-bottom: var(--border-width) solid var(--border);
-  background:
-    linear-gradient(90deg, var(--brand-soft), transparent 60%),
-    var(--bg);
+  background: linear-gradient(90deg, var(--brand-soft), transparent 60%), var(--bg);
 `;
 
 export const ContextBarLabelRoot = styled.span`

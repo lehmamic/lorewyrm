@@ -1,5 +1,13 @@
-import { Children, isValidElement, type AnchorHTMLAttributes, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Slot } from 'radix-ui';
+import {
+  type AnchorHTMLAttributes,
+  Children,
+  type ComponentProps,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+
 import {
   AppShellActionsRoot,
   AppShellBrandRoot,

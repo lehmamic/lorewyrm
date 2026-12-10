@@ -1,6 +1,7 @@
 import { styled } from 'next-yak';
-import type { Tone } from '../core/tone';
+
 import { toneColor, toneSoft } from '../../styles/tone';
+import type { Tone } from '../core/tone';
 
 type AlertStyleProps = {
   $tone: Tone;

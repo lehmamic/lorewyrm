@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Tone } from '../core/tone';
+
 import { expectNoAxeViolations } from '../../test/axe';
+import { Tone } from '../core/tone';
 import { Progress } from './progress';
 
 describe('Progress', () => {

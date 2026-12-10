@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+
 import type { AccountUser, AppSession } from '@dm-tool/shared';
 
 export function useStudioSession(): AppSession {

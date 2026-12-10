@@ -1,11 +1,11 @@
 import { X } from 'lucide-react';
 import { Toast } from 'radix-ui';
+
 import { Button } from '../core/button';
 import { ButtonVariant } from '../core/button-variant';
 import { ControlSize } from '../core/control-size';
 import { IconButton } from '../core/icon-button';
 import { Tone } from '../core/tone';
-import { ToneIcon } from './tone-icon';
 import { dismissToast, useToasts } from './toast-store';
 import {
   ToastActions,
@@ -16,6 +16,7 @@ import {
   ToastTitle,
   ToastViewport,
 } from './toaster.styled';
+import { ToneIcon } from './tone-icon';
 
 type ToasterProps = {
   closeLabel?: string;

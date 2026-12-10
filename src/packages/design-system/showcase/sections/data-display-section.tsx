@@ -1,12 +1,20 @@
 import { Heart, Map as MapIcon, ScrollText, Shield, Sparkles, Swords } from 'lucide-react';
 import { useState } from 'react';
+
 import { Badge } from '../../src/components/core/badge';
 import { Button } from '../../src/components/core/button';
 import { ButtonVariant } from '../../src/components/core/button-variant';
 import { ControlSize } from '../../src/components/core/control-size';
 import { IconTile } from '../../src/components/core/icon-tile';
 import { Tone } from '../../src/components/core/tone';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../src/components/data-display/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '../../src/components/data-display/card';
 import { CardVariant } from '../../src/components/data-display/card-variant';
 import {
   DescriptionDetails,
@@ -101,11 +109,7 @@ export function DataDisplaySection() {
           </TableHeader>
           <TableBody>
             {monsters.map((monster) => (
-              <TableRow
-                key={monster.name}
-                interactive
-                selected={monster.name === selected}
-              >
+              <TableRow key={monster.name} interactive selected={monster.name === selected}>
                 <TableCell>
                   <Row>
                     <IconTile tone={Tone.Monster} icon={<Swords />} />
@@ -187,7 +191,11 @@ export function DataDisplaySection() {
             Concentration
           </Tag>
           {conditions.length < initialConditions.length && (
-            <Button size={ControlSize.ExtraSmall} variant={ButtonVariant.Ghost} onClick={() => setConditions(initialConditions)}>
+            <Button
+              size={ControlSize.ExtraSmall}
+              variant={ButtonVariant.Ghost}
+              onClick={() => setConditions(initialConditions)}
+            >
               Reset
             </Button>
           )}

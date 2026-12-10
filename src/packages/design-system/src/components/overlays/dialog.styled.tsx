@@ -1,5 +1,6 @@
 import { css, styled } from 'next-yak';
 import { Dialog } from 'radix-ui';
+
 import { dialogIn, fadeIn, fadeOut, popOut } from '../../styles/motion';
 import { DialogSize } from './dialog-size';
 

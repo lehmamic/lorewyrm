@@ -1,5 +1,6 @@
 import { css, styled } from 'next-yak';
 import { Avatar } from 'radix-ui';
+
 import { toneColor, toneSoft } from '../../styles/tone';
 import { AvatarSize } from './avatar-size';
 import { Tone } from './tone';

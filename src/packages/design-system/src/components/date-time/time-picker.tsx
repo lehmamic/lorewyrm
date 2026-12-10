@@ -1,8 +1,9 @@
 import { Clock, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useMemo, useRef, useState } from 'react';
+
 import { useFieldControl, useFieldLabelId } from '../forms/field-context';
-import { formatHour, formatIsoTime, pad, parseIsoTime, toIsoTime, type IsoTime } from './date-utils';
+import { formatHour, formatIsoTime, type IsoTime, pad, parseIsoTime, toIsoTime } from './date-utils';
 import { PickerClear, PickerContent, PickerSection, PickerTrigger, PickerValue, PickerWrapper } from './picker.styled';
 import { TimeColumn } from './time-column';
 import { TimeColumns } from './time-column.styled';

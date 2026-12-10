@@ -1,0 +1,96 @@
+import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import prettier from 'eslint-config-prettier';
+import reactHooks from 'eslint-plugin-react-hooks';
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default defineConfig(
+  globalIgnores([
+    'prototype/',
+    'infrastructure/',
+    'src/DmTool.*/',
+    '**/dist/',
+    '**/dist-showcase/',
+    '**/out/',
+    '**/release/',
+    '**/__generated__/',
+  ]),
+
+  js.configs.recommended,
+  tseslint.configs.recommended,
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        project: [
+          'tsconfig.json',
+          'src/web/tsconfig.json',
+          'src/studio/tsconfig.node.json',
+          'src/studio/tsconfig.web.json',
+          'src/packages/design-system/tsconfig.json',
+          'src/packages/design-system/scripts/tsconfig.json',
+          'src/packages/shared/tsconfig.json',
+        ],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      // Why: React ignores what an event handler returns, so an async onClick is fine.
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+    },
+  },
+  {
+    plugins: { 'simple-import-sort': simpleImportSort },
+    rules: {
+      'max-classes-per-file': ['error', 1],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
+      'simple-import-sort/imports': [
+        'error',
+        { groups: [['^\\u0000'], ['^node:'], ['^@(?!dm-tool/)\\w', '^\\w'], ['^@dm-tool/'], ['^'], ['^\\.']] },
+      ],
+      'simple-import-sort/exports': 'error',
+    },
+  },
+  {
+    files: [
+      'src/packages/*/src/**/*.{ts,tsx}',
+      'src/packages/design-system/showcase/**/*.{ts,tsx}',
+      'src/web/src/**/*.{ts,tsx}',
+      'src/studio/src/renderer/**/*.{ts,tsx}',
+    ],
+    plugins: { 'react-hooks': reactHooks },
+    languageOptions: { globals: globals.browser },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
+    },
+  },
+  {
+    files: [
+      'src/studio/src/main/**',
+      'src/studio/src/preload/**',
+      '**/scripts/**',
+      'tooling/**',
+      '*.config.{js,ts}',
+      '**/vite.config.ts',
+      '**/vitest.config.ts',
+      '**/electron.vite.config.ts',
+    ],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['**/*.test.{ts,tsx}', '**/src/test/**'],
+    rules: { 'max-classes-per-file': 'off' },
+  },
+  {
+    files: ['**/*.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
+  prettier,
+);

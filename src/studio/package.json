@@ -10,7 +10,7 @@
     "build": "relay-compiler --project shared --project studio && electron-vite build",
     "preview": "electron-vite preview",
     "dist": "relay-compiler --project shared --project studio && electron-vite build && electron-builder",
-    "typecheck": "relay-compiler --project shared --project studio && tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
+    "typecheck": "relay-compiler --project shared --project studio && node ../../node_modules/typescript-7/bin/tsc -p tsconfig.node.json && node ../../node_modules/typescript-7/bin/tsc -p tsconfig.web.json"
   },
   "dependencies": {
     "@dm-tool/design-system": "*",

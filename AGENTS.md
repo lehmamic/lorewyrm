@@ -33,6 +33,12 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 ## Commands
 
 - `npm install` in the root, then `npm run typecheck`, `npm test` and `npm run build`.
+- `npm run lint` (ESLint with typed rules, compiles Relay first), `npm run lint:fix` (also sorts the imports).
+- `npm run format` (Prettier writes), `npm run format:check` (CI). Rules and reasons:
+  `docs/14-decision-log/adr-001-eslint-and-prettier.md`.
+- `npm run typecheck` runs TypeScript 7 (package `typescript-7`). The package `typescript` is 6.0, only for
+  typescript-eslint and the editor. Never call a bare `tsc` in a script: both packages ship one.
+- CI: `.github/workflows/build.yml` runs `typecheck`, `lint`, `format:check` and `test` on every pull request.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.
 - `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.
 - `npm run dev:web`, `npm run dev:studio`.
@@ -51,6 +57,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `aspire deploy` in `src/` (Helm into the k3s cluster, namespace `lorewyrm`, image pull secret `registry-ghcr`
   from `infrastructure-as-code`) with `Parameters__web_client_secret` and `ConnectionStrings__dmtool` from the
   Terraform outputs. `aspire publish -o <dir>` only generates the chart.
+
+## Before every commit
+
+- **MUST** run `npm run lint` and `npm run format` before every commit. Both must pass.
 
 ## Code comments
 

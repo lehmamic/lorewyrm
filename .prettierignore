@@ -1,0 +1,12 @@
+*.md
+.claude/
+prototype/
+infrastructure/
+src/DmTool.*/
+src/aspire.config.json
+package-lock.json
+**/__generated__/
+dist-showcase/
+src/studio/build/
+# Why: GraphQLSchemaTests compares the file byte by byte with the schema the server writes.
+src/schema.graphql

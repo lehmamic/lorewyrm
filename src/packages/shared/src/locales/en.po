@@ -7,6 +7,18 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: src/packages/shared/src/i18n/format-date.ts
+msgid "{days} d"
+msgstr "{days} d"
+
+#: src/packages/shared/src/i18n/format-date.ts
+msgid "{hours} h"
+msgstr "{hours} h"
+
+#: src/packages/shared/src/i18n/format-date.ts
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "A summary before every session."
 msgstr "A summary before every session."

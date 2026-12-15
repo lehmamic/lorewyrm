@@ -88,6 +88,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `Select`, `Combobox`, `DatePicker`, `TimePicker`, `DateTimePicker`.
 - **MUST** add a test with an axe check (`expectNoAxeViolations`) for every new design system component and show
   it in the showcase. `src/tokens/tokens.test.ts` guards tokens, raw colors, inline styles and native controls.
+- **NEVER** use `Date`. Dates, times and durations are js-joda values (`LocalDate`, `LocalTime`, `LocalDateTime`,
+  `Instant`, `Duration`), compared with `equals`. GraphQL scalars go through the codecs in `@dm-tool/shared`
+  (`parseLocalDate`, `serializeLocalDate`, …), text through `useDateFormat()`. See
+  `docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md`.
 - **NEVER** load API data outside Relay. Fragments live with the component that renders them.
 - **MUST** route every visible text through Lingui macros (`useLingui().t`, `<Trans>`) and translate it to German in
   the `de.po` of its package (`npm run lingui:extract` shows no missing entries).

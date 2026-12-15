@@ -64,27 +64,17 @@ export {
 } from './components/data-display/table';
 export { Tag, type TagProps } from './components/data-display/tag';
 export { Calendar, type CalendarProps } from './components/date-time/calendar';
+export {
+  DateStyle,
+  formatLocalDate,
+  formatLocalDateTime,
+  formatLocalTime,
+  formatMonthYear,
+  uses12HourClock,
+} from './components/date-time/date-format';
 export { DatePicker, type DatePickerProps } from './components/date-time/date-picker';
 export { DateTimePicker, type DateTimePickerProps } from './components/date-time/date-time-picker';
-export {
-  addDays,
-  addMonths,
-  formatIsoDate,
-  formatIsoDateTime,
-  formatIsoTime,
-  type IsoDate,
-  type IsoDateTime,
-  type IsoTime,
-  isValidIsoDate,
-  isValidIsoTime,
-  joinIsoDateTime,
-  normalizeTimeInput,
-  parseIsoDate,
-  parseIsoDateTime,
-  parseIsoTime,
-  todayIsoDate,
-  type WeekStartsOn,
-} from './components/date-time/date-utils';
+export { normalizeTimeInput, type WeekStartsOn } from './components/date-time/date-utils';
 export { TimePicker, type TimePickerProps } from './components/date-time/time-picker';
 export { Alert } from './components/feedback/alert';
 export {

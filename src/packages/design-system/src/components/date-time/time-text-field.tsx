@@ -1,11 +1,12 @@
+import type { LocalTime } from '@js-joda/core';
 import { type KeyboardEvent, useEffect, useState } from 'react';
 
-import { type IsoTime, normalizeTimeInput } from './date-utils';
+import { formatTimeInput, normalizeTimeInput } from './date-utils';
 import { TimeTextInput } from './picker.styled';
 
 type TimeTextFieldProps = {
-  value: IsoTime | '';
-  onChange: (value: IsoTime) => void;
+  value: LocalTime | null;
+  onChange: (value: LocalTime) => void;
   label: string;
   placeholder?: string;
   name?: string;
@@ -13,23 +14,24 @@ type TimeTextFieldProps = {
 };
 
 export function TimeTextField({ value, onChange, label, placeholder, name = 'time', onEnter }: TimeTextFieldProps) {
-  const [draft, setDraft] = useState<string>(value);
+  const text = value ? formatTimeInput(value) : '';
+  const [draft, setDraft] = useState(text);
 
   useEffect(() => {
-    setDraft(value);
-  }, [value]);
+    setDraft(text);
+  }, [text]);
 
   const commit = () => {
     const normalized = normalizeTimeInput(draft, { partial: true });
 
     if (normalized) {
-      setDraft(normalized);
+      setDraft(formatTimeInput(normalized));
 
-      if (normalized !== value) {
+      if (!normalized.equals(value)) {
         onChange(normalized);
       }
     } else {
-      setDraft(value);
+      setDraft(text);
     }
   };
 
@@ -58,7 +60,7 @@ export function TimeTextField({ value, onChange, label, placeholder, name = 'tim
         const isComplete = /^\d{4}$/.test(next) || /^\d{1,2}[:.h]\d{2}$/.test(next);
         const normalized = isComplete ? normalizeTimeInput(next) : null;
 
-        if (normalized && normalized !== value) {
+        if (normalized && !normalized.equals(value)) {
           onChange(normalized);
         }
       }}

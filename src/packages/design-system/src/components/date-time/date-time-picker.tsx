@@ -1,3 +1,4 @@
+import { type LocalDate, LocalDateTime, LocalTime } from '@js-joda/core';
 import { CalendarDays, Clock, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useEffect, useRef, useState } from 'react';
@@ -7,18 +8,8 @@ import { ButtonVariant } from '../core/button-variant';
 import { ControlSize } from '../core/control-size';
 import { useFieldControl, useFieldLabelId } from '../forms/field-context';
 import { Calendar } from './calendar';
-import {
-  formatIsoDateTime,
-  type IsoDate,
-  type IsoDateTime,
-  type IsoTime,
-  isValidIsoTime,
-  isWithinRange,
-  joinIsoDateTime,
-  parseIsoDateTime,
-  todayIsoDate,
-  type WeekStartsOn,
-} from './date-utils';
+import { formatLocalDateTime } from './date-format';
+import { formatIsoLocalDateTime, isWithinRange, today as currentDate, type WeekStartsOn } from './date-utils';
 import {
   PickerClear,
   PickerContent,
@@ -33,24 +24,24 @@ import { TimePresets } from './time-presets';
 import { TimeTextField } from './time-text-field';
 
 export type DateTimePickerProps = {
-  value?: IsoDateTime | '';
-  onChange: (value: IsoDateTime | '') => void;
+  value?: LocalDateTime | null;
+  onChange: (value: LocalDateTime | null) => void;
   placeholder: string;
   previousMonthLabel: string;
   nextMonthLabel: string;
   timeInputLabel: string;
   timeInputPlaceholder?: string;
-  presets?: IsoTime[];
+  presets?: LocalTime[];
   presetsLabel?: string;
   todayLabel?: string;
   clearLabel?: string;
   doneLabel?: string;
-  defaultTime?: IsoTime;
+  defaultTime?: LocalTime;
   locale?: string;
   weekStartsOn?: WeekStartsOn;
-  min?: IsoDate;
-  max?: IsoDate;
-  isDateDisabled?: (value: IsoDate) => boolean;
+  min?: LocalDate | null;
+  max?: LocalDate | null;
+  isDateDisabled?: (value: LocalDate) => boolean;
   disabled?: boolean;
   id?: string;
   name?: string;
@@ -59,8 +50,10 @@ export type DateTimePickerProps = {
   'aria-invalid'?: boolean;
 };
 
+const defaultSessionTime = LocalTime.of(19, 0);
+
 export function DateTimePicker({
-  value = '',
+  value = null,
   onChange,
   placeholder,
   previousMonthLabel,
@@ -72,7 +65,7 @@ export function DateTimePicker({
   todayLabel,
   clearLabel,
   doneLabel,
-  defaultTime = '19:00',
+  defaultTime = defaultSessionTime,
   locale,
   weekStartsOn,
   min,
@@ -94,37 +87,34 @@ export function DateTimePicker({
   const fieldLabelId = useFieldLabelId();
   const isDisabled = Boolean(control.disabled);
   const valueId = fieldLabelId && !ariaLabel && control.id ? `${control.id}-value` : undefined;
-  const today = todayIsoDate();
+  const today = currentDate();
   const todaySelectable = isWithinRange(today, min, max) && !isDateDisabled?.(today);
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const parts = parseIsoDateTime(value);
-  const [time, setTime] = useState<IsoTime>(parts?.time ?? defaultTime);
-  const display = parts ? formatIsoDateTime(value, locale) : placeholder;
-  const canClear = Boolean(clearLabel) && parts !== null && !isDisabled;
+  const [time, setTime] = useState<LocalTime>(value?.toLocalTime() ?? defaultTime);
+  const display = value ? formatLocalDateTime(value, locale) : placeholder;
+  const canClear = Boolean(clearLabel) && value !== null && !isDisabled;
 
-  const valueTime = parts?.time;
+  const valueTimeKey = value?.toLocalTime().toString();
 
   useEffect(() => {
-    if (valueTime) {
-      setTime(valueTime);
+    if (valueTimeKey) {
+      setTime(LocalTime.parse(valueTimeKey));
     }
-  }, [valueTime]);
+  }, [valueTimeKey]);
 
-  const effectiveTime = isValidIsoTime(time) ? time : defaultTime;
+  const pickDate = (date: LocalDate) => onChange(LocalDateTime.of(date, time));
 
-  const pickDate = (date: IsoDate) => onChange(joinIsoDateTime(date, effectiveTime));
-
-  const pickTime = (next: IsoTime) => {
+  const pickTime = (next: LocalTime) => {
     setTime(next);
 
-    if (parts) {
-      onChange(joinIsoDateTime(parts.date, next));
+    if (value) {
+      onChange(LocalDateTime.of(value.toLocalDate(), next));
     }
   };
 
   const clear = () => {
-    onChange('');
+    onChange(null);
     setTime(defaultTime);
   };
 
@@ -137,7 +127,7 @@ export function DateTimePicker({
             type="button"
             id={control.id}
             disabled={isDisabled}
-            data-empty={!parts}
+            data-empty={value === null}
             $hasClear={canClear}
             aria-label={ariaLabel ? `${ariaLabel}: ${display}` : undefined}
             aria-labelledby={valueId ? `${fieldLabelId} ${valueId}` : undefined}
@@ -161,7 +151,7 @@ export function DateTimePicker({
             <X aria-hidden />
           </PickerClear>
         )}
-        {name && <input type="hidden" name={name} value={value} />}
+        {name && <input type="hidden" name={name} value={value ? formatIsoLocalDateTime(value) : ''} />}
       </PickerWrapper>
       <Popover.Portal>
         <PickerContent
@@ -172,7 +162,7 @@ export function DateTimePicker({
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
           <Calendar
-            value={parts?.date}
+            value={value?.toLocalDate()}
             onChange={pickDate}
             previousMonthLabel={previousMonthLabel}
             nextMonthLabel={nextMonthLabel}
@@ -186,20 +176,9 @@ export function DateTimePicker({
           <PickerSection>
             <Clock aria-hidden />
             {presets && presets.length > 0 && (
-              <TimePresets
-                presets={presets}
-                value={effectiveTime}
-                onSelect={pickTime}
-                locale={locale}
-                label={presetsLabel}
-              />
+              <TimePresets presets={presets} value={time} onSelect={pickTime} locale={locale} label={presetsLabel} />
             )}
-            <TimeTextField
-              value={effectiveTime}
-              onChange={pickTime}
-              label={timeInputLabel}
-              placeholder={timeInputPlaceholder}
-            />
+            <TimeTextField value={time} onChange={pickTime} label={timeInputLabel} placeholder={timeInputPlaceholder} />
           </PickerSection>
           {(todayLabel || clearLabel || doneLabel) && (
             <PickerFooter>
@@ -208,12 +187,12 @@ export function DateTimePicker({
                   variant={ButtonVariant.Ghost}
                   size={ControlSize.ExtraSmall}
                   disabled={!todaySelectable}
-                  onClick={() => pickDate(todayIsoDate())}
+                  onClick={() => pickDate(currentDate())}
                 >
                   {todayLabel}
                 </Button>
               )}
-              {clearLabel && parts && (
+              {clearLabel && value && (
                 <Button
                   variant={ButtonVariant.Ghost}
                   size={ControlSize.ExtraSmall}

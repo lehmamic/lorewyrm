@@ -10,19 +10,85 @@
     "shared": {
       "schema": "src/schema.graphql",
       "language": "typescript",
-      "eagerEsModules": true
+      "eagerEsModules": true,
+      "customScalarTypes": {
+        "DateTime": {
+          "name": "DateTimeWire",
+          "path": "@dm-tool/shared"
+        },
+        "Duration": {
+          "name": "DurationWire",
+          "path": "@dm-tool/shared"
+        },
+        "LocalDate": {
+          "name": "LocalDateWire",
+          "path": "@dm-tool/shared"
+        },
+        "LocalDateTime": {
+          "name": "LocalDateTimeWire",
+          "path": "@dm-tool/shared"
+        },
+        "LocalTime": {
+          "name": "LocalTimeWire",
+          "path": "@dm-tool/shared"
+        }
+      }
     },
     "web": {
       "base": "shared",
       "schema": "src/schema.graphql",
       "language": "typescript",
-      "eagerEsModules": true
+      "eagerEsModules": true,
+      "customScalarTypes": {
+        "DateTime": {
+          "name": "DateTimeWire",
+          "path": "@dm-tool/shared"
+        },
+        "Duration": {
+          "name": "DurationWire",
+          "path": "@dm-tool/shared"
+        },
+        "LocalDate": {
+          "name": "LocalDateWire",
+          "path": "@dm-tool/shared"
+        },
+        "LocalDateTime": {
+          "name": "LocalDateTimeWire",
+          "path": "@dm-tool/shared"
+        },
+        "LocalTime": {
+          "name": "LocalTimeWire",
+          "path": "@dm-tool/shared"
+        }
+      }
     },
     "studio": {
       "base": "shared",
       "schema": "src/schema.graphql",
       "language": "typescript",
-      "eagerEsModules": true
+      "eagerEsModules": true,
+      "customScalarTypes": {
+        "DateTime": {
+          "name": "DateTimeWire",
+          "path": "@dm-tool/shared"
+        },
+        "Duration": {
+          "name": "DurationWire",
+          "path": "@dm-tool/shared"
+        },
+        "LocalDate": {
+          "name": "LocalDateWire",
+          "path": "@dm-tool/shared"
+        },
+        "LocalDateTime": {
+          "name": "LocalDateTimeWire",
+          "path": "@dm-tool/shared"
+        },
+        "LocalTime": {
+          "name": "LocalTimeWire",
+          "path": "@dm-tool/shared"
+        }
+      }
     }
   }
 }

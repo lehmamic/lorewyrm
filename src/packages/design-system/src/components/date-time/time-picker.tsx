@@ -1,9 +1,11 @@
+import { LocalTime } from '@js-joda/core';
 import { Clock, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useMemo, useRef, useState } from 'react';
 
 import { useFieldControl, useFieldLabelId } from '../forms/field-context';
-import { formatHour, formatIsoTime, type IsoTime, pad, parseIsoTime, toIsoTime } from './date-utils';
+import { formatHour, formatLocalTime } from './date-format';
+import { formatIsoLocalTime, pad } from './date-utils';
 import { PickerClear, PickerContent, PickerSection, PickerTrigger, PickerValue, PickerWrapper } from './picker.styled';
 import { TimeColumn } from './time-column';
 import { TimeColumns } from './time-column.styled';
@@ -11,14 +13,14 @@ import { TimePresets } from './time-presets';
 import { TimeTextField } from './time-text-field';
 
 export type TimePickerProps = {
-  value?: IsoTime | '';
-  onChange: (value: IsoTime | '') => void;
+  value?: LocalTime | null;
+  onChange: (value: LocalTime | null) => void;
   placeholder: string;
   hoursLabel: string;
   minutesLabel: string;
   timeInputLabel: string;
   timeInputPlaceholder?: string;
-  presets?: IsoTime[];
+  presets?: LocalTime[];
   presetsLabel?: string;
   clearLabel?: string;
   minuteStep?: number;
@@ -32,7 +34,7 @@ export type TimePickerProps = {
 };
 
 export function TimePicker({
-  value = '',
+  value = null,
   onChange,
   placeholder,
   hoursLabel,
@@ -62,16 +64,15 @@ export function TimePicker({
   const valueId = fieldLabelId && !ariaLabel && control.id ? `${control.id}-value` : undefined;
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const parts = parseIsoTime(value);
-  const display = parts ? formatIsoTime(value, locale) : placeholder;
-  const canClear = Boolean(clearLabel) && parts !== null && !isDisabled;
+  const display = value ? formatLocalTime(value, locale) : placeholder;
+  const canClear = Boolean(clearLabel) && value !== null && !isDisabled;
 
   const hourOptions = useMemo(
     () => Array.from({ length: 24 }, (_, hour) => ({ value: hour, label: formatHour(hour, locale) })),
     [locale],
   );
 
-  const valueMinutes = parts?.minutes;
+  const valueMinutes = value?.minute();
 
   const minuteOptions = useMemo(() => {
     const step = Math.min(60, Math.max(1, Math.floor(minuteStep)));
@@ -94,7 +95,7 @@ export function TimePicker({
             type="button"
             id={control.id}
             disabled={isDisabled}
-            data-empty={!parts}
+            data-empty={value === null}
             $hasClear={canClear}
             aria-label={ariaLabel ? `${ariaLabel}: ${display}` : undefined}
             aria-labelledby={valueId ? `${fieldLabelId} ${valueId}` : undefined}
@@ -111,14 +112,14 @@ export function TimePicker({
             type="button"
             aria-label={clearLabel}
             onClick={() => {
-              onChange('');
+              onChange(null);
               triggerRef.current?.focus();
             }}
           >
             <X aria-hidden />
           </PickerClear>
         )}
-        {name && <input type="hidden" name={name} value={value} />}
+        {name && <input type="hidden" name={name} value={value ? formatIsoLocalTime(value) : ''} />}
       </PickerWrapper>
       <Popover.Portal>
         <PickerContent align="start" sideOffset={6} collisionPadding={8} $compact aria-label={ariaLabel ?? placeholder}>
@@ -126,14 +127,14 @@ export function TimePicker({
             <TimeColumn
               label={hoursLabel}
               options={hourOptions}
-              selected={parts?.hours ?? null}
-              onSelect={(hour) => onChange(toIsoTime(hour, parts?.minutes ?? 0))}
+              selected={value?.hour() ?? null}
+              onSelect={(hour) => onChange(LocalTime.of(hour, value?.minute() ?? 0))}
             />
             <TimeColumn
               label={minutesLabel}
               options={minuteOptions}
-              selected={parts?.minutes ?? null}
-              onSelect={(minute) => onChange(toIsoTime(parts?.hours ?? 0, minute))}
+              selected={value?.minute() ?? null}
+              onSelect={(minute) => onChange(LocalTime.of(value?.hour() ?? 0, minute))}
             />
           </TimeColumns>
           <PickerSection>

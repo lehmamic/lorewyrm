@@ -1,3 +1,4 @@
+import { LocalDate } from '@js-joda/core';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 
@@ -12,48 +13,42 @@ import {
   CalendarRoot,
   CalendarWeekday,
 } from './calendar.styled';
+import { DateStyle, formatLocalDate, formatMonthYear, weekdayNames } from './date-format';
 import {
-  addDays,
-  addMonths,
-  addYears,
-  clampIsoDate,
+  clampDate,
   endOfWeek,
-  formatIsoDate,
-  formatMonthYear,
-  type IsoDate,
   isSameMonth,
-  isValidIsoDate,
   isWeekend,
   isWithinRange,
   monthGrid,
   startOfMonth,
   startOfWeek,
-  todayIsoDate,
-  weekdayNames,
+  today as currentDate,
   type WeekStartsOn,
 } from './date-utils';
 
 export type CalendarProps = {
-  value?: IsoDate;
-  onChange?: (value: IsoDate) => void;
+  value?: LocalDate | null;
+  onChange?: (value: LocalDate) => void;
   previousMonthLabel: string;
   nextMonthLabel: string;
   locale?: string;
   weekStartsOn?: WeekStartsOn;
-  min?: IsoDate;
-  max?: IsoDate;
-  isDateDisabled?: (value: IsoDate) => boolean;
-  defaultMonth?: IsoDate;
+  min?: LocalDate | null;
+  max?: LocalDate | null;
+  isDateDisabled?: (value: LocalDate) => boolean;
+  defaultMonth?: LocalDate | null;
   autoFocus?: boolean;
   'aria-label'?: string;
 };
 
-function initialFocus(value: IsoDate | undefined, defaultMonth: IsoDate | undefined, min?: IsoDate, max?: IsoDate) {
-  if (isValidIsoDate(value)) {
-    return value;
-  }
-
-  return clampIsoDate(isValidIsoDate(defaultMonth) ? defaultMonth : todayIsoDate(), min, max);
+function initialFocus(
+  value: LocalDate | null | undefined,
+  defaultMonth: LocalDate | null | undefined,
+  min?: LocalDate | null,
+  max?: LocalDate | null,
+): LocalDate {
+  return value ?? clampDate(defaultMonth ?? currentDate(), min, max);
 }
 
 export function Calendar({
@@ -70,19 +65,21 @@ export function Calendar({
   autoFocus,
   'aria-label': ariaLabel,
 }: CalendarProps) {
-  const [focusedDate, setFocusedDate] = useState<IsoDate>(() => initialFocus(value, defaultMonth, min, max));
-  const [visibleMonth, setVisibleMonth] = useState<IsoDate>(() => startOfMonth(focusedDate));
+  const [focusedDate, setFocusedDate] = useState<LocalDate>(() => initialFocus(value, defaultMonth, min, max));
+  const [visibleMonth, setVisibleMonth] = useState<LocalDate>(() => startOfMonth(focusedDate));
   const gridRef = useRef<HTMLTableElement>(null);
   const shouldFocus = useRef(Boolean(autoFocus));
   const labelId = useId();
-  const today = todayIsoDate();
+  const today = currentDate();
+  const valueKey = value?.toString();
 
   useEffect(() => {
-    if (isValidIsoDate(value)) {
-      setFocusedDate(value);
-      setVisibleMonth(startOfMonth(value));
+    if (valueKey) {
+      const next = LocalDate.parse(valueKey);
+      setFocusedDate(next);
+      setVisibleMonth(startOfMonth(next));
     }
-  }, [value]);
+  }, [valueKey]);
 
   useEffect(() => {
     if (!shouldFocus.current) {
@@ -90,17 +87,17 @@ export function Calendar({
     }
 
     shouldFocus.current = false;
-    gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${focusedDate}"]`)?.focus();
+    gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${focusedDate.toString()}"]`)?.focus();
   }, [focusedDate, visibleMonth]);
 
   const weeks = useMemo(() => monthGrid(visibleMonth, weekStartsOn), [visibleMonth, weekStartsOn]);
-  const shortNames = useMemo(() => weekdayNames(locale, weekStartsOn, 'short'), [locale, weekStartsOn]);
-  const longNames = useMemo(() => weekdayNames(locale, weekStartsOn, 'long'), [locale, weekStartsOn]);
+  const shortNames = useMemo(() => weekdayNames(locale, weekStartsOn, DateStyle.Short), [locale, weekStartsOn]);
+  const longNames = useMemo(() => weekdayNames(locale, weekStartsOn, DateStyle.Long), [locale, weekStartsOn]);
 
-  const isDisabled = (date: IsoDate) => !isWithinRange(date, min, max) || Boolean(isDateDisabled?.(date));
+  const isDisabled = (date: LocalDate) => !isWithinRange(date, min, max) || Boolean(isDateDisabled?.(date));
 
-  const moveFocus = (next: IsoDate) => {
-    const target = clampIsoDate(next, min, max);
+  const moveFocus = (next: LocalDate) => {
+    const target = clampDate(next, min, max);
     shouldFocus.current = true;
     setFocusedDate(target);
 
@@ -110,12 +107,11 @@ export function Calendar({
   };
 
   const showMonth = (offset: number) => {
-    const nextMonth = addMonths(visibleMonth, offset);
-    setVisibleMonth(nextMonth);
-    setFocusedDate(clampIsoDate(addMonths(focusedDate, offset), min, max));
+    setVisibleMonth(visibleMonth.plusMonths(offset));
+    setFocusedDate(clampDate(focusedDate.plusMonths(offset), min, max));
   };
 
-  const select = (date: IsoDate) => {
+  const select = (date: LocalDate) => {
     if (isDisabled(date)) {
       return;
     }
@@ -125,15 +121,15 @@ export function Calendar({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
-    const keyMoves: Record<string, () => IsoDate> = {
-      ArrowLeft: () => addDays(focusedDate, -1),
-      ArrowRight: () => addDays(focusedDate, 1),
-      ArrowUp: () => addDays(focusedDate, -7),
-      ArrowDown: () => addDays(focusedDate, 7),
+    const keyMoves: Record<string, () => LocalDate> = {
+      ArrowLeft: () => focusedDate.minusDays(1),
+      ArrowRight: () => focusedDate.plusDays(1),
+      ArrowUp: () => focusedDate.minusWeeks(1),
+      ArrowDown: () => focusedDate.plusWeeks(1),
       Home: () => startOfWeek(focusedDate, weekStartsOn),
       End: () => endOfWeek(focusedDate, weekStartsOn),
-      PageUp: () => (event.shiftKey ? addYears(focusedDate, -1) : addMonths(focusedDate, -1)),
-      PageDown: () => (event.shiftKey ? addYears(focusedDate, 1) : addMonths(focusedDate, 1)),
+      PageUp: () => (event.shiftKey ? focusedDate.minusYears(1) : focusedDate.minusMonths(1)),
+      PageDown: () => (event.shiftKey ? focusedDate.plusYears(1) : focusedDate.plusMonths(1)),
     };
 
     const move = keyMoves[event.key];
@@ -161,7 +157,7 @@ export function Calendar({
           icon={<ChevronLeft aria-hidden />}
           size={ControlSize.Small}
           onClick={() => showMonth(-1)}
-          disabled={Boolean(min && addMonths(visibleMonth, -1).slice(0, 7) < min.slice(0, 7))}
+          disabled={Boolean(min && visibleMonth.minusMonths(1).isBefore(startOfMonth(min)))}
         />
         <CalendarMonthLabel id={labelId} aria-live="polite">
           {monthLabel}
@@ -171,7 +167,7 @@ export function Calendar({
           icon={<ChevronRight aria-hidden />}
           size={ControlSize.Small}
           onClick={() => showMonth(1)}
-          disabled={Boolean(max && addMonths(visibleMonth, 1).slice(0, 7) > max.slice(0, 7))}
+          disabled={Boolean(max && visibleMonth.plusMonths(1).isAfter(max))}
         />
       </CalendarHeader>
       <CalendarGrid
@@ -192,33 +188,29 @@ export function Calendar({
         </thead>
         <tbody>
           {weeks.map((week) => (
-            <tr key={week[0]}>
+            <tr key={week[0].toString()}>
               {week.map((date) => {
-                const selected = date === value;
+                const selected = Boolean(value?.equals(date));
                 const disabled = isDisabled(date);
+                const isToday = date.equals(today);
 
                 return (
-                  <CalendarCell key={date} role="gridcell" aria-selected={selected}>
+                  <CalendarCell key={date.toString()} role="gridcell" aria-selected={selected}>
                     <CalendarDay
                       type="button"
-                      data-date={date}
-                      data-today={date === today}
+                      data-date={date.toString()}
+                      data-today={isToday}
                       data-selected={selected}
                       data-outside={!isSameMonth(date, visibleMonth)}
                       data-weekend={isWeekend(date)}
                       aria-disabled={disabled || undefined}
-                      aria-current={date === today ? 'date' : undefined}
-                      aria-label={formatIsoDate(date, locale, {
-                        weekday: 'long',
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
-                      tabIndex={date === tabStop ? 0 : -1}
+                      aria-current={isToday ? 'date' : undefined}
+                      aria-label={formatLocalDate(date, locale, DateStyle.Long)}
+                      tabIndex={date.equals(tabStop) ? 0 : -1}
                       onFocus={() => setFocusedDate(date)}
                       onClick={() => select(date)}
                     >
-                      {Number(date.slice(8))}
+                      {date.dayOfMonth()}
                     </CalendarDay>
                   </CalendarCell>
                 );

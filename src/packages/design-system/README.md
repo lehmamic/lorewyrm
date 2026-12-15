@@ -33,7 +33,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 |---|---|
 | Core (`components/core`) | `Button` (primary, secondary, ghost, destructive, link; xs–lg; loading; `asChild`), `IconButton`, `Badge`, `Kbd`, `Separator`, `Avatar`, `AvatarGroup`, `Skeleton`, `Spinner`, `Heading`, `Text`, `VisuallyHidden`, `Logo` (full, mark, tile on `--surface`; simplified mark at `sm`), `IconTile`, `StatusDot`, enums `ControlSize`, `Tone` |
 | Forms (`components/forms`) | `Label`, `Field` (+ `useFieldControl`), `Input`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select` (+ compound parts), `Combobox`, `SegmentedControl`, `ToggleChip`, `ToggleChipGroup`, `NumberInput` |
-| Date & time (`components/date-time`) | `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, ISO date helpers (`parseIsoDate`, `formatIsoDateTime`, …) |
+| Date & time (`components/date-time`) | `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, js-joda formatting helpers (`formatLocalDate`, `formatLocalDateTime`, …) |
 | Overlays (`components/overlays`) | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `DropdownMenu`, `HoverCard`, `Tooltip`, `Command`, `CommandDialog` |
 | Layout (`components/layout`) | `AppShell` (+ `AppShellHeader`, `AppShellBrand`, `AppShellNav`, `AppShellNavItem`, `AppShellActions`, `AppShellMain`), `ContextBar` (+ `ContextBarLabel`, `ContextBarContent`, `ContextBarActions`), `SettingsLayout`, `SettingsSection`, `SettingRow` |
 | Navigation (`components/navigation`) | `Tabs` (pill, underline), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
@@ -41,8 +41,13 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `DescriptionList`, `Tag`, `Progress`, `Stat` |
 | Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme` |
 
-Date and time values are ISO strings: `YYYY-MM-DD`, `HH:MM` and `YYYY-MM-DDTHH:MM` (`''` for none), formatted for
-display with `Intl` and the `locale` prop.
+Date and time values are js-joda types: `LocalDate`, `LocalTime` and `LocalDateTime` (`null` for none), formatted for
+display in English or German from the `locale` prop (see
+[ADR-002](../../../docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md)). Compare them with `equals`, never
+with `===`.
+
+Only two formats exist: a `locale` starting with `de` formats in German with a 24-hour clock, every other value and a
+missing `locale` format in English (US) with a 12-hour clock. Apps pass the active Lingui locale.
 
 ## Showcase and tests
 
@@ -95,4 +100,5 @@ Rules:
   `TimePicker`, `DateTimePicker`.
 - Icon-only buttons are `IconButton` with a required `label` (accessible name and tooltip).
 - Links that look like buttons use `<Button asChild><a href="…">…</a></Button>`.
-- Dates and numbers are formatted with `Intl`; components take a `locale` prop where they format.
+- Dates are formatted with js-joda (`date-format.ts`), numbers with `Intl`; components take a `locale` prop where they
+  format.

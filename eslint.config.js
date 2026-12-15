@@ -6,6 +6,8 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const dateMessage = 'Use js-joda instead of Date, see docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md.';
+
 export default defineConfig(
   globalIgnores([
     'prototype/',
@@ -74,6 +76,19 @@ export default defineConfig(
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/scripts/**', '**/*.config.ts'],
+    rules: {
+      'no-restricted-globals': ['error', { name: 'Date', message: dateMessage }],
+      'no-restricted-properties': [
+        'error',
+        { object: 'globalThis', property: 'Date', message: dateMessage },
+        { object: 'window', property: 'Date', message: dateMessage },
+      ],
+      '@typescript-eslint/no-restricted-types': ['error', { types: { Date: { message: dateMessage } } }],
     },
   },
   {

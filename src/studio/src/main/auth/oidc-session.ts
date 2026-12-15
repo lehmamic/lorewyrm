@@ -1,3 +1,4 @@
+import { Instant } from '@js-joda/core';
 import { shell } from 'electron';
 
 import type { StudioConfig } from '../studio-config';
@@ -91,7 +92,7 @@ export class OidcSession {
       this.loaded = true;
     }
 
-    if (!this.tokens || this.tokens.expiresAt - refreshMarginMs > Date.now()) {
+    if (!this.tokens || this.tokens.expiresAt - refreshMarginMs > Instant.now().toEpochMilli()) {
       return this.tokens;
     }
 

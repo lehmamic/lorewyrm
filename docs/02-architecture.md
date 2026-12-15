@@ -114,7 +114,8 @@ component. Details: `src/packages/design-system/README.md`.
 ### `@dm-tool/shared`
 
 Relay environment factory (web: `/graphql` with cookie, Studio: Bearer), base for mutation hooks,
-Lingui setup, `ids.ts`, `schema-enums.ts`, `format-date.ts`. Plus all pages and domain components (e.g. campaign, session,
+Lingui setup, `ids.ts`, `schema-enums.ts`, `format-date.ts` (js-joda values as English or German text, see
+[ADR-002](14-decision-log/adr-002-js-joda-for-dates-and-times.md)). Plus all pages and domain components (e.g. campaign, session,
 stat block, spell card) including fragments, because both apps need them in the same way. For this, Relay runs as a multi-project configuration in the root.
 
 ### Studio

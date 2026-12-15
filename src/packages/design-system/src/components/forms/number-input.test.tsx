@@ -1,13 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { NumberInput } from './number-input';
 
 function renderNumberInput(props: Partial<Parameters<typeof NumberInput>[0]> = {}) {
-  return render(
-    <NumberInput aria-label="Hit points" decrementLabel="Decrease" incrementLabel="Increase" {...props} />,
-  );
+  return render(<NumberInput aria-label="Hit points" decrementLabel="Decrease" incrementLabel="Increase" {...props} />);
 }
 
 describe('NumberInput', () => {

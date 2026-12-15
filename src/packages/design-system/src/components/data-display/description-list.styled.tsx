@@ -1,4 +1,5 @@
 import { css, styled } from 'next-yak';
+
 import { DescriptionListLayout } from './description-list-layout';
 
 export const StyledDescriptionList = styled.dl<{ $layout: DescriptionListLayout }>`

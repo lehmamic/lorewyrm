@@ -1,6 +1,7 @@
-import type { ComponentProps, ReactNode } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 import { DropdownMenu as RadixDropdownMenu } from 'radix-ui';
+import type { ComponentProps, ReactNode } from 'react';
+
 import {
   MenuCheckboxItem,
   MenuContent,

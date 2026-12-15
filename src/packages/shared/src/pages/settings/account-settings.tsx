@@ -1,6 +1,8 @@
-import { Button, ButtonVariant, SettingRow, SettingsSection, Skeleton } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+import { Button, ButtonVariant, SettingRow, SettingsSection, Skeleton } from '@dm-tool/design-system';
+
 import { QueryBoundary } from '../../relay/query-boundary';
 import { useSession } from '../../session/session-context';
 import type { accountSettingsQuery } from './__generated__/accountSettingsQuery.graphql';
@@ -26,7 +28,10 @@ export function AccountSettings() {
     <SettingsSection title={t`Account`}>
       <SettingRow label={t`Sign-in`} hint={t`You sign in with your Lorewyrm account.`} />
       <SettingRow label={t`API version`}>
-        <QueryBoundary fallback={<Skeleton width="var(--space-16)" height="var(--space-4)" />} errorFallback={t`Not available`}>
+        <QueryBoundary
+          fallback={<Skeleton width="var(--space-16)" height="var(--space-4)" />}
+          errorFallback={t`Not available`}
+        >
           <ApiVersion />
         </QueryBoundary>
       </SettingRow>

@@ -1,5 +1,6 @@
 import { styled } from 'next-yak';
 import { AlertDialog } from 'radix-ui';
+
 import { descriptionStyles, overlayStyles, panelStyles, titleStyles } from './dialog.styled';
 
 export const AlertDialogOverlay = styled(AlertDialog.Overlay)`

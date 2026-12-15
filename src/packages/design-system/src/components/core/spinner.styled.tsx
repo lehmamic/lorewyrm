@@ -1,4 +1,5 @@
 import { styled } from 'next-yak';
+
 import { spin } from '../../styles/motion';
 
 export const SpinnerIcon = styled.svg`

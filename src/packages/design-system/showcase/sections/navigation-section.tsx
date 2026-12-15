@@ -1,7 +1,13 @@
-import { useState } from 'react';
 import { BookOpen, Castle, Home, ScrollText, Settings, Swords, Users } from 'lucide-react';
+import { useState } from 'react';
+
 import { ControlSize } from '../../src/components/core/control-size';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../src/components/navigation/accordion';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '../../src/components/navigation/accordion';
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -110,7 +116,12 @@ export function NavigationSection() {
         <Example>
           <ExampleTitle>Sidebar navigation</ExampleTitle>
           <NavList label="Main">
-            <NavItem href="#navigation" icon={<Home aria-hidden />} active={activeNav === 'home'} onClick={() => setActiveNav('home')}>
+            <NavItem
+              href="#navigation"
+              icon={<Home aria-hidden />}
+              active={activeNav === 'home'}
+              onClick={() => setActiveNav('home')}
+            >
               Home
             </NavItem>
             <NavSection label="Campaign">
@@ -123,15 +134,30 @@ export function NavigationSection() {
               >
                 Sessions
               </NavItem>
-              <NavItem href="#navigation" icon={<Users aria-hidden />} active={activeNav === 'party'} onClick={() => setActiveNav('party')}>
+              <NavItem
+                href="#navigation"
+                icon={<Users aria-hidden />}
+                active={activeNav === 'party'}
+                onClick={() => setActiveNav('party')}
+              >
                 Party
               </NavItem>
-              <NavItem href="#navigation" icon={<Castle aria-hidden />} active={activeNav === 'world'} onClick={() => setActiveNav('world')}>
+              <NavItem
+                href="#navigation"
+                icon={<Castle aria-hidden />}
+                active={activeNav === 'world'}
+                onClick={() => setActiveNav('world')}
+              >
                 A world with a remarkably long name that truncates
               </NavItem>
             </NavSection>
             <NavSection label="Library">
-              <NavItem href="#navigation" icon={<BookOpen aria-hidden />} active={activeNav === 'books'} onClick={() => setActiveNav('books')}>
+              <NavItem
+                href="#navigation"
+                icon={<BookOpen aria-hidden />}
+                active={activeNav === 'books'}
+                onClick={() => setActiveNav('books')}
+              >
                 Books
               </NavItem>
               <NavItem asChild icon={<Settings aria-hidden />}>

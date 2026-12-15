@@ -1,9 +1,10 @@
 import { shell } from 'electron';
+
 import type { StudioConfig } from '../studio-config';
 import { redirectUri, waitForAuthorizationCallback } from './loopback-callback';
 import { createPkcePair, createState } from './pkce';
+import { type TokenResponse, type TokenSet, toTokenSet } from './token-set';
 import { clearTokens, loadTokens, saveTokens } from './token-store';
-import { toTokenSet, type TokenResponse, type TokenSet } from './token-set';
 
 type ProviderMetadata = {
   authorization_endpoint: string;
@@ -161,5 +162,8 @@ function userFromIdToken(idToken: string | null): SessionUser | null {
     sub: string;
   };
 
-  return { displayName: payload.name ?? payload.preferred_username ?? payload.email ?? payload.sub, email: payload.email };
+  return {
+    displayName: payload.name ?? payload.preferred_username ?? payload.email ?? payload.sub,
+    email: payload.email,
+  };
 }

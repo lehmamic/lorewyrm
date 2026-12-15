@@ -1,5 +1,6 @@
-import type { ComponentProps } from 'react';
 import { Label as RadixLabel } from 'radix-ui';
+import type { ComponentProps } from 'react';
+
 import { RequiredMark, StyledLabel } from './label.styled';
 
 export type LabelProps = ComponentProps<typeof RadixLabel.Root> & {

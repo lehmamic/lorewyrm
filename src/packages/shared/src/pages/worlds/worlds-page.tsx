@@ -1,6 +1,8 @@
-import { EmptyState } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
 import { Globe } from 'lucide-react';
+
+import { EmptyState } from '@dm-tool/design-system';
+
 import { Page } from '../page';
 
 export function WorldsPage() {

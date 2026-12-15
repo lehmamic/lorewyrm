@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { Inbox } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
-import { Button } from '../core/button';
+
 import { expectNoAxeViolations } from '../../test/axe';
+import { Button } from '../core/button';
 import { EmptyState } from './empty-state';
 
 describe('EmptyState', () => {

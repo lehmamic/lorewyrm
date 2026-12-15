@@ -1,5 +1,6 @@
 import { styled } from 'next-yak';
 import { ToggleGroup } from 'radix-ui';
+
 import { focusRing } from '../../styles/focus';
 
 export const ToggleChipGroupRoot = styled(ToggleGroup.Root)`

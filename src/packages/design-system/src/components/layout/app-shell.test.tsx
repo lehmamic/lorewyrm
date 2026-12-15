@@ -1,8 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { LayoutDashboard } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
-import { AppShell, AppShellActions, AppShellBrand, AppShellHeader, AppShellMain, AppShellNav, AppShellNavItem } from './app-shell';
+import {
+  AppShell,
+  AppShellActions,
+  AppShellBrand,
+  AppShellHeader,
+  AppShellMain,
+  AppShellNav,
+  AppShellNavItem,
+} from './app-shell';
 import { ContextBar, ContextBarLabel } from './context-bar';
 
 function Example() {

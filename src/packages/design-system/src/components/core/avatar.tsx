@@ -1,6 +1,7 @@
 import { Children, type ReactNode } from 'react';
-import { AvatarSize } from './avatar-size';
+
 import { AvatarFallback, AvatarGroupRoot, AvatarImage, AvatarRoot } from './avatar.styled';
+import { AvatarSize } from './avatar-size';
 import { Tone } from './tone';
 import { VisuallyHidden } from './visually-hidden';
 

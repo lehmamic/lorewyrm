@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
-import { useMemo, useState, type KeyboardEvent, type Ref } from 'react';
+import { type KeyboardEvent, type Ref, useMemo, useState } from 'react';
+
 import { ControlSize } from '../core/control-size';
 import { useFieldControl } from './field-context';
 import { NumberField, NumberGroup, StepButton } from './number-input.styled';

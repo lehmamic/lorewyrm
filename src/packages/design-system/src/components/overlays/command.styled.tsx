@@ -1,6 +1,7 @@
 import { Command } from 'cmdk';
 import { styled } from 'next-yak';
 import { Dialog } from 'radix-ui';
+
 import { groupLabel, listItem, separatorLine } from '../../styles/surface';
 import { panelStyles } from './dialog.styled';
 

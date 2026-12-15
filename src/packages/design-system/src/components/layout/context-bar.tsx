@@ -1,5 +1,11 @@
 import type { ComponentProps } from 'react';
-import { ContextBarActionsRoot, ContextBarContentRoot, ContextBarLabelRoot, ContextBarRoot } from './context-bar.styled';
+
+import {
+  ContextBarActionsRoot,
+  ContextBarContentRoot,
+  ContextBarLabelRoot,
+  ContextBarRoot,
+} from './context-bar.styled';
 
 export type ContextBarProps = ComponentProps<'div'> & {
   label: string;

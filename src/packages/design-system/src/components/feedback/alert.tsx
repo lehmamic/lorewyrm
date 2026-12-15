@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from 'react';
+
 import { Tone } from '../core/tone';
 import { AlertAction, AlertBody, AlertDescription, AlertIcon, AlertTitle, StyledAlert } from './alert.styled';
 import { ToneIcon } from './tone-icon';

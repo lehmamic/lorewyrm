@@ -1,7 +1,9 @@
-import { AppShellNav, AppShellNavItem } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
 import { Globe, LayoutDashboard, Swords } from 'lucide-react';
 import { NavLink } from 'react-router';
+
+import { AppShellNav, AppShellNavItem } from '@dm-tool/design-system';
+
 import { AppPath } from '../routing/app-path';
 
 export function AreaNavigation() {

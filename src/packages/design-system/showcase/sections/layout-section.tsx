@@ -1,10 +1,17 @@
-import { useState } from 'react';
 import { Globe, LayoutDashboard, Swords } from 'lucide-react';
+import { useState } from 'react';
+
 import { Avatar } from '../../src/components/core/avatar';
 import { Logo } from '../../src/components/core/logo';
 import { LogoSize } from '../../src/components/core/logo-size';
 import { Switch } from '../../src/components/forms/switch';
-import { AppShellActions, AppShellBrand, AppShellHeader, AppShellNav, AppShellNavItem } from '../../src/components/layout/app-shell';
+import {
+  AppShellActions,
+  AppShellBrand,
+  AppShellHeader,
+  AppShellNav,
+  AppShellNavItem,
+} from '../../src/components/layout/app-shell';
 import { ContextBar, ContextBarContent, ContextBarLabel } from '../../src/components/layout/context-bar';
 import { SettingRow, SettingsLayout, SettingsSection } from '../../src/components/layout/settings-layout';
 import { NavItem, NavList } from '../../src/components/navigation/sidebar-nav';

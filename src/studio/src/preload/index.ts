@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+
 import type { StudioApi } from './studio-api';
 
 const studio: StudioApi = {

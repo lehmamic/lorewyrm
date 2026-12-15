@@ -1,4 +1,5 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
+
 import { Tone } from '../core/tone';
 
 export function ToneIcon({ tone }: { tone: Tone }) {

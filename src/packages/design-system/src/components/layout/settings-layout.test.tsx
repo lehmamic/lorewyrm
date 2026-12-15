@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { Switch } from '../forms/switch';
 import { NavItem, NavList } from '../navigation/sidebar-nav';

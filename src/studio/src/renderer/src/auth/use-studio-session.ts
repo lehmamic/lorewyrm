@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+
 import type { AccountUser, AppSession } from '@dm-tool/shared';
 
 export function useStudioSession(): AppSession {
@@ -23,7 +24,10 @@ export function useStudioSession(): AppSession {
   }, []);
 
   const signOut = useCallback(() => {
-    window.studio.auth.signOut().finally(() => setUser(null));
+    window.studio.auth
+      .signOut()
+      .catch((error: unknown) => console.error('Sign-out failed', error))
+      .finally(() => setUser(null));
   }, []);
 
   return { user, isLoading, signIn, signOut };

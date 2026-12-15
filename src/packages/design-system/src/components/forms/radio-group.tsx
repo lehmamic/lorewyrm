@@ -1,5 +1,6 @@
-import type { ComponentProps, ReactNode } from 'react';
 import { RadioGroup as RadixRadioGroup } from 'radix-ui';
+import type { ComponentProps, ReactNode } from 'react';
+
 import { ChoiceDescription, ChoiceRow, ChoiceText } from './choice.styled';
 import { useFieldControl, useFieldLabelId } from './field-context';
 import { RadioGroupRoot, RadioIndicator, RadioItem } from './radio-group.styled';

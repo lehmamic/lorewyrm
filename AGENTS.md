@@ -33,6 +33,13 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 ## Commands
 
 - `npm install` in the root, then `npm run typecheck`, `npm test` and `npm run build`.
+- `npm run lint` (ESLint with typed rules, compiles Relay first), `npm run lint:fix` (also sorts the imports).
+- Once per clone, for `git blame` without the formatting commit: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+- `npm run format` (Prettier writes), `npm run format:check` (CI). Rules and reasons:
+  `docs/14-decision-log/adr-001-eslint-and-prettier.md`.
+- `npm run typecheck` runs TypeScript 7 (package `typescript-7`). The package `typescript` is 6.0, only for
+  typescript-eslint and the editor. Never call a bare `tsc` in a script: both packages ship one.
+- CI: `.github/workflows/build.yml` runs `typecheck`, `lint`, `format:check` and `test` on every pull request.
 - `npm run smoke`: starts the **built** web app (`vite preview`, headless Chromium) and the **built** Studio
   (`src/studio/out`, Playwright `_electron`, temporary user data) without a backend, and fails on an empty `#root`,
   an uncaught error, a console error or an API call that is not stubbed. Run `npm run build` before; it builds
@@ -59,6 +66,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   Terraform outputs. `aspire publish -o <dir>` only generates the chart. With the repository variable
   `TERRAFORM_ENABLED=false` the Terraform workflow is skipped and the deploy reads both values from environment
   secrets instead (see "Terraform off in CI" in `infrastructure/README.md`).
+
+## Before every commit
+
+- **MUST** run `npm run lint` and `npm run format` before every commit. Both must pass.
 
 ## Code comments
 

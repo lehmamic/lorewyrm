@@ -1,5 +1,6 @@
-import type { ComponentProps } from 'react';
 import { Popover as RadixPopover } from 'radix-ui';
+import type { ComponentProps } from 'react';
+
 import { PopoverPanel } from './popover.styled';
 
 export const Popover = RadixPopover.Root;

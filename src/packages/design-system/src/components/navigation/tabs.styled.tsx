@@ -1,5 +1,6 @@
 import { css, styled } from 'next-yak';
 import { Tabs } from 'radix-ui';
+
 import { focusRingInset } from '../../styles/focus';
 import { ControlSize } from '../core/control-size';
 import { TabsVariant } from './tabs-variant';

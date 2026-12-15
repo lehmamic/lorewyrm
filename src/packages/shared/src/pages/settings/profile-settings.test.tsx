@@ -1,6 +1,8 @@
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+
 import { renderApp } from '../../test/render-app';
 
 describe('SettingsPage', () => {

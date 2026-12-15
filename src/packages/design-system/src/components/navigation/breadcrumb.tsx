@@ -1,6 +1,7 @@
-import type { AnchorHTMLAttributes, ComponentProps, HTMLAttributes, ReactNode } from 'react';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
+import type { AnchorHTMLAttributes, ComponentProps, HTMLAttributes, ReactNode } from 'react';
+
 import {
   StyledBreadcrumbEllipsis,
   StyledBreadcrumbItem,

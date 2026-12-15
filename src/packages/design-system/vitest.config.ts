@@ -1,6 +1,7 @@
+import { resolve } from 'node:path';
+
 import react from '@vitejs/plugin-react';
 import { viteYak } from 'next-yak/vite';
-import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 const repositoryRoot = resolve(import.meta.dirname, '../../..');

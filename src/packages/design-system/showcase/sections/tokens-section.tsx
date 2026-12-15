@@ -9,12 +9,61 @@ import {
   TypeSample,
 } from './tokens-section.styled';
 
-const surfaces = ['--bg', '--surface', '--surface-2', '--surface-3', '--surface-overlay', '--hover', '--active', '--border', '--border-strong'];
-const texts = ['--text', '--text-2', '--muted', '--accent', '--accent-text', '--accent-soft', '--brand', '--brand-soft', '--grad-brand'];
-const states = ['--success', '--success-soft', '--warning', '--warning-soft', '--danger', '--danger-soft', '--danger-solid', '--info', '--info-soft'];
+const surfaces = [
+  '--bg',
+  '--surface',
+  '--surface-2',
+  '--surface-3',
+  '--surface-overlay',
+  '--hover',
+  '--active',
+  '--border',
+  '--border-strong',
+];
+const texts = [
+  '--text',
+  '--text-2',
+  '--muted',
+  '--accent',
+  '--accent-text',
+  '--accent-soft',
+  '--brand',
+  '--brand-soft',
+  '--grad-brand',
+];
+const states = [
+  '--success',
+  '--success-soft',
+  '--warning',
+  '--warning-soft',
+  '--danger',
+  '--danger-soft',
+  '--danger-solid',
+  '--info',
+  '--info-soft',
+];
 const kinds = ['--spell', '--monster', '--item', '--rule', '--world', '--npc', '--doc', '--dm'];
-const fontSizes = ['--font-size-3xl', '--font-size-2xl', '--font-size-xl', '--font-size-lg', '--font-size-md', '--font-size-base', '--font-size-sm', '--font-size-xs', '--font-size-2xs'];
-const spaces = ['--space-1', '--space-2', '--space-3', '--space-4', '--space-6', '--space-8', '--space-12', '--space-16'];
+const fontSizes = [
+  '--font-size-3xl',
+  '--font-size-2xl',
+  '--font-size-xl',
+  '--font-size-lg',
+  '--font-size-md',
+  '--font-size-base',
+  '--font-size-sm',
+  '--font-size-xs',
+  '--font-size-2xs',
+];
+const spaces = [
+  '--space-1',
+  '--space-2',
+  '--space-3',
+  '--space-4',
+  '--space-6',
+  '--space-8',
+  '--space-12',
+  '--space-16',
+];
 const radii = ['--radius-xs', '--radius-sm', '--radius-md', '--radius-lg', '--radius-xl', '--radius-full'];
 const shadows = ['--shadow-xs', '--shadow-sm', '--shadow-md', '--shadow-lg', '--shadow-brand', '--shadow-popover'];
 

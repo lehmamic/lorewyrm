@@ -1,4 +1,5 @@
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { type ReactNode, useSyncExternalStore } from 'react';
+
 import type { Tone } from '../core/tone';
 
 export type ToastAction = {

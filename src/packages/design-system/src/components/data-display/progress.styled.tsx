@@ -1,5 +1,6 @@
 import { css, keyframes, styled } from 'next-yak';
 import { Progress } from 'radix-ui';
+
 import { toneColor } from '../../styles/tone';
 import { Tone } from '../core/tone';
 import { ProgressSize } from './progress-size';

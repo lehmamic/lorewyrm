@@ -1,5 +1,5 @@
-import { SkeletonShape } from './skeleton-shape';
 import { StyledSkeleton } from './skeleton.styled';
+import { SkeletonShape } from './skeleton-shape';
 
 export type SkeletonProps = {
   shape?: SkeletonShape;

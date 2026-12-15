@@ -1,4 +1,4 @@
-import { Environment, Network, RecordSource, Store, type GraphQLResponse, type Variables } from 'relay-runtime';
+import { Environment, type GraphQLResponse, Network, RecordSource, Store, type Variables } from 'relay-runtime';
 
 export type GraphQLRequest = {
   query: string;

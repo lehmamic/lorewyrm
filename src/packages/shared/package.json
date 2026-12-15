@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "relay-compiler --project shared && tsc -p .",
+    "typecheck": "relay-compiler --project shared && node ../../../node_modules/typescript-7/bin/tsc -p .",
     "test": "relay-compiler --project shared && vitest run",
     "test:watch": "vitest"
   },

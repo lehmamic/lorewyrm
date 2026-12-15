@@ -1,7 +1,8 @@
-import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
 import { Slot } from 'radix-ui';
-import { ButtonVariant } from './button-variant';
+import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
+
 import { ButtonSpinnerOverlay, HiddenWhileLoading, StyledButton, StyledButtonSlot } from './button.styled';
+import { ButtonVariant } from './button-variant';
 import { ControlSize } from './control-size';
 import { Spinner } from './spinner';
 

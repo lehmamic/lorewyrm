@@ -1,14 +1,16 @@
-import { ThemeProvider, Toaster } from '@dm-tool/design-system';
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
-import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
+import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
+
+import { ThemeProvider, Toaster } from '@dm-tool/design-system';
+
 import type { AccountUser } from '../account/account-user';
-import { LocaleProvider } from '../i18n/locale-provider';
 import { Locale } from '../i18n/locale';
+import { LocaleProvider } from '../i18n/locale-provider';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
-import { createAppRoutes, type AppRoutesOptions } from '../routing/create-app-routes';
+import { type AppRoutesOptions, createAppRoutes } from '../routing/create-app-routes';
 import { SessionProvider } from '../session/session-context';
 
 export const testUser: AccountUser = { displayName: 'Mira Stone', email: 'mira@example.com' };

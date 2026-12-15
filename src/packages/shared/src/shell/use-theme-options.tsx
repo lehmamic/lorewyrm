@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
-import { Theme } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
 import { Monitor, Moon, Sun } from 'lucide-react';
+import type { ReactNode } from 'react';
+
+import { Theme } from '@dm-tool/design-system';
 
 export type ThemeOption = {
   value: Theme;

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+
 import { dismissToast, toast } from '@dm-tool/design-system';
 
 export const undoToastDuration = 10_000;
@@ -11,7 +12,13 @@ export type UndoToastOptions = {
   duration?: number;
 };
 
-export function showUndoToast({ title, description, undoLabel, onUndo, duration = undoToastDuration }: UndoToastOptions): string {
+export function showUndoToast({
+  title,
+  description,
+  undoLabel,
+  onUndo,
+  duration = undoToastDuration,
+}: UndoToastOptions): string {
   let undone = false;
 
   const id = toast({

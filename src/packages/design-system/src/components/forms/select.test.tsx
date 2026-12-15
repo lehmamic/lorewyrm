@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { Field } from './field';
 import { Select } from './select';
@@ -8,7 +9,13 @@ import { Select } from './select';
 const options = [
   { value: 'common', label: 'Common' },
   { value: 'rare', label: 'Rare' },
-  { label: 'Magic', options: [{ value: 'legendary', label: 'Legendary' }, { value: 'artifact', label: 'Artifact', disabled: true }] },
+  {
+    label: 'Magic',
+    options: [
+      { value: 'legendary', label: 'Legendary' },
+      { value: 'artifact', label: 'Artifact', disabled: true },
+    ],
+  },
 ];
 
 describe('Select', () => {

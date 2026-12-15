@@ -1,5 +1,6 @@
 import { BookOpen, Eye, Mail, Pencil, Skull, Sparkles, User } from 'lucide-react';
 import { useState } from 'react';
+
 import { ControlSize } from '../../src/components/core/control-size';
 import { Tone } from '../../src/components/core/tone';
 import { Checkbox } from '../../src/components/forms/checkbox';
@@ -34,7 +35,14 @@ const initialTargets: ComboboxOption[] = [
   { value: 'goblin', label: 'Goblin', group: 'Monsters', icon: <Skull aria-hidden /> },
   { value: 'bandit', label: 'Bandit', group: 'Monsters', icon: <Skull aria-hidden /> },
   { value: 'owlbear', label: 'Owlbear', group: 'Monsters', icon: <Skull aria-hidden /> },
-  { value: 'mira', label: 'Mira', description: 'Innkeeper', group: 'NPCs', keywords: ['innkeeper'], icon: <User aria-hidden /> },
+  {
+    value: 'mira',
+    label: 'Mira',
+    description: 'Innkeeper',
+    group: 'NPCs',
+    keywords: ['innkeeper'],
+    icon: <User aria-hidden />,
+  },
   { value: 'thorn', label: 'Thorn', description: 'Ranger', group: 'NPCs', icon: <User aria-hidden /> },
 ];
 
@@ -55,10 +63,23 @@ export function FormsSection() {
         <Example>
           <ExampleTitle>Field with Input</ExampleTitle>
           <Field label="Campaign Name" description="Players see this name." required>
-            <Input name="campaign" autoComplete="off" placeholder="The Lost Mine…" value={name} onChange={(event) => setName(event.target.value)} />
+            <Input
+              name="campaign"
+              autoComplete="off"
+              placeholder="The Lost Mine…"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </Field>
           <Field label="Email" error="Enter an email address like dm@example.com.">
-            <Input type="email" name="email" autoComplete="email" spellCheck={false} iconStart={<Mail />} defaultValue="dm@" />
+            <Input
+              type="email"
+              name="email"
+              autoComplete="email"
+              spellCheck={false}
+              iconStart={<Mail />}
+              defaultValue="dm@"
+            />
           </Field>
           <Field label="Disabled" disabled>
             <Input defaultValue="Locked" />
@@ -70,7 +91,11 @@ export function FormsSection() {
           <Input aria-label="Small input" size={ControlSize.Small} placeholder="Small…" />
           <Input aria-label="Medium input" placeholder="Medium…" />
           <Input aria-label="Large input" size={ControlSize.Large} placeholder="Large…" />
-          <SearchInput aria-label="Search the compendium" placeholder="Search the compendium…" clearLabel="Clear search" />
+          <SearchInput
+            aria-label="Search the compendium"
+            placeholder="Search the compendium…"
+            clearLabel="Clear search"
+          />
         </Example>
 
         <Example>
@@ -108,7 +133,10 @@ export function FormsSection() {
               emptyText="Nothing found."
               onCreate={(query) => {
                 const value = query.toLowerCase();
-                setTargets((current) => [...current, { value, label: query, group: 'NPCs', icon: <User aria-hidden /> }]);
+                setTargets((current) => [
+                  ...current,
+                  { value, label: query, group: 'NPCs', icon: <User aria-hidden /> },
+                ]);
                 setTarget(value);
               }}
               createLabel={(query) => `Create NPC “${query}”`}

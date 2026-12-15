@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Tone } from '../core/tone';
+
 import { expectNoAxeViolations } from '../../test/axe';
+import { Tone } from '../core/tone';
 import { Tag } from './tag';
 
 describe('Tag', () => {

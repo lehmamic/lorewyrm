@@ -1,6 +1,7 @@
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
-import { Fragment, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { Select as RadixSelect } from 'radix-ui';
+import { type ComponentProps, Fragment, type ReactNode, type Ref } from 'react';
+
 import { ControlSize } from '../core/control-size';
 import { useFieldControl } from './field-context';
 import {
@@ -24,7 +25,13 @@ export type SelectTriggerProps = ComponentProps<typeof RadixSelect.Trigger> & {
   invalid?: boolean;
 };
 
-export function SelectTrigger({ size = ControlSize.Medium, placeholder, invalid, children, ...props }: SelectTriggerProps) {
+export function SelectTrigger({
+  size = ControlSize.Medium,
+  placeholder,
+  invalid,
+  children,
+  ...props
+}: SelectTriggerProps) {
   const control = useFieldControl({
     id: props.id,
     'aria-describedby': props['aria-describedby'],
@@ -42,7 +49,12 @@ export function SelectTrigger({ size = ControlSize.Medium, placeholder, invalid,
   );
 }
 
-export function SelectContent({ children, position = 'popper', sideOffset = 4, ...props }: ComponentProps<typeof RadixSelect.Content>) {
+export function SelectContent({
+  children,
+  position = 'popper',
+  sideOffset = 4,
+  ...props
+}: ComponentProps<typeof RadixSelect.Content>) {
   return (
     <RadixSelect.Portal>
       <SelectContentRoot position={position} sideOffset={sideOffset} collisionPadding={8} {...props}>

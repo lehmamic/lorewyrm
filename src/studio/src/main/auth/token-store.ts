@@ -1,7 +1,9 @@
-import { app, safeStorage } from 'electron';
 import { existsSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+
+import { app, safeStorage } from 'electron';
+
 import type { TokenSet } from './token-set';
 
 const tokenFile = () => join(app.getPath('userData'), 'session.bin');

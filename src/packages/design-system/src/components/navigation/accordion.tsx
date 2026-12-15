@@ -1,6 +1,7 @@
-import type { ComponentProps } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Accordion as RadixAccordion } from 'radix-ui';
+import type { ComponentProps } from 'react';
+
 import {
   AccordionContentInner,
   AccordionHeader,

@@ -1,8 +1,9 @@
 import { Check, Minus } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
 import { Checkbox as RadixCheckbox } from 'radix-ui';
-import { ChoiceDescription, ChoiceRow, ChoiceText } from './choice.styled';
+import type { ComponentProps, ReactNode } from 'react';
+
 import { CheckboxIndicator, CheckboxRoot } from './checkbox.styled';
+import { ChoiceDescription, ChoiceRow, ChoiceText } from './choice.styled';
 import { useFieldControl } from './field-context';
 
 export type CheckboxProps = ComponentProps<typeof RadixCheckbox.Root> & {

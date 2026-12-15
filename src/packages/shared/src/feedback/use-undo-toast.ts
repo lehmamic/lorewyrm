@@ -1,5 +1,6 @@
-import { useCallback } from 'react';
 import { useLingui } from '@lingui/react/macro';
+import { useCallback } from 'react';
+
 import { showUndoToast, type UndoToastOptions } from './show-undo-toast';
 
 export function useUndoToast() {

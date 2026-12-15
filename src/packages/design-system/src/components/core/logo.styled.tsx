@@ -1,4 +1,5 @@
 import { css, styled } from 'next-yak';
+
 import { LogoSize } from './logo-size';
 
 const height = (size: LogoSize) => {

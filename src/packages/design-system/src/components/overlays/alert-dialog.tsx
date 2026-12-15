@@ -1,5 +1,6 @@
-import type { ComponentProps, ReactNode } from 'react';
 import { AlertDialog as RadixAlertDialog } from 'radix-ui';
+import type { ComponentProps, ReactNode } from 'react';
+
 import { Button, type ButtonProps } from '../core/button';
 import { ButtonVariant } from '../core/button-variant';
 import {

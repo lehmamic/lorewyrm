@@ -1,4 +1,5 @@
 import { css, keyframes, styled } from 'next-yak';
+
 import { toneColor } from '../../styles/tone';
 import { Tone } from './tone';
 

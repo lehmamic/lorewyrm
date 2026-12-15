@@ -1,4 +1,5 @@
 import { ArrowRight, Bookmark, Plus, Settings, Sparkles, Sword, Trash2 } from 'lucide-react';
+
 import { Avatar, AvatarGroup } from '../../src/components/core/avatar';
 import { AvatarSize } from '../../src/components/core/avatar-size';
 import { Badge } from '../../src/components/core/badge';

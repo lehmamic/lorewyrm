@@ -1,5 +1,6 @@
 import { css, styled } from 'next-yak';
 import { Slot } from 'radix-ui';
+
 import { focusRing } from '../../styles/focus';
 
 export const StyledNavList = styled.nav`

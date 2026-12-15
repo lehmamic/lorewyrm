@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import { ControlSize } from '../core/control-size';
 import { IconButton } from '../core/icon-button';
 import {
@@ -19,6 +20,7 @@ import {
   endOfWeek,
   formatIsoDate,
   formatMonthYear,
+  type IsoDate,
   isSameMonth,
   isValidIsoDate,
   isWeekend,
@@ -28,7 +30,6 @@ import {
   startOfWeek,
   todayIsoDate,
   weekdayNames,
-  type IsoDate,
   type WeekStartsOn,
 } from './date-utils';
 

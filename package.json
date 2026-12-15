@@ -13,15 +13,20 @@
     "showcase": "npm run showcase --workspace=@dm-tool/design-system",
     "build:brand": "npm run build:brand --workspace=@dm-tool/design-system",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p smoke",
+    "typecheck": "node node_modules/typescript-7/bin/tsc -p . && npm run typecheck --workspaces --if-present && node node_modules/typescript-7/bin/tsc -p smoke",
     "test": "npm run test --workspaces --if-present",
     "smoke": "playwright test -c smoke/playwright.config.ts",
     "relay": "relay-compiler",
     "lingui:extract": "lingui extract --clean",
-    "schema:export": "DMTOOL_UPDATE_SCHEMA=1 dotnet run --project src/DmTool.Server.Tests -- -class DmTool.Server.Tests.GraphQL.GraphQLSchemaTests"
+    "schema:export": "DMTOOL_UPDATE_SCHEMA=1 dotnet run --project src/DmTool.Server.Tests -- -class DmTool.Server.Tests.GraphQL.GraphQLSchemaTests",
+    "lint": "npm run relay && eslint .",
+    "lint:fix": "npm run relay && eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@babel/core": "^7.29.17",
+    "@eslint/js": "^10.0.1",
     "@lingui/babel-plugin-lingui-macro": "^6.12.0",
     "@lingui/cli": "^6.12.0",
     "@lingui/conf": "^6.12.0",
@@ -32,7 +37,15 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "babel-plugin-relay": "^21.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "relay-compiler": "^21.0.1",
-    "typescript": "^7.0.2"
+    "typescript": "~6.0.3",
+    "typescript-7": "npm:typescript@^7.0.2",
+    "typescript-eslint": "^8.75.0"
   }
 }

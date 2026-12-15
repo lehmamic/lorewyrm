@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { setupI18n, type Messages } from '@lingui/core';
+import { type Messages, setupI18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+
+import { type LoadMessages, loadSharedMessages } from './load-messages';
 import { initialLocale, Locale, storeLocale } from './locale';
-import { loadSharedMessages, type LoadMessages } from './load-messages';
 
 type LocaleContextValue = {
   locale: Locale;
@@ -57,7 +58,9 @@ export function LocaleProvider({ children, initial, loadMessages }: LocaleProvid
     Promise.all([
       loadWithFallback(loadSharedMessages, locale),
       loadMessages ? loadWithFallback(loadMessages, locale) : {},
-    ]).then(([shared, app]) => activate({ ...shared, ...app }));
+    ])
+      .then(([shared, app]) => activate({ ...shared, ...app }))
+      .catch((error: unknown) => console.error('Failed to load messages', error));
 
     return () => {
       cancelled = true;

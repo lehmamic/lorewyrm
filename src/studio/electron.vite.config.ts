@@ -1,4 +1,5 @@
 import { defineConfig } from 'electron-vite';
+
 import { appPlugins } from '../../tooling/vite-plugins';
 
 export default defineConfig({

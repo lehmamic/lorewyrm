@@ -1,9 +1,10 @@
 import { CalendarDays, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useRef, useState } from 'react';
+
 import { useFieldControl, useFieldLabelId } from '../forms/field-context';
 import { Calendar } from './calendar';
-import { formatIsoDate, isValidIsoDate, type IsoDate, type WeekStartsOn } from './date-utils';
+import { formatIsoDate, type IsoDate, isValidIsoDate, type WeekStartsOn } from './date-utils';
 import { PickerClear, PickerContent, PickerTrigger, PickerValue, PickerWrapper } from './picker.styled';
 
 export type DatePickerProps = {

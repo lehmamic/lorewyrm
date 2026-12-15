@@ -1,7 +1,8 @@
-import type { ComponentProps, ReactNode } from 'react';
 import { Command as CommandPrimitive } from 'cmdk';
 import { Search } from 'lucide-react';
 import { Dialog as RadixDialog, VisuallyHidden } from 'radix-ui';
+import type { ComponentProps, ReactNode } from 'react';
+
 import {
   CommandDialogPanel,
   CommandEmptyState,

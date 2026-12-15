@@ -1,4 +1,5 @@
 import { css, styled } from 'next-yak';
+
 import { toneColor, toneSoft } from '../../styles/tone';
 import { IconTileSize } from './icon-tile-size';
 import { Tone } from './tone';

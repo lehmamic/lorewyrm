@@ -1,9 +1,11 @@
-import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { collectErrors, expectAppShell, expectSignInPage, type ErrorCollector } from './collect-errors';
+
+import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
+
+import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { studioMainPath, studioRoot } from './paths';
 import { signedInRoutes, smokeUser } from './smoke-routes';
 

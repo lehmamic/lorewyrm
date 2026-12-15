@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+
 import { StatHint, StatLabel, StatRoot, StatValue } from './stat.styled';
 
 export type StatProps = {

@@ -15,7 +15,11 @@ export function FeedbackSection() {
       <Example>
         <ExampleTitle>Alert</ExampleTitle>
         <Stack>
-          <Alert tone={Tone.Info} title="Prep tip" description="Link NPCs to scenes so they show up in the session view." />
+          <Alert
+            tone={Tone.Info}
+            title="Prep tip"
+            description="Link NPCs to scenes so they show up in the session view."
+          />
           <Alert tone={Tone.Success} title="Session saved" description="All changes are stored." />
           <Alert
             tone={Tone.Warning}

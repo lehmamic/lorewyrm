@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { IconTileSize } from './icon-tile-size';
+
 import { StyledIconTile } from './icon-tile.styled';
+import { IconTileSize } from './icon-tile-size';
 import { Tone } from './tone';
 
 export type IconTileProps = {

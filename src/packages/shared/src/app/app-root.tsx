@@ -1,11 +1,13 @@
-import { useState } from 'react';
-import { Spinner, ThemeProvider, Toaster } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
-import { RouterProvider, type DataRouter, type RouteObject } from 'react-router';
+import { type DataRouter, type RouteObject, RouterProvider } from 'react-router';
+
+import { Spinner, ThemeProvider, Toaster } from '@dm-tool/design-system';
+
 import type { AccountUser } from '../account/account-user';
-import { LocaleProvider } from '../i18n/locale-provider';
 import type { LoadMessages } from '../i18n/load-messages';
+import { LocaleProvider } from '../i18n/locale-provider';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';

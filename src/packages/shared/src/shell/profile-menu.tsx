@@ -1,3 +1,7 @@
+import { useLingui } from '@lingui/react/macro';
+import { LogOut, Settings } from 'lucide-react';
+import { useNavigate } from 'react-router';
+
 import {
   Avatar,
   DropdownMenu,
@@ -12,9 +16,7 @@ import {
   Theme,
   useTheme,
 } from '@dm-tool/design-system';
-import { useLingui } from '@lingui/react/macro';
-import { LogOut, Settings } from 'lucide-react';
-import { useNavigate } from 'react-router';
+
 import { AppPath } from '../routing/app-path';
 import { useSession } from '../session/session-context';
 import { ProfileEmail, ProfileIdentity, ProfileName } from './profile-menu.styled';

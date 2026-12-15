@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+
 import { TimeColumnGroup, TimeColumnLabel, TimeColumnList, TimeOption } from './time-column.styled';
 
 export type TimeColumnOption = {
@@ -27,9 +28,7 @@ export function TimeColumn({ label, options, selected, onSelect }: TimeColumnPro
   }, [selectedIndex]);
 
   useEffect(() => {
-    listRef.current
-      ?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)
-      ?.scrollIntoView({ block: 'nearest' });
+    listRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [activeIndex]);
 
   const choose = (index: number) => {

@@ -9,7 +9,9 @@ export const fetchGraphQL: FetchGraphQL = async (request) => {
   });
 
   if (response.status === 401) {
-    window.location.assign(`/bff/login?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+    window.location.assign(
+      `/bff/login?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+    );
     throw new Error('The session has expired.');
   }
 

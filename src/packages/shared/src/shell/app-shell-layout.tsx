@@ -1,6 +1,16 @@
-import { AppShell, AppShellActions, AppShellBrand, AppShellHeader, AppShellMain, Logo, LogoSize } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
 import { Link, Outlet, useMatches } from 'react-router';
+
+import {
+  AppShell,
+  AppShellActions,
+  AppShellBrand,
+  AppShellHeader,
+  AppShellMain,
+  Logo,
+  LogoSize,
+} from '@dm-tool/design-system';
+
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
 import { AreaNavigation } from './area-navigation';

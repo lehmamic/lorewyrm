@@ -1,7 +1,8 @@
 import { css, styled } from 'next-yak';
 import { ToggleGroup } from 'radix-ui';
-import { ControlSize } from '../core/control-size';
+
 import { focusRing } from '../../styles/focus';
+import { ControlSize } from '../core/control-size';
 
 export const SegmentedRoot = styled(ToggleGroup.Root)<{ $fullWidth?: boolean }>`
   display: inline-flex;

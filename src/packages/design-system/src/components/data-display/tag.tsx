@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+
 import { Tone } from '../core/tone';
 import { TagLabel, TagRemove, TagRoot } from './tag.styled';
 

@@ -1,7 +1,8 @@
 import { css, styled } from 'next-yak';
 import { Switch } from 'radix-ui';
-import { ControlSize } from '../core/control-size';
+
 import { focusRing } from '../../styles/focus';
+import { ControlSize } from '../core/control-size';
 
 export const SwitchRoot = styled(Switch.Root)<{ $size: ControlSize }>`
   --switch-height: var(--control-height-xs);
@@ -17,7 +18,9 @@ export const SwitchRoot = styled(Switch.Root)<{ $size: ControlSize }>`
   border-radius: var(--radius-full);
   background: var(--border-strong);
   cursor: pointer;
-  transition: var(--transition-colors), filter var(--duration-fast) var(--ease-out);
+  transition:
+    var(--transition-colors),
+    filter var(--duration-fast) var(--ease-out);
   ${focusRing};
 
   ${({ $size }) =>

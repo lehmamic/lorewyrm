@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+
 import { assertBuildOutputs } from './assert-build-outputs';
 import { webPort } from './paths';
 

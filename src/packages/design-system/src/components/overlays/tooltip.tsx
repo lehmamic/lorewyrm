@@ -1,5 +1,6 @@
-import { createContext, useContext, type ReactNode } from 'react';
 import { Tooltip as RadixTooltip } from 'radix-ui';
+import { createContext, type ReactNode, useContext } from 'react';
+
 import { TooltipContent, TooltipShortcut } from './tooltip.styled';
 
 type TooltipProps = {

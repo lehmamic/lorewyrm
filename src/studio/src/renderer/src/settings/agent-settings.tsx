@@ -1,6 +1,7 @@
-import { EmptyState, SettingsSection } from '@dm-tool/design-system';
 import { useLingui } from '@lingui/react/macro';
 import { Bot } from 'lucide-react';
+
+import { EmptyState, SettingsSection } from '@dm-tool/design-system';
 
 export function AgentSettings() {
   const { t } = useLingui();

@@ -9,7 +9,7 @@
     "./testing": "./src/test/axe.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p . && tsc -p scripts",
+    "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p . && node ../../../node_modules/typescript-7/bin/tsc -p scripts",
     "test": "vitest run",
     "test:watch": "vitest",
     "showcase": "vite --config showcase/vite.config.ts",

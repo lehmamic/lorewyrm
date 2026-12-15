@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
+import type { ReactNode } from 'react';
+
 import { StepState } from './step-state';
 import { StepBox, StepButton, StepLabel, StepNumber, StepperItem, StepperList } from './stepper.styled';
 

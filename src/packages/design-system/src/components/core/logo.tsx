@@ -1,7 +1,7 @@
+import { StyledLogo, StyledLogoTile, WordmarkSuffix } from './logo.styled';
 import { logoMarkPath, logoMarkSmallPath, wordmarkLorePath, wordmarkWidth, wordmarkWyrmPath } from './logo-paths';
 import { LogoSize } from './logo-size';
 import { LogoVariant } from './logo-variant';
-import { StyledLogo, StyledLogoTile, WordmarkSuffix } from './logo.styled';
 
 export type LogoProps = {
   label?: string;

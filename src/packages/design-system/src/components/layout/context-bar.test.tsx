@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { ContextBar, ContextBarActions, ContextBarContent, ContextBarLabel } from './context-bar';
 

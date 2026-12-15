@@ -7,7 +7,7 @@
     "dev": "relay-compiler --project shared --project web && vite",
     "build": "relay-compiler --project shared --project web && vite build",
     "preview": "vite preview",
-    "typecheck": "relay-compiler --project shared --project web && tsc -p ."
+    "typecheck": "relay-compiler --project shared --project web && node ../../node_modules/typescript-7/bin/tsc -p ."
   },
   "dependencies": {
     "@dm-tool/design-system": "*",

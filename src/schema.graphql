@@ -4,6 +4,13 @@ schema {
 
 type Query {
   apiVersion: String!
+  viewer: User! @cost(weight: "10")
+}
+
+type User {
+  id: ID!
+  displayName: String
+  email: String
 }
 
 "The `DateTime` scalar type represents a date and time with time zone offset information."
@@ -27,3 +34,15 @@ scalar LocalDateTime
 "The `LocalTime` scalar type represents a time of day without date or time zone information."
 scalar LocalTime
   @specifiedBy(url: "https://scalars.graphql.org/chillicream/local-time.html")
+
+"The purpose of the `cost` directive is to define a `weight` for GraphQL types, fields, and arguments. Static analysis can use these weights when calculating the overall cost of a query or response."
+directive @cost(
+  "The `weight` argument defines what value to add to the overall cost for every appearance, or possible appearance, of a type, field, argument, etc."
+  weight: String!
+) on
+  | SCALAR
+  | OBJECT
+  | FIELD_DEFINITION
+  | ARGUMENT_DEFINITION
+  | ENUM
+  | INPUT_FIELD_DEFINITION

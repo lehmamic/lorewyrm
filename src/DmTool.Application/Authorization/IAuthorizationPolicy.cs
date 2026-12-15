@@ -1,0 +1,17 @@
+using DmTool.Domain.Authorization;
+
+namespace DmTool.Application.Authorization;
+
+public interface IAuthorizationPolicy
+{
+    bool Can(CampaignMembers members, CampaignPermission permission);
+
+    bool Can(WorldMembers members, WorldPermission permission);
+
+    void EnsureCan(CampaignMembers members, CampaignPermission permission);
+
+    void EnsureCan(WorldMembers members, WorldPermission permission);
+
+    T? Reveal<T>(GameMasterSecret<T> secret, CampaignMembers members)
+        where T : class;
+}

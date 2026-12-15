@@ -5,6 +5,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="DmTool.Application.Tests"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="Mediator.Abstractions"/>
         <PackageReference Include="Mediator.SourceGenerator">
             <PrivateAssets>all</PrivateAssets>

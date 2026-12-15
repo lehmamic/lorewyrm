@@ -1,3 +1,4 @@
+using DmTool.Application.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using NodaTime;
 
@@ -8,6 +9,8 @@ public static class ApplicationServiceCollectionExtensions
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddSingleton<IClock>(SystemClock.Instance);
+
+        services.AddScoped<IAuthorizationPolicy, AuthorizationPolicy>();
 
         services.AddMediator(options =>
         {

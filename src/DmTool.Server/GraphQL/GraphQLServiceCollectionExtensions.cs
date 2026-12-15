@@ -1,3 +1,5 @@
+using DmTool.Server.GraphQL.Errors;
+using DmTool.Server.GraphQL.Users;
 using HotChocolate.Execution.Configuration;
 using NodaTime;
 using NodaTimeTypes = HotChocolate.Types.NodaTime;
@@ -11,6 +13,8 @@ public static class GraphQLServiceCollectionExtensions
         builder.Services
             .AddGraphQLServer()
             .AddQueryType<Query>()
+            .AddTypeExtension<UserQueries>()
+            .AddErrorFilter<AuthorizationErrorFilter>()
             .AddNodaTimeScalars();
 
         return builder;

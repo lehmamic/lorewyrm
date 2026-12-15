@@ -1,3 +1,5 @@
+using DmTool.Domain.Users;
+
 namespace DmTool.Application.Abstractions.Identity;
 
 public interface ICurrentUser
@@ -5,6 +7,8 @@ public interface ICurrentUser
     bool IsAuthenticated { get; }
 
     string Subject { get; }
+
+    UserId Id { get; }
 
     string? Email { get; }
 

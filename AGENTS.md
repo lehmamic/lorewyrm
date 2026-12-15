@@ -132,6 +132,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **MUST** use NodaTime for dates and times and take the current time from the injected `IClock`.
 - **NEVER** use raw BSON filter strings, only the LINQ API of the MongoDB driver.
 - **MUST** take the current user only from `ICurrentUser`. Never accept an owner id from the request.
+- **MUST** check permissions through `IAuthorizationPolicy` in every handler, or mark a handler that only touches the
+  caller's own data with `[AllowWithoutResourceAuthorization("<reason>")]`. Secret fields are `GameMasterSecret<T>`
+  and reach a response only through `IAuthorizationPolicy.Reveal`. See
+  `docs/14-decision-log/adr-003-authorization-in-the-application-layer.md`.
 - **MUST** place every type in its own file.
 - **MUST** run `dotnet test src/DmTool.ArchitectureTests` after backend changes. Capture new conventions as a
   test there, not only here.

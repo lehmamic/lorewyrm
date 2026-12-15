@@ -27,6 +27,7 @@ permissions:
 jobs:
   keycloak:
     name: Keycloak realms
+    if: vars.TERRAFORM_ENABLED != 'false'
     runs-on: ubuntu-latest
     defaults:
       run:

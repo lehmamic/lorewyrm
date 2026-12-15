@@ -1,3 +1,7 @@
+using HotChocolate.Execution.Configuration;
+using NodaTime;
+using NodaTimeTypes = HotChocolate.Types.NodaTime;
+
 namespace DmTool.Server.GraphQL;
 
 public static class GraphQLServiceCollectionExtensions
@@ -6,8 +10,20 @@ public static class GraphQLServiceCollectionExtensions
     {
         builder.Services
             .AddGraphQLServer()
-            .AddQueryType<Query>();
+            .AddQueryType<Query>()
+            .AddNodaTimeScalars();
 
         return builder;
     }
+
+    internal static IRequestExecutorBuilder AddNodaTimeScalars(this IRequestExecutorBuilder builder) =>
+        builder
+            .AddType<NodaTimeTypes.DateTimeType>()
+            .BindRuntimeType<Instant, NodaTimeTypes.DateTimeType>()
+            .AddTypeConverter<Instant, OffsetDateTime>(instant => instant.WithOffset(Offset.Zero))
+            .AddTypeConverter<OffsetDateTime, Instant>(value => value.ToInstant())
+            .AddType<NodaTimeTypes.LocalDateType>()
+            .AddType<NodaTimeTypes.LocalTimeType>()
+            .AddType<NodaTimeTypes.LocalDateTimeType>()
+            .AddType<NodaTimeTypes.DurationType>();
 }

@@ -1,14 +1,16 @@
+import { LocalDate, LocalDateTime } from '@js-joda/core';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
+import { fakeNow } from '../../test/clock';
 import { Field } from '../forms/field';
 import { DatePicker, type DatePickerProps } from './date-picker';
 
 function ControlledDatePicker(props: Partial<DatePickerProps>) {
-  const [value, setValue] = useState(props.value ?? '');
+  const [value, setValue] = useState(props.value ?? null);
 
   return (
     <DatePicker
@@ -28,8 +30,7 @@ function ControlledDatePicker(props: Partial<DatePickerProps>) {
 
 describe('DatePicker', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2027, 0, 13, 10));
+    fakeNow(LocalDateTime.of(2027, 1, 13, 10, 0));
   });
 
   afterEach(() => {
@@ -53,50 +54,56 @@ describe('DatePicker', () => {
 
     await userEvent.keyboard('{ArrowRight}{ArrowRight}{Enter}');
 
-    expect(onChange).toHaveBeenCalledWith('2027-01-15');
+    expect(onChange).toHaveBeenCalledWith(LocalDate.parse('2027-01-15'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Session Date: Fri, Jan 15, 2027' })).toHaveFocus();
   });
 
   it('formats the value in the given locale', () => {
-    render(<ControlledDatePicker value="2027-01-16" locale="de-CH" />);
+    render(<ControlledDatePicker value={LocalDate.parse('2027-01-16')} locale="de-CH" />);
 
-    expect(screen.getByRole('button', { name: /16\. Jan\. 2027/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sa., 16. Jan. 2027' })).toBeInTheDocument();
+  });
+
+  it('formats the value with a custom format', () => {
+    render(<ControlledDatePicker value={LocalDate.parse('2027-01-16')} format={(value) => value.toString()} />);
+
+    expect(screen.getByRole('button', { name: '2027-01-16' })).toBeInTheDocument();
   });
 
   it('clears the value with the clear button', async () => {
     const onChange = vi.fn();
-    render(<ControlledDatePicker value="2027-01-16" clearLabel="Clear Date" onChange={onChange} />);
+    render(<ControlledDatePicker value={LocalDate.parse('2027-01-16')} clearLabel="Clear Date" onChange={onChange} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Clear Date' }));
 
-    expect(onChange).toHaveBeenCalledWith('');
+    expect(onChange).toHaveBeenCalledWith(null);
     expect(screen.queryByRole('button', { name: 'Clear Date' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pick a Date…' })).toHaveFocus();
   });
 
   it('renders no clear button without a label', () => {
-    render(<ControlledDatePicker value="2027-01-16" />);
+    render(<ControlledDatePicker value={LocalDate.parse('2027-01-16')} />);
 
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 
   it('submits the value through a hidden input', () => {
-    const { container } = render(<ControlledDatePicker value="2027-01-16" name="sessionDate" />);
+    const { container } = render(<ControlledDatePicker value={LocalDate.parse('2027-01-16')} name="sessionDate" />);
 
     expect(container.querySelector('input[name="sessionDate"]')).toHaveValue('2027-01-16');
   });
 
   it('has no axe violations', async () => {
     const { container } = render(
-      <ControlledDatePicker value="2027-01-16" clearLabel="Clear Date" aria-label="Session Date" />,
+      <ControlledDatePicker value={LocalDate.parse('2027-01-16')} clearLabel="Clear Date" aria-label="Session Date" />,
     );
 
     await expectNoAxeViolations(container);
   });
 
   it('has no axe violations when open', async () => {
-    render(<ControlledDatePicker value="2027-01-16" aria-label="Session Date" />);
+    render(<ControlledDatePicker value={LocalDate.parse('2027-01-16')} aria-label="Session Date" />);
 
     await userEvent.click(screen.getByRole('button', { name: /Session Date/ }));
 

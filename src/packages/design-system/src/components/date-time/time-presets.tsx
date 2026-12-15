@@ -1,10 +1,12 @@
-import { formatIsoTime, type IsoTime } from './date-utils';
+import type { LocalTime } from '@js-joda/core';
+
+import { formatLocalTime } from './date-format';
 import { PresetChip, PresetList } from './picker.styled';
 
 type TimePresetsProps = {
-  presets: IsoTime[];
-  value: IsoTime | '';
-  onSelect: (value: IsoTime) => void;
+  presets: LocalTime[];
+  value: LocalTime | null;
+  onSelect: (value: LocalTime) => void;
   locale?: string;
   label?: string;
 };
@@ -13,8 +15,13 @@ export function TimePresets({ presets, value, onSelect, locale, label }: TimePre
   return (
     <PresetList role="group" aria-label={label}>
       {presets.map((preset) => (
-        <PresetChip key={preset} type="button" aria-pressed={preset === value} onClick={() => onSelect(preset)}>
-          {formatIsoTime(preset, locale)}
+        <PresetChip
+          key={preset.toString()}
+          type="button"
+          aria-pressed={Boolean(value?.equals(preset))}
+          onClick={() => onSelect(preset)}
+        >
+          {formatLocalTime(preset, locale)}
         </PresetChip>
       ))}
     </PresetList>

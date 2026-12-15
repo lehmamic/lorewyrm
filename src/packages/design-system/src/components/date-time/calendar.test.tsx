@@ -1,9 +1,11 @@
+import { LocalDate, LocalDateTime } from '@js-joda/core';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
+import { fakeNow } from '../../test/clock';
 import { Calendar, type CalendarProps } from './calendar';
 
 function ControlledCalendar(props: Partial<CalendarProps>) {
@@ -26,8 +28,7 @@ function ControlledCalendar(props: Partial<CalendarProps>) {
 
 describe('Calendar', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2027, 0, 13, 10));
+    fakeNow(LocalDateTime.of(2027, 1, 13, 10, 0));
   });
 
   afterEach(() => {
@@ -35,7 +36,7 @@ describe('Calendar', () => {
   });
 
   it('renders a labelled grid for the month of the value', () => {
-    render(<ControlledCalendar value="2027-01-16" />);
+    render(<ControlledCalendar value={LocalDate.parse('2027-01-16')} />);
 
     expect(screen.getByRole('grid', { name: 'January 2027' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Saturday, January 16, 2027' })).toHaveAttribute('tabindex', '0');
@@ -48,7 +49,7 @@ describe('Calendar', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Wednesday, January 20, 2027' }));
 
-    expect(onChange).toHaveBeenCalledWith('2027-01-20');
+    expect(onChange).toHaveBeenCalledWith(LocalDate.parse('2027-01-20'));
     expect(screen.getByRole('button', { name: 'Wednesday, January 20, 2027' }).closest('td')).toHaveAttribute(
       'aria-selected',
       'true',
@@ -57,7 +58,7 @@ describe('Calendar', () => {
 
   it('moves focus with the keyboard and selects with Enter', async () => {
     const onChange = vi.fn();
-    render(<ControlledCalendar value="2027-01-16" onChange={onChange} autoFocus />);
+    render(<ControlledCalendar value={LocalDate.parse('2027-01-16')} onChange={onChange} autoFocus />);
 
     expect(screen.getByRole('button', { name: 'Saturday, January 16, 2027' })).toHaveFocus();
 
@@ -81,11 +82,11 @@ describe('Calendar', () => {
     expect(screen.getByRole('grid', { name: 'February 2026' })).toBeInTheDocument();
 
     await userEvent.keyboard('{Enter}');
-    expect(onChange).toHaveBeenLastCalledWith('2026-02-24');
+    expect(onChange).toHaveBeenLastCalledWith(LocalDate.parse('2026-02-24'));
   });
 
   it('crosses into the next month with the arrow keys', async () => {
-    render(<ControlledCalendar value="2027-01-31" autoFocus />);
+    render(<ControlledCalendar value={LocalDate.parse('2027-01-31')} autoFocus />);
 
     await userEvent.keyboard('{ArrowRight}');
 
@@ -94,7 +95,7 @@ describe('Calendar', () => {
   });
 
   it('navigates months with the header buttons', async () => {
-    render(<ControlledCalendar value="2027-01-16" />);
+    render(<ControlledCalendar value={LocalDate.parse('2027-01-16')} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Next Month' }));
     expect(screen.getByRole('grid', { name: 'February 2027' })).toBeInTheDocument();
@@ -108,10 +109,10 @@ describe('Calendar', () => {
     const onChange = vi.fn();
     render(
       <ControlledCalendar
-        value="2027-01-15"
-        min="2027-01-10"
-        max="2027-01-20"
-        isDateDisabled={(date) => date === '2027-01-18'}
+        value={LocalDate.parse('2027-01-15')}
+        min={LocalDate.parse('2027-01-10')}
+        max={LocalDate.parse('2027-01-20')}
+        isDateDisabled={(date) => date.equals(LocalDate.of(2027, 1, 18))}
         onChange={onChange}
         autoFocus
       />,
@@ -131,9 +132,42 @@ describe('Calendar', () => {
   });
 
   it('starts the week on the configured weekday', () => {
-    render(<ControlledCalendar value="2027-01-16" weekStartsOn={0} />);
+    render(<ControlledCalendar value={LocalDate.parse('2027-01-16')} weekStartsOn={0} />);
 
     expect(screen.getAllByRole('columnheader')[0]).toHaveAccessibleName('Sunday');
+  });
+
+  it('keeps a new but equal value selected', () => {
+    const { rerender } = render(
+      <Calendar
+        value={LocalDate.parse('2027-01-16')}
+        previousMonthLabel="Previous Month"
+        nextMonthLabel="Next Month"
+        locale="en-US"
+      />,
+    );
+
+    rerender(
+      <Calendar
+        value={LocalDate.of(2027, 1, 16)}
+        previousMonthLabel="Previous Month"
+        nextMonthLabel="Next Month"
+        locale="en-US"
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Saturday, January 16, 2027' }).closest('td')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('labels the days in German', () => {
+    render(<ControlledCalendar value={LocalDate.parse('2027-01-16')} locale="de-CH" />);
+
+    expect(screen.getByRole('grid', { name: 'Januar 2027' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Samstag, 16. Januar 2027' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Montag' })).toHaveTextContent('Mo');
   });
 
   it('marks today', () => {
@@ -143,7 +177,7 @@ describe('Calendar', () => {
   });
 
   it('has no axe violations', async () => {
-    const { container } = render(<ControlledCalendar value="2027-01-16" />);
+    const { container } = render(<ControlledCalendar value={LocalDate.parse('2027-01-16')} />);
 
     await expectNoAxeViolations(container);
   });

@@ -1,23 +1,30 @@
+import { type LocalDate, type LocalDateTime, LocalTime } from '@js-joda/core';
 import { useState } from 'react';
 
 import { Calendar } from '../../src/components/date-time/calendar';
 import { DatePicker } from '../../src/components/date-time/date-picker';
 import { DateTimePicker } from '../../src/components/date-time/date-time-picker';
-import { addDays, todayIsoDate } from '../../src/components/date-time/date-utils';
+import { today as currentDate } from '../../src/components/date-time/date-utils';
 import { TimePicker } from '../../src/components/date-time/time-picker';
 import { Example, ExampleTitle, Grid, Row, Section, SectionTitle } from '../showcase.styled';
 
-const presets = ['14:00', '18:00', '19:00', '19:30', '20:00'];
+const presets = [
+  LocalTime.of(14, 0),
+  LocalTime.of(18, 0),
+  LocalTime.of(19, 0),
+  LocalTime.of(19, 30),
+  LocalTime.of(20, 0),
+];
 
 export function DateTimeSection() {
-  const [calendarValue, setCalendarValue] = useState(todayIsoDate());
-  const [dateEn, setDateEn] = useState('');
-  const [dateDe, setDateDe] = useState(addDays(todayIsoDate(), 3));
-  const [timeEn, setTimeEn] = useState('19:30');
-  const [timeDe, setTimeDe] = useState('');
-  const [sessionEn, setSessionEn] = useState('');
-  const [sessionDe, setSessionDe] = useState(`${addDays(todayIsoDate(), 7)}T19:00`);
-  const today = todayIsoDate();
+  const today = currentDate();
+  const [calendarValue, setCalendarValue] = useState<LocalDate>(today);
+  const [dateEn, setDateEn] = useState<LocalDate | null>(null);
+  const [dateDe, setDateDe] = useState<LocalDate | null>(today.plusDays(3));
+  const [timeEn, setTimeEn] = useState<LocalTime | null>(LocalTime.of(19, 30));
+  const [timeDe, setTimeDe] = useState<LocalTime | null>(null);
+  const [sessionEn, setSessionEn] = useState<LocalDateTime | null>(null);
+  const [sessionDe, setSessionDe] = useState<LocalDateTime | null>(today.plusDays(7).atTime(19, 0));
 
   return (
     <Section id="date-time">
@@ -43,9 +50,9 @@ export function DateTimeSection() {
             previousMonthLabel="Voriger Monat"
             nextMonthLabel="Nächster Monat"
             locale="de-CH"
-            min={addDays(today, -10)}
-            max={addDays(today, 30)}
-            isDateDisabled={(date) => date === addDays(today, 2)}
+            min={today.minusDays(10)}
+            max={today.plusDays(30)}
+            isDateDisabled={(date) => date.equals(today.plusDays(2))}
           />
         </Example>
       </Grid>
@@ -75,7 +82,7 @@ export function DateTimeSection() {
             locale="de-CH"
           />
           <DatePicker
-            value=""
+            value={null}
             onChange={() => {}}
             aria-label="Disabled Date"
             placeholder="Disabled…"

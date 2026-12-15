@@ -1,25 +1,27 @@
+import type { LocalDate } from '@js-joda/core';
 import { CalendarDays, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useRef, useState } from 'react';
 
 import { useFieldControl, useFieldLabelId } from '../forms/field-context';
 import { Calendar } from './calendar';
-import { formatIsoDate, type IsoDate, isValidIsoDate, type WeekStartsOn } from './date-utils';
+import { formatLocalDate } from './date-format';
+import type { WeekStartsOn } from './date-utils';
 import { PickerClear, PickerContent, PickerTrigger, PickerValue, PickerWrapper } from './picker.styled';
 
 export type DatePickerProps = {
-  value?: IsoDate | '';
-  onChange: (value: IsoDate | '') => void;
+  value?: LocalDate | null;
+  onChange: (value: LocalDate | null) => void;
   placeholder: string;
   previousMonthLabel: string;
   nextMonthLabel: string;
   clearLabel?: string;
   locale?: string;
   weekStartsOn?: WeekStartsOn;
-  min?: IsoDate;
-  max?: IsoDate;
-  isDateDisabled?: (value: IsoDate) => boolean;
-  formatOptions?: Intl.DateTimeFormatOptions;
+  min?: LocalDate | null;
+  max?: LocalDate | null;
+  isDateDisabled?: (value: LocalDate) => boolean;
+  format?: (value: LocalDate) => string;
   disabled?: boolean;
   id?: string;
   name?: string;
@@ -29,7 +31,7 @@ export type DatePickerProps = {
 };
 
 export function DatePicker({
-  value = '',
+  value = null,
   onChange,
   placeholder,
   previousMonthLabel,
@@ -40,7 +42,7 @@ export function DatePicker({
   min,
   max,
   isDateDisabled,
-  formatOptions,
+  format,
   disabled,
   id,
   name,
@@ -59,8 +61,8 @@ export function DatePicker({
   const valueId = fieldLabelId && !ariaLabel && control.id ? `${control.id}-value` : undefined;
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const hasValue = isValidIsoDate(value);
-  const display = hasValue ? formatIsoDate(value, locale, formatOptions) : placeholder;
+  const hasValue = value !== null;
+  const display = value ? (format ? format(value) : formatLocalDate(value, locale)) : placeholder;
   const canClear = Boolean(clearLabel) && hasValue && !isDisabled;
 
   return (
@@ -89,14 +91,14 @@ export function DatePicker({
             type="button"
             aria-label={clearLabel}
             onClick={() => {
-              onChange('');
+              onChange(null);
               triggerRef.current?.focus();
             }}
           >
             <X aria-hidden />
           </PickerClear>
         )}
-        {name && <input type="hidden" name={name} value={value} />}
+        {name && <input type="hidden" name={name} value={value?.toString() ?? ''} />}
       </PickerWrapper>
       <Popover.Portal>
         <PickerContent
@@ -107,7 +109,7 @@ export function DatePicker({
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
           <Calendar
-            value={hasValue ? value : undefined}
+            value={value}
             onChange={(next) => {
               onChange(next);
               setOpen(false);

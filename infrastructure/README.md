@@ -45,3 +45,23 @@ terraform init && terraform plan
   for the deployment
 - `terraform output -raw local_test_user_password`: user `test` in `lorewyrm-local`
 - `terraform output -raw mongodb_connection_string`: the deploy parameter `dmtool`
+
+## Terraform off in CI
+
+While HCP Terraform is unavailable, set the repository variable `TERRAFORM_ENABLED` to `false`
+(*Settings → Secrets and variables → Actions → Variables*). Then:
+
+- `terraform.yml` skips the job `keycloak` (fmt, init, validate, plan, apply). A skipped job counts as passing, so it
+  blocks no pull request or merge. Changes to `infrastructure/` merged in this time are not applied.
+- `deploy.yml` does not install or call Terraform and reads its two parameters from secrets of the environment
+  `production` instead:
+
+| Secret | Replaces | Where to get the value |
+|---|---|---|
+| `DEPLOY_WEB_CLIENT_SECRET` | `terraform output -json web_client_secrets`, key `prd` | Keycloak admin console, realm `lorewyrm`, client `lorewyrm-web`, tab *Credentials*; or the Kubernetes secret `aspire deploy` created in namespace `lorewyrm` |
+| `DEPLOY_MONGODB_CONNECTION_STRING` | `terraform output -raw mongodb_connection_string` | key `ConnectionStrings__dmtool` of the Kubernetes secret `aspire deploy` created in namespace `lorewyrm`: `kubectl -n lorewyrm get secrets -o json \| jq -r '.items[].data["ConnectionStrings__dmtool"] // empty' \| base64 -d` |
+
+A missing secret fails the deploy with an error that names it.
+
+To turn Terraform back on, delete the variable `TERRAFORM_ENABLED` (any value other than `false` works too), delete
+the two `DEPLOY_*` secrets, run the Terraform workflow by hand and check that `terraform plan` shows no drift.

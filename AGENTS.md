@@ -63,7 +63,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - Deploy: workflow `.github/workflows/deploy.yml` on every push to `main` that touches `src/` (or by hand). It runs
   `aspire deploy` in `src/` (Helm into the k3s cluster, namespace `lorewyrm`, image pull secret `registry-ghcr`
   from `infrastructure-as-code`) with `Parameters__web_client_secret` and `ConnectionStrings__dmtool` from the
-  Terraform outputs. `aspire publish -o <dir>` only generates the chart.
+  Terraform outputs. `aspire publish -o <dir>` only generates the chart. With the repository variable
+  `TERRAFORM_ENABLED=false` the Terraform workflow is skipped and the deploy reads both values from environment
+  secrets instead (see "Terraform off in CI" in `infrastructure/README.md`).
 
 ## Before every commit
 

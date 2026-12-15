@@ -38,6 +38,7 @@ jobs:
           version: v4.2.3
 
       - name: Setup Terraform
+        if: vars.TERRAFORM_ENABLED != 'false'
         uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.15.9
@@ -49,8 +50,9 @@ jobs:
           curl -sSL https://aspire.dev/install.sh | bash
           echo "$HOME/.aspire/bin" >> "$GITHUB_PATH"
 
-      # Deploy parameters come from the Terraform state of this repo: Keycloak client secret and Atlas connection string
+      # Deploy parameters come from the Terraform state, or from environment secrets while TERRAFORM_ENABLED is 'false'
       - name: Read deploy parameters
+        if: vars.TERRAFORM_ENABLED != 'false'
         working-directory: infrastructure
         run: |
           terraform init -input=false > /dev/null
@@ -61,6 +63,29 @@ jobs:
           {
             echo "Parameters__web_client_secret=$web_client_secret"
             echo "ConnectionStrings__dmtool=$connection_string"
+          } >> "$GITHUB_ENV"
+
+      - name: Read deploy parameters from secrets
+        if: vars.TERRAFORM_ENABLED == 'false'
+        env:
+          WEB_CLIENT_SECRET: ${{ secrets.DEPLOY_WEB_CLIENT_SECRET }}
+          MONGODB_CONNECTION_STRING: ${{ secrets.DEPLOY_MONGODB_CONNECTION_STRING }}
+        run: |
+          missing=0
+          if [ -z "$WEB_CLIENT_SECRET" ]; then
+            echo "::error::TERRAFORM_ENABLED is 'false' but the secret DEPLOY_WEB_CLIENT_SECRET is not set"
+            missing=1
+          fi
+          if [ -z "$MONGODB_CONNECTION_STRING" ]; then
+            echo "::error::TERRAFORM_ENABLED is 'false' but the secret DEPLOY_MONGODB_CONNECTION_STRING is not set"
+            missing=1
+          fi
+          [ "$missing" -eq 0 ] || exit 1
+          echo "::add-mask::$WEB_CLIENT_SECRET"
+          echo "::add-mask::$MONGODB_CONNECTION_STRING"
+          {
+            printf 'Parameters__web_client_secret=%s\n' "$WEB_CLIENT_SECRET"
+            printf 'ConnectionStrings__dmtool=%s\n' "$MONGODB_CONNECTION_STRING"
           } >> "$GITHUB_ENV"
 
       - name: Log in to the container registry

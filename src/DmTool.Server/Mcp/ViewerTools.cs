@@ -1,0 +1,16 @@
+using System.ComponentModel;
+using DmTool.Application.Users;
+using DmTool.Application.Users.Queries.GetViewer;
+using Mediator;
+using ModelContextProtocol.Server;
+
+namespace DmTool.Server.Mcp;
+
+[McpServerToolType]
+public sealed class ViewerTools(IMediator mediator)
+{
+    [McpServerTool(Name = "get_viewer", ReadOnly = true)]
+    [Description("Returns the signed-in user: id, display name and email.")]
+    public async Task<UserResponse> GetViewer(CancellationToken cancellationToken) =>
+        await mediator.Send(new GetViewerQuery(), cancellationToken);
+}

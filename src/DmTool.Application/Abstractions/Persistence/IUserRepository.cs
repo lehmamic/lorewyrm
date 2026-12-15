@@ -1,0 +1,14 @@
+using DmTool.Domain.Users;
+
+namespace DmTool.Application.Abstractions.Persistence;
+
+public interface IUserRepository
+{
+    Task<User?> FindBySubjectAsync(string subject, CancellationToken cancellationToken);
+
+    Task<User?> FindByIdAsync(UserId id, CancellationToken cancellationToken);
+
+    Task AddAsync(User user, CancellationToken cancellationToken);
+
+    Task UpdateAsync(User user, CancellationToken cancellationToken);
+}

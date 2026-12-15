@@ -1,0 +1,40 @@
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Conventions;
+using MongoDB.Bson.Serialization.Serializers;
+
+namespace DmTool.Infrastructure.Persistence.Serialization;
+
+internal static class MongoSerialization
+{
+    private static readonly Lock Gate = new();
+    private static bool _registered;
+
+    public static void Register()
+    {
+        lock (Gate)
+        {
+            if (_registered)
+            {
+                return;
+            }
+
+            BsonSerializer.TryRegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
+            BsonSerializer.TryRegisterSerializer(new InstantSerializer());
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<UserId>(UserId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<CampaignId>(CampaignId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<WorldId>(WorldId.From, id => id.Value));
+
+            var persistenceNamespace = typeof(MongoSerialization).Namespace![..^".Serialization".Length];
+            ConventionRegistry.Register(
+                "dmtool",
+                new ConventionPack { new CamelCaseElementNameConvention(), new IgnoreExtraElementsConvention(true) },
+                type => type.Namespace?.StartsWith(persistenceNamespace, StringComparison.Ordinal) == true);
+
+            _registered = true;
+        }
+    }
+}

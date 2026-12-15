@@ -233,7 +233,9 @@ sequenceDiagram
 - **Agent:** talks to `/mcp` through the Studio, using the user's token. It may do exactly what the user may do in the
   campaign.
 - The profile belongs to the application, linked via `sub` (ADR-009). Permissions (role in the campaign, unlocking
-  licensed books) are decided by the domain, and the API exposes them as `viewerCan…`.
+  licensed books) are decided by the domain, and the API exposes them as `viewerCan…`. Every use case checks them
+  through `IAuthorizationPolicy`, and secrets reach only game masters
+  ([ADR-003](14-decision-log/adr-003-authorization-in-the-application-layer.md)).
 
 ## Tests
 

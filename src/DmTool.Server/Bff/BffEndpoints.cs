@@ -26,7 +26,7 @@ public static class BffEndpoints
             .AllowAnonymous();
 
         bff.MapGet("/user", (ICurrentUser user) =>
-                new BffUserResponse(user.Subject, user.DisplayName, user.Email))
+                new BffUserResponse(user.Subject, user.DisplayName, user.Email, user.Id.Value))
             .RequireAuthorization(policy => policy
                 .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
                 .RequireAuthenticatedUser());

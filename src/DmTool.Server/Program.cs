@@ -4,6 +4,7 @@ using DmTool.Server.Authentication;
 using DmTool.Server.Bff;
 using DmTool.Server.DataProtection;
 using DmTool.Server.GraphQL;
+using DmTool.Server.Mcp;
 using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,7 +15,9 @@ builder.AddApiAuthentication();
 
 builder.Services
     .AddMcpServer()
-    .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless);
+    .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+    .WithRequestFilters(filters => filters.AddCallToolFilter(McpAuthorizationErrorFilter.Apply))
+    .WithTools<ViewerTools>();
 
 builder.AddApiGraphQL();
 
@@ -35,6 +38,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseMiddleware<CsrfHeaderMiddleware>();
+app.UseMiddleware<UserProvisioningMiddleware>();
 
 app.MapBff();
 

@@ -4,3 +4,4 @@
 |---|---|---|
 | [ADR-001](adr-001-eslint-and-prettier.md) | ESLint checks, Prettier formats | Accepted |
 | [ADR-002](adr-002-js-joda-for-dates-and-times.md) | js-joda for dates and times in TypeScript | Accepted |
+| [ADR-003](adr-003-authorization-in-the-application-layer.md) | Authorization in the application layer | Accepted |

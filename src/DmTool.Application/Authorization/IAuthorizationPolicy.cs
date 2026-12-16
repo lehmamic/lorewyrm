@@ -8,6 +8,10 @@ public interface IAuthorizationPolicy
 
     bool Can(WorldMembers members, WorldPermission permission);
 
+    CampaignRole? RoleIn(CampaignMembers members);
+
+    WorldRole? RoleIn(WorldMembers members);
+
     void EnsureCan(CampaignMembers members, CampaignPermission permission);
 
     void EnsureCan(WorldMembers members, WorldPermission permission);

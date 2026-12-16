@@ -350,7 +350,7 @@
 - Player logs: visible to the whole group, or private with optional release? May the game master comment on player logs or mark them as "canonical"?
 - Co-DM: do two game masters share one campaign with all its secrets?
 - Which official settings belong in the starting list for D&D 5.5e, and which are meant by "the new settings" (e.g. those newly republished in 2024/2025)?
-- Cover images: where are they stored (locally next to the files, on the server), how large, and are AI-generated images allowed?
+- Cover images: decided in ADR-004 (MongoDB GridFS on the server, scaled to 1600 px, at most 2 MB). Still open: are AI-generated images allowed?
 - Characters: may a character play in several campaigns at the same time (e.g. a one-shot alongside the main campaign)? Is "assign" enough for continuing to play, or should it be the same character with a shared history across several campaigns? And what if the new campaign has a different system (conversion)? Who may kill a character or send it into retirement (player, game master, both)? Multiclassing from the start?
 - Members: are there "readers" for worlds (read only, not write)? May a campaign have several game masters with equal rights?
 - Licence: who is the licence holder (the game master who bought the books)? Is a checkbox per campaign enough, or is proof needed? What happens to content an agent has written from book content (e.g. an NPC with a book stat block) when someone without an unlock sees it?

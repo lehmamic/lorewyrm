@@ -15,12 +15,14 @@ public sealed class WorldMembersTests
     [InlineData(WorldPermission.View)]
     [InlineData(WorldPermission.EditContent)]
     [InlineData(WorldPermission.ManageMembers)]
+    [InlineData(WorldPermission.Delete)]
     public void OwnersMayDoEverything(WorldPermission permission) => Assert.True(Members.Allows(Owner, permission));
 
     [Theory]
     [InlineData(WorldPermission.View, true)]
     [InlineData(WorldPermission.EditContent, true)]
     [InlineData(WorldPermission.ManageMembers, false)]
+    [InlineData(WorldPermission.Delete, false)]
     public void ContributorsMayViewAndEdit(WorldPermission permission, bool expected) =>
         Assert.Equal(expected, Members.Allows(Contributor, permission));
 

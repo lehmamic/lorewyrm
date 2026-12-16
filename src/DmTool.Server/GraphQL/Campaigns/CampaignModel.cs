@@ -1,0 +1,46 @@
+using DmTool.Application.Campaigns;
+using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
+using DmTool.Server.GraphQL.Appearances;
+using DmTool.Server.GraphQL.RuleSystems;
+using DmTool.Server.GraphQL.Worlds;
+using NodaTime;
+
+namespace DmTool.Server.GraphQL.Campaigns;
+
+[GraphQLName("Campaign")]
+public sealed record CampaignModel(
+    CampaignId Id,
+    WorldSummaryModel World,
+    CampaignKind Kind,
+    string Name,
+    string? Pitch,
+    RuleSystemModel RuleSystem,
+    int StartLevel,
+    PartyModel Party,
+    RhythmModel Rhythm,
+    AppearanceModel Appearance,
+    CampaignRole? ViewerRole,
+    bool ViewerCanEdit,
+    bool ViewerCanDelete,
+    Instant CreatedAt,
+    Instant? UpdatedAt)
+{
+    public static CampaignModel From(CampaignResponse campaign) =>
+        new(
+            CampaignId.From(campaign.Id),
+            WorldSummaryModel.From(campaign.World),
+            campaign.Kind,
+            campaign.Name,
+            campaign.Pitch,
+            RuleSystemModel.From(campaign.RuleSystem),
+            campaign.StartLevel,
+            PartyModel.From(campaign.Party),
+            RhythmModel.From(campaign.Rhythm),
+            AppearanceModel.From(campaign.Appearance),
+            campaign.ViewerRole,
+            campaign.ViewerCanEdit,
+            campaign.ViewerCanDelete,
+            campaign.CreatedAt,
+            campaign.UpdatedAt);
+}

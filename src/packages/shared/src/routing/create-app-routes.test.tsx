@@ -8,6 +8,10 @@ describe('createAppRoutes', () => {
     ['/', 'Welcome, Mira Stone'],
     ['/campaigns', 'Campaigns'],
     ['/worlds', 'Worldbuilding'],
+    ['/campaigns/new', 'New campaign'],
+    ['/worlds/new', 'New world'],
+    ['/campaigns/unknown', 'Not found'],
+    ['/worlds/unknown', 'Not found'],
     ['/settings/appearance', 'Settings'],
   ])('shows the page for %s', async (path, heading) => {
     renderApp({ path });

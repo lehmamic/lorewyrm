@@ -1,0 +1,43 @@
+import { graphql } from 'react-relay';
+
+export const campaignFieldsFragment = graphql`
+  fragment campaignFields_campaign on Campaign {
+    id
+    name
+    kind
+    pitch
+    startLevel
+    viewerRole
+    viewerCanEdit
+    viewerCanDelete
+    world {
+      worldId
+      name
+      kind
+      appearance {
+        color
+        coverImageId
+      }
+    }
+    ruleSystem {
+      id
+      name
+    }
+    party {
+      name
+      plannedPlayers
+    }
+    rhythm {
+      kind
+      slots {
+        day
+        time
+        weeks
+      }
+    }
+    appearance {
+      color
+      coverImageId
+    }
+  }
+`;

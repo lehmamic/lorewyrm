@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -32,7 +32,8 @@ describe('AppShellLayout', () => {
   ])('shows the context bar on %s', async (path, label, empty) => {
     renderApp({ path });
 
-    expect(await screen.findByRole('region', { name: label })).toHaveTextContent(empty);
+    const region = await screen.findByRole('region', { name: label });
+    expect(await within(region).findByText(empty)).toBeInTheDocument();
   });
 
   it.each(['/', '/settings/profile'])('shows no context bar on %s', async (path) => {

@@ -3,9 +3,13 @@ import { useState } from 'react';
 
 import { ControlSize } from '../../src/components/core/control-size';
 import { Tone } from '../../src/components/core/tone';
+import { CoverColor, coverColors } from '../../src/components/data-display/cover-color';
 import { Checkbox } from '../../src/components/forms/checkbox';
+import { ChoiceCard, ChoiceCardGroup } from '../../src/components/forms/choice-card';
+import { ColorSwatchPicker } from '../../src/components/forms/color-swatch-picker';
 import { Combobox, type ComboboxOption } from '../../src/components/forms/combobox';
 import { Field } from '../../src/components/forms/field';
+import { ImagePicker } from '../../src/components/forms/image-picker';
 import { Input } from '../../src/components/forms/input';
 import { NumberInput } from '../../src/components/forms/number-input';
 import { RadioGroup, RadioGroupItem } from '../../src/components/forms/radio-group';
@@ -47,6 +51,8 @@ const initialTargets: ComboboxOption[] = [
 ];
 
 export function FormsSection() {
+  const [color, setColor] = useState<CoverColor>(CoverColor.Indigo);
+  const [preview, setPreview] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [rarity, setRarity] = useState<string>();
   const [targets, setTargets] = useState(initialTargets);
@@ -248,6 +254,41 @@ export function FormsSection() {
           </ToggleChipGroup>
           <ToggleChip defaultPressed>Only Mine</ToggleChip>
         </Row>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Choice cards</ExampleTitle>
+        <ChoiceCardGroup aria-label="World" defaultValue="own">
+          <ChoiceCard value="own" title="Own world" description="Build your own setting" icon={<Sparkles />} />
+          <ChoiceCard
+            value="official"
+            title="Official setting"
+            description="Forgotten Realms, Eberron, …"
+            icon={<BookOpen />}
+          />
+          <ChoiceCard value="planned" title="Mausritter" description="Planned" disabled />
+        </ChoiceCardGroup>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Colour swatches and cover image</ExampleTitle>
+        <Stack>
+          <ColorSwatchPicker
+            aria-label="Colour"
+            value={color}
+            options={coverColors.map((value) => ({ value, label: value }))}
+            onValueChange={setColor}
+          />
+          <ImagePicker
+            previewUrl={preview}
+            chooseLabel="Choose image"
+            replaceLabel="Replace image"
+            removeLabel="Remove image"
+            hint="PNG, JPEG or WebP, scaled to 1600 px"
+            onSelect={(file) => setPreview(URL.createObjectURL(file))}
+            onRemove={() => setPreview(null)}
+          />
+        </Stack>
       </Example>
     </Section>
   );

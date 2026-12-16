@@ -4,6 +4,7 @@ using DmTool.Server.Authentication;
 using DmTool.Server.Bff;
 using DmTool.Server.DataProtection;
 using DmTool.Server.GraphQL;
+using DmTool.Server.Images;
 using DmTool.Server.Mcp;
 using ModelContextProtocol.AspNetCore;
 
@@ -16,8 +17,9 @@ builder.AddApiAuthentication();
 builder.Services
     .AddMcpServer()
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
-    .WithRequestFilters(filters => filters.AddCallToolFilter(McpAuthorizationErrorFilter.Apply))
-    .WithTools<ViewerTools>();
+    .WithTools<ViewerTools>()
+    .WithTools<WorldTools>(McpJson.Options)
+    .WithTools<CampaignTools>(McpJson.Options);
 
 builder.AddApiGraphQL();
 
@@ -45,6 +47,8 @@ app.MapBff();
 app.MapGraphQL().RequireAuthorization();
 
 app.MapMcp("/mcp").RequireAuthorization();
+
+app.MapImages();
 
 app.MapDefaultEndpoints();
 

@@ -4,6 +4,7 @@ import { app, BrowserWindow, ipcMain } from 'electron';
 
 import { executeGraphQL, type GraphQLRequest } from './api-client';
 import { OidcSession } from './auth/oidc-session';
+import { handleImageProtocol, registerImageScheme } from './image-protocol';
 import { loadStudioConfig } from './studio-config';
 
 function logLoadError(error: unknown) {
@@ -31,6 +32,8 @@ function createWindow() {
   }
 }
 
+registerImageScheme();
+
 void app.whenReady().then(() => {
   if (process.env.ELECTRON_RENDERER_URL && process.platform === 'darwin') {
     app.dock?.setIcon(join(import.meta.dirname, '../../build/icon.png'));
@@ -45,6 +48,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('studio:auth:sign-in', () => session.signIn());
   ipcMain.handle('studio:auth:sign-out', () => session.signOut());
   ipcMain.handle('studio:graphql', (_event, request: GraphQLRequest) => executeGraphQL(config, session, request));
+  handleImageProtocol({ apiUrl: config.apiUrl, accessToken: () => session.accessToken() });
 
   createWindow();
 });

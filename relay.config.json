@@ -31,8 +31,11 @@
         "LocalTime": {
           "name": "LocalTimeWire",
           "path": "@dm-tool/shared"
-        }
-      }
+        },
+        "UUID": "string",
+        "Base64String": "string"
+      },
+      "useImportTypeSyntax": true
     },
     "web": {
       "base": "shared",
@@ -59,8 +62,11 @@
         "LocalTime": {
           "name": "LocalTimeWire",
           "path": "@dm-tool/shared"
-        }
-      }
+        },
+        "UUID": "string",
+        "Base64String": "string"
+      },
+      "useImportTypeSyntax": true
     },
     "studio": {
       "base": "shared",
@@ -87,8 +93,11 @@
         "LocalTime": {
           "name": "LocalTimeWire",
           "path": "@dm-tool/shared"
-        }
-      }
+        },
+        "UUID": "string",
+        "Base64String": "string"
+      },
+      "useImportTypeSyntax": true
     }
   }
 }

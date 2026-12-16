@@ -1,0 +1,78 @@
+import { useLingui } from '@lingui/react/macro';
+
+import { Field, Input, NumberInput, SegmentedControl, Textarea } from '@dm-tool/design-system';
+
+import { useLocale } from '../i18n/locale-provider';
+import type { RuleSystemOption } from '../rule-systems/rule-system-option';
+import { RuleSystemSelect } from '../rule-systems/rule-system-select';
+import type { CampaignBasicsDraft } from './campaign-basics-draft';
+import { CampaignKind, useCampaignLabels } from './use-campaign-labels';
+
+type CampaignBasicsFieldsProps = {
+  value: CampaignBasicsDraft;
+  onChange: (value: CampaignBasicsDraft) => void;
+  ruleSystems: ReadonlyArray<RuleSystemOption>;
+  lockedRuleSystemHint?: string | null;
+};
+
+export function CampaignBasicsFields({
+  value,
+  onChange,
+  ruleSystems,
+  lockedRuleSystemHint,
+}: CampaignBasicsFieldsProps) {
+  const { t } = useLingui();
+  const { locale } = useLocale();
+  const { kindLabel } = useCampaignLabels();
+
+  return (
+    <>
+      <Field label={t`Kind`}>
+        <SegmentedControl
+          value={value.kind}
+          onValueChange={(kind) => onChange({ ...value, kind: kind as CampaignKind })}
+          options={[
+            { value: CampaignKind.Campaign, label: kindLabel(CampaignKind.Campaign) },
+            { value: CampaignKind.OneShot, label: kindLabel(CampaignKind.OneShot) },
+          ]}
+        />
+      </Field>
+      <Field label={t`Name`} required>
+        <Input
+          value={value.name}
+          maxLength={120}
+          placeholder={t`e.g. The Sunken Crown`}
+          onChange={(event) => onChange({ ...value, name: event.target.value })}
+        />
+      </Field>
+      <Field label={t`Pitch`} description={t`Optional. One or two sentences for your players.`}>
+        <Textarea
+          value={value.pitch}
+          maxLength={2000}
+          autoResize
+          minRows={2}
+          onChange={(event) => onChange({ ...value, pitch: event.target.value })}
+        />
+      </Field>
+      <Field label={t`Rule system`} required description={lockedRuleSystemHint ?? undefined}>
+        <RuleSystemSelect
+          systems={ruleSystems}
+          value={value.ruleSystemId}
+          disabled={Boolean(lockedRuleSystemHint)}
+          onValueChange={(ruleSystemId) => onChange({ ...value, ruleSystemId })}
+        />
+      </Field>
+      <Field label={t`Start level`} required>
+        <NumberInput
+          value={value.startLevel}
+          min={1}
+          max={20}
+          locale={locale}
+          decrementLabel={t`Lower level`}
+          incrementLabel={t`Higher level`}
+          onValueChange={(startLevel) => onChange({ ...value, startLevel })}
+        />
+      </Field>
+    </>
+  );
+}

@@ -9,6 +9,8 @@ import { agentSettingsExtension } from './settings/agent-settings-extension';
 
 const settingsExtensions = [agentSettingsExtension];
 
+const imageUrl = (imageId: string) => `lorewyrm-image://${encodeURIComponent(imageId)}`;
+
 export function App() {
   const session = useStudioSession();
 
@@ -20,6 +22,7 @@ export function App() {
       createRouter={(routes) => createHashRouter(routes)}
       settingsExtensions={settingsExtensions}
       loadMessages={loadStudioMessages}
+      imageUrl={imageUrl}
     />
   );
 }

@@ -1,12 +1,14 @@
 import type { Page } from '@playwright/test';
 
 import type { ErrorCollector } from './collect-errors';
+import { smokeGraphQLData } from './smoke-graphql';
 import { smokeUser } from './smoke-routes';
 
 const apiPatterns = [
   '**/bff/**',
   '**/graphql',
   '**/graphql?*',
+  '**/images/**',
   '**/mcp',
   '**/mcp/**',
   '**/signin-oidc*',
@@ -27,6 +29,17 @@ export async function stubApi(page: Page, collector: ErrorCollector, session: Ap
       return route.fulfill({ status: 500, body: 'unexpected API call in smoke test' });
     });
   }
+
+  await page.route('**/graphql', (route) => {
+    const body = route.request().postDataJSON() as { query?: string } | null;
+
+    if (session === ApiSession.SignedIn && /^\s*query\s/.test(body?.query ?? '')) {
+      return route.fulfill({ status: 200, json: { data: smokeGraphQLData } });
+    }
+
+    collector.errors.push(`Unexpected GraphQL call: ${body?.query?.slice(0, 80) ?? ''}`);
+    return route.fulfill({ status: 500, body: 'unexpected GraphQL call in smoke test' });
+  });
 
   await page.route('**/bff/user', (route) => {
     if (session === ApiSession.SignedIn) {

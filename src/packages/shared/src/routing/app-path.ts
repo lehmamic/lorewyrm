@@ -1,11 +1,33 @@
 export const AppPath = {
   Dashboard: '/' as AppPath,
   Campaigns: '/campaigns' as AppPath,
+  NewCampaign: '/campaigns/new' as AppPath,
   Worlds: '/worlds' as AppPath,
+  NewWorld: '/worlds/new' as AppPath,
   Settings: '/settings' as AppPath,
 };
-export type AppPath = '/' | '/campaigns' | '/worlds' | '/settings';
+export type AppPath = '/' | '/campaigns' | '/campaigns/new' | '/worlds' | '/worlds/new' | '/settings';
 
 export function settingsPath(section: string): string {
   return `${AppPath.Settings}/${section}`;
+}
+
+export function campaignPath(id: string): string {
+  return `${AppPath.Campaigns}/${encodeURIComponent(id)}`;
+}
+
+export function campaignSettingsPath(id: string): string {
+  return `${campaignPath(id)}/settings`;
+}
+
+export function newCampaignPath(worldId?: string): string {
+  return worldId ? `${AppPath.NewCampaign}?world=${encodeURIComponent(worldId)}` : AppPath.NewCampaign;
+}
+
+export function worldPath(id: string): string {
+  return `${AppPath.Worlds}/${encodeURIComponent(id)}`;
+}
+
+export function worldSettingsPath(id: string): string {
+  return `${worldPath(id)}/settings`;
 }

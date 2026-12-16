@@ -1,0 +1,55 @@
+using DmTool.Application.Appearances;
+using DmTool.Application.Authorization;
+using DmTool.Application.RuleSystems;
+using DmTool.Application.Worlds;
+using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Images;
+using DmTool.Domain.RuleSystems;
+using DmTool.Domain.Worlds;
+using Riok.Mapperly.Abstractions;
+
+namespace DmTool.Application.Campaigns;
+
+[Mapper]
+internal static partial class CampaignMapper
+{
+    public static CampaignResponse ToResponse(this Campaign campaign, World world, IAuthorizationPolicy policy) =>
+        campaign.ToResponse(
+            world.ToSummary(policy.Can(world.Members, WorldPermission.View)),
+            policy.RoleIn(campaign.Members),
+            policy.Can(campaign.Members, CampaignPermission.EditContent),
+            policy.Can(campaign.Members, CampaignPermission.Delete));
+
+    [MapperIgnoreSource(nameof(Campaign.Members))]
+    [MapperIgnoreSource(nameof(Campaign.DeletedAt))]
+    [MapperIgnoreSource(nameof(Campaign.IsDeleted))]
+    [MapperIgnoreSource(nameof(Campaign.WorldId))]
+    [MapProperty(nameof(Campaign.RuleSystemId), nameof(CampaignResponse.RuleSystem))]
+    public static partial CampaignResponse ToResponse(
+        this Campaign campaign,
+        WorldSummaryResponse world,
+        CampaignRole? viewerRole,
+        bool viewerCanEdit,
+        bool viewerCanDelete);
+
+    public static Party ToParty(this PartyData data) => Party.Create(data.Name, data.PlannedPlayers);
+
+    public static Rhythm ToRhythm(this RhythmData data) =>
+        Rhythm.Create(data.Kind, data.Slots.Select(slot => new RhythmSlot(slot.Day, slot.Time, slot.Weeks)));
+
+    private static partial PartyResponse MapParty(Party party);
+
+    private static partial RhythmResponse MapRhythm(Rhythm rhythm);
+
+    private static partial RhythmSlotResponse MapSlot(RhythmSlot slot);
+
+    private static AppearanceResponse MapAppearance(DmTool.Domain.Appearances.Appearance appearance) =>
+        appearance.ToResponse();
+
+    private static RuleSystemResponse MapRuleSystem(RuleSystemId id) => id.ToResponse();
+
+    private static Guid MapCampaignId(CampaignId id) => id.Value;
+
+    private static Guid MapImageId(ImageId id) => id.Value;
+}

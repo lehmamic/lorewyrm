@@ -1,0 +1,80 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Images;
+using DmTool.Domain.RuleSystems;
+using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
+using MongoDB.Driver;
+
+namespace DmTool.Infrastructure.Persistence.Worlds;
+
+internal sealed class MongoWorldRepository(IMongoDatabase database) : IWorldRepository
+{
+    private readonly IMongoCollection<WorldDocument> _worlds =
+        database.GetCollection<WorldDocument>(WorldDocument.CollectionName);
+
+    public async Task<World?> FindByIdAsync(WorldId id, CancellationToken cancellationToken)
+    {
+        var document = await _worlds.Find(world => world.Id == id).FirstOrDefaultAsync(cancellationToken);
+        return document?.ToWorld();
+    }
+
+    public async Task<IReadOnlyList<World>> FindByIdsAsync(
+        IReadOnlyCollection<WorldId> ids, CancellationToken cancellationToken)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var documents = await _worlds.Find(world => ids.Contains(world.Id)).ToListAsync(cancellationToken);
+        return [.. documents.Select(document => document.ToWorld())];
+    }
+
+    public async Task<IReadOnlyList<World>> ListForMemberAsync(UserId member, CancellationToken cancellationToken)
+    {
+        var documents = await _worlds
+            .Find(world => world.DeletedAt == null && (world.Owner == member || world.Contributors.Contains(member)))
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToWorld())];
+    }
+
+    public async Task<World?> FindOfficialSettingAsync(
+        UserId owner, RuleSystemId ruleSystemId, string settingName, CancellationToken cancellationToken)
+    {
+        var system = ruleSystemId.Value;
+        var documents = await _worlds
+            .Find(world => world.DeletedAt == null
+                           && world.Owner == owner
+                           && world.Kind == WorldKind.OfficialSetting
+                           && world.Setting!.RuleSystemId == system)
+            .ToListAsync(cancellationToken);
+
+        return documents
+            .Select(document => document.ToWorld())
+            .OrderBy(world => world.CreatedAt)
+            .FirstOrDefault(world => world.IsSetting(ruleSystemId, settingName));
+    }
+
+    public async Task<IReadOnlyList<World>> ListByCoverImageAsync(ImageId imageId, CancellationToken cancellationToken)
+    {
+        ImageId? cover = imageId;
+        var documents = await _worlds
+            .Find(world => world.DeletedAt == null && world.Appearance.CoverImageId == cover)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToWorld())];
+    }
+
+    public Task AddAsync(World world, CancellationToken cancellationToken) =>
+        _worlds.InsertOneAsync(WorldDocument.From(world), cancellationToken: cancellationToken);
+
+    public Task UpdateAsync(World world, CancellationToken cancellationToken) =>
+        _worlds.ReplaceOneAsync(
+            document => document.Id == world.Id,
+            WorldDocument.From(world),
+            cancellationToken: cancellationToken);
+
+    public Task RemoveAsync(WorldId id, CancellationToken cancellationToken) =>
+        _worlds.DeleteOneAsync(document => document.Id == id, cancellationToken);
+}

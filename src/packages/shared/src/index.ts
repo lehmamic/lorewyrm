@@ -6,6 +6,7 @@ export { createDateFormat, type DateFormat, useDateFormat } from './i18n/format-
 export type { LoadMessages } from './i18n/load-messages';
 export { detectLocale, Locale, locales, localeStorageKey } from './i18n/locale';
 export { LocaleProvider, useLocale } from './i18n/locale-provider';
+export { defaultImageUrl, type ImageUrl, ImageUrlProvider, useImageUrl } from './images/image-url-context';
 export type { SettingsExtension } from './pages/settings/settings-extension';
 export { SettingsSectionId } from './pages/settings/settings-section-id';
 export { createRelayEnvironment, type FetchGraphQL, type GraphQLRequest } from './relay/create-relay-environment';
@@ -28,7 +29,15 @@ export {
   serializeLocalTime,
   toZonedDateTime,
 } from './relay/scalars';
-export { AppPath, settingsPath } from './routing/app-path';
+export {
+  AppPath,
+  campaignPath,
+  campaignSettingsPath,
+  newCampaignPath,
+  settingsPath,
+  worldPath,
+  worldSettingsPath,
+} from './routing/app-path';
 export { ContextKind } from './routing/context-kind';
 export { type AppRoutesOptions, createAppRoutes } from './routing/create-app-routes';
 export type { AppSession } from './session/app-session';

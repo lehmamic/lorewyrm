@@ -1,0 +1,23 @@
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Images;
+using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
+
+namespace DmTool.Application.Abstractions.Persistence;
+
+public interface ICampaignRepository
+{
+    Task<Campaign?> FindByIdAsync(CampaignId id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Campaign>> ListForMemberAsync(UserId member, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Campaign>> ListByWorldAsync(WorldId worldId, CancellationToken cancellationToken);
+
+    Task<long> CountByWorldAsync(WorldId worldId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Campaign>> ListByCoverImageAsync(ImageId imageId, CancellationToken cancellationToken);
+
+    Task AddAsync(Campaign campaign, CancellationToken cancellationToken);
+
+    Task UpdateAsync(Campaign campaign, CancellationToken cancellationToken);
+}

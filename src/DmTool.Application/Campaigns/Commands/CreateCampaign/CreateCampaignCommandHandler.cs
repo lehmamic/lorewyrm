@@ -1,0 +1,76 @@
+using DmTool.Application.Abstractions.Identity;
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Appearances;
+using DmTool.Application.Authorization;
+using DmTool.Application.RuleSystems;
+using DmTool.Application.Worlds;
+using DmTool.Domain;
+using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Worlds;
+using Mediator;
+using NodaTime;
+
+namespace DmTool.Application.Campaigns.Commands.CreateCampaign;
+
+public sealed class CreateCampaignCommandHandler(
+    IWorldRepository worlds,
+    ICampaignRepository campaigns,
+    IAuthorizationPolicy policy,
+    WorldDrafts drafts,
+    CoverImages coverImages,
+    ICurrentUser currentUser,
+    IClock clock)
+    : ICommandHandler<CreateCampaignCommand, CampaignResponse>
+{
+    public async ValueTask<CampaignResponse> Handle(CreateCampaignCommand command, CancellationToken cancellationToken)
+    {
+        var (world, isNewWorld) = await ResolveWorldAsync(command, cancellationToken);
+
+        var campaign = Campaign.Start(
+            world,
+            currentUser.Id,
+            command.Kind,
+            command.Name,
+            command.Pitch,
+            RuleSystemMapper.ParseRuleSystemId(command.RuleSystemId),
+            command.StartLevel,
+            command.Party.ToParty(),
+            command.Rhythm.ToRhythm(),
+            await coverImages.ToAppearanceAsync(command.Appearance, null, cancellationToken),
+            clock.GetCurrentInstant());
+
+        if (isNewWorld)
+        {
+            await worlds.AddAsync(world, cancellationToken);
+        }
+
+        try
+        {
+            await campaigns.AddAsync(campaign, cancellationToken);
+        }
+        catch when (isNewWorld)
+        {
+            await worlds.RemoveAsync(world.Id, CancellationToken.None);
+            throw;
+        }
+
+        return campaign.ToResponse(world, policy);
+    }
+
+    private async Task<(World World, bool IsNew)> ResolveWorldAsync(
+        CreateCampaignCommand command, CancellationToken cancellationToken)
+    {
+        switch (command)
+        {
+            case { WorldId: { } worldId, NewWorld: null }:
+                var world = await worlds.LoadLiveAsync(worldId, cancellationToken);
+                policy.EnsureCan(world.Members, WorldPermission.View);
+                return (world, false);
+            case { WorldId: null, NewWorld: { } draft }:
+                return await drafts.CreateAsync(draft, cancellationToken);
+            default:
+                throw new DomainException("Choose an existing world or describe a new one.");
+        }
+    }
+}

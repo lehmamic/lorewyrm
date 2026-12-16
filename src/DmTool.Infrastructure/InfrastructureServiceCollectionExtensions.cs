@@ -1,8 +1,12 @@
+using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Infrastructure.DataProtection;
+using DmTool.Infrastructure.Images;
 using DmTool.Infrastructure.Persistence;
+using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Infrastructure.Persistence.Serialization;
 using DmTool.Infrastructure.Persistence.Users;
+using DmTool.Infrastructure.Persistence.Worlds;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -22,6 +26,11 @@ public static class InfrastructureServiceCollectionExtensions
 
         builder.Services.AddScoped<IUserRepository, MongoUserRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, UserIndexes>();
+        builder.Services.AddScoped<IWorldRepository, MongoWorldRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, WorldIndexes>();
+        builder.Services.AddScoped<ICampaignRepository, MongoCampaignRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, CampaignIndexes>();
+        builder.Services.AddScoped<IImageStore, GridFsImageStore>();
         builder.Services.AddHostedService<MongoIndexInitializer>();
 
         return builder;

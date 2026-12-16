@@ -6,7 +6,7 @@ namespace DmTool.Domain.Authorization;
 public sealed class WorldMembers
 {
     private static readonly ImmutableHashSet<WorldPermission> OwnerPermissions =
-        [WorldPermission.View, WorldPermission.EditContent, WorldPermission.ManageMembers];
+        [WorldPermission.View, WorldPermission.EditContent, WorldPermission.ManageMembers, WorldPermission.Delete];
 
     private static readonly ImmutableHashSet<WorldPermission> ContributorPermissions =
         [WorldPermission.View, WorldPermission.EditContent];

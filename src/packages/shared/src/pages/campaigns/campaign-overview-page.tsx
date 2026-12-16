@@ -1,0 +1,217 @@
+import { useLingui } from '@lingui/react/macro';
+import { Settings } from 'lucide-react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+import { Link, useParams } from 'react-router';
+
+import {
+  Badge,
+  Button,
+  ButtonVariant,
+  Card,
+  CardContent,
+  CardHeader,
+  Checklist,
+  ChecklistItemState,
+  ControlSize,
+  Cover,
+  CoverSize,
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+  Heading,
+  HeadingSize,
+  Text,
+  TextColor,
+} from '@dm-tool/design-system';
+
+import { toCoverColor } from '../../appearance/appearance-color';
+import { deriveNextSteps, NextStepId } from '../../campaigns/next-steps';
+import { rhythmDraftOf } from '../../campaigns/rhythm-draft';
+import { useCampaignLabels } from '../../campaigns/use-campaign-labels';
+import { useRhythmSummary } from '../../campaigns/use-rhythm-summary';
+import { useCoverUrl } from '../../images/image-url-context';
+import { AppPath, campaignSettingsPath, worldPath } from '../../routing/app-path';
+import { ResourceNotFound } from '../not-found/resource-not-found';
+import { PageRoot } from '../page.styled';
+import { PageQueryBoundary } from '../page-query-boundary';
+import { BannerMeta, BannerTitle, OverviewActions } from '../worlds/world-overview-page.styled';
+import type { campaignOverviewPageQuery } from './__generated__/campaignOverviewPageQuery.graphql';
+import { OverviewGrid } from './campaign-overview-page.styled';
+
+function CampaignOverview({ campaignId }: { campaignId: string }) {
+  const { t } = useLingui();
+  const { kindLabel, roleLabel } = useCampaignLabels();
+  const summarize = useRhythmSummary();
+  const data = useLazyLoadQuery<campaignOverviewPageQuery>(
+    graphql`
+      query campaignOverviewPageQuery($id: ID!) {
+        campaign(id: $id) {
+          id
+          name
+          kind
+          pitch
+          startLevel
+          viewerRole
+          viewerCanEdit
+          ruleSystem {
+            name
+          }
+          world {
+            worldId
+            name
+            viewerCanView
+          }
+          party {
+            name
+            plannedPlayers
+          }
+          rhythm {
+            kind
+            slots {
+              day
+              time
+              weeks
+            }
+          }
+          appearance {
+            color
+            coverImageId
+          }
+        }
+      }
+    `,
+    { id: campaignId },
+    { fetchPolicy: 'store-and-network' },
+  );
+  const coverUrl = useCoverUrl(data.campaign?.appearance.coverImageId);
+
+  if (!data.campaign) {
+    return <ResourceNotFound backTo={AppPath.Campaigns} backLabel={t`Back to the campaigns`} />;
+  }
+
+  const campaign = data.campaign;
+  const role = roleLabel(campaign.viewerRole);
+  const settings = campaignSettingsPath(campaign.id);
+  const stepTitles: Record<NextStepId, string> = {
+    pitch: t`Write a pitch`,
+    cover: t`Add a cover image`,
+    rhythm: t`Set the rhythm of your sessions`,
+    'invite-players': t`Invite your players`,
+    'first-session': t`Plan the first session`,
+  };
+  const stateLabels: Record<ChecklistItemState, string> = {
+    done: t`done`,
+    open: t`open`,
+    planned: t`coming soon`,
+  };
+  const steps = deriveNextSteps({
+    pitch: campaign.pitch,
+    coverImageId: campaign.appearance.coverImageId,
+    rhythmKind: campaign.rhythm.kind,
+  }).map((step) => ({
+    id: step.id,
+    title: stepTitles[step.id],
+    state: step.state,
+    stateLabel: stateLabels[step.state],
+    description: step.state === ChecklistItemState.Planned ? t`Coming soon` : undefined,
+    action:
+      step.state === ChecklistItemState.Open && campaign.viewerCanEdit ? (
+        <Button asChild size={ControlSize.Small} variant={ButtonVariant.Ghost}>
+          <Link to={settings}>{t`Open settings`}</Link>
+        </Button>
+      ) : undefined,
+  }));
+
+  return (
+    <PageRoot>
+      <Cover color={toCoverColor(campaign.appearance.color)} imageUrl={coverUrl} size={CoverSize.Banner}>
+        <BannerTitle>
+          <Heading level={1}>{campaign.name}</Heading>
+        </BannerTitle>
+        <BannerMeta>
+          <Badge>{campaign.world.name}</Badge>
+          <Badge>{kindLabel(campaign.kind)}</Badge>
+          <Badge>{campaign.ruleSystem.name}</Badge>
+          {role && <Badge>{role}</Badge>}
+        </BannerMeta>
+      </Cover>
+
+      {campaign.viewerCanEdit && (
+        <OverviewActions>
+          <Button asChild iconStart={<Settings aria-hidden />}>
+            <Link to={settings}>{t`Campaign settings`}</Link>
+          </Button>
+        </OverviewActions>
+      )}
+
+      {campaign.pitch && <Text>{campaign.pitch}</Text>}
+
+      <OverviewGrid>
+        <Card>
+          <CardHeader>
+            <Heading level={2} size={HeadingSize.Small}>
+              {t`At a glance`}
+            </Heading>
+          </CardHeader>
+          <CardContent>
+            <DescriptionList>
+              <DescriptionItem>
+                <DescriptionTerm>{t`World`}</DescriptionTerm>
+                <DescriptionDetails>
+                  {campaign.world.viewerCanView ? (
+                    <Link to={worldPath(campaign.world.worldId)}>{campaign.world.name}</Link>
+                  ) : (
+                    campaign.world.name
+                  )}
+                </DescriptionDetails>
+              </DescriptionItem>
+              <DescriptionItem>
+                <DescriptionTerm>{t`Rule system`}</DescriptionTerm>
+                <DescriptionDetails>{campaign.ruleSystem.name}</DescriptionDetails>
+              </DescriptionItem>
+              <DescriptionItem>
+                <DescriptionTerm>{t`Start level`}</DescriptionTerm>
+                <DescriptionDetails>{campaign.startLevel}</DescriptionDetails>
+              </DescriptionItem>
+              <DescriptionItem>
+                <DescriptionTerm>{t`Rhythm`}</DescriptionTerm>
+                <DescriptionDetails>{summarize(rhythmDraftOf(campaign.rhythm))}</DescriptionDetails>
+              </DescriptionItem>
+              <DescriptionItem>
+                <DescriptionTerm>{t`Party`}</DescriptionTerm>
+                <DescriptionDetails>
+                  {campaign.party.name ?? t`No party name yet`}
+                  {campaign.party.plannedPlayers.length > 0 && (
+                    <Text color={TextColor.Muted}>{campaign.party.plannedPlayers.join(', ')}</Text>
+                  )}
+                </DescriptionDetails>
+              </DescriptionItem>
+            </DescriptionList>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <Heading level={2} size={HeadingSize.Small}>
+              {t`Next steps`}
+            </Heading>
+          </CardHeader>
+          <CardContent>
+            <Checklist aria-label={t`Next steps`} items={steps} />
+          </CardContent>
+        </Card>
+      </OverviewGrid>
+    </PageRoot>
+  );
+}
+
+export function CampaignOverviewPage() {
+  const { campaignId = '' } = useParams();
+
+  return (
+    <PageQueryBoundary>
+      <CampaignOverview campaignId={campaignId} />
+    </PageQueryBoundary>
+  );
+}

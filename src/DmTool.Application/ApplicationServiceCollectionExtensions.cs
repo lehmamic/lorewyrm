@@ -1,4 +1,6 @@
+using DmTool.Application.Appearances;
 using DmTool.Application.Authorization;
+using DmTool.Application.Worlds;
 using Microsoft.Extensions.DependencyInjection;
 using NodaTime;
 
@@ -11,6 +13,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<IClock>(SystemClock.Instance);
 
         services.AddScoped<IAuthorizationPolicy, AuthorizationPolicy>();
+        services.AddScoped<CoverImages>();
+        services.AddScoped<WorldDrafts>();
 
         services.AddMediator(options =>
         {

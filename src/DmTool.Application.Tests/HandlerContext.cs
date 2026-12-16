@@ -1,0 +1,56 @@
+using DmTool.Application.Abstractions.Identity;
+using DmTool.Application.Abstractions.Images;
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Appearances;
+using DmTool.Application.Authorization;
+using DmTool.Application.Worlds;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
+using DmTool.Testing;
+using NSubstitute;
+
+namespace DmTool.Application.Tests;
+
+internal sealed class HandlerContext
+{
+    public HandlerContext()
+    {
+        CurrentUser.IsAuthenticated.Returns(true);
+        CurrentUser.Id.Returns(_ => SignedIn);
+        Policy = new AuthorizationPolicy(CurrentUser);
+        CoverImages = new CoverImages(Images, CurrentUser);
+        Drafts = new WorldDrafts(Worlds, CoverImages, CurrentUser, Clock);
+    }
+
+    public UserId SignedIn { get; set; } = UserId.New();
+
+    public ICurrentUser CurrentUser { get; } = Substitute.For<ICurrentUser>();
+
+    public IWorldRepository Worlds { get; } = Substitute.For<IWorldRepository>();
+
+    public ICampaignRepository Campaigns { get; } = Substitute.For<ICampaignRepository>();
+
+    public IImageStore Images { get; } = Substitute.For<IImageStore>();
+
+    public MutableClock Clock { get; } = new(WorldFactory.CreatedAt);
+
+    public IAuthorizationPolicy Policy { get; }
+
+    public CoverImages CoverImages { get; }
+
+    public WorldDrafts Drafts { get; }
+
+    public World Has(World world)
+    {
+        Worlds.FindByIdAsync(world.Id, Arg.Any<CancellationToken>()).Returns(world);
+        Worlds.FindByIdsAsync(Arg.Any<IReadOnlyCollection<WorldId>>(), Arg.Any<CancellationToken>()).Returns([world]);
+        return world;
+    }
+
+    public Campaign Has(Campaign campaign)
+    {
+        Campaigns.FindByIdAsync(campaign.Id, Arg.Any<CancellationToken>()).Returns(campaign);
+        return campaign;
+    }
+}

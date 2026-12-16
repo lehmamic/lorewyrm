@@ -7,6 +7,7 @@ import { _electron as electron, type ElectronApplication, expect, type Page, tes
 
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { studioMainPath, studioRoot } from './paths';
+import { smokeGraphQLData } from './smoke-graphql';
 import { signedInRoutes, smokeUser } from './smoke-routes';
 
 const electronPath = createRequire(join(studioRoot, 'package.json'))('electron') as string;
@@ -36,16 +37,19 @@ test.beforeAll(async () => {
     }
   });
 
-  await app.evaluate(({ ipcMain }) => {
+  await app.evaluate(({ ipcMain }, data) => {
     const calls: string[] = [];
     (globalThis as { smokeGraphQLCalls?: string[] }).smokeGraphQLCalls = calls;
     ipcMain.removeHandler('studio:graphql');
     ipcMain.handle('studio:graphql', (_event, request: { query?: string }) => {
-      const operation = /(?:query|mutation|subscription)\s+(\w+)/.exec(request?.query ?? '')?.[1] ?? 'anonymous';
-      calls.push(`Unexpected GraphQL call: ${operation}`);
+      const match = /(query|mutation|subscription)\s+(\w+)/.exec(request?.query ?? '');
+      if (match?.[1] === 'query') {
+        return { data };
+      }
+      calls.push(`Unexpected GraphQL call: ${match?.[2] ?? 'anonymous'}`);
       throw new Error('unexpected GraphQL call in smoke test');
     });
-  });
+  }, smokeGraphQLData);
 
   window = await app.firstWindow({ timeout: 30_000 });
   collector = collectErrors(window);

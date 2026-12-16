@@ -34,6 +34,11 @@ export {
   CardTitle,
 } from './components/data-display/card';
 export { CardVariant } from './components/data-display/card-variant';
+export { Checklist, type ChecklistItem, type ChecklistProps } from './components/data-display/checklist';
+export { ChecklistItemState } from './components/data-display/checklist-item-state';
+export { Cover, type CoverProps } from './components/data-display/cover';
+export { CoverColor, coverColors } from './components/data-display/cover-color';
+export { CoverSize } from './components/data-display/cover-size';
 export {
   DescriptionDetails,
   DescriptionItem,
@@ -87,9 +92,21 @@ export {
 } from './components/feedback/toast-store';
 export { Toaster } from './components/feedback/toaster';
 export { Checkbox, type CheckboxProps } from './components/forms/checkbox';
+export {
+  ChoiceCard,
+  ChoiceCardGroup,
+  type ChoiceCardGroupProps,
+  type ChoiceCardProps,
+} from './components/forms/choice-card';
+export {
+  type ColorSwatchOption,
+  ColorSwatchPicker,
+  type ColorSwatchPickerProps,
+} from './components/forms/color-swatch-picker';
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/forms/combobox';
 export { Field, type FieldProps } from './components/forms/field';
 export { type FieldControlProps, useFieldControl, useFieldLabelId } from './components/forms/field-context';
+export { ImagePicker, type ImagePickerProps } from './components/forms/image-picker';
 export { Input, type InputProps } from './components/forms/input';
 export { Label, type LabelProps } from './components/forms/label';
 export { NumberInput, type NumberInputProps } from './components/forms/number-input';

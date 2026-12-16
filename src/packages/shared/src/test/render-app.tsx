@@ -9,9 +9,11 @@ import { ThemeProvider, Toaster } from '@dm-tool/design-system';
 import type { AccountUser } from '../account/account-user';
 import { Locale } from '../i18n/locale';
 import { LocaleProvider } from '../i18n/locale-provider';
+import { defaultImageUrl, ImageUrlProvider } from '../images/image-url-context';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
 import { type AppRoutesOptions, createAppRoutes } from '../routing/create-app-routes';
 import { SessionProvider } from '../session/session-context';
+import { createFixtureApi } from './api-fixtures';
 
 export const testUser: AccountUser = { displayName: 'Mira Stone', email: 'mira@example.com' };
 
@@ -27,7 +29,7 @@ export function renderApp({
   path = '/',
   routes,
   locale = Locale.English,
-  fetchGraphQL = vi.fn<FetchGraphQL>(async () => ({ data: { apiVersion: '1.2.3' } })),
+  fetchGraphQL = createFixtureApi(),
   signOut = vi.fn(),
   ...routeOptions
 }: RenderAppOptions = {}) {
@@ -38,7 +40,9 @@ export function renderApp({
     <Providers locale={locale}>
       <RelayEnvironmentProvider environment={environment}>
         <SessionProvider session={{ user: testUser, signOut }}>
-          <RouterProvider router={router} />
+          <ImageUrlProvider imageUrl={defaultImageUrl}>
+            <RouterProvider router={router} />
+          </ImageUrlProvider>
         </SessionProvider>
       </RelayEnvironmentProvider>
     </Providers>,

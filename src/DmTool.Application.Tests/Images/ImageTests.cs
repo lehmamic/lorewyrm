@@ -1,0 +1,91 @@
+using DmTool.Application.Abstractions.Images;
+using DmTool.Application.Authorization;
+using DmTool.Application.Images.Commands.UploadImage;
+using DmTool.Application.Images.Queries.GetImage;
+using DmTool.Domain;
+using DmTool.Domain.Appearances;
+using DmTool.Domain.Images;
+using DmTool.Domain.Users;
+using DmTool.Testing;
+using NSubstitute;
+
+namespace DmTool.Application.Tests.Images;
+
+public sealed class ImageTests
+{
+    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00];
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private readonly HandlerContext _context = new();
+
+    [Fact]
+    public async Task StoresAValidImageForTheCaller()
+    {
+        var response = await Upload().Handle(new UploadImageCommand("image/png", Png), Token);
+
+        await _context.Images.Received(1).SaveAsync(
+            Arg.Is<StoredImage>(image => image.Id.Value == response.Id && image.UploadedBy == _context.SignedIn),
+            Token);
+    }
+
+    [Theory]
+    [InlineData("image/gif")]
+    [InlineData("image/jpeg")]
+    public async Task RejectsUnsupportedOrMismatchingContent(string contentType) =>
+        await Assert.ThrowsAsync<DomainException>(async () => await Upload().Handle(new UploadImageCommand(contentType, Png), Token));
+
+    [Fact]
+    public async Task RejectsImagesOverTwoMegabytes()
+    {
+        var data = new byte[(2 * 1024 * 1024) + 1];
+        Png.CopyTo(data, 0);
+
+        await Assert.ThrowsAsync<DomainException>(async () => await Upload().Handle(new UploadImageCommand("image/png", data), Token));
+    }
+
+    [Fact]
+    public async Task TheUploaderMayReadAnUnattachedImage()
+    {
+        var image = Stored(_context.SignedIn);
+
+        var content = await Get().Handle(new GetImageQuery(image.Id), Token);
+
+        Assert.Equal("image/png", content.ContentType);
+    }
+
+    [Fact]
+    public async Task MembersOfAWorldWithTheCoverMayReadIt()
+    {
+        var image = Stored(UserId.New());
+        var world = WorldFactory.Own(_context.SignedIn);
+        world.ChangeAppearance(new Appearance(AppearanceColor.Red, image.Id), WorldFactory.CreatedAt);
+        _context.Worlds.ListByCoverImageAsync(image.Id, Token).Returns([world]);
+
+        var content = await Get().Handle(new GetImageQuery(image.Id), Token);
+
+        Assert.Equal(Png, content.Data);
+    }
+
+    [Fact]
+    public async Task OthersDoNotSeeTheImage()
+    {
+        var image = Stored(UserId.New());
+        var world = WorldFactory.Own(UserId.New());
+        _context.Worlds.ListByCoverImageAsync(image.Id, Token).Returns([world]);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(new GetImageQuery(image.Id), Token));
+    }
+
+    private StoredImage Stored(UserId uploader)
+    {
+        var image = new StoredImage(ImageId.New(), "image/png", Png, uploader, WorldFactory.CreatedAt);
+        _context.Images.FindAsync(image.Id, Token).Returns(image);
+        return image;
+    }
+
+    private UploadImageCommandHandler Upload() => new(_context.Images, _context.CurrentUser, _context.Clock);
+
+    private GetImageQueryHandler Get() =>
+        new(_context.Images, _context.Worlds, _context.Campaigns, _context.CurrentUser, _context.Policy);
+}

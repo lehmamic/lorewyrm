@@ -1,10 +1,156 @@
 schema {
   query: Query
+  mutation: Mutation
 }
 
 type Query {
+  "Fetches an object given its ID."
+  node("ID of the object." id: ID!): Node @cost(weight: "10")
+  "Lookup nodes by a list of IDs."
+  nodes("The list of node IDs." ids: [ID!]!): [Node]! @cost(weight: "10")
   apiVersion: String!
   viewer: User! @cost(weight: "10")
+  myCampaigns: [Campaign!]! @cost(weight: "10")
+  campaign(id: ID!): Campaign @cost(weight: "10")
+  ruleSystems: [RuleSystem!]! @cost(weight: "10")
+  myWorlds: [World!]! @cost(weight: "10")
+  world(id: ID!): World @cost(weight: "10")
+}
+
+type Mutation {
+  createCampaign(input: CreateCampaignInput!): CreateCampaignPayload!
+    @cost(weight: "10")
+  updateCampaignBasics(input: UpdateCampaignBasicsInput!): UpdateCampaignBasicsPayload!
+    @cost(weight: "10")
+  changeCampaignParty(input: ChangeCampaignPartyInput!): ChangeCampaignPartyPayload!
+    @cost(weight: "10")
+  changeCampaignRhythm(input: ChangeCampaignRhythmInput!): ChangeCampaignRhythmPayload!
+    @cost(weight: "10")
+  changeCampaignAppearance(input: ChangeCampaignAppearanceInput!): ChangeCampaignAppearancePayload!
+    @cost(weight: "10")
+  deleteCampaign(input: DeleteCampaignInput!): DeleteCampaignPayload!
+    @cost(weight: "10")
+  restoreCampaign(input: RestoreCampaignInput!): RestoreCampaignPayload!
+    @cost(weight: "10")
+  uploadImage(input: UploadImageInput!): UploadImagePayload! @cost(weight: "10")
+  createWorld(input: CreateWorldInput!): CreateWorldPayload! @cost(weight: "10")
+  updateWorld(input: UpdateWorldInput!): UpdateWorldPayload! @cost(weight: "10")
+  changeWorldAppearance(input: ChangeWorldAppearanceInput!): ChangeWorldAppearancePayload!
+    @cost(weight: "10")
+  deleteWorld(input: DeleteWorldInput!): DeleteWorldPayload! @cost(weight: "10")
+  restoreWorld(input: RestoreWorldInput!): RestoreWorldPayload!
+    @cost(weight: "10")
+}
+
+type Appearance {
+  color: AppearanceColor!
+  coverImageId: String
+}
+
+type Campaign implements Node {
+  id: ID!
+  world: WorldSummary!
+  kind: CampaignKind!
+  name: String!
+  pitch: String
+  ruleSystem: RuleSystem!
+  startLevel: Int!
+  party: Party!
+  rhythm: Rhythm!
+  appearance: Appearance!
+  viewerRole: CampaignRole
+  viewerCanEdit: Boolean!
+  viewerCanDelete: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime
+}
+
+type ChangeCampaignAppearancePayload {
+  campaign: Campaign
+  errors: [ChangeCampaignAppearanceError!]
+}
+
+type ChangeCampaignPartyPayload {
+  campaign: Campaign
+  errors: [ChangeCampaignPartyError!]
+}
+
+type ChangeCampaignRhythmPayload {
+  campaign: Campaign
+  errors: [ChangeCampaignRhythmError!]
+}
+
+type ChangeWorldAppearancePayload {
+  world: World
+  errors: [ChangeWorldAppearanceError!]
+}
+
+type CreateCampaignPayload {
+  campaign: Campaign
+  errors: [CreateCampaignError!]
+}
+
+type CreateWorldPayload {
+  world: World
+  errors: [CreateWorldError!]
+}
+
+type DeleteCampaignPayload {
+  id: ID
+  errors: [DeleteCampaignError!]
+}
+
+type DeleteWorldPayload {
+  id: ID
+  errors: [DeleteWorldError!]
+}
+
+type Party {
+  name: String
+  plannedPlayers: [String!]!
+}
+
+type RestoreCampaignPayload {
+  campaign: Campaign
+  errors: [RestoreCampaignError!]
+}
+
+type RestoreWorldPayload {
+  world: World
+  errors: [RestoreWorldError!]
+}
+
+type Rhythm {
+  kind: RhythmKind!
+  slots: [RhythmSlot!]!
+}
+
+type RhythmSlot {
+  day: IsoDayOfWeek!
+  time: LocalTime!
+  weeks: [MonthWeek!]!
+}
+
+type RuleSystem {
+  id: ID!
+  name: String!
+  status: RuleSystemStatus!
+  officialSettings: [String!]!
+}
+
+type UpdateCampaignBasicsPayload {
+  campaign: Campaign
+  errors: [UpdateCampaignBasicsError!]
+}
+
+type UpdateWorldPayload {
+  world: World
+  errors: [UpdateWorldError!]
+}
+
+type UploadImagePayload {
+  imageId: String
+  errors: [UploadImageError!]
 }
 
 type User {
@@ -12,6 +158,242 @@ type User {
   displayName: String
   email: String
 }
+
+type ValidationError implements Error {
+  message: String!
+}
+
+type World implements Node {
+  id: ID!
+  campaigns: [Campaign!]! @cost(weight: "10")
+  name: String!
+  kind: WorldKind!
+  ruleSystem: RuleSystem
+  settingName: String
+  description: String
+  settingNotes: String
+  appearance: Appearance!
+  viewerRole: WorldRole
+  viewerCanEdit: Boolean!
+  viewerCanDelete: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime
+}
+
+type WorldSummary {
+  worldId: ID!
+  name: String!
+  kind: WorldKind!
+  appearance: Appearance!
+  viewerCanView: Boolean!
+}
+
+interface Error {
+  message: String!
+}
+
+"The node interface is implemented by entities that have a global unique identifier."
+interface Node {
+  id: ID!
+}
+
+union ChangeCampaignAppearanceError = ValidationError
+
+union ChangeCampaignPartyError = ValidationError
+
+union ChangeCampaignRhythmError = ValidationError
+
+union ChangeWorldAppearanceError = ValidationError
+
+union CreateCampaignError = ValidationError
+
+union CreateWorldError = ValidationError
+
+union DeleteCampaignError = ValidationError
+
+union DeleteWorldError = ValidationError
+
+union RestoreCampaignError = ValidationError
+
+union RestoreWorldError = ValidationError
+
+union UpdateCampaignBasicsError = ValidationError
+
+union UpdateWorldError = ValidationError
+
+union UploadImageError = ValidationError
+
+input AppearanceInput {
+  color: AppearanceColor!
+  coverImageId: UUID
+}
+
+input ChangeCampaignAppearanceInput {
+  id: ID!
+  appearance: AppearanceInput!
+}
+
+input ChangeCampaignPartyInput {
+  id: ID!
+  party: PartyInput!
+}
+
+input ChangeCampaignRhythmInput {
+  id: ID!
+  rhythm: RhythmInput!
+}
+
+input ChangeWorldAppearanceInput {
+  id: ID!
+  appearance: AppearanceInput!
+}
+
+input CreateCampaignInput {
+  worldId: ID
+  newWorld: WorldDraftInput
+  kind: CampaignKind!
+  name: String!
+  pitch: String
+  ruleSystemId: String!
+  startLevel: Int!
+  party: PartyInput!
+  rhythm: RhythmInput!
+  appearance: AppearanceInput!
+}
+
+input CreateWorldInput {
+  world: WorldDraftInput!
+}
+
+input DeleteCampaignInput {
+  id: ID!
+}
+
+input DeleteWorldInput {
+  id: ID!
+}
+
+input PartyInput {
+  name: String
+  plannedPlayers: [String!]!
+}
+
+input RestoreCampaignInput {
+  id: ID!
+}
+
+input RestoreWorldInput {
+  id: ID!
+}
+
+input RhythmInput {
+  kind: RhythmKind!
+  slots: [RhythmSlotInput!]!
+}
+
+input RhythmSlotInput {
+  day: IsoDayOfWeek!
+  time: LocalTime!
+  weeks: [MonthWeek!]!
+}
+
+input UpdateCampaignBasicsInput {
+  id: ID!
+  kind: CampaignKind!
+  name: String!
+  pitch: String
+  ruleSystemId: String!
+  startLevel: Int!
+}
+
+input UpdateWorldInput {
+  id: ID!
+  name: String!
+  description: String
+  settingNotes: String
+}
+
+input UploadImageInput {
+  contentType: String!
+  data: Base64String!
+}
+
+input WorldDraftInput {
+  kind: WorldKind!
+  name: String
+  ruleSystemId: String
+  settingName: String
+  description: String
+  appearance: AppearanceInput!
+}
+
+enum AppearanceColor {
+  SLATE
+  RED
+  AMBER
+  EMERALD
+  TEAL
+  SKY
+  INDIGO
+  VIOLET
+  ROSE
+}
+
+enum CampaignKind {
+  CAMPAIGN
+  ONE_SHOT
+}
+
+enum CampaignRole {
+  GAME_MASTER
+  PLAYER
+}
+
+enum IsoDayOfWeek {
+  NONE
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum MonthWeek {
+  FIRST
+  SECOND
+  THIRD
+  FOURTH
+  LAST
+}
+
+enum RhythmKind {
+  BY_ARRANGEMENT
+  WEEKLY
+  MONTHLY
+}
+
+enum RuleSystemStatus {
+  ACTIVE
+  PLANNED
+}
+
+enum WorldKind {
+  OWN
+  OFFICIAL_SETTING
+}
+
+enum WorldRole {
+  OWNER
+  CONTRIBUTOR
+}
+
+"The `Base64String` scalar type represents an array of bytes encoded as a Base64 string."
+scalar Base64String
+  @specifiedBy(
+    url: "https://scalars.graphql.org/chillicream/base64-string.html"
+  )
 
 "The `DateTime` scalar type represents a date and time with time zone offset information."
 scalar DateTime
@@ -34,6 +416,10 @@ scalar LocalDateTime
 "The `LocalTime` scalar type represents a time of day without date or time zone information."
 scalar LocalTime
   @specifiedBy(url: "https://scalars.graphql.org/chillicream/local-time.html")
+
+"The `UUID` scalar type represents a Universally Unique Identifier (UUID) as defined by RFC 9562."
+scalar UUID
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/uuid.html")
 
 "The purpose of the `cost` directive is to define a `weight` for GraphQL types, fields, and arguments. Static analysis can use these weights when calculating the overall cost of a query or response."
 directive @cost(

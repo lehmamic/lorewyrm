@@ -1,0 +1,106 @@
+import { useLingui } from '@lingui/react/macro';
+import { Plus, Settings, Swords } from 'lucide-react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+import { Link, useParams } from 'react-router';
+
+import { Badge, Button, ButtonVariant, Cover, CoverSize, EmptyState, Heading, Text } from '@dm-tool/design-system';
+
+import { toCoverColor } from '../../appearance/appearance-color';
+import { CampaignCard } from '../../campaigns/campaign-card';
+import { useCoverUrl } from '../../images/image-url-context';
+import { AppPath, newCampaignPath, worldSettingsPath } from '../../routing/app-path';
+import { WorldDraftKind } from '../../worlds/world-draft';
+import { ResourceNotFound } from '../not-found/resource-not-found';
+import { CardGrid, PageSection } from '../page';
+import { PageRoot } from '../page.styled';
+import { PageQueryBoundary } from '../page-query-boundary';
+import type { worldOverviewPageQuery } from './__generated__/worldOverviewPageQuery.graphql';
+import { BannerMeta, BannerTitle, OverviewActions } from './world-overview-page.styled';
+
+function WorldOverview({ worldId }: { worldId: string }) {
+  const { t } = useLingui();
+  const data = useLazyLoadQuery<worldOverviewPageQuery>(
+    graphql`
+      query worldOverviewPageQuery($id: ID!) {
+        world(id: $id) {
+          id
+          name
+          kind
+          description
+          settingName
+          viewerCanEdit
+          ruleSystem {
+            name
+          }
+          appearance {
+            color
+            coverImageId
+          }
+          campaigns {
+            id
+            ...campaignCard_campaign
+          }
+        }
+      }
+    `,
+    { id: worldId },
+    { fetchPolicy: 'store-and-network' },
+  );
+  const coverUrl = useCoverUrl(data.world?.appearance.coverImageId);
+
+  if (!data.world) {
+    return <ResourceNotFound backTo={AppPath.Worlds} backLabel={t`Back to the worlds`} />;
+  }
+
+  const world = data.world;
+
+  return (
+    <PageRoot>
+      <Cover color={toCoverColor(world.appearance.color)} imageUrl={coverUrl} size={CoverSize.Banner}>
+        <BannerTitle>
+          <Heading level={1}>{world.name}</Heading>
+        </BannerTitle>
+        <BannerMeta>
+          <Badge>{world.kind === WorldDraftKind.OfficialSetting ? t`Official setting` : t`Own world`}</Badge>
+          {world.ruleSystem && <Badge>{world.ruleSystem.name}</Badge>}
+        </BannerMeta>
+      </Cover>
+
+      <OverviewActions>
+        <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>
+          <Link to={newCampaignPath(world.id)}>{t`New campaign in this world`}</Link>
+        </Button>
+        {world.viewerCanEdit && (
+          <Button asChild iconStart={<Settings aria-hidden />}>
+            <Link to={worldSettingsPath(world.id)}>{t`World settings`}</Link>
+          </Button>
+        )}
+      </OverviewActions>
+
+      {world.description && <Text>{world.description}</Text>}
+
+      <PageSection aria-labelledby="world-campaigns">
+        <Heading level={2} id="world-campaigns">{t`Campaigns`}</Heading>
+        {world.campaigns.length > 0 ? (
+          <CardGrid>
+            {world.campaigns.map((campaign) => (
+              <CampaignCard key={campaign.id} campaign={campaign} />
+            ))}
+          </CardGrid>
+        ) : (
+          <EmptyState icon={<Swords />} title={t`No campaigns in this world yet`} />
+        )}
+      </PageSection>
+    </PageRoot>
+  );
+}
+
+export function WorldOverviewPage() {
+  const { worldId = '' } = useParams();
+
+  return (
+    <PageQueryBoundary>
+      <WorldOverview worldId={worldId} />
+    </PageQueryBoundary>
+  );
+}

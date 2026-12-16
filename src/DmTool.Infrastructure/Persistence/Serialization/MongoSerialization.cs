@@ -1,4 +1,5 @@
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Images;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using MongoDB.Bson;
@@ -27,11 +28,18 @@ internal static class MongoSerialization
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<UserId>(UserId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<CampaignId>(CampaignId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<WorldId>(WorldId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<ImageId>(ImageId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new LocalTimeSerializer());
 
             var persistenceNamespace = typeof(MongoSerialization).Namespace![..^".Serialization".Length];
             ConventionRegistry.Register(
                 "dmtool",
-                new ConventionPack { new CamelCaseElementNameConvention(), new IgnoreExtraElementsConvention(true) },
+                new ConventionPack
+                {
+                    new CamelCaseElementNameConvention(),
+                    new IgnoreExtraElementsConvention(true),
+                    new EnumRepresentationConvention(BsonType.String, topLevelOnly: false),
+                },
                 type => type.Namespace?.StartsWith(persistenceNamespace, StringComparison.Ordinal) == true);
 
             _registered = true;

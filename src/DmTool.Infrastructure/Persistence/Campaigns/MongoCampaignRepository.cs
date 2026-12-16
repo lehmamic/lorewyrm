@@ -1,0 +1,63 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Images;
+using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
+using MongoDB.Driver;
+
+namespace DmTool.Infrastructure.Persistence.Campaigns;
+
+internal sealed class MongoCampaignRepository(IMongoDatabase database) : ICampaignRepository
+{
+    private readonly IMongoCollection<CampaignDocument> _campaigns =
+        database.GetCollection<CampaignDocument>(CampaignDocument.CollectionName);
+
+    public async Task<Campaign?> FindByIdAsync(CampaignId id, CancellationToken cancellationToken)
+    {
+        var document = await _campaigns.Find(campaign => campaign.Id == id).FirstOrDefaultAsync(cancellationToken);
+        return document?.ToCampaign();
+    }
+
+    public async Task<IReadOnlyList<Campaign>> ListForMemberAsync(UserId member, CancellationToken cancellationToken)
+    {
+        var documents = await _campaigns
+            .Find(campaign => campaign.DeletedAt == null && campaign.Members.Any(entry => entry.UserId == member))
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToCampaign())];
+    }
+
+    public async Task<IReadOnlyList<Campaign>> ListByWorldAsync(WorldId worldId, CancellationToken cancellationToken)
+    {
+        var documents = await _campaigns
+            .Find(campaign => campaign.DeletedAt == null && campaign.WorldId == worldId)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToCampaign())];
+    }
+
+    public Task<long> CountByWorldAsync(WorldId worldId, CancellationToken cancellationToken) =>
+        _campaigns.CountDocumentsAsync(
+            campaign => campaign.DeletedAt == null && campaign.WorldId == worldId,
+            cancellationToken: cancellationToken);
+
+    public async Task<IReadOnlyList<Campaign>> ListByCoverImageAsync(
+        ImageId imageId, CancellationToken cancellationToken)
+    {
+        ImageId? cover = imageId;
+        var documents = await _campaigns
+            .Find(campaign => campaign.DeletedAt == null && campaign.Appearance.CoverImageId == cover)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToCampaign())];
+    }
+
+    public Task AddAsync(Campaign campaign, CancellationToken cancellationToken) =>
+        _campaigns.InsertOneAsync(CampaignDocument.From(campaign), cancellationToken: cancellationToken);
+
+    public Task UpdateAsync(Campaign campaign, CancellationToken cancellationToken) =>
+        _campaigns.ReplaceOneAsync(
+            document => document.Id == campaign.Id,
+            CampaignDocument.From(campaign),
+            cancellationToken: cancellationToken);
+}

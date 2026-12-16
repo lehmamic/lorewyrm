@@ -11,7 +11,10 @@
         if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
       } catch (error) {}
     </script>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: lorewyrm-image:"
+    />
     <title>Lorewyrm Studio</title>
   </head>
   <body>

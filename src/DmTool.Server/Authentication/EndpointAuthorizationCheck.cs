@@ -5,7 +5,7 @@ namespace DmTool.Server.Authentication;
 
 internal static class EndpointAuthorizationCheck
 {
-    private static readonly string[] ProtectedPrefixes = ["graphql", "mcp", "bff"];
+    private static readonly string[] ProtectedPrefixes = ["graphql", "mcp", "bff", "images"];
 
     public static WebApplication AssertApiEndpointsAreProtected(this WebApplication app)
     {

@@ -166,6 +166,10 @@ Adopted from the template:
   (Aspire) and in tests (Testcontainers with a replica set).
 - Indexes declared centrally per collection (like `DocumentIndexes`), keyset paging with the id as tiebreaker.
 - Keycloak cannot run on MongoDB: Keycloak gets its own PostgreSQL (like ADR-012), only for that.
+- Images (covers, later maps) live in the GridFS bucket `images` behind `IImageStore`, upload through the GraphQL
+  mutation `uploadImage`, delivery through `GET /images/{id}` (ADR-004 of this repo).
+- Until a unit of work exists, a use case that writes two documents compensates: `CreateCampaign` removes a newly
+  created world again when the campaign cannot be stored.
 
 ## Authentication (Keycloak)
 

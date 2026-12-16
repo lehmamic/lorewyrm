@@ -15,6 +15,11 @@ internal sealed class AuthorizationPolicy(ICurrentUser currentUser) : IAuthoriza
     public bool Can(WorldMembers members, WorldPermission permission) =>
         CurrentUserId() is { } user && members.Allows(user, permission);
 
+    public CampaignRole? RoleIn(CampaignMembers members) =>
+        CurrentUserId() is { } user ? members.RoleOf(user) : null;
+
+    public WorldRole? RoleIn(WorldMembers members) => CurrentUserId() is { } user ? members.RoleOf(user) : null;
+
     public void EnsureCan(CampaignMembers members, CampaignPermission permission)
     {
         var user = RequireUser();

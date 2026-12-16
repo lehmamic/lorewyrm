@@ -6,7 +6,7 @@ namespace DmTool.Domain.Authorization;
 public sealed class CampaignMembers
 {
     private static readonly ImmutableHashSet<CampaignPermission> GameMasterPermissions =
-        [CampaignPermission.View, CampaignPermission.ViewSecrets, CampaignPermission.EditContent, CampaignPermission.ManageMembers];
+        [CampaignPermission.View, CampaignPermission.ViewSecrets, CampaignPermission.EditContent, CampaignPermission.ManageMembers, CampaignPermission.Delete];
 
     private static readonly ImmutableHashSet<CampaignPermission> PlayerPermissions = [CampaignPermission.View];
 

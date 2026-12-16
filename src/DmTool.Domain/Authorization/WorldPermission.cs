@@ -5,4 +5,5 @@ public enum WorldPermission
     View,
     EditContent,
     ManageMembers,
+    Delete,
 }

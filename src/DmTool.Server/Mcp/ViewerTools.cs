@@ -12,5 +12,5 @@ public sealed class ViewerTools(IMediator mediator)
     [McpServerTool(Name = "get_viewer", ReadOnly = true)]
     [Description("Returns the signed-in user: id, display name and email.")]
     public async Task<UserResponse> GetViewer(CancellationToken cancellationToken) =>
-        await mediator.Send(new GetViewerQuery(), cancellationToken);
+        await McpErrors.TranslateAsync(() => mediator.Send(new GetViewerQuery(), cancellationToken));
 }

@@ -8,6 +8,7 @@ import { Spinner, ThemeProvider, Toaster } from '@dm-tool/design-system';
 import type { AccountUser } from '../account/account-user';
 import type { LoadMessages } from '../i18n/load-messages';
 import { LocaleProvider } from '../i18n/locale-provider';
+import { defaultImageUrl, type ImageUrl, ImageUrlProvider } from '../images/image-url-context';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
@@ -27,21 +28,31 @@ export type AppRootProps = {
   createRouter: CreateRouter;
   settingsExtensions?: SettingsExtension[];
   loadMessages?: LoadMessages;
+  imageUrl?: ImageUrl;
 };
 
-type SignedInAppProps = Pick<AppRootProps, 'fetchGraphQL' | 'createRouter' | 'settingsExtensions'> & {
+type SignedInAppProps = Pick<AppRootProps, 'fetchGraphQL' | 'createRouter' | 'settingsExtensions' | 'imageUrl'> & {
   user: AccountUser;
   signOut: () => void;
 };
 
-function SignedInApp({ user, signOut, fetchGraphQL, createRouter, settingsExtensions }: SignedInAppProps) {
+function SignedInApp({
+  user,
+  signOut,
+  fetchGraphQL,
+  createRouter,
+  settingsExtensions,
+  imageUrl = defaultImageUrl,
+}: SignedInAppProps) {
   const [environment] = useState(() => createRelayEnvironment(fetchGraphQL));
   const [router] = useState(() => createRouter(createAppRoutes({ settingsExtensions })));
 
   return (
     <RelayEnvironmentProvider environment={environment}>
       <SessionProvider session={{ user, signOut }}>
-        <RouterProvider router={router} />
+        <ImageUrlProvider imageUrl={imageUrl}>
+          <RouterProvider router={router} />
+        </ImageUrlProvider>
       </SessionProvider>
     </RelayEnvironmentProvider>
   );

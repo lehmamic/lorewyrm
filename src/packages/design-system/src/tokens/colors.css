@@ -55,6 +55,26 @@
   --graph-bg: var(--ink-925);
   --graph-dot: var(--ink-700);
 
+  --cover-slate: linear-gradient(135deg, var(--slate-600) 0%, var(--slate-800) 100%);
+  --cover-red: linear-gradient(135deg, var(--red-600) 0%, var(--red-800) 100%);
+  --cover-amber: linear-gradient(135deg, var(--amber-600) 0%, var(--amber-800) 100%);
+  --cover-emerald: linear-gradient(135deg, var(--emerald-600) 0%, var(--emerald-800) 100%);
+  --cover-teal: linear-gradient(135deg, var(--teal-600) 0%, var(--teal-800) 100%);
+  --cover-sky: linear-gradient(135deg, var(--sky-600) 0%, var(--sky-800) 100%);
+  --cover-indigo: linear-gradient(135deg, var(--indigo-500) 0%, var(--indigo-800) 100%);
+  --cover-violet: linear-gradient(135deg, var(--violet-600) 0%, var(--violet-800) 100%);
+  --cover-rose: linear-gradient(135deg, var(--rose-600) 0%, var(--rose-800) 100%);
+  --cover-slate-solid: var(--slate-500);
+  --cover-red-solid: var(--red-500);
+  --cover-amber-solid: var(--amber-500);
+  --cover-emerald-solid: var(--emerald-400);
+  --cover-teal-solid: var(--teal-400);
+  --cover-sky-solid: var(--sky-400);
+  --cover-indigo-solid: var(--indigo-400);
+  --cover-violet-solid: var(--violet-400);
+  --cover-rose-solid: var(--rose-400);
+  --cover-scrim: linear-gradient(180deg, transparent 30%, rgb(2 6 23 / 0.72) 100%);
+
   --glow:
     radial-gradient(ellipse 60% 50% at 50% 42%, rgb(124 92 246 / 0.13), transparent 72%),
     radial-gradient(ellipse 45% 35% at 85% 0%, rgb(59 130 246 / 0.07), transparent 70%);
@@ -106,6 +126,26 @@
 
   --graph-bg: var(--slate-50);
   --graph-dot: var(--slate-200);
+
+  --cover-slate: linear-gradient(135deg, var(--slate-600) 0%, var(--slate-800) 100%);
+  --cover-red: linear-gradient(135deg, var(--red-600) 0%, var(--red-800) 100%);
+  --cover-amber: linear-gradient(135deg, var(--amber-600) 0%, var(--amber-800) 100%);
+  --cover-emerald: linear-gradient(135deg, var(--emerald-600) 0%, var(--emerald-800) 100%);
+  --cover-teal: linear-gradient(135deg, var(--teal-600) 0%, var(--teal-800) 100%);
+  --cover-sky: linear-gradient(135deg, var(--sky-600) 0%, var(--sky-800) 100%);
+  --cover-indigo: linear-gradient(135deg, var(--indigo-500) 0%, var(--indigo-800) 100%);
+  --cover-violet: linear-gradient(135deg, var(--violet-600) 0%, var(--violet-800) 100%);
+  --cover-rose: linear-gradient(135deg, var(--rose-600) 0%, var(--rose-800) 100%);
+  --cover-slate-solid: var(--slate-600);
+  --cover-red-solid: var(--red-600);
+  --cover-amber-solid: var(--amber-700);
+  --cover-emerald-solid: var(--emerald-700);
+  --cover-teal-solid: var(--teal-600);
+  --cover-sky-solid: var(--sky-700);
+  --cover-indigo-solid: var(--indigo-600);
+  --cover-violet-solid: var(--violet-600);
+  --cover-rose-solid: var(--rose-600);
+  --cover-scrim: linear-gradient(180deg, transparent 30%, rgb(2 6 23 / 0.72) 100%);
 
   --glow:
     radial-gradient(ellipse 60% 50% at 50% 42%, rgb(124 92 246 / 0.16), transparent 72%),

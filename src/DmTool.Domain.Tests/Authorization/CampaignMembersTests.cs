@@ -17,6 +17,7 @@ public sealed class CampaignMembersTests
     [InlineData(CampaignPermission.ViewSecrets, true)]
     [InlineData(CampaignPermission.EditContent, true)]
     [InlineData(CampaignPermission.ManageMembers, true)]
+    [InlineData(CampaignPermission.Delete, true)]
     public void GameMastersMayDoEverything(CampaignPermission permission, bool expected) =>
         Assert.Equal(expected, Members.Allows(GameMaster, permission));
 
@@ -25,6 +26,7 @@ public sealed class CampaignMembersTests
     [InlineData(CampaignPermission.ViewSecrets, false)]
     [InlineData(CampaignPermission.EditContent, false)]
     [InlineData(CampaignPermission.ManageMembers, false)]
+    [InlineData(CampaignPermission.Delete, false)]
     public void PlayersMayOnlyView(CampaignPermission permission, bool expected) =>
         Assert.Equal(expected, Members.Allows(Player, permission));
 

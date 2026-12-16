@@ -7,6 +7,11 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#. placeholder {0}: system.name
+#: src/packages/shared/src/rule-systems/rule-system-select.tsx
+msgid "{0} (planned)"
+msgstr "{0} (planned)"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{days} d"
 msgstr "{days} d"
@@ -19,6 +24,30 @@ msgstr "{hours} h"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "1st"
+msgstr "1st"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "2nd"
+msgstr "2nd"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "3rd"
+msgstr "3rd"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "4th"
+msgstr "4th"
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "A homebrew world you build yourself."
+msgstr "A homebrew world you build yourself."
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "A published setting of a rule system, like Eberron."
+msgstr "A published setting of a rule system, like Eberron."
+
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "A summary before every session."
 msgstr "A summary before every session."
@@ -28,12 +57,39 @@ msgstr "A summary before every session."
 msgid "Account"
 msgstr "Account"
 
+#: src/packages/shared/src/shell/campaign-switcher.tsx
+#: src/packages/shared/src/shell/world-switcher.tsx
+msgid "Active"
+msgstr "Active"
+
+#: src/packages/shared/src/campaigns/party-editor.tsx
+msgid "Add"
+msgstr "Add"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Add a cover image"
+msgstr "Add a cover image"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Add another time"
+msgstr "Add another time"
+
+#: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
+msgid "All campaigns you lead or play in, grouped by world."
+msgstr "All campaigns you lead or play in, grouped by world."
+
+#: src/packages/shared/src/appearance/use-color-options.ts
+msgid "Amber"
+msgstr "Amber"
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "API version"
 msgstr "API version"
 
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Appearance"
 msgstr "Appearance"
 
@@ -41,18 +97,47 @@ msgstr "Appearance"
 msgid "Areas"
 msgstr "Areas"
 
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "At a glance"
+msgstr "At a glance"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Avatar"
 msgstr "Avatar"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Back"
+msgstr "Back"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+msgid "Back to the campaigns"
+msgstr "Back to the campaigns"
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Back to the dashboard"
 msgstr "Back to the dashboard"
 
-#: src/packages/shared/src/pages/worlds/worlds-page.tsx
-msgid "Build the worlds your campaigns are set in."
-msgstr "Build the worlds your campaigns are set in."
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Back to the worlds"
+msgstr "Back to the worlds"
 
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Basics"
+msgstr "Basics"
+
+#: src/packages/shared/src/pages/worlds/new-world-page.tsx
+msgid "Build your own world or play in an official setting."
+msgstr "Build your own world or play in an official setting."
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "By arrangement"
+msgstr "By arrangement"
+
+#: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "Campaign"
 msgstr "Campaign"
@@ -61,14 +146,94 @@ msgstr "Campaign"
 msgid "Campaign context"
 msgstr "Campaign context"
 
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Campaign settings"
+msgstr "Campaign settings"
+
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/shell/area-navigation.tsx
 msgid "Campaigns"
 msgstr "Campaigns"
 
-#: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
-msgid "Campaigns you lead or play in will be listed here."
-msgstr "Campaigns you lead or play in will be listed here."
+#: src/packages/shared/src/pages/page-query-boundary.tsx
+msgid "Check your connection and reload the page."
+msgstr "Check your connection and reload the page."
+
+#: src/packages/shared/src/shell/campaign-switcher.tsx
+msgid "Choose a campaign"
+msgstr "Choose a campaign"
+
+#: src/packages/shared/src/rule-systems/rule-system-select.tsx
+msgid "Choose a rule system"
+msgstr "Choose a rule system"
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Choose a setting"
+msgstr "Choose a setting"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/shell/world-switcher.tsx
+msgid "Choose a world"
+msgstr "Choose a world"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Choose a world or fill in the new one."
+msgstr "Choose a world or fill in the new one."
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "Choose image"
+msgstr "Choose image"
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "Colour"
+msgstr "Colour"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Colour and cover image, changeable at any time."
+msgstr "Colour and cover image, changeable at any time."
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "coming soon"
+msgstr "coming soon"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Coming soon"
+msgstr "Coming soon"
+
+#: src/packages/shared/src/worlds/world-card.tsx
+msgid "Contributor"
+msgstr "Contributor"
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "Cover image"
+msgstr "Cover image"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Create a world or pick an official setting."
+msgstr "Create a world or pick an official setting."
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Create campaign"
+msgstr "Create campaign"
+
+#: src/packages/shared/src/pages/worlds/new-world-page.tsx
+msgid "Create world"
+msgstr "Create world"
+
+#: src/packages/shared/src/pages/worlds/worlds-page.tsx
+msgid "Create your own world or pick an official setting."
+msgstr "Create your own world or pick an official setting."
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "current"
+msgstr "current"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Danger zone"
+msgstr "Danger zone"
 
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "Dark"
@@ -82,6 +247,28 @@ msgstr "Dashboard"
 msgid "Date polls, fixed dates and new session logs."
 msgstr "Date polls, fixed dates and new session logs."
 
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Day"
+msgstr "Day"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+msgid "Delete campaign"
+msgstr "Delete campaign"
+
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Delete world"
+msgstr "Delete world"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Deleted {name}"
+msgstr "Deleted {name}"
+
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Description"
+msgstr "Description"
+
 #: src/packages/shared/src/app/app-root.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
@@ -89,6 +276,19 @@ msgstr "Dismiss"
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Display name"
 msgstr "Display name"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "done"
+msgstr "done"
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "e.g. Aerthos"
+msgstr "e.g. Aerthos"
+
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+msgid "e.g. The Sunken Crown"
+msgstr "e.g. The Sunken Crown"
 
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Email"
@@ -98,27 +298,129 @@ msgstr "Email"
 msgid "Email summary"
 msgstr "Email summary"
 
+#: src/packages/shared/src/appearance/use-color-options.ts
+msgid "Emerald"
+msgstr "Emerald"
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "Ends your session on this device."
 msgstr "Ends your session on this device."
+
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "every {day} at {time}"
+msgstr "every {day} at {time}"
+
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "every {weeks} {day} of the month at {time}"
+msgstr "every {weeks} {day} of the month at {time}"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Every time needs a day and a time; monthly times need at least one week."
+msgstr "Every time needs a day and a time; monthly times need at least one week."
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Existing world"
+msgstr "Existing world"
+
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "first"
+msgstr "first"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+msgid "Fixed by the official setting {worldName}."
+msgstr "Fixed by the official setting {worldName}."
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Fixed by the official setting of the world."
+msgstr "Fixed by the official setting of the world."
+
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "fourth"
+msgstr "fourth"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "Friday"
+msgstr "Friday"
+
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "General"
+msgstr "General"
 
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Generated from your initials."
 msgstr "Generated from your initials."
 
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Give the campaign a name and a start level between 1 and 20."
+msgstr "Give the campaign a name and a start level between 1 and 20."
+
+#: src/packages/shared/src/campaigns/use-campaign-labels.ts
+msgid "GM"
+msgstr "GM"
+
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+msgid "Higher level"
+msgstr "Higher level"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Hours"
+msgstr "Hours"
+
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "How you play this setting: changes, house rules, focus."
+msgstr "How you play this setting: changes, house rules, focus."
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "How your game master and group see you."
 msgstr "How your game master and group see you."
 
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "I lead"
+msgstr "I lead"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "I play in"
+msgstr "I play in"
+
+#: src/packages/shared/src/appearance/use-color-options.ts
+msgid "Indigo"
+msgstr "Indigo"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Invite your players"
+msgstr "Invite your players"
+
+#: src/packages/shared/src/pages/not-found/resource-not-found.tsx
+msgid "It may have been deleted, or you are not a member."
+msgstr "It may have been deleted, or you are not a member."
+
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+msgid "Kind"
+msgstr "Kind"
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Kind of world"
+msgstr "Kind of world"
+
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Language"
 msgstr "Language"
+
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "last"
+msgstr "last"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Last"
+msgstr "Last"
 
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "Light"
 msgstr "Light"
 
 #: src/packages/shared/src/app/app-root.tsx
+#: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Loading"
 msgstr "Loading"
 
@@ -126,26 +428,103 @@ msgstr "Loading"
 msgid "Lorewyrm home"
 msgstr "Lorewyrm home"
 
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+msgid "Lower level"
+msgstr "Lower level"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Managed in your Lorewyrm account."
 msgstr "Managed in your Lorewyrm account."
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Minutes"
+msgstr "Minutes"
 
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Missing translations fall back to English."
 msgstr "Missing translations fall back to English."
 
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "Monday"
+msgstr "Monday"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Monthly"
+msgstr "Monthly"
+
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Move or delete its campaigns first."
+msgstr "Move or delete its campaigns first."
+
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/packages/shared/src/campaigns/party-editor.tsx
+msgid "Name of a player"
+msgstr "Name of a player"
+
+#: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+#: src/packages/shared/src/shell/campaign-switcher.tsx
+msgid "New campaign"
+msgstr "New campaign"
+
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+msgid "New campaign in this world"
+msgstr "New campaign in this world"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+#: src/packages/shared/src/pages/worlds/new-world-page.tsx
+#: src/packages/shared/src/pages/worlds/worlds-page.tsx
+#: src/packages/shared/src/shell/world-switcher.tsx
+msgid "New world"
+msgstr "New world"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Next"
+msgstr "Next"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Next steps"
+msgstr "Next steps"
+
+#: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "No campaign yet"
 msgstr "No campaign yet"
+
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+msgid "No campaigns in this world yet"
+msgstr "No campaigns in this world yet"
 
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "No campaigns yet"
 msgstr "No campaigns yet"
 
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "No party name yet"
+msgstr "No party name yet"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "No sessions planned yet"
+msgstr "No sessions planned yet"
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "No setting found"
+msgstr "No setting found"
+
 #: src/packages/shared/src/shell/shell-context-bar.tsx
+#: src/packages/shared/src/shell/world-switcher.tsx
 msgid "No world yet"
 msgstr "No world yet"
 
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 #: src/packages/shared/src/pages/worlds/worlds-page.tsx
 msgid "No worlds yet"
 msgstr "No worlds yet"
@@ -154,13 +533,13 @@ msgstr "No worlds yet"
 msgid "Not available"
 msgstr "Not available"
 
+#: src/packages/shared/src/pages/not-found/resource-not-found.tsx
+msgid "Not found"
+msgstr "Not found"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Not provided"
 msgstr "Not provided"
-
-#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
-msgid "Nothing planned yet"
-msgstr "Nothing planned yet"
 
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
@@ -168,17 +547,99 @@ msgstr "Nothing planned yet"
 msgid "Notifications"
 msgstr "Notifications"
 
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+#: src/packages/shared/src/worlds/world-card.tsx
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Official setting"
+msgstr "Official setting"
+
+#: src/packages/shared/src/campaigns/use-campaign-labels.ts
+msgid "One-shot"
+msgstr "One-shot"
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Only settings of the chosen rule system are listed."
+msgstr "Only settings of the chosen rule system are listed."
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "open"
+msgstr "open"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Open settings"
+msgstr "Open settings"
+
+#: src/packages/shared/src/campaigns/party-editor.tsx
+msgid "Optional, e.g. the name your group gave itself."
+msgstr "Optional, e.g. the name your group gave itself."
+
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+msgid "Optional. One or two sentences for your players."
+msgstr "Optional. One or two sentences for your players."
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "Optional. Replaces the colour on banners and cards."
+msgstr "Optional. Replaces the colour on banners and cards."
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Optional. What is this world about?"
+msgstr "Optional. What is this world about?"
+
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+#: src/packages/shared/src/worlds/world-card.tsx
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Own world"
+msgstr "Own world"
+
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Page not found"
 msgstr "Page not found"
 
-#: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
-msgid "Plan and run your campaigns and one-shots."
-msgstr "Plan and run your campaigns and one-shots."
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Party"
+msgstr "Party"
+
+#: src/packages/shared/src/campaigns/party-editor.tsx
+msgid "Party name"
+msgstr "Party name"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Pick a world or an official setting, name your campaign and set the rhythm of your sessions."
+msgstr "Pick a world or an official setting, name your campaign and set the rhythm of your sessions."
+
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+msgid "Pitch"
+msgstr "Pitch"
 
 #: src/packages/shared/src/pages/sign-in/sign-in-page.tsx
 msgid "Plan campaigns, build worlds and run your sessions."
 msgstr "Plan campaigns, build worlds and run your sessions."
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Plan the first session"
+msgstr "Plan the first session"
+
+#: src/packages/shared/src/campaigns/party-editor.tsx
+msgid "Planned players"
+msgstr "Planned players"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Play in one of your worlds."
+msgstr "Play in one of your worlds."
+
+#: src/packages/shared/src/campaigns/use-campaign-labels.ts
+msgid "Player"
+msgstr "Player"
+
+#: src/packages/shared/src/feedback/use-error-toast.ts
+msgid "Please try again."
+msgstr "Please try again."
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "PNG, JPEG or WebP. Large images are scaled down."
+msgstr "PNG, JPEG or WebP. Large images are scaled down."
 
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
@@ -189,10 +650,102 @@ msgstr "Profile"
 msgid "Profile and settings"
 msgstr "Profile and settings"
 
+#: src/packages/shared/src/appearance/use-color-options.ts
+msgid "Red"
+msgstr "Red"
+
+#: src/packages/shared/src/campaigns/party-editor.tsx
+msgid "Remove {name}"
+msgstr "Remove {name}"
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "Remove image"
+msgstr "Remove image"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Remove slot"
+msgstr "Remove slot"
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "Replace image"
+msgstr "Replace image"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Rhythm"
+msgstr "Rhythm"
+
+#: src/packages/shared/src/appearance/use-color-options.ts
+msgid "Rose"
+msgstr "Rose"
+
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Rule system"
+msgstr "Rule system"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "Saturday"
+msgstr "Saturday"
+
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Save"
+msgstr "Save"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Save appearance"
+msgstr "Save appearance"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+msgid "Save basics"
+msgstr "Save basics"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+msgid "Save party"
+msgstr "Save party"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+msgid "Save rhythm"
+msgstr "Save rhythm"
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Search settings"
+msgstr "Search settings"
+
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "second"
+msgstr "second"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Sessions and date polls from your campaign rhythm will show up here."
+msgstr "Sessions and date polls from your campaign rhythm will show up here."
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Set the rhythm of your sessions"
+msgstr "Set the rhythm of your sessions"
+
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "Setting"
+msgstr "Setting"
+
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Setting notes"
+msgstr "Setting notes"
+
 #: src/packages/shared/src/pages/settings/settings-page.tsx
 #: src/packages/shared/src/shell/profile-menu.tsx
 msgid "Settings"
 msgstr "Settings"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Settings of {name}"
+msgstr "Settings of {name}"
 
 #: src/packages/shared/src/pages/settings/settings-page.tsx
 msgid "Settings sections"
@@ -211,6 +764,36 @@ msgstr "Sign out"
 msgid "Sign-in"
 msgstr "Sign-in"
 
+#: src/packages/shared/src/appearance/use-color-options.ts
+msgid "Sky"
+msgstr "Sky"
+
+#: src/packages/shared/src/appearance/use-color-options.ts
+msgid "Slate"
+msgstr "Slate"
+
+#. placeholder {0}: index + 1
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Slot {0}"
+msgstr "Slot {0}"
+
+#: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
+msgid "Start a campaign or a one-shot in one of your worlds."
+msgstr "Start a campaign or a one-shot in one of your worlds."
+
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Start level"
+msgstr "Start level"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Start your first campaign"
+msgstr "Start your first campaign"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "Steps"
+msgstr "Steps"
+
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "Stored on this device until notifications are sent by the server."
 msgstr "Stored on this device until notifications are sent by the server."
@@ -219,9 +802,34 @@ msgstr "Stored on this device until notifications are sent by the server."
 msgid "Stored on this device."
 msgstr "Stored on this device."
 
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "Sunday"
+msgstr "Sunday"
+
+#: src/packages/shared/src/shell/campaign-switcher.tsx
+msgid "Switch campaign"
+msgstr "Switch campaign"
+
+#: src/packages/shared/src/shell/world-switcher.tsx
+msgid "Switch world"
+msgstr "Switch world"
+
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "System"
 msgstr "System"
+
+#: src/packages/shared/src/appearance/use-color-options.ts
+msgid "Teal"
+msgstr "Teal"
+
+#: src/packages/shared/src/feedback/use-error-toast.ts
+msgid "That did not work"
+msgstr "That did not work"
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "The image could not be uploaded"
+msgstr "The image could not be uploaded"
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "The link may be outdated or mistyped."
@@ -232,17 +840,72 @@ msgstr "The link may be outdated or mistyped."
 msgid "Theme"
 msgstr "Theme"
 
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "third"
+msgstr "third"
+
+#: src/packages/shared/src/pages/page-query-boundary.tsx
+msgid "This could not be loaded"
+msgstr "This could not be loaded"
+
+#: src/packages/shared/src/pages/not-found/resource-not-found.tsx
+msgid "This does not exist or you have no access"
+msgstr "This does not exist or you have no access"
+
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "This page does not exist"
 msgstr "This page does not exist"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "Thursday"
+msgstr "Thursday"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Time"
+msgstr "Time"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "Tuesday"
+msgstr "Tuesday"
 
 #: src/packages/shared/src/feedback/use-undo-toast.ts
 msgid "Undo"
 msgstr "Undo"
 
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "upcoming"
+msgstr "upcoming"
+
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
-msgid "Upcoming sessions and open tasks from your campaigns will show up here."
-msgstr "Upcoming sessions and open tasks from your campaigns will show up here."
+msgid "Upcoming sessions"
+msgstr "Upcoming sessions"
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "Use a PNG, JPEG or WebP image."
+msgstr "Use a PNG, JPEG or WebP image."
+
+#: src/packages/shared/src/appearance/appearance-fields.tsx
+msgid "Used for markers and as the banner when there is no cover image."
+msgstr "Used for markers and as the banner when there is no cover image."
+
+#: src/packages/shared/src/appearance/use-color-options.ts
+msgid "Violet"
+msgstr "Violet"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/campaigns/use-rhythm-summary.ts
+msgid "Wednesday"
+msgstr "Wednesday"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Weekly"
+msgstr "Weekly"
+
+#: src/packages/shared/src/campaigns/rhythm-editor.tsx
+msgid "Weeks of the month"
+msgstr "Weeks of the month"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Welcome, {name}"
@@ -252,6 +915,16 @@ msgstr "Welcome, {name}"
 msgid "WhatsApp group"
 msgstr "WhatsApp group"
 
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+msgid "When does the group usually play?"
+msgstr "When does the group usually play?"
+
+#: src/packages/shared/src/campaigns/party-editor.tsx
+msgid "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."
+msgstr "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "World"
 msgstr "World"
@@ -260,14 +933,30 @@ msgstr "World"
 msgid "World context"
 msgstr "World context"
 
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+msgid "World settings"
+msgstr "World settings"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "World, basics, party and rhythm. You can change everything later."
+msgstr "World, basics, party and rhythm. You can change everything later."
+
 #: src/packages/shared/src/pages/worlds/worlds-page.tsx
 #: src/packages/shared/src/shell/area-navigation.tsx
 msgid "Worldbuilding"
 msgstr "Worldbuilding"
 
-#: src/packages/shared/src/pages/worlds/worlds-page.tsx
-msgid "Worlds you own or contribute to will be listed here."
-msgstr "Worlds you own or contribute to will be listed here."
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Worlds"
+msgstr "Worlds"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Write a pitch"
+msgstr "Write a pitch"
+
+#: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+msgid "You have no world yet."
+msgstr "You have no world yet."
 
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "You sign in with your Lorewyrm account."
@@ -280,3 +969,7 @@ msgstr "Your campaigns, worlds and next sessions at a glance."
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Your name and email come from your Lorewyrm account."
 msgstr "Your name and email come from your Lorewyrm account."
+
+#: src/packages/shared/src/pages/worlds/worlds-page.tsx
+msgid "Your own worlds and the official settings you play in."
+msgstr "Your own worlds and the official settings you play in."

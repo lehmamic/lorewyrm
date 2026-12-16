@@ -1,0 +1,65 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { campaignFixture, createFixtureApi } from '../../test/api-fixtures';
+import { renderApp } from '../../test/render-app';
+
+describe('CampaignSettingsPage', () => {
+  it('deletes at once and restores on undo', async () => {
+    const user = userEvent.setup();
+    const onMutation = vi.fn((name: string) => {
+      if (name === 'useDeleteCampaignMutation') {
+        return { deleteCampaign: { id: 'campaign-1', errors: null } };
+      }
+
+      if (name === 'useRestoreCampaignMutation') {
+        return { restoreCampaign: { campaign: campaignFixture(), errors: null } };
+      }
+
+      return undefined;
+    });
+    const { router } = renderApp({
+      path: '/campaigns/campaign-1/settings',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], onMutation }),
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Delete campaign' }));
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/campaigns'));
+    expect(onMutation).toHaveBeenCalledWith('useDeleteCampaignMutation', { id: 'campaign-1' });
+
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1'));
+    expect(onMutation).toHaveBeenCalledWith('useRestoreCampaignMutation', { id: 'campaign-1' });
+  });
+
+  it('shows not found to a player', async () => {
+    renderApp({
+      path: '/campaigns/campaign-1/settings',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture({ viewerCanEdit: false, viewerRole: 'PLAYER' })] }),
+    });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
+  });
+
+  it('saves the rhythm', async () => {
+    const user = userEvent.setup();
+    const onMutation = vi.fn(() => ({ changeCampaignRhythm: { campaign: campaignFixture(), errors: null } }));
+    renderApp({
+      path: '/campaigns/campaign-1/settings',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], onMutation }),
+    });
+
+    await user.click(await screen.findByRole('radio', { name: 'Weekly' }));
+    await user.click(screen.getByRole('button', { name: 'Save rhythm' }));
+
+    await vi.waitFor(() =>
+      expect(onMutation).toHaveBeenCalledWith('useChangeCampaignRhythmMutation', {
+        id: 'campaign-1',
+        rhythm: { kind: 'WEEKLY', slots: [{ day: 'FRIDAY', time: '19:00:00', weeks: [] }] },
+      }),
+    );
+  });
+});

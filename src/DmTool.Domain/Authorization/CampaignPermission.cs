@@ -6,4 +6,5 @@ public enum CampaignPermission
     ViewSecrets,
     EditContent,
     ManageMembers,
+    Delete,
 }

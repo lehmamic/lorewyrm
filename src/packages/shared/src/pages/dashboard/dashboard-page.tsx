@@ -1,10 +1,109 @@
 import { useLingui } from '@lingui/react/macro';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Globe, Plus, Swords } from 'lucide-react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+import { Link } from 'react-router';
 
-import { EmptyState } from '@dm-tool/design-system';
+import { Button, ButtonVariant, Card, CardContent, EmptyState, Heading } from '@dm-tool/design-system';
 
+import { CampaignCard } from '../../campaigns/campaign-card';
+import { CampaignRole } from '../../campaigns/use-campaign-labels';
+import { AppPath } from '../../routing/app-path';
 import { useSession } from '../../session/session-context';
-import { Page } from '../page';
+import { WorldCard } from '../../worlds/world-card';
+import { CardGrid, Page, PageSection } from '../page';
+import { PageQueryBoundary } from '../page-query-boundary';
+import type { dashboardPageQuery } from './__generated__/dashboardPageQuery.graphql';
+
+function DashboardContent() {
+  const { t } = useLingui();
+  const data = useLazyLoadQuery<dashboardPageQuery>(
+    graphql`
+      query dashboardPageQuery {
+        myCampaigns {
+          id
+          viewerRole
+          ...campaignCard_campaign
+        }
+        myWorlds {
+          id
+          ...worldCard_world
+        }
+      }
+    `,
+    {},
+    { fetchPolicy: 'store-and-network' },
+  );
+
+  const leading = data.myCampaigns.filter((campaign) => campaign.viewerRole === CampaignRole.GameMaster);
+  const playing = data.myCampaigns.filter((campaign) => campaign.viewerRole === CampaignRole.Player);
+
+  if (data.myCampaigns.length === 0 && data.myWorlds.length === 0) {
+    return (
+      <EmptyState
+        icon={<Swords />}
+        title={t`Start your first campaign`}
+        description={t`Pick a world or an official setting, name your campaign and set the rhythm of your sessions.`}
+        action={
+          <Button asChild variant={ButtonVariant.Primary}>
+            <Link to={AppPath.NewCampaign}>{t`New campaign`}</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  return (
+    <>
+      <PageSection aria-labelledby="dashboard-upcoming">
+        <Heading level={2} id="dashboard-upcoming">{t`Upcoming sessions`}</Heading>
+        <Card>
+          <CardContent>
+            <EmptyState
+              icon={<CalendarDays />}
+              title={t`No sessions planned yet`}
+              description={t`Sessions and date polls from your campaign rhythm will show up here.`}
+            />
+          </CardContent>
+        </Card>
+      </PageSection>
+
+      {leading.length > 0 && (
+        <PageSection aria-labelledby="dashboard-leading">
+          <Heading level={2} id="dashboard-leading">{t`I lead`}</Heading>
+          <CardGrid>
+            {leading.map((campaign) => (
+              <CampaignCard key={campaign.id} campaign={campaign} />
+            ))}
+          </CardGrid>
+        </PageSection>
+      )}
+
+      {playing.length > 0 && (
+        <PageSection aria-labelledby="dashboard-playing">
+          <Heading level={2} id="dashboard-playing">{t`I play in`}</Heading>
+          <CardGrid>
+            {playing.map((campaign) => (
+              <CampaignCard key={campaign.id} campaign={campaign} />
+            ))}
+          </CardGrid>
+        </PageSection>
+      )}
+
+      <PageSection aria-labelledby="dashboard-worlds">
+        <Heading level={2} id="dashboard-worlds">{t`Worlds`}</Heading>
+        {data.myWorlds.length > 0 ? (
+          <CardGrid>
+            {data.myWorlds.map((world) => (
+              <WorldCard key={world.id} world={world} />
+            ))}
+          </CardGrid>
+        ) : (
+          <EmptyState icon={<Globe />} title={t`No worlds yet`} />
+        )}
+      </PageSection>
+    </>
+  );
+}
 
 export function DashboardPage() {
   const { t } = useLingui();
@@ -12,12 +111,23 @@ export function DashboardPage() {
   const name = user.displayName;
 
   return (
-    <Page title={t`Welcome, ${name}`} description={t`Your campaigns, worlds and next sessions at a glance.`}>
-      <EmptyState
-        icon={<CalendarDays />}
-        title={t`Nothing planned yet`}
-        description={t`Upcoming sessions and open tasks from your campaigns will show up here.`}
-      />
+    <Page
+      title={t`Welcome, ${name}`}
+      description={t`Your campaigns, worlds and next sessions at a glance.`}
+      actions={
+        <>
+          <Button asChild iconStart={<Globe aria-hidden />}>
+            <Link to={AppPath.NewWorld}>{t`New world`}</Link>
+          </Button>
+          <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>
+            <Link to={AppPath.NewCampaign}>{t`New campaign`}</Link>
+          </Button>
+        </>
+      }
+    >
+      <PageQueryBoundary>
+        <DashboardContent />
+      </PageQueryBoundary>
     </Page>
   );
 }

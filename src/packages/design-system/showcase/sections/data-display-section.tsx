@@ -16,6 +16,11 @@ import {
   CardTitle,
 } from '../../src/components/data-display/card';
 import { CardVariant } from '../../src/components/data-display/card-variant';
+import { Checklist } from '../../src/components/data-display/checklist';
+import { ChecklistItemState } from '../../src/components/data-display/checklist-item-state';
+import { Cover } from '../../src/components/data-display/cover';
+import { coverColors } from '../../src/components/data-display/cover-color';
+import { CoverSize } from '../../src/components/data-display/cover-size';
 import {
   DescriptionDetails,
   DescriptionItem,
@@ -209,6 +214,50 @@ export function DataDisplaySection() {
           title="No Session Logs Yet"
           description="Write down what happened after each session so players can catch up."
           action={<Button variant={ButtonVariant.Primary}>Write First Log</Button>}
+        />
+      </Example>
+
+      <Example>
+        <ExampleTitle>Covers</ExampleTitle>
+        <Cover color={coverColors[6]} size={CoverSize.Banner}>
+          <strong>The Sunken Crown</strong>
+          <span>Aerthos · D&amp;D 5.5e (2024)</span>
+        </Cover>
+        <Grid>
+          {coverColors.map((color) => (
+            <Cover key={color} color={color}>
+              <span>{color}</span>
+            </Cover>
+          ))}
+        </Grid>
+        <Row>
+          {coverColors.map((color) => (
+            <Cover key={color} color={color} size={CoverSize.Dot} />
+          ))}
+        </Row>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Checklist</ExampleTitle>
+        <Checklist
+          aria-label="Next steps"
+          items={[
+            { id: 'pitch', title: 'Add a pitch', state: ChecklistItemState.Done, stateLabel: 'done' },
+            {
+              id: 'cover',
+              title: 'Add a cover image',
+              state: ChecklistItemState.Open,
+              stateLabel: 'open',
+              action: <Button size={ControlSize.Small}>Add</Button>,
+            },
+            {
+              id: 'invite',
+              title: 'Invite players',
+              description: 'Coming with invitations',
+              state: ChecklistItemState.Planned,
+              stateLabel: 'coming soon',
+            },
+          ]}
         />
       </Example>
     </Section>

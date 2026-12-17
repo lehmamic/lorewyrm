@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using System.Text.Json;
 using DmTool.Application.Compendium.Queries.CheckPrerequisites;
 using DmTool.Application.Compendium.Queries.GetCompendiumEntries;
 using DmTool.Application.Compendium.Queries.SearchCompendium;
@@ -51,18 +50,7 @@ internal static partial class CompendiumQueries
     public static async Task<IReadOnlyList<PrerequisiteCheckModel>> CheckPrerequisitesAsync(
         IReadOnlyList<string> entryIds, string character, [Service] IMediator mediator, CancellationToken cancellationToken)
     {
-        JsonElement draft;
-        try
-        {
-            using var document = JsonDocument.Parse(character);
-            draft = document.RootElement.Clone();
-        }
-        catch (JsonException exception)
-        {
-            throw new DomainException($"The character is no valid JSON ({exception.Message}).");
-        }
-
-        return [.. (await mediator.Send(new CheckPrerequisitesQuery(entryIds, draft), cancellationToken)).Select(PrerequisiteCheckModel.From)];
+        return [.. (await mediator.Send(new CheckPrerequisitesQuery(entryIds, JsonArguments.Parse(character, "character")), cancellationToken)).Select(PrerequisiteCheckModel.From)];
     }
 
     private static string Cursor(int offset) =>

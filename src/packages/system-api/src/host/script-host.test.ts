@@ -40,7 +40,8 @@ describe('host scripts', () => {
     const host = createFakeHost();
 
     expect(() => host.load(scriptBundle('current', passThrough, '1.0'))).not.toThrow();
-    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.1')))).toMatch(/^UNSUPPORTED_API/);
+    expect(() => host.load(scriptBundle('latest', passThrough, '1.2'))).not.toThrow();
+    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.3')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('future', passThrough, '9.0')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('beta', passThrough, 'beta')))).toMatch(/^UNSUPPORTED_API/);
   });
@@ -74,10 +75,57 @@ describe('host scripts', () => {
     );
     expect(failureOf(() => host.call('missing', 'deriveStats', {}))).toMatch(/^UNKNOWN_PLUGIN/);
     expect(failureOf(() => host.call('plain', 'advanceCost', {}))).toMatch(/^UNSUPPORTED_OPERATION/);
+    expect(failureOf(() => host.call('plain', 'describeRolls', {}))).toMatch(/^UNSUPPORTED_OPERATION/);
+    expect(failureOf(() => host.call('plain', 'difficulty', { party: [], opponents: [] }))).toMatch(
+      /^UNSUPPORTED_OPERATION/,
+    );
     expect(host.call('plain', 'validateChoices', {})).toEqual([]);
     expect(host.call('plain', 'migrate', { character: { values: { a: 1 } }, fromVersion: '0.1.0' })).toEqual({
       values: { a: 1 },
     });
+  });
+
+  it('describe rolls and rate difficulty through the optional hooks of API 1.2', () => {
+    const host = createFakeHost();
+    host.load(
+      scriptBundle(
+        'rater',
+        `definePlugin({
+          deriveStats() { return { values: {} }; },
+          resolveRoll() { return null; },
+          describeRolls(request, host) { return request.rolls.map((roll) => ({ id: roll.id, type: roll.type, text: roll.dice + ' ' + host.locale })); },
+          difficulty(request) { return { rating: 'low', value: request.opponents.length }; },
+        });`,
+        '1.2',
+      ),
+    );
+
+    expect(
+      host.call('rater', 'describeRolls', { rolls: [{ id: 'hit', type: 'damage', dice: '1d6' }] }, { locale: 'de' }),
+    ).toEqual([{ id: 'hit', type: 'damage', text: '1d6 de' }]);
+    expect(host.call('rater', 'difficulty', { party: [{ level: 1 }], opponents: [{}, {}] })).toEqual({
+      rating: 'low',
+      value: 2,
+    });
+  });
+
+  it('reject a describeRolls result that is no array and a difficulty without rating', () => {
+    const host = createFakeHost();
+    host.load(
+      scriptBundle(
+        'broken',
+        `definePlugin({
+          deriveStats() { return { values: {} }; },
+          resolveRoll() { return null; },
+          describeRolls() { return { id: 'x' }; },
+          difficulty() { return { value: 1 }; },
+        });`,
+        '1.2',
+      ),
+    );
+
+    expect(failureOf(() => host.call('broken', 'describeRolls', {}))).toMatch(/^INVALID_RESULT: describeRolls/);
+    expect(failureOf(() => host.call('broken', 'difficulty', {}))).toMatch(/^INVALID_RESULT: difficulty/);
   });
 
   it('hide Math.random and Date from plugins', () => {

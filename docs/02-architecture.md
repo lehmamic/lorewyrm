@@ -243,6 +243,10 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 - **API.** GraphQL `compendiumEntries(systemId, types, search, locale, first, after)`,
   `compendiumEntriesByIds(ids, locale)` and `checkPrerequisites(entryIds, character)`; MCP `search_compendium`,
   `get_compendium_entries` and `check_prerequisites`. Images of entries are served by `/images/{id}`.
+- **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
+  `CompendiumEntry.resolvedRolls(campaignId, character, slotLevel, locale)` and `characterRolls(campaignId, character)`,
+  MCP `describe_entry_rolls` and `describe_character_rolls`. Encounters are rated by `difficulty`: GraphQL
+  `encounterDifficulty(campaignId, partyLevels, opponents)`, MCP `rate_encounter`.
 - **Unlocks.** `ICompendiumSourceAccess` decides which books are unlocked (today the setting
   `Compendium:UnlockedSources`, later the campaign license).
 

@@ -1,4 +1,7 @@
+using DmTool.Application.RulePlugins.Queries.DescribeCharacterRolls;
 using DmTool.Application.RulePlugins.Queries.ListRulePlugins;
+using DmTool.Application.RulePlugins.Queries.RateEncounter;
+using DmTool.Domain.Campaigns;
 using Mediator;
 
 namespace DmTool.Server.GraphQL.RulePlugins;
@@ -9,4 +12,34 @@ internal static partial class RulePluginQueries
     public static async Task<IReadOnlyList<RulePluginModel>> GetRulePluginsAsync(
         [Service] IMediator mediator, CancellationToken cancellationToken) =>
         [.. (await mediator.Send(new ListRulePluginsQuery(), cancellationToken)).Select(RulePluginModel.From)];
+
+    [GraphQLDescription("Returns the rolls of a character draft (given as JSON) as resolved expressions, by the rule plugin of the campaign.")]
+    public static async Task<IReadOnlyList<ResolvedRollModel>> GetCharacterRollsAsync(
+        [ID("Campaign")] CampaignId campaignId,
+        string character,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        string locale = "en") =>
+        [
+            .. (await mediator.Send(
+                    new DescribeCharacterRollsQuery(campaignId, JsonArguments.Parse(character, "character"), locale),
+                    cancellationToken))
+                .Select(ResolvedRollModel.From),
+        ];
+
+    [GraphQLDescription("Rates an encounter of the party against compendium opponents, by the rule plugin of the campaign.")]
+    public static async Task<EncounterDifficultyModel> GetEncounterDifficultyAsync(
+        [ID("Campaign")] CampaignId campaignId,
+        IReadOnlyList<int> partyLevels,
+        IReadOnlyList<EncounterOpponentInput> opponents,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        string locale = "en") =>
+        EncounterDifficultyModel.From(await mediator.Send(
+            new RateEncounterQuery(
+                campaignId,
+                partyLevels,
+                [.. opponents.Select(opponent => new EncounterOpponent(opponent.EntryId, opponent.Quantity))],
+                locale),
+            cancellationToken));
 }

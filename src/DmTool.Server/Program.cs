@@ -20,7 +20,8 @@ builder.Services
     .WithTools<ViewerTools>()
     .WithTools<WorldTools>(McpJson.Options)
     .WithTools<CampaignTools>(McpJson.Options)
-    .WithTools<CompendiumTools>(McpJson.Options);
+    .WithTools<CompendiumTools>(McpJson.Options)
+    .WithTools<RuleTools>(McpJson.Options);
 
 builder.AddApiGraphQL();
 

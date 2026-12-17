@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type CharacterDraft, type Entry, PluginError, PluginErrorKind } from '@dm-tool/shared/rule-engine';
-import { type PluginBundle, pluginKey, type RollRequest } from '@dm-tool/system-api';
+import {
+  type DifficultyRequest,
+  type PluginBundle,
+  pluginKey,
+  type RollDescriptionRequest,
+  type RollRequest,
+} from '@dm-tool/system-api';
 import { findPluginDirectories, hostileBundles, scriptBundle } from '@dm-tool/system-api/testing';
 
 import { createWorkerPluginHost, type PluginWorker, type WorkerPluginHostOptions } from './create-worker-plugin-host';
@@ -13,9 +19,11 @@ const dnd = findPluginDirectories().find((plugin) => plugin.bundle.manifest.id =
 const dndBundle = dnd.bundle;
 const keyOf = (bundle: PluginBundle) => pluginKey(bundle.manifest);
 const dndKey = keyOf(dndBundle);
-const derive = dnd.golden.find((testCase) => testCase.operation === 'deriveStats')!;
+const derive = dnd.golden.find((testCase) => testCase.name.startsWith('PHB fighter level 1'))!;
 const deriveInput = derive.input as CharacterDraft;
 const roll = dnd.golden.find((testCase) => testCase.operation === 'resolveRoll')!;
+const described = dnd.golden.find((testCase) => testCase.operation === 'describeRolls' && testCase.locale === 'de')!;
+const rated = dnd.golden.find((testCase) => testCase.operation === 'difficulty' && testCase.expected)!;
 
 const slowPlugin = scriptBundle(
   'slow',
@@ -168,6 +176,17 @@ describe('createWorkerPluginHost', () => {
     await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
     await expect(host.resolveRoll(dndKey, roll.input as RollRequest, roll.seed)).resolves.toEqual(roll.expected);
     await expect(host.validateChoices(dndKey, deriveInput)).resolves.toEqual([]);
+  });
+
+  it('answers describeRolls in the given locale and difficulty through the worker', async () => {
+    const { host } = hostWithFakes();
+
+    await host.load(dndBundle);
+
+    await expect(
+      host.describeRolls(dndKey, described.input as RollDescriptionRequest, { locale: 'de' }),
+    ).resolves.toEqual(described.expected);
+    await expect(host.difficulty(dndKey, rated.input as DifficultyRequest)).resolves.toEqual(rated.expected);
   });
 
   it('passes the locale to the plugin', async () => {

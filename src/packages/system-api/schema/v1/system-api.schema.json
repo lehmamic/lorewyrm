@@ -17,7 +17,11 @@
     "migrateRequest": { "$ref": "#/$defs/MigrateRequest" },
     "goldenCases": { "$ref": "#/$defs/GoldenCases" },
     "contentPack": { "$ref": "#/$defs/ContentPack" },
-    "prerequisite": { "$ref": "#/$defs/Prerequisite" }
+    "prerequisite": { "$ref": "#/$defs/Prerequisite" },
+    "rollDescriptionRequest": { "$ref": "#/$defs/RollDescriptionRequest" },
+    "rollDescriptions": { "$ref": "#/$defs/RollDescriptions" },
+    "difficultyRequest": { "$ref": "#/$defs/DifficultyRequest" },
+    "difficultyResult": { "$ref": "#/$defs/DifficultyResult" }
   },
   "$defs": {
     "Slug": {
@@ -853,6 +857,95 @@
         "fromVersion": { "$ref": "#/$defs/SemanticVersion" }
       }
     },
+    "RollDescriptionRequest": {
+      "description": "Rolls to describe as resolved expressions without rolling: the given rolls of an entry, or without rolls the character's own rolls.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "character": { "$ref": "#/$defs/CharacterDraft" },
+        "rolls": { "type": "array", "items": { "$ref": "#/$defs/Roll" } },
+        "options": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "integer", "boolean"] }
+        }
+      }
+    },
+    "RollDescription": {
+      "description": "A roll as a resolved expression, such as 1d20+7 or DC 15 DEX.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "text"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "type": { "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"] },
+        "label": { "type": "string", "maxLength": 200 },
+        "dice": { "type": "string", "maxLength": 100, "description": "Dice and modifier, such as 1d20+7 or 2d6+3." },
+        "modifier": { "type": "integer" },
+        "difficulty": { "type": "integer" },
+        "stat": { "type": "string", "maxLength": 50, "description": "The localized stat, such as DEX." },
+        "damageType": { "type": "string", "maxLength": 100, "description": "The localized damage type." },
+        "onSuccess": { "enum": ["none", "half"] },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "The expression as the user reads it."
+        },
+        "damage": { "type": "array", "items": { "$ref": "#/$defs/RollDescription" } }
+      }
+    },
+    "RollDescriptions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RollDescription" }
+    },
+    "DifficultyRequest": {
+      "description": "A party and its opponents. The host passes the data of each opponent's entry.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["party", "opponents"],
+      "properties": {
+        "party": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level"],
+            "properties": { "level": { "type": "integer", "minimum": 0 } }
+          }
+        },
+        "opponents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "entry": { "$ref": "#/$defs/EntryId" },
+              "data": { "$ref": "#/$defs/SystemData" },
+              "quantity": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "DifficultyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rating", "value"],
+      "properties": {
+        "rating": { "$ref": "#/$defs/Slug" },
+        "value": { "type": "integer" },
+        "thresholds": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/Slug" },
+          "additionalProperties": { "type": "integer" }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "integer", "boolean"] }
+        }
+      }
+    },
     "Sheet": {
       "description": "Declarative character sheet. Rendered by the app (task 22a).",
       "type": "object",
@@ -949,7 +1042,7 @@
       "pattern": "^#[0-9a-fA-F]{6}$"
     },
     "PluginOperation": {
-      "enum": ["deriveStats", "resolveRoll", "validateChoices", "advanceCost", "migrate"]
+      "enum": ["deriveStats", "resolveRoll", "validateChoices", "advanceCost", "migrate", "describeRolls", "difficulty"]
     },
     "GoldenCase": {
       "type": "object",

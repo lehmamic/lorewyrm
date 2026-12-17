@@ -36,6 +36,16 @@ type Query {
   checkPrerequisites(entryIds: [String!]!, character: String!): [PrerequisiteCheck!]!
     @cost(weight: "10")
   rulePlugins: [RulePlugin!]! @cost(weight: "10")
+  "Returns the rolls of a character draft (given as JSON) as resolved expressions, by the rule plugin of the campaign."
+  characterRolls(campaignId: ID!, character: String!, locale: String! = "en"): [ResolvedRoll!]!
+    @cost(weight: "10")
+  "Rates an encounter of the party against compendium opponents, by the rule plugin of the campaign."
+  encounterDifficulty(
+    campaignId: ID!
+    partyLevels: [Int!]!
+    opponents: [EncounterOpponentInput!]!
+    locale: String! = "en"
+  ): EncounterDifficulty! @cost(weight: "10")
   ruleSystems: [RuleSystem!]! @cost(weight: "10")
   myWorlds: [World!]! @cost(weight: "10")
   world(id: ID!): World @cost(weight: "10")
@@ -160,6 +170,13 @@ type CompendiumEntry {
   params: String
   capacity: String
   schemaVersion: Int!
+  "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
+  resolvedRolls(
+    campaignId: ID
+    character: String
+    slotLevel: Int
+    locale: String! = "en"
+  ): [ResolvedRoll!]! @cost(weight: "10")
 }
 
 type CompendiumEntrySource {
@@ -193,6 +210,17 @@ type DeleteWorldPayload {
   errors: [DeleteWorldError!]
 }
 
+type DifficultyThreshold {
+  rating: String!
+  value: Int!
+}
+
+type EncounterDifficulty {
+  rating: String!
+  value: Int!
+  thresholds: [DifficultyThreshold!]!
+}
+
 "Information about pagination in a connection."
 type PageInfo {
   "Indicates whether more edges exist following the set defined by the clients arguments."
@@ -215,6 +243,21 @@ type PrerequisiteCheck {
   found: Boolean!
   met: Boolean!
   unmet: [UnmetPrerequisite!]!
+}
+
+"A roll as a resolved expression, such as 1d20+7 or DC 15 DEX."
+type ResolvedRoll {
+  id: String!
+  type: String!
+  label: String
+  dice: String
+  modifier: Int
+  difficulty: Int
+  stat: String
+  damageType: String
+  onSuccess: String
+  text: String!
+  damage: [ResolvedRoll!]!
 }
 
 type RestoreCampaignPayload {
@@ -406,6 +449,11 @@ input DeleteCampaignInput {
 
 input DeleteWorldInput {
   id: ID!
+}
+
+input EncounterOpponentInput {
+  entryId: String!
+  quantity: Int! = 1
 }
 
 input PartyInput {

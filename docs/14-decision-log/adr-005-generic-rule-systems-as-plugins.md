@@ -43,7 +43,9 @@ on the server and in a web worker in the client, behind a versioned host API.
   lookup, integer check), so both hosts run the same code. Several majors run side by side (one shim per major); a
   minor only adds, a plugin for `1.1` is refused by a `1.0` host. The library `@dm-tool/system-api` has the major of
   the API; a v2 comes first as the subpath `/v2`. Production hosts ship only shim v1; a test shim v2 proves the side
-  by side.
+  by side. API 1.2 adds the optional hooks `describeRolls` (rolls as resolved expressions such as `1d20+7` or
+  `DC 15 DEX`, for GraphQL and MCP) and `difficulty` (encounter rating; the host passes the data of each opponent's
+  compendium entry, so the plugin needs no compendium access).
 - **Integer results.** A result may contain only integers. `__dispatch` checks every number and fails with
   `NON_INTEGER_RESULT: <path>`, so Jint and V8 never differ by float formatting. Plugins round themselves (Shadowrun
   essence is kept in hundredths).

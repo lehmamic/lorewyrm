@@ -1,6 +1,8 @@
 using DmTool.Application.Appearances;
+using DmTool.Application.Articles;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Worlds;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Errors;
@@ -25,11 +27,17 @@ public static class GraphQLServiceCollectionExtensions
             .AddMutationConventions(applyToAllMutations: true)
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<WorldId>(id => id.Value, WorldId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<CampaignId>(id => id.Value, CampaignId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<ArticleId>(id => id.Value, ArticleId.From))
             .AddInputObjectType<AppearanceData>(descriptor => descriptor.Name("AppearanceInput"))
             .AddInputObjectType<WorldDraft>(descriptor => descriptor.Name("WorldDraftInput"))
             .AddInputObjectType<PartyData>(descriptor => descriptor.Name("PartyInput"))
             .AddInputObjectType<RhythmData>(descriptor => descriptor.Name("RhythmInput"))
             .AddInputObjectType<RhythmSlotData>(descriptor => descriptor.Name("RhythmSlotInput"))
+            .AddInputObjectType<ArticleReferenceData>(descriptor =>
+            {
+                descriptor.Name("ArticleReferenceInput");
+                descriptor.Field(reference => reference.TargetId).ID("Article");
+            })
             .AddErrorFilter<AuthorizationErrorFilter>()
             .AddNodaTimeScalars();
 

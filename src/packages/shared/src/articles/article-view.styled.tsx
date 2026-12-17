@@ -1,0 +1,38 @@
+import { styled } from 'next-yak';
+
+export const ArticleHeader = styled.header`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+`;
+
+export const CategoryLine = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+
+  & svg {
+    width: var(--space-4);
+    height: var(--space-4);
+  }
+`;
+
+export const ArticleSummary = styled.p`
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-md);
+`;
+
+export const ArticleActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+`;
+
+export const MetaValue = styled.span`
+  color: var(--muted);
+`;

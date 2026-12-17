@@ -1,0 +1,58 @@
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Worlds;
+using NodaTime;
+
+namespace DmTool.Infrastructure.Persistence.Articles;
+
+internal sealed record ArticleDocument(
+    ArticleId Id,
+    WorldId WorldId,
+    CampaignId? CampaignId,
+    string Name,
+    ArticleCategory Category,
+    ArticleId? ParentId,
+    int? Order,
+    ArticleStatus Status,
+    string? Summary,
+    string? Content,
+    IReadOnlyList<ArticleReferenceDocument> References,
+    Instant CreatedAt,
+    Instant? UpdatedAt,
+    Instant? DeletedAt)
+{
+    public const string CollectionName = "articles";
+
+    public static ArticleDocument From(Article article) =>
+        new(
+            article.Id,
+            article.Scope.WorldId,
+            article.Scope.CampaignId,
+            article.Name,
+            article.Category,
+            article.ParentId,
+            article.Order,
+            article.Status,
+            article.Summary,
+            article.Content,
+            [.. article.References.Select(reference => new ArticleReferenceDocument(reference.Field, reference.Target))],
+            article.CreatedAt,
+            article.UpdatedAt,
+            article.DeletedAt);
+
+    public Article ToArticle() =>
+        new(
+            Id,
+            new ArticleScope(WorldId, CampaignId),
+            Name,
+            Category,
+            ParentId,
+            Order,
+            Status,
+            Summary,
+            Content,
+            [.. (References ?? []).Select(reference => new ArticleReference(reference.Field, reference.Target))],
+            CreatedAt,
+            UpdatedAt,
+            DeletedAt);
+}

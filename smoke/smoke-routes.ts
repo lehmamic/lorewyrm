@@ -10,6 +10,10 @@ export const signedInRoutes = [
   '/worlds/new',
   `/worlds/${smokeIds.world}`,
   `/worlds/${smokeIds.world}/settings`,
+  `/worlds/${smokeIds.world}/wiki`,
+  `/worlds/${smokeIds.world}/wiki/${smokeIds.wikiArticle}`,
+  `/campaigns/${smokeIds.campaign}/articles`,
+  `/campaigns/${smokeIds.campaign}/articles/${smokeIds.wikiArticle}`,
 ];
 
 export const smokeUser = {

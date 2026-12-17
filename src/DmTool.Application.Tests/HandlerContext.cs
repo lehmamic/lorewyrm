@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Appearances;
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Campaigns;
@@ -22,6 +23,7 @@ internal sealed class HandlerContext
         Policy = new AuthorizationPolicy(CurrentUser);
         CoverImages = new CoverImages(Images, CurrentUser);
         Drafts = new WorldDrafts(Worlds, CoverImages, CurrentUser, Clock);
+        Scopes = new ArticleScopes(Worlds, Campaigns);
     }
 
     public UserId SignedIn { get; set; } = UserId.New();
@@ -33,6 +35,8 @@ internal sealed class HandlerContext
     public ICampaignRepository Campaigns { get; } = Substitute.For<ICampaignRepository>();
 
     public InMemoryRulePluginRepository RulePlugins { get; } = new();
+
+    public InMemoryArticleRepository Articles { get; } = new();
 
     public InMemoryCompendiumRepository Compendium { get; } = new();
 
@@ -49,6 +53,8 @@ internal sealed class HandlerContext
     public CoverImages CoverImages { get; }
 
     public WorldDrafts Drafts { get; }
+
+    public ArticleScopes Scopes { get; }
 
     public World Has(World world)
     {

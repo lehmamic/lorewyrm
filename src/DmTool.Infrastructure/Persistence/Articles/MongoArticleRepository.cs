@@ -1,0 +1,69 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Articles;
+using MongoDB.Driver;
+using NodaTime;
+
+namespace DmTool.Infrastructure.Persistence.Articles;
+
+internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticleRepository
+{
+    private readonly IMongoCollection<ArticleDocument> _articles =
+        database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName);
+
+    public async Task<Article?> FindByIdAsync(ArticleId id, CancellationToken cancellationToken)
+    {
+        var document = await _articles.Find(article => article.Id == id).FirstOrDefaultAsync(cancellationToken);
+        return document?.ToArticle();
+    }
+
+    public async Task<IReadOnlyList<Article>> ListByScopeAsync(ArticleScope scope, CancellationToken cancellationToken)
+    {
+        var documents = await _articles
+            .Find(article => article.DeletedAt == null
+                             && article.WorldId == scope.WorldId
+                             && article.CampaignId == scope.CampaignId)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToArticle())];
+    }
+
+    public async Task<IReadOnlyList<Article>> ListByIdsAsync(
+        IReadOnlyCollection<ArticleId> ids, CancellationToken cancellationToken)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var wanted = ids.ToArray();
+        var documents = await _articles.Find(article => wanted.Contains(article.Id)).ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToArticle())];
+    }
+
+    public Task AddAsync(Article article, CancellationToken cancellationToken) =>
+        _articles.InsertOneAsync(ArticleDocument.From(article), cancellationToken: cancellationToken);
+
+    public Task UpdateAsync(Article article, CancellationToken cancellationToken) =>
+        _articles.ReplaceOneAsync(
+            document => document.Id == article.Id,
+            ArticleDocument.From(article),
+            cancellationToken: cancellationToken);
+
+    public async Task UpdateOrdersAsync(IReadOnlyList<Article> articles, Instant now, CancellationToken cancellationToken)
+    {
+        if (articles.Count == 0)
+        {
+            return;
+        }
+
+        var update = Builders<ArticleDocument>.Update;
+        var writes = articles
+            .Select(article => new UpdateOneModel<ArticleDocument>(
+                Builders<ArticleDocument>.Filter.Where(document => document.Id == article.Id),
+                update.Set(document => document.Order, article.Order).Set(document => document.UpdatedAt, now)))
+            .ToList<WriteModel<ArticleDocument>>();
+
+        await _articles.BulkWriteAsync(writes, cancellationToken: cancellationToken);
+    }
+}

@@ -31,3 +31,13 @@ export function worldPath(id: string): string {
 export function worldSettingsPath(id: string): string {
   return `${worldPath(id)}/settings`;
 }
+
+export function worldWikiPath(worldId: string, articleId?: string): string {
+  const wiki = `${worldPath(worldId)}/wiki`;
+  return articleId ? `${wiki}/${encodeURIComponent(articleId)}` : wiki;
+}
+
+export function campaignArticlesPath(campaignId: string, articleId?: string): string {
+  const articles = `${campaignPath(campaignId)}/articles`;
+  return articleId ? `${articles}/${encodeURIComponent(articleId)}` : articles;
+}

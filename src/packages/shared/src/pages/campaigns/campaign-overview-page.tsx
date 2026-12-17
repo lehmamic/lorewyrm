@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Settings } from 'lucide-react';
+import { BookOpen, Settings } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
@@ -32,7 +32,7 @@ import { useCampaignLabels } from '../../campaigns/use-campaign-labels';
 import { useRhythmSummary } from '../../campaigns/use-rhythm-summary';
 import { useCoverUrl } from '../../images/image-url-context';
 import { MarkdownText } from '../../markdown/markdown-text';
-import { AppPath, campaignSettingsPath, worldPath } from '../../routing/app-path';
+import { AppPath, campaignArticlesPath, campaignSettingsPath, worldPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageRoot } from '../page.styled';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -140,6 +140,9 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
 
       {campaign.viewerCanEdit && (
         <OverviewActions>
+          <Button asChild iconStart={<BookOpen aria-hidden />}>
+            <Link to={campaignArticlesPath(campaign.id)}>{t`Articles`}</Link>
+          </Button>
           <Button asChild iconStart={<Settings aria-hidden />}>
             <Link to={settings}>{t`Campaign settings`}</Link>
           </Button>

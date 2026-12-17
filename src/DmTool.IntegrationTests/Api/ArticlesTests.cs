@@ -1,0 +1,179 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace DmTool.IntegrationTests.Api;
+
+public sealed class ArticlesTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    private const string ArticleFields = "id name category parentId status summary content viewerCanEdit references { field target { articleId name } }";
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task WritesTheWorldWikiAndOrdersIt()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var worldId = await CreateWorldAsync(client);
+
+        var coast = await CreateArticleAsync(client, new { worldId, name = "Coast", category = "GEOGRAPHY" });
+        var town = await CreateArticleAsync(client, new { worldId, name = "Port Lantern", category = "SETTLEMENT" });
+        var person = await CreateArticleAsync(client, new { worldId, name = "Mira", category = "PERSON" });
+
+        var updated = await client.GraphQLAsync(
+            $$"""
+            mutation($input: UpdateArticleInput!) {
+              updateArticle(input: $input) { article { {{ArticleFields}} } errors { ... on Error { message } } }
+            }
+            """,
+            new
+            {
+                input = new
+                {
+                    id = person,
+                    name = "Mira",
+                    category = "PERSON",
+                    status = "CANON",
+                    summary = "Harbour master",
+                    content = "# Mira",
+                    parentId = town,
+                    references = new[] { new { field = "residence", targetId = town } },
+                },
+            });
+        var article = updated.GetProperty("data").GetProperty("updateArticle").GetProperty("article");
+        Assert.Equal(town, article.GetProperty("parentId").GetString());
+        Assert.Equal(town, article.GetProperty("references")[0].GetProperty("target").GetProperty("articleId").GetString());
+
+        var reordered = await client.GraphQLAsync(
+            """
+            mutation($input: ReorderArticlesInput!) {
+              reorderArticles(input: $input) { articles { name order } errors { ... on Error { message } } }
+            }
+            """,
+            new { input = new { worldId, orderedIds = new[] { town, coast } } });
+        Assert.Equal(
+            ["Port Lantern", "Coast"],
+            reordered.GetProperty("data").GetProperty("reorderArticles").GetProperty("articles").EnumerateArray()
+                .Select(entry => entry.GetProperty("name").GetString()));
+
+        var list = await client.GraphQLAsync(
+            "query($id: ID!) { node(id: $id) { ... on World { articles { articleId parentId name order } } } }",
+            new { id = worldId });
+        Assert.Equal(3, list.GetProperty("data").GetProperty("node").GetProperty("articles").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task StrangersCannotReadCampaignArticles()
+    {
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var stranger = factory.CreateClientFor(Guid.NewGuid().ToString(), "Eve");
+        var campaignId = await CreateCampaignAsync(gameMaster);
+        var id = await CreateArticleAsync(gameMaster, new { campaignId, name = "The heist", category = "PLOT" });
+
+        var own = await gameMaster.GraphQLAsync($"query($id: ID!) {{ node(id: $id) {{ ... on Article {{ {ArticleFields} }} }} }}", new { id });
+        var foreign = await stranger.GraphQLAsync("query($id: ID!) { node(id: $id) { id } }", new { id });
+
+        Assert.Equal("The heist", own.GetProperty("data").GetProperty("node").GetProperty("name").GetString());
+        Assert.Equal(JsonValueKind.Null, foreign.GetProperty("data").GetProperty("node").ValueKind);
+    }
+
+    [Fact]
+    public async Task DeletesAndRestoresAnArticle()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var worldId = await CreateWorldAsync(client);
+        var id = await CreateArticleAsync(client, new { worldId, name = "Coast", category = "GEOGRAPHY" });
+
+        await client.GraphQLAsync("mutation($id: ID!) { deleteArticle(input: { id: $id }) { id } }", new { id });
+        var afterDelete = await client.GraphQLAsync("query($id: ID!) { node(id: $id) { id } }", new { id });
+        Assert.Equal(JsonValueKind.Null, afterDelete.GetProperty("data").GetProperty("node").ValueKind);
+
+        await client.GraphQLAsync("mutation($id: ID!) { restoreArticle(input: { id: $id }) { article { id } } }", new { id });
+        var afterRestore = await client.GraphQLAsync("query($id: ID!) { node(id: $id) { id } }", new { id });
+        Assert.Equal(id, afterRestore.GetProperty("data").GetProperty("node").GetProperty("id").GetString());
+    }
+
+    [Fact]
+    public async Task WritesArticlesThroughMcp()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+
+        var world = await CallToolAsync(client, "create_world", new { kind = "Own", name = "Aerthos" });
+        var worldId = world.GetProperty("id").GetString();
+        var created = await CallToolAsync(
+            client, "create_article", new { worldId, name = "Port Lantern", category = "Settlement" });
+        var listed = await CallToolAsync(client, "list_articles", new { worldId });
+
+        Assert.Equal("Draft", created.GetProperty("status").GetString());
+        Assert.Equal(created.GetProperty("id").GetString(), listed[0].GetProperty("id").GetString());
+    }
+
+    private static async Task<JsonElement> CallToolAsync(HttpClient client, string tool, object arguments)
+    {
+        var response = await client.PostAsJsonAsync(
+            "/mcp",
+            new { jsonrpc = "2.0", id = 1, method = "tools/call", @params = new { name = tool, arguments } },
+            Token);
+        var body = await response.Content.ReadAsStringAsync(Token);
+
+        Assert.True(response.IsSuccessStatusCode, body);
+        var json = body.StartsWith('{') ? body : body.Split('\n').Single(line => line.StartsWith("data:", StringComparison.Ordinal))[5..];
+        var result = JsonDocument.Parse(json).RootElement.GetProperty("result");
+        Assert.False(result.TryGetProperty("isError", out var isError) && isError.GetBoolean(), body);
+
+        var text = result.GetProperty("content")[0].GetProperty("text").GetString()!;
+        return JsonDocument.Parse(text).RootElement.Clone();
+    }
+
+    private static async Task<string> CreateWorldAsync(HttpClient client)
+    {
+        var result = await client.GraphQLAsync(
+            """
+            mutation { createWorld(input: { world: { kind: OWN, name: "Aerthos", appearance: { color: TEAL } } }) {
+              world { id } errors { ... on Error { message } } } }
+            """);
+
+        return result.GetProperty("data").GetProperty("createWorld").GetProperty("world").GetProperty("id").GetString()!;
+    }
+
+    private static async Task<string> CreateCampaignAsync(HttpClient client)
+    {
+        var result = await client.GraphQLAsync(
+            """
+            mutation($input: CreateCampaignInput!) { createCampaign(input: $input) { campaign { id } } }
+            """,
+            new
+            {
+                input = new
+                {
+                    newWorld = new { kind = "OWN", name = "Aerthos", appearance = new { color = "TEAL" } },
+                    kind = "CAMPAIGN",
+                    name = "The Sunken Crown",
+                    ruleSystemId = "dnd-2024",
+                    startLevel = 1,
+                    party = new { name = "Lanterns", plannedPlayers = Array.Empty<string>() },
+                    rhythm = new { kind = "BY_ARRANGEMENT", slots = Array.Empty<object>() },
+                    appearance = new { color = "AMBER" },
+                },
+            });
+
+        return result.GetProperty("data").GetProperty("createCampaign").GetProperty("campaign").GetProperty("id").GetString()!;
+    }
+
+    private static async Task<string> CreateArticleAsync(HttpClient client, object input)
+    {
+        var result = await client.GraphQLAsync(
+            """
+            mutation($input: CreateArticleInput!) {
+              createArticle(input: $input) { article { id } errors { ... on Error { message } } }
+            }
+            """,
+            new { input });
+        var payload = result.GetProperty("data").GetProperty("createArticle");
+        Assert.True(payload.GetProperty("errors").ValueKind == JsonValueKind.Null, payload.ToString());
+
+        return payload.GetProperty("article").GetProperty("id").GetString()!;
+    }
+}

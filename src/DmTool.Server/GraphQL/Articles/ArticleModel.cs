@@ -1,0 +1,38 @@
+using DmTool.Application.Articles;
+using DmTool.Domain.Articles;
+using NodaTime;
+
+namespace DmTool.Server.GraphQL.Articles;
+
+[GraphQLName("Article")]
+public sealed record ArticleModel(
+    ArticleId Id,
+    string Name,
+    ArticleCategory Category,
+    [property: ID("Article")] ArticleId? ParentId,
+    int? Order,
+    ArticleStatus Status,
+    string? Summary,
+    string? Content,
+    IReadOnlyList<ArticleReferenceModel> References,
+    bool IsCampaignArticle,
+    bool ViewerCanEdit,
+    Instant CreatedAt,
+    Instant? UpdatedAt)
+{
+    public static ArticleModel From(ArticleResponse article) =>
+        new(
+            ArticleId.From(article.Id),
+            article.Name,
+            article.Category,
+            article.ParentId is { } parentId ? ArticleId.From(parentId) : null,
+            article.Order,
+            article.Status,
+            article.Summary,
+            article.Content,
+            [.. article.References.Select(ArticleReferenceModel.From)],
+            article.CampaignId is not null,
+            article.ViewerCanEdit,
+            article.CreatedAt,
+            article.UpdatedAt);
+}

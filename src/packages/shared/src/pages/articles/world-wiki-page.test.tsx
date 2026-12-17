@@ -1,0 +1,86 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+
+import { articleFixture, createFixtureApi, worldFixture } from '../../test/api-fixtures';
+import { renderApp } from '../../test/render-app';
+
+const coast = articleFixture({ id: 'coast', name: 'Coast', category: 'GEOGRAPHY', order: 0 });
+const town = articleFixture({
+  id: 'town',
+  name: 'Port Lantern',
+  parentId: 'coast',
+  summary: 'A harbour town',
+  content: '## Harbour\n\nFish and fog.',
+  status: 'CANON',
+});
+const hills = articleFixture({ id: 'hills', name: 'Hills', category: 'GEOGRAPHY', order: 1 });
+
+describe('WorldWikiPage', () => {
+  it('shows the tree and an article in the two-column layout', async () => {
+    const { container } = renderApp({
+      path: '/worlds/world-1/wiki/town',
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()], articles: [coast, town, hills] }),
+    });
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Port Lantern' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Wiki' })).toBeInTheDocument();
+    expect(screen.getByRole('tree', { name: 'Wiki' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Harbour' })).toBeInTheDocument();
+    const details = screen.getByRole('complementary', { name: 'Details' });
+    expect(details).toHaveTextContent('Canon');
+    expect(screen.getByRole('link', { name: 'Coast' })).toHaveAttribute('href', '/worlds/world-1/wiki/coast');
+
+    await expectNoAxeViolations(container);
+  });
+
+  it('moves an article among its siblings with Alt+ArrowDown', async () => {
+    const onMutation = vi.fn((name: string) =>
+      name === 'useReorderArticlesMutation' ? { reorderArticles: { articles: [], errors: null } } : undefined,
+    );
+    renderApp({
+      path: '/worlds/world-1/wiki',
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()], articles: [coast, town, hills], onMutation }),
+    });
+
+    const row = await screen.findByRole('treeitem', { name: 'Coast' });
+    row.focus();
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+
+    await waitFor(() =>
+      expect(onMutation).toHaveBeenCalledWith(
+        'useReorderArticlesMutation',
+        expect.objectContaining({ parentId: null, orderedIds: ['hills', 'coast'], worldId: 'world-1' }),
+      ),
+    );
+  });
+
+  it('switches to the editor with the same layout', async () => {
+    renderApp({
+      path: '/worlds/world-1/wiki/town',
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()], articles: [coast, town] }),
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Port Lantern');
+    expect(screen.getByRole('complementary', { name: 'Details' })).toBeInTheDocument();
+    expect(screen.getByText('Located in')).toBeInTheDocument();
+  });
+
+  it('hides editing for viewers without edit rights', async () => {
+    renderApp({
+      path: '/worlds/world-1/wiki/town',
+      fetchGraphQL: createFixtureApi({
+        worlds: [worldFixture({ viewerCanEdit: false })],
+        articles: [coast, { ...town, viewerCanEdit: false }],
+      }),
+    });
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Port Lantern' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'New article' })).not.toBeInTheDocument();
+  });
+});

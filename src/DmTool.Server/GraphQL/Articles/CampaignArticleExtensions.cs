@@ -1,0 +1,33 @@
+using DmTool.Application.Articles.Queries.ListCampaignArticles;
+using DmTool.Application.Articles.Queries.ListWorldArticles;
+using DmTool.Application.Authorization;
+using DmTool.Server.GraphQL.Campaigns;
+using Mediator;
+
+namespace DmTool.Server.GraphQL.Articles;
+
+[ExtendObjectType<CampaignModel>]
+internal static partial class CampaignArticleExtensions
+{
+    public static async Task<IReadOnlyList<ArticleSummaryModel>> GetArticlesAsync(
+        [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        [.. (await mediator.Send(new ListCampaignArticlesQuery(campaign.Id), cancellationToken)).Select(ArticleSummaryModel.From)];
+
+    public static async Task<IReadOnlyList<ArticleSummaryModel>> GetWorldArticlesAsync(
+        [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken)
+    {
+        if (!campaign.World.ViewerCanView)
+        {
+            return [];
+        }
+
+        try
+        {
+            return [.. (await mediator.Send(new ListWorldArticlesQuery(campaign.World.WorldId), cancellationToken)).Select(ArticleSummaryModel.From)];
+        }
+        catch (Exception exception) when (exception is ResourceNotFoundException or AccessDeniedException)
+        {
+            return [];
+        }
+    }
+}

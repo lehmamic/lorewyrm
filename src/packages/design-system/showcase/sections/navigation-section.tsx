@@ -22,7 +22,40 @@ import { StepState } from '../../src/components/navigation/step-state';
 import { Stepper, type StepperStep } from '../../src/components/navigation/stepper';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../src/components/navigation/tabs';
 import { TabsVariant } from '../../src/components/navigation/tabs-variant';
+import { Tree } from '../../src/components/navigation/tree';
+import type { TreeNode } from '../../src/components/navigation/tree-node';
 import { Example, ExampleTitle, Grid, Section, SectionTitle, Stack } from '../showcase.styled';
+
+const initialTree: TreeNode[] = [
+  {
+    id: 'coast',
+    label: 'Sword Coast',
+    icon: <Home />,
+    children: [
+      { id: 'vesper', label: 'Vesperhold', icon: <Castle /> },
+      { id: 'brin', label: 'Brinmoor', icon: <Castle /> },
+      { id: 'ash', label: 'Ashgate', icon: <Castle /> },
+    ],
+  },
+  {
+    id: 'order',
+    label: 'Order of the Lantern',
+    icon: <Users />,
+    children: [{ id: 'mira', label: 'Mira Stone', icon: <Users /> }],
+  },
+  { id: 'lore', label: 'Lore of the Old Kings', icon: <BookOpen /> },
+];
+
+function moveNode(nodes: TreeNode[], id: string, toIndex: number): TreeNode[] {
+  const index = nodes.findIndex((node) => node.id === id);
+  if (index >= 0) {
+    const next = nodes.filter((node) => node.id !== id);
+    next.splice(toIndex, 0, nodes[index]);
+    return next;
+  }
+
+  return nodes.map((node) => (node.children ? { ...node, children: moveNode(node.children, id, toIndex) } : node));
+}
 
 const stepIds = ['system', 'world', 'party', 'review'];
 const stepLabels = ['System', 'World', 'Party', 'Review'];
@@ -30,6 +63,8 @@ const stepLabels = ['System', 'World', 'Party', 'Review'];
 export function NavigationSection() {
   const [current, setCurrent] = useState(1);
   const [activeNav, setActiveNav] = useState('sessions');
+  const [tree, setTree] = useState(initialTree);
+  const [activeArticle, setActiveArticle] = useState('vesper');
 
   const steps: StepperStep[] = stepIds.map((id, index) => ({
     id,
@@ -191,6 +226,17 @@ export function NavigationSection() {
         <Stack>
           <Stepper label="Create campaign" steps={steps} onStepClick={(id) => setCurrent(stepIds.indexOf(id))} />
         </Stack>
+      </Example>
+      <Example>
+        <ExampleTitle>Tree · Sortable (drag or Alt+↑/↓)</ExampleTitle>
+        <Tree
+          nodes={tree}
+          label="Wiki"
+          activeId={activeArticle}
+          onSelect={setActiveArticle}
+          onMove={(id, toIndex) => setTree((current) => moveNode(current, id, toIndex))}
+          moveAnnouncement={(label, position, count) => `${label} moved to position ${position} of ${count}`}
+        />
       </Example>
     </Section>
   );

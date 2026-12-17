@@ -1,0 +1,813 @@
+// Generated from schema/v1/system-api.schema.json by `npm run schema:types`. Do not edit.
+
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SemanticVersion".
+ */
+export type SemanticVersion = string;
+/**
+ * Host API version the plugin needs: <major>.<minor>.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ApiVersion".
+ */
+export type ApiVersion = string;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Locale".
+ */
+export type Locale = string;
+/**
+ * Id of an entry: <system id>:<entry type>:<slug>.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryId".
+ */
+export type EntryId = string;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Slug".
+ */
+export type Slug = string;
+/**
+ * A decision the player makes. Never a text such as 'choose A or B'.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Choice".
+ */
+export type Choice = {
+  id: Slug;
+  type: 'pick' | 'assign' | 'roll' | 'table' | 'budget';
+} & Choice1;
+export type Choice1 = PickChoice | AssignChoice | RollChoice | TableChoice | BudgetChoice;
+/**
+ * Pick a number of options or entries.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PickChoice".
+ */
+export type PickChoice = ChoiceBase & {
+  type: 'pick';
+  count: Count;
+  /**
+   * @minItems 1
+   */
+  options?: ChoiceOption[];
+  from?: EntryFilter;
+  /**
+   * Role of a picked entry, such as proficiency.
+   */
+  grantAs?: string;
+} & PickChoice1;
+/**
+ * How many: an exact number or a range.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Count".
+ */
+export type Count =
+  | number
+  | {
+      min: number;
+      max: number;
+    };
+/**
+ * What an entry, an option or a progression step gives a character.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Grant".
+ */
+export type Grant = {
+  type: 'entry' | 'value' | 'resource' | 'currency' | 'choice';
+} & Grant1;
+export type Grant1 = EntryGrant | ValueGrant | ResourceGrant | CurrencyGrant | ChoiceGrant;
+/**
+ * Key of a numeric value of a character, such as an attribute or a resource.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ValueKey".
+ */
+export type ValueKey = string;
+export type PickChoice1 = unknown;
+/**
+ * Assign the numbers of one pattern to distinct targets, such as +2/+1 or +1/+1/+1, or a standard array.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "AssignChoice".
+ */
+export type AssignChoice = ChoiceBase & {
+  type: 'assign';
+  /**
+   * @minItems 1
+   */
+  targets: ValueKey[];
+  /**
+   * @minItems 1
+   */
+  patterns: number[][];
+  /**
+   * Add to the target (default) or set it.
+   */
+  mode?: 'add' | 'set';
+};
+/**
+ * Roll dice for values, in order or arranged freely.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollChoice".
+ */
+export type RollChoice = ChoiceBase & {
+  type: 'roll';
+  dice: DiceExpression;
+  /**
+   * @minItems 1
+   */
+  targets: ValueKey[];
+  arrange?: 'in-order' | 'free';
+};
+/**
+ * Dice in the notation NdS with an optional keep (khN, klN) and a modifier, such as 1d20, 2d20kh1 or 3d6+2.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "DiceExpression".
+ */
+export type DiceExpression = string;
+/**
+ * Roll one or more dice and look the result up in a table. Each row matches every die.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "TableChoice".
+ */
+export type TableChoice = ChoiceBase & {
+  type: 'table';
+  /**
+   * @minItems 1
+   */
+  dice: DiceExpression[];
+  /**
+   * @minItems 1
+   */
+  rows: TableRow[];
+  /**
+   * The player may pick a row instead of rolling.
+   */
+  allowPick?: boolean;
+};
+/**
+ * Spend points on targets, such as point buy or karma.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "BudgetChoice".
+ */
+export type BudgetChoice = ChoiceBase & {
+  type: 'budget';
+  budget: number;
+  mustSpendAll?: boolean;
+  /**
+   * @minItems 1
+   */
+  items: BudgetItem[];
+};
+/**
+ * A roll an entry offers, resolved by the plugin.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Roll".
+ */
+export type Roll = {
+  id: Slug;
+  type: 'attack' | 'save' | 'check' | 'damage' | 'duality' | 'roll-under' | 'pool';
+} & Roll1;
+export type Roll1 = AttackRoll | SaveRoll | CheckRoll | DamageRoll | DualityRoll | RollUnderRoll | PoolRoll;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "AttackRoll".
+ */
+export type AttackRoll = RollBase & {
+  type: 'attack';
+  stat: ValueKey;
+  dice?: DiceExpression;
+  proficient?: boolean;
+  damage?: DamageRoll[];
+};
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "DamageRoll".
+ */
+export type DamageRoll = RollBase & {
+  type: 'damage';
+  dice: DiceExpression;
+  stat?: ValueKey;
+  damageType?: Slug;
+};
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SaveRoll".
+ */
+export type SaveRoll = RollBase & {
+  type: 'save';
+  stat: ValueKey;
+  dice?: DiceExpression;
+  difficulty?: number;
+  onSuccess?: 'none' | 'half';
+};
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CheckRoll".
+ */
+export type CheckRoll = RollBase & {
+  type: 'check';
+  stat: ValueKey;
+  dice?: DiceExpression;
+  skill?: EntryId;
+  difficulty?: number;
+};
+/**
+ * Two dice of the same size compared with each other, such as hope and fear.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "DualityRoll".
+ */
+export type DualityRoll = RollBase & {
+  type: 'duality';
+  stat: ValueKey;
+  sides?: number;
+  difficulty?: number;
+};
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollUnderRoll".
+ */
+export type RollUnderRoll = RollBase & {
+  type: 'roll-under';
+  stat: ValueKey;
+  dice?: DiceExpression;
+};
+/**
+ * A pool of dice that counts hits.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PoolRoll".
+ */
+export type PoolRoll = RollBase & {
+  type: 'pool';
+  /**
+   * @minItems 1
+   */
+  pool: ValueKey[];
+  sides?: number;
+  hitOn?: number;
+  threshold?: number;
+};
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HexColor".
+ */
+export type HexColor = string;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollOutcome".
+ */
+export type RollOutcome = 'critical-success' | 'success' | 'partial' | 'failure' | 'critical-failure';
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceIssues".
+ */
+export type ChoiceIssues = ChoiceIssue[];
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "GoldenCase".
+ */
+export type GoldenCase = {
+  name: string;
+  operation: PluginOperation;
+  seed: number;
+  locale?: Locale;
+  input: unknown;
+  expected?: unknown;
+  /**
+   * Expected start of the error message instead of a result.
+   */
+  error?: string;
+} & GoldenCase1;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PluginOperation".
+ */
+export type PluginOperation = 'deriveStats' | 'resolveRoll' | 'validateChoices' | 'advanceCost' | 'migrate';
+export type GoldenCase1 = unknown;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "GoldenCases".
+ */
+export type GoldenCases = GoldenCase[];
+
+/**
+ * Contract of the rule system plugin API v1. Every type is a definition in $defs.
+ */
+export interface SystemApiV1 {
+  manifest?: PluginManifest;
+  pack?: PluginPack;
+  characterDraft?: CharacterDraft;
+  derivedStats?: DerivedStats;
+  rollRequest?: RollRequest;
+  rollResult?: RollResult;
+  choiceIssues?: ChoiceIssues;
+  advanceRequest?: AdvanceRequest;
+  migrateRequest?: MigrateRequest;
+  goldenCases?: GoldenCases;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PluginManifest".
+ */
+export interface PluginManifest {
+  /**
+   * The rule system id of the plugin.
+   */
+  id: string;
+  version: SemanticVersion;
+  api: ApiVersion;
+  name: LocalizedText;
+  description?: LocalizedText;
+  languages: Locale[];
+  /**
+   * An SPDX license expression or 'proprietary'.
+   */
+  license: string;
+  authors?: string[];
+  homepage?: string;
+}
+/**
+ * Text per locale. English is required, it is the fallback.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "LocalizedText".
+ */
+export interface LocalizedText {
+  [k: string]: string;
+}
+/**
+ * The data shipped with a plugin: its entries and the declarative sheet, workflows and theme.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PluginPack".
+ */
+export interface PluginPack {
+  entries: Entry[];
+  sheet?: Sheet;
+  workflows?: Workflow[];
+  theme?: Theme;
+}
+/**
+ * A rule element: a class, background, item, spell, skill, augmentation and so on.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Entry".
+ */
+export interface Entry {
+  id: EntryId;
+  type: Slug;
+  name: LocalizedText;
+  description?: LocalizedText;
+  tags?: Slug[];
+  params?: EntryParams;
+  capacity?: Capacity;
+  choices?: Choice[];
+  grants?: Grant[];
+  progression?: Progression;
+  rolls?: Roll[];
+  data?: SystemData;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryParams".
+ */
+export interface EntryParams {
+  rating?: RatingParam;
+}
+/**
+ * The entry takes a rating when it is added to a character, such as cyberware rating 1 to 6.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RatingParam".
+ */
+export interface RatingParam {
+  min: number;
+  max: number;
+  default?: number;
+}
+/**
+ * The space an entry takes and the slots it offers to other entries.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Capacity".
+ */
+export interface Capacity {
+  /**
+   * Units the entry uses in a slot. Default 1.
+   */
+  size?: number;
+  slots?: Slot[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Slot".
+ */
+export interface Slot {
+  id: Slug;
+  label?: LocalizedText;
+  size: number;
+  accepts?: EntryFilter;
+}
+/**
+ * Selects entries. All given conditions must match.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryFilter".
+ */
+export interface EntryFilter {
+  /**
+   * @minItems 1
+   */
+  types?: Slug[];
+  /**
+   * @minItems 1
+   */
+  tags?: Slug[];
+  /**
+   * @minItems 1
+   */
+  ids?: EntryId[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceBase".
+ */
+export interface ChoiceBase {
+  id?: Slug;
+  label?: LocalizedText;
+  /**
+   * Step of the progression track where the choice is made.
+   */
+  level?: number;
+  optional?: boolean;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceOption".
+ */
+export interface ChoiceOption {
+  id: Slug;
+  label?: LocalizedText;
+  grants?: Grant[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryGrant".
+ */
+export interface EntryGrant {
+  type: 'entry';
+  entry: EntryId;
+  /**
+   * Role of the entry, such as proficiency, expertise or equipped.
+   */
+  as?: string;
+  quantity?: number;
+  rating?: number;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ValueGrant".
+ */
+export interface ValueGrant {
+  type: 'value';
+  target: ValueKey;
+  amount: number;
+  mode?: 'add' | 'set' | 'min' | 'max';
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ResourceGrant".
+ */
+export interface ResourceGrant {
+  type: 'resource';
+  resource: ValueKey;
+  max: number;
+  recharge?: Slug;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CurrencyGrant".
+ */
+export interface CurrencyGrant {
+  type: 'currency';
+  currency: Slug;
+  amount: number;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceGrant".
+ */
+export interface ChoiceGrant {
+  type: 'choice';
+  choice: Choice;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "TableRow".
+ */
+export interface TableRow {
+  /**
+   * @minItems 1
+   */
+  when: (
+    | number
+    | {
+        min: number;
+        max: number;
+      }
+  )[];
+  result: ChoiceOption;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "BudgetItem".
+ */
+export interface BudgetItem {
+  target: ValueKey;
+  min: number;
+  /**
+   * Total cost to reach min, min+1, ... The last index is the maximum.
+   *
+   * @minItems 1
+   */
+  costs: number[];
+}
+/**
+ * How an entry grows along a track, such as a class table by level.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Progression".
+ */
+export interface Progression {
+  track: Slug;
+  max?: number;
+  /**
+   * @minItems 1
+   */
+  steps: ProgressionStep[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ProgressionStep".
+ */
+export interface ProgressionStep {
+  at: number;
+  grants?: Grant[];
+  choices?: Choice[];
+  values?: {
+    [k: string]: number;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollBase".
+ */
+export interface RollBase {
+  id?: Slug;
+  label?: LocalizedText;
+  bonus?: number;
+  data?: SystemData;
+}
+/**
+ * System specific data. The core never reads it, only the plugin script does.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SystemData".
+ */
+export interface SystemData {
+  [k: string]: unknown;
+}
+/**
+ * Declarative character sheet. Rendered by the app (task 22a).
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Sheet".
+ */
+export interface Sheet {
+  /**
+   * @minItems 1
+   */
+  sections: SheetSection[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SheetSection".
+ */
+export interface SheetSection {
+  id: Slug;
+  label: LocalizedText;
+  layout?: 'grid' | 'list' | 'columns';
+  /**
+   * @minItems 1
+   */
+  fields: SheetField[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SheetField".
+ */
+export interface SheetField {
+  id: Slug;
+  label?: LocalizedText;
+  widget: 'number' | 'stat' | 'resource' | 'track' | 'text' | 'markdown' | 'entries' | 'roll' | 'tags';
+  /**
+   * Path into the character or the derived stats, such as values.str or entries:item.
+   */
+  bind: string;
+  roll?: Slug;
+}
+/**
+ * A guided flow such as character creation or level up. Rendered by the app (task 22a).
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Workflow".
+ */
+export interface Workflow {
+  id: Slug;
+  label: LocalizedText;
+  kind?: 'create' | 'advance' | 'rest' | 'custom';
+  /**
+   * @minItems 1
+   */
+  steps: WorkflowStep[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "WorkflowStep".
+ */
+export interface WorkflowStep {
+  id: Slug;
+  label: LocalizedText;
+  kind: 'select-entry' | 'choices' | 'values' | 'equipment' | 'review' | 'text';
+  entries?: EntryFilter;
+  values?: ValueKey[];
+}
+/**
+ * Overrides of known design tokens, per color scheme.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Theme".
+ */
+export interface Theme {
+  tokens?: {
+    accent?: ThemeColor;
+    'accent-hover'?: ThemeColor;
+    'accent-soft'?: ThemeColor;
+    'accent-text'?: ThemeColor;
+    brand?: ThemeColor;
+    'brand-soft'?: ThemeColor;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ThemeColor".
+ */
+export interface ThemeColor {
+  dark: HexColor;
+  light: HexColor;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CharacterDraft".
+ */
+export interface CharacterDraft {
+  systemId: Slug;
+  level?: number;
+  values: {
+    [k: string]: number;
+  };
+  choices: {
+    [k: string]: ChoiceSelection;
+  };
+  entries: CharacterEntry[];
+  data?: SystemData;
+}
+/**
+ * What the player chose. The key in CharacterDraft.choices is <entry id>#<choice id>.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceSelection".
+ */
+export interface ChoiceSelection {
+  options?: Slug[];
+  entries?: EntryId[];
+  assign?: {
+    [k: string]: number;
+  };
+  rolls?: number[];
+  spend?: {
+    [k: string]: number;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CharacterEntry".
+ */
+export interface CharacterEntry {
+  id: EntryId;
+  as?: Slug;
+  rating?: number;
+  quantity?: number;
+  slot?: Slug;
+  children?: CharacterEntry[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "DerivedStats".
+ */
+export interface DerivedStats {
+  values: {
+    [k: string]: number;
+  };
+  resources?: {
+    [k: string]: {
+      max: number;
+    };
+  };
+  tags?: Slug[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollRequest".
+ */
+export interface RollRequest {
+  roll: Roll;
+  character?: CharacterDraft;
+  target?: {
+    [k: string]: number;
+  };
+  options?: {
+    [k: string]: string | number | boolean;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollResult".
+ */
+export interface RollResult {
+  type: 'attack' | 'save' | 'check' | 'damage' | 'duality' | 'roll-under' | 'pool';
+  total: number | null;
+  dice: RolledDie[];
+  outcome: RollOutcome | null;
+  successes?: number;
+  tags?: Slug[];
+  details?: {
+    [k: string]: string | number | boolean;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RolledDie".
+ */
+export interface RolledDie {
+  sides: number;
+  value: number;
+  kept: boolean;
+  tag?: Slug;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceIssue".
+ */
+export interface ChoiceIssue {
+  /**
+   * <entry id>#<choice id>
+   */
+  choice: string;
+  code: Slug;
+  params?: {
+    [k: string]: string | number | boolean;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "AdvanceRequest".
+ */
+export interface AdvanceRequest {
+  character: CharacterDraft;
+  /**
+   * A value key or an entry id.
+   */
+  target: string;
+  to: number;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "MigrateRequest".
+ */
+export interface MigrateRequest {
+  character: CharacterDraft;
+  fromVersion: SemanticVersion;
+}

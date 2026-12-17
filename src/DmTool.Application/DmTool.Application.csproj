@@ -9,6 +9,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="JsonSchema.Net"/>
         <PackageReference Include="Mediator.Abstractions"/>
         <PackageReference Include="Mediator.SourceGenerator">
             <PrivateAssets>all</PrivateAssets>
@@ -18,6 +19,10 @@
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions"/>
         <PackageReference Include="NodaTime"/>
         <PackageReference Include="Riok.Mapperly"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="..\packages\system-api\schema\v1\system-api.schema.json" LogicalName="DmTool.Application.RulePlugins.system-api.schema.json" Link="RulePlugins\system-api.schema.json"/>
     </ItemGroup>
 
 </Project>

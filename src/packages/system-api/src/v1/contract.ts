@@ -1,0 +1,55 @@
+import type {
+  AdvanceRequest,
+  CharacterDraft,
+  ChoiceIssue,
+  DerivedStats,
+  LocalizedText,
+  PluginManifest,
+  PluginPack,
+  RolledDie,
+  RollRequest,
+  RollResult,
+} from './schema-types';
+
+export type DiceSpec = {
+  count: number;
+  sides: number;
+  keep?: { mode: 'highest' | 'lowest'; count: number } | null;
+  bonus?: number;
+};
+
+export type DiceRoll = {
+  total: number;
+  rolls: number[];
+  kept: number[];
+  dice: RolledDie[];
+};
+
+export type HostApiV1 = {
+  readonly apiVersion: string;
+  readonly locale: string;
+  readonly entries: { get: <T = unknown>(id: string) => T | null };
+  readonly dice: { roll: (dice: string | DiceSpec) => DiceRoll };
+  readonly random: { int: (sides: number) => number };
+  readonly localize: (text: LocalizedText | string | null | undefined, locale?: string) => string;
+};
+
+export type PluginV1 = {
+  deriveStats: (character: CharacterDraft, host: HostApiV1) => DerivedStats;
+  resolveRoll: (request: RollRequest, host: HostApiV1) => RollResult;
+  validateChoices?: (draft: CharacterDraft, host: HostApiV1) => ChoiceIssue[];
+  advanceCost?: (request: AdvanceRequest, host: HostApiV1) => number;
+  migrate?: (character: CharacterDraft, fromVersion: string, host: HostApiV1) => CharacterDraft;
+};
+
+export function definePlugin<T extends PluginV1>(plugin: T): T {
+  return plugin;
+}
+
+export const supportedApiVersions = ['1.0'] as const;
+
+export type PluginBundle = {
+  manifest: PluginManifest;
+  script: string;
+  pack: PluginPack;
+};

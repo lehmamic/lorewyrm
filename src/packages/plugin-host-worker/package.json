@@ -1,0 +1,23 @@
+{
+  "name": "@dm-tool/plugin-host-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p .",
+    "test": "node ../../../tooling/build-system-plugin.ts && vitest run"
+  },
+  "dependencies": {
+    "@dm-tool/shared": "*",
+    "@dm-tool/system-api": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

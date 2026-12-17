@@ -1,5 +1,6 @@
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Worlds;
 using DmTool.Infrastructure.Persistence.Appearances;
@@ -14,6 +15,7 @@ internal sealed record CampaignDocument(
     string Name,
     string? Pitch,
     string RuleSystemId,
+    int? RuleSystemMajor,
     int StartLevel,
     PartyDocument Party,
     RhythmDocument Rhythm,
@@ -33,6 +35,7 @@ internal sealed record CampaignDocument(
             campaign.Name,
             campaign.Pitch,
             campaign.RuleSystemId.Value,
+            campaign.RuleSystemMajor,
             campaign.StartLevel,
             new PartyDocument(campaign.Party.Name, [.. campaign.Party.PlannedPlayers]),
             new RhythmDocument(
@@ -52,6 +55,7 @@ internal sealed record CampaignDocument(
             Name,
             Pitch,
             Domain.RuleSystems.RuleSystemId.From(RuleSystemId),
+            RuleSystemMajor ?? PluginUpdatePolicy.DefaultMajor,
             StartLevel,
             Domain.Campaigns.Party.Create(Party.Name, Party.PlannedPlayers),
             Domain.Campaigns.Rhythm.Create(

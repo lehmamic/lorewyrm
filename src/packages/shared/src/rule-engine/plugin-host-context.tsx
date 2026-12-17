@@ -1,17 +1,19 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
-import type { CreatePluginHost, PluginHost } from './plugin-host';
+import type { CreatePluginHost, PluginHost, PluginHostContext as HostContext } from './plugin-host';
 
 const PluginHostContext = createContext<PluginHost | null>(null);
 
 export function PluginHostProvider({
   createPluginHost,
+  context = {},
   children,
 }: {
   createPluginHost: CreatePluginHost;
+  context?: HostContext;
   children: ReactNode;
 }) {
-  const [host] = useState(createPluginHost);
+  const [host] = useState(() => createPluginHost(context));
 
   useEffect(() => () => host.dispose(), [host]);
 

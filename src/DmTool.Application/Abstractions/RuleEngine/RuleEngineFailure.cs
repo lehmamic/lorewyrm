@@ -8,4 +8,5 @@ public enum RuleEngineFailure
     ScriptError,
     UnsupportedApi,
     UnknownPlugin,
+    MissingEntry,
 }

@@ -12,15 +12,18 @@ public sealed class JintSandboxTests
           deriveStats() {
             const probe = (read) => { try { return String(read()); } catch (error) { return 'blocked'; } };
             return {
-              system: typeof System,
-              importNamespace: typeof importNamespace,
-              clrHelper: typeof clrHelper,
-              date: typeof Date,
-              random: probe(() => Math.random()),
-              globalRandom: probe(() => globalThis.Math.random()),
-              globalDate: typeof globalThis.Date,
-              functionDate: probe(() => typeof new Function('return Date')()),
-              hostGetEntry: typeof host.entries.get,
+              values: {},
+              probe: {
+                system: typeof System,
+                importNamespace: typeof importNamespace,
+                clrHelper: typeof clrHelper,
+                date: typeof Date,
+                random: probe(() => Math.random()),
+                globalRandom: probe(() => globalThis.Math.random()),
+                globalDate: typeof globalThis.Date,
+                functionDate: probe(() => typeof new Function('return Date')()),
+                hostGetEntry: typeof host.entries.get,
+              },
             };
           },
           resolveRoll() { return null; },
@@ -31,10 +34,11 @@ public sealed class JintSandboxTests
     public async Task GivesThePluginNoClrAccessAndNoNondeterminism()
     {
         var engine = new JintRuleEngine(new RuleEngineOptions());
-        var plugin = new RulePlugin("probe", "0.0.0", "2.0", Probe);
+        var plugin = new RulePluginScript("probe", "0.0.0", "1.0", Probe);
 
-        var result = await engine.DeriveStatsAsync(
-            plugin, SystemApiFiles.Entries, JsonDocument.Parse("{}").RootElement, TestContext.Current.CancellationToken);
+        var result = await engine.InvokeAsync(
+            plugin, SystemApiFiles.NoEntries, PluginOperation.DeriveStats, JsonDocument.Parse("{}").RootElement, 0, "en",
+            TestContext.Current.CancellationToken);
 
         var expected = JsonDocument.Parse(
             """
@@ -42,6 +46,6 @@ public sealed class JintSandboxTests
              "random":"blocked","globalRandom":"blocked","globalDate":"undefined","functionDate":"undefined",
              "hostGetEntry":"function"}
             """).RootElement;
-        Assert.True(JsonElement.DeepEquals(expected, result), result.GetRawText());
+        Assert.True(JsonElement.DeepEquals(expected, result.GetProperty("probe")), result.GetRawText());
     }
 }

@@ -4,9 +4,14 @@ namespace DmTool.Application.Abstractions.RuleEngine;
 
 public interface IRuleEngine
 {
-    Task<JsonElement> DeriveStatsAsync(
-        RulePlugin plugin, IRuleEntrySource entries, JsonElement character, CancellationToken cancellationToken);
+    Task<JsonElement> InvokeAsync(
+        RulePluginScript plugin,
+        IRuleEntrySource entries,
+        string operation,
+        JsonElement input,
+        int seed,
+        string locale,
+        CancellationToken cancellationToken);
 
-    Task<JsonElement> ResolveRollAsync(
-        RulePlugin plugin, IRuleEntrySource entries, JsonElement request, int seed, CancellationToken cancellationToken);
+    Task WarmUpAsync(IEnumerable<RulePluginScript> plugins, CancellationToken cancellationToken);
 }

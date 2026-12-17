@@ -1,42 +1,94 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.RulePlugins;
+using DmTool.Infrastructure.RuleEngine;
 
 namespace DmTool.Infrastructure.Tests.RuleEngine;
 
 internal static class SystemApiFiles
 {
-    private static readonly string Root = Path.Combine(AppContext.BaseDirectory, "system-api");
+    public const string MissingBundles = "no plugin bundles found, run npm run build:systems";
 
-    public static readonly RulePlugin Dnd2024 = Plugin("plugins/dnd-2024");
+    private static readonly string[] PluginRoots = ["src/systems", "src/packages/system-api/fixtures/plugins"];
 
-    public static readonly RulePlugin V2Demo = Plugin("plugins/v2-demo");
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public static readonly IRuleEntrySource Entries = new DictionaryRuleEntrySource(
-        JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(Read("fixtures/entries.json"))!);
+    private static readonly Lazy<IReadOnlyDictionary<string, PluginBundle>> All = new(Discover);
 
-    public static RulePlugin Hostile(string name) =>
-        new($"hostile-{name}", "0.0.0", "1.0", Read($"fixtures/hostile/{name}.js"));
+    public static readonly string RepositoryRoot = FindRepositoryRoot();
 
-    public static RulePlugin ById(string id) => id switch
+    public static IReadOnlyDictionary<string, PluginBundle> Bundles => All.Value;
+
+    public static PluginBundle Dnd2024 => Bundle("dnd-2024");
+
+    public static PluginBundle V2Demo => Bundle("v2-demo");
+
+    public static IRuleEntrySource NoEntries { get; } = new DictionaryRuleEntrySource(new Dictionary<string, JsonElement>());
+
+    public static string ShimV2 => Read("src/packages/system-api/fixtures/shims/shim-v2.js");
+
+    public static RuleEngineOptions WithTestShims(RuleEngineOptions options) =>
+        new()
+        {
+            Timeout = options.Timeout,
+            MaxStatements = options.MaxStatements,
+            MemoryLimitBytes = options.MemoryLimitBytes,
+            MaxRecursionDepth = options.MaxRecursionDepth,
+            MaxPreparedPlugins = options.MaxPreparedPlugins,
+            AdditionalShims = new Dictionary<int, string> { [2] = ShimV2 },
+        };
+
+    public static PluginBundle Bundle(string id) =>
+        Bundles.TryGetValue(id, out var bundle) ? bundle : throw new InvalidOperationException($"{MissingBundles} ({id}).");
+
+    public static RulePluginScript Hostile(string name) =>
+        new($"hostile-{name}", "0.0.0", "1.0", Read($"src/packages/system-api/fixtures/hostile/{name}.js"));
+
+    public static string Read(string relativePath) => File.ReadAllText(Path.Combine(RepositoryRoot, relativePath));
+
+    private static Dictionary<string, PluginBundle> Discover()
     {
-        "dnd-2024" => Dnd2024,
-        "v2-demo" => V2Demo,
-        _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown plugin."),
-    };
+        var bundles = new Dictionary<string, PluginBundle>(StringComparer.Ordinal);
 
-    public static string ReadHost(string name) =>
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "packages", "system-api", "host", name));
+        foreach (var root in PluginRoots.Select(root => Path.Combine(RepositoryRoot, root)).Where(Directory.Exists))
+        {
+            foreach (var dist in Directory.EnumerateDirectories(root).Select(directory => Path.Combine(directory, "dist")))
+            {
+                if (!File.Exists(Path.Combine(dist, "manifest.json")) || !File.Exists(Path.Combine(dist, "system.js")))
+                {
+                    continue;
+                }
 
-    public static string Read(string relativePath) => File.ReadAllText(Path.Combine(Root, relativePath));
+                using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(dist, "manifest.json")));
+                var id = manifest.RootElement.GetProperty("id").GetString()!;
+                var pack = Path.Combine(dist, "pack.json");
+                var golden = Path.Combine(dist, "..", "golden.json");
 
-    private static RulePlugin Plugin(string folder)
+                bundles[id] = new PluginBundle(
+                    id,
+                    new RulePluginScript(
+                        id,
+                        manifest.RootElement.GetProperty("version").GetString()!,
+                        manifest.RootElement.GetProperty("api").GetString()!,
+                        File.ReadAllText(Path.Combine(dist, "system.js"))),
+                    File.Exists(pack) ? PluginPackEntrySource.Parse(File.ReadAllText(pack)) : NoEntries,
+                    File.Exists(golden) ? JsonSerializer.Deserialize<GoldenCase[]>(File.ReadAllText(golden), Json)! : []);
+            }
+        }
+
+        return bundles;
+    }
+
+    private static string FindRepositoryRoot()
     {
-        using var manifest = JsonDocument.Parse(Read($"{folder}/manifest.json"));
-        var root = manifest.RootElement;
-        return new RulePlugin(
-            root.GetProperty("id").GetString()!,
-            root.GetProperty("version").GetString()!,
-            root.GetProperty("api").GetString()!,
-            Read($"{folder}/system.js"));
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "src", "DmTool.slnx")))
+            {
+                return directory.FullName;
+            }
+        }
+
+        throw new InvalidOperationException("The repository root (with src/DmTool.slnx) is not above the test output.");
     }
 }

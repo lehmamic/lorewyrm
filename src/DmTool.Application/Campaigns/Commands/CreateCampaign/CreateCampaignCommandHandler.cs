@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Appearances;
 using DmTool.Application.Authorization;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
 using DmTool.Application.Worlds;
 using DmTool.Domain;
@@ -16,6 +17,7 @@ namespace DmTool.Application.Campaigns.Commands.CreateCampaign;
 public sealed class CreateCampaignCommandHandler(
     IWorldRepository worlds,
     ICampaignRepository campaigns,
+    IRulePluginRepository rulePlugins,
     IAuthorizationPolicy policy,
     WorldDrafts drafts,
     CoverImages coverImages,
@@ -26,6 +28,7 @@ public sealed class CreateCampaignCommandHandler(
     public async ValueTask<CampaignResponse> Handle(CreateCampaignCommand command, CancellationToken cancellationToken)
     {
         var (world, isNewWorld) = await ResolveWorldAsync(command, cancellationToken);
+        var ruleSystemId = RuleSystemMapper.ParseRuleSystemId(command.RuleSystemId);
 
         var campaign = Campaign.Start(
             world,
@@ -33,7 +36,8 @@ public sealed class CreateCampaignCommandHandler(
             command.Kind,
             command.Name,
             command.Pitch,
-            RuleSystemMapper.ParseRuleSystemId(command.RuleSystemId),
+            ruleSystemId,
+            await rulePlugins.LatestMajorAsync(ruleSystemId, cancellationToken),
             command.StartLevel,
             command.Party.ToParty(),
             command.Rhythm.ToRhythm(),

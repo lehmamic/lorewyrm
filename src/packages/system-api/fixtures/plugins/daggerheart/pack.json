@@ -1,0 +1,134 @@
+{
+  "entries": [
+    {
+      "id": "daggerheart:class:guardian",
+      "type": "class",
+      "name": {
+        "en": "Guardian",
+        "de": "Wächter"
+      },
+      "data": {
+        "evasion": 9,
+        "hitPoints": 7
+      },
+      "choices": [
+        {
+          "id": "traits",
+          "type": "assign",
+          "label": {
+            "en": "Traits",
+            "de": "Merkmale"
+          },
+          "targets": ["agility", "strength", "finesse", "instinct", "presence", "knowledge"],
+          "patterns": [[2, 1, 1, 0, 0, -1]],
+          "mode": "set"
+        }
+      ],
+      "progression": {
+        "track": "level",
+        "max": 10,
+        "steps": [
+          {
+            "at": 2,
+            "choices": [
+              {
+                "id": "advancement-2",
+                "type": "pick",
+                "count": 2,
+                "options": [
+                  {
+                    "id": "traits",
+                    "label": {
+                      "en": "+1 to two traits",
+                      "de": "+1 auf zwei Merkmale"
+                    },
+                    "grants": [
+                      {
+                        "type": "choice",
+                        "choice": {
+                          "id": "trait-bonus",
+                          "type": "assign",
+                          "targets": ["agility", "strength", "finesse", "instinct", "presence", "knowledge"],
+                          "patterns": [[1, 1]]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "hit-point",
+                    "label": {
+                      "en": "+1 hit point slot",
+                      "de": "+1 Trefferpunkt"
+                    },
+                    "grants": [
+                      {
+                        "type": "value",
+                        "target": "hitPoints",
+                        "amount": 1
+                      }
+                    ]
+                  },
+                  {
+                    "id": "stress",
+                    "label": {
+                      "en": "+1 stress slot",
+                      "de": "+1 Stress"
+                    },
+                    "grants": [
+                      {
+                        "type": "value",
+                        "target": "stress",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "daggerheart:ancestry:dwarf",
+      "type": "ancestry",
+      "name": {
+        "en": "Dwarf",
+        "de": "Zwerg"
+      }
+    },
+    {
+      "id": "daggerheart:armor:chainmail",
+      "type": "armor",
+      "name": {
+        "en": "Chainmail Armor",
+        "de": "Kettenrüstung"
+      },
+      "data": {
+        "score": 4,
+        "major": 7,
+        "severe": 15
+      }
+    },
+    {
+      "id": "daggerheart:weapon:broadsword",
+      "type": "weapon",
+      "name": {
+        "en": "Broadsword",
+        "de": "Breitschwert"
+      },
+      "rolls": [
+        {
+          "id": "attack",
+          "type": "duality",
+          "stat": "agility"
+        },
+        {
+          "id": "damage",
+          "type": "damage",
+          "dice": "1d8"
+        }
+      ]
+    }
+  ]
+}

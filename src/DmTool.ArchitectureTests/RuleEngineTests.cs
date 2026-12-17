@@ -32,6 +32,14 @@ public sealed class RuleEngineTests
             .Check(WithScriptEngine);
 
     [Fact]
+    public void TheRulePluginModelDoesNotDependOnTheInfrastructure() =>
+        Types().That().ResideInNamespaceMatching("^DmTool\\.(Domain|Application)\\.RulePlugins(\\..*)?$")
+            .Should().NotDependOnAny(InfrastructureLayer)
+            .AndShould().NotDependOnAny(ServerLayer)
+            .Because("rule plugins, versions, compatibility and their use cases belong to Domain and Application")
+            .Check(Instance);
+
+    [Fact]
     public void ThePortLivesInTheApplicationLayer() =>
         Assert.Equal(ApplicationAssembly, typeof(IRuleEngine).Assembly);
 

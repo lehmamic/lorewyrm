@@ -5,6 +5,7 @@ using DmTool.Application.Appearances;
 using DmTool.Application.Authorization;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Testing;
@@ -31,6 +32,8 @@ internal sealed class HandlerContext
 
     public ICampaignRepository Campaigns { get; } = Substitute.For<ICampaignRepository>();
 
+    public InMemoryRulePluginRepository RulePlugins { get; } = new();
+
     public IImageStore Images { get; } = Substitute.For<IImageStore>();
 
     public MutableClock Clock { get; } = new(WorldFactory.CreatedAt);
@@ -47,6 +50,8 @@ internal sealed class HandlerContext
         Worlds.FindByIdsAsync(Arg.Any<IReadOnlyCollection<WorldId>>(), Arg.Any<CancellationToken>()).Returns([world]);
         return world;
     }
+
+    public RulePlugin Has(RulePlugin plugin) => RulePlugins.Seed(plugin);
 
     public Campaign Has(Campaign campaign)
     {

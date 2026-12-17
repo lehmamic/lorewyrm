@@ -1,12 +1,14 @@
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Notification, shell } from 'electron';
 
 import { executeGraphQL, type GraphQLRequest } from './api-client';
 import { OidcSession } from './auth/oidc-session';
 import { handleImageProtocol, registerImageScheme } from './image-protocol';
 import { isAppUrl, isExternalHttpUrl } from './navigation-policy';
+import { saveFile, showNotification } from './platform-ipc';
 import { loadStudioConfig } from './studio-config';
 
 function logLoadError(error: unknown) {
@@ -78,6 +80,15 @@ void app.whenReady().then(() => {
   ipcMain.handle('studio:auth:sign-out', () => session.signOut());
   ipcMain.handle('studio:graphql', (_event, request: GraphQLRequest) => executeGraphQL(config, session, request));
   handleImageProtocol({ apiUrl: config.apiUrl, accessToken: () => session.accessToken() });
+  ipcMain.handle('studio:files:save', (event, request: unknown) =>
+    saveFile(BrowserWindow.fromWebContents(event.sender), request, { dialog, writeFile }),
+  );
+  ipcMain.handle('studio:notify', (_event, notification: unknown) =>
+    showNotification(notification, {
+      isSupported: () => Notification.isSupported(),
+      show: (request) => new Notification(request).show(),
+    }),
+  );
 
   createWindow();
 });

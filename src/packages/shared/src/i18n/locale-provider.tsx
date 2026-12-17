@@ -2,6 +2,7 @@ import { type Messages, setupI18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
+import { usePlatform } from '../platform/platform-context';
 import { type LoadMessages, loadSharedMessages } from './load-messages';
 import { initialLocale, Locale, storeLocale } from './locale';
 
@@ -38,8 +39,9 @@ async function loadWithFallback(load: LoadMessages, locale: Locale): Promise<Mes
 }
 
 export function LocaleProvider({ children, initial, loadMessages }: LocaleProviderProps) {
+  const { storage } = usePlatform();
   const [i18n] = useState(() => setupI18n());
-  const [locale, setLocaleState] = useState<Locale>(() => initial ?? initialLocale());
+  const [locale, setLocaleState] = useState<Locale>(() => initial ?? initialLocale(storage));
   const [activeLocale, setActiveLocale] = useState<Locale | null>(null);
 
   useEffect(() => {
@@ -67,10 +69,13 @@ export function LocaleProvider({ children, initial, loadMessages }: LocaleProvid
     };
   }, [i18n, locale, loadMessages]);
 
-  const setLocale = useCallback((next: Locale) => {
-    storeLocale(next);
-    setLocaleState(next);
-  }, []);
+  const setLocale = useCallback(
+    (next: Locale) => {
+      storeLocale(storage, next);
+      setLocaleState(next);
+    },
+    [storage],
+  );
 
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
 

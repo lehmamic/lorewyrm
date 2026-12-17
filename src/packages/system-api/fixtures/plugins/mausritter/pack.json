@@ -1,0 +1,206 @@
+{
+  "entries": [
+    {
+      "id": "mausritter:body:mouse",
+      "type": "body",
+      "name": {
+        "en": "Mouse",
+        "de": "Maus"
+      },
+      "capacity": {
+        "slots": [
+          {
+            "id": "paws",
+            "label": {
+              "en": "Paws",
+              "de": "Pfoten"
+            },
+            "size": 2
+          },
+          {
+            "id": "body",
+            "label": {
+              "en": "Body",
+              "de": "Körper"
+            },
+            "size": 2
+          },
+          {
+            "id": "pack",
+            "label": {
+              "en": "Pack",
+              "de": "Rucksack"
+            },
+            "size": 6
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "attributes",
+          "type": "roll",
+          "label": {
+            "en": "Attributes",
+            "de": "Attribute"
+          },
+          "dice": "3d6kh2",
+          "targets": ["str", "dex", "wil"],
+          "arrange": "in-order"
+        },
+        {
+          "id": "hit-protection",
+          "type": "roll",
+          "dice": "1d6",
+          "targets": ["hp"]
+        },
+        {
+          "id": "pips",
+          "type": "roll",
+          "dice": "1d6",
+          "targets": ["pips"]
+        },
+        {
+          "id": "background",
+          "type": "table",
+          "label": {
+            "en": "Background",
+            "de": "Hintergrund"
+          },
+          "dice": ["1d6", "1d6"],
+          "rows": [
+            {
+              "when": [1, 1],
+              "result": {
+                "id": "test-subject",
+                "label": {
+                  "en": "Test subject",
+                  "de": "Versuchsmaus"
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "mausritter:item:spell-magic-missile"
+                  }
+                ]
+              }
+            },
+            {
+              "when": [1, 2],
+              "result": {
+                "id": "kitchen-forager",
+                "label": {
+                  "en": "Kitchen forager",
+                  "de": "Küchensammler"
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "mausritter:item:shield"
+                  }
+                ]
+              }
+            },
+            {
+              "when": [
+                1,
+                {
+                  "min": 3,
+                  "max": 6
+                }
+              ],
+              "result": {
+                "id": "cage-dweller",
+                "label": {
+                  "en": "Cage dweller",
+                  "de": "Käfigbewohner"
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "mausritter:item:torch"
+                  }
+                ]
+              }
+            },
+            {
+              "when": [
+                {
+                  "min": 2,
+                  "max": 6
+                },
+                {
+                  "min": 1,
+                  "max": 6
+                }
+              ],
+              "result": {
+                "id": "beetleherd",
+                "label": {
+                  "en": "Beetleherd",
+                  "de": "Käferhirte"
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "mausritter:item:torch"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mausritter:item:torch",
+      "type": "item",
+      "name": {
+        "en": "Torch",
+        "de": "Fackel"
+      },
+      "capacity": {
+        "size": 1
+      }
+    },
+    {
+      "id": "mausritter:item:shield",
+      "type": "item",
+      "name": {
+        "en": "Shield",
+        "de": "Schild"
+      },
+      "capacity": {
+        "size": 1
+      }
+    },
+    {
+      "id": "mausritter:item:heavy-weapon",
+      "type": "item",
+      "name": {
+        "en": "Heavy weapon",
+        "de": "Schwere Waffe"
+      },
+      "capacity": {
+        "size": 2
+      },
+      "rolls": [
+        {
+          "id": "damage",
+          "type": "damage",
+          "dice": "1d10"
+        }
+      ]
+    },
+    {
+      "id": "mausritter:item:spell-magic-missile",
+      "type": "spell",
+      "name": {
+        "en": "Magic Missile",
+        "de": "Magisches Geschoss"
+      },
+      "capacity": {
+        "size": 1
+      }
+    }
+  ]
+}

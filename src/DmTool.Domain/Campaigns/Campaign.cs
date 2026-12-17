@@ -21,6 +21,7 @@ public sealed class Campaign : Entity<CampaignId>
         string name,
         string? pitch,
         RuleSystemId ruleSystemId,
+        int ruleSystemMajor,
         int startLevel,
         Party party,
         Rhythm rhythm,
@@ -36,6 +37,7 @@ public sealed class Campaign : Entity<CampaignId>
         Name = name;
         Pitch = pitch;
         RuleSystemId = ruleSystemId;
+        RuleSystemMajor = RequireRuleSystemMajor(ruleSystemMajor);
         StartLevel = startLevel;
         Party = party;
         Rhythm = rhythm;
@@ -55,6 +57,8 @@ public sealed class Campaign : Entity<CampaignId>
     public string? Pitch { get; private set; }
 
     public RuleSystemId RuleSystemId { get; private set; }
+
+    public int RuleSystemMajor { get; private set; }
 
     public int StartLevel { get; private set; }
 
@@ -81,6 +85,7 @@ public sealed class Campaign : Entity<CampaignId>
         string name,
         string? pitch,
         RuleSystemId ruleSystemId,
+        int ruleSystemMajor,
         int startLevel,
         Party party,
         Rhythm rhythm,
@@ -97,6 +102,7 @@ public sealed class Campaign : Entity<CampaignId>
             Text.Required(name, NameMaxLength, "name of a campaign"),
             Text.Optional(pitch, PitchMaxLength, "pitch of a campaign"),
             ruleSystemId,
+            ruleSystemMajor,
             RequireStartLevel(startLevel),
             party,
             rhythm,
@@ -113,6 +119,7 @@ public sealed class Campaign : Entity<CampaignId>
         string name,
         string? pitch,
         RuleSystemId ruleSystemId,
+        int ruleSystemMajor,
         int startLevel,
         Instant now)
     {
@@ -131,8 +138,26 @@ public sealed class Campaign : Entity<CampaignId>
         Kind = RequireKind(kind);
         Name = Text.Required(name, NameMaxLength, "name of a campaign");
         Pitch = Text.Optional(pitch, PitchMaxLength, "pitch of a campaign");
+        if (ruleSystemId != RuleSystemId)
+        {
+            RuleSystemMajor = RequireRuleSystemMajor(ruleSystemMajor);
+        }
+
         RuleSystemId = ruleSystemId;
         StartLevel = RequireStartLevel(startLevel);
+        UpdatedAt = now;
+    }
+
+    public void ConfirmRuleSystemUpgrade(int major, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (major <= RuleSystemMajor)
+        {
+            throw new DomainException($"The campaign already uses major version {RuleSystemMajor} of its rule system.");
+        }
+
+        RuleSystemMajor = major;
         UpdatedAt = now;
     }
 
@@ -191,6 +216,9 @@ public sealed class Campaign : Entity<CampaignId>
 
     private static CampaignKind RequireKind(CampaignKind kind) =>
         Enum.IsDefined(kind) ? kind : throw new DomainException("The kind of a campaign is not known.");
+
+    private static int RequireRuleSystemMajor(int major) =>
+        major < 1 ? throw new DomainException("The major version of a rule system is at least 1.") : major;
 
     private static int RequireStartLevel(int startLevel) =>
         startLevel is < MinStartLevel or > MaxStartLevel

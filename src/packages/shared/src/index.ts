@@ -9,6 +9,18 @@ export { LocaleProvider, useLocale } from './i18n/locale-provider';
 export { defaultImageUrl, type ImageUrl, ImageUrlProvider, useImageUrl } from './images/image-url-context';
 export type { SettingsExtension } from './pages/settings/settings-extension';
 export { SettingsSectionId } from './pages/settings/settings-section-id';
+export {
+  NotificationPermission,
+  type PickFileOptions,
+  type Platform,
+  type PlatformFiles,
+  type PlatformNotification,
+  type PlatformNotifications,
+  PlatformProvider,
+  type PlatformStorage,
+  type SaveFileRequest,
+  usePlatform,
+} from './platform';
 export { createRelayEnvironment, type FetchGraphQL, type GraphQLRequest } from './relay/create-relay-environment';
 export { QueryBoundary } from './relay/query-boundary';
 export {
@@ -41,16 +53,26 @@ export {
 export { ContextKind } from './routing/context-kind';
 export { type AppRoutesOptions, createAppRoutes } from './routing/create-app-routes';
 export {
+  type CharacterDraft,
+  type ChoiceIssue,
   type CreatePluginHost,
-  createWorkerPluginHost,
   type DerivedStats,
+  type EntryResolver,
   type PluginBundle,
+  type PluginCallOptions,
   PluginError,
   PluginErrorKind,
   type PluginHost,
-  PluginHostProvider,
+  type RollRequest,
   type RollResult,
-  usePluginHost,
 } from './rule-engine';
+export { PluginHostProvider, usePluginHost } from './rule-engine/plugin-host-context';
+export { useCampaignRulePlugin } from './rule-engine/use-campaign-rule-plugin';
+export {
+  type RulePluginSource,
+  type RulePluginState,
+  RulePluginStatus,
+  useRulePluginBundle,
+} from './rule-engine/use-rule-plugin-bundle';
 export type { AppSession } from './session/app-session';
 export { type SignedInSession, useSession } from './session/session-context';

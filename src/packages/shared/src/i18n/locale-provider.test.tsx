@@ -2,10 +2,17 @@ import { Trans as TransById } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { PlatformProvider } from '../platform/platform-context';
+import { createTestPlatform } from '../test/test-platform';
 import { detectLocale, Locale, localeStorageKey } from './locale';
 import { LocaleProvider, useLocale } from './locale-provider';
+
+function renderWithPlatform(ui: ReactElement) {
+  return render(<PlatformProvider platform={createTestPlatform()}>{ui}</PlatformProvider>);
+}
 
 function Example() {
   const { setLocale } = useLocale();
@@ -44,7 +51,7 @@ describe('LocaleProvider', () => {
   it('starts with the language of the browser', async () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-CH']);
 
-    render(
+    renderWithPlatform(
       <LocaleProvider>
         <Example />
       </LocaleProvider>,
@@ -58,7 +65,7 @@ describe('LocaleProvider', () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-CH']);
     window.localStorage.setItem(localeStorageKey, Locale.English);
 
-    render(
+    renderWithPlatform(
       <LocaleProvider>
         <Example />
       </LocaleProvider>,
@@ -69,7 +76,7 @@ describe('LocaleProvider', () => {
 
   it('switches the language at once and stores it', async () => {
     const user = userEvent.setup();
-    render(
+    renderWithPlatform(
       <LocaleProvider initial={Locale.English}>
         <Example />
       </LocaleProvider>,
@@ -85,7 +92,7 @@ describe('LocaleProvider', () => {
   it('merges app messages over the shared catalog', async () => {
     const loadMessages = vi.fn(async () => ({}));
 
-    render(
+    renderWithPlatform(
       <LocaleProvider initial={Locale.German} loadMessages={loadMessages}>
         <Example />
       </LocaleProvider>,
@@ -105,7 +112,7 @@ describe('LocaleProvider', () => {
       return { 'app.only': 'English app text' };
     });
 
-    render(
+    renderWithPlatform(
       <LocaleProvider initial={Locale.German} loadMessages={loadMessages}>
         <Example />
       </LocaleProvider>,
@@ -123,7 +130,7 @@ describe('LocaleProvider', () => {
       throw new Error('chunk failed');
     });
 
-    render(
+    renderWithPlatform(
       <LocaleProvider initial={Locale.German} loadMessages={loadMessages}>
         <Example />
       </LocaleProvider>,

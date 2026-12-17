@@ -4,10 +4,12 @@ WORKDIR /app
 
 COPY package.json package-lock.json tsconfig*.json ./
 COPY src/packages/design-system/package.json src/packages/design-system/
+COPY src/packages/plugin-host-worker/package.json src/packages/plugin-host-worker/
 COPY src/packages/shared/package.json src/packages/shared/
 COPY src/packages/system-api/package.json src/packages/system-api/
 COPY src/web/package.json src/web/
 COPY src/studio/package.json src/studio/
+COPY src/systems src/systems
 RUN --mount=type=cache,target=/root/.npm npm ci --workspace=@dm-tool/web --include-workspace-root
 
 COPY relay.config.json lingui.config.ts ./

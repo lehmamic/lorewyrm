@@ -1,0 +1,226 @@
+[
+  {
+    "name": "guardian level 1 in chainmail",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "daggerheart",
+      "level": 1,
+      "values": {
+        "agility": 0,
+        "strength": 2,
+        "finesse": -1,
+        "instinct": 1,
+        "presence": 0,
+        "knowledge": 1
+      },
+      "choices": {
+        "daggerheart:class:guardian#traits": {
+          "assign": {
+            "agility": 0,
+            "strength": 2,
+            "finesse": -1,
+            "instinct": 1,
+            "presence": 0,
+            "knowledge": 1
+          }
+        }
+      },
+      "entries": [
+        {
+          "id": "daggerheart:class:guardian"
+        },
+        {
+          "id": "daggerheart:ancestry:dwarf"
+        },
+        {
+          "id": "daggerheart:armor:chainmail",
+          "as": "equipped"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "evasion": 9,
+        "armorScore": 4,
+        "majorThreshold": 8,
+        "severeThreshold": 16
+      },
+      "resources": {
+        "hitPoints": {
+          "max": 7
+        },
+        "stress": {
+          "max": 6
+        },
+        "hope": {
+          "max": 6
+        }
+      }
+    }
+  },
+  {
+    "name": "duality roll with hope",
+    "operation": "resolveRoll",
+    "seed": 3,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "duality",
+        "stat": "strength",
+        "difficulty": 12
+      },
+      "character": {
+        "systemId": "daggerheart",
+        "values": {
+          "strength": 2
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "duality",
+      "total": 17,
+      "dice": [
+        {
+          "sides": 12,
+          "value": 11,
+          "kept": true,
+          "tag": "hope"
+        },
+        {
+          "sides": 12,
+          "value": 4,
+          "kept": true,
+          "tag": "fear"
+        }
+      ],
+      "outcome": "success",
+      "tags": ["with-hope"]
+    }
+  },
+  {
+    "name": "duality roll with fear",
+    "operation": "resolveRoll",
+    "seed": 2,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "duality",
+        "stat": "strength",
+        "difficulty": 12
+      },
+      "character": {
+        "systemId": "daggerheart",
+        "values": {
+          "strength": 2
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "duality",
+      "total": 19,
+      "dice": [
+        {
+          "sides": 12,
+          "value": 6,
+          "kept": true,
+          "tag": "hope"
+        },
+        {
+          "sides": 12,
+          "value": 11,
+          "kept": true,
+          "tag": "fear"
+        }
+      ],
+      "outcome": "success",
+      "tags": ["with-fear"]
+    }
+  },
+  {
+    "name": "matching hope and fear dice are a critical success",
+    "operation": "resolveRoll",
+    "seed": 8,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "duality",
+        "stat": "strength",
+        "difficulty": 12
+      },
+      "character": {
+        "systemId": "daggerheart",
+        "values": {
+          "strength": 2
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "duality",
+      "total": 10,
+      "dice": [
+        {
+          "sides": 12,
+          "value": 4,
+          "kept": true,
+          "tag": "hope"
+        },
+        {
+          "sides": 12,
+          "value": 4,
+          "kept": true,
+          "tag": "fear"
+        }
+      ],
+      "outcome": "critical-success",
+      "tags": ["critical"]
+    }
+  },
+  {
+    "name": "duality roll against a high difficulty",
+    "operation": "resolveRoll",
+    "seed": 5,
+    "input": {
+      "roll": {
+        "id": "attack",
+        "type": "duality",
+        "stat": "strength",
+        "difficulty": 25
+      },
+      "character": {
+        "systemId": "daggerheart",
+        "values": {
+          "strength": 2
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "duality",
+      "total": 11,
+      "dice": [
+        {
+          "sides": 12,
+          "value": 1,
+          "kept": true,
+          "tag": "hope"
+        },
+        {
+          "sides": 12,
+          "value": 8,
+          "kept": true,
+          "tag": "fear"
+        }
+      ],
+      "outcome": "failure",
+      "tags": ["with-fear"]
+    }
+  }
+]

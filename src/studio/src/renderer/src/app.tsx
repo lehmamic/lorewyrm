@@ -1,15 +1,19 @@
 import { createHashRouter } from 'react-router';
 
-import { AppRoot, createWorkerPluginHost } from '@dm-tool/shared';
+import { createWorkerPluginHost } from '@dm-tool/plugin-host-worker';
+import { AppRoot } from '@dm-tool/shared';
 
 import { useStudioSession } from './auth/use-studio-session';
 import { loadStudioMessages } from './locales/load-studio-messages';
+import { createStudioPlatform } from './platform/create-studio-platform';
 import { fetchGraphQL } from './relay/fetch-graphql';
 import { agentSettingsExtension } from './settings/agent-settings-extension';
 
 const settingsExtensions = [agentSettingsExtension];
 
 const imageUrl = (imageId: string) => `lorewyrm-image://${encodeURIComponent(imageId)}`;
+
+const platform = createStudioPlatform(window.studio);
 
 export function App() {
   const session = useStudioSession();
@@ -23,7 +27,8 @@ export function App() {
       settingsExtensions={settingsExtensions}
       loadMessages={loadStudioMessages}
       imageUrl={imageUrl}
-      createPluginHost={createWorkerPluginHost}
+      createPluginHost={(context) => createWorkerPluginHost({ resolveEntry: context.resolveEntry })}
+      platform={platform}
     />
   );
 }

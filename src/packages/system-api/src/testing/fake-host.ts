@@ -1,0 +1,58 @@
+import { createScriptHost, type HostScripts, hostScripts } from '../host';
+import type { HostApiV1, PluginBundle } from '../v1/contract';
+import type { Entry, PluginOperation } from '../v1/schema-types';
+
+export type FakeHostOptions = {
+  entries?: Entry[];
+  extraShims?: string[];
+};
+
+export type CallOptions = { seed?: number; locale?: string };
+
+export type FakeHost = {
+  load: (bundle: PluginBundle) => void;
+  call: (pluginId: string, operation: PluginOperation, input: unknown, options?: CallOptions) => unknown;
+};
+
+function scriptsWith(extraShims: string[] = []): HostScripts {
+  return { primitives: hostScripts.primitives, shims: [...hostScripts.shims, ...extraShims] };
+}
+
+export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
+  const entriesByPlugin = new Map<string, Map<string, string>>();
+  const shared = new Map((options.entries ?? []).map((entry) => [entry.id, JSON.stringify(entry)]));
+  let current: string | null = null;
+  const host = createScriptHost(scriptsWith(options.extraShims), (id) =>
+    current === null ? null : (entriesByPlugin.get(current)?.get(id) ?? shared.get(id) ?? null),
+  );
+
+  function as<T>(pluginId: string, action: () => T): T {
+    current = pluginId;
+    try {
+      return action();
+    } finally {
+      current = null;
+    }
+  }
+
+  return {
+    load: (bundle) => {
+      entriesByPlugin.set(
+        bundle.manifest.id,
+        new Map(bundle.pack.entries.map((entry) => [entry.id, JSON.stringify(entry)])),
+      );
+      as(bundle.manifest.id, () => host.register(bundle.manifest, bundle.script));
+    },
+    call: (pluginId, operation, input, callOptions = {}) =>
+      JSON.parse(
+        as(pluginId, () =>
+          host.dispatch(pluginId, operation, JSON.stringify(input), callOptions.seed ?? 0, callOptions.locale),
+        ),
+      ) as unknown,
+  };
+}
+
+export function createTestHostApi(options: { entries?: Entry[]; seed?: number; locale?: string } = {}): HostApiV1 {
+  const entries = new Map((options.entries ?? []).map((entry) => [entry.id, JSON.stringify(entry)]));
+  return createScriptHost(hostScripts, (id) => entries.get(id) ?? null).hostApi(1, options.seed, options.locale);
+}

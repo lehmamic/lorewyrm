@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Locale, localeStorageKey } from '../i18n/locale';
 import type { AppSession } from '../session/app-session';
+import { createTestPlatform } from '../test/test-platform';
 import { AppRoot } from './app-root';
 
 function session(overrides: Partial<AppSession>): AppSession {
@@ -10,7 +11,15 @@ function session(overrides: Partial<AppSession>): AppSession {
 }
 
 function renderRoot(appSession: AppSession) {
-  return <AppRoot title="Lorewyrm" session={appSession} fetchGraphQL={vi.fn()} createRouter={vi.fn()} />;
+  return (
+    <AppRoot
+      title="Lorewyrm"
+      session={appSession}
+      fetchGraphQL={vi.fn()}
+      createRouter={vi.fn()}
+      platform={createTestPlatform()}
+    />
+  );
 }
 
 describe('AppRoot', () => {

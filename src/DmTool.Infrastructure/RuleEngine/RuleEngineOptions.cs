@@ -10,6 +10,7 @@ internal sealed class RuleEngineOptions
 
     public int MaxRecursionDepth { get; init; } = 256;
 
-    public IReadOnlyDictionary<int, string> ShimsByApiMajor { get; init; } =
-        new Dictionary<int, string> { [1] = "shim-v1.js", [2] = "shim-v2.js" };
+    public int MaxPreparedPlugins { get; init; } = 64;
+
+    public IReadOnlyDictionary<int, string> AdditionalShims { get; init; } = new Dictionary<int, string>();
 }

@@ -1,0 +1,831 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.lorewyrm.app/system-api/v1/system-api.schema.json",
+  "title": "SystemApiV1",
+  "description": "Contract of the rule system plugin API v1. Every type is a definition in $defs.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "manifest": { "$ref": "#/$defs/PluginManifest" },
+    "pack": { "$ref": "#/$defs/PluginPack" },
+    "characterDraft": { "$ref": "#/$defs/CharacterDraft" },
+    "derivedStats": { "$ref": "#/$defs/DerivedStats" },
+    "rollRequest": { "$ref": "#/$defs/RollRequest" },
+    "rollResult": { "$ref": "#/$defs/RollResult" },
+    "choiceIssues": { "$ref": "#/$defs/ChoiceIssues" },
+    "advanceRequest": { "$ref": "#/$defs/AdvanceRequest" },
+    "migrateRequest": { "$ref": "#/$defs/MigrateRequest" },
+    "goldenCases": { "$ref": "#/$defs/GoldenCases" }
+  },
+  "$defs": {
+    "Slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "EntryId": {
+      "description": "Id of an entry: <system id>:<entry type>:<slug>.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 200
+    },
+    "ValueKey": {
+      "description": "Key of a numeric value of a character, such as an attribute or a resource.",
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
+      "maxLength": 64
+    },
+    "Locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "SemanticVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "ApiVersion": {
+      "description": "Host API version the plugin needs: <major>.<minor>.",
+      "type": "string",
+      "pattern": "^[1-9]\\d*\\.(0|[1-9]\\d*)$"
+    },
+    "DiceExpression": {
+      "description": "Dice in the notation NdS with an optional keep (khN, klN) and a modifier, such as 1d20, 2d20kh1 or 3d6+2.",
+      "type": "string",
+      "pattern": "^[1-9]\\d*d[1-9]\\d*((kh|kl)[1-9]\\d*)?([+-]\\d+)?$"
+    },
+    "LocalizedText": {
+      "description": "Text per locale. English is required, it is the fallback.",
+      "type": "object",
+      "required": ["en"],
+      "propertyNames": { "$ref": "#/$defs/Locale" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 20000 }
+    },
+    "SystemData": {
+      "description": "System specific data. The core never reads it, only the plugin script does.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "PluginManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "api", "name", "languages", "license"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug", "description": "The rule system id of the plugin." },
+        "version": { "$ref": "#/$defs/SemanticVersion" },
+        "api": { "$ref": "#/$defs/ApiVersion" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
+        "languages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Locale" },
+          "uniqueItems": true,
+          "allOf": [{ "contains": { "const": "en" } }, { "contains": { "const": "de" } }]
+        },
+        "license": {
+          "description": "An SPDX license expression or 'proprietary'.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$",
+          "maxLength": 100
+        },
+        "authors": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+        "homepage": { "type": "string", "format": "uri", "maxLength": 500 }
+      }
+    },
+    "PluginPack": {
+      "description": "The data shipped with a plugin: its entries and the declarative sheet, workflows and theme.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries"],
+      "properties": {
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+        "sheet": { "$ref": "#/$defs/Sheet" },
+        "workflows": { "type": "array", "items": { "$ref": "#/$defs/Workflow" } },
+        "theme": { "$ref": "#/$defs/Theme" }
+      }
+    },
+    "Entry": {
+      "description": "A rule element: a class, background, item, spell, skill, augmentation and so on.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/EntryId" },
+        "type": { "$ref": "#/$defs/Slug" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "uniqueItems": true },
+        "params": { "$ref": "#/$defs/EntryParams" },
+        "capacity": { "$ref": "#/$defs/Capacity" },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/Choice" } },
+        "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } },
+        "progression": { "$ref": "#/$defs/Progression" },
+        "rolls": { "type": "array", "items": { "$ref": "#/$defs/Roll" } },
+        "data": { "$ref": "#/$defs/SystemData" }
+      }
+    },
+    "EntryParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rating": { "$ref": "#/$defs/RatingParam" }
+      }
+    },
+    "RatingParam": {
+      "description": "The entry takes a rating when it is added to a character, such as cyberware rating 1 to 6.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "integer" },
+        "max": { "type": "integer" },
+        "default": { "type": "integer" }
+      }
+    },
+    "Capacity": {
+      "description": "The space an entry takes and the slots it offers to other entries.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": { "type": "integer", "minimum": 0, "description": "Units the entry uses in a slot. Default 1." },
+        "slots": { "type": "array", "items": { "$ref": "#/$defs/Slot" } }
+      }
+    },
+    "Slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "size"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "size": { "type": "integer", "minimum": 0 },
+        "accepts": { "$ref": "#/$defs/EntryFilter" }
+      }
+    },
+    "EntryFilter": {
+      "description": "Selects entries. All given conditions must match.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "types": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 },
+        "ids": { "type": "array", "items": { "$ref": "#/$defs/EntryId" }, "minItems": 1 }
+      }
+    },
+    "Count": {
+      "description": "How many: an exact number or a range.",
+      "oneOf": [
+        { "type": "integer", "minimum": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": {
+            "min": { "type": "integer", "minimum": 0 },
+            "max": { "type": "integer", "minimum": 1 }
+          }
+        }
+      ]
+    },
+    "Choice": {
+      "description": "A decision the player makes. Never a text such as 'choose A or B'.",
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "type": { "enum": ["pick", "assign", "roll", "table", "budget"] }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/PickChoice" },
+        { "$ref": "#/$defs/AssignChoice" },
+        { "$ref": "#/$defs/RollChoice" },
+        { "$ref": "#/$defs/TableChoice" },
+        { "$ref": "#/$defs/BudgetChoice" }
+      ]
+    },
+    "ChoiceBase": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Step of the progression track where the choice is made."
+        },
+        "optional": { "type": "boolean" }
+      }
+    },
+    "PickChoice": {
+      "description": "Pick a number of options or entries.",
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "count"],
+      "allOf": [{ "$ref": "#/$defs/ChoiceBase" }],
+      "properties": {
+        "type": { "const": "pick" },
+        "count": { "$ref": "#/$defs/Count" },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/ChoiceOption" }, "minItems": 1 },
+        "from": { "$ref": "#/$defs/EntryFilter" },
+        "grantAs": { "$ref": "#/$defs/Slug", "description": "Role of a picked entry, such as proficiency." }
+      },
+      "oneOf": [{ "required": ["options"] }, { "required": ["from"] }]
+    },
+    "ChoiceOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } }
+      }
+    },
+    "AssignChoice": {
+      "description": "Assign the numbers of one pattern to distinct targets, such as +2/+1 or +1/+1/+1, or a standard array.",
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "targets", "patterns"],
+      "allOf": [{ "$ref": "#/$defs/ChoiceBase" }],
+      "properties": {
+        "type": { "const": "assign" },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/ValueKey" }, "minItems": 1, "uniqueItems": true },
+        "patterns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "array", "items": { "type": "integer" }, "minItems": 1 }
+        },
+        "mode": { "enum": ["add", "set"], "description": "Add to the target (default) or set it." }
+      }
+    },
+    "RollChoice": {
+      "description": "Roll dice for values, in order or arranged freely.",
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "dice", "targets"],
+      "allOf": [{ "$ref": "#/$defs/ChoiceBase" }],
+      "properties": {
+        "type": { "const": "roll" },
+        "dice": { "$ref": "#/$defs/DiceExpression" },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/ValueKey" }, "minItems": 1, "uniqueItems": true },
+        "arrange": { "enum": ["in-order", "free"] }
+      }
+    },
+    "TableChoice": {
+      "description": "Roll one or more dice and look the result up in a table. Each row matches every die.",
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "dice", "rows"],
+      "allOf": [{ "$ref": "#/$defs/ChoiceBase" }],
+      "properties": {
+        "type": { "const": "table" },
+        "dice": { "type": "array", "items": { "$ref": "#/$defs/DiceExpression" }, "minItems": 1 },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/TableRow" }, "minItems": 1 },
+        "allowPick": { "type": "boolean", "description": "The player may pick a row instead of rolling." }
+      }
+    },
+    "TableRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["when", "result"],
+      "properties": {
+        "when": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "type": "integer" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["min", "max"],
+                "properties": { "min": { "type": "integer" }, "max": { "type": "integer" } }
+              }
+            ]
+          }
+        },
+        "result": { "$ref": "#/$defs/ChoiceOption" }
+      }
+    },
+    "BudgetChoice": {
+      "description": "Spend points on targets, such as point buy or karma.",
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "budget", "items"],
+      "allOf": [{ "$ref": "#/$defs/ChoiceBase" }],
+      "properties": {
+        "type": { "const": "budget" },
+        "budget": { "type": "integer", "minimum": 0 },
+        "mustSpendAll": { "type": "boolean" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/BudgetItem" }, "minItems": 1 }
+      }
+    },
+    "BudgetItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "min", "costs"],
+      "properties": {
+        "target": { "$ref": "#/$defs/ValueKey" },
+        "min": { "type": "integer" },
+        "costs": {
+          "description": "Total cost to reach min, min+1, ... The last index is the maximum.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 1
+        }
+      }
+    },
+    "Grant": {
+      "description": "What an entry, an option or a progression step gives a character.",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["entry", "value", "resource", "currency", "choice"] }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/EntryGrant" },
+        { "$ref": "#/$defs/ValueGrant" },
+        { "$ref": "#/$defs/ResourceGrant" },
+        { "$ref": "#/$defs/CurrencyGrant" },
+        { "$ref": "#/$defs/ChoiceGrant" }
+      ]
+    },
+    "EntryGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "entry"],
+      "properties": {
+        "type": { "const": "entry" },
+        "entry": { "$ref": "#/$defs/EntryId" },
+        "as": {
+          "$ref": "#/$defs/Slug",
+          "description": "Role of the entry, such as proficiency, expertise or equipped."
+        },
+        "quantity": { "type": "integer", "minimum": 1 },
+        "rating": { "type": "integer" }
+      }
+    },
+    "ValueGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "target", "amount"],
+      "properties": {
+        "type": { "const": "value" },
+        "target": { "$ref": "#/$defs/ValueKey" },
+        "amount": { "type": "integer" },
+        "mode": { "enum": ["add", "set", "min", "max"] }
+      }
+    },
+    "ResourceGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "resource", "max"],
+      "properties": {
+        "type": { "const": "resource" },
+        "resource": { "$ref": "#/$defs/ValueKey" },
+        "max": { "type": "integer", "minimum": 0 },
+        "recharge": { "$ref": "#/$defs/Slug" }
+      }
+    },
+    "CurrencyGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "currency", "amount"],
+      "properties": {
+        "type": { "const": "currency" },
+        "currency": { "$ref": "#/$defs/Slug" },
+        "amount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ChoiceGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "choice"],
+      "properties": {
+        "type": { "const": "choice" },
+        "choice": { "$ref": "#/$defs/Choice" }
+      }
+    },
+    "Progression": {
+      "description": "How an entry grows along a track, such as a class table by level.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["track", "steps"],
+      "properties": {
+        "track": { "$ref": "#/$defs/Slug" },
+        "max": { "type": "integer", "minimum": 1 },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/ProgressionStep" }, "minItems": 1 }
+      }
+    },
+    "ProgressionStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at"],
+      "properties": {
+        "at": { "type": "integer", "minimum": 0 },
+        "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/Choice" } },
+        "values": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer" }
+        }
+      }
+    },
+    "Roll": {
+      "description": "A roll an entry offers, resolved by the plugin.",
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "type": { "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"] }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/AttackRoll" },
+        { "$ref": "#/$defs/SaveRoll" },
+        { "$ref": "#/$defs/CheckRoll" },
+        { "$ref": "#/$defs/DamageRoll" },
+        { "$ref": "#/$defs/DualityRoll" },
+        { "$ref": "#/$defs/RollUnderRoll" },
+        { "$ref": "#/$defs/PoolRoll" }
+      ]
+    },
+    "RollBase": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "bonus": { "type": "integer" },
+        "data": { "$ref": "#/$defs/SystemData" }
+      }
+    },
+    "AttackRoll": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "stat"],
+      "allOf": [{ "$ref": "#/$defs/RollBase" }],
+      "properties": {
+        "type": { "const": "attack" },
+        "stat": { "$ref": "#/$defs/ValueKey" },
+        "dice": { "$ref": "#/$defs/DiceExpression" },
+        "proficient": { "type": "boolean" },
+        "damage": { "type": "array", "items": { "$ref": "#/$defs/DamageRoll" } }
+      }
+    },
+    "SaveRoll": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "stat"],
+      "allOf": [{ "$ref": "#/$defs/RollBase" }],
+      "properties": {
+        "type": { "const": "save" },
+        "stat": { "$ref": "#/$defs/ValueKey" },
+        "dice": { "$ref": "#/$defs/DiceExpression" },
+        "difficulty": { "type": "integer" },
+        "onSuccess": { "enum": ["none", "half"] }
+      }
+    },
+    "CheckRoll": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "stat"],
+      "allOf": [{ "$ref": "#/$defs/RollBase" }],
+      "properties": {
+        "type": { "const": "check" },
+        "stat": { "$ref": "#/$defs/ValueKey" },
+        "dice": { "$ref": "#/$defs/DiceExpression" },
+        "skill": { "$ref": "#/$defs/EntryId" },
+        "difficulty": { "type": "integer" }
+      }
+    },
+    "DamageRoll": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "dice"],
+      "allOf": [{ "$ref": "#/$defs/RollBase" }],
+      "properties": {
+        "type": { "const": "damage" },
+        "dice": { "$ref": "#/$defs/DiceExpression" },
+        "stat": { "$ref": "#/$defs/ValueKey" },
+        "damageType": { "$ref": "#/$defs/Slug" }
+      }
+    },
+    "DualityRoll": {
+      "description": "Two dice of the same size compared with each other, such as hope and fear.",
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "stat"],
+      "allOf": [{ "$ref": "#/$defs/RollBase" }],
+      "properties": {
+        "type": { "const": "duality" },
+        "stat": { "$ref": "#/$defs/ValueKey" },
+        "sides": { "type": "integer", "minimum": 2 },
+        "difficulty": { "type": "integer" }
+      }
+    },
+    "RollUnderRoll": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "stat"],
+      "allOf": [{ "$ref": "#/$defs/RollBase" }],
+      "properties": {
+        "type": { "const": "roll-under" },
+        "stat": { "$ref": "#/$defs/ValueKey" },
+        "dice": { "$ref": "#/$defs/DiceExpression" }
+      }
+    },
+    "PoolRoll": {
+      "description": "A pool of dice that counts hits.",
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "type", "pool"],
+      "allOf": [{ "$ref": "#/$defs/RollBase" }],
+      "properties": {
+        "type": { "const": "pool" },
+        "pool": { "type": "array", "items": { "$ref": "#/$defs/ValueKey" }, "minItems": 1 },
+        "sides": { "type": "integer", "minimum": 2 },
+        "hitOn": { "type": "integer", "minimum": 1 },
+        "threshold": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "CharacterEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/EntryId" },
+        "as": { "$ref": "#/$defs/Slug" },
+        "rating": { "type": "integer" },
+        "quantity": { "type": "integer", "minimum": 1 },
+        "slot": { "$ref": "#/$defs/Slug" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/CharacterEntry" } }
+      }
+    },
+    "ChoiceSelection": {
+      "description": "What the player chose. The key in CharacterDraft.choices is <entry id>#<choice id>.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "options": { "type": "array", "items": { "$ref": "#/$defs/Slug" } },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/EntryId" } },
+        "assign": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer" }
+        },
+        "rolls": { "type": "array", "items": { "type": "integer" } },
+        "spend": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer" }
+        }
+      }
+    },
+    "CharacterDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["systemId", "values", "choices", "entries"],
+      "properties": {
+        "systemId": { "$ref": "#/$defs/Slug" },
+        "level": { "type": "integer", "minimum": 0 },
+        "values": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer" }
+        },
+        "choices": {
+          "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^[^#]+#[a-z0-9]+(-[a-z0-9]+)*$" },
+          "additionalProperties": { "$ref": "#/$defs/ChoiceSelection" }
+        },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/CharacterEntry" } },
+        "data": { "$ref": "#/$defs/SystemData" }
+      }
+    },
+    "DerivedStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values"],
+      "properties": {
+        "values": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer" }
+        },
+        "resources": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["max"],
+            "properties": { "max": { "type": "integer" } }
+          }
+        },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" } }
+      }
+    },
+    "RollRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roll"],
+      "properties": {
+        "roll": { "$ref": "#/$defs/Roll" },
+        "character": { "$ref": "#/$defs/CharacterDraft" },
+        "target": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer" }
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "integer", "boolean"] }
+        }
+      }
+    },
+    "RollOutcome": {
+      "enum": ["critical-success", "success", "partial", "failure", "critical-failure"]
+    },
+    "RolledDie": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sides", "value", "kept"],
+      "properties": {
+        "sides": { "type": "integer", "minimum": 2 },
+        "value": { "type": "integer", "minimum": 1 },
+        "kept": { "type": "boolean" },
+        "tag": { "$ref": "#/$defs/Slug" }
+      }
+    },
+    "RollResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "total", "dice", "outcome"],
+      "properties": {
+        "type": { "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"] },
+        "total": { "type": ["integer", "null"] },
+        "dice": { "type": "array", "items": { "$ref": "#/$defs/RolledDie" } },
+        "outcome": { "oneOf": [{ "$ref": "#/$defs/RollOutcome" }, { "type": "null" }] },
+        "successes": { "type": "integer", "minimum": 0 },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" } },
+        "details": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "integer", "boolean"] }
+        }
+      }
+    },
+    "ChoiceIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["choice", "code"],
+      "properties": {
+        "choice": { "type": "string", "description": "<entry id>#<choice id>" },
+        "code": { "$ref": "#/$defs/Slug" },
+        "params": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "integer", "boolean"] }
+        }
+      }
+    },
+    "ChoiceIssues": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ChoiceIssue" }
+    },
+    "AdvanceRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character", "target", "to"],
+      "properties": {
+        "character": { "$ref": "#/$defs/CharacterDraft" },
+        "target": { "type": "string", "minLength": 1, "description": "A value key or an entry id." },
+        "to": { "type": "integer" }
+      }
+    },
+    "MigrateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character", "fromVersion"],
+      "properties": {
+        "character": { "$ref": "#/$defs/CharacterDraft" },
+        "fromVersion": { "$ref": "#/$defs/SemanticVersion" }
+      }
+    },
+    "Sheet": {
+      "description": "Declarative character sheet. Rendered by the app (task 22a).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sections"],
+      "properties": {
+        "sections": { "type": "array", "items": { "$ref": "#/$defs/SheetSection" }, "minItems": 1 }
+      }
+    },
+    "SheetSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "fields"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "layout": { "enum": ["grid", "list", "columns"] },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/SheetField" }, "minItems": 1 }
+      }
+    },
+    "SheetField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "widget", "bind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "widget": {
+          "enum": ["number", "stat", "resource", "track", "text", "markdown", "entries", "roll", "tags"]
+        },
+        "bind": {
+          "description": "Path into the character or the derived stats, such as values.str or entries:item.",
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9.:-]*$",
+          "maxLength": 200
+        },
+        "roll": { "$ref": "#/$defs/Slug" }
+      }
+    },
+    "Workflow": {
+      "description": "A guided flow such as character creation or level up. Rendered by the app (task 22a).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "kind": { "enum": ["create", "advance", "rest", "custom"] },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/WorkflowStep" }, "minItems": 1 }
+      }
+    },
+    "WorkflowStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "kind": { "enum": ["select-entry", "choices", "values", "equipment", "review", "text"] },
+        "entries": { "$ref": "#/$defs/EntryFilter" },
+        "values": { "type": "array", "items": { "$ref": "#/$defs/ValueKey" } }
+      }
+    },
+    "Theme": {
+      "description": "Overrides of known design tokens, per color scheme.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "accent": { "$ref": "#/$defs/ThemeColor" },
+            "accent-hover": { "$ref": "#/$defs/ThemeColor" },
+            "accent-soft": { "$ref": "#/$defs/ThemeColor" },
+            "accent-text": { "$ref": "#/$defs/ThemeColor" },
+            "brand": { "$ref": "#/$defs/ThemeColor" },
+            "brand-soft": { "$ref": "#/$defs/ThemeColor" }
+          }
+        }
+      }
+    },
+    "ThemeColor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dark", "light"],
+      "properties": {
+        "dark": { "$ref": "#/$defs/HexColor" },
+        "light": { "$ref": "#/$defs/HexColor" }
+      }
+    },
+    "HexColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "PluginOperation": {
+      "enum": ["deriveStats", "resolveRoll", "validateChoices", "advanceCost", "migrate"]
+    },
+    "GoldenCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "operation", "seed", "input"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "operation": { "$ref": "#/$defs/PluginOperation" },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "locale": { "$ref": "#/$defs/Locale" },
+        "input": {},
+        "expected": {},
+        "error": { "type": "string", "description": "Expected start of the error message instead of a result." }
+      },
+      "oneOf": [{ "required": ["expected"] }, { "required": ["error"] }]
+    },
+    "GoldenCases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/GoldenCase" }
+    }
+  }
+}

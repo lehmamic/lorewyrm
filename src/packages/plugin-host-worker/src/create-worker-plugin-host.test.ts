@@ -1,0 +1,440 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { type CharacterDraft, type Entry, PluginError, PluginErrorKind } from '@dm-tool/shared/rule-engine';
+import { type PluginBundle, pluginKey, type RollRequest } from '@dm-tool/system-api';
+import { findPluginDirectories, hostileBundles, scriptBundle } from '@dm-tool/system-api/testing';
+
+import { createWorkerPluginHost, type PluginWorker, type WorkerPluginHostOptions } from './create-worker-plugin-host';
+import { toPluginError } from './plugin-runtime';
+import { createTestRuntime } from './test/test-runtime';
+import type { WorkerMessage, WorkerRequest, WorkerResponse } from './worker-protocol';
+
+const dnd = findPluginDirectories().find((plugin) => plugin.bundle.manifest.id === 'dnd-2024')!;
+const dndBundle = dnd.bundle;
+const keyOf = (bundle: PluginBundle) => pluginKey(bundle.manifest);
+const dndKey = keyOf(dndBundle);
+const derive = dnd.golden.find((testCase) => testCase.operation === 'deriveStats')!;
+const deriveInput = derive.input as CharacterDraft;
+const roll = dnd.golden.find((testCase) => testCase.operation === 'resolveRoll')!;
+
+const slowPlugin = scriptBundle(
+  'slow',
+  'definePlugin({ deriveStats() { return { values: { slow: 1 } }; }, resolveRoll() { return { dice: [] }; } });',
+);
+
+const futurePlugin = scriptBundle('future', slowPlugin.script, '9.0');
+
+const localePlugin = scriptBundle(
+  'locale',
+  "definePlugin({ deriveStats(_, host) { return { values: { german: host.locale === 'de' ? 1 : 0 } }; }, resolveRoll() { return { dice: [] }; } });",
+);
+
+const lookupPlugin = scriptBundle(
+  'lookup',
+  `definePlugin({
+    deriveStats(character, host) {
+      let total = 0;
+      for (const owned of character.entries) {
+        const entry = host.entries.get(owned.id);
+        total += entry ? entry.data.n : 0;
+        const next = entry && entry.data.next ? host.entries.get(entry.data.next) : null;
+        total += next ? next.data.n : 0;
+      }
+      return { values: { total } };
+    },
+    resolveRoll() { return { dice: [] }; },
+  });`,
+);
+
+const noInput: CharacterDraft = { systemId: 'x', values: {}, choices: {}, entries: [] };
+
+function loadsOf(worker: FakeWorker) {
+  return worker.requests.flatMap((request) => (request.type === 'load' ? [request.bundle.manifest.id] : []));
+}
+
+async function withFakeTimers(test: () => Promise<void>) {
+  vi.useFakeTimers();
+  try {
+    await test();
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
+type FakeOptions = { delays?: Record<string, number>; readyDelay?: number; crashOnStart?: boolean };
+
+class FakeWorker implements PluginWorker {
+  readonly requests: WorkerRequest[] = [];
+  private readonly delays: Record<string, number>;
+
+  constructor(options: FakeOptions) {
+    this.delays = options.delays ?? {};
+    const start = () => (options.crashOnStart ? this.crash() : this.emit({ type: 'ready' }));
+    if (options.readyDelay === undefined) {
+      queueMicrotask(start);
+    } else {
+      setTimeout(start, options.readyDelay);
+    }
+  }
+
+  terminated = false;
+  private readonly runtime = createTestRuntime();
+  private readonly listeners: ((event: Event) => void)[] = [];
+  private readonly errorListeners: ((event: Event) => void)[] = [];
+
+  postMessage(request: WorkerRequest) {
+    this.requests.push(request);
+    if (request.type === 'call' && request.pluginId === keyOf(hostileBundles.infiniteLoop)) {
+      return;
+    }
+    const delay = request.type === 'call' ? this.delays[request.pluginId] : undefined;
+    if (delay === undefined) {
+      queueMicrotask(() => this.reply(request));
+    } else {
+      setTimeout(() => this.reply(request), delay);
+    }
+  }
+
+  terminate() {
+    this.terminated = true;
+  }
+
+  addEventListener(type: 'message' | 'error', listener: (event: Event) => void) {
+    (type === 'message' ? this.listeners : this.errorListeners).push(listener);
+  }
+
+  private emit(message: WorkerMessage) {
+    for (const listener of this.listeners) {
+      listener(new MessageEvent('message', { data: message }));
+    }
+  }
+
+  private crash() {
+    for (const listener of this.errorListeners) {
+      listener(new ErrorEvent('error', { message: 'boot failed', cancelable: true }));
+    }
+  }
+
+  private reply(request: WorkerRequest) {
+    let response: WorkerResponse;
+    try {
+      const result = request.type === 'load' ? this.runtime.load(request.bundle) : this.runtime.call(request);
+      response = { id: request.id, ok: true, result };
+    } catch (error) {
+      const failure = toPluginError(error, 'unknown', 'unknown');
+      response = {
+        id: request.id,
+        ok: false,
+        error: {
+          kind: failure.kind,
+          pluginId: failure.pluginId,
+          operation: failure.operation,
+          detail: failure.detail,
+          missingEntries: failure.missingEntries,
+        },
+      };
+    }
+    this.emit(response);
+  }
+}
+
+function hostWithFakes(options: FakeOptions = {}, hostOptions: WorkerPluginHostOptions = {}) {
+  const workers: FakeWorker[] = [];
+  const host = createWorkerPluginHost({
+    ...hostOptions,
+    timeoutMs: 50,
+    startTimeoutMs: 500,
+    createWorker: () => {
+      const worker = new FakeWorker(options);
+      workers.push(worker);
+      return worker;
+    },
+  });
+  return { host, workers };
+}
+
+describe('createWorkerPluginHost', () => {
+  it('creates no worker before the first use', () => {
+    const { workers } = hostWithFakes();
+
+    expect(workers).toHaveLength(0);
+  });
+
+  it('answers deriveStats, resolveRoll and validateChoices through the worker', async () => {
+    const { host } = hostWithFakes();
+
+    await host.load(dndBundle);
+
+    await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
+    await expect(host.resolveRoll(dndKey, roll.input as RollRequest, roll.seed)).resolves.toEqual(roll.expected);
+    await expect(host.validateChoices(dndKey, deriveInput)).resolves.toEqual([]);
+  });
+
+  it('passes the locale to the plugin', async () => {
+    const { host } = hostWithFakes();
+    await host.load(localePlugin);
+
+    await expect(host.deriveStats(keyOf(localePlugin), noInput, { locale: 'de' })).resolves.toEqual({
+      values: { german: 1 },
+    });
+    await expect(host.deriveStats(keyOf(localePlugin), noInput)).resolves.toEqual({ values: { german: 0 } });
+  });
+
+  it('turns a worker failure into a typed PluginError', async () => {
+    const { host } = hostWithFakes();
+    await host.load(dndBundle);
+
+    const failure = host.deriveStats(dndKey, { ...noInput, entries: [{ id: 'dnd-2024:class:nope' }] });
+
+    await expect(failure).rejects.toBeInstanceOf(PluginError);
+    await expect(failure).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError, pluginId: dndKey });
+  });
+
+  it('stops a hanging worker after the timeout and reloads the plugins in a new one', async () => {
+    vi.useFakeTimers();
+    try {
+      const { host, workers } = hostWithFakes();
+      await host.load(dndBundle);
+      await host.load(hostileBundles.infiniteLoop);
+
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
+      const assertion = expect(hanging).rejects.toMatchObject({
+        kind: PluginErrorKind.Timeout,
+        pluginId: keyOf(hostileBundles.infiniteLoop),
+        message: expect.stringContaining('50 ms') as string,
+      });
+      await vi.advanceTimersByTimeAsync(60);
+      await assertion;
+
+      expect(workers[0]!.terminated).toBe(true);
+
+      await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
+      expect(workers).toHaveLength(2);
+      expect(workers[1]!.requests.filter((request) => request.type === 'load')).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('starts the time limit of a request only when the worker gets it', () =>
+    withFakeTimers(async () => {
+      const { host } = hostWithFakes({ delays: { [keyOf(slowPlugin)]: 40 } });
+      await host.load(slowPlugin);
+
+      const first = host.deriveStats(keyOf(slowPlugin), noInput);
+      const second = host.deriveStats(keyOf(slowPlugin), noInput);
+      await vi.advanceTimersByTimeAsync(100);
+
+      await expect(first).resolves.toEqual({ values: { slow: 1 } });
+      await expect(second).resolves.toEqual({ values: { slow: 1 } });
+    }));
+
+  it('fails only the hanging request and loads a queued plugin on the new worker', () =>
+    withFakeTimers(async () => {
+      const { host, workers } = hostWithFakes();
+      await host.load(hostileBundles.infiniteLoop);
+
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
+      const hangingAssertion = expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.Timeout });
+      const load = host.load(dndBundle);
+      await vi.advanceTimersByTimeAsync(60);
+
+      await hangingAssertion;
+      await expect(load).resolves.toBeUndefined();
+      await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
+      expect(workers).toHaveLength(2);
+    }));
+
+  it('reloads the plugins before queued calls continue on the new worker', () =>
+    withFakeTimers(async () => {
+      const { host, workers } = hostWithFakes();
+      await host.load(dndBundle);
+      await host.load(hostileBundles.infiniteLoop);
+
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
+      const hangingAssertion = expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.Timeout });
+      const queued = host.deriveStats(dndKey, deriveInput);
+      await vi.advanceTimersByTimeAsync(60);
+
+      await hangingAssertion;
+      await expect(queued).resolves.toEqual(derive.expected);
+      expect(workers[1]!.requests.map((request) => request.type)).toEqual(['load', 'load', 'call']);
+    }));
+
+  it('does not reload a plugin whose load failed', () =>
+    withFakeTimers(async () => {
+      const { host, workers } = hostWithFakes();
+      await host.load(hostileBundles.infiniteLoop);
+      await expect(host.load(futurePlugin)).rejects.toMatchObject({ kind: PluginErrorKind.UnsupportedApi });
+
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
+      const hangingAssertion = expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.Timeout });
+      await vi.advanceTimersByTimeAsync(60);
+      await hangingAssertion;
+      await host.load(dndBundle);
+
+      expect(loadsOf(workers[1]!)).toEqual(['hostile-infinite-loop', 'dnd-2024']);
+    }));
+
+  it('starts the time limit of the first request only after the worker is ready', () =>
+    withFakeTimers(async () => {
+      const { host, workers } = hostWithFakes({ readyDelay: 200 });
+
+      const load = host.load(dndBundle);
+      await vi.advanceTimersByTimeAsync(150);
+      expect(workers[0]!.requests).toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(100);
+
+      await expect(load).resolves.toBeUndefined();
+      await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
+      expect(workers).toHaveLength(1);
+    }));
+
+  it('rejects the queued requests once when the worker fails to start', async () => {
+    const { host, workers } = hostWithFakes({ crashOnStart: true });
+
+    const load = host.load(dndBundle);
+    const queued = host.deriveStats(dndKey, deriveInput);
+
+    await expect(load).rejects.toMatchObject({
+      kind: PluginErrorKind.ScriptError,
+      message: expect.stringContaining('failed to start') as string,
+    });
+    await expect(queued).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError });
+    expect(workers).toHaveLength(1);
+    expect(workers[0]!.terminated).toBe(true);
+  });
+
+  it('rejects the queued requests when the worker never reports ready', () =>
+    withFakeTimers(async () => {
+      const { host } = hostWithFakes({ readyDelay: 10_000 });
+
+      const load = host.load(dndBundle);
+      const assertion = expect(load).rejects.toMatchObject({ message: expect.stringContaining('500 ms') as string });
+      await vi.advanceTimersByTimeAsync(600);
+
+      await assertion;
+    }));
+
+  it('rejects the running and the queued requests on dispose', async () => {
+    const { host } = hostWithFakes();
+    await host.load(hostileBundles.infiniteLoop);
+
+    const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
+    const queued = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
+    host.dispose();
+
+    await expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError });
+    await expect(queued).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError });
+  });
+
+  it('loads unknown entries through the resolver and retries the call', async () => {
+    const entries: Record<string, Entry> = {
+      'x:item:a': { id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n: 2, next: 'x:item:b' } },
+      'x:item:b': { id: 'x:item:b', type: 'item', name: { en: 'B' }, data: { n: 3 } },
+    };
+    const asked: string[] = [];
+    const { host, workers } = hostWithFakes(
+      {},
+      {
+        resolveEntry: (_, id) => {
+          asked.push(id);
+          return Promise.resolve(entries[id] ?? null);
+        },
+      },
+    );
+    await host.load(lookupPlugin);
+    const character = { ...noInput, entries: [{ id: 'x:item:a' }, { id: 'x:item:gone' }] };
+
+    await expect(host.deriveStats(keyOf(lookupPlugin), character)).resolves.toEqual({ values: { total: 5 } });
+    await expect(host.deriveStats(keyOf(lookupPlugin), character)).resolves.toEqual({ values: { total: 5 } });
+
+    expect(asked).toEqual(['x:item:a', 'x:item:gone', 'x:item:b']);
+    expect(workers[0]!.requests.filter((request) => request.type === 'call')).toHaveLength(4);
+  });
+
+  it('gives up after the maximum number of entry rounds', async () => {
+    const chain = (index: number): Entry => ({
+      id: `x:item:e${index}`,
+      type: 'item',
+      name: { en: `E${index}` },
+      data: { n: 1, next: `x:item:e${index + 1}` },
+    });
+    const deepLookup = scriptBundle(
+      'deep',
+      `definePlugin({
+        deriveStats(character, host) {
+          let id = character.entries[0].id;
+          let depth = 0;
+          while (id) { const entry = host.entries.get(id); if (!entry) break; depth += 1; id = entry.data.next; }
+          return { values: { depth } };
+        },
+        resolveRoll() { return { dice: [] }; },
+      });`,
+    );
+    const { host } = hostWithFakes(
+      {},
+      { maxEntryRounds: 2, resolveEntry: (_, id) => Promise.resolve(chain(Number(id.slice('x:item:e'.length)))) },
+    );
+    await host.load(deepLookup);
+
+    await expect(
+      host.deriveStats(keyOf(deepLookup), { ...noInput, entries: [{ id: 'x:item:e0' }] }),
+    ).rejects.toMatchObject({
+      kind: PluginErrorKind.MissingEntry,
+      missingEntries: ['x:item:e2'],
+    });
+  });
+
+  it('reports a failing resolver as a missing entry', async () => {
+    const { host } = hostWithFakes({}, { resolveEntry: () => Promise.reject(new Error('offline')) });
+    await host.load(lookupPlugin);
+
+    await expect(
+      host.deriveStats(keyOf(lookupPlugin), { ...noInput, entries: [{ id: 'x:item:a' }] }),
+    ).rejects.toMatchObject({
+      kind: PluginErrorKind.MissingEntry,
+      message: expect.stringContaining('offline') as string,
+    });
+  });
+
+  it('keeps every loaded version of a system apart, also after a restart', () =>
+    withFakeTimers(async () => {
+      const version = (value: string, n: number): PluginBundle => {
+        const bundle = scriptBundle(
+          'demo',
+          `definePlugin({ deriveStats() { return { values: { n: ${n} } }; }, resolveRoll() { return { dice: [] }; } });`,
+        );
+        return { ...bundle, manifest: { ...bundle.manifest, version: value } };
+      };
+      const older = version('1.2.0', 1);
+      const newer = version('2.0.0', 2);
+      const { host, workers } = hostWithFakes();
+      await host.load(older);
+      await host.load(newer);
+      await host.load(hostileBundles.infiniteLoop);
+
+      await expect(host.deriveStats(keyOf(older), noInput)).resolves.toEqual({ values: { n: 1 } });
+      await expect(host.deriveStats(keyOf(newer), noInput)).resolves.toEqual({ values: { n: 2 } });
+
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
+      const hangingAssertion = expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.Timeout });
+      await vi.advanceTimersByTimeAsync(60);
+      await hangingAssertion;
+
+      await expect(host.deriveStats(keyOf(older), noInput)).resolves.toEqual({ values: { n: 1 } });
+      await expect(host.deriveStats(keyOf(newer), noInput)).resolves.toEqual({ values: { n: 2 } });
+      expect(workers).toHaveLength(2);
+    }));
+
+  it('returns null for unknown entries without a resolver', async () => {
+    const { host } = hostWithFakes();
+    await host.load(lookupPlugin);
+
+    await expect(host.deriveStats(keyOf(lookupPlugin), { ...noInput, entries: [{ id: 'x:item:a' }] })).resolves.toEqual(
+      {
+        values: { total: 0 },
+      },
+    );
+  });
+});

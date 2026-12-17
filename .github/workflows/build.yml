@@ -34,8 +34,38 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Dependency rules
+        run: npm run deps
+
       - name: Format
         run: npm run format:check
 
       - name: Test
         run: npm test
+
+  backend:
+    name: Backend tests and plugin contract on Jint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      - name: Build rule system plugins
+        run: npm run build:systems
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test src/DmTool.slnx

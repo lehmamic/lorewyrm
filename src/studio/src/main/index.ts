@@ -1,10 +1,12 @@
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, shell } from 'electron';
 
 import { executeGraphQL, type GraphQLRequest } from './api-client';
 import { OidcSession } from './auth/oidc-session';
 import { handleImageProtocol, registerImageScheme } from './image-protocol';
+import { isAppUrl, isExternalHttpUrl } from './navigation-policy';
 import { loadStudioConfig } from './studio-config';
 
 function logLoadError(error: unknown) {
@@ -14,6 +16,12 @@ function logLoadError(error: unknown) {
 }
 
 const hidden = process.env.DM_STUDIO_HIDDEN === '1';
+
+function openExternally(url: string) {
+  if (isExternalHttpUrl(url)) {
+    void shell.openExternal(url);
+  }
+}
 
 function createWindow() {
   const window = new BrowserWindow({
@@ -29,10 +37,25 @@ function createWindow() {
     },
   });
 
+  const rendererFile = join(import.meta.dirname, '../renderer/index.html');
+  const appUrl = process.env.ELECTRON_RENDERER_URL ?? pathToFileURL(rendererFile).href;
+
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    openExternally(url);
+    return { action: 'deny' };
+  });
+
+  window.webContents.on('will-navigate', (event, url) => {
+    if (!isAppUrl(url, appUrl)) {
+      event.preventDefault();
+      openExternally(url);
+    }
+  });
+
   if (process.env.ELECTRON_RENDERER_URL) {
     window.loadURL(process.env.ELECTRON_RENDERER_URL).catch(logLoadError);
   } else {
-    window.loadFile(join(import.meta.dirname, '../renderer/index.html')).catch(logLoadError);
+    window.loadFile(rendererFile).catch(logLoadError);
   }
 }
 

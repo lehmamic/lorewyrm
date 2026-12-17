@@ -45,7 +45,7 @@ public sealed class CampaignMembersTests
     {
         var members = Members.With(Player, CampaignRole.GameMaster);
 
-        Assert.Equal([GameMaster, Player], members.GameMasters.Order());
+        Assert.Equal(new[] { GameMaster, Player }.Order(), members.GameMasters.Order());
         Assert.Empty(members.Players);
     }
 

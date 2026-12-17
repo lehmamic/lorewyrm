@@ -333,6 +333,10 @@
 - Deployment on a Kubernetes cluster, infrastructure setup with Terraform. There must be no breaking changes, everything must be migratable in a rolling fashion.
 - CI will be GitHub Actions. MongoDB Atlas (free tier). Deprecated APIs are removed as soon as there has been no usage for two weeks. The Kubernetes provider will be DigitalOcean, our own Hetzner machine or bare metal; with Hetzner, MongoDB runs there too.
 
+2026-12-16:
+
+- Images: covers (and later maps) live in a GridFS bucket `images` in the same MongoDB. The client scales them to at most 1600 px before the Base64 upload through GraphQL, the server accepts at most 2 MB and delivers them authorized through `/images/{id}` (Studio: `lorewyrm-image://`). Details: [ADR-004](14-decision-log/adr-004-cover-images-in-mongodb-gridfs.md).
+
 2026-12-17:
 
 - Generic rule systems: a rule system is a plugin of data (entries with `choices`, `grants`, `progression`, `rolls`, ratings and capacity, plus sheet, workflows and theme) and a small JavaScript bundle built from TypeScript. The server runs it with Jint, the client in a web worker, both behind a versioned host API; patch and minor updates of a plugin apply automatically, a new major needs a confirmation per campaign. Our own plugins live in `src/systems/*` and are installed the same way community plugins will be. The prototype's branches per system are not carried over. Details: [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md) and [02-architecture.md](02-architecture.md#rule-systems-as-plugins).
@@ -354,7 +358,7 @@
 - Player logs: visible to the whole group, or private with optional release? May the game master comment on player logs or mark them as "canonical"?
 - Co-DM: do two game masters share one campaign with all its secrets?
 - Which official settings belong in the starting list for D&D 5.5e, and which are meant by "the new settings" (e.g. those newly republished in 2024/2025)?
-- Cover images: decided in ADR-004 (MongoDB GridFS on the server, scaled to 1600 px, at most 2 MB). Still open: are AI-generated images allowed?
+- Images: are AI-generated images allowed?
 - Characters: may a character play in several campaigns at the same time (e.g. a one-shot alongside the main campaign)? Is "assign" enough for continuing to play, or should it be the same character with a shared history across several campaigns? And what if the new campaign has a different system (conversion)? Who may kill a character or send it into retirement (player, game master, both)? Multiclassing from the start?
 - Members: are there "readers" for worlds (read only, not write)? May a campaign have several game masters with equal rights?
 - Licence: who is the licence holder (the game master who bought the books)? Is a checkbox per campaign enough, or is proof needed? What happens to content an agent has written from book content (e.g. an NPC with a book stat block) when someone without an unlock sees it?

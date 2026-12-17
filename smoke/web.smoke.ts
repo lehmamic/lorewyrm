@@ -3,8 +3,10 @@ import { join } from 'node:path';
 import { test } from '@playwright/test';
 
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
+import { createWorldAndCampaign, expectFlowMutations, flowSeed } from './flow';
 import { webIndexPath } from './paths';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
+import { createSmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes } from './smoke-routes';
 import { ApiSession, stubApi } from './stub-api';
 
@@ -29,6 +31,18 @@ for (const route of signedInRoutes) {
     collector.expectNone();
   });
 }
+
+test('web creates a world and a campaign with a rule system and shows both on the dashboard', async ({ page }) => {
+  const collector = collectErrors(page);
+  const store = createSmokeGraphQLStore(flowSeed);
+  await stubApi(page, collector, ApiSession.SignedIn, { store });
+
+  await page.goto('/');
+  await createWorldAndCampaign(page);
+
+  expectFlowMutations(store.mutations, store.unexpected);
+  collector.expectNone();
+});
 
 test('web runs every rule plugin in the built plugin worker with the golden results', async ({ page }) => {
   const collector = collectErrors(page);

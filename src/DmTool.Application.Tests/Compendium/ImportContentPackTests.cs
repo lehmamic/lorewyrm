@@ -84,6 +84,23 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task ANewVersionThatOnlyChangesASourceKindUpdatesTheEntriesOfThatSource()
+    {
+        await Import(Sample());
+        var pack = Sample();
+        pack["manifest"]!["version"] = "1.1.0";
+        pack["manifest"]!["sources"]![1]!["kind"] = "srd";
+
+        var response = await Import(pack);
+
+        Assert.Equal(ImportStatus.Updated, response.Status);
+        Assert.Equal((0, 4, 1, 0), (response.Added, response.Changed, response.Unchanged, response.Removed));
+        Assert.All(
+            _context.Compendium.All.SelectMany(entry => entry.Sources).Where(source => source.Source == "sample-book"),
+            source => Assert.Equal(SourceKind.Srd, source.Kind));
+    }
+
+    [Fact]
     public async Task EntriesLeftOutOfANewVersionAreMarkedAsRemoved()
     {
         await Import(Sample());

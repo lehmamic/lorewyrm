@@ -183,7 +183,14 @@ internal sealed class ContentPackReader
                         Raw(element, "params"),
                         Raw(element, "capacity")),
                     Optional(element, "schemaVersion")?.GetInt32() ?? CompendiumEntry.CurrentSchemaVersion,
-                    Hash(element.GetRawText(), imageHash ?? string.Empty),
+                    Hash(
+                    [
+                        element.GetRawText(),
+                        imageHash ?? string.Empty,
+                        originalLanguage,
+                        .. entrySources.Select(source => $"{source.Source}={source.Kind}"),
+                        .. variants.Select(variant => $"{variant.Source}={variant.Kind}"),
+                    ]),
                     null));
             }
             catch (DomainException exception)

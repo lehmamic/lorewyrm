@@ -1,0 +1,40 @@
+using System.Text.Json;
+using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
+using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
+using DmTool.Testing;
+
+namespace DmTool.Application.Tests.RulePlugins;
+
+internal static class RulePluginBundles
+{
+    public const string Script = "definePlugin({ deriveStats() { return { values: {} }; }, resolveRoll() { return null; } });";
+
+    public const string Pack =
+        """{"entries":[{"id":"dnd-2024:class:fighter","type":"class","name":{"en":"Fighter","de":"Kämpfer"}}]}""";
+
+    public static string Manifest(
+        string version = "1.0.0", string api = "1.0", string id = "dnd-2024", string languages = """["en","de"]""") =>
+        $$"""
+        {"id":"{{id}}","version":"{{version}}","api":"{{api}}","name":{"en":"D&D","de":"D&D"},"languages":{{languages}},"license":"proprietary"}
+        """;
+
+    public static InstallRulePluginCommand Install(string version = "1.0.0", string script = Script, string pack = Pack) =>
+        new(Manifest(version), script, pack);
+
+    public static RulePlugin Plugin(string version, string script = Script) =>
+        RulePlugin.Install(
+            PluginManifest.Create(
+                RuleSystemCatalog.DnD2024,
+                PluginVersion.From(version),
+                ApiVersion.From("1.0"),
+                new Dictionary<string, string> { ["en"] = "D&D", ["de"] = "D&D" },
+                ["en", "de"],
+                "proprietary"),
+            Manifest(version),
+            script,
+            Pack,
+            WorldFactory.CreatedAt);
+
+    public static JsonElement ParseJson(string text) => JsonDocument.Parse(text).RootElement.Clone();
+}

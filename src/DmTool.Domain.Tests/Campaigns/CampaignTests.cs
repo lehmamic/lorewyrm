@@ -49,7 +49,7 @@ public sealed class CampaignTests
         var world = WorldFactory.Own(GameMaster);
         var campaign = CampaignFactory.Start(world, GameMaster);
 
-        campaign.UpdateBasics(world, CampaignKind.OneShot, "Night Heist", "Steal the crown", RuleSystemCatalog.DnD2024, 5, Now);
+        campaign.UpdateBasics(world, CampaignKind.OneShot, "Night Heist", "Steal the crown", RuleSystemCatalog.DnD2024, 1, 5, Now);
 
         Assert.Equal(CampaignKind.OneShot, campaign.Kind);
         Assert.Equal("Night Heist", campaign.Name);
@@ -89,12 +89,52 @@ public sealed class CampaignTests
         var campaign = CampaignFactory.Start(world, GameMaster);
 
         Assert.Throws<DomainException>(() =>
-            campaign.UpdateBasics(world, (CampaignKind)42, "Name", null, RuleSystemCatalog.DnD2024, 1, Now));
+            campaign.UpdateBasics(world, (CampaignKind)42, "Name", null, RuleSystemCatalog.DnD2024, 1, 1, Now));
     }
 
     [Fact]
     public void RejectsAnUnknownColour() =>
         Assert.Throws<DomainException>(() => new Appearance((AppearanceColor)42, null));
+
+    [Fact]
+    public void StartsPinnedToTheGivenMajor() => Assert.Equal(1, Start().RuleSystemMajor);
+
+    [Fact]
+    public void ConfirmsAnUpgradeToAHigherMajor()
+    {
+        var campaign = Start();
+
+        campaign.ConfirmRuleSystemUpgrade(2, Now);
+
+        Assert.Equal(2, campaign.RuleSystemMajor);
+        Assert.Equal(Now, campaign.UpdatedAt);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(0)]
+    public void RefusesAnUpgradeThatIsNoHigherMajor(int major) =>
+        Assert.Throws<DomainException>(() => Start().ConfirmRuleSystemUpgrade(major, Now));
+
+    [Fact]
+    public void RefusesAnUpgradeOfADeletedCampaign()
+    {
+        var campaign = Start();
+        campaign.Delete(Now);
+
+        Assert.Throws<DomainException>(() => campaign.ConfirmRuleSystemUpgrade(2, Now));
+    }
+
+    [Fact]
+    public void RequiresAMajorOfAtLeastOne()
+    {
+        var campaign = Start();
+
+        Assert.Throws<DomainException>(() => new Campaign(
+            campaign.Id, campaign.WorldId, campaign.Kind, campaign.Name, campaign.Pitch, campaign.RuleSystemId, 0,
+            campaign.StartLevel, campaign.Party, campaign.Rhythm, campaign.Appearance, campaign.Members, campaign.CreatedAt,
+            null, null));
+    }
 
     private static Campaign Start(RuleSystemId? ruleSystem = null, int startLevel = 1, CampaignKind kind = CampaignKind.Campaign) =>
         Campaign.Start(
@@ -104,6 +144,7 @@ public sealed class CampaignTests
             "The Sunken Crown",
             null,
             ruleSystem ?? RuleSystemCatalog.DnD2024,
+            1,
             startLevel,
             Party.Empty,
             Rhythm.ByArrangement,

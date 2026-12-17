@@ -32,6 +32,7 @@ public sealed class AggregateTests
         Classes().That().ImplementInterface(typeof(IImageStore))
             .Or().ImplementInterface(typeof(IWorldRepository))
             .Or().ImplementInterface(typeof(ICampaignRepository))
+            .Or().ImplementInterface(typeof(IRulePluginRepository))
             .Should().Be(InfrastructureLayer)
             .Because("use cases reach storage only through ports; MongoDB stays an adapter")
             .Check(Instance);

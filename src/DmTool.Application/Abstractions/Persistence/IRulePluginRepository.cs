@@ -1,0 +1,15 @@
+using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
+
+namespace DmTool.Application.Abstractions.Persistence;
+
+public interface IRulePluginRepository
+{
+    Task<RulePlugin?> FindByIdAsync(RulePluginId id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<RulePlugin>> ListAsync(CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<RulePlugin>> ListBySystemAsync(RuleSystemId systemId, CancellationToken cancellationToken);
+
+    Task AddAsync(RulePlugin plugin, CancellationToken cancellationToken);
+}

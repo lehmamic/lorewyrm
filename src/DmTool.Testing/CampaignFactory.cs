@@ -17,6 +17,7 @@ public static class CampaignFactory
             null,
             RuleSystemCatalog.DnD2024,
             1,
+            1,
             Party.Empty,
             Rhythm.ByArrangement,
             Appearance.Default,

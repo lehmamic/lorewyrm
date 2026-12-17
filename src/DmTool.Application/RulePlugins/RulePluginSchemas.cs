@@ -1,0 +1,84 @@
+using System.Text.Json;
+using Json.Schema;
+
+namespace DmTool.Application.RulePlugins;
+
+internal static class RulePluginSchemas
+{
+    public const string PluginManifest = "PluginManifest";
+    public const string PluginPack = "PluginPack";
+    public const string CharacterDraft = "CharacterDraft";
+    public const string DerivedStats = "DerivedStats";
+    public const string RollRequest = "RollRequest";
+    public const string RollResult = "RollResult";
+
+    private const string ResourceName = "DmTool.Application.RulePlugins.system-api.schema.json";
+    private const int MaxErrors = 20;
+
+    private static readonly Lazy<(BuildOptions Options, Uri Id)> Root = new(LoadRoot);
+    private static readonly Dictionary<string, JsonSchema> Definitions = [];
+    private static readonly Lock Gate = new();
+
+    public static Uri Id => Root.Value.Id;
+
+    public static IReadOnlyList<string> Errors(string definition, JsonElement instance)
+    {
+        var results = Definition(definition).Evaluate(instance, new EvaluationOptions { OutputFormat = OutputFormat.List });
+        if (results.IsValid)
+        {
+            return [];
+        }
+
+        string[] errors =
+        [
+            .. (results.Details ?? [])
+                .Where(detail => detail.Errors is { Count: > 0 })
+                .SelectMany(detail => detail.Errors!.Values.Select(message => $"{Location(detail)}: {message}"))
+                .Distinct(StringComparer.Ordinal)
+                .Take(MaxErrors),
+        ];
+
+        return errors.Length > 0 ? errors : [$"/: the document does not match {definition}"];
+    }
+
+    private static string Location(EvaluationResults detail)
+    {
+        var location = detail.InstanceLocation.ToString();
+        return string.IsNullOrEmpty(location) ? "/" : location;
+    }
+
+    private static JsonSchema Definition(string name)
+    {
+        lock (Gate)
+        {
+            if (Definitions.TryGetValue(name, out var schema))
+            {
+                return schema;
+            }
+
+            var (options, id) = Root.Value;
+            var reference = JsonSerializer.Serialize(new Dictionary<string, string>
+            {
+                ["$schema"] = "https://json-schema.org/draft/2020-12/schema",
+                ["$ref"] = $"{id}#/$defs/{name}",
+            });
+            schema = JsonSchema.FromText(reference, options, new Uri($"urn:dmtool:rule-plugin-schema:{name}"));
+            Definitions[name] = schema;
+            return schema;
+        }
+    }
+
+    private static (BuildOptions Options, Uri Id) LoadRoot()
+    {
+        using var stream = typeof(RulePluginSchemas).Assembly.GetManifestResourceStream(ResourceName)
+            ?? throw new InvalidOperationException($"The schema {ResourceName} is not embedded.");
+        using var reader = new StreamReader(stream);
+        var text = reader.ReadToEnd();
+        using var document = JsonDocument.Parse(text);
+        var id = new Uri(document.RootElement.GetProperty("$id").GetString()!);
+
+        var options = new BuildOptions { SchemaRegistry = new SchemaRegistry() };
+        JsonSchema.FromText(text, options, id);
+        return (options, id);
+    }
+}

@@ -14,6 +14,7 @@ public sealed record CampaignResponse(
     string Name,
     string? Pitch,
     RuleSystemResponse RuleSystem,
+    int RuleSystemMajor,
     int StartLevel,
     PartyResponse Party,
     RhythmResponse Rhythm,

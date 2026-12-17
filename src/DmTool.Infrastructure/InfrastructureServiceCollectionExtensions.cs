@@ -5,6 +5,7 @@ using DmTool.Infrastructure.DataProtection;
 using DmTool.Infrastructure.Images;
 using DmTool.Infrastructure.Persistence;
 using DmTool.Infrastructure.Persistence.Campaigns;
+using DmTool.Infrastructure.Persistence.RulePlugins;
 using DmTool.Infrastructure.Persistence.Serialization;
 using DmTool.Infrastructure.Persistence.Users;
 using DmTool.Infrastructure.Persistence.Worlds;
@@ -32,11 +33,20 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, WorldIndexes>();
         builder.Services.AddScoped<ICampaignRepository, MongoCampaignRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, CampaignIndexes>();
+        builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<IImageStore, GridFsImageStore>();
         builder.Services.AddHostedService<MongoIndexInitializer>();
 
         builder.Services.AddSingleton(new RuleEngineOptions());
         builder.Services.AddSingleton<IRuleEngine, JintRuleEngine>();
+        builder.Services.AddSingleton(new RulePluginOptions
+        {
+            BundlePath = builder.Configuration[$"{RulePluginOptions.Section}:{nameof(RulePluginOptions.BundlePath)}"]
+                         ?? RulePluginOptions.DefaultBundlePath,
+        });
+        builder.Services.AddSingleton<IRulePluginBundleSource, BundledRulePluginReader>();
+        builder.Services.AddHostedService<RulePluginStartup>();
 
         return builder;
     }

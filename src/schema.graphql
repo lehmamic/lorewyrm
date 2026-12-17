@@ -12,6 +12,7 @@ type Query {
   viewer: User! @cost(weight: "10")
   myCampaigns: [Campaign!]! @cost(weight: "10")
   campaign(id: ID!): Campaign @cost(weight: "10")
+  rulePlugins: [RulePlugin!]! @cost(weight: "10")
   ruleSystems: [RuleSystem!]! @cost(weight: "10")
   myWorlds: [World!]! @cost(weight: "10")
   world(id: ID!): World @cost(weight: "10")
@@ -33,6 +34,8 @@ type Mutation {
   restoreCampaign(input: RestoreCampaignInput!): RestoreCampaignPayload!
     @cost(weight: "10")
   uploadImage(input: UploadImageInput!): UploadImagePayload! @cost(weight: "10")
+  confirmRuleSystemUpgrade(input: ConfirmRuleSystemUpgradeInput!): ConfirmRuleSystemUpgradePayload!
+    @cost(weight: "10")
   createWorld(input: CreateWorldInput!): CreateWorldPayload! @cost(weight: "10")
   updateWorld(input: UpdateWorldInput!): UpdateWorldPayload! @cost(weight: "10")
   changeWorldAppearance(input: ChangeWorldAppearanceInput!): ChangeWorldAppearancePayload!
@@ -54,6 +57,7 @@ type Campaign implements Node {
   name: String!
   pitch: String
   ruleSystem: RuleSystem!
+  ruleSystemMajor: Int!
   startLevel: Int!
   party: Party!
   rhythm: Rhythm!
@@ -63,6 +67,8 @@ type Campaign implements Node {
   viewerCanDelete: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
+  rulePlugin: RulePlugin @cost(weight: "10")
+  pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
 }
 
 type ChangeCampaignAppearancePayload {
@@ -83,6 +89,11 @@ type ChangeCampaignRhythmPayload {
 type ChangeWorldAppearancePayload {
   world: World
   errors: [ChangeWorldAppearanceError!]
+}
+
+type ConfirmRuleSystemUpgradePayload {
+  campaign: Campaign
+  errors: [ConfirmRuleSystemUpgradeError!]
 }
 
 type CreateCampaignPayload {
@@ -131,11 +142,28 @@ type RhythmSlot {
   weeks: [MonthWeek!]!
 }
 
+type RulePlugin {
+  id: ID!
+  systemId: String!
+  version: String!
+  api: String!
+  languages: [String!]!
+  license: String!
+  manifest: String!
+  script: String!
+  pack: String!
+}
+
 type RuleSystem {
   id: ID!
   name: String!
   status: RuleSystemStatus!
   officialSettings: [String!]!
+}
+
+type RuleSystemUpgrade {
+  fromVersion: String
+  toVersion: String!
 }
 
 type UpdateCampaignBasicsPayload {
@@ -205,6 +233,8 @@ union ChangeCampaignRhythmError = ValidationError
 
 union ChangeWorldAppearanceError = ValidationError
 
+union ConfirmRuleSystemUpgradeError = ValidationError
+
 union CreateCampaignError = ValidationError
 
 union CreateWorldError = ValidationError
@@ -246,6 +276,10 @@ input ChangeCampaignRhythmInput {
 input ChangeWorldAppearanceInput {
   id: ID!
   appearance: AppearanceInput!
+}
+
+input ConfirmRuleSystemUpgradeInput {
+  campaignId: ID!
 }
 
 input CreateCampaignInput {

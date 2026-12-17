@@ -80,7 +80,7 @@ public sealed class CampaignCommandTests
         var started = CampaignFactory.Start(world, gameMaster);
         var campaign = _context.Has(
             new Campaign(
-                started.Id, started.WorldId, started.Kind, started.Name, started.Pitch, started.RuleSystemId, started.StartLevel,
+                started.Id, started.WorldId, started.Kind, started.Name, started.Pitch, started.RuleSystemId, started.RuleSystemMajor, started.StartLevel,
                 started.Party, started.Rhythm, started.Appearance, started.Members.With(_context.SignedIn, CampaignRole.Player),
                 started.CreatedAt, null, null));
 
@@ -91,7 +91,7 @@ public sealed class CampaignCommandTests
         Assert.False(viewed.ViewerCanEdit);
         Assert.False(viewed.World.ViewerCanView);
         await Assert.ThrowsAsync<AccessDeniedException>(async () =>
-            await new UpdateCampaignBasicsCommandHandler(_context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)
+            await new UpdateCampaignBasicsCommandHandler(_context.Campaigns, _context.Worlds, _context.RulePlugins, _context.Policy, _context.Clock)
                 .Handle(new UpdateCampaignBasicsCommand(campaign.Id, CampaignKind.OneShot, "X", null, "dnd-2024", 1), Token));
         await Assert.ThrowsAsync<AccessDeniedException>(async () =>
             await new DeleteCampaignCommandHandler(_context.Campaigns, _context.Policy, _context.Clock)
@@ -151,7 +151,7 @@ public sealed class CampaignCommandTests
     }
 
     private CreateCampaignCommandHandler CreateHandler() =>
-        new(_context.Worlds, _context.Campaigns, _context.Policy, _context.Drafts, _context.CoverImages, _context.CurrentUser, _context.Clock);
+        new(_context.Worlds, _context.Campaigns, _context.RulePlugins, _context.Policy, _context.Drafts, _context.CoverImages, _context.CurrentUser, _context.Clock);
 
     private static CreateCampaignCommand Create(WorldId? worldId, WorldDraft? draft) =>
         new(

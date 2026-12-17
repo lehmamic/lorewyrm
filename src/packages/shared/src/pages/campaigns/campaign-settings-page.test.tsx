@@ -2,6 +2,8 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { replaceMarkdownEditorText } from '@dm-tool/design-system/testing';
+
 import { campaignFixture, createFixtureApi } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
 
@@ -42,6 +44,41 @@ describe('CampaignSettingsPage', () => {
     });
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
+  });
+
+  it('saves the pitch as Markdown', async () => {
+    const user = userEvent.setup();
+    const onMutation = vi.fn(() => ({ updateCampaignBasics: { campaign: campaignFixture(), errors: null } }));
+    renderApp({
+      path: '/campaigns/campaign-1/settings',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], onMutation }),
+    });
+
+    replaceMarkdownEditorText(
+      await screen.findByRole('textbox', { name: /Pitch/ }),
+      '## Hook\n\n- **Drowned** kingdom',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save basics' }));
+
+    await vi.waitFor(() =>
+      expect(onMutation).toHaveBeenCalledWith('useUpdateCampaignBasicsMutation', {
+        input: expect.objectContaining({ pitch: '## Hook\n\n- **Drowned** kingdom' }) as unknown,
+      }),
+    );
+  });
+
+  it('blocks saving a pitch that is too long', async () => {
+    renderApp({
+      path: '/campaigns/campaign-1/settings',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()] }),
+    });
+
+    const pitch = await screen.findByRole('textbox', { name: /Pitch/ });
+    replaceMarkdownEditorText(pitch, 'a'.repeat(2001));
+
+    expect(pitch).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('The pitch can have at most 2000 characters.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save basics' })).toBeDisabled();
   });
 
   it('saves the rhythm', async () => {

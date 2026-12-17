@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookOpen, Sparkles } from 'lucide-react';
 
-import { ChoiceCard, ChoiceCardGroup, Combobox, Field, Input, Textarea } from '@dm-tool/design-system';
+import { ChoiceCard, ChoiceCardGroup, Combobox, Field, Input } from '@dm-tool/design-system';
 
 import { AppearanceFields } from '../appearance/appearance-fields';
+import { MarkdownInput } from '../markdown/markdown-input';
 import type { RuleSystemOption } from '../rule-systems/rule-system-option';
 import { RuleSystemSelect } from '../rule-systems/rule-system-select';
 import { type WorldDraft, WorldDraftKind } from './world-draft';
@@ -74,11 +75,10 @@ export function WorldForm({ value, onChange, ruleSystems }: WorldFormProps) {
       )}
 
       <Field label={t`Description`} description={t`Optional. What is this world about?`}>
-        <Textarea
+        <MarkdownInput
           value={value.description}
-          autoResize
           minRows={3}
-          onChange={(event) => onChange({ ...value, description: event.target.value })}
+          onChange={(description) => onChange({ ...value, description })}
         />
       </Field>
 

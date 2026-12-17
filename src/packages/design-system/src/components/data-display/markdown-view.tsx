@@ -1,0 +1,72 @@
+import { Children, type ComponentProps, isValidElement, type ReactNode } from 'react';
+import Markdown, { type Components, type Options } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+
+import { MarkdownViewRoot } from './markdown-view.styled';
+
+export type MarkdownViewProps = {
+  children: string;
+  remarkPlugins?: Options['remarkPlugins'];
+  components?: Components;
+  className?: string;
+  id?: string;
+};
+
+type ElementProps<Tag extends 'a' | 'li'> = ComponentProps<Tag> & { node?: unknown };
+
+const externalLink = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
+
+export function isExternalHref(href: string | undefined): boolean {
+  return Boolean(href && externalLink.test(href));
+}
+
+export type MarkdownLinkProps = ElementProps<'a'>;
+
+export function MarkdownLink({ node: _node, href, children, ...props }: MarkdownLinkProps) {
+  const isExternal = isExternalHref(href);
+
+  return (
+    <a href={href} {...(isExternal ? { target: '_blank', rel: 'noreferrer noopener' } : {})} {...props}>
+      {children}
+    </a>
+  );
+}
+
+function isNestedList(child: ReactNode): boolean {
+  return isValidElement(child) && (child.type === 'ul' || child.type === 'ol');
+}
+
+function MarkdownListItem({ node: _node, className, children, ...props }: ElementProps<'li'>) {
+  if (!className?.includes('task-list-item')) {
+    return (
+      <li className={className} {...props}>
+        {children}
+      </li>
+    );
+  }
+
+  const items = Children.toArray(children);
+
+  return (
+    <li className={className} {...props}>
+      <label>{items.filter((child) => !isNestedList(child))}</label>
+      {items.filter(isNestedList)}
+    </li>
+  );
+}
+
+const defaultComponents: Components = { a: MarkdownLink, li: MarkdownListItem };
+
+export function MarkdownView({ children, remarkPlugins, components, className, id }: MarkdownViewProps) {
+  return (
+    <MarkdownViewRoot className={className} id={id}>
+      <Markdown
+        remarkPlugins={[remarkGfm, ...(remarkPlugins ?? [])]}
+        components={{ ...defaultComponents, ...components }}
+        skipHtml
+      >
+        {children}
+      </Markdown>
+    </MarkdownViewRoot>
+  );
+}

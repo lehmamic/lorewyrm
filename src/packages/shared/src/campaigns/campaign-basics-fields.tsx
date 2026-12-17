@@ -1,11 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Field, Input, NumberInput, SegmentedControl, Textarea } from '@dm-tool/design-system';
+import { Field, Input, NumberInput, SegmentedControl } from '@dm-tool/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
+import { MarkdownInput } from '../markdown/markdown-input';
 import type { RuleSystemOption } from '../rule-systems/rule-system-option';
 import { RuleSystemSelect } from '../rule-systems/rule-system-select';
-import type { CampaignBasicsDraft } from './campaign-basics-draft';
+import { type CampaignBasicsDraft, campaignPitchMaxLength, isCampaignPitchValid } from './campaign-basics-draft';
 import { CampaignKind, useCampaignLabels } from './use-campaign-labels';
 
 type CampaignBasicsFieldsProps = {
@@ -24,6 +25,7 @@ export function CampaignBasicsFields({
   const { t } = useLingui();
   const { locale } = useLocale();
   const { kindLabel } = useCampaignLabels();
+  const pitchMaxLength = campaignPitchMaxLength;
 
   return (
     <>
@@ -45,14 +47,14 @@ export function CampaignBasicsFields({
           onChange={(event) => onChange({ ...value, name: event.target.value })}
         />
       </Field>
-      <Field label={t`Pitch`} description={t`Optional. One or two sentences for your players.`}>
-        <Textarea
-          value={value.pitch}
-          maxLength={2000}
-          autoResize
-          minRows={2}
-          onChange={(event) => onChange({ ...value, pitch: event.target.value })}
-        />
+      <Field
+        label={t`Pitch`}
+        description={t`Optional. One or two sentences for your players.`}
+        error={
+          isCampaignPitchValid(value.pitch) ? undefined : t`The pitch can have at most ${pitchMaxLength} characters.`
+        }
+      >
+        <MarkdownInput value={value.pitch} minRows={2} onChange={(pitch) => onChange({ ...value, pitch })} />
       </Field>
       <Field label={t`Rule system`} required description={lockedRuleSystemHint ?? undefined}>
         <RuleSystemSelect

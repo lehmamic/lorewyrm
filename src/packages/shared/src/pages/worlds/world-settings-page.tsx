@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
-import { Button, ButtonVariant, Field, Input, SettingsSection, Textarea } from '@dm-tool/design-system';
+import { Button, ButtonVariant, Field, Input, SettingsSection } from '@dm-tool/design-system';
 
 import { appearanceDraftOf, toAppearanceInput } from '../../appearance/appearance-draft';
 import { AppearanceFields } from '../../appearance/appearance-fields';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useUndoToast } from '../../feedback/use-undo-toast';
+import { MarkdownInput } from '../../markdown/markdown-input';
 import { AppPath, worldPath } from '../../routing/app-path';
 import { useChangeWorldAppearanceMutation } from '../../worlds/use-change-world-appearance-mutation';
 import { useDeleteWorldMutation } from '../../worlds/use-delete-world-mutation';
@@ -50,21 +51,11 @@ function GeneralSection({ world }: { world: WorldData }) {
           <Input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
         </Field>
         <Field label={t`Description`}>
-          <Textarea
-            value={description}
-            autoResize
-            minRows={3}
-            onChange={(event) => setDescription(event.target.value)}
-          />
+          <MarkdownInput value={description} minRows={3} onChange={setDescription} />
         </Field>
         {isSetting && (
           <Field label={t`Setting notes`} description={t`How you play this setting: changes, house rules, focus.`}>
-            <Textarea
-              value={settingNotes}
-              autoResize
-              minRows={3}
-              onChange={(event) => setSettingNotes(event.target.value)}
-            />
+            <MarkdownInput value={settingNotes} minRows={3} onChange={setSettingNotes} />
           </Field>
         )}
         <FormActions>

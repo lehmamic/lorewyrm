@@ -29,6 +29,7 @@ import {
 } from '../../src/components/data-display/description-list';
 import { DescriptionListLayout } from '../../src/components/data-display/description-list-layout';
 import { EmptyState } from '../../src/components/data-display/empty-state';
+import { MarkdownView } from '../../src/components/data-display/markdown-view';
 import { Progress } from '../../src/components/data-display/progress';
 import { ProgressSize } from '../../src/components/data-display/progress-size';
 import { Stat } from '../../src/components/data-display/stat';
@@ -52,6 +53,24 @@ const monsters = [
 ];
 
 const initialConditions = ['Poisoned', 'Prone', 'Frightened'];
+
+const markdownSample = [
+  '## The Sunken Crown',
+  '',
+  'The heroes reach **Saltmarsh** after a *long* voyage. See the [harbour map](https://example.com).',
+  '',
+  '- Meet the harbour master',
+  '- Find the `crown` fragment',
+  '',
+  '- [x] Session zero',
+  '- [ ] First dive',
+  '',
+  '> The sea keeps what it takes.',
+  '',
+  '| NPC | Role |',
+  '| --- | --- |',
+  '| Mira | Innkeeper |',
+].join('\n');
 
 export function DataDisplaySection() {
   const [selected, setSelected] = useState('Owlbear');
@@ -259,6 +278,11 @@ export function DataDisplaySection() {
             },
           ]}
         />
+      </Example>
+
+      <Example>
+        <ExampleTitle>Markdown View</ExampleTitle>
+        <MarkdownView>{markdownSample}</MarkdownView>
       </Example>
     </Section>
   );

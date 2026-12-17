@@ -31,6 +31,7 @@ import { rhythmDraftOf } from '../../campaigns/rhythm-draft';
 import { useCampaignLabels } from '../../campaigns/use-campaign-labels';
 import { useRhythmSummary } from '../../campaigns/use-rhythm-summary';
 import { useCoverUrl } from '../../images/image-url-context';
+import { MarkdownText } from '../../markdown/markdown-text';
 import { AppPath, campaignSettingsPath, worldPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageRoot } from '../page.styled';
@@ -145,7 +146,7 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
         </OverviewActions>
       )}
 
-      {campaign.pitch && <Text>{campaign.pitch}</Text>}
+      {campaign.pitch && <MarkdownText>{campaign.pitch}</MarkdownText>}
 
       <OverviewGrid>
         <Card>

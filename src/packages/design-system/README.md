@@ -32,13 +32,13 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Group | Components |
 |---|---|
 | Core (`components/core`) | `Button` (primary, secondary, ghost, destructive, link; xs–lg; loading; `asChild`), `IconButton`, `Badge`, `Kbd`, `Separator`, `Avatar`, `AvatarGroup`, `Skeleton`, `Spinner`, `Heading`, `Text`, `VisuallyHidden`, `Logo` (full, mark, tile on `--surface`; simplified mark at `sm`), `IconTile`, `StatusDot`, enums `ControlSize`, `Tone` |
-| Forms (`components/forms`) | `Label`, `Field` (+ `useFieldControl`), `Input`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select` (+ compound parts), `Combobox`, `SegmentedControl`, `ToggleChip`, `ToggleChipGroup`, `NumberInput` |
+| Forms (`components/forms`) | `Label`, `Field` (+ `useFieldControl`), `Input`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select` (+ compound parts), `Combobox`, `SegmentedControl`, `ToggleChip`, `ToggleChipGroup`, `NumberInput`, `MarkdownEditor` (CodeMirror 6, extra `extensions`), `MarkdownField` (editor with write/preview toggle), enum `MarkdownFieldMode` |
 | Date & time (`components/date-time`) | `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, js-joda formatting helpers (`formatLocalDate`, `formatLocalDateTime`, …) |
 | Overlays (`components/overlays`) | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `DropdownMenu`, `HoverCard`, `Tooltip`, `Command`, `CommandDialog` |
 | Layout (`components/layout`) | `AppShell` (+ `AppShellHeader`, `AppShellBrand`, `AppShellNav`, `AppShellNavItem`, `AppShellActions`, `AppShellMain`), `ContextBar` (+ `ContextBarLabel`, `ContextBarContent`, `ContextBarActions`), `SettingsLayout`, `SettingsSection`, `SettingRow` |
 | Navigation (`components/navigation`) | `Tabs` (pill, underline), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
 | Feedback (`components/feedback`) | `Alert`, `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
-| Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `DescriptionList`, `Tag`, `Progress`, `Stat` |
+| Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `DescriptionList`, `Tag`, `Progress`, `Stat`, `MarkdownView` (`react-markdown` + GFM, no raw HTML, extra `remarkPlugins` and `components`) |
 | Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme` |
 
 Date and time values are js-joda types: `LocalDate`, `LocalTime` and `LocalDateTime` (`null` for none), formatted for
@@ -48,6 +48,11 @@ with `===`.
 
 Only two formats exist: a `locale` starting with `de` formats in German with a 24-hour clock, every other value and a
 missing `locale` format in English (US) with a 12-hour clock. Apps pass the active Lingui locale.
+
+Multi-line text is Markdown: edit it with `MarkdownField` (or `MarkdownEditor` alone) and show it with
+`MarkdownView`. The editor is a contenteditable, not a `<textarea>`: in tests, change its text through
+`typeInMarkdownEditor` or `replaceMarkdownEditorText` from `@dm-tool/design-system/testing`, and call
+`installEditorTestPolyfills()` once in the Vitest setup (jsdom has no layout).
 
 ## Showcase and tests
 

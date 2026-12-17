@@ -48,6 +48,13 @@ export {
 } from './components/data-display/description-list';
 export { DescriptionListLayout } from './components/data-display/description-list-layout';
 export { EmptyState, type EmptyStateProps } from './components/data-display/empty-state';
+export {
+  isExternalHref,
+  MarkdownLink,
+  type MarkdownLinkProps,
+  MarkdownView,
+  type MarkdownViewProps,
+} from './components/data-display/markdown-view';
 export { Progress, type ProgressProps } from './components/data-display/progress';
 export { ProgressSize } from './components/data-display/progress-size';
 export { Stat, type StatProps } from './components/data-display/stat';
@@ -109,6 +116,9 @@ export { type FieldControlProps, useFieldControl, useFieldLabelId } from './comp
 export { ImagePicker, type ImagePickerProps } from './components/forms/image-picker';
 export { Input, type InputProps } from './components/forms/input';
 export { Label, type LabelProps } from './components/forms/label';
+export { MarkdownEditor, type MarkdownEditorProps } from './components/forms/markdown-editor';
+export { MarkdownField, type MarkdownFieldProps } from './components/forms/markdown-field';
+export { MarkdownFieldMode } from './components/forms/markdown-field-mode';
 export { NumberInput, type NumberInputProps } from './components/forms/number-input';
 export {
   RadioGroup,

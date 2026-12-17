@@ -323,13 +323,19 @@ export type GoldenCase = {
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "PluginOperation".
  */
-export type PluginOperation = 'deriveStats' | 'resolveRoll' | 'validateChoices' | 'advanceCost' | 'migrate';
+export type PluginOperation =
+  'deriveStats' | 'resolveRoll' | 'validateChoices' | 'advanceCost' | 'migrate' | 'describeRolls' | 'difficulty';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "GoldenCases".
  */
 export type GoldenCases = GoldenCase[];
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollDescriptions".
+ */
+export type RollDescriptions = RollDescription[];
 
 /**
  * Contract of the rule system plugin API v1. Every type is a definition in $defs.
@@ -347,6 +353,10 @@ export interface SystemApiV1 {
   goldenCases?: GoldenCases;
   contentPack?: ContentPack;
   prerequisite?: Prerequisite;
+  rollDescriptionRequest?: RollDescriptionRequest;
+  rollDescriptions?: RollDescriptions;
+  difficultyRequest?: DifficultyRequest;
+  difficultyResult?: DifficultyResult;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -945,4 +955,81 @@ export interface ContentSource {
    */
   license: string;
   attribution?: string;
+}
+/**
+ * Rolls to describe as resolved expressions without rolling: the given rolls of an entry, or without rolls the character's own rolls.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollDescriptionRequest".
+ */
+export interface RollDescriptionRequest {
+  character?: CharacterDraft;
+  rolls?: Roll[];
+  options?: {
+    [k: string]: string | number | boolean;
+  };
+}
+/**
+ * A roll as a resolved expression, such as 1d20+7 or DC 15 DEX.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollDescription".
+ */
+export interface RollDescription {
+  id: string;
+  type: 'attack' | 'save' | 'check' | 'damage' | 'duality' | 'roll-under' | 'pool';
+  label?: string;
+  /**
+   * Dice and modifier, such as 1d20+7 or 2d6+3.
+   */
+  dice?: string;
+  modifier?: number;
+  difficulty?: number;
+  /**
+   * The localized stat, such as DEX.
+   */
+  stat?: string;
+  /**
+   * The localized damage type.
+   */
+  damageType?: string;
+  onSuccess?: 'none' | 'half';
+  /**
+   * The expression as the user reads it.
+   */
+  text: string;
+  damage?: RollDescription[];
+}
+/**
+ * A party and its opponents. The host passes the data of each opponent's entry.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "DifficultyRequest".
+ */
+export interface DifficultyRequest {
+  /**
+   * @minItems 1
+   */
+  party: {
+    level: number;
+  }[];
+  opponents: {
+    entry?: EntryId;
+    data?: SystemData;
+    quantity?: number;
+  }[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "DifficultyResult".
+ */
+export interface DifficultyResult {
+  rating: Slug;
+  value: number;
+  thresholds?: {
+    [k: string]: number;
+  };
+  details?: {
+    [k: string]: string | number | boolean;
+  };
 }

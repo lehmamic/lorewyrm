@@ -12,6 +12,8 @@ function fakeHost(load: PluginHost['load'] = vi.fn(() => Promise.resolve())): Pl
     deriveStats: vi.fn(),
     resolveRoll: vi.fn(),
     validateChoices: vi.fn(),
+    describeRolls: vi.fn(),
+    difficulty: vi.fn(),
     dispose: vi.fn(),
   };
 }

@@ -12,6 +12,8 @@ const outputDefinition = {
   resolveRoll: 'RollResult',
   validateChoices: 'ChoiceIssues',
   migrate: 'CharacterDraft',
+  describeRolls: 'RollDescriptions',
+  difficulty: 'DifficultyResult',
 } as const;
 
 const inputDefinition = {
@@ -20,6 +22,8 @@ const inputDefinition = {
   validateChoices: 'CharacterDraft',
   advanceCost: 'AdvanceRequest',
   migrate: 'MigrateRequest',
+  describeRolls: 'RollDescriptionRequest',
+  difficulty: 'DifficultyRequest',
 } as const;
 
 function readSource(directory: string, file: string): unknown {

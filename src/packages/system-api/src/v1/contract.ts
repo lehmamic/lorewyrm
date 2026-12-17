@@ -3,9 +3,13 @@ import type {
   CharacterDraft,
   ChoiceIssue,
   DerivedStats,
+  DifficultyRequest,
+  DifficultyResult,
   LocalizedText,
   PluginManifest,
   PluginPack,
+  RollDescription,
+  RollDescriptionRequest,
   RolledDie,
   RollRequest,
   RollResult,
@@ -40,13 +44,15 @@ export type PluginV1 = {
   validateChoices?: (draft: CharacterDraft, host: HostApiV1) => ChoiceIssue[];
   advanceCost?: (request: AdvanceRequest, host: HostApiV1) => number;
   migrate?: (character: CharacterDraft, fromVersion: string, host: HostApiV1) => CharacterDraft;
+  describeRolls?: (request: RollDescriptionRequest, host: HostApiV1) => RollDescription[];
+  difficulty?: (request: DifficultyRequest, host: HostApiV1) => DifficultyResult;
 };
 
 export function definePlugin<T extends PluginV1>(plugin: T): T {
   return plugin;
 }
 
-export const supportedApiVersions = ['1.1'] as const;
+export const supportedApiVersions = ['1.2'] as const;
 
 export type PluginBundle = {
   manifest: PluginManifest;

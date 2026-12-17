@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.1',
+    apiVersion: '1.2',
     get locale() {
       return __primitives.locale();
     },
@@ -42,7 +42,7 @@ __shims['1'] = (function () {
   });
 
   var requiredHooks = ['deriveStats', 'resolveRoll'];
-  var optionalHooks = ['validateChoices', 'advanceCost', 'migrate'];
+  var optionalHooks = ['validateChoices', 'advanceCost', 'migrate', 'describeRolls', 'difficulty'];
 
   function validate(pluginId, plugin) {
     if (plugin === null || typeof plugin !== 'object') {
@@ -67,8 +67,19 @@ __shims['1'] = (function () {
     return result;
   }
 
+  function requireArray(result, operation) {
+    if (!Array.isArray(result)) {
+      throw new Error('INVALID_RESULT: ' + operation + ' must return an array.');
+    }
+    return result;
+  }
+
+  function unsupported(operation) {
+    throw new Error('UNSUPPORTED_OPERATION: the plugin has no hook ' + operation + '.');
+  }
+
   return {
-    minor: 0,
+    minor: 2,
     host: host,
     validate: validate,
     operations: {
@@ -82,13 +93,20 @@ __shims['1'] = (function () {
         return plugin.validateChoices ? plugin.validateChoices(draft, host) : [];
       },
       advanceCost: function (plugin, request) {
-        if (!plugin.advanceCost) {
-          throw new Error('UNSUPPORTED_OPERATION: the plugin has no hook advanceCost.');
-        }
-        return plugin.advanceCost(request, host);
+        return plugin.advanceCost ? plugin.advanceCost(request, host) : unsupported('advanceCost');
       },
       migrate: function (plugin, request) {
         return plugin.migrate ? plugin.migrate(request.character, request.fromVersion, host) : request.character;
+      },
+      describeRolls: function (plugin, request) {
+        return plugin.describeRolls
+          ? requireArray(plugin.describeRolls(request, host), 'describeRolls')
+          : unsupported('describeRolls');
+      },
+      difficulty: function (plugin, request) {
+        return plugin.difficulty
+          ? requireObject(plugin.difficulty(request, host), 'difficulty', 'rating')
+          : unsupported('difficulty');
       },
     },
   };

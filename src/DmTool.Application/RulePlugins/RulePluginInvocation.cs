@@ -3,14 +3,35 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Domain;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.RulePlugins;
 
 internal static class RulePluginInvocation
 {
-    public static async Task<RuleResultResponse> InvokeAsync(
+    public static Task<RuleResultResponse> InvokeAsync(
         this IRuleEngine engine,
         Campaign campaign,
+        RulePlugin? plugin,
+        string operation,
+        (string Definition, JsonElement Value) input,
+        string outputDefinition,
+        int seed,
+        string locale,
+        CancellationToken cancellationToken) =>
+        engine.InvokeAsync(
+            (campaign.RuleSystemId, campaign.RuleSystemMajor),
+            plugin,
+            operation,
+            input,
+            outputDefinition,
+            seed,
+            locale,
+            cancellationToken);
+
+    public static async Task<RuleResultResponse> InvokeAsync(
+        this IRuleEngine engine,
+        (RuleSystemId SystemId, int Major) system,
         RulePlugin? plugin,
         string operation,
         (string Definition, JsonElement Value) input,
@@ -22,7 +43,7 @@ internal static class RulePluginInvocation
         if (plugin is null)
         {
             throw new DomainException(
-                $"No rule plugin for {campaign.RuleSystemId} (major version {campaign.RuleSystemMajor}) is installed.");
+                $"No rule plugin for {system.SystemId} (major version {system.Major}) is installed.");
         }
 
         var inputErrors = RulePluginSchemas.Errors(input.Definition, input.Value);
@@ -45,13 +66,16 @@ internal static class RulePluginInvocation
                 $"INVALID_RESULT: the result is no {outputDefinition}: {string.Join("; ", outputErrors)}");
     }
 
-    public static void EnsureSameSystem(this Campaign campaign, JsonElement character)
+    public static void EnsureSameSystem(this Campaign campaign, JsonElement character) =>
+        campaign.RuleSystemId.EnsureSameSystem(character);
+
+    public static void EnsureSameSystem(this RuleSystemId system, JsonElement character)
     {
         if (character.ValueKind == JsonValueKind.Object
             && character.TryGetProperty("systemId", out var systemId)
-            && systemId.GetString() != campaign.RuleSystemId.Value)
+            && systemId.GetString() != system.Value)
         {
-            throw new DomainException($"The character belongs to {systemId.GetString()}, not to {campaign.RuleSystemId}.");
+            throw new DomainException($"The character belongs to {systemId.GetString()}, not to {system}.");
         }
     }
 }

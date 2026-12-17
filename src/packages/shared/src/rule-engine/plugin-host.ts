@@ -2,13 +2,29 @@ import type {
   CharacterDraft,
   ChoiceIssue,
   DerivedStats,
+  DifficultyRequest,
+  DifficultyResult,
   Entry,
   PluginBundle,
+  RollDescription,
+  RollDescriptionRequest,
   RollRequest,
   RollResult,
 } from '@dm-tool/system-api';
 
-export type { CharacterDraft, ChoiceIssue, DerivedStats, Entry, PluginBundle, RollRequest, RollResult };
+export type {
+  CharacterDraft,
+  ChoiceIssue,
+  DerivedStats,
+  DifficultyRequest,
+  DifficultyResult,
+  Entry,
+  PluginBundle,
+  RollDescription,
+  RollDescriptionRequest,
+  RollRequest,
+  RollResult,
+};
 
 export type PluginCallOptions = { locale?: string };
 
@@ -22,6 +38,12 @@ export type PluginHost = {
     options?: PluginCallOptions,
   ) => Promise<RollResult>;
   validateChoices: (pluginId: string, draft: CharacterDraft, options?: PluginCallOptions) => Promise<ChoiceIssue[]>;
+  describeRolls: (
+    pluginId: string,
+    request: RollDescriptionRequest,
+    options?: PluginCallOptions,
+  ) => Promise<RollDescription[]>;
+  difficulty: (pluginId: string, request: DifficultyRequest, options?: PluginCallOptions) => Promise<DifficultyResult>;
   dispose: () => void;
 };
 

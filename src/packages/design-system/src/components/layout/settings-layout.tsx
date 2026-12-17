@@ -9,8 +9,12 @@ import {
   SettingsLayoutAside,
   SettingsLayoutBody,
   SettingsLayoutRoot,
+  SettingsSectionBodyRoot,
   SettingsSectionCard,
   SettingsSectionDescription,
+  SettingsSectionFooterActions,
+  SettingsSectionFooterHint,
+  SettingsSectionFooterRoot,
   SettingsSectionHeader,
   SettingsSectionRoot,
   SettingsSectionTitle,
@@ -31,14 +35,27 @@ export function SettingsLayout({ navigation, children, className }: SettingsLayo
   );
 }
 
+export const SettingsSectionTone = {
+  Default: 'default' as SettingsSectionTone,
+  Danger: 'danger' as SettingsSectionTone,
+};
+export type SettingsSectionTone = 'default' | 'danger';
+
 export type SettingsSectionProps = {
   title: ReactNode;
   description?: ReactNode;
+  tone?: SettingsSectionTone;
   children: ReactNode;
   className?: string;
 };
 
-export function SettingsSection({ title, description, children, className }: SettingsSectionProps) {
+export function SettingsSection({
+  title,
+  description,
+  tone = SettingsSectionTone.Default,
+  children,
+  className,
+}: SettingsSectionProps) {
   const titleId = useId();
 
   return (
@@ -47,7 +64,7 @@ export function SettingsSection({ title, description, children, className }: Set
         <SettingsSectionTitle id={titleId}>{title}</SettingsSectionTitle>
         {description && <SettingsSectionDescription>{description}</SettingsSectionDescription>}
       </SettingsSectionHeader>
-      <SettingsSectionCard>{children}</SettingsSectionCard>
+      <SettingsSectionCard data-tone={tone}>{children}</SettingsSectionCard>
     </SettingsSectionRoot>
   );
 }
@@ -68,5 +85,29 @@ export function SettingRow({ label, hint, labelId, children, ...props }: Setting
       </SettingRowText>
       {children && <SettingRowControl>{children}</SettingRowControl>}
     </SettingRowRoot>
+  );
+}
+
+export type SettingsSectionBodyProps = {
+  children: ReactNode;
+  className?: string;
+};
+
+export function SettingsSectionBody({ children, className }: SettingsSectionBodyProps) {
+  return <SettingsSectionBodyRoot className={className}>{children}</SettingsSectionBodyRoot>;
+}
+
+export type SettingsSectionFooterProps = {
+  hint?: ReactNode;
+  children: ReactNode;
+  className?: string;
+};
+
+export function SettingsSectionFooter({ hint, children, className }: SettingsSectionFooterProps) {
+  return (
+    <SettingsSectionFooterRoot className={className}>
+      {hint && <SettingsSectionFooterHint>{hint}</SettingsSectionFooterHint>}
+      <SettingsSectionFooterActions>{children}</SettingsSectionFooterActions>
+    </SettingsSectionFooterRoot>
   );
 }

@@ -115,8 +115,11 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **ALWAYS** use kebab-case file names.
 - **MUST** keep `contextIsolation` on and `nodeIntegration` off in the Studio. The renderer talks to `main` only
   through the typed API in `src/studio/src/preload/`. Tokens stay in the `main` process.
-- Use the `ui-ux-pro-max` skill for UX, UI and design work. Style: modern and clean (Linear, Notion, Raycast),
-  not RPG-like.
+- **MUST** design every UI change (new or changed component, page, layout or styling, in the design system,
+  `@dm-tool/shared`, the web app or the Studio) with the `ui-ux-pro-max` skill, and check the result against its
+  guidelines before the commit. Style: modern and clean (Linear, Notion, Raycast), not RPG-like.
+- **MUST** build form sections on settings pages from `SettingsSectionBody` and `SettingsSectionFooter`, and a
+  danger zone as `SettingsSection` with `tone={SettingsSectionTone.Danger}` and a `SettingRow`.
 
 ## Backend (.NET)
 

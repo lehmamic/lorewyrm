@@ -18,6 +18,15 @@ describe('WorldSettingsPage', () => {
     expect(screen.getByText('Move or delete its campaigns first.')).toBeInTheDocument();
   });
 
+  it('explains the delete action in the danger zone of a world without campaigns', async () => {
+    renderApp({ path: '/worlds/world-1/settings', fetchGraphQL: createFixtureApi({ worlds: [worldFixture()] }) });
+
+    const dangerZone = await screen.findByRole('region', { name: 'Danger zone' });
+    expect(dangerZone).toHaveTextContent('Delete this world');
+    expect(dangerZone).toHaveTextContent('Removes the world. You can undo it right after.');
+    expect(screen.getByRole('button', { name: 'Delete world' })).toBeEnabled();
+  });
+
   it('shows setting notes only for an official setting', async () => {
     renderApp({
       path: '/worlds/world-1/settings',

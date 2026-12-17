@@ -246,6 +246,24 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 - **Unlocks.** `ICompendiumSourceAccess` decides which books are unlocked (today the setting
   `Compendium:UnlockedSources`, later the campaign license).
 
+## Articles
+
+Every text of a world (the wiki) or a campaign is an `Article` aggregate in its own collection `articles`. Its scope is
+the `WorldId` plus an optional `CampaignId` (null = world wiki). An article has a category from the Elarion list (`scene`
+only in campaigns), an optional parent of the same scope, an `order` among its siblings, a status, a short description,
+Markdown content and generic references (`field` plus target article). The fields a category offers live in
+`ArticleReferenceFields` (mirrored in `@dm-tool/shared`). A world article references only world articles; a campaign
+article references its campaign and its world.
+
+- Authorization: world articles need `WorldPermission.View`/`EditContent` (owner and contributors write the wiki).
+  Campaign articles are game master only (`CampaignPermission.ViewSecrets`/`EditContent`); everyone else gets "not
+  found", and `Campaign.articles` is empty for players.
+- Order: `reorderArticles` takes the complete ordered sibling list and writes `order = index` in one bulk write.
+  Without `order`, siblings sort by category group, then name.
+- Delete is soft with undo; children of a deleted article show at the top level until it is restored.
+- Frontend: routes `/worlds/:worldId/wiki[/:articleId]` and `/campaigns/:campaignId/articles[/:articleId]`, a sortable
+  `Tree` (drag or Alt+↑/↓) and one `DocumentLayout` for reading and editing.
+
 ## Authentication (Keycloak)
 
 - Keycloak runs on the shared k3s cluster (`https://auth.lehmamic.ch`), set up in the repo `infrastructure-as-code`

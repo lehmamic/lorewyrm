@@ -1,0 +1,115 @@
+using System.ComponentModel;
+using DmTool.Application.Articles;
+using DmTool.Application.Articles.Commands.CreateArticle;
+using DmTool.Application.Articles.Commands.DeleteArticle;
+using DmTool.Application.Articles.Commands.ReorderArticles;
+using DmTool.Application.Articles.Commands.RestoreArticle;
+using DmTool.Application.Articles.Commands.UpdateArticle;
+using DmTool.Application.Articles.Queries.GetArticle;
+using DmTool.Application.Articles.Queries.ListCampaignArticles;
+using DmTool.Application.Articles.Queries.ListWorldArticles;
+using DmTool.Domain;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Worlds;
+using Mediator;
+using ModelContextProtocol.Server;
+
+namespace DmTool.Server.Mcp;
+
+[McpServerToolType]
+public sealed class ArticleTools(IMediator mediator)
+{
+    private const string ScopeHint = "Pass exactly one of worldId (the world wiki) or campaignId (the campaign's game master articles).";
+
+    [McpServerTool(Name = "list_articles", ReadOnly = true)]
+    [Description("Lists the articles of a world wiki or of a campaign, without their content. " + ScopeHint)]
+    public async Task<IReadOnlyList<ArticleSummaryResponse>> ListArticles(
+        [Description("The id of the world (a UUID).")] Guid? worldId = null,
+        [Description("The id of the campaign (a UUID).")] Guid? campaignId = null,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => (worldId, campaignId) switch
+        {
+            ({ } world, null) => mediator.Send(new ListWorldArticlesQuery(WorldId.From(world)), cancellationToken),
+            (null, { } campaign) => mediator.Send(new ListCampaignArticlesQuery(CampaignId.From(campaign)), cancellationToken),
+            _ => throw new DomainException(ScopeHint),
+        });
+
+    [McpServerTool(Name = "get_article", ReadOnly = true)]
+    [Description("Returns one article with its Markdown content and references.")]
+    public async Task<ArticleResponse> GetArticle(
+        [Description("The id of the article (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(new GetArticleQuery(ArticleId.From(articleId)), cancellationToken));
+
+    [McpServerTool(Name = "create_article")]
+    [Description("Creates an article in a world wiki or a campaign. " + ScopeHint)]
+    public async Task<ArticleResponse> CreateArticle(
+        [Description("The name of the article.")] string name,
+        [Description("The category, e.g. Person, Settlement or Plot. Scene exists only in campaigns.")] ArticleCategory category,
+        [Description("The id of the world (a UUID).")] Guid? worldId = null,
+        [Description("The id of the campaign (a UUID).")] Guid? campaignId = null,
+        [Description("The id of the article it belongs to.")] Guid? parentId = null,
+        [Description("A one-line short description.")] string? summary = null,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new CreateArticleCommand(
+                worldId is { } world ? WorldId.From(world) : null,
+                campaignId is { } campaign ? CampaignId.From(campaign) : null,
+                name,
+                category,
+                parentId is { } parent ? ArticleId.From(parent) : null,
+                summary),
+            cancellationToken));
+
+    [McpServerTool(Name = "update_article")]
+    [Description("Replaces name, category, status, short description, content, parent and references of an article.")]
+    public async Task<ArticleResponse> UpdateArticle(
+        [Description("The id of the article (a UUID).")] Guid articleId,
+        [Description("The name of the article.")] string name,
+        [Description("The category.")] ArticleCategory category,
+        [Description("Draft, Stub, Canon or Outdated.")] ArticleStatus status,
+        [Description("A one-line short description.")] string? summary = null,
+        [Description("The content in Markdown.")] string? content = null,
+        [Description("The id of the article it belongs to, or null for the top level.")] Guid? parentId = null,
+        [Description("References as field name and target article id, e.g. residence of a Person.")] IReadOnlyList<ArticleReferenceData>? references = null,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new UpdateArticleCommand(
+                ArticleId.From(articleId),
+                name,
+                category,
+                status,
+                summary,
+                content,
+                parentId is { } parent ? ArticleId.From(parent) : null,
+                references ?? []),
+            cancellationToken));
+
+    [McpServerTool(Name = "reorder_articles")]
+    [Description("Sets the order of all articles that belong to one parent (or of the top level). " + ScopeHint)]
+    public async Task<IReadOnlyList<ArticleSummaryResponse>> ReorderArticles(
+        [Description("All sibling article ids in the new order.")] IReadOnlyList<Guid> orderedIds,
+        [Description("The id of the world (a UUID).")] Guid? worldId = null,
+        [Description("The id of the campaign (a UUID).")] Guid? campaignId = null,
+        [Description("The id of the parent article, or null for the top level.")] Guid? parentId = null,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new ReorderArticlesCommand(
+                worldId is { } world ? WorldId.From(world) : null,
+                campaignId is { } campaign ? CampaignId.From(campaign) : null,
+                parentId is { } parent ? ArticleId.From(parent) : null,
+                [.. orderedIds.Select(ArticleId.From)]),
+            cancellationToken));
+
+    [McpServerTool(Name = "delete_article", Destructive = true)]
+    [Description("Deletes an article; it can be restored with restore_article for 30 days.")]
+    public async Task<Guid> DeleteArticle(
+        [Description("The id of the article (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
+        (await McpErrors.TranslateAsync(() => mediator.Send(new DeleteArticleCommand(ArticleId.From(articleId)), cancellationToken))).Value;
+
+    [McpServerTool(Name = "restore_article")]
+    [Description("Restores a deleted article.")]
+    public async Task<ArticleResponse> RestoreArticle(
+        [Description("The id of the article (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(new RestoreArticleCommand(ArticleId.From(articleId)), cancellationToken));
+}

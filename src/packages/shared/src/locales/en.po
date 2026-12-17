@@ -24,6 +24,14 @@ msgstr "{hours} h"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
+#: src/packages/shared/src/articles/article-document.tsx
+msgid "{name} deleted"
+msgstr "{name} deleted"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "{name} moved to position {position} of {count}"
+msgstr "{name} moved to position {position} of {count}"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "1st"
 msgstr "1st"
@@ -74,6 +82,10 @@ msgstr "Add a cover image"
 msgid "Add another time"
 msgstr "Add another time"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Affiliation"
+msgstr "Affiliation"
+
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "All campaigns you lead or play in, grouped by world."
 msgstr "All campaigns you lead or play in, grouped by world."
@@ -97,6 +109,15 @@ msgstr "Appearance"
 msgid "Areas"
 msgstr "Areas"
 
+#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Articles"
+msgstr "Articles"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Articles hold places, people, plots and everything else you write down."
+msgstr "Articles hold places, people, plots and everything else you write down."
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "At a glance"
 msgstr "At a glance"
@@ -109,6 +130,11 @@ msgstr "Avatar"
 msgid "Back"
 msgstr "Back"
 
+#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+msgid "Back to the campaign"
+msgstr "Back to the campaign"
+
+#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Back to the campaigns"
@@ -118,6 +144,7 @@ msgstr "Back to the campaigns"
 msgid "Back to the dashboard"
 msgstr "Back to the dashboard"
 
+#: src/packages/shared/src/pages/articles/world-wiki-page.tsx
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Back to the worlds"
@@ -128,15 +155,30 @@ msgstr "Back to the worlds"
 msgid "Basics"
 msgstr "Basics"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Beliefs and lore"
+msgstr "Beliefs and lore"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Belongs to"
+msgstr "Belongs to"
+
 #: src/packages/shared/src/pages/worlds/new-world-page.tsx
 msgid "Build your own world or play in an official setting."
 msgstr "Build your own world or play in an official setting."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Building"
+msgstr "Building"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "By arrangement"
 msgstr "By arrangement"
 
+#: src/packages/shared/src/articles/article-reference-field.tsx
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "Campaign"
@@ -155,6 +197,21 @@ msgstr "Campaign settings"
 #: src/packages/shared/src/shell/area-navigation.tsx
 msgid "Campaigns"
 msgstr "Campaigns"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Canon"
+msgstr "Canon"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Category"
+msgstr "Category"
 
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Check your connection and reload the page."
@@ -181,9 +238,17 @@ msgstr "Choose a world"
 msgid "Choose a world or fill in the new one."
 msgstr "Choose a world or fill in the new one."
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Choose an article in the tree to read or edit it."
+msgstr "Choose an article in the tree to read or edit it."
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Choose image"
 msgstr "Choose image"
+
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Close"
+msgstr "Close"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Colour"
@@ -202,17 +267,41 @@ msgstr "coming soon"
 msgid "Coming soon"
 msgstr "Coming soon"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Condition"
+msgstr "Condition"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Conflict"
+msgstr "Conflict"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Content"
+msgstr "Content"
+
 #: src/packages/shared/src/worlds/world-card.tsx
 msgid "Contributor"
 msgstr "Contributor"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Country"
+msgstr "Country"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Cover image"
 msgstr "Cover image"
 
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "Create «{name}» as {category}"
+msgstr "Create «{name}» as {category}"
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Create a world or pick an official setting."
 msgstr "Create a world or pick an official setting."
+
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Create article"
+msgstr "Create article"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Create campaign"
@@ -225,6 +314,10 @@ msgstr "Create world"
 #: src/packages/shared/src/pages/worlds/worlds-page.tsx
 msgid "Create your own world or pick an official setting."
 msgstr "Create your own world or pick an official setting."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Culture"
+msgstr "Culture"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "current"
@@ -250,6 +343,14 @@ msgstr "Date polls, fixed dates and new session logs."
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Day"
 msgstr "Day"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Deity"
+msgstr "Deity"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Delete"
+msgstr "Delete"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Delete campaign"
@@ -277,6 +378,11 @@ msgstr "Deleted {name}"
 msgid "Description"
 msgstr "Description"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Details"
+msgstr "Details"
+
 #: src/packages/shared/src/app/app-root.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
@@ -285,10 +391,18 @@ msgstr "Dismiss"
 msgid "Display name"
 msgstr "Display name"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Document"
+msgstr "Document"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "done"
 msgstr "done"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Draft"
+msgstr "Draft"
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "e.g. Aerthos"
@@ -297,6 +411,14 @@ msgstr "e.g. Aerthos"
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "e.g. The Sunken Crown"
 msgstr "e.g. The Sunken Crown"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Edit"
+msgstr "Edit"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Edit article"
+msgstr "Edit article"
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Editor mode"
@@ -346,6 +468,10 @@ msgstr "Fixed by the official setting {worldName}."
 msgid "Fixed by the official setting of the world."
 msgstr "Fixed by the official setting of the world."
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Formation"
+msgstr "Formation"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "fourth"
 msgstr "fourth"
@@ -355,6 +481,7 @@ msgstr "fourth"
 msgid "Friday"
 msgstr "Friday"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "General"
 msgstr "General"
@@ -362,6 +489,10 @@ msgstr "General"
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Generated from your initials."
 msgstr "Generated from your initials."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Geography"
+msgstr "Geography"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Give the campaign a name and a start level between 1 and 20."
@@ -407,6 +538,10 @@ msgstr "Invite your players"
 msgid "It may have been deleted, or you are not a member."
 msgstr "It may have been deleted, or you are not a member."
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Item"
+msgstr "Item"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Kind"
 msgstr "Kind"
@@ -415,6 +550,7 @@ msgstr "Kind"
 msgid "Kind of world"
 msgstr "Kind of world"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Language"
 msgstr "Language"
@@ -436,6 +572,10 @@ msgstr "Light"
 msgid "Loading"
 msgstr "Loading"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Located in"
+msgstr "Located in"
+
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
 msgstr "Lorewyrm home"
@@ -451,6 +591,14 @@ msgstr "Managed in your Lorewyrm account."
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Markdown supported"
 msgstr "Markdown supported"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Material"
+msgstr "Material"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Military"
+msgstr "Military"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Minutes"
@@ -473,6 +621,12 @@ msgstr "Monthly"
 msgid "Move or delete its campaigns first."
 msgstr "Move or delete its campaigns first."
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Myth"
+msgstr "Myth"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -482,6 +636,15 @@ msgstr "Name"
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Name of a player"
 msgstr "Name of a player"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Natural law"
+msgstr "Natural law"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "New article"
+msgstr "New article"
 
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
@@ -493,6 +656,10 @@ msgstr "New campaign"
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "New campaign in this world"
 msgstr "New campaign in this world"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "New sub-article"
+msgstr "New sub-article"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
@@ -510,6 +677,14 @@ msgstr "Next"
 msgid "Next steps"
 msgstr "Next steps"
 
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "No article found"
+msgstr "No article found"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "No articles yet."
+msgstr "No articles yet."
+
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "No campaign yet"
@@ -522,6 +697,10 @@ msgstr "No campaigns in this world yet"
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "No campaigns yet"
 msgstr "No campaigns yet"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "No longer true, kept for reference."
+msgstr "No longer true, kept for reference."
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "No party name yet"
@@ -545,6 +724,10 @@ msgstr "No world yet"
 msgid "No worlds yet"
 msgstr "No worlds yet"
 
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "None"
+msgstr "None"
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "Not available"
 msgstr "Not available"
@@ -556,6 +739,10 @@ msgstr "Not found"
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Not provided"
 msgstr "Not provided"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Not set"
+msgstr "Not set"
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Nothing to preview"
@@ -573,13 +760,25 @@ msgstr "Notifications"
 msgid "Official setting"
 msgstr "Official setting"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "One line, shown in lists and links."
+msgstr "One line, shown in lists and links."
+
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 msgid "One-shot"
 msgstr "One-shot"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Only a placeholder, the content is still missing."
+msgstr "Only a placeholder, the content is still missing."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Only settings of the chosen rule system are listed."
+
+#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+msgid "Only the game masters see the campaign articles"
+msgstr "Only the game masters see the campaign articles"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "open"
@@ -605,11 +804,27 @@ msgstr "Optional. Replaces the colour on banners and cards."
 msgid "Optional. What is this world about?"
 msgstr "Optional. What is this world about?"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Organisation"
+msgstr "Organisation"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Other"
+msgstr "Other"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Outdated"
+msgstr "Outdated"
+
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/worlds/world-card.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Own world"
 msgstr "Own world"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Owner"
+msgstr "Owner"
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Page not found"
@@ -625,13 +840,29 @@ msgstr "Party"
 msgid "Party name"
 msgstr "Party name"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "People and groups"
+msgstr "People and groups"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Person"
+msgstr "Person"
+
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Pick a world or an official setting, name your campaign and set the rhythm of your sessions."
 msgstr "Pick a world or an official setting, name your campaign and set the rhythm of your sessions."
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Pick an article"
+msgstr "Pick an article"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Pitch"
 msgstr "Pitch"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Places"
+msgstr "Places"
 
 #: src/packages/shared/src/pages/sign-in/sign-in-page.tsx
 msgid "Plan campaigns, build worlds and run your sessions."
@@ -657,6 +888,10 @@ msgstr "Player"
 msgid "Please try again."
 msgstr "Please try again."
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Plot"
+msgstr "Plot"
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "PNG, JPEG or WebP. Large images are scaled down."
 msgstr "PNG, JPEG or WebP. Large images are scaled down."
@@ -664,6 +899,10 @@ msgstr "PNG, JPEG or WebP. Large images are scaled down."
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Preview"
 msgstr "Preview"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Profession"
+msgstr "Profession"
 
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
@@ -674,9 +913,17 @@ msgstr "Profile"
 msgid "Profile and settings"
 msgstr "Profile and settings"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Prose"
+msgstr "Prose"
+
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Red"
 msgstr "Red"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Religion"
+msgstr "Religion"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Remove {name}"
@@ -702,6 +949,10 @@ msgstr "Removes the world. You can undo it right after."
 msgid "Replace image"
 msgstr "Replace image"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Residence"
+msgstr "Residence"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
@@ -724,6 +975,7 @@ msgstr "Rule system"
 msgid "Saturday"
 msgstr "Saturday"
 
+#: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Save"
 msgstr "Save"
@@ -745,13 +997,29 @@ msgstr "Save party"
 msgid "Save rhythm"
 msgstr "Save rhythm"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Scene"
+msgstr "Scene"
+
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "Search articles"
+msgstr "Search articles"
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Search settings"
 msgstr "Search settings"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Seat"
+msgstr "Seat"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "second"
 msgstr "second"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Session report"
+msgstr "Session report"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Sessions and date polls from your campaign rhythm will show up here."
@@ -784,6 +1052,18 @@ msgstr "Settings of {name}"
 msgid "Settings sections"
 msgstr "Settings sections"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Settled and true in this world."
+msgstr "Settled and true in this world."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Settlement"
+msgstr "Settlement"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Short description"
+msgstr "Short description"
+
 #: src/packages/shared/src/pages/sign-in/sign-in-page.tsx
 msgid "Sign in"
 msgstr "Sign in"
@@ -810,6 +1090,14 @@ msgstr "Slate"
 msgid "Slot {0}"
 msgstr "Slot {0}"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Species"
+msgstr "Species"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Spell"
+msgstr "Spell"
+
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "Start a campaign or a one-shot in one of your worlds."
 msgstr "Start a campaign or a one-shot in one of your worlds."
@@ -819,9 +1107,18 @@ msgstr "Start a campaign or a one-shot in one of your worlds."
 msgid "Start level"
 msgstr "Start level"
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Start with a first article"
+msgstr "Start with a first article"
+
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Start your first campaign"
 msgstr "Start your first campaign"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Status"
+msgstr "Status"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Steps"
@@ -834,6 +1131,14 @@ msgstr "Stored on this device until notifications are sent by the server."
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Stored on this device."
 msgstr "Stored on this device."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Story"
+msgstr "Story"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Stub"
+msgstr "Stub"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
@@ -856,6 +1161,10 @@ msgstr "System"
 msgid "Teal"
 msgstr "Teal"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Technology"
+msgstr "Technology"
+
 #: src/packages/shared/src/feedback/use-error-toast.ts
 msgid "That did not work"
 msgstr "That did not work"
@@ -877,9 +1186,21 @@ msgstr "The pitch can have at most {pitchMaxLength} characters."
 msgid "Theme"
 msgstr "Theme"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Things and rules"
+msgstr "Things and rules"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "third"
 msgstr "third"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "This article has no content yet."
+msgstr "This article has no content yet."
+
+#: src/packages/shared/src/pages/articles/article-detail.tsx
+msgid "This article was not found"
+msgstr "This article was not found"
 
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "This could not be loaded"
@@ -901,6 +1222,18 @@ msgstr "Thursday"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Time"
 msgstr "Time"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Title"
+msgstr "Title"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Top level"
+msgstr "Top level"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Tradition"
+msgstr "Tradition"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
@@ -926,6 +1259,10 @@ msgstr "Use a PNG, JPEG or WebP image."
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Used for markers and as the banner when there is no cover image."
 msgstr "Used for markers and as the banner when there is no cover image."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Vehicle"
+msgstr "Vehicle"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Violet"
@@ -960,6 +1297,15 @@ msgstr "When does the group usually play?"
 msgid "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."
 msgstr "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."
 
+#: src/packages/shared/src/pages/articles/world-wiki-page.tsx
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Work in progress, may still change."
+msgstr "Work in progress, may still change."
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
@@ -973,6 +1319,10 @@ msgstr "World context"
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "World settings"
 msgstr "World settings"
+
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "World wiki"
+msgstr "World wiki"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "World, basics, party and rhythm. You can change everything later."

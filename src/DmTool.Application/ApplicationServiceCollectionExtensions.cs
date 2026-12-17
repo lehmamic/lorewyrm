@@ -1,4 +1,5 @@
 using DmTool.Application.Appearances;
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Worlds;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IAuthorizationPolicy, AuthorizationPolicy>();
         services.AddScoped<CoverImages>();
         services.AddScoped<WorldDrafts>();
+        services.AddScoped<ArticleScopes>();
 
         services.AddMediator(options =>
         {

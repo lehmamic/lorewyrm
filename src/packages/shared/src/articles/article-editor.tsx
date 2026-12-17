@@ -1,0 +1,203 @@
+import { useLingui } from '@lingui/react/macro';
+import { type FormEvent, useMemo, useState } from 'react';
+
+import {
+  Button,
+  ButtonVariant,
+  DocumentAside,
+  DocumentLayout,
+  DocumentMain,
+  Field,
+  Input,
+  Select,
+} from '@dm-tool/design-system';
+
+import { useErrorToast } from '../feedback/use-error-toast';
+import { MarkdownInput } from '../markdown/markdown-input';
+import type { ArticleData } from './article-data';
+import { ArticleEditorForm, EditorActions, MetaFields } from './article-editor.styled';
+import type { ArticleListItem } from './article-list-item';
+import { ArticleReferenceField } from './article-reference-field';
+import { type ArticleScope, ArticleScopeKind } from './article-scope';
+import { articleStatuses } from './article-status';
+import { descendantIds } from './article-tree';
+import { referenceFieldsOf } from './reference-fields';
+import { useArticleLabels } from './use-article-labels';
+import { useCategoryOptions } from './use-category-options';
+import { useCreateArticleInScope } from './use-create-article-in-scope';
+import { useUpdateArticleMutation } from './use-update-article-mutation';
+
+export type ArticleEditorProps = {
+  article: ArticleData;
+  scope: ArticleScope;
+  articles: readonly ArticleListItem[];
+  candidates: readonly ArticleListItem[];
+  onCancel: () => void;
+  onSaved: () => void;
+  onCandidatesChanged: () => void;
+};
+
+type ArticleDraft = {
+  name: string;
+  category: string;
+  status: string;
+  summary: string;
+  content: string;
+  parentId: string | null;
+  references: Record<string, string | null>;
+};
+
+function draftOf(article: ArticleData, articles: readonly ArticleListItem[]): ArticleDraft {
+  const parentId = article.parentId ?? null;
+
+  return {
+    name: article.name,
+    category: article.category,
+    status: article.status,
+    summary: article.summary ?? '',
+    content: article.content ?? '',
+    parentId: parentId !== null && articles.some((entry) => entry.id === parentId) ? parentId : null,
+    references: Object.fromEntries(
+      article.references.map((reference) => [reference.field, reference.target.articleId]),
+    ),
+  };
+}
+
+export function ArticleEditor({
+  article,
+  scope,
+  articles,
+  candidates,
+  onCancel,
+  onSaved,
+  onCandidatesChanged,
+}: ArticleEditorProps) {
+  const { t } = useLingui();
+  const { fieldLabel, statusLabel } = useArticleLabels();
+  const showError = useErrorToast();
+  const categoryOptions = useCategoryOptions(scope);
+  const update = useUpdateArticleMutation();
+  const { create } = useCreateArticleInScope(scope);
+  const [draft, setDraft] = useState(() => draftOf(article, articles));
+  const [created, setCreated] = useState<ArticleListItem[]>([]);
+  const isCampaign = scope.kind === ArticleScopeKind.Campaign;
+
+  const known = useMemo(() => {
+    const ids = new Set(candidates.map((candidate) => candidate.id));
+    return [...candidates, ...created.filter((candidate) => !ids.has(candidate.id))].filter(
+      (candidate) => candidate.id !== article.id,
+    );
+  }, [article.id, candidates, created]);
+
+  const parentCandidates = useMemo(() => {
+    const excluded = descendantIds(articles, article.id);
+    return known.filter((candidate) => candidate.isCampaignArticle === isCampaign && !excluded.has(candidate.id));
+  }, [article.id, articles, isCampaign, known]);
+
+  const fields = referenceFieldsOf(draft.category);
+  const set = (patch: Partial<ArticleDraft>) => setDraft((current) => ({ ...current, ...patch }));
+
+  const createFrom = async (name: string, category: string, assign: (id: string) => void) => {
+    try {
+      const article = await create(name, category);
+      setCreated((current) => [...current, article]);
+      assign(article.id);
+      onCandidatesChanged();
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+
+    try {
+      await update.execute({
+        id: article.id,
+        name: draft.name,
+        category: draft.category as never,
+        status: draft.status as never,
+        summary: draft.summary || null,
+        content: draft.content || null,
+        parentId: draft.parentId,
+        references: fields
+          .filter((field) => draft.references[field.name])
+          .map((field) => ({ field: field.name, targetId: draft.references[field.name]! })),
+      });
+      onSaved();
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  return (
+    <ArticleEditorForm onSubmit={(event) => void save(event)} aria-label={t`Edit article`}>
+      <DocumentLayout>
+        <DocumentMain>
+          <Field label={t`Name`} required>
+            <Input value={draft.name} onChange={(event) => set({ name: event.target.value })} required />
+          </Field>
+          <Field label={t`Short description`} description={t`One line, shown in lists and links.`}>
+            <Input value={draft.summary} onChange={(event) => set({ summary: event.target.value })} />
+          </Field>
+          <Field label={t`Content`}>
+            <MarkdownInput value={draft.content} onChange={(content) => set({ content })} minRows={14} />
+          </Field>
+        </DocumentMain>
+        <DocumentAside label={t`Details`}>
+          <MetaFields>
+            <Field label={t`Category`}>
+              <Select
+                options={categoryOptions}
+                value={draft.category}
+                onValueChange={(category) => set({ category })}
+              />
+            </Field>
+            <Field label={t`Status`}>
+              <Select
+                options={articleStatuses.map((status) => ({ value: status, label: statusLabel(status) }))}
+                value={draft.status}
+                onValueChange={(status) => set({ status })}
+              />
+            </Field>
+            <Field label={t`Belongs to`}>
+              <ArticleReferenceField
+                value={draft.parentId}
+                onChange={(parentId) => set({ parentId })}
+                candidates={parentCandidates}
+                createCategory={draft.category}
+                onCreate={(name, category) => void createFrom(name, category, (parentId) => set({ parentId }))}
+              />
+            </Field>
+            {fields.map((field) => (
+              <Field key={field.name} label={fieldLabel(field.name)}>
+                <ArticleReferenceField
+                  value={draft.references[field.name] ?? null}
+                  onChange={(target) => set({ references: { ...draft.references, [field.name]: target } })}
+                  candidates={known}
+                  preferredCategories={field.targets}
+                  onCreate={(name, category) =>
+                    void createFrom(name, category, (target) =>
+                      setDraft((current) => ({
+                        ...current,
+                        references: { ...current.references, [field.name]: target },
+                      })),
+                    )
+                  }
+                />
+              </Field>
+            ))}
+          </MetaFields>
+          <EditorActions>
+            <Button type="submit" variant={ButtonVariant.Primary} disabled={update.isProcessing}>
+              {t`Save`}
+            </Button>
+            <Button type="button" variant={ButtonVariant.Ghost} onClick={onCancel}>
+              {t`Cancel`}
+            </Button>
+          </EditorActions>
+        </DocumentAside>
+      </DocumentLayout>
+    </ArticleEditorForm>
+  );
+}

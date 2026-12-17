@@ -1,0 +1,73 @@
+import {
+  BookOpen,
+  Building2,
+  Clapperboard,
+  Crown,
+  Drama,
+  FileText,
+  Flag,
+  FlaskConical,
+  Gem,
+  Hammer,
+  Landmark,
+  Languages,
+  type LucideIcon,
+  Map as MapIcon,
+  Mountain,
+  Notebook,
+  Orbit,
+  PawPrint,
+  ScrollText,
+  Shield,
+  ShipWheel,
+  Sparkles,
+  Sun,
+  Swords,
+  Tent,
+  User,
+  Users,
+  Waypoints,
+  Wrench,
+} from 'lucide-react';
+
+import type { ArticleCategory } from './article-category';
+
+const icons: Record<ArticleCategory, LucideIcon> = {
+  GENERAL: FileText,
+  GEOGRAPHY: Mountain,
+  SETTLEMENT: Tent,
+  BUILDING: Building2,
+  COUNTRY: Flag,
+  PERSON: User,
+  ORGANISATION: Users,
+  SPECIES: PawPrint,
+  CULTURE: Drama,
+  RELIGION: Landmark,
+  DEITY: Sun,
+  MYTH: BookOpen,
+  TRADITION: Orbit,
+  LANGUAGE: Languages,
+  TITLE: Crown,
+  PROFESSION: Hammer,
+  MILITARY: Shield,
+  FORMATION: Waypoints,
+  CONFLICT: Swords,
+  ITEM: Gem,
+  MATERIAL: FlaskConical,
+  VEHICLE: ShipWheel,
+  TECHNOLOGY: Wrench,
+  SPELL: Sparkles,
+  NATURAL_LAW: Orbit,
+  CONDITION: FlaskConical,
+  DOCUMENT: ScrollText,
+  PROSE: Notebook,
+  PLOT: MapIcon,
+  SESSION_REPORT: Notebook,
+  SCENE: Clapperboard,
+};
+
+export function ArticleCategoryIcon({ category }: { category: string }) {
+  const Icon = icons[category as ArticleCategory] ?? FileText;
+
+  return <Icon aria-hidden />;
+}

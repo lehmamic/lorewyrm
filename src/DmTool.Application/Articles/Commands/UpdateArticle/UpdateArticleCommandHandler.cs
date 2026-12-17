@@ -1,0 +1,107 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Authorization;
+using DmTool.Domain;
+using DmTool.Domain.Articles;
+using Mediator;
+using NodaTime;
+
+namespace DmTool.Application.Articles.Commands.UpdateArticle;
+
+public sealed class UpdateArticleCommandHandler(
+    IArticleRepository articles,
+    ArticleScopes scopes,
+    IAuthorizationPolicy policy,
+    IClock clock)
+    : ICommandHandler<UpdateArticleCommand, ArticleResponse>
+{
+    public async ValueTask<ArticleResponse> Handle(UpdateArticleCommand command, CancellationToken cancellationToken)
+    {
+        var article = await articles.LoadLiveAsync(command.ArticleId, cancellationToken);
+        var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.Edit, policy, cancellationToken);
+        var now = clock.GetCurrentInstant();
+
+        article.Update(command.Name, command.Category, command.Status, command.Summary, command.Content, now);
+        await ChangeParentAsync(article, command.ParentId, now, cancellationToken);
+        var sent = await LoadTargetsAsync(article, command.References, cancellationToken);
+        var hidden = await HiddenWorldReferencesAsync(article, command.References, cancellationToken);
+        article.ReplaceReferences([.. sent, .. hidden], now);
+
+        await articles.UpdateAsync(article, cancellationToken);
+
+        return await article.ToResponseAsync(grant.CanEdit, articles, scopes, policy, cancellationToken);
+    }
+
+    private async Task ChangeParentAsync(
+        Article article, ArticleId? parentId, Instant now, CancellationToken cancellationToken)
+    {
+        var live = (await articles.ListByScopeAsync(article.Scope, cancellationToken)).ToDictionary(entry => entry.Id);
+
+        if (parentId == article.ParentId || parentId == article.EffectiveParentId(live))
+        {
+            return;
+        }
+
+        if (parentId is not { } id)
+        {
+            article.ChangeParent(null, [], now);
+            return;
+        }
+
+        var parent = live.GetValueOrDefault(id)
+                     ?? throw new DomainException("The article it belongs to was not found.");
+
+        article.ChangeParent(parent, ArticleSiblings.AncestorsOf(parent, live), now);
+    }
+
+    private async Task<IReadOnlyCollection<(string Field, Article Target)>> HiddenWorldReferencesAsync(
+        Article article, IReadOnlyList<ArticleReferenceData> references, CancellationToken cancellationToken)
+    {
+        var sentFields = references.Select(reference => reference.Field).ToHashSet();
+        var kept = article.References.Where(reference => !sentFields.Contains(reference.Field)).ToList();
+
+        if (!article.Scope.IsCampaign
+            || kept.Count == 0
+            || await scopes.CanViewWorldAsync(article.Scope.WorldId, policy, cancellationToken))
+        {
+            return [];
+        }
+
+        var worldTargets = (await articles.ListByIdsAsync([.. kept.Select(reference => reference.Target)], cancellationToken))
+            .Where(target => !target.IsDeleted && !target.Scope.IsCampaign && article.Scope.CanReference(target.Scope))
+            .ToDictionary(target => target.Id);
+
+        return
+        [
+            .. kept
+                .Where(reference => worldTargets.ContainsKey(reference.Target))
+                .Select(reference => (reference.Field, worldTargets[reference.Target])),
+        ];
+    }
+
+    private async Task<IReadOnlyCollection<(string Field, Article Target)>> LoadTargetsAsync(
+        Article article, IReadOnlyList<ArticleReferenceData> references, CancellationToken cancellationToken)
+    {
+        if (references.Count == 0)
+        {
+            return [];
+        }
+
+        var targets = (await articles.ListByIdsAsync([.. references.Select(reference => reference.TargetId)], cancellationToken))
+            .ToDictionary(target => target.Id);
+
+        if (article.Scope.IsCampaign
+            && targets.Values.Any(target => !target.Scope.IsCampaign)
+            && !await scopes.CanViewWorldAsync(article.Scope.WorldId, policy, cancellationToken))
+        {
+            throw new DomainException("The referenced article is not available here.");
+        }
+
+        return
+        [
+            .. references.Select(reference => (
+                reference.Field,
+                targets.GetValueOrDefault(reference.TargetId)
+                ?? throw new DomainException("The referenced article was not found."))),
+        ];
+    }
+}

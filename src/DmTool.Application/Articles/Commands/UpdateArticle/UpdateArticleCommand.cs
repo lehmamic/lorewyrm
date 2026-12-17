@@ -1,0 +1,14 @@
+using DmTool.Domain.Articles;
+using Mediator;
+
+namespace DmTool.Application.Articles.Commands.UpdateArticle;
+
+public sealed record UpdateArticleCommand(
+    ArticleId ArticleId,
+    string Name,
+    ArticleCategory Category,
+    ArticleStatus Status,
+    string? Summary,
+    string? Content,
+    ArticleId? ParentId,
+    IReadOnlyList<ArticleReferenceData> References) : ICommand<ArticleResponse>;

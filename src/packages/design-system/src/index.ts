@@ -176,6 +176,14 @@ export {
   type ContextBarProps,
 } from './components/layout/context-bar';
 export {
+  DocumentAside,
+  type DocumentAsideProps,
+  DocumentLayout,
+  type DocumentLayoutProps,
+  DocumentMain,
+  type DocumentMainProps,
+} from './components/layout/document-layout';
+export {
   SettingRow,
   type SettingRowProps,
   SettingsLayout,
@@ -203,6 +211,9 @@ export { StepState } from './components/navigation/step-state';
 export { Stepper, type StepperStep } from './components/navigation/stepper';
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/navigation/tabs';
 export { TabsVariant } from './components/navigation/tabs-variant';
+export { Tree, type TreeProps } from './components/navigation/tree';
+export { TreeDropPosition } from './components/navigation/tree-drop-position';
+export type { TreeNode } from './components/navigation/tree-node';
 export {
   AlertDialog,
   AlertDialogAction,

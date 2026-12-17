@@ -17,7 +17,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 |---|---|
 | `infrastructure/` | Terraform: Keycloak realms and clients, MongoDB Atlas (HCP workspace `lorewyrm`) |
 | `src/packages/design-system/` | `@dm-tool/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
-| `src/packages/shared/` | `@dm-tool/shared`: pages and domain components for web app and Studio, Relay environment, i18n |
+| `src/packages/shared/` | `@dm-tool/shared`: pages and domain components for web app and Studio, Relay environment, i18n, ports (`PluginHost`, `Platform`) |
+| `src/packages/system-api/` | `@dm-tool/system-api`: rule plugin contract (JSON Schema, generated types, `definePlugin`), host scripts (`./host`), test kit (`./testing`), fixture plugins. No runtime dependencies |
+| `src/packages/plugin-host-worker/` | `@dm-tool/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
+| `src/systems/<id>/` | Own rule system plugins (`@dm-tool/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json` |
 | `src/web/` | `@dm-tool/web`: Vite app, a thin shell around `@dm-tool/shared` |
 | `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows |
 | `src/DmTool.Domain/` | Aggregates, Vogen ids, rules. Only NodaTime and Vogen |
@@ -34,12 +37,19 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 - `npm install` in the root, then `npm run typecheck`, `npm test` and `npm run build`.
 - `npm run lint` (ESLint with typed rules, compiles Relay first), `npm run lint:fix` (also sorts the imports).
+- `npm run deps`: dependency rules (`.dependency-cruiser.cjs`, `tooling/check-workspace-dependencies.ts`), also in CI.
+- `npm run build:systems`: builds every rule plugin (`src/systems/*` and the fixtures in
+  `src/packages/system-api/fixtures/plugins/*`) to `dist/` with esbuild and checks manifest, pack and golden cases
+  against the schema. `dotnet test` and the server need it first; the plugin and worker tests run it themselves.
+- `npm run schema:types`: regenerates `src/packages/system-api/src/v1/schema-types.ts` from the JSON Schema. A test
+  fails when it is stale.
 - Once per clone, for `git blame` without the formatting commit: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 - `npm run format` (Prettier writes), `npm run format:check` (CI). Rules and reasons:
   `docs/14-decision-log/adr-001-eslint-and-prettier.md`.
 - `npm run typecheck` runs TypeScript 7 (package `typescript-7`). The package `typescript` is 6.0, only for
   typescript-eslint and the editor. Never call a bare `tsc` in a script: both packages ship one.
-- CI: `.github/workflows/build.yml` runs `typecheck`, `lint`, `format:check` and `test` on every pull request.
+- CI: `.github/workflows/build.yml` runs `typecheck`, `lint`, `deps`, `format:check` and `test` on every pull
+  request, and in a second job `build:systems` and `dotnet test src/DmTool.slnx`.
 - `npm run smoke`: starts the **built** web app (`vite preview`, headless Chromium) and the **built** Studio
   (`src/studio/out`, Playwright `_electron`, temporary user data, `DM_STUDIO_HIDDEN=1`: no window, no Dock icon, never
   takes the focus) without a backend, and fails on an empty `#root`,
@@ -120,6 +130,19 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   guidelines before the commit. Style: modern and clean (Linear, Notion, Raycast), not RPG-like.
 - **MUST** build form sections on settings pages from `SettingsSectionBody` and `SettingsSectionFooter`, and a
   danger zone as `SettingsSection` with `tone={SettingsSectionTone.Danger}` and a `SettingRow`.
+
+## Rule system plugins
+
+- See `docs/14-decision-log/adr-005-generic-rule-systems-as-plugins.md`. A system is data plus a bundle, never a branch
+  in app code: **NEVER** branch on a system id in pages, handlers or resolvers (an architecture test checks the
+  backend).
+- **NEVER** import or depend on `@dm-tool/system-*` outside its own package. Hosts load built bundles only.
+- **MUST** keep everything system specific in an entry's `data`. Choices are structured (`pick`, `assign`, `roll`,
+  `table`, `budget`), never text.
+- **MUST** return only integers from plugin hooks (round in the plugin). No `Date`, no `Math.random`: use
+  `host.dice` and `host.random`.
+- **MUST** cover every hook a plugin implements with cases in its `golden.json`; they run in every host.
+- Change the schema only additively within a major (a new minor of the API); then run `npm run schema:types`.
 
 ## Backend (.NET)
 

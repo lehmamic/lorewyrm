@@ -45,10 +45,13 @@ flowchart LR
 ## Repo structure
 
 ```
-package.json                  npm workspaces: src/web, src/studio, src/packages/*
+package.json                  npm workspaces: src/web, src/studio, src/packages/*, src/systems/*
 src/
   packages/design-system/     tokens, components, theme (no domain logic, no Relay)
-  packages/shared/            Relay environment, mutation hook base, i18n, ids, enums, formatting
+  packages/shared/            Relay environment, mutation hook base, i18n, ids, enums, formatting, ports
+  packages/system-api/        rule plugin API: schema, types, definePlugin, host scripts, /testing
+  packages/plugin-host-worker/ web worker adapter of the PluginHost port
+  systems/<id>/               own rule system plugins (@dm-tool/system-<id>), built to dist/ bundles
   web/                        Vite app
   studio/                     Electron app (main, preload, renderer)
   DmTool.Domain/
@@ -71,7 +74,18 @@ flowchart TD
     Shared --> DS["@dm-tool/design-system"]
     Web --> DS
     Studio --> DS
+    Web --> Worker["@dm-tool/plugin-host-worker"]
+    Studio --> Worker
+    Worker --> Shared
+    Worker --> Api["@dm-tool/system-api"]
+    Shared --> Api
+    Systems["src/systems/*"] --> Api
 ```
+
+`npm run deps` (dependency-cruiser and `tooling/check-workspace-dependencies.ts`) enforces these arrows in CI:
+`system-api` and plugins import no React, Relay, design system or app code and have no runtime dependencies;
+`shared` imports no Electron, no worker adapter and no host scripts; the design system imports no Relay; only the
+composition roots import `@dm-tool/plugin-host-worker`; no package imports or depends on `@dm-tool/system-*`.
 
 ## Frontend (web app and Studio)
 
@@ -117,6 +131,22 @@ Relay environment factory (web: `/graphql` with cookie, Studio: Bearer), base fo
 Lingui setup, `ids.ts`, `schema-enums.ts`, `format-date.ts` (js-joda values as English or German text, see
 [ADR-002](14-decision-log/adr-002-js-joda-for-dates-and-times.md)). Plus all pages and domain components (e.g. campaign, session,
 stat block, spell card) including fragments, because both apps need them in the same way. For this, Relay runs as a multi-project configuration in the root.
+
+### Ports and adapters at the edges
+
+The frontend has no layers around Relay; pages and domain components use Relay directly. Only what differs between
+the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `AppRoot` by the composition root
+(`src/web/src/app.tsx`, `src/studio/src/renderer/src/app.tsx`):
+
+| Port | Web adapter | Studio adapter |
+|---|---|---|
+| `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `validateChoices` | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
+| `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications` | `localStorage`, file input, download link, `Notification` | `localStorage`, file input, save dialog and notification in `main` over IPC |
+| Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
+| `AppCommands` (planned: commands the Studio agent and the command bar share) | | |
+
+Shared code that stores something (locale, notification preferences) goes through `usePlatform().storage`. The design
+system keeps its own `ThemeProvider` storage key, because it must not depend on `shared`.
 
 ### Studio
 
@@ -170,6 +200,35 @@ Adopted from the template:
   mutation `uploadImage`, delivery through `GET /images/{id}` (ADR-004 of this repo).
 - Until a unit of work exists, a use case that writes two documents compensates: `CreateCampaign` removes a newly
   created world again when the campaign cannot be stored.
+
+## Rule systems as plugins
+
+Decision and reasons: [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md).
+
+```mermaid
+flowchart LR
+    Pkg["src/systems/&lt;id&gt;<br/>manifest, pack, system.ts, golden"] -- "npm run build:systems<br/>(esbuild, schema check)" --> Bundle["dist/<br/>manifest.json, system.js, pack.json"]
+    Bundle -- "copied into the server output,<br/>installed at start" --> Registry[("rulePlugins<br/>&lt;systemId&gt;@&lt;version&gt;")]
+    Registry --> Jint["IRuleEngine<br/>JintRuleEngine"]
+    Registry -- "Campaign.rulePlugin (GraphQL)" --> Client["PluginHost<br/>web worker"]
+```
+
+- **Contract.** `@dm-tool/system-api`: the JSON Schema `schema/v1/system-api.schema.json` (single source; TS types
+  generated into `src/v1/schema-types.ts`, C# validation embeds the same file), `definePlugin` and the `HostApiV1`
+  type. `./host` holds the host scripts (`host/primitives.js`, `host/shim-v1.js`) and `createScriptHost`;
+  `./testing` holds the fake host, the golden runner and the contract check.
+- **Server.** Domain `RulePlugins` (`RulePlugin` aggregate, `PluginVersion`, `ApiVersion`, compatibility and update
+  policy), Application use cases (install, list, resolve for a campaign, derive stats, resolve a roll, confirm a major
+  upgrade) and the port `IRuleEngine`. Infrastructure has only the thin Jint adapter (fresh engine per call, bounded
+  LRU of prepared scripts, warm-up at start), the bundle reader and the Mongo repository. The server ships the bundles
+  of `src/systems/*` in `rule-plugins/` and installs them at start through the same command an upload will use.
+- **Client.** `useCampaignRulePlugin` loads the campaign's plugin bundle from GraphQL into the `PluginHost`. The
+  worker keeps the plugin pack as a snapshot; other entries come lazily through an `EntryResolver` with at most three
+  rounds per call.
+- **Versions.** A campaign pins the plugin major; patch and minor apply automatically, a new major needs
+  `confirmRuleSystemUpgrade`. The host runs several API majors side by side; minors are additive.
+- **Rules for plugin code.** Results contain only integers; no time, no network, no `Math.random` (use `host.dice`
+  and `host.random`); everything system specific lives in an entry's `data`.
 
 ## Authentication (Keycloak)
 
@@ -249,6 +308,7 @@ sequenceDiagram
 | `DmTool.ArchitectureTests` | ArchUnitNET: layering, assembly references, conventions, identity, entry points, date/time (template: `WorldBuilder.ArchitectureTests`) |
 | `DmTool.IntegrationTests` | Repositories and API (`WebApplicationFactory`) against MongoDB from Testcontainers (`Testcontainers.MongoDb`) |
 | `DmTool.Testing` | Shared Bogus fakers (`WorldFaker`, `CampaignFaker`, …) and helpers such as `MutableClock` |
+| Plugin contract | Every rule plugin bundle against every host: script host (`system-api`), worker runtime (`plugin-host-worker`), Jint (`DmTool.Infrastructure.Tests`), the built worker in web and Studio (`npm run smoke`) |
 
 - Framework: xUnit v3 (`xunit.v3`), runner `xunit.runner.visualstudio`.
 - Test data: Bogus. Fakers needed by more than one test project live in `DmTool.Testing`.

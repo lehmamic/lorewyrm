@@ -333,9 +333,13 @@
 - Deployment on a Kubernetes cluster, infrastructure setup with Terraform. There must be no breaking changes, everything must be migratable in a rolling fashion.
 - CI will be GitHub Actions. MongoDB Atlas (free tier). Deprecated APIs are removed as soon as there has been no usage for two weeks. The Kubernetes provider will be DigitalOcean, our own Hetzner machine or bare metal; with Hetzner, MongoDB runs there too.
 
+2026-12-17:
+
+- Generic rule systems: a rule system is a plugin of data (entries with `choices`, `grants`, `progression`, `rolls`, ratings and capacity, plus sheet, workflows and theme) and a small JavaScript bundle built from TypeScript. The server runs it with Jint, the client in a web worker, both behind a versioned host API; patch and minor updates of a plugin apply automatically, a new major needs a confirmation per campaign. Our own plugins live in `src/systems/*` and are installed the same way community plugins will be. The prototype's branches per system are not carried over. Details: [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md) and [02-architecture.md](02-architecture.md#rule-systems-as-plugins).
+
 ## Open questions
 
-- Generic rule systems in the real product: how much can be described as data (attributes, checks, resources, inventory model, difficulty), and what remains code per system? How does the rules data of a new system get into the tool (import per rule set as here, or a format supplied by publishers or the community)? May a world have several systems (Elarion with D&D and Mausritter)?
+- May a world have several rule systems (Elarion with D&D and Mausritter)? Campaigns already pick their own system; the question is about world content such as stat blocks.
 - Mausritter difficulty: is the rule of thumb enough, or rather only hints (warband size, armour, morale) without a rating?
 - Scene graph: with several branches from one scene, the conditions on the arrows overlap. Write shorter conditions, or draw the arrows along the layout points?
 

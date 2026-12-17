@@ -32,6 +32,18 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # The server ships the built rule system plugins and installs them at start
+      - name: Build rule system plugins
+        run: |
+          npm ci --ignore-scripts
+          npm run build:systems
+
       - name: Setup Helm
         uses: azure/setup-helm@v4
         with:

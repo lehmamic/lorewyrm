@@ -4,7 +4,17 @@ import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
-import { Button, ButtonVariant, Field, Input, SettingsSection } from '@dm-tool/design-system';
+import {
+  Button,
+  ButtonVariant,
+  Field,
+  Input,
+  SettingRow,
+  SettingsSection,
+  SettingsSectionBody,
+  SettingsSectionFooter,
+  SettingsSectionTone,
+} from '@dm-tool/design-system';
 
 import { appearanceDraftOf, toAppearanceInput } from '../../appearance/appearance-draft';
 import { AppearanceFields } from '../../appearance/appearance-fields';
@@ -17,7 +27,6 @@ import { useDeleteWorldMutation } from '../../worlds/use-delete-world-mutation';
 import { useRestoreWorldMutation } from '../../worlds/use-restore-world-mutation';
 import { useUpdateWorldMutation } from '../../worlds/use-update-world-mutation';
 import { WorldDraftKind } from '../../worlds/world-draft';
-import { FormActions, FormHint, FormStack } from '../form-actions.styled';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -46,7 +55,7 @@ function GeneralSection({ world }: { world: WorldData }) {
 
   return (
     <SettingsSection title={t`General`}>
-      <FormStack>
+      <SettingsSectionBody>
         <Field label={t`Name`} required>
           <Input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
         </Field>
@@ -58,17 +67,17 @@ function GeneralSection({ world }: { world: WorldData }) {
             <MarkdownInput value={settingNotes} minRows={3} onChange={setSettingNotes} />
           </Field>
         )}
-        <FormActions>
-          <Button
-            variant={ButtonVariant.Primary}
-            disabled={!name.trim()}
-            isLoading={update.isProcessing}
-            onClick={() => void save()}
-          >
-            {t`Save`}
-          </Button>
-        </FormActions>
-      </FormStack>
+      </SettingsSectionBody>
+      <SettingsSectionFooter>
+        <Button
+          variant={ButtonVariant.Primary}
+          disabled={!name.trim()}
+          isLoading={update.isProcessing}
+          onClick={() => void save()}
+        >
+          {t`Save`}
+        </Button>
+      </SettingsSectionFooter>
     </SettingsSection>
   );
 }
@@ -81,20 +90,20 @@ function AppearanceSection({ world }: { world: WorldData }) {
 
   return (
     <SettingsSection title={t`Appearance`} description={t`Colour and cover image, changeable at any time.`}>
-      <FormStack>
+      <SettingsSectionBody>
         <AppearanceFields value={appearance} onChange={setAppearance} />
-        <FormActions>
-          <Button
-            variant={ButtonVariant.Primary}
-            isLoading={change.isProcessing}
-            onClick={() =>
-              void change.execute({ id: world.id, appearance: toAppearanceInput(appearance) }).catch(showError)
-            }
-          >
-            {t`Save appearance`}
-          </Button>
-        </FormActions>
-      </FormStack>
+      </SettingsSectionBody>
+      <SettingsSectionFooter>
+        <Button
+          variant={ButtonVariant.Primary}
+          isLoading={change.isProcessing}
+          onClick={() =>
+            void change.execute({ id: world.id, appearance: toAppearanceInput(appearance) }).catch(showError)
+          }
+        >
+          {t`Save appearance`}
+        </Button>
+      </SettingsSectionFooter>
     </SettingsSection>
   );
 }
@@ -127,21 +136,23 @@ function DangerSection({ world }: { world: WorldData }) {
   };
 
   return (
-    <SettingsSection title={t`Danger zone`}>
-      <FormStack>
-        {hasCampaigns && <FormHint>{t`Move or delete its campaigns first.`}</FormHint>}
-        <FormActions>
-          <Button
-            variant={ButtonVariant.Destructive}
-            iconStart={<Trash2 aria-hidden />}
-            disabled={hasCampaigns}
-            isLoading={remove.isProcessing}
-            onClick={() => void deleteWorld()}
-          >
-            {t`Delete world`}
-          </Button>
-        </FormActions>
-      </FormStack>
+    <SettingsSection title={t`Danger zone`} tone={SettingsSectionTone.Danger}>
+      <SettingRow
+        label={t`Delete this world`}
+        hint={
+          hasCampaigns ? t`Move or delete its campaigns first.` : t`Removes the world. You can undo it right after.`
+        }
+      >
+        <Button
+          variant={ButtonVariant.Destructive}
+          iconStart={<Trash2 aria-hidden />}
+          disabled={hasCampaigns}
+          isLoading={remove.isProcessing}
+          onClick={() => void deleteWorld()}
+        >
+          {t`Delete world`}
+        </Button>
+      </SettingRow>
     </SettingsSection>
   );
 }

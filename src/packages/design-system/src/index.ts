@@ -181,7 +181,12 @@ export {
   SettingsLayout,
   type SettingsLayoutProps,
   SettingsSection,
+  SettingsSectionBody,
+  type SettingsSectionBodyProps,
+  SettingsSectionFooter,
+  type SettingsSectionFooterProps,
   type SettingsSectionProps,
+  SettingsSectionTone,
 } from './components/layout/settings-layout';
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './components/navigation/accordion';
 export {

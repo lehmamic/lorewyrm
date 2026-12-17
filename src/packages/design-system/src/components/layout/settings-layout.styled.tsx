@@ -63,6 +63,59 @@ export const SettingsSectionCard = styled.div`
   & > * + * {
     border-top: var(--border-width) solid var(--border);
   }
+
+  &[data-tone='danger'] {
+    border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  }
+`;
+
+export const SettingsSectionBodyRoot = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-5);
+
+  @media (max-width: 560px) {
+    padding: var(--space-4);
+  }
+`;
+
+export const SettingsSectionFooterRoot = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: 0 0 calc(var(--radius-lg) - var(--border-width)) calc(var(--radius-lg) - var(--border-width));
+  background: var(--surface-2);
+
+  @media (max-width: 560px) {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-3) var(--space-4);
+  }
+`;
+
+export const SettingsSectionFooterHint = styled.p`
+  margin: 0;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+`;
+
+export const SettingsSectionFooterActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-left: auto;
+
+  @media (max-width: 560px) {
+    margin-left: 0;
+  }
 `;
 
 export const SettingRowRoot = styled.div`
@@ -73,9 +126,17 @@ export const SettingRowRoot = styled.div`
   min-width: 0;
   padding: var(--space-3-5) var(--space-4);
 
+  ${SettingsSectionCard}[data-tone='danger'] > & {
+    padding-inline: var(--space-5);
+  }
+
   @media (max-width: 560px) {
     flex-direction: column;
     align-items: stretch;
+
+    ${SettingsSectionCard}[data-tone='danger'] > & {
+      padding-inline: var(--space-4);
+    }
   }
 `;
 

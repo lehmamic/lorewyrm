@@ -1,9 +1,13 @@
-import { Globe, LayoutDashboard, Swords } from 'lucide-react';
+import { Globe, LayoutDashboard, Swords, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Avatar } from '../../src/components/core/avatar';
+import { Button } from '../../src/components/core/button';
+import { ButtonVariant } from '../../src/components/core/button-variant';
 import { Logo } from '../../src/components/core/logo';
 import { LogoSize } from '../../src/components/core/logo-size';
+import { Field } from '../../src/components/forms/field';
+import { Input } from '../../src/components/forms/input';
 import { Switch } from '../../src/components/forms/switch';
 import {
   AppShellActions,
@@ -13,10 +17,17 @@ import {
   AppShellNavItem,
 } from '../../src/components/layout/app-shell';
 import { ContextBar, ContextBarContent, ContextBarLabel } from '../../src/components/layout/context-bar';
-import { SettingRow, SettingsLayout, SettingsSection } from '../../src/components/layout/settings-layout';
+import {
+  SettingRow,
+  SettingsLayout,
+  SettingsSection,
+  SettingsSectionBody,
+  SettingsSectionFooter,
+  SettingsSectionTone,
+} from '../../src/components/layout/settings-layout';
 import { NavItem, NavList } from '../../src/components/navigation/sidebar-nav';
 import { Example, ExampleTitle, Section, SectionTitle } from '../showcase.styled';
-import { Frame, FrameBody } from './layout-section.styled';
+import { Frame, FrameBody, SettingsFrameBody } from './layout-section.styled';
 
 const areas = [
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard aria-hidden /> },
@@ -89,6 +100,34 @@ export function LayoutSection() {
               <SettingRow label="Email">mira@example.com</SettingRow>
             </SettingsSection>
           </SettingsLayout>
+        </Frame>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Settings Section · Form and Danger Zone</ExampleTitle>
+        <Frame>
+          <SettingsFrameBody>
+            <SettingsSection title="General" description="Name and pitch of the world.">
+              <SettingsSectionBody>
+                <Field label="Name" required>
+                  <Input defaultValue="Eldoria" />
+                </Field>
+                <Field label="Pitch" description="One sentence for the world list.">
+                  <Input defaultValue="A drowned empire beneath a sky of ash." />
+                </Field>
+              </SettingsSectionBody>
+              <SettingsSectionFooter hint="Visible to all players of its campaigns.">
+                <Button variant={ButtonVariant.Primary}>Save</Button>
+              </SettingsSectionFooter>
+            </SettingsSection>
+            <SettingsSection title="Danger zone" tone={SettingsSectionTone.Danger}>
+              <SettingRow label="Delete this world" hint="Removes the world. You can undo it right after.">
+                <Button variant={ButtonVariant.Destructive} iconStart={<Trash2 aria-hidden />}>
+                  Delete world
+                </Button>
+              </SettingRow>
+            </SettingsSection>
+          </SettingsFrameBody>
         </Frame>
       </Example>
     </Section>

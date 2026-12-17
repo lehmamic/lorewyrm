@@ -255,6 +255,14 @@ msgstr "Tag"
 msgid "Delete campaign"
 msgstr "Kampagne löschen"
 
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+msgid "Delete this campaign"
+msgstr "Diese Kampagne löschen"
+
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Delete this world"
+msgstr "Diese Welt löschen"
+
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Delete world"
 msgstr "Welt löschen"
@@ -681,6 +689,14 @@ msgstr "Bild entfernen"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Remove slot"
 msgstr "Termin entfernen"
+
+#: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+msgid "Removes the campaign. You can undo it right after."
+msgstr "Entfernt die Kampagne. Du kannst es direkt danach rückgängig machen."
+
+#: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+msgid "Removes the world. You can undo it right after."
+msgstr "Entfernt die Welt. Du kannst es direkt danach rückgängig machen."
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Replace image"

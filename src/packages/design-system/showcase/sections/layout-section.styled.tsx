@@ -11,3 +11,10 @@ export const FrameBody = styled.div`
   color: var(--muted);
   font-size: var(--font-size-sm);
 `;
+
+export const SettingsFrameBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6);
+`;

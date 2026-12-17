@@ -37,6 +37,17 @@ describe('CampaignSettingsPage', () => {
     expect(onMutation).toHaveBeenCalledWith('useRestoreCampaignMutation', { id: 'campaign-1' });
   });
 
+  it('explains the delete action in the danger zone', async () => {
+    renderApp({
+      path: '/campaigns/campaign-1/settings',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()] }),
+    });
+
+    const dangerZone = await screen.findByRole('region', { name: 'Danger zone' });
+    expect(dangerZone).toHaveTextContent('Delete this campaign');
+    expect(dangerZone).toHaveTextContent('Removes the campaign. You can undo it right after.');
+  });
+
   it('shows not found to a player', async () => {
     renderApp({
       path: '/campaigns/campaign-1/settings',

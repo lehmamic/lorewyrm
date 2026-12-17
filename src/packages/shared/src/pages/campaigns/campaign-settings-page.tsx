@@ -4,7 +4,15 @@ import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
-import { Button, ButtonVariant, SettingsSection } from '@dm-tool/design-system';
+import {
+  Button,
+  ButtonVariant,
+  SettingRow,
+  SettingsSection,
+  SettingsSectionBody,
+  SettingsSectionFooter,
+  SettingsSectionTone,
+} from '@dm-tool/design-system';
 
 import { appearanceDraftOf, toAppearanceInput } from '../../appearance/appearance-draft';
 import { AppearanceFields } from '../../appearance/appearance-fields';
@@ -25,7 +33,6 @@ import { useErrorToast } from '../../feedback/use-error-toast';
 import { useUndoToast } from '../../feedback/use-undo-toast';
 import { AppPath, campaignPath } from '../../routing/app-path';
 import { WorldDraftKind } from '../../worlds/world-draft';
-import { FormActions, FormStack } from '../form-actions.styled';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -71,24 +78,24 @@ function BasicsSection({
 
   return (
     <SettingsSection title={t`Basics`}>
-      <FormStack>
+      <SettingsSectionBody>
         <CampaignBasicsFields
           value={basics}
           onChange={setBasics}
           ruleSystems={ruleSystems}
           lockedRuleSystemHint={isLocked ? t`Fixed by the official setting ${worldName}.` : null}
         />
-        <FormActions>
-          <Button
-            variant={ButtonVariant.Primary}
-            disabled={!isCampaignBasicsValid(basics)}
-            isLoading={update.isProcessing}
-            onClick={() => void save()}
-          >
-            {t`Save basics`}
-          </Button>
-        </FormActions>
-      </FormStack>
+      </SettingsSectionBody>
+      <SettingsSectionFooter>
+        <Button
+          variant={ButtonVariant.Primary}
+          disabled={!isCampaignBasicsValid(basics)}
+          isLoading={update.isProcessing}
+          onClick={() => void save()}
+        >
+          {t`Save basics`}
+        </Button>
+      </SettingsSectionFooter>
     </SettingsSection>
   );
 }
@@ -101,18 +108,18 @@ function PartySection({ campaign }: { campaign: CampaignData }) {
 
   return (
     <SettingsSection title={t`Party`}>
-      <FormStack>
+      <SettingsSectionBody>
         <PartyEditor value={party} onChange={setParty} />
-        <FormActions>
-          <Button
-            variant={ButtonVariant.Primary}
-            isLoading={change.isProcessing}
-            onClick={() => void change.execute({ id: campaign.id, party: toPartyInput(party) }).catch(showError)}
-          >
-            {t`Save party`}
-          </Button>
-        </FormActions>
-      </FormStack>
+      </SettingsSectionBody>
+      <SettingsSectionFooter>
+        <Button
+          variant={ButtonVariant.Primary}
+          isLoading={change.isProcessing}
+          onClick={() => void change.execute({ id: campaign.id, party: toPartyInput(party) }).catch(showError)}
+        >
+          {t`Save party`}
+        </Button>
+      </SettingsSectionFooter>
     </SettingsSection>
   );
 }
@@ -125,19 +132,19 @@ function RhythmSection({ campaign }: { campaign: CampaignData }) {
 
   return (
     <SettingsSection title={t`Rhythm`} description={t`When does the group usually play?`}>
-      <FormStack>
+      <SettingsSectionBody>
         <RhythmEditor value={rhythm} onChange={setRhythm} />
-        <FormActions>
-          <Button
-            variant={ButtonVariant.Primary}
-            disabled={!isRhythmValid(rhythm)}
-            isLoading={change.isProcessing}
-            onClick={() => void change.execute({ id: campaign.id, rhythm: toRhythmInput(rhythm) }).catch(showError)}
-          >
-            {t`Save rhythm`}
-          </Button>
-        </FormActions>
-      </FormStack>
+      </SettingsSectionBody>
+      <SettingsSectionFooter>
+        <Button
+          variant={ButtonVariant.Primary}
+          disabled={!isRhythmValid(rhythm)}
+          isLoading={change.isProcessing}
+          onClick={() => void change.execute({ id: campaign.id, rhythm: toRhythmInput(rhythm) }).catch(showError)}
+        >
+          {t`Save rhythm`}
+        </Button>
+      </SettingsSectionFooter>
     </SettingsSection>
   );
 }
@@ -150,20 +157,20 @@ function AppearanceSection({ campaign }: { campaign: CampaignData }) {
 
   return (
     <SettingsSection title={t`Appearance`} description={t`Colour and cover image, changeable at any time.`}>
-      <FormStack>
+      <SettingsSectionBody>
         <AppearanceFields value={appearance} onChange={setAppearance} />
-        <FormActions>
-          <Button
-            variant={ButtonVariant.Primary}
-            isLoading={change.isProcessing}
-            onClick={() =>
-              void change.execute({ id: campaign.id, appearance: toAppearanceInput(appearance) }).catch(showError)
-            }
-          >
-            {t`Save appearance`}
-          </Button>
-        </FormActions>
-      </FormStack>
+      </SettingsSectionBody>
+      <SettingsSectionFooter>
+        <Button
+          variant={ButtonVariant.Primary}
+          isLoading={change.isProcessing}
+          onClick={() =>
+            void change.execute({ id: campaign.id, appearance: toAppearanceInput(appearance) }).catch(showError)
+          }
+        >
+          {t`Save appearance`}
+        </Button>
+      </SettingsSectionFooter>
     </SettingsSection>
   );
 }
@@ -195,8 +202,8 @@ function DangerSection({ campaign }: { campaign: CampaignData }) {
   };
 
   return (
-    <SettingsSection title={t`Danger zone`}>
-      <FormActions>
+    <SettingsSection title={t`Danger zone`} tone={SettingsSectionTone.Danger}>
+      <SettingRow label={t`Delete this campaign`} hint={t`Removes the campaign. You can undo it right after.`}>
         <Button
           variant={ButtonVariant.Destructive}
           iconStart={<Trash2 aria-hidden />}
@@ -205,7 +212,7 @@ function DangerSection({ campaign }: { campaign: CampaignData }) {
         >
           {t`Delete campaign`}
         </Button>
-      </FormActions>
+      </SettingRow>
     </SettingsSection>
   );
 }

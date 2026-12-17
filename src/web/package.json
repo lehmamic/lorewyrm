@@ -12,6 +12,7 @@
   "dependencies": {
     "@dm-tool/design-system": "*",
     "@dm-tool/shared": "*",
+    "@dm-tool/system-api": "*",
     "@lingui/core": "^6.12.0",
     "@lingui/react": "^6.12.0",
     "next-yak": "^9.11.0",

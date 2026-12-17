@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { type DataRouter, type RouteObject, RouterProvider } from 'react-router';
 
@@ -13,6 +13,8 @@ import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
 import { createAppRoutes } from '../routing/create-app-routes';
+import type { CreatePluginHost } from '../rule-engine/plugin-host';
+import { PluginHostProvider } from '../rule-engine/plugin-host-context';
 import type { AppSession } from '../session/app-session';
 import { SessionProvider } from '../session/session-context';
 import { LoadingScreen } from './app-root.styled';
@@ -29,12 +31,30 @@ export type AppRootProps = {
   settingsExtensions?: SettingsExtension[];
   loadMessages?: LoadMessages;
   imageUrl?: ImageUrl;
+  createPluginHost?: CreatePluginHost;
 };
 
-type SignedInAppProps = Pick<AppRootProps, 'fetchGraphQL' | 'createRouter' | 'settingsExtensions' | 'imageUrl'> & {
+type SignedInAppProps = Pick<
+  AppRootProps,
+  'fetchGraphQL' | 'createRouter' | 'settingsExtensions' | 'imageUrl' | 'createPluginHost'
+> & {
   user: AccountUser;
   signOut: () => void;
 };
+
+function OptionalPluginHost({
+  createPluginHost,
+  children,
+}: {
+  createPluginHost: CreatePluginHost | undefined;
+  children: ReactNode;
+}) {
+  return createPluginHost ? (
+    <PluginHostProvider createPluginHost={createPluginHost}>{children}</PluginHostProvider>
+  ) : (
+    children
+  );
+}
 
 function SignedInApp({
   user,
@@ -43,6 +63,7 @@ function SignedInApp({
   createRouter,
   settingsExtensions,
   imageUrl = defaultImageUrl,
+  createPluginHost,
 }: SignedInAppProps) {
   const [environment] = useState(() => createRelayEnvironment(fetchGraphQL));
   const [router] = useState(() => createRouter(createAppRoutes({ settingsExtensions })));
@@ -51,7 +72,9 @@ function SignedInApp({
     <RelayEnvironmentProvider environment={environment}>
       <SessionProvider session={{ user, signOut }}>
         <ImageUrlProvider imageUrl={imageUrl}>
-          <RouterProvider router={router} />
+          <OptionalPluginHost createPluginHost={createPluginHost}>
+            <RouterProvider router={router} />
+          </OptionalPluginHost>
         </ImageUrlProvider>
       </SessionProvider>
     </RelayEnvironmentProvider>

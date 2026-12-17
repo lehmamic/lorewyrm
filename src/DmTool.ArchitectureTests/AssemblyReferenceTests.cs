@@ -38,6 +38,14 @@ public sealed class AssemblyReferenceTests
     }
 
     [Fact]
+    public void OnlyTheInfrastructureReferencesTheScriptEngine()
+    {
+        AssertDoesNotReference(DomainAssembly, "Jint", "Acornima");
+        AssertDoesNotReference(ApplicationAssembly, "Jint", "Acornima");
+        AssertDoesNotReference(ServerAssembly, "Jint", "Acornima");
+    }
+
+    [Fact]
     public void ApplicationDoesNotReferenceAuthenticationPackages() =>
         AssertDoesNotReference(
             ApplicationAssembly, "Microsoft.IdentityModel", "System.IdentityModel");

@@ -40,5 +40,17 @@ export {
 } from './routing/app-path';
 export { ContextKind } from './routing/context-kind';
 export { type AppRoutesOptions, createAppRoutes } from './routing/create-app-routes';
+export {
+  type CreatePluginHost,
+  createWorkerPluginHost,
+  type DerivedStats,
+  type PluginBundle,
+  PluginError,
+  PluginErrorKind,
+  type PluginHost,
+  PluginHostProvider,
+  type RollResult,
+  usePluginHost,
+} from './rule-engine';
 export type { AppSession } from './session/app-session';
 export { type SignedInSession, useSession } from './session/session-context';

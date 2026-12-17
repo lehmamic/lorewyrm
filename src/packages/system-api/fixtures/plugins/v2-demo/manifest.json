@@ -1,0 +1,8 @@
+{
+  "id": "v2-demo",
+  "version": "0.1.0",
+  "api": "2.0",
+  "name": { "en": "Host API v2 demo", "de": "Host-API-v2-Demo" },
+  "languages": ["en", "de"],
+  "license": "MIT"
+}

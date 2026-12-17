@@ -8,6 +8,16 @@ export type StudioGraphQLRequest = {
   variables?: Record<string, unknown>;
 };
 
+export type StudioSaveFileRequest = {
+  name: string;
+  content: string | Uint8Array;
+};
+
+export type StudioNotification = {
+  title: string;
+  body?: string;
+};
+
 export type StudioApi = {
   version: () => Promise<string>;
   auth: {
@@ -16,4 +26,8 @@ export type StudioApi = {
     signOut: () => Promise<void>;
   };
   graphql: (request: StudioGraphQLRequest) => Promise<unknown>;
+  files: {
+    save: (request: StudioSaveFileRequest) => Promise<boolean>;
+  };
+  notify: (notification: StudioNotification) => Promise<void>;
 };

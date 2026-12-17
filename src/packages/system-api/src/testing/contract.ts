@@ -1,0 +1,55 @@
+import type { PluginBundle } from '../v1/contract';
+import type { GoldenCase } from '../v1/schema-types';
+import { createFakeHost } from './fake-host';
+import { goldenEqual, runGoldenCases } from './golden';
+
+export type ContractRun = (bundle: PluginBundle, testCase: GoldenCase) => unknown;
+
+export function verifyPluginContract(bundle: PluginBundle, cases: GoldenCase[], run?: ContractRun): string[] {
+  const failures: string[] = [];
+  const operations = new Set(cases.map((testCase) => testCase.operation));
+  for (const required of ['deriveStats', 'resolveRoll'] as const) {
+    if (!operations.has(required)) {
+      failures.push(`${bundle.manifest.id}: the golden cases cover no ${required}.`);
+    }
+  }
+
+  const execute =
+    run ??
+    (() => {
+      const host = createFakeHost();
+      host.load(bundle);
+      return (_: PluginBundle, testCase: GoldenCase) =>
+        host.call(bundle.manifest.id, testCase.operation, testCase.input, {
+          seed: testCase.seed,
+          locale: testCase.locale,
+        });
+    })();
+
+  for (const testCase of cases) {
+    let actual: unknown;
+    let again: unknown;
+    try {
+      actual = execute(bundle, testCase);
+      again = execute(bundle, testCase);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (testCase.error === undefined || !message.startsWith(testCase.error)) {
+        failures.push(`${bundle.manifest.id} / ${testCase.name}: ${message}`);
+      }
+      continue;
+    }
+    if (testCase.error !== undefined) {
+      failures.push(`${bundle.manifest.id} / ${testCase.name}: expected the error ${testCase.error}.`);
+    } else if (!goldenEqual(actual, testCase.expected)) {
+      failures.push(
+        `${bundle.manifest.id} / ${testCase.name}: expected ${JSON.stringify(testCase.expected)}, got ${JSON.stringify(actual)}.`,
+      );
+    } else if (!goldenEqual(actual, again)) {
+      failures.push(`${bundle.manifest.id} / ${testCase.name}: the same seed gave different results.`);
+    }
+  }
+  return failures;
+}
+
+export { runGoldenCases };

@@ -11,6 +11,8 @@ import { LocaleProvider } from '../i18n/locale-provider';
 import { defaultImageUrl, type ImageUrl, ImageUrlProvider } from '../images/image-url-context';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
+import type { Platform } from '../platform/platform';
+import { PlatformProvider } from '../platform/platform-context';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
 import { createAppRoutes } from '../routing/create-app-routes';
 import type { CreatePluginHost } from '../rule-engine/plugin-host';
@@ -32,6 +34,7 @@ export type AppRootProps = {
   loadMessages?: LoadMessages;
   imageUrl?: ImageUrl;
   createPluginHost?: CreatePluginHost;
+  platform: Platform;
 };
 
 type SignedInAppProps = Pick<
@@ -50,7 +53,9 @@ function OptionalPluginHost({
   children: ReactNode;
 }) {
   return createPluginHost ? (
-    <PluginHostProvider createPluginHost={createPluginHost}>{children}</PluginHostProvider>
+    <PluginHostProvider createPluginHost={createPluginHost} context={{}}>
+      {children}
+    </PluginHostProvider>
   ) : (
     children
   );
@@ -81,7 +86,7 @@ function SignedInApp({
   );
 }
 
-function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'loadMessages'>) {
+function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'loadMessages' | 'platform'>) {
   const { t } = useLingui();
   const [hasResolved, setHasResolved] = useState(false);
 
@@ -110,13 +115,15 @@ function LocalizedToaster() {
   return <Toaster regionLabel={t`Notifications`} closeLabel={t`Dismiss`} />;
 }
 
-export function AppRoot({ loadMessages, ...props }: AppRootProps) {
+export function AppRoot({ loadMessages, platform, ...props }: AppRootProps) {
   return (
-    <ThemeProvider storageKey={themeStorageKey}>
-      <LocaleProvider loadMessages={loadMessages}>
-        <SessionGate {...props} />
-        <LocalizedToaster />
-      </LocaleProvider>
-    </ThemeProvider>
+    <PlatformProvider platform={platform}>
+      <ThemeProvider storageKey={themeStorageKey}>
+        <LocaleProvider loadMessages={loadMessages}>
+          <SessionGate {...props} />
+          <LocalizedToaster />
+        </LocaleProvider>
+      </ThemeProvider>
+    </PlatformProvider>
   );
 }

@@ -7,12 +7,13 @@
     "dev": "relay-compiler --project shared --project web && vite",
     "build": "relay-compiler --project shared --project web && vite build",
     "preview": "vite preview",
-    "typecheck": "relay-compiler --project shared --project web && node ../../node_modules/typescript-7/bin/tsc -p ."
+    "typecheck": "relay-compiler --project shared --project web && node ../../node_modules/typescript-7/bin/tsc -p .",
+    "test": "relay-compiler --project shared --project web && vitest run"
   },
   "dependencies": {
     "@dm-tool/design-system": "*",
+    "@dm-tool/plugin-host-worker": "*",
     "@dm-tool/shared": "*",
-    "@dm-tool/system-api": "*",
     "@lingui/core": "^6.12.0",
     "@lingui/react": "^6.12.0",
     "next-yak": "^9.11.0",
@@ -25,6 +26,8 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "vite": "^8.4.0"
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

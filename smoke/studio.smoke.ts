@@ -7,6 +7,7 @@ import { _electron as electron, type ElectronApplication, expect, type Page, tes
 
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { studioMainPath, studioRoot } from './paths';
+import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { smokeGraphQLData } from './smoke-graphql';
 import { signedInRoutes, smokeUser } from './smoke-routes';
 
@@ -101,6 +102,14 @@ test('studio renders the app shell on every route when signed in', async () => {
     await window.reload();
     await expectAppShell(window);
   }
+
+  await expectNoErrors();
+});
+
+test('studio runs every rule plugin in the built plugin worker under its CSP', async () => {
+  const asset = pluginWorkerAsset(join(studioRoot, 'out/renderer/assets'));
+
+  await expectPluginsRunInWorker(window, `./assets/${asset}`);
 
   await expectNoErrors();
 });

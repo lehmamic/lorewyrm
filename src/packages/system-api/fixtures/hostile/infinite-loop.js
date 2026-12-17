@@ -5,6 +5,6 @@ definePlugin({
     }
   },
   resolveRoll() {
-    return { kind: 'none', total: 0, natural: 0, success: false, critical: false };
+    return { type: 'check', total: 0, dice: [], outcome: null };
   },
 });

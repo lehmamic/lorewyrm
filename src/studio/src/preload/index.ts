@@ -10,6 +10,10 @@ const studio: StudioApi = {
     signOut: () => ipcRenderer.invoke('studio:auth:sign-out'),
   },
   graphql: (request) => ipcRenderer.invoke('studio:graphql', request),
+  files: {
+    save: (request) => ipcRenderer.invoke('studio:files:save', request),
+  },
+  notify: (notification) => ipcRenderer.invoke('studio:notify', notification),
 };
 
 contextBridge.exposeInMainWorld('studio', studio);

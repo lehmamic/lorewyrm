@@ -1,0 +1,121 @@
+{
+  "entries": [
+    {
+      "id": "shadowrun-6:metatype:human",
+      "type": "metatype",
+      "name": {
+        "en": "Human",
+        "de": "Mensch"
+      },
+      "choices": [
+        {
+          "id": "adjustment-points",
+          "type": "budget",
+          "label": {
+            "en": "Adjustment points",
+            "de": "Anpassungspunkte"
+          },
+          "budget": 9,
+          "mustSpendAll": true,
+          "items": [
+            {
+              "target": "edge",
+              "min": 1,
+              "costs": [0, 1, 2, 3, 4, 5, 6]
+            },
+            {
+              "target": "magic",
+              "min": 0,
+              "costs": [0, 1, 2, 3, 4, 5, 6]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shadowrun-6:cyberware:cyberarm",
+      "type": "cyberware",
+      "name": {
+        "en": "Cyberarm",
+        "de": "Cyberarm"
+      },
+      "data": {
+        "essencePerRating": 100
+      },
+      "capacity": {
+        "slots": [
+          {
+            "id": "arm",
+            "size": 15,
+            "accepts": {
+              "tags": ["cyberlimb-enhancement"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shadowrun-6:cyberware:enhanced-strength",
+      "type": "cyberware",
+      "name": {
+        "en": "Enhanced Strength",
+        "de": "Verbesserte Stärke"
+      },
+      "tags": ["cyberlimb-enhancement"],
+      "params": {
+        "rating": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      "capacity": {
+        "size": 1
+      }
+    },
+    {
+      "id": "shadowrun-6:cyberware:wired-reflexes",
+      "type": "cyberware",
+      "name": {
+        "en": "Wired Reflexes",
+        "de": "Reflexbooster"
+      },
+      "params": {
+        "rating": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      "data": {
+        "essencePerRating": 150
+      }
+    },
+    {
+      "id": "shadowrun-6:cyberware:datajack",
+      "type": "cyberware",
+      "name": {
+        "en": "Datajack",
+        "de": "Datenbuchse"
+      },
+      "data": {
+        "essencePerRating": 10
+      }
+    },
+    {
+      "id": "shadowrun-6:skill:firearms",
+      "type": "skill",
+      "name": {
+        "en": "Firearms",
+        "de": "Feuerwaffen"
+      },
+      "rolls": [
+        {
+          "id": "shoot",
+          "type": "pool",
+          "pool": ["agility", "firearms"],
+          "sides": 6,
+          "hitOn": 5
+        }
+      ]
+    }
+  ]
+}

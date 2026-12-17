@@ -1,3 +1,5 @@
+import type { PlatformStorage } from '../platform/platform';
+
 export const Locale = {
   English: 'en' as Locale,
   German: 'de' as Locale,
@@ -12,21 +14,13 @@ function isLocale(value: string | null): value is Locale {
   return value === Locale.English || value === Locale.German;
 }
 
-export function readStoredLocale(): Locale | null {
-  try {
-    const stored = window.localStorage.getItem(localeStorageKey);
-    return isLocale(stored) ? stored : null;
-  } catch {
-    return null;
-  }
+export function readStoredLocale(storage: PlatformStorage): Locale | null {
+  const stored = storage.get(localeStorageKey);
+  return isLocale(stored) ? stored : null;
 }
 
-export function storeLocale(locale: Locale) {
-  try {
-    window.localStorage.setItem(localeStorageKey, locale);
-  } catch {
-    return;
-  }
+export function storeLocale(storage: PlatformStorage, locale: Locale) {
+  storage.set(localeStorageKey, locale);
 }
 
 export function detectLocale(languages: readonly string[] = navigator.languages ?? [navigator.language]): Locale {
@@ -34,6 +28,6 @@ export function detectLocale(languages: readonly string[] = navigator.languages 
   return preferred?.toLowerCase().startsWith(Locale.German) ? Locale.German : Locale.English;
 }
 
-export function initialLocale(): Locale {
-  return readStoredLocale() ?? detectLocale();
+export function initialLocale(storage: PlatformStorage): Locale {
+  return readStoredLocale(storage) ?? detectLocale();
 }

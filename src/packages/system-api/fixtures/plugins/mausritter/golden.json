@@ -1,0 +1,167 @@
+[
+  {
+    "name": "mouse with a full pack is encumbered",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "mausritter",
+      "values": {
+        "str": 9,
+        "dex": 11,
+        "wil": 8,
+        "hp": 3,
+        "pips": 4
+      },
+      "choices": {
+        "mausritter:body:mouse#attributes": {
+          "rolls": [9, 11, 8]
+        },
+        "mausritter:body:mouse#background": {
+          "rolls": [1, 2],
+          "options": ["kitchen-forager"]
+        }
+      },
+      "entries": [
+        {
+          "id": "mausritter:body:mouse"
+        },
+        {
+          "id": "mausritter:item:heavy-weapon",
+          "slot": "paws"
+        },
+        {
+          "id": "mausritter:item:shield",
+          "slot": "body"
+        },
+        {
+          "id": "mausritter:item:torch",
+          "slot": "pack",
+          "quantity": 7
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 9,
+        "dex": 11,
+        "wil": 8,
+        "freeSlots": 0
+      },
+      "resources": {
+        "hitProtection": {
+          "max": 3
+        }
+      },
+      "tags": ["encumbered"]
+    }
+  },
+  {
+    "name": "mouse with room left",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "mausritter",
+      "values": {
+        "str": 12,
+        "dex": 7,
+        "wil": 10,
+        "hp": 5
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "mausritter:body:mouse"
+        },
+        {
+          "id": "mausritter:item:torch",
+          "slot": "pack",
+          "quantity": 2
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "str": 12,
+        "dex": 7,
+        "wil": 10,
+        "freeSlots": 8
+      },
+      "resources": {
+        "hitProtection": {
+          "max": 5
+        }
+      },
+      "tags": []
+    }
+  },
+  {
+    "name": "dex save succeeds under the attribute",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "dex-save",
+        "type": "roll-under",
+        "stat": "dex"
+      },
+      "character": {
+        "systemId": "mausritter",
+        "values": {
+          "dex": 11
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "roll-under",
+      "total": 8,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "details": {
+        "target": 11
+      }
+    }
+  },
+  {
+    "name": "wil save fails over the attribute",
+    "operation": "resolveRoll",
+    "seed": 0,
+    "input": {
+      "roll": {
+        "id": "wil-save",
+        "type": "roll-under",
+        "stat": "wil"
+      },
+      "character": {
+        "systemId": "mausritter",
+        "values": {
+          "wil": 8
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "roll-under",
+      "total": 19,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 19,
+          "kept": true
+        }
+      ],
+      "outcome": "failure",
+      "details": {
+        "target": 8
+      }
+    }
+  }
+]

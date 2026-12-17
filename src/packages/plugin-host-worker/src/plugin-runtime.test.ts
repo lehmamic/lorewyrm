@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+
+import { PluginError, PluginErrorKind } from '@dm-tool/shared/rule-engine';
+import { hostileBundles, scriptBundle } from '@dm-tool/system-api/testing';
+
+import { callOf, createTestRuntime } from './test/test-runtime';
+
+function failureOf(action: () => unknown): PluginError {
+  try {
+    action();
+  } catch (error) {
+    if (error instanceof PluginError) {
+      return error;
+    }
+    throw error;
+  }
+  throw new Error('expected a PluginError');
+}
+
+const entryReader = scriptBundle(
+  'reader',
+  `definePlugin({
+    deriveStats(character, host) {
+      const values = {};
+      for (const id of character.entries.map((entry) => entry.id)) {
+        const entry = host.entries.get(id);
+        values[id.split(':')[2]] = entry ? entry.data.n : 0;
+      }
+      return { values };
+    },
+    resolveRoll() { return null; },
+  });`,
+);
+
+describe('createPluginRuntime', () => {
+  it('maps deep recursion to a recursion limit error', () => {
+    const runtime = createTestRuntime();
+    runtime.load(hostileBundles.deepRecursion);
+
+    const error = failureOf(() => runtime.call(callOf('hostile-deep-recursion', 'deriveStats', {})));
+
+    expect(error.kind).toBe(PluginErrorKind.RecursionLimit);
+    expect(error.message).toContain('hostile-deep-recursion');
+  });
+
+  it('maps a runaway allocation to a memory limit error', () => {
+    const runtime = createTestRuntime();
+    runtime.load(hostileBundles.memoryBomb);
+
+    expect(failureOf(() => runtime.call(callOf('hostile-memory-bomb', 'deriveStats', {}))).kind).toBe(
+      PluginErrorKind.MemoryLimit,
+    );
+  });
+
+  it('reports an unknown plugin and an unsupported API', () => {
+    const runtime = createTestRuntime();
+
+    expect(failureOf(() => runtime.call(callOf('missing', 'deriveStats', {}))).kind).toBe(
+      PluginErrorKind.UnknownPlugin,
+    );
+    expect(failureOf(() => runtime.load(scriptBundle('future', 'definePlugin({});', '3.0'))).kind).toBe(
+      PluginErrorKind.UnsupportedApi,
+    );
+  });
+
+  it('reports a float in a result as a script error with its path', () => {
+    const runtime = createTestRuntime();
+    runtime.load(
+      scriptBundle(
+        'floaty',
+        'definePlugin({ deriveStats() { return { values: { a: 0.1 + 0.2 } }; }, resolveRoll() {} });',
+      ),
+    );
+
+    const error = failureOf(() => runtime.call(callOf('floaty', 'deriveStats', {})));
+
+    expect(error.kind).toBe(PluginErrorKind.ScriptError);
+    expect(error.detail).toMatch(/^NON_INTEGER_RESULT: deriveStats\.values\.a/);
+  });
+
+  it('gives every plugin only its own pack entries', () => {
+    const runtime = createTestRuntime();
+    const withEntry = (id: string, n: number) => ({
+      ...scriptBundle(id, entryReader.script),
+      pack: { entries: [{ id: 'x:item:shared', type: 'item', name: { en: 'Shared' }, data: { n } }] },
+    });
+    runtime.load(withEntry('first', 1));
+    runtime.load(withEntry('second', 2));
+    const input = { entries: [{ id: 'x:item:shared' }] };
+
+    expect(runtime.call(callOf('first', 'deriveStats', input))).toEqual({ values: { shared: 1 } });
+    expect(runtime.call(callOf('second', 'deriveStats', input))).toEqual({ values: { shared: 2 } });
+  });
+
+  it('lists all unknown entries of a call in strict mode and uses the entries sent with the call', () => {
+    const runtime = createTestRuntime();
+    runtime.load(entryReader);
+    const input = { entries: [{ id: 'x:item:a' }, { id: 'x:item:b' }, { id: 'x:item:c' }] };
+
+    const error = failureOf(() => runtime.call({ ...callOf('reader', 'deriveStats', input), strictEntries: true }));
+    const result = runtime.call({
+      ...callOf('reader', 'deriveStats', input),
+      strictEntries: true,
+      entries: {
+        'x:item:a': { id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n: 5 } },
+        'x:item:b': null,
+        'x:item:c': null,
+      },
+    });
+
+    expect(error.kind).toBe(PluginErrorKind.MissingEntry);
+    expect(error.missingEntries).toEqual(['x:item:a', 'x:item:b', 'x:item:c']);
+    expect(result).toEqual({ values: { a: 5, b: 0, c: 0 } });
+    expect(runtime.call(callOf('reader', 'deriveStats', input))).toEqual({ values: { a: 0, b: 0, c: 0 } });
+  });
+
+  it('reports a script error of the plugin', () => {
+    const runtime = createTestRuntime();
+    runtime.load(
+      scriptBundle(
+        'broken',
+        "definePlugin({ deriveStats() { throw new Error('Unknown entry nope'); }, resolveRoll() {} });",
+      ),
+    );
+
+    const error = failureOf(() => runtime.call(callOf('broken', 'deriveStats', {})));
+
+    expect(error.kind).toBe(PluginErrorKind.ScriptError);
+    expect(error.detail).toBe('Unknown entry nope');
+  });
+});

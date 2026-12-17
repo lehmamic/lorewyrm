@@ -1,0 +1,8 @@
+{
+  "id": "daggerheart",
+  "version": "0.1.0",
+  "api": "1.0",
+  "name": { "en": "Daggerheart (fixture)", "de": "Daggerheart (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "proprietary"
+}

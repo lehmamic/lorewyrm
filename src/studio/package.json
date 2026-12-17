@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@dm-tool/design-system": "*",
+    "@dm-tool/plugin-host-worker": "*",
     "@dm-tool/shared": "*",
     "@js-joda/core": "^6.3.2",
     "@lingui/core": "^6.12.0",

@@ -1,0 +1,69 @@
+[
+  {
+    "name": "v2 derive level 3",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "v2-demo",
+      "level": 3,
+      "values": {},
+      "choices": {},
+      "entries": []
+    },
+    "expected": {
+      "values": {
+        "hitPoints": 18
+      }
+    }
+  },
+  {
+    "name": "v2 pool of four d6",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "pool",
+        "type": "pool",
+        "pool": ["body"]
+      },
+      "character": {
+        "systemId": "v2-demo",
+        "values": {
+          "body": 4
+        },
+        "choices": {},
+        "entries": []
+      },
+      "target": {
+        "difficulty": 14
+      }
+    },
+    "expected": {
+      "type": "pool",
+      "total": 18,
+      "dice": [
+        {
+          "sides": 6,
+          "value": 2,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 4,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 6,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 6,
+          "kept": true
+        }
+      ],
+      "outcome": "success"
+    }
+  }
+]

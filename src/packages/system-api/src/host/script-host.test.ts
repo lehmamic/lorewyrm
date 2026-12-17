@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+
+import { createFakeHost, createTestHostApi, scriptBundle, testShims } from '../testing';
+
+const passThrough = `definePlugin({
+  deriveStats(character) { return { values: character.values }; },
+  resolveRoll(request, host) { const roll = host.dice.roll(request.roll.dice); return { type: 'check', total: roll.total, dice: roll.dice, outcome: null }; },
+});`;
+
+function failureOf(action: () => unknown): string {
+  try {
+    action();
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  throw new Error('expected an error');
+}
+
+describe('host scripts', () => {
+  it('reject a result with a float and name its path', () => {
+    const host = createFakeHost();
+    host.load(scriptBundle('floaty', passThrough));
+
+    const message = failureOf(() => host.call('floaty', 'deriveStats', { values: { speed: 7.5 } }));
+
+    expect(message).toMatch(/^NON_INTEGER_RESULT: deriveStats\.values\.speed is 7\.5/);
+  });
+
+  it('reject a plugin without a required hook', () => {
+    const host = createFakeHost();
+
+    expect(
+      failureOf(() =>
+        host.load(scriptBundle('partial', 'definePlugin({ deriveStats() { return { values: {} }; } });')),
+      ),
+    ).toMatch(/^INVALID_PLUGIN: plugin partial has no hook resolveRoll/);
+  });
+
+  it('run a plugin for an older minor and refuse a newer minor or major', () => {
+    const host = createFakeHost();
+
+    expect(() => host.load(scriptBundle('current', passThrough, '1.0'))).not.toThrow();
+    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.1')))).toMatch(/^UNSUPPORTED_API/);
+    expect(failureOf(() => host.load(scriptBundle('future', passThrough, '9.0')))).toMatch(/^UNSUPPORTED_API/);
+    expect(failureOf(() => host.load(scriptBundle('beta', passThrough, 'beta')))).toMatch(/^UNSUPPORTED_API/);
+  });
+
+  it('run a v1 and a v2 plugin side by side with the same result model', () => {
+    const host = createFakeHost({ extraShims: [testShims.v2] });
+    host.load(scriptBundle('one', passThrough, '1.0'));
+    host.load(
+      scriptBundle(
+        'two',
+        `definePlugin({ derive() { return { hp: 4 }; }, roll(request, host) { const r = host.dice.roll({ count: 1, sides: 6 }); return { type: 'check', total: r.total, dice: r.dice, outcome: null }; } });`,
+        '2.0',
+      ),
+    );
+
+    const v1 = host.call('one', 'resolveRoll', { roll: { dice: '1d6' } }, { seed: 3 }) as object;
+    const v2 = host.call('two', 'resolveRoll', {}, { seed: 3 }) as object;
+
+    expect(v1).toEqual(v2);
+    expect(host.call('two', 'deriveStats', {})).toEqual({ values: { hp: 4 } });
+  });
+
+  it('report an operation without result, an unknown plugin and a missing optional hook', () => {
+    const host = createFakeHost();
+    host.load(scriptBundle('silent', 'definePlugin({ deriveStats() {}, resolveRoll() {} });'));
+    host.load(scriptBundle('plain', passThrough));
+
+    expect(failureOf(() => host.call('silent', 'deriveStats', {}))).toMatch(/^INVALID_RESULT: deriveStats/);
+    expect(failureOf(() => host.call('silent', 'migrate', { character: undefined }))).toBe(
+      'Plugin silent returned no result from migrate.',
+    );
+    expect(failureOf(() => host.call('missing', 'deriveStats', {}))).toMatch(/^UNKNOWN_PLUGIN/);
+    expect(failureOf(() => host.call('plain', 'advanceCost', {}))).toMatch(/^UNSUPPORTED_OPERATION/);
+    expect(host.call('plain', 'validateChoices', {})).toEqual([]);
+    expect(host.call('plain', 'migrate', { character: { values: { a: 1 } }, fromVersion: '0.1.0' })).toEqual({
+      values: { a: 1 },
+    });
+  });
+
+  it('hide Math.random and Date from plugins', () => {
+    const host = createFakeHost();
+    host.load(
+      scriptBundle(
+        'probe',
+        `definePlugin({
+          deriveStats() {
+            let random = 0;
+            try { Math.random(); } catch (error) { random = 1; }
+            return { values: { dateHidden: typeof Date === 'undefined' ? 1 : 0, randomBlocked: random } };
+          },
+          resolveRoll() { return null; },
+        });`,
+      ),
+    );
+
+    expect(host.call('probe', 'deriveStats', {})).toEqual({ values: { dateHidden: 1, randomBlocked: 1 } });
+  });
+
+  it('roll the same dice for the same seed and mark the kept dice', () => {
+    const roll = (seed: number) => createTestHostApi({ seed }).dice.roll('2d20kh1');
+
+    expect(roll(1)).toEqual(roll(1));
+    expect(roll(1).dice.filter((die) => die.kept)).toHaveLength(1);
+    expect(roll(1).kept[0]).toBe(Math.max(...roll(1).rolls));
+  });
+
+  it('localize text with fallback to English', () => {
+    const host = createTestHostApi({ locale: 'de-CH' });
+
+    expect(host.localize({ en: 'Shield', de: 'Schild' })).toBe('Schild');
+    expect(host.localize({ en: 'Shield' })).toBe('Shield');
+    expect(host.localize({ en: 'Shield', de: 'Schild' }, 'en')).toBe('Shield');
+    expect(host.locale).toBe('de-CH');
+  });
+
+  it('give a plugin its own entries and null for an unknown id', () => {
+    const host = createFakeHost();
+    const reader = `definePlugin({ deriveStats(_, host) { const entry = host.entries.get('x:item:a'); return { values: { found: entry ? entry.data.n : 0, missing: host.entries.get('x:item:b') === null ? 1 : 0 } }; }, resolveRoll() { return null; } });`;
+    const first = scriptBundle('first', reader);
+    const second = scriptBundle('second', reader);
+    host.load({ ...first, pack: { entries: [{ id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n: 1 } }] } });
+    host.load({ ...second, pack: { entries: [{ id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n: 2 } }] } });
+
+    expect(host.call('first', 'deriveStats', {})).toEqual({ values: { found: 1, missing: 1 } });
+    expect(host.call('second', 'deriveStats', {})).toEqual({ values: { found: 2, missing: 1 } });
+  });
+});

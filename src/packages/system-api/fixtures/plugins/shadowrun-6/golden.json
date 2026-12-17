@@ -1,0 +1,336 @@
+[
+  {
+    "name": "street samurai essence from rated and nested cyberware",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "shadowrun-6",
+      "values": {
+        "body": 5,
+        "agility": 6,
+        "reaction": 5,
+        "strength": 4,
+        "willpower": 3,
+        "logic": 2,
+        "intuition": 4,
+        "charisma": 2,
+        "edge": 3,
+        "magic": 0
+      },
+      "choices": {
+        "shadowrun-6:metatype:human#adjustment-points": {
+          "spend": {
+            "edge": 6
+          }
+        }
+      },
+      "entries": [
+        {
+          "id": "shadowrun-6:metatype:human"
+        },
+        {
+          "id": "shadowrun-6:cyberware:wired-reflexes",
+          "rating": 2
+        },
+        {
+          "id": "shadowrun-6:cyberware:datajack"
+        },
+        {
+          "id": "shadowrun-6:cyberware:cyberarm",
+          "children": [
+            {
+              "id": "shadowrun-6:cyberware:enhanced-strength",
+              "rating": 3,
+              "slot": "arm"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "essence": 190,
+        "initiative": 9,
+        "magic": 0,
+        "capacityOverflow": 0
+      },
+      "resources": {
+        "physicalMonitor": {
+          "max": 11
+        },
+        "stunMonitor": {
+          "max": 10
+        },
+        "edge": {
+          "max": 3
+        }
+      },
+      "tags": []
+    }
+  },
+  {
+    "name": "cyberarm over capacity",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "shadowrun-6",
+      "values": {
+        "body": 4,
+        "reaction": 3,
+        "intuition": 3,
+        "willpower": 4
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "shadowrun-6:cyberware:cyberarm",
+          "children": [
+            {
+              "id": "shadowrun-6:cyberware:enhanced-strength",
+              "rating": 3,
+              "slot": "arm"
+            },
+            {
+              "id": "shadowrun-6:cyberware:enhanced-strength",
+              "rating": 3,
+              "slot": "arm"
+            },
+            {
+              "id": "shadowrun-6:cyberware:enhanced-strength",
+              "rating": 3,
+              "slot": "arm"
+            },
+            {
+              "id": "shadowrun-6:cyberware:enhanced-strength",
+              "rating": 3,
+              "slot": "arm"
+            },
+            {
+              "id": "shadowrun-6:cyberware:enhanced-strength",
+              "rating": 3,
+              "slot": "arm"
+            },
+            {
+              "id": "shadowrun-6:cyberware:enhanced-strength",
+              "rating": 1,
+              "slot": "arm"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "essence": 500,
+        "initiative": 6,
+        "magic": 0,
+        "capacityOverflow": 1
+      },
+      "resources": {
+        "physicalMonitor": {
+          "max": 10
+        },
+        "stunMonitor": {
+          "max": 10
+        },
+        "edge": {
+          "max": 1
+        }
+      },
+      "tags": ["over-capacity"]
+    }
+  },
+  {
+    "name": "firearms pool counts hits",
+    "operation": "resolveRoll",
+    "seed": 7,
+    "input": {
+      "roll": {
+        "id": "shoot",
+        "type": "pool",
+        "pool": ["agility", "firearms"],
+        "sides": 6,
+        "hitOn": 5,
+        "threshold": 2
+      },
+      "character": {
+        "systemId": "shadowrun-6",
+        "values": {
+          "agility": 6,
+          "firearms": 4
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "pool",
+      "total": null,
+      "successes": 2,
+      "dice": [
+        {
+          "sides": 6,
+          "value": 5,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 3,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 3,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 3,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 4,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 3,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 2,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 6,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 4,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 3,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "tags": []
+    }
+  },
+  {
+    "name": "a pool with mostly ones glitches",
+    "operation": "resolveRoll",
+    "seed": 9,
+    "input": {
+      "roll": {
+        "id": "shoot",
+        "type": "pool",
+        "pool": ["agility"],
+        "sides": 6,
+        "hitOn": 5
+      },
+      "character": {
+        "systemId": "shadowrun-6",
+        "values": {
+          "agility": 3
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "pool",
+      "total": null,
+      "successes": 1,
+      "dice": [
+        {
+          "sides": 6,
+          "value": 5,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 1,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 1,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "tags": ["glitch"]
+    }
+  },
+  {
+    "name": "mostly ones without a hit is a critical glitch",
+    "operation": "resolveRoll",
+    "seed": 47,
+    "input": {
+      "roll": {
+        "id": "shoot",
+        "type": "pool",
+        "pool": ["agility"],
+        "sides": 6,
+        "hitOn": 5
+      },
+      "character": {
+        "systemId": "shadowrun-6",
+        "values": {
+          "agility": 3
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "pool",
+      "total": null,
+      "successes": 0,
+      "dice": [
+        {
+          "sides": 6,
+          "value": 3,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 1,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 1,
+          "kept": true
+        }
+      ],
+      "outcome": "critical-failure",
+      "tags": ["critical-glitch"]
+    }
+  },
+  {
+    "name": "karma cost to raise a skill to 4",
+    "operation": "advanceCost",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "shadowrun-6",
+        "values": {
+          "firearms": 3
+        },
+        "choices": {},
+        "entries": []
+      },
+      "target": "firearms",
+      "to": 4
+    },
+    "expected": 20
+  }
+]

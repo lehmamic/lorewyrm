@@ -10,10 +10,13 @@ import type { AccountUser } from '../account/account-user';
 import { Locale } from '../i18n/locale';
 import { LocaleProvider } from '../i18n/locale-provider';
 import { defaultImageUrl, ImageUrlProvider } from '../images/image-url-context';
+import type { Platform } from '../platform/platform';
+import { PlatformProvider } from '../platform/platform-context';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
 import { type AppRoutesOptions, createAppRoutes } from '../routing/create-app-routes';
 import { SessionProvider } from '../session/session-context';
 import { createFixtureApi } from './api-fixtures';
+import { createTestPlatform } from './test-platform';
 
 export const testUser: AccountUser = { displayName: 'Mira Stone', email: 'mira@example.com' };
 
@@ -51,13 +54,23 @@ export function renderApp({
   return { ...result, router, fetchGraphQL, signOut };
 }
 
-export function Providers({ locale = Locale.English, children }: { locale?: Locale; children: ReactNode }) {
+export function Providers({
+  locale = Locale.English,
+  platform = createTestPlatform(),
+  children,
+}: {
+  locale?: Locale;
+  platform?: Platform;
+  children: ReactNode;
+}) {
   return (
-    <ThemeProvider storageKey="dm-tool-theme">
-      <LocaleProvider initial={locale}>
-        {children}
-        <Toaster regionLabel="Notifications" closeLabel="Dismiss" />
-      </LocaleProvider>
-    </ThemeProvider>
+    <PlatformProvider platform={platform}>
+      <ThemeProvider storageKey="dm-tool-theme">
+        <LocaleProvider initial={locale}>
+          {children}
+          <Toaster regionLabel="Notifications" closeLabel="Dismiss" />
+        </LocaleProvider>
+      </ThemeProvider>
+    </PlatformProvider>
   );
 }

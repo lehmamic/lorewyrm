@@ -27,11 +27,6 @@ export default defineConfig({
       use: { browserName: 'chromium', headless: true, baseURL: `http://localhost:${webPort}` },
     },
     {
-      name: 'plugin-host',
-      testMatch: 'plugin-host.smoke.ts',
-      use: { browserName: 'chromium', headless: true, baseURL: `http://localhost:${webPort}` },
-    },
-    {
       name: 'studio',
       testMatch: 'studio.smoke.ts',
     },

@@ -3,20 +3,12 @@ import { Plus, Settings, Swords } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
-import {
-  Badge,
-  Button,
-  ButtonVariant,
-  Cover,
-  CoverSize,
-  EmptyState,
-  Heading,
-  MarkdownView,
-} from '@dm-tool/design-system';
+import { Badge, Button, ButtonVariant, Cover, CoverSize, EmptyState, Heading } from '@dm-tool/design-system';
 
 import { toCoverColor } from '../../appearance/appearance-color';
 import { CampaignCard } from '../../campaigns/campaign-card';
 import { useCoverUrl } from '../../images/image-url-context';
+import { MarkdownText } from '../../markdown/markdown-text';
 import { AppPath, newCampaignPath, worldSettingsPath } from '../../routing/app-path';
 import { WorldDraftKind } from '../../worlds/world-draft';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -87,12 +79,12 @@ function WorldOverview({ worldId }: { worldId: string }) {
         )}
       </OverviewActions>
 
-      {world.description && <MarkdownView>{world.description}</MarkdownView>}
+      {world.description && <MarkdownText>{world.description}</MarkdownText>}
 
       {world.settingNotes && (
         <PageSection aria-labelledby="world-setting-notes">
           <Heading level={2} id="world-setting-notes">{t`Setting notes`}</Heading>
-          <MarkdownView>{world.settingNotes}</MarkdownView>
+          <MarkdownText>{world.settingNotes}</MarkdownText>
         </PageSection>
       )}
 

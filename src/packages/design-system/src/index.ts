@@ -48,7 +48,13 @@ export {
 } from './components/data-display/description-list';
 export { DescriptionListLayout } from './components/data-display/description-list-layout';
 export { EmptyState, type EmptyStateProps } from './components/data-display/empty-state';
-export { MarkdownView, type MarkdownViewProps } from './components/data-display/markdown-view';
+export {
+  isExternalHref,
+  MarkdownLink,
+  type MarkdownLinkProps,
+  MarkdownView,
+  type MarkdownViewProps,
+} from './components/data-display/markdown-view';
 export { Progress, type ProgressProps } from './components/data-display/progress';
 export { ProgressSize } from './components/data-display/progress-size';
 export { Stat, type StatProps } from './components/data-display/stat';

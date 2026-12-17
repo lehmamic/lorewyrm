@@ -16,8 +16,14 @@ type ElementProps<Tag extends 'a' | 'li'> = ComponentProps<Tag> & { node?: unkno
 
 const externalLink = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
-function MarkdownLink({ node: _node, href, children, ...props }: ElementProps<'a'>) {
-  const isExternal = Boolean(href && externalLink.test(href));
+export function isExternalHref(href: string | undefined): boolean {
+  return Boolean(href && externalLink.test(href));
+}
+
+export type MarkdownLinkProps = ElementProps<'a'>;
+
+export function MarkdownLink({ node: _node, href, children, ...props }: MarkdownLinkProps) {
+  const isExternal = isExternalHref(href);
 
   return (
     <a href={href} {...(isExternal ? { target: '_blank', rel: 'noreferrer noopener' } : {})} {...props}>

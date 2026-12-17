@@ -1,0 +1,8 @@
+{
+  "dnd-2024:class:fighter": { "name": "Fighter", "hitDie": 10, "savingThrows": ["str", "con"] },
+  "dnd-2024:class:wizard": { "name": "Wizard", "hitDie": 6, "savingThrows": ["int", "wis"] },
+  "dnd-2024:armor:leather": { "name": "Leather Armor", "category": "light", "baseArmorClass": 11 },
+  "dnd-2024:armor:scale-mail": { "name": "Scale Mail", "category": "medium", "baseArmorClass": 14 },
+  "dnd-2024:armor:chain-mail": { "name": "Chain Mail", "category": "heavy", "baseArmorClass": 16 },
+  "dnd-2024:armor:shield": { "name": "Shield", "category": "shield", "armorClassBonus": 2 }
+}

@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 
-import { AppRoot } from '@dm-tool/shared';
+import { AppRoot, createWorkerPluginHost } from '@dm-tool/shared';
 
 import { useBffSession } from './auth/use-bff-session';
 import { fetchGraphQL } from './relay/fetch-graphql';
@@ -14,6 +14,7 @@ export function App() {
       session={session}
       fetchGraphQL={fetchGraphQL}
       createRouter={(routes) => createBrowserRouter(routes)}
+      createPluginHost={createWorkerPluginHost}
     />
   );
 }

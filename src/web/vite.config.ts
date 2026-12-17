@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import { defineConfig } from 'vite';
 
 import { appPlugins } from '../../tooling/vite-plugins';
@@ -8,6 +10,14 @@ const proxiedPaths = ['/graphql', '/mcp', '/bff', '/images', '/signin-oidc', '/s
 
 export default defineConfig({
   plugins: appPlugins(),
+  build: {
+    rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        pluginHostSpike: resolve(import.meta.dirname, 'spike/plugin-host.html'),
+      },
+    },
+  },
   server: {
     port: Number(process.env.PORT ?? 5173),
     // Keep the browser's host so the server builds the OIDC redirect URIs on the Vite origin

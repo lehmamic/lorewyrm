@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Infrastructure.DataProtection;
 using DmTool.Infrastructure.Images;
 using DmTool.Infrastructure.Persistence;
@@ -7,6 +8,7 @@ using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Infrastructure.Persistence.Serialization;
 using DmTool.Infrastructure.Persistence.Users;
 using DmTool.Infrastructure.Persistence.Worlds;
+using DmTool.Infrastructure.RuleEngine;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -32,6 +34,9 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, CampaignIndexes>();
         builder.Services.AddScoped<IImageStore, GridFsImageStore>();
         builder.Services.AddHostedService<MongoIndexInitializer>();
+
+        builder.Services.AddSingleton(new RuleEngineOptions());
+        builder.Services.AddSingleton<IRuleEngine, JintRuleEngine>();
 
         return builder;
     }

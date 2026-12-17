@@ -36,6 +36,7 @@ export default defineConfig(
           'src/packages/design-system/tsconfig.json',
           'src/packages/design-system/scripts/tsconfig.json',
           'src/packages/shared/tsconfig.json',
+          'src/packages/system-api/tsconfig.json',
           'smoke/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
@@ -69,6 +70,7 @@ export default defineConfig(
       'src/packages/*/src/**/*.{ts,tsx}',
       'src/packages/design-system/showcase/**/*.{ts,tsx}',
       'src/web/src/**/*.{ts,tsx}',
+      'src/web/spike/**/*.ts',
       'src/studio/src/renderer/**/*.{ts,tsx}',
     ],
     plugins: { 'react-hooks': reactHooks },
@@ -117,6 +119,60 @@ export default defineConfig(
   {
     files: ['**/*.js'],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    // Why: host scripts and plugins are classic scripts evaluated by Jint and the plugin worker, not ES modules.
+    files: ['src/packages/system-api/{host,plugins,fixtures}/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        __hostGetEntry: 'readonly',
+        __primitives: 'writable',
+        __shims: 'writable',
+        __plugins: 'writable',
+        definePlugin: 'readonly',
+        host: 'readonly',
+      },
+    },
+    rules: {
+      'no-var': 'off',
+      'no-redeclare': ['error', { builtinGlobals: false }],
+      '@typescript-eslint/no-unused-vars': ['error', { vars: 'local' }],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/web/src/**',
+      'src/web/spike/**',
+      'src/studio/src/renderer/**',
+      'src/packages/shared/src/rule-engine/**',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@dm-tool/shared',
+              importNames: ['createWorkerPluginHost'],
+              message: 'Only the composition roots pick the plugin host adapter. Use usePluginHost().',
+            },
+            {
+              name: '@dm-tool/shared/rule-engine',
+              importNames: ['createWorkerPluginHost'],
+              message: 'Only the composition roots pick the plugin host adapter. Use usePluginHost().',
+            },
+          ],
+          patterns: [
+            {
+              group: ['**/create-worker-plugin-host'],
+              message: 'Only the composition roots pick the plugin host adapter. Use usePluginHost().',
+            },
+          ],
+        },
+      ],
+    },
   },
   prettier,
 );

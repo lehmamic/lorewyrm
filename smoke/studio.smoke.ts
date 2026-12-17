@@ -6,9 +6,11 @@ import { join } from 'node:path';
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
 
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
+import { createWorldAndCampaign, expectFlowMutations, flowSeed } from './flow';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { smokeGraphQLData } from './smoke-graphql';
+import { createSmokeGraphQLStore, type SmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes, smokeUser } from './smoke-routes';
 
 const electronPath = createRequire(join(studioRoot, 'package.json'))('electron') as string;
@@ -89,17 +91,23 @@ test('studio shows the sign-in page when signed out', async () => {
   await expectNoErrors();
 });
 
-test('studio renders the app shell on every route when signed in', async () => {
+async function signIn() {
   await app.evaluate(({ ipcMain }, user) => {
     ipcMain.removeHandler('studio:auth:user');
     ipcMain.handle('studio:auth:user', () => ({ displayName: user.displayName, email: user.email }));
   }, smokeUser);
+}
 
-  const indexUrl = window.url().split('#')[0];
+async function openRoute(route: string) {
+  await window.goto(`${window.url().split('#')[0]}#${route}`);
+  await window.reload();
+}
+
+test('studio renders the app shell on every route when signed in', async () => {
+  await signIn();
 
   for (const route of signedInRoutes) {
-    await window.goto(`${indexUrl}#${route}`);
-    await window.reload();
+    await openRoute(route);
     await expectAppShell(window);
   }
 
@@ -111,5 +119,40 @@ test('studio runs every rule plugin in the built plugin worker under its CSP', a
 
   await expectPluginsRunInWorker(window, `./assets/${asset}`);
 
+  await expectNoErrors();
+});
+
+type StoreGlobal = { smokeGraphQLStore?: SmokeGraphQLStore };
+
+test('studio creates a world and a campaign with a rule system and shows both on the dashboard', async () => {
+  await signIn();
+  await app.evaluate(
+    ({ ipcMain }, { source, seed }) => {
+      let store: SmokeGraphQLStore;
+      try {
+        const create = new Function(`return (${source})`)() as typeof createSmokeGraphQLStore;
+        store = create(seed);
+      } catch (error) {
+        throw new Error(`The smoke GraphQL store must be self-contained to run in the main process: ${String(error)}`, {
+          cause: error,
+        });
+      }
+      (globalThis as StoreGlobal).smokeGraphQLStore = store;
+      ipcMain.removeHandler('studio:graphql');
+      ipcMain.handle('studio:graphql', (_event, request: Parameters<SmokeGraphQLStore['resolve']>[0]) =>
+        store.resolve(request),
+      );
+    },
+    { source: createSmokeGraphQLStore.toString(), seed: flowSeed },
+  );
+
+  await openRoute('/');
+  await createWorldAndCampaign(window);
+
+  const { mutations, unexpected } = await app.evaluate(() => {
+    const store = (globalThis as StoreGlobal).smokeGraphQLStore;
+    return { mutations: store?.mutations ?? [], unexpected: store?.unexpected ?? ['store not installed'] };
+  });
+  expectFlowMutations(mutations, unexpected);
   await expectNoErrors();
 });

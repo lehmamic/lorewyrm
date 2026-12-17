@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import type { ErrorCollector } from './collect-errors';
 import { smokeGraphQLData } from './smoke-graphql';
+import type { SmokeGraphQLRequest, SmokeGraphQLStore } from './smoke-graphql-store';
 import { smokeUser } from './smoke-routes';
 
 const apiPatterns = [
@@ -21,7 +22,12 @@ export const ApiSession = {
 };
 export type ApiSession = 'signed-out' | 'signed-in';
 
-export async function stubApi(page: Page, collector: ErrorCollector, session: ApiSession) {
+export async function stubApi(
+  page: Page,
+  collector: ErrorCollector,
+  session: ApiSession,
+  options: { store?: SmokeGraphQLStore } = {},
+) {
   for (const pattern of apiPatterns) {
     await page.route(pattern, (route) => {
       const request = route.request();
@@ -31,7 +37,12 @@ export async function stubApi(page: Page, collector: ErrorCollector, session: Ap
   }
 
   await page.route('**/graphql', (route) => {
-    const body = route.request().postDataJSON() as { query?: string } | null;
+    const body = route.request().postDataJSON() as SmokeGraphQLRequest | null;
+
+    if (session === ApiSession.SignedIn && options.store) {
+      const response = options.store.resolve(body ?? {});
+      return route.fulfill({ status: 200, json: response });
+    }
 
     if (session === ApiSession.SignedIn && /^\s*query\s/.test(body?.query ?? '')) {
       return route.fulfill({ status: 200, json: { data: smokeGraphQLData } });

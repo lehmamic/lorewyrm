@@ -13,11 +13,15 @@ function logLoadError(error: unknown) {
   }
 }
 
+const hidden = process.env.DM_STUDIO_HIDDEN === '1';
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
+    show: !hidden,
     webPreferences: {
+      backgroundThrottling: !hidden,
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
@@ -35,7 +39,9 @@ function createWindow() {
 registerImageScheme();
 
 void app.whenReady().then(() => {
-  if (process.env.ELECTRON_RENDERER_URL && process.platform === 'darwin') {
+  if (hidden) {
+    app.dock?.hide();
+  } else if (process.env.ELECTRON_RENDERER_URL && process.platform === 'darwin') {
     app.dock?.setIcon(join(import.meta.dirname, '../../build/icon.png'));
   }
 

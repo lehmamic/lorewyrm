@@ -50,7 +50,7 @@ describe('useRulePluginBundle', () => {
 
     expect(result.current.status).toBe(RulePluginStatus.Loading);
     await waitFor(() => expect(result.current.status).toBe(RulePluginStatus.Ready));
-    expect(result.current.pluginId).toBe('demo');
+    expect(result.current.pluginId).toBe('demo@1.0.0');
     expect(host.load).toHaveBeenCalledWith({
       manifest: { id: 'demo', version: '1.0.0', api: '1.0' },
       script: 'definePlugin({});',
@@ -82,10 +82,19 @@ describe('useRulePluginBundle', () => {
     });
     await waitFor(() => expect(result.current.status).toBe(RulePluginStatus.Ready));
 
-    rerender({ value: source('1.1.0') });
+    expect(result.current.pluginId).toBe('demo@1.0.0');
+
+    rerender({ value: source('2.0.0') });
 
     expect(result.current.status).toBe(RulePluginStatus.Loading);
     await waitFor(() => expect(result.current.status).toBe(RulePluginStatus.Ready));
+    expect(result.current.pluginId).toBe('demo@2.0.0');
+    expect(host.load).toHaveBeenCalledTimes(2);
+
+    rerender({ value: source('1.0.0') });
+
+    await waitFor(() => expect(result.current.status).toBe(RulePluginStatus.Ready));
+    expect(result.current.pluginId).toBe('demo@1.0.0');
     expect(host.load).toHaveBeenCalledTimes(2);
   });
 

@@ -8,7 +8,7 @@ import {
   type PluginHost,
   type RollResult,
 } from '@dm-tool/shared/rule-engine';
-import type { PluginBundle, PluginOperation } from '@dm-tool/system-api';
+import { type PluginBundle, pluginKey, type PluginOperation } from '@dm-tool/system-api';
 
 import type { CallRequest, LoadRequest, WorkerMessage, WorkerRequest, WorkerResponse } from './worker-protocol';
 
@@ -156,7 +156,7 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
     startTimer = setTimeout(() => failStart(`the worker did not start within ${startTimeoutMs} ms.`), startTimeoutMs);
     const reloads = [...bundles.values()].map<Job>((bundle) => ({
       payload: { type: 'load', bundle },
-      pluginId: bundle.manifest.id,
+      pluginId: pluginKey(bundle.manifest),
       operation: 'load',
       resolve: () => undefined,
       reject: () => undefined,
@@ -242,8 +242,9 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
 
   return {
     load: async (bundle) => {
-      await enqueue({ type: 'load', bundle }, bundle.manifest.id, 'load');
-      bundles.set(bundle.manifest.id, bundle);
+      const key = pluginKey(bundle.manifest);
+      await enqueue({ type: 'load', bundle }, key, 'load');
+      bundles.set(key, bundle);
     },
     deriveStats: async (pluginId, character, callOptions) =>
       (await call(pluginId, 'deriveStats', character, 0, callOptions?.locale)) as DerivedStats,

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type CharacterDraft, type Entry, PluginError, PluginErrorKind } from '@dm-tool/shared/rule-engine';
-import type { RollRequest } from '@dm-tool/system-api';
+import { type PluginBundle, pluginKey, type RollRequest } from '@dm-tool/system-api';
 import { findPluginDirectories, hostileBundles, scriptBundle } from '@dm-tool/system-api/testing';
 
 import { createWorkerPluginHost, type PluginWorker, type WorkerPluginHostOptions } from './create-worker-plugin-host';
@@ -11,6 +11,8 @@ import type { WorkerMessage, WorkerRequest, WorkerResponse } from './worker-prot
 
 const dnd = findPluginDirectories().find((plugin) => plugin.bundle.manifest.id === 'dnd-2024')!;
 const dndBundle = dnd.bundle;
+const keyOf = (bundle: PluginBundle) => pluginKey(bundle.manifest);
+const dndKey = keyOf(dndBundle);
 const derive = dnd.golden.find((testCase) => testCase.operation === 'deriveStats')!;
 const deriveInput = derive.input as CharacterDraft;
 const roll = dnd.golden.find((testCase) => testCase.operation === 'resolveRoll')!;
@@ -82,7 +84,7 @@ class FakeWorker implements PluginWorker {
 
   postMessage(request: WorkerRequest) {
     this.requests.push(request);
-    if (request.type === 'call' && request.pluginId === hostileBundles.infiniteLoop.manifest.id) {
+    if (request.type === 'call' && request.pluginId === keyOf(hostileBundles.infiniteLoop)) {
       return;
     }
     const delay = request.type === 'call' ? this.delays[request.pluginId] : undefined;
@@ -163,27 +165,29 @@ describe('createWorkerPluginHost', () => {
 
     await host.load(dndBundle);
 
-    await expect(host.deriveStats('dnd-2024', deriveInput)).resolves.toEqual(derive.expected);
-    await expect(host.resolveRoll('dnd-2024', roll.input as RollRequest, roll.seed)).resolves.toEqual(roll.expected);
-    await expect(host.validateChoices('dnd-2024', deriveInput)).resolves.toEqual([]);
+    await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
+    await expect(host.resolveRoll(dndKey, roll.input as RollRequest, roll.seed)).resolves.toEqual(roll.expected);
+    await expect(host.validateChoices(dndKey, deriveInput)).resolves.toEqual([]);
   });
 
   it('passes the locale to the plugin', async () => {
     const { host } = hostWithFakes();
     await host.load(localePlugin);
 
-    await expect(host.deriveStats('locale', noInput, { locale: 'de' })).resolves.toEqual({ values: { german: 1 } });
-    await expect(host.deriveStats('locale', noInput)).resolves.toEqual({ values: { german: 0 } });
+    await expect(host.deriveStats(keyOf(localePlugin), noInput, { locale: 'de' })).resolves.toEqual({
+      values: { german: 1 },
+    });
+    await expect(host.deriveStats(keyOf(localePlugin), noInput)).resolves.toEqual({ values: { german: 0 } });
   });
 
   it('turns a worker failure into a typed PluginError', async () => {
     const { host } = hostWithFakes();
     await host.load(dndBundle);
 
-    const failure = host.deriveStats('dnd-2024', { ...noInput, entries: [{ id: 'dnd-2024:class:nope' }] });
+    const failure = host.deriveStats(dndKey, { ...noInput, entries: [{ id: 'dnd-2024:class:nope' }] });
 
     await expect(failure).rejects.toBeInstanceOf(PluginError);
-    await expect(failure).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError, pluginId: 'dnd-2024' });
+    await expect(failure).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError, pluginId: dndKey });
   });
 
   it('stops a hanging worker after the timeout and reloads the plugins in a new one', async () => {
@@ -193,10 +197,10 @@ describe('createWorkerPluginHost', () => {
       await host.load(dndBundle);
       await host.load(hostileBundles.infiniteLoop);
 
-      const hanging = host.deriveStats('hostile-infinite-loop', noInput);
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
       const assertion = expect(hanging).rejects.toMatchObject({
         kind: PluginErrorKind.Timeout,
-        pluginId: 'hostile-infinite-loop',
+        pluginId: keyOf(hostileBundles.infiniteLoop),
         message: expect.stringContaining('50 ms') as string,
       });
       await vi.advanceTimersByTimeAsync(60);
@@ -204,7 +208,7 @@ describe('createWorkerPluginHost', () => {
 
       expect(workers[0]!.terminated).toBe(true);
 
-      await expect(host.deriveStats('dnd-2024', deriveInput)).resolves.toEqual(derive.expected);
+      await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
       expect(workers).toHaveLength(2);
       expect(workers[1]!.requests.filter((request) => request.type === 'load')).toHaveLength(2);
     } finally {
@@ -214,11 +218,11 @@ describe('createWorkerPluginHost', () => {
 
   it('starts the time limit of a request only when the worker gets it', () =>
     withFakeTimers(async () => {
-      const { host } = hostWithFakes({ delays: { slow: 40 } });
+      const { host } = hostWithFakes({ delays: { [keyOf(slowPlugin)]: 40 } });
       await host.load(slowPlugin);
 
-      const first = host.deriveStats('slow', noInput);
-      const second = host.deriveStats('slow', noInput);
+      const first = host.deriveStats(keyOf(slowPlugin), noInput);
+      const second = host.deriveStats(keyOf(slowPlugin), noInput);
       await vi.advanceTimersByTimeAsync(100);
 
       await expect(first).resolves.toEqual({ values: { slow: 1 } });
@@ -230,14 +234,14 @@ describe('createWorkerPluginHost', () => {
       const { host, workers } = hostWithFakes();
       await host.load(hostileBundles.infiniteLoop);
 
-      const hanging = host.deriveStats('hostile-infinite-loop', noInput);
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
       const hangingAssertion = expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.Timeout });
       const load = host.load(dndBundle);
       await vi.advanceTimersByTimeAsync(60);
 
       await hangingAssertion;
       await expect(load).resolves.toBeUndefined();
-      await expect(host.deriveStats('dnd-2024', deriveInput)).resolves.toEqual(derive.expected);
+      await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
       expect(workers).toHaveLength(2);
     }));
 
@@ -247,9 +251,9 @@ describe('createWorkerPluginHost', () => {
       await host.load(dndBundle);
       await host.load(hostileBundles.infiniteLoop);
 
-      const hanging = host.deriveStats('hostile-infinite-loop', noInput);
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
       const hangingAssertion = expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.Timeout });
-      const queued = host.deriveStats('dnd-2024', deriveInput);
+      const queued = host.deriveStats(dndKey, deriveInput);
       await vi.advanceTimersByTimeAsync(60);
 
       await hangingAssertion;
@@ -263,7 +267,7 @@ describe('createWorkerPluginHost', () => {
       await host.load(hostileBundles.infiniteLoop);
       await expect(host.load(futurePlugin)).rejects.toMatchObject({ kind: PluginErrorKind.UnsupportedApi });
 
-      const hanging = host.deriveStats('hostile-infinite-loop', noInput);
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
       const hangingAssertion = expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.Timeout });
       await vi.advanceTimersByTimeAsync(60);
       await hangingAssertion;
@@ -282,7 +286,7 @@ describe('createWorkerPluginHost', () => {
       await vi.advanceTimersByTimeAsync(100);
 
       await expect(load).resolves.toBeUndefined();
-      await expect(host.deriveStats('dnd-2024', deriveInput)).resolves.toEqual(derive.expected);
+      await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
       expect(workers).toHaveLength(1);
     }));
 
@@ -290,7 +294,7 @@ describe('createWorkerPluginHost', () => {
     const { host, workers } = hostWithFakes({ crashOnStart: true });
 
     const load = host.load(dndBundle);
-    const queued = host.deriveStats('dnd-2024', deriveInput);
+    const queued = host.deriveStats(dndKey, deriveInput);
 
     await expect(load).rejects.toMatchObject({
       kind: PluginErrorKind.ScriptError,
@@ -316,8 +320,8 @@ describe('createWorkerPluginHost', () => {
     const { host } = hostWithFakes();
     await host.load(hostileBundles.infiniteLoop);
 
-    const hanging = host.deriveStats('hostile-infinite-loop', noInput);
-    const queued = host.deriveStats('hostile-infinite-loop', noInput);
+    const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
+    const queued = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
     host.dispose();
 
     await expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError });
@@ -342,8 +346,8 @@ describe('createWorkerPluginHost', () => {
     await host.load(lookupPlugin);
     const character = { ...noInput, entries: [{ id: 'x:item:a' }, { id: 'x:item:gone' }] };
 
-    await expect(host.deriveStats('lookup', character)).resolves.toEqual({ values: { total: 5 } });
-    await expect(host.deriveStats('lookup', character)).resolves.toEqual({ values: { total: 5 } });
+    await expect(host.deriveStats(keyOf(lookupPlugin), character)).resolves.toEqual({ values: { total: 5 } });
+    await expect(host.deriveStats(keyOf(lookupPlugin), character)).resolves.toEqual({ values: { total: 5 } });
 
     expect(asked).toEqual(['x:item:a', 'x:item:gone', 'x:item:b']);
     expect(workers[0]!.requests.filter((request) => request.type === 'call')).toHaveLength(4);
@@ -374,7 +378,9 @@ describe('createWorkerPluginHost', () => {
     );
     await host.load(deepLookup);
 
-    await expect(host.deriveStats('deep', { ...noInput, entries: [{ id: 'x:item:e0' }] })).rejects.toMatchObject({
+    await expect(
+      host.deriveStats(keyOf(deepLookup), { ...noInput, entries: [{ id: 'x:item:e0' }] }),
+    ).rejects.toMatchObject({
       kind: PluginErrorKind.MissingEntry,
       missingEntries: ['x:item:e2'],
     });
@@ -384,18 +390,51 @@ describe('createWorkerPluginHost', () => {
     const { host } = hostWithFakes({}, { resolveEntry: () => Promise.reject(new Error('offline')) });
     await host.load(lookupPlugin);
 
-    await expect(host.deriveStats('lookup', { ...noInput, entries: [{ id: 'x:item:a' }] })).rejects.toMatchObject({
+    await expect(
+      host.deriveStats(keyOf(lookupPlugin), { ...noInput, entries: [{ id: 'x:item:a' }] }),
+    ).rejects.toMatchObject({
       kind: PluginErrorKind.MissingEntry,
       message: expect.stringContaining('offline') as string,
     });
   });
 
+  it('keeps every loaded version of a system apart, also after a restart', () =>
+    withFakeTimers(async () => {
+      const version = (value: string, n: number): PluginBundle => {
+        const bundle = scriptBundle(
+          'demo',
+          `definePlugin({ deriveStats() { return { values: { n: ${n} } }; }, resolveRoll() { return { dice: [] }; } });`,
+        );
+        return { ...bundle, manifest: { ...bundle.manifest, version: value } };
+      };
+      const older = version('1.2.0', 1);
+      const newer = version('2.0.0', 2);
+      const { host, workers } = hostWithFakes();
+      await host.load(older);
+      await host.load(newer);
+      await host.load(hostileBundles.infiniteLoop);
+
+      await expect(host.deriveStats(keyOf(older), noInput)).resolves.toEqual({ values: { n: 1 } });
+      await expect(host.deriveStats(keyOf(newer), noInput)).resolves.toEqual({ values: { n: 2 } });
+
+      const hanging = host.deriveStats(keyOf(hostileBundles.infiniteLoop), noInput);
+      const hangingAssertion = expect(hanging).rejects.toMatchObject({ kind: PluginErrorKind.Timeout });
+      await vi.advanceTimersByTimeAsync(60);
+      await hangingAssertion;
+
+      await expect(host.deriveStats(keyOf(older), noInput)).resolves.toEqual({ values: { n: 1 } });
+      await expect(host.deriveStats(keyOf(newer), noInput)).resolves.toEqual({ values: { n: 2 } });
+      expect(workers).toHaveLength(2);
+    }));
+
   it('returns null for unknown entries without a resolver', async () => {
     const { host } = hostWithFakes();
     await host.load(lookupPlugin);
 
-    await expect(host.deriveStats('lookup', { ...noInput, entries: [{ id: 'x:item:a' }] })).resolves.toEqual({
-      values: { total: 0 },
-    });
+    await expect(host.deriveStats(keyOf(lookupPlugin), { ...noInput, entries: [{ id: 'x:item:a' }] })).resolves.toEqual(
+      {
+        values: { total: 0 },
+      },
+    );
   });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { PluginBundle } from '@dm-tool/system-api';
+import { type PluginBundle, pluginKey } from '@dm-tool/system-api';
 
 import type { PluginHost } from './plugin-host';
 import { usePluginHost } from './plugin-host-context';
@@ -32,7 +32,7 @@ const loadedBundles = new WeakMap<PluginHost, Map<string, Promise<void>>>();
 function loadOnce(host: PluginHost, source: RulePluginSource): Promise<void> {
   const loads = loadedBundles.get(host) ?? new Map<string, Promise<void>>();
   loadedBundles.set(host, loads);
-  const key = `${source.systemId}@${source.version}`;
+  const key = pluginKey({ id: source.systemId, version: source.version });
   const existing = loads.get(key);
   if (existing) {
     return existing;
@@ -58,7 +58,7 @@ type LoadResult = { key: string; error: Error | null };
 export function useRulePluginBundle(source: RulePluginSource | null | undefined): RulePluginState {
   const host = usePluginHost();
   const { systemId, version, manifest, script, pack } = source ?? {};
-  const key = source ? `${source.systemId}@${source.version}` : null;
+  const key = source ? pluginKey({ id: source.systemId, version: source.version }) : null;
   const [result, setResult] = useState<LoadResult | null>(null);
 
   useEffect(() => {
@@ -72,7 +72,7 @@ export function useRulePluginBundle(source: RulePluginSource | null | undefined)
       return;
     }
     let active = true;
-    const loadKey = `${systemId}@${version}`;
+    const loadKey = pluginKey({ id: systemId, version });
     loadOnce(host, { systemId, version, manifest, script, pack }).then(
       () => active && setResult({ key: loadKey, error: null }),
       (error: unknown) =>
@@ -87,9 +87,9 @@ export function useRulePluginBundle(source: RulePluginSource | null | undefined)
     return { status: RulePluginStatus.None, pluginId: null, error: null };
   }
   if (result?.key !== key) {
-    return { status: RulePluginStatus.Loading, pluginId: source.systemId, error: null };
+    return { status: RulePluginStatus.Loading, pluginId: key, error: null };
   }
   return result.error
-    ? { status: RulePluginStatus.Failed, pluginId: source.systemId, error: result.error }
-    : { status: RulePluginStatus.Ready, pluginId: source.systemId, error: null };
+    ? { status: RulePluginStatus.Failed, pluginId: key, error: result.error }
+    : { status: RulePluginStatus.Ready, pluginId: key, error: null };
 }

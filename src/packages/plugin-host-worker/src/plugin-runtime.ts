@@ -1,5 +1,5 @@
 import { PluginError, PluginErrorKind } from '@dm-tool/shared/rule-engine';
-import type { Entry, PluginBundle } from '@dm-tool/system-api';
+import { type Entry, type PluginBundle, pluginKey } from '@dm-tool/system-api';
 import { createScriptHost, type HostScripts } from '@dm-tool/system-api/host';
 
 import type { CallRequest } from './worker-protocol';
@@ -48,13 +48,13 @@ export function createPluginRuntime(scripts: HostScripts): PluginRuntime {
 
   return {
     load: (bundle) => {
-      const pluginId = bundle.manifest.id;
+      const pluginId = pluginKey(bundle.manifest);
       const previous = packs.get(pluginId);
       const pack = new Map(bundle.pack.entries.map((entry) => [entry.id, JSON.stringify(entry)]));
       packs.set(pluginId, pack);
       try {
         within({ pack, extra: {}, strict: false, missing: new Set() }, () =>
-          host.register(bundle.manifest, bundle.script),
+          host.register({ ...bundle.manifest, id: pluginId }, bundle.script),
         );
       } catch (error) {
         if (previous) {
@@ -114,6 +114,9 @@ export function toPluginError(error: unknown, pluginId: string, operation: strin
   }
   if (message.startsWith('UNKNOWN_PLUGIN')) {
     return new PluginError(PluginErrorKind.UnknownPlugin, pluginId, operation, message);
+  }
+  if (message.startsWith('MISSING_ENTRY')) {
+    return new PluginError(PluginErrorKind.MissingEntry, pluginId, operation, message);
   }
   return new PluginError(PluginErrorKind.ScriptError, pluginId, operation, message);
 }

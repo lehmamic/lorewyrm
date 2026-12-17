@@ -1,4 +1,8 @@
-import type { Count } from './v1/schema-types';
+import type { Count, PluginManifest } from './v1/schema-types';
+
+export function pluginKey(manifest: Pick<PluginManifest, 'id' | 'version'>): string {
+  return `${manifest.id}@${manifest.version}`;
+}
 
 export function choiceKey(entryId: string, choiceId: string): string {
   return `${entryId}#${choiceId}`;

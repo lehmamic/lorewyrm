@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PluginError } from '@dm-tool/shared/rule-engine';
+import { pluginKey } from '@dm-tool/system-api';
 import { findPluginDirectories, verifyPluginContract } from '@dm-tool/system-api/testing';
 
 import { createTestRuntime } from './test/test-runtime';
@@ -15,7 +16,7 @@ describe('plugin contract in the worker runtime', () => {
     const failures = verifyPluginContract(plugin.bundle, plugin.golden, (bundle, testCase) => {
       try {
         return runtime.call({
-          pluginId: bundle.manifest.id,
+          pluginId: pluginKey(bundle.manifest),
           operation: testCase.operation,
           input: testCase.input,
           seed: testCase.seed,

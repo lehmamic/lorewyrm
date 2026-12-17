@@ -1,3 +1,4 @@
+import { pluginKey } from '@dm-tool/system-api';
 import { hostScripts } from '@dm-tool/system-api/host';
 
 import { createPluginRuntime, toPluginError } from './plugin-runtime';
@@ -32,7 +33,7 @@ function respond(message: WorkerMessage) {
 
 self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
-  const pluginId = request.type === 'load' ? request.bundle.manifest.id : request.pluginId;
+  const pluginId = request.type === 'load' ? pluginKey(request.bundle.manifest) : request.pluginId;
   const operation = request.type === 'load' ? 'load' : request.operation;
   try {
     const result = request.type === 'load' ? runtime.load(request.bundle) : runtime.call(request);

@@ -5,7 +5,7 @@ import { expect, type Page } from '@playwright/test';
 
 import { repositoryRoot } from './paths';
 
-type Bundle = { manifest: { id: string; api: string }; script: string; pack: { entries: unknown[] } };
+type Bundle = { manifest: { id: string; version: string; api: string }; script: string; pack: { entries: unknown[] } };
 
 type GoldenCase = {
   name: string;
@@ -29,13 +29,17 @@ type WorkerReport = {
 
 const pluginRoots = ['src/systems', 'src/packages/system-api/fixtures/plugins'];
 
+function pluginKey(manifest: Bundle['manifest']): string {
+  return `${manifest.id}@${manifest.version}`;
+}
+
 function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, 'utf8')) as T;
 }
 
 function hostile(id: string, file: string): Bundle {
   return {
-    manifest: { id, api: '1.0' },
+    manifest: { id, version: '0.0.0', api: '1.0' },
     script: readFileSync(join(repositoryRoot, 'src/packages/system-api/fixtures/hostile', file), 'utf8'),
     pack: { entries: [] },
   };
@@ -60,7 +64,9 @@ export function pluginWorkerRun(): WorkerRun & { expected: WorkerRun['cases'] } 
   }));
   const cases = plugins
     .filter((plugin) => plugin.bundle.manifest.api.startsWith('1.'))
-    .flatMap((plugin) => plugin.golden.map((testCase) => ({ ...testCase, pluginId: plugin.bundle.manifest.id })));
+    .flatMap((plugin) =>
+      plugin.golden.map((testCase) => ({ ...testCase, pluginId: pluginKey(plugin.bundle.manifest) })),
+    );
   return {
     bundles: [
       ...plugins.map((plugin) => plugin.bundle),
@@ -69,8 +75,14 @@ export function pluginWorkerRun(): WorkerRun & { expected: WorkerRun['cases'] } 
     ],
     cases: [
       ...cases,
-      { name: 'deep recursion', pluginId: 'hostile-deep-recursion', operation: 'deriveStats', seed: 0, input: {} },
-      { name: 'memory bomb', pluginId: 'hostile-memory-bomb', operation: 'deriveStats', seed: 0, input: {} },
+      {
+        name: 'deep recursion',
+        pluginId: 'hostile-deep-recursion@0.0.0',
+        operation: 'deriveStats',
+        seed: 0,
+        input: {},
+      },
+      { name: 'memory bomb', pluginId: 'hostile-memory-bomb@0.0.0', operation: 'deriveStats', seed: 0, input: {} },
     ],
     expected: cases,
   };
@@ -161,6 +173,6 @@ export async function expectPluginsRunInWorker(page: Page, workerUrl: string) {
       expect(outcome.detail, `${testCase.pluginId} / ${testCase.name}`).toMatch(new RegExp(`^${testCase.error}`));
     }
   }
-  expect(report.results['hostile-deep-recursion / deep recursion']?.kind).toBe('recursion-limit');
-  expect(report.results['hostile-memory-bomb / memory bomb']?.kind).toBe('memory-limit');
+  expect(report.results['hostile-deep-recursion@0.0.0 / deep recursion']?.kind).toBe('recursion-limit');
+  expect(report.results['hostile-memory-bomb@0.0.0 / memory bomb']?.kind).toBe('memory-limit');
 }

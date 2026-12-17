@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PluginError, PluginErrorKind } from '@dm-tool/shared/rule-engine';
+import { type PluginBundle, pluginKey } from '@dm-tool/system-api';
 import { hostileBundles, scriptBundle } from '@dm-tool/system-api/testing';
 
 import { callOf, createTestRuntime } from './test/test-runtime';
@@ -16,6 +17,8 @@ function failureOf(action: () => unknown): PluginError {
   }
   throw new Error('expected a PluginError');
 }
+
+const keyOf = (bundle: PluginBundle) => pluginKey(bundle.manifest);
 
 const entryReader = scriptBundle(
   'reader',
@@ -37,7 +40,7 @@ describe('createPluginRuntime', () => {
     const runtime = createTestRuntime();
     runtime.load(hostileBundles.deepRecursion);
 
-    const error = failureOf(() => runtime.call(callOf('hostile-deep-recursion', 'deriveStats', {})));
+    const error = failureOf(() => runtime.call(callOf(keyOf(hostileBundles.deepRecursion), 'deriveStats', {})));
 
     expect(error.kind).toBe(PluginErrorKind.RecursionLimit);
     expect(error.message).toContain('hostile-deep-recursion');
@@ -47,7 +50,7 @@ describe('createPluginRuntime', () => {
     const runtime = createTestRuntime();
     runtime.load(hostileBundles.memoryBomb);
 
-    expect(failureOf(() => runtime.call(callOf('hostile-memory-bomb', 'deriveStats', {}))).kind).toBe(
+    expect(failureOf(() => runtime.call(callOf(keyOf(hostileBundles.memoryBomb), 'deriveStats', {}))).kind).toBe(
       PluginErrorKind.MemoryLimit,
     );
   });
@@ -65,14 +68,13 @@ describe('createPluginRuntime', () => {
 
   it('reports a float in a result as a script error with its path', () => {
     const runtime = createTestRuntime();
-    runtime.load(
-      scriptBundle(
-        'floaty',
-        'definePlugin({ deriveStats() { return { values: { a: 0.1 + 0.2 } }; }, resolveRoll() {} });',
-      ),
+    const floaty = scriptBundle(
+      'floaty',
+      'definePlugin({ deriveStats() { return { values: { a: 0.1 + 0.2 } }; }, resolveRoll() {} });',
     );
+    runtime.load(floaty);
 
-    const error = failureOf(() => runtime.call(callOf('floaty', 'deriveStats', {})));
+    const error = failureOf(() => runtime.call(callOf(keyOf(floaty), 'deriveStats', {})));
 
     expect(error.kind).toBe(PluginErrorKind.ScriptError);
     expect(error.detail).toMatch(/^NON_INTEGER_RESULT: deriveStats\.values\.a/);
@@ -84,12 +86,33 @@ describe('createPluginRuntime', () => {
       ...scriptBundle(id, entryReader.script),
       pack: { entries: [{ id: 'x:item:shared', type: 'item', name: { en: 'Shared' }, data: { n } }] },
     });
-    runtime.load(withEntry('first', 1));
-    runtime.load(withEntry('second', 2));
+    const first = withEntry('first', 1);
+    const second = withEntry('second', 2);
+    runtime.load(first);
+    runtime.load(second);
     const input = { entries: [{ id: 'x:item:shared' }] };
 
-    expect(runtime.call(callOf('first', 'deriveStats', input))).toEqual({ values: { shared: 1 } });
-    expect(runtime.call(callOf('second', 'deriveStats', input))).toEqual({ values: { shared: 2 } });
+    expect(runtime.call(callOf(keyOf(first), 'deriveStats', input))).toEqual({ values: { shared: 1 } });
+    expect(runtime.call(callOf(keyOf(second), 'deriveStats', input))).toEqual({ values: { shared: 2 } });
+  });
+
+  it('keeps two versions of the same system side by side', () => {
+    const runtime = createTestRuntime();
+    const version = (value: string, n: number): PluginBundle => {
+      const bundle = scriptBundle(
+        'demo',
+        `definePlugin({ deriveStats() { return { values: { n: ${n} } }; }, resolveRoll() {} });`,
+      );
+      return { ...bundle, manifest: { ...bundle.manifest, version: value } };
+    };
+    const older = version('1.2.0', 1);
+    const newer = version('2.0.0', 2);
+    runtime.load(older);
+    runtime.load(newer);
+
+    expect(runtime.call(callOf(keyOf(older), 'deriveStats', {}))).toEqual({ values: { n: 1 } });
+    expect(runtime.call(callOf(keyOf(newer), 'deriveStats', {}))).toEqual({ values: { n: 2 } });
+    expect(failureOf(() => runtime.call(callOf('demo', 'deriveStats', {}))).kind).toBe(PluginErrorKind.UnknownPlugin);
   });
 
   it('lists all unknown entries of a call in strict mode and uses the entries sent with the call', () => {
@@ -97,9 +120,11 @@ describe('createPluginRuntime', () => {
     runtime.load(entryReader);
     const input = { entries: [{ id: 'x:item:a' }, { id: 'x:item:b' }, { id: 'x:item:c' }] };
 
-    const error = failureOf(() => runtime.call({ ...callOf('reader', 'deriveStats', input), strictEntries: true }));
+    const error = failureOf(() =>
+      runtime.call({ ...callOf(keyOf(entryReader), 'deriveStats', input), strictEntries: true }),
+    );
     const result = runtime.call({
-      ...callOf('reader', 'deriveStats', input),
+      ...callOf(keyOf(entryReader), 'deriveStats', input),
       strictEntries: true,
       entries: {
         'x:item:a': { id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n: 5 } },
@@ -111,21 +136,34 @@ describe('createPluginRuntime', () => {
     expect(error.kind).toBe(PluginErrorKind.MissingEntry);
     expect(error.missingEntries).toEqual(['x:item:a', 'x:item:b', 'x:item:c']);
     expect(result).toEqual({ values: { a: 5, b: 0, c: 0 } });
-    expect(runtime.call(callOf('reader', 'deriveStats', input))).toEqual({ values: { a: 0, b: 0, c: 0 } });
+    expect(runtime.call(callOf(keyOf(entryReader), 'deriveStats', input))).toEqual({ values: { a: 0, b: 0, c: 0 } });
   });
 
   it('reports a script error of the plugin', () => {
     const runtime = createTestRuntime();
-    runtime.load(
-      scriptBundle(
-        'broken',
-        "definePlugin({ deriveStats() { throw new Error('Unknown entry nope'); }, resolveRoll() {} });",
-      ),
+    const broken = scriptBundle(
+      'broken',
+      "definePlugin({ deriveStats() { throw new Error('Unknown entry nope'); }, resolveRoll() {} });",
     );
+    runtime.load(broken);
 
-    const error = failureOf(() => runtime.call(callOf('broken', 'deriveStats', {})));
+    const error = failureOf(() => runtime.call(callOf(keyOf(broken), 'deriveStats', {})));
 
     expect(error.kind).toBe(PluginErrorKind.ScriptError);
     expect(error.detail).toBe('Unknown entry nope');
+  });
+
+  it('reports a missing entry thrown by the plugin like the server does', () => {
+    const runtime = createTestRuntime();
+    const strict = scriptBundle(
+      'strict',
+      "definePlugin({ deriveStats() { throw new Error('MISSING_ENTRY: x:item:a'); }, resolveRoll() {} });",
+    );
+    runtime.load(strict);
+
+    const error = failureOf(() => runtime.call(callOf(keyOf(strict), 'deriveStats', {})));
+
+    expect(error.kind).toBe(PluginErrorKind.MissingEntry);
+    expect(error.detail).toBe('MISSING_ENTRY: x:item:a');
   });
 });

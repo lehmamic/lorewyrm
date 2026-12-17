@@ -52,16 +52,28 @@ internal sealed partial class RulePluginStartup(
                 plugin.Manifest.SystemId.Value, plugin.Manifest.Version.Value, plugin.Manifest.Api.Value, plugin.Script))
             .ToArray();
 
-        try
+        var warmedUp = await WarmUpAsync(latest, cancellationToken);
+
+        LogReady(available.Count, installedIn.TotalMilliseconds, warmedUp, watch.Elapsed.TotalMilliseconds);
+    }
+
+    internal async Task<int> WarmUpAsync(IEnumerable<RulePluginScript> plugins, CancellationToken cancellationToken)
+    {
+        var warmedUp = 0;
+        foreach (var plugin in plugins)
         {
-            await engine.WarmUpAsync(latest, cancellationToken);
-        }
-        catch (RuleEngineException exception)
-        {
-            LogWarmUpFailed(exception, exception.PluginId);
+            try
+            {
+                await engine.WarmUpAsync([plugin], cancellationToken);
+                warmedUp++;
+            }
+            catch (RuleEngineException exception)
+            {
+                LogWarmUpFailed(exception, exception.PluginId);
+            }
         }
 
-        LogReady(available.Count, installedIn.TotalMilliseconds, latest.Length, watch.Elapsed.TotalMilliseconds);
+        return warmedUp;
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

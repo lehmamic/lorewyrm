@@ -8,6 +8,8 @@ internal static class DeploymentSettings
 
     public const string RegistryPullSecret = "registry-ghcr";
 
+    public const string LocallyUnlockedSources = "phb-2024,mm-2024,dmg-2024";
+
     private const string KeycloakUrl = "https://auth.lehmamic.ch";
 
     public static string KeycloakAuthority(bool isPublishing) =>

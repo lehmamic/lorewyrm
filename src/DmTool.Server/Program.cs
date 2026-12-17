@@ -19,7 +19,8 @@ builder.Services
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<ViewerTools>()
     .WithTools<WorldTools>(McpJson.Options)
-    .WithTools<CampaignTools>(McpJson.Options);
+    .WithTools<CampaignTools>(McpJson.Options)
+    .WithTools<CompendiumTools>(McpJson.Options);
 
 builder.AddApiGraphQL();
 

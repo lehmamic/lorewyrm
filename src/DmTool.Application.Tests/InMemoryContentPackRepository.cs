@@ -1,0 +1,21 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Compendium;
+
+namespace DmTool.Application.Tests;
+
+internal sealed class InMemoryContentPackRepository : IContentPackRepository
+{
+    private readonly Dictionary<ContentPackId, ContentPack> _packs = [];
+
+    public int SavedCount { get; private set; }
+
+    public Task<ContentPack?> FindByIdAsync(ContentPackId id, CancellationToken cancellationToken) =>
+        Task.FromResult(_packs.GetValueOrDefault(id));
+
+    public Task SaveAsync(ContentPack pack, CancellationToken cancellationToken)
+    {
+        _packs[pack.Id] = pack;
+        SavedCount++;
+        return Task.CompletedTask;
+    }
+}

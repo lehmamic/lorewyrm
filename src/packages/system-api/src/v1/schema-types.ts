@@ -260,6 +260,35 @@ export type PoolRoll = RollBase & {
   threshold?: number;
 };
 /**
+ * A condition a character must meet, evaluated by the core: all, any, not, a minimum value or an entry it has.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Prerequisite".
+ */
+export type Prerequisite =
+  | {
+      /**
+       * @minItems 1
+       */
+      all: Prerequisite[];
+    }
+  | {
+      /**
+       * @minItems 1
+       */
+      any: Prerequisite[];
+    }
+  | {
+      not: Prerequisite;
+    }
+  | {
+      value: ValueKey;
+      min: number;
+    }
+  | {
+      has: EntryId;
+    };
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HexColor".
  */
@@ -316,6 +345,8 @@ export interface SystemApiV1 {
   advanceRequest?: AdvanceRequest;
   migrateRequest?: MigrateRequest;
   goldenCases?: GoldenCases;
+  contentPack?: ContentPack;
+  prerequisite?: Prerequisite;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -378,6 +409,26 @@ export interface Entry {
   progression?: Progression;
   rolls?: Roll[];
   data?: SystemData;
+  prerequisites?: Prerequisite;
+  /**
+   * Where the entry is printed. The first source is the primary one.
+   *
+   * @minItems 1
+   */
+  sources?: EntrySource[];
+  /**
+   * The text of the entry in another source, such as the SRD wording where it differs from the book.
+   */
+  variants?: EntryVariant[];
+  image?: EntryImage;
+  /**
+   * Languages the entry has no text in on purpose. Its text falls back to the original language.
+   */
+  untranslated?: Locale[];
+  /**
+   * Version of the entry shape. Missing means 1.
+   */
+  schemaVersion?: number;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -588,6 +639,38 @@ export interface RollBase {
  */
 export interface SystemData {
   [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntrySource".
+ */
+export interface EntrySource {
+  /**
+   * Id of a source declared in the content pack manifest.
+   */
+  source: string;
+  page?: number;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryVariant".
+ */
+export interface EntryVariant {
+  source: Slug;
+  name?: LocalizedText;
+  description: LocalizedText;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryImage".
+ */
+export interface EntryImage {
+  /**
+   * File name in the images folder of the content pack.
+   */
+  file: string;
+  alt?: LocalizedText;
+  credit?: string;
 }
 /**
  * Declarative character sheet. Rendered by the app (task 22a).
@@ -810,4 +893,56 @@ export interface AdvanceRequest {
 export interface MigrateRequest {
   character: CharacterDraft;
   fromVersion: SemanticVersion;
+}
+/**
+ * Compendium entries shipped apart from a plugin: pack.json next to an images folder.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ContentPack".
+ */
+export interface ContentPack {
+  manifest: ContentPackManifest;
+  entries: Entry[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ContentPackManifest".
+ */
+export interface ContentPackManifest {
+  /**
+   * Id of the content pack, such as dnd-2024-core.
+   */
+  id: string;
+  /**
+   * The rule system id all entries belong to.
+   */
+  system: string;
+  version: SemanticVersion;
+  schemaVersion: 1;
+  name?: LocalizedText;
+  originalLanguage: Locale;
+  languages: Locale[];
+  /**
+   * @minItems 1
+   */
+  sources: ContentSource[];
+}
+/**
+ * A source of compendium text: the SRD (open) or a book (must be unlocked).
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ContentSource".
+ */
+export interface ContentSource {
+  /**
+   * The exact source, such as phb-2024 or srd-5-2-1.
+   */
+  id: string;
+  kind: 'srd' | 'book';
+  name: LocalizedText;
+  /**
+   * An SPDX license expression or 'proprietary'.
+   */
+  license: string;
+  attribution?: string;
 }

@@ -1,4 +1,5 @@
 using DmTool.Infrastructure;
+using DmTool.Testing;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -36,6 +37,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting($"ConnectionStrings:{InfrastructureServiceCollectionExtensions.DatabaseConnectionName}", ConnectionString);
         builder.UseSetting("Authentication:Keycloak:Authority", "https://auth.example.com/realms/test");
         builder.UseSetting("Authentication:Keycloak:WebClientSecret", "test-secret");
+        builder.UseSetting("Compendium:PackPath", SampleContentPack.Folder);
+        builder.UseSetting("Compendium:UnlockedSources", "sample-book");
 
         builder.ConfigureServices(services =>
         {

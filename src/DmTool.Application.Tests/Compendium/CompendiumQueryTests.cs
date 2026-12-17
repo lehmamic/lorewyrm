@@ -1,0 +1,166 @@
+using System.Text.Json;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Compendium.Queries.CheckPrerequisites;
+using DmTool.Application.Compendium.Queries.GetCompendiumEntries;
+using DmTool.Application.Compendium.Queries.SearchCompendium;
+using DmTool.Domain;
+using DmTool.Testing;
+
+namespace DmTool.Application.Tests.Compendium;
+
+public sealed class CompendiumQueryTests : IAsyncLifetime
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private readonly HandlerContext _context = new();
+
+    public async ValueTask InitializeAsync()
+    {
+        var import = new ImportContentPackCommandHandler(_context.Compendium, _context.ContentPacks, _context.Images, _context.Clock);
+        foreach (var name in new[] { SampleContentPack.Dnd, SampleContentPack.Mausritter })
+        {
+            var sample = SampleContentPack.Load(name);
+            await import.Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
+        }
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task SearchReturnsOnlyEntriesOfTheGivenSystem()
+    {
+        var page = await Search(new SearchCompendiumQuery("mausritter"));
+
+        Assert.Equal(["mausritter:item:twig-spear"], page.Entries.Select(entry => entry.Id));
+        Assert.Equal(1, page.TotalCount);
+    }
+
+    [Fact]
+    public async Task SearchFiltersByTypeAndText()
+    {
+        var spells = await Search(new SearchCompendiumQuery("dnd-2024", Types: ["spell"]));
+        var frost = await Search(new SearchCompendiumQuery("dnd-2024", Text: "frost"));
+
+        Assert.Equal(["dnd-2024:spell:ember-dart", "dnd-2024:spell:frost-veil"], spells.Entries.Select(entry => entry.Id));
+        Assert.Equal(["dnd-2024:spell:frost-veil"], frost.Entries.Select(entry => entry.Id));
+    }
+
+    [Fact]
+    public async Task SearchPages()
+    {
+        var first = await Search(new SearchCompendiumQuery("dnd-2024", Limit: 2));
+        var last = await Search(new SearchCompendiumQuery("dnd-2024", Offset: 4, Limit: 2));
+
+        Assert.Equal((2, 5, true), (first.Entries.Count, first.TotalCount, first.HasNextPage));
+        Assert.Equal((1, false), (last.Entries.Count, last.HasNextPage));
+    }
+
+    [Fact]
+    public async Task SearchRejectsAMalformedSystemId() =>
+        await Assert.ThrowsAsync<DomainException>(async () => await Search(new SearchCompendiumQuery("Not a system")));
+
+    [Fact]
+    public async Task ByIdsResolvesAcrossSystemsInTheRequestedOrder()
+    {
+        var entries = await ByIds("mausritter:item:twig-spear", "dnd-2024:monster:cave-toad", "dnd-2024:spell:unknown");
+
+        Assert.Equal(["mausritter:item:twig-spear", "dnd-2024:monster:cave-toad"], entries.Select(entry => entry.Id));
+    }
+
+    [Fact]
+    public async Task ByIdsRejectsMalformedIds() =>
+        await Assert.ThrowsAsync<DomainException>(async () => await ByIds("fire bolt"));
+
+    [Fact]
+    public async Task ShowsTheBookTextInTheRequestedLanguageWhenTheBookIsUnlocked()
+    {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+
+        var veil = (await ByIdsIn("de", "dnd-2024:spell:frost-veil")).Single();
+
+        Assert.Equal(("Frostschleier", "Ein Frostschleier legt sich um dich. Buchtext.", "de", "sample-book", false),
+            (veil.Name, veil.Description, veil.Language, veil.TextSource, veil.Restricted));
+    }
+
+    [Fact]
+    public async Task ShowsTheSrdVariantWhenTheBookIsLocked()
+    {
+        var veil = (await ByIdsIn("de", "dnd-2024:spell:frost-veil")).Single();
+
+        Assert.Equal(("Ein Frostschleier legt sich um dich. Offener Text.", "sample-srd"), (veil.Description, veil.TextSource));
+    }
+
+    [Fact]
+    public async Task ShowsOnlyTheNameAndNoImageOfALockedBookEntry()
+    {
+        var toad = (await ByIdsIn("en", "dnd-2024:monster:cave-toad")).Single();
+
+        Assert.Equal(("Cave Toad", null, true, null), (toad.Name, toad.Description, toad.Restricted, toad.ImageId));
+        Assert.Contains("\"bite\"", toad.Rolls, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ShowsTheImageOfAnUnlockedBookEntry()
+    {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+
+        var toad = (await ByIdsIn("de", "dnd-2024:monster:cave-toad")).Single();
+
+        Assert.NotNull(toad.ImageId);
+        Assert.Equal("Eine bleiche Kröte", toad.ImageAlt);
+    }
+
+    [Fact]
+    public async Task FallsBackToTheOriginalLanguageForUntranslatedEntries()
+    {
+        var rule = (await ByIdsIn("de", "dnd-2024:rule:sample-rule")).Single();
+
+        Assert.Equal(("Sample Rule", "en"), (rule.Name, rule.Language));
+    }
+
+    [Fact]
+    public async Task ReportsTheUnmetPrerequisites()
+    {
+        var check = (await Check(Character(intelligence: 12), "dnd-2024:feat:keen-caster")).Single();
+
+        Assert.True(check.Found);
+        Assert.False(check.Met);
+        Assert.Equal(["int at least 13", "has dnd-2024:spell:ember-dart"], check.Unmet.Select(unmet => unmet.Description));
+        Assert.Equal("""{"value":"int","min":13}""", check.Unmet[0].Condition);
+    }
+
+    [Fact]
+    public async Task PrerequisitesAreMetByValuesAndEntries()
+    {
+        var checks = await Check(
+            Character(intelligence: 14, "dnd-2024:spell:ember-dart"), "dnd-2024:feat:keen-caster", "dnd-2024:spell:frost-veil", "dnd-2024:feat:unknown");
+
+        Assert.Equal([(true, true), (true, true), (false, false)], checks.Select(check => (check.Found, check.Met)));
+    }
+
+    [Fact]
+    public async Task RejectsAnInvalidCharacter() =>
+        await Assert.ThrowsAsync<DomainException>(async () =>
+            await Check(JsonDocument.Parse("""{"values":{}}""").RootElement, "dnd-2024:feat:keen-caster"));
+
+    private static JsonElement Character(int intelligence, params string[] entries) =>
+        JsonSerializer.SerializeToElement(new
+        {
+            systemId = "dnd-2024",
+            values = new Dictionary<string, int> { ["int"] = intelligence },
+            choices = new Dictionary<string, object>(),
+            entries = entries.Select(id => new { id }),
+        });
+
+    private async Task<Application.Compendium.CompendiumPageResponse> Search(SearchCompendiumQuery query) =>
+        await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess).Handle(query, Token);
+
+    private Task<IReadOnlyList<Application.Compendium.CompendiumEntryResponse>> ByIds(params string[] ids) => ByIdsIn("en", ids);
+
+    private async Task<IReadOnlyList<Application.Compendium.CompendiumEntryResponse>> ByIdsIn(string locale, params string[] ids) =>
+        await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess)
+            .Handle(new GetCompendiumEntriesQuery(ids, locale), Token);
+
+    private async Task<IReadOnlyList<Application.Compendium.PrerequisiteCheckResponse>> Check(JsonElement character, params string[] ids) =>
+        await new CheckPrerequisitesQueryHandler(_context.Compendium).Handle(new CheckPrerequisitesQuery(ids, character), Token);
+}

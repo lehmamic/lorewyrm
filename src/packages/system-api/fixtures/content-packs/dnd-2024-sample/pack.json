@@ -1,0 +1,221 @@
+{
+  "manifest": {
+    "id": "dnd-2024-sample",
+    "system": "dnd-2024",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Sample compendium",
+      "de": "Beispiel-Kompendium"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "sample-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Sample Reference Document",
+          "de": "Beispiel-Referenzdokument"
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented test content."
+      },
+      {
+        "id": "sample-book",
+        "kind": "book",
+        "name": {
+          "en": "Sample Handbook",
+          "de": "Beispiel-Handbuch"
+        },
+        "license": "proprietary"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:spell:ember-dart",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Ember Dart",
+        "de": "Glutpfeil"
+      },
+      "description": {
+        "en": "You hurl a mote of fire at a creature you can see.",
+        "de": "Du schleuderst einen Funken auf eine Kreatur, die du sehen kannst."
+      },
+      "tags": ["evocation", "cantrip"],
+      "sources": [
+        {
+          "source": "sample-book",
+          "page": 12
+        },
+        {
+          "source": "sample-srd"
+        }
+      ],
+      "data": {
+        "level": 0,
+        "school": "evocation",
+        "range": "60 ft"
+      },
+      "rolls": [
+        {
+          "id": "attack",
+          "type": "attack",
+          "stat": "spellAttack",
+          "damage": [
+            {
+              "id": "fire",
+              "type": "damage",
+              "dice": "1d10",
+              "damageType": "fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:spell:frost-veil",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Frost Veil",
+        "de": "Frostschleier"
+      },
+      "description": {
+        "en": "A veil of frost wraps around you. Book wording.",
+        "de": "Ein Frostschleier legt sich um dich. Buchtext."
+      },
+      "tags": ["abjuration"],
+      "sources": [
+        {
+          "source": "sample-book",
+          "page": 13
+        }
+      ],
+      "variants": [
+        {
+          "source": "sample-srd",
+          "name": {
+            "en": "Frost Veil",
+            "de": "Frostschleier"
+          },
+          "description": {
+            "en": "A veil of frost wraps around you. Open wording.",
+            "de": "Ein Frostschleier legt sich um dich. Offener Text."
+          }
+        }
+      ],
+      "data": {
+        "level": 1,
+        "school": "abjuration"
+      },
+      "rolls": [
+        {
+          "id": "save",
+          "type": "save",
+          "stat": "con",
+          "difficulty": 13,
+          "onSuccess": "half"
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:monster:cave-toad",
+      "type": "monster",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Cave Toad",
+        "de": "Höhlenkröte"
+      },
+      "description": {
+        "en": "A pale toad of the deep caves.",
+        "de": "Eine bleiche Kröte der tiefen Höhlen."
+      },
+      "tags": ["beast"],
+      "sources": [
+        {
+          "source": "sample-book",
+          "page": 40
+        }
+      ],
+      "image": {
+        "file": "cave-toad.png",
+        "alt": {
+          "en": "A pale toad",
+          "de": "Eine bleiche Kröte"
+        }
+      },
+      "data": {
+        "ac": 11,
+        "hp": 9,
+        "cr": "1/4"
+      },
+      "rolls": [
+        {
+          "id": "bite",
+          "type": "attack",
+          "stat": "str",
+          "bonus": 3,
+          "damage": [
+            {
+              "id": "bite-damage",
+              "type": "damage",
+              "dice": "1d6+1",
+              "damageType": "piercing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:feat:keen-caster",
+      "type": "feat",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Keen Caster",
+        "de": "Scharfer Zauberwirker"
+      },
+      "description": {
+        "en": "You sharpen your spellcasting.",
+        "de": "Du schärfst dein Zauberwirken."
+      },
+      "sources": [
+        {
+          "source": "sample-book",
+          "page": 80
+        }
+      ],
+      "prerequisites": {
+        "all": [
+          {
+            "value": "int",
+            "min": 13
+          },
+          {
+            "has": "dnd-2024:spell:ember-dart"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dnd-2024:rule:sample-rule",
+      "type": "rule",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Sample Rule"
+      },
+      "description": {
+        "en": "A rule that only exists in English."
+      },
+      "untranslated": ["de"],
+      "sources": [
+        {
+          "source": "sample-srd"
+        }
+      ]
+    }
+  ]
+}

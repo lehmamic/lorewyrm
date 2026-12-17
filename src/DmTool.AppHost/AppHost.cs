@@ -41,6 +41,18 @@ var server = builder
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
 
+if (!isPublishing)
+{
+    if (builder.Configuration["Compendium:PackPath"] is { Length: > 0 } packPath)
+    {
+        server.WithEnvironment("Compendium__PackPath", packPath);
+    }
+
+    server.WithEnvironment(
+        "Compendium__UnlockedSources",
+        builder.Configuration["Compendium:UnlockedSources"] ?? DeploymentSettings.LocallyUnlockedSources);
+}
+
 var web = builder
     .AddViteApp("web", "../web")
     .WithEndpoint("http", endpoint =>

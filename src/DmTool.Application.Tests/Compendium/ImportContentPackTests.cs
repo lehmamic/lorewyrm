@@ -1,0 +1,200 @@
+using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Images;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Domain.Compendium;
+using DmTool.Testing;
+using NSubstitute;
+
+namespace DmTool.Application.Tests.Compendium;
+
+public sealed class ImportContentPackTests
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private readonly HandlerContext _context = new();
+
+    [Fact]
+    public async Task ImportsEveryEntryOfAValidPack()
+    {
+        var response = await Import(Sample());
+
+        Assert.Equal(ImportStatus.Imported, response.Status);
+        Assert.Equal(5, response.Added);
+        Assert.Equal(5, _context.Compendium.All.Count);
+        Assert.Equal(1, _context.ContentPacks.SavedCount);
+    }
+
+    [Fact]
+    public async Task ReadsSourcesVariantsAndRules()
+    {
+        await Import(Sample());
+
+        var veil = Entry("dnd-2024:spell:frost-veil");
+        Assert.Equal([new EntrySource("sample-book", SourceKind.Book, 13)], veil.Sources);
+        Assert.Equal(SourceKind.Srd, Assert.Single(veil.Variants).Kind);
+        Assert.Contains("\"save\"", veil.Rules.Rolls, StringComparison.Ordinal);
+        Assert.Contains("\"all\"", Entry("dnd-2024:feat:keen-caster").Rules.Prerequisites, StringComparison.Ordinal);
+        Assert.Equal(["de"], Entry("dnd-2024:rule:sample-rule").Untranslated);
+    }
+
+    [Fact]
+    public async Task StoresTheImageUnderAnIdDerivedFromItsContent()
+    {
+        await Import(Sample());
+        var first = Entry("dnd-2024:monster:cave-toad").Image!.ImageId;
+
+        var again = new HandlerContext();
+        await Handler(again).Handle(Command(Sample()), Token);
+
+        Assert.Equal(first, again.Compendium.All.Single(entry => entry.Image is not null).Image!.ImageId);
+        await _context.Images.Received(1).SaveAsync(
+            Arg.Is<StoredImage>(image => image.Id == first && image.UploadedBy == null && image.ContentType == "image/png"),
+            Token);
+    }
+
+    [Fact]
+    public async Task ImportingTheSamePackAgainChangesNothing()
+    {
+        await Import(Sample());
+        var saved = _context.Compendium.SavedCount;
+
+        var again = await Import(Sample());
+
+        Assert.Equal(ImportStatus.Unchanged, again.Status);
+        Assert.Equal(5, again.Unchanged);
+        Assert.Equal(saved, _context.Compendium.SavedCount);
+        Assert.Equal(1, _context.ContentPacks.SavedCount);
+    }
+
+    [Fact]
+    public async Task ANewVersionWritesOnlyChangedEntries()
+    {
+        await Import(Sample());
+        var saved = _context.Compendium.SavedCount;
+        var pack = Sample();
+        pack["manifest"]!["version"] = "1.1.0";
+        pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
+
+        var response = await Import(pack);
+
+        Assert.Equal(ImportStatus.Updated, response.Status);
+        Assert.Equal((0, 1, 4, 0), (response.Added, response.Changed, response.Unchanged, response.Removed));
+        Assert.Equal(saved + 1, _context.Compendium.SavedCount);
+        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").Name.Texts["de"]);
+    }
+
+    [Fact]
+    public async Task ANewVersionThatOnlyChangesASourceKindUpdatesTheEntriesOfThatSource()
+    {
+        await Import(Sample());
+        var pack = Sample();
+        pack["manifest"]!["version"] = "1.1.0";
+        pack["manifest"]!["sources"]![1]!["kind"] = "srd";
+
+        var response = await Import(pack);
+
+        Assert.Equal(ImportStatus.Updated, response.Status);
+        Assert.Equal((0, 4, 1, 0), (response.Added, response.Changed, response.Unchanged, response.Removed));
+        Assert.All(
+            _context.Compendium.All.SelectMany(entry => entry.Sources).Where(source => source.Source == "sample-book"),
+            source => Assert.Equal(SourceKind.Srd, source.Kind));
+    }
+
+    [Fact]
+    public async Task EntriesLeftOutOfANewVersionAreMarkedAsRemoved()
+    {
+        await Import(Sample());
+        var pack = Sample();
+        pack["manifest"]!["version"] = "1.1.0";
+        pack["entries"]!.AsArray().RemoveAt(4);
+
+        var response = await Import(pack);
+
+        Assert.Equal(1, response.Removed);
+        Assert.Equal(_context.Clock.GetCurrentInstant(), Entry("dnd-2024:rule:sample-rule").RemovedAt);
+    }
+
+    [Fact]
+    public async Task AnInvalidEntryRejectsThePackWithoutWritingAnything()
+    {
+        var pack = Sample();
+        pack["entries"]![1]!["sources"]![0]!["source"] = "unknown-book";
+        pack["entries"]![2]!["name"]!.AsObject().Remove("de");
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Equal(2, exception.Problems.Count);
+        Assert.Contains("dnd-2024:spell:frost-veil: the source unknown-book is not declared in the manifest", exception.Problems);
+        Assert.Contains(exception.Problems, problem => problem.StartsWith("dnd-2024:monster:cave-toad: the name has no 'de' text", StringComparison.Ordinal));
+        Assert.Empty(_context.Compendium.All);
+        Assert.Equal(0, _context.ContentPacks.SavedCount);
+        await _context.Images.DidNotReceiveWithAnyArgs().SaveAsync(null!, Token);
+    }
+
+    [Fact]
+    public async Task AMissingGermanDescriptionIsRejectedUnlessMarkedAsUntranslated()
+    {
+        var pack = Sample();
+        pack["entries"]![0]!["description"]!.AsObject().Remove("de");
+
+        var rejected = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+        Assert.Contains("description has no 'de' text", Assert.Single(rejected.Problems), StringComparison.Ordinal);
+
+        pack["entries"]![0]!["untranslated"] = new JsonArray("de");
+        Assert.Equal(ImportStatus.Imported, (await Import(pack)).Status);
+    }
+
+    [Theory]
+    [InlineData("entries/0/id", "mausritter:spell:ember-dart", "must start with dnd-2024:")]
+    [InlineData("entries/0/id", "dnd-2024:feat:ember-dart", "must contain the type spell")]
+    [InlineData("entries/1/id", "dnd-2024:spell:ember-dart", "the id is used twice")]
+    [InlineData("entries/2/image/file", "missing.png", "the image missing.png is missing")]
+    [InlineData("manifest/system", "unknown-system", "not in the catalog")]
+    [InlineData("entries/0/type", "Not A Slug", "/entries/0/type")]
+    public async Task RejectsPacksThatBreakTheRules(string path, string value, string problem)
+    {
+        var pack = Sample();
+        var parts = path.Split('/');
+        var parent = parts[..^1].Aggregate((JsonNode)pack, (node, part) => int.TryParse(part, out var index) ? node[index]! : node[part]!);
+        parent[parts[^1]] = value;
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Contains(exception.Problems, candidate => candidate.Contains(problem, StringComparison.Ordinal));
+        Assert.Empty(_context.Compendium.All);
+    }
+
+    [Fact]
+    public async Task RejectsAnImageThatIsNoImage()
+    {
+        var sample = SampleContentPack.Load(SampleContentPack.Dnd);
+        var command = new ImportContentPackCommand(sample.Pack, new Dictionary<string, byte[]> { ["cave-toad.png"] = [1, 2, 3] });
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Handler(_context).Handle(command, Token));
+
+        Assert.Contains("the image cave-toad.png is invalid", Assert.Single(exception.Problems), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsEntriesThatBelongToAnotherPack()
+    {
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(pack: "other-pack"));
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(Sample()));
+
+        Assert.Contains("belongs to the content pack other-pack", Assert.Single(exception.Problems), StringComparison.Ordinal);
+        Assert.Equal(0, _context.ContentPacks.SavedCount);
+    }
+
+    private CompendiumEntry Entry(string id) => _context.Compendium.All.Single(entry => entry.Id.Value == id);
+
+    private static JsonNode Sample() => JsonNode.Parse(SampleContentPack.Load(SampleContentPack.Dnd).Pack)!;
+
+    private static ImportContentPackCommand Command(JsonNode pack) =>
+        new(pack.ToJsonString(), SampleContentPack.Load(SampleContentPack.Dnd).Images);
+
+    private async Task<ImportContentPackResponse> Import(JsonNode pack) => await Handler(_context).Handle(Command(pack), Token);
+
+    private static ImportContentPackCommandHandler Handler(HandlerContext context) =>
+        new(context.Compendium, context.ContentPacks, context.Images, context.Clock);
+}

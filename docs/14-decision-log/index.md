@@ -7,3 +7,4 @@
 | [ADR-003](adr-003-authorization-in-the-application-layer.md) | Authorization in the application layer | Accepted |
 | [ADR-004](adr-004-cover-images-in-mongodb-gridfs.md) | Cover images in MongoDB GridFS | Accepted |
 | [ADR-005](adr-005-generic-rule-systems-as-plugins.md) | Generic rule systems as plugins | Accepted |
+| [ADR-006](adr-006-compendium-and-content-packs.md) | Compendium and content packs | Accepted |

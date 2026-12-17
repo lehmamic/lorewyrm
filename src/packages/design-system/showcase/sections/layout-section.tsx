@@ -17,6 +17,7 @@ import {
   AppShellNavItem,
 } from '../../src/components/layout/app-shell';
 import { ContextBar, ContextBarContent, ContextBarLabel } from '../../src/components/layout/context-bar';
+import { DocumentAside, DocumentLayout, DocumentMain } from '../../src/components/layout/document-layout';
 import {
   SettingRow,
   SettingsLayout,
@@ -127,6 +128,23 @@ export function LayoutSection() {
                 </Button>
               </SettingRow>
             </SettingsSection>
+          </SettingsFrameBody>
+        </Frame>
+      </Example>
+      <Example>
+        <ExampleTitle>Document Layout · Content and Metadata</ExampleTitle>
+        <Frame>
+          <SettingsFrameBody>
+            <DocumentLayout>
+              <DocumentMain>
+                <strong>Vesperhold</strong>
+                <span>A harbour town at the mouth of the Grey River, ruled by the Lantern council.</span>
+              </DocumentMain>
+              <DocumentAside label="Details">
+                <span>Category: Settlement</span>
+                <span>Belongs to: Sword Coast</span>
+              </DocumentAside>
+            </DocumentLayout>
           </SettingsFrameBody>
         </Frame>
       </Example>

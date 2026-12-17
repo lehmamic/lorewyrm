@@ -32,6 +32,7 @@ public sealed class AggregateTests
         Classes().That().ImplementInterface(typeof(IImageStore))
             .Or().ImplementInterface(typeof(IWorldRepository))
             .Or().ImplementInterface(typeof(ICampaignRepository))
+            .Or().ImplementInterface(typeof(IArticleRepository))
             .Or().ImplementInterface(typeof(IRulePluginRepository))
             .Or().ImplementInterface(typeof(ICompendiumRepository))
             .Or().ImplementInterface(typeof(IContentPackRepository))

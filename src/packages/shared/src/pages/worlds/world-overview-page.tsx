@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Plus, Settings, Swords } from 'lucide-react';
+import { BookOpen, Plus, Settings, Swords } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
@@ -9,7 +9,7 @@ import { toCoverColor } from '../../appearance/appearance-color';
 import { CampaignCard } from '../../campaigns/campaign-card';
 import { useCoverUrl } from '../../images/image-url-context';
 import { MarkdownText } from '../../markdown/markdown-text';
-import { AppPath, newCampaignPath, worldSettingsPath } from '../../routing/app-path';
+import { AppPath, newCampaignPath, worldSettingsPath, worldWikiPath } from '../../routing/app-path';
 import { WorldDraftKind } from '../../worlds/world-draft';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { CardGrid, PageSection } from '../page';
@@ -71,6 +71,9 @@ function WorldOverview({ worldId }: { worldId: string }) {
       <OverviewActions>
         <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>
           <Link to={newCampaignPath(world.id)}>{t`New campaign in this world`}</Link>
+        </Button>
+        <Button asChild iconStart={<BookOpen aria-hidden />}>
+          <Link to={worldWikiPath(world.id)}>{t`World wiki`}</Link>
         </Button>
         {world.viewerCanEdit && (
           <Button asChild iconStart={<Settings aria-hidden />}>

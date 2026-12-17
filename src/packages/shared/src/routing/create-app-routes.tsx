@@ -1,5 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router';
 
+import { CampaignArticlesPage } from '../pages/articles/campaign-articles-page';
+import { WorldWikiPage } from '../pages/articles/world-wiki-page';
 import { CampaignOverviewPage } from '../pages/campaigns/campaign-overview-page';
 import { CampaignSettingsPage } from '../pages/campaigns/campaign-settings-page';
 import { CampaignsPage } from '../pages/campaigns/campaigns-page';
@@ -37,6 +39,8 @@ export function createAppRoutes({ settingsExtensions = [] }: AppRoutesOptions = 
             { path: 'new', element: <NewCampaignPage /> },
             { path: ':campaignId', element: <CampaignOverviewPage /> },
             { path: ':campaignId/settings', element: <CampaignSettingsPage /> },
+            { path: ':campaignId/articles', element: <CampaignArticlesPage /> },
+            { path: ':campaignId/articles/:articleId', element: <CampaignArticlesPage /> },
           ],
         },
         {
@@ -47,6 +51,8 @@ export function createAppRoutes({ settingsExtensions = [] }: AppRoutesOptions = 
             { path: 'new', element: <NewWorldPage /> },
             { path: ':worldId', element: <WorldOverviewPage /> },
             { path: ':worldId/settings', element: <WorldSettingsPage /> },
+            { path: ':worldId/wiki', element: <WorldWikiPage /> },
+            { path: ':worldId/wiki/:articleId', element: <WorldWikiPage /> },
           ],
         },
         { path: 'settings', element: <Navigate to={SettingsSectionId.Profile} replace /> },

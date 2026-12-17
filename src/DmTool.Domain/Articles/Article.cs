@@ -1,0 +1,214 @@
+using NodaTime;
+
+namespace DmTool.Domain.Articles;
+
+public sealed class Article : Entity<ArticleId>
+{
+    public const int NameMaxLength = 200;
+    public const int SummaryMaxLength = 300;
+    public const int ContentMaxLength = 200_000;
+
+    public Article(
+        ArticleId id,
+        ArticleScope scope,
+        string name,
+        ArticleCategory category,
+        ArticleId? parentId,
+        int? order,
+        ArticleStatus status,
+        string? summary,
+        string? content,
+        IReadOnlyList<ArticleReference> references,
+        Instant createdAt,
+        Instant? updatedAt,
+        Instant? deletedAt)
+    {
+        Id = id;
+        Scope = scope;
+        Name = name;
+        Category = category;
+        ParentId = parentId;
+        Order = order;
+        Status = status;
+        Summary = summary;
+        Content = content;
+        References = references;
+        CreatedAt = createdAt;
+        UpdatedAt = updatedAt;
+        DeletedAt = deletedAt;
+    }
+
+    public ArticleScope Scope { get; }
+
+    public string Name { get; private set; }
+
+    public ArticleCategory Category { get; private set; }
+
+    public ArticleId? ParentId { get; private set; }
+
+    public int? Order { get; private set; }
+
+    public ArticleStatus Status { get; private set; }
+
+    public string? Summary { get; private set; }
+
+    public string? Content { get; private set; }
+
+    public IReadOnlyList<ArticleReference> References { get; private set; }
+
+    public Instant CreatedAt { get; }
+
+    public Instant? UpdatedAt { get; private set; }
+
+    public Instant? DeletedAt { get; private set; }
+
+    public bool IsDeleted => DeletedAt is not null;
+
+    public static Article Create(
+        ArticleScope scope, string name, ArticleCategory category, Article? parent, string? summary, Instant now)
+    {
+        var article = new Article(
+            ArticleId.New(),
+            scope,
+            Text.Required(name, NameMaxLength, "name of an article"),
+            RequireCategory(category, scope),
+            parentId: null,
+            order: null,
+            ArticleStatus.Draft,
+            Text.Optional(summary, SummaryMaxLength, "short description of an article"),
+            content: null,
+            references: [],
+            now,
+            updatedAt: null,
+            deletedAt: null);
+
+        if (parent is not null)
+        {
+            article.EnsureCanBeChildOf(parent, []);
+            article.ParentId = parent.Id;
+        }
+
+        return article;
+    }
+
+    public void Update(
+        string name, ArticleCategory category, ArticleStatus status, string? summary, string? content, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Name = Text.Required(name, NameMaxLength, "name of an article");
+        Category = RequireCategory(category, Scope);
+        Status = Enum.IsDefined(status) ? status : throw new DomainException("The status of an article is not known.");
+        Summary = Text.Optional(summary, SummaryMaxLength, "short description of an article");
+        Content = Text.Optional(content, ContentMaxLength, "content of an article");
+        References = [.. References.Where(reference => ArticleReferenceFields.Has(Category, reference.Field))];
+        UpdatedAt = now;
+    }
+
+    public void ChangeParent(Article? parent, IReadOnlyCollection<ArticleId> ancestorsOfParent, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (parent?.Id == ParentId)
+        {
+            return;
+        }
+
+        if (parent is not null)
+        {
+            EnsureCanBeChildOf(parent, ancestorsOfParent);
+        }
+
+        ParentId = parent?.Id;
+        Order = null;
+        UpdatedAt = now;
+    }
+
+    public void ReplaceReferences(IReadOnlyCollection<(string Field, Article Target)> references, Instant now)
+    {
+        EnsureNotDeleted();
+
+        var replaced = new List<ArticleReference>();
+
+        foreach (var (field, target) in references)
+        {
+            if (!ArticleReferenceFields.Has(Category, field))
+            {
+                throw new DomainException($"An article of category {Category} has no field '{field}'.");
+            }
+
+            if (target.Id == Id)
+            {
+                throw new DomainException("An article cannot reference itself.");
+            }
+
+            if (target.IsDeleted || !Scope.CanReference(target.Scope))
+            {
+                throw new DomainException("The referenced article is not available here.");
+            }
+
+            if (replaced.Any(reference => reference.Field == field))
+            {
+                throw new DomainException($"The field '{field}' takes one article.");
+            }
+
+            replaced.Add(new ArticleReference(field, target.Id));
+        }
+
+        References = replaced;
+        UpdatedAt = now;
+    }
+
+    public void MoveTo(int order, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Order = order < 0 ? throw new DomainException("The order of an article must not be negative.") : order;
+        UpdatedAt = now;
+    }
+
+    public void Delete(Instant now)
+    {
+        EnsureNotDeleted();
+
+        DeletedAt = now;
+        UpdatedAt = now;
+    }
+
+    public void Restore(Instant now)
+    {
+        if (!IsDeleted)
+        {
+            return;
+        }
+
+        DeletedAt = null;
+        UpdatedAt = now;
+    }
+
+    private static ArticleCategory RequireCategory(ArticleCategory category, ArticleScope scope) =>
+        ArticleCategories.AllowedIn(category, scope)
+            ? category
+            : throw new DomainException($"The category {category} is not available here.");
+
+    private void EnsureCanBeChildOf(Article parent, IReadOnlyCollection<ArticleId> ancestorsOfParent)
+    {
+        if (parent.Id == Id || ancestorsOfParent.Contains(Id))
+        {
+            throw new DomainException("An article cannot belong to itself or to one of its own children.");
+        }
+
+        if (parent.IsDeleted || parent.Scope != Scope)
+        {
+            throw new DomainException("An article belongs only to an article of the same world or campaign.");
+        }
+    }
+
+    private void EnsureNotDeleted()
+    {
+        if (IsDeleted)
+        {
+            throw new DomainException("The article has been deleted.");
+        }
+    }
+}

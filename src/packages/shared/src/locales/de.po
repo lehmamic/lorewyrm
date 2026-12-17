@@ -24,6 +24,14 @@ msgstr "{hours} Std."
 msgid "{minutes} min"
 msgstr "{minutes} Min."
 
+#: src/packages/shared/src/articles/article-document.tsx
+msgid "{name} deleted"
+msgstr "{name} gelöscht"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "{name} moved to position {position} of {count}"
+msgstr "{name} an Position {position} von {count} verschoben"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "1st"
 msgstr "1."
@@ -74,6 +82,10 @@ msgstr "Cover-Bild hinzufügen"
 msgid "Add another time"
 msgstr "Weiteren Termin hinzufügen"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Affiliation"
+msgstr "Zugehörigkeit"
+
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "All campaigns you lead or play in, grouped by world."
 msgstr "Alle Kampagnen, die du leitest oder spielst, nach Welt gruppiert."
@@ -97,6 +109,15 @@ msgstr "Darstellung"
 msgid "Areas"
 msgstr "Bereiche"
 
+#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Articles"
+msgstr "Artikel"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Articles hold places, people, plots and everything else you write down."
+msgstr "In Artikeln stehen Orte, Personen, Plots und alles andere, was du festhältst."
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "At a glance"
 msgstr "Auf einen Blick"
@@ -109,6 +130,11 @@ msgstr "Avatar"
 msgid "Back"
 msgstr "Zurück"
 
+#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+msgid "Back to the campaign"
+msgstr "Zurück zur Kampagne"
+
+#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Back to the campaigns"
@@ -118,6 +144,7 @@ msgstr "Zurück zu den Kampagnen"
 msgid "Back to the dashboard"
 msgstr "Zurück zum Dashboard"
 
+#: src/packages/shared/src/pages/articles/world-wiki-page.tsx
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Back to the worlds"
@@ -128,15 +155,30 @@ msgstr "Zurück zu den Welten"
 msgid "Basics"
 msgstr "Grunddaten"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Beliefs and lore"
+msgstr "Glaube und Überlieferung"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Belongs to"
+msgstr "Gehört zu"
+
 #: src/packages/shared/src/pages/worlds/new-world-page.tsx
 msgid "Build your own world or play in an official setting."
 msgstr "Baue deine eigene Welt oder spiele in einem offiziellen Setting."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Building"
+msgstr "Gebäude"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "By arrangement"
 msgstr "Nach Absprache"
 
+#: src/packages/shared/src/articles/article-reference-field.tsx
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "Campaign"
@@ -155,6 +197,21 @@ msgstr "Kampagnen-Einstellungen"
 #: src/packages/shared/src/shell/area-navigation.tsx
 msgid "Campaigns"
 msgstr "Kampagnen"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Canon"
+msgstr "Kanon"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Category"
+msgstr "Kategorie"
 
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Check your connection and reload the page."
@@ -181,9 +238,17 @@ msgstr "Welt wählen"
 msgid "Choose a world or fill in the new one."
 msgstr "Wähle eine Welt oder fülle die neue aus."
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Choose an article in the tree to read or edit it."
+msgstr "Wähle einen Artikel im Baum, um ihn zu lesen oder zu bearbeiten."
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Choose image"
 msgstr "Bild wählen"
+
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Close"
+msgstr "Schliessen"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Colour"
@@ -202,17 +267,41 @@ msgstr "folgt bald"
 msgid "Coming soon"
 msgstr "Folgt bald"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Condition"
+msgstr "Zustand"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Conflict"
+msgstr "Konflikt"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Content"
+msgstr "Inhalt"
+
 #: src/packages/shared/src/worlds/world-card.tsx
 msgid "Contributor"
 msgstr "Mitwirkend"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Country"
+msgstr "Land"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Cover image"
 msgstr "Cover-Bild"
 
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "Create «{name}» as {category}"
+msgstr "«{name}» als {category} anlegen"
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Create a world or pick an official setting."
 msgstr "Erstelle eine Welt oder wähle ein offizielles Setting."
+
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "Create article"
+msgstr "Artikel anlegen"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Create campaign"
@@ -225,6 +314,10 @@ msgstr "Welt erstellen"
 #: src/packages/shared/src/pages/worlds/worlds-page.tsx
 msgid "Create your own world or pick an official setting."
 msgstr "Erstelle deine eigene Welt oder wähle ein offizielles Setting."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Culture"
+msgstr "Kultur"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "current"
@@ -250,6 +343,14 @@ msgstr "Terminumfragen, fixe Termine und neue Session-Logs."
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Day"
 msgstr "Tag"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Deity"
+msgstr "Gottheit"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Delete"
+msgstr "Löschen"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Delete campaign"
@@ -277,6 +378,11 @@ msgstr "{name} gelöscht"
 msgid "Description"
 msgstr "Beschreibung"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Details"
+msgstr "Details"
+
 #: src/packages/shared/src/app/app-root.tsx
 msgid "Dismiss"
 msgstr "Schliessen"
@@ -285,10 +391,18 @@ msgstr "Schliessen"
 msgid "Display name"
 msgstr "Anzeigename"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Document"
+msgstr "Dokument"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "done"
 msgstr "erledigt"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Draft"
+msgstr "Entwurf"
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "e.g. Aerthos"
@@ -297,6 +411,14 @@ msgstr "z. B. Aerthos"
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "e.g. The Sunken Crown"
 msgstr "z. B. Die versunkene Krone"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Edit article"
+msgstr "Artikel bearbeiten"
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Editor mode"
@@ -346,6 +468,10 @@ msgstr "Vorgegeben durch das offizielle Setting {worldName}."
 msgid "Fixed by the official setting of the world."
 msgstr "Vorgegeben durch das offizielle Setting der Welt."
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Formation"
+msgstr "Verband"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "fourth"
 msgstr "vierten"
@@ -355,6 +481,7 @@ msgstr "vierten"
 msgid "Friday"
 msgstr "Freitag"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "General"
 msgstr "Allgemein"
@@ -362,6 +489,10 @@ msgstr "Allgemein"
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Generated from your initials."
 msgstr "Aus deinen Initialen erzeugt."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Geography"
+msgstr "Geografie"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Give the campaign a name and a start level between 1 and 20."
@@ -407,6 +538,10 @@ msgstr "Spieler einladen"
 msgid "It may have been deleted, or you are not a member."
 msgstr "Vielleicht wurde es gelöscht, oder du bist kein Mitglied."
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Item"
+msgstr "Gegenstand"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Kind"
 msgstr "Art"
@@ -415,6 +550,7 @@ msgstr "Art"
 msgid "Kind of world"
 msgstr "Art der Welt"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Language"
 msgstr "Sprache"
@@ -436,6 +572,10 @@ msgstr "Hell"
 msgid "Loading"
 msgstr "Wird geladen"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Located in"
+msgstr "Liegt in"
+
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
 msgstr "Lorewyrm Startseite"
@@ -451,6 +591,14 @@ msgstr "Wird in deinem Lorewyrm-Konto verwaltet."
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Markdown supported"
 msgstr "Markdown wird unterstützt"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Material"
+msgstr "Material"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Military"
+msgstr "Militär"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Minutes"
@@ -473,6 +621,12 @@ msgstr "Monatlich"
 msgid "Move or delete its campaigns first."
 msgstr "Verschiebe oder lösche zuerst ihre Kampagnen."
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Myth"
+msgstr "Mythos"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -482,6 +636,15 @@ msgstr "Name"
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Name of a player"
 msgstr "Name einer Spielerin oder eines Spielers"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Natural law"
+msgstr "Naturgesetz"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+msgid "New article"
+msgstr "Neuer Artikel"
 
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
@@ -493,6 +656,10 @@ msgstr "Neue Kampagne"
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "New campaign in this world"
 msgstr "Neue Kampagne in dieser Welt"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "New sub-article"
+msgstr "Neuer Unterartikel"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
@@ -510,6 +677,14 @@ msgstr "Weiter"
 msgid "Next steps"
 msgstr "Nächste Schritte"
 
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "No article found"
+msgstr "Kein Artikel gefunden"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "No articles yet."
+msgstr "Noch keine Artikel."
+
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "No campaign yet"
@@ -522,6 +697,10 @@ msgstr "Noch keine Kampagnen in dieser Welt"
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "No campaigns yet"
 msgstr "Noch keine Kampagnen"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "No longer true, kept for reference."
+msgstr "Gilt nicht mehr, bleibt zum Nachschlagen."
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "No party name yet"
@@ -545,6 +724,10 @@ msgstr "Noch keine Welt"
 msgid "No worlds yet"
 msgstr "Noch keine Welten"
 
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "None"
+msgstr "Keiner"
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "Not available"
 msgstr "Nicht verfügbar"
@@ -556,6 +739,10 @@ msgstr "Nicht gefunden"
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Not provided"
 msgstr "Nicht angegeben"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Not set"
+msgstr "Nicht gesetzt"
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Nothing to preview"
@@ -573,13 +760,25 @@ msgstr "Benachrichtigungen"
 msgid "Official setting"
 msgstr "Offizielles Setting"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "One line, shown in lists and links."
+msgstr "Eine Zeile, erscheint in Listen und Links."
+
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 msgid "One-shot"
 msgstr "One-Shot"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Only a placeholder, the content is still missing."
+msgstr "Nur ein Platzhalter, der Inhalt fehlt noch."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
+
+#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+msgid "Only the game masters see the campaign articles"
+msgstr "Nur die Spielleitung sieht die Kampagnen-Artikel"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "open"
@@ -605,11 +804,27 @@ msgstr "Optional. Ersetzt die Farbe auf Bannern und Karten."
 msgid "Optional. What is this world about?"
 msgstr "Optional. Worum geht es in dieser Welt?"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Organisation"
+msgstr "Organisation"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Other"
+msgstr "Sonstiges"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Outdated"
+msgstr "Veraltet"
+
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/worlds/world-card.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Own world"
 msgstr "Eigene Welt"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Owner"
+msgstr "Besitzer"
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Page not found"
@@ -625,13 +840,29 @@ msgstr "Gruppe"
 msgid "Party name"
 msgstr "Gruppenname"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "People and groups"
+msgstr "Personen und Gruppen"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Person"
+msgstr "Person"
+
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Pick a world or an official setting, name your campaign and set the rhythm of your sessions."
 msgstr "Wähle eine Welt oder ein offizielles Setting, benenne deine Kampagne und lege den Rhythmus eurer Sessions fest."
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Pick an article"
+msgstr "Wähle einen Artikel"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Pitch"
 msgstr "Pitch"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Places"
+msgstr "Orte"
 
 #: src/packages/shared/src/pages/sign-in/sign-in-page.tsx
 msgid "Plan campaigns, build worlds and run your sessions."
@@ -657,6 +888,10 @@ msgstr "Spieler"
 msgid "Please try again."
 msgstr "Bitte versuche es nochmals."
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Plot"
+msgstr "Plot"
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "PNG, JPEG or WebP. Large images are scaled down."
 msgstr "PNG, JPEG oder WebP. Grosse Bilder werden verkleinert."
@@ -664,6 +899,10 @@ msgstr "PNG, JPEG oder WebP. Grosse Bilder werden verkleinert."
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Preview"
 msgstr "Vorschau"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Profession"
+msgstr "Beruf"
 
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
@@ -674,9 +913,17 @@ msgstr "Profil"
 msgid "Profile and settings"
 msgstr "Profil und Einstellungen"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Prose"
+msgstr "Prosa"
+
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Red"
 msgstr "Rot"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Religion"
+msgstr "Religion"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Remove {name}"
@@ -702,6 +949,10 @@ msgstr "Entfernt die Welt. Du kannst es direkt danach rückgängig machen."
 msgid "Replace image"
 msgstr "Bild ersetzen"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Residence"
+msgstr "Wohnort"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
@@ -724,6 +975,7 @@ msgstr "Regelsystem"
 msgid "Saturday"
 msgstr "Samstag"
 
+#: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Save"
 msgstr "Speichern"
@@ -745,13 +997,29 @@ msgstr "Gruppe speichern"
 msgid "Save rhythm"
 msgstr "Rhythmus speichern"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Scene"
+msgstr "Szene"
+
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "Search articles"
+msgstr "Artikel suchen"
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Search settings"
 msgstr "Settings durchsuchen"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Seat"
+msgstr "Sitz"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "second"
 msgstr "zweiten"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Session report"
+msgstr "Sitzungsbericht"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Sessions and date polls from your campaign rhythm will show up here."
@@ -784,6 +1052,18 @@ msgstr "Einstellungen von {name}"
 msgid "Settings sections"
 msgstr "Einstellungsbereiche"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Settled and true in this world."
+msgstr "Festgelegt und wahr in dieser Welt."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Settlement"
+msgstr "Siedlung"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Short description"
+msgstr "Kurzbeschreibung"
+
 #: src/packages/shared/src/pages/sign-in/sign-in-page.tsx
 msgid "Sign in"
 msgstr "Anmelden"
@@ -810,6 +1090,14 @@ msgstr "Schiefer"
 msgid "Slot {0}"
 msgstr "Termin {0}"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Species"
+msgstr "Spezies"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Spell"
+msgstr "Zauber"
+
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "Start a campaign or a one-shot in one of your worlds."
 msgstr "Starte eine Kampagne oder einen One-Shot in einer deiner Welten."
@@ -819,9 +1107,18 @@ msgstr "Starte eine Kampagne oder einen One-Shot in einer deiner Welten."
 msgid "Start level"
 msgstr "Startstufe"
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Start with a first article"
+msgstr "Beginne mit einem ersten Artikel"
+
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Start your first campaign"
 msgstr "Starte deine erste Kampagne"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Status"
+msgstr "Status"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Steps"
@@ -834,6 +1131,14 @@ msgstr "Auf diesem Gerät gespeichert, bis der Server Benachrichtigungen verschi
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Stored on this device."
 msgstr "Auf diesem Gerät gespeichert."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Story"
+msgstr "Geschichte"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Stub"
+msgstr "Platzhalter"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
@@ -856,6 +1161,10 @@ msgstr "System"
 msgid "Teal"
 msgstr "Petrol"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Technology"
+msgstr "Technologie"
+
 #: src/packages/shared/src/feedback/use-error-toast.ts
 msgid "That did not work"
 msgstr "Das hat nicht geklappt"
@@ -877,9 +1186,21 @@ msgstr "Der Pitch darf höchstens {pitchMaxLength} Zeichen lang sein."
 msgid "Theme"
 msgstr "Design"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Things and rules"
+msgstr "Dinge und Regeln"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "third"
 msgstr "dritten"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "This article has no content yet."
+msgstr "Dieser Artikel hat noch keinen Inhalt."
+
+#: src/packages/shared/src/pages/articles/article-detail.tsx
+msgid "This article was not found"
+msgstr "Dieser Artikel wurde nicht gefunden"
 
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "This could not be loaded"
@@ -901,6 +1222,18 @@ msgstr "Donnerstag"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Time"
 msgstr "Uhrzeit"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Title"
+msgstr "Titel"
+
+#: src/packages/shared/src/articles/article-view.tsx
+msgid "Top level"
+msgstr "Oberste Ebene"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Tradition"
+msgstr "Tradition"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
@@ -926,6 +1259,10 @@ msgstr "Verwende ein PNG-, JPEG- oder WebP-Bild."
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Used for markers and as the banner when there is no cover image."
 msgstr "Für Markierungen und als Banner, wenn kein Cover-Bild gesetzt ist."
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Vehicle"
+msgstr "Fahrzeug"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Violet"
@@ -960,6 +1297,15 @@ msgstr "Wann spielt die Gruppe üblicherweise?"
 msgid "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."
 msgstr "Wer spielt mit? Einladungen folgen, sobald Mitglieder eingeladen werden können. Bis zu {maxPlannedPlayers}."
 
+#: src/packages/shared/src/pages/articles/world-wiki-page.tsx
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Work in progress, may still change."
+msgstr "In Arbeit, kann sich noch ändern."
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
@@ -973,6 +1319,10 @@ msgstr "Weltkontext"
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "World settings"
 msgstr "Welt-Einstellungen"
+
+#: src/packages/shared/src/articles/article-reference-field.tsx
+msgid "World wiki"
+msgstr "Welt-Wiki"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "World, basics, party and rhythm. You can change everything later."

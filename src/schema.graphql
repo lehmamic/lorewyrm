@@ -52,6 +52,16 @@ type Query {
 }
 
 type Mutation {
+  createArticle(input: CreateArticleInput!): CreateArticlePayload!
+    @cost(weight: "10")
+  updateArticle(input: UpdateArticleInput!): UpdateArticlePayload!
+    @cost(weight: "10")
+  reorderArticles(input: ReorderArticlesInput!): ReorderArticlesPayload!
+    @cost(weight: "10")
+  deleteArticle(input: DeleteArticleInput!): DeleteArticlePayload!
+    @cost(weight: "10")
+  restoreArticle(input: RestoreArticleInput!): RestoreArticlePayload!
+    @cost(weight: "10")
   createCampaign(input: CreateCampaignInput!): CreateCampaignPayload!
     @cost(weight: "10")
   updateCampaignBasics(input: UpdateCampaignBasicsInput!): UpdateCampaignBasicsPayload!
@@ -83,6 +93,38 @@ type Appearance {
   coverImageId: String
 }
 
+type Article implements Node {
+  id: ID!
+  name: String!
+  category: ArticleCategory!
+  parentId: ID
+  order: Int
+  status: ArticleStatus!
+  summary: String
+  content: String
+  references: [ArticleReference!]!
+  isCampaignArticle: Boolean!
+  viewerCanEdit: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime
+}
+
+type ArticleReference {
+  field: String!
+  target: ArticleSummary!
+}
+
+type ArticleSummary {
+  articleId: ID!
+  parentId: ID
+  isCampaignArticle: Boolean!
+  name: String!
+  category: ArticleCategory!
+  order: Int
+  status: ArticleStatus!
+  summary: String
+}
+
 type Campaign implements Node {
   id: ID!
   world: WorldSummary!
@@ -100,6 +142,8 @@ type Campaign implements Node {
   viewerCanDelete: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
+  articles: [ArticleSummary!]! @cost(weight: "10")
+  worldArticles: [ArticleSummary!]! @cost(weight: "10")
   rulePlugin: RulePlugin @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
 }
@@ -190,6 +234,11 @@ type ConfirmRuleSystemUpgradePayload {
   errors: [ConfirmRuleSystemUpgradeError!]
 }
 
+type CreateArticlePayload {
+  article: Article
+  errors: [CreateArticleError!]
+}
+
 type CreateCampaignPayload {
   campaign: Campaign
   errors: [CreateCampaignError!]
@@ -198,6 +247,11 @@ type CreateCampaignPayload {
 type CreateWorldPayload {
   world: World
   errors: [CreateWorldError!]
+}
+
+type DeleteArticlePayload {
+  id: ID
+  errors: [DeleteArticleError!]
 }
 
 type DeleteCampaignPayload {
@@ -245,6 +299,11 @@ type PrerequisiteCheck {
   unmet: [UnmetPrerequisite!]!
 }
 
+type ReorderArticlesPayload {
+  articles: [ArticleSummary!]
+  errors: [ReorderArticlesError!]
+}
+
 "A roll as a resolved expression, such as 1d20+7 or DC 15 DEX."
 type ResolvedRoll {
   id: String!
@@ -258,6 +317,11 @@ type ResolvedRoll {
   onSuccess: String
   text: String!
   damage: [ResolvedRoll!]!
+}
+
+type RestoreArticlePayload {
+  article: Article
+  errors: [RestoreArticleError!]
 }
 
 type RestoreCampaignPayload {
@@ -310,6 +374,11 @@ type UnmetPrerequisite {
   condition: String!
 }
 
+type UpdateArticlePayload {
+  article: Article
+  errors: [UpdateArticleError!]
+}
+
 type UpdateCampaignBasicsPayload {
   campaign: Campaign
   errors: [UpdateCampaignBasicsError!]
@@ -338,6 +407,7 @@ type ValidationError implements Error {
 type World implements Node {
   id: ID!
   campaigns: [Campaign!]! @cost(weight: "10")
+  articles: [ArticleSummary!]! @cost(weight: "10")
   name: String!
   kind: WorldKind!
   ruleSystem: RuleSystem
@@ -379,17 +449,27 @@ union ChangeWorldAppearanceError = ValidationError
 
 union ConfirmRuleSystemUpgradeError = ValidationError
 
+union CreateArticleError = ValidationError
+
 union CreateCampaignError = ValidationError
 
 union CreateWorldError = ValidationError
+
+union DeleteArticleError = ValidationError
 
 union DeleteCampaignError = ValidationError
 
 union DeleteWorldError = ValidationError
 
+union ReorderArticlesError = ValidationError
+
+union RestoreArticleError = ValidationError
+
 union RestoreCampaignError = ValidationError
 
 union RestoreWorldError = ValidationError
+
+union UpdateArticleError = ValidationError
 
 union UpdateCampaignBasicsError = ValidationError
 
@@ -400,6 +480,11 @@ union UploadImageError = ValidationError
 input AppearanceInput {
   color: AppearanceColor!
   coverImageId: UUID
+}
+
+input ArticleReferenceInput {
+  targetId: ID!
+  field: String!
 }
 
 input ChangeCampaignAppearanceInput {
@@ -426,6 +511,15 @@ input ConfirmRuleSystemUpgradeInput {
   campaignId: ID!
 }
 
+input CreateArticleInput {
+  worldId: ID
+  campaignId: ID
+  name: String!
+  category: ArticleCategory!
+  parentId: ID
+  summary: String
+}
+
 input CreateCampaignInput {
   worldId: ID
   newWorld: WorldDraftInput
@@ -441,6 +535,10 @@ input CreateCampaignInput {
 
 input CreateWorldInput {
   world: WorldDraftInput!
+}
+
+input DeleteArticleInput {
+  id: ID!
 }
 
 input DeleteCampaignInput {
@@ -461,6 +559,17 @@ input PartyInput {
   plannedPlayers: [String!]!
 }
 
+input ReorderArticlesInput {
+  worldId: ID
+  campaignId: ID
+  parentId: ID
+  orderedIds: [ID!]!
+}
+
+input RestoreArticleInput {
+  id: ID!
+}
+
 input RestoreCampaignInput {
   id: ID!
 }
@@ -478,6 +587,17 @@ input RhythmSlotInput {
   day: IsoDayOfWeek!
   time: LocalTime!
   weeks: [MonthWeek!]!
+}
+
+input UpdateArticleInput {
+  id: ID!
+  name: String!
+  category: ArticleCategory!
+  status: ArticleStatus!
+  summary: String
+  content: String
+  parentId: ID
+  references: [ArticleReferenceInput!]!
 }
 
 input UpdateCampaignBasicsInput {
@@ -520,6 +640,47 @@ enum AppearanceColor {
   INDIGO
   VIOLET
   ROSE
+}
+
+enum ArticleCategory {
+  GENERAL
+  GEOGRAPHY
+  SETTLEMENT
+  BUILDING
+  COUNTRY
+  PERSON
+  ORGANISATION
+  SPECIES
+  CULTURE
+  RELIGION
+  DEITY
+  MYTH
+  TRADITION
+  LANGUAGE
+  TITLE
+  PROFESSION
+  MILITARY
+  FORMATION
+  CONFLICT
+  ITEM
+  MATERIAL
+  VEHICLE
+  TECHNOLOGY
+  SPELL
+  NATURAL_LAW
+  CONDITION
+  DOCUMENT
+  PROSE
+  PLOT
+  SESSION_REPORT
+  SCENE
+}
+
+enum ArticleStatus {
+  DRAFT
+  STUB
+  CANON
+  OUTDATED
 }
 
 enum CampaignKind {

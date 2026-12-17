@@ -6,6 +6,7 @@ using DmTool.Infrastructure.Compendium;
 using DmTool.Infrastructure.DataProtection;
 using DmTool.Infrastructure.Images;
 using DmTool.Infrastructure.Persistence;
+using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Infrastructure.Persistence.RulePlugins;
@@ -36,6 +37,8 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, WorldIndexes>();
         builder.Services.AddScoped<ICampaignRepository, MongoCampaignRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, CampaignIndexes>();
+        builder.Services.AddScoped<IArticleRepository, MongoArticleRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, ArticleIndexes>();
         builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();

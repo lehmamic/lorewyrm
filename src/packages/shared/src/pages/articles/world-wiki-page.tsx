@@ -1,0 +1,69 @@
+import { useLingui } from '@lingui/react/macro';
+import { useCallback, useMemo, useState } from 'react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+import { Link, useParams } from 'react-router';
+
+import type { ArticlePathOf } from '../../articles/article-links';
+import { ArticleScopeKind } from '../../articles/article-scope';
+import { AppPath, worldPath, worldWikiPath } from '../../routing/app-path';
+import { ResourceNotFound } from '../not-found/resource-not-found';
+import { PageQueryBoundary } from '../page-query-boundary';
+import type { worldWikiPageQuery } from './__generated__/worldWikiPageQuery.graphql';
+import { ArticlesWorkspace } from './articles-workspace';
+
+function WorldWiki({ worldId, articleId }: { worldId: string; articleId: string | null }) {
+  const { t } = useLingui();
+  const [fetchKey, setFetchKey] = useState(0);
+  const data = useLazyLoadQuery<worldWikiPageQuery>(
+    graphql`
+      query worldWikiPageQuery($id: ID!) {
+        world(id: $id) {
+          id
+          name
+          viewerCanEdit
+          articles {
+            ...articlesWorkspace_articles
+          }
+        }
+      }
+    `,
+    { id: worldId },
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
+  const refresh = useCallback(() => setFetchKey((key) => key + 1), []);
+  const scope = useMemo(() => ({ kind: ArticleScopeKind.World, id: worldId }), [worldId]);
+  const pathOf = useCallback<ArticlePathOf>(
+    (target) => (target.isCampaignArticle ? null : worldWikiPath(worldId, target.id)),
+    [worldId],
+  );
+
+  if (!data.world) {
+    return <ResourceNotFound backTo={AppPath.Worlds} backLabel={t`Back to the worlds`} />;
+  }
+
+  return (
+    <ArticlesWorkspace
+      scope={scope}
+      title={t`Wiki`}
+      subtitle={<Link to={worldPath(data.world.id)}>{data.world.name}</Link>}
+      articles={data.world.articles}
+      canEdit={data.world.viewerCanEdit}
+      activeArticleId={articleId}
+      articlePath={(id) => worldWikiPath(worldId, id)}
+      listPath={worldWikiPath(worldId)}
+      pathOf={pathOf}
+      fetchKey={fetchKey}
+      onChanged={refresh}
+    />
+  );
+}
+
+export function WorldWikiPage() {
+  const { worldId = '', articleId = null } = useParams();
+
+  return (
+    <PageQueryBoundary>
+      <WorldWiki worldId={worldId} articleId={articleId} />
+    </PageQueryBoundary>
+  );
+}

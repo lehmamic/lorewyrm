@@ -68,11 +68,46 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
   };
 }
 
+export type ArticleFixture = ReturnType<typeof articleFixture>;
+
+export function articleFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'Article',
+    id: 'article-1',
+    name: 'Port Lantern',
+    category: 'SETTLEMENT',
+    parentId: null as string | null,
+    order: null as number | null,
+    status: 'DRAFT',
+    summary: null as string | null,
+    content: null as string | null,
+    viewerCanEdit: true,
+    isCampaignArticle: false,
+    references: [] as unknown[],
+    ...overrides,
+  };
+}
+
+function articleSummary(article: ArticleFixture) {
+  return {
+    __typename: 'ArticleSummary',
+    articleId: article.id,
+    parentId: article.parentId,
+    name: article.name,
+    category: article.category,
+    order: article.order,
+    status: article.status,
+    summary: article.summary,
+    isCampaignArticle: article.isCampaignArticle,
+  };
+}
+
 type MutationHandler = (name: string, variables: Record<string, unknown>) => Record<string, unknown> | undefined;
 
 export type FixtureApiOptions = {
   worlds?: WorldFixture[];
   campaigns?: CampaignFixture[];
+  articles?: ArticleFixture[];
   onMutation?: MutationHandler;
 };
 
@@ -82,7 +117,7 @@ function operationName(query: string): { kind: string; name: string } {
   return { kind: match?.[1] ?? 'query', name: match?.[2] ?? '' };
 }
 
-export function createFixtureApi({ worlds = [], campaigns = [], onMutation }: FixtureApiOptions = {}) {
+export function createFixtureApi({ worlds = [], campaigns = [], articles = [], onMutation }: FixtureApiOptions = {}) {
   return vi.fn<FetchGraphQL>(async ({ query, variables }: GraphQLRequest): Promise<GraphQLResponse> => {
     const { kind, name } = operationName(query);
 
@@ -93,6 +128,9 @@ export function createFixtureApi({ worlds = [], campaigns = [], onMutation }: Fi
     const id = variables.id as string | undefined;
     const world = worlds.find((candidate) => candidate.id === id);
     const campaignsOf = (worldId: string) => campaigns.filter((campaign) => campaign.world.worldId === worldId);
+    const campaign = campaigns.find((candidate) => candidate.id === id);
+    const wiki = articles.filter((article) => !article.isCampaignArticle).map(articleSummary);
+    const secrets = articles.filter((article) => article.isCampaignArticle).map(articleSummary);
 
     return {
       data: {
@@ -100,8 +138,9 @@ export function createFixtureApi({ worlds = [], campaigns = [], onMutation }: Fi
         myCampaigns: campaigns,
         myWorlds: worlds,
         ruleSystems: ruleSystemsFixture,
-        campaign: campaigns.find((candidate) => candidate.id === id) ?? null,
-        world: world ? { ...world, campaigns: campaignsOf(world.id) } : null,
+        campaign: campaign ? { ...campaign, articles: secrets, worldArticles: wiki } : null,
+        world: world ? { ...world, campaigns: campaignsOf(world.id), articles: wiki } : null,
+        node: articles.find((article) => article.id === id) ?? null,
       },
     } as GraphQLResponse;
   });

@@ -1,0 +1,20 @@
+using DmTool.Domain.Articles;
+using NodaTime;
+
+namespace DmTool.Application.Articles;
+
+public sealed record ArticleResponse(
+    Guid Id,
+    Guid WorldId,
+    Guid? CampaignId,
+    string Name,
+    ArticleCategory Category,
+    Guid? ParentId,
+    int? Order,
+    ArticleStatus Status,
+    string? Summary,
+    string? Content,
+    IReadOnlyList<ArticleReferenceResponse> References,
+    bool ViewerCanEdit,
+    Instant CreatedAt,
+    Instant? UpdatedAt);

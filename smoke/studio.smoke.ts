@@ -27,7 +27,7 @@ test.beforeAll(async () => {
     executablePath: electronPath,
     args: [studioMainPath, `--user-data-dir=${userDataDir}`, '--lang=en-US'],
     cwd: studioRoot,
-    env: { ...process.env, ELECTRON_RENDERER_URL: '' },
+    env: { ...process.env, ELECTRON_RENDERER_URL: '', DM_STUDIO_HIDDEN: '1' },
     timeout: 30_000,
   });
   app.process().stderr?.on('data', (chunk: Buffer) => mainOutput.push(chunk.toString()));

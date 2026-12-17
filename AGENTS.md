@@ -41,6 +41,11 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run build:systems`: builds every rule plugin (`src/systems/*` and the fixtures in
   `src/packages/system-api/fixtures/plugins/*`) to `dist/` with esbuild and checks manifest, pack and golden cases
   against the schema. `dotnet test` and the server need it first; the plugin and worker tests run it themselves.
+- `node tooling/validate-content-pack.ts <folder>`: checks a compendium content pack (`pack.json` and `images/`)
+  against the schema and the import rules. Test packs live in `src/packages/system-api/fixtures/content-packs/`.
+  The server imports every pack folder under `Compendium:PackPath` at start; locally set it in the AppHost
+  configuration (`dotnet user-secrets set "Compendium:PackPath" <dnd-books>/dist/compendium --project src/DmTool.AppHost`).
+  Book content never goes into this repository.
 - `npm run schema:types`: regenerates `src/packages/system-api/src/v1/schema-types.ts` from the JSON Schema. A test
   fails when it is stale.
 - Once per clone, for `git blame` without the formatting commit: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.

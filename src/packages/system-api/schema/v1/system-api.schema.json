@@ -15,7 +15,9 @@
     "choiceIssues": { "$ref": "#/$defs/ChoiceIssues" },
     "advanceRequest": { "$ref": "#/$defs/AdvanceRequest" },
     "migrateRequest": { "$ref": "#/$defs/MigrateRequest" },
-    "goldenCases": { "$ref": "#/$defs/GoldenCases" }
+    "goldenCases": { "$ref": "#/$defs/GoldenCases" },
+    "contentPack": { "$ref": "#/$defs/ContentPack" },
+    "prerequisite": { "$ref": "#/$defs/Prerequisite" }
   },
   "$defs": {
     "Slug": {
@@ -120,7 +122,148 @@
         "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } },
         "progression": { "$ref": "#/$defs/Progression" },
         "rolls": { "type": "array", "items": { "$ref": "#/$defs/Roll" } },
-        "data": { "$ref": "#/$defs/SystemData" }
+        "data": { "$ref": "#/$defs/SystemData" },
+        "prerequisites": { "$ref": "#/$defs/Prerequisite" },
+        "sources": {
+          "description": "Where the entry is printed. The first source is the primary one.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntrySource" },
+          "minItems": 1
+        },
+        "variants": {
+          "description": "The text of the entry in another source, such as the SRD wording where it differs from the book.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryVariant" }
+        },
+        "image": { "$ref": "#/$defs/EntryImage" },
+        "untranslated": {
+          "description": "Languages the entry has no text in on purpose. Its text falls back to the original language.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Locale" },
+          "uniqueItems": true
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Version of the entry shape. Missing means 1."
+        }
+      }
+    },
+    "EntrySource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": { "$ref": "#/$defs/Slug", "description": "Id of a source declared in the content pack manifest." },
+        "page": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "EntryVariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "description"],
+      "properties": {
+        "source": { "$ref": "#/$defs/Slug" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" }
+      }
+    },
+    "EntryImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file"],
+      "properties": {
+        "file": {
+          "description": "File name in the images folder of the content pack.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*\\.(webp|png|jpg|jpeg)$",
+          "maxLength": 200
+        },
+        "alt": { "$ref": "#/$defs/LocalizedText" },
+        "credit": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    },
+    "Prerequisite": {
+      "description": "A condition a character must meet, evaluated by the core: all, any, not, a minimum value or an entry it has.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["all"],
+          "properties": { "all": { "type": "array", "items": { "$ref": "#/$defs/Prerequisite" }, "minItems": 1 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["any"],
+          "properties": { "any": { "type": "array", "items": { "$ref": "#/$defs/Prerequisite" }, "minItems": 1 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["not"],
+          "properties": { "not": { "$ref": "#/$defs/Prerequisite" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "min"],
+          "properties": { "value": { "$ref": "#/$defs/ValueKey" }, "min": { "type": "integer" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["has"],
+          "properties": { "has": { "$ref": "#/$defs/EntryId" } }
+        }
+      ]
+    },
+    "ContentSource": {
+      "description": "A source of compendium text: the SRD (open) or a book (must be unlocked).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name", "license"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug", "description": "The exact source, such as phb-2024 or srd-5-2-1." },
+        "kind": { "enum": ["srd", "book"] },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "license": {
+          "description": "An SPDX license expression or 'proprietary'.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$",
+          "maxLength": 100
+        },
+        "attribution": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "ContentPackManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "system", "version", "schemaVersion", "originalLanguage", "languages", "sources"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug", "description": "Id of the content pack, such as dnd-2024-core." },
+        "system": { "$ref": "#/$defs/Slug", "description": "The rule system id all entries belong to." },
+        "version": { "$ref": "#/$defs/SemanticVersion" },
+        "schemaVersion": { "const": 1 },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "originalLanguage": { "$ref": "#/$defs/Locale" },
+        "languages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Locale" },
+          "uniqueItems": true,
+          "allOf": [{ "contains": { "const": "en" } }, { "contains": { "const": "de" } }]
+        },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/ContentSource" }, "minItems": 1 }
+      }
+    },
+    "ContentPack": {
+      "description": "Compendium entries shipped apart from a plugin: pack.json next to an images folder.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest", "entries"],
+      "properties": {
+        "manifest": { "$ref": "#/$defs/ContentPackManifest" },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/Entry" } }
       }
     },
     "EntryParams": {

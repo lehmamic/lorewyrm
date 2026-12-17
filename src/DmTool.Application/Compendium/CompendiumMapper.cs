@@ -1,0 +1,47 @@
+using DmTool.Domain.Compendium;
+using Riok.Mapperly.Abstractions;
+
+namespace DmTool.Application.Compendium;
+
+[Mapper]
+internal static partial class CompendiumMapper
+{
+    public static CompendiumEntryResponse ToResponse(this CompendiumEntry entry, SourceAccess access, string locale)
+    {
+        var text = entry.SelectText(access);
+        var name = text.Name.Resolve(locale, entry.OriginalLanguage);
+        var description = text.Description?.Resolve(locale, entry.OriginalLanguage);
+        var image = entry.ShowsImage(access) ? entry.Image : null;
+
+        return new CompendiumEntryResponse(
+            entry.Id.Value,
+            entry.SystemId.Value,
+            entry.Type,
+            entry.Id.Slug,
+            entry.PackId.Value,
+            name.Text,
+            description?.Text,
+            description?.Language ?? name.Language,
+            text.Restricted,
+            entry.IsRemoved,
+            text.Source,
+            [.. entry.Sources.Select(ToResponse)],
+            entry.Tags,
+            image?.ImageId.Value,
+            image?.Alt?.Resolve(locale, entry.OriginalLanguage).Text,
+            image?.Credit,
+            entry.Rules.Data,
+            entry.Rules.Choices,
+            entry.Rules.Grants,
+            entry.Rules.Rolls,
+            entry.Rules.Progression,
+            entry.Rules.Prerequisites,
+            entry.Rules.Params,
+            entry.Rules.Capacity,
+            entry.SchemaVersion);
+    }
+
+    public static partial CompendiumEntrySourceResponse ToResponse(this EntrySource source);
+
+    private static string MapKind(SourceKind kind) => kind == SourceKind.Book ? "book" : "srd";
+}

@@ -1,0 +1,16 @@
+using Mediator;
+
+namespace DmTool.Application.Compendium.Queries.SearchCompendium;
+
+public sealed record SearchCompendiumQuery(
+    string SystemId,
+    IReadOnlyList<string>? Types = null,
+    string? Text = null,
+    string Locale = "en",
+    int Offset = 0,
+    int Limit = SearchCompendiumQuery.DefaultLimit)
+    : IQuery<CompendiumPageResponse>
+{
+    public const int DefaultLimit = 50;
+    public const int MaxLimit = 200;
+}

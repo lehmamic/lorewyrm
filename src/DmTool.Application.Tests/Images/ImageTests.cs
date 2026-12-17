@@ -4,6 +4,7 @@ using DmTool.Application.Images.Commands.UploadImage;
 using DmTool.Application.Images.Queries.GetImage;
 using DmTool.Domain;
 using DmTool.Domain.Appearances;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.Users;
 using DmTool.Testing;
@@ -77,7 +78,36 @@ public sealed class ImageTests
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(new GetImageQuery(image.Id), Token));
     }
 
-    private StoredImage Stored(UserId uploader)
+    [Fact]
+    public async Task ACompendiumImageIsShownWhenItsBookIsUnlocked()
+    {
+        var image = Stored(null);
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(image: new EntryImage(image.Id, null, null)));
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+
+        var content = await Get().Handle(new GetImageQuery(image.Id), Token);
+
+        Assert.Equal(Png, content.Data);
+    }
+
+    [Fact]
+    public async Task ACompendiumImageOfALockedBookIsHidden()
+    {
+        var image = Stored(null);
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(image: new EntryImage(image.Id, null, null)));
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(new GetImageQuery(image.Id), Token));
+    }
+
+    [Fact]
+    public async Task AnImageWithoutUploaderAndEntryIsHidden()
+    {
+        var image = Stored(null);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(new GetImageQuery(image.Id), Token));
+    }
+
+    private StoredImage Stored(UserId? uploader)
     {
         var image = new StoredImage(ImageId.New(), "image/png", Png, uploader, WorldFactory.CreatedAt);
         _context.Images.FindAsync(image.Id, Token).Returns(image);
@@ -87,5 +117,12 @@ public sealed class ImageTests
     private UploadImageCommandHandler Upload() => new(_context.Images, _context.CurrentUser, _context.Clock);
 
     private GetImageQueryHandler Get() =>
-        new(_context.Images, _context.Worlds, _context.Campaigns, _context.CurrentUser, _context.Policy);
+        new(
+            _context.Images,
+            _context.Worlds,
+            _context.Campaigns,
+            _context.Compendium,
+            _context.SourceAccess,
+            _context.CurrentUser,
+            _context.Policy);
 }

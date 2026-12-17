@@ -11,6 +11,7 @@ internal static class RulePluginSchemas
     public const string DerivedStats = "DerivedStats";
     public const string RollRequest = "RollRequest";
     public const string RollResult = "RollResult";
+    public const string ContentPack = "ContentPack";
 
     private const string ResourceName = "DmTool.Application.RulePlugins.system-api.schema.json";
     private const int MaxErrors = 20;

@@ -1,0 +1,28 @@
+namespace DmTool.Application.Compendium;
+
+public sealed record CompendiumEntryResponse(
+    string Id,
+    string SystemId,
+    string Type,
+    string Slug,
+    string PackId,
+    string Name,
+    string? Description,
+    string Language,
+    bool Restricted,
+    bool Removed,
+    string? TextSource,
+    IReadOnlyList<CompendiumEntrySourceResponse> Sources,
+    IReadOnlyList<string> Tags,
+    Guid? ImageId,
+    string? ImageAlt,
+    string? ImageCredit,
+    string? Data,
+    string? Choices,
+    string? Grants,
+    string? Rolls,
+    string? Progression,
+    string? Prerequisites,
+    string? Params,
+    string? Capacity,
+    int SchemaVersion);

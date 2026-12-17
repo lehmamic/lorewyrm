@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
@@ -12,6 +13,8 @@ public sealed class GetImageQueryHandler(
     IImageStore images,
     IWorldRepository worlds,
     ICampaignRepository campaigns,
+    ICompendiumRepository compendium,
+    ICompendiumSourceAccess sourceAccess,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy)
     : IQueryHandler<GetImageQuery, ImageContentResponse>
@@ -21,12 +24,28 @@ public sealed class GetImageQueryHandler(
         var image = await images.FindAsync(query.ImageId, cancellationToken)
                     ?? throw new ResourceNotFoundException("image");
 
-        if (image.UploadedBy != currentUser.Id && !await IsVisibleAsync(image.Id, cancellationToken))
+        var visible = image.UploadedBy is null
+            ? await IsShownInTheCompendiumAsync(image.Id, cancellationToken)
+            : image.UploadedBy == currentUser.Id || await IsVisibleAsync(image.Id, cancellationToken);
+
+        if (!visible)
         {
             throw new ResourceNotFoundException("image");
         }
 
         return new ImageContentResponse(image.ContentType, image.Data);
+    }
+
+    private async Task<bool> IsShownInTheCompendiumAsync(ImageId id, CancellationToken cancellationToken)
+    {
+        var entries = await compendium.ListByImageAsync(id, cancellationToken);
+        if (entries.Count == 0)
+        {
+            return false;
+        }
+
+        var access = await sourceAccess.GetAsync(cancellationToken);
+        return entries.Any(entry => entry.ShowsImage(access));
     }
 
     private async Task<bool> IsVisibleAsync(ImageId id, CancellationToken cancellationToken)

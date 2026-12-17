@@ -34,6 +34,12 @@ internal sealed class HandlerContext
 
     public InMemoryRulePluginRepository RulePlugins { get; } = new();
 
+    public InMemoryCompendiumRepository Compendium { get; } = new();
+
+    public InMemoryContentPackRepository ContentPacks { get; } = new();
+
+    public FixedSourceAccess SourceAccess { get; } = new();
+
     public IImageStore Images { get; } = Substitute.For<IImageStore>();
 
     public MutableClock Clock { get; } = new(WorldFactory.CreatedAt);

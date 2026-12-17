@@ -28,11 +28,22 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
                 Metadata = new BsonDocument
                 {
                     [ContentTypeKey] = image.ContentType,
-                    [UploadedByKey] = new BsonBinaryData(image.UploadedBy.Value, GuidRepresentation.Standard),
+                    [UploadedByKey] = image.UploadedBy is { } uploader
+                        ? new BsonBinaryData(uploader.Value, GuidRepresentation.Standard)
+                        : BsonNull.Value,
                     [UploadedAtKey] = new BsonDateTime(image.UploadedAt.ToDateTimeUtc()),
                 },
             },
             cancellationToken);
+
+    public async Task<bool> ExistsAsync(ImageId id, CancellationToken cancellationToken)
+    {
+        using var cursor = await _bucket.FindAsync(
+            Builders<GridFSFileInfo<Guid>>.Filter.Eq(file => file.Id, id.Value),
+            new GridFSFindOptions<Guid> { Limit = 1 },
+            cancellationToken);
+        return await cursor.AnyAsync(cancellationToken);
+    }
 
     public async Task<StoredImage?> FindAsync(ImageId id, CancellationToken cancellationToken)
     {
@@ -53,7 +64,9 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
             id,
             metadata[ContentTypeKey].AsString,
             data,
-            UserId.From(metadata[UploadedByKey].AsBsonBinaryData.ToGuid(GuidRepresentation.Standard)),
+            metadata.GetValue(UploadedByKey, BsonNull.Value) is BsonBinaryData uploader
+                ? UserId.From(uploader.ToGuid(GuidRepresentation.Standard))
+                : null,
             Instant.FromDateTimeUtc(metadata[UploadedAtKey].ToUniversalTime()));
     }
 }

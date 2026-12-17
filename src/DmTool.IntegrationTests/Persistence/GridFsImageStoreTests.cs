@@ -26,4 +26,17 @@ public sealed class GridFsImageStoreTests(MongoFixture mongo) : IClassFixture<Mo
         Assert.Equal(image.UploadedAt, loaded.UploadedAt);
         Assert.Null(await store.FindAsync(ImageId.New(), Token));
     }
+
+    [Fact]
+    public async Task StoresAnImageWithoutUploader()
+    {
+        var store = new GridFsImageStore(mongo.NewDatabase());
+        var image = new StoredImage(ImageId.New(), "image/png", [1, 2, 3], null, WorldFactory.CreatedAt);
+
+        Assert.False(await store.ExistsAsync(image.Id, Token));
+        await store.SaveAsync(image, Token);
+
+        Assert.True(await store.ExistsAsync(image.Id, Token));
+        Assert.Null((await store.FindAsync(image.Id, Token))!.UploadedBy);
+    }
 }

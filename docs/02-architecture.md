@@ -230,6 +230,22 @@ flowchart LR
 - **Rules for plugin code.** Results contain only integers; no time, no network, no `Math.random` (use `host.dice`
   and `host.random`); everything system specific lives in an entry's `data`.
 
+## Compendium
+
+Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md).
+
+- **Model.** Domain `Compendium`: `CompendiumEntry` (`<system>:<type>:<slug>`, localized text, sources, variants,
+  image, raw rule data, `schemaVersion`), `ContentPack`, `SourceAccess` and the text selection (D5), and the
+  prerequisite specifications in `Compendium.Prerequisites`.
+- **Import.** `ImportContentPackCommand` validates the whole pack before writing, skips an unchanged pack, upserts
+  changed entries and marks removed ones. `CompendiumPackStartup` imports every folder under `Compendium:PackPath`.
+  Test packs: `src/packages/system-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
+- **API.** GraphQL `compendiumEntries(systemId, types, search, locale, first, after)`,
+  `compendiumEntriesByIds(ids, locale)` and `checkPrerequisites(entryIds, character)`; MCP `search_compendium`,
+  `get_compendium_entries` and `check_prerequisites`. Images of entries are served by `/images/{id}`.
+- **Unlocks.** `ICompendiumSourceAccess` decides which books are unlocked (today the setting
+  `Compendium:UnlockedSources`, later the campaign license).
+
 ## Authentication (Keycloak)
 
 - Keycloak runs on the shared k3s cluster (`https://auth.lehmamic.ch`), set up in the repo `infrastructure-as-code`

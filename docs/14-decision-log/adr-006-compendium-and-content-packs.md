@@ -1,0 +1,54 @@
+# ADR-006: Compendium and content packs
+
+## Context
+
+Every rule system plugin brings entries (spells, monsters, items, rules). The large ones, such as the D&D 2024
+books, do not belong in a plugin: they are licensed per book, come in two languages, have images and change on their
+own schedule. The task 10b asks for a compendium that stores the entries of all systems in one shape, searchable and
+resolvable by id over GraphQL and MCP without a campaign, an import that is idempotent and all or nothing, generic
+prerequisites, and a text selection by source (decision D5 of the rule system analysis: show the text of the highest
+unlocked source, keep a differing SRD text as a variant).
+
+## Decision
+
+We will store compendium entries in one MongoDB collection, fed by content packs that are imported through one
+command, and select the text per request from the unlocked sources.
+
+- **Entry.** The id is `<system>:<type>:<slug>` (`CompendiumEntryId`; the v1 schema calls the kind `type`). An entry
+  has a localized name and Markdown description, `sources` (each a declared source of the pack with an optional page),
+  `variants` (the text of another source), an optional `image`, `untranslated` languages, the rule data of the v1
+  vocabulary (`data`, `choices`, `grants`, `rolls`, `progression`, `params`, `capacity`), `prerequisites` and a
+  `schemaVersion`. The schema only grew (API 1.1); plugin packs may use the same fields.
+- **Content pack.** A folder with `pack.json` (`ContentPack`: a manifest with id, system, semver version,
+  `originalLanguage`, `languages` and `sources`, plus the entries) and an `images` folder. A source is `srd` (open,
+  always shown) or `book` (shown only when unlocked) and names its license. `tooling/validate-content-pack.ts`
+  checks a pack before it is shipped; the server checks it again on import.
+- **Import.** `ImportContentPackCommand` parses and validates the whole pack (schema, catalog system, ids, sources,
+  languages, images) and writes nothing if anything is wrong; the rejection lists every problem. A pack hash equal to
+  the stored one returns `unchanged` without writes. Otherwise only entries whose own hash changed are upserted in bulk,
+  and entries left out are marked removed (still resolvable by id). We do not use transactions: Atlas and the local
+  container would need a replica set, and an interrupted bulk write is healed by running the import again.
+  Images go into the GridFS bucket `images` (ADR-004) under an id derived from their SHA-256, without uploader.
+- **Delivery.** Book content never goes into this repository or the container image. The server imports every pack
+  under `Compendium:PackPath` at start, like the bundled plugins; locally the AppHost passes it from its own
+  configuration. A volume or an upload for the cluster is a follow-up.
+- **Text selection (D5).** The text of the best unlocked source wins: a book before the SRD, and a variant of that
+  source before the main text. If no source is unlocked, only the name is shown and the entry is `restricted`.
+  Missing translations fall back to the original language of the pack, then English; the response says which
+  language was served. An image is shown only when the primary source is unlocked. Until task 11 (license per
+  campaign) the unlocked books come from `Compendium:UnlockedSources` behind the port `ICompendiumSourceAccess`;
+  that task replaces the adapter and hooks into the same queries.
+- **Prerequisites.** Data (`{ all: [...] }`, `{ any: [...] }`, `{ not: ... }`, `{ value: <value key>, min: n }`,
+  `{ has: <entry id> }`), evaluated by a specification in the domain (`And`, `Or`, `Not`, `Min`, `Has`) that returns
+  the unmet conditions. The minimum uses `value` instead of `ability`, because the core knows no D&D terms. Special
+  cases stay in `validateChoices` of the plugin.
+- **Search.** A lower-cased search text (names in all languages, tags, slug) on each document, filtered by system and
+  types, sorted by id and paged by offset. About 1,500 entries per system need no text index.
+
+## Consequences
+
+- Any system gets a compendium by shipping a content pack; no code branches on a system.
+- Book text sits in the database. With the default configuration nothing is unlocked, so production serves only SRD
+  text until task 11.
+- The import keeps all images of a pack in memory once per start; the D&D pack scales images to 800 px WebP.
+- A third language needs no change: a pack lists it in `languages`, entries without it fall back.

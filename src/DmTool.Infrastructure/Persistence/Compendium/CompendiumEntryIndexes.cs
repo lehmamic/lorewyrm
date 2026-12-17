@@ -1,0 +1,30 @@
+using MongoDB.Driver;
+
+namespace DmTool.Infrastructure.Persistence.Compendium;
+
+internal sealed class CompendiumEntryIndexes : ICollectionIndexes
+{
+    public async Task CreateAsync(IMongoDatabase database, CancellationToken cancellationToken)
+    {
+        var entries = database.GetCollection<CompendiumEntryDocument>(CompendiumEntryDocument.CollectionName);
+        var keys = Builders<CompendiumEntryDocument>.IndexKeys;
+
+        await entries.Indexes.CreateManyAsync(
+            [
+                new CreateIndexModel<CompendiumEntryDocument>(
+                    keys.Ascending(entry => entry.SystemId).Ascending(entry => entry.Type).Ascending(entry => entry.Id),
+                    new CreateIndexOptions { Name = "system_type" }),
+                new CreateIndexModel<CompendiumEntryDocument>(
+                    keys.Ascending(entry => entry.PackId),
+                    new CreateIndexOptions { Name = "pack" }),
+                new CreateIndexModel<CompendiumEntryDocument>(
+                    keys.Ascending(entry => entry.ImageId),
+                    new CreateIndexOptions<CompendiumEntryDocument>
+                    {
+                        Name = "image",
+                        PartialFilterExpression = Builders<CompendiumEntryDocument>.Filter.Exists(entry => entry.ImageId),
+                    }),
+            ],
+            cancellationToken);
+    }
+}

@@ -12,6 +12,29 @@ type Query {
   viewer: User! @cost(weight: "10")
   myCampaigns: [Campaign!]! @cost(weight: "10")
   campaign(id: ID!): Campaign @cost(weight: "10")
+  compendiumEntries(
+    systemId: String!
+    types: [String!]
+    search: String
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    locale: String! = "en"
+  ): CompendiumEntriesConnection
+    @listSize(
+      assumedSize: 200
+      slicingArguments: ["first"]
+      slicingArgumentDefaultValue: 50
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  compendiumEntriesByIds(ids: [String!]!, locale: String! = "en"): [CompendiumEntry!]!
+    @cost(weight: "10")
+  "Checks the prerequisites of compendium entries against a character draft given as JSON."
+  checkPrerequisites(entryIds: [String!]!, character: String!): [PrerequisiteCheck!]!
+    @cost(weight: "10")
   rulePlugins: [RulePlugin!]! @cost(weight: "10")
   ruleSystems: [RuleSystem!]! @cost(weight: "10")
   myWorlds: [World!]! @cost(weight: "10")
@@ -91,6 +114,60 @@ type ChangeWorldAppearancePayload {
   errors: [ChangeWorldAppearanceError!]
 }
 
+"A connection to a list of items."
+type CompendiumEntriesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [CompendiumEntriesEdge!]
+  "A flattened list of the nodes."
+  nodes: [CompendiumEntry!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type CompendiumEntriesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: CompendiumEntry!
+}
+
+type CompendiumEntry {
+  id: ID!
+  systemId: String!
+  type: String!
+  slug: String!
+  packId: String!
+  name: String!
+  description: String
+  language: String!
+  restricted: Boolean!
+  removed: Boolean!
+  textSource: String
+  sources: [CompendiumEntrySource!]!
+  tags: [String!]!
+  imageUrl: String
+  imageAlt: String
+  imageCredit: String
+  data: String
+  choices: String
+  grants: String
+  rolls: String
+  progression: String
+  prerequisites: String
+  params: String
+  capacity: String
+  schemaVersion: Int!
+}
+
+type CompendiumEntrySource {
+  source: String!
+  kind: String!
+  page: Int
+}
+
 type ConfirmRuleSystemUpgradePayload {
   campaign: Campaign
   errors: [ConfirmRuleSystemUpgradeError!]
@@ -116,9 +193,28 @@ type DeleteWorldPayload {
   errors: [DeleteWorldError!]
 }
 
+"Information about pagination in a connection."
+type PageInfo {
+  "Indicates whether more edges exist following the set defined by the clients arguments."
+  hasNextPage: Boolean!
+  "Indicates whether more edges exist prior the set defined by the clients arguments."
+  hasPreviousPage: Boolean!
+  "When paginating backwards, the cursor to continue."
+  startCursor: String
+  "When paginating forwards, the cursor to continue."
+  endCursor: String
+}
+
 type Party {
   name: String
   plannedPlayers: [String!]!
+}
+
+type PrerequisiteCheck {
+  entryId: String!
+  found: Boolean!
+  met: Boolean!
+  unmet: [UnmetPrerequisite!]!
 }
 
 type RestoreCampaignPayload {
@@ -164,6 +260,11 @@ type RuleSystem {
 type RuleSystemUpgrade {
   fromVersion: String
   toVersion: String!
+}
+
+type UnmetPrerequisite {
+  description: String!
+  condition: String!
 }
 
 type UpdateCampaignBasicsPayload {
@@ -466,3 +567,17 @@ directive @cost(
   | ARGUMENT_DEFINITION
   | ENUM
   | INPUT_FIELD_DEFINITION
+
+"The purpose of the `@listSize` directive is to either inform the static analysis about the size of returned lists (if that information is statically available), or to point the analysis to where to find that information."
+directive @listSize(
+  "The `assumedSize` argument can be used to statically define the maximum length of a list returned by a field."
+  assumedSize: Int
+  "The `slicingArguments` argument can be used to define which of the field's arguments with numeric type are slicing arguments, so that their value determines the size of the list returned by that field. It may specify a list of multiple slicing arguments."
+  slicingArguments: [String!]
+  "The `slicingArgumentDefaultValue` argument can be used to define a default value for a slicing argument, which is used if the argument is not present in a query."
+  slicingArgumentDefaultValue: Int
+  "The `sizedFields` argument can be used to define that the value of the `assumedSize` argument or of a slicing argument does not affect the size of a list returned by a field itself, but that of a list returned by one of its sub-fields."
+  sizedFields: [String!]
+  "The `requireOneSlicingArgument` argument can be used to inform the static analysis that it should expect that exactly one of the defined slicing arguments is present in a query. If that is not the case (i.e., if none or multiple slicing arguments are present), the static analysis may throw an error."
+  requireOneSlicingArgument: Boolean = true
+) on FIELD_DEFINITION

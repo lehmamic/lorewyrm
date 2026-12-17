@@ -1,0 +1,48 @@
+{
+  "manifest": {
+    "id": "mausritter-sample",
+    "system": "mausritter",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "mausritter-sample-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Sample open rules",
+          "de": "Beispiel offene Regeln"
+        },
+        "license": "CC-BY-4.0"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "mausritter:item:twig-spear",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Twig Spear",
+        "de": "Zweigspeer"
+      },
+      "description": {
+        "en": "A sharpened twig.",
+        "de": "Ein gespitzter Zweig."
+      },
+      "sources": [
+        {
+          "source": "mausritter-sample-srd"
+        }
+      ],
+      "rolls": [
+        {
+          "id": "hit",
+          "type": "damage",
+          "dice": "1d6"
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,8 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+import { installEditorTestPolyfills } from './markdown-editor';
+
 class ResizeObserverStub {
   observe() {}
   unobserve() {}
@@ -27,6 +29,8 @@ window.matchMedia ??= (query: string) =>
     removeEventListener: () => {},
     dispatchEvent: () => false,
   }) as MediaQueryList;
+
+installEditorTestPolyfills();
 
 afterEach(() => {
   cleanup();

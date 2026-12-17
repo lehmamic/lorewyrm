@@ -6,7 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens/index.css",
-    "./testing": "./src/test/axe.ts"
+    "./testing": "./src/test/testing.ts"
   },
   "scripts": {
     "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p . && node ../../../node_modules/typescript-7/bin/tsc -p scripts",
@@ -22,15 +22,23 @@
     "react-dom": "^19.2.0"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@js-joda/core": "^6.3.2",
     "@js-joda/locale": "^6.0.2",
     "@js-joda/locale_de-de": "^6.0.0",
     "@js-joda/locale_en-us": "^6.0.0",
     "@js-joda/timezone": "^3.2.1",
+    "@lezer/highlight": "^1.2.5",
     "cmdk": "^1.1.1",
     "lucide-react": "^1.82.0",
-    "radix-ui": "^1.8.1"
+    "radix-ui": "^1.8.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

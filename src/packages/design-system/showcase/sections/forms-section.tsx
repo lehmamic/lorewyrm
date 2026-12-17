@@ -11,6 +11,7 @@ import { Combobox, type ComboboxOption } from '../../src/components/forms/combob
 import { Field } from '../../src/components/forms/field';
 import { ImagePicker } from '../../src/components/forms/image-picker';
 import { Input } from '../../src/components/forms/input';
+import { MarkdownField } from '../../src/components/forms/markdown-field';
 import { NumberInput } from '../../src/components/forms/number-input';
 import { RadioGroup, RadioGroupItem } from '../../src/components/forms/radio-group';
 import { SearchInput } from '../../src/components/forms/search-input';
@@ -54,6 +55,9 @@ export function FormsSection() {
   const [color, setColor] = useState<CoverColor>(CoverColor.Indigo);
   const [preview, setPreview] = useState<string | null>(null);
   const [name, setName] = useState('');
+  const [lore, setLore] = useState(
+    '## Aerthos\n\nA world of **floating islands** held by old *wyrm magic*.\n\n- Seven sky kingdoms\n- One drowned continent',
+  );
   const [rarity, setRarity] = useState<string>();
   const [targets, setTargets] = useState(initialTargets);
   const [target, setTarget] = useState<string | null>('mira');
@@ -111,6 +115,34 @@ export function FormsSection() {
           </Field>
           <Field label="Secret" error="Keep it under 500 characters.">
             <Textarea minRows={2} defaultValue="The innkeeper is a doppelganger." />
+          </Field>
+        </Example>
+
+        <Example>
+          <ExampleTitle>Markdown Field</ExampleTitle>
+          <Field label="World Description" description="Write in Markdown, check it in the preview.">
+            <MarkdownField
+              value={lore}
+              onChange={setLore}
+              writeLabel="Write"
+              previewLabel="Preview"
+              modeLabel="Editor mode"
+              emptyPreviewText="Nothing to preview"
+              hint="Markdown supported"
+              placeholder="What is this world about?"
+            />
+          </Field>
+          <Field label="Pitch" error="Keep it under 2000 characters.">
+            <MarkdownField
+              value="A **sunken crown** waits below the bay."
+              onChange={() => {}}
+              writeLabel="Write"
+              previewLabel="Preview"
+              modeLabel="Editor mode"
+              emptyPreviewText="Nothing to preview"
+              minRows={2}
+              invalid
+            />
           </Field>
         </Example>
       </Grid>

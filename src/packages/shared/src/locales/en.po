@@ -290,6 +290,10 @@ msgstr "e.g. Aerthos"
 msgid "e.g. The Sunken Crown"
 msgstr "e.g. The Sunken Crown"
 
+#: src/packages/shared/src/markdown/markdown-input.tsx
+msgid "Editor mode"
+msgstr "Editor mode"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Email"
 msgstr "Email"
@@ -436,6 +440,10 @@ msgstr "Lower level"
 msgid "Managed in your Lorewyrm account."
 msgstr "Managed in your Lorewyrm account."
 
+#: src/packages/shared/src/markdown/markdown-input.tsx
+msgid "Markdown supported"
+msgstr "Markdown supported"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Minutes"
 msgstr "Minutes"
@@ -541,6 +549,10 @@ msgstr "Not found"
 msgid "Not provided"
 msgstr "Not provided"
 
+#: src/packages/shared/src/markdown/markdown-input.tsx
+msgid "Nothing to preview"
+msgstr "Nothing to preview"
+
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
@@ -641,6 +653,10 @@ msgstr "Please try again."
 msgid "PNG, JPEG or WebP. Large images are scaled down."
 msgstr "PNG, JPEG or WebP. Large images are scaled down."
 
+#: src/packages/shared/src/markdown/markdown-input.tsx
+msgid "Preview"
+msgstr "Preview"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
 msgid "Profile"
@@ -733,6 +749,7 @@ msgstr "Set the rhythm of your sessions"
 msgid "Setting"
 msgstr "Setting"
 
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Setting notes"
 msgstr "Setting notes"
@@ -834,6 +851,10 @@ msgstr "The image could not be uploaded"
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "The link may be outdated or mistyped."
 msgstr "The link may be outdated or mistyped."
+
+#: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+msgid "The pitch can have at most {pitchMaxLength} characters."
+msgstr "The pitch can have at most {pitchMaxLength} characters."
 
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/shell/profile-menu.tsx
@@ -949,6 +970,10 @@ msgstr "Worldbuilding"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Worlds"
 msgstr "Worlds"
+
+#: src/packages/shared/src/markdown/markdown-input.tsx
+msgid "Write"
+msgstr "Write"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Write a pitch"

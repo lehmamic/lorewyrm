@@ -1,5 +1,8 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { replaceMarkdownEditorText } from '@dm-tool/design-system/testing';
 
 import { campaignFixture, createFixtureApi, worldFixture } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
@@ -25,5 +28,28 @@ describe('WorldSettingsPage', () => {
 
     expect(await screen.findByRole('textbox', { name: /Setting notes/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete world' })).toBeEnabled();
+  });
+
+  it('saves description and setting notes as Markdown', async () => {
+    const user = userEvent.setup();
+    const world = worldFixture({ kind: 'OFFICIAL_SETTING', name: 'Eberron', settingName: 'Eberron' });
+    const onMutation = vi.fn(() => ({ updateWorld: { world, errors: null } }));
+    renderApp({ path: '/worlds/world-1/settings', fetchGraphQL: createFixtureApi({ worlds: [world], onMutation }) });
+
+    replaceMarkdownEditorText(
+      await screen.findByRole('textbox', { name: /^Description/ }),
+      '# Khorvaire\n\n*Last war*',
+    );
+    replaceMarkdownEditorText(screen.getByRole('textbox', { name: /Setting notes/ }), '- No dragonmarks');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await vi.waitFor(() =>
+      expect(onMutation).toHaveBeenCalledWith('useUpdateWorldMutation', {
+        id: 'world-1',
+        name: 'Eberron',
+        description: '# Khorvaire\n\n*Last war*',
+        settingNotes: '- No dragonmarks',
+      }),
+    );
   });
 });

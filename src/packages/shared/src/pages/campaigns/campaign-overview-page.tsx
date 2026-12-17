@@ -21,6 +21,7 @@ import {
   DescriptionTerm,
   Heading,
   HeadingSize,
+  MarkdownView,
   Text,
   TextColor,
 } from '@dm-tool/design-system';
@@ -145,7 +146,7 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
         </OverviewActions>
       )}
 
-      {campaign.pitch && <Text>{campaign.pitch}</Text>}
+      {campaign.pitch && <MarkdownView>{campaign.pitch}</MarkdownView>}
 
       <OverviewGrid>
         <Card>

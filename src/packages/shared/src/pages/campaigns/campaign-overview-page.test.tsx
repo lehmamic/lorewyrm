@@ -10,11 +10,11 @@ describe('CampaignOverviewPage', () => {
   it('shows the campaign with its next steps', async () => {
     const { container } = renderApp({
       path: '/campaigns/campaign-1',
-      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture({ pitch: 'A drowned kingdom rises.' })] }),
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture({ pitch: 'A **drowned** kingdom rises.' })] }),
     });
 
     expect(await screen.findByRole('heading', { level: 1, name: 'The Sunken Crown' })).toBeInTheDocument();
-    expect(screen.getByText('A drowned kingdom rises.')).toBeInTheDocument();
+    expect(screen.getByText('drowned', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Aerthos' })).toHaveAttribute('href', '/worlds/world-1');
 
     const steps = screen.getByRole('list', { name: 'Next steps' });

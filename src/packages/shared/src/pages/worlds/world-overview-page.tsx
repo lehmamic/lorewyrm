@@ -3,7 +3,16 @@ import { Plus, Settings, Swords } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
-import { Badge, Button, ButtonVariant, Cover, CoverSize, EmptyState, Heading, Text } from '@dm-tool/design-system';
+import {
+  Badge,
+  Button,
+  ButtonVariant,
+  Cover,
+  CoverSize,
+  EmptyState,
+  Heading,
+  MarkdownView,
+} from '@dm-tool/design-system';
 
 import { toCoverColor } from '../../appearance/appearance-color';
 import { CampaignCard } from '../../campaigns/campaign-card';
@@ -28,6 +37,7 @@ function WorldOverview({ worldId }: { worldId: string }) {
           kind
           description
           settingName
+          settingNotes
           viewerCanEdit
           ruleSystem {
             name
@@ -77,7 +87,14 @@ function WorldOverview({ worldId }: { worldId: string }) {
         )}
       </OverviewActions>
 
-      {world.description && <Text>{world.description}</Text>}
+      {world.description && <MarkdownView>{world.description}</MarkdownView>}
+
+      {world.settingNotes && (
+        <PageSection aria-labelledby="world-setting-notes">
+          <Heading level={2} id="world-setting-notes">{t`Setting notes`}</Heading>
+          <MarkdownView>{world.settingNotes}</MarkdownView>
+        </PageSection>
+      )}
 
       <PageSection aria-labelledby="world-campaigns">
         <Heading level={2} id="world-campaigns">{t`Campaigns`}</Heading>

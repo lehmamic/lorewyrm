@@ -15,8 +15,9 @@ public sealed class CharacterOwnershipApiTests(ApiFactory factory) : IClassFixtu
         """
         {"systemId":"dnd-2024","level":1,"values":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12},
          "choices":{"dnd-2024:class:fighter#skills":{"entries":["dnd-2024:skill:history","dnd-2024:skill:perception"]},
+                    "create#ability-method":{"options":["standard-array"]},"create#standard-array":{"assign":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12}},"create#languages":{"entries":["dnd-2024:language:elvish","dnd-2024:language:giant"]},
                     "dnd-2024:background:soldier#ability-scores":{"assign":{"str":2,"con":1}}},
-         "entries":[{"id":"dnd-2024:class:fighter"},{"id":"dnd-2024:background:soldier"}]}
+         "entries":[{"id":"dnd-2024:class:fighter"},{"id":"dnd-2024:background:soldier"},{"id":"dnd-2024:species:orc"}]}
         """;
 
     [Fact]

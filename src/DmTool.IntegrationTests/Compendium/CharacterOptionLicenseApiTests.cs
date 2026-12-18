@@ -8,7 +8,10 @@ namespace DmTool.IntegrationTests.Compendium;
 public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixture) : IClassFixture<CharacterOptionsFixture>
 {
     private const string Skills =
-        """{"dnd-2024:class:fighter#skills":{"entries":["dnd-2024:skill:history","dnd-2024:skill:perception"]}}""";
+        """
+        {"dnd-2024:class:fighter#skills":{"entries":["dnd-2024:skill:history","dnd-2024:skill:perception"]},
+         "create#ability-method":{"options":["standard-array"]},"create#standard-array":{"assign":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12}},"create#languages":{"entries":["dnd-2024:language:elvish","dnd-2024:language:giant"]}}
+        """;
 
     private static readonly string WithBookBackground = State(
         $$"""[{"id":"dnd-2024:class:fighter"},{"id":"{{SrdSpecies}}"},{"id":"{{BookBackground}}"}]""", Skills);

@@ -395,7 +395,7 @@
       }
     },
     "EntryFilter": {
-      "description": "Selects entries. All given conditions must match. Of anyTags one is enough.",
+      "description": "Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -403,7 +403,8 @@
         "types": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 },
         "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 },
         "anyTags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 },
-        "ids": { "type": "array", "items": { "$ref": "#/$defs/EntryId" }, "minItems": 1 }
+        "ids": { "type": "array", "items": { "$ref": "#/$defs/EntryId" }, "minItems": 1 },
+        "exceptIds": { "type": "array", "items": { "$ref": "#/$defs/EntryId" }, "minItems": 1 }
       }
     },
     "Count": {

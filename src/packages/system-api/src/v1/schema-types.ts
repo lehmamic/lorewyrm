@@ -547,7 +547,7 @@ export interface Slot {
   accepts?: EntryFilter;
 }
 /**
- * Selects entries. All given conditions must match. Of anyTags one is enough.
+ * Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "EntryFilter".
@@ -569,6 +569,10 @@ export interface EntryFilter {
    * @minItems 1
    */
   ids?: EntryId[];
+  /**
+   * @minItems 1
+   */
+  exceptIds?: EntryId[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

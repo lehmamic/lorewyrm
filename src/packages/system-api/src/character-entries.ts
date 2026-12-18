@@ -15,20 +15,17 @@ export type OpenChoice = { key: string; choice: Choice };
 export type FindEntry = (id: string) => Entry | null;
 
 export function matchesFilter(entry: Entry, filter: EntryFilter | undefined): boolean {
-  const { types, tags, anyTags, ids } = filter ?? {};
+  const { types, tags, anyTags, ids, exceptIds } = filter ?? {};
   return (
     (!types || types.includes(entry.type)) &&
     (!tags || tags.every((tag) => entry.tags?.includes(tag))) &&
     (!anyTags || anyTags.some((tag) => entry.tags?.includes(tag))) &&
-    (!ids || ids.includes(entry.id))
+    (!ids || ids.includes(entry.id)) &&
+    !exceptIds?.includes(entry.id)
   );
 }
 
 type Contribution = { grants: Grant[]; choices: OpenChoice[] };
-
-function ownedEntryIds(entries: readonly CharacterEntry[]): string[] {
-  return entries.flatMap((entry) => [entry.id, ...ownedEntryIds(entry.children ?? [])]);
-}
 
 function trackValue(track: string, character: CharacterDraft): number {
   return track === 'level' ? (character.level ?? 1) : (character.values[track] ?? 0);
@@ -73,32 +70,64 @@ function contributionOf(entry: Entry, character: CharacterDraft): Contribution {
 }
 
 export function openChoices(character: CharacterDraft, find: FindEntry): OpenChoice[] {
-  return [...new Set(ownedEntryIds(character.entries))].flatMap((id) => {
+  return [...new Set(ownedEntries(character.entries).map(({ id }) => id))].flatMap((id) => {
     const entry = find(id);
     return entry ? contributionOf(entry, character).choices : [];
   });
 }
 
-export function characterEntryIds(character: CharacterDraft, find: FindEntry): string[] {
-  const found = new Set<string>();
-  const picked = Object.entries(character.choices)
-    .filter(([key]) => !key.includes(':'))
-    .flatMap(([, selection]) => selection.entries ?? []);
-  const pending = [...ownedEntryIds(character.entries), ...picked];
+export type EntryOrigin = {
+  from: string;
+  root: string;
+  role?: string;
+};
 
-  for (let id = pending.shift(); id !== undefined; id = pending.shift()) {
-    if (found.has(id)) {
+export type TracedEntry = { id: string; entry: Entry | null; sources: EntryOrigin[] } & Contribution;
+
+export const ownedSource = 'owned';
+
+function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry[] {
+  return entries.flatMap((entry) => [entry, ...ownedEntries(entry.children ?? [])]);
+}
+
+export function traceEntries(character: CharacterDraft, find: FindEntry): TracedEntry[] {
+  const found = new Map<string, TracedEntry>();
+  const pending: { id: string; source: EntryOrigin }[] = [
+    ...ownedEntries(character.entries).map(({ id, as: role }) => ({
+      id,
+      source: { from: ownedSource, root: id, role },
+    })),
+    ...Object.entries(character.choices)
+      .filter(([key]) => !key.includes(':'))
+      .flatMap(([key, selection]) => (selection.entries ?? []).map((id) => ({ id, source: { from: key, root: key } }))),
+  ];
+
+  for (let next = pending.shift(); next; next = pending.shift()) {
+    const { id, source } = next;
+    const known = found.get(id);
+    if (known) {
+      known.sources.push(source);
       continue;
     }
-    found.add(id);
     const entry = find(id);
-    if (entry) {
-      const { grants, choices } = contributionOf(entry, character);
-      pending.push(
-        ...grants.flatMap((grant) => (grant.type === 'entry' ? [grant.entry] : [])),
-        ...choices.flatMap((open) => character.choices[open.key]?.entries ?? []),
-      );
-    }
+    const { grants, choices } = entry ? contributionOf(entry, character) : { grants: [], choices: [] };
+    found.set(id, { id, entry, sources: [source], grants, choices });
+    const { root } = source;
+    pending.push(
+      ...grants.flatMap((grant) =>
+        grant.type === 'entry' ? [{ id: grant.entry, source: { from: id, root, role: grant.as } }] : [],
+      ),
+      ...choices.flatMap(({ key, choice }) =>
+        (character.choices[key]?.entries ?? []).map((picked) => ({
+          id: picked,
+          source: { from: key, root, role: choice.type === 'pick' ? choice.grantAs : undefined },
+        })),
+      ),
+    );
   }
-  return [...found];
+  return [...found.values()];
+}
+
+export function characterEntryIds(character: CharacterDraft, find: FindEntry): string[] {
+  return traceEntries(character, find).map(({ id }) => id);
 }

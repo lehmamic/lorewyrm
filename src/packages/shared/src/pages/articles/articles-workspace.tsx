@@ -17,16 +17,16 @@ import { useReorderArticlesMutation } from '../../articles/use-reorder-articles-
 import { useSceneLinks } from '../../articles/use-scene-links';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { PageQueryBoundary } from '../page-query-boundary';
-import type { articlesWorkspace_articles$key } from './__generated__/articlesWorkspace_articles.graphql';
-import type { articlesWorkspace_sceneLinks$key } from './__generated__/articlesWorkspace_sceneLinks.graphql';
-import { ArticleDetail } from './article-detail';
 import {
   WorkspaceContent,
   WorkspaceHeader,
   WorkspaceRoot,
   WorkspaceSidebar,
   WorkspaceSubtitle,
-} from './articles-workspace.styled';
+} from '../workspace.styled';
+import type { articlesWorkspace_articles$key } from './__generated__/articlesWorkspace_articles.graphql';
+import type { articlesWorkspace_sceneLinks$key } from './__generated__/articlesWorkspace_sceneLinks.graphql';
+import { ArticleDetail } from './article-detail';
 
 const articlesFragment = graphql`
   fragment articlesWorkspace_articles on ArticleSummary @relay(plural: true) {

@@ -2,6 +2,7 @@ import { isJsonObject, type JsonObject, parseJson } from './parse-json';
 
 export type MonsterAbility = {
   key: string;
+  label?: string;
   score: number;
   modifier: number | null;
   save: number | null;

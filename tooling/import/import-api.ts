@@ -105,6 +105,20 @@ export type ArticleUpdate = {
   references: { field: string; targetId: string }[];
 };
 
+export type StatblockEntry = {
+  id: string;
+  name: string;
+  data: string;
+  notes: string | null;
+  baseEntryId: string | null;
+  baseStatblockId: string | null;
+  sourceKey: string | null;
+};
+
+export type StatblockCreation = Pick<StatblockEntry, 'name' | 'data' | 'notes'> & { sourceKey: string };
+
+export type StatblockUpdate = Omit<StatblockEntry, 'sourceKey'>;
+
 export type ImportApi = {
   worlds(): Promise<WorldEntry[]>;
   createWorld(draft: WorldDraft): Promise<string>;
@@ -117,6 +131,9 @@ export type ImportApi = {
   updateArticle(article: ArticleUpdate): Promise<void>;
   setSceneTransitions(id: string, transitions: SceneTransitionInput[]): Promise<void>;
   reorderArticles(scope: ArticleScope, parentId: string | null, orderedIds: string[]): Promise<void>;
+  statblocks(campaignId: string): Promise<StatblockEntry[]>;
+  createStatblock(campaignId: string, statblock: StatblockCreation): Promise<void>;
+  updateStatblock(statblock: StatblockUpdate): Promise<void>;
 };
 
 const articleFields = 'articles { articleId parentId name category order status summary sourceKey }';
@@ -216,6 +233,33 @@ export function createImportApi(client: GraphQLClient): ImportApi {
           reorderArticles(input: $input) { articles { articleId } ${errorFields} }
         }`,
         { input: { ...scope, parentId, orderedIds } },
+      );
+    },
+
+    async statblocks(campaignId) {
+      const data = await client<{ campaign: { statblocks: StatblockEntry[] } | null }>(
+        `query($id: ID!) {
+          campaign(id: $id) { statblocks { id name data notes baseEntryId baseStatblockId sourceKey } }
+        }`,
+        { id: campaignId },
+      );
+      if (!data.campaign) {
+        throw new Error('The campaign was not found on the server.');
+      }
+      return data.campaign.statblocks;
+    },
+
+    async createStatblock(campaignId, statblock) {
+      await client(
+        `mutation($input: CreateStatblockInput!) { createStatblock(input: $input) { statblock { id } ${errorFields} } }`,
+        { input: { campaignId, ...statblock } },
+      );
+    },
+
+    async updateStatblock(statblock) {
+      await client(
+        `mutation($input: UpdateStatblockInput!) { updateStatblock(input: $input) { statblock { id } ${errorFields} } }`,
+        { input: statblock },
       );
     },
   };

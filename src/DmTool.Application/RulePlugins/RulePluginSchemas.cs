@@ -19,6 +19,10 @@ internal static class RulePluginSchemas
     public const string StepRequest = "StepRequest";
     public const string StepOptions = "StepOptions";
     public const string StepIssues = "StepIssues";
+    public const string StatblockReadRequest = "StatblockReadRequest";
+    public const string StatblockData = "StatblockData";
+    public const string StatblockDescribeRequest = "StatblockDescribeRequest";
+    public const string StatblockView = "StatblockView";
 
     private const string ResourceName = "DmTool.Application.RulePlugins.system-api.schema.json";
     private const int MaxErrors = 20;

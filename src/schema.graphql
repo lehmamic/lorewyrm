@@ -107,7 +107,7 @@ type Query {
   "Returns the rolls of a character draft (given as JSON) as resolved expressions, by the rule plugin of the campaign."
   characterRolls(campaignId: ID!, character: String!, locale: String! = "en"): [ResolvedRoll!]!
     @cost(weight: "10")
-  "Rates an encounter of the party against compendium opponents, by the rule plugin of the campaign."
+  "Rates an encounter of the party against compendium opponents and own stat blocks, by the rule plugin of the campaign."
   encounterDifficulty(
     campaignId: ID!
     partyLevels: [Int!]!
@@ -115,6 +115,7 @@ type Query {
     locale: String! = "en"
   ): EncounterDifficulty! @cost(weight: "10")
   ruleSystems: [RuleSystem!]! @cost(weight: "10")
+  statblock(id: ID!): Statblock @cost(weight: "10")
   myWorlds: [World!]! @cost(weight: "10")
   world(id: ID!): World @cost(weight: "10")
 }
@@ -196,6 +197,16 @@ type Mutation {
   declineInvitation(input: DeclineInvitationInput!): DeclineInvitationPayload!
     @cost(weight: "10")
   confirmRuleSystemUpgrade(input: ConfirmRuleSystemUpgradeInput!): ConfirmRuleSystemUpgradePayload!
+    @cost(weight: "10")
+  createStatblock(input: CreateStatblockInput!): CreateStatblockPayload!
+    @cost(weight: "10")
+  copyCompendiumEntryToStatblock(input: CopyCompendiumEntryToStatblockInput!): CopyCompendiumEntryToStatblockPayload!
+    @cost(weight: "10")
+  updateStatblock(input: UpdateStatblockInput!): UpdateStatblockPayload!
+    @cost(weight: "10")
+  deleteStatblock(input: DeleteStatblockInput!): DeleteStatblockPayload!
+    @cost(weight: "10")
+  restoreStatblock(input: RestoreStatblockInput!): RestoreStatblockPayload!
     @cost(weight: "10")
   createWorld(input: CreateWorldInput!): CreateWorldPayload! @cost(weight: "10")
   updateWorld(input: UpdateWorldInput!): UpdateWorldPayload! @cost(weight: "10")
@@ -372,6 +383,8 @@ type Campaign implements Node {
   characters: [Character!]! @cost(weight: "10")
   rulePlugin: RulePlugin @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
+  "The campaign's own stat blocks by name. Empty for everyone but game masters."
+  statblocks: [Statblock!]! @cost(weight: "10")
 }
 
 type CampaignAssignment {
@@ -590,6 +603,11 @@ type ConfirmRuleSystemUpgradePayload {
   errors: [ConfirmRuleSystemUpgradeError!]
 }
 
+type CopyCompendiumEntryToStatblockPayload {
+  statblock: Statblock
+  errors: [CopyCompendiumEntryToStatblockError!]
+}
+
 type CreateArticlePayload {
   article: Article
   errors: [CreateArticleError!]
@@ -598,6 +616,11 @@ type CreateArticlePayload {
 type CreateCampaignPayload {
   campaign: Campaign
   errors: [CreateCampaignError!]
+}
+
+type CreateStatblockPayload {
+  statblock: Statblock
+  errors: [CreateStatblockError!]
 }
 
 type CreateWorldPayload {
@@ -623,6 +646,11 @@ type DeleteCampaignPayload {
 type DeleteCharacterPayload {
   id: ID
   errors: [DeleteCharacterError!]
+}
+
+type DeleteStatblockPayload {
+  id: ID
+  errors: [DeleteStatblockError!]
 }
 
 type DeleteWorldPayload {
@@ -781,6 +809,11 @@ type RestoreCharacterPayload {
   errors: [RestoreCharacterError!]
 }
 
+type RestoreStatblockPayload {
+  statblock: Statblock
+  errors: [RestoreStatblockError!]
+}
+
 type RestoreWorldContributorPayload {
   world: World
   errors: [RestoreWorldContributorError!]
@@ -899,6 +932,33 @@ type StartOwnCharacterPayload {
   errors: [StartOwnCharacterError!]
 }
 
+type Statblock implements Node {
+  id: ID!
+  view(locale: String! = "en"): StatblockView @cost(weight: "10")
+  campaignId: ID!
+  name: String!
+  "The own values as JSON by field id. With a base only the values that differ from it."
+  data: String!
+  notes: String
+  copiedFromEntryId: String
+  baseEntryId: String
+  baseStatblockId: ID
+  sourceKey: String
+  createdAt: DateTime!
+  updatedAt: DateTime
+}
+
+type StatblockView {
+  "The values of the base with the own values on top, as JSON by field id."
+  data: String!
+  baseData: String
+  baseName: String
+  "False when the base was deleted or its book is locked; data then has only the own values."
+  isBaseAvailable: Boolean!
+  "One line for lists by the rule plugin, such as CR 1/2 · 100 XP."
+  summary: String
+}
+
 type TransferCharacterPayload {
   character: Character
   errors: [TransferCharacterError!]
@@ -927,6 +987,11 @@ type UpdateArticlePayload {
 type UpdateCampaignBasicsPayload {
   campaign: Campaign
   errors: [UpdateCampaignBasicsError!]
+}
+
+type UpdateStatblockPayload {
+  statblock: Statblock
+  errors: [UpdateStatblockError!]
 }
 
 type UpdateWorldPayload {
@@ -1049,9 +1114,13 @@ union CompleteCharacterWorkflowError = ValidationError
 
 union ConfirmRuleSystemUpgradeError = ValidationError
 
+union CopyCompendiumEntryToStatblockError = ValidationError
+
 union CreateArticleError = ValidationError
 
 union CreateCampaignError = ValidationError
+
+union CreateStatblockError = ValidationError
 
 union CreateWorldError = ValidationError
 
@@ -1062,6 +1131,8 @@ union DeleteArticleError = ValidationError
 union DeleteCampaignError = ValidationError
 
 union DeleteCharacterError = ValidationError
+
+union DeleteStatblockError = ValidationError
 
 union DeleteWorldError = ValidationError
 
@@ -1088,6 +1159,8 @@ union RestoreCampaignInvitationError = ValidationError
 union RestoreCampaignMemberError = ValidationError
 
 union RestoreCharacterError = ValidationError
+
+union RestoreStatblockError = ValidationError
 
 union RestoreWorldContributorError = ValidationError
 
@@ -1118,6 +1191,8 @@ union UnlockCampaignBookError = ValidationError
 union UpdateArticleError = ValidationError
 
 union UpdateCampaignBasicsError = ValidationError
+
+union UpdateStatblockError = ValidationError
 
 union UpdateWorldError = ValidationError
 
@@ -1201,6 +1276,13 @@ input ConfirmRuleSystemUpgradeInput {
   campaignId: ID!
 }
 
+input CopyCompendiumEntryToStatblockInput {
+  campaignId: ID!
+  entryId: String!
+  name: String
+  locale: String! = "en"
+}
+
 input CreateArticleInput {
   worldId: ID
   campaignId: ID
@@ -1224,6 +1306,16 @@ input CreateCampaignInput {
   appearance: AppearanceInput!
 }
 
+input CreateStatblockInput {
+  campaignId: ID!
+  name: String!
+  data: String
+  notes: String
+  baseEntryId: String
+  baseStatblockId: ID
+  sourceKey: String
+}
+
 input CreateWorldInput {
   world: WorldDraftInput!
 }
@@ -1244,12 +1336,18 @@ input DeleteCharacterInput {
   id: ID!
 }
 
+input DeleteStatblockInput {
+  id: ID!
+}
+
 input DeleteWorldInput {
   id: ID!
 }
 
+"An opponent: exactly one of entryId (compendium) and statblockId (own stat block)."
 input EncounterOpponentInput {
-  entryId: String!
+  entryId: String
+  statblockId: ID
   quantity: Int! = 1
 }
 
@@ -1320,6 +1418,10 @@ input RestoreCampaignMemberInput {
 }
 
 input RestoreCharacterInput {
+  id: ID!
+}
+
+input RestoreStatblockInput {
   id: ID!
 }
 
@@ -1423,6 +1525,15 @@ input UpdateCampaignBasicsInput {
   pitch: String
   ruleSystemId: String!
   startLevel: Int!
+}
+
+input UpdateStatblockInput {
+  id: ID!
+  name: String!
+  data: String!
+  notes: String
+  baseEntryId: String
+  baseStatblockId: ID
 }
 
 input UpdateWorldInput {

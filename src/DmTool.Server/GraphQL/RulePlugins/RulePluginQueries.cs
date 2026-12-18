@@ -27,7 +27,7 @@ internal static partial class RulePluginQueries
                 .Select(ResolvedRollModel.From),
         ];
 
-    [GraphQLDescription("Rates an encounter of the party against compendium opponents, by the rule plugin of the campaign.")]
+    [GraphQLDescription("Rates an encounter of the party against compendium opponents and own stat blocks, by the rule plugin of the campaign.")]
     public static async Task<EncounterDifficultyModel> GetEncounterDifficultyAsync(
         [ID("Campaign")] CampaignId campaignId,
         IReadOnlyList<int> partyLevels,
@@ -39,7 +39,7 @@ internal static partial class RulePluginQueries
             new RateEncounterQuery(
                 campaignId,
                 partyLevels,
-                [.. opponents.Select(opponent => new EncounterOpponent(opponent.EntryId, opponent.Quantity))],
+                [.. opponents.Select(opponent => new EncounterOpponent(opponent.EntryId, opponent.Quantity, opponent.StatblockId?.Value))],
                 locale),
             cancellationToken));
 }

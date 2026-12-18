@@ -1,0 +1,346 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import type { PluginBundle } from '@dm-tool/system-api';
+
+import { Locale } from '../../i18n/locale';
+import {
+  campaignFixture,
+  createFixtureApi,
+  type FixtureApiOptions,
+  type StatblockFixture,
+  statblockFixture,
+} from '../../test/api-fixtures';
+import { caveToad } from '../../test/compendium-fixtures';
+import { renderApp } from '../../test/render-app';
+import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+
+const list = '/campaigns/campaign-1/statblocks';
+const page = `${list}/statblock-1`;
+const dnd = testBundle('dnd-2024');
+
+const guardData = {
+  size: 'medium',
+  type: 'Humanoid',
+  cr: '1/2',
+  ac: 14,
+  hp: 11,
+  abilities: { str: { score: 13 }, dex: { score: 12 } },
+  actions: '***Spear.*** The guard stabs.',
+};
+const guard = () => statblockFixture({ data: JSON.stringify(guardData) });
+
+function uniqueFixture(own: Record<string, unknown> = { cr: '2' }) {
+  return statblockFixture({
+    name: 'One-Eye',
+    data: JSON.stringify(own),
+    baseStatblockId: 'statblock-2',
+    view: {
+      __typename: 'StatblockView',
+      data: JSON.stringify({ ...guardData, ...own }),
+      baseData: JSON.stringify(guardData),
+      baseName: 'Harbour Guard',
+      isBaseAvailable: true,
+      summary: 'CR 2 · 450 XP',
+    },
+  });
+}
+
+type Call = { name: string; variables: Record<string, unknown> };
+
+function setUp(
+  path: string,
+  statblocks: StatblockFixture[],
+  {
+    bundle = dnd,
+    locale,
+    campaign = {},
+    message,
+  }: {
+    bundle?: PluginBundle;
+    locale?: Locale;
+    campaign?: Partial<Record<string, unknown>>;
+    message?: string;
+  } = {},
+) {
+  const calls: Call[] = [];
+  const onMutation: FixtureApiOptions['onMutation'] = (operation, variables) => {
+    const name = operation.replace(/^use|Mutation$/g, '');
+    const field = name[0]!.toLowerCase() + name.slice(1);
+    calls.push({ name: field, variables });
+    if (message) {
+      const error = { __typename: 'ValidationError', __isError: 'ValidationError', message };
+      return { [field]: { statblock: null, errors: [error] } };
+    }
+    if (field === 'deleteStatblock') {
+      return { [field]: { id: variables.id, errors: null } };
+    }
+    const index = statblocks.findIndex(({ id }) => id === variables.id);
+    const statblock =
+      field === 'updateStatblock'
+        ? statblockFixture({ ...statblocks[index], name: variables.name, data: variables.data })
+        : (statblocks[index] ?? statblockFixture({ id: 'statblock-9', name: variables.name ?? 'Cave Toad' }));
+    if (index < 0) {
+      statblocks.push(statblock);
+    } else {
+      statblocks[index] = statblock;
+    }
+    return { [field]: { statblock, errors: null } };
+  };
+  const app = renderApp({
+    path,
+    locale,
+    createPluginHost: () => createTestPluginHost([]),
+    fetchGraphQL: createFixtureApi({
+      campaigns: [campaignFixture({ rulePlugin: rulePluginFixture(bundle), statblocks, ...campaign })],
+      compendium: [caveToad],
+      onMutation,
+    }),
+  });
+
+  return { ...app, user: userEvent.setup(), calls };
+}
+
+async function edit(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Edit' }));
+  return screen.findByRole('form', { name: 'Edit stat block' });
+}
+
+function savedData(calls: Call[]) {
+  return JSON.parse(calls.at(-1)!.variables.data as string) as Record<string, unknown>;
+}
+
+describe('CampaignStatblocksPage', () => {
+  it('shows only the stat block in read mode', async () => {
+    const { container } = setUp(page, [guard()]);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Harbour Guard' })).toBeInTheDocument();
+    expect(await screen.findByText('1/2 (100 XP; PB +2)')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Actions' })).toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Notes' })).not.toBeInTheDocument();
+    const modes = screen.getByRole('navigation', { name: 'Campaign modes' });
+    expect(within(modes).getByRole('link', { name: 'Stat blocks' })).toHaveAttribute('aria-current', 'page');
+    await expectNoAxeViolations(container);
+  });
+
+  it('filters the list', async () => {
+    const { user } = setUp(list, [guard(), statblockFixture({ id: 'statblock-2', name: 'Old Toad' })]);
+
+    const items = await screen.findByRole('list', { name: 'Stat blocks' });
+    expect(within(items).getAllByRole('link')).toHaveLength(2);
+    expect(within(items).getByRole('link', { name: /Harbour Guard/ })).toHaveTextContent('CR 1/2 · 100 XP');
+
+    await user.type(screen.getByRole('searchbox', { name: 'Filter stat blocks' }), 'toad');
+    expect(screen.queryByRole('link', { name: /Harbour Guard/ })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: 'Filter stat blocks' }), 'x');
+    expect(screen.getByText('No stat block matches.')).toBeInTheDocument();
+  });
+
+  it('edits the fields, follows the challenge rating and saves', async () => {
+    const { container, user, calls } = setUp(page, [guard()]);
+    const form = await edit(user);
+    await expectNoAxeViolations(container);
+
+    await user.click(within(form).getByRole('combobox', { name: 'Challenge rating' }));
+    await user.click(await screen.findByRole('option', { name: '5 (1,800 XP)' }));
+    const preview = screen.getByRole('region', { name: 'Stat block preview' });
+    expect(await within(preview).findByText('5 (1,800 XP; PB +3)')).toBeInTheDocument();
+
+    await user.click(within(form).getByRole('checkbox', { name: 'Strength: Save proficiency' }));
+    const armor = within(form).getByRole('spinbutton', { name: 'Armor class' });
+    await user.clear(armor);
+    await user.type(armor, '17');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    expect(calls.map(({ name }) => name)).toEqual(['updateStatblock']);
+    expect(savedData(calls)).toEqual({ ...guardData, cr: '5', ac: 17, saves: ['str'] });
+  });
+
+  it('edits skills as rows with suggested bonuses', async () => {
+    const { user, calls } = setUp(page, [guard()]);
+    const form = await edit(user);
+    const add = within(form).getByRole('button', { name: 'Add to Skills' });
+
+    await waitFor(() => expect(screen.getByText('1/2 (100 XP; PB +2)')).toBeInTheDocument());
+    await user.click(add);
+    await user.click(await screen.findByRole('option', { name: 'Stealth' }));
+    const skills = within(form).getByRole('list', { name: 'Skills' });
+    expect(within(skills).getByRole('spinbutton', { name: 'Stealth bonus' })).toHaveValue('3');
+    expect(within(skills).getByRole('button', { name: 'Stealth: Proficient +3' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await user.click(within(skills).getByRole('button', { name: 'Stealth: Expertise +5' }));
+    expect(within(skills).getByRole('spinbutton', { name: 'Stealth bonus' })).toHaveValue('5');
+
+    await user.click(add);
+    await user.click(await screen.findByRole('option', { name: 'Athletics' }));
+    await user.click(within(skills).getByRole('button', { name: 'Remove Athletics' }));
+    expect(add).toHaveFocus();
+
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await screen.findByRole('button', { name: 'Edit' });
+    expect(savedData(calls).skills).toEqual([{ id: 'stealth', bonus: 5 }]);
+  });
+
+  it('keeps the form open when saving fails', async () => {
+    const { user } = setUp(page, [guard()], { message: 'The stat block is not valid.' });
+    const form = await edit(user);
+
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('The stat block is not valid.')).toBeInTheDocument();
+    expect(form).toBeInTheDocument();
+  });
+
+  it('marks and resets what a unique opponent changes', async () => {
+    const { user, calls } = setUp(page, [uniqueFixture({ cr: '2', ac: 16 })]);
+    expect(await screen.findByRole('link', { name: 'Based on Harbour Guard' })).toHaveAttribute(
+      'href',
+      `${list}/statblock-2`,
+    );
+    const form = await edit(user);
+
+    expect(within(form).getByText('Changed, base: 14')).toBeInTheDocument();
+    expect(within(form).getByRole('spinbutton', { name: 'Hit points' })).toHaveValue('11');
+    await user.click(within(form).getByRole('button', { name: 'Reset Armor class to the base' }));
+    expect(within(form).getByRole('spinbutton', { name: 'Armor class' })).toHaveValue('14');
+
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await screen.findByRole('button', { name: 'Edit' });
+    expect(savedData(calls)).toEqual({ cr: '2' });
+    expect(calls[0]!.variables).toMatchObject({ baseStatblockId: 'statblock-2', baseEntryId: null });
+  });
+
+  it('detaches a unique opponent with all its values', async () => {
+    const { user, calls } = setUp(page, [uniqueFixture()]);
+    const form = await edit(user);
+
+    await user.click(within(form).getByRole('button', { name: 'Detach from the base' }));
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await screen.findByRole('button', { name: 'Edit' });
+
+    expect(savedData(calls)).toEqual({ ...guardData, cr: '2' });
+    expect(calls[0]!.variables).toMatchObject({ baseStatblockId: null, baseEntryId: null });
+  });
+
+  it('explains a missing base', async () => {
+    const unique = uniqueFixture();
+    setUp(page, [
+      {
+        ...unique,
+        view: { ...unique.view, data: unique.data, baseData: null, baseName: null, isBaseAvailable: false },
+      },
+    ]);
+
+    expect(await screen.findByText('The base of this stat block is not available')).toBeInTheDocument();
+    expect(await screen.findByText('2 (450 XP; PB +2)')).toBeInTheDocument();
+  });
+
+  it('deletes at once and restores on undo', async () => {
+    const { user, router, calls } = setUp(page, [guard()]);
+
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('Harbour Guard deleted')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(list);
+
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(page));
+    expect(calls.map(({ name }) => name)).toEqual(['deleteStatblock', 'restoreStatblock']);
+  });
+
+  it('creates an empty stat block', async () => {
+    const { user, router, calls } = setUp(list, []);
+
+    await user.click(await screen.findByRole('button', { name: 'New stat block' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New stat block' });
+    await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Guard');
+    await user.click(within(dialog).getByRole('button', { name: 'Create stat block' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${list}/statblock-9`));
+    expect(calls[0]).toEqual({
+      name: 'createStatblock',
+      variables: { campaignId: 'campaign-1', name: 'Guard', baseEntryId: null, baseStatblockId: null },
+    });
+  });
+
+  it('copies a monster in the current language', async () => {
+    const { user, calls } = setUp(list, [guard()], { locale: Locale.German });
+
+    await user.click(await screen.findByRole('button', { name: 'Neuer Statblock' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Neuer Statblock' });
+    await user.click(within(dialog).getByRole('radio', { name: /Kopie eines Monsters/ }));
+    expect(within(dialog).getByRole('button', { name: 'Statblock erstellen' })).toBeDisabled();
+    expect(within(dialog).queryByRole('option', { name: 'Harbour Guard' })).not.toBeInTheDocument();
+    await user.click(await within(dialog).findByRole('option', { name: /Cave Toad/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Statblock erstellen' }));
+
+    await waitFor(() =>
+      expect(calls).toEqual([
+        {
+          name: 'copyCompendiumEntryToStatblock',
+          variables: { campaignId: 'campaign-1', entryId: caveToad.id, name: null, locale: 'de' },
+        },
+      ]),
+    );
+  });
+
+  it('bases a unique opponent on an own stat block or a monster', async () => {
+    const { user, calls } = setUp(list, [guard(), { ...uniqueFixture(), id: 'statblock-3' }]);
+
+    await user.click(await screen.findByRole('button', { name: 'New stat block' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New stat block' });
+    await user.click(within(dialog).getByRole('radio', { name: /Unique opponent/ }));
+    await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Scar');
+    expect(await within(dialog).findByRole('option', { name: /Cave Toad/ })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('option', { name: /One-Eye/ })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('option', { name: /Harbour Guard/ }));
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Selected: Harbour Guard');
+    await expectNoAxeViolations(dialog);
+    await user.click(within(dialog).getByRole('button', { name: 'Create stat block' }));
+
+    await waitFor(() =>
+      expect(calls[0]?.variables).toEqual({
+        campaignId: 'campaign-1',
+        name: 'Scar',
+        baseEntryId: null,
+        baseStatblockId: 'statblock-1',
+      }),
+    );
+  });
+
+  it('works with the fields of another rule system', async () => {
+    const { user } = setUp(page, [statblockFixture({ data: '{"hp":4,"attributes":{"str":{"score":9}}}' })], {
+      bundle: testBundle('mausritter'),
+    });
+    const form = await edit(user);
+
+    expect(within(form).getByRole('spinbutton', { name: 'Hit protection' })).toHaveValue('4');
+    expect(within(form).getByRole('spinbutton', { name: 'STR' })).toHaveValue('9');
+    expect(within(form).queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('explains a rule system without stat blocks', async () => {
+    setUp(list, [], { bundle: testBundle('shadowrun-6') });
+
+    expect(await screen.findByText('The rule system of this campaign has no stat blocks yet')).toBeInTheDocument();
+  });
+
+  it('keeps the stat blocks from players', async () => {
+    setUp(list, [guard()], { campaign: { viewerRole: 'PLAYER', viewerCanEdit: false } });
+
+    expect(await screen.findByText('Only the game masters see the stat blocks')).toBeInTheDocument();
+    expect(screen.queryByText('Harbour Guard')).not.toBeInTheDocument();
+  });
+
+  it('does not show a stat block of another campaign', async () => {
+    setUp(page, [statblockFixture({ campaignId: 'campaign-2' })]);
+
+    expect(await screen.findByText('This stat block was not found')).toBeInTheDocument();
+  });
+});

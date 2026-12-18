@@ -474,5 +474,47 @@
         }
       ]
     }
-  ]
+  ],
+  "statblock": {
+    "entryTypes": ["creature"],
+    "fields": [
+      {
+        "id": "hp",
+        "label": { "en": "Hit protection", "de": "Trefferschutz" },
+        "widget": "number",
+        "min": 0,
+        "max": 99,
+        "default": 3
+      },
+      {
+        "id": "armour",
+        "label": { "en": "Armour", "de": "Rüstung" },
+        "widget": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0
+      },
+      {
+        "id": "attributes",
+        "label": { "en": "Attributes", "de": "Attribute" },
+        "widget": "scores",
+        "min": 1,
+        "max": 20,
+        "default": 10,
+        "options": [
+          { "id": "str", "label": { "en": "STR", "de": "STÄ" } },
+          { "id": "dex", "label": { "en": "DEX", "de": "GES" } },
+          { "id": "wil", "label": { "en": "WIL", "de": "WIL" } }
+        ]
+      },
+      {
+        "id": "attacks",
+        "label": { "en": "Attacks", "de": "Angriffe" },
+        "widget": "text",
+        "placeholder": { "en": "d6 bite", "de": "W6 Biss" }
+      },
+      { "id": "wants", "label": { "en": "Wants", "de": "Will" }, "widget": "text" },
+      { "id": "traits", "label": { "en": "Traits", "de": "Merkmale" }, "widget": "markdown" }
+    ]
+  }
 }

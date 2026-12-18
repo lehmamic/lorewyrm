@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { ArrowRightLeft, FileText, Globe, ScrollText, UserRound } from 'lucide-react';
+import { ArrowRightLeft, FileText, Globe, ScrollText, Skull, UserRound } from 'lucide-react';
 import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 import { useNavigate } from 'react-router';
@@ -11,7 +11,14 @@ import { ArticleCategoryIcon } from '../../articles/article-category-icon';
 import { useArticleLabels } from '../../articles/use-article-labels';
 import { useCampaignLabels } from '../../campaigns/use-campaign-labels';
 import { useCharacterLabels } from '../../characters/use-character-labels';
-import { campaignArticlesPath, campaignPath, characterPath, worldPath, worldWikiPath } from '../../routing/app-path';
+import {
+  campaignArticlesPath,
+  campaignPath,
+  campaignStatblocksPath,
+  characterPath,
+  worldPath,
+  worldWikiPath,
+} from '../../routing/app-path';
 import { useActiveContext } from '../../routing/use-active-context';
 import {
   type AppCommand,
@@ -131,6 +138,26 @@ export function useContentCommands(): AppCommand[] {
             campaign.articles.map((article) =>
               articleHit(article, { name: campaign.name, parameters: { campaignId: campaign.id } }),
             ),
+          ),
+        ),
+      },
+      {
+        id: 'statblock.open',
+        title: t`Open stat block`,
+        section: AppCommandSection.GoTo,
+        icon: <Skull aria-hidden />,
+        parameters: idParameters({ campaignId: t`Campaign`, statblockId: t`Stat block` }),
+        isAvailable: true,
+        run: ({ campaignId, statblockId }) => navigate(campaignStatblocksPath(campaignId, statblockId)),
+        search: listOf(AppCommandGroup.CampaignContent, ({ campaigns }) =>
+          campaigns.flatMap((campaign) =>
+            campaign.statblocks.map((statblock) => ({
+              key: statblock.id,
+              title: statblock.name,
+              description: `${t`Stat block`} · ${campaign.name}`,
+              icon: <Skull aria-hidden />,
+              parameters: { campaignId: campaign.id, statblockId: statblock.id },
+            })),
           ),
         ),
       },

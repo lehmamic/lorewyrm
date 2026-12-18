@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.3',
+    apiVersion: '1.4',
     get locale() {
       return __primitives.locale();
     },
@@ -50,6 +50,8 @@ __shims['1'] = (function () {
     'difficulty',
     'options',
     'validateStep',
+    'readStatblock',
+    'describeStatblock',
   ];
 
   function validate(pluginId, plugin) {
@@ -82,12 +84,19 @@ __shims['1'] = (function () {
     return result;
   }
 
+  function requireData(result, operation) {
+    if (result === null || typeof result !== 'object' || Array.isArray(result)) {
+      throw new Error('INVALID_RESULT: ' + operation + ' must return an object.');
+    }
+    return result;
+  }
+
   function unsupported(operation) {
     throw new Error('UNSUPPORTED_OPERATION: the plugin has no hook ' + operation + '.');
   }
 
   return {
-    minor: 3,
+    minor: 4,
     host: host,
     validate: validate,
     operations: {
@@ -121,6 +130,16 @@ __shims['1'] = (function () {
       },
       validateStep: function (plugin, request) {
         return plugin.validateStep ? requireArray(plugin.validateStep(request, host), 'validateStep') : [];
+      },
+      readStatblock: function (plugin, request) {
+        return plugin.readStatblock
+          ? requireData(plugin.readStatblock(request, host), 'readStatblock')
+          : unsupported('readStatblock');
+      },
+      describeStatblock: function (plugin, request) {
+        return plugin.describeStatblock
+          ? requireObject(plugin.describeStatblock(request, host), 'describeStatblock', 'summary')
+          : unsupported('describeStatblock');
       },
     },
   };

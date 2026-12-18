@@ -119,7 +119,7 @@ describe('second import', () => {
     const reports = await run();
 
     expect(api.writes).toEqual([]);
-    expect(reports.map((report) => report.unchanged)).toEqual([8, 1, 12]);
+    expect(reports.map((report) => report.unchanged)).toEqual([8, 1, 12, 1]);
   });
 
   it('updates exactly the changed article, also after it was renamed', async () => {
@@ -246,6 +246,80 @@ describe('second import', () => {
     await run();
 
     expect(api.writes).toEqual([`update ${portKey}`]);
+  });
+});
+
+describe('stat blocks', () => {
+  const guardKey = 'statblock:wax-guard';
+  const sourceGuard = (context: ImportContext) => context.prototype!.campaigns[0]!.statblocks[0]!;
+
+  it('creates them in their campaign', async () => {
+    const [, , , statblocks] = await run();
+
+    expect(statblocks).toMatchObject({ created: ['Wax Guard'], warnings: [] });
+    const guard = api.statblock(guardKey);
+    expect(guard).toMatchObject({ name: 'Wax Guard', notes: null });
+    expect(JSON.parse(guard.data)).toMatchObject({ cr: '1/2', hpDice: '2d8+4', size: 'medium' });
+  });
+
+  it('writes nothing in a dry run', async () => {
+    const [, , , statblocks] = await run((context) => (context.isDryRun = true));
+
+    expect(api.writes).toEqual([]);
+    expect(statblocks!.created).toEqual(['Wax Guard']);
+  });
+
+  it('updates a changed one and keeps its base', async () => {
+    await run();
+    Object.assign(api.statblock(guardKey), { name: 'Renamed', baseEntryId: 'dnd-2024:monster:cave-toad' });
+
+    const [, , , statblocks] = await run();
+
+    expect(api.writes).toEqual([`update ${guardKey}`]);
+    expect(statblocks!.updated).toEqual(['Wax Guard']);
+    expect(api.statblock(guardKey)).toMatchObject({ name: 'Wax Guard', baseEntryId: 'dnd-2024:monster:cave-toad' });
+  });
+
+  it('ignores the order of the values', async () => {
+    await run();
+    const guard = api.statblock(guardKey);
+    guard.data = JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(guard.data) as object).reverse()));
+
+    await run();
+
+    expect(api.writes).toEqual([]);
+  });
+
+  it('reports one that is missing in the source and leaves the own ones alone', async () => {
+    await run();
+    await api.createStatblock(api.campaignEntries[0]!.id, { name: 'By hand', data: '{}', notes: null, sourceKey: 'x' });
+
+    const [, , , statblocks] = await run((context) => (context.prototype!.campaigns[0]!.statblocks = []));
+
+    expect(statblocks!.missing).toEqual(['Wax Guard']);
+    expect(api.writes).toEqual([]);
+  });
+
+  it('names what it cannot map', async () => {
+    const [, , , statblocks] = await run((context) => {
+      sourceGuard(context).values = { size: 'Winzig', skills: 'Kochen +3', crit: '19' };
+    });
+
+    expect(statblocks!.warnings).toEqual([
+      `${guardKey}: The skill "Kochen +3" is not known.`,
+      `${guardKey}: The field "crit" is not supported.`,
+    ]);
+  });
+
+  it('skips those of a rule system it has no mapping for', async () => {
+    api.systems = api.systems.map((system) => ({ ...system, status: 'ACTIVE' }));
+    const [, , , statblocks] = await run((context) => {
+      context.worldName = 'Thalmere';
+      context.prototype!.campaigns[1]!.statblocks = [{ ...sourceGuard(context), key: 'statblock:cat' }];
+    });
+
+    expect(statblocks!.skipped).toEqual(['The Granary Heist: 1 stat blocks of Mausritter (not supported yet)']);
+    expect(api.storedStatblocks).toHaveLength(1);
   });
 });
 

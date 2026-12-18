@@ -153,6 +153,38 @@ const character = {
   viewerCanEdit: true,
 };
 
+const statblockData = JSON.stringify({
+  size: 'medium',
+  type: 'Humanoid',
+  cr: '1/2',
+  ac: 14,
+  hp: 11,
+  abilities: { str: { score: 13 }, dex: { score: 12 } },
+  saves: ['dex'],
+  skills: [{ id: 'stealth', bonus: 3 }],
+  actions: '***Spear.*** The guard **stabs**.',
+});
+
+const statblock = {
+  __typename: 'Statblock',
+  id: 'smoke-statblock',
+  campaignId: campaign.id,
+  name: 'Harbour Guard',
+  data: statblockData,
+  notes: 'Knows the *captain*.',
+  copiedFromEntryId: null,
+  baseEntryId: null,
+  baseStatblockId: null,
+  view: {
+    __typename: 'StatblockView',
+    data: statblockData,
+    baseData: null,
+    baseName: null,
+    isBaseAvailable: true,
+    summary: 'CR 1/2 · 100 XP',
+  },
+};
+
 const summary = (article: typeof wikiArticle) => ({
   __typename: 'ArticleSummary',
   articleId: article.id,
@@ -313,6 +345,7 @@ export const smokeIds = {
   world: world.id,
   campaign: campaign.id,
   character: character.id,
+  statblock: statblock.id,
   wikiArticle: wikiArticle.id,
   campaignArticle: campaignArticle.id,
   plot: plot.id,
@@ -322,7 +355,7 @@ export const smokeIds = {
 
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
-  myCampaigns: [{ ...campaign, articles: campaignArticles }],
+  myCampaigns: [{ ...campaign, articles: campaignArticles, statblocks: [statblock] }],
   myWorlds: [{ ...world, articles: [summary(wikiArticle)] }],
   myCharacters: [character],
   ruleSystems: [ruleSystem],
@@ -341,11 +374,13 @@ export const smokeGraphQLData = {
     ...campaign,
     books: [campaignBook],
     characters: [character],
+    statblocks: [statblock],
     articles: campaignArticles,
     sceneTransitions,
     worldArticles: [summary(wikiArticle)],
   },
   character,
+  statblock,
   world: { ...world, campaigns: [campaign], articles: [summary(wikiArticle)] },
   node: wikiArticle,
   compendiumEntries: {

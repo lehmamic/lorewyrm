@@ -22,7 +22,10 @@
       "next": [{ "to": "doc:scene-fog", "when": "after the dream" }] },
     { "id": "doc:tracks", "kind": "doc", "category": "generic", "campaignId": "camp:wiederkehr", "parent": "doc:scene-fog", "name": { "de": "Tracks in the wax" }, "md": { "de": "Small bare feet." } },
     { "id": "doc:log-1", "kind": "doc", "category": "log", "campaignId": "camp:wiederkehr", "parent": null, "name": { "de": "Session 1" }, "md": { "de": "The group followed the tracks." } },
-    { "id": "doc:heist", "kind": "doc", "category": "plot", "campaignId": "camp:kornkammer", "parent": null, "name": { "de": "The way in" }, "md": { "de": "Through the drain." } }
+    { "id": "doc:heist", "kind": "doc", "category": "plot", "campaignId": "camp:kornkammer", "parent": null, "name": { "de": "The way in" }, "md": { "de": "Through the drain." } },
+    { "id": "statblock:wax-guard", "kind": "statblock", "campaignId": "camp:wiederkehr", "name": { "de": "Wax Guard" }, "md": { "de": "" },
+      "sb": { "size": "Mittelgroß", "type": "Konstrukt", "alignment": "Gesinnungslos", "ac": 12, "hp": 13, "hpFormula": "2W8+4", "speed": "9 m", "abilities": { "str": 13, "dex": 8, "con": 14, "int": 3, "wis": 10, "cha": 1 },
+        "saves": ["con"], "cr": "1/2", "skills": "Heimlichkeit + 1, Wahrnehmung +2", "traits": "***Wax Skin.*** The guard softens near an open flame.", "actions": "***Slam.*** The guard hits with a heavy arm.", "bonus": "", "reactions": "", "legendary": "" } }
   ],
   "overrides": {
     "doc:arc-01-fog/phase-01/quest-wicks": { "name": "The missing wicks", "body": "The trail leads to the [wax cellar](place-cellar.md).", "fields": { "order": 1, "open": [{ "text": "Who pays the thief?", "done": false }, { "text": "Name the cellar", "done": true }] }, "by": "ada", "at": "2026-01-15T10:00:00Z" },

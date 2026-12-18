@@ -10,6 +10,10 @@ import type {
   RollDescriptionRequest,
   RollRequest,
   RollResult,
+  StatblockData,
+  StatblockDescribeRequest,
+  StatblockReadRequest,
+  StatblockView,
   StepIssue,
   StepOptions,
   StepRequest,
@@ -27,6 +31,10 @@ export type {
   RollDescriptionRequest,
   RollRequest,
   RollResult,
+  StatblockData,
+  StatblockDescribeRequest,
+  StatblockReadRequest,
+  StatblockView,
   StepIssue,
   StepOptions,
   StepRequest,
@@ -52,6 +60,16 @@ export type PluginHost = {
   difficulty: (pluginId: string, request: DifficultyRequest, options?: PluginCallOptions) => Promise<DifficultyResult>;
   options: (pluginId: string, request: StepRequest, options?: PluginCallOptions) => Promise<StepOptions>;
   validateStep: (pluginId: string, request: StepRequest, options?: PluginCallOptions) => Promise<StepIssue[]>;
+  readStatblock: (
+    pluginId: string,
+    request: StatblockReadRequest,
+    options?: PluginCallOptions,
+  ) => Promise<StatblockData>;
+  describeStatblock: (
+    pluginId: string,
+    request: StatblockDescribeRequest,
+    options?: PluginCallOptions,
+  ) => Promise<StatblockView>;
   dispose: () => void;
 };
 

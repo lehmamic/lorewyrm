@@ -16,6 +16,8 @@ const outputDefinition = {
   difficulty: 'DifficultyResult',
   options: 'StepOptions',
   validateStep: 'StepIssues',
+  readStatblock: 'StatblockData',
+  describeStatblock: 'StatblockView',
 } as const;
 
 const inputDefinition = {
@@ -28,6 +30,8 @@ const inputDefinition = {
   difficulty: 'DifficultyRequest',
   options: 'StepRequest',
   validateStep: 'StepRequest',
+  readStatblock: 'StatblockReadRequest',
+  describeStatblock: 'StatblockDescribeRequest',
 } as const;
 
 function readSource(directory: string, file: string): unknown {
@@ -166,6 +170,32 @@ describe('the v1 schema', () => {
     expect(schemaErrors('PluginPack', { ...pack, theme: { logo: 'logo.png' } })).not.toEqual([]);
     expect(schemaErrors('PluginPack', { ...pack, values: { str: { min: 3 } } })).not.toEqual([]);
     expect(schemaErrors('SheetField', { id: 'x', widget: 'map', bind: 'values.x' })).not.toEqual([]);
+  });
+
+  it('accepts the stat block additions of API 1.4 and refuses values that are no field', () => {
+    const label = { en: 'Label' };
+    const statblock = {
+      entryTypes: ['monster'],
+      fields: [
+        { id: 'ac', label, widget: 'number', min: 0, max: 30, default: 10 },
+        { id: 'cr', label, widget: 'select', options: [{ id: '1/4', label }], default: '1/4' },
+        { id: 'abilities', label, widget: 'scores', options: [{ id: 'str', label }], marks: { id: 'saves', label } },
+      ],
+    };
+
+    expect(schemaErrors('PluginPack', { entries: [], statblock })).toEqual([]);
+    expect(schemaErrors('StatblockField', { id: 'ac', label, widget: 'slider' })).not.toEqual([]);
+    expect(
+      schemaErrors('StatblockData', {
+        ac: 12,
+        cr: '1/4',
+        abilities: { str: { score: 10 } },
+        saves: ['str'],
+        skills: [],
+      }),
+    ).toEqual([]);
+    expect(schemaErrors('StatblockData', { ac: 12.5 })).not.toEqual([]);
+    expect(schemaErrors('StatblockData', { skills: [{ id: 'stealth' }] })).not.toEqual([]);
   });
 
   it('requires a message on a step issue', () => {

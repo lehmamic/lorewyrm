@@ -1,0 +1,31 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Statblocks;
+
+namespace DmTool.Application.Tests;
+
+internal sealed class InMemoryStatblockRepository : IStatblockRepository
+{
+    private readonly List<Statblock> _statblocks = [];
+
+    public IReadOnlyList<Statblock> All => _statblocks;
+
+    public Task<Statblock?> FindByIdAsync(StatblockId id, CancellationToken cancellationToken) =>
+        Task.FromResult(_statblocks.FirstOrDefault(statblock => statblock.Id == id));
+
+    public Task<IReadOnlyList<Statblock>> FindByIdsAsync(
+        IReadOnlyCollection<StatblockId> ids, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Statblock>>([.. _statblocks.Where(statblock => ids.Contains(statblock.Id))]);
+
+    public Task<IReadOnlyList<Statblock>> ListByCampaignAsync(CampaignId campaignId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Statblock>>(
+            [.. _statblocks.Where(statblock => !statblock.IsDeleted && statblock.CampaignId == campaignId)]);
+
+    public Task AddAsync(Statblock statblock, CancellationToken cancellationToken)
+    {
+        _statblocks.Add(statblock);
+        return Task.CompletedTask;
+    }
+
+    public Task UpdateAsync(Statblock statblock, CancellationToken cancellationToken) => Task.CompletedTask;
+}

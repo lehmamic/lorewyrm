@@ -17,6 +17,8 @@ export type {
   RollDescriptionRequest,
   RollRequest,
   RollResult,
+  StatblockData,
+  StatblockView,
   StepIssue,
   StepOptions,
   StepRequest,

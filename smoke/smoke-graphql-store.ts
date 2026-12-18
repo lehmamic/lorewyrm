@@ -220,6 +220,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       membership: membership('Campaign', 'GAME_MASTER'),
       characters: [],
       sceneTransitions: [],
+      statblocks: [],
     };
     campaigns.push(campaign);
     return campaign;

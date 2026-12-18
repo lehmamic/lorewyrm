@@ -78,6 +78,11 @@ export function campaignArticlesPath(campaignId: string, articleId?: string): st
   return articleId ? `${articles}/${encodeURIComponent(articleId)}` : articles;
 }
 
+export function campaignSessionsPath(campaignId: string, sessionId?: string): string {
+  const sessions = `${campaignPath(campaignId)}/sessions`;
+  return sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions;
+}
+
 export function campaignPlanPath(campaignId: string, articleId?: string): string {
   const plan = `${campaignPath(campaignId)}/plan`;
   return articleId ? `${plan}/${encodeURIComponent(articleId)}` : plan;

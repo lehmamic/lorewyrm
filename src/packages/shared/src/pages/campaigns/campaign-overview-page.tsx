@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, LibraryBig, Settings } from 'lucide-react';
+import { BookOpen, CalendarDays, LibraryBig, Settings } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
@@ -37,6 +37,7 @@ import {
   campaignArticlesPath,
   campaignCompendiumPath,
   campaignMembersPath,
+  campaignSessionsPath,
   campaignSettingsPath,
   worldPath,
 } from '../../routing/app-path';
@@ -86,6 +87,9 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
             color
             coverImageId
           }
+          sessions {
+            id
+          }
           membership {
             members {
               role
@@ -128,17 +132,19 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
     hasPlayers: [...campaign.membership.members, ...campaign.membership.invitations].some(
       (person) => person.role === CampaignRole.Player,
     ),
+    hasSessions: campaign.sessions.length > 0,
   }).map((step) => ({
     id: step.id,
     title: stepTitles[step.id],
     state: step.state,
     stateLabel: stateLabels[step.state],
-    description: step.state === ChecklistItemState.Planned ? t`Coming soon` : undefined,
     action:
       step.state === ChecklistItemState.Open && campaign.viewerCanEdit ? (
         <Button asChild size={ControlSize.Small} variant={ButtonVariant.Ghost}>
           {step.id === NextStepId.InvitePlayers ? (
             <Link to={campaignMembersPath(campaign.id)}>{t`Invite players`}</Link>
+          ) : step.id === NextStepId.FirstSession ? (
+            <Link to={campaignSessionsPath(campaign.id)}>{t`Open sessions`}</Link>
           ) : (
             <Link to={settings}>{t`Open settings`}</Link>
           )}
@@ -161,6 +167,9 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
       </Cover>
 
       <OverviewActions>
+        <Button asChild iconStart={<CalendarDays aria-hidden />}>
+          <Link to={campaignSessionsPath(campaign.id)}>{t`Sessions`}</Link>
+        </Button>
         <Button asChild iconStart={<LibraryBig aria-hidden />}>
           <Link to={campaignCompendiumPath(campaign.id)}>{t`Compendium`}</Link>
         </Button>

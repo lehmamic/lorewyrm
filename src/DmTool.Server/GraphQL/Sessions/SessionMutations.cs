@@ -1,0 +1,188 @@
+using DmTool.Application.Sessions.Commands.AddDateProposal;
+using DmTool.Application.Sessions.Commands.CancelDatePoll;
+using DmTool.Application.Sessions.Commands.ChangeSessionGuestWorld;
+using DmTool.Application.Sessions.Commands.ChangeSessionPrepTasks;
+using DmTool.Application.Sessions.Commands.ChangeSessionScenes;
+using DmTool.Application.Sessions.Commands.ClearSessionDate;
+using DmTool.Application.Sessions.Commands.CreateSession;
+using DmTool.Application.Sessions.Commands.DeleteSession;
+using DmTool.Application.Sessions.Commands.FixSessionDate;
+using DmTool.Application.Sessions.Commands.MarkSessionPlayed;
+using DmTool.Application.Sessions.Commands.OpenDatePoll;
+using DmTool.Application.Sessions.Commands.ProposeDate;
+using DmTool.Application.Sessions.Commands.RemoveDateProposal;
+using DmTool.Application.Sessions.Commands.RenameSession;
+using DmTool.Application.Sessions.Commands.ReopenDatePoll;
+using DmTool.Application.Sessions.Commands.ReopenPlayedSession;
+using DmTool.Application.Sessions.Commands.RestoreDateProposal;
+using DmTool.Application.Sessions.Commands.RestoreSession;
+using DmTool.Application.Sessions.Commands.ScheduleSession;
+using DmTool.Application.Sessions.Commands.VoteOnDate;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Sessions;
+using DmTool.Domain.Worlds;
+using DmTool.Server.GraphQL.Errors;
+using Mediator;
+using NodaTime;
+
+namespace DmTool.Server.GraphQL.Sessions;
+
+[MutationType]
+internal static partial class SessionMutations
+{
+    [Error<ValidationError>]
+    public static async Task<SessionModel> CreateSessionAsync(
+        [ID("Campaign")] CampaignId campaignId,
+        string title,
+        LocalDateTime? date,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new CreateSessionCommand(campaignId, title, date), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> RenameSessionAsync(
+        [ID("Session")] SessionId id,
+        string title,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new RenameSessionCommand(id, title), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ScheduleSessionAsync(
+        [ID("Session")] SessionId id,
+        LocalDateTime date,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ScheduleSessionCommand(id, date), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ClearSessionDateAsync(
+        [ID("Session")] SessionId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ClearSessionDateCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> MarkSessionPlayedAsync(
+        [ID("Session")] SessionId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new MarkSessionPlayedCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ReopenPlayedSessionAsync(
+        [ID("Session")] SessionId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ReopenPlayedSessionCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> OpenDatePollAsync(
+        [ID("Session")] SessionId id,
+        IReadOnlyList<LocalDateTime> dates,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new OpenDatePollCommand(id, dates), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> CancelDatePollAsync(
+        [ID("Session")] SessionId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new CancelDatePollCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ReopenDatePollAsync(
+        [ID("Session")] SessionId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ReopenDatePollCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> AddDateProposalAsync(
+        [ID("Session")] SessionId id,
+        LocalDateTime date,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new AddDateProposalCommand(id, date), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> RemoveDateProposalAsync(
+        [ID("Session")] SessionId id,
+        [ID("DateProposal")] DateProposalId proposalId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new RemoveDateProposalCommand(id, proposalId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> RestoreDateProposalAsync(
+        [ID("Session")] SessionId id,
+        [ID("DateProposal")] DateProposalId proposalId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new RestoreDateProposalCommand(id, proposalId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> FixSessionDateAsync(
+        [ID("Session")] SessionId id,
+        [ID("DateProposal")] DateProposalId proposalId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new FixSessionDateCommand(id, proposalId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> VoteOnDateAsync(
+        [ID("Session")] SessionId id,
+        [ID("DateProposal")] DateProposalId proposalId,
+        [GraphQLDescription("Null withdraws the vote.")] DateVote? vote,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new VoteOnDateCommand(id, proposalId, vote), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ProposeDateAsync(
+        [ID("Session")] SessionId id,
+        LocalDateTime date,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ProposeDateCommand(id, date), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ChangeSessionScenesAsync(
+        [ID("Session")] SessionId id,
+        [ID("Article")] ArticleId? startSceneId,
+        [ID("Article")] IReadOnlyList<ArticleId> expectedSceneIds,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ChangeSessionScenesCommand(id, startSceneId, expectedSceneIds), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ChangeSessionPrepTasksAsync(
+        [ID("Session")] SessionId id,
+        IReadOnlyList<PrepTaskData> tasks,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ChangeSessionPrepTasksCommand(id, tasks), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ChangeSessionGuestWorldAsync(
+        [ID("Session")] SessionId id,
+        [ID("World")] WorldId? worldId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ChangeSessionGuestWorldCommand(id, worldId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> RestoreSessionAsync(
+        [ID("Session")] SessionId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new RestoreSessionCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    [ID("Session")]
+    public static async Task<SessionId> DeleteSessionAsync(
+        [ID("Session")] SessionId id, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        await mediator.Send(new DeleteSessionCommand(id), cancellationToken);
+}

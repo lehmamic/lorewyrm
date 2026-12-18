@@ -8,7 +8,7 @@ import { _electron as electron, type ElectronApplication, expect, type Page, tes
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
-import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
+import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
@@ -192,6 +192,7 @@ test('studio creates a world and a campaign and rolls from a compendium entry', 
 
   await openRoute('/');
   await createWorldAndCampaign(window);
+  await createSession(window);
   await rollFromCompendium(window);
 
   const { mutations, unexpected } = await app.evaluate(() => {

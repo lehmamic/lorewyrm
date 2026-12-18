@@ -1,3 +1,4 @@
+import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { CalendarDays, Globe, Plus, Swords } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -10,10 +11,14 @@ import { CampaignRole } from '../../campaigns/use-campaign-labels';
 import { InvitationCard } from '../../members/invitation-card';
 import { AppPath } from '../../routing/app-path';
 import { useSession } from '../../session/session-context';
+import { groupSessions } from '../../sessions/group-sessions';
+import { SessionList } from '../../sessions/session-list';
 import { WorldCard } from '../../worlds/world-card';
 import { CardGrid, Page, PageSection } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { dashboardPageQuery } from './__generated__/dashboardPageQuery.graphql';
+
+const visibleSessions = 5;
 
 function DashboardContent() {
   const { t } = useLingui();
@@ -29,6 +34,12 @@ function DashboardContent() {
           id
           ...worldCard_world
         }
+        mySessions {
+          id
+          status
+          date
+          ...sessionList_session
+        }
         myInvitations {
           token
           ...invitationCard_invitation
@@ -39,6 +50,7 @@ function DashboardContent() {
     { fetchPolicy: 'store-and-network' },
   );
 
+  const { upcoming } = groupSessions(data.mySessions, LocalDateTime.now());
   const leading = data.myCampaigns.filter((campaign) => campaign.viewerRole === CampaignRole.GameMaster);
   const playing = data.myCampaigns.filter((campaign) => campaign.viewerRole === CampaignRole.Player);
 
@@ -79,11 +91,15 @@ function DashboardContent() {
         <Heading level={2} id="dashboard-upcoming">{t`Upcoming sessions`}</Heading>
         <Card>
           <CardContent>
-            <EmptyState
-              icon={<CalendarDays />}
-              title={t`No sessions planned yet`}
-              description={t`Sessions and date polls from your campaign rhythm will show up here.`}
-            />
+            {upcoming.length > 0 ? (
+              <SessionList label={t`Upcoming sessions`} sessions={upcoming.slice(0, visibleSessions)} showCampaign />
+            ) : (
+              <EmptyState
+                icon={<CalendarDays />}
+                title={t`No sessions planned yet`}
+                description={t`Sessions and date polls from your campaign rhythm will show up here.`}
+              />
+            )}
           </CardContent>
         </Card>
       </PageSection>

@@ -1,17 +1,9 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useMemo } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
-import {
-  type AppCommand,
-  AppCommandGroup,
-  AppCommandSearchKind,
-  AppCommandSection,
-  useRegisterAppCommands,
-} from '../app-commands';
 import {
   articleFixture,
   campaignFixture,
@@ -19,10 +11,12 @@ import {
   compendiumEntryFixture,
   createFixtureApi,
   type FixtureApiOptions,
+  sessionFixture,
   statblockFixture,
   worldFixture,
 } from '../test/api-fixtures';
 import { renderApp } from '../test/render-app';
+import { createSessionMutations } from '../test/session-api';
 
 const content: FixtureApiOptions = {
   worlds: [worldFixture()],
@@ -46,36 +40,6 @@ async function openBar(options: Parameters<typeof renderApp>[0] = {}, shortcut =
 
 const option = (name: string | RegExp) => screen.findByRole('option', { name });
 const groupNames = () => [...document.querySelectorAll('[cmdk-group-heading]')].map((heading) => heading.textContent);
-
-function SessionCommands() {
-  const commands = useMemo((): AppCommand[] => {
-    const hit = { key: 's1', title: 'Session 3: The ruin', parameters: { sessionId: 's1' } };
-
-    return [
-      {
-        id: 'session.open',
-        title: 'Open session',
-        section: AppCommandSection.GoTo,
-        parameters: {
-          type: 'object',
-          properties: { sessionId: { type: 'string', title: 'Session' } },
-          required: ['sessionId'],
-        },
-        isAvailable: true,
-        run: () => undefined,
-        search: {
-          kind: AppCommandSearchKind.List,
-          group: AppCommandGroup.Sessions,
-          load: () => Promise.resolve([hit]),
-          next: () => Promise.resolve(hit),
-        },
-      },
-    ];
-  }, []);
-  useRegisterAppCommands(commands);
-
-  return null;
-}
 
 describe('CommandBar', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -552,7 +516,7 @@ describe('CommandBar', () => {
     expect(groupNames()).toEqual(['Recent']);
   });
 
-  it('shows an empty state for sessions without a session command', async () => {
+  it('shows an empty state without any session', async () => {
     const { user } = await openBar();
 
     await user.keyboard('!');
@@ -560,14 +524,43 @@ describe('CommandBar', () => {
     expect((await screen.findAllByText('There are no sessions yet.'))[0]).toBeInTheDocument();
   });
 
-  it('shows the next session and the sessions of a registered command', async () => {
-    const { user } = await openBar({ shellExtension: <SessionCommands /> });
+  it('shows the next session, finds the others and opens one', async () => {
+    const sessions = [
+      sessionFixture({ id: 's1', title: 'Session 3: The ruin', status: 'SCHEDULED', date: '2099-01-02T19:00:00' }),
+      sessionFixture({ id: 's2', title: 'Session 4: The vault' }),
+    ];
+    const { user, router } = await openBar({
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture({ sessions })] }),
+    });
 
-    expect(await option('Session 3: The ruin')).toBeInTheDocument();
+    expect(await option(/Session 3: The ruin/)).toBeInTheDocument();
     expect(groupNames()).toEqual(['Next session']);
 
-    await user.keyboard('!ruin');
+    await user.keyboard('!vault');
     await waitFor(() => expect(groupNames()).toEqual(['Sessions']));
+    await user.click(await option(/Session 4: The vault/));
+
+    expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/s2');
+  });
+
+  it('creates a session on the next free date of the campaign', async () => {
+    const campaign = campaignFixture({ freeSessionDates: ['2099-01-02T19:00:00'] });
+    const { onMutation, calls } = createSessionMutations(campaign);
+    const { user, router } = await openBar({
+      path: '/campaigns/campaign-1',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaign], onMutation }),
+    });
+
+    await user.keyboard('>new session');
+    await user.click(await option('New session'));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/session-1'));
+    expect(calls).toEqual([
+      {
+        name: 'createSession',
+        input: { campaignId: 'campaign-1', title: 'Session 1', date: '2099-01-02T19:00:00' },
+      },
+    ]);
   });
 
   it('offers no agent command without an extension', async () => {

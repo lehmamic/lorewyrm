@@ -5,12 +5,13 @@ import { ChecklistItemState } from '@dm-tool/design-system';
 import { deriveNextSteps, NextStepId } from './next-steps';
 
 describe('deriveNextSteps', () => {
-  it('marks open steps of a fresh campaign and keeps sessions planned', () => {
+  it('marks open steps of a fresh campaign', () => {
     const steps = deriveNextSteps({
       pitch: ' ',
       coverImageId: null,
       rhythmKind: 'BY_ARRANGEMENT',
       hasPlayers: false,
+      hasSessions: false,
     });
 
     expect(steps.map((step) => [step.id, step.state])).toEqual([
@@ -18,7 +19,7 @@ describe('deriveNextSteps', () => {
       [NextStepId.Cover, ChecklistItemState.Open],
       [NextStepId.Rhythm, ChecklistItemState.Open],
       [NextStepId.InvitePlayers, ChecklistItemState.Open],
-      [NextStepId.FirstSession, ChecklistItemState.Planned],
+      [NextStepId.FirstSession, ChecklistItemState.Open],
     ]);
   });
 
@@ -28,8 +29,9 @@ describe('deriveNextSteps', () => {
       coverImageId: 'img',
       rhythmKind: 'WEEKLY',
       hasPlayers: true,
+      hasSessions: true,
     });
 
-    expect(steps.slice(0, 4).every((step) => step.state === ChecklistItemState.Done)).toBe(true);
+    expect(steps.every((step) => step.state === ChecklistItemState.Done)).toBe(true);
   });
 });

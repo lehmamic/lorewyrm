@@ -1,8 +1,12 @@
+using NodaTime;
+
 namespace DmTool.Domain.Campaigns;
 
 public sealed class Rhythm
 {
     public const int MaxSlots = 7;
+
+    private const int DaysPerWeek = 7;
 
     private Rhythm(RhythmKind kind, IReadOnlyList<RhythmSlot> slots)
     {
@@ -42,7 +46,7 @@ public sealed class Rhythm
             throw new DomainException($"A rhythm has at most {MaxSlots} slots.");
         }
 
-        if (list.Any(slot => slot.Day == NodaTime.IsoDayOfWeek.None))
+        if (list.Any(slot => slot.Day == IsoDayOfWeek.None))
         {
             throw new DomainException("Every slot of a rhythm needs a day of the week.");
         }
@@ -61,4 +65,54 @@ public sealed class Rhythm
 
         return new Rhythm(kind, normalized);
     }
+
+    public IReadOnlyList<LocalDateTime> NextDates(LocalDateTime after, int count, IReadOnlySet<LocalDate> taken)
+    {
+        var dates = new List<LocalDateTime>();
+
+        if (Slots.Count == 0)
+        {
+            return dates;
+        }
+
+        for (var day = after.Date; dates.Count < count; day = day.PlusDays(1))
+        {
+            if (!taken.Contains(day))
+            {
+                dates.AddRange(Slots
+                    .Where(slot => FallsOn(slot, day))
+                    .Select(slot => day + slot.Time)
+                    .Where(date => date > after)
+                    .Distinct()
+                    .Order()
+                    .Take(count - dates.Count));
+            }
+
+            if (day == LocalDate.MaxIsoValue)
+            {
+                break;
+            }
+        }
+
+        return dates;
+    }
+
+    private static MonthWeek? WeekOfMonth(LocalDate day) =>
+        ((day.Day - 1) / DaysPerWeek) switch
+        {
+            0 => MonthWeek.First,
+            1 => MonthWeek.Second,
+            2 => MonthWeek.Third,
+            3 => MonthWeek.Fourth,
+            _ => null,
+        };
+
+    private static bool IsLastOfItsWeekday(LocalDate day) =>
+        day.Day + DaysPerWeek > day.Calendar.GetDaysInMonth(day.Year, day.Month);
+
+    private bool FallsOn(RhythmSlot slot, LocalDate day) =>
+        slot.Day == day.DayOfWeek
+        && (Kind != RhythmKind.Monthly
+            || (WeekOfMonth(day) is { } week && slot.Weeks.Contains(week))
+            || (IsLastOfItsWeekday(day) && slot.Weeks.Contains(MonthWeek.Last)));
 }

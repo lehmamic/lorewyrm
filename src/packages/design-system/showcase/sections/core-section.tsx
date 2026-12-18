@@ -7,6 +7,7 @@ import { BadgeVariant } from '../../src/components/core/badge-variant';
 import { Button } from '../../src/components/core/button';
 import { ButtonVariant } from '../../src/components/core/button-variant';
 import { ControlSize } from '../../src/components/core/control-size';
+import { CountBadge } from '../../src/components/core/count-badge';
 import { Heading } from '../../src/components/core/heading';
 import { HeadingSize } from '../../src/components/core/heading-size';
 import { IconButton } from '../../src/components/core/icon-button';
@@ -108,6 +109,9 @@ export function CoreSection() {
           <IconButton label="Bookmark" icon={<Bookmark aria-hidden />} variant={ButtonVariant.Secondary} />
           <IconButton label="Add Entry" icon={<Plus aria-hidden />} variant={ButtonVariant.Primary} />
           <IconButton label="Small Settings" icon={<Settings aria-hidden />} size={ControlSize.Small} />
+          <CountBadge count={3}>
+            <IconButton label="Bookmarks, 3 new" icon={<Bookmark aria-hidden />} />
+          </CountBadge>
           <Spinner label="Loading" />
         </Row>
       </Example>

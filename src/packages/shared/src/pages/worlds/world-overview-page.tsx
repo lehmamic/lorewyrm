@@ -3,7 +3,17 @@ import { BookOpen, Plus, Settings, Swords } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
-import { Badge, Button, ButtonVariant, Cover, CoverSize, EmptyState, Heading } from '@dm-tool/design-system';
+import {
+  Badge,
+  Button,
+  ButtonVariant,
+  Cover,
+  CoverSize,
+  EmptyState,
+  Heading,
+  Text,
+  TextColor,
+} from '@dm-tool/design-system';
 
 import { toCoverColor } from '../../appearance/appearance-color';
 import { CampaignCard } from '../../campaigns/campaign-card';
@@ -39,6 +49,10 @@ function WorldOverview({ worldId }: { worldId: string }) {
             coverImageId
           }
           campaigns {
+            id
+            ...campaignCard_campaign
+          }
+          guestCampaigns {
             id
             ...campaignCard_campaign
           }
@@ -103,6 +117,18 @@ function WorldOverview({ worldId }: { worldId: string }) {
           <EmptyState icon={<Swords />} title={t`No campaigns in this world yet`} />
         )}
       </PageSection>
+
+      {world.guestCampaigns.length > 0 && (
+        <PageSection aria-labelledby="world-guests">
+          <Heading level={2} id="world-guests">{t`Guest campaigns`}</Heading>
+          <Text color={TextColor.Muted}>{t`These campaigns play single sessions in this world.`}</Text>
+          <CardGrid>
+            {world.guestCampaigns.map((campaign) => (
+              <CampaignCard key={campaign.id} campaign={campaign} />
+            ))}
+          </CardGrid>
+        </PageSection>
+      )}
     </PageRoot>
   );
 }

@@ -1,0 +1,152 @@
+import type { LocalDateTime } from '@js-joda/core';
+import { useLingui } from '@lingui/react/macro';
+import { Trash2, Vote } from 'lucide-react';
+import { useState } from 'react';
+import { graphql, useFragment } from 'react-relay';
+
+import { Button, ButtonVariant, IconButton } from '@dm-tool/design-system';
+
+import { useDateFormat } from '../i18n/format-date';
+import { parseLocalDateTime } from '../relay/scalars';
+import type { sessionDetail_session$key } from './__generated__/sessionDetail_session.graphql';
+import { DatePoll } from './date-poll';
+import { GuestWorldField, type WorldOption } from './guest-world-field';
+import { PollSetup } from './poll-setup';
+import { SessionDateForm } from './session-date-form';
+import { DetailActions, DetailFacts, DetailHeader, DetailRoot } from './session-detail.styled';
+import { SessionPrepTasks } from './session-prep-tasks';
+import { type SceneOption, SessionScenes } from './session-scenes';
+import { SessionStatus } from './session-status';
+import { SessionStatusBadge } from './session-status-badge';
+import { SessionTitle } from './session-title';
+import { useSessionActions } from './use-session-actions';
+
+type SessionDetailProps = {
+  session: sessionDetail_session$key;
+  freeDates: readonly LocalDateTime[];
+  scenes: readonly SceneOption[];
+  worlds: readonly WorldOption[];
+  homeWorldName: string;
+  onChanged: () => void;
+  onGone: () => void;
+  onRestored: () => void;
+};
+
+export function SessionDetail({
+  session: sessionRef,
+  freeDates,
+  scenes,
+  worlds,
+  homeWorldName,
+  onChanged,
+  onGone,
+  onRestored,
+}: SessionDetailProps) {
+  const { t } = useLingui();
+  const { formatDateTime } = useDateFormat();
+  const [isSettingUpPoll, setIsSettingUpPoll] = useState(false);
+  const session = useFragment(
+    graphql`
+      fragment sessionDetail_session on Session {
+        id
+        title
+        status
+        date
+        canReopenPoll
+        viewerCanEdit
+        ...datePoll_session
+        ...sessionScenes_session
+        ...sessionPrepTasks_session
+        ...guestWorldField_session
+      }
+    `,
+    sessionRef,
+  );
+  const { id, title, status, viewerCanEdit } = session;
+  const date = session.date ? parseLocalDateTime(session.date) : null;
+  const isPoll = status === SessionStatus.DatePoll;
+  const canSchedule = status === SessionStatus.Draft || status === SessionStatus.Scheduled;
+  const actions = useSessionActions({ id, title, onChanged, onGone, onRestored });
+
+  return (
+    <DetailRoot aria-label={title}>
+      <DetailHeader>
+        <SessionTitle id={id} title={title} canEdit={viewerCanEdit} />
+        <DetailFacts>
+          <SessionStatusBadge status={status} />
+          {date && <span>{formatDateTime(date)}</span>}
+        </DetailFacts>
+      </DetailHeader>
+
+      {viewerCanEdit && (
+        <>
+          {canSchedule && (
+            <SessionDateForm
+              key={session.date ?? 'none'}
+              date={date}
+              isProcessing={actions.isProcessing}
+              onSchedule={(next) => void actions.schedule(next)}
+              onClear={() => date && void actions.clearDate(date)}
+            />
+          )}
+          <DetailActions>
+            {status === SessionStatus.Scheduled && (
+              <Button
+                variant={ButtonVariant.Primary}
+                disabled={actions.isProcessing}
+                onClick={() => void actions.markPlayed()}
+              >
+                {t`Mark as played`}
+              </Button>
+            )}
+            {canSchedule && (
+              <Button iconStart={<Vote aria-hidden />} onClick={() => setIsSettingUpPoll(true)}>
+                {t`Date poll…`}
+              </Button>
+            )}
+            {canSchedule && session.canReopenPoll && (
+              <Button disabled={actions.isProcessing} onClick={() => void actions.reopenPoll()}>
+                {t`Reopen the last poll`}
+              </Button>
+            )}
+            {isPoll && (
+              <Button disabled={actions.isProcessing} onClick={() => void actions.cancelPoll()}>
+                {t`Cancel the poll`}
+              </Button>
+            )}
+            {status === SessionStatus.Played && (
+              <Button disabled={actions.isProcessing} onClick={() => void actions.planAgain()}>
+                {t`Not played yet`}
+              </Button>
+            )}
+            <IconButton
+              label={t`Delete ${title}`}
+              icon={<Trash2 aria-hidden />}
+              disabled={actions.isProcessing}
+              onClick={() => void actions.remove()}
+            />
+          </DetailActions>
+        </>
+      )}
+
+      {isPoll && <DatePoll session={session} onChanged={onChanged} />}
+
+      {viewerCanEdit && (
+        <>
+          <SessionScenes session={session} scenes={scenes} />
+          <SessionPrepTasks session={session} />
+          <GuestWorldField session={session} homeWorldName={homeWorldName} worlds={worlds} />
+        </>
+      )}
+
+      {isSettingUpPoll && (
+        <PollSetup
+          freeDates={freeDates}
+          isProcessing={actions.isOpeningPoll}
+          onStart={(dates) => void actions.openPoll(dates).then((isDone) => isDone && setIsSettingUpPoll(false))}
+          onClose={() => setIsSettingUpPoll(false)}
+        />
+      )}
+    </DetailRoot>
+  );
+}

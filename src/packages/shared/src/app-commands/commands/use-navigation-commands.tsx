@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import {
   BookOpen,
+  CalendarDays,
   Globe,
   LayoutDashboard,
   Library,
@@ -22,6 +23,7 @@ import {
   campaignCompendiumPath,
   campaignMembersPath,
   campaignPath,
+  campaignSessionsPath,
   campaignSettingsPath,
   worldMembersPath,
   worldPath,
@@ -60,6 +62,7 @@ export function useNavigationCommands(): AppCommand[] {
       goTo('navigation.worlds', t`Go to worldbuilding`, Globe, AppPath.Worlds),
       goTo('navigation.settings', t`Go to settings`, Settings, AppPath.Settings),
       goTo('campaign.overview', t`Go to campaign overview`, MapIcon, inCampaign(campaignPath)),
+      goTo('campaign.sessions', t`Go to sessions`, CalendarDays, inCampaign(campaignSessionsPath)),
       goTo('campaign.compendium', t`Go to compendium`, LibraryBig, inCampaign(campaignCompendiumPath)),
       goTo('campaign.books', t`Go to books`, Library, inCampaign(campaignBooksPath)),
       goTo('campaign.characters', t`Go to campaign characters`, UserRound, inCampaign(campaignCharactersPath)),

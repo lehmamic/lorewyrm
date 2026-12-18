@@ -17,3 +17,4 @@
 | [ADR-013](adr-013-characters-belong-to-users.md) | Characters belong to users | Accepted |
 | [ADR-014](adr-014-custom-stat-blocks.md) | Custom stat blocks and unique opponents | Accepted |
 | [ADR-015](adr-015-scene-transitions-on-the-source-scene.md) | Scene transitions on the source scene | Accepted |
+| [ADR-016](adr-016-sessions-and-notifications.md) | Sessions and notifications | Accepted |

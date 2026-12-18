@@ -10,6 +10,7 @@ public sealed class RemoveDateProposalCommandHandler(SessionEditor editor, IAuth
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.None,
             (session, now) => session.RemoveProposal(command.ProposalId, now),
             cancellationToken);
 }

@@ -27,6 +27,7 @@ public sealed class Session : Entity<SessionId>
         Instant createdAt,
         Instant? updatedAt,
         Instant? deletedAt,
+        Instant? pollCancelledAt = null,
         long? version = null)
     {
         Id = id;
@@ -39,6 +40,7 @@ public sealed class Session : Entity<SessionId>
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
+        PollCancelledAt = pollCancelledAt;
         Version = version;
     }
 
@@ -61,6 +63,8 @@ public sealed class Session : Entity<SessionId>
     public Instant? UpdatedAt { get; private set; }
 
     public Instant? DeletedAt { get; private set; }
+
+    public Instant? PollCancelledAt { get; private set; }
 
     public long? Version { get; private set; }
 
@@ -130,6 +134,7 @@ public sealed class Session : Entity<SessionId>
         EnsurePollIsOpen();
 
         MoveTo(SessionStatus.Draft, null, now);
+        PollCancelledAt = now;
     }
 
     public void ReopenPoll(Instant now)
@@ -278,6 +283,7 @@ public sealed class Session : Entity<SessionId>
     {
         Status = status;
         Date = date;
+        PollCancelledAt = null;
         UpdatedAt = now;
     }
 

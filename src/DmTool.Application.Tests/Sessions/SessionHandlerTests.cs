@@ -10,8 +10,10 @@ using DmTool.Application.Sessions.Commands.ChangeSessionScenes;
 using DmTool.Application.Sessions.Commands.CreateSession;
 using DmTool.Application.Sessions.Commands.DeleteSession;
 using DmTool.Application.Sessions.Commands.FixSessionDate;
+using DmTool.Application.Sessions.Commands.MarkSessionPlayed;
 using DmTool.Application.Sessions.Commands.OpenDatePoll;
 using DmTool.Application.Sessions.Commands.ProposeDate;
+using DmTool.Application.Sessions.Commands.RenameSession;
 using DmTool.Application.Sessions.Commands.ReopenDatePoll;
 using DmTool.Application.Sessions.Commands.ScheduleSession;
 using DmTool.Application.Sessions.Commands.VoteOnDate;
@@ -21,6 +23,7 @@ using DmTool.Application.Sessions.Queries.ListMySessions;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -141,10 +144,35 @@ public sealed class SessionHandlerTests
         session.CancelPoll(WorldFactory.CreatedAt);
         _sessions.Seed(session);
 
-        await new ReopenDatePollCommandHandler(_editor, _context.Policy)
-            .Handle(new ReopenDatePollCommand(session.Id), Token);
+        await ReopenPollAsync(session);
 
         Assert.Empty(_notifications.All);
+    }
+
+    [Fact]
+    public async Task ReopeningAPollLongAfterItWasCancelledTellsThePlayers()
+    {
+        var session = SeedPoll();
+        session.CancelPoll(WorldFactory.CreatedAt);
+        _sessions.Seed(session);
+        _context.Clock.Advance(MembershipLimits.UndoWindow + Duration.FromSeconds(1));
+
+        await ReopenPollAsync(session);
+
+        AssertNotified(NotificationKind.PollOpened, null, _mira, _tom);
+    }
+
+    [Fact]
+    public async Task ReopeningAPollAfterItsFixedDateWasRemovedTellsThePlayers()
+    {
+        var session = SeedPoll();
+        session.FixDate(session.Proposals[0].Id, WorldFactory.CreatedAt);
+        session.ClearDate(WorldFactory.CreatedAt);
+        _sessions.Seed(session);
+
+        await ReopenPollAsync(session);
+
+        AssertNotified(NotificationKind.PollOpened, null, _mira, _tom);
     }
 
     [Fact]
@@ -205,6 +233,73 @@ public sealed class SessionHandlerTests
         Assert.Equal(DateVote.Maybe, _sessions.Stored(session.Id).Proposals[0].Votes[_mira]);
         _sessions.ConflictsAhead = SessionEditor.MaxRetries + 1;
         await Assert.ThrowsAsync<Abstractions.Persistence.ConcurrentChangeException>(async () => await VoteAsync(vote));
+    }
+
+    [Fact]
+    public async Task FixingADateKeepsAVoteThatLandedInBetween()
+    {
+        var session = SeedPoll();
+        var proposal = session.Proposals[0].Id;
+        _sessions.CompetingChange = stored => stored.Vote(proposal, _mira, DateVote.Yes, WorldFactory.CreatedAt);
+
+        await FixAsync(session);
+
+        var saved = _sessions.Stored(session.Id);
+        Assert.Equal((SessionStatus.Scheduled, Friday), (saved.Status, saved.Date!.Value));
+        Assert.Equal(DateVote.Yes, saved.Proposals[0].Votes[_mira]);
+        AssertNotified(NotificationKind.DateFixed, Friday, _mira, _tom);
+    }
+
+    [Fact]
+    public async Task ARenameAndAPlayedSessionDoNotCollide()
+    {
+        var session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", Friday, WorldFactory.CreatedAt));
+        _sessions.CompetingChange = stored => stored.Rename("The heist", WorldFactory.CreatedAt);
+
+        await new MarkSessionPlayedCommandHandler(_editor, _context.Policy)
+            .Handle(new MarkSessionPlayedCommand(session.Id), Token);
+
+        var saved = _sessions.Stored(session.Id);
+        Assert.Equal(("The heist", SessionStatus.Played), (saved.Title, saved.Status));
+    }
+
+    [Fact]
+    public async Task TwoDifferentDecisionsAboutTheSamePartAreRefused()
+    {
+        var session = Seed();
+        var scene = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Tavern", ArticleCategory.Scene));
+        _sessions.CompetingChange = stored => stored.Schedule(Friday, WorldFactory.CreatedAt);
+        await Assert.ThrowsAsync<Abstractions.Persistence.ConcurrentChangeException>(async () =>
+            await new ScheduleSessionCommandHandler(_editor, _context.Policy)
+                .Handle(new ScheduleSessionCommand(session.Id, NextFriday), Token));
+
+        _sessions.CompetingChange = stored => stored.Rename("First", WorldFactory.CreatedAt);
+        await Assert.ThrowsAsync<Abstractions.Persistence.ConcurrentChangeException>(async () =>
+            await new RenameSessionCommandHandler(_editor, _context.Policy)
+                .Handle(new RenameSessionCommand(session.Id, "Second"), Token));
+
+        _sessions.CompetingChange = stored => stored.ChangeScenes(null, [ArticleId.New()], WorldFactory.CreatedAt);
+        await Assert.ThrowsAsync<Abstractions.Persistence.ConcurrentChangeException>(
+            () => ChangeScenesAsync(session.Id, scene.Id));
+
+        var saved = _sessions.Stored(session.Id);
+        Assert.Equal((Friday, "First"), (saved.Date!.Value, saved.Title));
+        Assert.Empty(_notifications.All);
+    }
+
+    [Fact]
+    public async Task ScenesAndPrepTasksAreSavedNextToEachOther()
+    {
+        var session = Seed();
+        var scene = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Tavern", ArticleCategory.Scene));
+        var task = new PrepTask(PrepTaskId.New(), "Print maps", false);
+        _sessions.CompetingChange = stored => stored.ChangePrepTasks([task], WorldFactory.CreatedAt);
+
+        await ChangeScenesAsync(session.Id, scene.Id);
+
+        var plan = _sessions.Stored(session.Id).Plan.Value;
+        Assert.Equal(scene.Id, plan.StartSceneId);
+        Assert.Equal([task], plan.PrepTasks);
     }
 
     [Fact]
@@ -342,6 +437,10 @@ public sealed class SessionHandlerTests
         new FixSessionDateCommandHandler(_editor, _context.Policy)
             .Handle(new FixSessionDateCommand(session.Id, session.Proposals[0].Id), Token);
 
+    private ValueTask<SessionResponse> ReopenPollAsync(Session session) =>
+        new ReopenDatePollCommandHandler(_editor, _context.Policy)
+            .Handle(new ReopenDatePollCommand(session.Id), Token);
+
     private ValueTask<SessionResponse> CreateAsync(LocalDateTime? date) =>
         new CreateSessionCommandHandler(
             _context.Campaigns, _sessions, _responses, _notifier, _context.Policy, _context.Clock)
@@ -349,12 +448,12 @@ public sealed class SessionHandlerTests
 
     private async Task<SessionResponse> ChangeScenesAsync(SessionId id, ArticleId start, params ArticleId[] expected) =>
         await new ChangeSessionScenesCommandHandler(
-            _sessions, _context.Articles, _access, _responses, _context.Policy, _context.Clock)
+            _editor, _context.Articles, _context.Policy)
             .Handle(new ChangeSessionScenesCommand(id, start, expected), Token);
 
     private async Task<SessionResponse> ChangeGuestAsync(SessionId id, WorldId world) =>
         await new ChangeSessionGuestWorldCommandHandler(
-            _sessions, _context.Worlds, _access, _responses, _context.Policy, _context.Clock)
+            _editor, _context.Worlds, _context.Policy)
             .Handle(new ChangeSessionGuestWorldCommand(id, world), Token);
 
     private ValueTask<IReadOnlyList<Application.Campaigns.CampaignResponse>> GuestCampaignsAsync(WorldId id)

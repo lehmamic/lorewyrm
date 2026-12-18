@@ -11,6 +11,8 @@ internal sealed class InMemorySessionRepository : ISessionRepository
 
     public int ConflictsAhead { get; set; }
 
+    public Action<Session>? CompetingChange { get; set; }
+
     public Session Seed(Session session)
     {
         _sessions[session.Id] = Copy(session);
@@ -41,6 +43,13 @@ internal sealed class InMemorySessionRepository : ISessionRepository
 
     public Task UpdateAsync(Session session, CancellationToken cancellationToken)
     {
+        if (CompetingChange is { } compete)
+        {
+            CompetingChange = null;
+            compete(_sessions[session.Id]);
+            throw new ConcurrentChangeException();
+        }
+
         if (ConflictsAhead > 0)
         {
             ConflictsAhead--;
@@ -63,6 +72,7 @@ internal sealed class InMemorySessionRepository : ISessionRepository
             session.CreatedAt,
             session.UpdatedAt,
             session.DeletedAt,
+            session.PollCancelledAt,
             session.Version);
 
     private Task<IReadOnlyList<Session>> Find(Func<Session, bool> predicate) =>

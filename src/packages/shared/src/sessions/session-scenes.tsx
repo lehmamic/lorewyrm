@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
-import { graphql, useFragment } from 'react-relay';
+import { fetchQuery, graphql, useFragment, useRelayEnvironment } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Combobox, ControlSize, Field, Heading, HeadingSize, IconButton } from '@dm-tool/design-system';
@@ -9,6 +9,7 @@ import { Combobox, ControlSize, Field, Heading, HeadingSize, IconButton } from '
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { campaignArticlesPath } from '../routing/app-path';
 import type { sessionScenes_session$key } from './__generated__/sessionScenes_session.graphql';
+import type { sessionScenesQuery } from './__generated__/sessionScenesQuery.graphql';
 import { OrderedPlanList, PlanHint, PlanRow, PlanRowText, PlanSection } from './session-plan.styled';
 import { useChangeSessionScenesMutation } from './use-change-session-scenes-mutation';
 import { useQueuedValue } from './use-queued-value';
@@ -19,6 +20,33 @@ export type SceneOption = { id: string; name: string };
 
 type Scenes = { startId: string | null; expectedIds: readonly string[] };
 
+type SavedPlan = {
+  readonly startScene: { readonly articleId: string } | null | undefined;
+  readonly expectedScenes: readonly { readonly articleId: string }[];
+};
+
+const query = graphql`
+  query sessionScenesQuery($id: ID!) {
+    node(id: $id) {
+      ... on Session {
+        plan {
+          startScene {
+            articleId
+          }
+          expectedScenes {
+            articleId
+          }
+        }
+      }
+    }
+  }
+`;
+
+const scenesOf = (plan: SavedPlan | null | undefined): Scenes => ({
+  startId: plan?.startScene?.articleId ?? null,
+  expectedIds: plan?.expectedScenes.map(({ articleId }) => articleId) ?? [],
+});
+
 type SessionScenesProps = {
   session: sessionScenes_session$key;
   scenes: readonly SceneOption[];
@@ -27,6 +55,7 @@ type SessionScenesProps = {
 export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProps) {
   const { t } = useLingui();
   const showUndo = useUndoToast();
+  const environment = useRelayEnvironment();
   const { execute } = useChangeSessionScenesMutation();
   const { id, campaign, plan } = useFragment(
     graphql`
@@ -49,19 +78,17 @@ export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProp
     `,
     sessionRef,
   );
-  const saved = useMemo<Scenes>(
-    () => ({
-      startId: plan?.startScene?.articleId ?? null,
-      expectedIds: plan?.expectedScenes.map(({ articleId }) => articleId) ?? [],
-    }),
-    [plan],
-  );
+  const saved = useMemo(() => scenesOf(plan), [plan]);
   const save = useCallback(
     ({ startId, expectedIds }: Scenes) =>
       execute({ input: { id, startSceneId: startId, expectedSceneIds: expectedIds } }),
     [execute, id],
   );
-  const { value, change } = useQueuedValue(saved, save);
+  const load = useCallback(
+    async () => scenesOf((await fetchQuery<sessionScenesQuery>(environment, query, { id }).toPromise())?.node?.plan),
+    [environment, id],
+  );
+  const { value, change } = useQueuedValue(saved, save, load);
   const names = new Map<string, string>([
     ...[plan?.startScene, ...(plan?.expectedScenes ?? [])].flatMap((scene): [string, string][] =>
       scene ? [[scene.articleId, scene.name]] : [],

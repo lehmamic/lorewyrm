@@ -10,6 +10,7 @@ public sealed class FixSessionDateCommandHandler(SessionEditor editor, IAuthoriz
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.Schedule,
             (session, now) => session.FixDate(command.ProposalId, now),
             cancellationToken);
 }

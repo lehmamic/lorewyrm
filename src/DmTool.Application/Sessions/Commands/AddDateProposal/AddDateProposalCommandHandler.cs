@@ -10,6 +10,7 @@ public sealed class AddDateProposalCommandHandler(SessionEditor editor, IAuthori
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.None,
             (session, now) => session.AddProposal(command.Date, now),
             cancellationToken);
 }

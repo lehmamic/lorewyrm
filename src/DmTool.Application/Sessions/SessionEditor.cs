@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Domain.Campaigns;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
 using NodaTime;
@@ -17,33 +18,69 @@ public sealed class SessionEditor(
 {
     public const int MaxRetries = 3;
 
-    public async Task<SessionResponse> EditAsync(
-        SessionId id, IAuthorizationPolicy policy, Action<Session, Instant> change, CancellationToken cancellationToken)
-    {
-        var session = await sessions.LoadLiveAsync(id, cancellationToken);
-        var campaign = await access.AuthorizeEditAsync(session, policy, cancellationToken);
-        var before = SessionSnapshot.Of(session);
+    public Task<SessionResponse> EditAsync(
+        SessionId id,
+        IAuthorizationPolicy policy,
+        SessionPart part,
+        Action<Session, Instant> change,
+        CancellationToken cancellationToken) =>
+        EditAsync(id, policy, part, (_, _) => Task.CompletedTask, change, cancellationToken);
 
-        change(session, clock.GetCurrentInstant());
-        await sessions.UpdateAsync(session, cancellationToken);
-        await notifier.NotifyAsync(before, session, campaign, cancellationToken);
+    public Task<SessionResponse> EditAsync(
+        SessionId id,
+        IAuthorizationPolicy policy,
+        SessionPart part,
+        Func<Campaign, CancellationToken, Task> verify,
+        Action<Session, Instant> change,
+        CancellationToken cancellationToken) =>
+        SaveAsync(
+            id,
+            async session =>
+            {
+                var campaign = await access.AuthorizeEditAsync(session, policy, cancellationToken);
+                await verify(campaign, cancellationToken);
 
-        return await responses.CreateAsync(session, campaign, cancellationToken);
-    }
+                return campaign;
+            },
+            part,
+            change,
+            cancellationToken);
 
-    public async Task<SessionResponse> PlayAsync(
+    public Task<SessionResponse> PlayAsync(
         SessionId id,
         IAuthorizationPolicy policy,
         Action<Session, UserId, Instant> change,
+        CancellationToken cancellationToken) =>
+        SaveAsync(
+            id,
+            session => access.AuthorizePlayerAsync(session, policy, cancellationToken),
+            SessionParts.None,
+            (session, now) => change(session, currentUser.Id, now),
+            cancellationToken);
+
+    private async Task<SessionResponse> SaveAsync(
+        SessionId id,
+        Func<Session, Task<Campaign>> authorize,
+        SessionPart part,
+        Action<Session, Instant> change,
         CancellationToken cancellationToken)
     {
+        object?[]? expected = null;
+
         for (var attempt = 0; ; attempt++)
         {
             var session = await sessions.LoadLiveAsync(id, cancellationToken);
-            var campaign = await access.AuthorizePlayerAsync(session, policy, cancellationToken);
-            var before = SessionSnapshot.Of(session);
+            var campaign = await authorize(session);
+            object?[] current = [.. part(session)];
+            expected ??= current;
 
-            change(session, currentUser.Id, clock.GetCurrentInstant());
+            if (!current.SequenceEqual(expected))
+            {
+                throw new ConcurrentChangeException();
+            }
+
+            var before = SessionSnapshot.Of(session);
+            change(session, clock.GetCurrentInstant());
 
             try
             {

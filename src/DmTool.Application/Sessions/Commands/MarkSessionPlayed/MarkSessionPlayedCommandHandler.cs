@@ -10,6 +10,7 @@ public sealed class MarkSessionPlayedCommandHandler(SessionEditor editor, IAutho
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.Schedule,
             (session, now) => session.MarkPlayed(now),
             cancellationToken);
 }

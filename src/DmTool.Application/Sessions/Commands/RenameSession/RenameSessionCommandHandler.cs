@@ -10,6 +10,7 @@ public sealed class RenameSessionCommandHandler(SessionEditor editor, IAuthoriza
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.Title,
             (session, now) => session.Rename(command.Title, now),
             cancellationToken);
 }

@@ -13,8 +13,9 @@ We will keep a session as its own aggregate and write notifications per recipien
   document every vote would collide with the edits of the game master.
 - **The poll belongs to the session.** Proposals stay after the poll has ended, so it can be reopened with all votes.
   Players vote yes, maybe or no and may propose dates. The game master decides and does not vote.
-- **Votes retry.** `VoteOnDate` and `ProposeDate` reload and reapply up to three times on a concurrent change. Game
-  master commands keep the normal refusal, because there two people may have decided differently.
+- **Changes retry.** Session commands reload and reapply up to three times on a concurrent change, so a vote never
+  blocks the game master. A game master command is refused only when the part it changes (title, status and date,
+  scenes, prep tasks or guest world) was changed in the meantime, because then two people may have decided differently.
 - **Local dates.** A session has a local date and time without a zone, like the rhythm. A group meets at one place or
   agrees on one local time.
 - **Preparation is secret.** Start scene, expected scenes, prep tasks and the guest world are one `GameMasterSecret`. The
@@ -36,4 +37,5 @@ Accepted
 - Members in different time zones read the same local time.
 - Opening a poll, proposing a date and fixing a date are the only kinds. Email and push need a delivery channel and
   reuse the same documents.
-- Undoing a cancelled poll sends no second notification. Undoing a removed date does, because the date is set again.
+- Undoing a cancelled poll within the undo window of ten minutes sends no second notification. Every other reopening
+  sends one, and so does undoing a removed date, because the date is set again.

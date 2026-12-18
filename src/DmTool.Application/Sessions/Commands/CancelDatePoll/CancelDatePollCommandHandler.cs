@@ -10,6 +10,7 @@ public sealed class CancelDatePollCommandHandler(SessionEditor editor, IAuthoriz
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.Schedule,
             (session, now) => session.CancelPoll(now),
             cancellationToken);
 }

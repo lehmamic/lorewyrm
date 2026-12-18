@@ -2,39 +2,32 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Exceptions;
 using DmTool.Domain.Articles;
-using DmTool.Domain.Sessions;
+using DmTool.Domain.Campaigns;
 using Mediator;
-using NodaTime;
 
 namespace DmTool.Application.Sessions.Commands.ChangeSessionScenes;
 
 public sealed class ChangeSessionScenesCommandHandler(
-    ISessionRepository sessions,
-    IArticleRepository articles,
-    SessionAccess access,
-    SessionResponses responses,
-    IAuthorizationPolicy policy,
-    IClock clock)
+    SessionEditor editor, IArticleRepository articles, IAuthorizationPolicy policy)
     : ICommandHandler<ChangeSessionScenesCommand, SessionResponse>
 {
     public async ValueTask<SessionResponse> Handle(ChangeSessionScenesCommand command, CancellationToken cancellationToken)
     {
-        var session = await sessions.LoadLiveAsync(command.SessionId, cancellationToken);
-        var campaign = await access.AuthorizeEditAsync(session, policy, cancellationToken);
-
         ArticleId[] wanted =
         [
             .. command.ExpectedSceneIds.Concat(command.StartSceneId is { } start ? [start] : []).Distinct(),
         ];
-        await EnsureScenesAsync(wanted, session, cancellationToken);
 
-        session.ChangeScenes(command.StartSceneId, command.ExpectedSceneIds, clock.GetCurrentInstant());
-        await sessions.UpdateAsync(session, cancellationToken);
-
-        return await responses.CreateAsync(session, campaign, cancellationToken);
+        return await editor.EditAsync(
+            command.SessionId,
+            policy,
+            SessionParts.Scenes,
+            (campaign, token) => EnsureScenesAsync(wanted, campaign.Id, token),
+            (session, now) => session.ChangeScenes(command.StartSceneId, command.ExpectedSceneIds, now),
+            cancellationToken);
     }
 
-    private async Task EnsureScenesAsync(ArticleId[] wanted, Session session, CancellationToken cancellationToken)
+    private async Task EnsureScenesAsync(ArticleId[] wanted, CampaignId campaignId, CancellationToken cancellationToken)
     {
         if (wanted.Length == 0)
         {
@@ -43,7 +36,7 @@ public sealed class ChangeSessionScenesCommandHandler(
 
         var found = await articles.ListByIdsAsync(wanted, cancellationToken);
 
-        if (found.Count(article => article.IsSceneOf(session.CampaignId)) != wanted.Length)
+        if (found.Count(article => article.IsSceneOf(campaignId)) != wanted.Length)
         {
             throw new ReferenceNotFoundException("A scene of the plan is not available in this campaign.");
         }

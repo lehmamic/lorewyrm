@@ -10,6 +10,7 @@ public sealed class ReopenPlayedSessionCommandHandler(SessionEditor editor, IAut
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.Schedule,
             (session, now) => session.ReopenPlayed(now),
             cancellationToken);
 }

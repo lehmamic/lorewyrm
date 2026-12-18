@@ -4,38 +4,30 @@ using DmTool.Application.Exceptions;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Worlds;
 using Mediator;
-using NodaTime;
 
 namespace DmTool.Application.Sessions.Commands.ChangeSessionGuestWorld;
 
 public sealed class ChangeSessionGuestWorldCommandHandler(
-    ISessionRepository sessions,
-    IWorldRepository worlds,
-    SessionAccess access,
-    SessionResponses responses,
-    IAuthorizationPolicy policy,
-    IClock clock)
+    SessionEditor editor, IWorldRepository worlds, IAuthorizationPolicy policy)
     : ICommandHandler<ChangeSessionGuestWorldCommand, SessionResponse>
 {
     public async ValueTask<SessionResponse> Handle(
-        ChangeSessionGuestWorldCommand command, CancellationToken cancellationToken)
-    {
-        var session = await sessions.LoadLiveAsync(command.SessionId, cancellationToken);
-        var campaign = await access.AuthorizeEditAsync(session, policy, cancellationToken);
+        ChangeSessionGuestWorldCommand command, CancellationToken cancellationToken) =>
+        await editor.EditAsync(
+            command.SessionId,
+            policy,
+            SessionParts.GuestWorld,
+            (campaign, token) => EnsureGuestAsync(command.WorldId, campaign.WorldId, token),
+            (session, now) => session.ChangeGuestWorld(command.WorldId, now),
+            cancellationToken);
 
-        if (command.WorldId is { } worldId)
+    private async Task EnsureGuestAsync(WorldId? guestWorldId, WorldId homeWorldId, CancellationToken cancellationToken)
+    {
+        if (guestWorldId is not { } worldId)
         {
-            await EnsureGuestAsync(worldId, campaign.WorldId, cancellationToken);
+            return;
         }
 
-        session.ChangeGuestWorld(command.WorldId, clock.GetCurrentInstant());
-        await sessions.UpdateAsync(session, cancellationToken);
-
-        return await responses.CreateAsync(session, campaign, cancellationToken);
-    }
-
-    private async Task EnsureGuestAsync(WorldId worldId, WorldId homeWorldId, CancellationToken cancellationToken)
-    {
         if (worldId == homeWorldId)
         {
             throw new InvalidInputException("The campaign already plays in this world.");

@@ -468,7 +468,9 @@ export function createFixtureApi({
         node:
           name === 'loadSceneLinksQuery' && campaign
             ? { ...campaign, sceneTransitions: sceneLinksOf(articles) }
-            : ([...articles, ...campaigns, ...worlds].find((candidate) => candidate.id === id) ?? null),
+            : ([...articles, ...campaigns, ...campaigns.flatMap(({ sessions }) => sessions), ...worlds].find(
+                (candidate) => candidate.id === id,
+              ) ?? null),
         compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: findEntries(variables.search) },
         compendiumEntriesByIds: compendium.filter((entry) =>
           (variables.ids as string[] | undefined)?.includes(entry.id),

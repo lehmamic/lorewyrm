@@ -10,6 +10,7 @@ public sealed class ScheduleSessionCommandHandler(SessionEditor editor, IAuthori
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.Schedule,
             (session, now) => session.Schedule(command.Date, now),
             cancellationToken);
 }

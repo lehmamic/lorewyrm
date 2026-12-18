@@ -12,6 +12,7 @@ internal static partial class SessionMapper
     [MapperIgnoreSource(nameof(Session.Plan))]
     [MapperIgnoreSource(nameof(Session.DeletedAt))]
     [MapperIgnoreSource(nameof(Session.IsDeleted))]
+    [MapperIgnoreSource(nameof(Session.PollCancelledAt))]
     [MapperIgnoreSource(nameof(Session.Version))]
     public static partial SessionResponse ToResponse(
         this Session session,

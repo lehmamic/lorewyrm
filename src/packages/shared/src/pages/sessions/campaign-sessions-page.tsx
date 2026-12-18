@@ -1,9 +1,9 @@
 import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { CalendarDays, Plus } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import { Button, ButtonVariant, EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
 
@@ -11,6 +11,7 @@ import { ArticleCategory } from '../../articles/article-category';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { parseLocalDateTime, serializeLocalDateTime } from '../../relay/scalars';
 import { AppPath, campaignPath, campaignSessionsPath } from '../../routing/app-path';
+import { currentMinute } from '../../sessions/current-minute';
 import { groupSessions } from '../../sessions/group-sessions';
 import { RhythmPanel } from '../../sessions/rhythm-panel';
 import { SessionDetail } from '../../sessions/session-detail';
@@ -32,11 +33,13 @@ type CampaignSessionsProps = {
   campaignId: string;
   sessionId: string | null;
   now: LocalDateTime;
+  onNowChanged: (now: LocalDateTime) => void;
 };
 
-function CampaignSessions({ campaignId, sessionId, now }: CampaignSessionsProps) {
+function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: CampaignSessionsProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const { key: locationKey } = useLocation();
   const showError = useErrorToast();
   const creation = useCreateSession(campaignId);
   const [fetchKey, setFetchKey] = useState(0);
@@ -74,14 +77,46 @@ function CampaignSessions({ campaignId, sessionId, now }: CampaignSessionsProps)
       }
     `,
     { id: campaignId, after: serializeLocalDateTime(now) },
-    { fetchPolicy: 'store-and-network', fetchKey: `${fetchKey}:${sessionId}` },
+    { fetchPolicy: 'store-and-network', fetchKey: `${fetchKey}:${locationKey}` },
   );
   const { campaign } = data;
-  const refresh = useCallback(() => setFetchKey((key) => key + 1), []);
   const freeDates = useMemo(() => campaign?.freeSessionDates.map(parseLocalDateTime) ?? [], [campaign]);
 
   const canEdit = campaign?.viewerCanEdit ?? false;
-  const create = (date: LocalDateTime | null) => void creation.create(date).catch(showError);
+  const renewFreeDates = useCallback(() => {
+    // Not rounded to the minute: Relay merges a request into a pending one with equal variables.
+    const current = LocalDateTime.now();
+
+    if (freeDates[0] !== undefined && !freeDates[0].isAfter(current)) {
+      startTransition(() => onNowChanged(current));
+    }
+  }, [freeDates, onNowChanged]);
+
+  const refresh = useCallback(() => {
+    startTransition(() => {
+      setFetchKey((key) => key + 1);
+      renewFreeDates();
+    });
+  }, [renewFreeDates]);
+
+  useEffect(() => {
+    const renewWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        renewFreeDates();
+      }
+    };
+
+    document.addEventListener('visibilitychange', renewWhenVisible);
+    return () => document.removeEventListener('visibilitychange', renewWhenVisible);
+  }, [renewFreeDates]);
+
+  const createOnFreeDate = (date: LocalDateTime) => {
+    if (date.isAfter(currentMinute())) {
+      creation.create(date).catch(showError);
+    } else {
+      renewFreeDates();
+    }
+  };
 
   if (!campaign) {
     return <ResourceNotFound backTo={AppPath.Campaigns} backLabel={t`Back to the campaigns`} />;
@@ -107,12 +142,12 @@ function CampaignSessions({ campaignId, sessionId, now }: CampaignSessionsProps)
               variant={ButtonVariant.Primary}
               iconStart={<Plus aria-hidden />}
               disabled={creation.isProcessing}
-              onClick={() => create(freeDates[0] ?? null)}
+              onClick={() => void creation.createOnNextFreeDate().catch(showError)}
             >
               {t`New session`}
             </Button>
             {freeDates.length > 0 && (
-              <Button disabled={creation.isProcessing} onClick={() => create(null)}>
+              <Button disabled={creation.isProcessing} onClick={() => void creation.create(null).catch(showError)}>
                 {t`Without a date`}
               </Button>
             )}
@@ -122,7 +157,7 @@ function CampaignSessions({ campaignId, sessionId, now }: CampaignSessionsProps)
           campaign={campaign}
           freeDates={freeDates}
           isCreating={creation.isProcessing}
-          onCreate={create}
+          onCreate={createOnFreeDate}
           onChanged={refresh}
         />
         {upcoming.length > 0 && (
@@ -183,11 +218,11 @@ function CampaignSessions({ campaignId, sessionId, now }: CampaignSessionsProps)
 
 export function CampaignSessionsPage() {
   const { campaignId = '', sessionId = null } = useParams();
-  const [now] = useState(() => LocalDateTime.now().withSecond(0).withNano(0));
+  const [now, setNow] = useState(currentMinute);
 
   return (
     <PageQueryBoundary>
-      <CampaignSessions campaignId={campaignId} sessionId={sessionId} now={now} />
+      <CampaignSessions campaignId={campaignId} sessionId={sessionId} now={now} onNowChanged={setNow} />
     </PageQueryBoundary>
   );
 }

@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -38,7 +39,8 @@ public sealed partial class SessionNotifier(
 
         if (session.Status == SessionStatus.DatePoll && before.Status != SessionStatus.DatePoll)
         {
-            var isCancelUndone = before.Status == SessionStatus.Draft
+            var isCancelUndone = before.PollCancelledAt is { } cancelledAt
+                                 && MembershipLimits.CanUndo(cancelledAt, clock.GetCurrentInstant())
                                  && session.Proposals.All(proposal => before.ProposalIds.Contains(proposal.Id));
 
             return isCancelUndone ? [] : For(members.Players, NotificationKind.PollOpened, session, date: null);

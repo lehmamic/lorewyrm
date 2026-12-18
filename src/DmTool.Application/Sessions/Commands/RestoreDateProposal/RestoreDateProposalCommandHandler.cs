@@ -10,6 +10,7 @@ public sealed class RestoreDateProposalCommandHandler(SessionEditor editor, IAut
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.None,
             (session, now) => session.RestoreProposal(command.ProposalId, now),
             cancellationToken);
 }

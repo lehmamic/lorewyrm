@@ -10,6 +10,7 @@ public sealed class ReopenDatePollCommandHandler(SessionEditor editor, IAuthoriz
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.Schedule,
             (session, now) => session.ReopenPoll(now),
             cancellationToken);
 }

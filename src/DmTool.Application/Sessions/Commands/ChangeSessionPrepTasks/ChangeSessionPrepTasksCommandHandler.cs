@@ -11,6 +11,7 @@ public sealed class ChangeSessionPrepTasksCommandHandler(SessionEditor editor, I
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.PrepTasks,
             (session, now) => session.ChangePrepTasks(
                 [.. command.Tasks.Select(task => new PrepTask(task.Id ?? PrepTaskId.New(), task.Text, task.IsDone))], now),
             cancellationToken);

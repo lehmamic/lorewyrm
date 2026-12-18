@@ -10,6 +10,7 @@ public sealed class ClearSessionDateCommandHandler(SessionEditor editor, IAuthor
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.Schedule,
             (session, now) => session.ClearDate(now),
             cancellationToken);
 }

@@ -53,6 +53,18 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
+    public async Task RemembersWhenThePollWasCancelled()
+    {
+        var repository = await CreateAsync();
+        var session = Create(CampaignId.New());
+        session.OpenPoll([Friday], Now);
+        session.CancelPoll(Now);
+        await repository.AddAsync(session, Token);
+
+        Assert.Equal(Now, (await repository.FindByIdAsync(session.Id, Token))!.PollCancelledAt);
+    }
+
+    [Fact]
     public async Task ListsTheLiveSessionsOfCampaigns()
     {
         var repository = await CreateAsync();

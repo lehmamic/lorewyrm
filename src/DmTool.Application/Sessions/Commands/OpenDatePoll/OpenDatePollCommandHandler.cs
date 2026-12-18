@@ -10,6 +10,7 @@ public sealed class OpenDatePollCommandHandler(SessionEditor editor, IAuthorizat
         await editor.EditAsync(
             command.SessionId,
             policy,
+            SessionParts.ScheduleAndProposals,
             (session, now) => session.OpenPoll(command.Dates, now),
             cancellationToken);
 }

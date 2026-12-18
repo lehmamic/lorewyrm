@@ -20,6 +20,7 @@ internal sealed record SessionDocument(
     Instant CreatedAt,
     Instant? UpdatedAt,
     Instant? DeletedAt,
+    Instant? PollCancelledAt = null,
     long? Version = null)
 {
     public const string CollectionName = "sessions";
@@ -42,6 +43,7 @@ internal sealed record SessionDocument(
             session.CreatedAt,
             session.UpdatedAt,
             session.DeletedAt,
+            session.PollCancelledAt,
             session.Version);
     }
 
@@ -61,5 +63,6 @@ internal sealed record SessionDocument(
             CreatedAt,
             UpdatedAt,
             DeletedAt,
+            PollCancelledAt,
             Version);
 }

@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
@@ -51,7 +51,16 @@ function openSessions(overrides: Parameters<typeof campaignFixture>[0] = {}, pat
 const inputsOf = (calls: { name: string; input: unknown }[], name: string) =>
   calls.filter((call) => call.name === name).map(({ input }) => input);
 
+const setTime = (local: string) => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(local);
+};
+
 describe('CampaignSessionsPage', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('groups the sessions and marks the open one', async () => {
     const { container } = openSessions({
       sessions: [
@@ -94,6 +103,105 @@ describe('CampaignSessionsPage', () => {
       { campaignId: 'campaign-1', title: 'Session 1', date: '2099-01-09T19:00:00' },
     ]);
     expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/session-1');
+  });
+
+  it('creates one session on a double click', async () => {
+    const { calls } = openSessions({}, '');
+
+    const button = await screen.findByRole('button', { name: 'New session' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Session 1' })).toBeInTheDocument();
+    expect(inputsOf(calls, 'createSession')).toHaveLength(1);
+  });
+
+  it('never creates a session on a free date that is over', async () => {
+    setTime('2099-01-02T18:00:00');
+    const { user, calls, campaign } = openSessions({}, '');
+
+    const outdated = await screen.findByRole('button', { name: /^Plan a session on .*Jan 2, 2099/ });
+    setTime('2099-01-02T20:00:00');
+    campaign.freeSessionDates = fridays.slice(1);
+    await user.click(outdated);
+
+    await waitFor(() => expect(outdated).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: /^Plan a session on .*Jan 9, 2099/ })).toBeInTheDocument();
+    expect(inputsOf(calls, 'createSession')).toEqual([]);
+  });
+
+  it('plans a new session on the next free date of a page that was left open', async () => {
+    setTime('2099-01-02T18:00:00');
+    const { user, calls, campaign } = openSessions({}, '');
+
+    const create = await screen.findByRole('button', { name: 'New session' });
+    setTime('2099-01-02T20:00:00');
+    campaign.freeSessionDates = fridays.slice(1);
+    await user.click(create);
+
+    await waitFor(() => expect(inputsOf(calls, 'createSession')).toMatchObject([{ date: fridays[1] }]));
+  });
+
+  it('renews outdated free dates when the tab becomes visible and keeps unsaved input', async () => {
+    setTime('2099-01-02T18:00:00');
+    const { user, campaign } = openSessions({ sessions: [sessionFixture()] });
+
+    await user.type(await screen.findByRole('textbox', { name: 'New task' }), 'Print');
+    setTime('2099-01-02T20:00:00');
+    campaign.freeSessionDates = fridays.slice(1);
+    fireEvent(document, new Event('visibilitychange'));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Plan a session on .*Jan 2, 2099/ })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('textbox', { name: 'New task' })).toHaveValue('Print');
+  });
+
+  it('loads the free dates again for each of two changes in the same minute', async () => {
+    setTime('2099-01-02T18:00:00');
+    const { user, calls, campaign, fetchGraphQL } = openSessions({
+      sessions: [sessionFixture({ status: 'SCHEDULED', date: fridays[0] })],
+    });
+    const markPlayed = await screen.findByRole('button', { name: 'Mark as played' });
+    const fetchMock = vi.mocked(fetchGraphQL);
+    const respond = fetchMock.getMockImplementation()!;
+    const releases: (() => void)[] = [];
+    fetchMock.mockImplementation(async (request) => {
+      const response = await respond(request);
+
+      if (request.query.includes('query campaignSessionsPageQuery')) {
+        await new Promise<void>((resolve) => releases.push(resolve));
+      }
+
+      return response;
+    });
+
+    setTime('2099-01-02T20:00:00');
+    campaign.freeSessionDates = fridays.slice(1);
+    await user.click(markPlayed);
+    await waitFor(() => expect(releases).toHaveLength(1));
+
+    setTime('2099-01-02T20:00:01');
+    campaign.freeSessionDates = fridays.slice(2);
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(inputsOf(calls, 'reopenPlayedSession')).toHaveLength(1));
+    await waitFor(() => expect(releases).toHaveLength(2));
+    await act(async () => releases.forEach((release) => release()));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Plan a session on .*Jan 9, 2099/ })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('button', { name: /^Plan a session on .*Jan 16, 2099/ })).toBeInTheDocument();
+  });
+
+  it('loads the open session again when it is navigated to once more', async () => {
+    const { router, campaign } = openSessions({ sessions: [sessionFixture()] });
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Session 1' })).toBeInTheDocument();
+    campaign.sessions = [sessionFixture({ title: 'The heist' })];
+    await act(() => router.navigate('/campaigns/campaign-1/sessions/session-1'));
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'The heist' })).toBeInTheDocument();
   });
 
   it('creates a draft when the campaign plays by arrangement', async () => {
@@ -240,6 +348,64 @@ describe('CampaignSessionsPage', () => {
       ],
     });
     await waitFor(() => expect(within(region).getByRole('checkbox', { name: 'Print maps' })).toBeChecked());
+  });
+
+  it('keeps later tasks when a removal is undone after the session was reopened', async () => {
+    const task = (taskId: string, text: string) => ({ __typename: 'PrepTask', taskId, text, isDone: false });
+    const { user, calls, router } = openSessions({
+      sessions: [
+        sessionFixture({ plan: sessionPlanFixture({ prepTasks: [task('task-1', 'Print maps')] }) }),
+        sessionFixture({ id: 'session-2', title: 'Session 2' }),
+      ],
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Print maps' }));
+    await waitFor(() => expect(inputsOf(calls, 'changeSessionPrepTasks')).toHaveLength(1));
+    await act(() => router.navigate('/campaigns/campaign-1/sessions/session-2'));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Session 2' })).toBeInTheDocument();
+    await act(() => router.navigate('/campaigns/campaign-1/sessions/session-1'));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Session 1' })).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'New task' }), 'Pick music{Enter}');
+    await waitFor(() => expect(inputsOf(calls, 'changeSessionPrepTasks')).toHaveLength(2));
+
+    const toast = screen.getByText('Removed Print maps').closest('li')!;
+    await user.click(within(toast).getByRole('button', { name: 'Undo' }));
+
+    await waitFor(() =>
+      expect(inputsOf(calls, 'changeSessionPrepTasks').at(-1)).toMatchObject({
+        tasks: [{ text: 'Print maps' }, { text: 'Pick music' }],
+      }),
+    );
+    expect(await screen.findByRole('checkbox', { name: 'Print maps' })).toBeInTheDocument();
+  });
+
+  it('keeps later scenes when a removal is undone after the session was reopened', async () => {
+    const scene = (articleId: string, name: string) => ({ __typename: 'SessionScene', articleId, name });
+    const { user, calls, router } = openSessions({
+      sessions: [
+        sessionFixture({ plan: sessionPlanFixture({ expectedScenes: [scene('scene-1', 'The gate')] }) }),
+        sessionFixture({ id: 'session-2', title: 'Session 2' }),
+      ],
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Remove The gate' }));
+    await waitFor(() => expect(inputsOf(calls, 'changeSessionScenes')).toHaveLength(1));
+    await act(() => router.navigate('/campaigns/campaign-1/sessions/session-2'));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Session 2' })).toBeInTheDocument();
+    await act(() => router.navigate('/campaigns/campaign-1/sessions/session-1'));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Session 1' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Add an expected scene' }));
+    await user.click(await screen.findByRole('option', { name: 'The vault' }));
+    await waitFor(() => expect(inputsOf(calls, 'changeSessionScenes')).toHaveLength(2));
+
+    const toast = screen.getByText('Removed The gate').closest('li')!;
+    await user.click(within(toast).getByRole('button', { name: 'Undo' }));
+
+    await waitFor(() =>
+      expect(inputsOf(calls, 'changeSessionScenes').at(-1)).toMatchObject({
+        expectedSceneIds: ['scene-1', 'scene-2'],
+      }),
+    );
   });
 
   it('plans scenes of the campaign and changes their order', async () => {

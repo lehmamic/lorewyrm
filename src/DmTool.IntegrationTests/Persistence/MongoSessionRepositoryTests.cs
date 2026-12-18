@@ -1,0 +1,122 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Notifications;
+using DmTool.Domain.Sessions;
+using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
+using DmTool.Infrastructure.Persistence.Notifications;
+using DmTool.Infrastructure.Persistence.Sessions;
+using DmTool.Testing;
+using NodaTime;
+
+namespace DmTool.IntegrationTests.Persistence;
+
+public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixture<MongoFixture>
+{
+    private static readonly Instant Now = WorldFactory.CreatedAt;
+    private static readonly LocalDateTime Friday = new(2026, 12, 4, 19, 30);
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task StoresPollVotesAndPlan()
+    {
+        var repository = await CreateAsync();
+        var (player, scene, world) = (UserId.New(), ArticleId.New(), WorldId.New());
+        var task = new PrepTask(PrepTaskId.New(), "Print maps", true);
+        var session = Create(CampaignId.New());
+        session.OpenPoll([Friday, Friday.PlusDays(1)], Now);
+        session.ProposeDate(Friday.PlusDays(2), player, Now);
+        session.Vote(session.Proposals[0].Id, player, DateVote.Maybe, Now);
+        session.RemoveProposal(session.Proposals[1].Id, Now);
+        session.ChangeScenes(scene, [scene], Now);
+        session.ChangePrepTasks([task], Now);
+        session.ChangeGuestWorld(world, Now);
+        await repository.AddAsync(session, Token);
+
+        var loaded = (await repository.FindByIdAsync(session.Id, Token))!;
+
+        Assert.Equal((session.Title, SessionStatus.DatePoll, (LocalDateTime?)null), (loaded.Title, loaded.Status, loaded.Date));
+        Assert.Equal(
+            session.Proposals.Select(proposal => (proposal.Id, proposal.Date, proposal.ProposedBy, proposal.RemovedAt)),
+            loaded.Proposals.Select(proposal => (proposal.Id, proposal.Date, proposal.ProposedBy, proposal.RemovedAt)));
+        Assert.Equal(DateVote.Maybe, loaded.Proposals[0].Votes[player]);
+        Assert.Equal((scene, world), (loaded.Plan.Value.StartSceneId, loaded.Plan.Value.GuestWorldId));
+        Assert.Equal([scene], loaded.Plan.Value.ExpectedSceneIds);
+        Assert.Equal([task], loaded.Plan.Value.PrepTasks);
+
+        loaded.FixDate(loaded.Proposals[0].Id, Now);
+        await repository.UpdateAsync(loaded, Token);
+        Assert.Equal(Friday, (await repository.FindByIdAsync(session.Id, Token))!.Date);
+        Assert.Equal([session.Id], (await repository.ListByGuestWorldAsync(world, Token)).Select(found => found.Id));
+    }
+
+    [Fact]
+    public async Task ListsTheLiveSessionsOfCampaigns()
+    {
+        var repository = await CreateAsync();
+        var (first, second) = (CampaignId.New(), CampaignId.New());
+        var live = new[] { Create(first), Create(second) };
+        var deleted = Create(first);
+        deleted.Delete(Now);
+
+        foreach (var session in new[] { live[0], live[1], deleted, Create(CampaignId.New()) })
+        {
+            await repository.AddAsync(session, Token);
+        }
+
+        var listed = await repository.ListByCampaignsAsync([first, second], Token);
+        Assert.Equivalent(live.Select(session => session.Id), listed.Select(session => session.Id), strict: true);
+    }
+
+    [Fact]
+    public async Task RefusesAStaleSave()
+    {
+        var repository = await CreateAsync();
+        var session = Create(CampaignId.New());
+        await repository.AddAsync(session, Token);
+        var first = (await repository.FindByIdAsync(session.Id, Token))!;
+        var stale = (await repository.FindByIdAsync(session.Id, Token))!;
+
+        first.Rename("First", Now);
+        await repository.UpdateAsync(first, Token);
+        stale.Rename("Stale", Now);
+
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
+        Assert.Equal("First", (await repository.FindByIdAsync(session.Id, Token))!.Title);
+    }
+
+    [Fact]
+    public async Task NotificationsAreReadPerRecipient()
+    {
+        var database = mongo.NewDatabase();
+        await new NotificationIndexes().CreateAsync(database, Token);
+        var repository = new MongoNotificationRepository(database);
+        var (mira, tom, host) = (UserId.New(), UserId.New(), UserId.New());
+        var session = Create(CampaignId.New());
+        var opened = Notification.Create(mira, NotificationKind.PollOpened, session, host, null, Now);
+        var newest = Notification.Create(mira, NotificationKind.DateFixed, session, host, Friday, Now.Plus(Duration.FromHours(1)));
+        await repository.AddAsync([opened, newest, Notification.Create(tom, NotificationKind.PollOpened, session, host, null, Now)], Token);
+
+        await repository.MarkReadAsync(mira, [newest.Id], Now, Token);
+        var mine = await repository.ListNewestAsync(mira, 40, Token);
+        Assert.Equal([newest.Id, opened.Id], mine.Select(notification => notification.Id));
+        Assert.Equal([true, false], mine.Select(notification => notification.ReadAt is not null));
+        Assert.Equal(Friday, mine[0].Date);
+        Assert.Single(await repository.ListNewestAsync(mira, 1, Token));
+
+        await repository.MarkReadAsync(mira, null, Now, Token);
+        Assert.All(await repository.ListNewestAsync(mira, 40, Token), notification => Assert.NotNull(notification.ReadAt));
+        Assert.Null(Assert.Single(await repository.ListNewestAsync(tom, 40, Token)).ReadAt);
+    }
+
+    private static Session Create(CampaignId campaign) => Session.Create(campaign, "Session 1", null, Now);
+
+    private async Task<MongoSessionRepository> CreateAsync()
+    {
+        var database = mongo.NewDatabase();
+        await new SessionIndexes().CreateAsync(database, Token);
+        return new MongoSessionRepository(database);
+    }
+}

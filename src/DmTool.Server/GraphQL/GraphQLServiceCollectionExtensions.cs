@@ -2,11 +2,14 @@ using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Invitations;
+using DmTool.Application.Sessions.Commands.ChangeSessionPrepTasks;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Invitations;
+using DmTool.Domain.Notifications;
+using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Errors;
@@ -35,6 +38,10 @@ public static class GraphQLServiceCollectionExtensions
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<CharacterId>(id => id.Value, CharacterId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<UserId>(id => id.Value, UserId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<InvitationId>(id => id.Value, InvitationId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<SessionId>(id => id.Value, SessionId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<DateProposalId>(id => id.Value, DateProposalId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<PrepTaskId>(id => id.Value, PrepTaskId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<NotificationId>(id => id.Value, NotificationId.From))
             .AddInputObjectType<AppearanceData>(descriptor => descriptor.Name("AppearanceInput"))
             .AddInputObjectType<WorldDraft>(descriptor => descriptor.Name("WorldDraftInput"))
             .AddInputObjectType<PartyData>(descriptor => descriptor.Name("PartyInput"))
@@ -44,6 +51,11 @@ public static class GraphQLServiceCollectionExtensions
             {
                 descriptor.Name("ArticleReferenceInput");
                 descriptor.Field(reference => reference.TargetId).ID("Article");
+            })
+            .AddInputObjectType<PrepTaskData>(descriptor =>
+            {
+                descriptor.Name("PrepTaskInput");
+                descriptor.Field(task => task.Id).ID("PrepTask");
             })
             .AddInputObjectType<InviteeData>(descriptor =>
             {

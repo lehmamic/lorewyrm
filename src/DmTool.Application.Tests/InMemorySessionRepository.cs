@@ -1,0 +1,70 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Sessions;
+using DmTool.Domain.Worlds;
+
+namespace DmTool.Application.Tests;
+
+internal sealed class InMemorySessionRepository : ISessionRepository
+{
+    private readonly Dictionary<SessionId, Session> _sessions = [];
+
+    public int ConflictsAhead { get; set; }
+
+    public Session Seed(Session session)
+    {
+        _sessions[session.Id] = Copy(session);
+        return session;
+    }
+
+    public Session Stored(SessionId id) => _sessions[id];
+
+    public Task<Session?> FindByIdAsync(SessionId id, CancellationToken cancellationToken) =>
+        Task.FromResult(_sessions.TryGetValue(id, out var session) ? Copy(session) : null);
+
+    public Task<IReadOnlyList<Session>> FindByIdsAsync(
+        IReadOnlyCollection<SessionId> ids, CancellationToken cancellationToken) =>
+        Find(session => ids.Contains(session.Id));
+
+    public Task<IReadOnlyList<Session>> ListByCampaignsAsync(
+        IReadOnlyCollection<CampaignId> campaignIds, CancellationToken cancellationToken) =>
+        Find(session => !session.IsDeleted && campaignIds.Contains(session.CampaignId));
+
+    public Task<IReadOnlyList<Session>> ListByGuestWorldAsync(WorldId worldId, CancellationToken cancellationToken) =>
+        Find(session => !session.IsDeleted && session.Plan.Value.GuestWorldId == worldId);
+
+    public Task AddAsync(Session session, CancellationToken cancellationToken)
+    {
+        Seed(session);
+        return Task.CompletedTask;
+    }
+
+    public Task UpdateAsync(Session session, CancellationToken cancellationToken)
+    {
+        if (ConflictsAhead > 0)
+        {
+            ConflictsAhead--;
+            throw new ConcurrentChangeException();
+        }
+
+        Seed(session);
+        return Task.CompletedTask;
+    }
+
+    private static Session Copy(Session session) =>
+        new(
+            session.Id,
+            session.CampaignId,
+            session.Title,
+            session.Status,
+            session.Date,
+            session.Proposals,
+            session.Plan.Value,
+            session.CreatedAt,
+            session.UpdatedAt,
+            session.DeletedAt,
+            session.Version);
+
+    private Task<IReadOnlyList<Session>> Find(Func<Session, bool> predicate) =>
+        Task.FromResult<IReadOnlyList<Session>>([.. _sessions.Values.Where(predicate).Select(Copy)]);
+}

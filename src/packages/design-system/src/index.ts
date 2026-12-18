@@ -238,6 +238,7 @@ export {
   CommandFooter,
   type CommandFooterHint,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,

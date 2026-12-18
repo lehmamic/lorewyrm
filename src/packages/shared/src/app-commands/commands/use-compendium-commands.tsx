@@ -1,0 +1,55 @@
+import { useLingui } from '@lingui/react/macro';
+import { BookMarked } from 'lucide-react';
+import { useMemo } from 'react';
+import { useRelayEnvironment } from 'react-relay';
+
+import { useCompendiumPeek } from '../../compendium/compendium-peek-context';
+import { EntryTypeIcon } from '../../compendium/entry-type-icon';
+import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
+import { useLocale } from '../../i18n/locale-provider';
+import { useActiveContext } from '../../routing/use-active-context';
+import { type AppCommand, AppCommandGroup, AppCommandSearchKind, AppCommandSection } from '../app-command';
+import { findCompendiumEntries } from './find-compendium-entries';
+
+export function useCompendiumCommands(): AppCommand[] {
+  const { t } = useLingui();
+  const environment = useRelayEnvironment();
+  const { locale } = useLocale();
+  const { campaignId } = useActiveContext();
+  const { typeLabel } = useEntryTypeLabels();
+  const openPeek = useCompendiumPeek()?.open;
+
+  return useMemo(
+    () => [
+      {
+        id: 'compendium.open',
+        title: t`Open compendium entry`,
+        section: AppCommandSection.GoTo,
+        icon: <BookMarked aria-hidden />,
+        parameters: {
+          type: 'object',
+          properties: { entryId: { type: 'string', title: t`Compendium entry`, minLength: 1 } },
+          required: ['entryId'],
+        },
+        isAvailable: openPeek !== undefined,
+        run: ({ entryId }) => openPeek?.(entryId),
+        search: {
+          kind: AppCommandSearchKind.Query,
+          group: AppCommandGroup.Compendium,
+          find: async (text) => {
+            const entries = await findCompendiumEntries(environment, { text, locale, campaignId });
+
+            return entries.map((entry) => ({
+              key: entry.id,
+              title: entry.name,
+              description: [typeLabel(entry.type), entry.sources[0]?.source].filter(Boolean).join(' · '),
+              icon: <EntryTypeIcon type={entry.type} />,
+              parameters: { entryId: entry.id },
+            }));
+          },
+        },
+      },
+    ],
+    [campaignId, environment, locale, openPeek, t, typeLabel],
+  );
+}

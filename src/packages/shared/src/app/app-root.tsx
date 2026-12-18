@@ -31,6 +31,7 @@ export type AppRootProps = {
   fetchGraphQL: FetchGraphQL;
   createRouter: CreateRouter;
   settingsExtensions?: SettingsExtension[];
+  shellExtension?: ReactNode;
   loadMessages?: LoadMessages;
   imageUrl?: ImageUrl;
   createPluginHost?: CreatePluginHost;
@@ -39,7 +40,7 @@ export type AppRootProps = {
 
 type SignedInAppProps = Pick<
   AppRootProps,
-  'fetchGraphQL' | 'createRouter' | 'settingsExtensions' | 'imageUrl' | 'createPluginHost'
+  'fetchGraphQL' | 'createRouter' | 'settingsExtensions' | 'shellExtension' | 'imageUrl' | 'createPluginHost'
 > & {
   user: AccountUser;
   signOut: () => void;
@@ -67,11 +68,12 @@ function SignedInApp({
   fetchGraphQL,
   createRouter,
   settingsExtensions,
+  shellExtension,
   imageUrl = defaultImageUrl,
   createPluginHost,
 }: SignedInAppProps) {
   const [environment] = useState(() => createRelayEnvironment(fetchGraphQL));
-  const [router] = useState(() => createRouter(createAppRoutes({ settingsExtensions })));
+  const [router] = useState(() => createRouter(createAppRoutes({ settingsExtensions, shellExtension })));
 
   return (
     <RelayEnvironmentProvider environment={environment}>

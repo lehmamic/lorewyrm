@@ -35,6 +35,7 @@ import {
   CommandEmpty,
   CommandFooter,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,
@@ -348,8 +349,13 @@ export function OverlaysSection() {
           <CommandList>
             <CommandEmpty>Nothing found. Try another name.</CommandEmpty>
             <CommandGroup heading="Compendium">
-              <CommandItem icon={<Skull aria-hidden />} onSelect={() => runCommand('Bandit')}>
-                Bandit
+              <CommandItem
+                value="Bandit"
+                icon={<Skull aria-hidden />}
+                description="Medium humanoid"
+                onSelect={() => runCommand('Bandit')}
+              >
+                <CommandHighlight text="Bandit" positions={[0, 1, 2]} />
               </CommandItem>
               <CommandItem icon={<BookOpen aria-hidden />} onSelect={() => runCommand('Fireball')}>
                 Fireball

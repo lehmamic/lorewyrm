@@ -97,7 +97,7 @@ export async function rollFromCompendium(page: Page) {
     .getByRole('region', { name: 'I lead' })
     .getByRole('link', { name: /The Sunken Crown/ })
     .click();
-  await page.getByRole('link', { name: 'Compendium' }).click();
+  await page.getByRole('navigation', { name: 'Campaign modes' }).getByRole('link', { name: 'Compendium' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Compendium' })).toBeVisible();
   await expect(page.getByText(flowLockedEntry.name)).toHaveCount(0);
 
@@ -111,9 +111,9 @@ export async function rollFromCompendium(page: Page) {
   await expect(page.getByRole('status')).toHaveText(/^Climb 1d20: ([1-9]|1\d|20) \u00b7 \1 \u00b7 Failure$/);
 
   await page.keyboard.press('ControlOrMeta+p');
-  const commands = page.getByRole('dialog', { name: 'Search and commands' });
+  const commands = page.getByRole('dialog', { name: 'Command bar' });
   await commands.getByRole('combobox').fill(`#${flowLockedEntry.name}`);
-  await expect(commands.getByText('Nothing found. Try another word.')).toBeVisible();
+  await expect(commands.getByRole('status')).toHaveText('Nothing found. Try another name.');
   await commands.getByRole('combobox').fill('#rope');
   await expect(commands.getByRole('option', { name: new RegExp(flowEntry.name) })).toBeVisible();
   await page.keyboard.press('Escape');

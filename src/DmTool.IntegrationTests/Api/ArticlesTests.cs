@@ -78,6 +78,36 @@ public sealed class ArticlesTests(ApiFactory factory) : IClassFixture<ApiFactory
     }
 
     [Fact]
+    public async Task LoadsTheContentOfTheCommandBarInOneQuery()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await CreateCampaignAsync(client);
+        await CreateArticleAsync(client, new { campaignId, name = "The heist", category = "PLOT" });
+        var worldId = await CreateWorldAsync(client);
+        await CreateArticleAsync(client, new { worldId, name = "Port Lantern", category = "SETTLEMENT" });
+
+        var result = await client.GraphQLAsync(
+            """
+            query loadCommandContentQuery {
+              myCampaigns {
+                id name viewerRole appearance { color } world { worldId name viewerCanView }
+                articles { articleId parentId name category order status summary isCampaignArticle }
+              }
+              myWorlds {
+                id name appearance { color }
+                articles { articleId parentId name category order status summary isCampaignArticle }
+              }
+            }
+            """);
+
+        var data = result.GetProperty("data");
+        var campaign = data.GetProperty("myCampaigns").EnumerateArray().Single();
+        Assert.Equal("The heist", campaign.GetProperty("articles")[0].GetProperty("name").GetString());
+        var world = data.GetProperty("myWorlds").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == worldId);
+        Assert.Equal("Port Lantern", world.GetProperty("articles")[0].GetProperty("name").GetString());
+    }
+
+    [Fact]
     public async Task DeletesAndRestoresAnArticle()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());

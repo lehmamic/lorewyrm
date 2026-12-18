@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { test } from '@playwright/test';
 
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
+import { findThroughCommandBar } from './command-bar';
 import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
 import { webIndexPath } from './paths';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
@@ -31,6 +32,16 @@ for (const route of signedInRoutes) {
     collector.expectNone();
   });
 }
+
+test('web finds an article and a compendium entry through the command bar', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+
+  await page.goto('/');
+  await findThroughCommandBar(page);
+
+  collector.expectNone();
+});
 
 test('web creates a world and a campaign and rolls from a compendium entry', async ({ page }) => {
   const collector = collectErrors(page);

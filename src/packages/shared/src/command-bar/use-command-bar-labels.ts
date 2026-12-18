@@ -1,0 +1,23 @@
+import { useLingui } from '@lingui/react/macro';
+
+import type { BarGroup } from './command-bar-items';
+
+export function useCommandBarLabels() {
+  const { t } = useLingui();
+  const groups: Record<BarGroup, string> = {
+    next: t`Next session`,
+    recent: t`Recent`,
+    commands: t`Commands`,
+    sessions: t`Sessions`,
+    world: t`World`,
+    'campaign-content': t`Campaign content`,
+    compendium: t`Compendium`,
+    campaigns: t`Campaigns`,
+    'go-to': t`Go to`,
+    create: t`New`,
+    appearance: t`Appearance`,
+    agent: t`Agent`,
+  };
+
+  return { groupLabel: (group: BarGroup) => groups[group] };
+}

@@ -157,6 +157,33 @@ const campaignArticle = {
   ],
 };
 
+const compendiumEntry = {
+  __typename: 'CompendiumEntry',
+  id: 'dnd-2024:monster:smoke-bandit',
+  systemId: 'dnd-2024',
+  type: 'monster',
+  name: 'Bandit',
+  description: '### Actions\n\n***Club.*** A **rough** outlaw strikes.',
+  language: 'en',
+  restricted: false,
+  removed: false,
+  sources: [{ __typename: 'CompendiumEntrySource', source: 'SRD 5.2', kind: 'srd', page: 344 }],
+  imageId: null,
+  imageCampaignId: null,
+  imageUrl: null,
+  imageAlt: null,
+  imageCredit: null,
+  data: JSON.stringify({ ac: 11, hp: 9, cr: 0.25, abilities: { str: { score: 12, mod: 1, save: 1 } } }),
+  rolls: null,
+  facets: [{ __typename: 'EntryFacet', key: 'cr', label: 'Challenge rating', values: ['1/4'] }],
+  resolvedRolls: [],
+};
+
+export const smokeNames = {
+  wikiArticle: wikiArticle.name,
+  compendiumEntry: compendiumEntry.name,
+};
+
 const book = { __typename: 'Book', id: 'dnd-2024:smoke-book', systemId: 'dnd-2024', name: 'Smoke Handbook' };
 
 const campaignBook = {
@@ -177,28 +204,6 @@ const bookOwner = {
   bookIds: [book.id],
 };
 
-const entry = {
-  __typename: 'CompendiumEntry',
-  id: 'dnd-2024:monster:smoke-toad',
-  systemId: 'dnd-2024',
-  type: 'monster',
-  name: 'Smoke Toad',
-  description: '### Actions\n\n***Bite.*** The toad bites.',
-  language: 'en',
-  restricted: false,
-  removed: false,
-  sources: [{ __typename: 'CompendiumEntrySource', source: 'srd', kind: 'srd', page: 4 }],
-  imageId: null,
-  imageCampaignId: null,
-  imageUrl: null,
-  imageAlt: null,
-  imageCredit: null,
-  data: JSON.stringify({ ac: 11, hp: 9, cr: 0.25, abilities: { str: { score: 12, mod: 1, save: 1 } } }),
-  rolls: null,
-  facets: [{ __typename: 'EntryFacet', key: 'cr', label: 'Challenge rating', values: ['1/4'] }],
-  resolvedRolls: [],
-};
-
 const sectionLink = {
   __typename: 'BookSectionLink',
   chapterId: 'basics',
@@ -207,7 +212,7 @@ const sectionLink = {
 };
 
 export const smokeIds = {
-  entry: entry.id,
+  entry: compendiumEntry.id,
   book: book.id,
   world: world.id,
   campaign: campaign.id,
@@ -218,8 +223,8 @@ export const smokeIds = {
 
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
-  myCampaigns: [campaign],
-  myWorlds: [world],
+  myCampaigns: [{ ...campaign, articles: [summary(campaignArticle)] }],
+  myWorlds: [{ ...world, articles: [summary(wikiArticle)] }],
   ruleSystems: [ruleSystem],
   myInvitations: [invitation],
   invitation,
@@ -244,7 +249,8 @@ export const smokeGraphQLData = {
   compendiumEntries: {
     __typename: 'CompendiumEntriesConnection',
     totalCount: 1,
-    edges: [{ __typename: 'CompendiumEntriesEdge', cursor: 'MA==', node: entry }],
+    nodes: [compendiumEntry],
+    edges: [{ __typename: 'CompendiumEntriesEdge', cursor: 'MA==', node: compendiumEntry }],
     pageInfo: { __typename: 'PageInfo', endCursor: 'MA==', hasNextPage: false },
   },
   compendiumFilters: {
@@ -252,7 +258,7 @@ export const smokeGraphQLData = {
     types: [{ __typename: 'CompendiumType', type: 'monster', count: 1 }],
     facets: [],
   },
-  compendiumEntriesByIds: [entry],
+  compendiumEntriesByIds: [compendiumEntry],
   readableBooks: [
     {
       __typename: 'ReadableBook',
@@ -279,7 +285,7 @@ export const smokeGraphQLData = {
     sectionId: 'legal',
     chapterTitle: 'Basics',
     title: 'Legal',
-    text: 'See the [toad](entry:dnd-2024:monster:smoke-toad) and [dice](section:basics/rolling).',
+    text: 'See the [bandit](entry:dnd-2024:monster:smoke-bandit) and [dice](section:basics/rolling).',
     language: 'en',
     page: 2,
     imageCampaignId: campaign.id,

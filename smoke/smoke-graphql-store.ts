@@ -120,6 +120,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       compendiumEntries: {
         __typename: 'CompendiumEntriesConnection',
         totalCount: hits.length,
+        nodes: hits.map(toEntry),
         edges: hits.map((entry) => ({ __typename: 'CompendiumEntriesEdge', cursor: entry.id, node: toEntry(entry) })),
         pageInfo: { __typename: 'PageInfo', endCursor: null, hasNextPage: false },
       },
@@ -243,8 +244,9 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       return {
         data: {
           apiVersion: '1.0.0',
-          myWorlds: worlds.map(withCampaigns),
-          myCampaigns: campaigns,
+          myWorlds: worlds.map((candidate) => ({ ...withCampaigns(candidate), articles: [] })),
+          myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: [] })),
+          readableBooks: [],
           ruleSystems,
           myInvitations: [],
           invitation: null,
@@ -252,6 +254,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           world: world ? withCampaigns(world) : null,
           campaign: campaign ?? null,
           ...compendiumData(variables),
+          node: world ?? campaign ?? null,
         },
       };
     }

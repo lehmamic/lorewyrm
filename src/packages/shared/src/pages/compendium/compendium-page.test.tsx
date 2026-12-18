@@ -120,7 +120,10 @@ describe('CompendiumPage', () => {
       fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture({ viewerRole: 'PLAYER', viewerCanEdit: false })] }),
     });
 
-    expect(await screen.findByRole('link', { name: 'Compendium' })).toHaveAttribute('href', path);
+    const main = await screen.findByRole('main');
+    expect(await within(main).findByRole('link', { name: 'Compendium' })).toHaveAttribute('href', path);
+    const modes = await screen.findByRole('navigation', { name: 'Campaign modes' });
+    expect(within(modes).getByRole('link', { name: 'Compendium' })).toHaveAttribute('href', path);
   });
 });
 

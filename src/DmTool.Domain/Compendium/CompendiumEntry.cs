@@ -83,7 +83,7 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
         var candidates = Sources.Select(source => (source.Source, source.Kind))
             .Concat(Variants.Select(variant => (variant.Source, variant.Kind)))
             .Distinct()
-            .Where(candidate => access.IsUnlocked(candidate.Source, candidate.Kind))
+            .Where(candidate => access.IsUnlocked(SystemId, candidate.Source, candidate.Kind))
             .OrderByDescending(candidate => candidate.Kind == SourceKind.Book)
             .ToArray();
 
@@ -105,7 +105,7 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
     public EntryRules SelectRules(SourceAccess access) => IsLocked(access) ? EntryRules.None : Rules;
 
     public bool ShowsImage(SourceAccess access) =>
-        Image is not null && access.IsUnlocked(PrimarySource.Source, PrimarySource.Kind);
+        Image is not null && access.IsUnlocked(SystemId, PrimarySource.Source, PrimarySource.Kind);
 
     public void MarkRemoved(Instant now) => RemovedAt ??= now;
 }

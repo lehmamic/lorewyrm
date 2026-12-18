@@ -1,0 +1,138 @@
+using DmTool.Application.Authorization;
+using DmTool.Application.Compendium;
+using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.RuleSystems;
+using DmTool.Domain.Users;
+using DmTool.Testing;
+
+namespace DmTool.Application.Tests.Compendium;
+
+public sealed class CompendiumSourceAccessTests
+{
+    private static readonly BookId Phb = BookId.From("dnd-2024:phb-2024");
+    private static readonly BookId Mm = BookId.From("dnd-2024:mm-2024");
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private readonly HandlerContext _context = new();
+    private readonly UserId _gameMaster = UserId.New();
+    private readonly UserId _player = UserId.New();
+
+    [Fact]
+    public async Task WithoutACampaignOnlyTheSrdIsOpen()
+    {
+        await CampaignWith(Phb);
+
+        Assert.Empty((await Access().GetAsync(null, Token)).OpenBooks);
+    }
+
+    [Fact]
+    public async Task OpensTheUnlockedBookForGameMasterAndPlayers()
+    {
+        var campaign = await CampaignWith(Phb);
+
+        foreach (var member in new[] { _gameMaster, _player })
+        {
+            _context.SignedIn = member;
+            Assert.Equal([Phb], (await Access().GetAsync(campaign.Id, Token)).OpenBooks);
+        }
+    }
+
+    [Fact]
+    public async Task AnAssignedBookIsClosedUntilItIsUnlocked()
+    {
+        var campaign = await CampaignWith(Phb);
+        await License(_gameMaster, Mm);
+        _context.SignedIn = _player;
+
+        Assert.DoesNotContain(Mm, (await Access().GetAsync(campaign.Id, Token)).OpenBooks);
+    }
+
+    [Fact]
+    public async Task StrangersDoNotFindTheCampaign()
+    {
+        var campaign = await CampaignWith(Phb);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => Access().GetAsync(campaign.Id, Token));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => Access().GetForAsync(campaign, Token));
+    }
+
+    [Fact]
+    public async Task ADeletedCampaignIsNotFound()
+    {
+        var campaign = await CampaignWith(Phb);
+        _context.SignedIn = _player;
+        campaign.Delete(WorldFactory.CreatedAt);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => Access().GetAsync(campaign.Id, Token));
+    }
+
+    [Fact]
+    public async Task ARevokedLicenseClosesTheBookAndANewOneOpensItAgain()
+    {
+        var campaign = await CampaignWith(Phb);
+        _context.SignedIn = _player;
+
+        await _context.BookLicenses.RemoveAsync(_gameMaster, Phb, Token);
+        Assert.Empty((await Access().GetAsync(campaign.Id, Token)).OpenBooks);
+
+        await License(_gameMaster, Phb);
+        Assert.Equal([Phb], (await Access().GetAsync(campaign.Id, Token)).OpenBooks);
+    }
+
+    [Fact]
+    public async Task AnUnlockEndsWhenItsOwnerIsNoLongerGameMaster()
+    {
+        var campaign = await CampaignWith(Phb);
+        var successor = Copy(campaign, campaign.Members.With(_player, CampaignRole.GameMaster).With(_gameMaster, CampaignRole.Player));
+        _context.SignedIn = _player;
+
+        Assert.Empty((await Access().GetForAsync(successor, Token)).OpenBooks);
+    }
+
+    [Fact]
+    public async Task ABookStaysOpenWhileOneOfTwoGameMastersHasIt()
+    {
+        var second = UserId.New();
+        var first = await CampaignWith(Phb);
+        var campaign = Copy(first, first.Members.With(second, CampaignRole.GameMaster));
+        await License(second, Phb);
+        await _context.BookUnlocks.AddAsync(BookUnlock.Create(campaign, Phb, second, WorldFactory.CreatedAt), Token);
+        _context.SignedIn = _player;
+
+        await _context.BookLicenses.RemoveAsync(_gameMaster, Phb, Token);
+
+        Assert.Equal([Phb], (await Access().GetForAsync(campaign, Token)).OpenBooks);
+    }
+
+    [Fact]
+    public async Task AChangedRuleSystemClosesTheBooksOfTheFormerOne()
+    {
+        var campaign = await CampaignWith(Phb);
+        _context.SignedIn = _player;
+
+        var changed = Copy(campaign, campaign.Members, RuleSystemId.From("mausritter"));
+
+        Assert.Empty((await Access().GetForAsync(changed, Token)).OpenBooks);
+    }
+
+    private CompendiumSourceAccess Access() =>
+        new(_context.Campaigns, _context.BookUnlocks, _context.BookLicenses, _context.Policy);
+
+    private Task License(UserId user, BookId book) =>
+        _context.BookLicenses.AddAsync(BookLicense.Assign(user, book, UserId.New(), WorldFactory.CreatedAt), Token);
+
+    private async Task<Campaign> CampaignWith(BookId book)
+    {
+        var started = CampaignFactory.Start(WorldFactory.Own(_gameMaster), _gameMaster);
+        var campaign = _context.Has(Copy(started, started.Members.With(_player, CampaignRole.Player)));
+        await License(_gameMaster, book);
+        await _context.BookUnlocks.AddAsync(BookUnlock.Create(campaign, book, _gameMaster, WorldFactory.CreatedAt), Token);
+        return campaign;
+    }
+
+    private static Campaign Copy(Campaign campaign, CampaignMembers members, RuleSystemId? system = null) =>
+        CampaignFactory.With(campaign, members, system);
+}

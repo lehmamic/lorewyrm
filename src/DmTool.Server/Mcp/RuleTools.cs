@@ -16,12 +16,13 @@ public sealed class RuleTools(IMediator mediator)
     [McpServerTool(Name = "describe_entry_rolls", ReadOnly = true)]
     [Description(
         "Returns the rolls of a compendium entry (attacks, saves, checks, damage) as resolved expressions such as 1d20+7 or "
-        + "DC 15 DEX. Without a campaign the latest rule plugin of the entry's system resolves them.")]
+        + "DC 15 DEX. Without a campaign the latest rule plugin of the entry's system resolves them, and only for "
+        + "entries of the SRD.")]
     public async Task<IReadOnlyList<RollDescriptionResponse>> DescribeEntryRolls(
         [Description("The entry id (<system>:<type>:<slug>).")] string entryId,
         [Description("An optional character draft { systemId, level, values, choices, entries } that owns or casts the entry.")]
         JsonElement? character = null,
-        [Description("An optional campaign (a UUID) whose rule plugin resolves the rolls.")] Guid? campaignId = null,
+        [Description("An optional campaign (a UUID) whose rule plugin resolves the rolls and whose unlocked books are included.")] Guid? campaignId = null,
         [Description("An optional slot level to cast a spell at.")] int? slotLevel = null,
         [Description("Language of the texts, en or de.")] string locale = "en",
         CancellationToken cancellationToken = default) =>

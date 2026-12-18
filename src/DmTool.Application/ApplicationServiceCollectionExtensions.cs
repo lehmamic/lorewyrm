@@ -1,6 +1,9 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
+using DmTool.Application.Books;
+using DmTool.Application.Compendium;
 using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +24,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<KnownPeople>();
         services.AddScoped<Invitees>();
         services.AddScoped<InvitationAccess>();
+        services.AddScoped<BookCatalog>();
+        services.AddScoped<ICompendiumSourceAccess, CompendiumSourceAccess>();
 
         services.AddMediator(options =>
         {

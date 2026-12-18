@@ -16,6 +16,12 @@ internal sealed class MongoContentPackRepository(IMongoDatabase database) : ICon
         return document?.ToPack();
     }
 
+    public async Task<IReadOnlyList<ContentPack>> ListAsync(CancellationToken cancellationToken)
+    {
+        var documents = await _packs.Find(_ => true).ToListAsync(cancellationToken);
+        return [.. documents.Select(document => document.ToPack())];
+    }
+
     public Task SaveAsync(ContentPack pack, CancellationToken cancellationToken)
     {
         var document = ContentPackDocument.From(pack);

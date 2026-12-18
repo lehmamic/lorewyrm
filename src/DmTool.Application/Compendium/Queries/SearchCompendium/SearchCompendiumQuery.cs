@@ -1,3 +1,4 @@
+using DmTool.Domain.Campaigns;
 using Mediator;
 
 namespace DmTool.Application.Compendium.Queries.SearchCompendium;
@@ -8,7 +9,8 @@ public sealed record SearchCompendiumQuery(
     string? Text = null,
     string Locale = "en",
     int Offset = 0,
-    int Limit = SearchCompendiumQuery.DefaultLimit)
+    int Limit = SearchCompendiumQuery.DefaultLimit,
+    CampaignId? CampaignId = null)
     : IQuery<CompendiumPageResponse>
 {
     public const int DefaultLimit = 50;

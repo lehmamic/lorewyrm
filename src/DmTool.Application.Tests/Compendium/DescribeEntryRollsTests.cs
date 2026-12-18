@@ -122,6 +122,34 @@ public sealed class DescribeEntryRollsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnEntryOfAnotherSystemReadInACampaignUsesItsOwnLatestPlugin()
+    {
+        var campaign = OwnCampaign();
+        _context.Has(Plugin("1.0.0"));
+
+        var exception = await Record.ExceptionAsync(async () => await Handler().Handle(
+            new DescribeEntryRollsQuery("mausritter:item:twig-spear", CampaignId: campaign.Id, AllowOtherSystem: true), Token));
+
+        Assert.DoesNotContain("belongs to", exception?.Message ?? string.Empty, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DescribesTheRollsOfABookEntryOnlyInACampaignWithTheBook()
+    {
+        var campaign = OwnCampaign();
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+        _context.Has(Plugin("1.0.0"));
+        Returns(SaveDescription);
+
+        var inCampaign = await Handler().Handle(
+            new DescribeEntryRollsQuery("dnd-2024:monster:cave-toad", CampaignId: campaign.Id), Token);
+        var without = await Handler().Handle(new DescribeEntryRollsQuery("dnd-2024:monster:cave-toad"), Token);
+
+        Assert.Single(inCampaign);
+        Assert.Empty(without);
+    }
+
+    [Fact]
     public async Task RejectsACharacterOfAnotherSystem()
     {
         _context.Has(Plugin("1.0.0"));

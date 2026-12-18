@@ -12,6 +12,8 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
 {
     private static readonly RuleSystemId Dnd = RuleSystemId.From("dnd-2024");
 
+    private static readonly SourceAccess WithBook = new(new HashSet<BookId> { BookId.Of(Dnd, Book) });
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -54,14 +56,42 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             ],
             Token);
 
-        var spells = await repository.SearchAsync(new CompendiumSearch(Dnd, ["spell"], null, 0, 10), Token);
-        var german = await repository.SearchAsync(new CompendiumSearch(Dnd, [], "HÖHLEN", 0, 10), Token);
-        var paged = await repository.SearchAsync(new CompendiumSearch(Dnd, [], null, 1, 1), Token);
+        var spells = await repository.SearchAsync(new CompendiumSearch(Dnd, WithBook, ["spell"], null, 0, 10), Token);
+        var german = await repository.SearchAsync(new CompendiumSearch(Dnd, WithBook, [], "HÖHLEN", 0, 10), Token);
+        var paged = await repository.SearchAsync(new CompendiumSearch(Dnd, WithBook, [], null, 1, 1), Token);
 
         Assert.Equal(["dnd-2024:spell:ember-dart", "dnd-2024:spell:frost-veil"], spells.Entries.Select(entry => entry.Id.Value));
         Assert.Equal(2, spells.TotalCount);
         Assert.Equal(["dnd-2024:monster:cave-toad"], german.Entries.Select(entry => entry.Id.Value));
         Assert.Equal(("dnd-2024:spell:ember-dart", 3), (Assert.Single(paged.Entries).Id.Value, paged.TotalCount));
+    }
+
+    [Fact]
+    public async Task SearchFindsAndCountsExactlyTheEntriesThatAreNotLocked()
+    {
+        var (repository, _) = await CreateAsync();
+        string[] sources = [Srd, Book, "second-book"];
+        var entries =
+            (from main in sources
+             from second in sources
+             from variant in sources.Prepend(null)
+             select Entry(
+                 $"dnd-2024:spell:{main}-{second}-{variant ?? "none"}",
+                 sources: [Source(main), Source(second)],
+                 variants: variant is null ? [] : [new EntryVariant(variant, KindOf(variant), null, Text("Variant."))]))
+            .ToArray();
+        await repository.SaveAsync(entries, Token);
+
+        foreach (var books in new string[][] { [], ["dnd-2024:sample-book"], ["dnd-2024:second-book"], ["dnd-2024:sample-book", "dnd-2024:second-book"], ["mausritter:sample-book"] })
+        {
+            var access = new SourceAccess(books.Select(BookId.From).ToHashSet());
+
+            var page = await repository.SearchAsync(new CompendiumSearch(Dnd, access, [], null, 0, 100), Token);
+
+            var expected = entries.Where(entry => !entry.IsLocked(access)).Select(entry => entry.Id.Value).Order(StringComparer.Ordinal);
+            Assert.Equal(expected, page.Entries.Select(entry => entry.Id.Value));
+            Assert.Equal(page.Entries.Count, page.TotalCount);
+        }
     }
 
     [Fact]
@@ -111,6 +141,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         await repository.SaveAsync(pack, Token);
         await repository.SaveAsync(pack, Token);
         var loaded = await repository.FindByIdAsync(pack.Id, Token);
+        Assert.Equal(pack.Id, Assert.Single(await repository.ListAsync(Token)).Id);
 
         Assert.NotNull(loaded);
         Assert.Equal((pack.Version, pack.ContentHash, pack.EntryCount), (loaded.Version, loaded.ContentHash, loaded.EntryCount));
@@ -118,6 +149,10 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         Assert.Equal(1, await database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName)
             .CountDocumentsAsync(_ => true, cancellationToken: Token));
     }
+
+    private static SourceKind KindOf(string source) => source == Srd ? SourceKind.Srd : SourceKind.Book;
+
+    private static EntrySource Source(string source) => new(source, KindOf(source), null);
 
     private async Task<(ICompendiumRepository Repository, IMongoDatabase Database)> CreateAsync()
     {

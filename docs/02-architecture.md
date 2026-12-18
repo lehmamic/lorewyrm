@@ -197,7 +197,8 @@ Adopted from the template:
 - Indexes declared centrally per collection (like `DocumentIndexes`), keyset paging with the id as tiebreaker.
 - Keycloak cannot run on MongoDB: Keycloak gets its own PostgreSQL (like ADR-012), only for that.
 - Images (covers, later maps) live in the GridFS bucket `images` behind `IImageStore`, upload through the GraphQL
-  mutation `uploadImage`, delivery through `GET /images/{id}` (ADR-004 of this repo).
+  mutation `uploadImage`, delivery through `GET /images/{id}` (ADR-004 of this repo). Images
+  of licensed books need `?campaignId=` and are checked on every use (ADR-008).
 - Until a unit of work exists, a use case that writes two documents compensates: `CreateCampaign` removes a newly
   created world again when the campaign cannot be stored.
 
@@ -242,15 +243,20 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   In the cluster an administrator uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
   which checks the realm role and passes the content to the same import. How to: [Content packs](03-content-packs.md).
   Test packs: `src/packages/system-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
-- **API.** GraphQL `compendiumEntries(systemId, types, search, locale, first, after)`,
-  `compendiumEntriesByIds(ids, locale)` and `checkPrerequisites(entryIds, character)`; MCP `search_compendium`,
-  `get_compendium_entries` and `check_prerequisites`. Images of entries are served by `/images/{id}`.
+- **API.** GraphQL `compendiumEntries(systemId, types, search, campaignId, locale, first, after)`,
+  `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
+  `search_compendium`, `get_compendium_entries` and `check_prerequisites`. Images of entries are served by
+  `/images/{id}?campaignId={guid}`. Without a campaign there is only the SRD.
 - **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
   `CompendiumEntry.resolvedRolls(campaignId, character, slotLevel, locale)` and `characterRolls(campaignId, character)`,
   MCP `describe_entry_rolls` and `describe_character_rolls`. Encounters are rated by `difficulty`: GraphQL
   `encounterDifficulty(campaignId, partyLevels, opponents)`, MCP `rate_encounter`.
-- **Unlocks.** `ICompendiumSourceAccess` decides which books are unlocked (today the setting
-  `Compendium:UnlockedSources`, later the campaign license).
+- **Unlocks.** An administrator assigns books to users (`BookLicense`), a game master unlocks their own books in a
+  campaign (`BookUnlock`). `ICompendiumSourceAccess` is the only place that decides which books are open in a campaign,
+  for search, entries, images, rolls and encounters. Every use case that reads the compendium takes it (architecture
+  test). GraphQL: `books`, `bookOwners`, `assignBook`, `revokeBook` for administrators; `Campaign.books`,
+  `unlockCampaignBook`, `lockCampaignBook` for game masters. Reasons:
+  [ADR-008](14-decision-log/adr-008-book-licenses-per-user-and-campaign.md).
 
 ## Articles
 
@@ -274,7 +280,7 @@ article references its campaign and its world.
 
 Members and open invitations belong to the `Campaign` and `World` aggregates. Both hold an `InvitationBook<T>` with the
 open and the recently withdrawn invitations. See
-[ADR-008](14-decision-log/adr-008-invitations-by-link-and-verified-email.md).
+[ADR-009](14-decision-log/adr-009-invitations-by-link-and-verified-email.md).
 
 - Roles: a campaign has game masters (at least one) and players, a world has one owner and contributors. Transferring
   the ownership makes the previous owner a contributor.
@@ -303,7 +309,7 @@ open and the recently withdrawn invitations. See
   - Realm role `administrator`: may act on the whole installation (upload content packs). Assigned by hand in
     production. Use cases ask `IAuthorizationPolicy.EnsureAdministrator()`.
 - **API:** `/graphql`, `/mcp` and `/admin` accept a Bearer token (validated against JWKS) or the BFF cookie and never redirect to
-  login (ADR-008). Only `/bff/login` starts the login.
+  login (ADR-007). Only `/bff/login` starts the login.
 - **Web app:** backend-for-frontend in the API (like ADR-008, but without Next.js). The token never reaches the
   browser.
   - The API performs login and logout with Keycloak via the OpenID Connect handler of ASP.NET Core and keeps the

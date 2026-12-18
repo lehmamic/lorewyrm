@@ -16,6 +16,7 @@ import {
 
 import { appearanceDraftOf, toAppearanceInput } from '../../appearance/appearance-draft';
 import { AppearanceFields } from '../../appearance/appearance-fields';
+import { CampaignBooksSection } from '../../books/campaign-books-section';
 import { type CampaignBasicsDraft, isCampaignBasicsValid } from '../../campaigns/campaign-basics-draft';
 import { CampaignBasicsFields } from '../../campaigns/campaign-basics-fields';
 import { partyDraftOf, toPartyInput } from '../../campaigns/party-draft';
@@ -278,6 +279,7 @@ function CampaignSettings({ campaignId }: { campaignId: string }) {
       <BasicsSection campaign={campaign} ruleSystems={data.ruleSystems} />
       <PartySection campaign={campaign} />
       <RhythmSection campaign={campaign} />
+      <CampaignBooksSection key={campaign.ruleSystem.id} campaignId={campaign.id} />
       <AppearanceSection campaign={campaign} />
       {campaign.viewerCanDelete && <DangerSection campaign={campaign} />}
     </Page>

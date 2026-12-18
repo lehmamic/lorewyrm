@@ -58,5 +58,13 @@ Further limits: 5,000 files and 256 MB unpacked. The import uses no transaction:
 the same upload again and it completes the rest. Uploading the previous version instead goes back to it. Uploads run one
 after the other: a second one waits until the first is done.
 
-Uploading unlocks nothing. Entries that are only in sources of the kind `book` show their name until a source is
-unlocked: the API returns no text, image, tags, rule data or rolls for them.
+## 6. Assign and unlock the books
+
+Uploading unlocks nothing: entries that are only in sources of the kind `book` do not appear in the search, and by id
+the API returns only their name. This applies locally too.
+
+1. As an administrator, open **Settings > Books**, find the user and switch on their books. Only people who have signed
+   in once are listed. Emails are not verified, so make sure you know who it is.
+2. As game master, open the settings of the campaign and switch on the books under **Books**.
+
+The content is then open for everyone in that campaign, and only there. Revoking a book locks it at once.

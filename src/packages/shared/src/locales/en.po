@@ -60,6 +60,10 @@ msgstr "{name} now owns the world"
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 msgstr "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 
+#: src/packages/shared/src/books/book-owner-list.tsx
+msgid "{shown} of {total} users"
+msgstr "{shown} of {total} users"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "1st"
 msgstr "1st"
@@ -138,6 +142,10 @@ msgstr "Allow access to the clipboard and try again."
 msgid "Amber"
 msgstr "Amber"
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "An administrator assigns books to you. Without them everyone in the campaign sees the open rules (SRD)."
+msgstr "An administrator assigns books to you. Without them everyone in the campaign sees the open rules (SRD)."
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "API version"
 msgstr "API version"
@@ -162,6 +170,10 @@ msgstr "Articles"
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Articles hold places, people, plots and everything else you write down."
 msgstr "Articles hold places, people, plots and everything else you write down."
+
+#: src/packages/shared/src/pages/settings/book-settings.tsx
+msgid "Assign licensed books to people, who then unlock them in their campaigns. Revoking a book locks its content at once."
+msgstr "Assign licensed books to people, who then unlock them in their campaigns. Revoking a book locks its content at once."
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "At a glance"
@@ -212,6 +224,16 @@ msgstr "Beliefs and lore"
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "Belongs to"
 msgstr "Belongs to"
+
+#: src/packages/shared/src/books/campaign-books-section.tsx
+#: src/packages/shared/src/pages/settings/book-settings.tsx
+#: src/packages/shared/src/pages/settings/settings-page.tsx
+msgid "Books"
+msgstr "Books"
+
+#: src/packages/shared/src/books/book-owner-list.tsx
+msgid "Books come from imported content packs. Upload a pack with a book first."
+msgstr "Books come from imported content packs. Upload a pack with a book first."
 
 #: src/packages/shared/src/pages/worlds/new-world-page.tsx
 msgid "Build your own world or play in an official setting."
@@ -302,6 +324,10 @@ msgstr "Choose image"
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Choose or type a person"
 msgstr "Choose or type a person"
+
+#: src/packages/shared/src/pages/settings/book-settings.tsx
+msgid "Clear the search"
+msgstr "Clear the search"
 
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "Close"
@@ -514,6 +540,10 @@ msgstr "Email"
 msgid "Email summary"
 msgstr "Email summary"
 
+#: src/packages/shared/src/pages/settings/book-settings.tsx
+msgid "Emails are not verified: make sure you know who it is before you assign a book. Only people who have signed in once are listed."
+msgstr "Emails are not verified: make sure you know who it is before you assign a book. Only people who have signed in once are listed."
+
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Emerald"
 msgstr "Emerald"
@@ -533,6 +563,10 @@ msgstr "every {weeks} {day} of the month at {time}"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
 msgstr "Every time needs a day and a time; monthly times need at least one week."
+
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "Everyone in this campaign sees the content of the books you unlock here."
+msgstr "Everyone in this campaign sees the content of the books you unlock here."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Existing world"
@@ -697,6 +731,10 @@ msgstr "Last"
 msgid "Light"
 msgstr "Light"
 
+#: src/packages/shared/src/books/book-owner-list.tsx
+msgid "Load more"
+msgstr "Load more"
+
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Loading"
@@ -785,6 +823,7 @@ msgid "Name of a player"
 msgstr "Name of a player"
 
 #: src/packages/shared/src/members/invite-form.tsx
+#: src/packages/shared/src/pages/settings/book-settings.tsx
 msgid "Name or email"
 msgstr "Name or email"
 
@@ -836,6 +875,14 @@ msgstr "No article found"
 msgid "No articles yet."
 msgstr "No articles yet."
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "No books to unlock"
+msgstr "No books to unlock"
+
+#: src/packages/shared/src/books/book-owner-list.tsx
+msgid "No books yet"
+msgstr "No books yet"
+
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "No campaign yet"
@@ -848,6 +895,10 @@ msgstr "No campaigns in this world yet"
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "No campaigns yet"
 msgstr "No campaigns yet"
+
+#: src/packages/shared/src/books/book-owner-row.tsx
+msgid "No email"
+msgstr "No email"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "No longer true, kept for reference."
@@ -868,6 +919,10 @@ msgstr "No sessions planned yet"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "No setting found"
 msgstr "No setting found"
+
+#: src/packages/shared/src/books/book-owner-list.tsx
+msgid "No user found"
+msgstr "No user found"
 
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
@@ -1138,6 +1193,10 @@ msgstr "Replace image"
 msgid "Residence"
 msgstr "Residence"
 
+#: src/packages/shared/src/books/book-owner-row.tsx
+msgid "Revoked {bookName} from {name}"
+msgstr "Revoked {bookName} from {name}"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
@@ -1197,6 +1256,10 @@ msgstr "Scene"
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "Search articles"
 msgstr "Search articles"
+
+#: src/packages/shared/src/pages/settings/book-settings.tsx
+msgid "Search people"
+msgstr "Search people"
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Search settings"
@@ -1366,6 +1429,10 @@ msgstr "Technology"
 msgid "That did not work"
 msgstr "That did not work"
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "The books could not be loaded. Reload the page to try again."
+msgstr "The books could not be loaded. Reload the page to try again."
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "The image could not be uploaded"
 msgstr "The image could not be uploaded"
@@ -1381,6 +1448,10 @@ msgstr "The link could not be copied"
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "The link may be outdated or mistyped."
 msgstr "The link may be outdated or mistyped."
+
+#: src/packages/shared/src/pages/settings/book-settings.tsx
+msgid "The list could not be loaded. Reload the page to try again."
+msgstr "The list could not be loaded. Reload the page to try again."
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "The pitch can have at most {pitchMaxLength} characters."
@@ -1452,6 +1523,10 @@ msgstr "Transfer ownership"
 msgid "Transfer the world to {name}?"
 msgstr "Transfer the world to {name}?"
 
+#: src/packages/shared/src/books/book-owner-list.tsx
+msgid "Try another name or email. People appear here after they have signed in once."
+msgstr "Try another name or email. People appear here after they have signed in once."
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Tuesday"
@@ -1472,6 +1547,18 @@ msgstr "Undo"
 #: src/packages/shared/src/members/use-person-name.ts
 msgid "Unknown person"
 msgstr "Unknown person"
+
+#: src/packages/shared/src/books/campaign-book-row.tsx
+msgid "Unlocked"
+msgstr "Unlocked"
+
+#: src/packages/shared/src/books/campaign-book-row.tsx
+msgid "Unlocked by another game master."
+msgstr "Unlocked by another game master."
+
+#: src/packages/shared/src/books/book-owner-row.tsx
+msgid "Unnamed user"
+msgstr "Unnamed user"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "upcoming"

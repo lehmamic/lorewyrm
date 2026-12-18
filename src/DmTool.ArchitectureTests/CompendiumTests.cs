@@ -1,5 +1,7 @@
+using System.Reflection;
 using System.Text.Json;
 using DmTool.Application.Abstractions.Compendium;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Domain.Compendium;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
@@ -31,13 +33,46 @@ public sealed class CompendiumTests
     }
 
     [Fact]
-    public void ContentPacksAndSourceAccessAreAdapters() =>
+    public void ContentPacksAreAdapters() =>
         Classes().That().ImplementInterface(typeof(IContentPackSource))
             .Or().ImplementInterface(typeof(IContentPackArchiveReader))
-            .Or().ImplementInterface(typeof(ICompendiumSourceAccess))
             .Should().Be(InfrastructureLayer)
             .AndShould().NotBePublic()
-            .Because("where packs come from and which books are unlocked are decided outside the use cases")
+            .Because("where packs come from is decided outside the use cases")
+            .Check(Instance);
+
+    [Fact]
+    public void WhichBooksAreOpenIsDecidedOnceInTheApplicationLayer()
+    {
+        var implementations = new[] { DomainAssembly, ApplicationAssembly, InfrastructureAssembly, ServerAssembly }
+            .SelectMany(UseCases.OwnTypes)
+            .Where(type => type.IsClass && type.IsAssignableTo(typeof(ICompendiumSourceAccess)))
+            .ToArray();
+
+        var implementation = Assert.Single(implementations);
+        Assert.Equal(ApplicationAssembly, implementation.Assembly);
+        Assert.False(implementation.IsPublic);
+    }
+
+    [Fact]
+    public void EveryTypeThatReadsTheCompendiumAsksWhichBooksAreOpen()
+    {
+        var violations = UseCases.OwnTypes(ApplicationAssembly)
+            .Where(type => type is { IsClass: true } && type != typeof(ImportContentPackCommandHandler))
+            .Where(type => Takes(type, typeof(ICompendiumRepository)) && !Takes(type, typeof(ICompendiumSourceAccess)))
+            .Select(type => type.FullName)
+            .ToArray();
+
+        Assert.True(
+            violations.Length == 0,
+            $"These types read the compendium without {nameof(ICompendiumSourceAccess)}: {string.Join(", ", violations)}");
+    }
+
+    [Fact]
+    public void TheServerReadsTheCompendiumOnlyThroughUseCases() =>
+        Types().That().ResideInAssembly(ServerAssembly)
+            .Should().NotDependOnAny(typeof(ICompendiumRepository))
+            .Because("the use cases check which books are open")
             .Check(Instance);
 
     [Fact]
@@ -46,4 +81,8 @@ public sealed class CompendiumTests
             .Should().NotDependOnAny(typeof(ImportContentPackCommand))
             .Because("UploadContentPackCommand checks the administrator, ImportContentPackCommand does not")
             .Check(Instance);
+
+    private static bool Takes(Type type, Type dependency) =>
+        type.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            .Any(constructor => constructor.GetParameters().Any(parameter => parameter.ParameterType == dependency));
 }

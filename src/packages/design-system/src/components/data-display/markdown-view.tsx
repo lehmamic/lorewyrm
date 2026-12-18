@@ -1,5 +1,5 @@
 import { Children, type ComponentProps, isValidElement, type ReactNode } from 'react';
-import Markdown, { type Components, type Options } from 'react-markdown';
+import Markdown, { type Components, defaultUrlTransform, type Options } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { MarkdownViewRoot } from './markdown-view.styled';
@@ -8,9 +8,12 @@ export type MarkdownViewProps = {
   children: string;
   remarkPlugins?: Options['remarkPlugins'];
   components?: Components;
+  urlTransform?: (url: string) => string;
   className?: string;
   id?: string;
 };
+
+export const defaultMarkdownUrlTransform = defaultUrlTransform;
 
 type ElementProps<Tag extends 'a' | 'li'> = ComponentProps<Tag> & { node?: unknown };
 
@@ -57,12 +60,13 @@ function MarkdownListItem({ node: _node, className, children, ...props }: Elemen
 
 const defaultComponents: Components = { a: MarkdownLink, li: MarkdownListItem };
 
-export function MarkdownView({ children, remarkPlugins, components, className, id }: MarkdownViewProps) {
+export function MarkdownView({ children, remarkPlugins, components, urlTransform, className, id }: MarkdownViewProps) {
   return (
     <MarkdownViewRoot className={className} id={id}>
       <Markdown
         remarkPlugins={[remarkGfm, ...(remarkPlugins ?? [])]}
         components={{ ...defaultComponents, ...components }}
+        urlTransform={urlTransform}
         skipHtml
       >
         {children}

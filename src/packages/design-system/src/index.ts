@@ -49,6 +49,7 @@ export {
 export { DescriptionListLayout } from './components/data-display/description-list-layout';
 export { EmptyState, type EmptyStateProps } from './components/data-display/empty-state';
 export {
+  defaultMarkdownUrlTransform,
   isExternalHref,
   MarkdownLink,
   type MarkdownLinkProps,

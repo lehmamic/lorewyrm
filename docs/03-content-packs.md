@@ -6,10 +6,6 @@ every system. Model and reasons: [ADR-006](14-decision-log/adr-006-compendium-an
 Book content never goes into this repository or the container image. Locally the server can import packs from a folder at
 start (`Compendium:PackPath`, see `AGENTS.md`); a server in the cluster gets them by upload.
 
-> **Before uploading a pack with book content to production:** a locked entry hides its text and image, but the API still
-> returns its rule data (`data`, `rolls`, `choices`). Wait for the license per campaign (task 11) before you upload the
-> D&D 2024 pack there.
-
 ## 1. Get the role (once)
 
 Uploading needs the Keycloak realm role `administrator`. The local test user has it. In production assign it as described
@@ -62,5 +58,5 @@ Further limits: 5,000 files and 256 MB unpacked. The import uses no transaction:
 the same upload again and it completes the rest. Uploading the previous version instead goes back to it. Uploads run one
 after the other: a second one waits until the first is done.
 
-Uploading unlocks nothing. Text from sources of the kind `book` stays hidden until the source is unlocked; without an
-unlocked source only SRD text is shown.
+Uploading unlocks nothing. Entries that are only in sources of the kind `book` show their name until a source is
+unlocked: the API returns no text, image, tags, rule data or rolls for them.

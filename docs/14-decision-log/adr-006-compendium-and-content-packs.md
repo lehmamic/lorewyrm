@@ -38,7 +38,9 @@ command, and select the text per request from the unlocked sources.
   it needs no extra storage in the cluster, and plugin bundles can take the same way later. REST instead of GraphQL,
   because a mutation would carry the archive as Base64.
 - **Text selection (D5).** The text of the best unlocked source wins: a book before the SRD, and a variant of that
-  source before the main text. If no source is unlocked, only the name is shown and the entry is `restricted`.
+  source before the main text. If no source is unlocked, only the name is shown and the entry is `restricted`:
+  it carries no rule data or tags, has no resolved rolls, counts as not found in a prerequisite check and cannot be rated in an
+  encounter.
   Missing translations fall back to the original language of the pack, then English; the response says which
   language was served. An image is shown only when the primary source is unlocked. Until task 11 (license per
   campaign) the unlocked books come from `Compendium:UnlockedSources` behind the port `ICompendiumSourceAccess`;

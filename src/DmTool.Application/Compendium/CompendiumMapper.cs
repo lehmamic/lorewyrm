@@ -11,6 +11,7 @@ internal static partial class CompendiumMapper
         var text = entry.SelectText(access);
         var name = text.Name.Resolve(locale, entry.OriginalLanguage);
         var description = text.Description?.Resolve(locale, entry.OriginalLanguage);
+        var rules = entry.SelectRules(access);
         var image = entry.ShowsImage(access) ? entry.Image : null;
 
         return new CompendiumEntryResponse(
@@ -26,18 +27,18 @@ internal static partial class CompendiumMapper
             entry.IsRemoved,
             text.Source,
             [.. entry.Sources.Select(ToResponse)],
-            entry.Tags,
+            text.Restricted ? [] : entry.Tags,
             image?.ImageId.Value,
             image?.Alt?.Resolve(locale, entry.OriginalLanguage).Text,
             image?.Credit,
-            entry.Rules.Data,
-            entry.Rules.Choices,
-            entry.Rules.Grants,
-            entry.Rules.Rolls,
-            entry.Rules.Progression,
-            entry.Rules.Prerequisites,
-            entry.Rules.Params,
-            entry.Rules.Capacity,
+            rules.Data,
+            rules.Choices,
+            rules.Grants,
+            rules.Rolls,
+            rules.Progression,
+            rules.Prerequisites,
+            rules.Params,
+            rules.Capacity,
             entry.SchemaVersion);
     }
 

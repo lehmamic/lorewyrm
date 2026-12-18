@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.RulePlugins;
@@ -7,7 +8,7 @@ using Mediator;
 namespace DmTool.Application.Compendium.Queries.CheckPrerequisites;
 
 [AllowWithoutResourceAuthorization("Checks a character the caller sends against public compendium entries; nothing is stored.")]
-public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compendium)
+public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
     : IQueryHandler<CheckPrerequisitesQuery, IReadOnlyList<PrerequisiteCheckResponse>>
 {
     public async ValueTask<IReadOnlyList<PrerequisiteCheckResponse>> Handle(
@@ -21,13 +22,14 @@ public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compend
 
         var ids = CompendiumEntryIds.Parse(query.EntryIds, CheckPrerequisitesQuery.MaxIds);
         var found = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
+        var access = await sourceAccess.GetAsync(cancellationToken);
         var facts = CharacterFactsReader.Read(query.Character);
 
         return
         [
             .. ids.Select(id =>
             {
-                if (!found.TryGetValue(id, out var entry))
+                if (!found.TryGetValue(id, out var entry) || entry.IsLocked(access))
                 {
                     return new PrerequisiteCheckResponse(id.Value, false, false, []);
                 }

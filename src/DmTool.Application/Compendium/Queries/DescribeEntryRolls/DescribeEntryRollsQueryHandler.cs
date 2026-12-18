@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
@@ -16,6 +17,7 @@ namespace DmTool.Application.Compendium.Queries.DescribeEntryRolls;
 
 public sealed class DescribeEntryRollsQueryHandler(
     ICompendiumRepository compendium,
+    ICompendiumSourceAccess sourceAccess,
     ICampaignRepository campaigns,
     IRulePluginRepository plugins,
     IRuleEngine engine,
@@ -35,7 +37,8 @@ public sealed class DescribeEntryRollsQueryHandler(
             entry.SystemId.EnsureSameSystem(character);
         }
 
-        if (entry.Rules.Rolls is not { } json || Parse(json) is not { ValueKind: JsonValueKind.Array } rolls || rolls.GetArrayLength() == 0)
+        var rules = entry.SelectRules(await sourceAccess.GetAsync(cancellationToken));
+        if (rules.Rolls is not { } json || Parse(json) is not { ValueKind: JsonValueKind.Array } rolls || rolls.GetArrayLength() == 0)
         {
             return [];
         }

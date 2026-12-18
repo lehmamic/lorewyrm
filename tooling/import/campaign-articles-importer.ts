@@ -55,7 +55,7 @@ export const campaignArticlesImporter: Importer = {
       reports.push({
         ...report,
         skipped: [...source.skipped.map((line) => `${source.draft.name}: ${line}`), ...report.skipped],
-        warnings: [...npcs.warnings, ...report.warnings],
+        warnings: [...source.warnings, ...npcs.warnings, ...report.warnings],
       });
     }
     return reports.length > 0 ? mergeReports(reports) : emptyReport();

@@ -344,11 +344,16 @@
 
 - Generic rule systems: a rule system is a plugin of data (entries with `choices`, `grants`, `progression`, `rolls`, ratings and capacity, plus sheet, workflows and theme) and a small JavaScript bundle built from TypeScript. The server runs it with Jint, the client in a web worker, both behind a versioned host API; patch and minor updates of a plugin apply automatically, a new major needs a confirmation per campaign. Our own plugins live in `src/systems/*` and are installed the same way community plugins will be. The prototype's branches per system are not carried over. Sheet, workflows and theme are data that generic components render ([ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md)). Details: [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md) and [02-architecture.md](02-architecture.md#rule-systems-as-plugins).
 
+2026-12-18:
+
+- Scene graph: arrows and conditions are drawn along the points of the automatic layout, long conditions are shortened in the graph and complete in the panel and in the scene. This settles the question of overlapping conditions.
+- Plan mode: a tree of the storyline only (plots, scenes and what hangs below them). Arcs and phases are plots. The same articles stay reachable under Articles.
+- Transitions belong to the scene they start from ([ADR-014](14-decision-log/adr-014-scene-transitions-on-the-source-scene.md)).
+
 ## Open questions
 
 - May a world have several rule systems (Elarion with D&D and Mausritter)? Campaigns already pick their own system; the question is about world content such as stat blocks.
 - Mausritter difficulty: is the rule of thumb enough, or rather only hints (warband size, armour, morale) without a rating?
-- Scene graph: with several branches from one scene, the conditions on the arrows overlap. Write shorter conditions, or draw the arrows along the layout points?
 
 - Server architecture (later, when it becomes concrete): what lives locally, what on the server? How does that fit with files as the source of truth (local files + sync, or server as the source and a local cache)? How does it work offline at the gaming table?
 - Agent app for players: do players need their own agent CLI (Claude Code, Codex, Gemini) with their own subscription, or is the agent optional for them and everything also works by hand? Does the app have to run on Windows?

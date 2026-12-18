@@ -128,6 +128,8 @@ type Mutation {
   "Shows a person of a campaign to its players, or hides it again."
   setArticleRelease(input: SetArticleReleaseInput!): SetArticleReleasePayload!
     @cost(weight: "10")
+  setSceneTransitions(input: SetSceneTransitionsInput!): SetSceneTransitionsPayload!
+    @cost(weight: "10")
   reorderArticles(input: ReorderArticlesInput!): ReorderArticlesPayload!
     @cost(weight: "10")
   deleteArticle(input: DeleteArticleInput!): DeleteArticlePayload!
@@ -250,6 +252,7 @@ type Article implements Node {
   summary: String
   content: String
   references: [ArticleReference!]!
+  transitions: [SceneTransition!]!
   sourceKey: String
   "Whether the players of the campaign can read the article."
   isReleased: Boolean!
@@ -380,6 +383,7 @@ type Campaign implements Node {
   createdAt: DateTime!
   updatedAt: DateTime
   articles: [ArticleSummary!]! @cost(weight: "10")
+  sceneTransitions: [SceneLink!]! @cost(weight: "10")
   worldArticles: [ArticleSummary!]! @cost(weight: "10")
   "The books that are open in the campaign and, for a game master, the own books to unlock."
   books(locale: String! = "en"): [CampaignBook!]! @cost(weight: "10")
@@ -908,6 +912,17 @@ type SaveCharacterDraftPayload {
   errors: [SaveCharacterDraftError!]
 }
 
+type SceneLink {
+  sourceId: ID!
+  targetId: ID!
+  condition: String
+}
+
+type SceneTransition {
+  target: ArticleSummary!
+  condition: String
+}
+
 "A connection to a list of items."
 type SearchBooksConnection {
   "Information to aid in pagination."
@@ -931,6 +946,11 @@ type SearchBooksEdge {
 type SetArticleReleasePayload {
   article: Article
   errors: [SetArticleReleaseError!]
+}
+
+type SetSceneTransitionsPayload {
+  article: Article
+  errors: [SetSceneTransitionsError!]
 }
 
 type StartCampaignCharacterPayload {
@@ -1194,6 +1214,8 @@ union RevokeBookError = ValidationError
 union SaveCharacterDraftError = ValidationError
 
 union SetArticleReleaseError = ValidationError
+
+union SetSceneTransitionsError = ValidationError
 
 union StartCampaignCharacterError = ValidationError
 
@@ -1504,9 +1526,19 @@ input SaveCharacterDraftInput {
   name: String
 }
 
+input SceneTransitionInput {
+  targetId: ID!
+  condition: String
+}
+
 input SetArticleReleaseInput {
   id: ID!
   isReleased: Boolean!
+}
+
+input SetSceneTransitionsInput {
+  id: ID!
+  transitions: [SceneTransitionInput!]!
 }
 
 input StartCampaignCharacterInput {
@@ -1552,6 +1584,7 @@ input UpdateArticleInput {
   content: String
   parentId: ID
   references: [ArticleReferenceInput!]!
+  transitions: [SceneTransitionInput!]
   "Replaces the NPC details of a person of a campaign. Without a value they stay as they are."
   npc: NpcDetailsInput
 }

@@ -26,14 +26,14 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         Assert.Contains("World articles: 9 created, 0 updated, 0 unchanged", first);
         Assert.Contains("Campaigns: 1 created, 0 updated, 0 unchanged", first);
-        Assert.Contains("Campaign articles: 7 created, 0 updated, 0 unchanged", first);
+        Assert.Contains("Campaign articles: 13 created, 0 updated, 0 unchanged", first);
         Assert.Contains("Stat blocks: 1 created, 0 updated, 0 unchanged", first);
         Assert.Contains("the rule system Mausritter is not active yet", first);
         AssertImported(imported);
 
         Assert.Contains("World articles: 0 created, 0 updated, 8 unchanged", second);
         Assert.Contains("Campaigns: 0 created, 0 updated, 1 unchanged", second);
-        Assert.Contains("Campaign articles: 0 created, 0 updated, 7 unchanged", second);
+        Assert.Contains("Campaign articles: 0 created, 0 updated, 13 unchanged", second);
         Assert.Contains("Stat blocks: 0 created, 0 updated, 1 unchanged", second);
         Assert.Equal(imported.ToString(), unchanged.ToString());
 
@@ -56,6 +56,15 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Equal("CANON", port.GetProperty("status").GetString());
         Assert.Equal(Id(Article(world, "world/coast/index")), port.GetProperty("parentId").GetString());
 
+        var fog = Article(campaign, "doc:scene-fog");
+        var door = Article(campaign, "doc:scene-door");
+        Assert.Equal("SCENE", fog.GetProperty("category").GetString());
+        Assert.Equal(5, campaign.GetProperty("sceneTransitions").GetArrayLength());
+        Assert.Contains(
+            campaign.GetProperty("sceneTransitions").EnumerateArray(),
+            link => link.GetProperty("sourceId").GetString() == Id(fog)
+                    && link.GetProperty("targetId").GetString() == Id(door)
+                    && link.GetProperty("condition").GetString() == "if they follow the wax");
         var guard = Assert.Single(campaign.GetProperty("statblocks").EnumerateArray());
         Assert.Equal(("Wax Guard", "statblock:wax-guard"), (
             guard.GetProperty("name").GetString(), guard.GetProperty("sourceKey").GetString()));
@@ -129,7 +138,7 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
             $$"""
             query {
               myWorlds { id name updatedAt {{ArticleFields}} }
-              myCampaigns { id name updatedAt rhythm { kind } {{ArticleFields}} statblocks { name sourceKey data updatedAt view { summary } } }
+              myCampaigns { id name updatedAt rhythm { kind } {{ArticleFields}} sceneTransitions { sourceId targetId condition } statblocks { name sourceKey data updatedAt view { summary } } }
             }
             """);
         return result.GetProperty("data");

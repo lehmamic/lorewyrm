@@ -13,7 +13,7 @@ import type {
 } from '../../../../../tooling/import/import-api.ts';
 
 export type StoredArticle = ArticleEntry &
-  Pick<ArticleDetails, 'content' | 'references' | 'npc'> & {
+  Pick<ArticleDetails, 'content' | 'references' | 'transitions' | 'npc'> & {
     scopeId: string;
     isReleased: boolean;
   };
@@ -50,6 +50,7 @@ export class InMemoryImportApi implements ImportApi {
       references: [],
       npc: null,
       isReleased: false,
+      transitions: [],
       ...article,
     };
     this.stored.push(stored);
@@ -97,10 +98,11 @@ export class InMemoryImportApi implements ImportApi {
     return Promise.resolve(
       this.stored
         .filter((article) => ids.includes(article.articleId))
-        .map(({ articleId, category, content, references, npc }) => ({
+        .map(({ articleId, category, content, references, transitions, npc }) => ({
           id: articleId,
           content,
           references,
+          transitions,
           npc: category === 'PERSON' ? npc : null,
         })),
     );
@@ -122,6 +124,18 @@ export class InMemoryImportApi implements ImportApi {
       order: article.parentId === stored.parentId ? stored.order : null,
       references: references.map(({ field, targetId }) => ({ field, target: { articleId: targetId } })),
     });
+    return Promise.resolve();
+  };
+
+  setSceneTransitions: ImportApi['setSceneTransitions'] = (id, transitions) => {
+    const scene = this.stored.find((candidate) => candidate.articleId === id)!;
+    const isScene = (articleId: string) =>
+      this.stored.some((article) => article.articleId === articleId && article.category === 'SCENE');
+    if (!isScene(id) || transitions.some(({ targetId }) => !isScene(targetId))) {
+      return Promise.reject(new Error('The next scene is not available here.'));
+    }
+    this.writes.push(`transitions ${scene.sourceKey}`);
+    scene.transitions = transitions.map(({ targetId, condition }) => ({ condition, target: { articleId: targetId } }));
     return Promise.resolve();
   };
 

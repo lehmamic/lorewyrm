@@ -54,6 +54,11 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("NpcStatblockInput");
                 descriptor.Field(statblock => statblock.StatblockId).ID("Statblock");
             })
+            .AddInputObjectType<SceneTransitionData>(descriptor =>
+            {
+                descriptor.Name("SceneTransitionInput");
+                descriptor.Field(transition => transition.TargetId).ID("Article");
+            })
             .AddInputObjectType<InviteeData>(descriptor =>
             {
                 descriptor.Name("InviteeInput");

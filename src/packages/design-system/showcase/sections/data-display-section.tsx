@@ -32,6 +32,8 @@ import {
 import { DescriptionListLayout } from '../../src/components/data-display/description-list-layout';
 import { DicePool, type DicePoolDieData } from '../../src/components/data-display/dice-pool';
 import { EmptyState } from '../../src/components/data-display/empty-state';
+import { FlowGraph } from '../../src/components/data-display/flow-graph';
+import { FlowGraphNodeTone } from '../../src/components/data-display/flow-graph-node-tone';
 import { MarkdownView } from '../../src/components/data-display/markdown-view';
 import { MemberList, MemberRow } from '../../src/components/data-display/member-row';
 import { Progress } from '../../src/components/data-display/progress';
@@ -58,6 +60,27 @@ const monsters = [
 ];
 
 const initialConditions = ['Poisoned', 'Prone', 'Frightened'];
+
+const storyNodes = [
+  { id: 'road', label: 'The Old Road' },
+  { id: 'camp', label: 'A Night at the Camp' },
+  { id: 'ambush', label: 'Ambush in the Gorge' },
+  { id: 'harbour', label: 'Arrival in Saltmarsh', description: 'Other plot', tone: FlowGraphNodeTone.External },
+  { id: 'dream', label: 'A Strange Dream' },
+];
+
+const storyEdges = [
+  { id: 'road-camp', source: 'road', target: 'camp', label: 'if they rest', ariaLabel: 'The Old Road to the camp' },
+  {
+    id: 'road-ambush',
+    source: 'road',
+    target: 'ambush',
+    label: 'if they hurry',
+    ariaLabel: 'The Old Road to the gorge',
+  },
+  { id: 'camp-ambush', source: 'camp', target: 'ambush', ariaLabel: 'The camp to the gorge' },
+  { id: 'ambush-harbour', source: 'ambush', target: 'harbour', ariaLabel: 'The gorge to Saltmarsh' },
+];
 
 const pool = [6, 5, 5, 4, 3, 2, 1, 1].map((value) => ({ value, isHit: value >= 5 }));
 
@@ -110,6 +133,7 @@ const markdownSample = [
 ].join('\n');
 
 export function DataDisplaySection() {
+  const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [selected, setSelected] = useState('Owlbear');
   const [dice, setDice] = useState<DicePoolDieData[]>([]);
   const [conditions, setConditions] = useState(initialConditions);
@@ -219,6 +243,27 @@ export function DataDisplaySection() {
           />
         </Grid>
         <SlotGrid label="Inventory" slots={slots} />
+      </Example>
+
+      <Example>
+        <ExampleTitle>Flow Graph</ExampleTitle>
+        <FlowGraph
+          label="Storyline"
+          nodes={storyNodes}
+          edges={storyEdges}
+          selectedEdgeId={selectedEdge}
+          onSelectEdge={setSelectedEdge}
+          onConnect={() => undefined}
+          texts={{
+            zoomIn: 'Zoom in',
+            zoomOut: 'Zoom out',
+            fitView: 'Show all',
+            nodeHint: 'Press Enter to open the scene.',
+            edgeHint: 'Press Enter to edit the transition.',
+            connectFrom: 'Drag to the next scene',
+            connectTo: 'Drop a transition here',
+          }}
+        />
       </Example>
 
       <Example>

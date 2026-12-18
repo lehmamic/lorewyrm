@@ -15,6 +15,7 @@ public sealed record ArticleResponse(
     string? Summary,
     string? Content,
     IReadOnlyList<ArticleReferenceResponse> References,
+    IReadOnlyList<SceneTransitionResponse> Transitions,
     string? SourceKey,
     bool IsReleased,
     NpcDetailsResponse? Npc,

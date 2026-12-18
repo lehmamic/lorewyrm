@@ -4,6 +4,7 @@ using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
 using DmTool.Application.Articles.Commands.SetArticleRelease;
+using DmTool.Application.Articles.Commands.SetSceneTransitions;
 using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
@@ -42,13 +43,14 @@ internal static partial class ArticleMutations
         string? content,
         [ID("Article")] ArticleId? parentId,
         IReadOnlyList<ArticleReferenceData> references,
+        IReadOnlyList<SceneTransitionData>? transitions,
         [GraphQLDescription("Replaces the NPC details of a person of a campaign. Without a value they stay as they are.")]
         NpcDetailsData? npc,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(
             await mediator.Send(
-                new UpdateArticleCommand(id, name, category, status, summary, content, parentId, references, npc),
+                new UpdateArticleCommand(id, name, category, status, summary, content, parentId, references, transitions, npc),
                 cancellationToken));
 
     [Error<ValidationError>]
@@ -59,6 +61,14 @@ internal static partial class ArticleMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(await mediator.Send(new SetArticleReleaseCommand(id, isReleased), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<ArticleModel> SetSceneTransitionsAsync(
+        [ID("Article")] ArticleId id,
+        IReadOnlyList<SceneTransitionData> transitions,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        ArticleModel.From(await mediator.Send(new SetSceneTransitionsCommand(id, transitions), cancellationToken));
 
     [Error<ValidationError>]
     [UseMutationConvention(PayloadFieldName = "articles")]

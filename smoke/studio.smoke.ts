@@ -11,6 +11,7 @@ import { findThroughCommandBar } from './command-bar';
 import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
 import { expectNpcPage } from './npc-page';
 import { studioMainPath, studioRoot } from './paths';
+import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { smokeGraphQLData, smokeNodes } from './smoke-graphql';
 import { createSmokeGraphQLStore, type SmokeGraphQLStore } from './smoke-graphql-store';
@@ -128,6 +129,14 @@ test('studio shows the theme, the sheet and the creation flow of the rule plugin
   await expectCharacterPages(window, openRoute);
   await expectStatblockPage(window, openRoute);
   await expectNpcPage(window, openRoute);
+
+  await expectNoErrors();
+});
+
+test('studio shows a plot with its scene graph in the plan mode', async () => {
+  await signIn();
+
+  await expectPlanMode(window, openRoute);
 
   await expectNoErrors();
 });

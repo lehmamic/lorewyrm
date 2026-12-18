@@ -99,7 +99,10 @@ export type ArticleDetails = {
   content: string | null;
   references: { field: string; target: { articleId: string } }[];
   npc: NpcDetails | null;
+  transitions: { target: { articleId: string }; condition: string | null }[];
 };
+
+export type SceneTransitionInput = { targetId: string; condition: string | null };
 
 export type ArticleCreation = {
   name: string;
@@ -145,6 +148,7 @@ export type ImportApi = {
   articleDetails(ids: string[]): Promise<ArticleDetails[]>;
   createArticle(scope: ArticleScope, article: ArticleCreation): Promise<string>;
   updateArticle(article: ArticleUpdate): Promise<void>;
+  setSceneTransitions(id: string, transitions: SceneTransitionInput[]): Promise<void>;
   reorderArticles(scope: ArticleScope, parentId: string | null, orderedIds: string[]): Promise<void>;
   statblocks(campaignId: string): Promise<StatblockEntry[]>;
   createStatblock(campaignId: string, statblock: StatblockCreation): Promise<string>;
@@ -216,6 +220,7 @@ export function createImportApi(client: GraphQLClient): ImportApi {
                 statblock { entryId statblockId }
                 loot { entryId text }
               }
+              transitions { condition target { articleId } }
             }
           }
         }`,
@@ -236,6 +241,15 @@ export function createImportApi(client: GraphQLClient): ImportApi {
       await client(
         `mutation($input: UpdateArticleInput!) { updateArticle(input: $input) { article { id } ${errorFields} } }`,
         { input: article },
+      );
+    },
+
+    async setSceneTransitions(id, transitions) {
+      await client(
+        `mutation($input: SetSceneTransitionsInput!) {
+          setSceneTransitions(input: $input) { article { id } ${errorFields} }
+        }`,
+        { input: { id, transitions } },
       );
     },
 

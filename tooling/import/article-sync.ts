@@ -21,7 +21,7 @@ export type ArticleSync = {
   hrefOf: (key: string, idByKey: ReadonlyMap<string, string>) => ReturnType<ArticleHref>;
 };
 
-type LiveArticle = ArticleEntry & Pick<ArticleDetails, 'content' | 'references' | 'npc'>;
+type LiveArticle = ArticleEntry & Pick<ArticleDetails, 'content' | 'references' | 'transitions' | 'npc'>;
 
 const detailsBatchSize = 25;
 const plannedIdPrefix = 'planned:';
@@ -46,6 +46,7 @@ export async function syncArticles(
     source.flatMap((article) => idByKey.get(article.key) ?? []),
   );
   const created = new Set<string>();
+  const changed = new Set<string>();
 
   for (const article of source.filter((candidate) => !idByKey.has(candidate.key))) {
     const creation = {
@@ -68,6 +69,7 @@ export async function syncArticles(
       content: null,
       references: [],
       npc: null,
+      transitions: [],
     });
     report.created.push(article.name);
   }
@@ -95,17 +97,24 @@ export async function syncArticles(
     }
     const needsUpdate = isChanged(current, update);
     if (!needsUpdate && !hidesNpc) {
-      report.unchanged += created.has(article.key) ? 0 : 1;
       continue;
     }
     if (needsUpdate && !isDryRun) {
       await withArticle(article, () => api.updateArticle(update));
     }
     live.set(current.articleId, afterUpdate(current, update, update.npc ?? current.npc));
-    if (!created.has(article.key)) {
-      report.updated.push(article.name);
+    changed.add(article.key);
+  }
+
+  for (const article of source) {
+    if (await syncTransitions(sync, article, live.get(idByKey.get(article.key)!)!, idByKey)) {
+      changed.add(article.key);
     }
   }
+
+  const existing = source.filter((article) => !created.has(article.key));
+  report.updated = existing.filter((article) => changed.has(article.key)).map((article) => article.name);
+  report.unchanged = existing.length - report.updated.length;
 
   await reorder(sync, source, live, idByKey, report);
   return { report, idByKey };
@@ -173,6 +182,7 @@ async function loadLiveArticles(
         content: details.get(entry.articleId)?.content ?? null,
         references: details.get(entry.articleId)?.references ?? [],
         npc: details.get(entry.articleId)?.npc ?? null,
+        transitions: details.get(entry.articleId)?.transitions ?? [],
       },
     ]),
   );
@@ -264,6 +274,34 @@ function isChanged(current: LiveArticle, update: ArticleUpdate): boolean {
         !current.references.some((reference) => reference.field === field && reference.target.articleId === targetId),
     )
   );
+}
+
+async function syncTransitions(
+  { api, isDryRun }: ArticleSync,
+  article: SourceArticle,
+  current: LiveArticle,
+  idByKey: ReadonlyMap<string, string>,
+): Promise<boolean> {
+  if (!article.transitions) {
+    return false;
+  }
+  const wanted = article.transitions.map(({ targetKey, condition }) => ({
+    targetId: idByKey.get(targetKey)!,
+    condition,
+  }));
+  const isSame =
+    wanted.length === current.transitions.length &&
+    wanted.every(({ targetId, condition }, index) => {
+      const transition = current.transitions[index]!;
+      return transition.target.articleId === targetId && normalizeText(transition.condition) === condition;
+    });
+  if (isSame) {
+    return false;
+  }
+  if (!isDryRun) {
+    await withArticle(article, () => api.setSceneTransitions(current.articleId, wanted));
+  }
+  return true;
 }
 
 async function reorder(

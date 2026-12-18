@@ -14,8 +14,8 @@ internal static class ArticleResponses
         IAuthorizationPolicy policy,
         CancellationToken cancellationToken)
     {
-        var references = await article.VisibleReferencesAsync(grant, articles, scopes, policy, cancellationToken);
-        var response = article.ToResponse(references, article.RevealNpc(grant, policy), grant.CanEdit);
+        var (references, transitions) = await article.VisibleLinksAsync(grant, articles, scopes, policy, cancellationToken);
+        var response = article.ToResponse(references, transitions, article.RevealNpc(grant, policy), grant.CanEdit);
 
         return grant.SeesOnlyReleased
             ? response with
@@ -44,7 +44,7 @@ internal static class ArticleResponses
         ];
     }
 
-    private static async Task<IReadOnlyList<ArticleReferenceResponse>> VisibleReferencesAsync(
+    private static async Task<(IReadOnlyList<ArticleReferenceResponse> References, IReadOnlyList<SceneTransitionResponse> Transitions)> VisibleLinksAsync(
         this Article article,
         ArticleScopeGrant grant,
         IArticleRepository articles,
@@ -52,12 +52,15 @@ internal static class ArticleResponses
         IAuthorizationPolicy policy,
         CancellationToken cancellationToken)
     {
-        if (article.References.Count == 0)
+        if (article.References.Count == 0 && article.Transitions.Count == 0)
         {
-            return [];
+            return ([], []);
         }
 
-        var targets = (await articles.ListByIdsAsync([.. article.References.Select(reference => reference.Target)], cancellationToken))
+        var ids = article.References.Select(reference => reference.Target)
+            .Concat(article.Transitions.Select(transition => transition.Target))
+            .ToHashSet();
+        var targets = (await articles.ListByIdsAsync(ids, cancellationToken))
             .Where(target => !target.IsDeleted && article.Scope.CanReference(target.Scope))
             .Where(target => !grant.SeesOnlyReleased || !target.Scope.IsCampaign || target.IsReleased)
             .ToDictionary(target => target.Id);
@@ -66,17 +69,22 @@ internal static class ArticleResponses
                            || !targets.Values.Any(target => !target.Scope.IsCampaign)
                            || await scopes.CanViewWorldAsync(article.Scope.WorldId, policy, cancellationToken);
 
-        return
-        [
-            .. article.References
-                .Where(reference => targets.TryGetValue(reference.Target, out var target)
-                                    && (worldVisible || target.Scope.IsCampaign))
-                .Select(reference => new ArticleReferenceResponse(
-                    reference.Field,
-                    grant.SeesOnlyReleased
-                        ? targets[reference.Target].ToSummary() with { SourceKey = null, ParentId = null }
-                        : targets[reference.Target].ToSummary())),
-        ];
+        var references = article.References
+            .Where(reference => targets.TryGetValue(reference.Target, out var target)
+                                && (worldVisible || target.Scope.IsCampaign))
+            .Select(reference => new ArticleReferenceResponse(
+                reference.Field,
+                grant.SeesOnlyReleased
+                    ? targets[reference.Target].ToSummary() with { SourceKey = null, ParentId = null }
+                    : targets[reference.Target].ToSummary()))
+            .ToList();
+
+        var transitions = article.Transitions
+            .Where(transition => targets.TryGetValue(transition.Target, out var target) && article.CanLeadTo(target))
+            .Select(transition => new SceneTransitionResponse(targets[transition.Target].ToSummary(), transition.Condition))
+            .ToList();
+
+        return (references, transitions);
     }
 
     private static NpcDetailsResponse? RevealNpc(this Article article, ArticleScopeGrant grant, IAuthorizationPolicy policy)

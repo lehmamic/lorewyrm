@@ -18,6 +18,7 @@ import { useErrorToast } from '../feedback/use-error-toast';
 import { MarkdownInput } from '../markdown/markdown-input';
 import { isPerson, type NpcDraft, npcDraftOf, npcInputOf } from '../npcs/npc-draft';
 import { NpcFields } from '../npcs/npc-fields';
+import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';
 import { ArticleEditorForm, EditorActions, MetaFields } from './article-editor.styled';
 import type { ArticleListItem } from './article-list-item';
@@ -26,6 +27,8 @@ import { type ArticleScope, ArticleScopeKind } from './article-scope';
 import { articleStatuses } from './article-status';
 import { descendantIds } from './article-tree';
 import { referenceFieldsOf } from './reference-fields';
+import { changedTransitions, draftsOf, type SceneTransitionDraft } from './scene-transition-drafts';
+import { SceneTransitionsField } from './scene-transitions-field';
 import { useArticleLabels } from './use-article-labels';
 import { useCategoryOptions } from './use-category-options';
 import { useCreateArticleInScope } from './use-create-article-in-scope';
@@ -50,6 +53,7 @@ type ArticleDraft = {
   parentId: string | null;
   references: Record<string, string | null>;
   npc: NpcDraft | null;
+  transitions: SceneTransitionDraft[];
 };
 
 function draftOf(article: ArticleData, articles: readonly ArticleListItem[]): ArticleDraft {
@@ -66,6 +70,7 @@ function draftOf(article: ArticleData, articles: readonly ArticleListItem[]): Ar
       article.references.map((reference) => [reference.field, reference.target.articleId]),
     ),
     npc: article.npc ? npcDraftOf(article.npc) : null,
+    transitions: draftsOf(article.transitions),
   };
 }
 
@@ -100,15 +105,25 @@ export function ArticleEditor({
     return known.filter((candidate) => candidate.isCampaignArticle === isCampaign && !excluded.has(candidate.id));
   }, [article.id, articles, isCampaign, known]);
 
+  const isScene = draft.category === ArticleCategory.Scene;
+  const scenes = useMemo(
+    () => known.filter((candidate) => candidate.isCampaignArticle && candidate.category === ArticleCategory.Scene),
+    [known],
+  );
   const fields = referenceFieldsOf(draft.category);
   const isNpc = isCampaign && isPerson(draft.category);
   const set = (patch: Partial<ArticleDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const setNpc = (patch: Partial<NpcDraft>) =>
     setDraft((current) => ({ ...current, npc: current.npc && { ...current.npc, ...patch } }));
 
-  const createFrom = async (name: string, category: string, assign: (id: string) => void) => {
+  const createFrom = async (
+    name: string,
+    category: string,
+    assign: (id: string) => void,
+    parentId: string | null = null,
+  ) => {
     try {
-      const article = await create(name, category);
+      const article = await create(name, category, parentId);
       setCreated((current) => [...current, article]);
       assign(article.id);
       onCandidatesChanged();
@@ -132,6 +147,7 @@ export function ArticleEditor({
         references: fields
           .filter((field) => draft.references[field.name])
           .map((field) => ({ field: field.name, targetId: draft.references[field.name]! })),
+        transitions: isScene ? changedTransitions(draft.transitions, article.transitions) : null,
         npc: isNpc && draft.npc ? npcInputOf(draft.npc) : null,
       });
       onSaved();
@@ -205,6 +221,14 @@ export function ArticleEditor({
                 />
               </Field>
             ))}
+            {isScene && (
+              <SceneTransitionsField
+                value={draft.transitions}
+                onChange={(change) => setDraft((current) => ({ ...current, transitions: change(current.transitions) }))}
+                scenes={scenes}
+                onCreate={(name, assign) => void createFrom(name, ArticleCategory.Scene, assign, draft.parentId)}
+              />
+            )}
           </MetaFields>
           <EditorActions>
             <Button type="submit" variant={ButtonVariant.Primary} disabled={update.isProcessing}>

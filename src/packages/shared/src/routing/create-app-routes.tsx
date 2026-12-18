@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from 'react-router';
 
 import { CampaignThemeScope } from '../campaign-theme/campaign-theme-scope';
 import { CampaignArticlesPage } from '../pages/articles/campaign-articles-page';
+import { CampaignPlanPage } from '../pages/articles/campaign-plan-page';
 import { WorldWikiPage } from '../pages/articles/world-wiki-page';
 import { CampaignMembersPage } from '../pages/campaigns/campaign-members-page';
 import { CampaignOverviewPage } from '../pages/campaigns/campaign-overview-page';
@@ -59,6 +60,7 @@ export function createAppRoutes({ settingsExtensions = [], shellExtension }: App
                 { index: true, element: <CampaignOverviewPage /> },
                 { path: 'settings', element: <CampaignSettingsPage /> },
                 { path: 'members', element: <CampaignMembersPage /> },
+                { path: 'plan/:articleId?', element: <CampaignPlanPage /> },
                 { path: 'articles', element: <CampaignArticlesPage /> },
                 { path: 'articles/:articleId', element: <CampaignArticlesPage /> },
                 { path: 'compendium', element: <CompendiumPage /> },

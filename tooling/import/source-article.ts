@@ -3,6 +3,8 @@ import type { SourceNpc } from './npc-source.ts';
 
 export type SourceReference = { field: string; targetKey: string | null; targetId?: string };
 
+export type SourceTransition = { targetKey: string; condition: string | null };
+
 export type SourceArticle = {
   key: string;
   parentKey: string | null;
@@ -12,6 +14,7 @@ export type SourceArticle = {
   summary?: string | null;
   content: string | null;
   references: SourceReference[];
+  transitions?: SourceTransition[];
   order: number | null;
   path: string;
   npc?: SourceNpc;

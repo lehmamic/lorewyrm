@@ -48,7 +48,7 @@ describe('first import', () => {
 
     expect(world!.created).toHaveLength(9);
     expect(campaigns!.created).toEqual(['The Dimming Lamps']);
-    expect(campaignArticles!.created).toHaveLength(7);
+    expect(campaignArticles!.created).toHaveLength(13);
     expect(api.worldEntries[0]!.draft!.description).toBe('A small sample world for development and tests.');
 
     const worldId = api.worldEntries[0]!.id;
@@ -66,6 +66,19 @@ describe('first import', () => {
     await run();
 
     expect([cellarKey, questKey].map((key) => api.article(key).order)).toEqual([0, 1]);
+  });
+
+  it('connects the scenes, also across plots', async () => {
+    await run();
+
+    const target = (key: string) => ({ articleId: api.article(key).articleId });
+    expect(api.article('doc:scene-fog').transitions).toEqual([
+      { target: target('doc:scene-door'), condition: 'if they follow the wax' },
+      { target: target('doc:scene-watch'), condition: 'if they call the harbour watch' },
+    ]);
+    expect(api.article('doc:scene-door').transitions[0]!.target).toEqual(target('doc:scene-cliff'));
+    expect(api.article('doc:scene-fog').parentId).toBe(target(questKey).articleId);
+    expect(api.writes.filter((write) => write.startsWith('transitions'))).toHaveLength(4);
   });
 
   it('skips a campaign with an inactive rule system and goes on', async () => {
@@ -92,7 +105,7 @@ describe('first import', () => {
     const [world, campaigns, , campaignArticles] = await run((context) => (context.isDryRun = true));
 
     expect(api.writes).toEqual([]);
-    expect([world, campaigns, campaignArticles].map((report) => report!.created.length)).toEqual([9, 1, 7]);
+    expect([world, campaigns, campaignArticles].map((report) => report!.created.length)).toEqual([9, 1, 13]);
     expect(campaignArticles!.warnings).toEqual([
       `npc:tallow: "Port Ember, the stall on the pier" is no article for residence and went into the content.`,
       'doc:kampagne: The link to print/handout.tex became plain text.',
@@ -109,7 +122,7 @@ describe('second import', () => {
     const reports = await run();
 
     expect(api.writes).toEqual([]);
-    expect(reports.map((report) => report.unchanged)).toEqual([8, 1, 1, 7]);
+    expect(reports.map((report) => report.unchanged)).toEqual([8, 1, 1, 13]);
   });
 
   it('updates exactly the changed article, also after it was renamed', async () => {
@@ -120,6 +133,18 @@ describe('second import', () => {
     expect(api.writes).toEqual([`update ${portKey}`]);
     expect(world!.updated).toEqual(['Port Ember']);
     expect(api.article(portKey)).toMatchObject({ name: 'Port Ember', content: 'New text' });
+  });
+
+  it('overwrites transitions and counts a changed scene once', async () => {
+    const fog = api.article('doc:scene-fog');
+    fog.transitions = fog.transitions.slice(1);
+
+    const [, , , campaignArticles] = await run((context) => (sourceArticle(context, 'doc:scene-fog').content = 'New'));
+
+    expect(api.writes).toEqual(['update doc:scene-fog', 'transitions doc:scene-fog']);
+    expect(campaignArticles!.updated).toEqual(['Fog on the pier']);
+    expect(campaignArticles!.unchanged).toBe(12);
+    expect(fog.transitions).toHaveLength(2);
   });
 
   it('ignores differences in line endings and outer whitespace', async () => {
@@ -196,7 +221,7 @@ describe('second import', () => {
     expect(api.writes).toEqual(['reorder']);
     expect(campaignArticles!.reordered).toBe(1);
     expect([questKey, cellarKey].map((key) => api.article(key).order)).toEqual([0, 1]);
-    expect(own.order).toBe(2);
+    expect(own.order).toBe(3);
   });
 
   it('swaps a parent and its child', async () => {

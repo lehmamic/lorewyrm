@@ -18,6 +18,7 @@ export type ArticleTreePanelProps = {
   activeId: string | null;
   canEdit: boolean;
   showStatus: boolean;
+  newLabel: string;
   emptyText: string;
   onSelect: (id: string) => void;
   onMove: (id: string, toIndex: number) => void;
@@ -45,6 +46,7 @@ export function ArticleTreePanel({
   activeId,
   canEdit,
   showStatus,
+  newLabel,
   emptyText,
   onSelect,
   onMove,
@@ -62,7 +64,7 @@ export function ArticleTreePanel({
           iconStart={<Plus aria-hidden />}
           onClick={onNew}
         >
-          {t`New article`}
+          {newLabel}
         </Button>
       )}
       {nodes.length > 0 ? (

@@ -66,6 +66,7 @@
         "skill.sleightOfHand": 1,
         "skill.stealth": 1,
         "skill.survival": 1,
+        "weaponMasteries": 3,
         "passive.perception": 11,
         "passive.investigation": 10,
         "passive.insight": 11,
@@ -81,11 +82,59 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
         {
           "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
         }
       ],
       "inventory": {
@@ -169,6 +218,7 @@
         "skill.sleightOfHand": 1,
         "skill.stealth": 1,
         "skill.survival": 1,
+        "weaponMasteries": 4,
         "passive.perception": 11,
         "passive.investigation": 10,
         "passive.insight": 11,
@@ -184,11 +234,75 @@
         "hitDice": {
           "max": 5,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 3,
+          "recharge": "long-rest"
+        },
+        "actionSurge": {
+          "max": 1,
+          "recharge": "short-rest"
         }
       },
       "entries": [
         {
           "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-action-surge"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-mind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-extra-attack"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-shift"
         }
       ],
       "inventory": {
@@ -274,6 +388,7 @@
         "skill.sleightOfHand": 4,
         "skill.stealth": 4,
         "skill.survival": 1,
+        "weaponMasteries": 6,
         "passive.perception": 11,
         "passive.investigation": 10,
         "passive.insight": 11,
@@ -288,11 +403,94 @@
         "hitDice": {
           "max": 20,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 4,
+          "recharge": "long-rest"
+        },
+        "actionSurge": {
+          "max": 2,
+          "recharge": "short-rest"
+        },
+        "indomitable": {
+          "max": 3,
+          "recharge": "long-rest"
         }
       },
       "entries": [
         {
           "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-action-surge"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-mind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-extra-attack"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-shift"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-indomitable"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-master"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-two-extra-attacks"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-studied-attacks"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-three-extra-attacks"
         }
       ],
       "inventory": {
@@ -370,6 +568,18 @@
         "skill.survival": 1,
         "spellSaveDc": 13,
         "spellAttack": 5,
+        "cantripsKnown": 3,
+        "preparedSpells": 4,
+        "spellSlots.level1": 2,
+        "spellSlots.level2": 0,
+        "spellSlots.level3": 0,
+        "spellSlots.level4": 0,
+        "spellSlots.level5": 0,
+        "spellSlots.level6": 0,
+        "spellSlots.level7": 0,
+        "spellSlots.level8": 0,
+        "spellSlots.level9": 0,
+        "maxSpellLevel": 1,
         "passive.perception": 11,
         "passive.investigation": 13,
         "passive.insight": 11,
@@ -385,11 +595,39 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "spellSlots.level1": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
         {
           "id": "dnd-2024:class:wizard"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-int",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-wis",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:wizard-spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-ritual-adept"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-arcane-recovery"
         }
       ],
       "inventory": {}
@@ -464,6 +702,18 @@
         "skill.survival": 1,
         "spellSaveDc": 15,
         "spellAttack": 7,
+        "cantripsKnown": 4,
+        "preparedSpells": 14,
+        "spellSlots.level1": 4,
+        "spellSlots.level2": 3,
+        "spellSlots.level3": 3,
+        "spellSlots.level4": 3,
+        "spellSlots.level5": 1,
+        "spellSlots.level6": 0,
+        "spellSlots.level7": 0,
+        "spellSlots.level8": 0,
+        "spellSlots.level9": 0,
+        "maxSpellLevel": 5,
         "passive.perception": 11,
         "passive.investigation": 13,
         "passive.insight": 11,
@@ -479,11 +729,61 @@
         "hitDice": {
           "max": 9,
           "recharge": "long-rest"
+        },
+        "spellSlots.level1": {
+          "max": 4,
+          "recharge": "long-rest"
+        },
+        "spellSlots.level2": {
+          "max": 3,
+          "recharge": "long-rest"
+        },
+        "spellSlots.level3": {
+          "max": 3,
+          "recharge": "long-rest"
+        },
+        "spellSlots.level4": {
+          "max": 3,
+          "recharge": "long-rest"
+        },
+        "spellSlots.level5": {
+          "max": 1,
+          "recharge": "long-rest"
         }
       },
       "entries": [
         {
           "id": "dnd-2024:class:wizard"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-int",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-wis",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:wizard-spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-ritual-adept"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-arcane-recovery"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-scholar"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-memorize-spell"
         }
       ],
       "inventory": {
@@ -561,6 +861,18 @@
         "skill.survival": -1,
         "spellSaveDc": 9,
         "spellAttack": 1,
+        "cantripsKnown": 4,
+        "preparedSpells": 7,
+        "spellSlots.level1": 4,
+        "spellSlots.level2": 3,
+        "spellSlots.level3": 0,
+        "spellSlots.level4": 0,
+        "spellSlots.level5": 0,
+        "spellSlots.level6": 0,
+        "spellSlots.level7": 0,
+        "spellSlots.level8": 0,
+        "spellSlots.level9": 0,
+        "maxSpellLevel": 2,
         "passive.perception": 9,
         "passive.investigation": 9,
         "passive.insight": 9,
@@ -576,11 +888,46 @@
         "hitDice": {
           "max": 4,
           "recharge": "long-rest"
+        },
+        "spellSlots.level1": {
+          "max": 4,
+          "recharge": "long-rest"
+        },
+        "spellSlots.level2": {
+          "max": 3,
+          "recharge": "long-rest"
         }
       },
       "entries": [
         {
           "id": "dnd-2024:class:wizard"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-int",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-wis",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:wizard-spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-ritual-adept"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-arcane-recovery"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-scholar"
         }
       ],
       "inventory": {}
@@ -1154,6 +1501,18 @@
         "skill.survival": 2,
         "spellSaveDc": 13,
         "spellAttack": 5,
+        "cantripsKnown": 3,
+        "preparedSpells": 4,
+        "spellSlots.level1": 2,
+        "spellSlots.level2": 0,
+        "spellSlots.level3": 0,
+        "spellSlots.level4": 0,
+        "spellSlots.level5": 0,
+        "spellSlots.level6": 0,
+        "spellSlots.level7": 0,
+        "spellSlots.level8": 0,
+        "spellSlots.level9": 0,
+        "maxSpellLevel": 1,
         "gold": 50,
         "passive.perception": 12,
         "passive.investigation": 13,
@@ -1170,6 +1529,10 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "spellSlots.level1": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
@@ -1178,6 +1541,30 @@
         },
         {
           "id": "dnd-2024:background:acolyte"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-int",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-wis",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:wizard-spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-ritual-adept"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-arcane-recovery"
         },
         {
           "id": "dnd-2024:feat:magic-initiate-cleric"
@@ -1216,6 +1603,15 @@
         },
         "dnd-2024:background:acolyte#equipment": {
           "options": ["a"]
+        },
+        "dnd-2024:feat:magic-initiate-cleric#cantrips": {
+          "entries": ["dnd-2024:spell:guidance", "dnd-2024:spell:light"]
+        },
+        "dnd-2024:feat:magic-initiate-cleric#level-1-spell": {
+          "entries": ["dnd-2024:spell:bless"]
+        },
+        "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability": {
+          "options": ["wis"]
         }
       },
       "entries": [
@@ -1256,6 +1652,18 @@
       {
         "choice": "dnd-2024:background:acolyte#equipment",
         "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:feat:magic-initiate-cleric#cantrips",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:feat:magic-initiate-cleric#level-1-spell",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:feat:magic-initiate-cleric#spellcasting-ability",
+        "code": "missing"
       }
     ]
   },
@@ -1293,6 +1701,18 @@
           "min": 2,
           "max": 2
         }
+      },
+      {
+        "choice": "dnd-2024:class:fighter#equipment",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:class:fighter#weapon-mastery-1",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:feature:fighter-fighting-style#fighting-style",
+        "code": "missing"
       }
     ]
   },
@@ -1329,6 +1749,18 @@
         "params": {
           "entries": "dnd-2024:skill:arcana"
         }
+      },
+      {
+        "choice": "dnd-2024:class:fighter#equipment",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:class:fighter#weapon-mastery-1",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:feature:fighter-fighting-style#fighting-style",
+        "code": "missing"
       }
     ]
   },
@@ -1461,6 +1893,7 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 2,
+        "weaponMasteries": 3,
         "passive.perception": 12,
         "passive.investigation": 9,
         "passive.insight": 10,
@@ -1476,6 +1909,10 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
@@ -1484,6 +1921,50 @@
         },
         {
           "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
         },
         {
           "id": "dnd-2024:skill:perception",
@@ -1611,6 +2092,18 @@
         "skill.survival": 2,
         "spellSaveDc": 13,
         "spellAttack": 5,
+        "cantripsKnown": 3,
+        "preparedSpells": 4,
+        "spellSlots.level1": 2,
+        "spellSlots.level2": 0,
+        "spellSlots.level3": 0,
+        "spellSlots.level4": 0,
+        "spellSlots.level5": 0,
+        "spellSlots.level6": 0,
+        "spellSlots.level7": 0,
+        "spellSlots.level8": 0,
+        "spellSlots.level9": 0,
+        "maxSpellLevel": 1,
         "gold": 50,
         "passive.perception": 12,
         "passive.investigation": 15,
@@ -1627,6 +2120,10 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "spellSlots.level1": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
@@ -1635,6 +2132,30 @@
         },
         {
           "id": "dnd-2024:background:acolyte"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-int",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-wis",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:wizard-spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:spellcasting"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-ritual-adept"
+        },
+        {
+          "id": "dnd-2024:feature:wizard-arcane-recovery"
         },
         {
           "id": "dnd-2024:skill:arcana",
@@ -1768,6 +2289,7 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 3,
+        "weaponMasteries": 4,
         "passive.perception": 13,
         "passive.investigation": 9,
         "passive.insight": 10,
@@ -1783,6 +2305,14 @@
         "hitDice": {
           "max": 8,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 3,
+          "recharge": "long-rest"
+        },
+        "actionSurge": {
+          "max": 1,
+          "recharge": "short-rest"
         }
       },
       "entries": [
@@ -1794,6 +2324,62 @@
         },
         {
           "id": "dnd-2024:feat:ability-score-improvement"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-action-surge"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-mind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-extra-attack"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-shift"
         },
         {
           "id": "dnd-2024:skill:perception",
@@ -1928,6 +2514,7 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 6,
         "skill.survival": 2,
+        "weaponMasteries": 3,
         "passive.perception": 12,
         "passive.investigation": 9,
         "passive.insight": 10,
@@ -1943,6 +2530,10 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
@@ -1955,6 +2546,50 @@
         {
           "id": "dnd-2024:skill:stealth",
           "roles": ["expertise"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
         },
         {
           "id": "dnd-2024:skill:perception",
@@ -4357,7 +4992,10 @@
             "id": "skills",
             "type": "pick",
             "count": 2,
-            "grantAs": "proficiency",
+            "label": {
+              "en": "Skills",
+              "de": "Fertigkeiten"
+            },
             "from": {
               "types": ["skill"],
               "ids": [
@@ -4365,15 +5003,41 @@
                 "dnd-2024:skill:animal-handling",
                 "dnd-2024:skill:history",
                 "dnd-2024:skill:insight",
-                "dnd-2024:skill:perception",
                 "dnd-2024:skill:persuasion",
+                "dnd-2024:skill:perception",
                 "dnd-2024:skill:survival"
               ]
             },
+            "grantAs": "proficiency"
+          }
+        },
+        {
+          "key": "dnd-2024:background:soldier#tool",
+          "choice": {
+            "id": "tool",
+            "type": "pick",
+            "count": 1,
             "label": {
-              "en": "Skills",
-              "de": "Fertigkeiten"
-            }
+              "en": "Gaming Set",
+              "de": "Spielset"
+            },
+            "from": {
+              "types": ["tool"],
+              "tags": ["gaming-set"],
+              "exceptIds": [
+                "dnd-2024:proficiency:save-str",
+                "dnd-2024:proficiency:save-con",
+                "dnd-2024:proficiency:simple-weapons",
+                "dnd-2024:proficiency:martial-weapons",
+                "dnd-2024:proficiency:light-armor",
+                "dnd-2024:proficiency:medium-armor",
+                "dnd-2024:proficiency:heavy-armor",
+                "dnd-2024:proficiency:shields",
+                "dnd-2024:skill:athletics",
+                "dnd-2024:skill:intimidation"
+              ]
+            },
+            "grantAs": "proficiency"
           }
         },
         {
@@ -4406,7 +5070,7 @@
     }
   },
   {
-    "name": "offers nothing extra for the class step",
+    "name": "offers weapon mastery and fighting style in the class step",
     "operation": "options",
     "seed": 0,
     "input": {
@@ -4435,7 +5099,41 @@
       }
     },
     "expected": {
-      "choices": []
+      "choices": [
+        {
+          "key": "dnd-2024:class:fighter#weapon-mastery-1",
+          "choice": {
+            "id": "weapon-mastery-1",
+            "type": "pick",
+            "count": 3,
+            "label": {
+              "en": "Weapon Mastery",
+              "de": "Waffenmeisterung"
+            },
+            "from": {
+              "types": ["weapon"]
+            },
+            "grantAs": "mastery"
+          }
+        },
+        {
+          "key": "dnd-2024:feature:fighter-fighting-style#fighting-style",
+          "choice": {
+            "id": "fighting-style",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["feat"],
+              "tags": ["fighting-style"],
+              "exceptIds": ["dnd-2024:feat:savage-attacker"]
+            },
+            "label": {
+              "en": "Fighting Style",
+              "de": "Kampfstil"
+            }
+          }
+        }
+      ]
     }
   },
   {
@@ -4573,6 +5271,11 @@
         "code": "missing",
         "choice": "dnd-2024:class:fighter#skills",
         "message": "Skills: make your choice."
+      },
+      {
+        "code": "missing",
+        "choice": "dnd-2024:background:soldier#tool",
+        "message": "Gaming Set: make your choice."
       },
       {
         "code": "missing",
@@ -5254,6 +5957,7 @@
         "skill.sleightOfHand": 1,
         "skill.stealth": 1,
         "skill.survival": 1,
+        "weaponMasteries": 3,
         "passive.perception": 13,
         "passive.investigation": 9,
         "passive.insight": 11,
@@ -5269,6 +5973,10 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
@@ -5277,6 +5985,50 @@
         },
         {
           "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
         },
         {
           "id": "dnd-2024:skill:history",
@@ -5387,6 +6139,7 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": -1,
+        "weaponMasteries": 3,
         "passive.perception": 11,
         "passive.investigation": 9,
         "passive.insight": 9,
@@ -5402,6 +6155,10 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
@@ -5410,6 +6167,50 @@
         },
         {
           "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
         },
         {
           "id": "dnd-2024:skill:history",
@@ -5524,6 +6325,7 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 1,
+        "weaponMasteries": 3,
         "passive.perception": 13,
         "passive.investigation": 8,
         "passive.insight": 11,
@@ -5539,6 +6341,10 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
@@ -5547,6 +6353,50 @@
         },
         {
           "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
         },
         {
           "id": "dnd-2024:skill:history",
@@ -5663,6 +6513,7 @@
         "skill.sleightOfHand": 1,
         "skill.stealth": 1,
         "skill.survival": 1,
+        "weaponMasteries": 3,
         "speed.walk": 30,
         "senses.darkvision": 120,
         "passive.perception": 13,
@@ -5680,6 +6531,10 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
@@ -5691,6 +6546,50 @@
         },
         {
           "id": "dnd-2024:species:orc"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
         },
         {
           "id": "dnd-2024:skill:history",
@@ -6538,6 +7437,9 @@
           },
           "create#languages": {
             "entries": ["dnd-2024:language:elvish", "dnd-2024:language:giant"]
+          },
+          "dnd-2024:background:soldier#tool": {
+            "entries": ["dnd-2024:tool:dice"]
           }
         },
         "entries": [
@@ -6599,6 +7501,11 @@
         "code": "not-allowed",
         "choice": "dnd-2024:class:fighter#skills",
         "message": "Skills: one of the picks is not available or you already have it."
+      },
+      {
+        "code": "missing",
+        "choice": "dnd-2024:background:soldier#tool",
+        "message": "Gaming Set: make your choice."
       }
     ]
   },
@@ -6644,6 +7551,26 @@
         "params": {
           "entries": "dnd-2024:skill:athletics"
         }
+      },
+      {
+        "choice": "dnd-2024:class:fighter#equipment",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:class:fighter#weapon-mastery-1",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:background:soldier#tool",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:background:soldier#equipment",
+        "code": "missing"
+      },
+      {
+        "choice": "dnd-2024:feature:fighter-fighting-style#fighting-style",
+        "code": "missing"
       }
     ]
   },
@@ -6799,6 +7726,7 @@
         "skill.sleightOfHand": 4,
         "skill.stealth": 9,
         "skill.survival": 0,
+        "weaponMasteries": 3,
         "passive.perception": 10,
         "passive.investigation": 9,
         "passive.insight": 10,
@@ -6814,11 +7742,59 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharge": "long-rest"
         }
       },
       "entries": [
         {
           "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
         }
       ],
       "inventory": {
@@ -6914,6 +7890,7 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 0,
+        "weaponMasteries": 3,
         "passive.perception": 10,
         "passive.investigation": 9,
         "passive.insight": 10,
@@ -6929,11 +7906,69 @@
         "hitDice": {
           "max": 3,
           "recharge": "long-rest"
+        },
+        "secondWind": {
+          "max": 2,
+          "recharge": "long-rest"
+        },
+        "actionSurge": {
+          "max": 1,
+          "recharge": "short-rest"
         }
       },
       "entries": [
         {
           "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:proficiency:save-str",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:save-con",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:simple-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:martial-weapons",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:light-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:medium-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:heavy-armor",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:proficiency:shields",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feature:fighter-fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighting-style"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-second-wind"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-weapon-mastery"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-action-surge"
+        },
+        {
+          "id": "dnd-2024:feature:fighter-tactical-mind"
         }
       ],
       "inventory": {}
@@ -7407,17 +8442,187 @@
     "expected": {
       "choices": [
         {
+          "key": "dnd-2024:class:fighter#equipment",
+          "choice": {
+            "id": "equipment",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Equipment",
+              "de": "Ausrüstung"
+            },
+            "options": [
+              {
+                "id": "a",
+                "label": {
+                  "en": "Package A",
+                  "de": "Paket A"
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:armor:chain-mail"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:greatsword"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:flail"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:javelin",
+                    "quantity": 8
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:dungeoneers-pack"
+                  },
+                  {
+                    "type": "currency",
+                    "currency": "gp",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "label": {
+                  "en": "Package B",
+                  "de": "Paket B"
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:armor:studded-leather"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:scimitar"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:shortsword"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:weapon:longbow"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:arrow",
+                    "quantity": 20
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:quiver"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "dnd-2024:item:dungeoneers-pack"
+                  },
+                  {
+                    "type": "currency",
+                    "currency": "gp",
+                    "amount": 11
+                  }
+                ]
+              },
+              {
+                "id": "c",
+                "label": {
+                  "en": "155 GP",
+                  "de": "155 GM"
+                },
+                "grants": [
+                  {
+                    "type": "currency",
+                    "currency": "gp",
+                    "amount": 155
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "dnd-2024:class:fighter#weapon-mastery-1",
+          "choice": {
+            "id": "weapon-mastery-1",
+            "type": "pick",
+            "count": 3,
+            "label": {
+              "en": "Weapon Mastery",
+              "de": "Waffenmeisterung"
+            },
+            "from": {
+              "types": ["weapon"]
+            },
+            "grantAs": "mastery"
+          }
+        },
+        {
+          "key": "dnd-2024:class:fighter#subclass",
+          "choice": {
+            "id": "subclass",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Fighter Subclass",
+              "de": "Kämpfer-Unterklasse"
+            },
+            "from": {
+              "types": ["subclass"],
+              "tags": ["fighter"]
+            }
+          }
+        },
+        {
           "key": "dnd-2024:class:fighter#feat-4",
           "choice": {
             "id": "feat-4",
             "type": "pick",
             "count": 1,
-            "from": {
-              "types": ["feat"]
-            },
             "label": {
               "en": "Feat",
               "de": "Talent"
+            },
+            "from": {
+              "types": ["feat"]
+            }
+          }
+        },
+        {
+          "key": "dnd-2024:class:fighter#weapon-mastery-4",
+          "choice": {
+            "id": "weapon-mastery-4",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Weapon Mastery",
+              "de": "Waffenmeisterung"
+            },
+            "from": {
+              "types": ["weapon"]
+            },
+            "grantAs": "mastery"
+          }
+        },
+        {
+          "key": "dnd-2024:feature:fighter-fighting-style#fighting-style",
+          "choice": {
+            "id": "fighting-style",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["feat"],
+              "tags": ["fighting-style"]
+            },
+            "label": {
+              "en": "Fighting Style",
+              "de": "Kampfstil"
             }
           }
         },

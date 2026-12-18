@@ -18,3 +18,4 @@
 | [ADR-014](adr-014-custom-stat-blocks.md) | Custom stat blocks and unique opponents | Accepted |
 | [ADR-015](adr-015-scene-transitions-on-the-source-scene.md) | Scene transitions on the source scene | Accepted |
 | [ADR-016](adr-016-sessions-and-notifications.md) | Sessions and notifications | Accepted |
+| [ADR-017](adr-017-npcs-are-articles.md) | NPCs are articles | Accepted |

@@ -237,6 +237,7 @@ const summary = (article: typeof wikiArticle) => ({
   status: article.status,
   summary: article.summary,
   isCampaignArticle: article.isCampaignArticle,
+  isReleased: article.isReleased,
 });
 
 const wikiArticle = {
@@ -251,6 +252,8 @@ const wikiArticle = {
   content: '## Harbour\n\nFish, fog and **smugglers**.',
   viewerCanEdit: true,
   isCampaignArticle: false,
+  isReleased: false,
+  npc: null as unknown,
   references: [] as unknown[],
   transitions: [] as unknown[],
 };
@@ -263,6 +266,21 @@ const campaignArticle = {
   status: 'DRAFT',
   summary: 'Smuggler queen.',
   isCampaignArticle: true,
+  isReleased: true,
+  npc: {
+    __typename: 'NpcDetails',
+    appearance: 'A **scar** across the cheek.',
+    background: null,
+    motivation: null,
+    relationships: null,
+    rumours: 'She is a ghost.',
+    secret: 'Works for the crown.',
+    statblock: { __typename: 'NpcStatblock', entryId: null, statblockId: statblock.id },
+    loot: [
+      { __typename: 'LootItem', entryId: 'dnd-2024:monster:smoke-bandit', text: null },
+      { __typename: 'LootItem', entryId: null, text: '2W6 gold' },
+    ],
+  },
   references: [
     {
       __typename: 'ArticleReference',

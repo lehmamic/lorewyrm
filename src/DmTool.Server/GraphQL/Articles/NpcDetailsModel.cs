@@ -1,0 +1,26 @@
+using DmTool.Application.Articles;
+
+namespace DmTool.Server.GraphQL.Articles;
+
+[GraphQLName("NpcDetails")]
+public sealed record NpcDetailsModel(
+    string? Appearance,
+    string? Background,
+    string? Motivation,
+    string? Relationships,
+    string? Rumours,
+    [property: GraphQLDescription("Null for everyone but game masters.")] string? Secret,
+    [property: GraphQLDescription("Null for everyone but game masters.")] NpcStatblockModel? Statblock,
+    [property: GraphQLDescription("Null for everyone but game masters.")] IReadOnlyList<LootItemModel>? Loot)
+{
+    public static NpcDetailsModel From(NpcDetailsResponse npc) =>
+        new(
+            npc.Appearance,
+            npc.Background,
+            npc.Motivation,
+            npc.Relationships,
+            npc.Rumours,
+            npc.Secret,
+            npc.Statblock is { } statblock ? NpcStatblockModel.From(statblock) : null,
+            npc.Loot?.Select(LootItemModel.From).ToList());
+}

@@ -120,7 +120,8 @@
         "sheet": { "$ref": "#/$defs/Sheet" },
         "workflows": { "type": "array", "items": { "$ref": "#/$defs/Workflow" } },
         "theme": { "$ref": "#/$defs/Theme" },
-        "statblock": { "$ref": "#/$defs/Statblock" }
+        "statblock": { "$ref": "#/$defs/Statblock" },
+        "loot": { "$ref": "#/$defs/Loot" }
       }
     },
     "Entry": {
@@ -1201,6 +1202,20 @@
       "maxLength": 64
     },
     "StatblockOptionId": { "type": "string", "pattern": "^[a-z0-9]+([-/][a-z0-9]+)*$", "maxLength": 64 },
+    "Loot": {
+      "description": "What an NPC can carry.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entryTypes"],
+      "properties": {
+        "entryTypes": {
+          "description": "Compendium entry types offered as loot.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1
+        }
+      }
+    },
     "Statblock": {
       "description": "The fields of a game master's own stat blocks, rendered by the app as a form.",
       "type": "object",

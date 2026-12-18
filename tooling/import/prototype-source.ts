@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { toArticleCategory } from './article-category.ts';
 import type { AppearanceColor, ArticleCategory, CampaignDraft, RhythmInput } from './import-api.ts';
+import { type NpcDoc, npcPath, toSourceNpc } from './npc-source.ts';
 import { campaignsPath, normalizeText, type SourceArticle, type SourceTransition } from './source-article.ts';
 
 type Slot = { weekday: number; time: string; nths?: number[] };
@@ -47,7 +48,7 @@ type Doc = {
   next?: { to: string; when?: string }[];
   open?: { text: string; done: boolean }[];
   sb?: Record<string, unknown>;
-};
+} & NpcDoc;
 
 type Override = { deleted?: boolean; name?: string; body?: string; fields?: Partial<Doc> };
 
@@ -237,9 +238,10 @@ function arcPlot(id: string, known: ReadonlySet<string>): string | null {
 
 function toArticles(docs: readonly Doc[]): Pick<SourceCampaign, 'articles' | 'skipped' | 'warnings'> {
   const byId = new Map(docs.map((doc) => [doc.id, doc]));
+  const isNpc = (doc: Doc) => doc.kind === 'npc';
   const categories = new Map(
     docs.flatMap((doc) => {
-      const category = doc.kind === 'doc' ? categoryOf(doc) : null;
+      const category = isNpc(doc) ? 'PERSON' : doc.kind === 'doc' ? categoryOf(doc) : null;
       return category ? [[doc.id, category] as const] : [];
     }),
   );
@@ -272,19 +274,36 @@ function toArticles(docs: readonly Doc[]): Pick<SourceCampaign, 'articles' | 'sk
         parentKey: importedAncestor(doc),
         name: doc.name.de ?? doc.name.en ?? doc.id,
         category,
-        content: contentOf(doc),
+        content: isNpc(doc) ? normalizeText(doc.md?.de) : contentOf(doc),
         references: [],
         ...(category === 'SCENE' ? { transitions: transitionsOf(doc, categories, warnings) } : {}),
         order: doc.order ?? null,
-        path: campaignsPath + (doc.file ?? 'own.md'),
+        path: isNpc(doc) ? npcPath(doc) : campaignsPath + (doc.file ?? 'own.md'),
+        ...(isNpc(doc) ? npcFieldsOf(doc) : {}),
       };
     });
 
   return {
     warnings,
     articles: withSceneOrder(articles),
-    skipped: [...counts].map(([kind, count]) => `${count} of the type "${kind}" (not supported yet)`),
+    skipped: [
+      ...[...counts].map(([kind, count]) => `${count} of the type "${kind}" (not supported yet)`),
+      ...leftOut(docs.filter(isNpc)),
+    ],
   };
+}
+
+function npcFieldsOf(doc: Doc): Pick<SourceArticle, 'summary' | 'npc'> {
+  const npc = toSourceNpc(doc);
+  return { npc, ...(npc.role === null ? {} : { summary: npc.role }) };
+}
+
+function leftOut(npcs: readonly Doc[]): string[] {
+  const fields: [string, number][] = [
+    ['phase', npcs.filter((npc) => npc.phase).length],
+    ['relationIds', npcs.filter((npc) => npc.relationIds?.length).length],
+  ];
+  return fields.flatMap(([field, count]) => (count > 0 ? [`"${field}" of ${count} NPCs`] : []));
 }
 
 function transitionsOf(

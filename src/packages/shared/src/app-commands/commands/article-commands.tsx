@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, FilePlus, Waypoints } from 'lucide-react';
+import { BookOpen, FilePlus, UserRoundPlus, VenetianMask, Waypoints } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
 import { useNavigate } from 'react-router';
@@ -37,15 +37,23 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
   );
   const canEdit = node?.viewerCanEdit ?? false;
 
-  const commands = useMemo(
-    (): AppCommand[] => [
+  const isCampaign = kind === ArticleScopeKind.Campaign;
+
+  const commands = useMemo((): AppCommand[] => {
+    const createNamed = async (name: string, category: ArticleCategory) => {
+      const article = await create(name, category);
+      loadCommandContent(environment).catch(() => undefined);
+      await navigate(isCampaign ? campaignArticlesPath(id, article.id) : worldWikiPath(id, article.id));
+    };
+
+    return [
       {
         id: 'campaign.plan',
         title: t`Go to planning`,
         section: AppCommandSection.GoTo,
         icon: <Waypoints aria-hidden />,
         parameters: noParameters,
-        isAvailable: canEdit && kind === ArticleScopeKind.Campaign,
+        isAvailable: canEdit && isCampaign,
         run: async () => {
           await navigate(campaignPlanPath(id));
         },
@@ -56,7 +64,18 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
         section: AppCommandSection.GoTo,
         icon: <BookOpen aria-hidden />,
         parameters: noParameters,
-        isAvailable: canEdit && kind === ArticleScopeKind.Campaign,
+        isAvailable: canEdit && isCampaign,
+        run: async () => {
+          await navigate(campaignArticlesPath(id));
+        },
+      },
+      {
+        id: 'campaign.npcs',
+        title: t`Go to NPCs`,
+        section: AppCommandSection.GoTo,
+        icon: <VenetianMask aria-hidden />,
+        parameters: noParameters,
+        isAvailable: node != null && !canEdit && isCampaign,
         run: async () => {
           await navigate(campaignArticlesPath(id));
         },
@@ -72,17 +91,23 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
           required: ['name'],
         },
         isAvailable: canEdit,
-        run: async ({ name }) => {
-          const article = await create(name, ArticleCategory.General);
-          loadCommandContent(environment).catch(() => undefined);
-          await navigate(
-            kind === ArticleScopeKind.World ? worldWikiPath(id, article.id) : campaignArticlesPath(id, article.id),
-          );
-        },
+        run: ({ name }) => createNamed(name, ArticleCategory.General),
       },
-    ],
-    [canEdit, create, environment, id, kind, navigate, t],
-  );
+      {
+        id: 'npc.create',
+        title: t`New NPC`,
+        section: AppCommandSection.Create,
+        icon: <UserRoundPlus aria-hidden />,
+        parameters: {
+          type: 'object',
+          properties: { name: { type: 'string', title: t`Name of the NPC`, minLength: 1 } },
+          required: ['name'],
+        },
+        isAvailable: canEdit && isCampaign,
+        run: ({ name }) => createNamed(name, ArticleCategory.Person),
+      },
+    ];
+  }, [canEdit, create, environment, id, isCampaign, navigate, node, t]);
   useRegisterAppCommands(commands);
 
   return null;

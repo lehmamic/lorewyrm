@@ -14,7 +14,12 @@ export type ImportReport = {
 
 export type ImportedWorld = { id: string; exists: boolean; articleIds: ReadonlyMap<string, string> | null };
 
-export type ImportedCampaign = { id: string; exists: boolean; worldName: string };
+export type ImportedCampaign = {
+  id: string;
+  exists: boolean;
+  worldName: string;
+  statblockIds?: ReadonlyMap<string, string>;
+};
 
 export type ImportContext = {
   api: ImportApi;

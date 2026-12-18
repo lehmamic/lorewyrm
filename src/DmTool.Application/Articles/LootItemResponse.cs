@@ -1,0 +1,3 @@
+namespace DmTool.Application.Articles;
+
+public sealed record LootItemResponse(string? EntryId, string? Text);

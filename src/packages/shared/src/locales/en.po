@@ -58,6 +58,10 @@ msgstr "{count} of {max} chosen"
 msgid "{days} d"
 msgstr "{days} d"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "{expression}, average {average}"
+msgstr "{expression}, average {average}"
+
 #: src/packages/shared/src/character-sheet/sheet-field.tsx
 msgid "{hits, plural, one {# hit} other {# hits}}"
 msgstr "{hits, plural, one {# hit} other {# hits}}"
@@ -85,6 +89,10 @@ msgstr "{label} could not be rolled. Try again."
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "{label} damage"
 msgstr "{label} damage"
+
+#: src/packages/shared/src/loot/loot-roll.tsx
+msgid "{label}: rolled"
+msgstr "{label}: rolled"
 
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
@@ -244,6 +252,10 @@ msgstr "Active"
 msgid "Add"
 msgstr "Add"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Add «{entered}» as free text"
+msgstr "Add «{entered}» as free text"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Add a cover image"
 msgstr "Add a cover image"
@@ -263,6 +275,10 @@ msgstr "Add another time"
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Add date"
 msgstr "Add date"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Add loot"
+msgstr "Add loot"
 
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Add next scene"
@@ -344,6 +360,11 @@ msgstr "API version"
 msgid "Appearance"
 msgstr "Appearance"
 
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgctxt "Looks of a person"
+msgid "Appearance"
+msgstr "Appearance"
+
 #: src/packages/shared/src/shell/area-navigation.tsx
 msgid "Areas"
 msgstr "Areas"
@@ -394,6 +415,10 @@ msgstr "Attack"
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Avatar"
 msgstr "Avatar"
+
+#: src/packages/shared/src/loot/loot-roll.tsx
+msgid "Average {average}"
+msgstr "Average {average}"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
@@ -449,6 +474,7 @@ msgid "Back to the worlds"
 msgstr "Back to the worlds"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
+#: src/packages/shared/src/npcs/use-npc-labels.ts
 msgid "Background"
 msgstr "Background"
 
@@ -465,6 +491,10 @@ msgstr "Based on {baseName}"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Basics"
 msgstr "Basics"
+
+#: src/packages/shared/src/npcs/npc-secrets-group.tsx
+msgid "Behind the screen"
+msgstr "Behind the screen"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Beliefs and lore"
@@ -602,6 +632,10 @@ msgstr "Change rhythm"
 msgid "Change the player of {name}"
 msgstr "Change the player of {name}"
 
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Change the stat block"
+msgstr "Change the stat block"
+
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Changed"
 msgstr "Changed"
@@ -666,6 +700,10 @@ msgstr "Choose a session in the list to see its date and poll."
 msgid "Choose a setting"
 msgstr "Choose a setting"
 
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Choose a stat block"
+msgstr "Choose a stat block"
+
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 msgid "Choose a stat block in the list to read or edit it."
 msgstr "Choose a stat block in the list to read or edit it."
@@ -682,6 +720,14 @@ msgstr "Choose a world or fill in the new one."
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Choose an article in the tree to read or edit it."
 msgstr "Choose an article in the tree to read or edit it."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Choose an NPC in the list to read about them."
+msgstr "Choose an NPC in the list to read about them."
+
+#: src/packages/shared/src/npcs/npc-statblock-section.tsx
+msgid "Choose another one when you edit the article."
+msgstr "Choose another one when you edit the article."
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Choose image"
@@ -756,6 +802,7 @@ msgstr "Commands"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+#: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
@@ -1333,6 +1380,10 @@ msgstr "Friday"
 msgid "Game master"
 msgstr "Game master"
 
+#: src/packages/shared/src/npcs/npc-secrets-group.tsx
+msgid "Game masters only"
+msgstr "Game masters only"
+
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Game masters see all secrets and preparations of the campaign, players do not."
 msgstr "Game masters see all secrets and preparations of the campaign, players do not."
@@ -1405,6 +1456,10 @@ msgstr "Go to dashboard"
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to my characters"
 msgstr "Go to my characters"
+
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
+msgid "Go to NPCs"
+msgstr "Go to NPCs"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "Go to planning"
@@ -1630,7 +1685,9 @@ msgstr "Load more"
 
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Loading"
 msgstr "Loading"
@@ -1639,6 +1696,7 @@ msgstr "Loading"
 msgid "Loading the character sheet"
 msgstr "Loading the character sheet"
 
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "Loading the rule system"
 msgstr "Loading the rule system"
@@ -1654,6 +1712,13 @@ msgstr "Loading the step"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Located in"
 msgstr "Located in"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-list.tsx
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/npcs/npc-sections.tsx
+msgid "Loot"
+msgstr "Loot"
 
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
@@ -1753,6 +1818,10 @@ msgstr "More dates"
 msgid "Most votes"
 msgstr "Most votes"
 
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgid "Motivation"
+msgstr "Motivation"
+
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Move {name} down"
 msgstr "Move {name} down"
@@ -1798,6 +1867,10 @@ msgstr "Name of a player"
 msgid "Name of the article"
 msgstr "Name of the article"
 
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
+msgid "Name of the NPC"
+msgstr "Name of the NPC"
+
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
 msgid "Name of the stat block"
 msgstr "Name of the stat block"
@@ -1842,6 +1915,10 @@ msgstr "New campaign in this world"
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "New character"
 msgstr "New character"
+
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
+msgid "New NPC"
+msgstr "New NPC"
 
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
@@ -1981,6 +2058,14 @@ msgstr "No more results"
 msgid "No next scene yet."
 msgstr "No next scene yet."
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "No NPCs have been revealed yet"
+msgstr "No NPCs have been revealed yet"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "No NPCs yet."
+msgstr "No NPCs yet."
+
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "No open invitations"
 msgstr "No open invitations"
@@ -2112,6 +2197,7 @@ msgstr "Notes"
 msgid "Nothing found"
 msgstr "Nothing found"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing found. Only books that are unlocked in this campaign are searched."
 msgstr "Nothing found. Only books that are unlocked in this campaign are searched."
@@ -2138,6 +2224,11 @@ msgstr "Notifications"
 #: src/packages/shared/src/notifications/notification-bell.tsx
 msgid "Notifications, {unread, plural, one {# unread} other {# unread}}"
 msgstr "Notifications, {unread, plural, one {# unread} other {# unread}}"
+
+#: src/packages/shared/src/pages/articles/campaign-articles.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
+msgid "NPCs"
+msgstr "NPCs"
 
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "Number of dates"
@@ -2176,10 +2267,6 @@ msgstr "Only settings of the chosen rule system are listed."
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 msgid "Only the game masters plan the campaign"
 msgstr "Only the game masters plan the campaign"
-
-#: src/packages/shared/src/pages/articles/campaign-articles.tsx
-msgid "Only the game masters see the campaign articles"
-msgstr "Only the game masters see the campaign articles"
 
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Only the game masters see the stat blocks"
@@ -2395,6 +2482,10 @@ msgstr "Pick a world or an official setting, name your campaign and set the rhyt
 msgid "Pick an article"
 msgstr "Pick an article"
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Pick an NPC"
+msgstr "Pick an NPC"
+
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Pick another world when the party travels. Only game masters see this."
 msgstr "Pick another world when the party travels. Only game masters see this."
@@ -2451,6 +2542,10 @@ msgstr "Played by {0}"
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Player"
 msgstr "Player"
+
+#: src/packages/shared/src/npcs/npc-release.tsx
+msgid "Players see everything except the secret, the stat block and the loot."
+msgstr "Players see everything except the secret, the stat block and the loot."
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
 msgid "Please choose"
@@ -2551,6 +2646,10 @@ msgstr "Recent"
 msgid "Red"
 msgstr "Red"
 
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgid "Relationships"
+msgstr "Relationships"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Religion"
 msgstr "Religion"
@@ -2565,8 +2664,10 @@ msgid "Remove {0}"
 msgstr "Remove {0}"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
+#: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Remove {name}"
@@ -2681,6 +2782,7 @@ msgstr "Rhythm"
 msgid "Ritual"
 msgstr "Ritual"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Role"
 msgstr "Role"
@@ -2708,6 +2810,10 @@ msgstr "Roll {expression}"
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Roll {expression} again"
 msgstr "Roll {expression} again"
+
+#: src/packages/shared/src/loot/loot-roll.tsx
+msgid "Roll {label}: {expression}"
+msgstr "Roll {label}: {expression}"
 
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "Roll {label}: {text}"
@@ -2752,6 +2858,10 @@ msgstr "Rule system"
 msgid "Rules"
 msgstr "Rules"
 
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgid "Rumours"
+msgstr "Rumours"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Saturday"
@@ -2785,6 +2895,10 @@ msgstr "Save party"
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Save rhythm"
 msgstr "Save rhythm"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Save the article as a person first"
+msgstr "Save the article as a person first"
 
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Saved"
@@ -2831,6 +2945,14 @@ msgstr "Search {label}"
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Search a monster"
 msgstr "Search a monster"
+
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Search a stat block"
+msgstr "Search a stat block"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Search an item or write something like 2d6 gold"
+msgstr "Search an item or write something like 2d6 gold"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search and commands"
@@ -2908,6 +3030,10 @@ msgstr "Seat"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "second"
 msgstr "second"
+
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgid "Secret"
+msgstr "Secret"
 
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "Sections"
@@ -3103,12 +3229,22 @@ msgid "Start your first campaign"
 msgstr "Start your first campaign"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/npcs/npc-sections.tsx
 msgid "Stat block"
 msgstr "Stat block"
+
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+msgid "Stat block and loot could not be loaded"
+msgstr "Stat block and loot could not be loaded"
 
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Stat block preview"
 msgstr "Stat block preview"
+
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+msgid "Stat block that no longer exists"
+msgstr "Stat block that no longer exists"
 
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
@@ -3233,10 +3369,12 @@ msgstr "The character belongs to you. You can assign it to a campaign at any tim
 msgid "The character needs a name before you can finish."
 msgstr "The character needs a name before you can finish."
 
+#: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "The compendium could not be searched."
 msgstr "The compendium could not be searched."
 
+#: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 msgid "The compendium has no such entry."
 msgstr "The compendium has no such entry."
@@ -3325,6 +3463,7 @@ msgstr "The rule system of a character cannot be changed later."
 msgid "The rule system of this campaign cannot create characters yet."
 msgstr "The rule system of this campaign cannot create characters yet."
 
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "The rule system of this campaign has no stat blocks yet"
@@ -3355,6 +3494,10 @@ msgstr "Theme"
 msgid "Theme: {label}"
 msgstr "Theme: {label}"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Then it gets the fields of an NPC. Earlier NPC details come back."
+msgstr "Then it gets the fields of an NPC. Earlier NPC details come back."
+
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "There are changes that are not finished yet"
 msgstr "There are changes that are not finished yet"
@@ -3380,6 +3523,10 @@ msgstr "There is nothing to choose here."
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "These campaigns play single sessions in this world."
 msgstr "These campaigns play single sessions in this world."
+
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+msgid "They stay as they are when you save."
+msgstr "They stay as they are when you save."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Things and rules"
@@ -3415,7 +3562,9 @@ msgid "This character is not finished yet"
 msgstr "This character is not finished yet"
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "This could not be loaded"
 msgstr "This could not be loaded"
@@ -3435,6 +3584,10 @@ msgstr "This entry is locked"
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 msgid "This invitation is no longer open"
 msgstr "This invitation is no longer open"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "This NPC carries the maximum of {maxItems} items."
+msgstr "This NPC carries the maximum of {maxItems} items."
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "This page does not exist"
@@ -3459,6 +3612,10 @@ msgstr "This section is not available"
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "This session no longer exists"
 msgstr "This session no longer exists"
+
+#: src/packages/shared/src/npcs/npc-statblock-section.tsx
+msgid "This stat block no longer exists"
+msgstr "This stat block no longer exists"
 
 #: src/packages/shared/src/pages/statblocks/statblock-detail.tsx
 msgid "This stat block was not found"
@@ -3606,6 +3763,11 @@ msgstr "Vehicle"
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Violet"
 msgstr "Violet"
+
+#: src/packages/shared/src/articles/released-marker.tsx
+#: src/packages/shared/src/npcs/npc-release.tsx
+msgid "Visible to players"
+msgstr "Visible to players"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Weapon"
@@ -3787,6 +3949,10 @@ msgstr "Your campaigns, worlds and next sessions at a glance."
 #: src/packages/shared/src/characters/character-facts.tsx
 msgid "Your character"
 msgstr "Your character"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Your game master decides which NPCs show up here."
+msgstr "Your game master decides which NPCs show up here."
 
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "Your game master has not planned a session yet."

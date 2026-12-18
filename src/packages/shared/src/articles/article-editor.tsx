@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { type FormEvent, useMemo, useState } from 'react';
 
 import {
+  Alert,
   Button,
   ButtonVariant,
   DocumentAside,
@@ -10,10 +11,13 @@ import {
   Field,
   Input,
   Select,
+  Tone,
 } from '@dm-tool/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { MarkdownInput } from '../markdown/markdown-input';
+import { isPerson, type NpcDraft, npcDraftOf, npcInputOf } from '../npcs/npc-draft';
+import { NpcFields } from '../npcs/npc-fields';
 import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';
 import { ArticleEditorForm, EditorActions, MetaFields } from './article-editor.styled';
@@ -48,6 +52,7 @@ type ArticleDraft = {
   content: string;
   parentId: string | null;
   references: Record<string, string | null>;
+  npc: NpcDraft | null;
   transitions: SceneTransitionDraft[];
 };
 
@@ -64,6 +69,7 @@ function draftOf(article: ArticleData, articles: readonly ArticleListItem[]): Ar
     references: Object.fromEntries(
       article.references.map((reference) => [reference.field, reference.target.articleId]),
     ),
+    npc: article.npc ? npcDraftOf(article.npc) : null,
     transitions: draftsOf(article.transitions),
   };
 }
@@ -105,7 +111,10 @@ export function ArticleEditor({
     [known],
   );
   const fields = referenceFieldsOf(draft.category);
+  const isNpc = isCampaign && isPerson(draft.category);
   const set = (patch: Partial<ArticleDraft>) => setDraft((current) => ({ ...current, ...patch }));
+  const setNpc = (patch: Partial<NpcDraft>) =>
+    setDraft((current) => ({ ...current, npc: current.npc && { ...current.npc, ...patch } }));
 
   const createFrom = async (
     name: string,
@@ -139,6 +148,7 @@ export function ArticleEditor({
           .filter((field) => draft.references[field.name])
           .map((field) => ({ field: field.name, targetId: draft.references[field.name]! })),
         transitions: isScene ? changedTransitions(draft.transitions, article.transitions) : null,
+        npc: isNpc && draft.npc ? npcInputOf(draft.npc) : null,
       });
       onSaved();
     } catch (error) {
@@ -159,6 +169,14 @@ export function ArticleEditor({
           <Field label={t`Content`}>
             <MarkdownInput value={draft.content} onChange={(content) => set({ content })} minRows={14} />
           </Field>
+          {isNpc && draft.npc && <NpcFields campaignId={scope.id} draft={draft.npc} onChange={setNpc} />}
+          {isNpc && !draft.npc && (
+            <Alert
+              tone={Tone.Info}
+              title={t`Save the article as a person first`}
+              description={t`Then it gets the fields of an NPC. Earlier NPC details come back.`}
+            />
+          )}
         </DocumentMain>
         <DocumentAside label={t`Details`}>
           <MetaFields>

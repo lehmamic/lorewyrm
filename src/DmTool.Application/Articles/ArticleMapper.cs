@@ -12,12 +12,15 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.Transitions))]
     [MapperIgnoreSource(nameof(Article.DeletedAt))]
     [MapperIgnoreSource(nameof(Article.IsDeleted))]
+    [MapperIgnoreSource(nameof(Article.IsNpc))]
+    [MapperIgnoreSource(nameof(Article.Npc))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.WorldId)], nameof(ArticleResponse.WorldId))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleResponse.CampaignId))]
     public static partial ArticleResponse ToResponse(
         this Article article,
         IReadOnlyList<ArticleReferenceResponse> references,
         IReadOnlyList<SceneTransitionResponse> transitions,
+        NpcDetailsResponse? npc,
         bool viewerCanEdit);
 
     [MapperIgnoreSource(nameof(Article.References))]
@@ -27,8 +30,15 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.UpdatedAt))]
     [MapperIgnoreSource(nameof(Article.DeletedAt))]
     [MapperIgnoreSource(nameof(Article.IsDeleted))]
+    [MapperIgnoreSource(nameof(Article.IsNpc))]
+    [MapperIgnoreSource(nameof(Article.Npc))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleSummaryResponse.CampaignId))]
     public static partial ArticleSummaryResponse ToSummary(this Article article);
+
+    public static NpcStatblockResponse ToResponse(this NpcStatblock statblock) =>
+        new(statblock.EntryId?.Value, statblock.StatblockId?.Value);
+
+    public static LootItemResponse ToResponse(this LootItem item) => new(item.EntryId?.Value, item.Text);
 
     private static Guid MapArticleId(ArticleId id) => id.Value;
 

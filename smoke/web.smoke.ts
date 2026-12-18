@@ -6,6 +6,7 @@ import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from '
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
+import { expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
@@ -44,6 +45,7 @@ test('web shows the theme, the sheet and the creation flow of the rule plugin in
   await expectCampaignTheme(page, open);
   await expectCharacterPages(page, open);
   await expectStatblockPage(page, open);
+  await expectNpcPage(page, open);
 
   collector.expectNone();
 });

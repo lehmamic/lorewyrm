@@ -584,6 +584,7 @@ export const smokeGraphQLData = {
     linkTargets: [articleTarget(wikiArticle)],
   },
   node: wikiArticle,
+  rulePlugin: smokeRulePlugin,
   compendiumEntries: {
     __typename: 'CompendiumEntriesConnection',
     totalCount: 1,

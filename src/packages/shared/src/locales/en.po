@@ -827,6 +827,10 @@ msgstr "Check your connection and reload the page."
 msgid "Check your connection and try again."
 msgstr "Check your connection and try again."
 
+#: src/packages/shared/src/rule-engine/rules-boundary.tsx
+msgid "Check your connection. Nothing is lost."
+msgstr "Check your connection. Nothing is lost."
+
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Choose a campaign"
 msgstr "Choose a campaign"
@@ -4299,6 +4303,7 @@ msgstr "Transfer the world to {name}?"
 msgid "Transition removed"
 msgstr "Transition removed"
 
+#: src/packages/shared/src/rule-engine/rules-boundary.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "Try again"
 msgstr "Try again"

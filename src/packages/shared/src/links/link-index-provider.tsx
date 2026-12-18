@@ -4,7 +4,8 @@ import { useLocation } from 'react-router';
 import type { GraphQLTaggedNode, OperationType } from 'relay-runtime';
 
 import { useLocale } from '../i18n/locale-provider';
-import { parsePack } from '../rule-engine/parse-pack';
+import { packOf } from '../rule-engine/parse-pack';
+import { useQuietPluginSource } from '../rule-engine/use-plugin-source';
 import type { linkIndexProviderCampaignQuery } from './__generated__/linkIndexProviderCampaignQuery.graphql';
 import type { linkIndexProviderCompendiumQuery } from './__generated__/linkIndexProviderCompendiumQuery.graphql';
 import type { linkIndexProviderWorldQuery } from './__generated__/linkIndexProviderWorldQuery.graphql';
@@ -61,8 +62,8 @@ const compendiumQuery = graphql`
         id
       }
       rulePlugin {
-        id
-        pack
+        systemId
+        version
       }
       compendiumLinkTargets(locale: $locale) {
         entryId
@@ -161,14 +162,15 @@ export function LinkIndexProvider({ campaignId, worldId, children }: LinkIndexPr
   )?.campaign;
   const compendium = loadedCompendium?.ruleSystem.id === ruleSystemId ? loadedCompendium : null;
 
+  const pluginSource = useQuietPluginSource(compendium?.rulePlugin);
+  const pack = pluginSource ? packOf(pluginSource) : null;
+
   const index = useMemo(() => {
     const loaded = campaign ?? world;
 
     if (!loaded) {
       return null;
     }
-
-    const pack = parsePack(compendium?.rulePlugin?.pack);
 
     return createLinkIndex({
       campaignId,
@@ -186,7 +188,7 @@ export function LinkIndexProvider({ campaignId, worldId, children }: LinkIndexPr
       ],
       types: { loot: pack?.loot?.entryTypes ?? [], statblock: pack?.statblock?.entryTypes ?? [] },
     });
-  }, [campaign, campaignId, compendium, routeWorldId, world]);
+  }, [campaign, campaignId, compendium, pack, routeWorldId, world]);
 
   const scope = campaignId ? LinkScopeKind.Campaign : worldId ? LinkScopeKind.World : LinkScopeKind.None;
 

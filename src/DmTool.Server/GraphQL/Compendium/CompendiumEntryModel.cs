@@ -34,9 +34,10 @@ public sealed record CompendiumEntryModel(
     string? Capacity,
     int SchemaVersion,
     IReadOnlyList<EntryFacetModel> Facets,
-    [property: GraphQLIgnore] CampaignId? CampaignId)
+    [property: GraphQLIgnore] CampaignId? CampaignId,
+    [property: GraphQLIgnore] bool IncludesOwnBooks)
 {
-    public static CompendiumEntryModel From(CompendiumEntryResponse entry, CampaignId? campaignId) =>
+    public static CompendiumEntryModel From(CompendiumEntryResponse entry, CampaignId? campaignId, bool includesOwnBooks = false) =>
         new(
             entry.Id,
             entry.SystemId,
@@ -66,5 +67,6 @@ public sealed record CompendiumEntryModel(
             entry.Capacity,
             entry.SchemaVersion,
             [.. entry.Facets.Select(EntryFacetModel.From)],
-            campaignId);
+            campaignId,
+            includesOwnBooks);
 }

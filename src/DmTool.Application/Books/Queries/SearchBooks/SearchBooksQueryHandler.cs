@@ -30,7 +30,7 @@ public sealed class SearchBooksQueryHandler(
             return new BookSearchPageResponse([], 0, offset, false);
         }
 
-        var access = await sourceAccess.GetForAsync(campaign, cancellationToken);
+        var access = await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken);
         var page = await books.SearchAsync(
             new BookContentSearch(campaign.RuleSystemId, access, bookId, text, query.Locale, offset, limit), cancellationToken);
         var names = (await catalog.ListWithOpenSourcesAsync(cancellationToken))

@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Compendium;
+using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
@@ -12,24 +13,44 @@ internal sealed class CompendiumSourceAccess(
     ICampaignRepository campaigns,
     IBookUnlockRepository unlocks,
     IBookLicenseRepository licenses,
-    IAuthorizationPolicy policy)
+    IAuthorizationPolicy policy,
+    ICurrentUser currentUser)
     : ICompendiumSourceAccess
 {
-    public async Task<SourceAccess> GetAsync(CampaignId? campaignId, CancellationToken cancellationToken) =>
-        campaignId is { } id
-            ? await GetForAsync(await campaigns.LoadLiveAsync(id, cancellationToken), cancellationToken)
-            : SourceAccess.OnlyOpen;
+    public async Task<SourceAccess> GetAsync(
+        CampaignId? campaignId, bool includeOwnBooks, CancellationToken cancellationToken)
+    {
+        if (campaignId is { } id)
+        {
+            return await GetForAsync(await campaigns.LoadLiveAsync(id, cancellationToken), includeOwnBooks, cancellationToken);
+        }
 
-    public async Task<SourceAccess> GetForAsync(Campaign campaign, CancellationToken cancellationToken)
+        return AccessTo(includeOwnBooks ? await ListOwnAsync(cancellationToken) : []);
+    }
+
+    public async Task<SourceAccess> GetForAsync(
+        Campaign campaign, bool includeOwnBooks, CancellationToken cancellationToken)
     {
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
+        var unlocked = await ListUnlockedAsync(campaign, cancellationToken);
+        return AccessTo(includeOwnBooks ? [.. unlocked, .. await ListOwnAsync(cancellationToken)] : unlocked);
+    }
+
+    private static SourceAccess AccessTo(IReadOnlyCollection<BookId> books) =>
+        books.Count == 0 ? SourceAccess.OnlyOpen : new SourceAccess(books.ToHashSet());
+
+    private async Task<BookId[]> ListOwnAsync(CancellationToken cancellationToken) =>
+        [.. (await licenses.ListByUsersAsync([currentUser.Id], cancellationToken)).Select(license => license.BookId)];
+
+    private async Task<BookId[]> ListUnlockedAsync(Campaign campaign, CancellationToken cancellationToken)
+    {
         var applying = (await unlocks.ListByCampaignAsync(campaign.Id, cancellationToken))
             .Where(unlock => unlock.AppliesTo(campaign))
             .ToArray();
         if (applying.Length == 0)
         {
-            return SourceAccess.OnlyOpen;
+            return [];
         }
 
         var owners = applying.Select(unlock => unlock.UnlockedBy).Distinct().ToArray();
@@ -37,10 +58,11 @@ internal sealed class CompendiumSourceAccess(
             .Select(license => (license.UserId, license.BookId))
             .ToHashSet();
 
-        return new SourceAccess(
-            applying
+        return
+        [
+            .. applying
                 .Where(unlock => owned.Contains((unlock.UnlockedBy, unlock.BookId)))
-                .Select(unlock => unlock.BookId)
-                .ToHashSet());
+                .Select(unlock => unlock.BookId),
+        ];
     }
 }

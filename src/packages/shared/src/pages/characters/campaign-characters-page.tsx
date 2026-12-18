@@ -102,7 +102,9 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
           description={
             createFlow
               ? t`Create the first character. You can stop at any step and continue later.`
-              : t`The rule system of this campaign cannot create characters yet.`
+              : pack === undefined
+                ? undefined
+                : t`The rule system of this campaign cannot create characters yet.`
           }
           action={<PageActions>{buttons}</PageActions>}
         />

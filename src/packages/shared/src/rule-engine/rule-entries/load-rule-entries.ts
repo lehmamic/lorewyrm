@@ -27,6 +27,7 @@ const byFilterQuery = graphql`
     compendiumEntries(
       systemId: $systemId
       campaignId: $campaignId
+      includeOwnBooks: true
       types: $types
       tags: $tags
       anyTags: $anyTags
@@ -47,7 +48,7 @@ const byFilterQuery = graphql`
 
 const byIdsQuery = graphql`
   query loadRuleEntriesByIdsQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
-    compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
+    compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: true, locale: $locale) {
       ...toRuleEntry_entry
     }
   }

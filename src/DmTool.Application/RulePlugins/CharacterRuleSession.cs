@@ -19,7 +19,7 @@ public sealed class CharacterRuleSession
         _engine = engine;
         _plugin = plugin;
         _loadOpen = loadOpen;
-        _pack = PluginPackEntrySource.Parse(plugin.Pack);
+        _pack = PluginPackEntrySource.Of(plugin);
     }
 
     internal delegate Task<IReadOnlyDictionary<string, JsonElement>> LoadOpenEntries(

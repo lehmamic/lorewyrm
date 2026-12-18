@@ -526,7 +526,7 @@ describe('CharacterWorkflowPage', () => {
     const characters = [characterFixture()];
     const first = setUp(workflow, characters);
 
-    await first.user.click(await screen.findByRole('radio', { name: /Fighter/ }));
+    await first.user.click(await screen.findByRole('radio', { name: /Wizard/ }));
     await first.user.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toHaveFocus();
     await waitFor(() => expect(first.saves().at(-1)?.stepId).toBe('background'));
@@ -535,7 +535,7 @@ describe('CharacterWorkflowPage', () => {
     const { user } = setUp(workflow, characters);
     expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Class/ }));
-    expect(await screen.findByRole('radio', { name: /Fighter/ })).toBeChecked();
+    expect(await screen.findByRole('radio', { name: /Wizard/ })).toBeChecked();
   });
 
   it('saves the last input when the page is left', async () => {

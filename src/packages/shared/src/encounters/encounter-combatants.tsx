@@ -88,6 +88,7 @@ export function EncounterCombatants({
           id
         }
         rulePlugin {
+          ...rulesBoundary_plugin
           ...useRules_plugin
         }
         statblocks {

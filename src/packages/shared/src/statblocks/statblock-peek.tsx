@@ -17,7 +17,7 @@ export function StatblockPeek({ id, campaignId }: { id: string; campaignId: stri
         campaign(id: $campaignId) {
           id
           rulePlugin {
-            ...useRules_plugin
+            ...rulesBoundary_plugin
           }
         }
         statblock(id: $id) {

@@ -39,8 +39,8 @@ public sealed class DescribeEntryRollsQueryHandler(
         }
 
         var access = campaign is null
-            ? await sourceAccess.GetAsync(null, cancellationToken)
-            : await sourceAccess.GetForAsync(campaign, cancellationToken);
+            ? await sourceAccess.GetAsync(null, includeOwnBooks: query.IncludeOwnBooks, cancellationToken)
+            : await sourceAccess.GetForAsync(campaign, includeOwnBooks: query.IncludeOwnBooks, cancellationToken);
         var rules = entry.SelectRules(access);
         if (rules.Rolls is not { } json || Parse(json) is not { ValueKind: JsonValueKind.Array } rolls || rolls.GetArrayLength() == 0)
         {

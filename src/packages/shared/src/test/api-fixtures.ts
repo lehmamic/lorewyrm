@@ -566,6 +566,10 @@ export function createFixtureApi({
           (variables.ids as string[] | undefined)?.includes(entry.id),
         ),
         readableBooks: [],
+        rulePlugin:
+          [...campaigns, ...allCharacters]
+            .map(({ rulePlugin }) => rulePlugin)
+            .find((plugin) => plugin?.systemId === variables.systemId && plugin?.version === variables.version) ?? null,
         viewer: { __typename: 'User', id: 'viewer-1', isAdministrator },
         books: booksFixture,
         bookOwners: {

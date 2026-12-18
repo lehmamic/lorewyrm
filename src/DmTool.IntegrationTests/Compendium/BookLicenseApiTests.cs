@@ -80,7 +80,7 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
     }
 
     [Fact]
-    public async Task WithoutACampaignThereIsOnlyTheSrdEvenForOwnersAndAdministrators()
+    public async Task WithoutACampaignTheCompendiumShowsOnlyTheSrdEvenToOwnersAndAdministrators()
     {
         using var owner = NewUser();
         using var administrator = Api.CreateAdministratorClient();
@@ -91,6 +91,45 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
             Assert.Equal(SrdEntries, await Search(client, null));
             AssertOnlyTheName(await ById(client, null, InFirst), "Cave Toad");
         }
+    }
+
+    [Fact]
+    public async Task OnRequestTheOwnBooksAreOpenWithoutACampaignButOnlyForTheirOwner()
+    {
+        using var owner = NewUser();
+        using var stranger = NewUser();
+        using var administrator = Api.CreateAdministratorClient();
+        await Api.AssignBookAsync(owner, FirstBook);
+
+        Assert.Equal(
+            SrdEntries.Append(InFirst).Append(InBoth).Order(StringComparer.Ordinal),
+            await Search(owner, null, includeOwnBooks: true));
+        Assert.False((await ById(owner, null, InFirst, includeOwnBooks: true)).GetProperty("restricted").GetBoolean());
+
+        foreach (var client in new[] { stranger, administrator })
+        {
+            Assert.Equal(SrdEntries, await Search(client, null, includeOwnBooks: true));
+            AssertOnlyTheName(await ById(client, null, InFirst, includeOwnBooks: true), "Cave Toad");
+        }
+
+        await Api.RevokeBookAsync(owner, FirstBook);
+        Assert.Equal(SrdEntries, await Search(owner, null, includeOwnBooks: true));
+    }
+
+    [Fact]
+    public async Task InACampaignTheOwnBooksAreOpenOnlyOnRequest()
+    {
+        using var gameMaster = NewUser();
+        using var player = NewUser();
+        var campaignId = await Api.CreateCampaignWithBooksAsync(gameMaster, SecondBook);
+        await Api.JoinAsync(campaignId, player);
+        await Api.AssignBookAsync(player, FirstBook);
+
+        Assert.DoesNotContain(InFirst, await Search(player, campaignId));
+        var withOwn = await Search(player, campaignId, includeOwnBooks: true);
+        Assert.Contains(InFirst, withOwn);
+        Assert.Contains(InSecond, withOwn);
+        Assert.DoesNotContain(InFirst, await Search(gameMaster, campaignId, includeOwnBooks: true));
     }
 
     [Theory]
@@ -335,15 +374,16 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
         (await client.GraphQLAsync("{ viewer { isAdministrator } }"))
             .GetProperty("data").GetProperty("viewer").GetProperty("isAdministrator").GetBoolean();
 
-    private static async Task<string[]> Search(HttpClient client, string? campaignId, string? search = null)
+    private static async Task<string[]> Search(
+        HttpClient client, string? campaignId, string? search = null, bool includeOwnBooks = false)
     {
         var result = await client.GraphQLAsync(
             """
-            query($campaignId: ID, $search: String) {
-              compendiumEntries(systemId: "dnd-2024", campaignId: $campaignId, search: $search) { totalCount nodes { id } }
+            query($campaignId: ID, $search: String, $includeOwnBooks: Boolean!) {
+              compendiumEntries(systemId: "dnd-2024", campaignId: $campaignId, search: $search, includeOwnBooks: $includeOwnBooks) { totalCount nodes { id } }
             }
             """,
-            new { campaignId, search });
+            new { campaignId, search, includeOwnBooks });
         var connection = result.GetProperty("data").GetProperty("compendiumEntries");
 
         string[] ids = [.. connection.GetProperty("nodes").EnumerateArray().Select(node => node.GetProperty("id").GetString()!)];
@@ -352,18 +392,19 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
         return [.. ids.Order(StringComparer.Ordinal)];
     }
 
-    private static async Task<JsonElement> ById(HttpClient client, string? campaignId, string id)
+    private static async Task<JsonElement> ById(
+        HttpClient client, string? campaignId, string id, bool includeOwnBooks = false)
     {
         var result = await client.GraphQLAsync(
             """
-            query($campaignId: ID, $ids: [String!]!) {
-              compendiumEntriesByIds(ids: $ids, campaignId: $campaignId) {
+            query($campaignId: ID, $ids: [String!]!, $includeOwnBooks: Boolean!) {
+              compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: $includeOwnBooks) {
                 name description restricted tags textSource imageId imageCampaignId imageUrl data choices grants rolls progression prerequisites
                 params capacity sources { source } resolvedRolls { id }
               }
             }
             """,
-            new { campaignId, ids = new[] { id } });
+            new { campaignId, ids = new[] { id }, includeOwnBooks });
 
         return Assert.Single(result.GetProperty("data").GetProperty("compendiumEntriesByIds").EnumerateArray());
     }

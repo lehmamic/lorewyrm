@@ -196,7 +196,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           }
           rulePlugin {
             ...useRulePack_plugin
-            ...useRules_plugin
+            ...rulesBoundary_plugin
           }
           currentCampaign {
             campaignId

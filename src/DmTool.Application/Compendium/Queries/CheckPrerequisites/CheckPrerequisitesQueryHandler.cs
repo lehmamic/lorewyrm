@@ -22,7 +22,7 @@ public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compend
 
         var ids = CompendiumEntryIds.Parse(query.EntryIds, CheckPrerequisitesQuery.MaxIds);
         var found = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
-        var access = await sourceAccess.GetAsync(query.CampaignId, cancellationToken);
+        var access = await sourceAccess.GetAsync(query.CampaignId, includeOwnBooks: true, cancellationToken);
         var facts = CharacterFactsReader.Read(query.Character);
 
         return

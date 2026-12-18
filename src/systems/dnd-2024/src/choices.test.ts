@@ -34,9 +34,7 @@ describe('validateChoices', () => {
       },
     });
 
-    expect(issuesOf(draft, skills)).toEqual([
-      { choice: skills, code: 'count-mismatch', params: { min: 2, max: 2 } },
-    ]);
+    expect(issuesOf(draft, skills)).toEqual([{ choice: skills, code: 'count-mismatch', params: { min: 2, max: 2 } }]);
   });
 
   it('reports a skill outside the class list', () => {

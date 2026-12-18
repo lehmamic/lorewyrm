@@ -631,6 +631,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           knownPeople: [],
           world: world ? withCampaigns(world) : null,
           campaign: campaign ? { ...campaign, articles: articleSummaries(campaign), worldArticles: [] } : null,
+          rulePlugin: rulePluginOf(variables.systemId as string),
           ...compendiumData(variables),
           node:
             world ??

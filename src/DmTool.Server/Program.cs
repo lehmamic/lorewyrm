@@ -29,6 +29,8 @@ builder.Services
 
 builder.AddApiGraphQL();
 
+builder.Services.AddGraphQLCompression();
+
 builder.Services.AddSingleton(new PublicAddress(builder.Configuration["App:PublicUrl"]));
 builder.Services.AddApplication();
 builder.AddInfrastructure();
@@ -39,6 +41,8 @@ builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing.AddSource(Mediator.Mediator.ActivitySourceName));
 
 var app = builder.Build();
+
+app.UseGraphQLCompression();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();

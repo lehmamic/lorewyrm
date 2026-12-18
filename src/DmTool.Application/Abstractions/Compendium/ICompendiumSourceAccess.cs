@@ -5,7 +5,7 @@ namespace DmTool.Application.Abstractions.Compendium;
 
 public interface ICompendiumSourceAccess
 {
-    Task<SourceAccess> GetAsync(CampaignId? campaignId, CancellationToken cancellationToken);
+    Task<SourceAccess> GetAsync(CampaignId? campaignId, bool includeOwnBooks, CancellationToken cancellationToken);
 
-    Task<SourceAccess> GetForAsync(Campaign campaign, CancellationToken cancellationToken);
+    Task<SourceAccess> GetForAsync(Campaign campaign, bool includeOwnBooks, CancellationToken cancellationToken);
 }

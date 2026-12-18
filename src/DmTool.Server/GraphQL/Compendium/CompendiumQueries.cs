@@ -29,7 +29,8 @@ internal static partial class CompendiumQueries
         string? after,
         [Service] IMediator mediator,
         CancellationToken cancellationToken,
-        string locale = "en")
+        string locale = "en",
+        [GraphQLDescription("Includes the books assigned to the viewer, as for an own character.")] bool includeOwnBooks = false)
     {
         var page = await mediator.Send(
             new SearchCompendiumQuery(
@@ -42,11 +43,12 @@ internal static partial class CompendiumQueries
                 campaignId,
                 [.. (facets ?? []).Select(facet => new SearchCompendiumFacet(facet.Key, facet.Values))],
                 tags,
-                anyTags),
+                anyTags,
+                includeOwnBooks),
             cancellationToken);
 
         return OffsetCursor.ToConnection(
-            page.Entries.Select(entry => CompendiumEntryModel.From(entry, campaignId)),
+            page.Entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, includeOwnBooks)),
             page.Offset,
             page.HasNextPage,
             page.TotalCount);
@@ -69,10 +71,11 @@ internal static partial class CompendiumQueries
         [ID("Campaign")] CampaignId? campaignId,
         [Service] IMediator mediator,
         CancellationToken cancellationToken,
-        string locale = "en") =>
+        string locale = "en",
+        [GraphQLDescription("Includes the books assigned to the viewer, as for an own character.")] bool includeOwnBooks = false) =>
         [
-            .. (await mediator.Send(new GetCompendiumEntriesQuery(ids, locale, campaignId), cancellationToken))
-                .Select(entry => CompendiumEntryModel.From(entry, campaignId)),
+            .. (await mediator.Send(new GetCompendiumEntriesQuery(ids, locale, campaignId, includeOwnBooks), cancellationToken))
+                .Select(entry => CompendiumEntryModel.From(entry, campaignId, includeOwnBooks)),
         ];
 
     [GraphQLDescription("Checks the prerequisites of compendium entries against a character draft given as JSON.")]

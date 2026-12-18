@@ -98,6 +98,15 @@ public sealed class CharacterOptionsTests
     }
 
     [Fact]
+    public async Task TheOwnBooksCountWithoutACampaignAndAfterLeavingOne()
+    {
+        _context.SourceAccess.OwnsBooks = true;
+
+        Assert.NotEmpty((await AccessAsync(Draft(), null)).OpenBooks);
+        Assert.NotEmpty((await AccessAsync(Draft(), CampaignOf(_gameMaster))).OpenBooks);
+    }
+
+    [Fact]
     public async Task AnOwnerWhoLeftTheCampaignHasOnlyTheSrd() =>
         Assert.Empty((await AccessAsync(Draft(), CampaignOf(_gameMaster))).OpenBooks);
 

@@ -57,7 +57,7 @@ export function NpcCharacterSummary({ campaignId, characterId }: { campaignId: s
           state
           play
           rulePlugin {
-            ...useRules_plugin
+            ...rulesBoundary_plugin
           }
           calculation {
             stats

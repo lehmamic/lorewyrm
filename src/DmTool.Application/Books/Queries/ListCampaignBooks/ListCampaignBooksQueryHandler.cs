@@ -26,7 +26,7 @@ public sealed class ListCampaignBooksQueryHandler(
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
         var viewer = currentUser.Id;
-        var open = (await sourceAccess.GetForAsync(campaign, cancellationToken)).OpenBooks;
+        var open = (await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken)).OpenBooks;
         var unlockable = policy.Can(campaign.Members, CampaignPermission.EditContent)
             ? (await licenses.ListByUsersAsync([viewer], cancellationToken)).Select(license => license.BookId).ToHashSet()
             : [];

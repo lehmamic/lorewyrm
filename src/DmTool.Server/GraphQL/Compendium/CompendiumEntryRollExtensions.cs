@@ -27,7 +27,8 @@ internal static partial class CompendiumEntryRollExtensions
                         campaignId ?? entry.CampaignId,
                         slotLevel,
                         locale,
-                        AllowOtherSystem: campaignId is null),
+                        AllowOtherSystem: campaignId is null,
+                        IncludeOwnBooks: entry.IncludesOwnBooks),
                     cancellationToken))
                 .Select(ResolvedRollModel.From),
         ];

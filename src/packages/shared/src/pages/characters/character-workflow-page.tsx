@@ -108,7 +108,7 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
           }
           rulePlugin {
             ...useRulePack_plugin
-            ...useRules_plugin
+            ...rulesBoundary_plugin
           }
           currentCampaign {
             campaignId

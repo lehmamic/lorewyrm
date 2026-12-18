@@ -19,6 +19,7 @@ export function useLockedOptions(characterId: string, campaignId: string | null)
             name
             books
             isChosen
+            isItem
           }
         }
       }

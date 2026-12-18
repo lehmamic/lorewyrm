@@ -139,10 +139,18 @@ export function createCharacterMutations(
           },
         };
       case 'changeCharacterPlay': {
-        const { play } = characters.find(({ id }) => id === input.id)!;
+        const { play, lockedOptions } = characters.find(({ id }) => id === input.id)!;
         const merged = mergePatch(JSON.parse(play ?? '{}') as CharacterPlay, JSON.parse(input.patch!) as PlayPatch);
-        return changed({ play: JSON.stringify(merged) });
+        const carried = Object.values(merged.inventory ?? {}).flatMap((item) => ('entry' in item ? [item.entry] : []));
+        return changed({
+          play: JSON.stringify(merged),
+          lockedOptions: lockedOptions.filter(
+            ({ isItem, entryId }) => !isItem || !merged.inventory || carried.includes(entryId as string),
+          ),
+        });
       }
+      case 'refreshCharacterCalculation':
+        return changed({});
       case 'discardCharacterWorkflow':
         return changed({ draft: null });
       case 'deleteCharacter':

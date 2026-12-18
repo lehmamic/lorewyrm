@@ -1897,8 +1897,8 @@ msgid "Located in"
 msgstr "Located in"
 
 #: src/packages/shared/src/characters/character-flows.tsx
-msgid "Locked until the missing option is open again or replaced"
-msgstr "Locked until the missing option is open again or replaced"
+msgid "Locked until what is missing is open again, replaced or removed"
+msgstr "Locked until what is missing is open again, replaced or removed"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/loot/loot-list.tsx
@@ -4262,8 +4262,16 @@ msgid "You are already a member. The invitation stays open."
 msgstr "You are already a member. The invitation stays open."
 
 #: src/packages/shared/src/characters/locked-options-alert.tsx
+msgid "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again or the item is removed from the inventory."
+msgstr "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again or the item is removed from the inventory."
+
+#: src/packages/shared/src/characters/locked-options-alert.tsx
 msgid "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again or the option is replaced."
 msgstr "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again or the option is replaced."
+
+#: src/packages/shared/src/characters/locked-options-alert.tsx
+msgid "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again, or until the option is replaced and the missing item is removed from the inventory."
+msgstr "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again, or until the option is replaced and the missing item is removed from the inventory."
 
 #: src/packages/shared/src/characters/locked-options-alert.tsx
 msgid "You can go on playing with the last calculated values. They are calculated again when the book is open."

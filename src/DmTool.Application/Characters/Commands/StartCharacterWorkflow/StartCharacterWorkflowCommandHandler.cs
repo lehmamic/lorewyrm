@@ -33,9 +33,9 @@ public sealed class StartCharacterWorkflowCommandHandler(
         workflow.EnsureAppliesTo(finished);
         if (workflow.Kind == PluginWorkflow.Advance)
         {
-            await options.EnsureAllOpenAsync(
-                CharacterEntryReferences.Of(finished),
-                character.RuleSystemId,
+            await options.EnsureNothingBlocksAsync(
+                character,
+                finished,
                 plugin,
                 await options.AccessAsync(character, campaign, cancellationToken),
                 cancellationToken);

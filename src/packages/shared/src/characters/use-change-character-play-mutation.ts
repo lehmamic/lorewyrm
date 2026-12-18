@@ -14,6 +14,13 @@ const mutation = graphql`
           stats
           rolls(locale: $locale)
         }
+        lockedOptions(locale: $locale) {
+          entryId
+          name
+          books
+          isChosen
+          isItem
+        }
       }
       errors {
         ... on Error {

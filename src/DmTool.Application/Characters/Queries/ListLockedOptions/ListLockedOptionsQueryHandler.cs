@@ -26,9 +26,8 @@ public sealed class ListLockedOptionsQueryHandler(
         }
 
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
-        var locked = await options.FindLockedAsync(
-            CharacterOptions.UsedBy(character),
-            character.RuleSystemId,
+        var locked = await options.FindLockedInAsync(
+            character,
             ruleSet.Plugin,
             await options.AccessAsync(character, campaign, cancellationToken),
             cancellationToken);
@@ -37,7 +36,6 @@ public sealed class ListLockedOptionsQueryHandler(
             return [];
         }
 
-        var chosen = CharacterOptions.ChosenIn(character);
         var catalog = (await books.ListAsync(cancellationToken)).ToDictionary(book => book.Id);
 
         return
@@ -49,7 +47,8 @@ public sealed class ListLockedOptionsQueryHandler(
                 [.. BooksOf(option.Entry).Select(id => catalog.TryGetValue(id, out var book)
                     ? book.Name.Resolve(query.Locale, book.OriginalLanguage).Text
                     : id.Source)],
-                chosen.Contains(option.Id))),
+                option.IsChosen,
+                option.IsItem)),
         ];
     }
 

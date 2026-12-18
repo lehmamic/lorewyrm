@@ -17,7 +17,23 @@ public sealed class ChangeCharacterPlayCommandHandler(
     IClock clock)
     : ICommandHandler<ChangeCharacterPlayCommand, CharacterResponse>
 {
+    public const int MaxRetries = 3;
+
     public async ValueTask<CharacterResponse> Handle(ChangeCharacterPlayCommand command, CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return await ChangeAsync(command, cancellationToken);
+            }
+            catch (ConcurrentChangeException) when (attempt < MaxRetries)
+            {
+            }
+        }
+    }
+
+    private async Task<CharacterResponse> ChangeAsync(ChangeCharacterPlayCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
@@ -35,7 +51,8 @@ public sealed class ChangeCharacterPlayCommandHandler(
         await options.EnsureAllOpenAsync(
             added, character.RuleSystemId, ruleSet.Plugin, bookAccess, cancellationToken);
 
-        if (CharacterPlay.NeedsCalculation(before, after, knownInventory)
+        if (CharacterPlay.NeedsCalculation(
+                before, after, knownInventory, CharacterPlay.CalculatedInventoryOf(character))
             && await IsFrozenAsync())
         {
             throw new InvalidInputException(
@@ -53,8 +70,6 @@ public sealed class ChangeCharacterPlayCommandHandler(
         return await responses.CreateAsync(character, cancellationToken);
 
         async Task<bool> IsFrozenAsync() =>
-            (await options.FindLockedAsync(
-                CharacterOptions.UsedBy(character), character.RuleSystemId, ruleSet.Plugin, bookAccess, cancellationToken))
-            .Count > 0;
+            (await options.FindLockedInAsync(character, ruleSet.Plugin, bookAccess, cancellationToken)).Count > 0;
     }
 }

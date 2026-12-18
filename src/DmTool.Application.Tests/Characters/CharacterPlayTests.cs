@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Articles;
 using DmTool.Application.Articles.Commands.UpdateArticle;
@@ -212,6 +213,115 @@ public sealed class CharacterPlayTests
     }
 
     [Fact]
+    public async Task ARemovedItemComesBackAsItWasWhileABookIsMissing()
+    {
+        var character = Finished(Surveyor, Calculation(Stats));
+        _context.SourceAccess.UnlockedBooks.Clear();
+        await PatchAsync(character, """{"inventory":{"map":{"name":"Map","quantity":1}}}""");
+
+        await Assert.ThrowsAsync<InvalidInputException>(() => PatchAsync(
+            character, """{"inventory":{"robe":{"entry":"dnd-2024:item:robe","quantity":1,"equipped":true}}}"""));
+        var restored = await PatchAsync(
+            character, """{"inventory":{"robe":{"entry":"dnd-2024:item:robe","quantity":1,"equipped":false}}}""");
+
+        Assert.NotNull(JsonNode.Parse(restored.Play!)!["inventory"]!["robe"]);
+        Assert.Empty(Calls(PluginOperation.DeriveStats));
+    }
+
+    [Fact]
+    public async Task AnOverlappingSaveKeepsBothChanges()
+    {
+        var character = Finished();
+        _context.Characters.CompetingSaves.Enqueue(SavedMeanwhile(character));
+
+        var changed = await PatchAsync(character, """{"used":{"hitPoints":4}}""");
+
+        AssertJson("""{"notes":"Meanwhile","used":{"hitPoints":4}}""", changed.Play!);
+    }
+
+    [Fact]
+    public async Task EndlessConflictsAreReported()
+    {
+        var character = Finished();
+        for (var attempt = 0; attempt <= ChangeCharacterPlayCommandHandler.MaxRetries; attempt++)
+        {
+            _context.Characters.CompetingSaves.Enqueue(SavedMeanwhile(character));
+        }
+
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => PatchAsync(character, """{"used":{"hitPoints":4}}"""));
+        Assert.Empty(_context.Characters.CompetingSaves);
+    }
+
+    [Fact]
+    public async Task ALockedItemBlocksEveryCompletionAndTheLevelUpUntilItIsRemoved()
+    {
+        var character = Finished();
+        await PatchAsync(character, Item(BookArmor));
+        await StartAsync(character, "level-up");
+        _context.SourceAccess.UnlockedBooks.Clear();
+        _engine.ClearReceivedCalls();
+
+        var locked = Assert.Single(await LockedAsync(character));
+        Assert.Equal((false, true), (locked.IsChosen, locked.IsItem));
+        await Assert.ThrowsAsync<CharacterOptionLockedException>(() => CompleteAsync(character));
+        character.DiscardWorkflow(WorldFactory.CreatedAt);
+        await Assert.ThrowsAsync<CharacterOptionLockedException>(() => StartAsync(character, "level-up"));
+        Assert.Empty(Calls(PluginOperation.DeriveStats));
+        AssertJson(Stats, character.Calculation!.Stats);
+
+        await StartAsync(character, "change");
+        await PatchAsync(character, """{"inventory":{"item":null}}""");
+        Assert.Null((await CompleteAsync(character)).Draft);
+        await StartAsync(character, "level-up");
+    }
+
+    [Fact]
+    public async Task AChosenItemOfTheStartingEquipmentIsUnlockedByReplacingIt()
+    {
+        var character = Finished(
+            BookArmor,
+            Calculation($$$$"""{"values":{},"inventory":{"mail":{"entry":"{{{{BookArmor}}}}","quantity":1,"equipped":true}}}"""));
+        _context.SourceAccess.UnlockedBooks.Clear();
+        await StartAsync(character, "change");
+        await Assert.ThrowsAsync<CharacterOptionLockedException>(() => CompleteAsync(character));
+
+        await SaveAsync(character, State(1, Robe));
+        await CompleteAsync(character);
+
+        Assert.Empty(await LockedAsync(character));
+    }
+
+    [Fact]
+    public async Task ALockedGrantedEntryDoesNotBlock()
+    {
+        var character = Finished(calculation: Calculation($$"""{"values":{},"entries":[{"id":"{{Sense}}"}]}"""));
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        await StartAsync(character, "level-up");
+        var completed = await CompleteAsync(character);
+
+        AssertJson(Stats, completed.Calculation!.Stats);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AGrantedEntryThatNoLongerExistsFreezesNothing(bool isKnown)
+    {
+        const string Gone = "dnd-2024:feature:gone";
+        if (isKnown)
+        {
+            _context.Compendium.Seed(CompendiumEntryFactory.Entry(Gone, removedAt: WorldFactory.CreatedAt));
+        }
+
+        var character = Finished(calculation: Calculation($$"""{"values":{},"entries":[{"id":"{{Gone}}"}]}"""));
+
+        Assert.Empty(await LockedAsync(character));
+        AssertJson(Stats, (await RefreshAsync(character)).Calculation!.Stats);
+        Assert.Equal(Gone, Assert.Single(await LockedAsync(Finished(Gone))).Id);
+    }
+
+    [Fact]
     public async Task LockedOptionsNameTheBookAndWhatWasChosen()
     {
         var character = Finished(Surveyor, Calculation($$"""{"values":{},"entries":[{"id":"{{Sense}}"},{"id":"{{Robe}}"}]}"""));
@@ -380,6 +490,26 @@ public sealed class CharacterPlayTests
     private Character Draft(string? state = null) =>
         Character.Start(
             _campaign.Id, _player, RuleSystemCatalog.DnD2024, "create", "class", state ?? State(1), WorldFactory.CreatedAt);
+
+    private static Character SavedMeanwhile(Character character)
+    {
+        var saved = new Character(
+            character.Id,
+            character.OwnerId,
+            character.RuleSystemId,
+            character.Name,
+            character.Status,
+            character.State,
+            character.Draft,
+            character.Assignments,
+            character.Origin,
+            character.CreatedForCampaignId,
+            character.CreatedAt,
+            character.UpdatedAt,
+            character.DeletedAt);
+        saved.ChangePlay("""{"notes":"Meanwhile"}""", WorldFactory.CreatedAt);
+        return saved;
+    }
 
     private Character Seed(Character character)
     {

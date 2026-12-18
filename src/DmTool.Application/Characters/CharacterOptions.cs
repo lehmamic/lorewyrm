@@ -47,28 +47,58 @@ public sealed class CharacterOptions(
         }
     }
 
-    internal static HashSet<string> ChosenIn(Character character) =>
+    private static HashSet<string> ChosenIn(Character character) =>
         character.State is { } finished
             ? CharacterEntryReferences.Of(CharacterState.Read(finished, character.RuleSystemId))
             : [];
 
-    internal static HashSet<string> UsedBy(Character character)
+    internal Task EnsureNothingBlocksAsync(
+        Character character, JsonElement state, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)
     {
-        var ids = ChosenIn(character);
-        ids.UnionWith(CharacterPlay.EntriesOf(CharacterPlay.InventoryOf(character)));
-        if (character.Calculation is { } calculation)
+        var ids = ItemsOf(character);
+        if (!CharacterPlay.HasOwnInventory(character))
         {
-            using var stats = JsonDocument.Parse(calculation.Stats);
-            if (stats.RootElement.TryGetProperty("entries", out var entries))
-            {
-                ids.UnionWith(entries.EnumerateArray().Select(entry => entry.GetProperty("id").GetString()!));
-            }
+            ids.ExceptWith(ChosenIn(character));
         }
 
-        return ids;
+        ids.UnionWith(CharacterEntryReferences.Of(state));
+        return EnsureAllOpenAsync(ids, character.RuleSystemId, plugin, access, cancellationToken);
     }
 
-    internal async Task<IReadOnlyList<LockedEntry>> FindLockedAsync(
+    internal async Task<IReadOnlyList<LockedEntry>> FindLockedInAsync(
+        Character character, RulePlugin? plugin, SourceAccess access, CancellationToken cancellationToken)
+    {
+        var chosen = ChosenIn(character);
+        var items = ItemsOf(character);
+        var used = GrantedIn(character);
+        used.UnionWith(chosen);
+        used.UnionWith(items);
+
+        return
+        [
+            .. (await FindLockedAsync(used, character.RuleSystemId, plugin, access, cancellationToken))
+                .Select(entry => entry with { IsChosen = chosen.Contains(entry.Id), IsItem = items.Contains(entry.Id) })
+                .Where(entry => entry.IsChosen || entry.IsItem || entry.Entry is { IsRemoved: false }),
+        ];
+    }
+
+    private static HashSet<string> ItemsOf(Character character) =>
+        CharacterPlay.EntriesOf(CharacterPlay.InventoryOf(character)).ToHashSet(StringComparer.Ordinal);
+
+    private static HashSet<string> GrantedIn(Character character)
+    {
+        if (character.Calculation is not { } calculation)
+        {
+            return [];
+        }
+
+        using var stats = JsonDocument.Parse(calculation.Stats);
+        return stats.RootElement.TryGetProperty("entries", out var entries)
+            ? entries.EnumerateArray().Select(entry => entry.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal)
+            : [];
+    }
+
+    private async Task<IReadOnlyList<LockedEntry>> FindLockedAsync(
         IReadOnlyCollection<string> ids,
         RuleSystemId systemId,
         RulePlugin? plugin,

@@ -11,6 +11,8 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
 
     public IReadOnlyList<Character> All => _characters;
 
+    public Queue<Character> CompetingSaves { get; } = [];
+
     public Task<Character?> FindByIdAsync(CharacterId id, CancellationToken cancellationToken) =>
         Task.FromResult(_characters.FirstOrDefault(character => character.Id == id));
 
@@ -28,5 +30,14 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
         return Task.CompletedTask;
     }
 
-    public Task UpdateAsync(Character character, CancellationToken cancellationToken) => Task.CompletedTask;
+    public Task UpdateAsync(Character character, CancellationToken cancellationToken)
+    {
+        if (!CompetingSaves.TryDequeue(out var winner))
+        {
+            return Task.CompletedTask;
+        }
+
+        _characters[_characters.FindIndex(known => known.Id == winner.Id)] = winner;
+        throw new ConcurrentChangeException();
+    }
 }

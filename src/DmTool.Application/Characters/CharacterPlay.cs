@@ -46,11 +46,15 @@ internal static class CharacterPlay
         return character.ToJsonString();
     }
 
+    public static bool HasOwnInventory(Character character) => Read(character.Play)[Inventory] is JsonObject;
+
     public static JsonObject? InventoryOf(Character character) =>
-        Read(character.Play)[Inventory] as JsonObject
-        ?? (character.Calculation is { } calculation
+        Read(character.Play)[Inventory] as JsonObject ?? CalculatedInventoryOf(character);
+
+    public static JsonObject? CalculatedInventoryOf(Character character) =>
+        character.Calculation is { } calculation
             ? JsonNode.Parse(calculation.Stats)![Inventory] as JsonObject
-            : null);
+            : null;
 
     public static IEnumerable<string> EntriesOf(JsonObject? inventory) =>
         (inventory ?? [])
@@ -64,7 +68,8 @@ internal static class CharacterPlay
     public static bool ChangesCalculation(JsonObject before, JsonObject after) =>
         !JsonNode.DeepEquals(before[Inventory], after[Inventory]) || ChangesOverrides(before, after);
 
-    public static bool NeedsCalculation(JsonObject before, JsonObject after, JsonObject? knownInventory)
+    public static bool NeedsCalculation(
+        JsonObject before, JsonObject after, params IReadOnlyCollection<JsonObject?> knownInventories)
     {
         if (ChangesOverrides(before, after))
         {
@@ -76,13 +81,11 @@ internal static class CharacterPlay
             return before[Inventory] is not null;
         }
 
-        return inventory.Any(item =>
-        {
-            var known = knownInventory?[item.Key];
-            return !JsonNode.DeepEquals(known?[Entry], item.Value?[Entry])
-                   || !JsonNode.DeepEquals(known?[Equipped], item.Value?[Equipped]);
-        });
+        return inventory.Any(item => !knownInventories.Any(known => IsSameItem(known?[item.Key], item.Value)));
     }
+
+    private static bool IsSameItem(JsonNode? known, JsonNode? item) =>
+        JsonNode.DeepEquals(known?[Entry], item?[Entry]) && JsonNode.DeepEquals(known?[Equipped], item?[Equipped]);
 
     private static bool ChangesOverrides(JsonObject before, JsonObject after) =>
         !JsonNode.DeepEquals(before[Overrides] ?? new JsonObject(), after[Overrides] ?? new JsonObject());

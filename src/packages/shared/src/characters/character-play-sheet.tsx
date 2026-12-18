@@ -52,7 +52,7 @@ export function CharacterPlaySheet({
   const { id, state, calculation } = character;
   const locked = useLockedOptions(id, character.currentCampaign?.campaignId ?? null);
   const isFrozen = locked.length > 0;
-  const { values, play } = useCharacterPlay(id, character.play, isFrozen);
+  const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
   const draft = useMemo(
     () => (state ? { ...(JSON.parse(state) as CharacterDraft), play: values } : null),
     [state, values],
@@ -71,9 +71,9 @@ export function CharacterPlaySheet({
   useEffect(() => {
     if (isPlayable && isOutdated && !isFrozen && !hasRefreshed.current) {
       hasRefreshed.current = true;
-      refresh({ input: { id }, locale }).catch(() => undefined);
+      enqueue(() => refresh({ input: { id }, locale })).catch(() => undefined);
     }
-  }, [id, isFrozen, isOutdated, isPlayable, locale, refresh]);
+  }, [enqueue, id, isFrozen, isOutdated, isPlayable, locale, refresh]);
 
   return (
     draft && (

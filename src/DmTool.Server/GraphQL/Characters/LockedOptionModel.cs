@@ -11,8 +11,10 @@ public sealed record LockedOptionModel(
     [property: GraphQLDescription("The names of the books that contain it.")]
     IReadOnlyList<string> Books,
     [property: GraphQLDescription("Whether it was chosen. Then it can be replaced, and the character does not advance before.")]
-    bool IsChosen)
+    bool IsChosen,
+    [property: GraphQLDescription("Whether it is carried in the inventory. The character does not advance before it is removed or open again.")]
+    bool IsItem)
 {
     public static LockedOptionModel From(LockedOptionResponse option) =>
-        new(option.Id, option.Name, option.Type, option.Books, option.IsChosen);
+        new(option.Id, option.Name, option.Type, option.Books, option.IsChosen, option.IsItem);
 }

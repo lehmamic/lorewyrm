@@ -20,7 +20,7 @@ export function restPatch(
 
   if (rest.spend && rolls.length > 0) {
     const { resource, restores, bonus } = rest.spend;
-    const missing = play.used?.[restores] ?? 0;
+    const missing = Math.min(play.used?.[restores] ?? 0, stats.resources?.[restores]?.max ?? Infinity);
     const healing = rolls.reduce((total, roll) => total + Math.max(1, roll + (stats.values[bonus] ?? 0)), 0);
     restored = Math.min(missing, healing);
     used[resource] = (play.used?.[resource] ?? 0) + rolls.length;

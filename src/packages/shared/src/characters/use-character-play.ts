@@ -58,5 +58,5 @@ export function useCharacterPlay(id: string, saved: string | null | undefined, i
     [isFrozen, save, showUndo, values],
   );
 
-  return { values, play, isSaving: isProcessing };
+  return { values, play, enqueue, isSaving: isProcessing };
 }

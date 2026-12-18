@@ -54,7 +54,9 @@ export function CharacterFlows({ character: characterRef, pack, isProcessing, on
     `,
     characterRef,
   );
-  const isLocked = useLockedOptions(id, currentCampaign?.campaignId ?? null).some(({ isChosen }) => isChosen);
+  const isLocked = useLockedOptions(id, currentCampaign?.campaignId ?? null).some(
+    ({ isChosen, isItem }) => isChosen || isItem,
+  );
   const character = useMemo(
     (): CharacterDraft | null =>
       state
@@ -97,7 +99,7 @@ export function CharacterFlows({ character: characterRef, pack, isProcessing, on
       variant={workflow.kind === 'advance' && isReady ? ButtonVariant.Primary : undefined}
       iconStart={workflow.kind === 'advance' ? <ArrowUpRight aria-hidden /> : undefined}
       disabled={isProcessing || isBlocked(workflow)}
-      title={isBlocked(workflow) ? t`Locked until the missing option is open again or replaced` : undefined}
+      title={isBlocked(workflow) ? t`Locked until what is missing is open again, replaced or removed` : undefined}
       onClick={() => onStart(workflow)}
     >
       {localize(workflow.label)}

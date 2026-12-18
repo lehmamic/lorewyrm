@@ -13,7 +13,7 @@ import {
   type ValueGrant,
 } from '@dm-tool/system-api';
 
-import { repeatedChoices } from './repeated-feats';
+import { choicesPerPick } from './repeated-feats';
 
 export type ActiveEntry = {
   entry: Entry;
@@ -117,14 +117,14 @@ export function activeCharacter(
   return {
     character,
     level: characterLevel(character),
-    entries: traced.flatMap(({ entry, sources, grants, choices, ...rest }) =>
+    entries: traced.flatMap(({ entry, sources, grants, choices }) =>
       entry
         ? [
             {
               entry,
               sources,
               grants,
-              choices: [...choices, ...repeatedChoices({ ...rest, entry, sources, grants, choices })],
+              choices: choicesPerPick({ entry, sources, choices }, character.choices),
               equipped: owned.some(({ id, as }) => id === entry.id && as === 'equipped'),
             },
           ]

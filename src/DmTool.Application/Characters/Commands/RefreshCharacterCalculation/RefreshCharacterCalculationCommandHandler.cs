@@ -23,8 +23,8 @@ public sealed class RefreshCharacterCalculationCommandHandler(
 
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
         var bookAccess = await options.AccessAsync(character, campaign, cancellationToken);
-        var locked = await options.FindLockedAsync(
-            CharacterOptions.UsedBy(character), character.RuleSystemId, ruleSet.Plugin, bookAccess, cancellationToken);
+        var locked = await options.FindLockedInAsync(
+            character, ruleSet.Plugin, bookAccess, cancellationToken);
         if (locked.Count == 0)
         {
             await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);

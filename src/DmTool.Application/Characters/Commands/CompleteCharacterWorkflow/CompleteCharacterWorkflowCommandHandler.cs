@@ -33,8 +33,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
         var workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
 
         var bookAccess = await options.AccessAsync(character, campaign, cancellationToken);
-        await options.EnsureAllOpenAsync(
-            CharacterEntryReferences.Of(state), character.RuleSystemId, plugin, bookAccess, cancellationToken);
+        await options.EnsureNothingBlocksAsync(character, state, plugin, bookAccess, cancellationToken);
 
         var session = engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, bookAccess);
         var messages = new List<string>();

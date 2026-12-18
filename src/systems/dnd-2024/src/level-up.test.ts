@@ -152,6 +152,18 @@ describe('level-up', () => {
       expect(deriveStats(replaced, host).values).toMatchObject({ wis: 12, con: 13 });
     });
 
+    it('keeps its own assignment when the first improvement is replaced', () => {
+      const replaced = wardenAt(8, {
+        ...choices,
+        [second]: { assign: { con: 2 } },
+        [`${classId}#feat-4`]: { entries: [id('feat:tough')] },
+      });
+
+      expect(keysOf('features', replaced)).toEqual(['feat-8', 'feat-8-abilities']);
+      expect(codesOf('features', replaced)).toEqual([]);
+      expect(deriveStats(replaced, host).values).toMatchObject({ wis: 10, con: 15 });
+    });
+
     it('does not raise a score above the maximum of the feat', () => {
       const high = {
         ...wardenAt(8, { ...choices, [second]: { assign: { str: 2 } } }),

@@ -45,6 +45,13 @@ describe('restPatch', () => {
     });
   });
 
+  it('heals from zero when more damage is stored than the maximum allows', () => {
+    expect(restPatch(short, stats, { used: { hitPoints: 45 } }, [10])).toEqual({
+      restored: 8,
+      patch: { used: { hitPoints: 22, hitDice: 1 } },
+    });
+  });
+
   it('gives everything back, clears values and lowers conditions', () => {
     const play = {
       used: { hitPoints: 20, hitDice: 1, relic: 1 },

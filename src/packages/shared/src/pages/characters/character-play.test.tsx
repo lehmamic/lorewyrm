@@ -65,6 +65,7 @@ const locked = {
   name: 'Fighter',
   books: ['Sample Handbook'],
   isChosen: true,
+  isItem: false,
 };
 
 function setUp(
@@ -313,6 +314,46 @@ describe('A character with a locked option', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`${path}/workflow`));
     expect(calls[0]?.input).toEqual({ id: 'character-1', workflowId: 'change-choices' });
+  });
+
+  it('unlocks the level-up as soon as the locked item is removed', async () => {
+    const item = {
+      ...locked,
+      entryId: 'dnd-2024:armor:reed-mail',
+      name: 'Reed Mail',
+      isChosen: false,
+      isItem: true,
+    };
+    const { container, user, fail } = setUp(
+      { lockedOptions: [item] },
+      { inventory: { mail: { name: 'Old Mail', quantity: 1 }, reed: { entry: item.entryId, quantity: 1 } } },
+    );
+
+    expect(await screen.findByText('Reed Mail from Sample Handbook')).toBeInTheDocument();
+    expect(screen.getByText(/or the item is removed from the inventory/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Replace option' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Level up' })).toBeDisabled();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('tab', { name: 'Inventory' }));
+    await user.click(screen.getByRole('button', { name: 'Remove dnd-2024:armor:reed-mail' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Level up' })).toBeEnabled());
+    expect(screen.queryByText('Reed Mail from Sample Handbook')).not.toBeInTheDocument();
+
+    fail.set('changeCharacterPlay', 'Reed Mail is not available.');
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+    expect(await screen.findByText('Reed Mail is not available.')).toBeInTheDocument();
+  });
+
+  it('names the option to replace and the item to remove', async () => {
+    const item = { ...locked, entryId: 'dnd-2024:armor:reed-mail', name: 'Reed Mail', isChosen: false, isItem: true };
+    setUp({ lockedOptions: [locked, item] });
+
+    expect(await screen.findByText('Fighter from Sample Handbook')).toBeInTheDocument();
+    expect(screen.getByText('Reed Mail from Sample Handbook')).toBeInTheDocument();
+    expect(screen.getByText(/the option is replaced and the missing item is removed/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Replace option' })).toBeInTheDocument();
   });
 
   it('only informs when the option came with another one', async () => {

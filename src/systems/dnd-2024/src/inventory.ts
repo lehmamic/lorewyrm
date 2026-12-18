@@ -100,7 +100,10 @@ function carriedEntries(active: ActiveCharacter, inventory: Inventory): ActiveEn
   const isEquipped = (id: string) => items.some((item) => item.entry === id && item.equipped);
   const isKept = ({ entry, sources }: ActiveEntry) =>
     !isItem(entry) || items.some((item) => item.entry === entry.id) || sources.some(({ role }) => !isPlain(role));
-  const kept = active.entries.filter(isKept).map((found) => ({ ...found, equipped: isEquipped(found.entry.id) }));
+  const kept = active.entries.filter(isKept).map((found) => {
+    const equipped = isEquipped(found.entry.id);
+    return { ...found, equipped, grants: equipped || !equippableTypes.includes(found.entry.type) ? found.grants : [] };
+  });
   const added = [...new Set(items.map((item) => item.entry))]
     .filter((id) => !kept.some(({ entry }) => entry.id === id))
     .flatMap((id) => active.find(id) ?? [])

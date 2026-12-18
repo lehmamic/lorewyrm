@@ -865,6 +865,8 @@ type LockedOption {
   books: [String!]!
   "Whether it was chosen. Then it can be replaced, and the character does not advance before."
   isChosen: Boolean!
+  "Whether it is carried in the inventory. The character does not advance before it is removed or open again."
+  isItem: Boolean!
 }
 
 "A loot item: exactly one of entryId (compendium) and text."

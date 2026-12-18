@@ -33,7 +33,13 @@ const ring: Entry = {
   name: { en: 'Test Ring' },
   grants: [{ type: 'value', target: 'armorClass', amount: 1 }],
 };
-const host = testHost({ extra: [...compendium, pactmaker, ring] });
+const ringBearer: Entry = {
+  id: id('background:ring-bearer'),
+  type: 'background',
+  name: { en: 'Ring Bearer' },
+  grants: [{ type: 'entry', entry: ring.id }],
+};
+const host = testHost({ extra: [...compendium, pactmaker, ring, ringBearer] });
 
 function guard(play?: CharacterPlay) {
   return fighter({
@@ -132,6 +138,17 @@ describe('inventory', () => {
     expect(armorClassOf({ inventory: items(true) })).toBe(13);
     expect(armorClassOf({ inventory: items(false) })).toBe(12);
     expect(deriveStats(guard({ inventory: items(false) }), host).inventory).toEqual(items(false));
+  });
+
+  it('drops the grants of an item from the choices while it is not equipped', () => {
+    const bearer = (equipped: boolean) =>
+      fighter({
+        entries: [{ id: id('class:guard') }, { id: ringBearer.id }],
+        play: { inventory: { ring: item('magic-item:test-ring', equipped) } },
+      });
+
+    expect(deriveStats(bearer(true), host).values.armorClass).toBe(13);
+    expect(deriveStats(bearer(false), host).values.armorClass).toBe(12);
   });
 
   it('describes the attacks of equipped weapons with their entry', () => {

@@ -59,19 +59,20 @@ public sealed class CompendiumTests
     {
         var violations = UseCases.OwnTypes(ApplicationAssembly)
             .Where(type => type is { IsClass: true } && type != typeof(ImportContentPackCommandHandler))
-            .Where(type => Takes(type, typeof(ICompendiumRepository)) && !Takes(type, typeof(ICompendiumSourceAccess)))
+            .Where(type => Takes(type, typeof(ICompendiumRepository)) || Takes(type, typeof(IBookContentRepository)))
+            .Where(type => !Takes(type, typeof(ICompendiumSourceAccess)))
             .Select(type => type.FullName)
             .ToArray();
 
         Assert.True(
             violations.Length == 0,
-            $"These types read the compendium without {nameof(ICompendiumSourceAccess)}: {string.Join(", ", violations)}");
+            $"These types read the compendium or book text without {nameof(ICompendiumSourceAccess)}: {string.Join(", ", violations)}");
     }
 
     [Fact]
     public void TheServerReadsTheCompendiumOnlyThroughUseCases() =>
         Types().That().ResideInAssembly(ServerAssembly)
-            .Should().NotDependOnAny(typeof(ICompendiumRepository))
+            .Should().NotDependOnAny(typeof(ICompendiumRepository), typeof(IBookContentRepository))
             .Because("the use cases check which books are open")
             .Check(Instance);
 

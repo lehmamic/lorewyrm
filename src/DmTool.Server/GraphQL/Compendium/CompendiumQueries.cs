@@ -1,5 +1,6 @@
 using DmTool.Application.Compendium.Queries.CheckPrerequisites;
 using DmTool.Application.Compendium.Queries.GetCompendiumEntries;
+using DmTool.Application.Compendium.Queries.GetCompendiumFilters;
 using DmTool.Application.Compendium.Queries.SearchCompendium;
 using DmTool.Domain.Campaigns;
 using HotChocolate.Types.Pagination;
@@ -20,6 +21,7 @@ internal static partial class CompendiumQueries
         string systemId,
         IReadOnlyList<string>? types,
         string? search,
+        IReadOnlyList<CompendiumFacetInput>? facets,
         [ID("Campaign")] CampaignId? campaignId,
         int? first,
         string? after,
@@ -35,7 +37,8 @@ internal static partial class CompendiumQueries
                 locale,
                 OffsetCursor.StartAfter(after),
                 first ?? SearchCompendiumQuery.DefaultLimit,
-                campaignId),
+                campaignId,
+                [.. (facets ?? []).Select(facet => new SearchCompendiumFacet(facet.Key, facet.Values))]),
             cancellationToken);
 
         return OffsetCursor.ToConnection(
@@ -44,6 +47,17 @@ internal static partial class CompendiumQueries
             page.HasNextPage,
             page.TotalCount);
     }
+
+    [GraphQLDescription("The entry types with their counts and, for one type, the values to filter by. Entries of locked books are not counted.")]
+    public static async Task<CompendiumFiltersModel> GetCompendiumFiltersAsync(
+        string systemId,
+        string? type,
+        [ID("Campaign")] CampaignId? campaignId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        string locale = "en") =>
+        CompendiumFiltersModel.From(
+            await mediator.Send(new GetCompendiumFiltersQuery(systemId, type, locale, campaignId), cancellationToken));
 
     [GraphQLDescription("Returns entries by id. An entry of a book that is not unlocked in the campaign shows only its name.")]
     public static async Task<IReadOnlyList<CompendiumEntryModel>> GetCompendiumEntriesByIdsAsync(

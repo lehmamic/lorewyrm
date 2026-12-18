@@ -28,7 +28,9 @@ internal sealed record CompendiumEntryDocument(
     int SchemaVersion,
     string ContentHash,
     string SearchText,
-    Instant? RemovedAt)
+    Instant? RemovedAt,
+    List<string>? FacetValues = null,
+    Dictionary<string, string>? SortNames = null)
 {
     public const string CollectionName = "compendiumEntries";
 
@@ -58,9 +60,19 @@ internal sealed record CompendiumEntryDocument(
             entry.SchemaVersion,
             entry.ContentHash,
             SearchTextOf(entry),
-            entry.RemovedAt);
+            entry.RemovedAt,
+            [.. entry.Facets.Select(FacetValue)],
+            SearchableText.PerLanguage(
+                entry.Name,
+                entry.OriginalLanguage,
+                entry.Untranslated,
+                language => SearchableText.SortKey(entry.Name.Resolve(language, entry.OriginalLanguage).Text)));
 
-    public static string Normalize(string text) => text.Trim().ToLowerInvariant();
+    public static string FacetValue(EntryFacet facet) => $"{facet.Key}={facet.Value}";
+
+    public static EntryFacet ToFacet(string value) => value.Split('=', 2) is [var key, var text]
+        ? new EntryFacet(key, text)
+        : throw new FormatException($"'{value}' is no stored facet value.");
 
     public CompendiumEntry ToEntry() =>
         new(
@@ -77,10 +89,11 @@ internal sealed record CompendiumEntryDocument(
             new EntryRules(Data, Choices, Grants, Rolls, Progression, Prerequisites, Params, Capacity),
             SchemaVersion,
             ContentHash,
-            RemovedAt);
+            RemovedAt,
+            [.. (FacetValues ?? []).Select(ToFacet)]);
 
     private static string SearchTextOf(CompendiumEntry entry) =>
-        Normalize(string.Join(
+        SearchableText.Normalize(string.Join(
             '\n',
             entry.Name.Texts.Values
                 .Concat(entry.Variants.SelectMany(variant => variant.Name?.Texts.Values ?? []))

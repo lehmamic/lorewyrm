@@ -32,7 +32,8 @@ public sealed class BookHandlerTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
-        await new ImportContentPackCommandHandler(_context.Compendium, _context.ContentPacks, _context.Images, _context.Clock)
+        await new ImportContentPackCommandHandler(
+            _context.Compendium, _context.BookContent, _context.ContentPacks, _context.Images, _context.Clock)
             .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
         _context.Users.FindByIdAsync(_user.Id, Arg.Any<CancellationToken>()).Returns(_user);
         _context.Users.SearchAsync(Arg.Any<string?>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())

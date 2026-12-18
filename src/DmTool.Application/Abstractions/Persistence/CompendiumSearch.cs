@@ -9,4 +9,6 @@ public sealed record CompendiumSearch(
     IReadOnlyList<string> Types,
     string? Text,
     int Skip,
-    int Take);
+    int Take,
+    IReadOnlyList<FacetFilter>? Facets = null,
+    string Locale = LocalizedText.Fallback);

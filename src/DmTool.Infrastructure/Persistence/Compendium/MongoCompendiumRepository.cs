@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
+using DmTool.Domain.RuleSystems;
 using MongoDB.Driver;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
@@ -15,12 +16,7 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
     public async Task<CompendiumPage> SearchAsync(CompendiumSearch search, CancellationToken cancellationToken)
     {
         var filters = Builders<CompendiumEntryDocument>.Filter;
-        var system = search.SystemId.Value;
-        var books = search.Access.OpenSourcesOf(search.SystemId).ToArray();
-        var filter = filters.Where(entry => entry.SystemId == system && entry.RemovedAt == null)
-                     & filters.Where(entry =>
-                         entry.Sources.Any(source => source.Kind == SourceKind.Srd || books.Contains(source.Source))
-                         || entry.Variants.Any(variant => variant.Kind == SourceKind.Srd || books.Contains(variant.Source)));
+        var filter = OpenIn(search.SystemId, search.Access);
 
         if (search.Types.Count > 0)
         {
@@ -30,18 +26,43 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
 
         if (search.Text is { } text)
         {
-            var normalized = CompendiumEntryDocument.Normalize(text);
+            var normalized = SearchableText.Normalize(text);
             filter &= filters.Where(entry => entry.SearchText.Contains(normalized));
         }
 
+        foreach (var facet in search.Facets ?? [])
+        {
+            var values = facet.Values
+                .Select(value => CompendiumEntryDocument.FacetValue(new EntryFacet(facet.Key, value)))
+                .ToArray();
+            filter &= filters.Where(entry => entry.FacetValues!.Any(value => values.Contains(value)));
+        }
+
+        var language = SearchableText.Language(search.Locale);
         var total = await _entries.CountDocumentsAsync(filter, cancellationToken: cancellationToken);
         var documents = await _entries.Find(filter)
-            .SortBy(entry => entry.Id)
+            .SortBy(entry => entry.SortNames![language])
+            .ThenBy(entry => entry.Id)
             .Skip(search.Skip)
             .Limit(search.Take)
             .ToListAsync(cancellationToken);
 
         return new CompendiumPage([.. documents.Select(document => document.ToEntry())], (int)total);
+    }
+
+    public async Task<CompendiumCounts> CountAsync(
+        RuleSystemId systemId, SourceAccess access, string? facetType, CancellationToken cancellationToken)
+    {
+        var entries = await _entries.Find(OpenIn(systemId, access))
+            .Project(entry => new { entry.Type, entry.FacetValues })
+            .ToListAsync(cancellationToken);
+
+        return new CompendiumCounts(
+            entries.CountBy(entry => entry.Type).ToDictionary(StringComparer.Ordinal),
+            entries.Where(entry => entry.Type == facetType)
+                .SelectMany(entry => entry.FacetValues ?? [])
+                .CountBy(value => value)
+                .ToDictionary(count => CompendiumEntryDocument.ToFacet(count.Key), count => count.Value));
     }
 
     public async Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
@@ -84,5 +105,16 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
                 new BulkWriteOptions { IsOrdered = false },
                 cancellationToken);
         }
+    }
+
+    private static FilterDefinition<CompendiumEntryDocument> OpenIn(RuleSystemId systemId, SourceAccess access)
+    {
+        var filters = Builders<CompendiumEntryDocument>.Filter;
+        var system = systemId.Value;
+        var books = access.OpenSourcesOf(systemId).ToArray();
+        return filters.Where(entry => entry.SystemId == system && entry.RemovedAt == null)
+               & filters.Where(entry =>
+                   entry.Sources.Any(source => source.Kind == SourceKind.Srd || books.Contains(source.Source))
+                   || entry.Variants.Any(variant => variant.Kind == SourceKind.Srd || books.Contains(variant.Source)));
     }
 }

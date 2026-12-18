@@ -10,6 +10,7 @@ namespace DmTool.Application.Compendium.Commands.ImportContentPack;
 [AllowWithoutResourceAuthorization("Sent by the server at start and by the upload, which checks the administrator before.")]
 public sealed class ImportContentPackCommandHandler(
     ICompendiumRepository compendium,
+    IBookContentRepository books,
     IContentPackRepository packs,
     IImageStore images,
     IClock clock)
@@ -28,7 +29,9 @@ public sealed class ImportContentPackCommandHandler(
             return new ImportContentPackResponse(pack.Id.Value, pack.Version, ImportStatus.Unchanged, 0, 0, parsed.Entries.Count, 0);
         }
 
-        await EnsureNoForeignEntriesAsync(parsed, cancellationToken);
+        var sectionIds = parsed.Sections.Select(section => section.Id).ToHashSet();
+        var storedSections = await books.ListVersionsAsync(pack.Id, sectionIds, cancellationToken);
+        await EnsureNoForeignContentAsync(parsed, storedSections, cancellationToken);
 
         var existing = (await compendium.ListByPackAsync(pack.Id, cancellationToken)).ToDictionary(entry => entry.Id);
         var added = parsed.Entries.Where(entry => !existing.ContainsKey(entry.Id)).ToArray();
@@ -37,6 +40,12 @@ public sealed class ImportContentPackCommandHandler(
             .ToArray();
         var current = parsed.Entries.Select(entry => entry.Id).ToHashSet();
         var removed = existing.Values.Where(entry => !entry.IsRemoved && !current.Contains(entry.Id)).ToArray();
+
+        var sectionHashes = storedSections.ToDictionary(section => section.Id, section => section.ContentHash);
+        var changedSections = parsed.Sections
+            .Where(section => sectionHashes.GetValueOrDefault(section.Id) != section.ContentHash)
+            .ToArray();
+        var removedSections = sectionHashes.Keys.Where(id => !sectionIds.Contains(id)).ToArray();
 
         foreach (var entry in removed)
         {
@@ -48,25 +57,33 @@ public sealed class ImportContentPackCommandHandler(
             await packs.SaveAsync(installed.WithoutContentHash(), cancellationToken);
         }
 
-        await SaveImagesAsync(parsed, [.. added, .. changed], cancellationToken);
+        await SaveImagesAsync(parsed, [.. added, .. changed], changedSections, cancellationToken);
         await compendium.SaveAsync([.. added, .. changed, .. removed], cancellationToken);
+        await books.SaveAsync(changedSections, cancellationToken);
+        await books.DeleteAsync(removedSections, cancellationToken);
         await packs.SaveAsync(pack, cancellationToken);
 
         return new ImportContentPackResponse(
             pack.Id.Value,
             pack.Version,
-            existing.Count == 0 ? ImportStatus.Imported : ImportStatus.Updated,
+            existing.Count == 0 && storedSections.Count == 0 ? ImportStatus.Imported : ImportStatus.Updated,
             added.Length,
             changed.Length,
             parsed.Entries.Count - added.Length - changed.Length,
-            removed.Length);
+            removed.Length,
+            changedSections.Length,
+            removedSections.Length);
     }
 
-    private async Task EnsureNoForeignEntriesAsync(ParsedContentPack parsed, CancellationToken cancellationToken)
+    private async Task EnsureNoForeignContentAsync(
+        ParsedContentPack parsed, IReadOnlyList<BookSectionVersion> sections, CancellationToken cancellationToken)
     {
         var foreign = (await compendium.FindByIdsAsync([.. parsed.Entries.Select(entry => entry.Id)], cancellationToken))
             .Where(entry => entry.PackId != parsed.Pack.Id)
             .Select(entry => $"{entry.Id}: the id belongs to the content pack {entry.PackId}")
+            .Concat(sections
+                .Where(section => section.PackId != parsed.Pack.Id)
+                .Select(section => $"{section.Id}: the section belongs to the content pack {section.PackId}"))
             .ToArray();
 
         if (foreign.Length > 0)
@@ -76,9 +93,14 @@ public sealed class ImportContentPackCommandHandler(
     }
 
     private async Task SaveImagesAsync(
-        ParsedContentPack parsed, IEnumerable<CompendiumEntry> entries, CancellationToken cancellationToken)
+        ParsedContentPack parsed,
+        IEnumerable<CompendiumEntry> entries,
+        IEnumerable<BookSection> sections,
+        CancellationToken cancellationToken)
     {
-        var needed = entries.Select(entry => entry.Image?.ImageId).OfType<Domain.Images.ImageId>().Distinct();
+        var needed = entries.Select(entry => entry.Image?.ImageId).OfType<Domain.Images.ImageId>()
+            .Concat(sections.SelectMany(section => section.Images).Select(image => image.ImageId))
+            .Distinct();
 
         foreach (var id in needed)
         {

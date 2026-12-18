@@ -1,11 +1,15 @@
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
+using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Abstractions.Persistence;
 
 public interface ICompendiumRepository
 {
     Task<CompendiumPage> SearchAsync(CompendiumSearch search, CancellationToken cancellationToken);
+
+    Task<CompendiumCounts> CountAsync(
+        RuleSystemId systemId, SourceAccess access, string? facetType, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken);

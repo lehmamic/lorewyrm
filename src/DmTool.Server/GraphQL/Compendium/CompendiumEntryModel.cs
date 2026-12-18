@@ -33,6 +33,7 @@ public sealed record CompendiumEntryModel(
     string? Params,
     string? Capacity,
     int SchemaVersion,
+    IReadOnlyList<EntryFacetModel> Facets,
     [property: GraphQLIgnore] CampaignId? CampaignId)
 {
     public static CompendiumEntryModel From(CompendiumEntryResponse entry, CampaignId? campaignId) =>
@@ -64,5 +65,6 @@ public sealed record CompendiumEntryModel(
             entry.Params,
             entry.Capacity,
             entry.SchemaVersion,
+            [.. entry.Facets.Select(EntryFacetModel.From)],
             campaignId);
 }

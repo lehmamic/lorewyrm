@@ -49,7 +49,7 @@ public sealed class RuleTools(IMediator mediator)
         + "campaign. Returns the rating, its value and the thresholds of each rating.")]
     public async Task<EncounterDifficultyResponse> RateEncounter(
         [Description("The id of the campaign (a UUID).")] Guid campaignId,
-        [Description("The level of each character in the party.")] int[] partyLevels,
+        [Description("The level of each character in the party, e.g. from list_campaign_characters.")] int[] partyLevels,
         [Description("The opponents with how many of each: either entryId (a compendium entry, e.g. of a monster) or statblockId (an own stat block, a UUID).")] EncounterOpponent[] opponents,
         [Description("Language of the texts, en or de.")] string locale = "en",
         CancellationToken cancellationToken = default) =>

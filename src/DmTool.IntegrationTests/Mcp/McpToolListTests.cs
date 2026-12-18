@@ -1,0 +1,47 @@
+using System.Text.Json;
+using DmTool.IntegrationTests.Api;
+using DmTool.IntegrationTests.Compendium;
+
+namespace DmTool.IntegrationTests.Mcp;
+
+public sealed class McpToolListTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    private static readonly string[] ReadTools =
+    [
+        "check_prerequisites", "describe_character_rolls", "describe_entry_rolls", "get_article", "get_campaign", "get_campaign_overview",
+        "get_character", "get_compendium_entries", "get_encounter", "get_session", "get_statblock", "get_viewer", "get_world",
+        "list_articles", "list_campaign_characters", "list_campaign_members", "list_campaigns", "list_encounters", "list_free_session_dates",
+        "list_known_people", "list_my_characters", "list_rule_systems", "list_scene_transitions", "list_sessions", "list_statblocks",
+        "list_world_members", "list_worlds", "rate_encounter", "rate_saved_encounters", "search_compendium", "search_content",
+    ];
+
+    private static readonly string[] WriteTools =
+    [
+        "add_date_proposal", "change_encounter_combatants", "change_encounter_participants", "change_session_prep_tasks", "change_session_scenes",
+        "copy_monster_to_statblock", "create_article", "create_campaign", "create_encounter", "create_session", "create_statblock",
+        "create_world", "delete_article", "delete_encounter", "delete_statblock", "fix_session_date", "invite_to_campaign", "invite_to_world",
+        "link_encounter_to_scene", "link_encounter_to_session", "open_date_poll", "propose_session_date", "release_article", "rename_encounter",
+        "reorder_articles", "restore_article", "restore_encounter", "restore_statblock", "schedule_session", "set_scene_transitions",
+        "update_article", "update_statblock", "vote_on_session_date",
+    ];
+
+    [Fact]
+    public async Task ListsEveryToolWithADescriptionAndMarksTheReads()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+
+        var tools = (await client.McpAsync("tools/list", new { })).GetProperty("tools").EnumerateArray().ToArray();
+
+        Assert.Equal(ReadTools, Names(tools.Where(IsReadOnly)));
+        Assert.Equal(WriteTools, Names(tools.Where(tool => !IsReadOnly(tool))));
+        Assert.All(tools, tool => Assert.NotEqual(string.Empty, tool.GetProperty("description").GetString()));
+    }
+
+    private static string[] Names(IEnumerable<JsonElement> tools) =>
+        [.. tools.Select(tool => tool.GetProperty("name").GetString()!).Order(StringComparer.Ordinal)];
+
+    private static bool IsReadOnly(JsonElement tool) =>
+        tool.TryGetProperty("annotations", out var annotations)
+        && annotations.TryGetProperty("readOnlyHint", out var hint)
+        && hint.GetBoolean();
+}

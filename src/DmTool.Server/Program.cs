@@ -25,7 +25,12 @@ builder.Services
     .WithTools<CompendiumTools>(McpJson.Options)
     .WithTools<RuleTools>(McpJson.Options)
     .WithTools<ArticleTools>(McpJson.Options)
-    .WithTools<StatblockTools>(McpJson.Options);
+    .WithTools<StatblockTools>(McpJson.Options)
+    .WithTools<EncounterTools>(McpJson.Options)
+    .WithTools<SessionTools>(McpJson.Options)
+    .WithTools<CharacterTools>(McpJson.Options)
+    .WithTools<MemberTools>(McpJson.Options)
+    .WithTools<ContentTools>(McpJson.Options);
 
 builder.AddApiGraphQL();
 

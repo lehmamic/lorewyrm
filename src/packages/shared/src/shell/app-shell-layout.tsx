@@ -16,6 +16,7 @@ import { AppCommandsProvider } from '../app-commands';
 import { CoreAppCommands } from '../app-commands/commands/core-app-commands';
 import { CommandBar } from '../command-bar/command-bar';
 import { CompendiumPeekProvider } from '../compendium/compendium-peek-provider';
+import { NotificationBell } from '../notifications/notification-bell';
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
 import { useActiveContext } from '../routing/use-active-context';
@@ -48,6 +49,7 @@ export function AppShellLayout({ extension }: { extension?: ReactNode }) {
               <AreaNavigation />
               <AppShellActions>
                 <CommandBar />
+                <NotificationBell />
                 <ProfileMenu />
               </AppShellActions>
             </AppShellHeader>

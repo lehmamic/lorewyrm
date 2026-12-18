@@ -31,7 +31,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 
 | Group | Components |
 |---|---|
-| Core (`components/core`) | `Button` (primary, secondary, ghost, destructive, link; xs–lg; loading; `asChild`), `IconButton`, `Badge`, `Kbd`, `Separator`, `Avatar`, `AvatarGroup`, `Skeleton`, `Spinner`, `Heading`, `Text`, `VisuallyHidden`, `Logo` (full, mark, tile on `--surface`; simplified mark at `sm`), `IconTile`, `StatusDot`, enums `ControlSize`, `Tone` |
+| Core (`components/core`) | `Button` (primary, secondary, ghost, destructive, link; xs–lg; loading; `asChild`), `IconButton`, `Badge`, `Kbd`, `Separator`, `Avatar`, `AvatarGroup`, `Skeleton`, `Spinner`, `Heading`, `Text`, `VisuallyHidden`, `Logo` (full, mark, tile on `--surface`; simplified mark at `sm`), `IconTile`, `StatusDot`, `CountBadge` (unread count on an icon button), enums `ControlSize`, `Tone` |
 | Forms (`components/forms`) | `Label`, `Field` (+ `useFieldControl`), `Input`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select` (+ compound parts), `Combobox`, `SegmentedControl`, `ToggleChip`, `ToggleChipGroup`, `NumberInput`, `MarkdownEditor` (CodeMirror 6, extra `extensions`), `MarkdownField` (editor with write/preview toggle), enum `MarkdownFieldMode` |
 | Date & time (`components/date-time`) | `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, js-joda formatting helpers (`formatLocalDate`, `formatLocalDateTime`, …) |
 | Overlays (`components/overlays`) | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `DropdownMenu`, `HoverCard`, `Tooltip`, `Command`, `CommandDialog`, `CommandHighlight` |

@@ -125,6 +125,71 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     books: [] as unknown[],
     rulePlugin: null as Record<string, unknown> | null,
     characters: [] as CharacterFixture[],
+    sessions: [] as SessionFixture[],
+    freeSessionDates: [] as string[],
+    ...overrides,
+  };
+}
+
+export type SessionFixture = ReturnType<typeof sessionFixture>;
+
+export function voterFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return { __typename: 'SessionVoter', userId: 'user-2', displayName: 'Ada', isViewer: false, ...overrides };
+}
+
+export function proposalFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'DateProposal',
+    proposalId: 'proposal-1',
+    date: '2027-01-08T19:00:00',
+    proposedBy: null as ReturnType<typeof voterFixture> | null,
+    votes: [] as { __typename: string; userId: string; vote: string }[],
+    ...overrides,
+  };
+}
+
+export function sessionPlanFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'SessionPlan',
+    startScene: null as Record<string, unknown> | null,
+    expectedScenes: [] as Record<string, unknown>[],
+    prepTasks: [] as Record<string, unknown>[],
+    guestWorld: null as Record<string, unknown> | null,
+    ...overrides,
+  };
+}
+
+export function sessionFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'Session',
+    id: 'session-1',
+    title: 'Session 1',
+    status: 'DRAFT',
+    date: null as string | null,
+    campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
+    proposals: [] as ReturnType<typeof proposalFixture>[],
+    voters: [] as ReturnType<typeof voterFixture>[],
+    canReopenPoll: false,
+    viewerCanEdit: true,
+    viewerCanVote: false,
+    plan: sessionPlanFixture() as ReturnType<typeof sessionPlanFixture> | null,
+    ...overrides,
+  };
+}
+
+export type NotificationFixture = ReturnType<typeof notificationFixture>;
+
+export function notificationFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'Notification',
+    id: 'notification-1',
+    kind: 'POLL_OPENED',
+    actorName: 'Hanna' as string | null,
+    date: null as string | null,
+    createdAt: '2026-12-01T09:00:00Z',
+    isRead: false,
+    campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
+    session: { __typename: 'NotificationSession', sessionId: 'session-1', title: 'Session 1' },
     ...overrides,
   };
 }
@@ -274,6 +339,8 @@ export type FixtureApiOptions = {
   articles?: ArticleFixture[];
   compendium?: EntryFixture[];
   invitations?: ReturnType<typeof invitationFixture>[];
+  notifications?: NotificationFixture[];
+  guestCampaigns?: CampaignFixture[];
   knownPeople?: { userId: string; displayName: string }[];
   bookOwners?: BookOwnerFixture[];
   isAdministrator?: boolean;
@@ -294,6 +361,8 @@ export function createFixtureApi({
   articles = [],
   compendium = [],
   invitations = [],
+  notifications = [],
+  guestCampaigns = [],
   knownPeople = [],
   bookOwners = [],
   isAdministrator = false,
@@ -329,6 +398,8 @@ export function createFixtureApi({
         myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: secrets })),
         myWorlds: worlds.map((candidate) => ({ ...candidate, articles: wiki })),
         myCharacters: allCharacters.filter((candidate) => candidate.viewerIsOwner),
+        mySessions: campaigns.flatMap((candidate) => candidate.sessions),
+        myNotifications: notifications,
         ruleSystems: ruleSystemsFixture,
         myInvitations: invitations.filter((invitation) => !invitation.viewerIsMember),
         invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,
@@ -344,7 +415,7 @@ export function createFixtureApi({
             }
           : null,
         character: character ?? null,
-        world: world ? { ...world, campaigns: campaignsOf(world.id), articles: wiki } : null,
+        world: world ? { ...world, campaigns: campaignsOf(world.id), guestCampaigns, articles: wiki } : null,
         node: [...articles, ...campaigns, ...worlds].find((candidate) => candidate.id === id) ?? null,
         compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: findEntries(variables.search) },
         compendiumEntriesByIds: compendium.filter((entry) =>

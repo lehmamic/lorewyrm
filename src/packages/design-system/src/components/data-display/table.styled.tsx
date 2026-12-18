@@ -21,7 +21,7 @@ export const TableHeader = styled.thead`
 `;
 
 export const TableBody = styled.tbody`
-  & tr:last-child td {
+  & tr:last-child :is(td, th) {
     border-bottom: 0;
   }
 `;

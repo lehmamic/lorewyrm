@@ -21,6 +21,7 @@ export type CommandContent = {
   campaigns: loadCommandContentQuery['response']['myCampaigns'];
   worlds: readonly CommandContentWorld[];
   characters: loadCommandContentQuery['response']['myCharacters'];
+  sessions: loadCommandContentQuery['response']['mySessions'];
 };
 
 const contentQuery = graphql`
@@ -56,6 +57,16 @@ const contentQuery = graphql`
         name
       }
       currentCampaign {
+        campaignId
+        name
+      }
+    }
+    mySessions {
+      id
+      title
+      status
+      date
+      campaign {
         campaignId
         name
       }
@@ -120,5 +131,6 @@ export async function loadCommandContent(environment: IEnvironment): Promise<Com
     campaigns,
     worlds: [...worlds, ...shared.flatMap((response) => response?.world ?? [])],
     characters: data?.myCharacters ?? [],
+    sessions: data?.mySessions ?? [],
   };
 }

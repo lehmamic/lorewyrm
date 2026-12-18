@@ -1,0 +1,173 @@
+import { useLingui } from '@lingui/react/macro';
+import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { useCallback, useMemo } from 'react';
+import { graphql, useFragment } from 'react-relay';
+import { Link } from 'react-router';
+
+import { Combobox, ControlSize, Field, Heading, HeadingSize, IconButton } from '@dm-tool/design-system';
+
+import { useUndoToast } from '../feedback/use-undo-toast';
+import { campaignArticlesPath } from '../routing/app-path';
+import type { sessionScenes_session$key } from './__generated__/sessionScenes_session.graphql';
+import { OrderedPlanList, PlanHint, PlanRow, PlanRowText, PlanSection } from './session-plan.styled';
+import { useChangeSessionScenesMutation } from './use-change-session-scenes-mutation';
+import { useQueuedValue } from './use-queued-value';
+
+const noScene = 'none';
+
+export type SceneOption = { id: string; name: string };
+
+type Scenes = { startId: string | null; expectedIds: readonly string[] };
+
+type SessionScenesProps = {
+  session: sessionScenes_session$key;
+  scenes: readonly SceneOption[];
+};
+
+export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProps) {
+  const { t } = useLingui();
+  const showUndo = useUndoToast();
+  const { execute } = useChangeSessionScenesMutation();
+  const { id, campaign, plan } = useFragment(
+    graphql`
+      fragment sessionScenes_session on Session {
+        id
+        campaign {
+          campaignId
+        }
+        plan {
+          startScene {
+            articleId
+            name
+          }
+          expectedScenes {
+            articleId
+            name
+          }
+        }
+      }
+    `,
+    sessionRef,
+  );
+  const saved = useMemo<Scenes>(
+    () => ({
+      startId: plan?.startScene?.articleId ?? null,
+      expectedIds: plan?.expectedScenes.map(({ articleId }) => articleId) ?? [],
+    }),
+    [plan],
+  );
+  const save = useCallback(
+    ({ startId, expectedIds }: Scenes) =>
+      execute({ input: { id, startSceneId: startId, expectedSceneIds: expectedIds } }),
+    [execute, id],
+  );
+  const { value, change } = useQueuedValue(saved, save);
+  const names = new Map<string, string>([
+    ...[plan?.startScene, ...(plan?.expectedScenes ?? [])].flatMap((scene): [string, string][] =>
+      scene ? [[scene.articleId, scene.name]] : [],
+    ),
+    ...scenes.map((scene): [string, string] => [scene.id, scene.name]),
+  ]);
+  const options = scenes.map((scene) => ({ value: scene.id, label: scene.name }));
+  const pathOf = (sceneId: string) => campaignArticlesPath(campaign.campaignId, sceneId);
+
+  const insert = (sceneId: string, index: number) =>
+    change((current) => ({
+      ...current,
+      expectedIds: current.expectedIds.includes(sceneId)
+        ? current.expectedIds
+        : [...current.expectedIds.slice(0, index), sceneId, ...current.expectedIds.slice(index)],
+    }));
+
+  const move = (sceneId: string, offset: number) =>
+    change((current) => {
+      const index = current.expectedIds.indexOf(sceneId);
+      const without = current.expectedIds.filter((candidate) => candidate !== sceneId);
+      const target = index + offset;
+
+      return { ...current, expectedIds: [...without.slice(0, target), sceneId, ...without.slice(target)] };
+    });
+
+  const remove = (sceneId: string, name: string, index: number) => {
+    change((current) => ({
+      ...current,
+      expectedIds: current.expectedIds.filter((candidate) => candidate !== sceneId),
+    }));
+    showUndo({ title: t`Removed ${name}`, onUndo: () => insert(sceneId, index) });
+  };
+
+  return (
+    <PlanSection aria-labelledby="scenes-heading">
+      <Heading level={3} size={HeadingSize.Small} id="scenes-heading">
+        {t`Scenes`}
+      </Heading>
+      {scenes.length === 0 && names.size === 0 ? (
+        <PlanHint>
+          {t`This campaign has no scenes yet.`}{' '}
+          <Link to={campaignArticlesPath(campaign.campaignId)}>{t`Write one in the articles`}</Link>
+        </PlanHint>
+      ) : (
+        <>
+          <Field label={t`Start scene`}>
+            <Combobox
+              options={[{ value: noScene, label: t`No start scene` }, ...options]}
+              value={value.startId ?? noScene}
+              onValueChange={(next) => change((current) => ({ ...current, startId: next === noScene ? null : next }))}
+              placeholder={t`No start scene`}
+              searchPlaceholder={t`Search scenes`}
+              emptyText={t`No scene found`}
+            />
+          </Field>
+          {value.startId && <Link to={pathOf(value.startId)}>{t`Open ${names.get(value.startId) ?? ''}`}</Link>}
+          {value.expectedIds.length > 0 && (
+            <OrderedPlanList aria-label={t`Expected scenes`}>
+              {value.expectedIds.map((sceneId, index) => {
+                const name = names.get(sceneId) ?? '';
+
+                return (
+                  <li key={sceneId}>
+                    <PlanRow>
+                      <PlanRowText>
+                        {index + 1}. <Link to={pathOf(sceneId)}>{name}</Link>
+                      </PlanRowText>
+                      <IconButton
+                        label={t`Move ${name} up`}
+                        icon={<ArrowUp aria-hidden />}
+                        size={ControlSize.Small}
+                        disabled={index === 0}
+                        onClick={() => move(sceneId, -1)}
+                      />
+                      <IconButton
+                        label={t`Move ${name} down`}
+                        icon={<ArrowDown aria-hidden />}
+                        size={ControlSize.Small}
+                        disabled={index === value.expectedIds.length - 1}
+                        onClick={() => move(sceneId, 1)}
+                      />
+                      <IconButton
+                        label={t`Remove ${name}`}
+                        icon={<X aria-hidden />}
+                        size={ControlSize.Small}
+                        onClick={() => remove(sceneId, name, index)}
+                      />
+                    </PlanRow>
+                  </li>
+                );
+              })}
+            </OrderedPlanList>
+          )}
+          <Field label={t`Add an expected scene`}>
+            <Combobox
+              options={options.filter((option) => !value.expectedIds.includes(option.value))}
+              value={null}
+              onValueChange={(sceneId) => insert(sceneId, value.expectedIds.length)}
+              placeholder={t`Pick a scene`}
+              searchPlaceholder={t`Search scenes`}
+              emptyText={t`No scene found`}
+            />
+          </Field>
+        </>
+      )}
+    </PlanSection>
+  );
+}

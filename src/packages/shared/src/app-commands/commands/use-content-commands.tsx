@@ -1,5 +1,6 @@
+import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
-import { ArrowRightLeft, FileText, Globe, ScrollText, UserRound } from 'lucide-react';
+import { ArrowRightLeft, CalendarDays, FileText, Globe, ScrollText, UserRound } from 'lucide-react';
 import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 import { useNavigate } from 'react-router';
@@ -11,8 +12,19 @@ import { ArticleCategoryIcon } from '../../articles/article-category-icon';
 import { useArticleLabels } from '../../articles/use-article-labels';
 import { useCampaignLabels } from '../../campaigns/use-campaign-labels';
 import { useCharacterLabels } from '../../characters/use-character-labels';
-import { campaignArticlesPath, campaignPath, characterPath, worldPath, worldWikiPath } from '../../routing/app-path';
+import { useDateFormat } from '../../i18n/format-date';
+import { parseLocalDateTime } from '../../relay/scalars';
+import {
+  campaignArticlesPath,
+  campaignPath,
+  campaignSessionsPath,
+  characterPath,
+  worldPath,
+  worldWikiPath,
+} from '../../routing/app-path';
 import { useActiveContext } from '../../routing/use-active-context';
+import { groupSessions } from '../../sessions/group-sessions';
+import { useSessionLabels } from '../../sessions/use-session-labels';
 import {
   type AppCommand,
   AppCommandGroup,
@@ -41,6 +53,8 @@ export function useContentCommands(): AppCommand[] {
   const { categoryLabel } = useArticleLabels();
   const { roleLabel } = useCampaignLabels();
   const { characterName } = useCharacterLabels();
+  const { statusLabel } = useSessionLabels();
+  const { formatDateTime } = useDateFormat();
 
   return useMemo(() => {
     const listOf = (group: AppCommandGroup, hitsOf: (content: CommandContent) => AppCommandHit[]) => ({
@@ -59,7 +73,40 @@ export function useContentCommands(): AppCommand[] {
       parameters: { ...owner.parameters, articleId: article.articleId },
     });
 
+    const sessionHits = ({ sessions }: CommandContent): AppCommandHit[] => {
+      const { upcoming, past } = groupSessions(sessions, LocalDateTime.now());
+
+      return [...upcoming, ...past].map(({ id, title, status, date, campaign }) => ({
+        key: id,
+        title,
+        description: [statusLabel(status), date ? formatDateTime(parseLocalDateTime(date)) : null, campaign.name]
+          .filter(Boolean)
+          .join(' · '),
+        icon: <CalendarDays aria-hidden />,
+        parameters: { campaignId: campaign.campaignId, sessionId: id },
+      }));
+    };
+
     return [
+      {
+        id: 'session.open',
+        title: t`Open session`,
+        section: AppCommandSection.GoTo,
+        icon: <CalendarDays aria-hidden />,
+        parameters: idParameters({ campaignId: t`Campaign`, sessionId: t`Session` }),
+        isAvailable: true,
+        run: ({ campaignId, sessionId }) => navigate(campaignSessionsPath(campaignId, sessionId)),
+        search: {
+          ...listOf(AppCommandGroup.Sessions, sessionHits),
+          next: async () => {
+            const content = await loadCommandContent(environment);
+            const { upcoming } = groupSessions(content.sessions, LocalDateTime.now());
+            const next = upcoming.find(({ date }) => date);
+
+            return sessionHits(content).find(({ key }) => key === next?.id) ?? null;
+          },
+        },
+      },
       {
         id: 'campaign.switch',
         title: t`Switch campaign`,
@@ -153,5 +200,15 @@ export function useContentCommands(): AppCommand[] {
         ),
       },
     ];
-  }, [activeCampaignId, categoryLabel, characterName, environment, navigate, roleLabel, t]);
+  }, [
+    activeCampaignId,
+    categoryLabel,
+    characterName,
+    environment,
+    formatDateTime,
+    navigate,
+    roleLabel,
+    statusLabel,
+    t,
+  ]);
 }

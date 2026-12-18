@@ -110,6 +110,48 @@ const campaign = {
   rulePlugin: smokeRulePlugin,
 };
 
+const sessionCampaign = { __typename: 'SessionCampaign', campaignId: campaign.id, name: campaign.name };
+const voter = { __typename: 'SessionVoter', userId: 'smoke-other-id', displayName: 'Aria', isViewer: false };
+
+const session = {
+  __typename: 'Session',
+  id: 'smoke-session',
+  title: 'Session 1',
+  status: 'DATE_POLL',
+  date: null,
+  campaign: sessionCampaign,
+  proposals: ['2099-01-02T19:00:00', '2099-01-09T19:00:00'].map((date, index) => ({
+    __typename: 'DateProposal',
+    proposalId: `smoke-proposal-${index + 1}`,
+    date,
+    proposedBy: index === 1 ? voter : null,
+    votes: index === 1 ? [{ __typename: 'SessionVote', userId: voter.userId, vote: 'YES' }] : [],
+  })),
+  voters: [voter],
+  canReopenPoll: false,
+  viewerCanEdit: true,
+  viewerCanVote: false,
+  plan: {
+    __typename: 'SessionPlan',
+    startScene: null,
+    expectedScenes: [],
+    prepTasks: [{ __typename: 'PrepTask', taskId: 'smoke-task', text: 'Print the maps', isDone: false }],
+    guestWorld: null,
+  },
+};
+
+const notification = {
+  __typename: 'Notification',
+  id: 'smoke-notification',
+  kind: 'DATE_PROPOSED',
+  actorName: 'Aria',
+  date: '2099-01-09T19:00:00',
+  createdAt: '2026-12-01T09:00:00Z',
+  isRead: false,
+  campaign: sessionCampaign,
+  session: { __typename: 'NotificationSession', sessionId: session.id, title: session.title },
+};
+
 const characterCampaign = {
   __typename: 'CharacterCampaign',
   campaignId: campaign.id,
@@ -262,6 +304,7 @@ export const smokeIds = {
   book: book.id,
   world: world.id,
   campaign: campaign.id,
+  session: session.id,
   character: character.id,
   wikiArticle: wikiArticle.id,
   campaignArticle: campaignArticle.id,
@@ -273,6 +316,8 @@ export const smokeGraphQLData = {
   myCampaigns: [{ ...campaign, articles: [summary(campaignArticle)] }],
   myWorlds: [{ ...world, articles: [summary(wikiArticle)] }],
   myCharacters: [character],
+  mySessions: [session],
+  myNotifications: [notification],
   ruleSystems: [ruleSystem],
   myInvitations: [invitation],
   invitation,
@@ -288,12 +333,14 @@ export const smokeGraphQLData = {
   campaign: {
     ...campaign,
     books: [campaignBook],
+    sessions: [session],
+    freeSessionDates: ['2099-01-16T19:00:00'],
     characters: [character],
     articles: [summary(campaignArticle)],
     worldArticles: [summary(wikiArticle)],
   },
   character,
-  world: { ...world, campaigns: [campaign], articles: [summary(wikiArticle)] },
+  world: { ...world, campaigns: [campaign], guestCampaigns: [], articles: [summary(wikiArticle)] },
   node: wikiArticle,
   compendiumEntries: {
     __typename: 'CompendiumEntriesConnection',

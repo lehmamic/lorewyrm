@@ -1,14 +1,19 @@
 import { useId } from 'react';
 
 import { Heading, HeadingSize, Text, TextColor, TextSize } from '@dm-tool/design-system';
-import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@dm-tool/system-api';
+import type {
+  CharacterDraft,
+  PluginPack,
+  SheetField as SheetFieldData,
+  SheetSection as SheetSectionData,
+} from '@dm-tool/system-api';
 
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { SectionLabelProvider } from './section-label';
 import { shownFields } from './sheet-content';
 import { SheetField } from './sheet-field';
-import { SectionFields, SectionRoot } from './sheet-section.styled';
+import { FieldStack, SectionFields, SectionRoot } from './sheet-section.styled';
 import type { CharacterSheetData } from './use-character-sheet';
 
 export type SheetSectionLevel = 2 | 3 | 5;
@@ -23,11 +28,20 @@ type SheetSectionProps = {
   data: CharacterSheetData;
 };
 
+const isFilled = (fields: readonly SheetFieldData[]) => fields.length > 0;
+
 export function SheetSection({ section, level, isDense = false, ...context }: SheetSectionProps) {
   const localize = useLocalize();
   const headingId = useId();
   const find = useFindEntry(context.pack);
   const fields = shownFields(section.fields, { character: context.character, data: context.data, find });
+
+  const isOfAbilities = fields.every(({ widget }) => widget === 'ability');
+  const half = Math.ceil(fields.length / 2);
+  const stacks = isOfAbilities
+    ? [fields.slice(0, half), fields.slice(half)].filter(isFilled)
+    : fields.map((one) => [one]);
+  const field = (one: SheetFieldData) => <SheetField key={one.id} field={one} isDense={isDense} {...context} />;
 
   return (
     <SectionRoot aria-labelledby={headingId}>
@@ -39,11 +53,11 @@ export function SheetSection({ section, level, isDense = false, ...context }: Sh
           {localize(section.description)}
         </Text>
       )}
-      <SectionFields $layout={section.layout ?? 'grid'} $isDense={isDense}>
+      <SectionFields $layout={isOfAbilities ? 'stacks' : (section.layout ?? 'grid')} $isDense={isDense}>
         <SectionLabelProvider value={localize(section.label)}>
-          {fields.map((field) => (
-            <SheetField key={field.id} field={field} isDense={isDense} {...context} />
-          ))}
+          {stacks.map((stack) =>
+            stack.length === 1 ? field(stack[0]!) : <FieldStack key={stack[0]!.id}>{stack.map(field)}</FieldStack>,
+          )}
         </SectionLabelProvider>
       </SectionFields>
     </SectionRoot>

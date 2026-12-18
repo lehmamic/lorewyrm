@@ -2,7 +2,7 @@ import { css, styled } from 'next-yak';
 
 import type { SheetSection } from '@dm-tool/system-api';
 
-type SheetLayout = NonNullable<SheetSection['layout']>;
+type SheetLayout = NonNullable<SheetSection['layout']> | 'stacks';
 
 export const SectionRoot = styled.section`
   display: flex;
@@ -29,6 +29,13 @@ export const SectionFields = styled.div<{ $layout: SheetLayout; $isDense: boolea
       align-items: start;
     `}
 
+  ${({ $layout }) =>
+    $layout === 'stacks' &&
+    css`
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 3)), 1fr));
+      align-items: start;
+    `}
+
   ${({ $isDense }) =>
     $isDense &&
     css`
@@ -41,4 +48,11 @@ export const SectionFields = styled.div<{ $layout: SheetLayout; $isDense: boolea
     css`
       grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-12) * 1.75)), 1fr));
     `}
+`;
+
+export const FieldStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
 `;

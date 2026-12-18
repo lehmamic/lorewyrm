@@ -15,6 +15,46 @@ describe('describeRolls', () => {
     expect(save).toMatchObject({ stat: 'GES', text: 'Rettungswurf GES' });
   });
 
+  it('says how well the character masters a saving throw and a skill', () => {
+    const rolls = describeRolls(
+      {
+        character: fighter({
+          entries: [
+            { id: 'dnd-2024:class:fighter' },
+            { id: 'dnd-2024:skill:arcana', as: 'expertise' },
+            { id: 'dnd-2024:skill:history', as: 'proficiency' },
+          ],
+        }),
+      },
+      testHost(),
+    );
+    const proficiencyOf = (id: string) => rolls.find((roll) => roll.id === id)?.proficiency;
+
+    expect(proficiencyOf('save-str')).toBe('proficient');
+    expect(proficiencyOf('save-int')).toBe('none');
+    expect(proficiencyOf('skill-arcana')).toBe('expertise');
+    expect(proficiencyOf('skill-history')).toBe('proficient');
+    expect(proficiencyOf('skill-stealth')).toBe('none');
+    expect(proficiencyOf('check-str')).toBeUndefined();
+  });
+
+  it('notes the properties of a weapon, and its mastery only for those who have it', () => {
+    const notesOf = (extra: { id: string; as: string }[]) =>
+      describeRolls(
+        {
+          character: fighter({
+            entries: [{ id: 'dnd-2024:class:fighter' }, { id: 'dnd-2024:weapon:dagger', as: 'equipped' }, ...extra],
+          }),
+        },
+        testHost({ locale: 'de' }),
+      ).find((roll) => roll.id === 'dagger-attack')?.notes;
+
+    expect(notesOf([])).toBe('Finesse, Leicht, Wurfwaffe (20/60)');
+    expect(notesOf([{ id: 'dnd-2024:weapon:dagger', as: 'mastery' }])).toBe(
+      'Finesse, Leicht, Wurfwaffe (20/60), Einkerben',
+    );
+  });
+
   it('keeps an unknown damage type as it is', () => {
     const [damage] = describeRolls(
       { rolls: [{ id: 'hit', type: 'damage', dice: '2d6-1', damageType: 'sonic' }] },

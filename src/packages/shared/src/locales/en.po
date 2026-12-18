@@ -177,6 +177,10 @@ msgid "{name}: equipped"
 msgstr "{name}: equipped"
 
 #: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+msgid "{name}: mark {position}"
+msgstr "{name}: mark {position}"
+
+#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
 msgid "{name}: use {position}"
 msgstr "{name}: use {position}"
 
@@ -219,6 +223,10 @@ msgstr "{title} takes place on {date}"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# entry} other {# entries}}"
+
+#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+msgid "{used} of {max}"
+msgstr "{used} of {max}"
 
 #: src/packages/shared/src/character-sheet/widgets/slot-grid-widget.tsx
 msgid "{used} of {size}"
@@ -771,6 +779,7 @@ msgstr "Change the stat block"
 msgid "Changed"
 msgstr "Changed"
 
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/stat-widget.tsx
 msgid "Changed by hand"
 msgstr "Changed by hand"
@@ -1533,6 +1542,10 @@ msgstr "Expected scenes"
 msgid "Experience points"
 msgstr "Experience points"
 
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "expertise"
+msgstr "expertise"
+
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Expertise"
 msgstr "Expertise"
@@ -1762,6 +1775,10 @@ msgstr "Guest campaigns"
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Guest world"
 msgstr "Guest world"
+
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "half proficiency"
+msgstr "half proficiency"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 msgid "Heal"
@@ -2188,6 +2205,7 @@ msgstr "Myth"
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -2576,6 +2594,10 @@ msgstr "Not found"
 msgid "Not played yet"
 msgstr "Not played yet"
 
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "not proficient"
+msgstr "not proficient"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Not provided"
 msgstr "Not provided"
@@ -2599,6 +2621,7 @@ msgstr "Not translated"
 msgid "Note what you want to prepare before the session."
 msgstr "Note what you want to prepare before the session."
 
+#: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-reading.tsx
 msgid "Notes"
@@ -3086,6 +3109,10 @@ msgstr "Print the maps"
 msgid "Profession"
 msgstr "Profession"
 
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "proficient"
+msgstr "proficient"
+
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Proficient"
 msgstr "Proficient"
@@ -3439,6 +3466,7 @@ msgstr "Save the article as a person first"
 msgid "Saved"
 msgstr "Saved"
 
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Saving throw"
 msgstr "Saving throw"
@@ -3468,6 +3496,10 @@ msgstr "Scenes"
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Scheduled"
 msgstr "Scheduled"
+
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "Score {score}"
+msgstr "Score {score}"
 
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/searchable-list.tsx

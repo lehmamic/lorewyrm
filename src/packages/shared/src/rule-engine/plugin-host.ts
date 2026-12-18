@@ -5,6 +5,8 @@ import type {
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  OptionDescriptionRequest,
+  OptionDescriptions,
   PluginBundle,
   RollDescription,
   RollDescriptionRequest,
@@ -26,6 +28,8 @@ export type {
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  OptionDescriptionRequest,
+  OptionDescriptions,
   PluginBundle,
   RollDescription,
   RollDescriptionRequest,
@@ -74,6 +78,11 @@ export type PluginHost = {
     request: StatblockDescribeRequest,
     options?: PluginCallOptions,
   ) => Promise<StatblockView>;
+  describeOptions: (
+    pluginId: string,
+    request: OptionDescriptionRequest,
+    options?: PluginCallOptions,
+  ) => Promise<OptionDescriptions>;
   dispose: () => void;
 };
 

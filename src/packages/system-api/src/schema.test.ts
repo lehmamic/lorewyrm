@@ -18,6 +18,7 @@ const outputDefinition = {
   validateStep: 'StepIssues',
   readStatblock: 'StatblockData',
   describeStatblock: 'StatblockView',
+  describeOptions: 'OptionDescriptions',
 } as const;
 
 const inputDefinition = {
@@ -32,6 +33,7 @@ const inputDefinition = {
   validateStep: 'StepRequest',
   readStatblock: 'StatblockReadRequest',
   describeStatblock: 'StatblockDescribeRequest',
+  describeOptions: 'OptionDescriptionRequest',
 } as const;
 
 function readSource(directory: string, file: string): unknown {

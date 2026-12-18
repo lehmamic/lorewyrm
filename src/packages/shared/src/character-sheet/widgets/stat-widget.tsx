@@ -3,12 +3,9 @@ import { useLingui } from '@lingui/react/macro';
 import { ConditionMonitor, Stat } from '@dm-tool/design-system';
 
 import { bindValue, boundKey, boundNumber } from '../bind-value';
+import { signed } from '../signed';
 import { isOverridden, ValueEditor } from './value-editor';
 import { missingValue, type WidgetProps } from './widget-props';
-
-function signed(value: number): string {
-  return value < 0 ? `−${Math.abs(value)}` : `+${value}`;
-}
 
 export function StatWidget({ field, label, source, character }: WidgetProps) {
   const { t } = useLingui();

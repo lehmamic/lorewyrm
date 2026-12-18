@@ -61,22 +61,112 @@ describe('CharacterSheet', () => {
     const { container } = renderSheet(testBundle('dnd-2024'), fighter);
 
     expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent(/Armor Class\D*16/);
-    expect(screen.getByRole('region', { name: 'Ability Scores' })).toHaveTextContent('+3');
-    expect(screen.getByRole('region', { name: 'Passive Values' })).toHaveTextContent('Perception');
+    expect(screen.getByRole('group', { name: 'Strength' })).toHaveTextContent('+3Score 16');
+    expect(screen.getByRole('region', { name: 'Overview' })).toHaveTextContent(/Passive Perception\D*11/);
+    expect(screen.getByRole('region', { name: 'Passive Values' })).toHaveTextContent('Insight');
+    expect(screen.getByRole('group', { name: /^Failures: 0 of 3/ })).toBeInTheDocument();
+    expect(screen.getByText(/System Reference Document 5\.2\.1/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('tab', { name: 'Actions' }));
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('tab', { name: 'Skills and Saves' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('region', { name: 'Saving Throws' })).toHaveTextContent(/1d20\+5/);
-    expect(screen.getByRole('region', { name: 'Skill Checks' })).toBeInTheDocument();
-
-    await user.keyboard('{ArrowRight}');
     expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('list', { name: 'Items' })).toHaveTextContent('Chain Mail · Equipped');
+    expect(screen.getByRole('region', { name: 'Coins' })).toHaveTextContent(/Platinum.*Gold.*Electrum.*Silver.*Copper/);
 
     await user.keyboard('{End}');
     expect(screen.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('keeps the saving throw and the skills of every ability in its block, with their proficiency', async () => {
+    const trained: CharacterDraft = {
+      ...fighter,
+      entries: [
+        ...fighter.entries,
+        { id: 'dnd-2024:skill:stealth', as: 'proficiency' },
+        { id: 'dnd-2024:skill:perception', as: 'expertise' },
+      ],
+    };
+    renderSheet(testBundle('dnd-2024'), trained);
+    await screen.findByRole('group', { name: 'Strength' });
+
+    const rows = (ability: string) =>
+      within(screen.getByRole('group', { name: ability }))
+        .getAllByRole('listitem')
+        .map((row) => row.textContent);
+    expect(rows('Strength')).toEqual(['proficientSaving throw+5', 'not proficientAthletics+3']);
+    expect(rows('Dexterity')).toEqual([
+      'not proficientSaving throw+2',
+      'not proficientAcrobatics+2',
+      'not proficientSleight of Hand+2',
+      'proficientStealth+4',
+    ]);
+    expect(rows('Constitution')).toEqual(['proficientSaving throw+4']);
+    expect(rows('Intelligence')).toEqual([
+      'not proficientSaving throw−1',
+      'not proficientArcana−1',
+      'not proficientHistory−1',
+      'not proficientInvestigation−1',
+      'not proficientNature−1',
+      'not proficientReligion−1',
+    ]);
+    expect(rows('Wisdom')).toEqual([
+      'not proficientSaving throw+1',
+      'not proficientAnimal Handling+1',
+      'not proficientInsight+1',
+      'not proficientMedicine+1',
+      'expertisePerception+5',
+      'not proficientSurvival+1',
+    ]);
+    expect(rows('Charisma')).toEqual([
+      'not proficientSaving throw+0',
+      'not proficientDeception+0',
+      'not proficientIntimidation+0',
+      'not proficientPerformance+0',
+      'not proficientPersuasion+0',
+    ]);
+    expect(screen.queryByRole('tab', { name: /Skills/ })).not.toBeInTheDocument();
+  });
+
+  it('leaves the mark out for a calculation that does not know the proficiency', async () => {
+    const { container } = renderSheet(testBundle('dnd-2024'), fighter, {
+      host: {
+        describeRolls: () =>
+          Promise.resolve([{ id: 'save-str', type: 'save', label: 'Strength Save', modifier: 5, text: '1d20+5' }]),
+      },
+    });
+
+    const strength = await screen.findByRole('group', { name: 'Strength' });
+    expect(within(strength).getByRole('listitem')).toHaveTextContent(/^Saving throw\+5$/);
+    expect(container.querySelector('[data-level]')).not.toBeInTheDocument();
+  });
+
+  it('shows attacks with their notes and spells with casting time, range and components', async () => {
+    const user = userEvent.setup();
+    const cleric: CharacterDraft = {
+      ...fighter,
+      entries: [
+        { id: 'dnd-2024:class:cleric' },
+        { id: 'dnd-2024:weapon:mace', as: 'equipped' },
+        { id: 'dnd-2024:spell:sacred-flame', as: 'cantrip' },
+        { id: 'dnd-2024:spell:bless', as: 'prepared' },
+      ],
+    };
+    const { container } = renderSheet(testBundle('dnd-2024'), cleric);
+
+    const attacks = await screen.findByRole('table', { name: 'Attacks' });
+    expect(
+      within(attacks)
+        .getAllByRole('columnheader')
+        .map((head) => head.textContent),
+    ).toEqual(['Name', 'Attack', 'Damage', 'Notes']);
+    expect(within(attacks).getByRole('row', { name: /^Sacred Flame/ })).toHaveTextContent('DC 11 DEX');
+
+    await user.click(screen.getByRole('tab', { name: 'Spells' }));
+    const cantrips = screen.getByRole('table', { name: 'Cantrips' });
+    expect(within(cantrips).getByRole('row', { name: /^Sacred Flame/ })).toHaveTextContent(/Action.*60 feet.*V, S/);
+    expect(screen.getByRole('table', { name: 'Level 1' })).toHaveTextContent('Bless');
+    await expectNoAxeViolations(container);
   });
 
   it('shows the label of a chosen detail and leaves out weapons known only by their mastery', async () => {
@@ -112,7 +202,7 @@ describe('CharacterSheet', () => {
   it('shows the labels in German', async () => {
     renderSheet(testBundle('dnd-2024'), fighter, { locale: Locale.German });
 
-    expect(await screen.findByRole('tab', { name: 'Fertigkeiten und Rettungswürfe' })).toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: 'Geschicklichkeit' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Übersicht' })).toBeInTheDocument();
   });
 
@@ -157,7 +247,7 @@ describe('CharacterSheet', () => {
     const { container } = renderSheet(testBundle('dnd-2024'), { ...fighter, entries: [] });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('could not calculate this character');
-    expect(screen.getByRole('region', { name: 'Ability Scores' })).toHaveTextContent('16');
+    expect(screen.getByRole('region', { name: 'Abilities and Skills' })).toHaveTextContent('16');
     await expectNoAxeViolations(container);
   });
 });

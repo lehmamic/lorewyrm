@@ -83,6 +83,14 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
         "secondWind": {
           "max": 2,
           "recharge": "long-rest"
@@ -234,6 +242,14 @@
         "hitDice": {
           "max": 5,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "secondWind": {
           "max": 3,
@@ -403,6 +419,14 @@
         "hitDice": {
           "max": 20,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "secondWind": {
           "max": 4,
@@ -596,6 +620,14 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
         "spellSlots.level1": {
           "max": 2,
           "recharge": "long-rest"
@@ -729,6 +761,14 @@
         "hitDice": {
           "max": 9,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "spellSlots.level1": {
           "max": 4,
@@ -888,6 +928,14 @@
         "hitDice": {
           "max": 4,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "spellSlots.level1": {
           "max": 4,
@@ -1513,7 +1561,11 @@
         "spellSlots.level8": 0,
         "spellSlots.level9": 0,
         "maxSpellLevel": 1,
+        "platinum": 0,
         "gold": 50,
+        "electrum": 0,
+        "silver": 0,
+        "copper": 0,
         "passive.perception": 12,
         "passive.investigation": 13,
         "passive.insight": 14,
@@ -1529,6 +1581,14 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "spellSlots.level1": {
           "max": 2,
@@ -1910,6 +1970,14 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
         "secondWind": {
           "max": 2,
           "recharge": "long-rest"
@@ -2104,7 +2172,11 @@
         "spellSlots.level8": 0,
         "spellSlots.level9": 0,
         "maxSpellLevel": 1,
+        "platinum": 0,
         "gold": 50,
+        "electrum": 0,
+        "silver": 0,
+        "copper": 0,
         "passive.perception": 12,
         "passive.investigation": 15,
         "passive.insight": 14,
@@ -2120,6 +2192,14 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "spellSlots.level1": {
           "max": 2,
@@ -2305,6 +2385,14 @@
         "hitDice": {
           "max": 8,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "secondWind": {
           "max": 3,
@@ -2530,6 +2618,14 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "secondWind": {
           "max": 2,
@@ -3963,6 +4059,7 @@
         "stat": "STR",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -3972,6 +4069,7 @@
         "stat": "DEX",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -3981,6 +4079,7 @@
         "stat": "CON",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -3990,6 +4089,7 @@
         "stat": "INT",
         "dice": "1d20+5",
         "modifier": 5,
+        "proficiency": "proficient",
         "text": "1d20+5"
       },
       {
@@ -3999,6 +4099,7 @@
         "stat": "WIS",
         "dice": "1d20+4",
         "modifier": 4,
+        "proficiency": "proficient",
         "text": "1d20+4"
       },
       {
@@ -4008,6 +4109,7 @@
         "stat": "CHA",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -4017,6 +4119,7 @@
         "stat": "DEX",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -4026,6 +4129,7 @@
         "stat": "WIS",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -4035,6 +4139,7 @@
         "stat": "INT",
         "dice": "1d20+5",
         "modifier": 5,
+        "proficiency": "proficient",
         "text": "1d20+5"
       },
       {
@@ -4044,6 +4149,7 @@
         "stat": "STR",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -4053,6 +4159,7 @@
         "stat": "CHA",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -4062,6 +4169,7 @@
         "stat": "INT",
         "dice": "1d20+3",
         "modifier": 3,
+        "proficiency": "none",
         "text": "1d20+3"
       },
       {
@@ -4071,6 +4179,7 @@
         "stat": "WIS",
         "dice": "1d20+4",
         "modifier": 4,
+        "proficiency": "proficient",
         "text": "1d20+4"
       },
       {
@@ -4080,6 +4189,7 @@
         "stat": "CHA",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -4089,6 +4199,7 @@
         "stat": "INT",
         "dice": "1d20+5",
         "modifier": 5,
+        "proficiency": "proficient",
         "text": "1d20+5"
       },
       {
@@ -4098,6 +4209,7 @@
         "stat": "WIS",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -4107,6 +4219,7 @@
         "stat": "INT",
         "dice": "1d20+3",
         "modifier": 3,
+        "proficiency": "none",
         "text": "1d20+3"
       },
       {
@@ -4116,6 +4229,7 @@
         "stat": "WIS",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -4125,6 +4239,7 @@
         "stat": "CHA",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -4134,6 +4249,7 @@
         "stat": "CHA",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -4143,6 +4259,7 @@
         "stat": "INT",
         "dice": "1d20+5",
         "modifier": 5,
+        "proficiency": "proficient",
         "text": "1d20+5"
       },
       {
@@ -4152,6 +4269,7 @@
         "stat": "DEX",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -4161,6 +4279,7 @@
         "stat": "DEX",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -4170,6 +4289,7 @@
         "stat": "WIS",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -4190,7 +4310,8 @@
           }
         ],
         "entry": "dnd-2024:weapon:dagger",
-        "label": "Dagger"
+        "label": "Dagger",
+        "notes": "Finesse, Light, Thrown (20/60)"
       }
     ]
   },
@@ -4315,6 +4436,7 @@
         "stat": "STÄ",
         "dice": "1d20+5",
         "modifier": 5,
+        "proficiency": "proficient",
         "text": "1d20+5"
       },
       {
@@ -4324,6 +4446,7 @@
         "stat": "GES",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -4333,6 +4456,7 @@
         "stat": "KON",
         "dice": "1d20+4",
         "modifier": 4,
+        "proficiency": "proficient",
         "text": "1d20+4"
       },
       {
@@ -4342,6 +4466,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -4351,6 +4476,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -4360,6 +4486,7 @@
         "stat": "CHA",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -4369,6 +4496,7 @@
         "stat": "GES",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -4378,6 +4506,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -4387,6 +4516,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -4396,6 +4526,7 @@
         "stat": "STÄ",
         "dice": "1d20+5",
         "modifier": 5,
+        "proficiency": "proficient",
         "text": "1d20+5"
       },
       {
@@ -4405,6 +4536,7 @@
         "stat": "CHA",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -4414,6 +4546,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -4423,6 +4556,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -4432,6 +4566,7 @@
         "stat": "CHA",
         "dice": "1d20+3",
         "modifier": 3,
+        "proficiency": "proficient",
         "text": "1d20+3"
       },
       {
@@ -4441,6 +4576,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -4450,6 +4586,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -4459,6 +4596,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -4468,6 +4606,7 @@
         "stat": "WEI",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "proficient",
         "text": "1d20+2"
       },
       {
@@ -4477,6 +4616,7 @@
         "stat": "CHA",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -4486,6 +4626,7 @@
         "stat": "CHA",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -4495,6 +4636,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -4504,6 +4646,7 @@
         "stat": "GES",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -4513,6 +4656,7 @@
         "stat": "GES",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -4522,6 +4666,7 @@
         "stat": "WEI",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "proficient",
         "text": "1d20+2"
       },
       {
@@ -4542,7 +4687,8 @@
           }
         ],
         "entry": "dnd-2024:weapon:longsword",
-        "label": "Langschwert"
+        "label": "Langschwert",
+        "notes": "Vielseitig (1d10)"
       }
     ]
   },
@@ -5974,6 +6120,14 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
         "secondWind": {
           "max": 2,
           "recharge": "long-rest"
@@ -6155,6 +6309,14 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "secondWind": {
           "max": 2,
@@ -6341,6 +6503,14 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "secondWind": {
           "max": 2,
@@ -6531,6 +6701,14 @@
         "hitDice": {
           "max": 1,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "secondWind": {
           "max": 2,
@@ -7743,6 +7921,14 @@
           "max": 1,
           "recharge": "long-rest"
         },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
         "secondWind": {
           "max": 2,
           "recharge": "long-rest"
@@ -7906,6 +8092,14 @@
         "hitDice": {
           "max": 3,
           "recharge": "long-rest"
+        },
+        "deathSaves.successes": {
+          "max": 3,
+          "recharge": "short-rest"
+        },
+        "deathSaves.failures": {
+          "max": 3,
+          "recharge": "short-rest"
         },
         "secondWind": {
           "max": 2,
@@ -8082,6 +8276,7 @@
         "stat": "STÄ",
         "dice": "1d20+4",
         "modifier": 4,
+        "proficiency": "proficient",
         "text": "1d20+4"
       },
       {
@@ -8091,6 +8286,7 @@
         "stat": "GES",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -8100,6 +8296,7 @@
         "stat": "KON",
         "dice": "1d20+3",
         "modifier": 3,
+        "proficiency": "proficient",
         "text": "1d20+3"
       },
       {
@@ -8109,6 +8306,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -8118,6 +8316,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -8127,6 +8326,7 @@
         "stat": "CHA",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -8136,6 +8336,7 @@
         "stat": "GES",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -8145,6 +8346,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -8154,6 +8356,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -8163,6 +8366,7 @@
         "stat": "STÄ",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -8172,6 +8376,7 @@
         "stat": "CHA",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -8181,6 +8386,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -8190,6 +8396,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -8199,6 +8406,7 @@
         "stat": "CHA",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -8208,6 +8416,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -8217,6 +8426,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -8226,6 +8436,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -8235,6 +8446,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -8244,6 +8456,7 @@
         "stat": "CHA",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -8253,6 +8466,7 @@
         "stat": "CHA",
         "dice": "1d20+1",
         "modifier": 1,
+        "proficiency": "none",
         "text": "1d20+1"
       },
       {
@@ -8262,6 +8476,7 @@
         "stat": "INT",
         "dice": "1d20-1",
         "modifier": -1,
+        "proficiency": "none",
         "text": "1d20-1"
       },
       {
@@ -8271,6 +8486,7 @@
         "stat": "GES",
         "dice": "1d20+2",
         "modifier": 2,
+        "proficiency": "none",
         "text": "1d20+2"
       },
       {
@@ -8280,6 +8496,7 @@
         "stat": "GES",
         "dice": "1d20+9",
         "modifier": 9,
+        "proficiency": "none",
         "text": "1d20+9"
       },
       {
@@ -8289,6 +8506,7 @@
         "stat": "WEI",
         "dice": "1d20",
         "modifier": 0,
+        "proficiency": "none",
         "text": "1d20"
       },
       {
@@ -8309,7 +8527,8 @@
           }
         ],
         "entry": "dnd-2024:weapon:longbow",
-        "label": "Langbogen"
+        "label": "Langbogen",
+        "notes": "Geschosse (150/600), Schwer, Zweihändig"
       }
     ]
   },
@@ -8714,5 +8933,218 @@
         "message": "Choose a background."
       }
     ]
+  },
+  {
+    "name": "describes the classes to choose from",
+    "operation": "describeOptions",
+    "seed": 1,
+    "input": {
+      "entries": ["dnd-2024:class:fighter", "dnd-2024:class:cleric", "dnd-2024:class:bard"]
+    },
+    "expected": {
+      "dnd-2024:class:fighter": {
+        "subtitle": "D10 · Strength or Dexterity",
+        "facts": [
+          {
+            "label": "Hit Die",
+            "text": "D10"
+          },
+          {
+            "label": "Saving Throws",
+            "text": "Strength, Constitution"
+          },
+          {
+            "label": "Skills",
+            "text": "Choose 2: Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Persuasion, Perception, Survival"
+          },
+          {
+            "label": "Weapons",
+            "text": "Simple Weapons, Martial Weapons"
+          },
+          {
+            "label": "Armor",
+            "text": "Light Armor, Medium Armor, Heavy Armor, Shields"
+          }
+        ],
+        "features": [
+          "dnd-2024:feature:fighter-fighting-style",
+          "dnd-2024:feature:fighter-second-wind",
+          "dnd-2024:feature:fighter-weapon-mastery"
+        ]
+      },
+      "dnd-2024:class:cleric": {
+        "subtitle": "D8 · Wisdom · Spells",
+        "facts": [
+          {
+            "label": "Hit Die",
+            "text": "D8"
+          },
+          {
+            "label": "Saving Throws",
+            "text": "Wisdom, Charisma"
+          },
+          {
+            "label": "Skills",
+            "text": "Choose 2: History, Insight, Medicine, Persuasion, Religion"
+          },
+          {
+            "label": "Weapons",
+            "text": "Simple Weapons"
+          },
+          {
+            "label": "Armor",
+            "text": "Light Armor, Medium Armor, Shields"
+          },
+          {
+            "label": "Spellcasting",
+            "text": "Wisdom"
+          }
+        ],
+        "features": ["dnd-2024:feature:cleric-spellcasting", "dnd-2024:feature:cleric-divine-order"]
+      },
+      "dnd-2024:class:bard": {
+        "subtitle": "D8 · Charisma · Spells",
+        "facts": [
+          {
+            "label": "Hit Die",
+            "text": "D8"
+          },
+          {
+            "label": "Saving Throws",
+            "text": "Dexterity, Charisma"
+          },
+          {
+            "label": "Skills",
+            "text": "Choose any 3"
+          },
+          {
+            "label": "Weapons",
+            "text": "Simple Weapons"
+          },
+          {
+            "label": "Armor",
+            "text": "Light Armor"
+          },
+          {
+            "label": "Spellcasting",
+            "text": "Charisma"
+          }
+        ],
+        "features": ["dnd-2024:feature:bard-bardic-inspiration", "dnd-2024:feature:bard-spellcasting"]
+      }
+    }
+  },
+  {
+    "name": "describes a background, a species, a spell, a skill, a feat and a weapon in German",
+    "operation": "describeOptions",
+    "seed": 1,
+    "locale": "de",
+    "input": {
+      "entries": [
+        "dnd-2024:background:acolyte",
+        "dnd-2024:species:human",
+        "dnd-2024:species:elf",
+        "dnd-2024:spell:detect-magic",
+        "dnd-2024:spell:fire-bolt",
+        "dnd-2024:skill:arcana",
+        "dnd-2024:feat:alert",
+        "dnd-2024:weapon:longsword",
+        "dnd-2024:subclass:champion"
+      ]
+    },
+    "expected": {
+      "dnd-2024:background:acolyte": {
+        "subtitle": "Intelligenz, Weisheit, Charisma · Eingeweihter der Magie (Kleriker)",
+        "facts": [
+          {
+            "label": "Attributswerte",
+            "text": "Intelligenz, Weisheit, Charisma"
+          },
+          {
+            "label": "Herkunftstalent",
+            "text": "Eingeweihter der Magie (Kleriker)"
+          },
+          {
+            "label": "Fertigkeiten",
+            "text": "Motiv erkennen, Religion"
+          },
+          {
+            "label": "Werkzeuge",
+            "text": "Kalligrafenwerkzeug"
+          }
+        ],
+        "features": ["dnd-2024:feat:magic-initiate-cleric"]
+      },
+      "dnd-2024:species:human": {
+        "subtitle": "30 Fuß · Klein oder Mittelgroß",
+        "facts": [
+          {
+            "label": "Bewegungsrate",
+            "text": "30 Fuß"
+          },
+          {
+            "label": "Größe",
+            "text": "Klein oder Mittelgroß"
+          }
+        ]
+      },
+      "dnd-2024:species:elf": {
+        "subtitle": "30 Fuß · Mittelgroß",
+        "facts": [
+          {
+            "label": "Bewegungsrate",
+            "text": "30 Fuß"
+          },
+          {
+            "label": "Größe",
+            "text": "Mittelgroß"
+          },
+          {
+            "label": "Dunkelsicht",
+            "text": "60 Fuß"
+          }
+        ]
+      },
+      "dnd-2024:spell:detect-magic": {
+        "subtitle": "Erkenntnismagie · Konzentration · Ritual",
+        "group": {
+          "order": 1,
+          "label": "1. Grad"
+        }
+      },
+      "dnd-2024:spell:fire-bolt": {
+        "subtitle": "Hervorrufungsmagie",
+        "group": {
+          "order": 0,
+          "label": "Zaubertricks"
+        }
+      },
+      "dnd-2024:skill:arcana": {
+        "subtitle": "Intelligenz",
+        "group": {
+          "order": 3,
+          "label": "Intelligenz"
+        }
+      },
+      "dnd-2024:feat:alert": {
+        "subtitle": "Herkunftstalent"
+      },
+      "dnd-2024:weapon:longsword": {
+        "subtitle": "1d8 Hieb · Vielseitig (1d10), Auslaugen"
+      },
+      "dnd-2024:subclass:champion": {
+        "subtitle": "Verbesserter kritischer Treffer, Bemerkenswerter Athlet",
+        "features": ["dnd-2024:feature:champion-improved-critical", "dnd-2024:feature:champion-remarkable-athlete"]
+      }
+    }
+  },
+  {
+    "name": "leaves out what it cannot describe",
+    "operation": "describeOptions",
+    "seed": 1,
+    "input": {
+      "entries": ["dnd-2024:item:acid", "dnd-2024:class:unknown"]
+    },
+    "expected": {}
   }
 ]

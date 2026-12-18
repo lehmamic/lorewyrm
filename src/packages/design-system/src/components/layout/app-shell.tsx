@@ -27,7 +27,7 @@ export type AppShellProps = ComponentProps<'div'> & {
 
 export function AppShell({ header, contextBar, children, ...props }: AppShellProps) {
   return (
-    <AppShellRoot {...props}>
+    <AppShellRoot $hasContextBar={Boolean(contextBar)} {...props}>
       <AppShellTop>
         {header}
         {contextBar}

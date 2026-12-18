@@ -38,6 +38,8 @@ import { HitPointBar } from '../../src/components/data-display/hit-point-bar';
 import { MarkdownView } from '../../src/components/data-display/markdown-view';
 import { MemberList, MemberRow } from '../../src/components/data-display/member-row';
 import { Pips } from '../../src/components/data-display/pips';
+import { ProficiencyLevel } from '../../src/components/data-display/proficiency-level';
+import { ProficiencyMark } from '../../src/components/data-display/proficiency-mark';
 import { Progress } from '../../src/components/data-display/progress';
 import { ProgressSize } from '../../src/components/data-display/progress-size';
 import { SlotGrid } from '../../src/components/data-display/slot-grid';
@@ -245,6 +247,16 @@ export function DataDisplaySection() {
           />
           <Pips label="Rage" used={1} max={3} valueLabel="2 of 3 left" pipLabel={(position) => `Use ${position}`} />
         </Grid>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Proficiency Mark</ExampleTitle>
+        <Row>
+          <ProficiencyMark level={ProficiencyLevel.None} label="Not proficient" />
+          <ProficiencyMark level={ProficiencyLevel.Half} label="Half proficiency" />
+          <ProficiencyMark level={ProficiencyLevel.Proficient} label="Proficient" />
+          <ProficiencyMark level={ProficiencyLevel.Expertise} label="Expertise" />
+        </Row>
       </Example>
 
       <Example>

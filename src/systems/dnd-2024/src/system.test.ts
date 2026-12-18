@@ -30,6 +30,8 @@ describe('dnd-2024', () => {
     expect(stats.resources).toEqual({
       hitPoints: { max: 25, recharge: 'long-rest' },
       hitDice: { max: 3, recharge: 'long-rest' },
+      'deathSaves.successes': { max: 3, recharge: 'short-rest' },
+      'deathSaves.failures': { max: 3, recharge: 'short-rest' },
       secondWind: { max: 2, recharge: 'long-rest' },
       actionSurge: { max: 1, recharge: 'short-rest' },
     });

@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.7',
+    apiVersion: '1.8',
     get locale() {
       return __primitives.locale();
     },
@@ -52,6 +52,7 @@ __shims['1'] = (function () {
     'validateStep',
     'readStatblock',
     'describeStatblock',
+    'describeOptions',
   ];
 
   function validate(pluginId, plugin) {
@@ -114,7 +115,7 @@ __shims['1'] = (function () {
   }
 
   return {
-    minor: 7,
+    minor: 8,
     host: host,
     validate: validate,
     operations: {
@@ -158,6 +159,9 @@ __shims['1'] = (function () {
         return plugin.describeStatblock
           ? requireObject(plugin.describeStatblock(request, host), 'describeStatblock', 'summary')
           : unsupported('describeStatblock');
+      },
+      describeOptions: function (plugin, request) {
+        return plugin.describeOptions ? requireData(plugin.describeOptions(request, host), 'describeOptions') : {};
       },
     },
   };

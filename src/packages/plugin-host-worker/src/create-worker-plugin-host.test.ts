@@ -9,6 +9,7 @@ import {
 } from '@dm-tool/shared/rule-engine';
 import {
   type DifficultyRequest,
+  type OptionDescriptionRequest,
   type PluginBundle,
   pluginKey,
   type RollDescriptionRequest,
@@ -30,6 +31,8 @@ const deriveInput = derive.input as CharacterDraft;
 const roll = dnd.golden.find((testCase) => testCase.operation === 'resolveRoll')!;
 const described = dnd.golden.find((testCase) => testCase.operation === 'describeRolls' && testCase.locale === 'de')!;
 const rated = dnd.golden.find((testCase) => testCase.operation === 'difficulty' && testCase.expected)!;
+const offered = dnd.golden.find((testCase) => testCase.operation === 'describeOptions' && !testCase.locale)!;
+const invalid = dnd.golden.find((testCase) => testCase.name.startsWith('acolyte reports a wrong assignment'))!;
 
 const slowPlugin = scriptBundle(
   'slow',
@@ -186,7 +189,17 @@ describe('createWorkerPluginHost', () => {
 
     await expect(host.deriveStats(dndKey, deriveInput)).resolves.toEqual(derive.expected);
     await expect(host.resolveRoll(dndKey, roll.input as RollRequest, roll.seed)).resolves.toEqual(roll.expected);
-    await expect(host.validateChoices(dndKey, deriveInput)).resolves.toEqual([]);
+    await expect(host.validateChoices(dndKey, invalid.input as CharacterDraft)).resolves.toEqual(invalid.expected);
+  });
+
+  it('answers describeOptions through the worker', async () => {
+    const { host } = hostWithFakes();
+
+    await host.load(dndBundle);
+
+    await expect(host.describeOptions(dndKey, offered.input as OptionDescriptionRequest)).resolves.toEqual(
+      offered.expected,
+    );
   });
 
   it('answers describeRolls in the given locale and difficulty through the worker', async () => {

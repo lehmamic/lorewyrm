@@ -5,6 +5,7 @@ export const SheetRoot = styled.div`
   flex-direction: column;
   gap: var(--space-5);
   min-width: 0;
+  container-type: inline-size;
 `;
 
 export const SheetPanel = styled.div`
@@ -17,6 +18,11 @@ export const SheetPanel = styled.div`
 export const TabsScroller = styled.div`
   max-width: 100%;
   overflow-x: auto;
+
+  position: sticky;
+  top: var(--layout-sticky-top, 0);
+  z-index: 1;
+  background: var(--bg);
 `;
 
 export const SheetHeader = styled.div`
@@ -24,6 +30,33 @@ export const SheetHeader = styled.div`
   grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 8.5)), 1fr));
   gap: var(--space-5);
   align-items: start;
+`;
+
+export const SheetColumns = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'start' 'main' 'side';
+  gap: var(--space-5) var(--space-6);
+  align-items: start;
+
+  @container (min-width: 800px) {
+    grid-template-columns: minmax(calc(var(--space-12) * 7), 5fr) minmax(0, 8fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'start main' 'side main';
+  }
+`;
+
+export const SheetStart = styled.div`
+  grid-area: start;
+  min-width: 0;
+`;
+
+export const SheetBelow = styled.div`
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
 `;
 
 export const SheetBody = styled.div<{ $hasSide: boolean }>`
@@ -41,11 +74,18 @@ export const SheetBody = styled.div<{ $hasSide: boolean }>`
     `}
 `;
 
-export const SheetMain = styled.div`
+export const SheetMain = styled.div<{ $isBesideStart: boolean }>`
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   min-width: 0;
+  container-type: inline-size;
+
+  ${({ $isBesideStart }) =>
+    $isBesideStart &&
+    css`
+      grid-area: main;
+    `}
 `;
 
 export const SheetSide = styled.aside`
@@ -53,4 +93,11 @@ export const SheetSide = styled.aside`
   flex-direction: column;
   gap: var(--space-5);
   min-width: 0;
+`;
+
+export const SheetAttribution = styled.footer`
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+  color: var(--muted);
+  font-size: var(--font-size-xs);
 `;

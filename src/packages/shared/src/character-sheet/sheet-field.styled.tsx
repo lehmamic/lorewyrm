@@ -69,6 +69,13 @@ export const EntryRow = styled.li`
   overflow-wrap: anywhere;
 `;
 
+export const EntryName = styled.span`
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+`;
+
 export const TagRow = styled.div`
   display: flex;
   flex-wrap: wrap;

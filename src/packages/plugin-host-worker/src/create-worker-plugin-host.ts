@@ -3,6 +3,7 @@ import {
   type DerivedStats,
   type DifficultyResult,
   type Entry,
+  type OptionDescriptions,
   type PluginCallOptions,
   PluginError,
   PluginErrorKind,
@@ -278,6 +279,8 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       (await call(pluginId, 'readStatblock', request, 0, callOptions)) as StatblockData,
     describeStatblock: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'describeStatblock', request, 0, callOptions)) as StatblockView,
+    describeOptions: async (pluginId, request, callOptions) =>
+      (await call(pluginId, 'describeOptions', request, 0, callOptions)) as OptionDescriptions,
     dispose: () => {
       const detail = 'the plugin host was disposed.';
       const pending = queue.splice(0);

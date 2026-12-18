@@ -118,7 +118,11 @@
         "workflows": { "type": "array", "items": { "$ref": "#/$defs/Workflow" } },
         "theme": { "$ref": "#/$defs/Theme" },
         "statblock": { "$ref": "#/$defs/Statblock" },
-        "loot": { "$ref": "#/$defs/Loot" }
+        "loot": { "$ref": "#/$defs/Loot" },
+        "attribution": {
+          "$ref": "#/$defs/LocalizedText",
+          "description": "Markdown. Names the source and the license of the entries, shown with the character."
+        }
       }
     },
     "Entry": {
@@ -1061,6 +1065,11 @@
         "modifier": { "type": "integer" },
         "difficulty": { "type": "integer" },
         "stat": { "type": "string", "maxLength": 50, "description": "The localized stat, such as DEX." },
+        "proficiency": {
+          "description": "How much of the proficiency bonus the roll contains.",
+          "enum": ["none", "half", "proficient", "expertise"]
+        },
+        "notes": { "type": "string", "maxLength": 300, "description": "Localized remarks, such as weapon properties." },
         "damageType": { "type": "string", "maxLength": 100, "description": "The localized damage type." },
         "onSuccess": { "enum": ["none", "half"] },
         "text": {
@@ -1261,7 +1270,7 @@
         "tab": { "$ref": "#/$defs/Slug", "description": "Id of the tab the section belongs to." },
         "area": {
           "description": "Where a section without a tab is shown. Default main.",
-          "enum": ["header", "side", "main"]
+          "enum": ["header", "start", "side", "main"]
         },
         "layout": { "enum": ["grid", "list", "columns"] },
         "fields": { "type": "array", "items": { "$ref": "#/$defs/SheetField" }, "minItems": 1 }
@@ -1296,12 +1305,29 @@
             "conditions",
             "attacks",
             "inventory",
-            "notes"
+            "notes",
+            "ability"
           ]
         },
         "bind": { "$ref": "#/$defs/BindPath" },
         "max": { "$ref": "#/$defs/BindPath", "description": "Path of the maximum, such as resources.hitPoints." },
         "roll": { "$ref": "#/$defs/Slug", "description": "Id of one of the character's own rolls." },
+        "rolls": {
+          "description": "Widget ability: ids of the character's own rolls that belong to the bound value.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1
+        },
+        "facts": {
+          "description": "Widget entries: how many facts of the description, such as casting time and range, are shown with each entry.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "marks": {
+          "description": "Widget resource-list: the uses are collected, such as failed saving throws, so the used ones are counted instead of what is left.",
+          "type": "boolean"
+        },
         "exceptRoles": {
           "description": "Widget entries: leaves out entries the character has only in these roles, such as a proficiency.",
           "type": "array",
@@ -1381,6 +1407,10 @@
         "label": { "$ref": "#/$defs/LocalizedText" },
         "description": { "$ref": "#/$defs/LocalizedText" },
         "kind": { "enum": ["select-entry", "choices", "values", "equipment", "review", "text"] },
+        "hideEmpty": {
+          "description": "Leaves the step out while the plugin offers no choice in it.",
+          "type": "boolean"
+        },
         "when": { "$ref": "#/$defs/Prerequisite" },
         "entries": { "$ref": "#/$defs/EntryFilter" },
         "choices": {
@@ -1650,6 +1680,55 @@
       }
     },
     "HexColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "OptionDescriptionRequest": {
+      "description": "The entries a player can choose from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries"],
+      "properties": { "entries": { "type": "array", "items": { "$ref": "#/$defs/EntryId" }, "uniqueItems": true } }
+    },
+    "OptionFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "text"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "OptionGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["order", "label"],
+      "properties": {
+        "order": { "type": "integer" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 }
+      }
+    },
+    "OptionDescription": {
+      "description": "What a player sees of an entry before choosing it. The plugin localizes every text.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subtitle": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "group": {
+          "$ref": "#/$defs/OptionGroup",
+          "description": "Heading the option is listed under, such as a spell level."
+        },
+        "facts": { "type": "array", "items": { "$ref": "#/$defs/OptionFact" }, "minItems": 1 },
+        "features": {
+          "description": "Entries the option brings right away, to read before choosing.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "minItems": 1
+        }
+      }
+    },
+    "OptionDescriptions": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/EntryId" },
+      "additionalProperties": { "$ref": "#/$defs/OptionDescription" }
+    },
     "PluginOperation": {
       "enum": [
         "deriveStats",
@@ -1662,7 +1741,8 @@
         "options",
         "validateStep",
         "readStatblock",
-        "describeStatblock"
+        "describeStatblock",
+        "describeOptions"
       ]
     },
     "GoldenCase": {

@@ -3,11 +3,15 @@ import { Slot } from 'radix-ui';
 
 import { focusRing } from '../../styles/focus';
 
-export const AppShellRoot = styled.div`
+export const AppShellRoot = styled.div<{ $hasContextBar: boolean }>`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 100dvh;
+  --layout-sticky-top: ${({ $hasContextBar }) =>
+    $hasContextBar
+      ? 'calc(var(--layout-header-height) + var(--layout-context-bar-height))'
+      : 'var(--layout-header-height)'};
 `;
 
 export const AppShellTop = styled.div`

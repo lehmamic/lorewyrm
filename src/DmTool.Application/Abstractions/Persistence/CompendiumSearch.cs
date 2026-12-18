@@ -11,4 +11,6 @@ public sealed record CompendiumSearch(
     int Skip,
     int Take,
     IReadOnlyList<FacetFilter>? Facets = null,
-    string Locale = LocalizedText.Fallback);
+    string Locale = LocalizedText.Fallback,
+    IReadOnlyList<string>? Tags = null,
+    IReadOnlyList<string>? AnyTags = null);

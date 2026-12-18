@@ -204,6 +204,32 @@ describe('the v1 schema', () => {
     expect(schemaErrors('PluginPack', { entries: [], loot: { types: ['weapon'] } })).not.toEqual([]);
   });
 
+  it('accepts the filter, text field and preview additions of API 1.6 and refuses empty ones', () => {
+    const label = { en: 'Label' };
+    const workflow = {
+      id: 'create',
+      label,
+      preview: ['overview'],
+      steps: [
+        {
+          id: 'details',
+          label,
+          kind: 'text',
+          fields: [
+            { id: 'story', label, multiline: true, maxLength: 4000 },
+            { id: 'mood', label, options: [{ id: 'calm', label }] },
+          ],
+        },
+      ],
+    };
+
+    expect(schemaErrors('Workflow', workflow)).toEqual([]);
+    expect(schemaErrors('Workflow', { ...workflow, preview: [] })).not.toEqual([]);
+    expect(schemaErrors('WorkflowField', { id: 'story' })).not.toEqual([]);
+    expect(schemaErrors('EntryFilter', { types: ['spell'], anyTags: ['level-1', 'level-2'] })).toEqual([]);
+    expect(schemaErrors('EntryFilter', { anyTags: [] })).not.toEqual([]);
+  });
+
   it('requires a message on a step issue', () => {
     expect(schemaErrors('StepIssues', [{ code: 'missing', message: 'Choose a class.' }])).toEqual([]);
     expect(schemaErrors('StepIssues', [{ code: 'missing' }])).not.toEqual([]);

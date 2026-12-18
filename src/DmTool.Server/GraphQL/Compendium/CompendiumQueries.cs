@@ -22,6 +22,8 @@ internal static partial class CompendiumQueries
         IReadOnlyList<string>? types,
         string? search,
         IReadOnlyList<CompendiumFacetInput>? facets,
+        [GraphQLDescription("The entry has every one of these tags.")] IReadOnlyList<string>? tags,
+        [GraphQLDescription("The entry has at least one of these tags.")] IReadOnlyList<string>? anyTags,
         [ID("Campaign")] CampaignId? campaignId,
         int? first,
         string? after,
@@ -38,7 +40,9 @@ internal static partial class CompendiumQueries
                 OffsetCursor.StartAfter(after),
                 first ?? SearchCompendiumQuery.DefaultLimit,
                 campaignId,
-                [.. (facets ?? []).Select(facet => new SearchCompendiumFacet(facet.Key, facet.Values))]),
+                [.. (facets ?? []).Select(facet => new SearchCompendiumFacet(facet.Key, facet.Values))],
+                tags,
+                anyTags),
             cancellationToken);
 
         return OffsetCursor.ToConnection(

@@ -1,0 +1,40 @@
+using System.Text.Json;
+using DmTool.Application.Abstractions.Compendium;
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
+
+namespace DmTool.Application.RulePlugins;
+
+public sealed class CharacterRuleEngine(
+    IRuleEngine engine, ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
+{
+    public async Task<CharacterRuleSession> OpenAsync(
+        Campaign campaign, RulePlugin? plugin, CancellationToken cancellationToken) =>
+        Open(
+            (campaign.RuleSystemId, campaign.RuleSystemMajor),
+            plugin,
+            await sourceAccess.GetForAsync(campaign, cancellationToken));
+
+    public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
+        new(
+            engine,
+            plugin ?? throw new RulePluginMissingException(system.Id, system.Major),
+            (ids, cancellationToken) => LoadOpenAsync(ids, system.Id, access, cancellationToken));
+
+    private async Task<IReadOnlyDictionary<string, JsonElement>> LoadOpenAsync(
+        IReadOnlyCollection<string> ids, RuleSystemId system, SourceAccess access, CancellationToken cancellationToken)
+    {
+        CompendiumEntryId[] wanted =
+        [
+            .. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From).Where(id => id.SystemId == system),
+        ];
+
+        return (await compendium.FindByIdsAsync(wanted, cancellationToken))
+            .Where(entry => !entry.IsRemoved && !entry.IsLocked(access))
+            .ToDictionary(entry => entry.Id.Value, entry => entry.ToRuleEntry(access), StringComparer.Ordinal);
+    }
+}

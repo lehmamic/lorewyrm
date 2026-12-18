@@ -11,7 +11,9 @@ public sealed record SearchCompendiumQuery(
     int Offset = 0,
     int Limit = SearchCompendiumQuery.DefaultLimit,
     CampaignId? CampaignId = null,
-    IReadOnlyList<SearchCompendiumFacet>? Facets = null)
+    IReadOnlyList<SearchCompendiumFacet>? Facets = null,
+    IReadOnlyList<string>? Tags = null,
+    IReadOnlyList<string>? AnyTags = null)
     : IQuery<CompendiumPageResponse>
 {
     public const int DefaultLimit = 50;

@@ -14,12 +14,15 @@ export type SmokeCompendiumEntry = {
   description: string;
   rolls: { label: string; dice: string; roll: Record<string, unknown> }[];
   isLocked: boolean;
+  tags?: string[];
+  rules?: Record<string, unknown>;
 };
 
 export type SmokeGraphQLSeed = {
   ruleSystems: SmokeRuleSystem[];
   rulePlugins: SmokeRulePlugin[];
   compendium: SmokeCompendiumEntry[];
+  campaigns?: SmokeCampaignInput[];
 };
 
 export type SmokeRecordedMutation = { name: string; variables: Record<string, unknown> };
@@ -39,7 +42,7 @@ type WorldInput = {
   description?: string | null;
   appearance: Appearance;
 };
-type CampaignInput = {
+export type SmokeCampaignInput = {
   worldId?: string | null;
   newWorld?: WorldInput | null;
   kind: string;
@@ -53,6 +56,25 @@ type CampaignInput = {
 };
 type SessionInput = { campaignId: string; title: string; date?: string | null };
 type World = Record<string, unknown> & { id: string; name: string; kind: string; appearance: unknown };
+type CharacterInput = {
+  id: string;
+  ruleSystemId: string;
+  campaignId: string;
+  stepId: string;
+  state: string;
+  name: string | null;
+};
+type CharacterCampaign = { __typename: string; campaignId: string; name: unknown; viewerCanOpen: boolean };
+type Character = Record<string, unknown> & {
+  id: string;
+  state: string | null;
+  draft: { workflowId: string; stepId: string; state: string } | null;
+  currentCampaign: CharacterCampaign | null;
+};
+type StartPack = {
+  values?: Record<string, { default?: number }>;
+  workflows?: { id: string; kind?: string; steps: { id: string }[] }[];
+};
 type Campaign = Record<string, unknown> & {
   id: string;
   name: string;
@@ -63,6 +85,7 @@ type Campaign = Record<string, unknown> & {
 export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLStore {
   const worlds: World[] = [];
   const campaigns: Campaign[] = [];
+  const characters: Character[] = [];
   const mutations: SmokeRecordedMutation[] = [];
   const unexpected: string[] = [];
 
@@ -99,6 +122,16 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     imageAlt: null,
     imageCredit: null,
     data: null,
+    choices: null,
+    grants: null,
+    progression: null,
+    prerequisites: null,
+    params: null,
+    capacity: null,
+    ...(entry.isLocked
+      ? {}
+      : Object.fromEntries(Object.entries(entry.rules ?? {}).map(([key, value]) => [key, JSON.stringify(value)]))),
+    tags: entry.isLocked ? [] : (entry.tags ?? []),
     rolls: entry.isLocked ? null : JSON.stringify(entry.rolls.map(({ roll }) => roll)),
     facets: [],
     resolvedRolls: entry.isLocked
@@ -117,10 +150,15 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     const search = String(variables.search ?? '').toLowerCase();
     const types = (variables.types ?? []) as string[];
     const ids = (variables.ids ?? []) as string[];
+    const tags = (variables.tags ?? []) as string[];
+    const anyTags = (variables.anyTags ?? []) as string[];
+    const has = (entry: SmokeCompendiumEntry, tag: string) => entry.tags?.includes(tag) ?? false;
     const open = seed.compendium.filter((entry) => !entry.isLocked && entry.systemId === variables.systemId);
     const hits = open
       .filter((entry) => entry.name.toLowerCase().includes(search))
-      .filter((entry) => types.length === 0 || types.includes(entry.type));
+      .filter((entry) => types.length === 0 || types.includes(entry.type))
+      .filter((entry) => tags.every((tag) => has(entry, tag)))
+      .filter((entry) => anyTags.length === 0 || anyTags.some((tag) => has(entry, tag)));
 
     return {
       compendiumEntries: {
@@ -180,7 +218,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     return world;
   };
 
-  const createCampaign = (input: CampaignInput): Campaign | string => {
+  const createCampaign = (input: SmokeCampaignInput): Campaign | string => {
     const world = input.newWorld ? createWorld(input.newWorld) : worlds.find((w) => w.id === input.worldId);
     const ruleSystem = ruleSystemRef(input.ruleSystemId);
 
@@ -234,6 +272,94 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     return campaign;
   };
 
+  for (const input of seed.campaigns ?? []) {
+    createCampaign(input);
+  }
+
+  const startCharacter = (ruleSystemId: string): Character | null => {
+    const rulePlugin = rulePluginOf(ruleSystemId);
+    const pack = JSON.parse(rulePlugin?.pack ?? '{}') as StartPack;
+    const workflow = pack.workflows?.find((candidate) => candidate.kind === 'create');
+    if (!workflow) {
+      return null;
+    }
+    const values = Object.fromEntries(
+      Object.entries(pack.values ?? {}).flatMap(([key, value]) =>
+        value.default === undefined ? [] : [[key, value.default]],
+      ),
+    );
+    const state = { systemId: ruleSystemId, level: 1, values, choices: {}, entries: [] };
+    const character: Character = {
+      __typename: 'Character',
+      id: `smoke-character-${characters.length + 1}`,
+      ruleSystem: ruleSystemRef(ruleSystemId),
+      rulePlugin,
+      owner: { __typename: 'CharacterOwner', userId: 'smoke-user-id', displayName: 'Smoke Test' },
+      currentCampaign: null,
+      assignments: [],
+      origin: null,
+      viewerIsOwner: true,
+      viewerCanChangeOwner: false,
+      viewerCanEdit: true,
+      name: null,
+      status: 'DRAFT',
+      state: null,
+      draft: toDraft(workflow.id, workflow.steps[0]!.id, JSON.stringify(state)),
+    };
+    characters.push(character);
+    return character;
+  };
+
+  const toDraft = (workflowId: string, stepId: string, state: string) => ({
+    __typename: 'WorkflowDraft',
+    workflowId,
+    stepId,
+    state,
+  });
+
+  const changeCharacter: Record<string, (character: Character, input: CharacterInput) => void> = {
+    saveCharacterDraft: (character, { stepId, state, name }) => {
+      character.name = name;
+      character.draft = toDraft(character.draft?.workflowId ?? '', stepId, state);
+    },
+    completeCharacterWorkflow: (character) => {
+      character.state = character.draft?.state ?? null;
+      character.status = 'ACTIVE';
+      character.draft = null;
+    },
+    assignCharacter: (character, { campaignId }) => {
+      const campaign = campaigns.find((candidate) => candidate.id === campaignId);
+      character.currentCampaign = {
+        __typename: 'CharacterCampaign',
+        campaignId,
+        name: campaign?.name ?? null,
+        viewerCanOpen: campaign !== undefined,
+      };
+      character.assignments = [
+        {
+          __typename: 'CampaignAssignment',
+          campaign: character.currentCampaign,
+          assignedAt: '2026-12-01T09:00:00Z',
+          endedAt: null,
+        },
+      ];
+    },
+  };
+
+  const mutateCharacter = (name: string, input: CharacterInput): Character | null => {
+    if (name === 'startOwnCharacter') {
+      return startCharacter(input.ruleSystemId);
+    }
+    const index = characters.findIndex((candidate) => candidate.id === input.id);
+    if (index < 0) {
+      return null;
+    }
+    const character = { ...characters[index]! };
+    changeCharacter[name]!(character, input);
+    characters[index] = character;
+    return character;
+  };
+
   const createSession = (input: SessionInput): Record<string, unknown> | string => {
     const campaign = campaigns.find((candidate) => candidate.id === input.campaignId);
 
@@ -277,13 +403,18 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
 
     if (operation?.[1] === 'query') {
       const world = worlds.find((candidate) => candidate.id === variables.id);
-      const campaign = campaigns.find((candidate) => candidate.id === variables.id);
+      const found = campaigns.find((candidate) => candidate.id === (variables.campaignId ?? variables.id));
+      const campaign = found && {
+        ...found,
+        characters: characters.filter((character) => character.currentCampaign?.campaignId === found.id),
+      };
       return {
         data: {
           apiVersion: '1.0.0',
           myWorlds: worlds.map((candidate) => ({ ...withCampaigns(candidate), articles: [] })),
           myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: [] })),
-          myCharacters: [],
+          myCharacters: characters,
+          character: characters.find((candidate) => candidate.id === variables.characterId) ?? null,
           mySessions: campaigns.flatMap((candidate) => candidate.sessions),
           myNotifications: [],
           readableBooks: [],
@@ -307,11 +438,23 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
 
     if (operation?.[1] === 'mutation' && /\bcreateCampaign\s*\(/.test(query)) {
       mutations.push({ name: 'createCampaign', variables });
-      const campaign = createCampaign(variables.input as CampaignInput);
+      const campaign = createCampaign(variables.input as SmokeCampaignInput);
       if (typeof campaign === 'string') {
         return fail(`createCampaign failed: ${campaign}`);
       }
       return { data: { createCampaign: { __typename: 'CreateCampaignPayload', campaign, errors: null } } };
+    }
+
+    const characterMutation = ['startOwnCharacter', ...Object.keys(changeCharacter)].find((name) =>
+      new RegExp(`\\b${name}\\s*\\(`).test(query),
+    );
+    if (operation?.[1] === 'mutation' && characterMutation) {
+      mutations.push({ name: characterMutation, variables });
+      const character = mutateCharacter(characterMutation, variables.input as CharacterInput);
+      if (!character) {
+        return fail(`${characterMutation} failed: unknown character or rule system`);
+      }
+      return { data: { [characterMutation]: { character, errors: null } } };
     }
 
     if (operation?.[1] === 'mutation' && /\bcreateSession\s*\(/.test(query)) {

@@ -12,11 +12,27 @@ internal static class PluginPackReferences
             CheckSheet(sheet, errors);
         }
 
+        var sections = pack.TryGetProperty("sheet", out sheet)
+            ? Items(sheet, "sections").Select(Id).ToHashSet(StringComparer.Ordinal)
+            : [];
         var workflows = Items(pack, "workflows");
         RequireUnique("workflow", workflows, errors);
         foreach (var workflow in workflows)
         {
-            RequireUnique($"step of workflow '{Id(workflow)}'", Items(workflow, "steps"), errors);
+            var steps = Items(workflow, "steps");
+            RequireUnique($"step of workflow '{Id(workflow)}'", steps, errors);
+            foreach (var step in steps)
+            {
+                RequireUnique(
+                    $"field of step '{Id(step)}' of workflow '{Id(workflow)}'",
+                    Items(step, "fields"),
+                    errors);
+            }
+
+            errors.AddRange(Items(workflow, "preview")
+                .Select(preview => preview.GetString()!)
+                .Where(preview => !sections.Contains(preview))
+                .Select(preview => $"workflow '{Id(workflow)}' previews the unknown sheet section '{preview}'"));
         }
 
         if (workflows.Count(workflow => Text(workflow, "kind") == "create") > 1)

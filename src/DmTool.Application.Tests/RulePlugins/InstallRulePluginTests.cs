@@ -48,7 +48,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.6", "host API 1.6 is not supported")]
+    [InlineData("1.7", "host API 1.7 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
@@ -124,6 +124,19 @@ public sealed class InstallRulePluginTests
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("pack /entries/0/choices/0", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsAPreviewOfAnUnknownSheetSectionAndDuplicateTextFields()
+    {
+        const string pack =
+            """{"entries":[],"workflows":[{"id":"create","label":{"en":"Create"},"preview":["gone"],"steps":[{"id":"details","label":{"en":"Details"},"kind":"text","fields":[{"id":"story","label":{"en":"Story"}},{"id":"story","label":{"en":"Story"}}]}]}]}""";
+
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Contains("previews the unknown sheet section 'gone'", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("field of step 'details' of workflow 'create' 'story' is declared twice", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -396,14 +396,16 @@
       }
     },
     "EntryFilter": {
-      "description": "Selects entries. All given conditions must match.",
+      "description": "Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
       "properties": {
         "types": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 },
         "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 },
-        "ids": { "type": "array", "items": { "$ref": "#/$defs/EntryId" }, "minItems": 1 }
+        "anyTags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 },
+        "ids": { "type": "array", "items": { "$ref": "#/$defs/EntryId" }, "minItems": 1 },
+        "exceptIds": { "type": "array", "items": { "$ref": "#/$defs/EntryId" }, "minItems": 1 }
       }
     },
     "Count": {
@@ -1154,6 +1156,12 @@
         "bind": { "$ref": "#/$defs/BindPath" },
         "max": { "$ref": "#/$defs/BindPath", "description": "Path of the maximum, such as resources.hitPoints." },
         "roll": { "$ref": "#/$defs/Slug", "description": "Id of one of the character's own rolls." },
+        "exceptRoles": {
+          "description": "Widget entries: leaves out entries the character has only in these roles, such as a proficiency.",
+          "type": "array",
+          "items": { "type": "string", "maxLength": 80 },
+          "minItems": 1
+        },
         "action": { "$ref": "#/$defs/Roll" }
       }
     },
@@ -1172,7 +1180,14 @@
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "kind": { "enum": ["create", "advance", "rest", "custom"] },
-        "steps": { "type": "array", "items": { "$ref": "#/$defs/WorkflowStep" }, "minItems": 1 }
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/WorkflowStep" }, "minItems": 1 },
+        "preview": {
+          "description": "Ids of the sheet sections shown with the current values next to every step.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1,
+          "uniqueItems": true
+        }
       }
     },
     "WorkflowStep": {
@@ -1192,7 +1207,39 @@
           "items": { "$ref": "#/$defs/Choice" },
           "minItems": 1
         },
-        "values": { "type": "array", "items": { "$ref": "#/$defs/ValueKey" } }
+        "values": { "type": "array", "items": { "$ref": "#/$defs/ValueKey" } },
+        "fields": {
+          "description": "Text fields of a step of kind text, stored in CharacterDraft.data.details.<id>.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/WorkflowField" },
+          "minItems": 1
+        }
+      }
+    },
+    "WorkflowField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "multiline": { "type": "boolean" },
+        "maxLength": { "type": "integer", "minimum": 1, "maximum": 20000 },
+        "options": {
+          "description": "Offered values. Without options the field is free text.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/WorkflowFieldOption" },
+          "minItems": 1
+        }
+      }
+    },
+    "WorkflowFieldOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "StatblockFieldId": {

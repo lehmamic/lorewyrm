@@ -18,7 +18,7 @@ export function App() {
       session={session}
       fetchGraphQL={fetchGraphQL}
       createRouter={(routes) => createBrowserRouter(routes)}
-      createPluginHost={(context) => createWorkerPluginHost({ resolveEntry: context.resolveEntry })}
+      createPluginHost={createWorkerPluginHost}
       platform={platform}
     />
   );

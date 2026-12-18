@@ -548,7 +548,7 @@ export interface Slot {
   accepts?: EntryFilter;
 }
 /**
- * Selects entries. All given conditions must match.
+ * Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "EntryFilter".
@@ -565,7 +565,15 @@ export interface EntryFilter {
   /**
    * @minItems 1
    */
+  anyTags?: Slug[];
+  /**
+   * @minItems 1
+   */
   ids?: EntryId[];
+  /**
+   * @minItems 1
+   */
+  exceptIds?: EntryId[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -833,6 +841,12 @@ export interface SheetField {
    * Id of one of the character's own rolls.
    */
   roll?: string;
+  /**
+   * Widget entries: leaves out entries the character has only in these roles, such as a proficiency.
+   *
+   * @minItems 1
+   */
+  exceptRoles?: string[];
   action?: Roll;
 }
 /**
@@ -849,6 +863,12 @@ export interface Workflow {
    * @minItems 1
    */
   steps: WorkflowStep[];
+  /**
+   * Ids of the sheet sections shown with the current values next to every step.
+   *
+   * @minItems 1
+   */
+  preview?: Slug[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -868,6 +888,36 @@ export interface WorkflowStep {
    */
   choices?: Choice[];
   values?: ValueKey[];
+  /**
+   * Text fields of a step of kind text, stored in CharacterDraft.data.details.<id>.
+   *
+   * @minItems 1
+   */
+  fields?: WorkflowField[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "WorkflowField".
+ */
+export interface WorkflowField {
+  id: Slug;
+  label: LocalizedText;
+  multiline?: boolean;
+  maxLength?: number;
+  /**
+   * Offered values. Without options the field is free text.
+   *
+   * @minItems 1
+   */
+  options?: WorkflowFieldOption[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "WorkflowFieldOption".
+ */
+export interface WorkflowFieldOption {
+  id: Slug;
+  label: LocalizedText;
 }
 /**
  * Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast.

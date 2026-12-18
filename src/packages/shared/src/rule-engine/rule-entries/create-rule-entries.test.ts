@@ -1,0 +1,101 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import type { EntryFilter, PluginPack } from '@dm-tool/system-api';
+
+import { createRuleEntries, type RuleEntryLoader } from './create-rule-entries';
+import type { RuleEntry } from './rule-entry';
+
+const pack: PluginPack = {
+  entries: [
+    { id: 'demo:class:guard', type: 'class', name: { en: 'Guard' }, data: { hitDie: 6 } },
+    { id: 'demo:class:scholar', type: 'class', name: { en: 'Scholar' } },
+    { id: 'demo:class:hermit', type: 'class', name: { en: 'Hermit' } },
+  ],
+};
+
+function compendiumEntry(id: string, { isOpen = true, tags = [] as string[] } = {}): RuleEntry {
+  return {
+    entry: { id, type: id.split(':')[1]!, name: { en: `Book ${id}` }, tags, data: { hitDie: 10 } },
+    isOpen,
+    isInCompendium: true,
+  };
+}
+
+const guard = compendiumEntry('demo:class:guard');
+const scholar = compendiumEntry('demo:class:scholar', { isOpen: false });
+const ranger = compendiumEntry('demo:class:ranger', { tags: ['wild'] });
+
+function setUp(compendium = [guard, scholar, ranger]) {
+  const loader = {
+    byFilter: vi.fn<RuleEntryLoader['byFilter']>(() => Promise.resolve(compendium.filter(({ isOpen }) => isOpen))),
+    byIds: vi.fn<RuleEntryLoader['byIds']>((ids) =>
+      Promise.resolve(compendium.filter(({ entry }) => ids.includes(entry.id))),
+    ),
+  };
+  return { loader, entries: createRuleEntries(pack, loader) };
+}
+
+const classes: EntryFilter = { types: ['class'] };
+
+describe('createRuleEntries', () => {
+  it('offers open entries, prefers them over the pack and never replaces a locked one from the pack', async () => {
+    const { entries } = setUp();
+
+    const offered = await entries.search(classes);
+
+    expect(offered.map(({ entry }) => entry.id).sort()).toEqual([
+      'demo:class:guard',
+      'demo:class:hermit',
+      'demo:class:ranger',
+    ]);
+    expect(offered.find(({ entry }) => entry.id === 'demo:class:guard')).toBe(guard);
+    expect(offered.find(({ entry }) => entry.id === 'demo:class:hermit')?.isInCompendium).toBe(false);
+  });
+
+  it('filters by tags and by ids', async () => {
+    const { entries, loader } = setUp();
+
+    expect(await entries.search({ ...classes, tags: ['wild'] })).toEqual([ranger]);
+    expect(await entries.search({ ids: ['demo:class:scholar', 'demo:class:ranger'] })).toEqual([ranger]);
+    expect(loader.byFilter).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves open entries, then the pack, then nothing, and asks for every id once', async () => {
+    const { entries, loader } = setUp();
+
+    const ids = ['demo:class:guard', 'demo:class:scholar', 'demo:class:gone'];
+    const [resolved] = await Promise.all([entries.resolve(ids), entries.resolve(ids)]);
+    await entries.resolve(ids);
+
+    expect(resolved['demo:class:guard']?.data).toEqual({ hitDie: 10 });
+    expect(resolved['demo:class:scholar']?.name).toEqual({ en: 'Scholar' });
+    expect(resolved['demo:class:gone']).toBeNull();
+    expect(loader.byIds.mock.calls).toEqual([[ids]]);
+    expect(entries.find('demo:class:scholar')?.isOpen).toBe(false);
+  });
+
+  it('tells its listeners about new entries only', async () => {
+    const { entries } = setUp();
+    const listener = vi.fn();
+    entries.subscribe(listener);
+    const before = entries.findEntry();
+
+    await entries.load(['demo:class:ranger']);
+    const after = entries.findEntry();
+    await entries.load(['demo:class:ranger']);
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(before).not.toBe(after);
+    expect(entries.findEntry()).toBe(after);
+    expect(after('demo:class:ranger')).toBe(ranger.entry);
+  });
+
+  it('tries again after a failed load', async () => {
+    const { entries, loader } = setUp();
+    loader.byFilter.mockRejectedValueOnce(new Error('offline'));
+    loader.byIds.mockRejectedValueOnce(new Error('offline'));
+
+    await expect(entries.search(classes)).rejects.toThrow('offline');
+    await expect(entries.search(classes)).resolves.toHaveLength(3);
+  });
+});

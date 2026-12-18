@@ -438,8 +438,16 @@ export function createFixtureApi({
     const wiki = articles.filter((article) => !article.isCampaignArticle).map(articleSummary);
     const secrets = articles.filter((article) => article.isCampaignArticle).map(articleSummary);
 
-    const findEntries = (search: unknown) =>
-      compendium.filter((entry) => entry.name.toLowerCase().includes(String(search ?? '').toLowerCase()));
+    const findEntries = () => {
+      const { types, tags, anyTags } = variables as Partial<Record<'types' | 'tags' | 'anyTags', string[] | null>>;
+      return compendium.filter(
+        (entry) =>
+          entry.name.toLowerCase().includes(search) &&
+          (!types || types.includes(entry.type)) &&
+          (!tags || tags.every((tag) => entry.tags.includes(tag))) &&
+          (!anyTags || anyTags.some((tag) => entry.tags.includes(tag))),
+      );
+    };
 
     return {
       data: {
@@ -474,7 +482,11 @@ export function createFixtureApi({
             : ([...articles, ...campaigns, ...campaigns.flatMap(({ sessions }) => sessions), ...worlds].find(
                 (candidate) => candidate.id === id,
               ) ?? null),
-        compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: findEntries(variables.search) },
+        compendiumEntries: {
+          __typename: 'CompendiumEntriesConnection',
+          nodes: findEntries(),
+          pageInfo: { __typename: 'PageInfo', endCursor: null, hasNextPage: false },
+        },
         compendiumEntriesByIds: compendium.filter((entry) =>
           (variables.ids as string[] | undefined)?.includes(entry.id),
         ),

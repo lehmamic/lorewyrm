@@ -119,6 +119,31 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task FiltersByAllTagsAndByAnyTag()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Entry("dnd-2024:spell:a", name: Text("A"), tags: ["wizard", "level-1"]),
+                Entry("dnd-2024:spell:b", name: Text("B"), tags: ["wizard", "level-2"]),
+                Entry("dnd-2024:spell:c", name: Text("C"), tags: ["wizard", "level-3"]),
+                Entry("dnd-2024:spell:d", name: Text("D"), tags: ["cleric", "level-1"]),
+                Entry("dnd-2024:spell:e", name: Text("E")),
+            ],
+            Token);
+
+        async Task<string> Find(string[]? tags, string[]? anyTags) =>
+            string.Concat((await repository.SearchAsync(
+                    new CompendiumSearch(Dnd, WithBook, ["spell"], null, 0, 10, Tags: tags, AnyTags: anyTags), Token))
+                .Entries.Select(entry => entry.Id.Slug));
+
+        Assert.Equal("ab", await Find(["wizard"], ["level-1", "level-2"]));
+        Assert.Equal("a", await Find(["wizard", "level-1"], null));
+        Assert.Equal("ad", await Find(null, ["level-1"]));
+        Assert.Equal("abcde", await Find([], []));
+    }
+
+    [Fact]
     public async Task FiltersAndCountsFacetsOfOpenEntries()
     {
         var (repository, _) = await CreateAsync();

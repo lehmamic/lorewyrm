@@ -26,6 +26,8 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
                             || entry.Name.Texts.Values.Any(name => name.Contains(search.Text, StringComparison.OrdinalIgnoreCase)))
             .Where(entry => (search.Facets ?? []).All(facet =>
                 entry.Facets.Any(value => value.Key == facet.Key && facet.Values.Contains(value.Value))))
+            .Where(entry => (search.Tags ?? []).All(entry.Tags.Contains))
+            .Where(entry => search.AnyTags is not { Count: > 0 } || search.AnyTags.Any(entry.Tags.Contains))
             .OrderBy(entry => entry.Name.Resolve(search.Locale, entry.OriginalLanguage).Text, StringComparer.OrdinalIgnoreCase)
             .ThenBy(entry => entry.Id.Value, StringComparer.Ordinal)
             .ToArray();

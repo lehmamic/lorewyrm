@@ -107,6 +107,10 @@ msgstr "{name} bonus"
 msgid "{name} deleted"
 msgstr "{name} deleted"
 
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "{name} is no longer open here"
+msgstr "{name} is no longer open here"
+
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "{name} is now a game master"
 msgstr "{name} is now a game master"
@@ -543,6 +547,10 @@ msgstr "By arrangement"
 msgid "Calculated values are missing until the character is complete."
 msgstr "Calculated values are missing until the character is complete."
 
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "Calculating the values"
+msgstr "Calculating the values"
+
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/articles/article-reference-field.tsx
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
@@ -653,7 +661,7 @@ msgstr "Changed, base: {baseText}"
 msgid "Character"
 msgstr "Character"
 
-#: src/packages/shared/src/workflows/steps/review-step.tsx
+#: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "Character name"
 msgstr "Character name"
 
@@ -681,6 +689,7 @@ msgid "Check your connection and reload the page."
 msgstr "Check your connection and reload the page."
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/workflows/offer-state.tsx
 msgid "Check your connection and try again."
 msgstr "Check your connection and try again."
 
@@ -915,6 +924,10 @@ msgid "Copy to another campaign…"
 msgstr "Copy to another campaign…"
 
 #: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Could not save."
+msgstr "Could not save."
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Could not save. Your input is kept and saved with the next change."
 msgstr "Could not save. Your input is kept and saved with the next change."
 
@@ -1124,6 +1137,10 @@ msgstr "Detach from the base"
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
 msgid "Details"
 msgstr "Details"
+
+#: src/packages/shared/src/workflows/entry-details-button.tsx
+msgid "Details of {name}"
+msgstr "Details of {name}"
 
 #: src/packages/shared/src/compendium/monster-statblock.tsx
 msgid "Dex"
@@ -1637,6 +1654,10 @@ msgstr "Item"
 msgid "Items"
 msgstr "Items"
 
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "Its book is not unlocked for this character. Choose something else to go on."
+msgstr "Its book is not unlocked for this character. Choose something else to go on."
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Kind"
 msgstr "Kind"
@@ -1695,6 +1716,10 @@ msgstr "Loading"
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 msgid "Loading the character sheet"
 msgstr "Loading the character sheet"
+
+#: src/packages/shared/src/workflows/offer-state.tsx
+msgid "Loading the options"
+msgstr "Loading the options"
 
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
@@ -1813,6 +1838,10 @@ msgstr "Monthly"
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "More dates"
 msgstr "More dates"
+
+#: src/packages/shared/src/workflows/steps/equipment-step.tsx
+msgid "More equipment"
+msgstr "More equipment"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Most votes"
@@ -2046,6 +2075,10 @@ msgstr "No entries found"
 msgid "No longer in the compendium"
 msgstr "No longer in the compendium"
 
+#: src/packages/shared/src/workflows/choices/pick-choice.tsx
+msgid "No longer open here"
+msgstr "No longer open here"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "No longer true, kept for reference."
 msgstr "No longer true, kept for reference."
@@ -2159,6 +2192,10 @@ msgstr "Not assigned"
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "Not available"
 msgstr "Not available"
+
+#: src/packages/shared/src/workflows/steps/text-step.tsx
+msgid "Not chosen"
+msgstr "Not chosen"
 
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "Not found"
@@ -3110,6 +3147,14 @@ msgstr "Settlement"
 msgid "Short description"
 msgstr "Short description"
 
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "Show less"
+msgstr "Show less"
+
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "Show more"
+msgstr "Show more"
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Show the whole graph"
 msgstr "Show the whole graph"
@@ -3365,7 +3410,7 @@ msgstr "The campaign has changed its rule system. The character is kept but cann
 msgid "The character belongs to you. You can assign it to a campaign at any time."
 msgstr "The character belongs to you. You can assign it to a campaign at any time."
 
-#: src/packages/shared/src/workflows/steps/review-step.tsx
+#: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "The character needs a name before you can finish."
 msgstr "The character needs a name before you can finish."
 
@@ -3414,6 +3459,10 @@ msgstr "The link may be outdated or mistyped."
 #: src/packages/shared/src/pages/settings/book-settings.tsx
 msgid "The list could not be loaded. Reload the page to try again."
 msgstr "The list could not be loaded. Reload the page to try again."
+
+#: src/packages/shared/src/workflows/offer-state.tsx
+msgid "The options could not be loaded"
+msgstr "The options could not be loaded"
 
 #: src/packages/shared/src/characters/transfer-character-dialog.tsx
 msgid "The other campaign gets an active copy that remembers where it came from. This character stays as it is."
@@ -3472,6 +3521,10 @@ msgstr "The rule system of this campaign cannot create characters yet."
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "The rule system of this campaign has no stat blocks yet"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "The server did not accept your last choice"
+msgstr "The server did not accept your last choice"
+
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "The session has no date yet."
 msgstr "The session has no date yet."
@@ -3487,6 +3540,14 @@ msgstr "The session plays in"
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "The stat block could not be shown"
 msgstr "The stat block could not be shown"
+
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "The values appear here after your first choice."
+msgstr "The values appear here after your first choice."
+
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "The values cannot be calculated yet."
+msgstr "The values cannot be calculated yet."
 
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
@@ -3518,9 +3579,8 @@ msgstr "There is no content for this rule system yet."
 msgid "There is no other campaign with this rule system."
 msgstr "There is no other campaign with this rule system."
 
+#: src/packages/shared/src/workflows/offer-state.tsx
 #: src/packages/shared/src/workflows/steps/choices-step.tsx
-#: src/packages/shared/src/workflows/steps/equipment-step.tsx
-#: src/packages/shared/src/workflows/steps/select-entry-step.tsx
 msgid "There is nothing to choose here."
 msgstr "There is nothing to choose here."
 
@@ -3668,6 +3728,10 @@ msgstr "Transfer the world to {name}?"
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Transition removed"
 msgstr "Transition removed"
+
+#: src/packages/shared/src/workflows/offer-state.tsx
+msgid "Try again"
+msgstr "Try again"
 
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "Try another name or email. People appear here after they have signed in once."
@@ -3951,6 +4015,7 @@ msgid "Your campaigns, worlds and next sessions at a glance."
 msgstr "Your campaigns, worlds and next sessions at a glance."
 
 #: src/packages/shared/src/characters/character-facts.tsx
+#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Your character"
 msgstr "Your character"
 

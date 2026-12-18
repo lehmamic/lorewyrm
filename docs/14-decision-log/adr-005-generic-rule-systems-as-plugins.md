@@ -47,7 +47,7 @@ on the server and in a web worker in the client, behind a versioned host API.
   `DC 15 DEX`, for GraphQL and MCP) and `difficulty` (encounter rating; the host passes the data of each opponent's
   compendium entry, so the plugin needs no compendium access). API 1.4 adds the optional hooks `readStatblock` and
   `describeStatblock` and the pack field `statblock` (ADR-014). API 1.5 adds the optional pack field `loot`, the
-  compendium types an NPC can carry (ADR-017).
+  compendium types an NPC can carry (ADR-017). API 1.6 adds the entry filter `anyTags`, the text fields and the preview of a workflow (ADR-011) and the compendium entries of a character (ADR-019).
 - **Integer results.** A result may contain only integers. `__dispatch` checks every number and fails with
   `NON_INTEGER_RESULT: <path>`, so Jint and V8 never differ by float formatting. Plugins round themselves (Shadowrun
   essence is kept in hundredths).
@@ -71,8 +71,8 @@ on the server and in a web worker in the client, behind a versioned host API.
 - **Client worker.** `@dm-tool/plugin-host-worker` runs the plugins in a module web worker that removes network and
   storage access, and stops a hanging plugin by terminating the worker. Entries of the plugin pack are a
   snapshot in the worker. Entries outside the pack (the compendium of task 10b) are loaded lazily: in strict mode the
-  worker records every unknown id, the adapter asks an `EntryResolver` on the main thread and retries, at most three
-  rounds. A synchronous lookup across threads would need `SharedArrayBuffer` and cross-origin isolation, which the
+  worker records every unknown id, the adapter asks the `RuleEntrySource` of the call on the main thread and retries, at
+  most eight rounds (see [ADR-019](adr-019-compendium-entries-in-rule-plugins.md)). A synchronous lookup across threads would need `SharedArrayBuffer` and cross-origin isolation, which the
   BFF and the Studio do not have.
 - **Studio CSP.** The renderer CSP stays without `'unsafe-eval'`. Plugins are evaluated only inside the worker, which
   is loaded from the app files and does not inherit the renderer's policy; `npm run smoke` runs every bundle in the

@@ -11,7 +11,7 @@ export const SectionRoot = styled.section`
   min-width: 0;
 `;
 
-export const SectionFields = styled.div<{ $layout: SheetLayout }>`
+export const SectionFields = styled.div<{ $layout: SheetLayout; $isDense: boolean }>`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
@@ -27,5 +27,18 @@ export const SectionFields = styled.div<{ $layout: SheetLayout }>`
     css`
       grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 5)), 1fr));
       align-items: start;
+    `}
+
+  ${({ $isDense }) =>
+    $isDense &&
+    css`
+      gap: var(--space-2);
+    `}
+
+  ${({ $layout, $isDense }) =>
+    $isDense &&
+    $layout === 'grid' &&
+    css`
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-12) * 1.75)), 1fr));
     `}
 `;

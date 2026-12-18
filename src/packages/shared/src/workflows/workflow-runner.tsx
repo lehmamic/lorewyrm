@@ -20,6 +20,8 @@ import { useCompleteCharacterWorkflowMutation } from '../characters/use-complete
 import { useLocale } from '../i18n/locale-provider';
 import { WizardCard, WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
+import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
+import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { missingNameCode } from './issues';
 import { ChoicesStep } from './steps/choices-step';
@@ -27,17 +29,20 @@ import { EquipmentStep } from './steps/equipment-step';
 import { ReviewStep } from './steps/review-step';
 import { SelectEntryStep } from './steps/select-entry-step';
 import type { StepProps } from './steps/step-props';
+import { TextStep } from './steps/text-step';
 import { ValuesStep } from './steps/values-step';
 import { useStepOptions } from './use-step-options';
 import { SaveStatus, useWorkflowDraft } from './use-workflow-draft';
 import { currentStep, visibleSteps } from './visible-steps';
-import { IssueList, SaveText } from './workflow-runner.styled';
+import { WorkflowPreview } from './workflow-preview';
+import { IssueList, RunnerLayout, SaveText } from './workflow-runner.styled';
 
 const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>> = {
   'select-entry': SelectEntryStep,
   choices: ChoicesStep,
   values: ValuesStep,
   equipment: EquipmentStep,
+  text: TextStep,
   review: ReviewStep,
 };
 
@@ -76,8 +81,10 @@ export function WorkflowRunner({
   const { locale } = useLocale();
   const localize = useLocalize();
   const host = usePluginHost();
+  const entries = useRuleEntries() ?? undefined;
   const complete = useCompleteCharacterWorkflowMutation();
-  const { state, dispatch, goTo, flush, status } = useWorkflowDraft(
+  const find = useFindEntry(pack);
+  const { state, dispatch, goTo, flush, status, refusal } = useWorkflowDraft(
     characterId,
     {
       stepId: currentStep(visibleSteps(workflow, character), savedStepId).id,
@@ -86,6 +93,7 @@ export function WorkflowRunner({
       startValues: finished?.values ?? startValuesOf(pack),
     },
     savedStepId,
+    find,
   );
   const [checked, setChecked] = useState<StepIssues | null>(null);
   const [isChecking, setIsChecking] = useState(false);
@@ -101,6 +109,10 @@ export function WorkflowRunner({
   const label = localize(step.label);
   const options = useStepOptions(pluginId, workflow.id, step.id, state.character);
   const StepInput = stepInputs[step.kind];
+  const previewed =
+    step.kind === 'review'
+      ? []
+      : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
 
   useEffect(() => {
     if (checked && checked.issues.length > 0) {
@@ -132,7 +144,7 @@ export function WorkflowRunner({
       const found = await host.validateStep(
         pluginId,
         { workflow: workflow.id, step: step.id, character: state.character },
-        { locale },
+        { locale, entries },
       );
       const missing =
         isLast && !state.name.trim()
@@ -162,7 +174,7 @@ export function WorkflowRunner({
     idle: '',
     saving: t`Saving…`,
     saved: t`Saved`,
-    failed: t`Could not save. Your input is kept and saved with the next change.`,
+    failed: refusal ? t`Could not save.` : t`Could not save. Your input is kept and saved with the next change.`,
   };
 
   return (
@@ -178,73 +190,81 @@ export function WorkflowRunner({
         onStepClick={moveTo}
       />
 
-      <WizardCard>
-        <Heading level={2} ref={headingRef} tabIndex={-1}>
-          {label}
-        </Heading>
-        {step.description && <Text color={TextColor.Secondary}>{localize(step.description)}</Text>}
-        {issues.length > 0 && (
-          <Alert ref={alertRef} tabIndex={-1} tone={Tone.Danger} title={t`This step is not complete yet`}>
-            <IssueList>
-              {issues.map((issue, position) => (
-                <li key={`${issue.code}-${position}`}>{issue.message}</li>
-              ))}
-            </IssueList>
-          </Alert>
-        )}
-        {options?.hasFailed && (
-          <Alert
-            tone={Tone.Warning}
-            title={t`The rule system could not narrow down this step`}
-            description={t`You see everything it offers in general.`}
-          />
-        )}
-        {StepInput &&
-          (options ? (
-            <StepInput
-              key={step.id}
-              workflow={workflow}
-              step={step}
-              label={label}
-              state={state}
-              options={options.options}
-              issues={issues}
-              pack={pack}
-              pluginId={pluginId}
-              dispatch={dispatch}
+      <RunnerLayout>
+        <WizardCard>
+          <Heading level={2} ref={headingRef} tabIndex={-1}>
+            {label}
+          </Heading>
+          {step.description && <Text color={TextColor.Secondary}>{localize(step.description)}</Text>}
+          {issues.length > 0 && (
+            <Alert ref={alertRef} tabIndex={-1} tone={Tone.Danger} title={t`This step is not complete yet`}>
+              <IssueList>
+                {issues.map((issue, position) => (
+                  <li key={`${issue.code}-${position}`}>{issue.message}</li>
+                ))}
+              </IssueList>
+            </Alert>
+          )}
+          {status === SaveStatus.Failed && refusal && (
+            <Alert tone={Tone.Danger} title={t`The server did not accept your last choice`} description={refusal} />
+          )}
+          {options?.hasFailed && (
+            <Alert
+              tone={Tone.Warning}
+              title={t`The rule system could not narrow down this step`}
+              description={t`You see everything it offers in general.`}
             />
-          ) : (
-            <Spinner label={t`Loading the step`} />
-          ))}
+          )}
+          {StepInput &&
+            (options ? (
+              <StepInput
+                key={step.id}
+                workflow={workflow}
+                step={step}
+                label={label}
+                state={state}
+                options={options.options}
+                issues={issues}
+                pack={pack}
+                pluginId={pluginId}
+                dispatch={dispatch}
+              />
+            ) : (
+              <Spinner label={t`Loading the step`} />
+            ))}
 
-        <WizardFooter>
-          <div>
-            {index > 0 && (
+          <WizardFooter>
+            <div>
+              {index > 0 && (
+                <Button
+                  variant={ButtonVariant.Ghost}
+                  iconStart={<ArrowLeft aria-hidden />}
+                  onClick={() => moveTo(steps[index - 1]!.id)}
+                >
+                  {t`Back`}
+                </Button>
+              )}
+            </div>
+            <WizardFooterEnd>
+              <SaveText $hasFailed={status === SaveStatus.Failed} role="status">
+                {saveTexts[status]}
+              </SaveText>
               <Button
-                variant={ButtonVariant.Ghost}
-                iconStart={<ArrowLeft aria-hidden />}
-                onClick={() => moveTo(steps[index - 1]!.id)}
+                variant={ButtonVariant.Primary}
+                iconStart={isLast ? <Check aria-hidden /> : undefined}
+                iconEnd={isLast ? undefined : <ArrowRight aria-hidden />}
+                isLoading={isChecking}
+                onClick={() => void next()}
               >
-                {t`Back`}
+                {isLast ? t`Finish` : t`Next`}
               </Button>
-            )}
-          </div>
-          <WizardFooterEnd>
-            <SaveText $hasFailed={status === SaveStatus.Failed} role="status">
-              {saveTexts[status]}
-            </SaveText>
-            <Button
-              variant={ButtonVariant.Primary}
-              iconStart={isLast ? <Check aria-hidden /> : undefined}
-              iconEnd={isLast ? undefined : <ArrowRight aria-hidden />}
-              isLoading={isChecking}
-              onClick={() => void next()}
-            >
-              {isLast ? t`Finish` : t`Next`}
-            </Button>
-          </WizardFooterEnd>
-        </WizardFooter>
-      </WizardCard>
+            </WizardFooterEnd>
+          </WizardFooter>
+        </WizardCard>
+        {previewed.length > 0 && (
+          <WorkflowPreview sections={previewed} pack={pack} pluginId={pluginId} character={state.character} />
+        )}
+      </RunnerLayout>
     </>
   );
 }

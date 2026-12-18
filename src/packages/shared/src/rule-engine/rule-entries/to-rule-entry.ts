@@ -1,0 +1,64 @@
+import { graphql } from 'react-relay';
+import { readInlineData } from 'relay-runtime';
+
+import type { Entry } from '@dm-tool/system-api';
+
+import type { Locale } from '../../i18n/locale';
+import type { toRuleEntry_entry$key } from './__generated__/toRuleEntry_entry.graphql';
+import type { RuleEntry } from './rule-entry';
+
+const rulePartNames = [
+  'data',
+  'choices',
+  'grants',
+  'rolls',
+  'progression',
+  'prerequisites',
+  'params',
+  'capacity',
+] as const;
+
+export function toRuleEntry(key: toRuleEntry_entry$key, locale: Locale): RuleEntry {
+  const node = readInlineData(
+    graphql`
+      fragment toRuleEntry_entry on CompendiumEntry @inline {
+        id
+        type
+        name
+        description
+        restricted
+        removed
+        tags
+        data
+        choices
+        grants
+        rolls
+        progression
+        prerequisites
+        params
+        capacity
+      }
+    `,
+    key,
+  );
+  const texts = (text: string) => ({ en: text, [locale]: text });
+  const rules = Object.fromEntries(
+    rulePartNames.flatMap((name) => {
+      const json = node[name];
+      return json ? [[name, JSON.parse(json) as unknown]] : [];
+    }),
+  );
+
+  return {
+    entry: {
+      id: node.id,
+      type: node.type,
+      name: texts(node.name),
+      tags: [...node.tags],
+      ...(node.description ? { description: texts(node.description) } : {}),
+      ...rules,
+    } as Entry,
+    isOpen: !node.restricted && !node.removed,
+    isInCompendium: true,
+  };
+}

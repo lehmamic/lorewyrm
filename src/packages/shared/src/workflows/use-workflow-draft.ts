@@ -1,8 +1,16 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
+import type { FindEntry } from '@dm-tool/system-api';
+
 import { useSaveCharacterDraftMutation } from '../characters/use-save-character-draft-mutation';
 import { useMutationQueue } from '../relay/use-mutation-queue';
-import { workflowDraftReducer, type WorkflowDraftState } from './workflow-draft';
+import { MutationError } from '../relay/use-promise-mutation';
+import {
+  reduceWithEntries,
+  type WorkflowDraftAction,
+  workflowDraftReducer,
+  type WorkflowDraftState,
+} from './workflow-draft';
 
 export const autosaveDelay = 600;
 
@@ -26,11 +34,20 @@ function isSame(left: SavedDraft, right: SavedDraft): boolean {
   return left.stepId === right.stepId && left.state === right.state && left.name === right.name;
 }
 
-export function useWorkflowDraft(characterId: string, initial: WorkflowDraftState, savedStepId: string) {
-  const [state, dispatch] = useReducer(workflowDraftReducer, initial);
+export function useWorkflowDraft(
+  characterId: string,
+  initial: WorkflowDraftState,
+  savedStepId: string,
+  find: FindEntry,
+) {
+  const [state, dispatch] = useReducer(
+    (current: WorkflowDraftState, action: WorkflowDraftAction) => reduceWithEntries(current, action, find),
+    initial,
+  );
   const { execute } = useSaveCharacterDraftMutation();
   const { enqueue } = useMutationQueue();
   const [status, setStatus] = useState<SaveStatus>(SaveStatus.Idle);
+  const [refusal, setRefusal] = useState<string | null>(null);
   const current = useRef(initial);
   const latest = useRef<SavedDraft>(toSavedDraft(initial));
   const sent = useRef<SavedDraft>({ ...toSavedDraft(initial), stepId: savedStepId });
@@ -46,18 +63,26 @@ export function useWorkflowDraft(characterId: string, initial: WorkflowDraftStat
       () => {
         if (sent.current === draft) {
           setStatus(SaveStatus.Saved);
+          setRefusal(null);
         }
         return sent.current.stepId !== unsaved;
       },
-      () => {
+      (error: unknown) => {
         if (sent.current === draft) {
           sent.current = { ...draft, stepId: unsaved };
         }
         setStatus(SaveStatus.Failed);
+        setRefusal(error instanceof MutationError ? error.message : null);
         return false;
       },
     );
   }, [characterId, enqueue, execute]);
+
+  useEffect(() => {
+    if (state.isCleanupPending) {
+      dispatch({ type: 'cleanUp' });
+    }
+  }, [find, state.isCleanupPending]);
 
   const goTo = useCallback(
     (stepId: string) => {
@@ -95,5 +120,5 @@ export function useWorkflowDraft(characterId: string, initial: WorkflowDraftStat
     };
   }, [flush]);
 
-  return { state, dispatch, goTo, flush, status };
+  return { state, dispatch, goTo, flush, status, refusal };
 }

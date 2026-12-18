@@ -6,13 +6,12 @@ import { Badge, ConditionMonitor, DicePool, SlotGrid, Stat, Tag, Text, Tone } fr
 import {
   type CharacterDraft,
   type CharacterEntry,
-  characterEntryIds,
-  type Entry,
   type FindEntry,
   type PluginPack,
   type RollDescription,
   type SheetField as SheetFieldData,
   sum,
+  traceEntries,
 } from '@dm-tool/system-api';
 
 import { MarkdownText } from '../markdown/markdown-text';
@@ -28,6 +27,7 @@ const missing = '—';
 
 type SheetFieldProps = {
   field: SheetFieldData;
+  isDense?: boolean;
   pack: PluginPack;
   pluginId: string;
   character: CharacterDraft;
@@ -153,20 +153,20 @@ function PoolWidget({ field, label, source, pluginId, character }: WidgetProps) 
   );
 }
 
-function RollLine({ roll, label }: { roll: RollDescription; label: string }) {
+function RollLine({ roll, label, isDense }: { roll: RollDescription; label: string; isDense?: boolean }) {
   return (
-    <RollRow>
+    <RollRow $isDense={isDense}>
       <span>{label}</span>
       <RollText>{roll.text}</RollText>
     </RollRow>
   );
 }
 
-function RollWidget({ field, label, data, localize }: WidgetProps) {
+function RollWidget({ field, isDense, label, data, localize }: WidgetProps) {
   if (field.roll) {
     const roll = data.rolls.find((candidate) => candidate.id === field.roll);
     const name = field.label ? localize(field.label) : (roll?.label ?? label);
-    return <RollLine roll={roll ?? { id: field.roll, type: 'check', text: missing }} label={name} />;
+    return <RollLine roll={roll ?? { id: field.roll, type: 'check', text: missing }} label={name} isDense={isDense} />;
   }
   return (
     <Labelled label={label}>
@@ -184,9 +184,15 @@ function RollWidget({ field, label, data, localize }: WidgetProps) {
 function EntriesWidget({ field, label, source, character, find, localize }: WidgetProps) {
   const { t } = useLingui();
   const bound = bindValue(field.bind, source);
-  const entries = characterEntryIds(character, find)
-    .map(find)
-    .filter((entry): entry is Entry => entry !== null && bound?.kind === 'entries' && entry.type === bound.type);
+  const hidden = field.exceptRoles ?? [];
+  const entries = traceEntries(character, find).flatMap(({ entry, sources }) =>
+    entry &&
+    bound?.kind === 'entries' &&
+    entry.type === bound.type &&
+    sources.some(({ role }) => role === undefined || !hidden.includes(role))
+      ? [entry]
+      : [],
+  );
 
   return (
     <Labelled label={label}>
@@ -229,8 +235,18 @@ function TagsWidget({ field, label, source }: WidgetProps) {
   );
 }
 
-function TextWidget({ field, label, source }: WidgetProps) {
+function textOf({ field, source, pack, localize }: WidgetProps): string {
   const text = shownValue(field.bind, source);
+  const detail = (pack.workflows ?? [])
+    .flatMap(({ steps }) => steps.flatMap((step) => step.fields ?? []))
+    .find(({ id }) => field.bind === `data.details.${id}`);
+  const option = detail?.options?.find(({ id }) => id === text);
+  return option ? localize(option.label) : text;
+}
+
+function TextWidget(props: WidgetProps) {
+  const { field, label } = props;
+  const text = textOf(props);
 
   return (
     <Labelled label={label}>

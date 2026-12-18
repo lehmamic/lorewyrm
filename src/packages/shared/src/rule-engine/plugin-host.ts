@@ -40,7 +40,11 @@ export type {
   StepRequest,
 };
 
-export type PluginCallOptions = { locale?: string };
+export type RuleEntrySource = {
+  resolve: (ids: readonly string[]) => Promise<Record<string, Entry | null>>;
+};
+
+export type PluginCallOptions = { locale?: string; entries?: RuleEntrySource };
 
 export type PluginHost = {
   load: (bundle: PluginBundle) => Promise<void>;
@@ -73,8 +77,4 @@ export type PluginHost = {
   dispose: () => void;
 };
 
-export type EntryResolver = (pluginId: string, entryId: string) => Promise<Entry | null>;
-
-export type PluginHostContext = { resolveEntry?: EntryResolver };
-
-export type CreatePluginHost = (context: PluginHostContext) => PluginHost;
+export type CreatePluginHost = () => PluginHost;

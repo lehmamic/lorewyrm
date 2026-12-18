@@ -46,7 +46,7 @@ on the server and in a web worker in the client, behind a versioned host API.
   by side. API 1.2 adds the optional hooks `describeRolls` (rolls as resolved expressions such as `1d20+7` or
   `DC 15 DEX`, for GraphQL and MCP) and `difficulty` (encounter rating; the host passes the data of each opponent's
   compendium entry, so the plugin needs no compendium access). API 1.4 adds the optional hooks `readStatblock` and
-  `describeStatblock` and the pack field `statblock` (ADR-013).
+  `describeStatblock` and the pack field `statblock` (ADR-014).
 - **Integer results.** A result may contain only integers. `__dispatch` checks every number and fails with
   `NON_INTEGER_RESULT: <path>`, so Jint and V8 never differ by float formatting. Plugins round themselves (Shadowrun
   essence is kept in hundredths).

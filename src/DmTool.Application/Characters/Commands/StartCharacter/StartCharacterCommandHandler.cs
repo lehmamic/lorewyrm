@@ -3,7 +3,6 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Exceptions;
-using DmTool.Application.RulePlugins;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Characters;
 using Mediator;
@@ -14,7 +13,8 @@ namespace DmTool.Application.Characters.Commands.StartCharacter;
 public sealed class StartCharacterCommandHandler(
     ICampaignRepository campaigns,
     ICharacterRepository characters,
-    IRulePluginRepository plugins,
+    CharacterRules rules,
+    CharacterResponses responses,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -25,8 +25,7 @@ public sealed class StartCharacterCommandHandler(
         var campaign = await campaigns.LoadLiveAsync(command.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
-        var (resolved, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
-        var plugin = resolved.Require(campaign);
+        var plugin = (await rules.ResolveAsync(campaign, cancellationToken)).RequirePlugin();
         var workflow = PluginWorkflow.Find(plugin.Pack, command.WorkflowId);
         if (workflow.Kind != PluginWorkflow.Create)
         {
@@ -39,10 +38,10 @@ public sealed class StartCharacterCommandHandler(
             campaign.RuleSystemId,
             workflow.Id,
             workflow.FirstStep.Id,
-            CharacterState.New(campaign, plugin.Pack),
+            CharacterState.New(campaign.RuleSystemId, campaign.StartLevel, plugin.Pack),
             clock.GetCurrentInstant());
         await characters.AddAsync(character, cancellationToken);
 
-        return character.ToResponse(viewerCanEdit: true);
+        return await responses.CreateAsync(character, cancellationToken);
     }
 }

@@ -8,7 +8,7 @@ import { EmptyState } from '@dm-tool/design-system';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { AppPath, campaignPath } from '../../routing/app-path';
-import { CampaignRulesBoundary } from '../../rule-engine/campaign-rules-boundary';
+import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageRoot } from '../page.styled';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -25,7 +25,9 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
         campaign(id: $id) {
           id
           viewerCanEdit
-          ...useCampaignRules_campaign
+          rulePlugin {
+            ...useRules_plugin
+          }
           ...statblocksWorkspace_campaign
         }
       }
@@ -50,7 +52,7 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
   }
 
   return (
-    <CampaignRulesBoundary campaign={campaign}>
+    <RulesBoundary plugin={campaign.rulePlugin}>
       {({ pack, pluginId }) =>
         pack.statblock ? (
           <StatblocksWorkspace
@@ -71,7 +73,7 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
           </PageRoot>
         )
       }
-    </CampaignRulesBoundary>
+    </RulesBoundary>
   );
 }
 

@@ -21,6 +21,7 @@ namespace DmTool.Application.Tests;
 internal sealed class HandlerContext
 {
     private readonly List<User> _people = [];
+    private readonly List<Campaign> _campaigns = [];
 
     public HandlerContext()
     {
@@ -31,6 +32,10 @@ internal sealed class HandlerContext
         Drafts = new WorldDrafts(Worlds, CoverImages, CurrentUser, Clock);
         Scopes = new ArticleScopes(Worlds, Campaigns);
         CharacterAccess = new CharacterAccess(Campaigns, CurrentUser);
+        CharacterRules = new CharacterRules(RulePlugins);
+        CharacterResponses = new CharacterResponses(Campaigns, Users, CharacterAccess, Policy);
+        Campaigns.FindByIdsAsync(Arg.Any<IReadOnlyCollection<CampaignId>>(), Arg.Any<CancellationToken>())
+            .Returns(call => [.. _campaigns.Where(campaign => call.Arg<IReadOnlyCollection<CampaignId>>().Contains(campaign.Id))]);
         KnownPeople = new KnownPeople(Campaigns, Worlds, CurrentUser);
         Invitees = new Invitees(Users, KnownPeople);
         Invitations = new InvitationAccess(Campaigns, Worlds, Users, CurrentUser);
@@ -84,6 +89,10 @@ internal sealed class HandlerContext
 
     public CharacterAccess CharacterAccess { get; }
 
+    public CharacterRules CharacterRules { get; }
+
+    public CharacterResponses CharacterResponses { get; }
+
     public KnownPeople KnownPeople { get; }
 
     public Invitees Invitees { get; }
@@ -112,6 +121,8 @@ internal sealed class HandlerContext
 
     public Campaign Has(Campaign campaign)
     {
+        _campaigns.RemoveAll(known => known.Id == campaign.Id);
+        _campaigns.Add(campaign);
         Campaigns.ListForMemberAsync(SignedIn, CancellationToken.None)
             .ReturnsForAnyArgs(call => campaign.Members.IsMember(call.Arg<UserId>()) ? [campaign] : []);
         Campaigns.FindByInvitationTokenAsync(InvitationToken.New(), CancellationToken.None)

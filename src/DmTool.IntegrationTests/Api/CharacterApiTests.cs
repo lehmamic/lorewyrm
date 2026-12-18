@@ -39,7 +39,7 @@ public sealed class CharacterApiTests(ApiFactory factory) : IClassFixture<ApiFac
         await SaveAsync(client, id, "review", Complete, "Mira");
         var completed = (await CompleteAsync(client, id, "en")).GetProperty("character");
 
-        Assert.Equal("READY", completed.GetProperty("status").GetString());
+        Assert.Equal("ACTIVE", completed.GetProperty("status").GetString());
         Assert.Equal(Complete, completed.GetProperty("state").GetString());
         Assert.Equal(JsonValueKind.Null, completed.GetProperty("draft").ValueKind);
         Assert.Equal("Mira", Assert.Single(await ListAsync(client, campaignId)).GetProperty("name").GetString());

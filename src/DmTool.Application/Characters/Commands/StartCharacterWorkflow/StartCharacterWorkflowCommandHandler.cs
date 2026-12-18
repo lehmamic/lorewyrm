@@ -1,7 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Exceptions;
-using DmTool.Application.RulePlugins;
 using Mediator;
 using NodaTime;
 
@@ -9,8 +8,9 @@ namespace DmTool.Application.Characters.Commands.StartCharacterWorkflow;
 
 public sealed class StartCharacterWorkflowCommandHandler(
     ICharacterRepository characters,
-    IRulePluginRepository plugins,
+    CharacterRules rules,
     CharacterAccess access,
+    CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<StartCharacterWorkflowCommand, CharacterResponse>
@@ -21,9 +21,9 @@ public sealed class StartCharacterWorkflowCommandHandler(
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
         var state = character.RequireFinishedState();
 
-        CharacterState.Read(state, campaign);
-        var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
-        var workflow = PluginWorkflow.Find(plugin.Require(campaign).Pack, command.WorkflowId);
+        CharacterState.Read(state, character.RuleSystemId);
+        var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
+        var workflow = PluginWorkflow.Find(plugin.Pack, command.WorkflowId);
         if (workflow.Kind == PluginWorkflow.Create)
         {
             throw new InvalidInputException($"The workflow '{workflow.Id}' only creates new characters.");
@@ -36,6 +36,6 @@ public sealed class StartCharacterWorkflowCommandHandler(
             clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 
-        return character.ToResponse(viewerCanEdit: true);
+        return await responses.CreateAsync(character, cancellationToken);
     }
 }

@@ -1,4 +1,4 @@
-# ADR-013: Custom stat blocks
+# ADR-014: Custom stat blocks
 
 ## Context
 

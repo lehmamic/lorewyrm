@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Globe, LayoutDashboard, Swords } from 'lucide-react';
+import { Globe, LayoutDashboard, Swords, UserRound } from 'lucide-react';
 import { NavLink } from 'react-router';
 
 import { AppShellNav, AppShellNavItem } from '@dm-tool/design-system';
@@ -18,6 +18,9 @@ export function AreaNavigation() {
       </AppShellNavItem>
       <AppShellNavItem asChild icon={<Swords aria-hidden />}>
         <NavLink to={AppPath.Campaigns}>{t`Campaigns`}</NavLink>
+      </AppShellNavItem>
+      <AppShellNavItem asChild icon={<UserRound aria-hidden />}>
+        <NavLink to={AppPath.Characters}>{t`My characters`}</NavLink>
       </AppShellNavItem>
       <AppShellNavItem asChild icon={<Globe aria-hidden />}>
         <NavLink to={AppPath.Worlds}>{t`Worldbuilding`}</NavLink>

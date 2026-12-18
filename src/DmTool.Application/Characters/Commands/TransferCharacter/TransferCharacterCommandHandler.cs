@@ -1,0 +1,34 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Authorization;
+using DmTool.Application.Campaigns;
+using DmTool.Domain.Authorization;
+using Mediator;
+using NodaTime;
+
+namespace DmTool.Application.Characters.Commands.TransferCharacter;
+
+public sealed class TransferCharacterCommandHandler(
+    ICampaignRepository campaigns,
+    ICharacterRepository characters,
+    CharacterAccess access,
+    CharacterResponses responses,
+    IAuthorizationPolicy policy,
+    IClock clock)
+    : ICommandHandler<TransferCharacterCommand, CharacterResponse>
+{
+    public async ValueTask<CharacterResponse> Handle(TransferCharacterCommand command, CancellationToken cancellationToken)
+    {
+        var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
+        await access.AuthorizeAsync(character, policy, cancellationToken);
+
+        var target = await campaigns.LoadLiveAsync(command.CampaignId, cancellationToken);
+        policy.EnsureCan(
+            target.Members, access.IsOwner(character) ? CampaignPermission.View : CampaignPermission.EditContent);
+        target.EnsureMember(character.OwnerId);
+
+        var copy = character.TransferTo(target.Id, target.RuleSystemId, clock.GetCurrentInstant());
+        await characters.AddAsync(copy, cancellationToken);
+
+        return await responses.CreateAsync(copy, cancellationToken);
+    }
+}

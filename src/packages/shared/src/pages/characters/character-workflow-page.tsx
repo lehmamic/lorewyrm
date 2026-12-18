@@ -6,8 +6,8 @@ import { Link, Navigate, useParams } from 'react-router';
 import { Alert, Tone } from '@dm-tool/design-system';
 import type { CharacterDraft } from '@dm-tool/system-api';
 
-import { campaignCharactersPath, characterPath } from '../../routing/app-path';
-import { CampaignRulesBoundary, type LoadedRules } from '../../rule-engine/campaign-rules-boundary';
+import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
+import { type LoadedRules, RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
 import { WorkflowRunner } from '../../workflows/workflow-runner';
@@ -20,7 +20,6 @@ import type {
 } from './__generated__/characterWorkflowPageQuery.graphql';
 import { RuleSystemChanged } from './rule-system-changed';
 
-type CampaignData = NonNullable<characterWorkflowPageQuery$data['campaign']>;
 type CharacterData = NonNullable<characterWorkflowPageQuery$data['character']>;
 type DraftData = NonNullable<CharacterData['draft']>;
 
@@ -58,22 +57,23 @@ function DraftRunner({ character, draft, pack, pluginId }: DraftProps & LoadedRu
   );
 }
 
-function CharacterWorkflow({ campaign, character, draft }: DraftProps & { campaign: CampaignData }) {
+type CharacterWorkflowProps = DraftProps & { campaignId: string | null; isSameSystem: boolean };
+
+function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: CharacterWorkflowProps) {
   const { t } = useLingui();
   const localize = useLocalize();
-  const pack = useRulePack(campaign);
-  const isSameSystem = campaign.ruleSystem.id === character.ruleSystemId;
+  const pack = useRulePack(character.rulePlugin);
   const workflow = isSameSystem ? pack?.workflows?.find((candidate) => candidate.id === draft.workflowId) : undefined;
 
   return (
     <Page
       title={workflow ? localize(workflow.label) : (character.name ?? t`Unnamed character`)}
-      description={<Link to={characterPath(campaign.id, character.id)}>{character.name ?? t`Unnamed character`}</Link>}
+      description={<Link to={characterPath(campaignId, character.id)}>{character.name ?? t`Unnamed character`}</Link>}
     >
       {isSameSystem ? (
-        <CampaignRulesBoundary campaign={campaign}>
+        <RulesBoundary plugin={character.rulePlugin}>
           {(rules) => <DraftRunner character={character} draft={draft} {...rules} />}
-        </CampaignRulesBoundary>
+        </RulesBoundary>
       ) : (
         <RuleSystemChanged />
       )}
@@ -81,23 +81,29 @@ function CharacterWorkflow({ campaign, character, draft }: DraftProps & { campai
   );
 }
 
-function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: string; characterId: string }) {
+function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: string | null; characterId: string }) {
   const { t } = useLingui();
   const data = useLazyLoadQuery<characterWorkflowPageQuery>(
     graphql`
-      query characterWorkflowPageQuery($campaignId: ID!, $characterId: ID!) {
-        campaign(id: $campaignId) {
+      query characterWorkflowPageQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!) {
+        campaign(id: $campaignId) @include(if: $inCampaign) {
           id
           ruleSystem {
             id
           }
-          ...useRulePack_campaign
-          ...useCampaignRules_campaign
         }
         character(id: $characterId) {
           id
-          campaignId
-          ruleSystemId
+          ruleSystem {
+            id
+          }
+          rulePlugin {
+            ...useRulePack_plugin
+            ...useRules_plugin
+          }
+          currentCampaign {
+            campaignId
+          }
           name
           viewerCanEdit
           state
@@ -109,22 +115,32 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
         }
       }
     `,
-    { campaignId, characterId },
+    { campaignId: campaignId ?? '', characterId, inCampaign: campaignId !== null },
     { fetchPolicy: 'network-only' },
   );
   const { campaign, character } = data;
 
-  if (!campaign || character?.campaignId !== campaign.id) {
-    return <ResourceNotFound backTo={campaignCharactersPath(campaignId)} backLabel={t`Back to the characters`} />;
+  if (!character || (campaignId && !campaign)) {
+    return <ResourceNotFound backTo={charactersPath(campaignId)} backLabel={t`Back to the characters`} />;
+  }
+  if (campaignId && character.currentCampaign?.campaignId !== campaignId) {
+    return <Navigate to={characterWorkflowPath(null, characterId)} replace />;
   }
   if (!character.draft || !character.viewerCanEdit) {
     return <Navigate to={characterPath(campaignId, characterId)} replace />;
   }
-  return <CharacterWorkflow campaign={campaign} character={character} draft={character.draft} />;
+  return (
+    <CharacterWorkflow
+      campaignId={campaignId}
+      isSameSystem={!campaign || campaign.ruleSystem.id === character.ruleSystem.id}
+      character={character}
+      draft={character.draft}
+    />
+  );
 }
 
 export function CharacterWorkflowPage() {
-  const { campaignId = '', characterId = '' } = useParams();
+  const { campaignId = null, characterId = '' } = useParams();
 
   return (
     <PageQueryBoundary>

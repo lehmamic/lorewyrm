@@ -1,6 +1,8 @@
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters.Queries.GetCharacter;
+using DmTool.Application.Characters.Queries.GetCharacterRulePlugin;
 using DmTool.Domain.Characters;
+using DmTool.Server.GraphQL.RulePlugins;
 using Mediator;
 
 namespace DmTool.Server.GraphQL.Characters;
@@ -22,4 +24,11 @@ internal static partial class CharacterNode
             return null;
         }
     }
+
+    [GraphQLDescription("The rule plugin the character is played with. Large, so do not select it in lists.")]
+    public static async Task<RulePluginModel?> GetRulePluginAsync(
+        [Parent] CharacterModel character, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        await mediator.Send(new GetCharacterRulePluginQuery(character.Id), cancellationToken) is { } plugin
+            ? RulePluginModel.From(plugin)
+            : null;
 }

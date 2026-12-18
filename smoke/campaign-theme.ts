@@ -51,6 +51,10 @@ export async function expectCharacterPages(page: Page, open: OpenRoute) {
   await open(characterRoute);
   await expect(page.getByRole('region', { name: 'Overview' })).toContainText('Armor Class');
 
+  await open(`/characters/${smokeIds.character}`);
+  await expect(page.getByRole('region', { name: 'Overview' })).toContainText('Armor Class');
+  await expect(page.getByRole('region', { name: 'Campaign history' })).toBeVisible();
+
   await open(`${characterRoute}/workflow`);
   await expect(page.getByRole('heading', { level: 2, name: 'Choices' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Ability Scores' })).toBeVisible();

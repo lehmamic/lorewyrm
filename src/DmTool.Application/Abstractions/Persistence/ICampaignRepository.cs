@@ -10,6 +10,8 @@ public interface ICampaignRepository
 {
     Task<Campaign?> FindByIdAsync(CampaignId id, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Campaign>> FindByIdsAsync(IReadOnlyCollection<CampaignId> ids, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Campaign>> ListForMemberAsync(UserId member, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Campaign>> ListByWorldAsync(WorldId worldId, CancellationToken cancellationToken);

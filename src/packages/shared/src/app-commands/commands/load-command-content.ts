@@ -20,6 +20,7 @@ export type CommandContentWorld = {
 export type CommandContent = {
   campaigns: loadCommandContentQuery['response']['myCampaigns'];
   worlds: readonly CommandContentWorld[];
+  characters: loadCommandContentQuery['response']['myCharacters'];
 };
 
 const contentQuery = graphql`
@@ -48,6 +49,18 @@ const contentQuery = graphql`
       }
       statblocks {
         id
+        name
+      }
+    }
+    myCharacters {
+      id
+      name
+      ruleSystem {
+        id
+        name
+      }
+      currentCampaign {
+        campaignId
         name
       }
     }
@@ -107,5 +120,9 @@ export async function loadCommandContent(environment: IEnvironment): Promise<Com
     [...sharedIds].map((id) => fetchQuery<loadCommandContentWorldQuery>(environment, worldQuery, { id }).toPromise()),
   );
 
-  return { campaigns, worlds: [...worlds, ...shared.flatMap((response) => response?.world ?? [])] };
+  return {
+    campaigns,
+    worlds: [...worlds, ...shared.flatMap((response) => response?.world ?? [])],
+    characters: data?.myCharacters ?? [],
+  };
 }

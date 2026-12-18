@@ -23,7 +23,11 @@ describe('isGroupInPrefix', () => {
 
     expect(groupsOf(null)).toEqual(Object.values(AppCommandGroup));
     expect(groupsOf(CommandPrefix.Commands)).toEqual([AppCommandGroup.Commands]);
-    expect(groupsOf(CommandPrefix.Content)).toEqual([AppCommandGroup.World, AppCommandGroup.CampaignContent]);
+    expect(groupsOf(CommandPrefix.Content)).toEqual([
+      AppCommandGroup.World,
+      AppCommandGroup.CampaignContent,
+      AppCommandGroup.Characters,
+    ]);
     expect(groupsOf(CommandPrefix.Compendium)).toEqual([AppCommandGroup.Compendium]);
     expect(groupsOf(CommandPrefix.Sessions)).toEqual([AppCommandGroup.Sessions]);
   });

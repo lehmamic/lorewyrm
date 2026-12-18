@@ -11,6 +11,7 @@ export function useCommandBarLabels() {
     sessions: t`Sessions`,
     world: t`World`,
     'campaign-content': t`Campaign content`,
+    characters: t`Characters`,
     compendium: t`Compendium`,
     campaigns: t`Campaigns`,
     'go-to': t`Go to`,

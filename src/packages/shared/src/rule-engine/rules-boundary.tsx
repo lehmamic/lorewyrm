@@ -4,26 +4,26 @@ import type { ReactNode } from 'react';
 import { Alert, Spinner, Tone } from '@dm-tool/design-system';
 import type { PluginPack } from '@dm-tool/system-api';
 
-import type { useCampaignRules_campaign$key } from './__generated__/useCampaignRules_campaign.graphql';
-import { useCampaignRules } from './use-campaign-rules';
+import type { useRules_plugin$key } from './__generated__/useRules_plugin.graphql';
 import { RulePluginStatus } from './use-rule-plugin-bundle';
+import { useRules } from './use-rules';
 
 export type LoadedRules = { pack: PluginPack; pluginId: string };
 
-type CampaignRulesBoundaryProps = {
-  campaign: useCampaignRules_campaign$key;
+type RulesBoundaryProps = {
+  plugin: useRules_plugin$key | null | undefined;
   children: (rules: LoadedRules) => ReactNode;
 };
 
-export function CampaignRulesBoundary({ campaign, children }: CampaignRulesBoundaryProps) {
+export function RulesBoundary({ plugin, children }: RulesBoundaryProps) {
   const { t } = useLingui();
-  const { status, pack, pluginId } = useCampaignRules(campaign);
+  const { status, pack, pluginId } = useRules(plugin);
 
   if (status === RulePluginStatus.None) {
     return (
       <Alert
         tone={Tone.Info}
-        title={t`The rule system of this campaign has no plugin`}
+        title={t`This rule system has no plugin`}
         description={t`Characters and stat blocks need a rule system with a plugin.`}
       />
     );

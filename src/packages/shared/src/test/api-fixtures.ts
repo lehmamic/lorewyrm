@@ -169,12 +169,42 @@ export function workflowDraftFixture(overrides: Partial<Record<string, unknown>>
   };
 }
 
+export function ownerFixture(userId = 'user-1', displayName = 'Mira Stone') {
+  return { __typename: 'CharacterOwner', userId, displayName };
+}
+
+export function characterCampaignFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'CharacterCampaign',
+    campaignId: 'campaign-1',
+    name: 'The Sunken Crown' as string | null,
+    viewerCanOpen: true,
+    ...overrides,
+  };
+}
+
+export function assignmentFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'CampaignAssignment',
+    campaign: characterCampaignFixture(),
+    assignedAt: '2026-11-02T09:00:00Z',
+    endedAt: null as string | null,
+    ...overrides,
+  };
+}
+
 export function characterFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Character',
     id: 'character-1',
-    campaignId: 'campaign-1',
-    ruleSystemId: 'dnd-2024',
+    ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'D&D 2024' },
+    rulePlugin: null as Record<string, unknown> | null,
+    owner: ownerFixture() as ReturnType<typeof ownerFixture> | null,
+    currentCampaign: characterCampaignFixture() as ReturnType<typeof characterCampaignFixture> | null,
+    assignments: [assignmentFixture()],
+    origin: null as Record<string, unknown> | null,
+    viewerIsOwner: true,
+    viewerCanChangeOwner: false,
     name: null as string | null,
     status: 'DRAFT',
     state: null as string | null,
@@ -268,6 +298,7 @@ type MutationHandler = (name: string, variables: Record<string, unknown>) => Mut
 export type FixtureApiOptions = {
   worlds?: WorldFixture[];
   campaigns?: CampaignFixture[];
+  characters?: CharacterFixture[];
   articles?: ArticleFixture[];
   compendium?: EntryFixture[];
   invitations?: ReturnType<typeof invitationFixture>[];
@@ -287,6 +318,7 @@ function operationName(query: string): { kind: string; name: string } {
 export function createFixtureApi({
   worlds = [],
   campaigns = [],
+  characters = [],
   articles = [],
   compendium = [],
   invitations = [],
@@ -311,9 +343,8 @@ export function createFixtureApi({
     const world = worlds.find((candidate) => candidate.id === id);
     const campaignsOf = (worldId: string) => campaigns.filter((campaign) => campaign.world.worldId === worldId);
     const campaign = campaigns.find((candidate) => candidate.id === (variables.campaignId ?? id));
-    const character = campaigns
-      .flatMap((candidate) => candidate.characters)
-      .find((candidate) => candidate.id === variables.characterId);
+    const allCharacters = [...characters, ...campaigns.flatMap((candidate) => candidate.characters)];
+    const character = allCharacters.find((candidate) => candidate.id === variables.characterId);
     const wiki = articles.filter((article) => !article.isCampaignArticle).map(articleSummary);
     const secrets = articles.filter((article) => article.isCampaignArticle).map(articleSummary);
 
@@ -325,11 +356,21 @@ export function createFixtureApi({
         apiVersion: '1.2.3',
         myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: secrets })),
         myWorlds: worlds.map((candidate) => ({ ...candidate, articles: wiki })),
+        myCharacters: allCharacters.filter((candidate) => candidate.viewerIsOwner),
         ruleSystems: ruleSystemsFixture,
         myInvitations: invitations.filter((invitation) => !invitation.viewerIsMember),
         invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,
         knownPeople: knownPeople.map((person) => ({ __typename: 'KnownPerson', ...person })),
-        campaign: campaign ? { ...campaign, articles: secrets, worldArticles: wiki } : null,
+        campaign: campaign
+          ? {
+              ...campaign,
+              characters: campaign.characters.filter(
+                (candidate) => candidate.currentCampaign?.campaignId === campaign.id,
+              ),
+              articles: secrets,
+              worldArticles: wiki,
+            }
+          : null,
         character: character ?? null,
         statblock:
           campaigns.flatMap((candidate) => candidate.statblocks).find((candidate) => candidate.id === id) ?? null,

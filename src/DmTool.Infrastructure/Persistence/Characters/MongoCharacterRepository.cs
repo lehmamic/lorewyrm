@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Users;
 using MongoDB.Driver;
 
 namespace DmTool.Infrastructure.Persistence.Characters;
@@ -19,8 +20,19 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
     public async Task<IReadOnlyList<Character>> ListByCampaignAsync(
         CampaignId campaignId, CancellationToken cancellationToken)
     {
+        CampaignId? campaign = campaignId;
         var documents = await _characters
-            .Find(character => character.DeletedAt == null && character.CampaignId == campaignId)
+            .Find(character => character.DeletedAt == null && character.CampaignId == campaign)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToCharacter())];
+    }
+
+    public async Task<IReadOnlyList<Character>> ListByOwnerAsync(UserId ownerId, CancellationToken cancellationToken)
+    {
+        UserId? owner = ownerId;
+        var documents = await _characters
+            .Find(character => character.DeletedAt == null && character.OwnerId == owner)
             .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToCharacter())];

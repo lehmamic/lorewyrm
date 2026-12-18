@@ -11,9 +11,10 @@ namespace DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
 
 public sealed class CompleteCharacterWorkflowCommandHandler(
     ICharacterRepository characters,
-    IRulePluginRepository plugins,
+    CharacterRules rules,
     IRuleEngine engine,
     CharacterAccess access,
+    CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<CompleteCharacterWorkflowCommand, CharacterResponse>
@@ -24,9 +25,9 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
         var draft = character.RequireDraft();
 
-        var state = CharacterState.Read(draft.State, campaign);
-        var (resolved, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
-        var plugin = resolved.Require(campaign);
+        var state = CharacterState.Read(draft.State, character.RuleSystemId);
+        var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
+        var plugin = ruleSet.RequirePlugin();
         var workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
 
         var messages = new List<string>();
@@ -39,7 +40,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
                 ["character"] = JsonNode.Parse(draft.State),
             };
             var issues = await engine.InvokeAsync(
-                campaign,
+                (ruleSet.SystemId, ruleSet.Major),
                 plugin,
                 PluginOperation.ValidateStep,
                 (RulePluginSchemas.StepRequest, JsonSerializer.SerializeToElement(request)),
@@ -58,6 +59,6 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
         character.CompleteWorkflow(clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 
-        return character.ToResponse(viewerCanEdit: true);
+        return await responses.CreateAsync(character, cancellationToken);
     }
 }

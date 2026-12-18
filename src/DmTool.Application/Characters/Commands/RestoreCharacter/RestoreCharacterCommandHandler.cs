@@ -8,6 +8,7 @@ namespace DmTool.Application.Characters.Commands.RestoreCharacter;
 public sealed class RestoreCharacterCommandHandler(
     ICharacterRepository characters,
     CharacterAccess access,
+    CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<RestoreCharacterCommand, CharacterResponse>
@@ -20,6 +21,6 @@ public sealed class RestoreCharacterCommandHandler(
         character.Restore(clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 
-        return character.ToResponse(viewerCanEdit: true);
+        return await responses.CreateAsync(character, cancellationToken);
     }
 }

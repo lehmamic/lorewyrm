@@ -15,6 +15,7 @@ import {
 import {
   articleFixture,
   campaignFixture,
+  characterFixture,
   compendiumEntryFixture,
   createFixtureApi,
   type FixtureApiOptions,
@@ -420,6 +421,42 @@ describe('CommandBar', () => {
     await option('Go to campaign members');
     await user.keyboard('{Enter}');
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/members'));
+  });
+
+  it('finds an own character outside a campaign and opens it', async () => {
+    const { user, router } = await openBar({
+      fetchGraphQL: createFixtureApi({
+        ...content,
+        characters: [
+          characterFixture({ name: 'Aria', currentCampaign: null }),
+          characterFixture({ id: 'character-2', name: 'Ariadne', viewerIsOwner: false }),
+        ],
+      }),
+    });
+
+    await user.keyboard('@aria');
+    const hit = await option(/Aria/);
+    expect(hit).toHaveTextContent('D&D 2024');
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    await waitFor(() => expect(hit).toHaveAttribute('aria-selected', 'true'));
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-1'));
+  });
+
+  it('goes to the characters and starts a new one', async () => {
+    const { user, router } = await openBar({ path: '/campaigns/campaign-1' });
+
+    await user.keyboard('>campaign characters');
+    await option('Go to campaign characters');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/characters'));
+
+    await user.keyboard('{Control>}p{/Control}>new character');
+    await option('New character');
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('dialog', { name: 'New character' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/characters');
   });
 
   it('opens the members of the active world', async () => {

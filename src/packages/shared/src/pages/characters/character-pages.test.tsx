@@ -8,10 +8,16 @@ import type { CharacterDraft, Choice, PluginBundle } from '@dm-tool/system-api';
 import { Locale } from '../../i18n/locale';
 import type { PluginHost } from '../../rule-engine/plugin-host';
 import {
+  assignmentFixture,
+  type CampaignFixture,
   campaignFixture,
+  characterCampaignFixture,
   type CharacterFixture,
   characterFixture,
   createFixtureApi,
+  memberFixture,
+  membershipFixture,
+  ownerFixture,
   workflowDraftFixture,
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
@@ -46,27 +52,38 @@ function setUp(
     host,
     locale,
     campaign = {},
+    others = [],
+    ownCharacters = [],
+    hasPlugin = true,
   }: {
     bundle?: PluginBundle;
     host?: Partial<PluginHost>;
     locale?: Locale;
     campaign?: Partial<Record<string, unknown>>;
+    others?: CampaignFixture[];
+    ownCharacters?: CharacterFixture[];
+    hasPlugin?: boolean;
   } = {},
 ) {
-  const { onMutation, calls, fail } = createCharacterMutations(characters, empty);
+  const rulePlugin = rulePluginFixture(bundle);
+  characters.forEach((character) => {
+    character.rulePlugin ??= hasPlugin ? rulePlugin : null;
+  });
+  const { onMutation, calls, fail } = createCharacterMutations(characters, empty, rulePlugin);
   const campaigns = [
     campaignFixture({
       ruleSystem: { __typename: 'RuleSystem', id: bundle.manifest.id, name: 'Rules' },
-      rulePlugin: rulePluginFixture(bundle),
+      rulePlugin,
       characters,
       ...campaign,
     }),
+    ...others,
   ];
   const app = renderApp({
     path,
     locale,
     createPluginHost: () => createTestPluginHost([], host),
-    fetchGraphQL: createFixtureApi({ campaigns, onMutation }),
+    fetchGraphQL: createFixtureApi({ campaigns, characters: ownCharacters, onMutation }),
   });
 
   return { ...app, user: userEvent.setup(), calls, fail, saves: () => calls.filter(isSave).map(({ input }) => input) };
@@ -80,11 +97,28 @@ function stateOf(save: { state?: string } | undefined) {
   return JSON.parse(save!.state!) as CharacterDraft;
 }
 
+type User = ReturnType<typeof userEvent.setup>;
+
+async function openMenu(user: User, name: string) {
+  await user.click(await screen.findByRole('button', { name: `Actions for ${name}` }));
+}
+
+async function choose(user: User, label: string, option: string | RegExp) {
+  await user.click(await screen.findByRole('combobox', { name: label }));
+  await user.click(await screen.findByRole('option', { name: option }));
+}
+
+const members = membershipFixture('Campaign', {
+  members: [memberFixture(), memberFixture({ userId: 'user-2', displayName: 'Ada', role: 'PLAYER', isViewer: false })],
+});
+const secondTable = campaignFixture({ id: 'campaign-2', name: 'Second Table' });
+const active = { name: 'Aria', status: 'ACTIVE', state: JSON.stringify(fighter), draft: null };
+
 describe('CampaignCharactersPage', () => {
   it('shows the characters and continues a draft', async () => {
     const { container, user, router } = setUp(list, [
       characterFixture(),
-      characterFixture({ id: 'character-2', name: 'Aria', status: 'READY', state: '{}', draft: null }),
+      characterFixture({ id: 'character-2', name: 'Aria', status: 'ACTIVE', state: '{}', draft: null }),
     ]);
 
     const characters = await screen.findByRole('list', { name: 'Characters' });
@@ -102,7 +136,7 @@ describe('CampaignCharactersPage', () => {
   });
 
   it('creates a character and opens the first step', async () => {
-    const { user, router, calls } = setUp(list, []);
+    const { user, router, calls } = setUp(list, [], { campaign: { viewerCanEdit: false } });
 
     await user.click(await screen.findByRole('button', { name: 'Create character' }));
 
@@ -124,7 +158,8 @@ describe('CampaignCharactersPage', () => {
   it('deletes at once and restores on undo', async () => {
     const { user, calls } = setUp(list, [characterFixture({ name: 'Aria' })]);
 
-    await user.click(await screen.findByRole('button', { name: 'Delete Aria' }));
+    await openMenu(user, 'Aria');
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     expect(await screen.findByText('Deleted Aria')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Aria' })).not.toBeInTheDocument();
 
@@ -137,15 +172,185 @@ describe('CampaignCharactersPage', () => {
     setUp(list, [characterFixture({ name: 'Aria', viewerCanEdit: false })]);
 
     expect(await screen.findByRole('link', { name: 'Aria' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Delete Aria' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Actions for Aria' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Continue/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('CampaignCharactersPage for a game master', () => {
+  it('creates a character for nobody yet', async () => {
+    const { container, user, calls, router } = setUp(list, [], { campaign: { membership: members } });
+
+    await user.click(await screen.findByRole('button', { name: 'Create character' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New character' });
+    expect(await within(dialog).findByRole('combobox', { name: 'Player' })).toHaveTextContent('Nobody yet');
+    await expectNoAxeViolations(container);
+    await user.click(within(dialog).getByRole('button', { name: 'Create character' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(workflow));
+    expect(calls[0]).toEqual({ name: 'startCampaignCharacter', input: { campaignId: 'campaign-1', ownerId: null } });
+  });
+
+  it('creates a character for a player', async () => {
+    const { user, calls } = setUp(list, [], { campaign: { membership: members } });
+
+    await user.click(await screen.findByRole('button', { name: 'Create character' }));
+    await choose(user, 'Player', 'Ada');
+    await user.click(screen.getByRole('button', { name: 'Create character' }));
+
+    await waitFor(() => expect(calls[0]?.input.ownerId).toBe('user-2'));
+  });
+
+  it('gives a character to a player and takes it back on undo', async () => {
+    const { user, calls } = setUp(
+      list,
+      [characterFixture({ ...active, owner: null, viewerIsOwner: false, viewerCanChangeOwner: true })],
+      { campaign: { membership: members } },
+    );
+    expect(await screen.findByText('No player yet')).toBeInTheDocument();
+
+    await openMenu(user, 'Aria');
+    expect(screen.queryByRole('menuitem', { name: 'Take out of the campaign' })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('menuitem', { name: 'Change player…' }));
+    await choose(user, 'Player', 'Ada');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Played by Ada')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    expect(await screen.findByText('No player yet')).toBeInTheDocument();
+    expect(calls.map(({ input }) => input.ownerId)).toEqual(['user-2', null]);
+  });
+
+  it('cannot undo taking out the character of a player', async () => {
+    const { user, calls } = setUp(list, [
+      characterFixture({ ...active, owner: ownerFixture('user-2', 'Ada'), viewerIsOwner: false }),
+    ]);
+
+    await openMenu(user, 'Aria');
+    await user.click(await screen.findByRole('menuitem', { name: 'Take out of the campaign' }));
+
+    expect(await screen.findByText('The player can assign the character again.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Undo/ })).not.toBeInTheDocument();
+    expect(calls.map(({ name }) => name)).toEqual(['removeCharacterFromCampaign']);
+  });
+});
+
+describe('Assigning and copying a character', () => {
+  it('assigns an own character and names the campaign it leaves', async () => {
+    const own = characterFixture({
+      ...active,
+      id: 'character-9',
+      currentCampaign: characterCampaignFixture({ campaignId: 'campaign-2', name: 'Second Table' }),
+    });
+    const hidden = [
+      characterFixture({ ...active, id: 'character-7', name: 'Dead one', status: 'DEAD', currentCampaign: null }),
+      characterFixture({
+        ...active,
+        id: 'character-8',
+        name: 'Mouse',
+        currentCampaign: null,
+        ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' },
+      }),
+    ];
+    const { user, calls } = setUp(list, [own], { campaign: { characters: [] }, ownCharacters: [own, ...hidden] });
+
+    await user.click(await screen.findByRole('button', { name: 'Assign my character' }));
+    const character = await screen.findByRole('combobox', { name: 'Character' });
+    expect(character).toHaveTextContent('Aria');
+    expect(character).toHaveAccessibleDescription('Leaves Second Table and keeps it as history.');
+    await user.click(character);
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Assign character' }));
+
+    expect(await screen.findByText('Aria now plays in The Sunken Crown')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    await waitFor(() =>
+      expect(calls.map(({ input }) => input)).toEqual([
+        { id: 'character-9', campaignId: 'campaign-1' },
+        { id: 'character-9', campaignId: 'campaign-2' },
+      ]),
+    );
+  });
+
+  it('drops the preselected character when it is no longer available', async () => {
+    const own = (id: string, name: string) => characterFixture({ ...active, id, name, currentCampaign: null });
+    const ownCharacters = [own('character-7', 'Aria')];
+    const { user, calls } = setUp(list, [], { ownCharacters });
+    await user.click(await screen.findByRole('button', { name: 'Assign my character' }));
+    expect(await screen.findByRole('combobox', { name: 'Character' })).toHaveTextContent('Aria');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    ownCharacters.splice(0, 1, own('character-8', 'Bram'), own('character-9', 'Cleo'));
+    await user.click(screen.getByRole('button', { name: 'Assign my character' }));
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Character' })).not.toHaveTextContent('Aria'));
+    expect(screen.getByRole('button', { name: 'Assign character' })).toBeDisabled();
+    await choose(user, 'Character', 'Cleo');
+    await user.click(screen.getByRole('button', { name: 'Assign character' }));
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+    await waitFor(() =>
+      expect(calls).toEqual([
+        { name: 'assignCharacter', input: { id: 'character-9', campaignId: 'campaign-1' } },
+        { name: 'removeCharacterFromCampaign', input: { id: 'character-9' } },
+      ]),
+    );
+  });
+
+  it('says when there is nothing to assign', async () => {
+    const { user } = setUp(list, []);
+
+    await user.click(await screen.findByRole('button', { name: 'Assign my character' }));
+
+    expect(await screen.findByText('You have no other active character with this rule system.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Assign character' })).not.toBeInTheDocument();
+  });
+
+  it('copies a character and deletes the copy on undo', async () => {
+    const { container, user, calls } = setUp(list, [characterFixture(active)], { others: [secondTable] });
+
+    await openMenu(user, 'Aria');
+    await user.click(await screen.findByRole('menuitem', { name: 'Copy to another campaign…' }));
+    expect(await screen.findByRole('combobox', { name: 'Campaign' })).toHaveTextContent('Second Table');
+    await expectNoAxeViolations(container);
+    await user.click(screen.getByRole('button', { name: 'Copy character' }));
+
+    expect(await screen.findByText('Copied Aria to Second Table')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open the copy' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    await waitFor(() =>
+      expect(calls).toEqual([
+        { name: 'transferCharacter', input: { id: 'character-1', campaignId: 'campaign-2' } },
+        { name: 'deleteCharacter', input: { id: 'character-copy' } },
+      ]),
+    );
+  });
+
+  it('offers the character of somebody else only campaigns the game master leads with that player', async () => {
+    const { user } = setUp(
+      list,
+      [characterFixture({ ...active, owner: ownerFixture('user-2', 'Ada'), viewerIsOwner: false })],
+      {
+        others: [
+          secondTable,
+          campaignFixture({ id: 'campaign-3', name: 'Only a player', viewerCanEdit: false, membership: members }),
+          campaignFixture({ id: 'campaign-4', name: 'Fourth Table', membership: members }),
+        ],
+      },
+    );
+
+    await openMenu(user, 'Aria');
+    await user.click(await screen.findByRole('menuitem', { name: 'Copy to another campaign…' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Campaign' }));
+
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Fourth Table']);
   });
 });
 
 describe('CharacterPage', () => {
   it('shows the sheet of a finished character', async () => {
     const { container } = setUp(page, [
-      characterFixture({ name: 'Aria', status: 'READY', state: JSON.stringify(fighter), draft: null }),
+      characterFixture({ name: 'Aria', status: 'ACTIVE', state: JSON.stringify(fighter), draft: null }),
     ]);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
@@ -165,7 +370,14 @@ describe('CharacterPage', () => {
     const mouse = { systemId: 'mausritter', values: {}, choices: {}, entries: [{ id: 'mausritter:body:mouse' }] };
     const { user, router, calls } = setUp(
       page,
-      [characterFixture({ ruleSystemId: 'mausritter', status: 'READY', state: JSON.stringify(mouse), draft: null })],
+      [
+        characterFixture({
+          ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' },
+          status: 'ACTIVE',
+          state: JSON.stringify(mouse),
+          draft: null,
+        }),
+      ],
       { bundle: mausritter },
     );
 
@@ -182,10 +394,116 @@ describe('CharacterPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
   });
 
-  it('says when the campaign has no plugin', async () => {
-    setUp(page, [characterFixture()], { campaign: { rulePlugin: null } });
+  it('shows the sheet, the origin and the history without a campaign', async () => {
+    const { container } = setUp('/characters/character-1', [
+      characterFixture({
+        ...active,
+        currentCampaign: null,
+        assignments: [
+          assignmentFixture({ endedAt: '2026-11-09T09:00:00Z' }),
+          assignmentFixture({
+            campaign: characterCampaignFixture({ campaignId: 'campaign-9', name: null, viewerCanOpen: false }),
+            endedAt: '2026-11-20T09:00:00Z',
+          }),
+        ],
+        origin: {
+          __typename: 'CharacterOrigin',
+          campaign: characterCampaignFixture({ name: 'First Table' }),
+          transferredAt: '2026-11-02T09:00:00Z',
+        },
+      }),
+    ]);
 
-    expect(await screen.findByText('The rule system of this campaign has no plugin')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent('Armor Class');
+    expect(screen.getByText('D&D 2024 · No campaign')).toBeInTheDocument();
+    const history = screen.getByRole('region', { name: 'Campaign history' });
+    expect(history).toHaveTextContent(/Copied from First Table on/);
+    expect(within(history).getByText('Deleted campaign')).toBeInTheDocument();
+    expect(within(history).getByRole('link', { name: 'The Sunken Crown' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1',
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it('leaves the campaign route when the character no longer plays there', async () => {
+    const { router } = setUp(page, [characterFixture({ ...active, currentCampaign: null })]);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-1'));
+  });
+
+  it('returns a game master to the list after the character left the campaign', async () => {
+    const { user, router, calls } = setUp(page, [
+      characterFixture({ ...active, owner: ownerFixture('user-2', 'Ada'), viewerIsOwner: false }),
+    ]);
+
+    await openMenu(user, 'Aria');
+    await user.click(await screen.findByRole('menuitem', { name: 'Take out of the campaign' }));
+
+    expect(await screen.findByText('No characters yet')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(list);
+    expect(screen.queryByRole('link', { name: 'Aria' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('The player can assign the character again.')[0]).toBeInTheDocument();
+    expect(calls.map(({ name }) => name)).toEqual(['removeCharacterFromCampaign']);
+  });
+
+  it('stays on the sheet when the character cannot be taken out', async () => {
+    const { user, router, fail } = setUp(page, [
+      characterFixture({ ...active, owner: ownerFixture('user-2', 'Ada'), viewerIsOwner: false }),
+    ]);
+    fail.set('removeCharacterFromCampaign', 'No connection.');
+
+    await openMenu(user, 'Aria');
+    await user.click(await screen.findByRole('menuitem', { name: 'Take out of the campaign' }));
+
+    expect(await screen.findByText('No connection.')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(page);
+    expect(screen.getByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
+  });
+
+  it('changes the status, offers no flow for a dead character and undoes it', async () => {
+    const mouse = { systemId: 'mausritter', values: {}, choices: {}, entries: [{ id: 'mausritter:body:mouse' }] };
+    const { user, calls } = setUp(
+      page,
+      [
+        characterFixture({
+          ...active,
+          ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' },
+          state: JSON.stringify(mouse),
+        }),
+      ],
+      { bundle: mausritter },
+    );
+    expect(await screen.findByRole('button', { name: 'Rest' })).toBeInTheDocument();
+
+    await openMenu(user, 'Aria');
+    await screen.findByRole('menuitem', { name: 'Status' });
+    await user.keyboard('{ArrowDown}{ArrowRight}');
+    expect(await screen.findByRole('menuitemradio', { name: 'Active' })).toBeChecked();
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    expect(await screen.findByText('Status of Aria: Dead')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Rest' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    expect(await screen.findByRole('button', { name: 'Rest' })).toBeInTheDocument();
+    expect(calls.map(({ input }) => input.status)).toEqual(['DEAD', 'ACTIVE']);
+  });
+
+  it('returns to the list after a deletion and to the character on undo', async () => {
+    const { user, router } = setUp('/characters/character-1', [characterFixture(active)]);
+
+    await openMenu(user, 'Aria');
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/characters'));
+
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-1'));
+  });
+
+  it('says when the rule system has no plugin', async () => {
+    setUp(page, [characterFixture()], { hasPlugin: false });
+
+    expect(await screen.findByText('This rule system has no plugin')).toBeInTheDocument();
   });
 });
 
@@ -338,9 +656,9 @@ describe('CharacterWorkflowPage', () => {
       workflow,
       [
         characterFixture({
-          ruleSystemId: 'mausritter',
+          ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' },
           name: 'Pip',
-          status: 'READY',
+          status: 'ACTIVE',
           state: JSON.stringify(before),
           draft: draftAt(
             'recover',
@@ -376,7 +694,9 @@ describe('CharacterWorkflowPage', () => {
   });
 
   it('explains a changed rule system and a flow that is gone', async () => {
-    const changed = setUp(workflow, [characterFixture({ ruleSystemId: 'mausritter' })]);
+    const changed = setUp(workflow, [
+      characterFixture({ ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' } }),
+    ]);
     expect(await screen.findByText('This character belongs to another rule system')).toBeInTheDocument();
     changed.unmount();
 
@@ -394,7 +714,7 @@ describe('CharacterWorkflowPage', () => {
 
   it('opens the sheet when nothing is open', async () => {
     const { router } = setUp(workflow, [
-      characterFixture({ status: 'READY', state: JSON.stringify(fighter), draft: null }),
+      characterFixture({ status: 'ACTIVE', state: JSON.stringify(fighter), draft: null }),
     ]);
 
     await waitFor(() => expect(router.state.location.pathname).toBe(page));

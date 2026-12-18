@@ -36,6 +36,25 @@ public sealed class HttpContextCurrentUserTests
         Assert.Equal("ada@example.com", currentUser.Email);
     }
 
+    [Theory]
+    [InlineData("""{"roles":["offline_access","administrator"]}""", true)]
+    [InlineData("""{"roles":["offline_access"]}""", false)]
+    [InlineData("""{"roles":"administrator"}""", false)]
+    [InlineData("""{"roles":[1,null]}""", false)]
+    [InlineData("""["administrator"]""", false)]
+    [InlineData("administrator", false)]
+    [InlineData(null, false)]
+    public void ReadsTheAdministratorRoleOfTheRealm(string? realmAccess, bool expected)
+    {
+        var context = AuthenticatedContext();
+        if (realmAccess is not null)
+        {
+            ((ClaimsIdentity)context.User.Identity!).AddClaim(new Claim("realm_access", realmAccess));
+        }
+
+        Assert.Equal(expected, CurrentUser(context).IsAdministrator);
+    }
+
     private static HttpContextCurrentUser CurrentUser(HttpContext context) =>
         new(new HttpContextAccessor { HttpContext = context });
 

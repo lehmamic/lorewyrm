@@ -18,8 +18,14 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
 
     private readonly GridFSBucket<Guid> _bucket = new(database, new GridFSBucketOptions { BucketName = BucketName });
 
-    public Task SaveAsync(StoredImage image, CancellationToken cancellationToken) =>
-        _bucket.UploadFromBytesAsync(
+    public async Task SaveAsync(StoredImage image, CancellationToken cancellationToken)
+    {
+        if (!await ExistsAsync(image.Id, cancellationToken))
+        {
+            await DeleteLeftoverChunksAsync(image.Id, cancellationToken);
+        }
+
+        await _bucket.UploadFromBytesAsync(
             image.Id.Value,
             image.Id.Value.ToString(),
             image.Data,
@@ -35,6 +41,7 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
                 },
             },
             cancellationToken);
+    }
 
     public async Task<bool> ExistsAsync(ImageId id, CancellationToken cancellationToken)
     {
@@ -68,5 +75,17 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
                 ? UserId.From(uploader.ToGuid(GuidRepresentation.Standard))
                 : null,
             Instant.FromDateTimeUtc(metadata[UploadedAtKey].ToUniversalTime()));
+    }
+
+    private async Task DeleteLeftoverChunksAsync(ImageId id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _bucket.DeleteAsync(id.Value, cancellationToken);
+        }
+        catch (GridFSFileNotFoundException)
+        {
+            // The driver deletes the chunks first and then misses the file.
+        }
     }
 }

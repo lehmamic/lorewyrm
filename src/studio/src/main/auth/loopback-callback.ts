@@ -29,7 +29,7 @@ export function waitForAuthorizationCallback(port: number): Promise<Authorizatio
       response.end(
         error || !code
           ? '<p>Sign-in failed. You can close this window.</p>'
-          : '<p>Signed in to Lorewyrm Studio. You can close this window.</p>',
+          : '<p>Signed in to Lorewyrm. You can close this window.</p>',
       );
 
       finish();

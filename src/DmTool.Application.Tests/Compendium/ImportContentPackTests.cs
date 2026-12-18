@@ -115,6 +115,29 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task GoingBackToTheOldVersionAfterAnInterruptedUpdateRestoresEveryEntry()
+    {
+        await Import(Sample());
+        var before = _context.Compendium.All.Select(entry => (entry.Id, entry.ContentHash)).ToHashSet();
+        var pack = Sample();
+        pack["manifest"]!["version"] = "1.1.0";
+        pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
+        pack["entries"]![1]!["name"]!["de"] = "Reifschleier";
+        pack["entries"]!.AsArray().RemoveAt(4);
+        _context.Compendium.FailAfter = 1;
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await Import(pack));
+        _context.Compendium.FailAfter = null;
+        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").Name.Texts["de"]);
+
+        var response = await Import(Sample());
+
+        Assert.Equal(ImportStatus.Updated, response.Status);
+        Assert.Equal(before, _context.Compendium.All.Select(entry => (entry.Id, entry.ContentHash)).ToHashSet());
+        Assert.DoesNotContain(_context.Compendium.All, entry => entry.IsRemoved);
+        Assert.Equal(ImportStatus.Unchanged, (await Import(Sample())).Status);
+    }
+
+    [Fact]
     public async Task AnInvalidEntryRejectsThePackWithoutWritingAnything()
     {
         var pack = Sample();

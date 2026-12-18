@@ -10,6 +10,8 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
     public int SavedCount { get; private set; }
 
+    public int? FailAfter { get; set; }
+
     public IReadOnlyCollection<CompendiumEntry> All => _entries.Values;
 
     public CompendiumEntry Seed(CompendiumEntry entry) => _entries[entry.Id] = entry;
@@ -39,8 +41,13 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
     public Task SaveAsync(IReadOnlyCollection<CompendiumEntry> entries, CancellationToken cancellationToken)
     {
-        foreach (var entry in entries)
+        foreach (var (index, entry) in entries.Index())
         {
+            if (index == FailAfter)
+            {
+                throw new InvalidOperationException("The save stopped.");
+            }
+
             _entries[entry.Id] = entry;
             SavedCount++;
         }

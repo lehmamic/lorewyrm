@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.Compendium;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Domain.Compendium;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using static DmTool.ArchitectureTests.SolutionArchitecture;
@@ -32,9 +33,17 @@ public sealed class CompendiumTests
     [Fact]
     public void ContentPacksAndSourceAccessAreAdapters() =>
         Classes().That().ImplementInterface(typeof(IContentPackSource))
+            .Or().ImplementInterface(typeof(IContentPackArchiveReader))
             .Or().ImplementInterface(typeof(ICompendiumSourceAccess))
             .Should().Be(InfrastructureLayer)
             .AndShould().NotBePublic()
             .Because("where packs come from and which books are unlocked are decided outside the use cases")
+            .Check(Instance);
+
+    [Fact]
+    public void TheServerImportsContentPacksOnlyThroughTheCheckedUpload() =>
+        Types().That().ResideInAssembly(ServerAssembly)
+            .Should().NotDependOnAny(typeof(ImportContentPackCommand))
+            .Because("UploadContentPackCommand checks the administrator, ImportContentPackCommand does not")
             .Check(Instance);
 }

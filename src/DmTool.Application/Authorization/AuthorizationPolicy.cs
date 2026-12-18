@@ -50,6 +50,16 @@ internal sealed class AuthorizationPolicy(ICurrentUser currentUser) : IAuthoriza
         }
     }
 
+    public void EnsureAdministrator()
+    {
+        RequireUser();
+
+        if (!currentUser.IsAdministrator)
+        {
+            throw new AccessDeniedException("Only administrators may do this.");
+        }
+    }
+
     public T? Reveal<T>(GameMasterSecret<T> secret, CampaignMembers members)
         where T : class =>
         secret.RevealTo(CurrentUserId() is { } user ? members.RoleOf(user) : null);

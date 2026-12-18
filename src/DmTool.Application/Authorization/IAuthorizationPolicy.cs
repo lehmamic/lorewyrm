@@ -16,6 +16,8 @@ public interface IAuthorizationPolicy
 
     void EnsureCan(WorldMembers members, WorldPermission permission);
 
+    void EnsureAdministrator();
+
     T? Reveal<T>(GameMasterSecret<T> secret, CampaignMembers members)
         where T : class;
 }

@@ -27,11 +27,16 @@ command, and select the text per request from the unlocked sources.
   languages, images) and writes nothing if anything is wrong; the rejection lists every problem. A pack hash equal to
   the stored one returns `unchanged` without writes. Otherwise only entries whose own hash changed are upserted in bulk,
   and entries left out are marked removed (still resolvable by id). We do not use transactions: Atlas and the local
-  container would need a replica set, and an interrupted bulk write is healed by running the import again.
+  container would need a replica set, and an interrupted bulk write is healed by running the import again. The stored pack hash
+  is cleared before the first write, so after an interruption any version of the pack is compared in full.
   Images go into the GridFS bucket `images` (ADR-004) under an id derived from their SHA-256, without uploader.
 - **Delivery.** Book content never goes into this repository or the container image. The server imports every pack
   under `Compendium:PackPath` at start, like the bundled plugins; locally the AppHost passes it from its own
-  configuration. A volume or an upload for the cluster is a follow-up.
+  configuration. In the cluster an administrator uploads the pack as a zip to `POST /admin/content-packs`
+  (`npm run packs:upload`, see [Content packs](../03-content-packs.md)). `UploadContentPackCommand` checks the realm
+  role `administrator`, unpacks in memory and sends the same `ImportContentPackCommand`. An upload instead of a volume:
+  it needs no extra storage in the cluster, and plugin bundles can take the same way later. REST instead of GraphQL,
+  because a mutation would carry the archive as Base64.
 - **Text selection (D5).** The text of the best unlocked source wins: a book before the SRD, and a variant of that
   source before the main text. If no source is unlocked, only the name is shown and the entry is `restricted`.
   Missing translations fall back to the original language of the pack, then English; the response says which
@@ -50,5 +55,8 @@ command, and select the text per request from the unlocked sources.
 - Any system gets a compendium by shipping a content pack; no code branches on a system.
 - Book text sits in the database. With the default configuration nothing is unlocked, so production serves only SRD
   text until task 11.
+- An upload holds the archive and its unpacked content in memory. It is limited to 90 MB (the tunnel allows 100 MB per
+  request), 5,000 files and 256 MB unpacked; a larger pack needs an upload in parts.
+- An import goes on when the client or the tunnel gives up; the same upload again then returns `unchanged`.
 - The import keeps all images of a pack in memory once per start; the D&D pack scales images to 800 px WebP.
 - A third language needs no change: a pack lists it in `languages`, entries without it fall back.

@@ -73,11 +73,21 @@ public sealed class AuthorizationPolicyTests
         Assert.Throws<AccessDeniedException>(() =>
             AnonymousPolicy().EnsureCan(Campaign, CampaignPermission.View));
 
-    private static AuthorizationPolicy PolicyFor(UserId user)
+    [Fact]
+    public void OnlyAdministratorsPassTheAdministratorCheck()
+    {
+        PolicyFor(Stranger, isAdministrator: true).EnsureAdministrator();
+
+        Assert.Throws<AccessDeniedException>(() => PolicyFor(GameMaster).EnsureAdministrator());
+        Assert.Throws<AccessDeniedException>(() => AnonymousPolicy().EnsureAdministrator());
+    }
+
+    private static AuthorizationPolicy PolicyFor(UserId user, bool isAdministrator = false)
     {
         var currentUser = Substitute.For<ICurrentUser>();
         currentUser.IsAuthenticated.Returns(true);
         currentUser.Id.Returns(user);
+        currentUser.IsAdministrator.Returns(isAdministrator);
         return new AuthorizationPolicy(currentUser);
     }
 

@@ -53,5 +53,8 @@ public sealed class ContentPack : Entity<ContentPackId>
 
     public Instant ImportedAt { get; }
 
+    public ContentPack WithoutContentHash() =>
+        new(Id, SystemId, Version, OriginalLanguage, Languages, Sources, string.Empty, EntryCount, ImportedAt);
+
     public ContentSource? FindSource(string id) => Sources.FirstOrDefault(source => source.Id == id);
 }

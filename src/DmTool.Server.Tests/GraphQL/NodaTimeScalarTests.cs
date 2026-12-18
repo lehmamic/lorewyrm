@@ -28,6 +28,7 @@ public sealed class NodaTimeScalarTests
     [InlineData("echoLocalTime", "19:00:00", "19:00:00")]
     [InlineData("echoLocalTime", "19:00:00.5", "19:00:00.5")]
     [InlineData("echoLocalDateTime", "2026-12-15T19:00:00", "2026-12-15T19:00:00")]
+    [InlineData("echoLocalDateTime", "2026-12-15T19:00:00.123", "2026-12-15T19:00:00.123")]
     [InlineData("echoDuration", "PT1H30M", "PT1H30M")]
     [InlineData("echoDuration", "P1DT2H", "P1DT2H")]
     [InlineData("echoDuration", "-PT15M", "-PT15M")]

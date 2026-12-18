@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
-import { createFixtureApi, worldFixture } from '../../test/api-fixtures';
+import { campaignFixture, createFixtureApi, worldFixture } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
 
 describe('WorldOverviewPage', () => {
@@ -30,6 +30,19 @@ describe('WorldOverviewPage', () => {
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Wiki' })).toHaveAttribute('target', '_blank');
 
     await expectNoAxeViolations(container);
+  });
+
+  it('lists the campaigns that play a session here as guests', async () => {
+    renderApp({
+      path: '/worlds/world-1',
+      fetchGraphQL: createFixtureApi({
+        worlds: [worldFixture()],
+        guestCampaigns: [campaignFixture({ id: 'campaign-2', name: 'Shadows of Sharn' })],
+      }),
+    });
+
+    const guests = await screen.findByRole('region', { name: 'Guest campaigns' });
+    expect(within(guests).getByRole('link', { name: /Shadows of Sharn/ })).toBeInTheDocument();
   });
 
   it('shows no setting notes section without notes', async () => {

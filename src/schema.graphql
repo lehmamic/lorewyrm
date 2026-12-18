@@ -103,6 +103,8 @@ type Query {
   myInvitations: [Invitation!]! @cost(weight: "10")
   invitation(token: String!): Invitation @cost(weight: "10")
   knownPeople: [KnownPerson!]! @cost(weight: "10")
+  "The newest notifications of the viewer, newest first."
+  myNotifications: [Notification!]! @cost(weight: "10")
   rulePlugins: [RulePlugin!]! @cost(weight: "10")
   "Returns the rolls of a character draft (given as JSON) as resolved expressions, by the rule plugin of the campaign."
   characterRolls(campaignId: ID!, character: String!, locale: String! = "en"): [ResolvedRoll!]!
@@ -115,6 +117,8 @@ type Query {
     locale: String! = "en"
   ): EncounterDifficulty! @cost(weight: "10")
   ruleSystems: [RuleSystem!]! @cost(weight: "10")
+  "The sessions of every campaign the viewer belongs to."
+  mySessions: [Session!]! @cost(weight: "10")
   statblock(id: ID!): Statblock @cost(weight: "10")
   myWorlds: [World!]! @cost(weight: "10")
   world(id: ID!): World @cost(weight: "10")
@@ -199,7 +203,48 @@ type Mutation {
     @cost(weight: "10")
   declineInvitation(input: DeclineInvitationInput!): DeclineInvitationPayload!
     @cost(weight: "10")
+  "Marks the given notifications of the viewer as read, or all of them without ids."
+  markNotificationsRead(input: MarkNotificationsReadInput!): MarkNotificationsReadPayload!
+    @cost(weight: "10")
   confirmRuleSystemUpgrade(input: ConfirmRuleSystemUpgradeInput!): ConfirmRuleSystemUpgradePayload!
+    @cost(weight: "10")
+  createSession(input: CreateSessionInput!): CreateSessionPayload!
+    @cost(weight: "10")
+  renameSession(input: RenameSessionInput!): RenameSessionPayload!
+    @cost(weight: "10")
+  scheduleSession(input: ScheduleSessionInput!): ScheduleSessionPayload!
+    @cost(weight: "10")
+  clearSessionDate(input: ClearSessionDateInput!): ClearSessionDatePayload!
+    @cost(weight: "10")
+  markSessionPlayed(input: MarkSessionPlayedInput!): MarkSessionPlayedPayload!
+    @cost(weight: "10")
+  reopenPlayedSession(input: ReopenPlayedSessionInput!): ReopenPlayedSessionPayload!
+    @cost(weight: "10")
+  openDatePoll(input: OpenDatePollInput!): OpenDatePollPayload!
+    @cost(weight: "10")
+  cancelDatePoll(input: CancelDatePollInput!): CancelDatePollPayload!
+    @cost(weight: "10")
+  reopenDatePoll(input: ReopenDatePollInput!): ReopenDatePollPayload!
+    @cost(weight: "10")
+  addDateProposal(input: AddDateProposalInput!): AddDateProposalPayload!
+    @cost(weight: "10")
+  removeDateProposal(input: RemoveDateProposalInput!): RemoveDateProposalPayload!
+    @cost(weight: "10")
+  restoreDateProposal(input: RestoreDateProposalInput!): RestoreDateProposalPayload!
+    @cost(weight: "10")
+  fixSessionDate(input: FixSessionDateInput!): FixSessionDatePayload!
+    @cost(weight: "10")
+  voteOnDate(input: VoteOnDateInput!): VoteOnDatePayload! @cost(weight: "10")
+  proposeDate(input: ProposeDateInput!): ProposeDatePayload! @cost(weight: "10")
+  changeSessionScenes(input: ChangeSessionScenesInput!): ChangeSessionScenesPayload!
+    @cost(weight: "10")
+  changeSessionPrepTasks(input: ChangeSessionPrepTasksInput!): ChangeSessionPrepTasksPayload!
+    @cost(weight: "10")
+  changeSessionGuestWorld(input: ChangeSessionGuestWorldInput!): ChangeSessionGuestWorldPayload!
+    @cost(weight: "10")
+  restoreSession(input: RestoreSessionInput!): RestoreSessionPayload!
+    @cost(weight: "10")
+  deleteSession(input: DeleteSessionInput!): DeleteSessionPayload!
     @cost(weight: "10")
   createStatblock(input: CreateStatblockInput!): CreateStatblockPayload!
     @cost(weight: "10")
@@ -235,6 +280,11 @@ type Mutation {
 type AcceptInvitationPayload {
   invitation: Invitation
   errors: [AcceptInvitationError!]
+}
+
+type AddDateProposalPayload {
+  session: Session
+  errors: [AddDateProposalError!]
 }
 
 type Appearance {
@@ -391,6 +441,10 @@ type Campaign implements Node {
   characters: [Character!]! @cost(weight: "10")
   rulePlugin: RulePlugin @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
+  sessions: [Session!]! @cost(weight: "10")
+  "The next dates of the rhythm on days without a session. Empty when the group plays by arrangement."
+  freeSessionDates(after: LocalDateTime!, first: Int! = 10): [LocalDateTime!]!
+    @cost(weight: "10")
   "The campaign's own stat blocks by name. Empty for everyone but game masters."
   statblocks: [Statblock!]! @cost(weight: "10")
 }
@@ -433,6 +487,11 @@ type CampaignMembership {
   viewerCanManage: Boolean!
 }
 
+type CancelDatePollPayload {
+  session: Session
+  errors: [CancelDatePollError!]
+}
+
 type ChangeCampaignAppearancePayload {
   campaign: Campaign
   errors: [ChangeCampaignAppearanceError!]
@@ -461,6 +520,21 @@ type ChangeCharacterOwnerPayload {
 type ChangeCharacterStatusPayload {
   character: Character
   errors: [ChangeCharacterStatusError!]
+}
+
+type ChangeSessionGuestWorldPayload {
+  session: Session
+  errors: [ChangeSessionGuestWorldError!]
+}
+
+type ChangeSessionPrepTasksPayload {
+  session: Session
+  errors: [ChangeSessionPrepTasksError!]
+}
+
+type ChangeSessionScenesPayload {
+  session: Session
+  errors: [ChangeSessionScenesError!]
 }
 
 type ChangeWorldAppearancePayload {
@@ -512,6 +586,11 @@ type CharacterOrigin {
 type CharacterOwner {
   userId: ID!
   displayName: String
+}
+
+type ClearSessionDatePayload {
+  session: Session
+  errors: [ClearSessionDateError!]
 }
 
 "A connection to a list of items."
@@ -626,6 +705,11 @@ type CreateCampaignPayload {
   errors: [CreateCampaignError!]
 }
 
+type CreateSessionPayload {
+  session: Session
+  errors: [CreateSessionError!]
+}
+
 type CreateStatblockPayload {
   statblock: Statblock
   errors: [CreateStatblockError!]
@@ -634,6 +718,14 @@ type CreateStatblockPayload {
 type CreateWorldPayload {
   world: World
   errors: [CreateWorldError!]
+}
+
+type DateProposal {
+  proposalId: ID!
+  date: LocalDateTime!
+  "The player who proposed the date. Null when it comes from a game master."
+  proposedBy: SessionVoter
+  votes: [SessionVote!]!
 }
 
 type DeclineInvitationPayload {
@@ -654,6 +746,11 @@ type DeleteCampaignPayload {
 type DeleteCharacterPayload {
   id: ID
   errors: [DeleteCharacterError!]
+}
+
+type DeleteSessionPayload {
+  id: ID
+  errors: [DeleteSessionError!]
 }
 
 type DeleteStatblockPayload {
@@ -681,6 +778,11 @@ type EntryFacet {
   key: String!
   label: String!
   values: [String!]!
+}
+
+type FixSessionDatePayload {
+  session: Session
+  errors: [FixSessionDateError!]
 }
 
 type Invitation {
@@ -720,6 +822,32 @@ type LootItem {
   text: String
 }
 
+type MarkNotificationsReadPayload {
+  notifications: [Notification!]
+  errors: [MarkNotificationsReadError!]
+}
+
+type MarkSessionPlayedPayload {
+  session: Session
+  errors: [MarkSessionPlayedError!]
+}
+
+type Notification {
+  id: ID!
+  kind: NotificationKind!
+  campaign: SessionCampaign!
+  session: NotificationSession!
+  actorName: String
+  date: LocalDateTime
+  createdAt: DateTime!
+  isRead: Boolean!
+}
+
+type NotificationSession {
+  sessionId: ID!
+  title: String!
+}
+
 type NpcDetails {
   appearance: String
   background: String
@@ -742,6 +870,11 @@ type NpcStatblock {
   statblock: Statblock @cost(weight: "10")
 }
 
+type OpenDatePollPayload {
+  session: Session
+  errors: [OpenDatePollError!]
+}
+
 "Information about pagination in a connection."
 type PageInfo {
   "Indicates whether more edges exist following the set defined by the clients arguments."
@@ -759,11 +892,22 @@ type Party {
   plannedPlayers: [String!]!
 }
 
+type PrepTask {
+  taskId: ID!
+  text: String!
+  isDone: Boolean!
+}
+
 type PrerequisiteCheck {
   entryId: String!
   found: Boolean!
   met: Boolean!
   unmet: [UnmetPrerequisite!]!
+}
+
+type ProposeDatePayload {
+  session: Session
+  errors: [ProposeDateError!]
 }
 
 type ReadableBook {
@@ -795,9 +939,29 @@ type RemoveCharacterFromCampaignPayload {
   errors: [RemoveCharacterFromCampaignError!]
 }
 
+type RemoveDateProposalPayload {
+  session: Session
+  errors: [RemoveDateProposalError!]
+}
+
 type RemoveWorldContributorPayload {
   world: World
   errors: [RemoveWorldContributorError!]
+}
+
+type RenameSessionPayload {
+  session: Session
+  errors: [RenameSessionError!]
+}
+
+type ReopenDatePollPayload {
+  session: Session
+  errors: [ReopenDatePollError!]
+}
+
+type ReopenPlayedSessionPayload {
+  session: Session
+  errors: [ReopenPlayedSessionError!]
 }
 
 type ReorderArticlesPayload {
@@ -843,6 +1007,16 @@ type RestoreCampaignPayload {
 type RestoreCharacterPayload {
   character: Character
   errors: [RestoreCharacterError!]
+}
+
+type RestoreDateProposalPayload {
+  session: Session
+  errors: [RestoreDateProposalError!]
+}
+
+type RestoreSessionPayload {
+  session: Session
+  errors: [RestoreSessionError!]
 }
 
 type RestoreStatblockPayload {
@@ -923,6 +1097,11 @@ type SceneTransition {
   condition: String
 }
 
+type ScheduleSessionPayload {
+  session: Session
+  errors: [ScheduleSessionError!]
+}
+
 "A connection to a list of items."
 type SearchBooksConnection {
   "Information to aid in pagination."
@@ -941,6 +1120,61 @@ type SearchBooksEdge {
   cursor: String!
   "The item at the end of the edge."
   node: BookSearchHit!
+}
+
+type Session implements Node {
+  id: ID!
+  campaign: SessionCampaign!
+  title: String!
+  status: SessionStatus!
+  "The fixed date in the local time of the group."
+  date: LocalDateTime
+  "The dates of the poll, earliest first. Kept after the poll has ended."
+  proposals: [DateProposal!]!
+  "The players of the campaign, who vote on the dates."
+  voters: [SessionVoter!]!
+  canReopenPoll: Boolean!
+  viewerCanEdit: Boolean!
+  viewerCanVote: Boolean!
+  "The preparation of the game master. Null for players."
+  plan: SessionPlan
+  createdAt: DateTime!
+  updatedAt: DateTime
+}
+
+type SessionCampaign {
+  campaignId: ID!
+  name: String!
+}
+
+type SessionGuestWorld {
+  worldId: ID!
+  name: String!
+  viewerCanView: Boolean!
+}
+
+type SessionPlan {
+  startScene: SessionScene
+  expectedScenes: [SessionScene!]!
+  prepTasks: [PrepTask!]!
+  "The world the session plays in when it is not the world of the campaign."
+  guestWorld: SessionGuestWorld
+}
+
+type SessionScene {
+  articleId: ID!
+  name: String!
+}
+
+type SessionVote {
+  userId: ID!
+  vote: DateVote!
+}
+
+type SessionVoter {
+  userId: ID!
+  displayName: String
+  isViewer: Boolean!
 }
 
 type SetArticleReleasePayload {
@@ -1056,6 +1290,11 @@ type ValidationError implements Error {
   message: String!
 }
 
+type VoteOnDatePayload {
+  session: Session
+  errors: [VoteOnDateError!]
+}
+
 type WithdrawCampaignInvitationPayload {
   campaign: Campaign
   errors: [WithdrawCampaignInvitationError!]
@@ -1076,6 +1315,8 @@ type WorkflowDraft {
 type World implements Node {
   id: ID!
   campaigns: [Campaign!]! @cost(weight: "10")
+  "Campaigns of other worlds with a session in this world, only those the viewer leads."
+  guestCampaigns: [Campaign!]! @cost(weight: "10")
   articles: [ArticleSummary!]! @cost(weight: "10")
   membership: WorldMembership! @cost(weight: "10")
   name: String!
@@ -1133,9 +1374,13 @@ interface Node {
 
 union AcceptInvitationError = ValidationError
 
+union AddDateProposalError = ValidationError
+
 union AssignBookError = ValidationError
 
 union AssignCharacterError = ValidationError
+
+union CancelDatePollError = ValidationError
 
 union ChangeCampaignAppearanceError = ValidationError
 
@@ -1149,7 +1394,15 @@ union ChangeCharacterOwnerError = ValidationError
 
 union ChangeCharacterStatusError = ValidationError
 
+union ChangeSessionGuestWorldError = ValidationError
+
+union ChangeSessionPrepTasksError = ValidationError
+
+union ChangeSessionScenesError = ValidationError
+
 union ChangeWorldAppearanceError = ValidationError
+
+union ClearSessionDateError = ValidationError
 
 union CompleteCharacterWorkflowError = ValidationError
 
@@ -1160,6 +1413,8 @@ union CopyCompendiumEntryToStatblockError = ValidationError
 union CreateArticleError = ValidationError
 
 union CreateCampaignError = ValidationError
+
+union CreateSessionError = ValidationError
 
 union CreateStatblockError = ValidationError
 
@@ -1173,9 +1428,13 @@ union DeleteCampaignError = ValidationError
 
 union DeleteCharacterError = ValidationError
 
+union DeleteSessionError = ValidationError
+
 union DeleteStatblockError = ValidationError
 
 union DeleteWorldError = ValidationError
+
+union FixSessionDateError = ValidationError
 
 union InviteToCampaignError = ValidationError
 
@@ -1183,11 +1442,27 @@ union InviteToWorldError = ValidationError
 
 union LockCampaignBookError = ValidationError
 
+union MarkNotificationsReadError = ValidationError
+
+union MarkSessionPlayedError = ValidationError
+
+union OpenDatePollError = ValidationError
+
+union ProposeDateError = ValidationError
+
 union RemoveCampaignMemberError = ValidationError
 
 union RemoveCharacterFromCampaignError = ValidationError
 
+union RemoveDateProposalError = ValidationError
+
 union RemoveWorldContributorError = ValidationError
+
+union RenameSessionError = ValidationError
+
+union ReopenDatePollError = ValidationError
+
+union ReopenPlayedSessionError = ValidationError
 
 union ReorderArticlesError = ValidationError
 
@@ -1201,6 +1476,10 @@ union RestoreCampaignMemberError = ValidationError
 
 union RestoreCharacterError = ValidationError
 
+union RestoreDateProposalError = ValidationError
+
+union RestoreSessionError = ValidationError
+
 union RestoreStatblockError = ValidationError
 
 union RestoreWorldContributorError = ValidationError
@@ -1212,6 +1491,8 @@ union RestoreWorldInvitationError = ValidationError
 union RevokeBookError = ValidationError
 
 union SaveCharacterDraftError = ValidationError
+
+union ScheduleSessionError = ValidationError
 
 union SetArticleReleaseError = ValidationError
 
@@ -1241,12 +1522,19 @@ union UpdateWorldError = ValidationError
 
 union UploadImageError = ValidationError
 
+union VoteOnDateError = ValidationError
+
 union WithdrawCampaignInvitationError = ValidationError
 
 union WithdrawWorldInvitationError = ValidationError
 
 input AcceptInvitationInput {
   token: String!
+}
+
+input AddDateProposalInput {
+  id: ID!
+  date: LocalDateTime!
 }
 
 input AppearanceInput {
@@ -1267,6 +1555,10 @@ input AssignBookInput {
 input AssignCharacterInput {
   id: ID!
   campaignId: ID!
+}
+
+input CancelDatePollInput {
+  id: ID!
 }
 
 input ChangeCampaignAppearanceInput {
@@ -1300,9 +1592,29 @@ input ChangeCharacterStatusInput {
   status: CharacterStatus!
 }
 
+input ChangeSessionGuestWorldInput {
+  id: ID!
+  worldId: ID
+}
+
+input ChangeSessionPrepTasksInput {
+  id: ID!
+  tasks: [PrepTaskInput!]!
+}
+
+input ChangeSessionScenesInput {
+  id: ID!
+  startSceneId: ID
+  expectedSceneIds: [ID!]!
+}
+
 input ChangeWorldAppearanceInput {
   id: ID!
   appearance: AppearanceInput!
+}
+
+input ClearSessionDateInput {
+  id: ID!
 }
 
 input CompendiumFacetInput {
@@ -1349,6 +1661,12 @@ input CreateCampaignInput {
   appearance: AppearanceInput!
 }
 
+input CreateSessionInput {
+  campaignId: ID!
+  title: String!
+  date: LocalDateTime
+}
+
 input CreateStatblockInput {
   campaignId: ID!
   name: String!
@@ -1379,6 +1697,10 @@ input DeleteCharacterInput {
   id: ID!
 }
 
+input DeleteSessionInput {
+  id: ID!
+}
+
 input DeleteStatblockInput {
   id: ID!
 }
@@ -1392,6 +1714,11 @@ input EncounterOpponentInput {
   entryId: String
   statblockId: ID
   quantity: Int! = 1
+}
+
+input FixSessionDateInput {
+  id: ID!
+  proposalId: ID!
 }
 
 input InviteeInput {
@@ -1421,6 +1748,14 @@ input LootItemInput {
   text: String
 }
 
+input MarkNotificationsReadInput {
+  ids: [ID!]
+}
+
+input MarkSessionPlayedInput {
+  id: ID!
+}
+
 input NpcDetailsInput {
   appearance: String
   background: String
@@ -1437,9 +1772,25 @@ input NpcStatblockInput {
   entryId: String
 }
 
+input OpenDatePollInput {
+  id: ID!
+  dates: [LocalDateTime!]!
+}
+
 input PartyInput {
   name: String
   plannedPlayers: [String!]!
+}
+
+input PrepTaskInput {
+  id: ID
+  text: String!
+  isDone: Boolean!
+}
+
+input ProposeDateInput {
+  id: ID!
+  date: LocalDateTime!
 }
 
 input RemoveCampaignMemberInput {
@@ -1451,9 +1802,27 @@ input RemoveCharacterFromCampaignInput {
   id: ID!
 }
 
+input RemoveDateProposalInput {
+  id: ID!
+  proposalId: ID!
+}
+
 input RemoveWorldContributorInput {
   id: ID!
   userId: ID!
+}
+
+input RenameSessionInput {
+  id: ID!
+  title: String!
+}
+
+input ReopenDatePollInput {
+  id: ID!
+}
+
+input ReopenPlayedSessionInput {
+  id: ID!
 }
 
 input ReorderArticlesInput {
@@ -1482,6 +1851,15 @@ input RestoreCampaignMemberInput {
 }
 
 input RestoreCharacterInput {
+  id: ID!
+}
+
+input RestoreDateProposalInput {
+  id: ID!
+  proposalId: ID!
+}
+
+input RestoreSessionInput {
   id: ID!
 }
 
@@ -1529,6 +1907,11 @@ input SaveCharacterDraftInput {
 input SceneTransitionInput {
   targetId: ID!
   condition: String
+}
+
+input ScheduleSessionInput {
+  id: ID!
+  date: LocalDateTime!
 }
 
 input SetArticleReleaseInput {
@@ -1617,6 +2000,13 @@ input UpdateWorldInput {
 input UploadImageInput {
   contentType: String!
   data: Base64String!
+}
+
+input VoteOnDateInput {
+  id: ID!
+  proposalId: ID!
+  "Null withdraws the vote."
+  vote: DateVote
 }
 
 input WithdrawCampaignInvitationInput {
@@ -1709,6 +2099,12 @@ enum CharacterStatus {
   RETIRED
 }
 
+enum DateVote {
+  YES
+  MAYBE
+  NO
+}
+
 enum InvitationKind {
   CAMPAIGN
   WORLD
@@ -1733,6 +2129,12 @@ enum MonthWeek {
   LAST
 }
 
+enum NotificationKind {
+  POLL_OPENED
+  DATE_PROPOSED
+  DATE_FIXED
+}
+
 enum RhythmKind {
   BY_ARRANGEMENT
   WEEKLY
@@ -1742,6 +2144,13 @@ enum RhythmKind {
 enum RuleSystemStatus {
   ACTIVE
   PLANNED
+}
+
+enum SessionStatus {
+  DRAFT
+  DATE_POLL
+  SCHEDULED
+  PLAYED
 }
 
 enum WorldKind {

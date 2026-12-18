@@ -4,6 +4,8 @@ using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.Invitations;
+using DmTool.Domain.Notifications;
+using DmTool.Domain.Sessions;
 using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -40,7 +42,12 @@ internal static class MongoSerialization
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<InvitationId>(InvitationId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<BookLicenseId>(BookLicenseId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<BookUnlockId>(BookUnlockId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<SessionId>(SessionId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<DateProposalId>(DateProposalId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<PrepTaskId>(PrepTaskId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<NotificationId>(NotificationId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new LocalTimeSerializer());
+            BsonSerializer.TryRegisterSerializer(new LocalDateTimeSerializer());
 
             var persistenceNamespace = typeof(MongoSerialization).Namespace![..^".Serialization".Length];
             ConventionRegistry.Register(

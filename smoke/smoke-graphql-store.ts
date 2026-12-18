@@ -51,8 +51,14 @@ type CampaignInput = {
   rhythm: { kind: string; slots: { day: string; time: string; weeks: string[] }[] };
   appearance: Appearance;
 };
+type SessionInput = { campaignId: string; title: string; date?: string | null };
 type World = Record<string, unknown> & { id: string; name: string; kind: string; appearance: unknown };
-type Campaign = Record<string, unknown> & { id: string; world: Record<string, unknown> & { worldId: string } };
+type Campaign = Record<string, unknown> & {
+  id: string;
+  name: string;
+  sessions: Record<string, unknown>[];
+  world: Record<string, unknown> & { worldId: string };
+};
 
 export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLStore {
   const worlds: World[] = [];
@@ -219,6 +225,8 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       appearance: toAppearance(input.appearance),
       membership: membership('Campaign', 'GAME_MASTER'),
       characters: [],
+      sessions: [],
+      freeSessionDates: [],
       sceneTransitions: [],
       statblocks: [],
     };
@@ -226,9 +234,35 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     return campaign;
   };
 
+  const createSession = (input: SessionInput): Record<string, unknown> | string => {
+    const campaign = campaigns.find((candidate) => candidate.id === input.campaignId);
+
+    if (!campaign) {
+      return `unknown campaign ${input.campaignId}`;
+    }
+
+    const session = {
+      __typename: 'Session',
+      id: `smoke-session-${campaign.sessions.length + 1}`,
+      title: input.title,
+      status: input.date ? 'SCHEDULED' : 'DRAFT',
+      date: input.date ?? null,
+      campaign: { __typename: 'SessionCampaign', campaignId: campaign.id, name: campaign.name },
+      proposals: [],
+      voters: [],
+      canReopenPoll: false,
+      viewerCanEdit: true,
+      viewerCanVote: false,
+      plan: { __typename: 'SessionPlan', startScene: null, expectedScenes: [], prepTasks: [], guestWorld: null },
+    };
+    campaign.sessions.push(session);
+    return session;
+  };
+
   const withCampaigns = (world: World) => ({
     ...world,
     campaigns: campaigns.filter((campaign) => campaign.world.worldId === world.id),
+    guestCampaigns: [],
   });
 
   const fail = (message: string): SmokeGraphQLResponse => {
@@ -250,13 +284,15 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           myWorlds: worlds.map((candidate) => ({ ...withCampaigns(candidate), articles: [] })),
           myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: [] })),
           myCharacters: [],
+          mySessions: campaigns.flatMap((candidate) => candidate.sessions),
+          myNotifications: [],
           readableBooks: [],
           ruleSystems,
           myInvitations: [],
           invitation: null,
           knownPeople: [],
           world: world ? withCampaigns(world) : null,
-          campaign: campaign ?? null,
+          campaign: campaign ? { ...campaign, articles: [], worldArticles: [] } : null,
           ...compendiumData(variables),
           node: world ?? campaign ?? null,
         },
@@ -276,6 +312,15 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         return fail(`createCampaign failed: ${campaign}`);
       }
       return { data: { createCampaign: { __typename: 'CreateCampaignPayload', campaign, errors: null } } };
+    }
+
+    if (operation?.[1] === 'mutation' && /\bcreateSession\s*\(/.test(query)) {
+      mutations.push({ name: 'createSession', variables });
+      const session = createSession(variables.input as SessionInput);
+      if (typeof session === 'string') {
+        return fail(`createSession failed: ${session}`);
+      }
+      return { data: { createSession: { __typename: 'CreateSessionPayload', session, errors: null } } };
     }
 
     return fail(`Unexpected GraphQL call: ${operation?.[2] ?? 'anonymous'}`);

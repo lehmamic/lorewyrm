@@ -311,7 +311,7 @@ article references its campaign and its world.
 - NPCs: a campaign article of the category `Person` has `Article.npc` (appearance, background, motivation,
   relationships, rumours, secret, stat block, loot) and can be released with `setArticleRelease`. Secret, stat block and
   loot are `GameMasterSecret<T>` and `null` for players; references to articles they may not open, an unreleased parent
-  and the source key are left out. See [ADR-016](14-decision-log/adr-016-npcs-are-articles.md).
+  and the source key are left out. See [ADR-017](14-decision-log/adr-017-npcs-are-articles.md).
 - Order: `reorderArticles` takes the complete ordered sibling list and writes `order = index` in one bulk write.
   Without `order`, siblings sort by category group, then name.
 - Scenes: a scene keeps its transitions (target scene plus an optional condition), in order and also into other plots of
@@ -360,7 +360,29 @@ open and the recently withdrawn invitations. See
   written. Documents without a `version` count as never saved since the field exists. A new order of articles raises
   the `version` too.
 - Frontend: routes `/campaigns/:campaignId/members`, `/worlds/:worldId/members` and `/invitations/:token`. The context
-  bar shows the modes of a campaign (Overview, Plan, Articles, Stat blocks, Members; players see NPCs instead of Articles, and no Plan) and a world (Overview, Wiki, Members).
+  bar shows the modes of a campaign (Overview, Sessions, Plan, Articles, Stat blocks, Members; players see NPCs
+  instead of Articles, and no Plan) and a world (Overview, Wiki, Members).
+
+## Sessions and notifications
+
+A `Session` is its own aggregate (collection `sessions`), not part of `Campaign`, so votes never collide with campaign
+edits. See [ADR-016](14-decision-log/adr-016-sessions-and-notifications.md).
+
+- Lifecycle: draft, date poll, scheduled, played. Every transition is a method that guards itself; there is no generic
+  "set status". Played is set by hand. A scheduled session whose day has passed is only grouped under "Past" in the app.
+- Dates are `LocalDateTime` without a time zone, like the slots of the rhythm. The server never compares them with
+  "now"; the client passes its local time. `Campaign.freeSessionDates` follows the rhythm and leaves out taken days.
+- Authorization: members read sessions and polls, players vote and propose, game masters change everything else. The
+  preparation (scenes, prep tasks, guest world) is a `GameMasterSecret` and null for players.
+  `World.guestCampaigns` lists only campaigns whose secrets the viewer may see.
+- Votes and player proposals reload and retry when another player saved first. Game master changes are refused with the
+  usual `ValidationError`.
+- Undo: deleted sessions and removed proposals can be restored with their votes, a cancelled poll can be reopened.
+- Notifications: one document per recipient in `notifications`, kept for 90 days, without text (the client translates).
+  `SessionNotifier` writes them after the session; a failure is logged and does not fail the command. The actor never
+  gets one.
+- Frontend: route `/campaigns/:campaignId/sessions[/:sessionId]`. The bell in the app header refreshes every 60 seconds
+  while the tab is visible. It has its own `QueryBoundary`, so it cannot break the shell.
 
 ## Authentication (Keycloak)
 

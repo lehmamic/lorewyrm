@@ -5,7 +5,7 @@ import { test } from '@playwright/test';
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
-import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
+import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
 import { expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
 import { expectPlanMode } from './plan-mode';
@@ -76,6 +76,7 @@ test('web creates a world and a campaign with a rule system and rolls from a com
 
   await page.goto('/');
   await createWorldAndCampaign(page);
+  await createSession(page);
   await rollFromCompendium(page);
 
   expectFlowMutations(store.mutations, store.unexpected);

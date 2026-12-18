@@ -1,4 +1,4 @@
-# ADR-016: NPCs are articles
+# ADR-017: NPCs are articles
 
 ## Context
 

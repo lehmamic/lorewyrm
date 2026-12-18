@@ -21,6 +21,7 @@ import { CompendiumPage } from '../pages/compendium/compendium-page';
 import { DashboardPage } from '../pages/dashboard/dashboard-page';
 import { InvitationPage } from '../pages/invitations/invitation-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
+import { CampaignSessionsPage } from '../pages/sessions/campaign-sessions-page';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SettingsPage } from '../pages/settings/settings-page';
 import { SettingsSectionId } from '../pages/settings/settings-section-id';
@@ -58,6 +59,7 @@ export function createAppRoutes({ settingsExtensions = [], shellExtension }: App
               element: <CampaignThemeScope />,
               children: [
                 { index: true, element: <CampaignOverviewPage /> },
+                { path: 'sessions/:sessionId?', element: <CampaignSessionsPage /> },
                 { path: 'settings', element: <CampaignSettingsPage /> },
                 { path: 'members', element: <CampaignMembersPage /> },
                 { path: 'plan/:articleId?', element: <CampaignPlanPage /> },

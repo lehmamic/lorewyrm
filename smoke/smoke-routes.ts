@@ -5,6 +5,8 @@ export const signedInRoutes = [
   '/campaigns',
   '/campaigns/new',
   `/campaigns/${smokeIds.campaign}`,
+  `/campaigns/${smokeIds.campaign}/sessions`,
+  `/campaigns/${smokeIds.campaign}/sessions/${smokeIds.session}`,
   `/campaigns/${smokeIds.campaign}/settings`,
   `/campaigns/${smokeIds.campaign}/members`,
   `/campaigns/${smokeIds.campaign}/characters`,

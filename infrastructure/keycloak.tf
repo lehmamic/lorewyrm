@@ -154,7 +154,7 @@ resource "random_password" "local_test_user" {
 
 resource "keycloak_user" "local_test" {
   realm_id       = keycloak_realm.realm["local"].id
-  username       = "test"
+  username       = "test@lorewyrm.local"
   email          = "test@lorewyrm.local"
   email_verified = true
   first_name     = "Test"

@@ -274,7 +274,7 @@ article references its campaign and its world.
   (`platform/keycloak.tf`). Realms, clients and scopes are Terraform in this repo (`infrastructure/`, own HCP
   workspace `lorewyrm`):
   - Realm `lorewyrm` for production, realm `lorewyrm-local` for local development (`aspire run` and the Studio in
-    development sign in against it, test user `test`). No local Keycloak container.
+    development sign in against it, test user `test@lorewyrm.local`). No local Keycloak container.
   - Clients `lorewyrm-web` (confidential, the API's BFF) and `lorewyrm-studio` (public, PKCE, redirect
     `http://127.0.0.1:47813/callback`). The client scope `lorewyrm-api` puts the audience `lorewyrm-api` into the access
     token, the API accepts nothing else.

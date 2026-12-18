@@ -138,6 +138,7 @@ const session = {
     prepTasks: [{ __typename: 'PrepTask', taskId: 'smoke-task', text: 'Print the maps', isDone: false }],
     guestWorld: null,
   },
+  run: { __typename: 'SessionRun', path: [], notes: 'The harbour master lied.', fights: [] },
 };
 
 const notification = {

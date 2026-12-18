@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ArrowRightLeft, CalendarDays, FileText, Globe, ScrollText, Skull, Swords, UserRound } from 'lucide-react';
 import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
-import { useNavigate } from 'react-router';
+import { useMatch, useNavigate } from 'react-router';
 
 import { Cover, CoverSize } from '@dm-tool/design-system';
 
@@ -13,6 +13,10 @@ import { useArticleLabels } from '../../articles/use-article-labels';
 import { useCampaignLabels } from '../../campaigns/use-campaign-labels';
 import { useCharacterLabels } from '../../characters/use-character-labels';
 import { useDateFormat } from '../../i18n/format-date';
+import { useEntryPeek } from '../../links/entry-peek-context';
+import type { EntryRef } from '../../links/entry-ref';
+import { useLinkIndex } from '../../links/link-index-context';
+import { LinkKind } from '../../links/link-kind';
 import { parseLocalDateTime } from '../../relay/scalars';
 import {
   campaignArticlesPath,
@@ -21,6 +25,7 @@ import {
   campaignSessionsPath,
   campaignStatblocksPath,
   characterPath,
+  sessionRunPattern,
   worldPath,
   worldWikiPath,
 } from '../../routing/app-path';
@@ -57,8 +62,13 @@ export function useContentCommands(): AppCommand[] {
   const { characterName } = useCharacterLabels();
   const { statusLabel } = useSessionLabels();
   const { formatDateTime } = useDateFormat();
+  const isRunningSession = useMatch(sessionRunPattern) !== null;
+  const peek = useEntryPeek();
+  const linkIndex = useLinkIndex();
 
   return useMemo(() => {
+    const open = (reference: EntryRef, isInScope: boolean, path: string) =>
+      isRunningSession && isInScope && peek ? peek.open(reference) : navigate(path);
     const listOf = (group: AppCommandGroup, hitsOf: (content: CommandContent) => AppCommandHit[]) => ({
       kind: AppCommandSearchKind.List,
       group,
@@ -158,7 +168,12 @@ export function useContentCommands(): AppCommand[] {
         icon: <FileText aria-hidden />,
         parameters: idParameters({ worldId: t`World`, articleId: t`Article` }),
         isAvailable: true,
-        run: ({ worldId, articleId }) => navigate(worldWikiPath(worldId, articleId)),
+        run: ({ worldId, articleId }) =>
+          open(
+            { kind: LinkKind.Article, id: articleId },
+            worldId === linkIndex?.worldId,
+            worldWikiPath(worldId, articleId),
+          ),
         search: listOf(AppCommandGroup.World, ({ worlds }) =>
           worlds.flatMap((world) =>
             world.articles.map((article) =>
@@ -174,7 +189,12 @@ export function useContentCommands(): AppCommand[] {
         icon: <ScrollText aria-hidden />,
         parameters: idParameters({ campaignId: t`Campaign`, articleId: t`Article` }),
         isAvailable: true,
-        run: ({ campaignId, articleId }) => navigate(campaignArticlesPath(campaignId, articleId)),
+        run: ({ campaignId, articleId }) =>
+          open(
+            { kind: LinkKind.Article, id: articleId },
+            campaignId === activeCampaignId,
+            campaignArticlesPath(campaignId, articleId),
+          ),
         search: listOf(AppCommandGroup.CampaignContent, ({ campaigns }) =>
           campaigns.flatMap((campaign) =>
             campaign.articles.map((article) =>
@@ -190,7 +210,12 @@ export function useContentCommands(): AppCommand[] {
         icon: <Skull aria-hidden />,
         parameters: idParameters({ campaignId: t`Campaign`, statblockId: t`Stat block` }),
         isAvailable: true,
-        run: ({ campaignId, statblockId }) => navigate(campaignStatblocksPath(campaignId, statblockId)),
+        run: ({ campaignId, statblockId }) =>
+          open(
+            { kind: LinkKind.Statblock, id: statblockId },
+            campaignId === activeCampaignId,
+            campaignStatblocksPath(campaignId, statblockId),
+          ),
         search: listOf(AppCommandGroup.CampaignContent, ({ campaigns }) =>
           campaigns.flatMap((campaign) =>
             campaign.statblocks.map((statblock) => ({
@@ -230,7 +255,10 @@ export function useContentCommands(): AppCommand[] {
         icon: <UserRound aria-hidden />,
         parameters: idParameters({ characterId: t`Character` }),
         isAvailable: true,
-        run: ({ characterId }) => navigate(characterPath(null, characterId)),
+        run: ({ characterId }) => {
+          const reference = { kind: LinkKind.Character, id: characterId };
+          return open(reference, Boolean(linkIndex?.find(reference)), characterPath(null, characterId));
+        },
         search: listOf(AppCommandGroup.Characters, ({ characters }) =>
           characters.map((character) => ({
             key: character.id,
@@ -248,7 +276,10 @@ export function useContentCommands(): AppCommand[] {
     characterName,
     environment,
     formatDateTime,
+    isRunningSession,
+    linkIndex,
     navigate,
+    peek,
     roleLabel,
     statusLabel,
     t,

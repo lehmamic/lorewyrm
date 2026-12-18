@@ -1,8 +1,9 @@
 import type { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
-import { Trash2, Vote } from 'lucide-react';
+import { Play, Trash2, Vote } from 'lucide-react';
 import { useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
+import { Link } from 'react-router';
 
 import { Button, ButtonVariant, IconButton } from '@dm-tool/design-system';
 
@@ -10,6 +11,7 @@ import { EncounterLinkKind } from '../encounters/encounter-link';
 import { LinkedEncounters } from '../encounters/linked-encounters';
 import { useDateFormat } from '../i18n/format-date';
 import { parseLocalDateTime } from '../relay/scalars';
+import { sessionRunPath } from '../routing/app-path';
 import type { sessionDetail_session$key } from './__generated__/sessionDetail_session.graphql';
 import { DatePoll } from './date-poll';
 import { GuestWorldField, type WorldOption } from './guest-world-field';
@@ -95,12 +97,11 @@ export function SessionDetail({
             />
           )}
           <DetailActions>
+            <Button asChild variant={ButtonVariant.Primary} iconStart={<Play aria-hidden />}>
+              <Link to={sessionRunPath(session.campaign.campaignId, id)}>{t`Run session`}</Link>
+            </Button>
             {status === SessionStatus.Scheduled && (
-              <Button
-                variant={ButtonVariant.Primary}
-                disabled={actions.isProcessing}
-                onClick={() => void actions.markPlayed()}
-              >
+              <Button disabled={actions.isProcessing} onClick={() => void actions.markPlayed()}>
                 {t`Mark as played`}
               </Button>
             )}

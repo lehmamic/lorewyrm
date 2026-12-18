@@ -1,0 +1,112 @@
+import { useLingui } from '@lingui/react/macro';
+import { MapPinned, Swords } from 'lucide-react';
+import { graphql, useFragment } from 'react-relay';
+import { Link, useSearchParams } from 'react-router';
+
+import { Heading, HeadingSize, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from '@dm-tool/design-system';
+
+import { campaignSessionsPath, RunTab } from '../routing/app-path';
+import type { sessionRunner_campaign$key } from './__generated__/sessionRunner_campaign.graphql';
+import type { sessionRunner_session$key } from './__generated__/sessionRunner_session.graphql';
+import { InitiativeTab } from './initiative-tab';
+import { SceneTab } from './scene-tab';
+import { currentScene } from './session-path';
+import { RunnerControls, RunnerHeader, RunnerRoot, RunnerTitle } from './session-runner.styled';
+import { useNotesVisibility } from './use-notes-visibility';
+import { useSessionNotes } from './use-session-notes';
+import { useSessionPath } from './use-session-path';
+
+const tabParameter = 'tab';
+const encounterParameter = 'encounter';
+
+type SessionRunnerProps = {
+  campaign: sessionRunner_campaign$key;
+  session: sessionRunner_session$key;
+};
+
+export function SessionRunner({ campaign: campaignRef, session: sessionRef }: SessionRunnerProps) {
+  const { t } = useLingui();
+  const [parameters, setParameters] = useSearchParams();
+  const [areNotesVisible, setAreNotesVisible] = useNotesVisibility();
+  const campaign = useFragment(
+    graphql`
+      fragment sessionRunner_campaign on Campaign {
+        id
+        ...sceneTab_campaign
+        ...initiativeTab_campaign
+      }
+    `,
+    campaignRef,
+  );
+  const session = useFragment(
+    graphql`
+      fragment sessionRunner_session on Session {
+        id
+        title
+        ...useSessionPath_session
+        ...useSessionNotes_session
+        ...sceneTab_session
+        ...initiativeTab_session
+      }
+    `,
+    sessionRef,
+  );
+  const path = useSessionPath(session);
+  const notes = useSessionNotes(session);
+  const tab = parameters.get(tabParameter) === RunTab.Initiative ? RunTab.Initiative : RunTab.Scene;
+  const { title } = session;
+
+  const show = (next: RunTab, encounterId: string | null = parameters.get(encounterParameter)) => {
+    notes.flush();
+    setParameters(
+      { [tabParameter]: next, ...(encounterId ? { [encounterParameter]: encounterId } : {}) },
+      { replace: true },
+    );
+  };
+
+  return (
+    <Tabs value={tab} onValueChange={(next) => show(next as RunTab)}>
+      <RunnerRoot>
+        <RunnerHeader>
+          <RunnerTitle>
+            <Link to={campaignSessionsPath(campaign.id, session.id)}>{t`Back to the session`}</Link>
+            <Heading level={1} size={HeadingSize.Large}>
+              {title}
+            </Heading>
+          </RunnerTitle>
+          <RunnerControls>
+            {tab === RunTab.Scene && (
+              <Switch label={t`Live notes`} checked={areNotesVisible} onCheckedChange={setAreNotesVisible} />
+            )}
+            <TabsList aria-label={t`Run the session`}>
+              <TabsTrigger value={RunTab.Scene} icon={<MapPinned aria-hidden />}>
+                {t`Scene`}
+              </TabsTrigger>
+              <TabsTrigger value={RunTab.Initiative} icon={<Swords aria-hidden />}>
+                {t`Initiative`}
+              </TabsTrigger>
+            </TabsList>
+          </RunnerControls>
+        </RunnerHeader>
+        <TabsContent value={RunTab.Scene}>
+          <SceneTab
+            campaign={campaign}
+            session={session}
+            path={path}
+            notes={areNotesVisible ? notes : null}
+            onRunEncounter={(encounterId) => show(RunTab.Initiative, encounterId)}
+          />
+        </TabsContent>
+        <TabsContent value={RunTab.Initiative}>
+          <InitiativeTab
+            campaign={campaign}
+            session={session}
+            sceneId={currentScene(path.path, path.start)?.id ?? null}
+            encounterId={parameters.get(encounterParameter)}
+            onPickEncounter={(encounterId) => show(RunTab.Initiative, encounterId)}
+          />
+        </TabsContent>
+      </RunnerRoot>
+    </Tabs>
+  );
+}

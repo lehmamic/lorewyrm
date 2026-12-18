@@ -117,6 +117,9 @@ export function ArticleEditor({
   );
   const fields = referenceFieldsOf(draft.category);
   const isNpc = isCampaign && isPerson(draft.category);
+  const scenePlaceholder = [t`> The text you read aloud`, t`What happens in this scene`, t`## Clues`, t`## NPCs`].join(
+    '\n\n',
+  );
   const set = (patch: Partial<ArticleDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const setNpc = (patch: Partial<NpcDraft>) =>
     setDraft((current) => ({ ...current, npc: current.npc && { ...current.npc, ...patch } }));
@@ -183,7 +186,12 @@ export function ArticleEditor({
             <Input value={draft.summary} onChange={(event) => set({ summary: event.target.value })} />
           </Field>
           <Field label={t`Content`}>
-            <MarkdownInput value={draft.content} onChange={(content) => set({ content })} minRows={14} />
+            <MarkdownInput
+              value={draft.content}
+              onChange={(content) => set({ content })}
+              minRows={14}
+              placeholder={isScene ? scenePlaceholder : undefined}
+            />
           </Field>
           {isNpc && draft.npc && <NpcFields campaignId={scope.id} draft={draft.npc} onChange={setNpc} />}
           {isNpc && !draft.npc && (

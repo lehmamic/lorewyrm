@@ -37,4 +37,5 @@ Accepted
 - A campaign with many encounters rates all of them when the list opens. The rating is requested only where it is shown;
   the command bar does not ask for it.
 - The name of a combatant is the one it had when it was added. A renamed stat block keeps the old name in the row.
-- Rounds, initiative and hit points are not part of the encounter. They belong to running a session.
+- Rounds, initiative and hit points are not part of the encounter. They belong to running a session
+  ([ADR-023](adr-023-running-a-session.md)).

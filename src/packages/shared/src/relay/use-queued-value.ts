@@ -47,5 +47,5 @@ export function useQueuedValue<T>(saved: T, save: (value: T) => Promise<unknown>
     [enqueue, load, save, showError],
   );
 
-  return { value, change };
+  return { value, change, isSaving: draft !== null };
 }

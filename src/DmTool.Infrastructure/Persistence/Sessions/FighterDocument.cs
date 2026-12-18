@@ -32,7 +32,7 @@ internal sealed record FighterDocument(
             fighter.InitiativeBonus,
             fighter.MaximumHitPoints,
             fighter.Damage,
-            [.. fighter.Conditions.Select(condition => new FighterConditionDocument(condition.EntryId, condition.Level))],
+            [.. fighter.Conditions.Select(FighterConditionDocument.From)],
             fighter.IsOut);
 
     public Fighter ToFighter() =>
@@ -48,6 +48,6 @@ internal sealed record FighterDocument(
             InitiativeBonus,
             MaximumHitPoints,
             Damage,
-            [.. Conditions.Select(condition => new FighterCondition(condition.EntryId, condition.Level))],
+            [.. Conditions.Select(condition => condition.ToCondition())],
             IsOut);
 }

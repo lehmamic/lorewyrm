@@ -67,6 +67,24 @@ type CombatantInput = {
   loot?: { entryId?: string | null; text?: string | null }[] | null;
 };
 type SessionInput = { campaignId: string; title: string; date?: string | null };
+type ArticleChange = {
+  id: string;
+  name: string;
+  transitions?: { targetId: string; condition?: string | null }[] | null;
+};
+type Article = Record<string, unknown> & { id: string; name: string };
+type Transition = { condition: string | null; target: { articleId: string } };
+type PathStepInput = { id?: string | null; sceneId?: string | null; note?: string | null };
+type PathStep = { stepId: string };
+type Fighter = Record<string, unknown> & { fighterId: string };
+type Fight = Record<string, unknown> & { encounterId: string; fighters: Fighter[] };
+type SessionRun = { __typename: string; path: PathStep[]; notes: string; fights: Fight[] };
+type Session = Record<string, unknown> & { id: string; title: string; run: SessionRun };
+type Encounter = Record<string, unknown> & {
+  id: string;
+  combatants: (CombatantInput & { id: string })[];
+  party: { characterId: string; name: string; takesPart: boolean }[];
+};
 type World = Record<string, unknown> & { id: string; name: string; kind: string; appearance: unknown };
 type CharacterInput = {
   id: string;
@@ -95,9 +113,9 @@ type StartPack = {
 type Campaign = Record<string, unknown> & {
   id: string;
   name: string;
-  sessions: Record<string, unknown>[];
-  articles: Record<string, unknown>[];
-  encounters: Record<string, unknown>[];
+  sessions: Session[];
+  articles: Article[];
+  encounters: Encounter[];
   world: Record<string, unknown> & { worldId: string };
 };
 
@@ -448,6 +466,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       viewerCanEdit: true,
       viewerCanVote: false,
       plan: { __typename: 'SessionPlan', startScene: null, expectedScenes: [], prepTasks: [], guestWorld: null },
+      run: { __typename: 'SessionRun', path: [], notes: '', fights: [] },
     };
     campaign.sessions.push(session);
     return session;
@@ -464,6 +483,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       __typename: 'Article',
       id: `smoke-article-${campaign.articles.length + 1}`,
       name,
+      aliases: [],
       category,
       parentId: parentId ?? null,
       order: null,
@@ -481,8 +501,37 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     return article;
   };
 
+  const sceneLinks = (campaign: Campaign) =>
+    campaign.articles.flatMap(({ id, transitions }) =>
+      (transitions as Transition[]).map(({ condition, target }) => ({
+        __typename: 'SceneLink',
+        sourceId: id,
+        targetId: target.articleId,
+        condition,
+      })),
+    );
+
   const articleSummaries = (campaign: Campaign) =>
-    campaign.articles.map((article) => ({ ...article, __typename: 'ArticleSummary', articleId: article.id }));
+    campaign.articles.map(({ id, ...article }) => ({ ...article, __typename: 'ArticleSummary', articleId: id }));
+
+  const updateArticle = ({ id, name, transitions }: ArticleChange) => {
+    const campaign = campaigns.find(({ articles }) => articles.some((article) => article.id === id));
+
+    if (!campaign) {
+      return `unknown article ${id}`;
+    }
+
+    const article = campaign.articles.find((candidate) => candidate.id === id)!;
+    return Object.assign(article, {
+      name,
+      transitions:
+        transitions?.map(({ targetId, condition }) => ({
+          __typename: 'SceneTransition',
+          condition: condition ?? null,
+          target: articleSummaries(campaign).find(({ articleId }) => articleId === targetId),
+        })) ?? article.transitions,
+    });
+  };
 
   const xpOfEachOpponent = 100;
   const budget = { low: 150, moderate: 225, high: 400 };
@@ -562,7 +611,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
 
   const changeEncounter = (
     id: unknown,
-    change: (campaign: Campaign, encounter: Record<string, unknown>) => Record<string, unknown>,
+    change: (campaign: Campaign, encounter: Encounter) => Record<string, unknown>,
   ) => {
     for (const campaign of campaigns) {
       const encounter = campaign.encounters.find((candidate) => candidate.id === id);
@@ -590,6 +639,107 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       changeEncounter(id, (campaign) => ({ scene: sceneRef(campaign, sceneId as string | null) })),
     linkEncounterToSession: ({ id, sessionId }) =>
       changeEncounter(id, (campaign) => ({ session: sessionRef(campaign, sessionId as string | null) })),
+  };
+
+  let stepCount = 0;
+  const fightersOf = ({ combatants, party }: Encounter): Fighter[] => {
+    const fighter = (fighterId: string, name: string, side: string, values: Record<string, unknown>) => ({
+      __typename: 'Fighter',
+      fighterId,
+      combatantId: null,
+      characterId: null,
+      name,
+      number: 1,
+      side,
+      groupKey: fighterId,
+      initiative: null,
+      initiativeBonus: 0,
+      maximumHitPoints: null,
+      damage: 0,
+      conditions: [],
+      isOut: false,
+      ...values,
+    });
+
+    return [
+      ...combatants.flatMap(({ id, name, side, quantity }) =>
+        Array.from({ length: quantity }, (_, index) =>
+          fighter(`${id}-${index + 1}`, name, side, {
+            combatantId: id,
+            number: index + 1,
+            groupKey: id,
+            maximumHitPoints: 10,
+          }),
+        ),
+      ),
+      ...party
+        .filter(({ takesPart }) => takesPart)
+        .map(({ characterId, name }) => fighter(characterId, name, 'PARTY', { characterId })),
+    ];
+  };
+
+  const runMutations: Record<
+    string,
+    (run: SessionRun, input: Record<string, unknown>, campaign: Campaign) => Partial<SessionRun> | string
+  > = {
+    changeSessionPath: ({ path }, { steps }, { articles }) => ({
+      path: (steps as PathStepInput[]).map(
+        ({ id, sceneId, note }) =>
+          path.find(({ stepId }) => stepId === id) ?? {
+            __typename: 'SessionPathStep',
+            stepId: `smoke-step-${++stepCount}`,
+            sceneId: sceneId ?? null,
+            sceneName: articles.find((article) => article.id === sceneId)?.name ?? null,
+            isSceneAvailable: articles.some((article) => article.id === sceneId),
+            note: note ?? null,
+          },
+      ),
+    }),
+    changeSessionNotes: (_run, { notes }) => ({ notes: String(notes) }),
+    startSessionFight: ({ fights }, { encounterId }, { encounters }) => {
+      const encounter = encounters.find(({ id }) => id === encounterId);
+      return encounter
+        ? {
+            fights: [
+              ...fights.filter((fight) => fight.encounterId !== encounter.id),
+              {
+                __typename: 'SessionFight',
+                encounterId: encounter.id,
+                round: 0,
+                activeFighterId: null,
+                fighters: fightersOf(encounter),
+                endedAt: null,
+              },
+            ],
+          }
+        : `unknown encounter ${String(encounterId)}`;
+    },
+    changeSessionFight: ({ fights }, { encounterId, round, activeFighterId, fighters }) => ({
+      fights: fights.map((fight) =>
+        fight.encounterId === encounterId
+          ? {
+              ...fight,
+              round,
+              activeFighterId,
+              fighters: fight.fighters.map((fighter) => ({
+                ...fighter,
+                ...(fighters as Fighter[]).find(({ fighterId }) => fighterId === fighter.fighterId),
+              })),
+            }
+          : fight,
+      ),
+    }),
+  };
+
+  const changeRun = (name: string, input: Record<string, unknown>) => {
+    for (const campaign of campaigns) {
+      const session = campaign.sessions.find(({ id }) => id === input.id);
+      if (session) {
+        const change = runMutations[name]!(session.run, input, campaign);
+        return typeof change === 'string' ? change : Object.assign(session, { run: { ...session.run, ...change } });
+      }
+    }
+    return `unknown session ${String(input.id)}`;
   };
 
   const withCampaigns = (world: World) => ({
@@ -630,12 +780,21 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           invitation: null,
           knownPeople: [],
           world: world ? withCampaigns(world) : null,
-          campaign: campaign ? { ...campaign, articles: articleSummaries(campaign), worldArticles: [] } : null,
+          campaign: campaign
+            ? {
+                ...campaign,
+                articles: articleSummaries(campaign),
+                sceneTransitions: sceneLinks(campaign),
+                worldArticles: [],
+              }
+            : null,
           ...compendiumData(variables),
           node:
             world ??
-            campaign ??
-            campaigns.flatMap(({ articles }) => articles).find((article) => article.id === variables.id) ??
+            (campaign?.id === variables.id ? campaign : null) ??
+            campaigns
+              .flatMap(({ articles, sessions }) => [...articles, ...sessions])
+              .find((candidate) => candidate.id === variables.id) ??
             null,
         },
       };
@@ -684,6 +843,25 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         return fail(`createArticle failed: ${article}`);
       }
       return { data: { createArticle: { __typename: 'CreateArticlePayload', article, errors: null } } };
+    }
+
+    if (operation?.[1] === 'mutation' && /\bupdateArticle\s*\(/.test(query)) {
+      mutations.push({ name: 'updateArticle', variables });
+      const article = updateArticle(variables as ArticleChange);
+      if (typeof article === 'string') {
+        return fail(`updateArticle failed: ${article}`);
+      }
+      return { data: { updateArticle: { __typename: 'UpdateArticlePayload', article, errors: null } } };
+    }
+
+    const runMutation = Object.keys(runMutations).find((name) => new RegExp(`\\b${name}\\s*\\(`).test(query));
+    if (operation?.[1] === 'mutation' && runMutation) {
+      mutations.push({ name: runMutation, variables });
+      const session = changeRun(runMutation, variables.input as Record<string, unknown>);
+      if (typeof session === 'string') {
+        return fail(`${runMutation} failed: ${session}`);
+      }
+      return { data: { [runMutation]: { __typename: 'SessionPayload', session, errors: null } } };
     }
 
     const encounterMutation = /\{\s*(\w+)\s*\(/.exec(query)?.[1] ?? '';

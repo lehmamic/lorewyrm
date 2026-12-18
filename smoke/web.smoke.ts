@@ -19,6 +19,7 @@ import {
   expectFlowMutations,
   flowSeed,
   rollFromCompendium,
+  runSession,
 } from './flow';
 import { expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
@@ -92,7 +93,7 @@ test('web finds an article and a compendium entry through the command bar', asyn
   collector.expectNone();
 });
 
-test('web creates a world and a campaign with a rule system, builds an encounter and rolls from a compendium entry', async ({
+test('web creates a world and a campaign with a rule system, builds an encounter, runs a session and rolls from a compendium entry', async ({
   page,
 }) => {
   const collector = collectErrors(page);
@@ -103,6 +104,7 @@ test('web creates a world and a campaign with a rule system, builds an encounter
   await createWorldAndCampaign(page);
   await createSession(page);
   await buildEncounter(page);
+  await runSession(page);
   await rollFromCompendium(page);
 
   expectFlowMutations(store.mutations, store.unexpected);

@@ -1,0 +1,148 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+
+import { campaignFixture, createFixtureApi } from '../../test/api-fixtures';
+import {
+  caveToad,
+  compendiumQueries,
+  emberDart,
+  type EntryFixture,
+  entryFixture,
+  frostVeil,
+  lockedEntry,
+} from '../../test/compendium-fixtures';
+import { renderApp } from '../../test/render-app';
+
+const path = '/campaigns/campaign-1/compendium';
+
+function renderCompendium(search = '', entries: EntryFixture[] = [caveToad, emberDart, frostVeil, lockedEntry]) {
+  return renderApp({
+    path: `${path}${search}`,
+    fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], onQuery: compendiumQueries(entries) }),
+  });
+}
+
+describe('CompendiumPage', () => {
+  it('lists the open entries with counts per type', async () => {
+    const { container } = renderCompendium();
+
+    expect(await screen.findByRole('link', { name: 'Cave Toad' })).toHaveAttribute(
+      'href',
+      `${path}/entries/dnd-2024%3Amonster%3Acave-toad`,
+    );
+    expect(screen.getByRole('tab', { name: 'All 3' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Spells 2' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Monsters 1' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('3 entries');
+    expect(screen.queryByText('Deep Toad')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps type, filter and search in the URL', async () => {
+    const user = userEvent.setup();
+    const { router } = renderCompendium();
+
+    await user.click(await screen.findByRole('tab', { name: 'Spells 2' }));
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Cave Toad' })).not.toBeInTheDocument());
+    await user.click(await screen.findByRole('button', { name: 'School' }));
+    await user.click(await screen.findByRole('option', { name: /Evocation/ }));
+
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Frost Veil' })).not.toBeInTheDocument());
+    expect(router.state.location.search).toBe('?type=spell&f.school=Evocation');
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search the compendium' }), 'frost');
+
+    expect(await screen.findByText('No entries found')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?type=spell&f.school=Evocation&q=frost');
+
+    await user.click(screen.getByRole('button', { name: 'Reset the search' }));
+
+    expect(await screen.findByRole('link', { name: 'Frost Veil' })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+    expect(router.state.location.search).toBe('?type=spell');
+  });
+
+  it('restores the filters from the URL', async () => {
+    renderCompendium('?type=spell&f.level=Cantrip&q=ember');
+
+    expect(await screen.findByRole('link', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Frost Veil' })).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toHaveValue('ember');
+    expect(screen.getByRole('button', { name: 'Level' })).toHaveTextContent('Cantrip');
+  });
+
+  it('opens the peek from a row and the page from the name', async () => {
+    const user = userEvent.setup();
+    const { router } = renderCompendium();
+
+    await user.click(await screen.findByRole('button', { name: 'Peek at Frost Veil' }));
+    const peek = await screen.findByRole('dialog', { name: 'Frost Veil' });
+    expect(within(peek).getByText('Concentration')).toBeInTheDocument();
+    await user.click(within(peek).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole('cell', { name: 'Monster' }));
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'Cave Toad' })).getByRole('link', { name: 'Open' }),
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cave Toad' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toContain('/entries/');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('loads more entries', async () => {
+    const user = userEvent.setup();
+    const many = Array.from({ length: 60 }, (_, index) =>
+      entryFixture({ id: `dnd-2024:spell:s-${index}`, name: `Spell ${index}` }),
+    );
+    renderCompendium('', many);
+
+    expect(await screen.findByText('50 of 60 entries')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+
+    expect(await screen.findByRole('link', { name: 'Spell 59' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+  });
+
+  it('says when a rule system has no content', async () => {
+    renderCompendium('', []);
+
+    expect(await screen.findByText('The compendium is empty')).toBeInTheDocument();
+  });
+
+  it('is linked from the campaign for players', async () => {
+    renderApp({
+      path: '/campaigns/campaign-1',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture({ viewerRole: 'PLAYER', viewerCanEdit: false })] }),
+    });
+
+    expect(await screen.findByRole('link', { name: 'Compendium' })).toHaveAttribute('href', path);
+  });
+});
+
+describe('CompendiumEntryPage', () => {
+  it('shows an entry', async () => {
+    const { container } = renderCompendium('/entries/dnd-2024%3Amonster%3Acave-toad');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cave Toad' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Abilities' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows only the name of a locked entry', async () => {
+    renderCompendium('/entries/dnd-2024%3Amonster%3Adeep-toad');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Deep Toad' })).toBeInTheDocument();
+    expect(screen.getByText('This entry is locked')).toBeInTheDocument();
+  });
+
+  it('shows not found for an unknown entry', async () => {
+    renderCompendium('/entries/dnd-2024%3Aspell%3Anothing');
+
+    expect(await screen.findByRole('link', { name: 'Back to the compendium' })).toBeInTheDocument();
+  });
+});

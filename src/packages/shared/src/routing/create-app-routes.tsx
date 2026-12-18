@@ -6,6 +6,10 @@ import { CampaignOverviewPage } from '../pages/campaigns/campaign-overview-page'
 import { CampaignSettingsPage } from '../pages/campaigns/campaign-settings-page';
 import { CampaignsPage } from '../pages/campaigns/campaigns-page';
 import { NewCampaignPage } from '../pages/campaigns/new-campaign-page';
+import { BookReaderPage } from '../pages/compendium/book-reader-page';
+import { BooksPage } from '../pages/compendium/books-page';
+import { CompendiumEntryPage } from '../pages/compendium/compendium-entry-page';
+import { CompendiumPage } from '../pages/compendium/compendium-page';
 import { DashboardPage } from '../pages/dashboard/dashboard-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
@@ -41,6 +45,13 @@ export function createAppRoutes({ settingsExtensions = [] }: AppRoutesOptions = 
             { path: ':campaignId/settings', element: <CampaignSettingsPage /> },
             { path: ':campaignId/articles', element: <CampaignArticlesPage /> },
             { path: ':campaignId/articles/:articleId', element: <CampaignArticlesPage /> },
+            { path: ':campaignId/compendium', element: <CompendiumPage /> },
+            { path: ':campaignId/compendium/entries/:entryId', element: <CompendiumEntryPage /> },
+            { path: ':campaignId/compendium/books', element: <BooksPage /> },
+            {
+              path: ':campaignId/compendium/books/:bookId/:chapterId?/:sectionId?',
+              element: <BookReaderPage />,
+            },
           ],
         },
         {

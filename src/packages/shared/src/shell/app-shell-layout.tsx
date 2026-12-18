@@ -11,6 +11,7 @@ import {
   LogoSize,
 } from '@dm-tool/design-system';
 
+import { CommandBar } from '../command-bar/command-bar';
 import { CompendiumPeekProvider } from '../compendium/compendium-peek-provider';
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
@@ -39,6 +40,7 @@ export function AppShellLayout() {
           </AppShellBrand>
           <AreaNavigation />
           <AppShellActions>
+            <CommandBar campaignId={campaignId} />
             <ProfileMenu />
           </AppShellActions>
         </AppShellHeader>

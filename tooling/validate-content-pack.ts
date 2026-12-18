@@ -1,10 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import type { ContentPack, Entry, LocalizedText } from '../src/packages/system-api/src/v1/schema-types.ts';
+import type {
+  BookContent,
+  BookSection,
+  ContentPack,
+  Entry,
+  LocalizedText,
+} from '../src/packages/system-api/src/v1/schema-types.ts';
 import { schemaErrors } from './system-api-schema.ts';
 
 const maxImageBytes = 2 * 1024 * 1024;
+const entryId = /^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*){2}$/;
+const markdownTarget = /(!?)\[[^\]]*\]\(\s*<?([^)\s>]+)/g;
 
 export function contentPackProblems(directory: string): string[] {
   const packFile = join(directory, 'pack.json');
@@ -24,7 +32,7 @@ export function contentPackProblems(directory: string): string[] {
     return errors.slice(0, 50);
   }
 
-  const { manifest, entries } = pack as ContentPack;
+  const { manifest, entries, books } = pack as ContentPack;
   const problems: string[] = [];
   const sources = new Set(manifest.sources.map((source) => source.id));
   const seen = new Set<string>();
@@ -59,16 +67,89 @@ export function contentPackProblems(directory: string): string[] {
     }
 
     if (entry.image) {
-      const file = join(directory, 'images', entry.image.file);
-      if (!existsSync(file)) {
-        problems.push(`${where}: the image ${entry.image.file} is missing`);
-      } else if (readFileSync(file).length > maxImageBytes) {
-        problems.push(`${where}: the image ${entry.image.file} is larger than 2 MB`);
-      }
+      problems.push(...imageProblems(directory, where, entry.image.file));
     }
   }
 
+  const facets = (manifest.facets ?? []).map((facet) => `${facet.type}.${facet.key}`);
+  for (const facet of duplicates(facets)) {
+    problems.push(`the facet ${facet} is declared twice`);
+  }
+
+  for (const source of duplicates((books ?? []).map((book) => book.source))) {
+    problems.push(`${source}: the book is in the pack twice`);
+  }
+  for (const book of books ?? []) {
+    if (!sources.has(book.source)) {
+      problems.push(`${book.source}: the source ${book.source} is not declared in the manifest`);
+    }
+    problems.push(...bookProblems(directory, book, manifest.languages));
+  }
+
   return problems;
+}
+
+function bookProblems(directory: string, book: BookContent, languages: string[]): string[] {
+  const problems: string[] = [];
+  const chapters = book.chapters.map((chapter) => chapter.id);
+  for (const chapter of duplicates(chapters)) {
+    problems.push(`${book.source}:${chapter}: duplicate chapter`);
+  }
+
+  const sections = book.chapters.flatMap((chapter) => chapter.sections.map((section) => `${chapter.id}/${section.id}`));
+  for (const section of duplicates(sections)) {
+    problems.push(`${book.source}:${section}: duplicate section`);
+  }
+
+  for (const chapter of book.chapters) {
+    for (const section of chapter.sections) {
+      const where = `${book.source}:${chapter.id}/${section.id}`;
+      for (const language of languages.filter((candidate) => !section.untranslated?.includes(candidate))) {
+        if (!(section.title as Record<string, string>)[language]) {
+          problems.push(`${where}: the title has no ${language} text`);
+        }
+        if (!(section.text as Record<string, string>)[language]) {
+          problems.push(`${where}: the text has no ${language} text`);
+        }
+      }
+      problems.push(...targetProblems(directory, where, section, new Set(sections)));
+    }
+  }
+  return problems;
+}
+
+function targetProblems(directory: string, where: string, section: BookSection, sections: Set<string>): string[] {
+  const targets = new Set(
+    Object.values(section.text as Record<string, string>).flatMap((text) =>
+      [...text.matchAll(markdownTarget)].map((match) => `${match[1]}${match[2]}`),
+    ),
+  );
+  return [...targets].flatMap((target) => {
+    if (target.startsWith('!')) {
+      return target.startsWith('!images/')
+        ? imageProblems(directory, where, target.slice('!images/'.length))
+        : [`${where}: the image ${target.slice(1)} must be a file in images/`];
+    }
+    if (target.startsWith('entry:') && !entryId.test(target.slice('entry:'.length))) {
+      return [`${where}: ${target} is no link to a compendium entry`];
+    }
+    if (target.startsWith('section:') && !sections.has(target.slice('section:'.length))) {
+      return [`${where}: ${target} links to no section of the book`];
+    }
+    return [];
+  });
+}
+
+function imageProblems(directory: string, where: string, image: string): string[] {
+  const file = join(directory, 'images', image);
+  if (!existsSync(file)) {
+    return [`${where}: the image ${image} is missing`];
+  }
+  return readFileSync(file).length > maxImageBytes ? [`${where}: the image ${image} is larger than 2 MB`] : [];
+}
+
+function duplicates(values: string[]): string[] {
+  return [...new Set(values.filter((value, index) => values.indexOf(value) !== index))];
 }
 
 function missingLanguage(entry: Entry, language: string): string[] {

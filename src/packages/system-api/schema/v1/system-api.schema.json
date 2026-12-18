@@ -257,7 +257,78 @@
           "uniqueItems": true,
           "allOf": [{ "contains": { "const": "en" } }, { "contains": { "const": "de" } }]
         },
-        "sources": { "type": "array", "items": { "$ref": "#/$defs/ContentSource" }, "minItems": 1 }
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/ContentSource" }, "minItems": 1 },
+        "facets": {
+          "description": "The data values of a type a reader can filter by, in display order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/FacetDefinition" },
+          "maxItems": 100
+        }
+      }
+    },
+    "FacetDefinition": {
+      "description": "Makes one key of the data of an entry type filterable. Its values are strings, numbers, booleans or lists of strings.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "key", "label"],
+      "properties": {
+        "type": { "$ref": "#/$defs/Slug", "description": "The entry type, such as spell." },
+        "key": {
+          "description": "The key in the data of the entry, such as level.",
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "maxLength": 64
+        },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "values": {
+          "description": "Labels of the values, in display order. A value without label is shown as it is.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedText" }
+        }
+      }
+    },
+    "BookText": {
+      "description": "Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>.",
+      "type": "object",
+      "required": ["en"],
+      "propertyNames": { "$ref": "#/$defs/Locale" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 300000 }
+    },
+    "BookSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "text": { "$ref": "#/$defs/BookText" },
+        "page": { "type": "integer", "minimum": 1 },
+        "untranslated": {
+          "description": "Languages the section has no text in on purpose. Its text falls back to the original language.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Locale" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "BookChapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "sections"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "sections": { "type": "array", "items": { "$ref": "#/$defs/BookSection" }, "minItems": 1 }
+      }
+    },
+    "BookContent": {
+      "description": "The readable text of one source, in reading order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "chapters"],
+      "properties": {
+        "source": { "$ref": "#/$defs/Slug", "description": "Id of a source declared in the content pack manifest." },
+        "chapters": { "type": "array", "items": { "$ref": "#/$defs/BookChapter" }, "minItems": 1 }
       }
     },
     "ContentPack": {
@@ -267,7 +338,8 @@
       "required": ["manifest", "entries"],
       "properties": {
         "manifest": { "$ref": "#/$defs/ContentPackManifest" },
-        "entries": { "type": "array", "items": { "$ref": "#/$defs/Entry" } }
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+        "books": { "type": "array", "items": { "$ref": "#/$defs/BookContent" } }
       }
     },
     "EntryParams": {

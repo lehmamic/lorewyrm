@@ -74,3 +74,10 @@ export const TagRow = styled.div`
   flex-wrap: wrap;
   gap: var(--space-2);
 `;
+
+export const EntryGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+`;

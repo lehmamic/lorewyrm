@@ -9,6 +9,7 @@ namespace DmTool.Application.Characters.Commands.StartCharacterWorkflow;
 public sealed class StartCharacterWorkflowCommandHandler(
     ICharacterRepository characters,
     CharacterRules rules,
+    CharacterOptions options,
     CharacterAccess access,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
@@ -21,12 +22,23 @@ public sealed class StartCharacterWorkflowCommandHandler(
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
         var state = character.RequireFinishedState();
 
-        CharacterState.Read(state, character.RuleSystemId);
+        var finished = CharacterState.Read(state, character.RuleSystemId);
         var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
         var workflow = PluginWorkflow.Find(plugin.Pack, command.WorkflowId);
         if (workflow.Kind == PluginWorkflow.Create)
         {
             throw new InvalidInputException($"The workflow '{workflow.Id}' only creates new characters.");
+        }
+
+        workflow.EnsureAppliesTo(finished);
+        if (workflow.Kind == PluginWorkflow.Advance)
+        {
+            await options.EnsureNothingBlocksAsync(
+                character,
+                finished,
+                plugin,
+                await options.AccessAsync(character, campaign, cancellationToken),
+                cancellationToken);
         }
 
         character.StartWorkflow(

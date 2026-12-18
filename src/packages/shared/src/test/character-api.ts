@@ -1,5 +1,6 @@
-import type { CharacterDraft } from '@dm-tool/system-api';
+import type { CharacterDraft, CharacterPlay } from '@dm-tool/system-api';
 
+import { mergePatch, type PlayPatch } from '../character-sheet/merge-patch';
 import {
   assignmentFixture,
   characterCampaignFixture,
@@ -19,6 +20,7 @@ type Input = {
   stepId?: string;
   state?: string;
   name?: string;
+  patch?: string;
   aliases?: string[];
 };
 type MutationCall = { name: string; input: Input };
@@ -139,6 +141,21 @@ export function createCharacterMutations(
             errors: null,
           },
         };
+      case 'changeCharacterPlay': {
+        const { play, lockedOptions } = characters.find(({ id }) => id === input.id)!;
+        const merged = mergePatch(JSON.parse(play ?? '{}') as CharacterPlay, JSON.parse(input.patch!) as PlayPatch);
+        const carried = Object.values(merged.inventory ?? {}).flatMap((item) => ('entry' in item ? [item.entry] : []));
+        return changed({
+          play: JSON.stringify(merged),
+          lockedOptions: lockedOptions.filter(
+            ({ isItem, entryId }) => !isItem || !merged.inventory || carried.includes(entryId as string),
+          ),
+        });
+      }
+      case 'refreshCharacterCalculation':
+        return changed({});
+      case 'discardCharacterWorkflow':
+        return changed({ draft: null });
       case 'deleteCharacter':
         return { deleteCharacter: { id: input.id, errors: null } };
       default:

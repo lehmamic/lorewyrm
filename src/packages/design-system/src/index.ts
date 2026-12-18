@@ -51,6 +51,7 @@ export {
 export { DescriptionListLayout } from './components/data-display/description-list-layout';
 export { DicePool, type DicePoolDieData, type DicePoolProps } from './components/data-display/dice-pool';
 export { EmptyState, type EmptyStateProps } from './components/data-display/empty-state';
+export { HitPointBar, type HitPointBarProps } from './components/data-display/hit-point-bar';
 export {
   defaultMarkdownUrlTransform,
   isExternalHref,
@@ -60,6 +61,7 @@ export {
   type MarkdownViewProps,
 } from './components/data-display/markdown-view';
 export { MemberList, type MemberListProps, MemberRow, type MemberRowProps } from './components/data-display/member-row';
+export { Pips, type PipsProps } from './components/data-display/pips';
 export { Progress, type ProgressProps } from './components/data-display/progress';
 export { ProgressSize } from './components/data-display/progress-size';
 export {

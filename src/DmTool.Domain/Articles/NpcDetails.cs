@@ -36,6 +36,9 @@ public sealed record NpcDetails
 
     public static NpcDetails Empty { get; } = new(null, null, null, null, null, null, null, []);
 
+    public NpcDetails WithStatblock(NpcStatblock statblock) =>
+        new(Appearance, Background, Motivation, Relationships, Rumours, Secret?.Value, statblock, Loot.Value);
+
     public string? Appearance { get; }
 
     public string? Background { get; }

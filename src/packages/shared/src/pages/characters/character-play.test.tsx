@@ -1,0 +1,459 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { expectNoAxeViolations, typeInMarkdownEditor } from '@dm-tool/design-system/testing';
+import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@dm-tool/system-api';
+
+import type { PlayPatch } from '../../character-sheet/merge-patch';
+import type { PluginHost } from '../../rule-engine/plugin-host';
+import {
+  campaignFixture,
+  type CharacterFixture,
+  characterFixture,
+  createFixtureApi,
+  workflowDraftFixture,
+} from '../../test/api-fixtures';
+import { createCharacterMutations } from '../../test/character-api';
+import { renderApp } from '../../test/render-app';
+import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+
+const path = '/campaigns/campaign-1/characters/character-1';
+const dnd = testBundle('dnd-2024');
+const hero: CharacterDraft = {
+  systemId: 'dnd-2024',
+  level: 3,
+  values: { str: 16, dex: 14, con: 14, int: 8, wis: 12, cha: 10 },
+  choices: {},
+  entries: [{ id: 'dnd-2024:class:fighter' }],
+};
+const stats: DerivedStats = {
+  values: {
+    level: 3,
+    armorClass: 16,
+    conModifier: 2,
+    'hitDie.sides': 10,
+    'experience.current': 900,
+    'experience.next': 2700,
+    'resistance.fire': 1,
+  },
+  resources: {
+    hitPoints: { max: 28, recharge: 'long-rest' },
+    hitDice: { max: 3, recharge: 'long-rest' },
+    'spellSlots.level1': { max: 3, recharge: 'long-rest' },
+    'class.surge': { max: 1, recharge: 'short-rest' },
+  },
+  entries: [{ id: 'dnd-2024:class:fighter' }],
+  inventory: {
+    mail: { name: 'Old Mail', quantity: 1, equipped: true, slot: 'armor' } as never,
+    coat: { name: 'Coat', quantity: 1, equipped: false, slot: 'armor' } as never,
+  },
+};
+const rolls: RollDescription[] = [
+  {
+    id: 'blade',
+    type: 'attack',
+    entry: 'dnd-2024:weapon:blade',
+    label: 'Blade',
+    text: '1d20+5',
+    damage: [{ text: '1d8+3' }],
+  } as RollDescription,
+];
+const locked = {
+  __typename: 'LockedOption',
+  entryId: 'dnd-2024:class:fighter',
+  name: 'Fighter',
+  books: ['Sample Handbook'],
+  isChosen: true,
+  isItem: false,
+};
+
+function setUp(
+  overrides: Partial<CharacterFixture> = {},
+  play: CharacterPlay = {},
+  host: Partial<PluginHost> = {
+    deriveStats: vi.fn(() => Promise.resolve(stats)),
+    describeRolls: vi.fn(() => Promise.resolve(rolls)),
+  },
+) {
+  const rulePlugin = rulePluginFixture(dnd);
+  const characters = [
+    characterFixture({
+      name: 'Aria',
+      status: 'ACTIVE',
+      state: JSON.stringify(hero),
+      draft: null,
+      play: JSON.stringify(play),
+      calculation: {
+        __typename: 'CharacterCalculation',
+        pluginVersion: dnd.manifest.version,
+        stats: JSON.stringify(stats),
+        rolls: JSON.stringify(rolls),
+      },
+      rulePlugin,
+      ...overrides,
+    }),
+  ];
+  const { onMutation, calls, fail } = createCharacterMutations(characters, hero, rulePlugin);
+  const app = renderApp({
+    path,
+    createPluginHost: () => createTestPluginHost([], host),
+    fetchGraphQL: createFixtureApi({
+      campaigns: [
+        campaignFixture({
+          ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
+          rulePlugin,
+          characters,
+        }),
+      ],
+      onMutation,
+    }),
+  });
+  const patches = () =>
+    calls
+      .filter(({ name }) => name === 'changeCharacterPlay')
+      .map(({ input }) => JSON.parse(input.patch!) as PlayPatch);
+  return { ...app, user: userEvent.setup(), calls, fail, patches, host, characters };
+}
+
+type User = ReturnType<typeof userEvent.setup>;
+
+async function enter(user: User, amount: string, button: string) {
+  await user.type(await screen.findByRole('spinbutton', { name: 'Amount' }), amount);
+  await user.click(screen.getByRole('button', { name: button }));
+}
+
+describe('Playing a character', () => {
+  it('takes damage from temporary hit points first and heals up to the maximum', async () => {
+    const { container, user, patches } = setUp({}, { values: { 'hitPoints.temp': 5 } });
+    const bar = await screen.findByRole('progressbar', { name: 'Hit Points' });
+    expect(bar).toHaveAttribute('aria-valuetext', '28 of 28, 5 temporary');
+    await expectNoAxeViolations(container);
+
+    await enter(user, '12', 'Damage');
+    expect(bar).toHaveAttribute('aria-valuetext', '21 of 28');
+    await enter(user, '50', 'Heal');
+    expect(bar).toHaveAttribute('aria-valuetext', '28 of 28');
+    await waitFor(() =>
+      expect(patches()).toEqual([
+        { used: { hitPoints: 7 }, values: { 'hitPoints.temp': null } },
+        { used: { hitPoints: null }, values: { 'hitPoints.temp': null } },
+      ]),
+    );
+  });
+
+  it('asks for the amount when there is none', async () => {
+    const { user, calls } = setUp();
+
+    await user.click(await screen.findByRole('button', { name: 'Damage' }));
+
+    expect(screen.getByRole('spinbutton', { name: 'Amount' })).toHaveFocus();
+    expect(calls).toEqual([]);
+  });
+
+  it('takes a change back and says why when the server refuses it', async () => {
+    const { user, fail } = setUp();
+    fail.set('changeCharacterPlay', 'The server refuses this.');
+
+    await enter(user, '4', 'Damage');
+
+    expect(await screen.findByText('The server refuses this.')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Hit Points' })).toHaveAttribute('aria-valuetext', '28 of 28');
+  });
+
+  it('ticks off spell slots, toggles inspiration and adds experience', async () => {
+    const { container, user, patches } = setUp({}, { values: { experience: 2600 } });
+
+    await user.click(await screen.findByRole('button', { name: 'Heroic Inspiration' }));
+    await user.click(screen.getByRole('button', { name: 'Add experience' }));
+    await user.type(await screen.findByRole('spinbutton', { name: 'Experience Points' }), '150');
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+    expect(await screen.findByText('Enough for the next level.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Spells' }));
+    const slots = screen.getByRole('group', { name: /^Level 1.*3 of 3 left/ });
+    await user.click(within(slots).getAllByRole('checkbox')[0]!);
+    expect(await screen.findByRole('group', { name: /^Level 1.*2 of 3 left/ })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    await waitFor(() =>
+      expect(patches()).toEqual([
+        { values: { heroicInspiration: 1 } },
+        { values: { experience: 2750 } },
+        { used: { 'spellSlots.level1': 1 } },
+      ]),
+    );
+  });
+
+  it('adds, raises and removes conditions', async () => {
+    const { user, patches } = setUp();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a condition' }));
+    await user.click(await screen.findByRole('option', { name: 'Exhaustion' }));
+    await user.click(await screen.findByRole('button', { name: 'Raise Exhaustion' }));
+    expect(await screen.findByText('Exhaustion 2')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Remove Exhaustion' }));
+
+    await waitFor(() => expect(patches().map(({ conditions }) => Object.values(conditions!)[0])).toEqual([1, 2, null]));
+    expect(screen.queryByText('Exhaustion 2')).not.toBeInTheDocument();
+  });
+
+  it('overrides a calculated value and goes back to it', async () => {
+    const { user, patches } = setUp({}, { overrides: { armorClass: 16 } });
+
+    const overview = await screen.findByRole('region', { name: 'Overview' });
+    expect(overview).toHaveTextContent('Changed by hand');
+    await user.click(within(overview).getByRole('button', { name: 'Change Armor Class' }));
+    await user.click(await screen.findByRole('button', { name: 'Use the calculated value' }));
+
+    await waitFor(() => expect(patches()).toEqual([{ overrides: { armorClass: null } }]));
+    expect(overview).not.toHaveTextContent('Changed by hand');
+  });
+
+  it('spends hit dice in a short rest and takes the rest back', async () => {
+    const before = { used: { hitPoints: 20, 'class.surge': 1 } };
+    const { container, user, characters } = setUp({}, before);
+
+    await user.click(await screen.findByRole('button', { name: 'Short rest' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Short rest' });
+    await expectNoAxeViolations(container);
+    await user.click(within(dialog).getByRole('button', { name: 'More' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Roll and rest' }));
+
+    const undo = await screen.findByRole('button', { name: /Undo/ });
+    const { used } = JSON.parse(characters[0]!.play!) as CharacterPlay;
+    expect(used).toMatchObject({ hitDice: 1 });
+    expect(used).not.toHaveProperty(['class.surge']);
+    expect(used!.hitPoints).toBeLessThanOrEqual(17);
+    await user.click(undo);
+    await waitFor(() => expect(JSON.parse(characters[0]!.play!)).toEqual(before));
+  });
+
+  it('keeps one piece per slot equipped and removes an item with undo', async () => {
+    const { user, characters, container } = setUp();
+    const inventory = () => (JSON.parse(characters[0]!.play!) as CharacterPlay).inventory;
+
+    await user.click(await screen.findByRole('tab', { name: 'Inventory' }));
+    await user.click(screen.getByRole('switch', { name: 'Equip Coat' }));
+    await waitFor(() =>
+      expect(inventory()).toEqual({
+        mail: { name: 'Old Mail', quantity: 1, equipped: false },
+        coat: { name: 'Coat', quantity: 1, equipped: true },
+      }),
+    );
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Remove Coat' }));
+    await waitFor(() => expect(inventory()).not.toHaveProperty('coat'));
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+    await waitFor(() => expect(inventory()).toHaveProperty('coat'));
+  });
+
+  it('adds an item of its own', async () => {
+    const { user, characters } = setUp();
+
+    await user.click(await screen.findByRole('tab', { name: 'Inventory' }));
+    await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    await user.keyboard('Lucky coin');
+    await user.click(await screen.findByRole('option', { name: /Lucky coin/ }));
+
+    expect(await screen.findByText('Lucky coin')).toBeInTheDocument();
+    await waitFor(() => expect(characters[0]!.play).toContain('"own-1":{"name":"Lucky coin","quantity":1}'));
+  });
+
+  it('writes notes', async () => {
+    const { user, patches } = setUp();
+
+    await user.click(await screen.findByRole('tab', { name: 'Notes' }));
+    await user.click(screen.getByRole('button', { name: 'Write notes' }));
+    typeInMarkdownEditor(screen.getByRole('textbox', { name: 'Notes' }), 'Owes the smith');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Owes the smith')).toBeInTheDocument();
+    await waitFor(() => expect(patches()).toEqual([{ notes: 'Owes the smith' }]));
+  });
+
+  it('shows the sheet of someone else without controls', async () => {
+    setUp({ viewerCanEdit: false });
+
+    expect(await screen.findByRole('progressbar', { name: 'Hit Points' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Damage' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Short rest' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add a condition' })).not.toBeInTheDocument();
+  });
+
+  it('asks the server to calculate values that are missing or from another plugin version', async () => {
+    const { calls } = setUp({ calculation: null });
+
+    await waitFor(() => expect(calls).toEqual([{ name: 'refreshCharacterCalculation', input: { id: 'character-1' } }]));
+  });
+});
+
+describe('A character with a locked option', () => {
+  it('shows the stored values, keeps hit points editable and locks the level-up', async () => {
+    const { container, user, host, patches, calls } = setUp({ lockedOptions: [locked] });
+
+    expect(await screen.findByText('Fighter from Sample Handbook')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent(/Armor Class\D*16/);
+    expect(await screen.findByRole('button', { name: 'Level up' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Change Armor Class' })).not.toBeInTheDocument();
+    expect(host.deriveStats).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
+    await expectNoAxeViolations(container);
+
+    await enter(user, '3', 'Damage');
+    await waitFor(() => expect(patches()).toHaveLength(1));
+    await user.click(screen.getByRole('tab', { name: 'Inventory' }));
+    expect(screen.getByRole('switch', { name: 'Equip Coat' })).toBeDisabled();
+  });
+
+  it('starts replacing the option', async () => {
+    const { user, calls, router } = setUp({ lockedOptions: [locked] });
+
+    await user.click(await screen.findByRole('button', { name: 'Replace option' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${path}/workflow`));
+    expect(calls[0]?.input).toEqual({ id: 'character-1', workflowId: 'change-choices' });
+  });
+
+  it('unlocks the level-up as soon as the locked item is removed', async () => {
+    const item = {
+      ...locked,
+      entryId: 'dnd-2024:armor:reed-mail',
+      name: 'Reed Mail',
+      isChosen: false,
+      isItem: true,
+    };
+    const { container, user, fail } = setUp(
+      { lockedOptions: [item] },
+      { inventory: { mail: { name: 'Old Mail', quantity: 1 }, reed: { entry: item.entryId, quantity: 1 } } },
+    );
+
+    expect(await screen.findByText('Reed Mail from Sample Handbook')).toBeInTheDocument();
+    expect(screen.getByText(/or the item is removed from the inventory/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Replace option' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Level up' })).toBeDisabled();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('tab', { name: 'Inventory' }));
+    await user.click(screen.getByRole('button', { name: 'Remove dnd-2024:armor:reed-mail' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Level up' })).toBeEnabled());
+    expect(screen.queryByText('Reed Mail from Sample Handbook')).not.toBeInTheDocument();
+
+    fail.set('changeCharacterPlay', 'Reed Mail is not available.');
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+    expect(await screen.findByText('Reed Mail is not available.')).toBeInTheDocument();
+  });
+
+  it('names the option to replace and the item to remove', async () => {
+    const item = { ...locked, entryId: 'dnd-2024:armor:reed-mail', name: 'Reed Mail', isChosen: false, isItem: true };
+    setUp({ lockedOptions: [locked, item] });
+
+    expect(await screen.findByText('Fighter from Sample Handbook')).toBeInTheDocument();
+    expect(screen.getByText('Reed Mail from Sample Handbook')).toBeInTheDocument();
+    expect(screen.getByText(/the option is replaced and the missing item is removed/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Replace option' })).toBeInTheDocument();
+  });
+
+  it('only informs when the option came with another one', async () => {
+    setUp({ lockedOptions: [{ ...locked, isChosen: false }] });
+
+    expect(await screen.findByText('Fighter from Sample Handbook')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Level up' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Replace option' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Level-up', () => {
+  it('starts from the header and discards an open draft with undo', async () => {
+    const state = JSON.stringify({ ...hero, level: 4 });
+    const draft = workflowDraftFixture({ workflowId: 'level-up', stepId: 'features', state });
+    const { user, calls } = setUp({ draft });
+
+    await user.click(await screen.findByRole('button', { name: 'Discard' }));
+    expect(await screen.findByRole('button', { name: 'Level up' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    expect(await screen.findByRole('button', { name: 'Discard' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(calls.map(({ name }) => name)).toEqual([
+        'discardCharacterWorkflow',
+        'startCharacterWorkflow',
+        'saveCharacterDraft',
+      ]),
+    );
+    expect(calls[2]!.input).toMatchObject({ stepId: 'features', state });
+  });
+
+  it('is not offered at the highest level', async () => {
+    setUp({ state: JSON.stringify({ ...hero, level: 20 }) });
+
+    expect(await screen.findByRole('button', { name: 'Change choices' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Level up' })).not.toBeInTheDocument();
+  });
+
+  it('can be started from the command bar', async () => {
+    const { user, calls } = setUp();
+    await screen.findByRole('button', { name: 'Level up' });
+
+    await user.keyboard('{Control>}p{/Control}');
+    await screen.findByRole('dialog', { name: 'Command bar' });
+    await user.keyboard('Level up');
+    await user.click(await screen.findByRole('option', { name: /Level up/ }));
+
+    await waitFor(() => expect(calls[0]?.input).toEqual({ id: 'character-1', workflowId: 'level-up' }));
+  });
+
+  it('leads through rolled hit points and what the level brings', async () => {
+    const draft = workflowDraftFixture({
+      workflowId: 'level-up',
+      stepId: 'hit-points',
+      state: JSON.stringify({ ...hero, level: 4 }),
+    });
+    const { container, user, characters } = setUp(
+      { draft },
+      {},
+      {
+        deriveStats: () => Promise.resolve(stats),
+        options: (_plugin, { step }) =>
+          Promise.resolve(
+            step === 'hit-points'
+              ? {
+                  choices: [
+                    {
+                      key: 'level-up#hit-points-roll',
+                      choice: {
+                        id: 'hit-points-roll',
+                        type: 'roll',
+                        label: { en: 'Hit die' },
+                        dice: '1d10',
+                        targets: ['hitPointRoll'],
+                      },
+                    },
+                  ],
+                }
+              : { choices: [], gains: ['dnd-2024:class:fighter'] },
+          ),
+        validateStep: () => Promise.resolve([]),
+      },
+    );
+
+    await user.click(await screen.findByRole('link', { name: 'Continue' }));
+    await user.click(await screen.findByRole('button', { name: 'Roll 1d10' }));
+    expect(screen.getByText(/^Rolled: \d+$/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    const gains = await screen.findByRole('region', { name: 'What you gain' });
+    expect(gains).toHaveTextContent('Fighter');
+    await expectNoAxeViolations(container);
+    await waitFor(
+      () => {
+        const saved = JSON.parse(characters[0]!.draft!.state) as CharacterDraft;
+        expect(saved.choices['level-up#hit-points-roll']!.rolls![0]).toBeGreaterThan(0);
+      },
+      { timeout: 3000 },
+    );
+  });
+});

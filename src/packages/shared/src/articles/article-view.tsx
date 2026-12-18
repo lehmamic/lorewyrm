@@ -81,7 +81,11 @@ export function ArticleView({
   return (
     <DocumentLayout>
       <DocumentMain>
-        <ArticleReading article={article} campaignId={scope.kind === ArticleScopeKind.Campaign ? scope.id : null} />
+        <ArticleReading
+          article={article}
+          campaignId={scope.kind === ArticleScopeKind.Campaign ? scope.id : null}
+          canEdit={article.viewerCanEdit && article.isCampaignArticle}
+        />
       </DocumentMain>
       <DocumentAside label={t`Details`}>
         {article.viewerCanEdit && (

@@ -17,9 +17,15 @@ export type ArticleReadingProps = {
   article: articleReading_article$key;
   campaignId: string | null;
   showName?: boolean;
+  canEdit?: boolean;
 };
 
-export function ArticleReading({ article: articleKey, campaignId, showName = true }: ArticleReadingProps) {
+export function ArticleReading({
+  article: articleKey,
+  campaignId,
+  showName = true,
+  canEdit = false,
+}: ArticleReadingProps) {
   const { t } = useLingui();
   const { categoryLabel } = useArticleLabels();
   const { id, name, category, summary, content, isCampaignArticle, npc } = useFragment(
@@ -41,6 +47,10 @@ export function ArticleReading({ article: articleKey, campaignId, showName = tru
           statblock {
             entryId
             statblockId
+            characterId
+            character {
+              name
+            }
           }
           loot {
             entryId
@@ -73,7 +83,7 @@ export function ArticleReading({ article: articleKey, campaignId, showName = tru
       {!content && !(npc && hasNpcContent(npc)) && (
         <Text color={TextColor.Muted}>{t`This article has no content yet.`}</Text>
       )}
-      {npc && campaignId && <NpcSections campaignId={campaignId} npc={npc} />}
+      {npc && campaignId && <NpcSections campaignId={campaignId} articleId={id} npc={npc} canEdit={canEdit} />}
     </LinkScope>
   );
 }

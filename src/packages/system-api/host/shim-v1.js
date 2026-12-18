@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.6',
+    apiVersion: '1.7',
     get locale() {
       return __primitives.locale();
     },
@@ -91,17 +91,35 @@ __shims['1'] = (function () {
     return result;
   }
 
+  function withOverrides(stats, character) {
+    var overrides = character && character.play && character.play.overrides;
+    if (!overrides) {
+      return stats;
+    }
+    var values = Object.assign({}, stats.values);
+    var resources = Object.assign({}, stats.resources);
+    Object.keys(overrides).forEach(function (key) {
+      var resource = key.slice(-4) === '.max' ? key.slice(0, -4) : '';
+      if (resource && Object.prototype.hasOwnProperty.call(resources, resource)) {
+        resources[resource] = Object.assign({}, resources[resource], { max: overrides[key] });
+      } else {
+        values[key] = overrides[key];
+      }
+    });
+    return Object.assign({}, stats, { values: values }, stats.resources ? { resources: resources } : {});
+  }
+
   function unsupported(operation) {
     throw new Error('UNSUPPORTED_OPERATION: the plugin has no hook ' + operation + '.');
   }
 
   return {
-    minor: 6,
+    minor: 7,
     host: host,
     validate: validate,
     operations: {
       deriveStats: function (plugin, character) {
-        return requireObject(plugin.deriveStats(character, host), 'deriveStats', 'values');
+        return withOverrides(requireObject(plugin.deriveStats(character, host), 'deriveStats', 'values'), character);
       },
       resolveRoll: function (plugin, request) {
         return requireObject(plugin.resolveRoll(request, host), 'resolveRoll', 'dice');

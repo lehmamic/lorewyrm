@@ -21,9 +21,9 @@ We will give the plugin the compendium entries that are open for the character, 
   passes them with each call (`PluginCallOptions.entries`). There is no cache on the plugin host, so entries of one
   campaign never appear in another.
 - **License check on save.** `saveCharacterDraft` and `completeCharacterWorkflow` refuse every entry that is not open:
-  owned entries with their children, picks and the owners of choice keys. Entries already in the finished state are not
-  checked again, so a finished character can still be saved after a book was revoked. The sheet cannot calculate a
-  character with a locked entry until the calculated values are stored (task 23).
+  owned entries with their children, picks and the owners of choice keys. While a draft is saved,
+  entries already in the finished state are not checked again, so locked options can be replaced one after the other.
+  Completing a workflow checks all of them. A character with a locked option keeps its stored values ([ADR-022](adr-022-play-values-and-stored-calculation.md)).
 - **Rules stay in the plugin.** The app knows entries, choices and grants. What a pick means, which options are left and
   whether a step is complete is decided by `options` and `validateStep`. `traceEntries` in `@dm-tool/system-api` tells
   where an entry of a character comes from.

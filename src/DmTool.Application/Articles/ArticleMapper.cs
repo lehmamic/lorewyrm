@@ -37,7 +37,7 @@ internal static partial class ArticleMapper
     public static partial ArticleSummaryResponse ToSummary(this Article article);
 
     public static NpcStatblockResponse ToResponse(this NpcStatblock statblock) =>
-        new(statblock.EntryId?.Value, statblock.StatblockId?.Value);
+        new(statblock.EntryId?.Value, statblock.StatblockId?.Value, statblock.CharacterId?.Value);
 
     public static LootItemResponse ToResponse(this LootItem item) => new(item.EntryId?.Value, item.Text);
 

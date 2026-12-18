@@ -48,7 +48,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.7", "host API 1.7 is not supported")]
+    [InlineData("1.8", "host API 1.8 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
@@ -161,6 +161,34 @@ public sealed class InstallRulePluginTests
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("sheet section 'main' is on the unknown tab 'lost'", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsValuesThatARestAWorkflowOrAWidgetDoesNotKnow()
+    {
+        const string pack =
+            """
+            {"entries":[],"values":{"hitPoints":{"label":{"en":"HP"}}},
+            "sheet":{"sections":[{"id":"main","label":{"en":"Main"},"fields":[
+            {"id":"hp","widget":"hit-points","bind":"resources.hitPoints"},
+            {"id":"luck","widget":"toggle","bind":"values.luck"},
+            {"id":"xp","widget":"experience","bind":"resources.hitPoints"}]}],
+            "rests":[{"id":"short","label":{"en":"Short"},"recharge":["short"],"clears":["shield"],
+            "spend":{"resource":"hitDice","restores":"hitPoints","sides":"hitPoints","bonus":"level"}}]},
+            "workflows":[{"id":"up","label":{"en":"Up"},"when":{"all":[{"not":{"value":"level","min":20}},{"value":"fame","min":1}]},
+            "steps":[{"id":"review","label":{"en":"Review"},"kind":"review"}]}]}
+            """;
+
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Contains("field 'luck' of sheet section 'main' uses the unknown value 'luck'", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("field 'xp' of sheet section 'main' must be bound to values", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("rest 'short' uses the unknown value 'shield'", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("rest 'short' uses the unknown value 'hitDice'", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("workflow 'up' uses the unknown value 'fame'", exception.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("'hitPoints'", exception.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("'level'", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

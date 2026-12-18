@@ -76,6 +76,52 @@ describe('packReferenceErrors', () => {
     ]);
   });
 
+  it('names values that a rest, a workflow or a widget does not know', () => {
+    const spend = { resource: 'hitDice', restores: 'hitPoints', sides: 'hitDie', bonus: 'con' };
+
+    expect(
+      packReferenceErrors({
+        entries: [],
+        values: { hitDice: { label }, hitPoints: { label }, con: { label } },
+        sheet: {
+          sections: [
+            {
+              ...section,
+              fields: [
+                { id: 'hit-points', widget: 'hit-points', bind: 'resources.hitPoints' },
+                { id: 'luck', widget: 'toggle', bind: 'values.luck' },
+                { id: 'experience', widget: 'experience', bind: 'resources.hitPoints' },
+              ],
+            },
+          ],
+          rests: [{ id: 'short', label, recharge: ['short'], clears: ['shield'], spend }],
+        },
+        workflows: [
+          {
+            ...workflow,
+            when: {
+              all: [
+                { not: { value: 'level', min: 20 } },
+                {
+                  any: [
+                    { value: 'con', min: 1 },
+                    { value: 'fame', min: 1 },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ).toEqual([
+      "field 'luck' of sheet section 'main' uses the unknown value 'luck'",
+      "field 'experience' of sheet section 'main' must be bound to values",
+      "rest 'short' uses the unknown value 'shield'",
+      "rest 'short' uses the unknown value 'hitDie'",
+      "workflow 'create' uses the unknown value 'fame'",
+    ]);
+  });
+
   it('names stat block fields that cannot work', () => {
     const option = { id: 'a', label };
 

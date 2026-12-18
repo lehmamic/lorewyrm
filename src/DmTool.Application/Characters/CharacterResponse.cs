@@ -21,5 +21,8 @@ public sealed record CharacterResponse(
     bool ViewerCanEdit,
     bool ViewerIsOwner,
     bool ViewerCanChangeOwner,
+    string? Play,
+    CharacterCalculationResponse? Calculation,
+    Guid? NpcArticleId,
     Instant CreatedAt,
     Instant? UpdatedAt);

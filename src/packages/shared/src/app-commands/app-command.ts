@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 export const AppCommandSection = {
   GoTo: 'go-to' as AppCommandSection,
   Create: 'create' as AppCommandSection,
+  Character: 'character' as AppCommandSection,
   Appearance: 'appearance' as AppCommandSection,
   Agent: 'agent' as AppCommandSection,
 };
-export type AppCommandSection = 'go-to' | 'create' | 'appearance' | 'agent';
+export type AppCommandSection = 'go-to' | 'create' | 'character' | 'appearance' | 'agent';
 
 export const AppCommandGroup = {
   Commands: 'commands' as AppCommandGroup,

@@ -342,6 +342,10 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     status: 'DRAFT',
     state: null as string | null,
     draft: workflowDraftFixture() as ReturnType<typeof workflowDraftFixture> | null,
+    play: null as string | null,
+    calculation: null as Record<string, unknown> | null,
+    lockedOptions: [] as Record<string, unknown>[],
+    npcArticleId: null as string | null,
     viewerCanEdit: true,
     ...overrides,
   };

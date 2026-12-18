@@ -40,3 +40,9 @@ export const StatHint = styled.span`
   color: var(--muted);
   font-size: var(--font-size-xs);
 `;
+
+export const StatAction = styled.span`
+  display: inline-flex;
+  margin-block: calc(var(--space-1) * -1);
+  margin-inline: auto calc(var(--space-1) * -1);
+`;

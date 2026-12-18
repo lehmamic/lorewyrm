@@ -1,5 +1,6 @@
 using DmTool.Application.Authorization;
 using DmTool.Application.Statblocks.Queries.GetStatblock;
+using DmTool.Server.GraphQL.Characters;
 using DmTool.Server.GraphQL.Statblocks;
 using Mediator;
 
@@ -26,4 +27,11 @@ internal static partial class NpcStatblockExtensions
             return null;
         }
     }
+
+    [GraphQLDescription("The character sheet of the NPC, or null when it was deleted.")]
+    public static async Task<CharacterModel?> GetCharacterAsync(
+        [Parent] NpcStatblockModel npcStatblock, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        npcStatblock.CharacterId is { } id
+            ? await CharacterNode.GetCharacterAsync(id, mediator, cancellationToken)
+            : null;
 }

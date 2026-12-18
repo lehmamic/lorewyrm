@@ -1,9 +1,10 @@
 using System.Text.Json;
+using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Characters;
 
-internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<PluginWorkflowStep> Steps)
+internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<PluginWorkflowStep> Steps, JsonElement? When)
 {
     public const string Create = "create";
     public const string Advance = "advance";
@@ -32,6 +33,14 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
             : throw new InvalidInputException("The rule plugin has no workflow that creates a character.");
     }
 
+    public void EnsureAppliesTo(JsonElement character)
+    {
+        if (When is { } when && !PrerequisiteJson.Parse(when).IsSatisfiedBy(CharacterFactsReader.Read(character)))
+        {
+            throw new InvalidInputException($"The workflow '{Id}' is not available to this character.");
+        }
+    }
+
     public void EnsureHasStep(string stepId)
     {
         if (Steps.All(step => step.Id != stepId))
@@ -46,8 +55,12 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
             KindOf(workflow),
             [
                 .. workflow.GetProperty("steps").EnumerateArray().Select(step =>
-                    new PluginWorkflowStep(IdOf(step), step.TryGetProperty("when", out var when) ? when.Clone() : null)),
-            ]);
+                    new PluginWorkflowStep(IdOf(step), WhenOf(step))),
+            ],
+            WhenOf(workflow));
+
+    private static JsonElement? WhenOf(JsonElement element) =>
+        element.TryGetProperty("when", out var when) ? when.Clone() : null;
 
     private static string? KindOf(JsonElement workflow) =>
         workflow.TryGetProperty("kind", out var kind) ? kind.GetString() : null;

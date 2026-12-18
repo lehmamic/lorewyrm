@@ -68,6 +68,9 @@ function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
     if (!statblock) {
       return '';
     }
+    if (statblock.kind === StatblockSourceKind.Character) {
+      return statblock.name ?? t`Character sheet`;
+    }
     const known =
       statblock.kind === StatblockSourceKind.Statblock
         ? campaign.statblocks.find(({ id }) => id === statblock.id)?.name

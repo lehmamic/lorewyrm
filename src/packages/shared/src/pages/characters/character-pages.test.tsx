@@ -68,6 +68,12 @@ function setUp(
   const rulePlugin = rulePluginFixture(bundle);
   characters.forEach((character) => {
     character.rulePlugin ??= hasPlugin ? rulePlugin : null;
+    character.calculation ??= {
+      __typename: 'CharacterCalculation',
+      pluginVersion: bundle.manifest.version,
+      stats: JSON.stringify({ values: {} }),
+      rolls: '[]',
+    };
   });
   const { onMutation, calls, fail } = createCharacterMutations(characters, empty, rulePlugin);
   const campaigns = [

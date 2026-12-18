@@ -21,11 +21,13 @@ We will let a character belong to a user and a rule system. A campaign is an ass
 - **A game master cannot take a player's own character.** The owner changes only in the campaign in which a game master
   created the character. There it can also be taken back, which corrects a mistake. Once the player has assigned it to another
   campaign, it is their own for good, also when it returns; otherwise a new owner would see where it played.
-- **Transfer is a copy.** The copy is active, has its own id and remembers its origin. The original stays as it is.
+- **Transfer is a copy.** The copy is active, has its own id, its own play values and remembers its origin. The original stays as it is.
 - **The names of campaigns are read live.** The owner sees the whole history, a game master only the campaigns they are a
   member of. A campaign that no longer exists has no name.
 - **Rule plugin version.** In a live campaign of the same system the major of the campaign counts, otherwise the latest
   installed major of the system. The character stores no major.
+- **A character of an NPC** belongs to its article and stays in its campaign. It has no owner, is in no list and cannot be
+  assigned, given away or copied ([ADR-022](adr-022-play-values-and-stored-calculation.md)).
 
 ## Status
 

@@ -20,6 +20,7 @@ import { type EntrySearchScope, useEntrySearch } from './use-entry-search';
 const icons: Record<StatblockSourceKind, ReactNode> = {
   entry: <BookMarked aria-hidden />,
   statblock: <Skull aria-hidden />,
+  character: <UserRound aria-hidden />,
   npc: <UserRound aria-hidden />,
 };
 

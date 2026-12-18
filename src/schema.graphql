@@ -205,6 +205,15 @@ type Mutation {
     @cost(weight: "10")
   transferCharacter(input: TransferCharacterInput!): TransferCharacterPayload!
     @cost(weight: "10")
+  "Changes play values with a JSON merge patch (RFC 7386)."
+  changeCharacterPlay(input: ChangeCharacterPlayInput!): ChangeCharacterPlayPayload!
+    @cost(weight: "10")
+  refreshCharacterCalculation(input: RefreshCharacterCalculationInput!): RefreshCharacterCalculationPayload!
+    @cost(weight: "10")
+  discardCharacterWorkflow(input: DiscardCharacterWorkflowInput!): DiscardCharacterWorkflowPayload!
+    @cost(weight: "10")
+  startNpcCharacter(input: StartNpcCharacterInput!): StartNpcCharacterPayload!
+    @cost(weight: "10")
   createEncounter(input: CreateEncounterInput!): CreateEncounterPayload!
     @cost(weight: "10")
   renameEncounter(input: RenameEncounterInput!): RenameEncounterPayload!
@@ -554,6 +563,11 @@ type ChangeCharacterOwnerPayload {
   errors: [ChangeCharacterOwnerError!]
 }
 
+type ChangeCharacterPlayPayload {
+  character: Character
+  errors: [ChangeCharacterPlayError!]
+}
+
 type ChangeCharacterStatusPayload {
   character: Character
   errors: [ChangeCharacterStatusError!]
@@ -591,6 +605,8 @@ type ChangeWorldAppearancePayload {
 
 type Character implements Node {
   id: ID!
+  "What the character uses and cannot open now. Reads the compendium, so do not select it in lists."
+  lockedOptions(locale: String! = "en"): [LockedOption!]! @cost(weight: "10")
   "The rule plugin the character is played with. Large, so do not select it in lists."
   rulePlugin: RulePlugin @cost(weight: "10")
   campaignId: ID!
@@ -615,8 +631,23 @@ type Character implements Node {
   viewerCanEdit: Boolean!
   viewerIsOwner: Boolean!
   viewerCanChangeOwner: Boolean!
+  "JSON, CharacterPlay of the plugin API: hit points, used resources, inventory and notes."
+  play: String
+  calculation: CharacterCalculation
+  "The article of the NPC this character belongs to."
+  npcArticleId: ID
   createdAt: DateTime!
   updatedAt: DateTime
+}
+
+"The values of a character as the server calculated them last."
+type CharacterCalculation {
+  "JSON, RollDescriptions of the plugin API."
+  rolls(locale: String!): String!
+  pluginVersion: String!
+  calculatedAt: DateTime!
+  "JSON, DerivedStats of the plugin API."
+  stats: String!
 }
 
 "A campaign a character plays or played in. The name is null when the campaign no longer exists."
@@ -845,6 +876,11 @@ type DifficultyThreshold {
   value: Int!
 }
 
+type DiscardCharacterWorkflowPayload {
+  character: Character
+  errors: [DiscardCharacterWorkflowError!]
+}
+
 type Encounter implements Node {
   id: ID!
   rating(locale: String! = "en"): EncounterRating @cost(weight: "10")
@@ -958,6 +994,19 @@ type LockCampaignBookPayload {
   errors: [LockCampaignBookError!]
 }
 
+"Something a character uses that is not available to it. While there is one, its values are not calculated again."
+type LockedOption {
+  entryId: String!
+  name: String!
+  type: String
+  "The names of the books that contain it."
+  books: [String!]!
+  "Whether it was chosen. Then it can be replaced, and the character does not advance before."
+  isChosen: Boolean!
+  "Whether it is carried in the inventory. The character does not advance before it is removed or open again."
+  isItem: Boolean!
+}
+
 "A loot item: exactly one of entryId (compendium) and text."
 type LootItem {
   entryId: String
@@ -1004,12 +1053,15 @@ type NpcDetails {
   loot: [LootItem!]
 }
 
-"The stat block of an NPC: exactly one of entryId (compendium) and statblockId (own stat block)."
+"The stat block of an NPC: exactly one of entryId (compendium), statblockId (own stat block) and characterId (character sheet)."
 type NpcStatblock {
   entryId: String
   statblockId: ID
+  characterId: ID
   "The own stat block, or null when it was deleted."
   statblock: Statblock @cost(weight: "10")
+  "The character sheet of the NPC, or null when it was deleted."
+  character: Character @cost(weight: "10")
 }
 
 type OpenDatePollPayload {
@@ -1069,6 +1121,11 @@ type ReadableSection {
   sectionId: String!
   title: String!
   page: Int
+}
+
+type RefreshCharacterCalculationPayload {
+  character: Character
+  errors: [RefreshCharacterCalculationError!]
 }
 
 type RemoveCampaignMemberPayload {
@@ -1354,6 +1411,11 @@ type StartCharacterWorkflowPayload {
   errors: [StartCharacterWorkflowError!]
 }
 
+type StartNpcCharacterPayload {
+  character: Character
+  errors: [StartNpcCharacterError!]
+}
+
 type StartOwnCharacterPayload {
   character: Character
   errors: [StartOwnCharacterError!]
@@ -1548,6 +1610,8 @@ union ChangeCharacterAliasesError = ValidationError
 
 union ChangeCharacterOwnerError = ValidationError
 
+union ChangeCharacterPlayError = ValidationError
+
 union ChangeCharacterStatusError = ValidationError
 
 union ChangeEncounterCombatantsError = ValidationError
@@ -1598,6 +1662,8 @@ union DeleteStatblockError = ValidationError
 
 union DeleteWorldError = ValidationError
 
+union DiscardCharacterWorkflowError = ValidationError
+
 union FixSessionDateError = ValidationError
 
 union InviteToCampaignError = ValidationError
@@ -1617,6 +1683,8 @@ union MarkSessionPlayedError = ValidationError
 union OpenDatePollError = ValidationError
 
 union ProposeDateError = ValidationError
+
+union RefreshCharacterCalculationError = ValidationError
 
 union RemoveCampaignMemberError = ValidationError
 
@@ -1675,6 +1743,8 @@ union StartCampaignCharacterError = ValidationError
 union StartCharacterError = ValidationError
 
 union StartCharacterWorkflowError = ValidationError
+
+union StartNpcCharacterError = ValidationError
 
 union StartOwnCharacterError = ValidationError
 
@@ -1762,6 +1832,11 @@ input ChangeCharacterAliasesInput {
 input ChangeCharacterOwnerInput {
   id: ID!
   ownerId: ID
+}
+
+input ChangeCharacterPlayInput {
+  id: ID!
+  patch: String!
 }
 
 input ChangeCharacterStatusInput {
@@ -1919,6 +1994,10 @@ input DeleteWorldInput {
   id: ID!
 }
 
+input DiscardCharacterWorkflowInput {
+  id: ID!
+}
+
 "An opponent: exactly one of entryId (compendium) and statblockId (own stat block)."
 input EncounterOpponentInput {
   entryId: String
@@ -1991,6 +2070,7 @@ input NpcDetailsInput {
 
 input NpcStatblockInput {
   statblockId: ID
+  characterId: ID
   entryId: String
 }
 
@@ -2013,6 +2093,10 @@ input PrepTaskInput {
 input ProposeDateInput {
   id: ID!
   date: LocalDateTime!
+}
+
+input RefreshCharacterCalculationInput {
+  id: ID!
 }
 
 input RemoveCampaignMemberInput {
@@ -2168,6 +2252,10 @@ input StartCharacterInput {
 input StartCharacterWorkflowInput {
   id: ID!
   workflowId: String!
+}
+
+input StartNpcCharacterInput {
+  articleId: ID!
 }
 
 input StartOwnCharacterInput {

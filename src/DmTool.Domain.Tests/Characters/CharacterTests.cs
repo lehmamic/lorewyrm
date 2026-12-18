@@ -1,3 +1,4 @@
+using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.RuleSystems;
@@ -10,6 +11,7 @@ public sealed class CharacterTests
 {
     private static readonly Instant Now = Instant.FromUtc(2026, 12, 1, 9, 0);
     private static readonly Instant Later = Now.Plus(Duration.FromHours(1));
+    private static readonly CharacterCalculation Calculation = new("0.6.0", Now, "{}", new Dictionary<string, string>());
 
     [Fact]
     public void StartsAsADraftWithoutAState()
@@ -356,6 +358,77 @@ public sealed class CharacterTests
         var target = CampaignId.New();
 
         Assert.Equal(target, character.TransferTo(target, RuleSystemCatalog.DnD2024, Later).CreatedForCampaignId);
+    }
+
+    [Fact]
+    public void PlayValuesChangedDuringAWorkflowSurviveItsCompletion()
+    {
+        var character = Ready();
+        character.StartWorkflow("level-up", "hit-points", """{"level":2}""", Now);
+
+        character.ChangePlay("""{"used":{"hitPoints":4}}""", Later);
+        character.CompleteWorkflow(Later);
+
+        Assert.Equal("""{"level":2}""", character.State);
+        Assert.Equal("""{"used":{"hitPoints":4}}""", character.Play);
+    }
+
+    [Fact]
+    public void OnlyAFinishedCharacterHasPlayValuesAndACalculation()
+    {
+        var character = Start();
+
+        Assert.Throws<DomainException>(() => character.ChangePlay("{}", Later));
+        Assert.Throws<DomainException>(() => character.RecordCalculation(Calculation));
+        Assert.Throws<DomainException>(() =>
+            Ready().ChangePlay(new string('x', Character.PlayMaxLength + 1), Later));
+    }
+
+    [Fact]
+    public void DiscardingAWorkflowKeepsTheFinishedCharacter()
+    {
+        var character = Ready();
+        character.StartWorkflow("level-up", "hit-points", """{"level":2}""", Now);
+
+        character.DiscardWorkflow(Later);
+
+        Assert.Null(character.Draft);
+        Assert.Equal("""{"level":1}""", character.State);
+        Assert.Throws<DomainException>(() => character.DiscardWorkflow(Later));
+        Assert.Throws<DomainException>(() => Start().DiscardWorkflow(Later));
+    }
+
+    [Fact]
+    public void ATransferCopiesPlayValuesAndCalculation()
+    {
+        var character = Ready();
+        character.ChangePlay("{}", Later);
+        character.RecordCalculation(Calculation);
+
+        var copy = character.TransferTo(CampaignId.New(), character.RuleSystemId, Later);
+
+        Assert.Equal("{}", copy.Play);
+        Assert.Equal(Calculation, copy.Calculation);
+    }
+
+    [Fact]
+    public void TheCharacterOfAnNpcStaysWithItsArticle()
+    {
+        var article = ArticleId.New();
+        var character = Character.StartForNpc(
+            article, CampaignId.New(), RuleSystemId.From("dnd-2024"), "Old Marta", "create", "class", "{}", Now);
+
+        Assert.Equal(article, character.NpcArticleId);
+        Assert.Equal("Old Marta", character.Name);
+        Assert.Null(character.OwnerId);
+        Assert.False(character.CanChangeOwner);
+        Assert.Throws<DomainException>(() => character.ChangeOwner(UserId.New(), Later));
+        Assert.Throws<DomainException>(() => character.AssignTo(CampaignId.New(), character.RuleSystemId, Later));
+        Assert.Throws<DomainException>(() => character.LeaveCampaign(Later));
+
+        character.CompleteWorkflow(Later);
+
+        Assert.Throws<DomainException>(() => character.TransferTo(CampaignId.New(), character.RuleSystemId, Later));
     }
 
     [Fact]

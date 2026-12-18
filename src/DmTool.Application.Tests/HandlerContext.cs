@@ -104,6 +104,7 @@ internal sealed class HandlerContext
             Statblocks,
             new StatblockRules(RulePlugins, Substitute.For<IRuleEngine>()),
             new StatblockResolver(Statblocks, Compendium, SourceAccess),
+            Characters,
             LootReferences);
 
     public UsableEntries UsableEntries => new(Compendium, SourceAccess);
@@ -119,6 +120,9 @@ internal sealed class HandlerContext
     public CharacterOptions CharacterOptions => new(Compendium, SourceAccess, Policy);
 
     public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, Compendium, SourceAccess);
+
+    public CharacterCalculator CharacterCalculator(IRuleEngine engine) =>
+        new(CharacterRuleEngine(engine), Clock, NullLogger<CharacterCalculator>.Instance);
 
     public KnownPeople KnownPeople { get; }
 

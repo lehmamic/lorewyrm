@@ -8,6 +8,7 @@ using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Characters;
 
@@ -26,34 +27,103 @@ public sealed class CharacterOptions(
         Character character, JsonElement state, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)
     {
         var ids = CharacterEntryReferences.Of(state);
-        if (character.State is { } finished)
+        ids.ExceptWith(ChosenIn(character));
+
+        await EnsureAllOpenAsync(ids, character.RuleSystemId, plugin, access, cancellationToken);
+    }
+
+    public async Task EnsureAllOpenAsync(
+        IReadOnlyCollection<string> ids,
+        RuleSystemId systemId,
+        RulePlugin? plugin,
+        SourceAccess access,
+        CancellationToken cancellationToken)
+    {
+        var refused = await FindLockedAsync(ids, systemId, plugin, access, cancellationToken);
+        if (refused.Count > 0)
         {
-            ids.ExceptWith(CharacterEntryReferences.Of(CharacterState.Read(finished, character.RuleSystemId)));
+            throw new CharacterOptionLockedException(
+                [.. refused.Select(entry => entry.NameIn(LocalizedText.Fallback)).Order(StringComparer.Ordinal)]);
+        }
+    }
+
+    private static HashSet<string> ChosenIn(Character character) =>
+        character.State is { } finished
+            ? CharacterEntryReferences.Of(CharacterState.Read(finished, character.RuleSystemId))
+            : [];
+
+    internal Task EnsureNothingBlocksAsync(
+        Character character, JsonElement state, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)
+    {
+        var ids = ItemsOf(character);
+        if (!CharacterPlay.HasOwnInventory(character))
+        {
+            ids.ExceptWith(ChosenIn(character));
         }
 
+        ids.UnionWith(CharacterEntryReferences.Of(state));
+        return EnsureAllOpenAsync(ids, character.RuleSystemId, plugin, access, cancellationToken);
+    }
+
+    internal async Task<IReadOnlyList<LockedEntry>> FindLockedInAsync(
+        Character character, RulePlugin? plugin, SourceAccess access, CancellationToken cancellationToken)
+    {
+        var chosen = ChosenIn(character);
+        var items = ItemsOf(character);
+        var used = GrantedIn(character);
+        used.UnionWith(chosen);
+        used.UnionWith(items);
+
+        return
+        [
+            .. (await FindLockedAsync(used, character.RuleSystemId, plugin, access, cancellationToken))
+                .Select(entry => entry with { IsChosen = chosen.Contains(entry.Id), IsItem = items.Contains(entry.Id) })
+                .Where(entry => entry.IsChosen || entry.IsItem || entry.Entry is { IsRemoved: false }),
+        ];
+    }
+
+    private static HashSet<string> ItemsOf(Character character) =>
+        CharacterPlay.EntriesOf(CharacterPlay.InventoryOf(character)).ToHashSet(StringComparer.Ordinal);
+
+    private static HashSet<string> GrantedIn(Character character)
+    {
+        if (character.Calculation is not { } calculation)
+        {
+            return [];
+        }
+
+        using var stats = JsonDocument.Parse(calculation.Stats);
+        return stats.RootElement.TryGetProperty("entries", out var entries)
+            ? entries.EnumerateArray().Select(entry => entry.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal)
+            : [];
+    }
+
+    private async Task<IReadOnlyList<LockedEntry>> FindLockedAsync(
+        IReadOnlyCollection<string> ids,
+        RuleSystemId systemId,
+        RulePlugin? plugin,
+        SourceAccess access,
+        CancellationToken cancellationToken)
+    {
         if (ids.Count == 0)
         {
-            return;
+            return [];
         }
 
         var known = (await compendium.FindByIdsAsync(
                 [.. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)], cancellationToken))
-            .Where(entry => !entry.IsRemoved && entry.SystemId == character.RuleSystemId)
+            .Where(entry => entry.SystemId == systemId)
             .ToDictionary(entry => entry.Id.Value, StringComparer.Ordinal);
-        var pack = PluginPackEntrySource.Parse(plugin.Pack);
+        var pack = plugin is null ? null : PluginPackEntrySource.Parse(plugin.Pack);
 
-        string[] refused =
+        return
         [
             .. ids
-                .Where(id => known.TryGetValue(id, out var entry) ? entry.IsLocked(access) : pack.Find(id) is null)
-                .Select(id => known.TryGetValue(id, out var entry)
-                    ? entry.SelectText(access).Name.Resolve(LocalizedText.Fallback, entry.OriginalLanguage).Text
-                    : id)
-                .Order(StringComparer.Ordinal),
+                .Where(id => known.TryGetValue(id, out var entry) && !entry.IsRemoved
+                    ? entry.IsLocked(access)
+                    : pack?.Find(id) is null)
+                .Select(id => new LockedEntry(id, known.GetValueOrDefault(id)))
+                .OrderBy(entry => entry.Id, StringComparer.Ordinal),
         ];
-        if (refused.Length > 0)
-        {
-            throw new CharacterOptionLockedException(refused);
-        }
     }
 }

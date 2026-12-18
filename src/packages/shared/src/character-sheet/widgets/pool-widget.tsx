@@ -1,0 +1,38 @@
+import { plural } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
+
+import { DicePool } from '@dm-tool/design-system';
+import { sum } from '@dm-tool/system-api';
+
+import { boundNumber } from '../bind-value';
+import { useRollPool } from '../use-roll-pool';
+import type { WidgetProps } from './widget-props';
+
+export function PoolWidget({ field, label, source, pluginId, character }: WidgetProps) {
+  const { t } = useLingui();
+  const { result, isRolling, roll } = useRollPool(pluginId, character);
+  const action = field.action;
+
+  if (action?.type !== 'pool') {
+    return null;
+  }
+  const count = Math.max(
+    0,
+    sum(action.pool.map((key) => boundNumber(`values.${key}`, source) ?? 0)) + (action.bonus ?? 0),
+  );
+  const { hitOn } = action;
+  const hits = result?.successes ?? 0;
+
+  return (
+    <DicePool
+      label={label}
+      count={count}
+      countLabel={t`${plural(count, { one: '# die', other: '# dice' })}`}
+      rollLabel={t`Roll`}
+      isRolling={isRolling}
+      onRoll={() => void roll(action)}
+      dice={result?.dice.map((die) => ({ value: die.value, isHit: hitOn !== undefined && die.value >= hitOn }))}
+      resultLabel={result ? t`${plural(hits, { one: '# hit', other: '# hits' })}` : undefined}
+    />
+  );
+}

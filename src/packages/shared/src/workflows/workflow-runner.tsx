@@ -23,6 +23,7 @@ import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
+import { GainsList } from './gains-list';
 import { missingNameCode } from './issues';
 import { ChoicesStep } from './steps/choices-step';
 import { EquipmentStep } from './steps/equipment-step';
@@ -214,6 +215,9 @@ export function WorkflowRunner({
               title={t`The rule system could not narrow down this step`}
               description={t`You see everything it offers in general.`}
             />
+          )}
+          {options?.options.gains && options.options.gains.length > 0 && (
+            <GainsList entryIds={options.options.gains} pack={pack} />
           )}
           {StepInput &&
             (options ? (

@@ -1,0 +1,18 @@
+import type { FindEntry, PluginPack, SheetField } from '@dm-tool/system-api';
+
+import type { Localize } from '../../rule-engine/use-localize';
+import type { BindSource } from '../bind-value';
+import type { SheetContent } from '../sheet-content';
+
+export type WidgetProps = SheetContent & {
+  field: SheetField;
+  isDense?: boolean;
+  pack: PluginPack;
+  pluginId: string;
+  label: string;
+  source: BindSource;
+  find: FindEntry;
+  localize: Localize;
+};
+
+export const missingValue = '—';

@@ -1,4 +1,23 @@
-import type { PluginPack } from './v1/schema-types';
+import type { PluginPack, Prerequisite, SheetField } from './v1/schema-types';
+
+const boundWidgets: Partial<Record<SheetField['widget'], string>> = {
+  'hit-points': 'resources',
+  experience: 'values',
+  toggle: 'values',
+};
+
+function requiredValues(prerequisite: Prerequisite): string[] {
+  if ('all' in prerequisite) {
+    return prerequisite.all.flatMap(requiredValues);
+  }
+  if ('any' in prerequisite) {
+    return prerequisite.any.flatMap(requiredValues);
+  }
+  if ('not' in prerequisite) {
+    return requiredValues(prerequisite.not);
+  }
+  return 'value' in prerequisite ? [prerequisite.value] : [];
+}
 
 function duplicates(ids: readonly string[]): string[] {
   return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
@@ -8,6 +27,10 @@ export function packReferenceErrors(pack: PluginPack): string[] {
   const errors: string[] = [];
   const requireUnique = (what: string, items: readonly { id: string }[]) =>
     errors.push(...duplicates(items.map((item) => item.id)).map((id) => `${what} '${id}' is declared twice`));
+
+  const values = ['level', ...Object.keys(pack.values ?? {})];
+  const requireValues = (what: string, keys: readonly string[]) =>
+    errors.push(...keys.filter((key) => !values.includes(key)).map((key) => `${what} uses the unknown value '${key}'`));
 
   const tabs = pack.sheet?.tabs ?? [];
   const sections = pack.sheet?.sections ?? [];
@@ -22,13 +45,29 @@ export function packReferenceErrors(pack: PluginPack): string[] {
       if (field.widget === 'pool-roller' && field.action?.type !== 'pool') {
         errors.push(`field '${field.id}' of sheet section '${section.id}' needs an action of type pool`);
       }
+      const scope = boundWidgets[field.widget];
+      if (scope) {
+        const what = `field '${field.id}' of sheet section '${section.id}'`;
+        if (field.bind.startsWith(`${scope}.`)) {
+          requireValues(what, [field.bind.slice(scope.length + 1)]);
+        } else {
+          errors.push(`${what} must be bound to ${scope}`);
+        }
+      }
     }
+  }
+
+  const rests = pack.sheet?.rests ?? [];
+  requireUnique('rest', rests);
+  for (const { id, clears = [], spend } of rests) {
+    requireValues(`rest '${id}'`, [...clears, ...Object.values(spend ?? {})]);
   }
 
   const workflows = pack.workflows ?? [];
   requireUnique('workflow', workflows);
   for (const workflow of workflows) {
     requireUnique(`step of workflow '${workflow.id}'`, workflow.steps);
+    requireValues(`workflow '${workflow.id}'`, workflow.when ? requiredValues(workflow.when) : []);
     for (const step of workflow.steps) {
       requireUnique(`field of step '${step.id}' of workflow '${workflow.id}'`, step.fields ?? []);
     }

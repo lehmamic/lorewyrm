@@ -4,12 +4,22 @@ namespace DmTool.Application.RulePlugins;
 
 internal static class PluginPackReferences
 {
+    private static readonly Dictionary<string, string> BoundWidgets = new(StringComparer.Ordinal)
+    {
+        ["hit-points"] = "resources",
+        ["experience"] = "values",
+        ["toggle"] = "values",
+    };
+
     public static IReadOnlyList<string> Errors(JsonElement pack)
     {
         var errors = new List<string>();
+        var values = pack.TryGetProperty("values", out var definitions)
+            ? definitions.EnumerateObject().Select(value => value.Name).Append("level").ToHashSet(StringComparer.Ordinal)
+            : ["level"];
         if (pack.TryGetProperty("sheet", out var sheet))
         {
-            CheckSheet(sheet, errors);
+            CheckSheet(sheet, values, errors);
         }
 
         var sections = pack.TryGetProperty("sheet", out sheet)
@@ -21,6 +31,11 @@ internal static class PluginPackReferences
         {
             var steps = Items(workflow, "steps");
             RequireUnique($"step of workflow '{Id(workflow)}'", steps, errors);
+            if (workflow.TryGetProperty("when", out var when))
+            {
+                RequireValues($"workflow '{Id(workflow)}'", RequiredValues(when), values, errors);
+            }
+
             foreach (var step in steps)
             {
                 RequireUnique(
@@ -43,7 +58,7 @@ internal static class PluginPackReferences
         return errors;
     }
 
-    private static void CheckSheet(JsonElement sheet, List<string> errors)
+    private static void CheckSheet(JsonElement sheet, HashSet<string> values, List<string> errors)
     {
         var tabs = Items(sheet, "tabs");
         var sections = Items(sheet, "sections");
@@ -63,8 +78,65 @@ internal static class PluginPackReferences
                 .Where(field => Text(field, "widget") == "pool-roller"
                                 && !(field.TryGetProperty("action", out var action) && Text(action, "type") == "pool"))
                 .Select(field => $"field '{Id(field)}' of sheet section '{Id(section)}' needs an action of type pool"));
+            foreach (var field in fields)
+            {
+                CheckBinding($"field '{Id(field)}' of sheet section '{Id(section)}'", field, values, errors);
+            }
+        }
+
+        var rests = Items(sheet, "rests");
+        RequireUnique("rest", rests, errors);
+        foreach (var rest in rests)
+        {
+            var spent = rest.TryGetProperty("spend", out var spend)
+                ? spend.EnumerateObject().Select(part => part.Value.GetString()!)
+                : [];
+            RequireValues(
+                $"rest '{Id(rest)}'",
+                [.. Items(rest, "clears").Select(key => key.GetString()!), .. spent],
+                values,
+                errors);
         }
     }
+
+    private static void CheckBinding(string what, JsonElement field, HashSet<string> values, List<string> errors)
+    {
+        if (!BoundWidgets.TryGetValue(Text(field, "widget")!, out var scope))
+        {
+            return;
+        }
+
+        var bind = Text(field, "bind")!;
+        if (bind.StartsWith($"{scope}.", StringComparison.Ordinal))
+        {
+            RequireValues(what, [bind[(scope.Length + 1)..]], values, errors);
+        }
+        else
+        {
+            errors.Add($"{what} must be bound to {scope}");
+        }
+    }
+
+    private static IEnumerable<string> RequiredValues(JsonElement prerequisite)
+    {
+        if (prerequisite.TryGetProperty("not", out var not))
+        {
+            return RequiredValues(not);
+        }
+
+        return Text(prerequisite, "value") is { } value
+            ? [value]
+            : Items(prerequisite, "all").Concat(Items(prerequisite, "any")).SelectMany(RequiredValues);
+    }
+
+    private static void RequireValues(
+        string what,
+        IEnumerable<string> keys,
+        HashSet<string> values,
+        List<string> errors) =>
+        errors.AddRange(keys
+            .Where(key => !values.Contains(key))
+            .Select(key => $"{what} uses the unknown value '{key}'"));
 
     private static void RequireUnique(string what, IReadOnlyList<JsonElement> items, List<string> errors) =>
         errors.AddRange(items

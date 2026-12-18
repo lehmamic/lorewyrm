@@ -258,6 +258,7 @@ function comparableNpc(npc: NpcDetails | null): string {
     mapTexts(npc, normalizeText),
     npc?.statblock?.entryId ?? null,
     npc?.statblock?.statblockId ?? null,
+    npc?.statblock?.characterId ?? null,
     (npc?.loot ?? []).map(({ entryId, text }) => [entryId ?? null, text ?? null]),
   ]);
 }

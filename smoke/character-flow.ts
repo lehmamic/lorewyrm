@@ -186,7 +186,7 @@ export async function createAndAssignCharacter(page: Page) {
   await page.getByRole('textbox', { name: 'Appearance' }).fill('Tall, with a lantern');
 
   await next(page, 'Review');
-  await expect(page.getByRole('region', { name: 'Overview' })).toContainText(/Hit points\s*10/i);
+  await expect(page.getByRole('progressbar', { name: 'Hit Points' })).toHaveAttribute('aria-valuetext', '10 of 10');
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.getByRole('heading', { level: 1, name: characterName })).toBeVisible();
 
@@ -204,6 +204,33 @@ export async function createAndAssignCharacter(page: Page) {
   await expect(page.getByRole('list', { name: 'Characters' })).toContainText(characterName);
 }
 
+export async function playAndLevelUp(page: Page) {
+  await page.getByRole('list', { name: 'Characters' }).getByRole('link', { name: characterName, exact: true }).click();
+  const hitPoints = page.getByRole('progressbar', { name: 'Hit Points' });
+  await expect(hitPoints).toHaveAttribute('aria-valuetext', '10 of 10');
+
+  await page.getByRole('spinbutton', { name: 'Amount' }).fill('4');
+  await page.getByRole('button', { name: 'Damage' }).click();
+  await expect(hitPoints).toHaveAttribute('aria-valuetext', '6 of 10');
+
+  await page.getByRole('tab', { name: 'Inventory' }).click();
+  await expect(page.getByRole('region', { name: 'Overview' })).toContainText(/Armor Class\s*13/);
+  await page.getByRole('switch', { name: 'Equip Leather Armor' }).click();
+  await expect(page.getByRole('region', { name: 'Overview' })).toContainText(/Armor Class\s*12/);
+
+  await page.getByRole('button', { name: 'Level up' }).click();
+  await expectStep(page, 'Hit Points');
+  await page.getByRole('radio', { name: /Average/ }).click();
+  await next(page, 'Features');
+  await next(page, 'Spells');
+  await next(page, 'Review');
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  await expect(page.getByRole('heading', { level: 1, name: characterName })).toBeVisible();
+  await expect(hitPoints).toHaveAttribute('aria-valuetext', '13 of 17');
+  await expect(page.getByText('Level 2', { exact: true })).toBeVisible();
+}
+
 export function expectCharacterFlowMutations(mutations: SmokeRecordedMutation[], unexpected: string[]) {
   expect(unexpected, 'unexpected GraphQL calls').toEqual([]);
   expect([...new Set(mutations.map((mutation) => mutation.name))]).toEqual([
@@ -211,10 +238,16 @@ export function expectCharacterFlowMutations(mutations: SmokeRecordedMutation[],
     'saveCharacterDraft',
     'completeCharacterWorkflow',
     'assignCharacter',
+    'changeCharacterPlay',
+    'startCharacterWorkflow',
   ]);
   expect(mutations[0]!.variables).toEqual({ input: { ruleSystemId: ruleSystem.id } });
 
-  const saved = mutations.filter((mutation) => mutation.name === 'saveCharacterDraft').at(-1)!.variables;
+  const assignment = mutations.findIndex((mutation) => mutation.name === 'assignCharacter');
+  const saved = mutations
+    .slice(0, assignment)
+    .filter((mutation) => mutation.name === 'saveCharacterDraft')
+    .at(-1)!.variables;
   const { name, state } = saved.input as { name: string; state: string };
   expect(name).toBe(characterName);
   expect(JSON.parse(state)).toMatchObject({
@@ -229,7 +262,7 @@ export function expectCharacterFlowMutations(mutations: SmokeRecordedMutation[],
     },
     data: { details: { appearance: 'Tall, with a lantern' } },
   });
-  expect(mutations.at(-1)!.variables).toEqual({
+  expect(mutations[assignment]!.variables).toEqual({
     input: { id: 'smoke-character-1', campaignId: 'smoke-campaign-1' },
   });
 }

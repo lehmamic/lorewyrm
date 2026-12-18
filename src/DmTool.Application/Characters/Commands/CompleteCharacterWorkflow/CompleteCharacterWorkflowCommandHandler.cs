@@ -14,6 +14,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
     CharacterRules rules,
     CharacterOptions options,
     CharacterRuleEngine engine,
+    CharacterCalculator calculator,
     CharacterAccess access,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
@@ -32,7 +33,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
         var workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
 
         var bookAccess = await options.AccessAsync(character, campaign, cancellationToken);
-        await options.EnsureOpenAsync(character, state, plugin, bookAccess, cancellationToken);
+        await options.EnsureNothingBlocksAsync(character, state, plugin, bookAccess, cancellationToken);
 
         var session = engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, bookAccess);
         var messages = new List<string>();
@@ -60,6 +61,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
         }
 
         character.CompleteWorkflow(clock.GetCurrentInstant());
+        await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
         await characters.UpdateAsync(character, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);

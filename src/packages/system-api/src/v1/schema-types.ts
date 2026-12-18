@@ -313,6 +313,28 @@ export type StatblockFieldId = string;
  */
 export type StatblockOptionId = string;
 /**
+ * An item from the compendium or one with its own name.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "InventoryItem".
+ */
+export type InventoryItem =
+  | {
+      entry: EntryId;
+      quantity: number;
+      equipped?: boolean;
+      /**
+       * Only one item per slot can be equipped.
+       */
+      slot?: string;
+      note?: string;
+    }
+  | {
+      name: string;
+      quantity: number;
+      note?: string;
+    };
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "RollOutcome".
  */
@@ -785,6 +807,10 @@ export interface Sheet {
    * @minItems 1
    */
   sections: SheetSection[];
+  /**
+   * @minItems 1
+   */
+  rests?: SheetRest[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -806,6 +832,10 @@ export interface SheetSection {
    * Id of the tab the section belongs to.
    */
   tab?: string;
+  /**
+   * Where a section without a tab is shown. Default main.
+   */
+  area?: 'header' | 'side' | 'main';
   layout?: 'grid' | 'list' | 'columns';
   /**
    * @minItems 1
@@ -831,7 +861,16 @@ export interface SheetField {
     | 'tags'
     | 'condition-monitor'
     | 'slot-grid'
-    | 'pool-roller';
+    | 'pool-roller'
+    | 'hit-points'
+    | 'experience'
+    | 'toggle'
+    | 'resource-list'
+    | 'value-list'
+    | 'conditions'
+    | 'attacks'
+    | 'inventory'
+    | 'notes';
   bind: BindPath;
   /**
    * Path into the character or the derived stats, such as values.str or entries:item.
@@ -847,7 +886,82 @@ export interface SheetField {
    * @minItems 1
    */
   exceptRoles?: string[];
+  /**
+   * Widget entries: shows only entries the character has in one of these roles.
+   *
+   * @minItems 1
+   */
+  roles?: string[];
+  /**
+   * Widget entries: groups the entries by their level, with a label per level.
+   */
+  groupLabels?: {
+    [k: string]: LocalizedText;
+  };
+  /**
+   * Widgets resource-list and value-list: leaves out these keys and everything below them.
+   *
+   * @minItems 1
+   */
+  except?: ValueKey[];
+  from?: EntryFilter;
+  /**
+   * Leaves the field out while it has nothing to show.
+   */
+  hideEmpty?: boolean;
+  /**
+   * Widget value-list: the values are yes or no, so only the labels of those above 0 are shown.
+   */
+  flags?: boolean;
+  /**
+   * Widget conditions: the highest level of conditions that have levels.
+   */
+  levels?: {
+    [k: string]: number;
+  };
+  /**
+   * How the value can be changed: as an override of the calculation, or as a value tracked while playing.
+   */
+  edit?: 'override' | 'play';
   action?: Roll;
+}
+/**
+ * A rest, applied by the app to the play values without the plugin.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SheetRest".
+ */
+export interface SheetRest {
+  id: Slug;
+  label: LocalizedText;
+  description?: LocalizedText;
+  /**
+   * Gives back every resource with one of these recharges.
+   *
+   * @minItems 1
+   */
+  recharge: Slug[];
+  /**
+   * Values tracked while playing that the rest removes.
+   *
+   * @minItems 1
+   */
+  clears?: ValueKey[];
+  /**
+   * Conditions that lose one level.
+   *
+   * @minItems 1
+   */
+  lowersConditions?: EntryId[];
+  /**
+   * Dice the player can spend: each die of the resource restores its roll plus the bonus, at least 1.
+   */
+  spend?: {
+    resource: ValueKey;
+    restores: ValueKey;
+    sides: ValueKey;
+    bonus: ValueKey;
+  };
 }
 /**
  * A guided flow such as character creation, level up or a rest, rendered by the app.
@@ -859,6 +973,7 @@ export interface Workflow {
   id: Slug;
   label: LocalizedText;
   kind?: 'create' | 'advance' | 'rest' | 'custom';
+  when?: Prerequisite;
   /**
    * @minItems 1
    */
@@ -1031,6 +1146,7 @@ export interface CharacterDraft {
   };
   entries: CharacterEntry[];
   data?: SystemData;
+  play?: CharacterPlay;
 }
 /**
  * What the player chose. The key in CharacterDraft.choices is <entry id>#<choice id>.
@@ -1065,6 +1181,52 @@ export interface CharacterEntry {
   children?: CharacterEntry[];
 }
 /**
+ * What changes while playing. Kept apart from the choices, so it stays editable while they are locked.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CharacterPlay".
+ */
+export interface CharacterPlay {
+  /**
+   * Amount used per resource. Hit points are stored as damage taken.
+   */
+  used?: {
+    [k: string]: number;
+  };
+  /**
+   * Values tracked while playing, such as experience or <resource>.temp.
+   */
+  values?: {
+    [k: string]: number;
+  };
+  /**
+   * Level per condition entry, 1 for a condition without levels.
+   */
+  conditions?: {
+    [k: string]: number;
+  };
+  /**
+   * Replaces a derived value, or the maximum of a resource with <resource>.max.
+   */
+  overrides?: {
+    [k: string]: number;
+  };
+  inventory?: Inventory;
+  /**
+   * Markdown.
+   */
+  notes?: string;
+}
+/**
+ * What a character carries, by an id that is unique within the character. Missing play values mean the starting equipment.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Inventory".
+ */
+export interface Inventory {
+  [k: string]: InventoryItem;
+}
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "DerivedStats".
  */
@@ -1075,9 +1237,22 @@ export interface DerivedStats {
   resources?: {
     [k: string]: {
       max: number;
+      /**
+       * The rest that gives the resource back, such as short-rest.
+       */
+      recharge?: string;
     };
   };
   tags?: Slug[];
+  /**
+   * Entries the character has, so that the host can list them without the rules.
+   */
+  entries?: {
+    id: EntryId;
+    roles?: string[];
+    level?: number;
+  }[];
+  inventory?: Inventory;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1307,6 +1482,10 @@ export interface RollDescriptionRequest {
 export interface RollDescription {
   id: string;
   type: 'attack' | 'save' | 'check' | 'damage' | 'duality' | 'roll-under' | 'pool';
+  /**
+   * Id of an entry: <system id>:<entry type>:<slug>.
+   */
+  entry?: string;
   label?: string;
   /**
    * Dice and modifier, such as 1d20+7 or 2d6+3.
@@ -1382,6 +1561,10 @@ export interface StepRequest {
 export interface StepOptions {
   entries?: EntryId[];
   choices?: StepChoice[];
+  /**
+   * Entries the character receives in this step without choosing.
+   */
+  gains?: EntryId[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

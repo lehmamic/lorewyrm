@@ -86,7 +86,7 @@ export type NpcTexts = {
   secret: string | null;
 };
 
-export type NpcStatblock = { entryId: string | null; statblockId: string | null };
+export type NpcStatblock = { entryId: string | null; statblockId: string | null; characterId?: string | null };
 
 export type LootItem = { entryId: string | null; text: string | null };
 
@@ -220,7 +220,7 @@ export function createImportApi(client: GraphQLClient): ImportApi {
               references { field target { articleId } }
               npc {
                 appearance background motivation relationships rumours secret
-                statblock { entryId statblockId }
+                statblock { entryId statblockId characterId }
                 loot { entryId text }
               }
               transitions { condition target { articleId } }

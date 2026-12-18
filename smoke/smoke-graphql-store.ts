@@ -75,13 +75,18 @@ type CharacterInput = {
   stepId: string;
   state: string;
   name: string | null;
+  workflowId: string;
+  patch: string;
 };
+type JsonObject = { [key: string]: unknown };
 type CharacterCampaign = { __typename: string; campaignId: string; name: unknown; viewerCanOpen: boolean };
 type Character = Record<string, unknown> & {
   id: string;
   state: string | null;
   draft: { workflowId: string; stepId: string; state: string } | null;
   currentCampaign: CharacterCampaign | null;
+  rulePlugin: { version: string; pack: string } | null;
+  play: string | null;
 };
 type StartPack = {
   values?: Record<string, { default?: number }>;
@@ -326,6 +331,10 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       aliases: [],
       status: 'DRAFT',
       state: null,
+      play: null,
+      calculation: null,
+      lockedOptions: [],
+      npcArticleId: null,
       draft: toDraft(workflow.id, workflow.steps[0]!.id, JSON.stringify(state)),
     };
     characters.push(character);
@@ -339,6 +348,31 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     state,
   });
 
+  const isObject = (value: unknown): value is JsonObject =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+  const mergePatch = (target: JsonObject, patch: JsonObject): JsonObject =>
+    Object.entries(patch).reduce<JsonObject>(
+      (merged, [key, value]) => {
+        if (value === null) {
+          const { [key]: _removed, ...kept } = merged;
+          return kept;
+        }
+        const current = merged[key];
+        return { ...merged, [key]: isObject(value) ? mergePatch(isObject(current) ? current : {}, value) : value };
+      },
+      { ...target },
+    );
+
+  const calculate = (character: Character) => {
+    character.calculation = {
+      __typename: 'CharacterCalculation',
+      pluginVersion: character.rulePlugin?.version ?? '',
+      stats: JSON.stringify({ values: {} }),
+      rolls: '[]',
+    };
+  };
+
   const changeCharacter: Record<string, (character: Character, input: CharacterInput) => void> = {
     saveCharacterDraft: (character, { stepId, state, name }) => {
       character.name = name;
@@ -348,6 +382,18 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       character.state = character.draft?.state ?? null;
       character.status = 'ACTIVE';
       character.draft = null;
+      calculate(character);
+    },
+    startCharacterWorkflow: (character, { workflowId }) => {
+      const pack = JSON.parse(character.rulePlugin?.pack ?? '{}') as StartPack;
+      const workflow = pack.workflows?.find((candidate) => candidate.id === workflowId);
+      const state = JSON.parse(character.state ?? '{}') as { level: number };
+      const level = state.level + (workflow?.kind === 'advance' ? 1 : 0);
+      character.draft = toDraft(workflowId, workflow?.steps[0]?.id ?? '', JSON.stringify({ ...state, level }));
+    },
+    changeCharacterPlay: (character, { patch }) => {
+      const play = JSON.parse(character.play ?? '{}') as JsonObject;
+      character.play = JSON.stringify(mergePatch(play, JSON.parse(patch) as JsonObject));
     },
     assignCharacter: (character, { campaignId }) => {
       const campaign = campaigns.find((candidate) => candidate.id === campaignId);

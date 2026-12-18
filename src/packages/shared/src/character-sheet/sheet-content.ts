@@ -1,0 +1,118 @@
+import {
+  type CharacterDraft,
+  type DerivedStats,
+  type Entry,
+  type FindEntry,
+  type InventoryItem,
+  type RollDescription,
+  type SheetField,
+  traceEntries,
+} from '@dm-tool/system-api';
+
+import { bindValue, boundKey } from './bind-value';
+import type { CharacterSheetData } from './use-character-sheet';
+
+export type SheetContent = { character: CharacterDraft; data: CharacterSheetData; find: FindEntry };
+
+export type ShownEntry = { id: string; entry: Entry | null; roles?: readonly string[]; level?: number };
+
+export type ShownResource = { key: string; max: number; used: number; recharge?: string };
+
+export type ShownItem = {
+  id: string;
+  item: InventoryItem;
+  entry: Entry | null;
+  quantity: number;
+  isEquipped: boolean | null;
+  slot?: string;
+};
+
+const isBelow = (key: string, parent: string) => key === parent || key.startsWith(`${parent}.`);
+
+function activeEntries({ character, data, find }: SheetContent): ShownEntry[] {
+  if (data.stats.entries) {
+    return data.stats.entries.map((active) => ({ ...active, entry: find(active.id) }));
+  }
+  return traceEntries(character, find).flatMap(({ id, entry, sources }) => {
+    const roles = sources.map(({ role }) => role);
+    return entry ? [{ id, entry, roles: roles.includes(undefined) ? undefined : (roles as string[]) }] : [];
+  });
+}
+
+export function shownEntries(field: SheetField, content: SheetContent): ShownEntry[] {
+  const bound = bindValue(field.bind, { character: content.character, stats: content.data.stats });
+  if (bound?.kind !== 'entries') {
+    return [];
+  }
+  return activeEntries(content).filter(({ id, entry, roles }) => {
+    const isWanted = !field.roles || (roles ?? []).some((role) => field.roles!.includes(role));
+    const isHidden = roles !== undefined && roles.every((role) => field.exceptRoles?.includes(role));
+    return (entry?.type ?? id.split(':')[1]) === bound.type && isWanted && !isHidden;
+  });
+}
+
+export function shownResources(field: SheetField, { character, data }: SheetContent): ShownResource[] {
+  const parent = field.bind === 'resources' ? null : boundKey(field.bind);
+  return Object.entries(data.stats.resources ?? {}).flatMap(([key, { max, recharge }]) => {
+    const isWanted = parent === null || isBelow(key, parent);
+    if (!isWanted || max <= 0 || field.except?.some((excluded) => isBelow(key, excluded))) {
+      return [];
+    }
+    return [{ key, max, recharge, used: Math.min(max, character.play?.used?.[key] ?? 0) }];
+  });
+}
+
+export function shownValues(field: SheetField, { data }: SheetContent): { key: string; value: number }[] {
+  const parent = boundKey(field.bind);
+  return Object.entries(data.stats.values)
+    .filter(
+      ([key, value]) =>
+        isBelow(key, parent) &&
+        !field.except?.some((excluded) => isBelow(key, excluded)) &&
+        (value !== 0 || !(field.flags || field.hideEmpty)),
+    )
+    .map(([key, value]) => ({ key, value }));
+}
+
+export function shownAttacks({ data }: SheetContent): RollDescription[] {
+  return data.rolls.filter(({ entry, type, damage }) => entry && (type === 'attack' || (damage?.length ?? 0) > 0));
+}
+
+export function inventoryOf(character: CharacterDraft, stats: DerivedStats): Record<string, InventoryItem> {
+  return character.play?.inventory ?? stats.inventory ?? {};
+}
+
+export function shownItems({ character, data, find }: SheetContent): ShownItem[] {
+  return Object.entries(inventoryOf(character, data.stats)).map(([id, item]) => {
+    const derived = data.stats.inventory?.[id];
+    const isEquippable = derived !== undefined && 'equipped' in derived && derived.equipped !== undefined;
+    const equipped = 'equipped' in item ? item.equipped : isEquippable ? derived.equipped : undefined;
+    return {
+      id,
+      item,
+      entry: 'entry' in item ? find(item.entry) : null,
+      quantity: item.quantity,
+      isEquipped: isEquippable ? equipped === true : null,
+      slot: derived && 'slot' in derived ? derived.slot : undefined,
+    };
+  });
+}
+
+export function hasContent(field: SheetField, content: SheetContent): boolean {
+  switch (field.widget) {
+    case 'entries':
+      return shownEntries(field, content).length > 0;
+    case 'resource-list':
+      return shownResources(field, content).length > 0;
+    case 'value-list':
+      return shownValues(field, content).length > 0;
+    default: {
+      const bound = bindValue(field.bind, { character: content.character, stats: content.data.stats });
+      return bound !== null && (bound.kind !== 'value' || (bound.value !== 0 && bound.value !== ''));
+    }
+  }
+}
+
+export function shownFields(fields: readonly SheetField[], content: SheetContent): SheetField[] {
+  return fields.filter((field) => !field.hideEmpty || hasContent(field, content));
+}

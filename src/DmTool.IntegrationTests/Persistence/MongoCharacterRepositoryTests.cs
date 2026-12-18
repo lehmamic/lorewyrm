@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.RuleSystems;
@@ -119,6 +120,25 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         Assert.Null((await repository.FindByIdAsync(original.Id, Token))!.OwnerId);
     }
 
+    [Fact]
+    public async Task StoresPlayValuesCalculationAndTheNpc()
+    {
+        var repository = await CreateAsync();
+        var article = ArticleId.New();
+        var character = Character.StartForNpc(
+            article, CampaignId.New(), RuleSystemCatalog.DnD2024, "Vex", "create", "class", "{}", Now);
+        character.CompleteWorkflow(Now);
+        character.ChangePlay("""{"used":{"hitPoints":4}}""", Now);
+        character.RecordCalculation(new CharacterCalculation(
+            "0.6.0", Now, """{"values":{}}""", new Dictionary<string, string> { ["en"] = "[]" }));
+        await repository.AddAsync(character, Token);
+
+        var loaded = (await repository.FindByIdAsync(character.Id, Token))!;
+
+        Assert.Equal((character.Play, article), (loaded.Play, loaded.NpcArticleId!.Value));
+        Assert.Equivalent(character.Calculation, loaded.Calculation, strict: true);
+    }
+
     [Theory]
     [InlineData(null, CharacterStatus.Draft)]
     [InlineData("{}", CharacterStatus.Active)]
@@ -147,6 +167,7 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
 
         Assert.Equal((status, UserId.From(owner)), (character.Status, character.OwnerId!.Value));
         Assert.Equal([new CampaignAssignment(CampaignId.From(campaign), Now, null)], character.Assignments);
+        Assert.Equal((null, null, null), (character.Play, character.Calculation, character.NpcArticleId));
     }
 
     [Fact]

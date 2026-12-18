@@ -17,6 +17,10 @@ export function statblockChoiceOf({ statblock }: NpcData): NpcStatblockChoice | 
   if (statblock?.entryId) {
     return { kind: StatblockSourceKind.Entry, id: statblock.entryId, name: null };
   }
+  if (statblock?.characterId) {
+    const name = statblock.character?.name ?? null;
+    return { kind: StatblockSourceKind.Character, id: statblock.characterId, name };
+  }
   return statblock?.statblockId ? { kind: StatblockSourceKind.Statblock, id: statblock.statblockId, name: null } : null;
 }
 
@@ -46,6 +50,7 @@ export function npcInputOf(draft: NpcDraft) {
     statblock: statblock && {
       entryId: statblock.kind === StatblockSourceKind.Entry ? statblock.id : null,
       statblockId: statblock.kind === StatblockSourceKind.Statblock ? statblock.id : null,
+      characterId: statblock.kind === StatblockSourceKind.Character ? statblock.id : null,
     },
     loot: draft.loot.map(({ entryId, text }) => ({ entryId, text })),
   };

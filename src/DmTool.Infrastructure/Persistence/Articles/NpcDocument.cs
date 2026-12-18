@@ -1,4 +1,5 @@
 using DmTool.Domain.Articles;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Statblocks;
 
@@ -13,7 +14,8 @@ internal sealed record NpcDocument(
     string? Secret,
     string? StatblockEntryId,
     StatblockId? StatblockId,
-    IReadOnlyList<LootItemDocument> Loot)
+    IReadOnlyList<LootItemDocument> Loot,
+    CharacterId? StatblockCharacterId = null)
 {
     public static NpcDocument From(NpcDetails npc) =>
         new(
@@ -25,7 +27,8 @@ internal sealed record NpcDocument(
             npc.Secret?.Value,
             npc.Statblock?.Value.EntryId?.Value,
             npc.Statblock?.Value.StatblockId,
-            [.. npc.Loot.Value.Select(LootItemDocument.From)]);
+            [.. npc.Loot.Value.Select(LootItemDocument.From)],
+            npc.Statblock?.Value.CharacterId);
 
     public NpcDetails ToNpcDetails() =>
         new(
@@ -37,6 +40,7 @@ internal sealed record NpcDocument(
             Secret,
             StatblockEntryId is { } entryId ? NpcStatblock.OfEntry(CompendiumEntryId.From(entryId))
             : StatblockId is { } statblockId ? NpcStatblock.OfStatblock(statblockId)
+            : StatblockCharacterId is { } characterId ? NpcStatblock.OfCharacter(characterId)
             : null,
             [.. (Loot ?? []).Select(item => item.ToLootItem())]);
 }

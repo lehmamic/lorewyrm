@@ -15,6 +15,7 @@ export function useCommandBarLabels() {
     compendium: t`Compendium`,
     campaigns: t`Campaigns`,
     'go-to': t`Go to`,
+    character: t`Character`,
     create: t`New`,
     appearance: t`Appearance`,
     agent: t`Agent`,

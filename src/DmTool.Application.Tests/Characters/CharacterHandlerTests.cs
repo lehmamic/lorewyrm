@@ -67,6 +67,8 @@ public sealed class CharacterHandlerTests
         _context.Has(Plugin("1.0.0", pack: WorkflowPack));
         _context.SignedIn = _player;
         Issues("[]");
+        Answer(PluginOperation.DeriveStats, """{"values":{}}""");
+        Answer(PluginOperation.DescribeRolls, "[]");
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -307,16 +309,18 @@ public sealed class CharacterHandlerTests
     private static string State(int strength) =>
         $$$"""{"systemId":"dnd-2024","level":1,"values":{"str":{{{strength}}}},"choices":{},"entries":[]}""";
 
-    private void Issues(string issues) =>
+    private void Issues(string issues) => Answer(PluginOperation.ValidateStep, issues);
+
+    private void Answer(string operation, string result) =>
         _engine.InvokeAsync(
-                Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), PluginOperation.ValidateStep, Arg.Any<JsonElement>(),
+                Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), operation, Arg.Any<JsonElement>(),
                 Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(ParseJson(issues));
+            .Returns(ParseJson(result));
 
     private string?[] ValidatedSteps(string locale) =>
     [
         .. _engine.ReceivedCalls()
-            .Where(call => (string)call.GetArguments()[5]! == locale)
+            .Where(call => (string)call.GetArguments()[2]! == PluginOperation.ValidateStep && (string)call.GetArguments()[5]! == locale)
             .Select(call => ((JsonElement)call.GetArguments()[3]!).GetProperty("step").GetString()),
     ];
 
@@ -348,12 +352,12 @@ public sealed class CharacterHandlerTests
 
     private async Task<CharacterResponse> StartWorkflowAsync(CharacterResponse character, string workflow) =>
         await new StartCharacterWorkflowCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new StartCharacterWorkflowCommand(CharacterId.From(character.Id), workflow), Token);
 
     private async Task<CharacterResponse> CompleteAsync(CharacterResponse character, string locale = "en") =>
         await new CompleteCharacterWorkflowCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.CharacterCalculator(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new CompleteCharacterWorkflowCommand(CharacterId.From(character.Id), locale), Token);
 
     private async Task<CharacterId> DeleteAsync(CharacterResponse character) =>

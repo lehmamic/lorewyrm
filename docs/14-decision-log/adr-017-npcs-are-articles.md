@@ -20,6 +20,8 @@ they have met, but never what the game master keeps for later. Until now every c
   stored.
 - **The rule system names the loot types** in the optional pack field `loot` (host API 1.5). Without it the search
   covers every type.
+- **A character instead of a stat block.** The stat block is a compendium entry, an own stat block or a character that
+  belongs to the article ([ADR-022](adr-022-play-values-and-stored-calculation.md)). Removing it from the article keeps the character, so undo works.
 - **Only a new choice is checked.** A stat block or an entry that was already there stays when its book is locked again
   or it was deleted, so the NPC can still be saved. The page shows a notice instead.
 

@@ -9,6 +9,8 @@ namespace DmTool.Application.Characters;
 internal static class CharacterState
 {
     private const string Level = "level";
+    private const string Choices = "choices";
+    private const string Entries = "entries";
 
     public static string New(RuleSystemId systemId, int level, string pack)
     {
@@ -30,8 +32,8 @@ internal static class CharacterState
             ["systemId"] = systemId.Value,
             [Level] = level,
             ["values"] = values,
-            ["choices"] = new JsonObject(),
-            ["entries"] = new JsonArray(),
+            [Choices] = new JsonObject(),
+            [Entries] = new JsonArray(),
         }.ToJsonString();
     }
 
@@ -68,6 +70,41 @@ internal static class CharacterState
         return character;
     }
 
+    public static void EnsureFitsWorkflow(
+        JsonElement state, string draft, string? finished, PluginWorkflow workflow)
+    {
+        var sent = JsonObject.Create(state)!;
+        if (sent.ContainsKey(CharacterPlay.Property))
+        {
+            throw new InvalidInputException("Play values are not part of the choices of a character.");
+        }
+
+        if (!JsonNode.DeepEquals(sent[Level], JsonNode.Parse(draft)![Level]))
+        {
+            throw new InvalidInputException("The level of a character changes only with its workflow.");
+        }
+
+        if (workflow.Kind != PluginWorkflow.Advance || finished is null)
+        {
+            return;
+        }
+
+        var start = JsonNode.Parse(ForWorkflow(finished, workflow))!.AsObject();
+        var choices = sent[Choices]!.AsObject();
+        if (start[Choices]!.AsObject().Any(choice =>
+                choices.TryGetPropertyValue(choice.Key, out var selection)
+                && !JsonNode.DeepEquals(choice.Value, selection)))
+        {
+            throw new InvalidInputException("Earlier choices of a character do not change in this workflow.");
+        }
+
+        var entries = sent[Entries]!.AsArray();
+        if (start[Entries]!.AsArray().Any(entry => !entries.Any(kept => JsonNode.DeepEquals(entry, kept))))
+        {
+            throw new InvalidInputException("Earlier options of a character stay in this workflow.");
+        }
+    }
+
     private static string[] ChoiceKeys(JsonObject choices, string workflowId) =>
     [
         .. choices.Select(choice => choice.Key).Where(key => key.StartsWith($"{workflowId}#", StringComparison.Ordinal)),
@@ -75,7 +112,7 @@ internal static class CharacterState
 
     private static void KeepChoices(JsonObject character, string workflowId, int level)
     {
-        var choices = character["choices"]!.AsObject();
+        var choices = character[Choices]!.AsObject();
         foreach (var key in ChoiceKeys(choices, workflowId))
         {
             AddPickedEntries(character, choices[key]!);
@@ -86,7 +123,7 @@ internal static class CharacterState
 
     private static void ReleaseChoices(JsonObject character, string workflowId)
     {
-        var choices = character["choices"]!.AsObject();
+        var choices = character[Choices]!.AsObject();
         foreach (var key in ChoiceKeys(choices, workflowId))
         {
             AddPickedEntries(character, choices[key]!);
@@ -96,7 +133,7 @@ internal static class CharacterState
 
     private static void AddPickedEntries(JsonObject character, JsonNode selection)
     {
-        var entries = character["entries"]!.AsArray();
+        var entries = character[Entries]!.AsArray();
         foreach (var picked in selection["entries"]?.AsArray() ?? [])
         {
             entries.Add(new JsonObject { ["id"] = picked!.GetValue<string>() });

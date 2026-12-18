@@ -456,6 +456,20 @@ describe('NPCs', () => {
     expect(npc).toMatchObject({ isReleased: true, npc: { ...byHand, rumours: 'Changed' } });
   });
 
+  it('keep the character sheet that was created in the app', async () => {
+    await run();
+    const npc = api.article(tallowKey);
+    const statblock = { entryId: null, statblockId: null, characterId: 'character-1' };
+    npc.npc = { ...npc.npc!, statblock };
+
+    await run((context) => {
+      tallow(context).statblock = null;
+      tallow(context).texts.rumours = 'Changed';
+    });
+
+    expect(npc.npc).toMatchObject({ statblock, rumours: 'Changed' });
+  });
+
   it('keep a stat block and loot set by hand after a change of the category', async () => {
     await run();
     const npc = api.article(tallowKey);

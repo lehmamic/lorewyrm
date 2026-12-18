@@ -31,6 +31,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CharacterRules>();
         services.AddScoped<CharacterOptions>();
         services.AddScoped<CharacterRuleEngine>();
+        services.AddScoped<CharacterCalculator>();
         services.AddScoped<CharacterResponses>();
         services.AddScoped<SessionAccess>();
         services.AddScoped<SessionNotifier>();

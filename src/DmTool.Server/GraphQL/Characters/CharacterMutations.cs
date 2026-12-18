@@ -1,16 +1,21 @@
 using DmTool.Application.Characters.Commands.AssignCharacter;
 using DmTool.Application.Characters.Commands.ChangeCharacterOwner;
+using DmTool.Application.Characters.Commands.ChangeCharacterPlay;
 using DmTool.Application.Characters.Commands.ChangeCharacterStatus;
 using DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
 using DmTool.Application.Characters.Commands.DeleteCharacter;
+using DmTool.Application.Characters.Commands.DiscardCharacterWorkflow;
+using DmTool.Application.Characters.Commands.RefreshCharacterCalculation;
 using DmTool.Application.Characters.Commands.RemoveCharacterFromCampaign;
 using DmTool.Application.Characters.Commands.RestoreCharacter;
 using DmTool.Application.Characters.Commands.SaveCharacterDraft;
 using DmTool.Application.Characters.Commands.StartCampaignCharacter;
 using DmTool.Application.Characters.Commands.StartCharacter;
 using DmTool.Application.Characters.Commands.StartCharacterWorkflow;
+using DmTool.Application.Characters.Commands.StartNpcCharacter;
 using DmTool.Application.Characters.Commands.StartOwnCharacter;
 using DmTool.Application.Characters.Commands.TransferCharacter;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
@@ -120,4 +125,34 @@ internal static partial class CharacterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         CharacterModel.From(await mediator.Send(new TransferCharacterCommand(id, campaignId), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Changes play values with a JSON merge patch (RFC 7386).")]
+    public static async Task<CharacterModel> ChangeCharacterPlayAsync(
+        [ID("Character")] CharacterId id,
+        string patch,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new ChangeCharacterPlayCommand(id, patch), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CharacterModel> RefreshCharacterCalculationAsync(
+        [ID("Character")] CharacterId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new RefreshCharacterCalculationCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CharacterModel> DiscardCharacterWorkflowAsync(
+        [ID("Character")] CharacterId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new DiscardCharacterWorkflowCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CharacterModel> StartNpcCharacterAsync(
+        [ID("Article")] ArticleId articleId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new StartNpcCharacterCommand(articleId), cancellationToken));
 }

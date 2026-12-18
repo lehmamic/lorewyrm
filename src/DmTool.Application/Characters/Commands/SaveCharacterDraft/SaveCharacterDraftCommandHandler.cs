@@ -23,7 +23,9 @@ public sealed class SaveCharacterDraftCommandHandler(
 
         var state = CharacterState.Read(command.State, character.RuleSystemId);
         var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
-        PluginWorkflow.Find(plugin.Pack, draft.WorkflowId).EnsureHasStep(command.StepId);
+        var workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
+        workflow.EnsureHasStep(command.StepId);
+        CharacterState.EnsureFitsWorkflow(state, draft.State, character.State, workflow);
         await options.EnsureOpenAsync(
             character, state, plugin, await options.AccessAsync(character, campaign, cancellationToken), cancellationToken);
 

@@ -1,6 +1,7 @@
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters.Queries.GetCharacter;
 using DmTool.Application.Characters.Queries.GetCharacterRulePlugin;
+using DmTool.Application.Characters.Queries.ListLockedOptions;
 using DmTool.Domain.Characters;
 using DmTool.Server.GraphQL.RulePlugins;
 using Mediator;
@@ -24,6 +25,14 @@ internal static partial class CharacterNode
             return null;
         }
     }
+
+    [GraphQLDescription("What the character uses and cannot open now. Reads the compendium, so do not select it in lists.")]
+    public static async Task<IReadOnlyList<LockedOptionModel>> GetLockedOptionsAsync(
+        [Parent] CharacterModel character,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        string locale = "en") =>
+        [.. (await mediator.Send(new ListLockedOptionsQuery(character.Id, locale), cancellationToken)).Select(LockedOptionModel.From)];
 
     [GraphQLDescription("The rule plugin the character is played with. Large, so do not select it in lists.")]
     public static async Task<RulePluginModel?> GetRulePluginAsync(

@@ -60,6 +60,7 @@ public static class GraphQLServiceCollectionExtensions
             {
                 descriptor.Name("NpcStatblockInput");
                 descriptor.Field(statblock => statblock.StatblockId).ID("Statblock");
+                descriptor.Field(statblock => statblock.CharacterId).ID("Character");
             })
             .AddInputObjectType<PrepTaskData>(descriptor =>
             {

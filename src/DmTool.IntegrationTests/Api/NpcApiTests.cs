@@ -74,6 +74,32 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task OnlyGameMastersSeeTheCharacterOfAnNpc()
+    {
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var campaignId = await gameMaster.CreateCampaignAsync();
+        await JoinAsync(gameMaster, player, campaignId);
+        var vex = await CreateArticleAsync(gameMaster, new { campaignId, name = "Vex", category = "PERSON" });
+
+        var started = await MutateAsync(
+            gameMaster, "startNpcCharacter", "character { id name npcArticleId }", new { articleId = vex });
+        await MutateAsync(gameMaster, "setArticleRelease", "article { isReleased }", new { id = vex, isReleased = true });
+
+        var id = started.GetProperty("character").GetProperty("id").GetString()!;
+        Assert.Equal(vex, started.GetProperty("character").GetProperty("npcArticleId").GetString());
+        const string query =
+            "query($id: ID!, $character: ID!) { article: node(id: $id) { ... on Article { npc { statblock { character { id name } } } } } character(id: $character) { id } }";
+        var seen = (await gameMaster.GraphQLAsync(query, new { id = vex, character = id })).GetProperty("data");
+        Assert.Equal(
+            id,
+            seen.GetProperty("article").GetProperty("npc").GetProperty("statblock").GetProperty("character").GetProperty("id").GetString());
+        var hidden = (await player.GraphQLAsync(query, new { id = vex, character = id })).GetProperty("data");
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("article").GetProperty("npc").GetProperty("statblock").ValueKind);
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("character").ValueKind);
+    }
+
+    [Fact]
     public async Task ADeletedStatblockStaysAsAnIdWithoutAnObject()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());

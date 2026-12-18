@@ -1,4 +1,5 @@
 using DmTool.Application.Characters;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
@@ -26,6 +27,12 @@ public sealed record CharacterModel(
     bool ViewerCanEdit,
     bool ViewerIsOwner,
     bool ViewerCanChangeOwner,
+    [property: GraphQLDescription("JSON, CharacterPlay of the plugin API: hit points, used resources, inventory and notes.")]
+    string? Play,
+    CharacterCalculationModel? Calculation,
+    [property: ID("Article")]
+    [property: GraphQLDescription("The article of the NPC this character belongs to.")]
+    ArticleId? NpcArticleId,
     Instant CreatedAt,
     Instant? UpdatedAt)
 {
@@ -45,6 +52,9 @@ public sealed record CharacterModel(
             character.ViewerCanEdit,
             character.ViewerIsOwner,
             character.ViewerCanChangeOwner,
+            character.Play,
+            character.Calculation is { } calculation ? CharacterCalculationModel.From(calculation) : null,
+            character.NpcArticleId is { } article ? ArticleId.From(article) : null,
             character.CreatedAt,
             character.UpdatedAt);
 

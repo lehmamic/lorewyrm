@@ -47,7 +47,7 @@ public sealed class UpdateArticleCommandHandler(
         }
 
         article.EnsureIsNpc();
-        article.ChangeNpc(await npcReferences.ResolveAsync(grant.Campaign!, article.Npc, npc, cancellationToken), now);
+        article.ChangeNpc(await npcReferences.ResolveAsync(grant.Campaign!, article, npc, cancellationToken), now);
     }
 
     private async Task ChangeParentAsync(

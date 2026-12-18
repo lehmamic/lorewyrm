@@ -1,4 +1,5 @@
 using DmTool.Application.RuleSystems;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -27,6 +28,8 @@ internal static partial class CharacterMapper
         bool viewerCanEdit,
         bool viewerIsOwner,
         bool viewerCanChangeOwner);
+
+    private static Guid MapArticleId(ArticleId id) => id.Value;
 
     private static Guid MapCharacterId(CharacterId id) => id.Value;
 

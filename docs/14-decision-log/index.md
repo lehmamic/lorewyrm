@@ -14,3 +14,4 @@
 | [ADR-010](adr-010-book-content-in-content-packs.md) | Book content in content packs | Accepted |
 | [ADR-011](adr-011-declarative-plugin-ui.md) | Declarative plugin UI and characters | Accepted |
 | [ADR-012](adr-012-exceptions-per-layer.md) | Exceptions per layer | Accepted |
+| [ADR-013](adr-013-characters-belong-to-users.md) | Characters belong to users | Accepted |

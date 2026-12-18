@@ -1,21 +1,23 @@
 import { useLingui } from '@lingui/react/macro';
-import { Plus, UserRound } from 'lucide-react';
+import { Plus, UserRound, UserRoundPlus } from 'lucide-react';
 import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
 import { Button, ButtonVariant, EmptyState } from '@dm-tool/design-system';
 
+import { AssignCharacterDialog } from '../../characters/assign-character-dialog';
 import { CharacterCard } from '../../characters/character-card';
-import { useDeleteCharacterMutation } from '../../characters/use-delete-character-mutation';
-import { useRestoreCharacterMutation } from '../../characters/use-restore-character-mutation';
+import { NewCampaignCharacterDialog } from '../../characters/new-campaign-character-dialog';
+import { useCharacterActions } from '../../characters/use-character-actions';
+import { useStartCampaignCharacterMutation } from '../../characters/use-start-campaign-character-mutation';
 import { useStartCharacterMutation } from '../../characters/use-start-character-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
-import { useUndoToast } from '../../feedback/use-undo-toast';
 import { AppPath, characterWorkflowPath } from '../../routing/app-path';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { CardGrid, Page } from '../page';
+import { PageActions } from '../page.styled';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type {
   campaignCharactersPageQuery,
@@ -24,74 +26,73 @@ import type {
 
 type CampaignData = NonNullable<campaignCharactersPageQuery$data['campaign']>;
 
+const PageDialog = {
+  Create: 'create' as PageDialog,
+  Assign: 'assign' as PageDialog,
+};
+type PageDialog = 'create' | 'assign';
+
 function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChanged: () => void }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const showError = useErrorToast();
-  const showUndo = useUndoToast();
   const start = useStartCharacterMutation();
-  const remove = useDeleteCharacterMutation();
-  const restore = useRestoreCharacterMutation();
-  const pack = useRulePack(campaign);
-  const [deleted, setDeleted] = useState<string[]>([]);
+  const startForPlayer = useStartCampaignCharacterMutation();
+  const actions = useCharacterActions({ onChanged });
+  const pack = useRulePack(campaign.rulePlugin);
+  const [dialog, setDialog] = useState<PageDialog | null>(null);
   const createFlow = pack?.workflows?.find((workflow) => workflow.kind === 'create');
-  const characters = campaign.characters.filter((character) => !deleted.includes(character.id));
+  const characters = campaign.characters.filter((character) => !actions.deletedIds.includes(character.id));
+  const closeDialog = () => setDialog(null);
+
+  const open = (id: string | undefined) => {
+    if (id) {
+      void navigate(characterWorkflowPath(campaign.id, id));
+    }
+  };
 
   const create = async (workflowId: string) => {
     try {
       const response = await start.execute({ input: { campaignId: campaign.id, workflowId } });
-      const id = response.startCharacter.character?.id;
-      if (id) {
-        void navigate(characterWorkflowPath(campaign.id, id));
-      }
+      open(response.startCharacter.character?.id);
     } catch (error) {
       showError(error);
     }
   };
 
-  const undoDelete = async (id: string) => {
+  const createForPlayer = async (ownerId: string | null) => {
     try {
-      await restore.execute({ id });
-      setDeleted((ids) => ids.filter((candidate) => candidate !== id));
-      onChanged();
+      const response = await startForPlayer.execute({ input: { campaignId: campaign.id, ownerId } });
+      open(response.startCampaignCharacter.character?.id);
     } catch (error) {
       showError(error);
     }
   };
 
-  const deleteAtOnce = async (id: string, name: string) => {
-    setDeleted((ids) => [...ids, id]);
-    try {
-      await remove.execute({ id });
-      showUndo({ title: t`Deleted ${name}`, onUndo: () => void undoDelete(id) });
-    } catch (error) {
-      setDeleted((ids) => ids.filter((candidate) => candidate !== id));
-      showError(error);
-    }
-  };
-
-  const createButton = createFlow && (
-    <Button
-      variant={ButtonVariant.Primary}
-      iconStart={<Plus aria-hidden />}
-      isLoading={start.isProcessing}
-      onClick={() => void create(createFlow.id)}
-    >
-      {t`Create character`}
-    </Button>
+  const buttons = (
+    <>
+      <Button iconStart={<UserRoundPlus aria-hidden />} onClick={() => setDialog(PageDialog.Assign)}>
+        {t`Assign my character`}
+      </Button>
+      {createFlow && (
+        <Button
+          variant={ButtonVariant.Primary}
+          iconStart={<Plus aria-hidden />}
+          isLoading={start.isProcessing}
+          onClick={() => (campaign.viewerCanEdit ? setDialog(PageDialog.Create) : void create(createFlow.id))}
+        >
+          {t`Create character`}
+        </Button>
+      )}
+    </>
   );
 
   return (
-    <Page title={t`Characters`} description={campaign.name} actions={characters.length > 0 ? createButton : undefined}>
+    <Page title={t`Characters`} description={campaign.name} actions={characters.length > 0 ? buttons : undefined}>
       {characters.length > 0 ? (
         <CardGrid role="list" aria-label={t`Characters`}>
           {characters.map((character) => (
-            <CharacterCard
-              key={character.id}
-              character={character}
-              campaignId={campaign.id}
-              onDelete={(id, name) => void deleteAtOnce(id, name)}
-            />
+            <CharacterCard key={character.id} character={character} campaignId={campaign.id} actions={actions} />
           ))}
         </CardGrid>
       ) : (
@@ -103,7 +104,25 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
               ? t`Create the first character. You can stop at any step and continue later.`
               : t`The rule system of this campaign cannot create characters yet.`
           }
-          action={createButton}
+          action={<PageActions>{buttons}</PageActions>}
+        />
+      )}
+      {dialog === PageDialog.Create && (
+        <NewCampaignCharacterDialog
+          campaignId={campaign.id}
+          isProcessing={startForPlayer.isProcessing}
+          onCreate={(ownerId) => void createForPlayer(ownerId)}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog === PageDialog.Assign && (
+        <AssignCharacterDialog
+          campaign={{ id: campaign.id, name: campaign.name, ruleSystemId: campaign.ruleSystem.id }}
+          isProcessing={actions.isAssigning}
+          onAssign={(character) =>
+            void actions.assign(character, campaign).then((isAssigned) => isAssigned && closeDialog())
+          }
+          onClose={closeDialog}
         />
       )}
     </Page>
@@ -119,11 +138,17 @@ function CampaignCharacters({ campaignId }: { campaignId: string }) {
         campaign(id: $id) {
           id
           name
+          viewerCanEdit
+          ruleSystem {
+            id
+          }
+          rulePlugin {
+            ...useRulePack_plugin
+          }
           characters {
             id
             ...characterCard_character
           }
-          ...useRulePack_campaign
         }
       }
     `,

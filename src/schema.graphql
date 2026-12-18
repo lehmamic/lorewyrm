@@ -61,6 +61,8 @@ type Query {
   myCampaigns: [Campaign!]! @cost(weight: "10")
   campaign(id: ID!): Campaign @cost(weight: "10")
   character(id: ID!): Character @cost(weight: "10")
+  "The characters of the viewer, across all rule systems and campaigns."
+  myCharacters: [Character!]! @cost(weight: "10")
   "Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD."
   compendiumEntries(
     systemId: String!
@@ -172,6 +174,20 @@ type Mutation {
     @cost(weight: "10")
   restoreCharacter(input: RestoreCharacterInput!): RestoreCharacterPayload!
     @cost(weight: "10")
+  startOwnCharacter(input: StartOwnCharacterInput!): StartOwnCharacterPayload!
+    @cost(weight: "10")
+  startCampaignCharacter(input: StartCampaignCharacterInput!): StartCampaignCharacterPayload!
+    @cost(weight: "10")
+  changeCharacterStatus(input: ChangeCharacterStatusInput!): ChangeCharacterStatusPayload!
+    @cost(weight: "10")
+  assignCharacter(input: AssignCharacterInput!): AssignCharacterPayload!
+    @cost(weight: "10")
+  removeCharacterFromCampaign(input: RemoveCharacterFromCampaignInput!): RemoveCharacterFromCampaignPayload!
+    @cost(weight: "10")
+  changeCharacterOwner(input: ChangeCharacterOwnerInput!): ChangeCharacterOwnerPayload!
+    @cost(weight: "10")
+  transferCharacter(input: TransferCharacterInput!): TransferCharacterPayload!
+    @cost(weight: "10")
   uploadImage(input: UploadImageInput!): UploadImagePayload! @cost(weight: "10")
   acceptInvitation(input: AcceptInvitationInput!): AcceptInvitationPayload!
     @cost(weight: "10")
@@ -247,6 +263,11 @@ type ArticleSummary {
 type AssignBookPayload {
   bookOwner: BookOwner
   errors: [AssignBookError!]
+}
+
+type AssignCharacterPayload {
+  character: Character
+  errors: [AssignCharacterError!]
 }
 
 type Book {
@@ -349,6 +370,12 @@ type Campaign implements Node {
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
 }
 
+type CampaignAssignment {
+  campaign: CharacterCampaign!
+  assignedAt: DateTime!
+  endedAt: DateTime
+}
+
 type CampaignBook {
   id: ID!
   bookId: ID!
@@ -401,6 +428,16 @@ type ChangeCampaignRhythmPayload {
   errors: [ChangeCampaignRhythmError!]
 }
 
+type ChangeCharacterOwnerPayload {
+  character: Character
+  errors: [ChangeCharacterOwnerError!]
+}
+
+type ChangeCharacterStatusPayload {
+  character: Character
+  errors: [ChangeCharacterStatusError!]
+}
+
 type ChangeWorldAppearancePayload {
   world: World
   errors: [ChangeWorldAppearanceError!]
@@ -408,15 +445,48 @@ type ChangeWorldAppearancePayload {
 
 type Character implements Node {
   id: ID!
+  "The rule plugin the character is played with. Large, so do not select it in lists."
+  rulePlugin: RulePlugin @cost(weight: "10")
   campaignId: ID!
+    @deprecated(
+      reason: "Use currentCampaign. Fails for a character without a campaign."
+    )
   ruleSystemId: String!
+  ruleSystem: RuleSystem!
   name: String
   status: CharacterStatus!
   state: String
   draft: WorkflowDraft
+  "The player of the character. Null when it belongs to the campaign."
+  owner: CharacterOwner
+  currentCampaign: CharacterCampaign
+  "The campaigns of the character, oldest first, as far as the viewer may see them."
+  assignments: [CampaignAssignment!]!
+  "Where the character was copied from when it was transferred."
+  origin: CharacterOrigin
   viewerCanEdit: Boolean!
+  viewerIsOwner: Boolean!
+  viewerCanChangeOwner: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
+}
+
+"A campaign a character plays or played in. The name is null when the campaign no longer exists."
+type CharacterCampaign {
+  campaignId: ID!
+  name: String
+  viewerCanOpen: Boolean!
+}
+
+type CharacterOrigin {
+  characterId: ID!
+  campaign: CharacterCampaign!
+  transferredAt: DateTime!
+}
+
+type CharacterOwner {
+  userId: ID!
+  displayName: String
 }
 
 "A connection to a list of items."
@@ -652,6 +722,11 @@ type RemoveCampaignMemberPayload {
   errors: [RemoveCampaignMemberError!]
 }
 
+type RemoveCharacterFromCampaignPayload {
+  character: Character
+  errors: [RemoveCharacterFromCampaignError!]
+}
+
 type RemoveWorldContributorPayload {
   world: World
   errors: [RemoveWorldContributorError!]
@@ -784,6 +859,11 @@ type SearchBooksEdge {
   node: BookSearchHit!
 }
 
+type StartCampaignCharacterPayload {
+  character: Character
+  errors: [StartCampaignCharacterError!]
+}
+
 type StartCharacterPayload {
   character: Character
   errors: [StartCharacterError!]
@@ -792,6 +872,16 @@ type StartCharacterPayload {
 type StartCharacterWorkflowPayload {
   character: Character
   errors: [StartCharacterWorkflowError!]
+}
+
+type StartOwnCharacterPayload {
+  character: Character
+  errors: [StartOwnCharacterError!]
+}
+
+type TransferCharacterPayload {
+  character: Character
+  errors: [TransferCharacterError!]
 }
 
 type TransferWorldOwnershipPayload {
@@ -919,6 +1009,8 @@ union AcceptInvitationError = ValidationError
 
 union AssignBookError = ValidationError
 
+union AssignCharacterError = ValidationError
+
 union ChangeCampaignAppearanceError = ValidationError
 
 union ChangeCampaignMemberRoleError = ValidationError
@@ -926,6 +1018,10 @@ union ChangeCampaignMemberRoleError = ValidationError
 union ChangeCampaignPartyError = ValidationError
 
 union ChangeCampaignRhythmError = ValidationError
+
+union ChangeCharacterOwnerError = ValidationError
+
+union ChangeCharacterStatusError = ValidationError
 
 union ChangeWorldAppearanceError = ValidationError
 
@@ -957,6 +1053,8 @@ union LockCampaignBookError = ValidationError
 
 union RemoveCampaignMemberError = ValidationError
 
+union RemoveCharacterFromCampaignError = ValidationError
+
 union RemoveWorldContributorError = ValidationError
 
 union ReorderArticlesError = ValidationError
@@ -981,9 +1079,15 @@ union RevokeBookError = ValidationError
 
 union SaveCharacterDraftError = ValidationError
 
+union StartCampaignCharacterError = ValidationError
+
 union StartCharacterError = ValidationError
 
 union StartCharacterWorkflowError = ValidationError
+
+union StartOwnCharacterError = ValidationError
+
+union TransferCharacterError = ValidationError
 
 union TransferWorldOwnershipError = ValidationError
 
@@ -1020,6 +1124,11 @@ input AssignBookInput {
   bookId: ID!
 }
 
+input AssignCharacterInput {
+  id: ID!
+  campaignId: ID!
+}
+
 input ChangeCampaignAppearanceInput {
   id: ID!
   appearance: AppearanceInput!
@@ -1039,6 +1148,16 @@ input ChangeCampaignPartyInput {
 input ChangeCampaignRhythmInput {
   id: ID!
   rhythm: RhythmInput!
+}
+
+input ChangeCharacterOwnerInput {
+  id: ID!
+  ownerId: ID
+}
+
+input ChangeCharacterStatusInput {
+  id: ID!
+  status: CharacterStatus!
 }
 
 input ChangeWorldAppearanceInput {
@@ -1144,6 +1263,10 @@ input RemoveCampaignMemberInput {
   userId: ID!
 }
 
+input RemoveCharacterFromCampaignInput {
+  id: ID!
+}
+
 input RemoveWorldContributorInput {
   id: ID!
   userId: ID!
@@ -1215,6 +1338,11 @@ input SaveCharacterDraftInput {
   name: String
 }
 
+input StartCampaignCharacterInput {
+  campaignId: ID!
+  ownerId: ID
+}
+
 input StartCharacterInput {
   campaignId: ID!
   workflowId: String!
@@ -1223,6 +1351,15 @@ input StartCharacterInput {
 input StartCharacterWorkflowInput {
   id: ID!
   workflowId: String!
+}
+
+input StartOwnCharacterInput {
+  ruleSystemId: String!
+}
+
+input TransferCharacterInput {
+  id: ID!
+  campaignId: ID!
 }
 
 input TransferWorldOwnershipInput {
@@ -1351,7 +1488,10 @@ enum CampaignRole {
 
 enum CharacterStatus {
   DRAFT
-  READY
+  READY @deprecated(reason: "Replaced by ACTIVE, never returned.")
+  ACTIVE
+  DEAD
+  RETIRED
 }
 
 enum InvitationKind {

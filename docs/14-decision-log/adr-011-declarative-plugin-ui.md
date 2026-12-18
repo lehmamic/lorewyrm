@@ -32,7 +32,7 @@ A plugin ships no markup, no styles and no images.
   - Any other flow, such as a rest: they are removed, and entries picked in it stay with the character. Otherwise the
     state would grow with every rest.
 - **Access.** Every member creates characters. The owner and the game masters see and change one; for everybody else it does
-  not exist.
+  not exist. [ADR-013](adr-013-characters-belong-to-users.md) extends this to characters outside a campaign.
 
 ## Status
 

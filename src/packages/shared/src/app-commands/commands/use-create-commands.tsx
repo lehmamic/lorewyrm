@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
-import { AppPath, newCampaignPath } from '../../routing/app-path';
+import { AppPath, newCampaignPath, newCharacterPath } from '../../routing/app-path';
 import { useActiveContext } from '../../routing/use-active-context';
 import { type AppCommand, AppCommandSection, noParameters } from '../app-command';
 
@@ -25,6 +25,7 @@ export function useCreateCommands(): AppCommand[] {
 
     return [
       create('campaign.create', t`New campaign`, newCampaignPath(worldId ?? undefined)),
+      create('character.create', t`New character`, newCharacterPath),
       create('world.create', t`New world`, AppPath.NewWorld),
     ];
   }, [navigate, t, worldId]);

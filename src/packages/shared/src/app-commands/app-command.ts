@@ -13,10 +13,12 @@ export const AppCommandGroup = {
   Sessions: 'sessions' as AppCommandGroup,
   World: 'world' as AppCommandGroup,
   CampaignContent: 'campaign-content' as AppCommandGroup,
+  Characters: 'characters' as AppCommandGroup,
   Compendium: 'compendium' as AppCommandGroup,
   Campaigns: 'campaigns' as AppCommandGroup,
 };
-export type AppCommandGroup = 'commands' | 'sessions' | 'world' | 'campaign-content' | 'compendium' | 'campaigns';
+export type AppCommandGroup =
+  'commands' | 'sessions' | 'world' | 'campaign-content' | 'characters' | 'compendium' | 'campaigns';
 
 export const AppCommandSearchKind = {
   List: 'list' as const,

@@ -1,11 +1,32 @@
 import type { CharacterDraft } from '@dm-tool/system-api';
 
-import type { CharacterFixture, FixtureApiOptions } from './api-fixtures';
+import {
+  assignmentFixture,
+  characterCampaignFixture,
+  type CharacterFixture,
+  characterFixture,
+  type FixtureApiOptions,
+  ownerFixture,
+} from './api-fixtures';
 
-type Input = { id: string; campaignId?: string; workflowId?: string; stepId?: string; state?: string; name?: string };
+type Input = {
+  id: string;
+  status?: string;
+  ownerId?: string | null;
+  ruleSystemId?: string;
+  campaignId?: string;
+  workflowId?: string;
+  stepId?: string;
+  state?: string;
+  name?: string;
+};
 type MutationCall = { name: string; input: Input };
 
-export function createCharacterMutations(characters: CharacterFixture[], newState: CharacterDraft) {
+export function createCharacterMutations(
+  characters: CharacterFixture[],
+  newState: CharacterDraft,
+  newPlugin: Record<string, unknown> | null = null,
+) {
   const calls: MutationCall[] = [];
   const fail = new Map<string, string>();
 
@@ -33,21 +54,54 @@ export function createCharacterMutations(characters: CharacterFixture[], newStat
       stepId,
       state,
     });
+    const created = (overrides: Partial<CharacterFixture>) => {
+      const character = characterFixture({
+        id: `character-${characters.length + 1}`,
+        rulePlugin: characters[0]?.rulePlugin ?? newPlugin,
+        ...overrides,
+      });
+      characters.push(character);
+      return { [field]: { character, errors: null } };
+    };
+    const changed = (overrides: Partial<CharacterFixture>) => ({
+      [field]: { character: update(input.id, (character) => ({ ...character, ...overrides })), errors: null },
+    });
     switch (field) {
-      case 'startCharacter': {
-        const character = {
-          __typename: 'Character',
-          id: `character-${characters.length + 1}`,
-          campaignId: input.campaignId!,
-          ruleSystemId: newState.systemId,
-          name: null,
-          status: 'DRAFT',
-          state: null,
-          draft: draftOf(input.workflowId!, 'class', JSON.stringify(newState)),
-          viewerCanEdit: true,
-        } as CharacterFixture;
-        characters.push(character);
-        return { startCharacter: { character, errors: null } };
+      case 'startCharacter':
+        return created({ draft: draftOf(input.workflowId!, 'class', JSON.stringify(newState)) });
+      case 'startOwnCharacter':
+        return created({ currentCampaign: null, assignments: [] });
+      case 'startCampaignCharacter':
+        return created({
+          owner: input.ownerId ? ownerFixture(input.ownerId, 'Ada') : null,
+          viewerIsOwner: false,
+          viewerCanChangeOwner: true,
+        });
+      case 'changeCharacterStatus':
+        return changed({ status: input.status! });
+      case 'assignCharacter':
+        return changed({ currentCampaign: characterCampaignFixture({ campaignId: input.campaignId }) });
+      case 'removeCharacterFromCampaign':
+        return {
+          [field]: {
+            character: update(input.id, (character) => ({
+              ...character,
+              currentCampaign: null,
+              viewerCanEdit: character.viewerIsOwner,
+            })),
+            errors: null,
+          },
+        };
+      case 'changeCharacterOwner':
+        return changed({ owner: input.ownerId ? ownerFixture(input.ownerId, 'Ada') : null });
+      case 'transferCharacter': {
+        const campaign = characterCampaignFixture({ campaignId: input.campaignId, name: 'Second Table' });
+        return created({
+          ...characters.find(({ id }) => id === input.id),
+          id: 'character-copy',
+          currentCampaign: campaign,
+          assignments: [assignmentFixture({ campaign })],
+        });
       }
       case 'saveCharacterDraft':
         return {
@@ -75,7 +129,7 @@ export function createCharacterMutations(characters: CharacterFixture[], newStat
           [field]: {
             character: update(input.id, (character) => ({
               ...character,
-              status: 'READY',
+              status: 'ACTIVE',
               state: character.draft!.state,
               draft: null,
             })),

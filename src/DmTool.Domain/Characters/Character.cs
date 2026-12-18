@@ -1,3 +1,4 @@
+using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -9,6 +10,7 @@ public sealed class Character : Entity<CharacterId>
 {
     public const int NameMaxLength = 120;
     public const int StateMaxLength = 200_000;
+    public const int PlayMaxLength = 100_000;
 
     public static readonly Duration ReopenPeriod = Duration.FromMinutes(5);
 
@@ -28,7 +30,10 @@ public sealed class Character : Entity<CharacterId>
         Instant createdAt,
         Instant? updatedAt,
         Instant? deletedAt,
-        long? version = null)
+        long? version = null,
+        string? play = null,
+        CharacterCalculation? calculation = null,
+        ArticleId? npcArticleId = null)
     {
         Id = id;
         OwnerId = ownerId;
@@ -44,6 +49,9 @@ public sealed class Character : Entity<CharacterId>
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
         Version = version;
+        Play = play;
+        Calculation = calculation;
+        NpcArticleId = npcArticleId;
     }
 
     public UserId? OwnerId { get; private set; }
@@ -58,6 +66,12 @@ public sealed class Character : Entity<CharacterId>
 
     public WorkflowDraft? Draft { get; private set; }
 
+    public string? Play { get; private set; }
+
+    public CharacterCalculation? Calculation { get; private set; }
+
+    public ArticleId? NpcArticleId { get; }
+
     public IReadOnlyList<CampaignAssignment> Assignments => _assignments;
 
     public CampaignId? CampaignId => _assignments.Find(assignment => assignment.IsOpen)?.CampaignId;
@@ -66,7 +80,8 @@ public sealed class Character : Entity<CharacterId>
 
     public CampaignId? CreatedForCampaignId { get; private set; }
 
-    public bool CanChangeOwner => CampaignId is { } campaign && CreatedForCampaignId == campaign;
+    public bool CanChangeOwner =>
+        NpcArticleId is null && CampaignId is { } campaign && CreatedForCampaignId == campaign;
 
     public Instant CreatedAt { get; }
 
@@ -97,6 +112,27 @@ public sealed class Character : Entity<CharacterId>
         string state,
         Instant now) =>
         StartDraft(campaignId, ownerId, campaignId, ruleSystemId, workflowId, stepId, state, now);
+
+    public static Character StartForNpc(
+        ArticleId articleId,
+        CampaignId campaignId,
+        RuleSystemId ruleSystemId,
+        string? name,
+        string workflowId,
+        string stepId,
+        string state,
+        Instant now) =>
+        StartDraft(
+            campaignId,
+            ownerId: null,
+            campaignId,
+            ruleSystemId,
+            workflowId,
+            stepId,
+            state,
+            now,
+            Text.Optional(name?[..Math.Min(name.Length, NameMaxLength)], NameMaxLength, "name of a character"),
+            articleId);
 
     public void SaveDraft(string stepId, string state, string? name, Instant now)
     {
@@ -133,6 +169,33 @@ public sealed class Character : Entity<CharacterId>
         Draft = null;
         Status = Status == CharacterStatus.Draft ? CharacterStatus.Active : Status;
         UpdatedAt = now;
+    }
+
+    public void DiscardWorkflow(Instant now)
+    {
+        EnsureNotDeleted();
+        RequireDraft();
+        RequireFinishedState();
+
+        Draft = null;
+        UpdatedAt = now;
+    }
+
+    public void ChangePlay(string play, Instant now)
+    {
+        EnsureNotDeleted();
+        RequireFinishedState();
+
+        Play = Text.Required(play, PlayMaxLength, "play values of a character");
+        UpdatedAt = now;
+    }
+
+    public void RecordCalculation(CharacterCalculation calculation)
+    {
+        EnsureNotDeleted();
+        RequireFinishedState();
+
+        Calculation = calculation;
     }
 
     public void ChangeStatus(CharacterStatus status, Instant now)
@@ -205,6 +268,7 @@ public sealed class Character : Entity<CharacterId>
     public Character TransferTo(CampaignId campaignId, RuleSystemId ruleSystemId, Instant now)
     {
         EnsureNotDeleted();
+        EnsureNoNpc();
 
         var state = RequireFinishedState();
         var current = RequireCampaign();
@@ -228,7 +292,9 @@ public sealed class Character : Entity<CharacterId>
             OwnerId is null ? campaignId : null,
             now,
             updatedAt: null,
-            deletedAt: null);
+            deletedAt: null,
+            play: Play,
+            calculation: Calculation);
     }
 
     public void Delete(Instant now)
@@ -264,12 +330,14 @@ public sealed class Character : Entity<CharacterId>
         string workflowId,
         string stepId,
         string state,
-        Instant now) =>
+        Instant now,
+        string? name = null,
+        ArticleId? npcArticleId = null) =>
         new(
             CharacterId.New(),
             ownerId,
             ruleSystemId,
-            name: null,
+            name,
             CharacterStatus.Draft,
             state: null,
             new WorkflowDraft(workflowId, stepId, RequireState(state), now),
@@ -278,7 +346,8 @@ public sealed class Character : Entity<CharacterId>
             createdForCampaignId,
             now,
             updatedAt: null,
-            deletedAt: null);
+            deletedAt: null,
+            npcArticleId: npcArticleId);
 
     private static string RequireState(string state) => Text.Required(state, StateMaxLength, "state of a character");
 
@@ -301,8 +370,18 @@ public sealed class Character : Entity<CharacterId>
     private CampaignId RequireCampaign() =>
         CampaignId ?? throw new DomainException("The character does not play in a campaign.");
 
+    private void EnsureNoNpc()
+    {
+        if (NpcArticleId is not null)
+        {
+            throw new DomainException("The character of an NPC stays with its article.");
+        }
+    }
+
     private void EnsureHasOwner()
     {
+        EnsureNoNpc();
+
         if (OwnerId is null)
         {
             throw new DomainException("A character without a player belongs to its campaign. Give it to a player first.");

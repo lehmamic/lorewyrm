@@ -1,3 +1,4 @@
+using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
@@ -20,7 +21,10 @@ internal sealed record CharacterDocument(
     CharacterStatus? Status = null,
     IReadOnlyList<CampaignAssignmentDocument>? Assignments = null,
     CharacterOriginDocument? Origin = null,
-    CampaignId? CreatedForCampaignId = null)
+    CampaignId? CreatedForCampaignId = null,
+    string? Play = null,
+    CharacterCalculationDocument? Calculation = null,
+    ArticleId? NpcArticleId = null)
 {
     public const string CollectionName = "characters";
 
@@ -42,7 +46,10 @@ internal sealed record CharacterDocument(
             character.Status,
             [.. character.Assignments.Select(CampaignAssignmentDocument.From)],
             character.Origin is { } origin ? CharacterOriginDocument.From(origin) : null,
-            character.CreatedForCampaignId);
+            character.CreatedForCampaignId,
+            character.Play,
+            character.Calculation is { } calculation ? CharacterCalculationDocument.From(calculation) : null,
+            character.NpcArticleId);
 
     public Character ToCharacter() =>
         new(
@@ -59,7 +66,10 @@ internal sealed record CharacterDocument(
             CreatedAt,
             UpdatedAt,
             DeletedAt,
-            Version);
+            Version,
+            Play,
+            Calculation?.ToCalculation(),
+            NpcArticleId);
 
     private IEnumerable<CampaignAssignment> AssignmentsBeforeHistory() =>
         CampaignId is { } campaign ? [new CampaignAssignment(campaign, CreatedAt, EndedAt: null)] : [];

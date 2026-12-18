@@ -6,6 +6,7 @@ import type {
   CampaignEntry,
   ImportApi,
   RuleSystemEntry,
+  StatblockEntry,
   WorldDraft,
   WorldEntry,
 } from '../../../../../tooling/import/import-api.ts';
@@ -16,6 +17,7 @@ export class InMemoryImportApi implements ImportApi {
   readonly worldEntries: (WorldEntry & { draft?: WorldDraft })[] = [];
   readonly campaignEntries: (CampaignEntry & { draft?: CampaignDraft })[] = [];
   readonly stored: StoredArticle[] = [];
+  readonly storedStatblocks: (StatblockEntry & { campaignId: string })[] = [];
   readonly writes: string[] = [];
   readonly detailBatches: number[] = [];
   systems: RuleSystemEntry[] = [
@@ -118,6 +120,27 @@ export class InMemoryImportApi implements ImportApi {
     }
     this.writes.push('reorder');
     siblings.forEach((article) => (article.order = orderedIds.indexOf(article.articleId)));
+    return Promise.resolve();
+  };
+
+  statblock(sourceKey: string): StatblockEntry {
+    return this.storedStatblocks.find((statblock) => statblock.sourceKey === sourceKey)!;
+  }
+
+  statblocks: ImportApi['statblocks'] = (campaignId) =>
+    Promise.resolve(this.storedStatblocks.filter((statblock) => statblock.campaignId === campaignId));
+
+  createStatblock: ImportApi['createStatblock'] = (campaignId, statblock) => {
+    this.writes.push(`create ${statblock.sourceKey}`);
+    const id = this.newId('statblock');
+    this.storedStatblocks.push({ id, campaignId, baseEntryId: null, baseStatblockId: null, ...statblock });
+    return Promise.resolve();
+  };
+
+  updateStatblock: ImportApi['updateStatblock'] = ({ id, ...statblock }) => {
+    const stored = this.storedStatblocks.find((candidate) => candidate.id === id)!;
+    this.writes.push(`update ${stored.sourceKey}`);
+    Object.assign(stored, statblock);
     return Promise.resolve();
   };
 

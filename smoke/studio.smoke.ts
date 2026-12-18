@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
 
-import { expectCampaignTheme, expectCharacterPages } from './campaign-theme';
+import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
@@ -122,6 +122,7 @@ test('studio shows the theme, the sheet and the creation flow of the rule plugin
   await openRoute('/');
   await expectCampaignTheme(window, openRoute);
   await expectCharacterPages(window, openRoute);
+  await expectStatblockPage(window, openRoute);
 
   await expectNoErrors();
 });

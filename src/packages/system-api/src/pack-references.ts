@@ -33,5 +33,24 @@ export function packReferenceErrors(pack: PluginPack): string[] {
   if (workflows.filter((workflow) => workflow.kind === 'create').length > 1) {
     errors.push('only one workflow can be of kind create');
   }
+
+  const fields = pack.statblock?.fields ?? [];
+  requireUnique(
+    'stat block field',
+    fields.flatMap((field) => (field.marks ? [field, field.marks] : [field])),
+  );
+  for (const field of fields) {
+    const options = field.options ?? [];
+    requireUnique(`option of stat block field '${field.id}'`, options);
+    if (['select', 'scores', 'rows'].includes(field.widget) && options.length === 0) {
+      errors.push(`stat block field '${field.id}' needs options`);
+    }
+    if (field.widget === 'select' && field.default !== undefined && !options.some(({ id }) => id === field.default)) {
+      errors.push(`stat block field '${field.id}' has the unknown default '${field.default}'`);
+    }
+    if (field.marks && field.widget !== 'scores') {
+      errors.push(`stat block field '${field.id}' can only have marks with the widget scores`);
+    }
+  }
   return errors;
 }

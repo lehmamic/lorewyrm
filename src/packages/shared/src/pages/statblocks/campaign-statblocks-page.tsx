@@ -1,0 +1,88 @@
+import { useLingui } from '@lingui/react/macro';
+import { Lock, Skull } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+import { Link, useParams } from 'react-router';
+
+import { EmptyState } from '@dm-tool/design-system';
+
+import { useLocale } from '../../i18n/locale-provider';
+import { AppPath, campaignPath } from '../../routing/app-path';
+import { RulesBoundary } from '../../rule-engine/rules-boundary';
+import { ResourceNotFound } from '../not-found/resource-not-found';
+import { PageRoot } from '../page.styled';
+import { PageQueryBoundary } from '../page-query-boundary';
+import type { campaignStatblocksPageQuery } from './__generated__/campaignStatblocksPageQuery.graphql';
+import { StatblocksWorkspace } from './statblocks-workspace';
+
+function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; statblockId: string | null }) {
+  const { t } = useLingui();
+  const { locale } = useLocale();
+  const [fetchKey, setFetchKey] = useState(0);
+  const { campaign } = useLazyLoadQuery<campaignStatblocksPageQuery>(
+    graphql`
+      query campaignStatblocksPageQuery($id: ID!, $locale: String!) {
+        campaign(id: $id) {
+          id
+          viewerCanEdit
+          rulePlugin {
+            ...useRules_plugin
+          }
+          ...statblocksWorkspace_campaign
+        }
+      }
+    `,
+    { id: campaignId, locale },
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
+  const refresh = useCallback(() => setFetchKey((key) => key + 1), []);
+
+  if (!campaign) {
+    return <ResourceNotFound backTo={AppPath.Campaigns} backLabel={t`Back to the campaigns`} />;
+  }
+
+  const backToCampaign = <Link to={campaignPath(campaign.id)}>{t`Back to the campaign`}</Link>;
+
+  if (!campaign.viewerCanEdit) {
+    return (
+      <PageRoot>
+        <EmptyState icon={<Lock />} title={t`Only the game masters see the stat blocks`} action={backToCampaign} />
+      </PageRoot>
+    );
+  }
+
+  return (
+    <RulesBoundary plugin={campaign.rulePlugin}>
+      {({ pack, pluginId }) =>
+        pack.statblock ? (
+          <StatblocksWorkspace
+            campaign={campaign}
+            definition={pack.statblock}
+            pluginId={pluginId}
+            activeId={statblockId}
+            fetchKey={fetchKey}
+            onChanged={refresh}
+          />
+        ) : (
+          <PageRoot>
+            <EmptyState
+              icon={<Skull />}
+              title={t`The rule system of this campaign has no stat blocks yet`}
+              action={backToCampaign}
+            />
+          </PageRoot>
+        )
+      }
+    </RulesBoundary>
+  );
+}
+
+export function CampaignStatblocksPage() {
+  const { campaignId = '', statblockId = null } = useParams();
+
+  return (
+    <PageQueryBoundary>
+      <CampaignStatblocks key={campaignId} campaignId={campaignId} statblockId={statblockId} />
+    </PageQueryBoundary>
+  );
+}

@@ -45,12 +45,12 @@ public sealed class RuleTools(IMediator mediator)
 
     [McpServerTool(Name = "rate_encounter", ReadOnly = true)]
     [Description(
-        "Rates the difficulty of an encounter of the party against opponents from the compendium, by the rule plugin of the "
+        "Rates the difficulty of an encounter of the party against opponents from the compendium and own stat blocks, by the rule plugin of the "
         + "campaign. Returns the rating, its value and the thresholds of each rating.")]
     public async Task<EncounterDifficultyResponse> RateEncounter(
         [Description("The id of the campaign (a UUID).")] Guid campaignId,
         [Description("The level of each character in the party.")] int[] partyLevels,
-        [Description("The opponents: compendium entry ids (e.g. of monsters) with how many of each.")] EncounterOpponent[] opponents,
+        [Description("The opponents with how many of each: either entryId (a compendium entry, e.g. of a monster) or statblockId (an own stat block, a UUID).")] EncounterOpponent[] opponents,
         [Description("Language of the texts, en or de.")] string locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(

@@ -301,6 +301,18 @@ export type BindPath = string;
  */
 export type HexColor = string;
 /**
+ * Key of a field in the data of a stat block.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockFieldId".
+ */
+export type StatblockFieldId = string;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockOptionId".
+ */
+export type StatblockOptionId = string;
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "RollOutcome".
  */
@@ -339,7 +351,9 @@ export type PluginOperation =
   | 'describeRolls'
   | 'difficulty'
   | 'options'
-  | 'validateStep';
+  | 'validateStep'
+  | 'readStatblock'
+  | 'describeStatblock';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -363,6 +377,16 @@ export type ChoiceKey = string;
  * via the `definition` "StepIssues".
  */
 export type StepIssues = StepIssue[];
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockMarks".
+ */
+export type StatblockMarks = StatblockOptionId[];
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockRows".
+ */
+export type StatblockRows = StatblockRow[];
 
 /**
  * Contract of the rule system plugin API v1. Every type is a definition in $defs.
@@ -387,6 +411,10 @@ export interface SystemApiV1 {
   stepRequest?: StepRequest;
   stepOptions?: StepOptions;
   stepIssues?: StepIssues;
+  statblockReadRequest?: StatblockReadRequest;
+  statblockData?: StatblockData;
+  statblockDescribeRequest?: StatblockDescribeRequest;
+  statblockView?: StatblockView;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -435,6 +463,7 @@ export interface PluginPack {
   sheet?: Sheet;
   workflows?: Workflow[];
   theme?: Theme;
+  statblock?: Statblock;
 }
 /**
  * A rule element: a class, background, item, spell, skill, augmentation and so on.
@@ -867,6 +896,62 @@ export interface ThemeColor {
   light: HexColor;
 }
 /**
+ * The fields of a game master's own stat blocks, rendered by the app as a form.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Statblock".
+ */
+export interface Statblock {
+  /**
+   * Compendium entry types a stat block can be copied from or based on.
+   *
+   * @minItems 1
+   */
+  entryTypes: Slug[];
+  /**
+   * @minItems 1
+   */
+  fields: StatblockField[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockField".
+ */
+export interface StatblockField {
+  id: StatblockFieldId;
+  label: LocalizedText;
+  /**
+   * text and markdown store a text, number an integer, select an option id, scores { <option>: { score } }, rows [{ id, bonus }].
+   */
+  widget: 'text' | 'number' | 'select' | 'scores' | 'rows' | 'markdown';
+  placeholder?: LocalizedText;
+  min?: number;
+  max?: number;
+  /**
+   * Value of a new stat block: an option id of a select, the score of every option of scores.
+   */
+  default?: string | number;
+  /**
+   * @minItems 1
+   */
+  options?: StatblockOption[];
+  /**
+   * A yes or no mark per option of scores, such as save proficiency. Stored as a list of option ids under this id.
+   */
+  marks?: {
+    id: StatblockFieldId;
+    label: LocalizedText;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockOption".
+ */
+export interface StatblockOption {
+  id: StatblockOptionId;
+  label: LocalizedText;
+}
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CharacterDraft".
  */
@@ -1252,4 +1337,120 @@ export interface StepIssue {
   message: string;
   choice?: ChoiceKey;
   value?: ValueKey;
+}
+/**
+ * A compendium entry to read as stat block data. The host passes the description in the language of the user.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockReadRequest".
+ */
+export interface StatblockReadRequest {
+  name: string;
+  description?: string;
+  data?: SystemData;
+}
+/**
+ * The values of a stat block by field id.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockData".
+ */
+export interface StatblockData {
+  [k: string]: string | number | StatblockMarks | StatblockRows | StatblockScores;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockRow".
+ */
+export interface StatblockRow {
+  id: StatblockOptionId;
+  bonus: number;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockScores".
+ */
+export interface StatblockScores {
+  [k: string]: {
+    score: number;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockDescribeRequest".
+ */
+export interface StatblockDescribeRequest {
+  data: StatblockData;
+}
+/**
+ * A stat block ready to show. The plugin localizes every text.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockView".
+ */
+export interface StatblockView {
+  subtitle?: string;
+  /**
+   * One line for lists, such as CR 1/2 · 100 XP.
+   */
+  summary: string;
+  facts: StatblockFact[];
+  scores: StatblockScore[];
+  sections: StatblockSection[];
+  /**
+   * Derived values, such as xp and proficiencyBonus.
+   */
+  values: {
+    [k: string]: number;
+  };
+  /**
+   * Suggested bonus per option of a rows field, by field id.
+   */
+  suggestions?: {
+    [k: string]: {
+      [k: string]: StatblockSuggestion;
+    };
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockFact".
+ */
+export interface StatblockFact {
+  label: string;
+  value: string;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockScore".
+ */
+export interface StatblockScore {
+  id: StatblockOptionId;
+  label: string;
+  score: number;
+  modifier?: number;
+  save?: number;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockSection".
+ */
+export interface StatblockSection {
+  id: StatblockFieldId;
+  /**
+   * Heading, left out when the text needs none.
+   */
+  label?: string;
+  /**
+   * Markdown.
+   */
+  text: string;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockSuggestion".
+ */
+export interface StatblockSuggestion {
+  proficient: number;
+  expert?: number;
 }

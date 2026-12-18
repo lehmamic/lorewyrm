@@ -11,10 +11,12 @@ public static class PluginOperation
     public const string Difficulty = "difficulty";
     public const string Options = "options";
     public const string ValidateStep = "validateStep";
+    public const string ReadStatblock = "readStatblock";
+    public const string DescribeStatblock = "describeStatblock";
 
     public static IReadOnlyList<string> All { get; } = [
         DeriveStats, ResolveRoll, ValidateChoices, AdvanceCost, Migrate, DescribeRolls, Difficulty, Options,
-        ValidateStep,
+        ValidateStep, ReadStatblock, DescribeStatblock,
     ];
 
     public static bool IsKnown(string operation) => All.Contains(operation, StringComparer.Ordinal);

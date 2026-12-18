@@ -30,7 +30,7 @@ campaign's rule plugin to the page. Header, context bar, the campaign list and e
 
 - `character-sheet/` renders the `sheet` of any plugin pack from the design system widgets.
 - `workflows/` renders any plugin `workflow` (creation, level up, rest) and saves the draft while the user types.
-- `CampaignRulesBoundary` loads the plugin of a campaign and hands over its pack and plugin id.
+- `RulesBoundary` loads the rule plugin of a campaign or character and hands over its pack and plugin id.
 
 ## Data
 

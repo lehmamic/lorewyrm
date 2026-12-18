@@ -45,6 +45,7 @@ type Doc = {
   plot?: string | null;
   order?: number | null;
   open?: { text: string; done: boolean }[];
+  sb?: Record<string, unknown>;
 };
 
 type Override = { deleted?: boolean; name?: string; body?: string; fields?: Partial<Doc> };
@@ -59,6 +60,8 @@ type State = {
 
 export type SourceWorld = { name: string; isOfficial: boolean; description: string | null; color: AppearanceColor };
 
+export type SourceStatblock = { key: string; name: string; notes: string | null; values: Record<string, unknown> };
+
 export type SourceCampaign = {
   id: string;
   ruleSystemName: string;
@@ -66,6 +69,7 @@ export type SourceCampaign = {
   ruleSystemId: string | null;
   world: SourceWorld | null;
   articles: SourceArticle[];
+  statblocks: SourceStatblock[];
   skipped: string[];
 };
 
@@ -157,6 +161,7 @@ function toSourceCampaign(campaign: StateCampaign, importedDocs: readonly Doc[],
   const world = state.worlds?.find((candidate) => candidate.id === campaign.worldId);
   const userNames = new Map(state.users?.map((user) => [user.id, user.name]));
   const ruleSystemName = campaign.ruleset ?? defaultRuleSystem;
+  const docs = campaignDocs(campaign.id, importedDocs, state);
 
   return {
     id: campaign.id,
@@ -182,7 +187,17 @@ function toSourceCampaign(campaign: StateCampaign, importedDocs: readonly Doc[],
       rhythm: toRhythm(campaign.series),
       color: toAppearanceColor(campaign.hue),
     },
-    ...toArticles(campaignDocs(campaign.id, importedDocs, state)),
+    statblocks: docs.filter((doc) => doc.kind === 'statblock').map(toStatblock),
+    ...toArticles(docs.filter((doc) => doc.kind !== 'statblock')),
+  };
+}
+
+function toStatblock(doc: Doc): SourceStatblock {
+  return {
+    key: doc.id,
+    name: (doc.name.de ?? doc.name.en ?? doc.id).trim(),
+    notes: normalizeText(doc.md?.de),
+    values: doc.sb ?? {},
   };
 }
 

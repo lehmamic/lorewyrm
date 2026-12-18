@@ -93,3 +93,8 @@ export function characterPath(campaignId: string | null, characterId: string): s
 export function characterWorkflowPath(campaignId: string | null, characterId: string): string {
   return `${characterPath(campaignId, characterId)}/workflow`;
 }
+
+export function campaignStatblocksPath(campaignId: string, statblockId?: string): string {
+  const statblocks = `${campaignPath(campaignId)}/statblocks`;
+  return statblockId ? `${statblocks}/${encodeURIComponent(statblockId)}` : statblocks;
+}

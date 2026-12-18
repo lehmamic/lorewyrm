@@ -125,6 +125,34 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     books: [] as unknown[],
     rulePlugin: null as Record<string, unknown> | null,
     characters: [] as CharacterFixture[],
+    statblocks: [] as StatblockFixture[],
+    ...overrides,
+  };
+}
+
+export type StatblockFixture = ReturnType<typeof statblockFixture>;
+
+export function statblockFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  const data = (overrides.data as string | undefined) ?? '{}';
+
+  return {
+    __typename: 'Statblock',
+    id: 'statblock-1',
+    campaignId: 'campaign-1',
+    name: 'Harbour Guard',
+    data,
+    notes: null as string | null,
+    copiedFromEntryId: null as string | null,
+    baseEntryId: null as string | null,
+    baseStatblockId: null as string | null,
+    view: {
+      __typename: 'StatblockView',
+      data,
+      baseData: null as string | null,
+      baseName: null as string | null,
+      isBaseAvailable: true,
+      summary: 'CR 1/2 · 100 XP' as string | null,
+    },
     ...overrides,
   };
 }
@@ -321,7 +349,7 @@ export function createFixtureApi({
     const secrets = articles.filter((article) => article.isCampaignArticle).map(articleSummary);
 
     const findEntries = (search: unknown) =>
-      compendium.filter((entry) => entry.name.toLowerCase().includes(String(search).toLowerCase()));
+      compendium.filter((entry) => entry.name.toLowerCase().includes(String(search ?? '').toLowerCase()));
 
     return {
       data: {
@@ -344,6 +372,8 @@ export function createFixtureApi({
             }
           : null,
         character: character ?? null,
+        statblock:
+          campaigns.flatMap((candidate) => candidate.statblocks).find((candidate) => candidate.id === id) ?? null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), articles: wiki } : null,
         node: [...articles, ...campaigns, ...worlds].find((candidate) => candidate.id === id) ?? null,
         compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: findEntries(variables.search) },

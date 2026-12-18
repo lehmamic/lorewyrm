@@ -29,7 +29,7 @@ internal static class RulePluginInvocation
             locale,
             cancellationToken);
 
-    public static async Task<RuleResultResponse> InvokeAsync(
+    public static Task<RuleResultResponse> InvokeAsync(
         this IRuleEngine engine,
         (RuleSystemId SystemId, int Major) system,
         RulePlugin? plugin,
@@ -38,13 +38,30 @@ internal static class RulePluginInvocation
         string outputDefinition,
         int seed,
         string locale,
+        CancellationToken cancellationToken) =>
+        plugin is null
+            ? throw new RulePluginMissingException(system.SystemId, system.Major)
+            : engine.InvokeAsync(
+                plugin,
+                PluginPackEntrySource.Parse(plugin.Pack),
+                operation,
+                input,
+                outputDefinition,
+                seed,
+                locale,
+                cancellationToken);
+
+    public static async Task<RuleResultResponse> InvokeAsync(
+        this IRuleEngine engine,
+        RulePlugin plugin,
+        IRuleEntrySource entries,
+        string operation,
+        (string Definition, JsonElement Value) input,
+        string outputDefinition,
+        int seed,
+        string locale,
         CancellationToken cancellationToken)
     {
-        if (plugin is null)
-        {
-            throw new RulePluginMissingException(system.SystemId, system.Major);
-        }
-
         var inputErrors = RulePluginSchemas.Errors(input.Definition, input.Value);
         if (inputErrors.Count > 0)
         {
@@ -53,7 +70,7 @@ internal static class RulePluginInvocation
 
         var script = plugin.ToScript();
         var result = await engine.InvokeAsync(
-            script, PluginPackEntrySource.Parse(plugin.Pack), operation, input.Value, seed, locale, cancellationToken);
+            script, entries, operation, input.Value, seed, locale, cancellationToken);
 
         var outputErrors = RulePluginSchemas.Errors(outputDefinition, result);
         return outputErrors.Count == 0

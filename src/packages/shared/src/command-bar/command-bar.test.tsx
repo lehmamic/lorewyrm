@@ -19,6 +19,7 @@ import {
   compendiumEntryFixture,
   createFixtureApi,
   type FixtureApiOptions,
+  statblockFixture,
   worldFixture,
 } from '../test/api-fixtures';
 import { renderApp } from '../test/render-app';
@@ -147,6 +148,39 @@ describe('CommandBar', () => {
     await user.click((await screen.findAllByRole('option', { name: /Captain Vex/ }))[0]);
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/articles/article-2'));
+  });
+
+  it('finds and opens a stat block of a campaign', async () => {
+    const { user, router } = await openBar({
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture({ statblocks: [statblockFixture()] })] }),
+    });
+
+    await user.keyboard('@harbour');
+    await user.click(await option(/Harbour Guard/));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/statblocks/statblock-1'));
+  });
+
+  it('creates a stat block in the active campaign', async () => {
+    const onMutation = vi.fn(() => ({
+      createStatblock: { statblock: statblockFixture({ id: 'statblock-9' }), errors: null },
+    }));
+    const { user, router } = await openBar({
+      path: '/campaigns/campaign-1',
+      fetchGraphQL: createFixtureApi({ ...content, onMutation }),
+    });
+
+    await user.keyboard('>new stat');
+    await option('New stat block…');
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('dialog', { name: 'New stat block' })).toBeInTheDocument();
+    await user.keyboard('Guard{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/statblocks/statblock-9'));
+    expect(onMutation).toHaveBeenCalledWith(
+      'useCreateStatblockMutation',
+      expect.objectContaining({ campaignId: 'campaign-1', name: 'Guard' }),
+    );
   });
 
   it('loads the content once per opening and not before', async () => {

@@ -23,6 +23,7 @@ import { NotFoundPage } from '../pages/not-found/not-found-page';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SettingsPage } from '../pages/settings/settings-page';
 import { SettingsSectionId } from '../pages/settings/settings-section-id';
+import { CampaignStatblocksPage } from '../pages/statblocks/campaign-statblocks-page';
 import { NewWorldPage } from '../pages/worlds/new-world-page';
 import { WorldMembersPage } from '../pages/worlds/world-members-page';
 import { WorldOverviewPage } from '../pages/worlds/world-overview-page';
@@ -64,6 +65,8 @@ export function createAppRoutes({ settingsExtensions = [], shellExtension }: App
                 { path: 'compendium/entries/:entryId', element: <CompendiumEntryPage /> },
                 { path: 'compendium/books', element: <BooksPage /> },
                 { path: 'compendium/books/:bookId/:chapterId?/:sectionId?', element: <BookReaderPage /> },
+                { path: 'statblocks', element: <CampaignStatblocksPage /> },
+                { path: 'statblocks/:statblockId', element: <CampaignStatblocksPage /> },
                 { path: 'characters', element: <CampaignCharactersPage /> },
                 { path: 'characters/:characterId', element: <CharacterPage /> },
                 { path: 'characters/:characterId/workflow', element: <CharacterWorkflowPage /> },

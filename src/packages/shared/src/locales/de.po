@@ -82,7 +82,12 @@ msgstr "{label}: Schaden"
 msgid "{minutes} min"
 msgstr "{minutes} Min."
 
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
+msgid "{name} bonus"
+msgstr "{name} Bonus"
+
 #: src/packages/shared/src/articles/article-document.tsx
+#: src/packages/shared/src/statblocks/statblock-document.tsx
 msgid "{name} deleted"
 msgstr "{name} gelöscht"
 
@@ -219,6 +224,14 @@ msgstr "Cover-Bild hinzufügen"
 msgid "Add another time"
 msgstr "Weiteren Termin hinzufügen"
 
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
+msgid "Add to {label}"
+msgstr "Zu {label} hinzufügen"
+
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
+msgid "Add…"
+msgstr "Hinzufügen…"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Affiliation"
 msgstr "Zugehörigkeit"
@@ -338,6 +351,7 @@ msgid "Back to the books"
 msgstr "Zurück zu den Büchern"
 
 #: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+#: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Back to the campaign"
 msgstr "Zurück zur Kampagne"
 
@@ -348,6 +362,7 @@ msgstr "Zurück zur Kampagne"
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Back to the campaigns"
 msgstr "Zurück zu den Kampagnen"
 
@@ -383,6 +398,11 @@ msgstr "Hintergrund"
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Backgrounds"
 msgstr "Hintergründe"
+
+#: src/packages/shared/src/statblocks/statblock-list.tsx
+#: src/packages/shared/src/statblocks/statblock-origin.tsx
+msgid "Based on {baseName}"
+msgstr "Basiert auf {baseName}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
@@ -476,6 +496,8 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -509,9 +531,17 @@ msgstr "Spieler ändern …"
 msgid "Change the player of {name}"
 msgstr "Spieler von {name} ändern"
 
+#: src/packages/shared/src/statblocks/statblock-field.tsx
+msgid "Changed"
+msgstr "Geändert"
+
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Changed the player of {name}"
 msgstr "Spieler von {name} geändert"
+
+#: src/packages/shared/src/statblocks/statblock-field.tsx
+msgid "Changed, base: {baseText}"
+msgstr "Geändert, Basis: {baseText}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
@@ -533,8 +563,8 @@ msgid "Characters"
 msgstr "Charaktere"
 
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
-msgid "Characters need a rule system with a plugin."
-msgstr "Charaktere brauchen ein Regelsystem mit einem Plugin."
+msgid "Characters and stat blocks need a rule system with a plugin."
+msgstr "Charaktere und Statblöcke brauchen ein Regelsystem mit Plugin."
 
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Check"
@@ -560,6 +590,10 @@ msgstr "Regelsystem wählen"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Choose a setting"
 msgstr "Setting wählen"
+
+#: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
+msgid "Choose a stat block in the list to read or edit it."
+msgstr "Wähle einen Statblock in der Liste, um ihn zu lesen oder zu bearbeiten."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
@@ -594,6 +628,10 @@ msgstr "Klasse"
 msgid "Classes"
 msgstr "Klassen"
 
+#: src/packages/shared/src/statblocks/statblock-list.tsx
+msgid "Clear the filter"
+msgstr "Filter leeren"
+
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
@@ -609,6 +647,7 @@ msgstr "Auswahl aufheben"
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Close"
 msgstr "Schliessen"
 
@@ -645,6 +684,7 @@ msgstr "Befehle"
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Compendium"
 msgstr "Kompendium"
 
@@ -713,6 +753,10 @@ msgstr "{name} nach {0} kopiert"
 msgid "Copied from {0} on {1}"
 msgstr "Kopiert aus {0} am {1}"
 
+#: src/packages/shared/src/statblocks/statblock-origin.tsx
+msgid "Copied from the compendium"
+msgstr "Aus dem Kompendium kopiert"
+
 #: src/packages/shared/src/characters/transfer-character-dialog.tsx
 msgid "Copy {name} to another campaign"
 msgstr "{name} in eine andere Kampagne kopieren"
@@ -724,6 +768,10 @@ msgstr "Charakter kopieren"
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Copy link"
 msgstr "Link kopieren"
+
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Copy of a monster"
+msgstr "Kopie eines Monsters"
 
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Copy the invitation link for {name}"
@@ -771,6 +819,10 @@ msgstr "Kampagne erstellen"
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 msgid "Create character"
 msgstr "Charakter erstellen"
+
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Create stat block"
+msgstr "Statblock erstellen"
 
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 msgid "Create the first character. You can stop at any step and continue later."
@@ -846,10 +898,16 @@ msgstr "Ablehnen"
 msgid "Decline the invitation to {targetName}"
 msgstr "Einladung zu {targetName} ablehnen"
 
+#: src/packages/shared/src/statblocks/statblock-field.tsx
 #: src/packages/shared/src/workflows/choices/budget-choice.tsx
 #: src/packages/shared/src/workflows/steps/values-step.tsx
 msgid "Decrease {label}"
 msgstr "{label} verringern"
+
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
+#: src/packages/shared/src/statblocks/statblock-scores-field.tsx
+msgid "Decrease {name}"
+msgstr "{name} verringern"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Deity"
@@ -857,6 +915,7 @@ msgstr "Gottheit"
 
 #: src/packages/shared/src/articles/article-view.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
+#: src/packages/shared/src/statblocks/statblock-card.tsx
 msgid "Delete"
 msgstr "Löschen"
 
@@ -890,6 +949,10 @@ msgstr "Gelöschte Kampagne"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Description"
 msgstr "Beschreibung"
+
+#: src/packages/shared/src/statblocks/statblock-editor.tsx
+msgid "Detach from the base"
+msgstr "Von der Basis lösen"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-view.tsx
@@ -949,12 +1012,17 @@ msgid "e.g. The Sunken Crown"
 msgstr "z. B. Die versunkene Krone"
 
 #: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/statblocks/statblock-card.tsx
 msgid "Edit"
 msgstr "Bearbeiten"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "Edit article"
 msgstr "Artikel bearbeiten"
+
+#: src/packages/shared/src/statblocks/statblock-editor.tsx
+msgid "Edit stat block"
+msgstr "Statblock bearbeiten"
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Editor mode"
@@ -975,6 +1043,10 @@ msgstr "E-Mails sind nicht verifiziert: Prüfe, wer es ist, bevor du ein Buch zu
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Emerald"
 msgstr "Smaragd"
+
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Empty"
+msgstr "Leer"
 
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "Ends your session on this device."
@@ -1021,6 +1093,10 @@ msgstr "Bestehende Welt"
 msgid "Experience points"
 msgstr "Erfahrungspunkte"
 
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
+msgid "Expertise"
+msgstr "Expertise"
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Failure"
 msgstr "Fehlschlag"
@@ -1041,6 +1117,18 @@ msgstr "Merkmal"
 msgid "Features"
 msgstr "Merkmale"
 
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Fill in every value yourself."
+msgstr "Fülle alle Werte selbst aus."
+
+#: src/packages/shared/src/statblocks/statblock-list.tsx
+msgid "Filter"
+msgstr "Filtern"
+
+#: src/packages/shared/src/statblocks/statblock-list.tsx
+msgid "Filter stat blocks"
+msgstr "Statblöcke filtern"
+
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Finish"
 msgstr "Abschliessen"
@@ -1056,6 +1144,10 @@ msgstr "Vorgegeben durch das offizielle Setting {worldName}."
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Fixed by the official setting of the world."
 msgstr "Vorgegeben durch das offizielle Setting der Welt."
+
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Follows its base and stores only what differs."
+msgstr "Folgt seiner Basis und speichert nur, was abweicht."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Formation"
@@ -1155,6 +1247,10 @@ msgstr "Zu meinen Charakteren"
 msgid "Go to settings"
 msgstr "Gehe zu Einstellungen"
 
+#: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
+msgid "Go to stat blocks"
+msgstr "Zu den Statblöcken"
+
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to world members"
 msgstr "Gehe zu Weltmitgliedern"
@@ -1207,10 +1303,16 @@ msgstr "Ich spiele mit"
 msgid "In creation"
 msgstr "In Erstellung"
 
+#: src/packages/shared/src/statblocks/statblock-field.tsx
 #: src/packages/shared/src/workflows/choices/budget-choice.tsx
 #: src/packages/shared/src/workflows/steps/values-step.tsx
 msgid "Increase {label}"
 msgstr "{label} erhöhen"
+
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
+#: src/packages/shared/src/statblocks/statblock-scores-field.tsx
+msgid "Increase {name}"
+msgstr "{name} erhöhen"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Indigo"
@@ -1280,6 +1382,10 @@ msgstr "Vielleicht wurde es gelöscht, oder du bist kein Mitglied."
 msgid "It was already used, withdrawn or meant for another account. Ask for a new one."
 msgstr "Sie wurde bereits benutzt, zurückgezogen oder gilt für ein anderes Konto. Bitte um eine neue."
 
+#: src/packages/shared/src/statblocks/base-missing-alert.tsx
+msgid "It was deleted or its book is locked. You see only the values that were changed here."
+msgstr "Sie wurde gelöscht oder ihr Buch ist gesperrt. Du siehst nur die Werte, die hier geändert wurden."
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Item"
@@ -1316,6 +1422,10 @@ msgstr "letzten"
 msgid "Last"
 msgstr "Letzte"
 
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Leave it empty to keep the name of the monster."
+msgstr "Lass ihn leer, um den Namen des Monsters zu behalten."
+
 #. placeholder {0}: campaignName(current.name)
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 msgid "Leaves {0} and keeps it as history."
@@ -1345,6 +1455,10 @@ msgstr "Der Charakterbogen wird geladen"
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "Loading the rule system"
 msgstr "Das Regelsystem wird geladen"
+
+#: src/packages/shared/src/statblocks/statblock-body.tsx
+msgid "Loading the stat block"
+msgstr "Statblock wird geladen"
 
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Loading the step"
@@ -1447,6 +1561,8 @@ msgstr "Mythos"
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/statblock-editor.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Name"
 msgstr "Name"
@@ -1458,6 +1574,10 @@ msgstr "Name einer Spielerin oder eines Spielers"
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "Name of the article"
 msgstr "Name des Artikels"
+
+#: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
+msgid "Name of the stat block"
+msgstr "Name des Statblocks"
 
 #: src/packages/shared/src/members/invite-form.tsx
 #: src/packages/shared/src/pages/settings/book-settings.tsx
@@ -1499,6 +1619,12 @@ msgstr "Neue Kampagne in dieser Welt"
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "New character"
 msgstr "Neuer Charakter"
+
+#: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/statblock-list.tsx
+msgid "New stat block"
+msgstr "Neuer Statblock"
 
 #: src/packages/shared/src/articles/article-view.tsx
 msgid "New sub-article"
@@ -1613,6 +1739,14 @@ msgstr "Noch keine Sessions geplant"
 msgid "No setting found"
 msgstr "Kein Setting gefunden"
 
+#: src/packages/shared/src/statblocks/statblock-list.tsx
+msgid "No stat block matches."
+msgstr "Kein Statblock passt."
+
+#: src/packages/shared/src/statblocks/statblock-list.tsx
+msgid "No stat blocks yet."
+msgstr "Noch keine Statblöcke."
+
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "No user found"
 msgstr "Niemand gefunden"
@@ -1656,6 +1790,7 @@ msgid "Not provided"
 msgstr "Nicht angegeben"
 
 #: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Not set"
 msgstr "Nicht gesetzt"
 
@@ -1664,14 +1799,28 @@ msgstr "Nicht gesetzt"
 msgid "Not translated"
 msgstr "Nicht übersetzt"
 
+#: src/packages/shared/src/statblocks/statblock-card.tsx
+#: src/packages/shared/src/statblocks/statblock-editor.tsx
+msgid "Notes"
+msgstr "Notizen"
+
 #: src/packages/shared/src/books/book-search-results.tsx
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Nothing found"
 msgstr "Nichts gefunden"
 
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
+msgid "Nothing found. Only books that are unlocked in this campaign are searched."
+msgstr "Nichts gefunden. Durchsucht werden nur Bücher, die in dieser Kampagne freigeschaltet sind."
+
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Nothing found. Try another name."
 msgstr "Nichts gefunden. Versuche einen anderen Namen."
+
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
+msgid "Nothing selected yet."
+msgstr "Noch nichts ausgewählt."
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Nothing to preview"
@@ -1705,6 +1854,10 @@ msgstr "Nur ein Platzhalter, der Inhalt fehlt noch."
 msgid "Only books that are unlocked in this campaign are searched."
 msgstr "Durchsucht werden nur Bücher, die in dieser Kampagne freigeschaltet sind."
 
+#: src/packages/shared/src/statblocks/statblock-editor.tsx
+msgid "Only for you, below the stat block."
+msgstr "Nur für dich, unter dem Statblock."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
@@ -1712,6 +1865,10 @@ msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
 #: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
 msgid "Only the game masters see the campaign articles"
 msgstr "Nur die Spielleitung sieht die Kampagnen-Artikel"
+
+#: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
+msgid "Only the game masters see the stat blocks"
+msgstr "Nur die Spielleitung sieht die Statblöcke"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
@@ -1764,6 +1921,10 @@ msgstr "Offene Regeln"
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Open stat block"
+msgstr "Statblock öffnen"
+
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Open the copy"
 msgstr "Kopie öffnen"
@@ -1813,6 +1974,10 @@ msgstr "Veraltet"
 #: src/packages/shared/src/shell/world-modes.tsx
 msgid "Overview"
 msgstr "Übersicht"
+
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
+msgid "Own stat blocks"
+msgstr "Eigene Statblöcke"
 
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/worlds/world-card.tsx
@@ -1867,6 +2032,10 @@ msgstr "Person"
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Pick a result"
 msgstr "Ergebnis wählen"
+
+#: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
+msgid "Pick a stat block"
+msgstr "Wähle einen Statblock"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Pick a world or an official setting, name your campaign and set the rhythm of your sessions."
@@ -1945,6 +2114,10 @@ msgstr "Zurück: {0}"
 msgid "Profession"
 msgstr "Beruf"
 
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
+msgid "Proficient"
+msgstr "Übung"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
 msgid "Profile"
@@ -1975,12 +2148,13 @@ msgid "Religion"
 msgstr "Religion"
 
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
-msgid "Reload the page. The characters are safe."
-msgstr "Lade die Seite neu. Die Charaktere sind sicher gespeichert."
+msgid "Reload the page. Nothing is lost."
+msgstr "Lade die Seite neu. Es geht nichts verloren."
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Remove {name}"
 msgstr "{name} entfernen"
 
@@ -2008,6 +2182,14 @@ msgstr "Entfernt die Welt. Du kannst es direkt danach rückgängig machen."
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Replace image"
 msgstr "Bild ersetzen"
+
+#: src/packages/shared/src/statblocks/statblock-field.tsx
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#: src/packages/shared/src/statblocks/statblock-field.tsx
+msgid "Reset {label} to the base"
+msgstr "{label} auf die Basis zurücksetzen"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Reset the search"
@@ -2119,6 +2301,7 @@ msgstr "Samstag"
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+#: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Save"
 msgstr "Speichern"
 
@@ -2159,6 +2342,7 @@ msgstr "Wird gespeichert…"
 msgid "Scene"
 msgstr "Szene"
 
+#: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Search"
 msgstr "Suchen"
@@ -2166,6 +2350,10 @@ msgstr "Suchen"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Search {label}"
 msgstr "{label} suchen"
+
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Search a monster"
+msgstr "Monster suchen"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search and commands"
@@ -2207,6 +2395,10 @@ msgstr "Suchergebnisse"
 msgid "Search settings"
 msgstr "Settings durchsuchen"
 
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Search the base"
+msgstr "Basis suchen"
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Search the compendium"
 msgstr "Kompendium durchsuchen"
@@ -2235,6 +2427,10 @@ msgstr "zweiten"
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "Sections"
 msgstr "Abschnitte"
+
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
+msgid "Selected: {selectedName}"
+msgstr "Ausgewählt: {selectedName}"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Session report"
@@ -2366,13 +2562,35 @@ msgstr "Starte eine Kampagne oder einen One-Shot in einer deiner Welten."
 msgid "Start level"
 msgstr "Startstufe"
 
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Start with"
+msgstr "Beginnen mit"
+
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Start with a first article"
 msgstr "Beginne mit einem ersten Artikel"
 
+#: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
+msgid "Start with a first stat block"
+msgstr "Beginne mit einem ersten Statblock"
+
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Start your first campaign"
 msgstr "Starte deine erste Kampagne"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Stat block"
+msgstr "Statblock"
+
+#: src/packages/shared/src/statblocks/statblock-editor.tsx
+msgid "Stat block preview"
+msgstr "Vorschau des Statblocks"
+
+#: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/statblocks/statblock-list.tsx
+msgid "Stat blocks"
+msgstr "Statblöcke"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-view.tsx
@@ -2451,6 +2669,10 @@ msgstr "System"
 msgid "Take out of the campaign"
 msgstr "Aus der Kampagne nehmen"
 
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Take over everything, then change it freely."
+msgstr "Übernimm alles und ändere es dann frei."
+
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Teal"
 msgstr "Petrol"
@@ -2462,6 +2684,10 @@ msgstr "Technologie"
 #: src/packages/shared/src/feedback/use-error-toast.ts
 msgid "That did not work"
 msgstr "Das hat nicht geklappt"
+
+#: src/packages/shared/src/statblocks/base-missing-alert.tsx
+msgid "The base of this stat block is not available"
+msgstr "Die Basis dieses Statblocks ist nicht verfügbar"
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The books could not be loaded. Reload the page to try again."
@@ -2478,6 +2704,10 @@ msgstr "Der Charakter gehört dir. Du kannst ihn jederzeit einer Kampagne zuweis
 #: src/packages/shared/src/workflows/steps/review-step.tsx
 msgid "The character needs a name before you can finish."
 msgstr "Der Charakter braucht einen Namen, bevor du abschliessen kannst."
+
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
+msgid "The compendium could not be searched."
+msgstr "Das Kompendium konnte nicht durchsucht werden."
 
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 msgid "The compendium has no such entry."
@@ -2539,6 +2769,10 @@ msgstr "Das Regelsystem konnte diesen Charakter nicht berechnen"
 msgid "The rule system could not narrow down this step"
 msgstr "Das Regelsystem konnte diesen Schritt nicht eingrenzen"
 
+#: src/packages/shared/src/statblocks/statblock-body.tsx
+msgid "The rule system did not accept its values. They are still saved."
+msgstr "Das Regelsystem hat die Werte nicht angenommen. Sie sind weiterhin gespeichert."
+
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
 msgid "The rule system no longer offers this flow"
 msgstr "Das Regelsystem bietet diesen Ablauf nicht mehr an"
@@ -2550,6 +2784,14 @@ msgstr "Das Regelsystem eines Charakters kann später nicht geändert werden."
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 msgid "The rule system of this campaign cannot create characters yet."
 msgstr "Das Regelsystem dieser Kampagne kann noch keine Charaktere erstellen."
+
+#: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
+msgid "The rule system of this campaign has no stat blocks yet"
+msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
+
+#: src/packages/shared/src/statblocks/statblock-body.tsx
+msgid "The stat block could not be shown"
+msgstr "Der Statblock konnte nicht angezeigt werden"
 
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
@@ -2646,6 +2888,10 @@ msgstr "Dieses Regelsystem hat kein Plugin"
 msgid "This section is not available"
 msgstr "Dieser Abschnitt ist nicht verfügbar"
 
+#: src/packages/shared/src/pages/statblocks/statblock-detail.tsx
+msgid "This stat block was not found"
+msgstr "Dieser Statblock wurde nicht gefunden"
+
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "This step is not complete yet"
 msgstr "Dieser Schritt ist noch nicht vollständig"
@@ -2720,6 +2966,10 @@ msgstr "Gib mindestens {minQueryLength} Buchstaben ein."
 #: src/packages/shared/src/feedback/use-undo-toast.ts
 msgid "Undo"
 msgstr "Rückgängig"
+
+#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+msgid "Unique opponent"
+msgstr "Einzigartiger Gegner"
 
 #: src/packages/shared/src/members/use-person-name.ts
 msgid "Unknown person"
@@ -2887,6 +3137,10 @@ msgstr "Schreiben"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Write a pitch"
 msgstr "Pitch schreiben"
+
+#: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
+msgid "Write your own opponents, copy a monster or make a unique one out of it."
+msgstr "Schreib eigene Gegner, kopiere ein Monster oder mach daraus einen einzigartigen Gegner."
 
 #: src/packages/shared/src/members/membership-badges.tsx
 msgid "You"

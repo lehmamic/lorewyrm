@@ -1,4 +1,4 @@
-# ADR-007: Invitations by link and verified email
+# ADR-008: Invitations by link and verified email
 
 ## Context
 

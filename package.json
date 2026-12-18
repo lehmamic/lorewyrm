@@ -26,6 +26,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "packs:upload": "node tooling/upload-content-pack.ts",
+    "import": "node tooling/import/import-content.ts",
+    "import:seed": "node tooling/import/import-content.ts --target local --wiki seed/wiki --prototype seed/prototype --campaign camp:wiederkehr --campaign camp:kornkammer",
     "schema:types": "node tooling/generate-schema-types.ts",
     "deps": "depcruise --config .dependency-cruiser.cjs src smoke tooling && node tooling/check-workspace-dependencies.ts"
   },
@@ -56,6 +58,7 @@
     "relay-compiler": "^21.0.1",
     "typescript": "~6.0.3",
     "typescript-7": "npm:typescript@^7.0.2",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.75.0",
+    "yaml": "^2.9.1"
   }
 }

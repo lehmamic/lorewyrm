@@ -8,4 +8,5 @@
 | [ADR-004](adr-004-cover-images-in-mongodb-gridfs.md) | Cover images in MongoDB GridFS | Accepted |
 | [ADR-005](adr-005-generic-rule-systems-as-plugins.md) | Generic rule systems as plugins | Accepted |
 | [ADR-006](adr-006-compendium-and-content-packs.md) | Compendium and content packs | Accepted |
-| [ADR-007](adr-007-invitations-by-link-and-verified-email.md) | Invitations by link and verified email | Accepted |
+| [ADR-007](adr-007-import-through-the-api-with-source-keys.md) | Import through the API with source keys | Accepted |
+| [ADR-008](adr-008-invitations-by-link-and-verified-email.md) | Invitations by link and verified email | Accepted |

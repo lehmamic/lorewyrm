@@ -1,0 +1,68 @@
+# Import: wiki and prototype campaigns
+
+One command brings the content of a Markdown wiki (Elarion) and campaigns of the prototype into a running server. It
+signs in as you and uses the GraphQL endpoint, so everything belongs to you and all rules of the server apply. Reasons:
+[ADR-007](14-decision-log/adr-007-import-through-the-api-with-source-keys.md).
+
+Private world and campaign content never goes into this repository. The command reads it from local folders.
+
+## Run it
+
+```bash
+npm run import -- --target local --dry-run \
+  --wiki ~/Data/Repositories/elarion/src/content/world \
+  --prototype ~/Data/Repositories/DM-Tool/prototype
+```
+
+| Option | Meaning |
+|---|---|
+| `--target` | `local` (default) or `production` |
+| `--wiki` | Content folder of the wiki. At least one of `--wiki` and `--prototype` is required |
+| `--prototype` | Folder `prototype` with `data/campaign.json` and `workspace/state.json` |
+| `--world` | Name of the world. Default: the title of the wiki, for a campaign its own world |
+| `--campaign` | Campaign id in the prototype, repeatable. Default: `camp:wiederkehr` |
+| `--dry-run` | Signs in and compares, writes nothing |
+
+The browser opens for the sign-in; close a Studio sign-in first, both use the port 47813. `DMTOOL_ISSUER` and
+`DMTOOL_API_URL` override the addresses of the target, `DMTOOL_ACCESS_TOKEN` replaces the sign-in (tests).
+
+`npm run import:seed` fills a local server from `seed/`, a small invented world with one campaign. `SeedImportTests`
+imports the same files.
+
+## Running it again
+
+The source wins. Every imported article carries a source key, so a later run finds it even after it was renamed.
+
+- A changed article is overwritten. **Changes made in DM Tool to an imported article are lost** when they differ from the
+  source; `--dry-run` lists the articles first.
+- An article that is missing in the source is reported and stays. A moved file counts as a new article.
+- A seat that was set by hand is cleared when the source has none. A seat the source names but that is not found stays as
+  it is, with a warning. Other references are kept.
+- An article deleted in DM Tool comes back as a new one. The deleted one cannot be
+  restored while the new one exists.
+- Articles without a source key are never changed. They only move behind the imported ones when those get a new order.
+- An existing world or campaign is found by its name and never changed. After you rename it in DM Tool, the next run
+  creates a new one; name a renamed world with `--world`.
+- A run that stopped halfway is completed by the next one.
+
+## What is mapped
+
+**Wiki.** Every `.md` file except `*.en.md` and files with a leading `_`. The parent is the `index.md` of the folder, or
+of the next folder above; first-level folders and files in the root are top level. `title`, `description`, `category`,
+`status` and `seat` are mapped, other fields are left out and named once in the report. An unknown category or status
+stops the import before anything is written.
+
+**Prototype.** The campaign with party, rhythm and colour, and its documents with the edits made in the prototype.
+Open points become a checklist under `## Offen` and replace an older section with them in the text. Scenes, NPCs and
+stat blocks are skipped and counted; a child of a skipped document moves up to the next imported one. A campaign is
+skipped with a message while its rule system is not active (Mausritter).
+
+**Links.** Relative links between articles become links in DM Tool, also from a campaign into the wiki. A link without
+an imported target becomes plain text and a relative image is removed, each with a warning.
+
+## Add a type
+
+Write one importer (`tooling/import/<type>-importer.ts`, type `Importer`) and add it to the list in
+`tooling/import/importers.ts`. Importers run in this order and share the context: API client, sources, and the worlds
+and campaigns that are already resolved. A type that is an article uses `syncArticles` with its own source key prefix.
+Tests are in `src/packages/system-api/src/import/`; add a sample to `seed/`.

@@ -1,0 +1,128 @@
+using System.Diagnostics;
+using System.Text.Json;
+using DmTool.Testing;
+
+namespace DmTool.IntegrationTests.Api;
+
+public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    private const string ArticleFields = "articles { articleId parentId name category order status summary sourceKey }";
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task ImportsTheSeedOnceAndThenChangesNothing()
+    {
+        factory.UseKestrel(0);
+        factory.StartServer();
+        var address = factory.ClientOptions.BaseAddress.ToString();
+        var subject = Guid.NewGuid().ToString();
+        using var client = factory.CreateClientFor(subject);
+
+        var first = await ImportSeedAsync(address, subject);
+        var imported = await ReadAsync(client);
+        var second = await ImportSeedAsync(address, subject);
+        var unchanged = await ReadAsync(client);
+
+        Assert.Contains("World articles: 9 created, 0 updated, 0 unchanged", first);
+        Assert.Contains("Campaigns: 1 created, 0 updated, 0 unchanged", first);
+        Assert.Contains("Campaign articles: 6 created, 0 updated, 0 unchanged", first);
+        Assert.Contains("the rule system Mausritter is not active yet", first);
+        AssertImported(imported);
+
+        Assert.Contains("World articles: 0 created, 0 updated, 8 unchanged", second);
+        Assert.Contains("Campaigns: 0 created, 0 updated, 1 unchanged", second);
+        Assert.Contains("Campaign articles: 0 created, 0 updated, 6 unchanged", second);
+        Assert.Equal(imported.ToString(), unchanged.ToString());
+
+        var port = Article(imported.GetProperty("myWorlds")[0], "world/coast/port-ember");
+        var order = Article(imported.GetProperty("myWorlds")[0], "world/order/index");
+        await AssertContentAsync(client, imported, port, order);
+    }
+
+    private static void AssertImported(JsonElement data)
+    {
+        var world = Assert.Single(data.GetProperty("myWorlds").EnumerateArray());
+        var campaign = Assert.Single(data.GetProperty("myCampaigns").EnumerateArray());
+        Assert.Equal("Thalmere", world.GetProperty("name").GetString());
+        Assert.Equal("The Dimming Lamps", campaign.GetProperty("name").GetString());
+        Assert.Equal("MONTHLY", campaign.GetProperty("rhythm").GetProperty("kind").GetString());
+
+        var port = Article(world, "world/coast/port-ember");
+        Assert.Equal("SETTLEMENT", port.GetProperty("category").GetString());
+        Assert.Equal("CANON", port.GetProperty("status").GetString());
+        Assert.Equal(Id(Article(world, "world/coast/index")), port.GetProperty("parentId").GetString());
+
+        var cellar = Article(campaign, "doc:arc-01-fog/phase-01/place-cellar");
+        var quest = Article(campaign, "doc:arc-01-fog/phase-01/quest-wicks");
+        Assert.Equal("The missing wicks", quest.GetProperty("name").GetString());
+        Assert.Equal(Id(Article(campaign, "doc:arc-01-fog/01-plot")), quest.GetProperty("parentId").GetString());
+        Assert.Equal([0, 1], new[] { cellar, quest }.Select(article => article.GetProperty("order").GetInt32()));
+    }
+
+    private static async Task AssertContentAsync(HttpClient client, JsonElement data, JsonElement port, JsonElement order)
+    {
+        var overview = Article(data.GetProperty("myCampaigns")[0], "doc:kampagne");
+        var read = await client.GraphQLAsync(
+            "query($ids: [ID!]!) { nodes(ids: $ids) { ... on Article { content references { field target { articleId } } } } }",
+            new { ids = new[] { Id(overview), Id(order) } });
+        var nodes = read.GetProperty("data").GetProperty("nodes");
+        var worldId = data.GetProperty("myWorlds")[0].GetProperty("id").GetString()!;
+
+        Assert.Contains(
+            $"[Port Ember](/worlds/{Uri.EscapeDataString(worldId)}/wiki/{Uri.EscapeDataString(Id(port))})",
+            nodes[0].GetProperty("content").GetString());
+        var seat = Assert.Single(nodes[1].GetProperty("references").EnumerateArray());
+        Assert.Equal("seat", seat.GetProperty("field").GetString());
+        Assert.Equal(Id(port), seat.GetProperty("target").GetProperty("articleId").GetString());
+    }
+
+    private static JsonElement Article(JsonElement scope, string sourceKey) =>
+        scope.GetProperty("articles").EnumerateArray()
+            .Single(article => article.GetProperty("sourceKey").GetString() == sourceKey);
+
+    private static string Id(JsonElement article) => article.GetProperty("articleId").GetString()!;
+
+    private static async Task<JsonElement> ReadAsync(HttpClient client)
+    {
+        var result = await client.GraphQLAsync(
+            $$"""
+            query {
+              myWorlds { id name updatedAt {{ArticleFields}} }
+              myCampaigns { id name updatedAt rhythm { kind } {{ArticleFields}} }
+            }
+            """);
+        return result.GetProperty("data");
+    }
+
+    private static async Task<string> ImportSeedAsync(string address, string subject)
+    {
+        var start = new ProcessStartInfo("node")
+        {
+            WorkingDirectory = Repository.Root,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            Environment = { ["DMTOOL_API_URL"] = address, ["DMTOOL_ACCESS_TOKEN"] = subject },
+        };
+
+        foreach (var argument in (string[])
+                 [
+                     "tooling/import/import-content.ts",
+                     "--wiki", "seed/wiki",
+                     "--prototype", "seed/prototype",
+                     "--campaign", "camp:wiederkehr",
+                     "--campaign", "camp:kornkammer",
+                 ])
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using var process = Process.Start(start)!;
+        var output = process.StandardOutput.ReadToEndAsync(Token);
+        var error = process.StandardError.ReadToEndAsync(Token);
+        await process.WaitForExitAsync(Token);
+
+        Assert.True(process.ExitCode == 0, await error);
+        return await output;
+    }
+}

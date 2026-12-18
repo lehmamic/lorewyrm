@@ -22,7 +22,14 @@ public sealed class CreateArticleCommandHandler(
             : null;
 
         var article = Article.Create(
-            grant.Scope, command.Name, command.Category, parent, command.Summary, clock.GetCurrentInstant());
+            grant.Scope,
+            command.Name,
+            command.Category,
+            parent,
+            command.Summary,
+            clock.GetCurrentInstant(),
+            command.SourceKey);
+        await articles.EnsureSourceKeyIsFreeAsync(article, cancellationToken);
         await articles.AddAsync(article, cancellationToken);
 
         return article.ToResponse([], grant.CanEdit);

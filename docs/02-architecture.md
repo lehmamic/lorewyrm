@@ -274,7 +274,7 @@ article references its campaign and its world.
 
 Members and open invitations belong to the `Campaign` and `World` aggregates. Both hold an `InvitationBook<T>` with the
 open and the recently withdrawn invitations. See
-[ADR-007](14-decision-log/adr-007-invitations-by-link-and-verified-email.md).
+[ADR-008](14-decision-log/adr-008-invitations-by-link-and-verified-email.md).
 
 - Roles: a campaign has game masters (at least one) and players, a world has one owner and contributors. Transferring
   the ownership makes the previous owner a contributor.
@@ -303,7 +303,7 @@ open and the recently withdrawn invitations. See
   - Realm role `administrator`: may act on the whole installation (upload content packs). Assigned by hand in
     production. Use cases ask `IAuthorizationPolicy.EnsureAdministrator()`.
 - **API:** `/graphql`, `/mcp` and `/admin` accept a Bearer token (validated against JWKS) or the BFF cookie and never redirect to
-  login (ADR-007). Only `/bff/login` starts the login.
+  login (ADR-008). Only `/bff/login` starts the login.
 - **Web app:** backend-for-frontend in the API (like ADR-008, but without Next.js). The token never reaches the
   browser.
   - The API performs login and logout with Keycloak via the OpenID Connect handler of ASP.NET Core and keeps the

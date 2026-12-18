@@ -1,0 +1,244 @@
+import { type ArticleHref, rewriteLinks } from './article-links.ts';
+import type { ArticleDetails, ArticleEntry, ArticleScope, ArticleUpdate, ImportApi } from './import-api.ts';
+import { emptyReport, type ImportReport } from './importer.ts';
+import { normalizeText, type SourceArticle } from './source-article.ts';
+
+export type ArticleSync = {
+  api: ImportApi;
+  isDryRun: boolean;
+  scope: ArticleScope;
+  scopeExists: boolean;
+  keyPrefix: string;
+  articles: readonly SourceArticle[];
+  hrefOf: (key: string, idByKey: ReadonlyMap<string, string>) => ReturnType<ArticleHref>;
+};
+
+type LiveArticle = ArticleEntry & Pick<ArticleDetails, 'content' | 'references'>;
+
+const detailsBatchSize = 25;
+const plannedIdPrefix = 'planned:';
+
+export async function syncArticles(
+  sync: ArticleSync,
+): Promise<{ report: ImportReport; idByKey: ReadonlyMap<string, string> }> {
+  const { api, isDryRun, scope } = sync;
+  const report = emptyReport();
+  const source = parentsFirst(sync.articles);
+  const entries = sync.scopeExists ? await api.articles(scope) : [];
+  const idByKey = idsBySourceKey(entries);
+  const sourceKeys = new Set(source.map((article) => article.key));
+  report.missing = entries
+    .filter((entry) => entry.sourceKey?.startsWith(sync.keyPrefix) && !sourceKeys.has(entry.sourceKey))
+    .map((entry) => entry.name);
+
+  const live = await loadLiveArticles(
+    api,
+    entries,
+    source.flatMap((article) => idByKey.get(article.key) ?? []),
+  );
+  const created = new Set<string>();
+
+  for (const article of source.filter((candidate) => !idByKey.has(candidate.key))) {
+    const creation = {
+      name: article.name,
+      category: article.category,
+      parentId: article.parentKey === null ? null : idByKey.get(article.parentKey)!,
+      summary: article.summary ?? null,
+      sourceKey: article.key,
+    };
+    const id = isDryRun
+      ? plannedIdPrefix + article.key
+      : await withArticle(article, () => api.createArticle(scope, creation));
+    idByKey.set(article.key, id);
+    created.add(article.key);
+    live.set(id, { ...creation, articleId: id, order: null, status: 'DRAFT', content: null, references: [] });
+    report.created.push(article.name);
+  }
+
+  for (const article of source) {
+    const current = live.get(idByKey.get(article.key)!)!;
+    const { markdown, warnings } = rewriteLinks(article.content ?? '', article.path, (key) =>
+      sync.hrefOf(key, idByKey),
+    );
+    report.warnings.push(...warnings.map((warning) => `${article.key}: ${warning}`));
+
+    const update = updateOf(article, current, normalizeText(markdown), idByKey);
+    if (!isChanged(current, update)) {
+      report.unchanged += created.has(article.key) ? 0 : 1;
+      continue;
+    }
+    if (!isDryRun) {
+      await withArticle(article, () => api.updateArticle(update));
+    }
+    live.set(current.articleId, {
+      ...current,
+      ...update,
+      order: update.parentId === current.parentId ? current.order : null,
+      references: update.references.map(({ field, targetId }) => ({ field, target: { articleId: targetId } })),
+    });
+    if (!created.has(article.key)) {
+      report.updated.push(article.name);
+    }
+  }
+
+  await reorder(sync, source, live, idByKey, report);
+  return { report, idByKey };
+}
+
+function parentsFirst(articles: readonly SourceArticle[]): SourceArticle[] {
+  const byKey = new Map(articles.map((article) => [article.key, article]));
+  const sorted = new Set<SourceArticle>();
+
+  const visit = (article: SourceArticle, children: readonly string[]) => {
+    if (children.includes(article.key)) {
+      throw new Error(`${article.key} belongs to one of its own children.`);
+    }
+    const parent = article.parentKey === null ? null : byKey.get(article.parentKey);
+    if (parent === undefined) {
+      throw new Error(`${article.key} belongs to ${article.parentKey}, which is not part of the import.`);
+    }
+    if (parent && !sorted.has(parent)) {
+      visit(parent, [...children, article.key]);
+    }
+    sorted.add(article);
+  };
+
+  articles.forEach((article) => visit(article, []));
+  return [...sorted];
+}
+
+function idsBySourceKey(entries: readonly ArticleEntry[]): Map<string, string> {
+  const idByKey = new Map<string, string>();
+  for (const { articleId, name, sourceKey } of entries) {
+    if (sourceKey === null) {
+      continue;
+    }
+    if (idByKey.has(sourceKey)) {
+      throw new Error(`Two articles have the source key ${sourceKey} ("${name}"). Delete one of them in DM Tool.`);
+    }
+    idByKey.set(sourceKey, articleId);
+  }
+  return idByKey;
+}
+
+async function loadLiveArticles(
+  api: ImportApi,
+  entries: readonly ArticleEntry[],
+  ids: readonly string[],
+): Promise<Map<string, LiveArticle>> {
+  const details = new Map<string, ArticleDetails>();
+  for (let start = 0; start < ids.length; start += detailsBatchSize) {
+    for (const article of await api.articleDetails(ids.slice(start, start + detailsBatchSize))) {
+      details.set(article.id, article);
+    }
+  }
+  const unread = ids.find((id) => !details.has(id));
+  if (unread) {
+    throw new Error(`The article ${unread} could not be read. Run the import again.`);
+  }
+
+  const liveIds = new Set(entries.map((entry) => entry.articleId));
+  return new Map(
+    entries.map((entry) => [
+      entry.articleId,
+      {
+        ...entry,
+        parentId: entry.parentId !== null && liveIds.has(entry.parentId) ? entry.parentId : null,
+        content: details.get(entry.articleId)?.content ?? null,
+        references: details.get(entry.articleId)?.references ?? [],
+      },
+    ]),
+  );
+}
+
+function updateOf(
+  article: SourceArticle,
+  current: LiveArticle,
+  content: string | null,
+  idByKey: ReadonlyMap<string, string>,
+): ArticleUpdate {
+  const mapped = article.references.flatMap(({ field, targetKey }) =>
+    targetKey === null ? [] : [{ field, targetId: idByKey.get(targetKey)! }],
+  );
+  const kept = current.references
+    .filter(
+      ({ field }) =>
+        article.category === current.category && !article.references.some((reference) => reference.field === field),
+    )
+    .map(({ field, target }) => ({ field, targetId: target.articleId }));
+
+  return {
+    id: current.articleId,
+    name: article.name.trim(),
+    category: article.category,
+    status: article.status ?? current.status,
+    summary: article.summary === undefined ? current.summary : article.summary,
+    content,
+    parentId: article.parentKey === null ? null : idByKey.get(article.parentKey)!,
+    references: [...mapped, ...kept],
+  };
+}
+
+function isChanged(current: LiveArticle, update: ArticleUpdate): boolean {
+  return (
+    current.name !== update.name ||
+    current.category !== update.category ||
+    current.status !== update.status ||
+    current.parentId !== update.parentId ||
+    normalizeText(current.summary) !== update.summary ||
+    normalizeText(current.content) !== update.content ||
+    current.references.length !== update.references.length ||
+    update.references.some(
+      ({ field, targetId }) =>
+        !current.references.some((reference) => reference.field === field && reference.target.articleId === targetId),
+    )
+  );
+}
+
+async function reorder(
+  { api, isDryRun, scope }: ArticleSync,
+  source: readonly SourceArticle[],
+  live: ReadonlyMap<string, LiveArticle>,
+  idByKey: ReadonlyMap<string, string>,
+  report: ImportReport,
+): Promise<void> {
+  const orderedSource = source.filter((article) => article.order !== null);
+
+  for (const parentKey of new Set(orderedSource.map((article) => article.parentKey))) {
+    const wanted = orderedSource
+      .filter((article) => article.parentKey === parentKey)
+      .sort((left, right) => left.order! - right.order!)
+      .map((article) => live.get(idByKey.get(article.key)!)!);
+    const isOrdered = wanted.every(
+      ({ order }, index) => order !== null && (index === 0 || wanted[index - 1]!.order! < order),
+    );
+    if (isOrdered) {
+      continue;
+    }
+
+    const parentId = parentKey === null ? null : idByKey.get(parentKey)!;
+    const others = [...live.values()]
+      .filter((article) => article.parentId === parentId && !wanted.includes(article))
+      .sort(
+        (left, right) =>
+          (left.order ?? Number.MAX_SAFE_INTEGER) - (right.order ?? Number.MAX_SAFE_INTEGER) ||
+          left.name.localeCompare(right.name),
+      );
+    if (!isDryRun) {
+      await api.reorderArticles(
+        scope,
+        parentId,
+        [...wanted, ...others].map((article) => article.articleId),
+      );
+    }
+    report.reordered += 1;
+  }
+}
+
+async function withArticle<T>(article: SourceArticle, action: () => Promise<T>): Promise<T> {
+  try {
+    return await action();
+  } catch (error) {
+    throw new Error(`${article.key}: ${(error as Error).message}`, { cause: error });
+  }
+}

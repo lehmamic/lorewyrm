@@ -12,7 +12,8 @@ public sealed record ArticleSummaryModel(
     ArticleCategory Category,
     int? Order,
     ArticleStatus Status,
-    string? Summary)
+    string? Summary,
+    string? SourceKey)
 {
     public static ArticleSummaryModel From(ArticleSummaryResponse article) =>
         new(
@@ -23,5 +24,6 @@ public sealed record ArticleSummaryModel(
             article.Category,
             article.Order,
             article.Status,
-            article.Summary);
+            article.Summary,
+            article.SourceKey);
 }

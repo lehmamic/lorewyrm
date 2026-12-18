@@ -172,7 +172,7 @@ export function CommandBar() {
   ];
   const keyHints: CommandFooterHint[] = [
     { keys: ['↑', '↓'], label: t`Navigate` },
-    { keys: ['↵'], label: isInputMode ? t`Confirm` : t`Open` },
+    { keys: ['↵'], label: isInputMode ? t`Confirm` : t({ message: 'Open', context: 'action' }) },
     { keys: ['Esc'], label: mode ? t`Back` : t`Close` },
   ];
   const placeholder = inputProperty ? inputProperty.title : modeCommand ? t`Search…` : t`Search or type a command…`;

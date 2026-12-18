@@ -30,4 +30,5 @@ export type StudioApi = {
     save: (request: StudioSaveFileRequest) => Promise<boolean>;
   };
   notify: (notification: StudioNotification) => Promise<void>;
+  copyLink: (path: string) => Promise<void>;
 };

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { maxSavedFileBytes, saveFile, showNotification } from './platform-ipc';
+import { copyLink, maxSavedFileBytes, saveFile, showNotification } from './platform-ipc';
 
 function dependencies(filePath: string | undefined) {
   return {
@@ -49,5 +49,31 @@ describe('showNotification', () => {
     showNotification(null, factory);
 
     expect(show).toHaveBeenCalledExactlyOnceWith({ title: 'Session tonight', body: '19:30' });
+  });
+});
+
+describe('copyLink', () => {
+  it('copies an invitation link with the address of the web app', () => {
+    const writeText = vi.fn();
+
+    void copyLink('/invitations/abc_-1', 'https://lorewyrm.example', writeText);
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('https://lorewyrm.example/invitations/abc_-1');
+  });
+
+  it.each([
+    'https://evil.example',
+    '//evil.example/invitations/abc',
+    '/settings',
+    '/invitations/',
+    '/invitations/../settings',
+    '/invitations/abc?x=1',
+    7,
+    null,
+  ])('rejects %s', (path) => {
+    const writeText = vi.fn();
+
+    expect(() => copyLink(path, 'https://lorewyrm.example', writeText)).toThrow('Invalid link.');
+    expect(writeText).not.toHaveBeenCalled();
   });
 });

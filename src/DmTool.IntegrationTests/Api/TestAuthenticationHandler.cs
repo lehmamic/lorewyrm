@@ -17,6 +17,7 @@ internal sealed class TestAuthenticationHandler(
     public const string SchemeName = "Test";
     public const string SubjectHeader = "X-Test-Subject";
     public const string NameHeader = "X-Test-Name";
+    public const string EmailVerifiedHeader = "X-Test-Email-Verified";
     public const string RealmRoleHeader = "X-Test-Realm-Role";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -35,6 +36,11 @@ internal sealed class TestAuthenticationHandler(
                 new Claim("email", $"{subject}@example.com"),
             ],
             SchemeName);
+
+        if (Request.Headers.TryGetValue(EmailVerifiedHeader, out var verified))
+        {
+            identity.AddClaim(new Claim("email_verified", verified.ToString()));
+        }
 
         if (Request.Headers.TryGetValue(RealmRoleHeader, out var role))
         {

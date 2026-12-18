@@ -9,7 +9,7 @@ internal static partial class UserMapper
     [MapperIgnoreSource(nameof(User.Subject))]
     [MapperIgnoreSource(nameof(User.CreatedAt))]
     [MapperIgnoreSource(nameof(User.UpdatedAt))]
-    public static partial UserResponse ToResponse(this User user);
+    public static partial UserResponse ToResponse(this User user, bool isAdministrator);
 
     private static Guid MapUserId(UserId id) => id.Value;
 }

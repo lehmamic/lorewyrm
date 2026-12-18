@@ -46,5 +46,8 @@ export function createWebPlatform(target: Window = window): Platform {
         }
       },
     },
+    links: {
+      copy: (path) => target.navigator.clipboard.writeText(new URL(path, target.location.origin).href),
+    },
   };
 }

@@ -21,6 +21,40 @@ internal sealed class MongoUserRepository(IMongoDatabase database) : IUserReposi
         return document?.ToUser();
     }
 
+    public async Task<IReadOnlyList<User>> FindByIdsAsync(
+        IReadOnlyCollection<UserId> ids, CancellationToken cancellationToken)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var documents = await _users.Find(user => ids.Contains(user.Id)).ToListAsync(cancellationToken);
+        return [.. documents.Select(document => document.ToUser())];
+    }
+
+    public async Task<UserPage> SearchAsync(string? text, int skip, int take, CancellationToken cancellationToken)
+    {
+        var filter = Builders<UserDocument>.Filter.Empty;
+        if (text is not null)
+        {
+            var normalized = text.ToLowerInvariant();
+            filter = Builders<UserDocument>.Filter.Where(user =>
+                user.DisplayName!.ToLower().Contains(normalized) || user.Email!.ToLower().Contains(normalized));
+        }
+
+        var total = await _users.CountDocumentsAsync(filter, cancellationToken: cancellationToken);
+        var documents = await _users
+            .Find(filter, new FindOptions { Collation = new Collation("en", strength: CollationStrength.Secondary) })
+            .SortBy(user => user.DisplayName)
+            .ThenBy(user => user.Id)
+            .Skip(skip)
+            .Limit(take)
+            .ToListAsync(cancellationToken);
+
+        return new UserPage([.. documents.Select(document => document.ToUser())], (int)total);
+    }
+
     public async Task AddAsync(User user, CancellationToken cancellationToken)
     {
         try

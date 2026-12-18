@@ -7,7 +7,7 @@ using Mediator;
 
 namespace DmTool.Application.Compendium.Queries.SearchCompendium;
 
-[AllowWithoutResourceAuthorization("The compendium is no user data; which text is shown is decided by the unlocked sources.")]
+[AllowWithoutResourceAuthorization("The compendium is no user data; ICompendiumSourceAccess checks the campaign and decides which books are open.")]
 public sealed class SearchCompendiumQueryHandler(ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
     : IQueryHandler<SearchCompendiumQuery, CompendiumPageResponse>
 {
@@ -22,9 +22,9 @@ public sealed class SearchCompendiumQueryHandler(ICompendiumRepository compendiu
         var offset = Math.Max(query.Offset, 0);
         var text = string.IsNullOrWhiteSpace(query.Text) ? null : query.Text.Trim();
 
+        var access = await sourceAccess.GetAsync(query.CampaignId, cancellationToken);
         var page = await compendium.SearchAsync(
-            new CompendiumSearch(systemId, query.Types ?? [], text, offset, limit), cancellationToken);
-        var access = await sourceAccess.GetAsync(cancellationToken);
+            new CompendiumSearch(systemId, access, query.Types ?? [], text, offset, limit), cancellationToken);
 
         return new CompendiumPageResponse(
             [.. page.Entries.Select(entry => entry.ToResponse(access, query.Locale))],

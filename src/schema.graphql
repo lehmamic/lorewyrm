@@ -10,12 +10,32 @@ type Query {
   nodes("The list of node IDs." ids: [ID!]!): [Node]! @cost(weight: "10")
   apiVersion: String!
   viewer: User! @cost(weight: "10")
+  "The books of all imported content packs. Only for administrators."
+  books(locale: String! = "en"): [Book!]! @cost(weight: "10")
+  "Users who signed in at least once, found by name or email, with their books. Only for administrators."
+  bookOwners(
+    search: String
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+  ): BookOwnersConnection
+    @listSize(
+      assumedSize: 100
+      slicingArguments: ["first"]
+      slicingArgumentDefaultValue: 20
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
   myCampaigns: [Campaign!]! @cost(weight: "10")
   campaign(id: ID!): Campaign @cost(weight: "10")
+  "Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD."
   compendiumEntries(
     systemId: String!
     types: [String!]
     search: String
+    campaignId: ID
     "Returns the first _n_ elements from the list."
     first: Int
     "Returns the elements in the list that come after the specified cursor."
@@ -30,11 +50,18 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
-  compendiumEntriesByIds(ids: [String!]!, locale: String! = "en"): [CompendiumEntry!]!
-    @cost(weight: "10")
+  "Returns entries by id. An entry of a book that is not unlocked in the campaign shows only its name."
+  compendiumEntriesByIds(
+    ids: [String!]!
+    campaignId: ID
+    locale: String! = "en"
+  ): [CompendiumEntry!]! @cost(weight: "10")
   "Checks the prerequisites of compendium entries against a character draft given as JSON."
-  checkPrerequisites(entryIds: [String!]!, character: String!): [PrerequisiteCheck!]!
+  checkPrerequisites(entryIds: [String!]!, character: String!, campaignId: ID): [PrerequisiteCheck!]!
     @cost(weight: "10")
+  myInvitations: [Invitation!]! @cost(weight: "10")
+  invitation(token: String!): Invitation @cost(weight: "10")
+  knownPeople: [KnownPerson!]! @cost(weight: "10")
   rulePlugins: [RulePlugin!]! @cost(weight: "10")
   "Returns the rolls of a character draft (given as JSON) as resolved expressions, by the rule plugin of the campaign."
   characterRolls(campaignId: ID!, character: String!, locale: String! = "en"): [ResolvedRoll!]!
@@ -62,6 +89,12 @@ type Mutation {
     @cost(weight: "10")
   restoreArticle(input: RestoreArticleInput!): RestoreArticlePayload!
     @cost(weight: "10")
+  assignBook(input: AssignBookInput!): AssignBookPayload! @cost(weight: "10")
+  revokeBook(input: RevokeBookInput!): RevokeBookPayload! @cost(weight: "10")
+  unlockCampaignBook(input: UnlockCampaignBookInput!): UnlockCampaignBookPayload!
+    @cost(weight: "10")
+  lockCampaignBook(input: LockCampaignBookInput!): LockCampaignBookPayload!
+    @cost(weight: "10")
   createCampaign(input: CreateCampaignInput!): CreateCampaignPayload!
     @cost(weight: "10")
   updateCampaignBasics(input: UpdateCampaignBasicsInput!): UpdateCampaignBasicsPayload!
@@ -76,7 +109,23 @@ type Mutation {
     @cost(weight: "10")
   restoreCampaign(input: RestoreCampaignInput!): RestoreCampaignPayload!
     @cost(weight: "10")
+  inviteToCampaign(input: InviteToCampaignInput!): InviteToCampaignPayload!
+    @cost(weight: "10")
+  withdrawCampaignInvitation(input: WithdrawCampaignInvitationInput!): WithdrawCampaignInvitationPayload!
+    @cost(weight: "10")
+  restoreCampaignInvitation(input: RestoreCampaignInvitationInput!): RestoreCampaignInvitationPayload!
+    @cost(weight: "10")
+  changeCampaignMemberRole(input: ChangeCampaignMemberRoleInput!): ChangeCampaignMemberRolePayload!
+    @cost(weight: "10")
+  removeCampaignMember(input: RemoveCampaignMemberInput!): RemoveCampaignMemberPayload!
+    @cost(weight: "10")
+  restoreCampaignMember(input: RestoreCampaignMemberInput!): RestoreCampaignMemberPayload!
+    @cost(weight: "10")
   uploadImage(input: UploadImageInput!): UploadImagePayload! @cost(weight: "10")
+  acceptInvitation(input: AcceptInvitationInput!): AcceptInvitationPayload!
+    @cost(weight: "10")
+  declineInvitation(input: DeclineInvitationInput!): DeclineInvitationPayload!
+    @cost(weight: "10")
   confirmRuleSystemUpgrade(input: ConfirmRuleSystemUpgradeInput!): ConfirmRuleSystemUpgradePayload!
     @cost(weight: "10")
   createWorld(input: CreateWorldInput!): CreateWorldPayload! @cost(weight: "10")
@@ -86,6 +135,23 @@ type Mutation {
   deleteWorld(input: DeleteWorldInput!): DeleteWorldPayload! @cost(weight: "10")
   restoreWorld(input: RestoreWorldInput!): RestoreWorldPayload!
     @cost(weight: "10")
+  inviteToWorld(input: InviteToWorldInput!): InviteToWorldPayload!
+    @cost(weight: "10")
+  withdrawWorldInvitation(input: WithdrawWorldInvitationInput!): WithdrawWorldInvitationPayload!
+    @cost(weight: "10")
+  restoreWorldInvitation(input: RestoreWorldInvitationInput!): RestoreWorldInvitationPayload!
+    @cost(weight: "10")
+  removeWorldContributor(input: RemoveWorldContributorInput!): RemoveWorldContributorPayload!
+    @cost(weight: "10")
+  restoreWorldContributor(input: RestoreWorldContributorInput!): RestoreWorldContributorPayload!
+    @cost(weight: "10")
+  transferWorldOwnership(input: TransferWorldOwnershipInput!): TransferWorldOwnershipPayload!
+    @cost(weight: "10")
+}
+
+type AcceptInvitationPayload {
+  invitation: Invitation
+  errors: [AcceptInvitationError!]
 }
 
 type Appearance {
@@ -127,8 +193,47 @@ type ArticleSummary {
   sourceKey: String
 }
 
+type AssignBookPayload {
+  bookOwner: BookOwner
+  errors: [AssignBookError!]
+}
+
+type Book {
+  id: ID!
+  systemId: String!
+  name: String!
+}
+
+type BookOwner {
+  id: ID!
+  displayName: String
+  email: String
+  bookIds: [ID!]!
+}
+
+"A connection to a list of items."
+type BookOwnersConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [BookOwnersEdge!]
+  "A flattened list of the nodes."
+  nodes: [BookOwner!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type BookOwnersEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: BookOwner!
+}
+
 type Campaign implements Node {
   id: ID!
+  membership: CampaignMembership! @cost(weight: "10")
   world: WorldSummary!
   kind: CampaignKind!
   name: String!
@@ -146,13 +251,52 @@ type Campaign implements Node {
   updatedAt: DateTime
   articles: [ArticleSummary!]! @cost(weight: "10")
   worldArticles: [ArticleSummary!]! @cost(weight: "10")
+  "The books that are open in the campaign and, for a game master, the own books to unlock."
+  books(locale: String! = "en"): [CampaignBook!]! @cost(weight: "10")
   rulePlugin: RulePlugin @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
+}
+
+type CampaignBook {
+  id: ID!
+  bookId: ID!
+  name: String!
+  isOpen: Boolean!
+  unlockedByViewer: Boolean!
+  viewerCanUnlock: Boolean!
+}
+
+type CampaignInvitation {
+  invitationId: ID!
+  token: String!
+  name: String
+  email: String
+  role: CampaignRole!
+  invitedAt: DateTime!
+}
+
+type CampaignMember {
+  userId: ID!
+  displayName: String
+  email: String
+  role: CampaignRole!
+  isViewer: Boolean!
+}
+
+type CampaignMembership {
+  members: [CampaignMember!]!
+  invitations: [CampaignInvitation!]!
+  viewerCanManage: Boolean!
 }
 
 type ChangeCampaignAppearancePayload {
   campaign: Campaign
   errors: [ChangeCampaignAppearanceError!]
+}
+
+type ChangeCampaignMemberRolePayload {
+  campaign: Campaign
+  errors: [ChangeCampaignMemberRoleError!]
 }
 
 type ChangeCampaignPartyPayload {
@@ -204,6 +348,9 @@ type CompendiumEntry {
   textSource: String
   sources: [CompendiumEntrySource!]!
   tags: [String!]!
+  imageId: UUID
+  "The campaign to pass to /images/{id} with the image id."
+  imageCampaignId: UUID
   imageUrl: String
   imageAlt: String
   imageCredit: String
@@ -216,7 +363,7 @@ type CompendiumEntry {
   params: String
   capacity: String
   schemaVersion: Int!
-  "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
+  "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign (by default the one the entry was read in) its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
   resolvedRolls(
     campaignId: ID
     character: String
@@ -251,6 +398,11 @@ type CreateWorldPayload {
   errors: [CreateWorldError!]
 }
 
+type DeclineInvitationPayload {
+  token: String
+  errors: [DeclineInvitationError!]
+}
+
 type DeleteArticlePayload {
   id: ID
   errors: [DeleteArticleError!]
@@ -277,6 +429,37 @@ type EncounterDifficulty {
   thresholds: [DifficultyThreshold!]!
 }
 
+type Invitation {
+  token: String!
+  kind: InvitationKind!
+  campaignId: ID
+  worldId: ID
+  targetName: String!
+  role: CampaignRole
+  invitedBy: String
+  viewerIsMember: Boolean!
+}
+
+type InviteToCampaignPayload {
+  campaign: Campaign
+  errors: [InviteToCampaignError!]
+}
+
+type InviteToWorldPayload {
+  world: World
+  errors: [InviteToWorldError!]
+}
+
+type KnownPerson {
+  userId: ID!
+  displayName: String!
+}
+
+type LockCampaignBookPayload {
+  campaign: Campaign
+  errors: [LockCampaignBookError!]
+}
+
 "Information about pagination in a connection."
 type PageInfo {
   "Indicates whether more edges exist following the set defined by the clients arguments."
@@ -299,6 +482,16 @@ type PrerequisiteCheck {
   found: Boolean!
   met: Boolean!
   unmet: [UnmetPrerequisite!]!
+}
+
+type RemoveCampaignMemberPayload {
+  campaign: Campaign
+  errors: [RemoveCampaignMemberError!]
+}
+
+type RemoveWorldContributorPayload {
+  world: World
+  errors: [RemoveWorldContributorError!]
 }
 
 type ReorderArticlesPayload {
@@ -326,14 +519,39 @@ type RestoreArticlePayload {
   errors: [RestoreArticleError!]
 }
 
+type RestoreCampaignInvitationPayload {
+  campaign: Campaign
+  errors: [RestoreCampaignInvitationError!]
+}
+
+type RestoreCampaignMemberPayload {
+  campaign: Campaign
+  errors: [RestoreCampaignMemberError!]
+}
+
 type RestoreCampaignPayload {
   campaign: Campaign
   errors: [RestoreCampaignError!]
 }
 
+type RestoreWorldContributorPayload {
+  world: World
+  errors: [RestoreWorldContributorError!]
+}
+
+type RestoreWorldInvitationPayload {
+  world: World
+  errors: [RestoreWorldInvitationError!]
+}
+
 type RestoreWorldPayload {
   world: World
   errors: [RestoreWorldError!]
+}
+
+type RevokeBookPayload {
+  bookOwner: BookOwner
+  errors: [RevokeBookError!]
 }
 
 type Rhythm {
@@ -371,6 +589,16 @@ type RuleSystemUpgrade {
   toVersion: String!
 }
 
+type TransferWorldOwnershipPayload {
+  world: World
+  errors: [TransferWorldOwnershipError!]
+}
+
+type UnlockCampaignBookPayload {
+  campaign: Campaign
+  errors: [UnlockCampaignBookError!]
+}
+
 type UnmetPrerequisite {
   description: String!
   condition: String!
@@ -400,16 +628,28 @@ type User {
   id: ID!
   displayName: String
   email: String
+  isAdministrator: Boolean!
 }
 
 type ValidationError implements Error {
   message: String!
 }
 
+type WithdrawCampaignInvitationPayload {
+  campaign: Campaign
+  errors: [WithdrawCampaignInvitationError!]
+}
+
+type WithdrawWorldInvitationPayload {
+  world: World
+  errors: [WithdrawWorldInvitationError!]
+}
+
 type World implements Node {
   id: ID!
   campaigns: [Campaign!]! @cost(weight: "10")
   articles: [ArticleSummary!]! @cost(weight: "10")
+  membership: WorldMembership! @cost(weight: "10")
   name: String!
   kind: WorldKind!
   ruleSystem: RuleSystem
@@ -422,6 +662,28 @@ type World implements Node {
   viewerCanDelete: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
+}
+
+type WorldInvitation {
+  invitationId: ID!
+  token: String!
+  name: String
+  email: String
+  invitedAt: DateTime!
+}
+
+type WorldMember {
+  userId: ID!
+  displayName: String
+  email: String
+  role: WorldRole!
+  isViewer: Boolean!
+}
+
+type WorldMembership {
+  members: [WorldMember!]!
+  invitations: [WorldInvitation!]!
+  viewerCanManage: Boolean!
 }
 
 type WorldSummary {
@@ -441,7 +703,13 @@ interface Node {
   id: ID!
 }
 
+union AcceptInvitationError = ValidationError
+
+union AssignBookError = ValidationError
+
 union ChangeCampaignAppearanceError = ValidationError
+
+union ChangeCampaignMemberRoleError = ValidationError
 
 union ChangeCampaignPartyError = ValidationError
 
@@ -457,11 +725,23 @@ union CreateCampaignError = ValidationError
 
 union CreateWorldError = ValidationError
 
+union DeclineInvitationError = ValidationError
+
 union DeleteArticleError = ValidationError
 
 union DeleteCampaignError = ValidationError
 
 union DeleteWorldError = ValidationError
+
+union InviteToCampaignError = ValidationError
+
+union InviteToWorldError = ValidationError
+
+union LockCampaignBookError = ValidationError
+
+union RemoveCampaignMemberError = ValidationError
+
+union RemoveWorldContributorError = ValidationError
 
 union ReorderArticlesError = ValidationError
 
@@ -469,7 +749,21 @@ union RestoreArticleError = ValidationError
 
 union RestoreCampaignError = ValidationError
 
+union RestoreCampaignInvitationError = ValidationError
+
+union RestoreCampaignMemberError = ValidationError
+
+union RestoreWorldContributorError = ValidationError
+
 union RestoreWorldError = ValidationError
+
+union RestoreWorldInvitationError = ValidationError
+
+union RevokeBookError = ValidationError
+
+union TransferWorldOwnershipError = ValidationError
+
+union UnlockCampaignBookError = ValidationError
 
 union UpdateArticleError = ValidationError
 
@@ -478,6 +772,14 @@ union UpdateCampaignBasicsError = ValidationError
 union UpdateWorldError = ValidationError
 
 union UploadImageError = ValidationError
+
+union WithdrawCampaignInvitationError = ValidationError
+
+union WithdrawWorldInvitationError = ValidationError
+
+input AcceptInvitationInput {
+  token: String!
+}
 
 input AppearanceInput {
   color: AppearanceColor!
@@ -489,9 +791,20 @@ input ArticleReferenceInput {
   field: String!
 }
 
+input AssignBookInput {
+  userId: ID!
+  bookId: ID!
+}
+
 input ChangeCampaignAppearanceInput {
   id: ID!
   appearance: AppearanceInput!
+}
+
+input ChangeCampaignMemberRoleInput {
+  id: ID!
+  userId: ID!
+  role: CampaignRole!
 }
 
 input ChangeCampaignPartyInput {
@@ -540,6 +853,10 @@ input CreateWorldInput {
   world: WorldDraftInput!
 }
 
+input DeclineInvitationInput {
+  token: String!
+}
+
 input DeleteArticleInput {
   id: ID!
 }
@@ -557,9 +874,41 @@ input EncounterOpponentInput {
   quantity: Int! = 1
 }
 
+input InviteeInput {
+  userId: ID
+  email: String
+  name: String
+}
+
+input InviteToCampaignInput {
+  id: ID!
+  invitee: InviteeInput!
+  role: CampaignRole!
+}
+
+input InviteToWorldInput {
+  id: ID!
+  invitee: InviteeInput!
+}
+
+input LockCampaignBookInput {
+  campaignId: ID!
+  bookId: ID!
+}
+
 input PartyInput {
   name: String
   plannedPlayers: [String!]!
+}
+
+input RemoveCampaignMemberInput {
+  id: ID!
+  userId: ID!
+}
+
+input RemoveWorldContributorInput {
+  id: ID!
+  userId: ID!
 }
 
 input ReorderArticlesInput {
@@ -577,8 +926,33 @@ input RestoreCampaignInput {
   id: ID!
 }
 
+input RestoreCampaignInvitationInput {
+  id: ID!
+  invitationId: ID!
+}
+
+input RestoreCampaignMemberInput {
+  id: ID!
+  userId: ID!
+}
+
+input RestoreWorldContributorInput {
+  id: ID!
+  userId: ID!
+}
+
 input RestoreWorldInput {
   id: ID!
+}
+
+input RestoreWorldInvitationInput {
+  id: ID!
+  invitationId: ID!
+}
+
+input RevokeBookInput {
+  userId: ID!
+  bookId: ID!
 }
 
 input RhythmInput {
@@ -590,6 +964,16 @@ input RhythmSlotInput {
   day: IsoDayOfWeek!
   time: LocalTime!
   weeks: [MonthWeek!]!
+}
+
+input TransferWorldOwnershipInput {
+  id: ID!
+  newOwnerId: ID!
+}
+
+input UnlockCampaignBookInput {
+  campaignId: ID!
+  bookId: ID!
 }
 
 input UpdateArticleInput {
@@ -622,6 +1006,16 @@ input UpdateWorldInput {
 input UploadImageInput {
   contentType: String!
   data: Base64String!
+}
+
+input WithdrawCampaignInvitationInput {
+  id: ID!
+  invitationId: ID!
+}
+
+input WithdrawWorldInvitationInput {
+  id: ID!
+  invitationId: ID!
 }
 
 input WorldDraftInput {
@@ -694,6 +1088,11 @@ enum CampaignKind {
 enum CampaignRole {
   GAME_MASTER
   PLAYER
+}
+
+enum InvitationKind {
+  CAMPAIGN
+  WORLD
 }
 
 enum IsoDayOfWeek {

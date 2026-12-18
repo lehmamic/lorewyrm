@@ -85,9 +85,33 @@ public sealed class ImageTests
         _context.Compendium.Seed(CompendiumEntryFactory.Entry(image: new EntryImage(image.Id, null, null)));
         _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
 
-        var content = await Get().Handle(new GetImageQuery(image.Id), Token);
+        var content = await Get().Handle(new GetImageQuery(image.Id, _context.SourceAccess.CampaignWithBooks), Token);
 
         Assert.Equal(Png, content.Data);
+        Assert.True(content.NeedsLicense);
+    }
+
+    [Fact]
+    public async Task ACompendiumImageOfAnUnlockedBookIsHiddenWithoutTheCampaign()
+    {
+        var image = Stored(null);
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(image: new EntryImage(image.Id, null, null)));
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(new GetImageQuery(image.Id), Token));
+    }
+
+    [Fact]
+    public async Task AnSrdImageIsOpenToEveryone()
+    {
+        var image = Stored(null);
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(
+            sources: [new EntrySource(CompendiumEntryFactory.Srd, SourceKind.Srd, null)],
+            image: new EntryImage(image.Id, null, null)));
+
+        var content = await Get().Handle(new GetImageQuery(image.Id), Token);
+
+        Assert.False(content.NeedsLicense);
     }
 
     [Fact]

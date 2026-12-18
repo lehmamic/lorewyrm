@@ -9,6 +9,8 @@ internal sealed class AuthorizationPolicy(ICurrentUser currentUser) : IAuthoriza
     private const string Campaign = "campaign";
     private const string World = "world";
 
+    public bool IsAdministrator => currentUser.IsAuthenticated && currentUser.IsAdministrator;
+
     public bool Can(CampaignMembers members, CampaignPermission permission) =>
         CurrentUserId() is { } user && members.Allows(user, permission);
 
@@ -54,7 +56,7 @@ internal sealed class AuthorizationPolicy(ICurrentUser currentUser) : IAuthoriza
     {
         RequireUser();
 
-        if (!currentUser.IsAdministrator)
+        if (!IsAdministrator)
         {
             throw new AccessDeniedException("Only administrators may do this.");
         }

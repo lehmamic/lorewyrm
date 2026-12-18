@@ -26,6 +26,8 @@ internal sealed class HttpContextCurrentUser(IHttpContextAccessor accessor) : IC
 
     public string? Email => Claim(KeycloakClaimNames.Email);
 
+    public bool IsEmailVerified => bool.TryParse(Claim(KeycloakClaimNames.EmailVerified), out var verified) && verified;
+
     public string? DisplayName => Claim(KeycloakClaimNames.Name) ?? Claim(KeycloakClaimNames.PreferredUsername);
 
     public bool IsAdministrator => IsAuthenticated && HasRealmRole(Claim(KeycloakClaimNames.RealmAccess), AdministratorRole);

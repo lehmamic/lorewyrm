@@ -32,6 +32,7 @@ export {
   type PickFileOptions,
   type Platform,
   type PlatformFiles,
+  type PlatformLinks,
   type PlatformNotification,
   type PlatformNotifications,
   PlatformProvider,

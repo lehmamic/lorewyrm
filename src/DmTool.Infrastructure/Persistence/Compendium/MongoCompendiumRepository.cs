@@ -16,7 +16,11 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
     {
         var filters = Builders<CompendiumEntryDocument>.Filter;
         var system = search.SystemId.Value;
-        var filter = filters.Where(entry => entry.SystemId == system && entry.RemovedAt == null);
+        var books = search.Access.OpenSourcesOf(search.SystemId).ToArray();
+        var filter = filters.Where(entry => entry.SystemId == system && entry.RemovedAt == null)
+                     & filters.Where(entry =>
+                         entry.Sources.Any(source => source.Kind == SourceKind.Srd || books.Contains(source.Source))
+                         || entry.Variants.Any(variant => variant.Kind == SourceKind.Srd || books.Contains(variant.Source)));
 
         if (search.Types.Count > 0)
         {

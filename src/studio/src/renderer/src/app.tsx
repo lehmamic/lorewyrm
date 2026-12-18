@@ -1,7 +1,7 @@
 import { createHashRouter } from 'react-router';
 
 import { createWorkerPluginHost } from '@dm-tool/plugin-host-worker';
-import { AppRoot } from '@dm-tool/shared';
+import { AppRoot, type ImageUrl } from '@dm-tool/shared';
 
 import { useStudioSession } from './auth/use-studio-session';
 import { StudioCommands } from './commands/studio-commands';
@@ -14,7 +14,8 @@ const settingsExtensions = [agentSettingsExtension];
 
 const shellExtension = <StudioCommands />;
 
-const imageUrl = (imageId: string) => `lorewyrm-image://${encodeURIComponent(imageId)}`;
+const imageUrl: ImageUrl = (imageId, campaignId) =>
+  `lorewyrm-image://${encodeURIComponent(imageId)}${campaignId ? `?campaignId=${encodeURIComponent(campaignId)}` : ''}`;
 
 const platform = createStudioPlatform(window.studio);
 

@@ -42,9 +42,8 @@ command, and select the text per request from the unlocked sources.
   it carries no rule data or tags, has no resolved rolls, counts as not found in a prerequisite check and cannot be rated in an
   encounter.
   Missing translations fall back to the original language of the pack, then English; the response says which
-  language was served. An image is shown only when the primary source is unlocked. Until task 11 (license per
-  campaign) the unlocked books come from `Compendium:UnlockedSources` behind the port `ICompendiumSourceAccess`;
-  that task replaces the adapter and hooks into the same queries.
+  language was served. An image is shown only when the primary source is unlocked. Which books are
+  unlocked depends on the campaign of the request (ADR-008); a search leaves out and does not count restricted entries.
 - **Prerequisites.** Data (`{ all: [...] }`, `{ any: [...] }`, `{ not: ... }`, `{ value: <value key>, min: n }`,
   `{ has: <entry id> }`), evaluated by a specification in the domain (`And`, `Or`, `Not`, `Min`, `Has`) that returns
   the unmet conditions. The minimum uses `value` instead of `ability`, because the core knows no D&D terms. Special
@@ -55,8 +54,8 @@ command, and select the text per request from the unlocked sources.
 ## Consequences
 
 - Any system gets a compendium by shipping a content pack; no code branches on a system.
-- Book text sits in the database. With the default configuration nothing is unlocked, so production serves only SRD
-  text until task 11.
+- Book text sits in the database. Without an assigned and unlocked book (ADR-008) the server delivers only SRD
+  text.
 - An upload holds the archive and its unpacked content in memory. It is limited to 90 MB (the tunnel allows 100 MB per
   request), 5,000 files and 256 MB unpacked; a larger pack needs an upload in parts.
 - An import goes on when the client or the tunnel gives up; the same upload again then returns `unchanged`.

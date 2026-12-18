@@ -14,6 +14,7 @@ const studio: StudioApi = {
     save: (request) => ipcRenderer.invoke('studio:files:save', request),
   },
   notify: (notification) => ipcRenderer.invoke('studio:notify', notification),
+  copyLink: (path) => ipcRenderer.invoke('studio:copy-link', path),
 };
 
 contextBridge.exposeInMainWorld('studio', studio);

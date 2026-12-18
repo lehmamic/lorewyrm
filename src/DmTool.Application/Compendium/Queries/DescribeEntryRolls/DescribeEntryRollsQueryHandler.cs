@@ -31,13 +31,16 @@ public sealed class DescribeEntryRollsQueryHandler(
         var entry = (await compendium.FindByIdsAsync([id], cancellationToken)).SingleOrDefault()
             ?? throw new ResourceNotFoundException("compendium entry");
 
-        var (system, plugin) = await ResolvePluginAsync(entry, query.CampaignId, cancellationToken);
+        var campaign = await LoadCampaignAsync(query, entry, cancellationToken);
+        var (system, plugin) = await ResolvePluginAsync(entry, campaign, cancellationToken);
         if (query.Character is { } character)
         {
             entry.SystemId.EnsureSameSystem(character);
         }
 
-        var rules = entry.SelectRules(await sourceAccess.GetAsync(cancellationToken));
+        var rules = entry.SelectRules(campaign is null
+            ? await sourceAccess.GetAsync(null, cancellationToken)
+            : await sourceAccess.GetForAsync(campaign, cancellationToken));
         if (rules.Rolls is not { } json || Parse(json) is not { ValueKind: JsonValueKind.Array } rolls || rolls.GetArrayLength() == 0)
         {
             return [];
@@ -67,20 +70,33 @@ public sealed class DescribeEntryRollsQueryHandler(
         return RollDescriptionReader.ReadAll(result.Result);
     }
 
-    private async Task<((RuleSystemId, int) System, RulePlugin? Plugin)> ResolvePluginAsync(
-        CompendiumEntry entry, CampaignId? campaignId, CancellationToken cancellationToken)
+    private async Task<Campaign?> LoadCampaignAsync(
+        DescribeEntryRollsQuery query, CompendiumEntry entry, CancellationToken cancellationToken)
     {
-        if (campaignId is not { } id)
+        if (query.CampaignId is not { } id)
         {
-            var (latest, major) = await plugins.ResolveLatestForSystemAsync(entry.SystemId, cancellationToken);
-            return ((entry.SystemId, major), latest);
+            return null;
         }
 
         var campaign = await campaigns.LoadLiveAsync(id, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
-        if (campaign.RuleSystemId != entry.SystemId)
+        if (campaign.RuleSystemId == entry.SystemId)
         {
-            throw new DomainException($"The entry {entry.Id} belongs to {entry.SystemId}, not to {campaign.RuleSystemId}.");
+            return campaign;
+        }
+
+        return query.AllowOtherSystem
+            ? null
+            : throw new DomainException($"The entry {entry.Id} belongs to {entry.SystemId}, not to {campaign.RuleSystemId}.");
+    }
+
+    private async Task<((RuleSystemId, int) System, RulePlugin? Plugin)> ResolvePluginAsync(
+        CompendiumEntry entry, Campaign? campaign, CancellationToken cancellationToken)
+    {
+        if (campaign is null)
+        {
+            var (latest, major) = await plugins.ResolveLatestForSystemAsync(entry.SystemId, cancellationToken);
+            return ((entry.SystemId, major), latest);
         }
 
         var (current, _) = await plugins.ResolveForAsync(campaign, cancellationToken);

@@ -4,6 +4,8 @@ namespace DmTool.Application.Authorization;
 
 public interface IAuthorizationPolicy
 {
+    bool IsAdministrator { get; }
+
     bool Can(CampaignMembers members, CampaignPermission permission);
 
     bool Can(WorldMembers members, WorldPermission permission);

@@ -41,16 +41,9 @@ var server = builder
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
 
-if (!isPublishing)
+if (!isPublishing && builder.Configuration["Compendium:PackPath"] is { Length: > 0 } packPath)
 {
-    if (builder.Configuration["Compendium:PackPath"] is { Length: > 0 } packPath)
-    {
-        server.WithEnvironment("Compendium__PackPath", packPath);
-    }
-
-    server.WithEnvironment(
-        "Compendium__UnlockedSources",
-        builder.Configuration["Compendium:UnlockedSources"] ?? DeploymentSettings.LocallyUnlockedSources);
+    server.WithEnvironment("Compendium__PackPath", packPath);
 }
 
 var web = builder

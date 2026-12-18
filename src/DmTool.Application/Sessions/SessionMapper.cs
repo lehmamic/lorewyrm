@@ -1,3 +1,6 @@
+using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
 using Riok.Mapperly.Abstractions;
 
@@ -10,6 +13,7 @@ internal static partial class SessionMapper
     [MapperIgnoreSource(nameof(Session.Proposals))]
     [MapperIgnoreSource(nameof(Session.LiveProposals))]
     [MapperIgnoreSource(nameof(Session.Plan))]
+    [MapperIgnoreSource(nameof(Session.Run))]
     [MapperIgnoreSource(nameof(Session.DeletedAt))]
     [MapperIgnoreSource(nameof(Session.IsDeleted))]
     [MapperIgnoreSource(nameof(Session.PollCancelledAt))]
@@ -21,9 +25,25 @@ internal static partial class SessionMapper
         IReadOnlyList<SessionVoterResponse> voters,
         bool viewerCanEdit,
         bool viewerCanVote,
-        SessionPlanResponse? plan);
+        SessionPlanResponse? plan,
+        SessionRunResponse? run);
 
     public static partial PrepTaskResponse ToResponse(this PrepTask task);
+
+    [MapperIgnoreSource(nameof(SessionFight.IsEnded))]
+    public static partial SessionFightResponse ToResponse(this SessionFight fight);
+
+    private static partial FighterResponse ToResponse(Fighter fighter);
+
+    private static Guid MapEncounterId(EncounterId id) => id.Value;
+
+    private static Guid MapFighterId(FighterId id) => id.Value;
+
+    private static Guid MapCombatantId(CombatantId id) => id.Value;
+
+    private static Guid MapCharacterId(CharacterId id) => id.Value;
+
+    private static string MapEntryId(CompendiumEntryId id) => id.Value;
 
     private static Guid MapSessionId(SessionId id) => id.Value;
 

@@ -1,6 +1,8 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.Encounters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -8,6 +10,8 @@ using DmTool.Domain.Worlds;
 using DmTool.Infrastructure.Persistence.Notifications;
 using DmTool.Infrastructure.Persistence.Sessions;
 using DmTool.Testing;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using NodaTime;
 
 namespace DmTool.IntegrationTests.Persistence;
@@ -50,6 +54,63 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
         await repository.UpdateAsync(loaded, Token);
         Assert.Equal(Friday, (await repository.FindByIdAsync(session.Id, Token))!.Date);
         Assert.Equal([session.Id], (await repository.ListByGuestWorldAsync(world, Token)).Select(found => found.Id));
+    }
+
+    [Fact]
+    public async Task StoresPathNotesAndFights()
+    {
+        var repository = await CreateAsync();
+        var session = Create(CampaignId.New());
+        var combatant = new Combatant(
+            CombatantId.New(),
+            "Cave Toad",
+            CombatantSource.OfEntry(CompendiumEntryId.From("dnd-2024:monster:cave-toad")),
+            CombatantSide.Enemy,
+            2,
+            []);
+        var encounterId = EncounterId.New();
+        session.ChangePath(
+            [
+                new SessionPathStep(SessionPathStepId.New(), ArticleId.New(), null, Now),
+                new SessionPathStep(SessionPathStepId.New(), null, "They bribed the guard", Now),
+            ],
+            Now);
+        session.ChangeNotes("The baron lies", Now);
+        session.StartFight(encounterId, [Contender.Of(combatant, null, new FighterValues(2, 18))], Now);
+        var fighters = session.Run.Value.Fights[0].Fighters;
+        session.ChangeFight(
+            encounterId,
+            1,
+            fighters[1].Id,
+            [
+                .. fighters.Select(fighter => new FighterState(
+                    fighter.Id, 12, 18, 3, [new FighterCondition(CompendiumEntryId.From("dnd-2024:rule:prone"), 1)], false)),
+            ],
+            Now);
+        await repository.AddAsync(session, Token);
+
+        var loaded = (await repository.FindByIdAsync(session.Id, Token))!.Run.Value;
+
+        Assert.Equal(session.Run.Value.Path, loaded.Path);
+        Assert.Equal("The baron lies", loaded.Notes);
+        Assert.Equivalent(session.Run.Value.Fights, loaded.Fights, strict: true);
+    }
+
+    [Fact]
+    public async Task ReadsADocumentWithoutARun()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var session = Create(CampaignId.New());
+        await repository.AddAsync(session, Token);
+        await database.GetCollection<BsonDocument>(SessionDocument.CollectionName).UpdateManyAsync(
+            Builders<BsonDocument>.Filter.Empty, Builders<BsonDocument>.Update.Unset("run"), cancellationToken: Token);
+
+        var run = (await repository.FindByIdAsync(session.Id, Token))!.Run.Value;
+
+        Assert.Empty(run.Path);
+        Assert.Empty(run.Fights);
+        Assert.Empty(run.Notes);
     }
 
     [Fact]

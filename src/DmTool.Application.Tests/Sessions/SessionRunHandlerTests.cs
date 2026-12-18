@@ -1,0 +1,378 @@
+using System.Text.Json;
+using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Authorization;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Encounters;
+using DmTool.Application.Exceptions;
+using DmTool.Application.Sessions;
+using DmTool.Application.Sessions.Commands.ChangeSessionFight;
+using DmTool.Application.Sessions.Commands.ChangeSessionNotes;
+using DmTool.Application.Sessions.Commands.ChangeSessionPath;
+using DmTool.Application.Sessions.Commands.EndSessionFight;
+using DmTool.Application.Sessions.Commands.ReopenSessionFight;
+using DmTool.Application.Sessions.Commands.StartSessionFight;
+using DmTool.Application.Sessions.Queries.GetSession;
+using DmTool.Application.Statblocks;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
+using DmTool.Domain.Statblocks;
+using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
+using DmTool.Testing;
+using Mediator;
+using Microsoft.Extensions.Logging.Abstractions;
+using NodaTime;
+using NSubstitute;
+using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
+
+namespace DmTool.Application.Tests.Sessions;
+
+public sealed class SessionRunHandlerTests : IAsyncLifetime
+{
+    private const string CaveToad = "dnd-2024:monster:cave-toad";
+
+    private const string InitiativePack =
+        """
+        {
+          "entries": [],
+          "statblock": { "entryTypes": ["monster"], "fields": [] },
+          "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints" }
+        }
+        """;
+
+    private readonly HandlerContext _context = new();
+    private readonly InMemorySessionRepository _sessions = new();
+    private readonly InMemoryEncounterRepository _encounters = new();
+    private readonly IRuleEngine _engine = Substitute.For<IRuleEngine>();
+    private readonly UserId _host;
+    private readonly UserId _player;
+    private readonly World _world;
+    private readonly Campaign _campaign;
+    private readonly Session _session;
+
+    public SessionRunHandlerTests()
+    {
+        _host = _context.SignedIn;
+        _player = _context.Has(new UserFaker().Generate()).Id;
+        _world = _context.Has(WorldFactory.Own(_host));
+        _campaign = _context.Has(CampaignFactory.With(
+            CampaignFactory.Start(_world, _host), CampaignMembers.StartedBy(_host).With(_player, CampaignRole.Player)));
+        _context.Has(Plugin("1.0.0", pack: InitiativePack));
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+        _session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", null, WorldFactory.CreatedAt));
+        Answer(PluginOperation.ReadStatblock, "{}");
+        Answer(
+            PluginOperation.DescribeStatblock,
+            """{"summary":"CR 1","facts":[],"scores":[],"sections":[],"values":{"initiative":2,"hitPoints":18}}""");
+    }
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private SessionEditor Editor =>
+        new(
+            _sessions,
+            new SessionAccess(_context.Campaigns),
+            Responses,
+            new SessionNotifier(
+                new InMemoryNotificationRepository(),
+                _context.CurrentUser,
+                _context.Clock,
+                NullLogger<SessionNotifier>.Instance),
+            _context.CurrentUser,
+            _context.Clock);
+
+    private SessionResponses Responses =>
+        new(_context.Users, _context.Articles, _context.Worlds, _context.CurrentUser, _context.Policy);
+
+    private SessionFight Fight => Assert.Single(_sessions.Stored(_session.Id).Run.Value.Fights);
+
+    public async ValueTask InitializeAsync()
+    {
+        var sample = SampleContentPack.Load(SampleContentPack.Dnd);
+        await new ImportContentPackCommandHandler(
+                _context.Compendium, _context.BookContent, _context.ContentPacks, _context.Images, _context.Clock)
+            .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task OnlyTheGameMasterRunsTheSession()
+    {
+        var encounter = Ambush();
+        await NotesAsync("The baron lies");
+        await StartAsync(encounter.Id);
+        Assert.Equal("The baron lies", (await GetAsync()).Run!.Notes);
+
+        _context.SignedIn = _player;
+
+        Assert.Null((await GetAsync()).Run);
+        foreach (var command in Commands(encounter.Id))
+        {
+            await Assert.ThrowsAsync<AccessDeniedException>(command);
+        }
+
+        _context.SignedIn = UserId.New();
+        foreach (var command in Commands(encounter.Id))
+        {
+            await Assert.ThrowsAsync<ResourceNotFoundException>(command);
+        }
+    }
+
+    [Fact]
+    public async Task ThePathKeepsItsStepsEvenWhenASceneIsDeleted()
+    {
+        var tavern = Scene("Tavern");
+        var crypt = Scene("Crypt");
+        var first = (await PathAsync(New(tavern.Id), new PathStepData(null, null, "They bribed the guard"))).Run!.Path;
+        _context.Clock.Advance(Duration.FromMinutes(10));
+        tavern.Delete(WorldFactory.CreatedAt);
+
+        var second = (await PathAsync([.. first.Select(Known), New(crypt.Id)])).Run!.Path;
+
+        Assert.Equal(first.Select(step => (step.Id, step.At)), second.Take(2).Select(step => (step.Id, step.At)));
+        Assert.Equal(("Tavern", false), (second[0].SceneName, second[0].IsSceneAvailable));
+        Assert.Equal("They bribed the guard", second[1].Note);
+        Assert.Equal(("Crypt", true), (second[2].SceneName, second[2].IsSceneAvailable));
+        Assert.True(second[2].At > second[1].At);
+    }
+
+    [Fact]
+    public async Task ThePathTakesOnlyScenesOfTheCampaign()
+    {
+        var plot = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign));
+        var foreign = _context.Articles.Seed(
+            ArticleFactory.InCampaign(CampaignFactory.Start(_world, _host), "Elsewhere", ArticleCategory.Scene));
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => PathAsync(New(plot.Id)));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => PathAsync(New(foreign.Id)));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => PathAsync(New(ArticleId.New())));
+    }
+
+    [Fact]
+    public async Task AVoteInBetweenDoesNotBreakASave()
+    {
+        _session.OpenPoll([new LocalDateTime(2026, 12, 4, 19, 0)], WorldFactory.CreatedAt);
+        _sessions.Seed(_session);
+        _sessions.CompetingChange = stored =>
+            stored.Vote(stored.Proposals[0].Id, _player, DateVote.Yes, WorldFactory.CreatedAt);
+
+        await NotesAsync("Live");
+
+        var saved = _sessions.Stored(_session.Id);
+        Assert.Equal(("Live", DateVote.Yes), (saved.Run.Value.Notes, saved.Proposals[0].Votes[_player]));
+    }
+
+    [Fact]
+    public async Task TwoTabsDoNotOverwriteTheSameFightUnnoticed()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        _sessions.CompetingChange = stored => stored.EndFight(encounter.Id, WorldFactory.CreatedAt);
+
+        await Assert.ThrowsAsync<Abstractions.Persistence.ConcurrentChangeException>(() => ChangeAsync(encounter.Id));
+    }
+
+    [Fact]
+    public async Task StartingAFightExpandsTheRowsAndReadsTheirValues()
+    {
+        var guard = Statblock.Create(_campaign.Id, "Guard", "{}", null, WorldFactory.CreatedAt);
+        await _context.Statblocks.AddAsync(guard, Token);
+        var vex = Npc("Vex", null);
+        var sheet = Add(SheetOf(vex, """{"values":{"initiative":5}}"""));
+        vex.ChangeNpc(
+            new NpcDetails(null, null, null, null, null, null, NpcStatblock.OfCharacter(sheet.Id), []), WorldFactory.CreatedAt);
+        Add(Calculated("Mira", """{"values":{"initiative":3},"resources":{"hitPoints":{"max":24}}}"""));
+        var encounter = Ambush(
+            Row("Cave Toad", CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad)), 2),
+            Row("Guard", CombatantSource.OfStatblock(guard.Id)),
+            Row("Vex", CombatantSource.OfNpc(vex.Id)),
+            Row("Ulm", CombatantSource.OfNpc(Npc("Ulm", null).Id)));
+
+        var fight = Assert.Single((await StartAsync(encounter.Id)).Run!.Fights);
+
+        Assert.Equal(
+            [("Mira", 1, 3, null), ("Cave Toad", 1, 2, 18), ("Cave Toad", 2, 2, 18), ("Guard", 1, 2, 18), ("Vex", 1, 5, null), ("Ulm", 1, null, null)],
+            fight.Fighters.Select(fighter =>
+                (fighter.Name, fighter.Number, fighter.InitiativeBonus, fighter.MaximumHitPoints)));
+        Assert.Equal(sheet.Id.Value, fight.Fighters[4].CharacterId);
+    }
+
+    [Fact]
+    public async Task ALockedBookOrABrokenPluginLeavesTheValuesOpen()
+    {
+        var encounter = Ambush();
+        _context.SourceAccess.UnlockedBooks.Clear();
+        await StartAsync(encounter.Id);
+        Assert.All(Fight.Fighters, fighter => Assert.Null(fighter.MaximumHitPoints));
+
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+        _engine.InvokeAsync(
+                Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), Arg.Any<string>(),
+                Arg.Any<JsonElement>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns<JsonElement>(_ => throw new RuleEngineException(RuleEngineFailure.ScriptError, "dnd-2024", "read", "boom"));
+        await EndAsync(encounter.Id);
+        await StartAsync(encounter.Id);
+
+        Assert.Equal(2, Fight.Fighters.Count);
+        Assert.All(Fight.Fighters, fighter => Assert.Null(fighter.InitiativeBonus));
+    }
+
+    [Fact]
+    public async Task AFightOfAnotherCampaignIsRefused()
+    {
+        var foreign = Encounter.Create(
+            CampaignFactory.Start(_world, _host).Id, "Elsewhere", null, null, WorldFactory.CreatedAt);
+        await _encounters.AddAsync(foreign, Token);
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => StartAsync(foreign.Id));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => StartAsync(EncounterId.New()));
+    }
+
+    [Fact]
+    public async Task ChangesEndsAndReopensAFight()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await ChangeAsync(encounter.Id, fighter => fighter with
+        {
+            Initiative = 17, Damage = 5, Conditions = [new("dnd-2024:rule:prone", 1), new("dnd-2024:rule:exhaustion", 3)],
+        });
+        Assert.All(Fight.Fighters, fighter => Assert.Equal((17, 5, 2), (fighter.Initiative, fighter.Damage, fighter.Conditions.Count)));
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            ChangeAsync(encounter.Id, fighter => fighter with { Conditions = [new("prone", 1)] }));
+
+        await EndAsync(encounter.Id);
+        Assert.NotNull(Fight.EndedAt);
+        await ReopenAsync(encounter.Id);
+        Assert.Equal((null, 5), (Fight.EndedAt, Fight.Fighters[0].Damage));
+    }
+
+    private static PathStepData New(ArticleId sceneId) => new(null, sceneId, null);
+
+    private static PathStepData Known(SessionPathStepResponse step) => new(SessionPathStepId.From(step.Id), null, null);
+
+    private static Combatant Row(string name, CombatantSource source, int quantity = 1) =>
+        new(CombatantId.New(), name, source, CombatantSide.Enemy, quantity, []);
+
+    private void Answer(string operation, string json) =>
+        _engine.InvokeAsync(
+                Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), operation,
+                Arg.Any<JsonElement>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(ParseJson(json));
+
+    private Article Scene(string name) =>
+        _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, name, ArticleCategory.Scene));
+
+    private Article Npc(string name, NpcStatblock? statblock)
+    {
+        var npc = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, name, ArticleCategory.Person));
+        npc.ChangeNpc(new NpcDetails(null, null, null, null, null, null, statblock, []), WorldFactory.CreatedAt);
+        return npc;
+    }
+
+    private Character Calculated(string name, string stats)
+    {
+        var character = CharacterFactory.InCampaign(_campaign.Id, name);
+        character.RecordCalculation(Calculation(stats));
+        return character;
+    }
+
+    private Character SheetOf(Article npc, string stats)
+    {
+        var character = Character.StartForNpc(
+            npc.Id, _campaign.Id, _campaign.RuleSystemId, npc.Name, "create", "review", "{}", WorldFactory.CreatedAt);
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
+        character.RecordCalculation(Calculation(stats));
+        return character;
+    }
+
+    private static CharacterCalculation Calculation(string stats) =>
+        new("1.0.0", WorldFactory.CreatedAt, stats, new Dictionary<string, string>());
+
+    private Character Add(Character character)
+    {
+        _context.Characters.AddAsync(character, CancellationToken.None);
+        return character;
+    }
+
+    private Encounter Ambush(params Combatant[] combatants)
+    {
+        var encounter = Encounter.Create(_campaign.Id, "Ambush", null, null, WorldFactory.CreatedAt);
+        encounter.ChangeCombatants(
+            combatants.Length > 0
+                ? combatants
+                : [Row("Cave Toad", CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad)), 2)],
+            WorldFactory.CreatedAt);
+        _encounters.AddAsync(encounter, CancellationToken.None);
+        return encounter;
+    }
+
+    private Func<Task>[] Commands(EncounterId id) =>
+    [
+        () => PathAsync(),
+        () => NotesAsync("x"),
+        () => StartAsync(id),
+        () => HandleAsync(
+            new ChangeSessionFightCommandHandler(Editor, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
+        () => EndAsync(id),
+        () => ReopenAsync(id),
+    ];
+
+    private async Task<SessionResponse> HandleAsync<TCommand>(ICommandHandler<TCommand, SessionResponse> handler, TCommand command)
+        where TCommand : ICommand<SessionResponse> => await handler.Handle(command, Token);
+
+    private Task<SessionResponse> PathAsync(params PathStepData[] steps) =>
+        HandleAsync(
+            new ChangeSessionPathCommandHandler(Editor, _sessions, _context.Articles, _context.Policy),
+            new ChangeSessionPathCommand(_session.Id, steps));
+
+    private Task<SessionResponse> NotesAsync(string notes) =>
+        HandleAsync(
+            new ChangeSessionNotesCommandHandler(Editor, _context.Policy), new ChangeSessionNotesCommand(_session.Id, notes));
+
+    private Task<SessionResponse> StartAsync(EncounterId id) =>
+        HandleAsync(
+            new StartSessionFightCommandHandler(
+                Editor,
+                _encounters,
+                new ContenderLoader(
+                    _context.Characters,
+                    _context.RulePlugins,
+                    new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
+                    new StatblockRules(_context.RulePlugins, _engine),
+                    new StatblockResolver(_context.Statblocks, _context.Compendium, _context.SourceAccess),
+                    NullLogger<ContenderLoader>.Instance),
+                _context.Policy),
+            new StartSessionFightCommand(_session.Id, id));
+
+    private Task<SessionResponse> ChangeAsync(EncounterId id, Func<FighterData, FighterData>? change = null) =>
+        HandleAsync(
+            new ChangeSessionFightCommandHandler(Editor, _context.Policy),
+            new ChangeSessionFightCommand(
+                _session.Id,
+                id,
+                0,
+                null,
+                [
+                    .. Fight.Fighters
+                        .Select(fighter => new FighterData(fighter.Id, null, fighter.MaximumHitPoints, 0, [], IsOut: false))
+                        .Select(change ?? (fighter => fighter)),
+                ]));
+
+    private Task<SessionResponse> EndAsync(EncounterId id) =>
+        HandleAsync(new EndSessionFightCommandHandler(Editor, _context.Policy), new EndSessionFightCommand(_session.Id, id));
+
+    private Task<SessionResponse> ReopenAsync(EncounterId id) =>
+        HandleAsync(new ReopenSessionFightCommandHandler(Editor, _context.Policy), new ReopenSessionFightCommand(_session.Id, id));
+
+    private ValueTask<SessionResponse> GetAsync() =>
+        new GetSessionQueryHandler(_sessions, new SessionAccess(_context.Campaigns), Responses, _context.Policy)
+            .Handle(new GetSessionQuery(_session.Id), Token);
+}

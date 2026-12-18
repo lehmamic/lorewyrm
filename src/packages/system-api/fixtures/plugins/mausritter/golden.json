@@ -45,7 +45,8 @@
         "str": 9,
         "dex": 11,
         "wil": 8,
-        "freeSlots": 0
+        "freeSlots": 0,
+        "initiative": 11
       },
       "resources": {
         "hitProtection": {
@@ -84,7 +85,8 @@
         "str": 12,
         "dex": 7,
         "wil": 10,
-        "freeSlots": 8
+        "freeSlots": 8,
+        "initiative": 7
       },
       "resources": {
         "hitProtection": {
@@ -365,7 +367,10 @@
           "text": "Sie liebt Glitzerndes."
         }
       ],
-      "values": {}
+      "values": {
+        "initiative": 15,
+        "hitProtection": 6
+      }
     }
   }
 ]

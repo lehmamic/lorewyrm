@@ -1,3 +1,4 @@
+using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
 
 namespace DmTool.Application.Sessions;
@@ -19,4 +20,20 @@ internal static class SessionParts
     public static IEnumerable<object?> PrepTasks(Session session) => session.Plan.Value.PrepTasks;
 
     public static IEnumerable<object?> GuestWorld(Session session) => [session.Plan.Value.GuestWorldId];
+
+    public static IEnumerable<object?> Path(Session session) => session.Run.Value.Path;
+
+    public static IEnumerable<object?> Notes(Session session) => [session.Run.Value.Notes];
+
+    public static SessionPart Fight(EncounterId encounterId) =>
+        session => session.Run.Value.FindFight(encounterId) is { } fight
+            ?
+            [
+                fight.Round,
+                fight.ActiveFighterId,
+                fight.EndedAt,
+                .. fight.Fighters.SelectMany(fighter => fighter.Conditions
+                    .Prepend((object)(fighter with { Conditions = [] }))),
+            ]
+            : [];
 }

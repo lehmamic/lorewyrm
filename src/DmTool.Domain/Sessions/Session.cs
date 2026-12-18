@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Encounters;
 using DmTool.Domain.Invitations;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -28,7 +29,8 @@ public sealed class Session : Entity<SessionId>
         Instant? updatedAt,
         Instant? deletedAt,
         Instant? pollCancelledAt = null,
-        long? version = null)
+        long? version = null,
+        SessionRun? run = null)
     {
         Id = id;
         CampaignId = campaignId;
@@ -37,6 +39,7 @@ public sealed class Session : Entity<SessionId>
         Date = date;
         _proposals = [.. proposals];
         Plan = new GameMasterSecret<SessionPlan>(plan);
+        Run = new GameMasterSecret<SessionRun>(run ?? SessionRun.Empty);
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
@@ -57,6 +60,8 @@ public sealed class Session : Entity<SessionId>
     public IEnumerable<DateProposal> LiveProposals => _proposals.Where(proposal => proposal.IsLive);
 
     public GameMasterSecret<SessionPlan> Plan { get; private set; }
+
+    public GameMasterSecret<SessionRun> Run { get; private set; }
 
     public Instant CreatedAt { get; }
 
@@ -246,6 +251,29 @@ public sealed class Session : Entity<SessionId>
     public void ChangeGuestWorld(WorldId? guestWorldId, Instant now) =>
         ChangePlan(plan => plan.WithGuestWorld(guestWorldId), now);
 
+    public void ChangePath(IReadOnlyList<SessionPathStep> path, Instant now) =>
+        ChangeRun(run => run.WithPath(path), now);
+
+    public void ChangeNotes(string notes, Instant now) => ChangeRun(run => run.WithNotes(notes), now);
+
+    public void StartFight(EncounterId encounterId, IReadOnlyList<Contender> contenders, Instant now) =>
+        ChangeRun(run => run.WithStartedFight(encounterId, contenders), now);
+
+    public void ChangeFight(
+        EncounterId encounterId,
+        int round,
+        FighterId? activeFighterId,
+        IReadOnlyList<FighterState> fighters,
+        Instant now) =>
+        ChangeRun(
+            run => run.WithChangedFight(encounterId, fight => fight.With(round, activeFighterId, fighters)), now);
+
+    public void EndFight(EncounterId encounterId, Instant now) =>
+        ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.End(now)), now);
+
+    public void ReopenFight(EncounterId encounterId, Instant now) =>
+        ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.Reopen()), now);
+
     public void Delete(Instant now)
     {
         EnsureNotDeleted();
@@ -276,6 +304,14 @@ public sealed class Session : Entity<SessionId>
         EnsureNotDeleted();
 
         Plan = new GameMasterSecret<SessionPlan>(change(Plan.Value));
+        UpdatedAt = now;
+    }
+
+    private void ChangeRun(Func<SessionRun, SessionRun> change, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Run = new GameMasterSecret<SessionRun>(change(Run.Value));
         UpdatedAt = now;
     }
 

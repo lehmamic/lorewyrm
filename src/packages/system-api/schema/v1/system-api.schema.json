@@ -118,7 +118,8 @@
         "workflows": { "type": "array", "items": { "$ref": "#/$defs/Workflow" } },
         "theme": { "$ref": "#/$defs/Theme" },
         "statblock": { "$ref": "#/$defs/Statblock" },
-        "loot": { "$ref": "#/$defs/Loot" }
+        "loot": { "$ref": "#/$defs/Loot" },
+        "initiative": { "$ref": "#/$defs/Initiative" }
       }
     },
     "Entry": {
@@ -1442,6 +1443,23 @@
           "type": "array",
           "items": { "$ref": "#/$defs/Slug" },
           "minItems": 1
+        }
+      }
+    },
+    "Initiative": {
+      "description": "How a fight starts. Without it a game master types the values in.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dice", "value"],
+      "properties": {
+        "dice": { "$ref": "#/$defs/DiceExpression", "description": "What everybody rolls, such as 1d20." },
+        "value": {
+          "$ref": "#/$defs/ValueKey",
+          "description": "The bonus, in the values of a stat block view and of the derived stats."
+        },
+        "hitPoints": {
+          "$ref": "#/$defs/ValueKey",
+          "description": "The maximum, in the values of a stat block view and in the resources of the derived stats."
         }
       }
     },

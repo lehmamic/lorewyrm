@@ -1,0 +1,53 @@
+using DmTool.Domain.Characters;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
+
+namespace DmTool.Infrastructure.Persistence.Sessions;
+
+internal sealed record FighterDocument(
+    FighterId Id,
+    CombatantId? CombatantId,
+    CharacterId? CharacterId,
+    string Name,
+    int Number,
+    FighterSide Side,
+    string GroupKey,
+    int? Initiative,
+    int? InitiativeBonus,
+    int? MaximumHitPoints,
+    int Damage,
+    IReadOnlyList<FighterConditionDocument> Conditions,
+    bool IsOut)
+{
+    public static FighterDocument From(Fighter fighter) =>
+        new(
+            fighter.Id,
+            fighter.CombatantId,
+            fighter.CharacterId,
+            fighter.Name,
+            fighter.Number,
+            fighter.Side,
+            fighter.GroupKey,
+            fighter.Initiative,
+            fighter.InitiativeBonus,
+            fighter.MaximumHitPoints,
+            fighter.Damage,
+            [.. fighter.Conditions.Select(condition => new FighterConditionDocument(condition.EntryId, condition.Level))],
+            fighter.IsOut);
+
+    public Fighter ToFighter() =>
+        new(
+            Id,
+            CombatantId,
+            CharacterId,
+            Name,
+            Number,
+            Side,
+            GroupKey,
+            Initiative,
+            InitiativeBonus,
+            MaximumHitPoints,
+            Damage,
+            [.. Conditions.Select(condition => new FighterCondition(condition.EntryId, condition.Level))],
+            IsOut);
+}

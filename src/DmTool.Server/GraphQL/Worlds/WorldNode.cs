@@ -2,6 +2,7 @@ using DmTool.Application.Articles.Queries.ListWorldArticles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns.Queries.ListCampaignsOfWorld;
 using DmTool.Application.Worlds.Queries.GetWorld;
+using DmTool.Application.Worlds.Queries.GetWorldMembership;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Articles;
 using DmTool.Server.GraphQL.Campaigns;
@@ -34,4 +35,8 @@ internal static partial class WorldNode
     public static async Task<IReadOnlyList<ArticleSummaryModel>> GetArticlesAsync(
         [Parent] WorldModel world, [Service] IMediator mediator, CancellationToken cancellationToken) =>
         [.. (await mediator.Send(new ListWorldArticlesQuery(world.Id), cancellationToken)).Select(ArticleSummaryModel.From)];
+
+    public static async Task<WorldMembershipModel> GetMembershipAsync(
+        [Parent] WorldModel world, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        WorldMembershipModel.From(await mediator.Send(new GetWorldMembershipQuery(world.Id), cancellationToken));
 }

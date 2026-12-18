@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Images;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using MongoDB.Driver;
@@ -48,6 +49,33 @@ internal sealed class MongoCampaignRepository(IMongoDatabase database) : ICampai
         var documents = await _campaigns
             .Find(campaign => campaign.DeletedAt == null && campaign.Appearance.CoverImageId == cover)
             .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToCampaign())];
+    }
+
+    public async Task<Campaign?> FindByInvitationTokenAsync(InvitationToken token, CancellationToken cancellationToken)
+    {
+        var value = token.Value;
+        var document = await _campaigns
+            .Find(campaign => campaign.DeletedAt == null && campaign.Invitations!.Any(invitation => invitation.Token == value))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return document?.ToCampaign();
+    }
+
+    public async Task<IReadOnlyList<Campaign>> ListByInviteeAsync(
+        UserId user, string? verifiedEmail, CancellationToken cancellationToken)
+    {
+        UserId? invitee = user;
+        var documents = verifiedEmail is null
+            ? await _campaigns
+                .Find(campaign => campaign.DeletedAt == null && campaign.Invitations!.Any(invitation => invitation.UserId == invitee))
+                .ToListAsync(cancellationToken)
+            : await _campaigns
+                .Find(campaign => campaign.DeletedAt == null
+                                  && campaign.Invitations!.Any(invitation =>
+                                      invitation.UserId == invitee || invitation.Email == verifiedEmail))
+                .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToCampaign())];
     }

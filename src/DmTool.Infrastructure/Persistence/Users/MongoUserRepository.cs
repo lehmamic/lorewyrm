@@ -21,6 +21,18 @@ internal sealed class MongoUserRepository(IMongoDatabase database) : IUserReposi
         return document?.ToUser();
     }
 
+    public async Task<IReadOnlyList<User>> FindByIdsAsync(
+        IReadOnlyCollection<UserId> ids, CancellationToken cancellationToken)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var documents = await _users.Find(user => ids.Contains(user.Id)).ToListAsync(cancellationToken);
+        return [.. documents.Select(document => document.ToUser())];
+    }
+
     public async Task AddAsync(User user, CancellationToken cancellationToken)
     {
         try

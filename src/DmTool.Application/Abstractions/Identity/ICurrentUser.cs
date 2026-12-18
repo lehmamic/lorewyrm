@@ -12,6 +12,8 @@ public interface ICurrentUser
 
     string? Email { get; }
 
+    bool IsEmailVerified { get; }
+
     string? DisplayName { get; }
 
     bool IsAdministrator { get; }

@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Images;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -62,6 +63,33 @@ internal sealed class MongoWorldRepository(IMongoDatabase database) : IWorldRepo
         var documents = await _worlds
             .Find(world => world.DeletedAt == null && world.Appearance.CoverImageId == cover)
             .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToWorld())];
+    }
+
+    public async Task<World?> FindByInvitationTokenAsync(InvitationToken token, CancellationToken cancellationToken)
+    {
+        var value = token.Value;
+        var document = await _worlds
+            .Find(world => world.DeletedAt == null && world.Invitations!.Any(invitation => invitation.Token == value))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return document?.ToWorld();
+    }
+
+    public async Task<IReadOnlyList<World>> ListByInviteeAsync(
+        UserId user, string? verifiedEmail, CancellationToken cancellationToken)
+    {
+        UserId? invitee = user;
+        var documents = verifiedEmail is null
+            ? await _worlds
+                .Find(world => world.DeletedAt == null && world.Invitations!.Any(invitation => invitation.UserId == invitee))
+                .ToListAsync(cancellationToken)
+            : await _worlds
+                .Find(world => world.DeletedAt == null
+                                  && world.Invitations!.Any(invitation =>
+                                      invitation.UserId == invitee || invitation.Email == verifiedEmail))
+                .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToWorld())];
     }

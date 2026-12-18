@@ -1,0 +1,131 @@
+using DmTool.Application.Authorization;
+using DmTool.Application.Invitations;
+using DmTool.Application.Worlds;
+using DmTool.Application.Worlds.Commands.InviteToWorld;
+using DmTool.Application.Worlds.Commands.RemoveWorldContributor;
+using DmTool.Application.Worlds.Commands.RestoreWorldContributor;
+using DmTool.Application.Worlds.Commands.RestoreWorldInvitation;
+using DmTool.Application.Worlds.Commands.TransferWorldOwnership;
+using DmTool.Application.Worlds.Commands.WithdrawWorldInvitation;
+using DmTool.Application.Worlds.Queries.GetWorldMembership;
+using DmTool.Domain.Authorization;
+using DmTool.Domain.Invitations;
+using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
+using DmTool.Testing;
+using NSubstitute;
+
+namespace DmTool.Application.Tests.Worlds;
+
+public sealed class WorldMembershipCommandTests
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private readonly HandlerContext _context = new();
+    private readonly User _owner;
+    private readonly User _contributor;
+    private readonly World _world;
+    private readonly WorldInvitation _invitation;
+
+    public WorldMembershipCommandTests()
+    {
+        _owner = _context.Has(new UserFaker().Generate());
+        _contributor = _context.Has(new UserFaker().Generate());
+        _world = WorldFactory.Own(_owner.Id);
+        var joining = _world.Invite(Invitee.ForUser(_contributor.Id), _owner.Id, _context.Clock.Now);
+        _world.AcceptInvitation(joining.Token, _contributor.Id, _context.Clock.Now);
+        _invitation = _world.Invite(Invitee.ForEmail("cleo@example.com"), _owner.Id, _context.Clock.Now);
+        _context.Has(_world);
+        _context.SignedIn = _owner.Id;
+    }
+
+    public static TheoryData<string> Actions => ["invite", "withdraw", "restoreInvitation", "remove", "restoreContributor", "transfer"];
+
+    [Theory]
+    [MemberData(nameof(Actions))]
+    public async Task ContributorsMayNotManageMembers(string action)
+    {
+        _context.SignedIn = _contributor.Id;
+
+        await Assert.ThrowsAsync<AccessDeniedException>(() => RunAsync(action));
+        await _context.Worlds.DidNotReceiveWithAnyArgs().UpdateAsync(null!, Token);
+    }
+
+    [Theory]
+    [MemberData(nameof(Actions))]
+    public async Task StrangersDoNotFindTheWorld(string action)
+    {
+        _context.SignedIn = UserId.New();
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => RunAsync(action));
+    }
+
+    [Theory]
+    [MemberData(nameof(Actions))]
+    public async Task ADeletedWorldIsNotFound(string action)
+    {
+        _world.Delete(_context.Clock.Now);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => RunAsync(action));
+    }
+
+    [Fact]
+    public async Task TheOwnerManagesContributorsAndHandsTheWorldOver()
+    {
+        await RunAsync("invite");
+        Assert.Contains(_world.Invitations.Open, invitation => invitation.Invitee.Name == "Dora");
+
+        await RunAsync("withdraw");
+        Assert.Null(_world.Invitations.FindOpen(_invitation.Token));
+        await RunAsync("restoreInvitation");
+        Assert.NotNull(_world.Invitations.FindOpen(_invitation.Token));
+
+        await RunAsync("remove");
+        Assert.False(_world.Members.IsMember(_contributor.Id));
+        await RunAsync("restoreContributor");
+
+        var response = await RunAsync("transfer");
+        Assert.Equal(_contributor.Id, _world.Members.Owner);
+        Assert.Equal(WorldRole.Contributor, response.ViewerRole);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => RunAsync("transfer"));
+    }
+
+    [Fact]
+    public async Task OnlyTheOwnerSeesEmailsAndInvitations()
+    {
+        var asOwner = await MembershipAsync();
+        _context.SignedIn = _contributor.Id;
+        var asContributor = await MembershipAsync();
+
+        Assert.True(asOwner.ViewerCanManage);
+        Assert.Equal([WorldRole.Owner, WorldRole.Contributor], asOwner.Members.Select(member => member.Role));
+        Assert.All(asOwner.Members, member => Assert.NotNull(member.Email));
+        Assert.Equal("cleo@example.com", Assert.Single(asOwner.Invitations).Email);
+        Assert.False(asContributor.ViewerCanManage);
+        Assert.All(asContributor.Members, member => Assert.Null(member.Email));
+        Assert.Empty(asContributor.Invitations);
+    }
+
+    private Task<WorldMembershipResponse> MembershipAsync() =>
+        new GetWorldMembershipQueryHandler(_context.Worlds, _context.Users, _context.CurrentUser, _context.Policy)
+            .Handle(new GetWorldMembershipQuery(_world.Id), Token).AsTask();
+
+    private Task<WorldResponse> RunAsync(string action) =>
+        action switch
+        {
+            "invite" => new InviteToWorldCommandHandler(
+                    _context.Worlds, _context.Invitees, _context.CurrentUser, _context.Policy, _context.Clock)
+                .Handle(new InviteToWorldCommand(_world.Id, new InviteeData(null, null, "Dora")), Token).AsTask(),
+            "withdraw" => new WithdrawWorldInvitationCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+                .Handle(new WithdrawWorldInvitationCommand(_world.Id, _invitation.Id), Token).AsTask(),
+            "restoreInvitation" => new RestoreWorldInvitationCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+                .Handle(new RestoreWorldInvitationCommand(_world.Id, _invitation.Id), Token).AsTask(),
+            "remove" => new RemoveWorldContributorCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+                .Handle(new RemoveWorldContributorCommand(_world.Id, _contributor.Id), Token).AsTask(),
+            "restoreContributor" => new RestoreWorldContributorCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+                .Handle(new RestoreWorldContributorCommand(_world.Id, _contributor.Id), Token).AsTask(),
+            "transfer" => new TransferWorldOwnershipCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+                .Handle(new TransferWorldOwnershipCommand(_world.Id, _contributor.Id), Token).AsTask(),
+            _ => throw new ArgumentOutOfRangeException(nameof(action)),
+        };
+}

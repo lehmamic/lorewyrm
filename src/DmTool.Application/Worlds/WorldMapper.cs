@@ -19,6 +19,8 @@ internal static partial class WorldMapper
             policy.Can(world.Members, WorldPermission.Delete));
 
     [MapperIgnoreSource(nameof(World.Members))]
+    [MapperIgnoreSource(nameof(World.Invitations))]
+    [MapperIgnoreSource(nameof(World.RemovedContributors))]
     [MapperIgnoreSource(nameof(World.DeletedAt))]
     [MapperIgnoreSource(nameof(World.IsDeleted))]
     [MapProperty(nameof(World.Setting), nameof(WorldResponse.RuleSystem), Use = nameof(MapSettingRuleSystem))]
@@ -27,6 +29,8 @@ internal static partial class WorldMapper
         this World world, WorldRole? viewerRole, bool viewerCanEdit, bool viewerCanDelete);
 
     [MapperIgnoreSource(nameof(World.Members))]
+    [MapperIgnoreSource(nameof(World.Invitations))]
+    [MapperIgnoreSource(nameof(World.RemovedContributors))]
     [MapperIgnoreSource(nameof(World.DeletedAt))]
     [MapperIgnoreSource(nameof(World.IsDeleted))]
     [MapperIgnoreSource(nameof(World.Setting))]

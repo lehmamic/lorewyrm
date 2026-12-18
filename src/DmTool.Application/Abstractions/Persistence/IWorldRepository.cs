@@ -1,4 +1,5 @@
 using DmTool.Domain.Images;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -17,6 +18,10 @@ public interface IWorldRepository
         UserId owner, RuleSystemId ruleSystemId, string settingName, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<World>> ListByCoverImageAsync(ImageId imageId, CancellationToken cancellationToken);
+
+    Task<World?> FindByInvitationTokenAsync(InvitationToken token, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<World>> ListByInviteeAsync(UserId user, string? verifiedEmail, CancellationToken cancellationToken);
 
     Task AddAsync(World world, CancellationToken cancellationToken);
 

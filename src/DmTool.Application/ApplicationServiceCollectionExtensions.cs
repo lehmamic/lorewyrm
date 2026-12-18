@@ -1,6 +1,7 @@
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
+using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
 using Microsoft.Extensions.DependencyInjection;
 using NodaTime;
@@ -17,6 +18,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CoverImages>();
         services.AddScoped<WorldDrafts>();
         services.AddScoped<ArticleScopes>();
+        services.AddScoped<KnownPeople>();
+        services.AddScoped<Invitees>();
+        services.AddScoped<InvitationAccess>();
 
         services.AddMediator(options =>
         {

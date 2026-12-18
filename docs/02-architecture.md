@@ -141,7 +141,7 @@ the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `App
 | Port | Web adapter | Studio adapter |
 |---|---|---|
 | `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `validateChoices` | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
-| `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications` | `localStorage`, file input, download link, `Notification` | `localStorage`, file input, save dialog and notification in `main` over IPC |
+| `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy) | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address) |
 | Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
 | `AppCommands` (planned: commands the Studio agent and the command bar share) | | |
 
@@ -269,6 +269,22 @@ article references its campaign and its world.
 - Delete is soft with undo; children of a deleted article show at the top level until it is restored.
 - Frontend: routes `/worlds/:worldId/wiki[/:articleId]` and `/campaigns/:campaignId/articles[/:articleId]`, a sortable
   `Tree` (drag or Alt+↑/↓) and one `DocumentLayout` for reading and editing.
+
+## Members and invitations
+
+Members and open invitations belong to the `Campaign` and `World` aggregates. Both hold an `InvitationBook<T>` with the
+open and the recently withdrawn invitations. See
+[ADR-007](14-decision-log/adr-007-invitations-by-link-and-verified-email.md).
+
+- Roles: a campaign has game masters (at least one) and players, a world has one owner and contributors. Transferring
+  the ownership makes the previous owner a contributor.
+- Authorization: `ManageMembers` (game masters, world owner) for every change, and to see emails and invitations.
+  Other members see names and roles, everyone else gets "not found".
+- Accept and decline: from the dashboard (`myInvitations`) or the link `/invitations/:token`. The web login returns to
+  the link through `returnUrl`.
+- Undo: `restore…` commands bring back a removed member or a withdrawn invitation within ten minutes.
+- Frontend: routes `/campaigns/:campaignId/members`, `/worlds/:worldId/members` and `/invitations/:token`. The context
+  bar shows the modes of a campaign (Overview, Articles, Members) and a world (Overview, Wiki, Members).
 
 ## Authentication (Keycloak)
 

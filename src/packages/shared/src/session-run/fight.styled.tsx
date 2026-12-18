@@ -159,6 +159,13 @@ export const VitalsActions = styled.div`
   gap: var(--space-2);
 `;
 
+export const MaximumForm = styled.form`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+`;
+
 export const AmountField = styled.div`
   width: calc(var(--space-12) * 2.5);
 `;

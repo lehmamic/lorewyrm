@@ -9,6 +9,7 @@ import { ConditionList } from '../character-sheet/condition-list';
 import { damaged, healed, type HitPoints, hitPointsOf, hitPointsPatch } from '../character-sheet/hit-points';
 import { useCharacterPlay } from '../characters/use-character-play';
 import type { characterVitalsQuery } from './__generated__/characterVitalsQuery.graphql';
+import { useCharacterQueue } from './character-queue';
 import { FighterConditions, FighterDetails } from './fight.styled';
 import type { FightRules } from './fight-rules';
 import { FighterVitals } from './fighter-vitals';
@@ -37,7 +38,7 @@ export function CharacterVitals({ characterId, name, round, rules }: CharacterVi
     { characterId },
     { fetchPolicy: 'store-and-network', fetchKey: round },
   );
-  const { values, play } = useCharacterPlay(characterId, character?.play, false);
+  const { values, play, changeCurrent } = useCharacterPlay(characterId, character?.play, false, useCharacterQueue());
   const saved = character?.calculation?.stats;
   const stats = useMemo(() => (saved ? (JSON.parse(saved) as DerivedStats) : null), [saved]);
   const key = rules.initiative?.hitPoints;
@@ -49,7 +50,7 @@ export function CharacterVitals({ characterId, name, round, rules }: CharacterVi
 
   const hitPoints = key && max !== undefined ? hitPointsOf(key, max, values) : null;
   const change = (update: (current: HitPoints) => HitPoints) =>
-    hitPoints && play.change(hitPointsPatch(update(hitPoints)));
+    key && max !== undefined && changeCurrent((current) => hitPointsPatch(update(hitPointsOf(key, max, current))));
   const { conditions } = rules;
 
   return (

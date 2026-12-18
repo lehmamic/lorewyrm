@@ -16,12 +16,14 @@ import type { FightRules } from './fight-rules';
 import { hasNewCombatants } from './new-combatants';
 import { RunningFight } from './running-fight';
 import { useReopenSessionFightMutation } from './use-reopen-session-fight-mutation';
+import type { FightState } from './use-session-fights';
 import { useStartSessionFightMutation } from './use-start-session-fight-mutation';
 
 type FightTrackerProps = {
   sessionId: string;
   encounter: fightTracker_encounter$key;
   fight: fightTracker_fight$key | null;
+  state: FightState | null;
   npcCharacterIds: ReadonlySet<string>;
   rules: FightRules;
 };
@@ -30,6 +32,7 @@ export function FightTracker({
   sessionId,
   encounter: encounterRef,
   fight: fightRef,
+  state,
   npcCharacterIds,
   rules,
 }: FightTrackerProps) {
@@ -65,7 +68,6 @@ export function FightTracker({
       fragment fightTracker_fight on SessionFight {
         round
         endedAt
-        ...useSessionFight_fight
       }
     `,
     fightRef,
@@ -89,7 +91,7 @@ export function FightTracker({
     return characterId ? { kind: LinkKind.Character, id: characterId } : null;
   };
 
-  if (!fight) {
+  if (!fight || !state) {
     const names = [
       ...combatants.map(({ name, quantity }) => (quantity > 1 ? `${quantity} × ${name}` : name)),
       ...party.flatMap(({ characterId, name, takesPart }) =>
@@ -142,7 +144,7 @@ export function FightTracker({
     <RunningFight
       sessionId={sessionId}
       encounter={encounter}
-      fight={fight}
+      state={state}
       rules={rules}
       hasNewCombatants={(fighters) => hasNewCombatants(encounter, fighters, npcCharacterIds)}
       isStarting={start.isProcessing}

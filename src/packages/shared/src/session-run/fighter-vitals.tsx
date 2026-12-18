@@ -4,9 +4,45 @@ import { useRef, useState } from 'react';
 
 import { Button, ControlSize, HitPointBar, IconButton, NumberInput, Text, TextSize } from '@dm-tool/design-system';
 
-import { AmountField, VitalsActions, VitalsRoot } from './fight.styled';
+import { AmountField, MaximumForm, VitalsActions, VitalsRoot } from './fight.styled';
 
 const maximumPoints = 100_000;
+
+type MaximumEditorProps = {
+  name: string;
+  max: number | null;
+  onConfirm: (max: number | null) => void;
+};
+
+function MaximumEditor({ name, max, onConfirm }: MaximumEditorProps) {
+  const { t } = useLingui();
+  const [draft, setDraft] = useState(max);
+
+  return (
+    <MaximumForm
+      onSubmit={(event) => {
+        event.preventDefault();
+        onConfirm(draft === null ? null : Math.round(draft));
+      }}
+    >
+      <Text size={TextSize.Small}>{t`Maximum`}</Text>
+      <AmountField>
+        <NumberInput
+          aria-label={t`Maximum hit points of ${name}`}
+          value={draft}
+          onValueChange={setDraft}
+          min={0}
+          max={maximumPoints}
+          decrementLabel={t`Less`}
+          incrementLabel={t`More`}
+        />
+      </AmountField>
+      <Button type="submit" aria-label={t`Set the maximum of ${name}`}>
+        {t`Set`}
+      </Button>
+    </MaximumForm>
+  );
+}
 
 type FighterVitalsProps = {
   name: string;
@@ -74,23 +110,15 @@ export function FighterVitals({
         <Text size={TextSize.Small}>{status}</Text>
       )}
       {onMaximumChange && (max === null || isEditingMaximum) && (
-        <VitalsActions>
-          <Text size={TextSize.Small}>{t`Maximum`}</Text>
-          <AmountField>
-            <NumberInput
-              aria-label={t`Maximum hit points of ${name}`}
-              value={max}
-              onValueChange={(next) => {
-                onMaximumChange(next === null ? null : Math.round(next));
-                setIsEditingMaximum(false);
-              }}
-              min={0}
-              max={maximumPoints}
-              decrementLabel={t`Less`}
-              incrementLabel={t`More`}
-            />
-          </AmountField>
-        </VitalsActions>
+        <MaximumEditor
+          name={name}
+          max={max}
+          onConfirm={(next) => {
+            onMaximumChange(next);
+            setIsEditingMaximum(false);
+            amountRef.current?.focus();
+          }}
+        />
       )}
       <VitalsActions>
         <AmountField>

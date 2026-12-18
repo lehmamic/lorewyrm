@@ -40,6 +40,7 @@ export function useSessionNotes(sessionRef: useSessionNotes_session$key): Sessio
   const [draft, setDraft] = useState<string | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const unsaved = useRef<string | null>(null);
+  const newestFlush = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const flush = useCallback(() => {
@@ -49,13 +50,16 @@ export function useSessionNotes(sessionRef: useSessionNotes_session$key): Sessio
     if (notes === null) {
       return;
     }
+    const ticket = ++newestFlush.current;
     unsaved.current = null;
     setHasFailed(false);
     enqueue(() => execute({ input: { id, notes } })).then(
       () => setDraft((current) => (current === notes ? null : current)),
       (error: unknown) => {
-        unsaved.current ??= notes;
-        setHasFailed(true);
+        if (ticket === newestFlush.current) {
+          unsaved.current ??= notes;
+          setHasFailed(true);
+        }
         showError(error);
       },
     );

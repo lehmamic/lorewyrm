@@ -28,6 +28,7 @@ A graph shows everything that could happen, but at the table only the next step 
   is the bonus and the resource that is the hit points. Without it the tracker works by hand.
 - **Characters keep their state on the sheet.** Hit points and conditions of a character are changed through its play
   values ([ADR-022](adr-022-play-values-and-stored-calculation.md)). The fight holds only its initiative and whether it is out.
+  Damage and healing load the current hit points first, so a change a player made meanwhile on the sheet stays.
 - **Looking things up stays in the mode.** Links and hits of the command bar open the side panel while a session runs. Tab
   and encounter are search parameters, so the pathname and with it the panel and unsaved input stay.
 
@@ -38,7 +39,8 @@ Accepted
 ## Consequences
 
 - Two open tabs of the same game master overwrite each other; the last save wins, as with the preparation.
-- Every hit point sends the whole fight. The app shows a change at once and saves in one queue.
+- Every hit point sends the whole fight. The app shows a change at once and saves in one queue, which
+  lives above the tabs, so a change survives a switch of the tab or the encounter.
 - A dead monster group is skipped, a character with 0 hit points still gets a turn for its death saving throw.
 - An older server that saves a session drops `Run`, because it replaces the whole document (as in ADR-022). Do not run a
   session during a rolling deploy.

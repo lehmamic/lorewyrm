@@ -16,10 +16,12 @@ import type { initiativeTab_session$key } from './__generated__/initiativeTab_se
 import { FightPicker, FightRoot } from './fight.styled';
 import { type FightRules, noFightRules, useFightRules } from './fight-rules';
 import { FightTracker } from './fight-tracker';
+import type { SessionFights } from './use-session-fights';
 
 type InitiativeTabProps = {
   campaign: initiativeTab_campaign$key;
   session: initiativeTab_session$key;
+  fights: SessionFights;
   sceneId: string | null;
   encounterId: string | null;
   onPickEncounter: (encounterId: string) => void;
@@ -32,6 +34,7 @@ function WithFightRules({ pack, children }: { pack: PluginPack; children: (rules
 export function InitiativeTab({
   campaign: campaignRef,
   session: sessionRef,
+  fights: { fightOf },
   sceneId,
   encounterId,
   onPickEncounter,
@@ -133,6 +136,7 @@ export function InitiativeTab({
         sessionId={sessionId}
         encounter={picked}
         fight={fight}
+        state={fightOf(picked.id)}
         npcCharacterIds={npcCharacterIds}
         rules={rules}
       />

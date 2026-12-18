@@ -93,13 +93,21 @@ export function changeFighter(fight: Fight, id: string, change: (fighter: Fighte
   return withValidTurn({ ...fight, fighters }, fight);
 }
 
+export function takeOut(fight: Fight, id: string): Fight {
+  return changeFighter(fight, id, (fighter) => ({ ...fighter, isOut: true }));
+}
+
+export function undoTakeOut(fight: Fight, id: string, before: Fight, after: Fight): Fight {
+  const isSameTurn = fight.round === after.round && fight.activeFighterId === after.activeFighterId;
+  const { round, activeFighterId } = isSameTurn ? before : fight;
+  return changeFighter({ ...fight, round, activeFighterId }, id, (fighter) => ({ ...fighter, isOut: false }));
+}
+
 export function withInitiatives(fight: Fight, initiatives: ReadonlyMap<string, number | null>): Fight {
-  return {
-    ...fight,
-    fighters: fight.fighters.map((fighter) =>
-      initiatives.has(fighter.groupKey) ? { ...fighter, initiative: initiatives.get(fighter.groupKey)! } : fighter,
-    ),
-  };
+  const fighters = fight.fighters.map((fighter) =>
+    initiatives.has(fighter.groupKey) ? { ...fighter, initiative: initiatives.get(fighter.groupKey)! } : fighter,
+  );
+  return withValidTurn({ ...fight, fighters }, fight);
 }
 
 export function canMoveGroup(groups: readonly FightGroup[], key: string, offset: -1 | 1): boolean {
@@ -117,7 +125,7 @@ export function moveGroup(fight: Fight, key: string, offset: -1 | 1): Fight {
 
   const index = groups.findIndex((group) => group.key === key);
   const moved = groups.with(index, groups[index + offset]!).with(index + offset, groups[index]!);
-  return { ...fight, fighters: moved.flatMap(({ fighters }) => fighters) };
+  return withValidTurn({ ...fight, fighters: moved.flatMap(({ fighters }) => fighters) }, fight);
 }
 
 export function groupNameOf(fighters: readonly Fighter[]): string {

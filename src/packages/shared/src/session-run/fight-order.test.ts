@@ -10,7 +10,9 @@ import {
   moveGroup,
   nextTurn,
   startRounds,
+  takeOut,
   turnOrder,
+  undoTakeOut,
   withInitiatives,
 } from './fight-order';
 
@@ -81,7 +83,6 @@ describe('fight order', () => {
 
   it('passes the turn on when the active fighter is taken out', () => {
     const fight = fightOf([...owls, mira], 1, 'owl-1');
-    const takeOut = (current: Fight, id: string) => changeFighter(current, id, (one) => ({ ...one, isOut: true }));
     const first = takeOut(fight, 'owl-1');
     const second = takeOut(first, 'owl-2');
     const last = takeOut(second, 'mira');
@@ -90,6 +91,31 @@ describe('fight order', () => {
     expect(second.activeFighterId).toBe('mira');
     expect(last.activeFighterId).toBeNull();
     expect(changeFighter(last, 'mira', (one) => ({ ...one, isOut: false })).activeFighterId).toBe('mira');
+  });
+
+  it('gives turn and round back when taking out the last group is undone', () => {
+    const before = fightOf([...owls, vex], 1, 'vex');
+    const after = takeOut(before, 'vex');
+
+    expect(after).toMatchObject({ round: 2, activeFighterId: 'owl-1' });
+    expect(undoTakeOut(after, 'vex', before, after)).toEqual(before);
+  });
+
+  it('keeps a later turn when taking out is undone', () => {
+    const before = fightOf([...owls, mira, vex], 1, 'vex');
+    const after = takeOut(before, 'vex');
+    const undone = undoTakeOut(nextTurn(after), 'vex', before, after);
+
+    expect(undone).toMatchObject({ round: 2, activeFighterId: 'mira' });
+    expect(undone.fighters.some(({ isOut }) => isOut)).toBe(false);
+  });
+
+  it('gives somebody the turn when the initiative or the order changes and nobody had it', () => {
+    const fight = fightOf([{ ...owls[0]!, isOut: true }, mira, vex], 1);
+
+    expect(withInitiatives(fight, new Map([['vex', 20]]))).toMatchObject({ round: 1, activeFighterId: 'vex' });
+    expect(moveGroup(fight, 'vex', -1)).toMatchObject({ round: 1, activeFighterId: 'vex' });
+    expect(withInitiatives({ ...fight, round: 0 }, new Map([['vex', 20]])).activeFighterId).toBeNull();
   });
 
   it('starts with somebody who is down when nobody else is left', () => {

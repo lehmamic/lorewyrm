@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -102,7 +102,19 @@ function openRun(
   });
   const articles = [gate, vault, tower, cellar, vex];
   const sessions = createSessionMutations(campaign, Object.fromEntries(articles.map(({ id, name }) => [id, name])));
+  const held = new Map<string, Promise<void>>();
+  const started: string[] = [];
+  const hold = (name: string) => {
+    let resolve = () => {};
+    held.set(name, new Promise<void>((settle) => (resolve = settle)));
+    return () => {
+      held.delete(name);
+      resolve();
+    };
+  };
   const play$ = createCharacterMutations(characters, JSON.parse('{}') as never, rulePlugin);
+  const failing = new Set<string>();
+  const failQuery = (name: string) => void failing.add(name);
   const app = renderApp({
     path: `${path}${search}`,
     createPluginHost: () => createTestPluginHost([]),
@@ -110,14 +122,34 @@ function openRun(
       worlds: [worldFixture()],
       campaigns: [campaign],
       articles,
-      onMutation: (name, variables) =>
-        name.startsWith('useChangeCharacter')
+      onQuery: (name) => {
+        if (failing.has(name)) {
+          throw new Error('No connection');
+        }
+        return {};
+      },
+      onMutation: async (name, variables) => {
+        started.push(name);
+        await held.get(name);
+        return name.startsWith('useChangeCharacter')
           ? play$.onMutation!(name, variables)
-          : sessions.onMutation!(name, variables),
+          : sessions.onMutation!(name, variables);
+      },
     }),
   });
 
-  return { ...app, ...sessions, characterCalls: play$.calls, campaign, user: userEvent.setup() };
+  return {
+    ...app,
+    ...sessions,
+    characterCalls: play$.calls,
+    characterFailures: play$.fail,
+    characters,
+    hold,
+    started,
+    failQuery,
+    campaign,
+    user: userEvent.setup(),
+  };
 }
 
 const lastInput = (calls: { name: string; input: unknown }[], name: string) =>
@@ -257,8 +289,35 @@ describe('SessionRunPage, scene', () => {
     expect(String(lastInput(calls, 'changeSessionNotes')?.notes)).toContain(' again');
   });
 
-  it('keeps notes that could not be saved', async () => {
-    const { failures } = openRun();
+  it('does not save older notes over newer ones after a failed save', async () => {
+    const { user, calls, failures, hold, started } = openRun();
+    const notes = await screen.findByRole('textbox', { name: 'Notes of this session' });
+    const status = within(region('Live notes')).getByRole('status');
+    const releaseFirst = hold('useChangeSessionNotesMutation');
+
+    typeInMarkdownEditor(notes, 'A deal');
+    fireEvent.blur(notes);
+    typeInMarkdownEditor(notes, ' and a betrayal');
+    fireEvent.blur(notes);
+    await waitFor(() => expect(started).toHaveLength(1));
+    failures.set('changeSessionNotes', 'No connection');
+    releaseFirst();
+    const releaseSecond = hold('useChangeSessionNotesMutation');
+    expect(await screen.findByText('That did not work')).toBeInTheDocument();
+    expect(status).toHaveTextContent('Saving…');
+    failures.clear();
+    releaseSecond();
+    await waitFor(() => expect(status).toHaveTextContent('Saved'));
+
+    await user.click(screen.getByRole('tab', { name: 'Initiative' }));
+    await user.click(screen.getByRole('tab', { name: 'Scene' }));
+    expect(await screen.findByRole('textbox', { name: 'Notes of this session' })).toHaveTextContent('betrayal');
+    expect(calls.map(({ name }) => name)).toEqual(['changeSessionNotes', 'changeSessionNotes']);
+    expect(String(lastInput(calls, 'changeSessionNotes')?.notes)).toContain('betrayal');
+  });
+
+  it('keeps notes that could not be saved and sends them again', async () => {
+    const { user, calls, failures } = openRun();
     failures.set('changeSessionNotes', 'No connection');
     const notes = await screen.findByRole('textbox', { name: 'Notes of this session' });
 
@@ -267,6 +326,11 @@ describe('SessionRunPage, scene', () => {
 
     await waitFor(() => expect(within(region('Live notes')).getByRole('status')).toHaveTextContent('Not saved'));
     expect(notes).toHaveTextContent('A deal');
+
+    failures.clear();
+    await user.click(screen.getByRole('tab', { name: 'Initiative' }));
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[1]).toEqual(calls[0]);
   });
 
   it('hides the live notes and remembers it', async () => {
@@ -317,8 +381,12 @@ describe('SessionRunPage, initiative', () => {
   const fightersOf = (calls: { name: string; input: unknown }[]) =>
     lastInput(calls, 'changeSessionFight')!.fighters as Record<string, unknown>[];
 
-  async function startFight(options: Parameters<typeof openRun>[2] = {}) {
+  async function startFight(
+    options: Parameters<typeof openRun>[2] = {},
+    prepare: (campaign: CampaignFixture) => void = () => undefined,
+  ) {
     const app = openRun({}, {}, options);
+    prepare(app.campaign);
     await app.user.click(await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' }));
     expect(app.router.state.location.pathname).toBe(path);
     await app.user.click(await screen.findByRole('button', { name: 'Start the fight' }));
@@ -408,6 +476,160 @@ describe('SessionRunPage, initiative', () => {
     );
     expect(aria.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '22 of 28');
     expect(calls).toHaveLength(before);
+  });
+
+  it.each([
+    ['tab', { encounter: 'encounter-1' }],
+    ['encounter', { encounter: 'encounter-2' }],
+  ])('keeps a change that is still saving when the %s changes', async (kind, { encounter }) => {
+    const { user, calls, hold, router } = await startFight({}, (campaign) => {
+      campaign.encounters = [...campaign.encounters, encounterFixture({ id: 'encounter-2', title: 'The old mill' })];
+    });
+    await user.click(screen.getByRole('button', { name: 'Start round 1' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'End fight' })).toBeEnabled());
+    const release = hold('useChangeSessionFightMutation');
+    const guard = () => within(screen.getByRole('listitem', { name: 'Harbour Guard 1' }));
+    const before = calls.length;
+
+    await user.type(guard().getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' }), '7');
+    await user.click(guard().getByRole('button', { name: 'Damage Harbour Guard 1' }));
+    await act(() => router.navigate(`${path}?tab=${kind === 'tab' ? 'scene' : 'initiative'}&encounter=${encounter}`));
+    expect(screen.queryByRole('list', { name: 'Order of initiative' })).not.toBeInTheDocument();
+    await act(() => router.navigate(`${path}?tab=initiative&encounter=encounter-1`));
+
+    expect(guard().getByRole('progressbar')).toHaveAttribute('aria-valuetext', '3 of 10');
+    expect(screen.getByRole('button', { name: 'End fight' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Next turn' }));
+    const turn = screen.getByText(/^Round \d/).textContent;
+    expect(calls).toHaveLength(before);
+    release();
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'End fight' })).toBeEnabled());
+    expect(calls).toHaveLength(before + 2);
+    const [first, last] = calls.slice(before).map(({ input }) => input);
+    expect(last!.activeFighterId).not.toBe(first!.activeFighterId);
+    expect(fightersOf(calls)[0]).toMatchObject({ fighterId: 'combatant-1-1', damage: 7 });
+    expect(guard().getByRole('progressbar')).toHaveAttribute('aria-valuetext', '3 of 10');
+    expect(screen.getByText(/^Round \d/)).toHaveTextContent(turn!);
+  });
+
+  const damageAria = async (user: ReturnType<typeof userEvent.setup>, points: string) => {
+    await user.type(screen.getByRole('spinbutton', { name: 'Damage or healing for Aria' }), points);
+    await user.click(screen.getByRole('button', { name: 'Damage Aria' }));
+  };
+  const patchesOf = (calls: { input: { patch?: string } }[]) =>
+    calls.map(({ input }) => (JSON.parse(input.patch!) as CharacterPlay).used?.hitPoints);
+  const ariaBar = async () => {
+    const fighters = within(await screen.findByRole('list', { name: 'Fighters of Aria' }));
+    return fighters.findByRole('progressbar');
+  };
+
+  it('applies damage to hit points a player changed on the sheet meanwhile', async () => {
+    const { user, characterCalls, characters } = await startFight({ play: { used: { hitPoints: 20 } } });
+    expect(await ariaBar()).toHaveAttribute('aria-valuetext', '8 of 28');
+    characters[0] = { ...characters[0]!, play: JSON.stringify({ used: { hitPoints: 10 } }) };
+
+    await damageAria(user, '5');
+
+    await waitFor(() => expect(patchesOf(characterCalls)).toEqual([15]));
+    await waitFor(async () => expect(await ariaBar()).toHaveAttribute('aria-valuetext', '13 of 28'));
+  });
+
+  it('adds up quick changes of a character, also across a tab switch', async () => {
+    const { user, characterCalls, hold, router } = await startFight();
+    await ariaBar();
+    const release = hold('useChangeCharacterPlayMutation');
+
+    await damageAria(user, '5');
+    await damageAria(user, '4');
+    expect(await ariaBar()).toHaveAttribute('aria-valuetext', '19 of 28');
+    await act(() => router.navigate(`${path}?tab=scene`));
+    await act(() => router.navigate(`${path}?tab=initiative&encounter=encounter-1`));
+    await ariaBar();
+    await damageAria(user, '3');
+    release();
+
+    await waitFor(() => expect(patchesOf(characterCalls)).toEqual([5, 9, 12]));
+    await waitFor(async () => expect(await ariaBar()).toHaveAttribute('aria-valuetext', '16 of 28'));
+  });
+
+  it('saves nothing when the current hit points cannot be loaded', async () => {
+    const { user, characterCalls, failQuery } = await startFight({ play: { used: { hitPoints: 3 } } });
+    await ariaBar();
+    failQuery('useCharacterPlayQuery');
+
+    await damageAria(user, '5');
+
+    expect(await screen.findByText('That did not work')).toBeInTheDocument();
+    expect(await ariaBar()).toHaveAttribute('aria-valuetext', '25 of 28');
+    expect(characterCalls).toEqual([]);
+  });
+
+  it.each(['Enter', 'the button'])('keeps the damage until a new maximum is confirmed with %s', async (way) => {
+    const { user, calls } = await startFight();
+    const guard = within(await screen.findByRole('listitem', { name: 'Harbour Guard 1' }));
+    const edit = () => guard.getByRole('button', { name: 'Change the maximum of Harbour Guard 1' });
+    const maximum = () => guard.getByRole('spinbutton', { name: 'Maximum hit points of Harbour Guard 1' });
+    await user.click(edit());
+    await user.clear(maximum());
+    await user.click(guard.getByRole('button', { name: 'Set the maximum of Harbour Guard 1' }));
+    await user.type(guard.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' }), '12');
+    await user.click(guard.getByRole('button', { name: 'Damage Harbour Guard 1' }));
+    expect(guard.getByText('12 damage taken')).toBeInTheDocument();
+    await waitFor(() => expect(fightersOf(calls)[0]).toMatchObject({ damage: 12, maximumHitPoints: null }));
+    const before = calls.length;
+
+    await user.click(maximum());
+    await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
+    expect(maximum()).toHaveAttribute('aria-valuenow', '3');
+    expect(guard.getByText('12 damage taken')).toBeInTheDocument();
+    expect(guard.queryByText('Down')).not.toBeInTheDocument();
+    expect(calls).toHaveLength(before);
+
+    await user.clear(maximum());
+    await user.type(maximum(), way === 'Enter' ? '30{Enter}' : '30');
+    if (way !== 'Enter') {
+      await user.click(guard.getByRole('button', { name: 'Set the maximum of Harbour Guard 1' }));
+    }
+    expect(guard.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '18 of 30');
+    expect(guard.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' })).toHaveFocus();
+    expect(guard.queryByRole('spinbutton', { name: 'Maximum hit points of Harbour Guard 1' })).not.toBeInTheDocument();
+    await waitFor(() => expect(fightersOf(calls)[0]).toMatchObject({ damage: 12, maximumHitPoints: 30 }));
+  });
+
+  it.each([
+    ['gives the turn back', false, 'Round 1 · Harbour Guard'],
+    ['keeps a later turn', true, 'Round 2 · Aria'],
+  ])('%s when taking out is undone', async (_, goesOn, expected) => {
+    const { user, calls } = await startFight();
+    for (const [name, initiative] of [
+      ['Captain Vex', 20],
+      ['Aria', 15],
+      ['Harbour Guard', 10],
+    ]) {
+      await user.type(screen.getByRole('spinbutton', { name: `Initiative of ${name}` }), `${initiative}{Enter}`);
+    }
+    await user.click(screen.getByRole('button', { name: 'Take Harbour Guard 2 out of the fight' }));
+    await user.click(screen.getByRole('button', { name: 'Start round 1' }));
+    const next = screen.getByRole('button', { name: 'Next turn' });
+    await user.click(next);
+    await user.click(next);
+    const status = screen.getByText('Round 1 · Harbour Guard');
+
+    await user.click(screen.getByRole('button', { name: 'Take Harbour Guard 1 out of the fight' }));
+    expect(status).toHaveTextContent('Round 2 · Captain Vex');
+    if (goesOn) {
+      await user.click(next);
+    }
+    await user.click(await undo('Harbour Guard 1 is out of the fight'));
+
+    expect(status).toHaveTextContent(expected);
+    await waitFor(() =>
+      expect(fightersOf(calls).map(({ fighterId, isOut }) => [fighterId, isOut])).toContainEqual([
+        'combatant-1-1',
+        false,
+      ]),
+    );
   });
 
   it('takes a fighter out with undo and offers new combatants', async () => {

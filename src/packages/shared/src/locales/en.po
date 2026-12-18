@@ -3955,6 +3955,10 @@ msgstr "Sessions"
 msgid "Sessions and date polls from your campaign rhythm will show up here."
 msgstr "Sessions and date polls from your campaign rhythm will show up here."
 
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Set"
+msgstr "Set"
+
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Set date"
 msgstr "Set date"
@@ -3962,6 +3966,10 @@ msgstr "Set date"
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 msgid "Set temporary"
 msgstr "Set temporary"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Set the maximum of {name}"
+msgstr "Set the maximum of {name}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Set the rhythm of your sessions"

@@ -5,14 +5,17 @@ import { Link, useSearchParams } from 'react-router';
 
 import { Heading, HeadingSize, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from '@dm-tool/design-system';
 
+import { useMutationQueue } from '../relay/use-mutation-queue';
 import { campaignSessionsPath, RunTab } from '../routing/app-path';
 import type { sessionRunner_campaign$key } from './__generated__/sessionRunner_campaign.graphql';
 import type { sessionRunner_session$key } from './__generated__/sessionRunner_session.graphql';
+import { CharacterQueueProvider } from './character-queue';
 import { InitiativeTab } from './initiative-tab';
 import { SceneTab } from './scene-tab';
 import { currentScene } from './session-path';
 import { RunnerControls, RunnerHeader, RunnerRoot, RunnerTitle } from './session-runner.styled';
 import { useNotesVisibility } from './use-notes-visibility';
+import { useSessionFights } from './use-session-fights';
 import { useSessionNotes } from './use-session-notes';
 import { useSessionPath } from './use-session-path';
 
@@ -45,6 +48,7 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
         title
         ...useSessionPath_session
         ...useSessionNotes_session
+        ...useSessionFights_session
         ...sceneTab_session
         ...initiativeTab_session
       }
@@ -53,6 +57,8 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
   );
   const path = useSessionPath(session);
   const notes = useSessionNotes(session);
+  const fights = useSessionFights(session);
+  const characterQueue = useMutationQueue();
   const tab = parameters.get(tabParameter) === RunTab.Initiative ? RunTab.Initiative : RunTab.Scene;
   const { title } = session;
 
@@ -98,13 +104,16 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
           />
         </TabsContent>
         <TabsContent value={RunTab.Initiative}>
-          <InitiativeTab
-            campaign={campaign}
-            session={session}
-            sceneId={currentScene(path.path, path.start)?.id ?? null}
-            encounterId={parameters.get(encounterParameter)}
-            onPickEncounter={(encounterId) => show(RunTab.Initiative, encounterId)}
-          />
+          <CharacterQueueProvider value={characterQueue}>
+            <InitiativeTab
+              campaign={campaign}
+              session={session}
+              fights={fights}
+              sceneId={currentScene(path.path, path.start)?.id ?? null}
+              encounterId={parameters.get(encounterParameter)}
+              onPickEncounter={(encounterId) => show(RunTab.Initiative, encounterId)}
+            />
+          </CharacterQueueProvider>
         </TabsContent>
       </RunnerRoot>
     </Tabs>

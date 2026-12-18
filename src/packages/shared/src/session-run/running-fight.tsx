@@ -7,7 +7,6 @@ import { Button, ButtonVariant, Switch } from '@dm-tool/design-system';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import type { EntryRef } from '../links/entry-ref';
-import type { useSessionFight_fight$key } from './__generated__/useSessionFight_fight.graphql';
 import { FightActions, FightBar, FightStatus, GroupList } from './fight.styled';
 import { FightGroup } from './fight-group';
 import {
@@ -19,19 +18,21 @@ import {
   moveGroup,
   nextTurn,
   startRounds,
+  takeOut,
   turnOrder,
+  undoTakeOut,
   withInitiatives,
 } from './fight-order';
 import type { FightRules } from './fight-rules';
 import { groupsToRoll, rollInitiative } from './roll-initiative';
 import { useEndSessionFightMutation } from './use-end-session-fight-mutation';
 import { useReopenSessionFightMutation } from './use-reopen-session-fight-mutation';
-import { useSessionFight } from './use-session-fight';
+import type { FightState } from './use-session-fights';
 
 type RunningFightProps = {
   sessionId: string;
   encounter: { readonly id: string; readonly title: string };
-  fight: useSessionFight_fight$key;
+  state: FightState;
   rules: FightRules;
   hasNewCombatants: (fighters: readonly Fighter[]) => boolean;
   isStarting: boolean;
@@ -42,7 +43,7 @@ type RunningFightProps = {
 export function RunningFight({
   sessionId,
   encounter,
-  fight: fightRef,
+  state: { fight, change, isSaving },
   rules,
   hasNewCombatants,
   isStarting,
@@ -53,7 +54,6 @@ export function RunningFight({
   const showError = useErrorToast();
   const showUndo = useUndoToast();
   const [withCharacters, setWithCharacters] = useState(false);
-  const { fight, change, isSaving } = useSessionFight(sessionId, encounter.id, fightRef);
   const end = useEndSessionFightMutation();
   const reopen = useReopenSessionFightMutation();
   const { round, fighters } = fight;
@@ -70,11 +70,12 @@ export function RunningFight({
     change((current) => withInitiatives(current, rolled));
   };
 
-  const takeOut = ({ id }: Fighter, label: string) => {
-    change((current) => changeFighter(current, id, (fighter) => ({ ...fighter, isOut: true })));
+  const takeOutWithUndo = ({ id }: Fighter, label: string) => {
+    const after = takeOut(fight, id);
+    change((current) => takeOut(current, id));
     showUndo({
       title: t`${label} is out of the fight`,
-      onUndo: () => change((current) => changeFighter(current, id, (fighter) => ({ ...fighter, isOut: false }))),
+      onUndo: () => change((current) => undoTakeOut(current, id, fight, after)),
     });
   };
 
@@ -155,7 +156,7 @@ export function RunningFight({
             }
             onMove={(offset) => change((current) => moveGroup(current, group.key, offset))}
             onChangeFighter={(id, update) => change((current) => changeFighter(current, id, update))}
-            onTakeOut={takeOut}
+            onTakeOut={takeOutWithUndo}
           />
         ))}
       </GroupList>

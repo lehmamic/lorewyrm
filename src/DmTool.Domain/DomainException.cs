@@ -1,3 +1,9 @@
 namespace DmTool.Domain;
 
-public sealed class DomainException(string message) : Exception(message);
+public sealed class DomainException : Exception
+{
+    internal DomainException(string message)
+        : base(message)
+    {
+    }
+}

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
-using DmTool.Domain;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.RulePlugins;
 
@@ -59,7 +59,7 @@ internal static class CharacterState
         var errors = RulePluginSchemas.Errors(RulePluginSchemas.CharacterDraft, character);
         if (errors.Count > 0)
         {
-            throw new DomainException($"The character is not valid: {string.Join("; ", errors)}.");
+            throw new InvalidInputException($"The character is not valid: {string.Join("; ", errors)}.");
         }
 
         campaign.EnsureSameSystem(character);
@@ -67,8 +67,7 @@ internal static class CharacterState
     }
 
     public static RulePlugin Require(this RulePlugin? plugin, Campaign campaign) =>
-        plugin ?? throw new DomainException(
-            $"No rule plugin for {campaign.RuleSystemId} (major version {campaign.RuleSystemMajor}) is installed.");
+        plugin ?? throw new RulePluginMissingException(campaign.RuleSystemId, campaign.RuleSystemMajor);
 
     private static string[] ChoiceKeys(JsonObject choices, string workflowId) =>
     [
@@ -114,7 +113,7 @@ internal static class CharacterState
         }
         catch (JsonException exception)
         {
-            throw new DomainException($"The character is no valid JSON ({exception.Message}).");
+            throw new InvalidInputException($"The character is no valid JSON ({exception.Message}).");
         }
     }
 }

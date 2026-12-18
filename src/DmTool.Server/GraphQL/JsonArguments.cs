@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 
 namespace DmTool.Server.GraphQL;
 
@@ -14,7 +14,7 @@ internal static class JsonArguments
         }
         catch (JsonException exception)
         {
-            throw new DomainException($"The {name} is no valid JSON ({exception.Message}).");
+            throw new InvalidInputException($"The {name} is no valid JSON ({exception.Message}).");
         }
     }
 }

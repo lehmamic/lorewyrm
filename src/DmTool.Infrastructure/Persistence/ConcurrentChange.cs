@@ -1,4 +1,4 @@
-using DmTool.Domain;
+using DmTool.Application.Abstractions.Persistence;
 using MongoDB.Driver;
 
 namespace DmTool.Infrastructure.Persistence;
@@ -9,7 +9,7 @@ internal static class ConcurrentChange
     {
         if (result.MatchedCount == 0)
         {
-            throw new DomainException("Somebody else changed this in the meantime. Reload and try again.");
+            throw new ConcurrentChangeException();
         }
     }
 }

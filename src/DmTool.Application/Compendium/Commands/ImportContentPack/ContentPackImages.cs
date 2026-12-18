@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using DmTool.Application.Abstractions.Images;
+using DmTool.Application.Exceptions;
 using DmTool.Application.Images;
-using DmTool.Domain;
 using DmTool.Domain.Images;
 using NodaTime;
 
@@ -41,7 +41,7 @@ internal sealed class ContentPackImages(IReadOnlyDictionary<string, byte[]> file
         {
             ImageFormat.EnsureValid(contentType, data);
         }
-        catch (DomainException exception)
+        catch (InvalidInputException exception)
         {
             problems.Add($"{where}: the image {file} is invalid ({exception.Message})");
             return null;

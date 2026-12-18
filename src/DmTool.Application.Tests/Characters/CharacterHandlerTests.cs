@@ -11,6 +11,7 @@ using DmTool.Application.Characters.Commands.StartCharacter;
 using DmTool.Application.Characters.Commands.StartCharacterWorkflow;
 using DmTool.Application.Characters.Queries.GetCharacter;
 using DmTool.Application.Characters.Queries.ListCampaignCharacters;
+using DmTool.Application.Exceptions;
 using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -81,10 +82,10 @@ public sealed class CharacterHandlerTests
     }
 
     [Theory]
-    [InlineData("level-up")]
-    [InlineData("unknown")]
-    public async Task StartsOnlyWithACreationWorkflow(string workflow) =>
-        await Assert.ThrowsAsync<DomainException>(() => StartAsync(workflow));
+    [InlineData("level-up", typeof(InvalidInputException))]
+    [InlineData("unknown", typeof(ReferenceNotFoundException))]
+    public async Task StartsOnlyWithACreationWorkflow(string workflow, Type exception) =>
+        await Assert.ThrowsAsync(exception, () => StartAsync(workflow));
 
     [Fact]
     public async Task AStrangerCannotStartACharacter()
@@ -112,10 +113,10 @@ public sealed class CharacterHandlerTests
     {
         var character = await StartAsync();
 
-        await Assert.ThrowsAsync<DomainException>(() => SaveAsync(character, "points", State(12)));
-        await Assert.ThrowsAsync<DomainException>(() => SaveAsync(character, "class", "{"));
-        await Assert.ThrowsAsync<DomainException>(() => SaveAsync(character, "class", "{}"));
-        await Assert.ThrowsAsync<DomainException>(() =>
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => SaveAsync(character, "points", State(12)));
+        await Assert.ThrowsAsync<InvalidInputException>(() => SaveAsync(character, "class", "{"));
+        await Assert.ThrowsAsync<InvalidInputException>(() => SaveAsync(character, "class", "{}"));
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
             SaveAsync(character, "class", State(12).Replace("dnd-2024", "mausritter", StringComparison.Ordinal)));
         Assert.Equal("class", (await GetAsync(character)).Draft!.StepId);
     }
@@ -151,7 +152,7 @@ public sealed class CharacterHandlerTests
         await SaveAsync(character, "review", State(12));
         Issues("""[{"code":"missing-class","message":"Choose a class."}]""");
 
-        var exception = await Assert.ThrowsAsync<DomainException>(() => CompleteAsync(character));
+        var exception = await Assert.ThrowsAsync<CharacterIncompleteException>(() => CompleteAsync(character));
 
         Assert.Equal("Choose a class.", exception.Message);
         Assert.NotNull((await GetAsync(character)).Draft);
@@ -249,7 +250,7 @@ public sealed class CharacterHandlerTests
         await Assert.ThrowsAsync<DomainException>(() => StartWorkflowAsync(draft, "level-up"));
 
         var ready = await ReadyAsync();
-        await Assert.ThrowsAsync<DomainException>(() => StartWorkflowAsync(ready, "creation"));
+        await Assert.ThrowsAsync<InvalidInputException>(() => StartWorkflowAsync(ready, "creation"));
     }
 
     [Fact]

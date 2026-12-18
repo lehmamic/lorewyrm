@@ -4,8 +4,8 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
-using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
@@ -87,7 +87,7 @@ public sealed class DescribeEntryRollsQueryHandler(
 
         return query.AllowOtherSystem
             ? null
-            : throw new DomainException($"The entry {entry.Id} belongs to {entry.SystemId}, not to {campaign.RuleSystemId}.");
+            : throw new InvalidInputException($"The entry {entry.Id} belongs to {entry.SystemId}, not to {campaign.RuleSystemId}.");
     }
 
     private async Task<((RuleSystemId, int) System, RulePlugin? Plugin)> ResolvePluginAsync(

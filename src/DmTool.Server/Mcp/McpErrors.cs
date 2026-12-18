@@ -1,5 +1,4 @@
-using DmTool.Application.Authorization;
-using DmTool.Domain;
+using DmTool.Server.Errors;
 using ModelContextProtocol;
 
 namespace DmTool.Server.Mcp;
@@ -12,17 +11,17 @@ internal static class McpErrors
         {
             return await invoke();
         }
-        catch (ResourceNotFoundException exception)
+        catch (Exception exception) when (ClientErrors.Find(exception) is { } error)
         {
-            throw new McpException($"Not found: {exception.Message}", exception);
-        }
-        catch (AccessDeniedException exception)
-        {
-            throw new McpException($"Not allowed: {exception.Message}", exception);
-        }
-        catch (DomainException exception)
-        {
-            throw new McpException(exception.Message, exception);
+            throw new McpException(MessageOf(error), exception);
         }
     }
+
+    private static string MessageOf(ClientError error) =>
+        error.Kind switch
+        {
+            ClientErrorKind.NotFound => $"Not found: {error.Message}",
+            ClientErrorKind.Forbidden => $"Not allowed: {error.Message}",
+            _ => error.Message,
+        };
 }

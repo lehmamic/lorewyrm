@@ -98,6 +98,8 @@ public sealed class Character : Entity<CharacterId>
             throw new DomainException("Finish the open workflow of this character first.");
         }
 
+        RequireFinishedState();
+
         Draft = new WorkflowDraft(workflowId, stepId, RequireState(state), now);
         UpdatedAt = now;
     }
@@ -132,11 +134,13 @@ public sealed class Character : Entity<CharacterId>
         UpdatedAt = now;
     }
 
+    public WorkflowDraft RequireDraft() => Draft ?? throw new DomainException("This character has no open workflow.");
+
+    public string RequireFinishedState() => State ?? throw new DomainException("Finish creating this character first.");
+
     public void MarkSaved(long version) => Version = version;
 
     private static string RequireState(string state) => Text.Required(state, StateMaxLength, "state of a character");
-
-    private WorkflowDraft RequireDraft() => Draft ?? throw new DomainException("This character has no open workflow.");
 
     private void EnsureNotDeleted()
     {

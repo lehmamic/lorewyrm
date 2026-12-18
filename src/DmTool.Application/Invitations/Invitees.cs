@@ -1,6 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Invitations;
 using DmTool.Domain.Users;
 
@@ -15,7 +15,7 @@ public sealed class Invitees(IUserRepository users, KnownPeople knownPeople)
             { UserId: { } user, Email: null, Name: null } => await ResolveUserAsync(user, cancellationToken),
             { UserId: null, Email: { } email, Name: null } => await ResolveEmailAsync(email, members, cancellationToken),
             { UserId: null, Email: null, Name: { } name } => Invitee.ForName(name),
-            _ => throw new DomainException("Invite a person by user, by email or by name."),
+            _ => throw new InvalidInputException("Invite a person by user, by email or by name."),
         };
 
     private async Task<Invitee> ResolveUserAsync(UserId user, CancellationToken cancellationToken) =>
@@ -28,9 +28,9 @@ public sealed class Invitees(IUserRepository users, KnownPeople knownPeople)
     {
         var invitee = Invitee.ForEmail(email);
         var existing = await users.FindByIdsAsync(members, cancellationToken);
+        var member = existing.FirstOrDefault(
+            user => user.Email is { } taken && Invitee.NormalizeEmail(taken) == invitee.Email);
 
-        return existing.Any(user => user.Email is { } taken && Invitee.NormalizeEmail(taken) == invitee.Email)
-            ? throw new DomainException("This person is already a member.")
-            : invitee;
+        return member is null ? invitee : Invitee.ForUser(member.Id);
     }
 }

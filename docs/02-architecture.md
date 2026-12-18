@@ -181,14 +181,16 @@ flowchart LR
 Adopted from the template:
 
 - **Domain:** aggregates derived from `Entity<TId>`, Vogen ids (ADR-006), static factory, private setters,
-  `DomainException`. Only NodaTime and Vogen (ADR-004).
+  `DomainException`, which only the domain throws (ADR-012 of this repo). Only NodaTime and Vogen (ADR-004).
 - **Application:** one `ICommand<T>`/`IQuery<T>` per use case under `<Aggregate>/Commands|Queries/<UseCase>/`,
   Mediator as a source generator (ADR-002). Behaviors `RequestLoggingBehavior` and `UnitOfWorkBehavior`.
   Mapperly to response records, no entities exposed to the outside. Current user only via `ICurrentUser`.
+  Failures with a message for the client derive from `UseCaseException`.
 - **Infrastructure:** adapters for the ports, registration in `AddInfrastructure()`.
 - **Server:** GraphQL following the Relay spec (ADR-014): `…Model`, `…Node`, `…Queries`, `…Mutations`,
   `…DataLoaders`, payloads with `[Error<…>]`, connections with keyset paging. MCP tools on the API that send the same
   messages (ADR-010). `Program.cs` only composes.
+  `ClientErrors` translates exceptions for GraphQL and MCP.
 - Package versions centrally in `Directory.Packages.props`, one type per file, no comments unless necessary.
 
 ### Deviation: MongoDB instead of Marten/PostgreSQL

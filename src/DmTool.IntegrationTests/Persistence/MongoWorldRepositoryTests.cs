@@ -44,7 +44,7 @@ public sealed class MongoWorldRepositoryTests(MongoFixture mongo) : IClassFixtur
         var member = UserId.New();
         var mine = WorldFactory.Own(member, "Mine");
         var deleted = WorldFactory.Own(member, "Deleted");
-        deleted.Delete(WorldFactory.CreatedAt);
+        deleted.Delete(0, WorldFactory.CreatedAt);
         var other = WorldFactory.Own(UserId.New(), "Other");
 
         foreach (var world in new[] { mine, deleted, other })

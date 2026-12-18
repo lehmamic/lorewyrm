@@ -8,7 +8,7 @@ using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Application.Articles.Queries.GetArticle;
 using DmTool.Application.Articles.Queries.ListCampaignArticles;
 using DmTool.Application.Articles.Queries.ListWorldArticles;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Worlds;
@@ -32,7 +32,7 @@ public sealed class ArticleTools(IMediator mediator)
         {
             ({ } world, null) => mediator.Send(new ListWorldArticlesQuery(WorldId.From(world)), cancellationToken),
             (null, { } campaign) => mediator.Send(new ListCampaignArticlesQuery(CampaignId.From(campaign)), cancellationToken),
-            _ => throw new DomainException(ScopeHint),
+            _ => throw new InvalidInputException(ScopeHint),
         });
 
     [McpServerTool(Name = "get_article", ReadOnly = true)]

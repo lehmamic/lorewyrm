@@ -38,7 +38,7 @@ public sealed class CampaignTests
     public void RejectsADeletedWorld()
     {
         var world = WorldFactory.Own(GameMaster);
-        world.Delete(Now);
+        world.Delete(0, Now);
 
         Assert.Throws<DomainException>(() => CampaignFactory.Start(world, GameMaster));
     }
@@ -60,13 +60,27 @@ public sealed class CampaignTests
     [Fact]
     public void DeletesAndRestores()
     {
-        var campaign = CampaignFactory.Start(WorldFactory.Own(GameMaster), GameMaster);
+        var world = WorldFactory.Own(GameMaster);
+        var campaign = CampaignFactory.Start(world, GameMaster);
 
         campaign.Delete(Now);
         Assert.Throws<DomainException>(() => campaign.ChangeParty(Party.Empty, Now));
 
-        campaign.Restore(Now);
+        campaign.Restore(world, Now);
         Assert.False(campaign.IsDeleted);
+    }
+
+    [Fact]
+    public void IsRestoredOnlyInItsOwnLiveWorld()
+    {
+        var world = WorldFactory.Own(GameMaster);
+        var campaign = CampaignFactory.Start(world, GameMaster);
+        campaign.Delete(Now);
+        world.Delete(0, Now);
+
+        Assert.Throws<DomainException>(() => campaign.Restore(world, Now));
+        Assert.Throws<DomainException>(() => campaign.Restore(WorldFactory.Own(GameMaster), Now));
+        Assert.True(campaign.IsDeleted);
     }
 
     [Fact]

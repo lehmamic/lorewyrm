@@ -1,4 +1,5 @@
 using DmTool.Application.Compendium;
+using DmTool.Application.Exceptions;
 using DmTool.Domain;
 using DmTool.Domain.Compendium.Prerequisites;
 
@@ -24,8 +25,11 @@ public sealed class PrerequisiteJsonTests
     [Theory]
     [InlineData("""{"level":3}""")]
     [InlineData("""{"has":"not an id"}""")]
-    [InlineData("""{"all":[]}""")]
     [InlineData("[]")]
     public void RejectsUnknownShapes(string json) =>
-        Assert.Throws<DomainException>(() => PrerequisiteJson.Parse(json));
+        Assert.Throws<InvalidInputException>(() => PrerequisiteJson.Parse(json));
+
+    [Fact]
+    public void KeepsTheRuleOfTheDomainForAnEmptyCondition() =>
+        Assert.Throws<DomainException>(() => PrerequisiteJson.Parse("""{"all":[]}"""));
 }

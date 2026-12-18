@@ -19,6 +19,16 @@ public sealed class RulePluginTests
     }
 
     [Fact]
+    public void AnInstalledVersionKeepsItsContent()
+    {
+        var plugin = Plugin("1.0.0");
+
+        plugin.EnsureSameContent(plugin.ManifestJson, plugin.Script, plugin.Pack);
+        Assert.Throws<DomainException>(() =>
+            plugin.EnsureSameContent(plugin.ManifestJson, plugin.Script + " ", plugin.Pack));
+    }
+
+    [Fact]
     public void NeedsAScript() =>
         Assert.Throws<DomainException>(() => Plugin("1.0.0", script: " "));
 

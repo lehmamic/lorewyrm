@@ -50,7 +50,7 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("InviteeInput");
                 descriptor.Field(invitee => invitee.UserId).ID("User");
             })
-            .AddErrorFilter<AuthorizationErrorFilter>()
+            .AddErrorFilter<ClientErrorFilter>()
             .AddNodaTimeScalars();
 
         return builder;

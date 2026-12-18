@@ -1,5 +1,6 @@
 using DmTool.Application.Authorization;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
+using DmTool.Domain.RuleSystems;
 using DmTool.Server.Mcp;
 using ModelContextProtocol;
 
@@ -29,9 +30,18 @@ public sealed class McpErrorsTests
     public async Task PassesDomainMessagesThrough()
     {
         var exception = await Assert.ThrowsAsync<McpException>(() =>
-            McpErrors.TranslateAsync<string>(() => throw new DomainException("The start level must be between 1 and 20.")));
+            McpErrors.TranslateAsync<string>(() => ValueTask.FromResult(RuleSystemCatalog.Get(RuleSystemId.From("chess")).Id.Value)));
 
-        Assert.Equal("The start level must be between 1 and 20.", exception.Message);
+        Assert.Equal("The rule system 'chess' is unknown.", exception.Message);
+    }
+
+    [Fact]
+    public async Task PassesUseCaseMessagesThrough()
+    {
+        var exception = await Assert.ThrowsAsync<McpException>(() =>
+            McpErrors.TranslateAsync<string>(() => throw new InvalidInputException("The cursor is invalid.")));
+
+        Assert.Equal("The cursor is invalid.", exception.Message);
     }
 
     [Fact]

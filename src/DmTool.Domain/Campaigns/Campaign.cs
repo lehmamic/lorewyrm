@@ -140,10 +140,7 @@ public sealed class Campaign : Entity<CampaignId>
     {
         EnsureNotDeleted();
 
-        if (world.Id != WorldId)
-        {
-            throw new DomainException("The campaign does not belong to this world.");
-        }
+        EnsureBelongsTo(world);
 
         if (ruleSystemId != RuleSystemId)
         {
@@ -293,8 +290,15 @@ public sealed class Campaign : Entity<CampaignId>
         UpdatedAt = now;
     }
 
-    public void Restore(Instant now)
+    public void Restore(World world, Instant now)
     {
+        EnsureBelongsTo(world);
+
+        if (world.IsDeleted)
+        {
+            throw new DomainException("Restore the world of this campaign first.");
+        }
+
         if (!IsDeleted)
         {
             return;
@@ -305,6 +309,14 @@ public sealed class Campaign : Entity<CampaignId>
     }
 
     public void MarkSaved(long version) => Version = version;
+
+    private void EnsureBelongsTo(World world)
+    {
+        if (world.Id != WorldId)
+        {
+            throw new DomainException("The campaign does not belong to this world.");
+        }
+    }
 
     private static void EnsureRuleSystemFits(World world, RuleSystemId ruleSystemId)
     {

@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using HotChocolate.Types.Pagination;
 
 namespace DmTool.Server.GraphQL;
@@ -29,11 +29,11 @@ internal static class OffsetCursor
             var text = Encoding.UTF8.GetString(Convert.FromBase64String(cursor));
             return int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var offset)
                 ? offset
-                : throw new DomainException("The cursor is invalid.");
+                : throw new InvalidInputException("The cursor is invalid.");
         }
         catch (FormatException)
         {
-            throw new DomainException("The cursor is invalid.");
+            throw new InvalidInputException("The cursor is invalid.");
         }
     }
 }

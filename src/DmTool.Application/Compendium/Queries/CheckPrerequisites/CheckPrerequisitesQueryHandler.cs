@@ -1,8 +1,8 @@
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
-using DmTool.Domain;
 using Mediator;
 
 namespace DmTool.Application.Compendium.Queries.CheckPrerequisites;
@@ -17,7 +17,7 @@ public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compend
         var errors = RulePluginSchemas.Errors(RulePluginSchemas.CharacterDraft, query.Character);
         if (errors.Count > 0)
         {
-            throw new DomainException($"The character is invalid: {string.Join("; ", errors)}.");
+            throw new InvalidInputException($"The character is invalid: {string.Join("; ", errors)}.");
         }
 
         var ids = CompendiumEntryIds.Parse(query.EntryIds, CheckPrerequisitesQuery.MaxIds);

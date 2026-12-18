@@ -173,6 +173,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **MUST** reference `Mediator.SourceGenerator` only in `DmTool.Application`.
 - **MUST** register services in the layer that owns them (`AddApplication`, `AddInfrastructure`). `Program.cs`
   only composes.
+- **NEVER** throw `DomainException` outside `DmTool.Domain`. Other layers throw a `UseCaseException` such as
+  `InvalidInputException`; a rule an aggregate can decide moves into the domain. See
+  `docs/14-decision-log/adr-012-exceptions-per-layer.md`.
+- **MUST** add a constructor to `ValidationError` for every new `UseCaseException`: Hot Chocolate matches the exact type.
 - **NEVER** return domain entities from the application layer, always map them onto response records (Mapperly).
 - **MUST** declare package versions in `src/Directory.Packages.props`, not in the project files.
 - **MUST** use NodaTime for dates and times and take the current time from the injected `IClock`.

@@ -5,7 +5,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
@@ -57,24 +57,24 @@ public sealed class RateEncounterQueryHandler(
     {
         if (query.PartyLevels.Count is 0 or > RateEncounterQuery.MaxPartySize)
         {
-            throw new DomainException($"The party needs 1 to {RateEncounterQuery.MaxPartySize} characters.");
+            throw new InvalidInputException($"The party needs 1 to {RateEncounterQuery.MaxPartySize} characters.");
         }
 
         if (query.Opponents.Count > RateEncounterQuery.MaxOpponents)
         {
-            throw new DomainException($"Rate at most {RateEncounterQuery.MaxOpponents} kinds of opponents at once.");
+            throw new InvalidInputException($"Rate at most {RateEncounterQuery.MaxOpponents} kinds of opponents at once.");
         }
 
         var invalid = query.Opponents.Where(opponent => !CompendiumEntryId.IsValid(opponent.EntryId)).Select(opponent => opponent.EntryId).ToArray();
         if (invalid.Length > 0)
         {
-            throw new DomainException(
+            throw new InvalidInputException(
                 $"These are no compendium entry ids (<system>:<type>:<slug>): {string.Join(", ", invalid)}.");
         }
 
         if (query.Opponents.Any(opponent => opponent.Quantity is < 1 or > RateEncounterQuery.MaxQuantity))
         {
-            throw new DomainException($"The quantity of an opponent is 1 to {RateEncounterQuery.MaxQuantity}.");
+            throw new InvalidInputException($"The quantity of an opponent is 1 to {RateEncounterQuery.MaxQuantity}.");
         }
     }
 
@@ -84,13 +84,13 @@ public sealed class RateEncounterQueryHandler(
         var unknown = ids.Where(id => !entries.ContainsKey(id)).ToArray();
         if (unknown.Length > 0)
         {
-            throw new DomainException($"These compendium entries do not exist: {string.Join(", ", unknown)}.");
+            throw new ReferenceNotFoundException($"These compendium entries do not exist: {string.Join(", ", unknown)}.");
         }
 
         var foreign = entries.Values.Where(entry => entry.SystemId != campaign.RuleSystemId).Select(entry => entry.Id).ToArray();
         if (foreign.Length > 0)
         {
-            throw new DomainException(
+            throw new InvalidInputException(
                 $"These compendium entries do not belong to {campaign.RuleSystemId}: {string.Join(", ", foreign)}.");
         }
     }
@@ -100,7 +100,7 @@ public sealed class RateEncounterQueryHandler(
         var locked = entries.Where(entry => entry.IsLocked(access)).Select(entry => entry.Id).ToArray();
         if (locked.Length > 0)
         {
-            throw new DomainException($"The books of these compendium entries are not unlocked: {string.Join(", ", locked)}.");
+            throw new ReferenceNotFoundException($"The books of these compendium entries are not unlocked: {string.Join(", ", locked)}.");
         }
     }
 

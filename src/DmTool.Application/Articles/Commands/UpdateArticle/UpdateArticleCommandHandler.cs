@@ -1,6 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Articles;
 using Mediator;
 using NodaTime;
@@ -48,7 +48,7 @@ public sealed class UpdateArticleCommandHandler(
         }
 
         var parent = live.GetValueOrDefault(id)
-                     ?? throw new DomainException("The article it belongs to was not found.");
+                     ?? throw new ReferenceNotFoundException("The article it belongs to was not found.");
 
         article.ChangeParent(parent, ArticleSiblings.AncestorsOf(parent, live), now);
     }
@@ -93,7 +93,7 @@ public sealed class UpdateArticleCommandHandler(
             && targets.Values.Any(target => !target.Scope.IsCampaign)
             && !await scopes.CanViewWorldAsync(article.Scope.WorldId, policy, cancellationToken))
         {
-            throw new DomainException("The referenced article is not available here.");
+            throw new ReferenceNotFoundException("The referenced article is not available here.");
         }
 
         return
@@ -101,7 +101,7 @@ public sealed class UpdateArticleCommandHandler(
             .. references.Select(reference => (
                 reference.Field,
                 targets.GetValueOrDefault(reference.TargetId)
-                ?? throw new DomainException("The referenced article was not found."))),
+                ?? throw new ReferenceNotFoundException("The referenced article was not found."))),
         ];
     }
 }

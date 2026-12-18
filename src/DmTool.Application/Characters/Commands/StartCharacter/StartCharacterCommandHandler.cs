@@ -2,8 +2,8 @@ using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
-using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Characters;
 using Mediator;
@@ -30,7 +30,7 @@ public sealed class StartCharacterCommandHandler(
         var workflow = PluginWorkflow.Find(plugin.Pack, command.WorkflowId);
         if (workflow.Kind != PluginWorkflow.Create)
         {
-            throw new DomainException($"The workflow '{workflow.Id}' does not create a character.");
+            throw new InvalidInputException($"The workflow '{workflow.Id}' does not create a character.");
         }
 
         var character = Character.Start(

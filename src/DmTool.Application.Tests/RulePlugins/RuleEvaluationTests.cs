@@ -1,8 +1,9 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Exceptions;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.RulePlugins.Queries.DeriveStats;
 using DmTool.Application.RulePlugins.Queries.ResolveRoll;
-using DmTool.Domain;
 using DmTool.Domain.Campaigns;
 using DmTool.Testing;
 using NSubstitute;
@@ -83,7 +84,7 @@ public sealed class RuleEvaluationTests
         var campaign = OwnCampaign();
         _context.Has(Plugin("1.0.0"));
 
-        await Assert.ThrowsAsync<DomainException>(async () =>
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
             await DeriveHandler().Handle(new DeriveStatsQuery(campaign.Id, ParseJson("""{"systemId":"dnd-2024"}""")), Token));
     }
 
@@ -94,14 +95,14 @@ public sealed class RuleEvaluationTests
         _context.Has(Plugin("1.0.0"));
         var foreign = ParseJson(Character.GetRawText().Replace("\"systemId\":\"dnd-2024\"", "\"systemId\":\"mausritter\"", StringComparison.Ordinal));
 
-        await Assert.ThrowsAsync<DomainException>(async () =>
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
             await DeriveHandler().Handle(new DeriveStatsQuery(campaign.Id, foreign), Token));
     }
 
     [Fact]
     public async Task FailsClearlyWhenNoPluginIsInstalled()
     {
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginMissingException>(async () =>
             await DeriveHandler().Handle(new DeriveStatsQuery(OwnCampaign().Id, Character), Token));
 
         Assert.Contains("No rule plugin for dnd-2024", exception.Message, StringComparison.Ordinal);

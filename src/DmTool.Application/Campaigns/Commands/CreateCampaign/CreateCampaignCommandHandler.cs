@@ -2,10 +2,10 @@ using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Appearances;
 using DmTool.Application.Authorization;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
 using DmTool.Application.Worlds;
-using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Worlds;
@@ -74,7 +74,7 @@ public sealed class CreateCampaignCommandHandler(
             case { WorldId: null, NewWorld: { } draft }:
                 return await drafts.CreateAsync(draft, cancellationToken);
             default:
-                throw new DomainException("Choose an existing world or describe a new one.");
+                throw new InvalidInputException("Choose an existing world or describe a new one.");
         }
     }
 }

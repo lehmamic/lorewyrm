@@ -1,4 +1,4 @@
-using DmTool.Domain;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.RuleSystems;
@@ -69,7 +69,7 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         await repository.UpdateAsync(first, Token);
         stale.SaveDraft("class", "{}", "Stale", Now);
 
-        await Assert.ThrowsAsync<DomainException>(() => repository.UpdateAsync(stale, Token));
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         Assert.Equal("First", (await repository.FindByIdAsync(character.Id, Token))!.Name);
     }
 

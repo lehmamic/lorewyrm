@@ -1,6 +1,6 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
@@ -42,14 +42,13 @@ internal static class RulePluginInvocation
     {
         if (plugin is null)
         {
-            throw new DomainException(
-                $"No rule plugin for {system.SystemId} (major version {system.Major}) is installed.");
+            throw new RulePluginMissingException(system.SystemId, system.Major);
         }
 
         var inputErrors = RulePluginSchemas.Errors(input.Definition, input.Value);
         if (inputErrors.Count > 0)
         {
-            throw new DomainException($"The {input.Definition} is not valid: {string.Join("; ", inputErrors)}.");
+            throw new InvalidInputException($"The {input.Definition} is not valid: {string.Join("; ", inputErrors)}.");
         }
 
         var script = plugin.ToScript();
@@ -75,7 +74,7 @@ internal static class RulePluginInvocation
             && character.TryGetProperty("systemId", out var systemId)
             && systemId.GetString() != system.Value)
         {
-            throw new DomainException($"The character belongs to {systemId.GetString()}, not to {system}.");
+            throw new InvalidInputException($"The character belongs to {systemId.GetString()}, not to {system}.");
         }
     }
 }

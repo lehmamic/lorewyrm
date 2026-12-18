@@ -2,11 +2,11 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns.Commands.CreateCampaign;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Appearances;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins.Commands.ConfirmRuleSystemUpgrade;
 using DmTool.Application.RulePlugins.Queries.GetCampaignRulePlugin;
 using DmTool.Application.RulePlugins.Queries.ListRulePlugins;
 using DmTool.Application.Worlds;
-using DmTool.Domain;
 using DmTool.Domain.Appearances;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -107,7 +107,7 @@ public sealed class CampaignRulePluginTests
         var campaign = OwnCampaign();
         _context.Has(Plugin("1.4.0"));
 
-        await Assert.ThrowsAsync<DomainException>(async () =>
+        await Assert.ThrowsAsync<ConflictException>(async () =>
             await ConfirmHandler().Handle(new ConfirmRuleSystemUpgradeCommand(campaign.Id), Token));
     }
 

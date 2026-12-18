@@ -1,8 +1,8 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Exceptions;
 using DmTool.Application.Worlds;
-using DmTool.Domain;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -22,7 +22,7 @@ public sealed class ArticleScopes(IWorldRepository worlds, ICampaignRepository c
         {
             ({ } world, null) => AuthorizeWorldAsync(world, level, policy, cancellationToken),
             (null, { } campaign) => AuthorizeCampaignAsync(campaign, level, policy, cancellationToken),
-            _ => throw new DomainException("An article belongs either to a world or to a campaign."),
+            _ => throw new InvalidInputException("An article belongs either to a world or to a campaign."),
         };
 
     public Task<ArticleScopeGrant> AuthorizeAsync(

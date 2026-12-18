@@ -34,7 +34,8 @@ public sealed class Campaign : Entity<CampaignId>
         Instant? updatedAt,
         Instant? deletedAt,
         InvitationBook<CampaignInvitation>? invitations = null,
-        IEnumerable<RemovedCampaignMember>? removedMembers = null)
+        IEnumerable<RemovedCampaignMember>? removedMembers = null,
+        long? version = null)
     {
         Id = id;
         WorldId = worldId;
@@ -53,6 +54,7 @@ public sealed class Campaign : Entity<CampaignId>
         DeletedAt = deletedAt;
         Invitations = invitations ?? InvitationBook<CampaignInvitation>.Empty();
         _removedMembers = [.. removedMembers ?? []];
+        Version = version;
     }
 
     public WorldId WorldId { get; }
@@ -86,6 +88,8 @@ public sealed class Campaign : Entity<CampaignId>
     public Instant? UpdatedAt { get; private set; }
 
     public Instant? DeletedAt { get; private set; }
+
+    public long? Version { get; private set; }
 
     public bool IsDeleted => DeletedAt is not null;
 
@@ -229,11 +233,12 @@ public sealed class Campaign : Entity<CampaignId>
         ChangeMembership(now);
     }
 
-    public void AcceptInvitation(InvitationToken token, UserId user, Instant now)
+    public void AcceptInvitation(InvitationToken token, UserId user, string? verifiedEmail, Instant now)
     {
         EnsureNotDeleted();
 
         var invitation = Invitations.Take(token, user, Members.IsMember(user), now);
+        Invitations.DropAllFor(user, verifiedEmail);
         Members = Members.With(user, invitation.Role);
         _removedMembers.RemoveAll(removed => removed.UserId == user);
         ChangeMembership(now);
@@ -256,12 +261,13 @@ public sealed class Campaign : Entity<CampaignId>
         ChangeMembership(now);
     }
 
-    public void RemoveMember(UserId user, Instant now)
+    public void RemoveMember(UserId user, string? email, Instant now)
     {
         EnsureNotDeleted();
 
         var role = RequireMember(user);
         Members = Members.Without(user);
+        Invitations.DropAllFor(user, email);
         _removedMembers.Add(new RemovedCampaignMember(user, role, now));
         ChangeMembership(now);
     }
@@ -297,6 +303,8 @@ public sealed class Campaign : Entity<CampaignId>
         DeletedAt = null;
         UpdatedAt = now;
     }
+
+    public void MarkSaved(long version) => Version = version;
 
     private static void EnsureRuleSystemFits(World world, RuleSystemId ruleSystemId)
     {

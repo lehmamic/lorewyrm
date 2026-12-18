@@ -10,6 +10,7 @@ namespace DmTool.Application.Campaigns.Commands.RemoveCampaignMember;
 public sealed class RemoveCampaignMemberCommandHandler(
     ICampaignRepository campaigns,
     IWorldRepository worlds,
+    IUserRepository users,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<RemoveCampaignMemberCommand, CampaignResponse>
@@ -19,7 +20,8 @@ public sealed class RemoveCampaignMemberCommandHandler(
         var campaign = await campaigns.LoadLiveAsync(command.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.ManageMembers);
 
-        campaign.RemoveMember(command.UserId, clock.GetCurrentInstant());
+        var removed = await users.FindByIdsAsync([command.UserId], cancellationToken);
+        campaign.RemoveMember(command.UserId, removed.SingleOrDefault()?.Email, clock.GetCurrentInstant());
         await campaigns.UpdateAsync(campaign, cancellationToken);
 
         return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);

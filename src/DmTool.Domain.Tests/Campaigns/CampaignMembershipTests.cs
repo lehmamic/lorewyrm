@@ -23,11 +23,11 @@ public sealed class CampaignMembershipTests
     {
         var invitation = Invite(Invitee.ForEmail("ada@example.com"), role);
 
-        _campaign.AcceptInvitation(invitation.Token, Ada, Now);
+        _campaign.AcceptInvitation(invitation.Token, Ada, null, Now);
 
         Assert.Equal(role, _campaign.Members.RoleOf(Ada));
         Assert.Empty(_campaign.Invitations.Open);
-        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, UserId.New(), Now));
+        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, UserId.New(), null, Now));
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class CampaignMembershipTests
     {
         var invitation = Invite(Invitee.ForUser(Ada));
 
-        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, UserId.New(), Now));
+        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, UserId.New(), null, Now));
         Assert.Throws<DomainException>(() => _campaign.DeclineInvitation(invitation.Token, UserId.New(), Now));
         Assert.Single(_campaign.Invitations.Open);
     }
@@ -45,7 +45,7 @@ public sealed class CampaignMembershipTests
     {
         var invitation = Invite(Invitee.ForName("Ada"));
 
-        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, GameMaster, Now));
+        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, GameMaster, null, Now));
 
         Assert.Single(_campaign.Invitations.Open);
         Assert.Equal(CampaignRole.GameMaster, _campaign.Members.RoleOf(GameMaster));
@@ -99,10 +99,10 @@ public sealed class CampaignMembershipTests
         var invitation = Invite(Invitee.ForName("Ada"));
 
         _campaign.WithdrawInvitation(invitation.Id, Now);
-        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, Ada, Now));
+        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, Ada, null, Now));
 
         _campaign.RestoreInvitation(invitation.Id, Now + MembershipLimits.UndoWindow);
-        _campaign.AcceptInvitation(invitation.Token, Ada, Now);
+        _campaign.AcceptInvitation(invitation.Token, Ada, null, Now);
         Assert.True(_campaign.Members.IsMember(Ada));
     }
 
@@ -134,7 +134,7 @@ public sealed class CampaignMembershipTests
         Join(Ada);
 
         Assert.Throws<DomainException>(() => _campaign.ChangeMemberRole(GameMaster, CampaignRole.Player, Now));
-        Assert.Throws<DomainException>(() => _campaign.RemoveMember(GameMaster, Now));
+        Assert.Throws<DomainException>(() => _campaign.RemoveMember(GameMaster, null, Now));
         Assert.Empty(_campaign.RemovedMembers);
     }
 
@@ -143,7 +143,7 @@ public sealed class CampaignMembershipTests
     {
         Join(Ada, CampaignRole.GameMaster);
 
-        _campaign.RemoveMember(Ada, Now);
+        _campaign.RemoveMember(Ada, null, Now);
         Assert.False(_campaign.Members.IsMember(Ada));
 
         _campaign.RestoreMember(Ada, Now + MembershipLimits.UndoWindow);
@@ -155,11 +155,11 @@ public sealed class CampaignMembershipTests
     public void RestoresNobodyElseAndNotTooLate()
     {
         Join(Ada);
-        _campaign.RemoveMember(Ada, Now);
+        _campaign.RemoveMember(Ada, null, Now);
 
         Assert.Throws<DomainException>(() => _campaign.RestoreMember(UserId.New(), Now));
         Assert.Throws<DomainException>(() => _campaign.RestoreMember(Ada, TooLate));
-        Assert.Throws<DomainException>(() => _campaign.RemoveMember(Ada, Now));
+        Assert.Throws<DomainException>(() => _campaign.RemoveMember(Ada, null, Now));
     }
 
     [Fact]
@@ -169,14 +169,59 @@ public sealed class CampaignMembershipTests
         _campaign.Delete(Now);
 
         Assert.Throws<DomainException>(() => Invite(Invitee.ForName("Ben")));
-        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, Ada, Now));
+        Assert.Throws<DomainException>(() => _campaign.AcceptInvitation(invitation.Token, Ada, null, Now));
         Assert.Throws<DomainException>(() => _campaign.WithdrawInvitation(invitation.Id, Now));
-        Assert.Throws<DomainException>(() => _campaign.RemoveMember(GameMaster, Now));
+        Assert.Throws<DomainException>(() => _campaign.RemoveMember(GameMaster, null, Now));
     }
+
+    [Fact]
+    public void AcceptingClosesEveryInvitationOfThePerson()
+    {
+        var accepted = Invite(Invitee.ForUser(Ada));
+        Invite(Invitee.ForEmail("ada@example.com"));
+        var others = InviteOthers();
+
+        _campaign.AcceptInvitation(accepted.Token, Ada, "ADA@example.com", Now);
+
+        Assert.Equal(others, _campaign.Invitations.Open);
+    }
+
+    [Fact]
+    public void AcceptingWithoutAVerifiedEmailKeepsTheEmailInvitation()
+    {
+        var accepted = Invite(Invitee.ForUser(Ada));
+        var byEmail = Invite(Invitee.ForEmail("ada@example.com"));
+
+        _campaign.AcceptInvitation(accepted.Token, Ada, null, Now);
+
+        Assert.Equal([byEmail], _campaign.Invitations.Open);
+    }
+
+    [Fact]
+    public void RemovingClosesEveryInvitationOfThePersonForGood()
+    {
+        var byUser = Invite(Invitee.ForUser(Ada));
+        var byEmail = Invite(Invitee.ForEmail("ada@example.com"));
+        var accepted = Invite(Invitee.ForName("Ada"));
+        _campaign.AcceptInvitation(accepted.Token, Ada, null, Now);
+        var others = InviteOthers();
+        Assert.DoesNotContain(byUser, _campaign.Invitations.Open);
+        _campaign.WithdrawInvitation(byEmail.Id, Now);
+
+        _campaign.RemoveMember(Ada, "Ada@example.com", Now);
+
+        Assert.Equal(others, _campaign.Invitations.Open);
+        Assert.Throws<DomainException>(() => _campaign.RestoreInvitation(byEmail.Id, Now));
+        _campaign.RestoreMember(Ada, Now);
+        Assert.Equal(others, _campaign.Invitations.Open);
+    }
+
+    private CampaignInvitation[] InviteOthers() =>
+        [Invite(Invitee.ForUser(UserId.New())), Invite(Invitee.ForEmail("ben@example.com")), Invite(Invitee.ForName("Ada"))];
 
     private CampaignInvitation Invite(Invitee invitee, CampaignRole role = CampaignRole.Player) =>
         _campaign.Invite(invitee, role, GameMaster, Now);
 
     private void Join(UserId user, CampaignRole role = CampaignRole.Player) =>
-        _campaign.AcceptInvitation(Invite(Invitee.ForUser(user), role).Token, user, Now);
+        _campaign.AcceptInvitation(Invite(Invitee.ForUser(user), role).Token, user, null, Now);
 }

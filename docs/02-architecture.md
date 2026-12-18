@@ -283,6 +283,9 @@ open and the recently withdrawn invitations. See
 - Accept and decline: from the dashboard (`myInvitations`) or the link `/invitations/:token`. The web login returns to
   the link through `returnUrl`.
 - Undo: `restore…` commands bring back a removed member or a withdrawn invitation within ten minutes.
+- Concurrent changes: campaign and world documents carry a `version`. A save only goes through when the document still
+  has the version that was loaded, otherwise it is refused with a `ValidationError` and nothing is written. Documents
+  without a `version` count as never saved since the field exists.
 - Frontend: routes `/campaigns/:campaignId/members`, `/worlds/:worldId/members` and `/invitations/:token`. The context
   bar shows the modes of a campaign (Overview, Articles, Members) and a world (Overview, Wiki, Members).
 

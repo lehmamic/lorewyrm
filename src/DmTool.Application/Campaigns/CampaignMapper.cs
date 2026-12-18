@@ -26,6 +26,7 @@ internal static partial class CampaignMapper
     [MapperIgnoreSource(nameof(Campaign.RemovedMembers))]
     [MapperIgnoreSource(nameof(Campaign.DeletedAt))]
     [MapperIgnoreSource(nameof(Campaign.IsDeleted))]
+    [MapperIgnoreSource(nameof(Campaign.Version))]
     [MapperIgnoreSource(nameof(Campaign.WorldId))]
     [MapProperty(nameof(Campaign.RuleSystemId), nameof(CampaignResponse.RuleSystem))]
     public static partial CampaignResponse ToResponse(

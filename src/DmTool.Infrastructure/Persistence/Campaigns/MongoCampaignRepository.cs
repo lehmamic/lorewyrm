@@ -83,9 +83,16 @@ internal sealed class MongoCampaignRepository(IMongoDatabase database) : ICampai
     public Task AddAsync(Campaign campaign, CancellationToken cancellationToken) =>
         _campaigns.InsertOneAsync(CampaignDocument.From(campaign), cancellationToken: cancellationToken);
 
-    public Task UpdateAsync(Campaign campaign, CancellationToken cancellationToken) =>
-        _campaigns.ReplaceOneAsync(
-            document => document.Id == campaign.Id,
-            CampaignDocument.From(campaign),
+    public async Task UpdateAsync(Campaign campaign, CancellationToken cancellationToken)
+    {
+        var loaded = campaign.Version;
+        var next = (loaded ?? 0) + 1;
+        var result = await _campaigns.ReplaceOneAsync(
+            document => document.Id == campaign.Id && document.Version == loaded,
+            CampaignDocument.From(campaign) with { Version = next },
             cancellationToken: cancellationToken);
+
+        ConcurrentChange.ThrowIfNotMatched(result);
+        campaign.MarkSaved(next);
+    }
 }

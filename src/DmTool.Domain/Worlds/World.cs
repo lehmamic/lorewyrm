@@ -28,7 +28,8 @@ public sealed class World : Entity<WorldId>
         Instant? updatedAt,
         Instant? deletedAt,
         InvitationBook<WorldInvitation>? invitations = null,
-        IEnumerable<RemovedContributor>? removedContributors = null)
+        IEnumerable<RemovedContributor>? removedContributors = null,
+        long? version = null)
     {
         Id = id;
         Name = name;
@@ -43,6 +44,7 @@ public sealed class World : Entity<WorldId>
         DeletedAt = deletedAt;
         Invitations = invitations ?? InvitationBook<WorldInvitation>.Empty();
         _removedContributors = [.. removedContributors ?? []];
+        Version = version;
     }
 
     public string Name { get; private set; }
@@ -68,6 +70,8 @@ public sealed class World : Entity<WorldId>
     public Instant? UpdatedAt { get; private set; }
 
     public Instant? DeletedAt { get; private set; }
+
+    public long? Version { get; private set; }
 
     public bool IsDeleted => DeletedAt is not null;
 
@@ -167,11 +171,12 @@ public sealed class World : Entity<WorldId>
         ChangeMembership(now);
     }
 
-    public void AcceptInvitation(InvitationToken token, UserId user, Instant now)
+    public void AcceptInvitation(InvitationToken token, UserId user, string? verifiedEmail, Instant now)
     {
         EnsureNotDeleted();
 
         Invitations.Take(token, user, Members.IsMember(user), now);
+        Invitations.DropAllFor(user, verifiedEmail);
         Members = Members.WithContributor(user);
         _removedContributors.RemoveAll(removed => removed.UserId == user);
         ChangeMembership(now);
@@ -185,13 +190,14 @@ public sealed class World : Entity<WorldId>
         ChangeMembership(now);
     }
 
-    public void RemoveContributor(UserId user, Instant now)
+    public void RemoveContributor(UserId user, string? email, Instant now)
     {
         EnsureNotDeleted();
 
         var remaining = Members.WithoutContributor(user);
         RequireContributor(user);
         Members = remaining;
+        Invitations.DropAllFor(user, email);
         _removedContributors.Add(new RemovedContributor(user, now));
         ChangeMembership(now);
     }
@@ -236,6 +242,8 @@ public sealed class World : Entity<WorldId>
         DeletedAt = null;
         UpdatedAt = now;
     }
+
+    public void MarkSaved(long version) => Version = version;
 
     public bool IsSetting(RuleSystemId ruleSystemId, string settingName) =>
         Setting is { } setting

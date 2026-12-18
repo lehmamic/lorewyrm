@@ -19,6 +19,9 @@ a link.
   and Keycloak marks that email as verified (`email_verified`). An unverified email never matches.
 - Accepting and declining always go by token and remove the invitation. An unknown, used or withdrawn token and an
   invitation for someone else look the same: no invitation.
+- Accepting an invitation and removing a member close every other open or withdrawn invitation for that user or their
+  email, so a leftover one does not let a removed person back in. Accepting closes invitations by email only if that
+  email is verified. Invitations by plain name stay, because nobody knows whom they are for.
 - The token is visible only to members who may manage members.
 - Removing a member and withdrawing an invitation take effect at once. The removed entry stays in the aggregate for ten
   minutes, so undo restores exactly what was there.

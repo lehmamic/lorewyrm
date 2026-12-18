@@ -79,6 +79,13 @@ public sealed class InvitationBook<TInvitation>
         return invitation;
     }
 
+    internal void DropAllFor(UserId user, string? email)
+    {
+        var normalized = email is null ? null : Invitee.NormalizeEmail(email);
+        _open.RemoveAll(invitation => invitation.Invitee.IsAddressedTo(user, normalized));
+        _withdrawn.RemoveAll(entry => entry.Invitation.Invitee.IsAddressedTo(user, normalized));
+    }
+
     private void EnsureRoomFor(TInvitation invitation)
     {
         if (_open.Exists(open => open.Invitee.IsSamePerson(invitation.Invitee)))

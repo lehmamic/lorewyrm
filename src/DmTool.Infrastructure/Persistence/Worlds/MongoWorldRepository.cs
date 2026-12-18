@@ -97,11 +97,18 @@ internal sealed class MongoWorldRepository(IMongoDatabase database) : IWorldRepo
     public Task AddAsync(World world, CancellationToken cancellationToken) =>
         _worlds.InsertOneAsync(WorldDocument.From(world), cancellationToken: cancellationToken);
 
-    public Task UpdateAsync(World world, CancellationToken cancellationToken) =>
-        _worlds.ReplaceOneAsync(
-            document => document.Id == world.Id,
-            WorldDocument.From(world),
+    public async Task UpdateAsync(World world, CancellationToken cancellationToken)
+    {
+        var loaded = world.Version;
+        var next = (loaded ?? 0) + 1;
+        var result = await _worlds.ReplaceOneAsync(
+            document => document.Id == world.Id && document.Version == loaded,
+            WorldDocument.From(world) with { Version = next },
             cancellationToken: cancellationToken);
+
+        ConcurrentChange.ThrowIfNotMatched(result);
+        world.MarkSaved(next);
+    }
 
     public Task RemoveAsync(WorldId id, CancellationToken cancellationToken) =>
         _worlds.DeleteOneAsync(document => document.Id == id, cancellationToken);

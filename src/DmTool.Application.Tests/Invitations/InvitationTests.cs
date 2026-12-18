@@ -93,6 +93,24 @@ public sealed class InvitationTests
         await _context.Worlds.Received(1).UpdateAsync(_world, Token);
     }
 
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    public async Task AcceptingClosesAnEmailInvitationOnlyWhenTheEmailIsVerified(bool verified, int expected)
+    {
+        _context.CurrentUser.IsEmailVerified.Returns(verified);
+        var toCampaign = InviteToCampaign(Invitee.ForUser(_guest.Id));
+        InviteToCampaign(Invitee.ForEmail("guest@example.com"));
+        var toWorld = _world.Invite(Invitee.ForUser(_guest.Id), _host.Id, _context.Clock.Now);
+        _world.Invite(Invitee.ForEmail("guest@example.com"), _host.Id, _context.Clock.Now);
+
+        await AcceptAsync(toCampaign.Token.Value);
+        await AcceptAsync(toWorld.Token.Value);
+
+        Assert.Equal(expected, _campaign.Invitations.Open.Count);
+        Assert.Equal(expected, _world.Invitations.Open.Count);
+    }
+
     [Fact]
     public async Task AnInvitationToAnotherUserIsNotFound()
     {

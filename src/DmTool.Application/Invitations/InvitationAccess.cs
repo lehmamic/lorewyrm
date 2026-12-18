@@ -14,6 +14,9 @@ public sealed class InvitationAccess(
     IUserRepository users,
     ICurrentUser currentUser)
 {
+    public string? VerifiedEmail =>
+        currentUser is { IsEmailVerified: true, Email: { } address } ? Invitee.NormalizeEmail(address) : null;
+
     public async Task<InvitationTarget> FindAsync(string value, CancellationToken cancellationToken)
     {
         if (!InvitationToken.TryFrom(value, out var token))
@@ -39,17 +42,17 @@ public sealed class InvitationAccess(
     public async Task<IReadOnlyList<InvitationResponse>> ListMineAsync(CancellationToken cancellationToken)
     {
         var user = currentUser.Id;
-        var email = currentUser is { IsEmailVerified: true, Email: { } address } ? Invitee.NormalizeEmail(address) : null;
+        var email = VerifiedEmail;
 
         var fromCampaigns = (await campaigns.ListByInviteeAsync(user, email, cancellationToken))
             .Where(campaign => !campaign.Members.IsMember(user))
             .SelectMany(campaign => campaign.Invitations.Open
-                .Where(invitation => IsAddressedTo(invitation.Invitee, user, email))
+                .Where(invitation => invitation.Invitee.IsAddressedTo(user, email))
                 .Select(invitation => (Invitation: (Invitation)invitation, Response: ToResponse(campaign, invitation))));
         var fromWorlds = (await worlds.ListByInviteeAsync(user, email, cancellationToken))
             .Where(world => !world.Members.IsMember(user))
             .SelectMany(world => world.Invitations.Open
-                .Where(invitation => IsAddressedTo(invitation.Invitee, user, email))
+                .Where(invitation => invitation.Invitee.IsAddressedTo(user, email))
                 .Select(invitation => (Invitation: (Invitation)invitation, Response: ToResponse(world, invitation))));
 
         var mine = fromCampaigns.Concat(fromWorlds).OrderByDescending(entry => entry.Invitation.InvitedAt).ToList();
@@ -72,9 +75,6 @@ public sealed class InvitationAccess(
 
         return response with { InvitedBy = inviters.GetValueOrDefault(invitation.InvitedBy) };
     }
-
-    private static bool IsAddressedTo(Invitee invitee, UserId user, string? email) =>
-        invitee.UserId == user || (email is not null && invitee.Email == email);
 
     private static ResourceNotFoundException NotFound() => new("invitation");
 

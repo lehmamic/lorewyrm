@@ -33,7 +33,7 @@ public sealed class WorldMembershipCommandTests
         _contributor = _context.Has(new UserFaker().Generate());
         _world = WorldFactory.Own(_owner.Id);
         var joining = _world.Invite(Invitee.ForUser(_contributor.Id), _owner.Id, _context.Clock.Now);
-        _world.AcceptInvitation(joining.Token, _contributor.Id, _context.Clock.Now);
+        _world.AcceptInvitation(joining.Token, _contributor.Id, null, _context.Clock.Now);
         _invitation = _world.Invite(Invitee.ForEmail("cleo@example.com"), _owner.Id, _context.Clock.Now);
         _context.Has(_world);
         _context.SignedIn = _owner.Id;
@@ -91,6 +91,16 @@ public sealed class WorldMembershipCommandTests
     }
 
     [Fact]
+    public async Task RemovingAContributorClosesTheInvitationToTheirEmail()
+    {
+        _world.Invite(Invitee.ForEmail(_contributor.Email!), _owner.Id, _context.Clock.Now);
+
+        await RunAsync("remove");
+
+        Assert.Equal([_invitation], _world.Invitations.Open);
+    }
+
+    [Fact]
     public async Task OnlyTheOwnerSeesEmailsAndInvitations()
     {
         var asOwner = await MembershipAsync();
@@ -120,7 +130,7 @@ public sealed class WorldMembershipCommandTests
                 .Handle(new WithdrawWorldInvitationCommand(_world.Id, _invitation.Id), Token).AsTask(),
             "restoreInvitation" => new RestoreWorldInvitationCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
                 .Handle(new RestoreWorldInvitationCommand(_world.Id, _invitation.Id), Token).AsTask(),
-            "remove" => new RemoveWorldContributorCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+            "remove" => new RemoveWorldContributorCommandHandler(_context.Worlds, _context.Users, _context.Policy, _context.Clock)
                 .Handle(new RemoveWorldContributorCommand(_world.Id, _contributor.Id), Token).AsTask(),
             "restoreContributor" => new RestoreWorldContributorCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
                 .Handle(new RestoreWorldContributorCommand(_world.Id, _contributor.Id), Token).AsTask(),

@@ -28,8 +28,8 @@ public sealed class InvitationPersistenceTests(MongoFixture mongo) : IClassFixtu
         campaign.WithdrawInvitation(withdrawn.Id, now);
         var removed = campaign.Invite(Invitee.ForName("Cleo"), CampaignRole.GameMaster, host, now);
         var cleo = UserId.New();
-        campaign.AcceptInvitation(removed.Token, cleo, now);
-        campaign.RemoveMember(cleo, now);
+        campaign.AcceptInvitation(removed.Token, cleo, null, now);
+        campaign.RemoveMember(cleo, null, now);
         await repository.AddAsync(campaign, Token);
 
         var loaded = await repository.FindByInvitationTokenAsync(byUser.Token, Token);
@@ -54,8 +54,8 @@ public sealed class InvitationPersistenceTests(MongoFixture mongo) : IClassFixtu
         var (host, guest, now) = (UserId.New(), UserId.New(), WorldFactory.CreatedAt);
         var world = WorldFactory.Own(host);
         var accepted = world.Invite(Invitee.ForName("Cleo"), host, now);
-        world.AcceptInvitation(accepted.Token, guest, now);
-        world.RemoveContributor(guest, now);
+        world.AcceptInvitation(accepted.Token, guest, null, now);
+        world.RemoveContributor(guest, null, now);
         var byUser = world.Invite(Invitee.ForUser(guest), host, now);
         world.Invite(Invitee.ForEmail("ada@example.com"), host, now);
         await repository.AddAsync(world, Token);

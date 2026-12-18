@@ -25,7 +25,8 @@ internal sealed record CampaignDocument(
     Instant? UpdatedAt,
     Instant? DeletedAt,
     IReadOnlyList<CampaignInvitationDocument>? Invitations = null,
-    IReadOnlyList<RemovedCampaignMemberDocument>? RemovedMembers = null)
+    IReadOnlyList<RemovedCampaignMemberDocument>? RemovedMembers = null,
+    long? Version = null)
 {
     public const string CollectionName = "campaigns";
 
@@ -49,7 +50,8 @@ internal sealed record CampaignDocument(
             campaign.UpdatedAt,
             campaign.DeletedAt,
             CampaignInvitationDocument.FromBook(campaign.Invitations),
-            [.. campaign.RemovedMembers.Select(member => new RemovedCampaignMemberDocument(member.UserId, member.Role, member.RemovedAt))]);
+            [.. campaign.RemovedMembers.Select(member => new RemovedCampaignMemberDocument(member.UserId, member.Role, member.RemovedAt))],
+            campaign.Version);
 
     public Campaign ToCampaign() =>
         new(
@@ -71,5 +73,6 @@ internal sealed record CampaignDocument(
             UpdatedAt,
             DeletedAt,
             CampaignInvitationDocument.ToBook(Invitations ?? []),
-            RemovedMembers?.Select(member => new RemovedCampaignMember(member.UserId, member.Role, member.RemovedAt)));
+            RemovedMembers?.Select(member => new RemovedCampaignMember(member.UserId, member.Role, member.RemovedAt)),
+            Version);
 }

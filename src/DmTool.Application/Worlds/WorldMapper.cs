@@ -23,6 +23,7 @@ internal static partial class WorldMapper
     [MapperIgnoreSource(nameof(World.RemovedContributors))]
     [MapperIgnoreSource(nameof(World.DeletedAt))]
     [MapperIgnoreSource(nameof(World.IsDeleted))]
+    [MapperIgnoreSource(nameof(World.Version))]
     [MapProperty(nameof(World.Setting), nameof(WorldResponse.RuleSystem), Use = nameof(MapSettingRuleSystem))]
     [MapProperty([nameof(World.Setting), nameof(OfficialSetting.Name)], nameof(WorldResponse.SettingName))]
     public static partial WorldResponse ToResponse(
@@ -33,6 +34,7 @@ internal static partial class WorldMapper
     [MapperIgnoreSource(nameof(World.RemovedContributors))]
     [MapperIgnoreSource(nameof(World.DeletedAt))]
     [MapperIgnoreSource(nameof(World.IsDeleted))]
+    [MapperIgnoreSource(nameof(World.Version))]
     [MapperIgnoreSource(nameof(World.Setting))]
     [MapperIgnoreSource(nameof(World.Description))]
     [MapperIgnoreSource(nameof(World.SettingNotes))]

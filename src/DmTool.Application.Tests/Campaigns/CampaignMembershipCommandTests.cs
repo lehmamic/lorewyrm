@@ -35,7 +35,7 @@ public sealed class CampaignMembershipCommandTests
         var world = _context.Has(WorldFactory.Own(_gameMaster.Id));
         _campaign = CampaignFactory.Start(world, _gameMaster.Id);
         var joining = _campaign.Invite(Invitee.ForUser(_player.Id), CampaignRole.Player, _gameMaster.Id, _context.Clock.Now);
-        _campaign.AcceptInvitation(joining.Token, _player.Id, _context.Clock.Now);
+        _campaign.AcceptInvitation(joining.Token, _player.Id, null, _context.Clock.Now);
         _invitation = _campaign.Invite(Invitee.ForName("Cleo"), CampaignRole.Player, _gameMaster.Id, _context.Clock.Now);
         _context.Has(_campaign);
         _context.SignedIn = _gameMaster.Id;
@@ -90,6 +90,16 @@ public sealed class CampaignMembershipCommandTests
         Assert.Equal(CampaignRole.GameMaster, _campaign.Members.RoleOf(_player.Id));
 
         await _context.Campaigns.Received(6).UpdateAsync(_campaign, Token);
+    }
+
+    [Fact]
+    public async Task RemovingAMemberClosesTheInvitationToTheirEmail()
+    {
+        _campaign.Invite(Invitee.ForEmail(_player.Email!), CampaignRole.Player, _gameMaster.Id, _context.Clock.Now);
+
+        await RunAsync("remove");
+
+        Assert.Equal([_invitation], _campaign.Invitations.Open);
     }
 
     [Fact]
@@ -171,7 +181,7 @@ public sealed class CampaignMembershipCommandTests
                     _context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)
                 .Handle(new ChangeCampaignMemberRoleCommand(_campaign.Id, _player.Id, CampaignRole.GameMaster), Token).AsTask(),
             "remove" => new RemoveCampaignMemberCommandHandler(
-                    _context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)
+                    _context.Campaigns, _context.Worlds, _context.Users, _context.Policy, _context.Clock)
                 .Handle(new RemoveCampaignMemberCommand(_campaign.Id, _player.Id), Token).AsTask(),
             "restoreMember" => new RestoreCampaignMemberCommandHandler(
                     _context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)

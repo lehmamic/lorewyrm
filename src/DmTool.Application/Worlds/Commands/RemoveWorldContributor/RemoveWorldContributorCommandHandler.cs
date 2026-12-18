@@ -6,7 +6,11 @@ using NodaTime;
 
 namespace DmTool.Application.Worlds.Commands.RemoveWorldContributor;
 
-public sealed class RemoveWorldContributorCommandHandler(IWorldRepository worlds, IAuthorizationPolicy policy, IClock clock)
+public sealed class RemoveWorldContributorCommandHandler(
+    IWorldRepository worlds,
+    IUserRepository users,
+    IAuthorizationPolicy policy,
+    IClock clock)
     : ICommandHandler<RemoveWorldContributorCommand, WorldResponse>
 {
     public async ValueTask<WorldResponse> Handle(RemoveWorldContributorCommand command, CancellationToken cancellationToken)
@@ -14,7 +18,8 @@ public sealed class RemoveWorldContributorCommandHandler(IWorldRepository worlds
         var world = await worlds.LoadLiveAsync(command.WorldId, cancellationToken);
         policy.EnsureCan(world.Members, WorldPermission.ManageMembers);
 
-        world.RemoveContributor(command.UserId, clock.GetCurrentInstant());
+        var removed = await users.FindByIdsAsync([command.UserId], cancellationToken);
+        world.RemoveContributor(command.UserId, removed.SingleOrDefault()?.Email, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
 
         return world.ToResponse(policy);

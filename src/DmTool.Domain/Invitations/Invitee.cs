@@ -31,6 +31,9 @@ public sealed record Invitee
 
     public bool MayAccept(UserId user) => UserId is null || UserId == user;
 
+    public bool IsAddressedTo(UserId user, string? normalizedEmail) =>
+        UserId == user || (normalizedEmail is not null && Email == normalizedEmail);
+
     public bool IsSamePerson(Invitee other) =>
         (UserId is not null && UserId == other.UserId) || (Email is not null && Email == other.Email);
 

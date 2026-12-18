@@ -21,7 +21,8 @@ internal sealed record WorldDocument(
     Instant? UpdatedAt,
     Instant? DeletedAt,
     IReadOnlyList<WorldInvitationDocument>? Invitations = null,
-    IReadOnlyList<RemovedContributorDocument>? RemovedContributors = null)
+    IReadOnlyList<RemovedContributorDocument>? RemovedContributors = null,
+    long? Version = null)
 {
     public const string CollectionName = "worlds";
 
@@ -40,7 +41,8 @@ internal sealed record WorldDocument(
             world.UpdatedAt,
             world.DeletedAt,
             WorldInvitationDocument.FromBook(world.Invitations),
-            [.. world.RemovedContributors.Select(contributor => new RemovedContributorDocument(contributor.UserId, contributor.RemovedAt))]);
+            [.. world.RemovedContributors.Select(contributor => new RemovedContributorDocument(contributor.UserId, contributor.RemovedAt))],
+            world.Version);
 
     public World ToWorld() =>
         new(
@@ -56,5 +58,6 @@ internal sealed record WorldDocument(
             UpdatedAt,
             DeletedAt,
             WorldInvitationDocument.ToBook(Invitations ?? []),
-            RemovedContributors?.Select(contributor => new RemovedContributor(contributor.UserId, contributor.RemovedAt)));
+            RemovedContributors?.Select(contributor => new RemovedContributor(contributor.UserId, contributor.RemovedAt)),
+            Version);
 }

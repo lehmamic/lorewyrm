@@ -21,7 +21,7 @@ public sealed class WorldMembershipTests
     {
         var invitation = Invite(Invitee.ForEmail("ada@example.com"));
 
-        _world.AcceptInvitation(invitation.Token, Ada, Now);
+        _world.AcceptInvitation(invitation.Token, Ada, null, Now);
 
         Assert.Equal(WorldRole.Contributor, _world.Members.RoleOf(Ada));
         Assert.Empty(_world.Invitations.Open);
@@ -32,7 +32,7 @@ public sealed class WorldMembershipTests
     {
         var invitation = Invite(Invitee.ForName("Ada"));
 
-        Assert.Throws<DomainException>(() => _world.AcceptInvitation(invitation.Token, Owner, Now));
+        Assert.Throws<DomainException>(() => _world.AcceptInvitation(invitation.Token, Owner, null, Now));
         Assert.Throws<DomainException>(() => Invite(Invitee.ForUser(Owner)));
         Assert.Single(_world.Invitations.Open);
     }
@@ -67,13 +67,13 @@ public sealed class WorldMembershipTests
     {
         Join(Ada);
 
-        _world.RemoveContributor(Ada, Now);
+        _world.RemoveContributor(Ada, null, Now);
         Assert.False(_world.Members.IsMember(Ada));
 
         _world.RestoreContributor(Ada, Now);
         Assert.Equal(WorldRole.Contributor, _world.Members.RoleOf(Ada));
 
-        _world.RemoveContributor(Ada, Now);
+        _world.RemoveContributor(Ada, null, Now);
         Assert.Throws<DomainException>(() => _world.RestoreContributor(Ada, TooLate));
         Assert.Throws<DomainException>(() => _world.RestoreContributor(UserId.New(), Now));
     }
@@ -81,8 +81,8 @@ public sealed class WorldMembershipTests
     [Fact]
     public void NeitherTheOwnerNorAStrangerCanBeRemoved()
     {
-        Assert.Throws<DomainException>(() => _world.RemoveContributor(Owner, Now));
-        Assert.Throws<DomainException>(() => _world.RemoveContributor(UserId.New(), Now));
+        Assert.Throws<DomainException>(() => _world.RemoveContributor(Owner, null, Now));
+        Assert.Throws<DomainException>(() => _world.RemoveContributor(UserId.New(), null, Now));
     }
 
     [Fact]
@@ -105,11 +105,56 @@ public sealed class WorldMembershipTests
         _world.Delete(Now);
 
         Assert.Throws<DomainException>(() => Invite(Invitee.ForName("Ben")));
-        Assert.Throws<DomainException>(() => _world.RemoveContributor(Ada, Now));
+        Assert.Throws<DomainException>(() => _world.RemoveContributor(Ada, null, Now));
         Assert.Throws<DomainException>(() => _world.TransferOwnership(Ada, Now));
     }
 
+    [Fact]
+    public void AcceptingClosesEveryInvitationOfThePerson()
+    {
+        var accepted = Invite(Invitee.ForUser(Ada));
+        Invite(Invitee.ForEmail("ada@example.com"));
+        var others = InviteOthers();
+
+        _world.AcceptInvitation(accepted.Token, Ada, "ADA@example.com", Now);
+
+        Assert.Equal(others, _world.Invitations.Open);
+    }
+
+    [Fact]
+    public void AcceptingWithoutAVerifiedEmailKeepsTheEmailInvitation()
+    {
+        var accepted = Invite(Invitee.ForUser(Ada));
+        var byEmail = Invite(Invitee.ForEmail("ada@example.com"));
+
+        _world.AcceptInvitation(accepted.Token, Ada, null, Now);
+
+        Assert.Equal([byEmail], _world.Invitations.Open);
+    }
+
+    [Fact]
+    public void RemovingClosesEveryInvitationOfThePersonForGood()
+    {
+        var byUser = Invite(Invitee.ForUser(Ada));
+        var byEmail = Invite(Invitee.ForEmail("ada@example.com"));
+        var accepted = Invite(Invitee.ForName("Ada"));
+        _world.AcceptInvitation(accepted.Token, Ada, null, Now);
+        var others = InviteOthers();
+        Assert.DoesNotContain(byUser, _world.Invitations.Open);
+        _world.WithdrawInvitation(byEmail.Id, Now);
+
+        _world.RemoveContributor(Ada, "Ada@example.com", Now);
+
+        Assert.Equal(others, _world.Invitations.Open);
+        Assert.Throws<DomainException>(() => _world.RestoreInvitation(byEmail.Id, Now));
+        _world.RestoreContributor(Ada, Now);
+        Assert.Equal(others, _world.Invitations.Open);
+    }
+
+    private WorldInvitation[] InviteOthers() =>
+        [Invite(Invitee.ForUser(UserId.New())), Invite(Invitee.ForEmail("ben@example.com")), Invite(Invitee.ForName("Ada"))];
+
     private WorldInvitation Invite(Invitee invitee) => _world.Invite(invitee, Owner, Now);
 
-    private void Join(UserId user) => _world.AcceptInvitation(Invite(Invitee.ForUser(user)).Token, user, Now);
+    private void Join(UserId user) => _world.AcceptInvitation(Invite(Invitee.ForUser(user)).Token, user, null, Now);
 }

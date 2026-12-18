@@ -23,13 +23,13 @@ public sealed class AcceptInvitationCommandHandler(
 
         if (target.Campaign is { } campaign)
         {
-            campaign.AcceptInvitation(target.Token, currentUser.Id, now);
+            campaign.AcceptInvitation(target.Token, currentUser.Id, invitations.VerifiedEmail, now);
             await campaigns.UpdateAsync(campaign, cancellationToken);
         }
 
         if (target.World is { } world)
         {
-            world.AcceptInvitation(target.Token, currentUser.Id, now);
+            world.AcceptInvitation(target.Token, currentUser.Id, invitations.VerifiedEmail, now);
             await worlds.UpdateAsync(world, cancellationToken);
         }
 

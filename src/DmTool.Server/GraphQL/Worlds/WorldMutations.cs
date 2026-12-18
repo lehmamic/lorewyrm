@@ -59,9 +59,10 @@ internal static partial class WorldMutations
     public static async Task<WorldModel> InviteToWorldAsync(
         [ID("World")] WorldId id,
         InviteeData invitee,
+        string? locale,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
-        WorldModel.From(await mediator.Send(new InviteToWorldCommand(id, invitee), cancellationToken));
+        WorldModel.From(await mediator.Send(new InviteToWorldCommand(id, invitee, locale), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<WorldModel> WithdrawWorldInvitationAsync(

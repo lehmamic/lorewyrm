@@ -1,4 +1,6 @@
 using System.Text.Json;
+using DmTool.Infrastructure.Persistence.Mail;
+using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.Api;
 
@@ -141,6 +143,42 @@ public sealed class MembershipTests(ApiFactory factory) : IClassFixture<ApiFacto
         var after = await guest.GraphQLAsync(
             "query($token: String!) { invitation(token: $token) { kind } }", new { token });
         Assert.Equal(JsonValueKind.Null, after.GetProperty("data").GetProperty("invitation").ValueKind);
+    }
+
+    [Fact]
+    public async Task InvitingByEmailQueuesOneMailWithTheLink()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        var (campaignId, worldId) = await CreateCampaignAsync(host);
+        var player = $"{Guid.NewGuid():N}@example.com";
+        var contributor = $"{Guid.NewGuid():N}@example.com";
+        var mails = factory.Database.GetCollection<OutgoingMailDocument>(OutgoingMailDocument.CollectionName);
+        var before = await mails.CountDocumentsAsync(_ => true, cancellationToken: TestContext.Current.CancellationToken);
+
+        var invited = await MutateAsync(
+            host,
+            "inviteToCampaign",
+            "InviteToCampaignInput",
+            $"campaign {{ {Membership} }}",
+            new { id = campaignId, invitee = new { email = player }, role = "PLAYER", locale = "de" });
+        await MutateAsync(
+            host,
+            "inviteToCampaign",
+            "InviteToCampaignInput",
+            "campaign { id }",
+            new { id = campaignId, invitee = new { name = "Gus" }, role = "PLAYER" });
+        await MutateAsync(
+            host, "inviteToWorld", "InviteToWorldInput", "world { id }", new { id = worldId, invitee = new { email = contributor } });
+
+        var token = invited.GetProperty("campaign").GetProperty("membership").GetProperty("invitations")[0]
+            .GetProperty("token").GetString();
+        var queued = await mails.Find(_ => true).ToListAsync(TestContext.Current.CancellationToken);
+        var toPlayer = Assert.Single(queued, mail => mail.To == player);
+        var toContributor = Assert.Single(queued, mail => mail.To == contributor);
+        Assert.Equal(before + 2, queued.Count);
+        Assert.Equal("Hanna lädt dich zur Kampagne „The Sunken Crown“ ein", toPlayer.Subject);
+        Assert.Contains($"http://localhost:5173/invitations/{token}", toPlayer.Text, StringComparison.Ordinal);
+        Assert.Equal("Hanna invites you to the world “Aerthos”", toContributor.Subject);
     }
 
     private static async Task<JsonElement> MembershipAsync(HttpClient client, string id)

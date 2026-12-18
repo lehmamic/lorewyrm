@@ -3656,6 +3656,10 @@ msgstr "The last changes are not saved yet. Try again."
 msgid "The link could not be copied"
 msgstr "The link could not be copied"
 
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "The link goes out by email. You can also copy it from the invitation."
+msgstr "The link goes out by email. You can also copy it from the invitation."
+
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "The link may be outdated or mistyped."
 msgstr "The link may be outdated or mistyped."

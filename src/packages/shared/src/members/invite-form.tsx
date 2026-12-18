@@ -58,15 +58,19 @@ export function InviteForm({ query, memberIds, description, roleField, isProcess
     }
 
     const name = selected.label;
+    const invitee: InviteeInput = selected.value === typedValue ? inviteeOf(name) : { userId: selected.value };
     setError(null);
 
     try {
-      await onInvite(selected.value === typedValue ? inviteeOf(name) : { userId: selected.value });
+      await onInvite(invitee);
       setTyped(null);
       setValue(null);
       toast({
         title: t`Invited ${name}`,
-        description: t`Copy the link of the invitation and send it.`,
+        description:
+          'email' in invitee
+            ? t`The link goes out by email. You can also copy it from the invitation.`
+            : t`Copy the link of the invitation and send it.`,
         tone: Tone.Success,
       });
     } catch (failure) {

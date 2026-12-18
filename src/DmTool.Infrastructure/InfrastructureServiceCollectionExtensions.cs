@@ -1,10 +1,12 @@
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Images;
+using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Infrastructure.Compendium;
 using DmTool.Infrastructure.DataProtection;
 using DmTool.Infrastructure.Images;
+using DmTool.Infrastructure.Mail;
 using DmTool.Infrastructure.Persistence;
 using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.Infrastructure.Persistence.Books;
@@ -12,6 +14,7 @@ using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Infrastructure.Persistence.Characters;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Infrastructure.Persistence.Encounters;
+using DmTool.Infrastructure.Persistence.Mail;
 using DmTool.Infrastructure.Persistence.Notifications;
 using DmTool.Infrastructure.Persistence.RulePlugins;
 using DmTool.Infrastructure.Persistence.Serialization;
@@ -20,6 +23,7 @@ using DmTool.Infrastructure.Persistence.Statblocks;
 using DmTool.Infrastructure.Persistence.Users;
 using DmTool.Infrastructure.Persistence.Worlds;
 using DmTool.Infrastructure.RuleEngine;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -28,6 +32,7 @@ namespace DmTool.Infrastructure;
 public static class InfrastructureServiceCollectionExtensions
 {
     public const string DatabaseConnectionName = "dmtool";
+    public const string MailConnectionName = "mail";
 
     public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
     {
@@ -66,8 +71,13 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, BookLicenseIndexes>();
         builder.Services.AddScoped<IBookUnlockRepository, MongoBookUnlockRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, BookUnlockIndexes>();
+        builder.Services.AddSingleton<MongoMailOutbox>();
+        builder.Services.AddSingleton<IMailOutbox>(services => services.GetRequiredService<MongoMailOutbox>());
+        builder.Services.AddSingleton<ICollectionIndexes, OutgoingMailIndexes>();
         builder.Services.AddScoped<IImageStore, GridFsImageStore>();
         builder.Services.AddHostedService<MongoIndexInitializer>();
+
+        AddMailDispatch(builder);
 
         builder.Services.AddSingleton(new RuleEngineOptions());
         builder.Services.AddSingleton<IRuleEngine, JintRuleEngine>();
@@ -90,5 +100,18 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddHostedService<CompendiumPackStartup>();
 
         return builder;
+    }
+
+    private static void AddMailDispatch(IHostApplicationBuilder builder)
+    {
+        if (builder.Configuration.GetConnectionString(MailConnectionName) is not { Length: > 0 } connection)
+        {
+            builder.Services.AddHostedService<MissingMailConnectionWarning>();
+            return;
+        }
+
+        builder.Services.AddSingleton(MailConnection.Parse(connection));
+        builder.Services.AddSingleton<IMailTransport, SmtpMailTransport>();
+        builder.Services.AddHostedService<MailDispatcher>();
     }
 }

@@ -15,6 +15,7 @@ const packageRoot = resolve(import.meta.dirname, '..');
 const repositoryRoot = resolve(packageRoot, '../../..');
 const brandDirectory = join(repositoryRoot, 'docs/brand');
 const webPublicDirectory = join(repositoryRoot, 'src/web/public');
+const mailDirectory = join(webPublicDirectory, 'mail');
 const studioBuildDirectory = join(repositoryRoot, 'src/studio/build');
 
 const primitives = readFileSync(join(packageRoot, 'src/tokens/primitives.css'), 'utf8');
@@ -36,6 +37,7 @@ const colors = {
   borderDark: color('ink-700'),
   textOnLight: color('slate-900'),
   mutedOnLight: color('slate-500'),
+  onGradient: color('white'),
   gradient: [color('blue-600'), color('indigo-600'), color('purple-600')],
 };
 
@@ -152,7 +154,7 @@ function icns(images: { type: string; data: Buffer }[]): Buffer {
   return Buffer.concat([fileHeader, ...entries]);
 }
 
-for (const directory of [brandDirectory, webPublicDirectory, studioBuildDirectory]) {
+for (const directory of [brandDirectory, webPublicDirectory, mailDirectory, studioBuildDirectory]) {
   mkdirSync(directory, { recursive: true });
 }
 
@@ -184,6 +186,9 @@ writeFileSync(
   join(webPublicDirectory, 'apple-touch-icon.png'),
   png(darkTile('detailed', { radius: 0, frame: false }), 180),
 );
+
+// Mail clients show no SVG. Twice the 150 px the mail layout gives it, for sharp screens.
+writeFileSync(join(mailDirectory, 'lorewyrm-logo.png'), png(lockup(colors.onGradient, colors.onGradient), 300));
 
 writeFileSync(join(studioBuildDirectory, 'icon.png'), png(macIcon, 1024));
 writeFileSync(

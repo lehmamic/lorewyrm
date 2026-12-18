@@ -4,8 +4,8 @@ import { usePromiseMutation } from '../relay/use-promise-mutation';
 import type { useInviteToWorldMutation as Mutation } from './__generated__/useInviteToWorldMutation.graphql';
 
 const mutation = graphql`
-  mutation useInviteToWorldMutation($id: ID!, $invitee: InviteeInput!) {
-    inviteToWorld(input: { id: $id, invitee: $invitee }) {
+  mutation useInviteToWorldMutation($id: ID!, $invitee: InviteeInput!, $locale: String!) {
+    inviteToWorld(input: { id: $id, invitee: $invitee, locale: $locale }) {
       world {
         id
         ...worldMembers_world

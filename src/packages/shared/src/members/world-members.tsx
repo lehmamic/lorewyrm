@@ -6,6 +6,7 @@ import { Badge, Card, Heading, IconButton, MemberList, MemberRow, toast, Tone } 
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useLocale } from '../i18n/locale-provider';
 import { PageSection } from '../pages/page';
 import { useWorldRoleLabel } from '../worlds/use-world-role-label';
 import type { inviteForm_query$key } from './__generated__/inviteForm_query.graphql';
@@ -31,6 +32,7 @@ type WorldMembersProps = {
 
 export function WorldMembers({ world: worldRef, query }: WorldMembersProps) {
   const { t } = useLingui();
+  const { locale } = useLocale();
   const roleLabel = useWorldRoleLabel();
   const personName = usePersonName();
   const showError = useErrorToast();
@@ -116,7 +118,7 @@ export function WorldMembers({ world: worldRef, query }: WorldMembersProps) {
           memberIds={membership.members.map((member) => member.userId)}
           description={t`Contributors read and write the world wiki. Secrets of a campaign stay with its game masters.`}
           isProcessing={invite.isProcessing}
-          onInvite={(invitee) => invite.execute({ id, invitee })}
+          onInvite={(invitee) => invite.execute({ id, invitee, locale })}
         />
       )}
 

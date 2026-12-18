@@ -15,7 +15,17 @@ public sealed class InviteeTests
     [InlineData("ada@")]
     [InlineData("a@b@c")]
     [InlineData("ada lovelace@example.com")]
+    [InlineData("cleo@example.com,")]
+    [InlineData("<cleo@example.com>")]
+    [InlineData("mailto:cleo@example.com")]
+    [InlineData("a..b@example.com")]
+    [InlineData("cleo.@example.com")]
     public void RejectsAMalformedEmail(string email) => Assert.Throws<DomainException>(() => Invitee.ForEmail(email));
+
+    [Theory]
+    [InlineData("o'neil+x@example.com")]
+    [InlineData("cléo@exämple.com")]
+    public void AcceptsAnUnusualEmail(string email) => Assert.Equal(email, Invitee.ForEmail(email).Email);
 
     [Fact]
     public void RejectsAnEmptyName() => Assert.Throws<DomainException>(() => Invitee.ForName("  "));

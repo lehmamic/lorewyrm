@@ -109,7 +109,9 @@ describe('CampaignMembersPage', () => {
       id: 'campaign-1',
       invitee: { email: 'cleo@example.com' },
       role: 'GAME_MASTER',
+      locale: 'en',
     });
+    expect(await screen.findByText(/The link goes out by email/)).toBeInTheDocument();
 
     await user.click(await screen.findByRole('button', { name: 'Copy the invitation link for cleo@example.com' }));
     expect(platform.links.copy).toHaveBeenCalledWith('/invitations/token-1');
@@ -129,7 +131,9 @@ describe('CampaignMembersPage', () => {
       id: 'campaign-1',
       invitee: { userId: 'user-3' },
       role: 'PLAYER',
+      locale: 'en',
     });
+    expect(await screen.findByText('Copy the link of the invitation and send it.')).toBeInTheDocument();
   });
 
   it('shows why an invitation was refused at the field', async () => {

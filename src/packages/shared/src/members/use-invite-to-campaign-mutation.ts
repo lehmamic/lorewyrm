@@ -4,8 +4,8 @@ import { usePromiseMutation } from '../relay/use-promise-mutation';
 import type { useInviteToCampaignMutation as Mutation } from './__generated__/useInviteToCampaignMutation.graphql';
 
 const mutation = graphql`
-  mutation useInviteToCampaignMutation($id: ID!, $invitee: InviteeInput!, $role: CampaignRole!) {
-    inviteToCampaign(input: { id: $id, invitee: $invitee, role: $role }) {
+  mutation useInviteToCampaignMutation($id: ID!, $invitee: InviteeInput!, $role: CampaignRole!, $locale: String!) {
+    inviteToCampaign(input: { id: $id, invitee: $invitee, role: $role, locale: $locale }) {
       campaign {
         id
         ...campaignMembers_campaign

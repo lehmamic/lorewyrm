@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using DmTool.Domain.Users;
 
 namespace DmTool.Domain.Invitations;
@@ -41,8 +42,13 @@ public sealed record Invitee
     {
         var normalized = Text.Required(NormalizeEmail(email), User.EmailMaxLength, "email of an invitation");
         var at = normalized.IndexOf('@', StringComparison.Ordinal);
+        var hasOneAt = at > 0 && at == normalized.LastIndexOf('@') && at < normalized.Length - 1;
 
-        return at > 0 && at == normalized.LastIndexOf('@') && at < normalized.Length - 1 && !normalized.Any(char.IsWhiteSpace)
+        return hasOneAt
+            && normalized[at - 1] != '.'
+            && !normalized.Any(char.IsWhiteSpace)
+            && MailAddress.TryCreate(normalized, out var address)
+            && address.Address == normalized
             ? normalized
             : throw new DomainException("This is not a valid email address.");
     }

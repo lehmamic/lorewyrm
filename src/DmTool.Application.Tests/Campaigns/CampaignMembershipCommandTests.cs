@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Campaigns.Commands.ChangeCampaignMemberRole;
@@ -16,6 +17,7 @@ using DmTool.Domain.Invitations;
 using DmTool.Domain.Users;
 using DmTool.Testing;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 
 namespace DmTool.Application.Tests.Campaigns;
 
@@ -124,6 +126,58 @@ public sealed class CampaignMembershipCommandTests
     }
 
     [Fact]
+    public async Task InvitingByEmailMailsTheLink()
+    {
+        await InviteAsync(new InviteeData(null, "New@Example.com", null));
+
+        var mail = Assert.Single(_context.Mails);
+        var token = _campaign.Invitations.Open.Single(invitation => invitation.Invitee.Email == "new@example.com").Token;
+        Assert.Equal("new@example.com", mail.To);
+        Assert.Equal($"{_gameMaster.DisplayName} invites you to the campaign “{_campaign.Name}”", mail.Subject);
+        Assert.Contains("as a player", mail.Text, StringComparison.Ordinal);
+        Assert.Contains($"https://lorewyrm.example/invitations/{token.Value}", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task InvitingAKnownUserOrANameSendsNoMail()
+    {
+        await RunAsync("remove");
+        var other = CampaignFactory.Start(WorldFactory.Own(_gameMaster.Id), _gameMaster.Id);
+        var joining = other.Invite(Invitee.ForUser(_player.Id), CampaignRole.Player, _gameMaster.Id, _context.Clock.Now);
+        other.AcceptInvitation(joining.Token, _player.Id, null, _context.Clock.Now);
+        _context.Campaigns.ListForMemberAsync(_gameMaster.Id, Token).ReturnsForAnyArgs([_campaign, other]);
+
+        await InviteAsync(new InviteeData(_player.Id, null, null));
+        await InviteAsync(new InviteeData(null, null, "Dora"));
+
+        Assert.Equal(3, _campaign.Invitations.Open.Count);
+        Assert.Empty(_context.Mails);
+    }
+
+    [Fact]
+    public async Task ADisconnectAfterSavingStillMailsTheLink()
+    {
+        await InviteAsync(new InviteeData(null, "new@example.com", null));
+
+        await _context.Users.Received(1).FindByIdAsync(_gameMaster.Id, CancellationToken.None);
+        await _context.Outbox.Received(1).EnqueueAsync(Arg.Any<MailMessage>(), CancellationToken.None);
+    }
+
+    public static TheoryData<Exception> OutboxFailures =>
+        [new IOException("Outbox unreachable."), new OperationCanceledException()];
+
+    [Theory]
+    [MemberData(nameof(OutboxFailures))]
+    public async Task AFailingOutboxDoesNotFailTheInvitation(Exception failure)
+    {
+        _context.Outbox.EnqueueAsync(null!, Token).ThrowsAsyncForAnyArgs(failure);
+
+        await RunAsync("invite");
+
+        Assert.Contains(_campaign.Invitations.Open, invitation => invitation.Invitee.Email == "new@example.com");
+    }
+
+    [Fact]
     public async Task AGameMasterSeesEmailsAndInvitations()
     {
         var membership = await MembershipAsync();
@@ -163,10 +217,16 @@ public sealed class CampaignMembershipCommandTests
         new GetCampaignMembershipQueryHandler(_context.Campaigns, _context.Users, _context.CurrentUser, _context.Policy)
             .Handle(new GetCampaignMembershipQuery(_campaign.Id), Token).AsTask();
 
-    private Task<CampaignResponse> InviteAsync(InviteeData invitee) =>
+    private Task<CampaignResponse> InviteAsync(InviteeData invitee, string? locale = null) =>
         new InviteToCampaignCommandHandler(
-                _context.Campaigns, _context.Worlds, _context.Invitees, _context.CurrentUser, _context.Policy, _context.Clock)
-            .Handle(new InviteToCampaignCommand(_campaign.Id, invitee, CampaignRole.Player), Token).AsTask();
+                _context.Campaigns,
+                _context.Worlds,
+                _context.Invitees,
+                _context.InvitationMailer,
+                _context.CurrentUser,
+                _context.Policy,
+                _context.Clock)
+            .Handle(new InviteToCampaignCommand(_campaign.Id, invitee, CampaignRole.Player, locale), Token).AsTask();
 
     private Task<CampaignResponse> RunAsync(string action) =>
         action switch

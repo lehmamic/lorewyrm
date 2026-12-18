@@ -15,7 +15,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 | Path | Content |
 |---|---|
-| `infrastructure/` | Terraform: Keycloak realms and clients, MongoDB Atlas (HCP workspace `lorewyrm`) |
+| `infrastructure/` | Terraform: Keycloak realms and clients (mail through Mailtrap), MongoDB Atlas (HCP workspace `lorewyrm`) |
 | `src/packages/design-system/` | `@dm-tool/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
 | `src/packages/shared/` | `@dm-tool/shared`: pages and domain components for web app and Studio, Relay environment, i18n, ports (`PluginHost`, `Platform`) |
 | `src/packages/system-api/` | `@dm-tool/system-api`: rule plugin contract (JSON Schema, generated types, `definePlugin`), host scripts (`./host`), test kit (`./testing`), fixture plugins. No runtime dependencies |
@@ -25,7 +25,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows |
 | `src/DmTool.Domain/` | Aggregates, Vogen ids, rules. Only NodaTime and Vogen |
 | `src/DmTool.Application/` | Use cases (Mediator), ports, Mapperly responses |
-| `src/DmTool.Infrastructure/` | MongoDB adapters |
+| `src/DmTool.Infrastructure/` | MongoDB adapters, mail over SMTP |
 | `src/DmTool.Server/` | GraphQL (Hot Chocolate), MCP, BFF, composition root |
 | `src/DmTool.AppHost/` | .NET Aspire: local orchestration and publish |
 | `src/DmTool.<Project>.Tests/` | Unit tests per project |
@@ -81,8 +81,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run lingui:extract`: updates the `.po` catalogs from the root `lingui.config.ts`.
 - `npm run schema:export`: writes `src/schema.graphql` from the server. `GraphQLSchemaTests` fails when it is stale.
 - `dotnet build src/DmTool.slnx`, `dotnet test src/DmTool.slnx`.
-- Everything together locally: `aspire run` in `src/` (Mongo, server, web on http://localhost:5173). Sign-in goes to
-  the realm `lorewyrm-local` on https://auth.lehmamic.ch. Once:
+- Everything together locally: `aspire run` in `src/` (Mongo, Mailpit, server, web on http://localhost:5173). Mails
+  of the server land in Mailpit on http://localhost:8025. Sign-in goes to the realm
+  `lorewyrm-local` on https://auth.lehmamic.ch. Once:
   `dotnet user-secrets set "Parameters:web-client-secret" <secret> --project src/DmTool.AppHost`
   (`terraform output -json web_client_secrets` in `infrastructure/`, key `local`). Not `aspire secret set`: the CLI
   writes to `~/.aspire/secrets`, which this AppHost does not read, and logs the value in `~/.aspire/logs`.
@@ -90,9 +91,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - Deploy: workflow `.github/workflows/deploy.yml` on every push to `main` that touches `src/` (or by hand). It runs
   `aspire deploy` in `src/` (Helm into the k3s cluster, namespace `lorewyrm`, image pull secret `registry-ghcr`
   from `infrastructure-as-code`) with `Parameters__web_client_secret` and `ConnectionStrings__dmtool` from the
-  Terraform outputs. `aspire publish -o <dir>` only generates the chart. With the repository variable
-  `TERRAFORM_ENABLED=false` the Terraform workflow is skipped and the deploy reads both values from environment
-  secrets instead (see "Terraform off in CI" in `infrastructure/README.md`).
+  Terraform outputs, and `ConnectionStrings__mail` built from the secret `MAILTRAP_API_TOKEN` and the variable
+  `MAIL_FROM`. `aspire publish -o <dir>` only generates the chart. With the repository variable
+  `TERRAFORM_ENABLED=false` the Terraform workflow is skipped and the deploy reads the first two values
+  from environment secrets instead (see "Terraform off in CI" in `infrastructure/README.md`).
 
 ## Before every commit
 

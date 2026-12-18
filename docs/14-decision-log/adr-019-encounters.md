@@ -1,4 +1,4 @@
-# ADR-018: Encounters and their difficulty
+# ADR-019: Encounters and their difficulty
 
 ## Context
 

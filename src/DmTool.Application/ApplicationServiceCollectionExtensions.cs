@@ -50,6 +50,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<KnownPeople>();
         services.AddScoped<Invitees>();
         services.AddScoped<InvitationAccess>();
+        services.AddScoped<InvitationMailer>();
         services.AddScoped<BookCatalog>();
         services.AddScoped<FacetCatalog>();
         services.AddScoped<ICompendiumSourceAccess, CompendiumSourceAccess>();

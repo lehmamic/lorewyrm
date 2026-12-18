@@ -11,7 +11,7 @@ export type CommandPrefix = '>' | '#' | '@' | '!';
 const groupsOfPrefix: Record<CommandPrefix, readonly AppCommandGroup[]> = {
   '>': [AppCommandGroup.Commands],
   '#': [AppCommandGroup.Compendium],
-  '@': [AppCommandGroup.World, AppCommandGroup.CampaignContent],
+  '@': [AppCommandGroup.World, AppCommandGroup.CampaignContent, AppCommandGroup.Characters],
   '!': [AppCommandGroup.Sessions],
 };
 

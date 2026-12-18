@@ -110,11 +110,31 @@ const campaign = {
   rulePlugin: smokeRulePlugin,
 };
 
+const characterCampaign = {
+  __typename: 'CharacterCampaign',
+  campaignId: campaign.id,
+  name: campaign.name,
+  viewerCanOpen: true,
+};
+
 const character = {
   __typename: 'Character',
   id: 'smoke-character',
-  campaignId: campaign.id,
-  ruleSystemId: ruleSystem.id,
+  ruleSystem,
+  rulePlugin: smokeRulePlugin,
+  owner: { __typename: 'CharacterOwner', userId: 'smoke-user-id', displayName: 'Smoke Test' },
+  currentCampaign: characterCampaign,
+  assignments: [
+    {
+      __typename: 'CampaignAssignment',
+      campaign: characterCampaign,
+      assignedAt: '2026-12-01T09:00:00Z',
+      endedAt: null,
+    },
+  ],
+  origin: null,
+  viewerIsOwner: true,
+  viewerCanChangeOwner: false,
   name: 'Mira',
   status: 'DRAFT',
   state: null,
@@ -304,6 +324,7 @@ export const smokeGraphQLData = {
   apiVersion: '1.0.0',
   myCampaigns: [{ ...campaign, articles: campaignArticles }],
   myWorlds: [{ ...world, articles: [summary(wikiArticle)] }],
+  myCharacters: [character],
   ruleSystems: [ruleSystem],
   myInvitations: [invitation],
   invitation,

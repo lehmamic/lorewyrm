@@ -5,6 +5,8 @@ using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Characters;
 using DmTool.Testing;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using NodaTime;
 
 namespace DmTool.IntegrationTests.Persistence;
@@ -57,6 +59,78 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     [Fact]
+    public async Task ListsTheLiveCharactersOfAnOwnerAcrossCampaigns()
+    {
+        var repository = await CreateAsync();
+        var owner = UserId.New();
+        var inCampaign = Start(CampaignId.New(), owner);
+        var free = Start(null, owner);
+        var deleted = Start(null, owner);
+        deleted.Delete(Now);
+
+        foreach (var character in new[] { inCampaign, free, deleted, Start(null), ForCampaign() })
+        {
+            await repository.AddAsync(character, Token);
+        }
+
+        var listed = await repository.ListByOwnerAsync(owner, Token);
+        Assert.Equivalent(new[] { inCampaign.Id, free.Id }, listed.Select(character => character.Id), strict: true);
+    }
+
+    [Fact]
+    public async Task StoresStatusHistoryOriginAndTheCampaignItWasCreatedFor()
+    {
+        var repository = await CreateAsync();
+        var original = ForCampaign();
+        original.SaveDraft("review", "{}", "Mira", Now);
+        original.CompleteWorkflow(Now);
+        var copy = original.TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Now);
+        copy.ChangeOwner(UserId.New(), Now);
+        copy.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Now.Plus(Duration.FromDays(1)));
+        copy.ChangeStatus(CharacterStatus.Retired, Now);
+        await repository.AddAsync(original, Token);
+        await repository.AddAsync(copy, Token);
+
+        var loaded = (await repository.FindByIdAsync(copy.Id, Token))!;
+
+        Assert.Equal(
+            (copy.Status, copy.OwnerId, copy.CampaignId, copy.Origin, copy.CreatedForCampaignId),
+            (loaded.Status, loaded.OwnerId, loaded.CampaignId, loaded.Origin, loaded.CreatedForCampaignId));
+        Assert.Equal(copy.Assignments, loaded.Assignments);
+        Assert.Null((await repository.FindByIdAsync(original.Id, Token))!.OwnerId);
+    }
+
+    [Theory]
+    [InlineData(null, CharacterStatus.Draft)]
+    [InlineData("{}", CharacterStatus.Active)]
+    public async Task ReadsADocumentFromBeforeTheHistory(string? state, CharacterStatus status)
+    {
+        var database = mongo.NewDatabase();
+        var (id, campaign, owner) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        await database.GetCollection<BsonDocument>(CharacterDocument.CollectionName).InsertOneAsync(
+            new BsonDocument
+            {
+                ["_id"] = Binary(id),
+                ["campaignId"] = Binary(campaign),
+                ["ownerId"] = Binary(owner),
+                ["ruleSystemId"] = "dnd-2024",
+                ["name"] = "Mira",
+                ["state"] = state is null ? BsonNull.Value : state,
+                ["draft"] = BsonNull.Value,
+                ["createdAt"] = Now.ToDateTimeUtc(),
+                ["updatedAt"] = BsonNull.Value,
+                ["deletedAt"] = BsonNull.Value,
+            },
+            cancellationToken: Token);
+        var repository = new MongoCharacterRepository(database);
+
+        var character = Assert.Single(await repository.ListByCampaignAsync(CampaignId.From(campaign), Token));
+
+        Assert.Equal((status, UserId.From(owner)), (character.Status, character.OwnerId!.Value));
+        Assert.Equal([new CampaignAssignment(CampaignId.From(campaign), Now, null)], character.Assignments);
+    }
+
+    [Fact]
     public async Task RefusesAStaleSave()
     {
         var repository = await CreateAsync();
@@ -73,8 +147,13 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         Assert.Equal("First", (await repository.FindByIdAsync(character.Id, Token))!.Name);
     }
 
-    private static Character Start(CampaignId campaign) =>
-        Character.Start(campaign, UserId.New(), RuleSystemCatalog.DnD2024, "creation", "class", "{}", Now);
+    private static BsonBinaryData Binary(Guid value) => new(value, GuidRepresentation.Standard);
+
+    private static Character ForCampaign() =>
+        Character.StartForCampaign(CampaignId.New(), null, RuleSystemCatalog.DnD2024, "creation", "class", "{}", Now);
+
+    private static Character Start(CampaignId? campaign, UserId? owner = null) =>
+        Character.Start(campaign, owner ?? UserId.New(), RuleSystemCatalog.DnD2024, "creation", "class", "{}", Now);
 
     private async Task<MongoCharacterRepository> CreateAsync()
     {

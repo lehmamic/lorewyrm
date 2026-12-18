@@ -3,7 +3,7 @@ import { graphql, useFragment } from 'react-relay';
 
 import type { PluginPack } from '@dm-tool/system-api';
 
-import type { useRulePack_campaign$key } from './__generated__/useRulePack_campaign.graphql';
+import type { useRulePack_plugin$key } from './__generated__/useRulePack_plugin.graphql';
 
 function parsePack(pack: string | undefined): PluginPack | null {
   try {
@@ -13,19 +13,16 @@ function parsePack(pack: string | undefined): PluginPack | null {
   }
 }
 
-export function useRulePack(campaign: useRulePack_campaign$key): PluginPack | null {
+export function useRulePack(plugin: useRulePack_plugin$key | null | undefined): PluginPack | null {
   const data = useFragment(
     graphql`
-      fragment useRulePack_campaign on Campaign {
-        rulePlugin {
-          id
-          pack
-        }
+      fragment useRulePack_plugin on RulePlugin {
+        pack
       }
     `,
-    campaign,
+    plugin,
   );
-  const source = data.rulePlugin?.pack;
+  const source = data?.pack;
 
   return useMemo(() => parsePack(source), [source]);
 }

@@ -21,6 +21,17 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
             : throw new ReferenceNotFoundException($"The rule plugin has no workflow '{workflowId}'.");
     }
 
+    public static PluginWorkflow FindCreate(string pack)
+    {
+        using var document = JsonDocument.Parse(pack);
+
+        return document.RootElement.TryGetProperty("workflows", out var workflows)
+               && workflows.EnumerateArray().FirstOrDefault(workflow => KindOf(workflow) == Create) is
+                   { ValueKind: JsonValueKind.Object } found
+            ? Read(found)
+            : throw new InvalidInputException("The rule plugin has no workflow that creates a character.");
+    }
+
     public void EnsureHasStep(string stepId)
     {
         if (Steps.All(step => step.Id != stepId))
@@ -32,11 +43,14 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
     private static PluginWorkflow Read(JsonElement workflow) =>
         new(
             IdOf(workflow),
-            workflow.TryGetProperty("kind", out var kind) ? kind.GetString() : null,
+            KindOf(workflow),
             [
                 .. workflow.GetProperty("steps").EnumerateArray().Select(step =>
                     new PluginWorkflowStep(IdOf(step), step.TryGetProperty("when", out var when) ? when.Clone() : null)),
             ]);
+
+    private static string? KindOf(JsonElement workflow) =>
+        workflow.TryGetProperty("kind", out var kind) ? kind.GetString() : null;
 
     private static string IdOf(JsonElement element) => element.GetProperty("id").GetString()!;
 }

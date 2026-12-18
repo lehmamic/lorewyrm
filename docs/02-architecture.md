@@ -249,10 +249,17 @@ Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md
 - **Theme.** `@dm-tool/system-api/theme` resolves a theme to tokens for dark and light; `CampaignThemeScope` applies them to
   the routes below `/campaigns/:campaignId`. `PluginThemeReader` and Domain `RulePlugins.Themes` repeat the calculation at
   import and refuse a pair below WCAG AA. Both read `theme/theme-reference.json` and share their test vectors.
-- **Characters.** Domain `Characters`: `Character` holds the finished `State` and an optional `WorkflowDraft`. GraphQL:
-  `Campaign.characters`, `character(id)`, `startCharacter`, `saveCharacterDraft`, `startCharacterWorkflow`,
-  `completeCharacterWorkflow`, `deleteCharacter`, `restoreCharacter`. `CharacterAccess` is the one place that decides who
-  sees and changes a character: its owner and the game masters.
+- **Characters.** Decision and reasons: [ADR-013](14-decision-log/adr-013-characters-belong-to-users.md). Domain
+  `Characters`: `Character` belongs to a user and a rule system. It holds the finished `State`, an optional
+  `WorkflowDraft`, its status, its `CampaignAssignment`s (at most one open) and, for a copy, its `CharacterOrigin`.
+  GraphQL: `myCharacters`, `Campaign.characters` and `character(id)`; `startOwnCharacter`, `startCharacter` and
+  `startCampaignCharacter` create one; `assignCharacter`, `removeCharacterFromCampaign`, `changeCharacterOwner`,
+  `changeCharacterStatus` and `transferCharacter` change where it belongs; `saveCharacterDraft`,
+  `startCharacterWorkflow`, `completeCharacterWorkflow`, `deleteCharacter` and `restoreCharacter` work on the character
+  itself. `CharacterAccess` is the one place that decides who sees and changes a character: its owner and the game
+  masters of its current campaign. `CharacterRules` picks the plugin version.
+- **Character pages.** `/characters` ("My characters") and `/campaigns/:campaignId/characters` share the cards, the
+  sheet and the workflow. The rules come from `Character.rulePlugin`, so a character works without a campaign.
 
 ## Compendium
 
@@ -306,7 +313,7 @@ article references its campaign and its world.
 - Scenes: a scene keeps its transitions (target scene plus an optional condition), in order and also into other plots of
   the campaign. "Comes from" is derived from them, never stored. `setSceneTransitions` and `updateArticle` replace the
   list, `Campaign.sceneTransitions` returns all links of a campaign. Links to a deleted scene are hidden and come back
-  with it. See [ADR-013](14-decision-log/adr-013-scene-transitions-on-the-source-scene.md).
+  with it. See [ADR-014](14-decision-log/adr-014-scene-transitions-on-the-source-scene.md).
 - Delete is soft with undo; children of a deleted article show at the top level until it is restored.
 - Frontend: routes `/worlds/:worldId/wiki[/:articleId]` and `/campaigns/:campaignId/articles[/:articleId]`, a sortable
   `Tree` (drag or Alt+↑/↓) and one `DocumentLayout` for reading and editing.

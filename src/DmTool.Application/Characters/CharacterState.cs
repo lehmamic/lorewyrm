@@ -2,8 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
-using DmTool.Domain.Campaigns;
-using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Characters;
 
@@ -11,7 +10,7 @@ internal static class CharacterState
 {
     private const string Level = "level";
 
-    public static string New(Campaign campaign, string pack)
+    public static string New(RuleSystemId systemId, int level, string pack)
     {
         var values = new JsonObject();
         using var document = JsonDocument.Parse(pack);
@@ -28,8 +27,8 @@ internal static class CharacterState
 
         return new JsonObject
         {
-            ["systemId"] = campaign.RuleSystemId.Value,
-            [Level] = campaign.StartLevel,
+            ["systemId"] = systemId.Value,
+            [Level] = level,
             ["values"] = values,
             ["choices"] = new JsonObject(),
             ["entries"] = new JsonArray(),
@@ -53,7 +52,7 @@ internal static class CharacterState
         return character.ToJsonString();
     }
 
-    public static JsonElement Read(string state, Campaign campaign)
+    public static JsonElement Read(string state, RuleSystemId systemId)
     {
         var character = Parse(state);
         var errors = RulePluginSchemas.Errors(RulePluginSchemas.CharacterDraft, character);
@@ -62,12 +61,9 @@ internal static class CharacterState
             throw new InvalidInputException($"The character is not valid: {string.Join("; ", errors)}.");
         }
 
-        campaign.EnsureSameSystem(character);
+        systemId.EnsureSameSystem(character);
         return character;
     }
-
-    public static RulePlugin Require(this RulePlugin? plugin, Campaign campaign) =>
-        plugin ?? throw new RulePluginMissingException(campaign.RuleSystemId, campaign.RuleSystemMajor);
 
     private static string[] ChoiceKeys(JsonObject choices, string workflowId) =>
     [

@@ -19,6 +19,13 @@ internal sealed class MongoCampaignRepository(IMongoDatabase database) : ICampai
         return document?.ToCampaign();
     }
 
+    public async Task<IReadOnlyList<Campaign>> FindByIdsAsync(
+        IReadOnlyCollection<CampaignId> ids, CancellationToken cancellationToken)
+    {
+        var documents = await _campaigns.Find(campaign => ids.Contains(campaign.Id)).ToListAsync(cancellationToken);
+        return [.. documents.Select(document => document.ToCampaign())];
+    }
+
     public async Task<IReadOnlyList<Campaign>> ListForMemberAsync(UserId member, CancellationToken cancellationToken)
     {
         var documents = await _campaigns

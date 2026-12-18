@@ -23,6 +23,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<WorldDrafts>();
         services.AddScoped<ArticleScopes>();
         services.AddScoped<CharacterAccess>();
+        services.AddScoped<CharacterRules>();
+        services.AddScoped<CharacterResponses>();
         services.AddScoped<KnownPeople>();
         services.AddScoped<Invitees>();
         services.AddScoped<InvitationAccess>();

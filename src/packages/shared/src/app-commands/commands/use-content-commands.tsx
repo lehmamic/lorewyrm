@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { ArrowRightLeft, FileText, Globe, ScrollText } from 'lucide-react';
+import { ArrowRightLeft, FileText, Globe, ScrollText, UserRound } from 'lucide-react';
 import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 import { useNavigate } from 'react-router';
@@ -10,7 +10,8 @@ import { toCoverColor } from '../../appearance/appearance-color';
 import { ArticleCategoryIcon } from '../../articles/article-category-icon';
 import { useArticleLabels } from '../../articles/use-article-labels';
 import { useCampaignLabels } from '../../campaigns/use-campaign-labels';
-import { campaignArticlesPath, campaignPath, worldPath, worldWikiPath } from '../../routing/app-path';
+import { useCharacterLabels } from '../../characters/use-character-labels';
+import { campaignArticlesPath, campaignPath, characterPath, worldPath, worldWikiPath } from '../../routing/app-path';
 import { useActiveContext } from '../../routing/use-active-context';
 import {
   type AppCommand,
@@ -39,6 +40,7 @@ export function useContentCommands(): AppCommand[] {
   const { campaignId: activeCampaignId } = useActiveContext();
   const { categoryLabel } = useArticleLabels();
   const { roleLabel } = useCampaignLabels();
+  const { characterName } = useCharacterLabels();
 
   return useMemo(() => {
     const listOf = (group: AppCommandGroup, hitsOf: (content: CommandContent) => AppCommandHit[]) => ({
@@ -132,6 +134,24 @@ export function useContentCommands(): AppCommand[] {
           ),
         ),
       },
+      {
+        id: 'character.open',
+        title: t`Open character`,
+        section: AppCommandSection.GoTo,
+        icon: <UserRound aria-hidden />,
+        parameters: idParameters({ characterId: t`Character` }),
+        isAvailable: true,
+        run: ({ characterId }) => navigate(characterPath(null, characterId)),
+        search: listOf(AppCommandGroup.Characters, ({ characters }) =>
+          characters.map((character) => ({
+            key: character.id,
+            title: characterName(character.name),
+            description: [character.ruleSystem.name, character.currentCampaign?.name].filter(Boolean).join(' · '),
+            icon: <UserRound aria-hidden />,
+            parameters: { characterId: character.id },
+          })),
+        ),
+      },
     ];
-  }, [activeCampaignId, categoryLabel, environment, navigate, roleLabel, t]);
+  }, [activeCampaignId, categoryLabel, characterName, environment, navigate, roleLabel, t]);
 }

@@ -248,6 +248,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           apiVersion: '1.0.0',
           myWorlds: worlds.map((candidate) => ({ ...withCampaigns(candidate), articles: [] })),
           myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: [] })),
+          myCharacters: [],
           readableBooks: [],
           ruleSystems,
           myInvitations: [],

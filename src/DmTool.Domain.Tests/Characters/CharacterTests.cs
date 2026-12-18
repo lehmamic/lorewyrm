@@ -38,7 +38,7 @@ public sealed class CharacterTests
     {
         var character = Ready();
 
-        Assert.Equal(CharacterStatus.Ready, character.Status);
+        Assert.Equal(CharacterStatus.Active, character.Status);
         Assert.Equal("""{"level":1}""", character.State);
         Assert.Null(character.Draft);
     }
@@ -60,7 +60,7 @@ public sealed class CharacterTests
 
         character.StartWorkflow("level-up", "points", """{"level":2}""", Later);
 
-        Assert.Equal(CharacterStatus.Ready, character.Status);
+        Assert.Equal(CharacterStatus.Active, character.Status);
         Assert.Equal("""{"level":1}""", character.State);
         Assert.Equal("level-up", character.Draft!.WorkflowId);
 
@@ -87,7 +87,7 @@ public sealed class CharacterTests
     public void OnlyAFinishedCharacterStartsAnotherWorkflow()
     {
         var unfinished = new Character(
-            CharacterId.New(), CampaignId.New(), UserId.New(), RuleSystemCatalog.DnD2024, null, null, null, Now, null, null);
+            CharacterId.New(), UserId.New(), RuleSystemCatalog.DnD2024, null, CharacterStatus.Draft, null, null, [], null, null, Now, null, null);
 
         Assert.Throws<DomainException>(() => unfinished.RequireFinishedState());
         Assert.Throws<DomainException>(() => unfinished.StartWorkflow("level-up", "points", "{}", Later));
@@ -122,14 +122,271 @@ public sealed class CharacterTests
         Assert.Equal("background", character.Draft!.StepId);
     }
 
+    [Theory]
+    [InlineData(CharacterStatus.Dead)]
+    [InlineData(CharacterStatus.Retired)]
+    [InlineData(CharacterStatus.Active)]
+    public void AFinishedCharacterChangesItsStatus(CharacterStatus status)
+    {
+        var character = Ready();
+
+        character.ChangeStatus(status, Later);
+
+        Assert.Equal(status, character.Status);
+        Assert.Equal(Later, character.UpdatedAt);
+    }
+
+    [Fact]
+    public void RefusesAStatusThatCannotBeSet()
+    {
+        Assert.Throws<DomainException>(() => Ready().ChangeStatus(CharacterStatus.Draft, Later));
+        Assert.Throws<DomainException>(() => Ready().ChangeStatus((CharacterStatus)99, Later));
+        Assert.Throws<DomainException>(() => Start().ChangeStatus(CharacterStatus.Dead, Later));
+    }
+
+    [Fact]
+    public void OnlyAnActiveCharacterStartsAWorkflow()
+    {
+        var character = Ready();
+        character.ChangeStatus(CharacterStatus.Dead, Later);
+
+        Assert.Throws<DomainException>(() => character.StartWorkflow("level-up", "points", "{}", Later));
+    }
+
+    [Fact]
+    public void FinishingAnOpenWorkflowKeepsTheStatus()
+    {
+        var character = Ready();
+        character.StartWorkflow("level-up", "points", "{}", Later);
+        character.ChangeStatus(CharacterStatus.Retired, Later);
+
+        character.CompleteWorkflow(Later);
+
+        Assert.Equal(CharacterStatus.Retired, character.Status);
+    }
+
+    [Fact]
+    public void AnOwnCharacterStartsWithoutACampaign()
+    {
+        var character = Character.Start(null, UserId.New(), RuleSystemCatalog.DnD2024, "creation", "class", "{}", Now);
+
+        Assert.Null(character.CampaignId);
+        Assert.Empty(character.Assignments);
+    }
+
+    [Fact]
+    public void AMoveEndsTheCurrentAssignmentAndKeepsItAsHistory()
+    {
+        var character = Ready();
+        var first = character.CampaignId!.Value;
+        var second = CampaignId.New();
+
+        character.AssignTo(second, RuleSystemCatalog.DnD2024, Later);
+
+        Assert.Equal(second, character.CampaignId);
+        Assert.Equal(
+            [new CampaignAssignment(first, Now, Later), new CampaignAssignment(second, Later, null)],
+            character.Assignments);
+    }
+
+    [Fact]
+    public void AssigningToTheSameCampaignChangesNothing()
+    {
+        var character = Ready();
+
+        character.AssignTo(character.CampaignId!.Value, RuleSystemCatalog.DnD2024, Later);
+
+        Assert.Equal(Now, Assert.Single(character.Assignments).AssignedAt);
+        Assert.Equal(Now, character.UpdatedAt);
+    }
+
+    [Theory]
+    [InlineData(CharacterStatus.Active)]
+    [InlineData(CharacterStatus.Dead)]
+    public void ReturningToTheCampaignThatWasLeftLastReopensItsEntry(CharacterStatus status)
+    {
+        var character = Ready();
+        var campaign = character.CampaignId!.Value;
+        character.ChangeStatus(status, Now);
+
+        character.LeaveCampaign(Later);
+        Assert.Null(character.CampaignId);
+        Assert.Equal(Later, Assert.Single(character.Assignments).EndedAt);
+
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, Later);
+        Assert.Equal(new CampaignAssignment(campaign, Now, null), Assert.Single(character.Assignments));
+    }
+
+    [Fact]
+    public void ALaterReturnKeepsTheGapInTheHistory()
+    {
+        var character = Ready();
+        var campaign = character.CampaignId!.Value;
+        character.LeaveCampaign(Later);
+        var returned = Later.Plus(Character.ReopenPeriod).Plus(Duration.FromSeconds(1));
+
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, returned);
+
+        Assert.Equal(
+            [new CampaignAssignment(campaign, Now, Later), new CampaignAssignment(campaign, returned, null)],
+            character.Assignments);
+    }
+
+    [Fact]
+    public void ADeadCharacterReturnsOnlyWithinTheReopenPeriod()
+    {
+        var character = Ready();
+        var campaign = character.CampaignId!.Value;
+        character.ChangeStatus(CharacterStatus.Dead, Now);
+        character.LeaveCampaign(Later);
+        var end = Later.Plus(Character.ReopenPeriod);
+
+        Assert.Throws<DomainException>(() =>
+            character.AssignTo(campaign, RuleSystemCatalog.DnD2024, end.Plus(Duration.FromSeconds(1))));
+        Assert.Null(character.CampaignId);
+
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, end);
+        Assert.Equal(campaign, character.CampaignId);
+    }
+
+    [Fact]
+    public void RefusesAnAssignmentOfAnotherSystemOrOfADeadCharacter()
+    {
+        Assert.Throws<DomainException>(() => Ready().AssignTo(CampaignId.New(), RuleSystemId.From("mausritter"), Later));
+
+        var dead = Ready();
+        dead.ChangeStatus(CharacterStatus.Dead, Later);
+        Assert.Throws<DomainException>(() => dead.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later));
+        Assert.NotNull(dead.CampaignId);
+    }
+
+    [Fact]
+    public void OnlyACharacterInACampaignLeavesIt()
+    {
+        var character = Ready();
+        character.LeaveCampaign(Later);
+
+        Assert.Throws<DomainException>(() => character.LeaveCampaign(Later));
+    }
+
+    [Fact]
+    public void ACharacterWithoutAnOwnerStaysInItsCampaign()
+    {
+        var character = ForCampaign(null);
+
+        Assert.Throws<DomainException>(() => character.LeaveCampaign(Later));
+        Assert.Throws<DomainException>(() => character.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later));
+    }
+
+    [Fact]
+    public void ACharacterOfTheCampaignIsGivenAwayAndTakenBack()
+    {
+        var player = UserId.New();
+        var character = ForCampaign(null);
+
+        character.ChangeOwner(player, Later);
+        Assert.Equal(player, character.OwnerId);
+
+        character.ChangeOwner(null, Later);
+        Assert.Null(character.OwnerId);
+    }
+
+    [Fact]
+    public void TheOwnerOfAPlayersOwnCharacterNeverChanges()
+    {
+        var moved = ForCampaign(UserId.New());
+        moved.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later);
+
+        Assert.Throws<DomainException>(() => Ready().ChangeOwner(UserId.New(), Later));
+        Assert.Throws<DomainException>(() => moved.ChangeOwner(UserId.New(), Later));
+    }
+
+    [Fact]
+    public void AMoveToAnotherCampaignMakesItThePlayersOwnForGood()
+    {
+        var character = ForCampaign(UserId.New());
+        var campaign = character.CampaignId!.Value;
+
+        character.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later);
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, Later);
+
+        Assert.False(character.CanChangeOwner);
+        Assert.Throws<DomainException>(() => character.ChangeOwner(UserId.New(), Later));
+    }
+
+    [Fact]
+    public void LeavingAndReturningKeepsTheOwnerChangeable()
+    {
+        var character = ForCampaign(UserId.New());
+        var campaign = character.CampaignId!.Value;
+
+        character.LeaveCampaign(Later);
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, Later.Plus(Duration.FromDays(30)));
+
+        Assert.True(character.CanChangeOwner);
+    }
+
+    [Fact]
+    public void ATransferCopiesTheFinishedCharacterAndLeavesTheOriginalAlone()
+    {
+        var character = Ready();
+        var source = character.CampaignId!.Value;
+        var target = CampaignId.New();
+        character.StartWorkflow("level-up", "points", """{"level":2}""", Now);
+        character.ChangeStatus(CharacterStatus.Dead, Now);
+
+        var copy = character.TransferTo(target, RuleSystemCatalog.DnD2024, Later);
+
+        Assert.NotEqual(character.Id, copy.Id);
+        Assert.Equal(("Mira", """{"level":1}""", CharacterStatus.Active), (copy.Name, copy.State, copy.Status));
+        Assert.Null(copy.Draft);
+        Assert.Equal(character.OwnerId, copy.OwnerId);
+        Assert.Null(copy.CreatedForCampaignId);
+        Assert.Equal(new CharacterOrigin(character.Id, source, Later), copy.Origin);
+        Assert.Equal([new CampaignAssignment(target, Later, null)], copy.Assignments);
+        Assert.Equal((source, CharacterStatus.Dead, Now), (character.CampaignId, character.Status, character.UpdatedAt));
+        Assert.NotNull(character.Draft);
+    }
+
+    [Fact]
+    public void ATransferredCharacterWithoutAnOwnerBelongsToTheTarget()
+    {
+        var character = ForCampaign(null);
+        Finish(character);
+        var target = CampaignId.New();
+
+        Assert.Equal(target, character.TransferTo(target, RuleSystemCatalog.DnD2024, Later).CreatedForCampaignId);
+    }
+
+    [Fact]
+    public void RefusesATransferThatMakesNoSense()
+    {
+        var left = Ready();
+        left.LeaveCampaign(Later);
+
+        Assert.Throws<DomainException>(() => Start().TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later));
+        Assert.Throws<DomainException>(() => left.TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later));
+        Assert.Throws<DomainException>(() => Ready().TransferTo(CampaignId.New(), RuleSystemId.From("mausritter"), Later));
+        var ready = Ready();
+        Assert.Throws<DomainException>(() => ready.TransferTo(ready.CampaignId!.Value, RuleSystemCatalog.DnD2024, Later));
+    }
+
+    private static Character ForCampaign(UserId? owner) =>
+        Character.StartForCampaign(CampaignId.New(), owner, RuleSystemCatalog.DnD2024, "creation", "class", "{}", Now);
+
+    private static void Finish(Character character)
+    {
+        character.SaveDraft("review", """{"level":1}""", "Mira", Now);
+        character.CompleteWorkflow(Now);
+    }
+
     private static Character Start() =>
         Character.Start(CampaignId.New(), UserId.New(), RuleSystemCatalog.DnD2024, "creation", "class", "{}", Now);
 
     private static Character Ready()
     {
         var character = Start();
-        character.SaveDraft("review", """{"level":1}""", "Mira", Now);
-        character.CompleteWorkflow(Now);
+        Finish(character);
         return character;
     }
 }

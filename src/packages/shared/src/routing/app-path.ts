@@ -2,11 +2,15 @@ export const AppPath = {
   Dashboard: '/' as AppPath,
   Campaigns: '/campaigns' as AppPath,
   NewCampaign: '/campaigns/new' as AppPath,
+  Characters: '/characters' as AppPath,
   Worlds: '/worlds' as AppPath,
   NewWorld: '/worlds/new' as AppPath,
   Settings: '/settings' as AppPath,
 };
-export type AppPath = '/' | '/campaigns' | '/campaigns/new' | '/worlds' | '/worlds/new' | '/settings';
+export type AppPath = '/' | '/campaigns' | '/campaigns/new' | '/characters' | '/worlds' | '/worlds/new' | '/settings';
+
+export const newCharacterParameter = 'new';
+export const newCharacterPath = `${AppPath.Characters}?${newCharacterParameter}=1`;
 
 export function settingsPath(section: string): string {
   return `${AppPath.Settings}/${section}`;
@@ -83,10 +87,14 @@ export function campaignCharactersPath(campaignId: string): string {
   return `${campaignPath(campaignId)}/characters`;
 }
 
-export function characterPath(campaignId: string, characterId: string): string {
-  return `${campaignCharactersPath(campaignId)}/${encodeURIComponent(characterId)}`;
+export function charactersPath(campaignId: string | null): string {
+  return campaignId ? campaignCharactersPath(campaignId) : AppPath.Characters;
 }
 
-export function characterWorkflowPath(campaignId: string, characterId: string): string {
+export function characterPath(campaignId: string | null, characterId: string): string {
+  return `${charactersPath(campaignId)}/${encodeURIComponent(characterId)}`;
+}
+
+export function characterWorkflowPath(campaignId: string | null, characterId: string): string {
   return `${characterPath(campaignId, characterId)}/workflow`;
 }

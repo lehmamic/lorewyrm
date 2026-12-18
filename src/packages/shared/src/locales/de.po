@@ -34,6 +34,14 @@ msgstr "{0} bis {1}"
 msgid "{0}: “{1}”"
 msgstr "{0}: «{1}»"
 
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{actor} proposed {date} for {title}"
+msgstr "{actor} schlägt {date} für {title} vor"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{actor} started a date poll for {title}"
+msgstr "{actor} hat eine Terminumfrage für {title} gestartet"
+
 #: src/packages/shared/src/character-sheet/sheet-field.tsx
 msgid "{count, plural, one {# die} other {# dice}}"
 msgstr "{count, plural, one {# Würfel} other {# Würfel}}"
@@ -148,6 +156,10 @@ msgstr "{source} führt zu {target}: {condition}"
 msgid "{source}, page {page}"
 msgstr "{source}, Seite {page}"
 
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{title} takes place on {date}"
+msgstr "{title} findet am {date} statt"
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# Eintrag} other {# Einträge}}"
@@ -217,6 +229,10 @@ msgstr "Angenommen"
 msgid "Account"
 msgstr "Konto"
 
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Actions"
+msgstr "Aktionen"
+
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Actions for {name}"
 msgstr "Aktionen für {name}"
@@ -236,13 +252,29 @@ msgstr "Hinzufügen"
 msgid "Add a cover image"
 msgstr "Cover-Bild hinzufügen"
 
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "Add a date"
+msgstr "Termin hinzufügen"
+
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "Add an expected scene"
+msgstr "Erwartete Szene hinzufügen"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Add another time"
 msgstr "Weiteren Termin hinzufügen"
 
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Add date"
+msgstr "Termin hinzufügen"
+
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Add next scene"
 msgstr "Folgeszene hinzufügen"
+
+#: src/packages/shared/src/sessions/session-prep-tasks.tsx
+msgid "Add task"
+msgstr "Aufgabe hinzufügen"
 
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Add to {label}"
@@ -276,6 +308,10 @@ msgstr "Alle Kampagnen, die du leitest oder spielst, nach Welt gruppiert."
 msgid "All characters"
 msgstr "Alle Charaktere"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "All sessions"
+msgstr "Alle Sessions"
+
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 msgid "All your characters, across campaigns and rule systems."
 msgstr "Alle deine Charaktere, über Kampagnen und Regelsysteme hinweg."
@@ -291,6 +327,10 @@ msgstr "Bernstein"
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "An administrator assigns books to you. Without them everyone in the campaign sees the open rules (SRD)."
 msgstr "Ein Administrator weist dir Bücher zu. Ohne sie sehen alle in der Kampagne nur die offenen Regeln (SRD)."
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Another date"
+msgstr "Weiterer Termin"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Any {label}"
@@ -382,6 +422,7 @@ msgstr "Zurück zur Kampagne"
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Back to the campaigns"
 msgstr "Zurück zu den Kampagnen"
@@ -520,10 +561,20 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+#: src/packages/shared/src/sessions/poll-setup.tsx
+#: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Cancel"
 msgstr "Abbrechen"
+
+#: src/packages/shared/src/sessions/session-detail.tsx
+msgid "Cancel the poll"
+msgstr "Umfrage abbrechen"
+
+#: src/packages/shared/src/sessions/use-session-actions.ts
+msgid "Cancelled the date poll of {title}"
+msgstr "Terminumfrage von {title} abgebrochen"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Canon"
@@ -550,6 +601,10 @@ msgstr "Herausforderungsgrad"
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Change player…"
 msgstr "Spieler ändern …"
+
+#: src/packages/shared/src/sessions/rhythm-panel.tsx
+msgid "Change rhythm"
+msgstr "Rhythmus ändern"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 msgid "Change the player of {name}"
@@ -612,6 +667,10 @@ msgstr "Kampagne wählen"
 msgid "Choose a rule system"
 msgstr "Regelsystem wählen"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Choose a session in the list to see its date and poll."
+msgstr "Wähle links eine Session, um Termin und Umfrage zu sehen."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Choose a setting"
 msgstr "Setting wählen"
@@ -672,6 +731,8 @@ msgstr "Auswahl aufheben"
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/sessions/poll-setup.tsx
+#: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Close"
 msgstr "Schliessen"
@@ -692,10 +753,6 @@ msgstr "Kommt von"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "coming soon"
 msgstr "folgt bald"
-
-#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
-msgid "Coming soon"
-msgstr "Folgt bald"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Command bar"
@@ -916,6 +973,33 @@ msgstr "Dunkel"
 msgid "Dashboard"
 msgstr "Dashboard"
 
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Date"
+msgstr "Termin"
+
+#. placeholder {0}: index + 1
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "Date {0}"
+msgstr "Termin {0}"
+
+#: src/packages/shared/src/sessions/session-date-form.tsx
+msgid "Date of the session"
+msgstr "Termin der Session"
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+#: src/packages/shared/src/sessions/poll-setup.tsx
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "Date poll"
+msgstr "Terminumfrage"
+
+#: src/packages/shared/src/sessions/session-detail.tsx
+msgid "Date poll…"
+msgstr "Terminumfrage…"
+
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "Date polls and fixed dates show up here."
+msgstr "Terminumfragen und fixierte Termine erscheinen hier."
+
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "Date polls, fixed dates and new session logs."
 msgstr "Terminumfragen, fixe Termine und neue Session-Logs."
@@ -957,6 +1041,10 @@ msgstr "Gottheit"
 msgid "Delete"
 msgstr "Löschen"
 
+#: src/packages/shared/src/sessions/session-detail.tsx
+msgid "Delete {title}"
+msgstr "{title} löschen"
+
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Delete campaign"
 msgstr "Kampagne löschen"
@@ -978,6 +1066,10 @@ msgstr "Welt löschen"
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Deleted {name}"
 msgstr "{name} gelöscht"
+
+#: src/packages/shared/src/sessions/use-session-actions.ts
+msgid "Deleted {title}"
+msgstr "{title} gelöscht"
 
 #: src/packages/shared/src/characters/use-character-labels.ts
 msgid "Deleted campaign"
@@ -1034,10 +1126,12 @@ msgid "done"
 msgstr "erledigt"
 
 #: src/packages/shared/src/articles/scene-graph.tsx
+#: src/packages/shared/src/sessions/session-date-picker.tsx
 msgid "Done"
 msgstr "Fertig"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Draft"
 msgstr "Entwurf"
 
@@ -1151,6 +1245,10 @@ msgstr "Alles, was du eingegeben hast, ist gespeichert."
 msgid "Existing world"
 msgstr "Bestehende Welt"
 
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "Expected scenes"
+msgstr "Erwartete Szenen"
+
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "Experience points"
 msgstr "Erfahrungspunkte"
@@ -1179,6 +1277,10 @@ msgstr "Merkmal"
 msgid "Features"
 msgstr "Merkmale"
 
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "Fewer dates"
+msgstr "Weniger Termine"
+
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Fill in every value yourself."
 msgstr "Fülle alle Werte selbst aus."
@@ -1198,6 +1300,14 @@ msgstr "Abschliessen"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "first"
 msgstr "ersten"
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Fix {text}"
+msgstr "{text} fixieren"
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Fix date"
+msgstr "Termin fixieren"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Fixed by the official setting {worldName}."
@@ -1222,6 +1332,10 @@ msgstr "Frühere Charaktere"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "fourth"
 msgstr "vierten"
+
+#: src/packages/shared/src/sessions/rhythm-dialog.tsx
+msgid "Free dates and date polls follow this rhythm."
+msgstr "Freie Termine und Terminumfragen richten sich nach diesem Rhythmus."
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Free scene"
@@ -1314,6 +1428,10 @@ msgid "Go to planning"
 msgstr "Zur Planung"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to sessions"
+msgstr "Zu den Sessions"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to settings"
 msgstr "Gehe zu Einstellungen"
 
@@ -1341,6 +1459,14 @@ msgstr "Gehe zum Welt-Wiki"
 msgid "Go to worldbuilding"
 msgstr "Gehe zu Worldbuilding"
 
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+msgid "Guest campaigns"
+msgstr "Gast-Kampagnen"
+
+#: src/packages/shared/src/sessions/guest-world-field.tsx
+msgid "Guest world"
+msgstr "Gast-Welt"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Higher level"
 msgstr "Höhere Stufe"
@@ -1348,6 +1474,10 @@ msgstr "Höhere Stufe"
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "Hit points"
 msgstr "Trefferpunkte"
+
+#: src/packages/shared/src/sessions/guest-world-field.tsx
+msgid "Home world"
+msgstr "Heimatwelt"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Hours"
@@ -1427,6 +1557,10 @@ msgstr "Spieler einladen"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Invite your players"
 msgstr "Spieler einladen"
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Invite your players to the campaign, then they see this poll."
+msgstr "Lade deine Spieler in die Kampagne ein, dann sehen sie diese Umfrage."
 
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Invited {name}"
@@ -1574,13 +1708,29 @@ msgstr "Besitz übertragen"
 msgid "Managed in your Lorewyrm account."
 msgstr "Wird in deinem Lorewyrm-Konto verwaltet."
 
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "Mark all as read"
+msgstr "Alle als gelesen markieren"
+
+#: src/packages/shared/src/sessions/session-detail.tsx
+msgid "Mark as played"
+msgstr "Als gespielt markieren"
+
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Markdown supported"
 msgstr "Markdown wird unterstützt"
 
+#: src/packages/shared/src/sessions/use-session-actions.ts
+msgid "Marked {title} as played"
+msgstr "{title} als gespielt markiert"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Material"
 msgstr "Material"
+
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "Maybe"
+msgstr "Vielleicht"
 
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
@@ -1620,13 +1770,33 @@ msgstr "Monster"
 msgid "Monthly"
 msgstr "Monatlich"
 
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "More dates"
+msgstr "Mehr Termine"
+
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "More equipment"
 msgstr "Weitere Ausrüstung"
 
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Most votes"
+msgstr "Meiste Stimmen"
+
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "Move {name} down"
+msgstr "{name} nach unten"
+
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "Move {name} up"
+msgstr "{name} nach oben"
+
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Move or delete its campaigns first."
 msgstr "Verschiebe oder lösche zuerst ihre Kampagnen."
+
+#: src/packages/shared/src/sessions/session-date-form.tsx
+msgid "Move session"
+msgstr "Session verschieben"
 
 #: src/packages/shared/src/pages/characters/character-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
@@ -1712,6 +1882,11 @@ msgstr "Neuer Plot"
 msgid "New scene"
 msgstr "Neue Szene"
 
+#: src/packages/shared/src/app-commands/commands/session-commands.tsx
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "New session"
+msgstr "Neue Session"
+
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-list.tsx
@@ -1721,6 +1896,10 @@ msgstr "Neuer Statblock"
 #: src/packages/shared/src/articles/article-view.tsx
 msgid "New sub-article"
 msgstr "Neuer Unterartikel"
+
+#: src/packages/shared/src/sessions/session-prep-tasks.tsx
+msgid "New task"
+msgstr "Neue Aufgabe"
 
 #: src/packages/shared/src/app-commands/commands/use-create-commands.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
@@ -1735,6 +1914,14 @@ msgstr "Neue Welt"
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Next"
 msgstr "Weiter"
+
+#: src/packages/shared/src/sessions/rhythm-panel.tsx
+msgid "Next free dates"
+msgstr "Nächste freie Termine"
+
+#: src/packages/shared/src/sessions/session-date-picker.tsx
+msgid "Next month"
+msgstr "Nächster Monat"
 
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Next scene {position}"
@@ -1752,6 +1939,10 @@ msgstr "Nächste Schritte"
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "Next: {0}"
 msgstr "Weiter: {0}"
+
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "No"
+msgstr "Nein"
 
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "No article found"
@@ -1839,6 +2030,10 @@ msgstr "Noch kein Spieler"
 msgid "No plots yet."
 msgstr "Noch keine Plots."
 
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "No scene found"
+msgstr "Keine Szene gefunden"
+
 #: src/packages/shared/src/articles/scene-links.tsx
 msgid "No scene leads here. A session can start with it."
 msgstr "Keine Szene führt hierher. Hier kann eine Session beginnen."
@@ -1847,9 +2042,17 @@ msgstr "Keine Szene führt hierher. Hier kann eine Session beginnen."
 msgid "No sessions planned yet"
 msgstr "Noch keine Sessions geplant"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "No sessions yet"
+msgstr "Noch keine Sessions"
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "No setting found"
 msgstr "Kein Setting gefunden"
+
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "No start scene"
+msgstr "Keine Startszene"
 
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "No stat block matches."
@@ -1867,6 +2070,14 @@ msgstr "Niemand gefunden"
 msgid "No value found"
 msgstr "Kein Wert gefunden"
 
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "No vote yet"
+msgstr "Noch keine Stimme"
+
+#: src/packages/shared/src/sessions/guest-world-field.tsx
+msgid "No world found"
+msgstr "Keine Welt gefunden"
+
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "No world yet"
@@ -1876,6 +2087,10 @@ msgstr "Noch keine Welt"
 #: src/packages/shared/src/pages/worlds/worlds-page.tsx
 msgid "No worlds yet"
 msgstr "Noch keine Welten"
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Nobody can vote yet"
+msgstr "Noch kann niemand abstimmen"
 
 #: src/packages/shared/src/characters/use-player-options.ts
 msgid "Nobody yet"
@@ -1901,6 +2116,10 @@ msgstr "Nicht gewählt"
 msgid "Not found"
 msgstr "Nicht gefunden"
 
+#: src/packages/shared/src/sessions/session-detail.tsx
+msgid "Not played yet"
+msgstr "Noch nicht gespielt"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Not provided"
 msgstr "Nicht angegeben"
@@ -1914,6 +2133,10 @@ msgstr "Nicht gesetzt"
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "Not translated"
 msgstr "Nicht übersetzt"
+
+#: src/packages/shared/src/sessions/session-prep-tasks.tsx
+msgid "Note what you want to prepare before the session."
+msgstr "Notiere, was du vor der Session vorbereiten willst."
 
 #: src/packages/shared/src/statblocks/statblock-card.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
@@ -1943,10 +2166,19 @@ msgid "Nothing to preview"
 msgstr "Nichts zur Vorschau"
 
 #: src/packages/shared/src/app/app-root.tsx
+#: src/packages/shared/src/notifications/notification-bell.tsx
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
 msgid "Notifications"
 msgstr "Benachrichtigungen"
+
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "Notifications, {unread, plural, one {# unread} other {# unread}}"
+msgstr "Benachrichtigungen, {unread, plural, one {# ungelesen} other {# ungelesen}}"
+
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "Number of dates"
+msgstr "Anzahl Termine"
 
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/worlds/world-card.tsx
@@ -2009,6 +2241,13 @@ msgctxt "action"
 msgid "Open"
 msgstr "Öffnen"
 
+#. placeholder {0}: guest.name
+#. placeholder {0}: names.get(value.startId) ?? ''
+#: src/packages/shared/src/sessions/guest-world-field.tsx
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "Open {0}"
+msgstr "{0} öffnen"
+
 #: src/packages/shared/src/app-commands/commands/use-book-commands.tsx
 msgid "Open book"
 msgstr "Buch öffnen"
@@ -2036,6 +2275,14 @@ msgstr "Offene Einladungen"
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Open rules"
 msgstr "Offene Regeln"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Open session"
+msgstr "Session öffnen"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Open sessions"
+msgstr "Sessions öffnen"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Open settings"
@@ -2137,6 +2384,10 @@ msgstr "Gruppe"
 msgid "Party name"
 msgstr "Gruppenname"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Past"
+msgstr "Vergangen"
+
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 msgid "Peek"
 msgstr "Vorschau"
@@ -2153,9 +2404,21 @@ msgstr "Personen und Gruppen"
 msgid "Person"
 msgstr "Person"
 
+#: src/packages/shared/src/sessions/session-date-picker.tsx
+msgid "Pick a date"
+msgstr "Termin wählen"
+
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Pick a result"
 msgstr "Ergebnis wählen"
+
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "Pick a scene"
+msgstr "Szene wählen"
+
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Pick a session"
+msgstr "Wähle eine Session"
 
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 msgid "Pick a stat block"
@@ -2169,6 +2432,10 @@ msgstr "Wähle eine Welt oder ein offizielles Setting, benenne deine Kampagne un
 msgid "Pick an article"
 msgstr "Wähle einen Artikel"
 
+#: src/packages/shared/src/sessions/guest-world-field.tsx
+msgid "Pick another world when the party travels. Only game masters see this."
+msgstr "Wähle eine andere Welt, wenn die Gruppe reist. Nur die Spielleitung sieht das."
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Pitch"
 msgstr "Pitch"
@@ -2181,6 +2448,14 @@ msgstr "Orte"
 #: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Plan"
 msgstr "Planen"
+
+#: src/packages/shared/src/sessions/rhythm-panel.tsx
+msgid "Plan a session on {text}"
+msgstr "Session am {text} planen"
+
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Plan a session on a free date of your rhythm, or let the players vote."
+msgstr "Plane eine Session an einem freien Termin deines Rhythmus oder lass die Spieler abstimmen."
 
 #: src/packages/shared/src/pages/sign-in/sign-in-page.tsx
 msgid "Plan campaigns, build worlds and run your sessions."
@@ -2197,6 +2472,10 @@ msgstr "Geplante Spieler"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Play in one of your worlds."
 msgstr "Spiele in einer deiner Welten."
+
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "Played"
+msgstr "Gespielt"
 
 #. placeholder {0}: personName(owner)
 #: src/packages/shared/src/characters/character-facts.tsx
@@ -2230,6 +2509,14 @@ msgstr "PNG, JPEG oder WebP. Grosse Bilder werden verkleinert."
 msgid "Points spent: {cost}"
 msgstr "Ausgegebene Punkte: {cost}"
 
+#: src/packages/shared/src/sessions/session-prep-tasks.tsx
+msgid "Preparation"
+msgstr "Vorbereitung"
+
+#: src/packages/shared/src/sessions/session-prep-tasks.tsx
+msgid "Preparation tasks"
+msgstr "Vorbereitungsaufgaben"
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Press Enter to edit the transition."
 msgstr "Drücke Enter, um den Übergang zu bearbeiten."
@@ -2242,10 +2529,18 @@ msgstr "Drücke Enter, um die Szene zu öffnen."
 msgid "Preview"
 msgstr "Vorschau"
 
+#: src/packages/shared/src/sessions/session-date-picker.tsx
+msgid "Previous month"
+msgstr "Voriger Monat"
+
 #. placeholder {0}: previous.title
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "Previous: {0}"
 msgstr "Zurück: {0}"
+
+#: src/packages/shared/src/sessions/session-prep-tasks.tsx
+msgid "Print the maps"
+msgstr "Karten ausdrucken"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Profession"
@@ -2263,6 +2558,19 @@ msgstr "Profil"
 #: src/packages/shared/src/shell/profile-menu.tsx
 msgid "Profile and settings"
 msgstr "Profil und Einstellungen"
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Propose date"
+msgstr "Termin vorschlagen"
+
+#. placeholder {0}: personName(proposal.proposedBy.displayName)
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Proposed by {0}"
+msgstr "Vorgeschlagen von {0}"
+
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "Proposed dates"
+msgstr "Vorgeschlagene Termine"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Prose"
@@ -2288,12 +2596,31 @@ msgstr "Religion"
 msgid "Reload the page. Nothing is lost."
 msgstr "Lade die Seite neu. Es geht nichts verloren."
 
+#. placeholder {0}: task.text
+#: src/packages/shared/src/sessions/session-prep-tasks.tsx
+msgid "Remove {0}"
+msgstr "{0} entfernen"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
+#: src/packages/shared/src/sessions/session-scenes.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Remove {name}"
 msgstr "{name} entfernen"
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Remove {text}"
+msgstr "{text} entfernen"
+
+#: src/packages/shared/src/sessions/session-date-form.tsx
+msgid "Remove date"
+msgstr "Termin entfernen"
+
+#. placeholder {0}: index + 1
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "Remove date {0}"
+msgstr "Termin {0} entfernen"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Remove image"
@@ -2311,10 +2638,24 @@ msgstr "Termin entfernen"
 msgid "Remove transition"
 msgstr "Übergang entfernen"
 
+#. placeholder {0}: task.text
+#: src/packages/shared/src/sessions/session-prep-tasks.tsx
+msgid "Removed {0}"
+msgstr "{0} entfernt"
+
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
+#: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Removed {name}"
 msgstr "{name} entfernt"
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Removed {text}"
+msgstr "{text} entfernt"
+
+#: src/packages/shared/src/sessions/use-session-actions.ts
+msgid "Removed the date of {title}"
+msgstr "Termin von {title} entfernt"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Removes the campaign. You can undo it right after."
@@ -2323,6 +2664,14 @@ msgstr "Entfernt die Kampagne. Du kannst es direkt danach rückgängig machen."
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Removes the world. You can undo it right after."
 msgstr "Entfernt die Welt. Du kannst es direkt danach rückgängig machen."
+
+#: src/packages/shared/src/sessions/session-title.tsx
+msgid "Rename {title}"
+msgstr "{title} umbenennen"
+
+#: src/packages/shared/src/sessions/session-detail.tsx
+msgid "Reopen the last poll"
+msgstr "Letzte Umfrage wieder öffnen"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Replace image"
@@ -2360,6 +2709,8 @@ msgstr "{bookName} wurde {name} entzogen"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/sessions/rhythm-dialog.tsx
+#: src/packages/shared/src/sessions/rhythm-panel.tsx
 msgid "Rhythm"
 msgstr "Rhythmus"
 
@@ -2446,6 +2797,7 @@ msgstr "Samstag"
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+#: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Save"
 msgstr "Speichern"
@@ -2496,8 +2848,13 @@ msgid "Scene graph of {plotName}"
 msgstr "Szenen-Graph von {plotName}"
 
 #: src/packages/shared/src/articles/plot-scenes.tsx
+#: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Scenes"
 msgstr "Szenen"
+
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "Scheduled"
+msgstr "Geplant"
 
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/searchable-list.tsx
@@ -2548,6 +2905,10 @@ msgstr "Personen suchen"
 msgid "Search results"
 msgstr "Suchergebnisse"
 
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "Search scenes"
+msgstr "Szenen suchen"
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Search settings"
 msgstr "Settings durchsuchen"
@@ -2559,6 +2920,10 @@ msgstr "Basis suchen"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Search the compendium"
 msgstr "Kompendium durchsuchen"
+
+#: src/packages/shared/src/sessions/guest-world-field.tsx
+msgid "Search worlds"
+msgstr "Welten suchen"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search…"
@@ -2589,18 +2954,33 @@ msgstr "Abschnitte"
 msgid "Selected: {selectedName}"
 msgstr "Ausgewählt: {selectedName}"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Session"
+msgstr "Session"
+
+#: src/packages/shared/src/sessions/use-create-session.ts
+msgid "Session {number}"
+msgstr "Session {number}"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Session report"
 msgstr "Sitzungsbericht"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Sessions"
 msgstr "Sessions"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Sessions and date polls from your campaign rhythm will show up here."
 msgstr "Sessions und Terminumfragen aus dem Rhythmus deiner Kampagnen erscheinen hier."
+
+#: src/packages/shared/src/sessions/session-date-form.tsx
+msgid "Set date"
+msgstr "Termin setzen"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Set the rhythm of your sessions"
@@ -2700,6 +3080,10 @@ msgstr "Termin {0}"
 msgid "Some results could not be loaded."
 msgstr "Einige Ergebnisse konnten nicht geladen werden."
 
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "Somebody"
+msgstr "Jemand"
+
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "Someone"
 msgstr "Jemand"
@@ -2734,6 +3118,14 @@ msgstr "Starte eine Kampagne oder einen One-Shot in einer deiner Welten."
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Start level"
 msgstr "Startstufe"
+
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "Start scene"
+msgstr "Startszene"
+
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "Start the poll"
+msgstr "Umfrage starten"
 
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Start with"
@@ -2778,6 +3170,10 @@ msgstr "Status"
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Status of {name}: {label}"
 msgstr "Status von {name}: {label}"
+
+#: src/packages/shared/src/sessions/session-status-badge.tsx
+msgid "Status: {label}"
+msgstr "Status: {label}"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
@@ -2894,6 +3290,10 @@ msgstr "Diesen Eintrag gibt es im Kompendium nicht."
 msgid "The compendium is empty"
 msgstr "Das Kompendium ist leer"
 
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "The date is fixed."
+msgstr "Der Termin steht fest."
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "The image could not be uploaded"
 msgstr "Das Bild konnte nicht hochgeladen werden"
@@ -2938,6 +3338,14 @@ msgstr "Der Spieler kann den Charakter wieder zuweisen."
 msgid "The player sees the character in their own list and can take it to other campaigns."
 msgstr "Der Spieler sieht den Charakter in seiner eigenen Liste und kann ihn in andere Kampagnen mitnehmen."
 
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "The players are voting on the date."
+msgstr "Die Spieler stimmen über den Termin ab."
+
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "The players vote on these dates and can propose their own. You fix the date."
+msgstr "Die Spieler stimmen über diese Termine ab und können eigene vorschlagen. Du fixierst den Termin."
+
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "The rule system could not be loaded"
 msgstr "Das Regelsystem konnte nicht geladen werden"
@@ -2973,6 +3381,18 @@ msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "The server did not accept your last choice"
 msgstr "Der Server hat deine letzte Auswahl nicht angenommen"
+
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "The session has no date yet."
+msgstr "Die Session hat noch keinen Termin."
+
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "The session is over."
+msgstr "Die Session ist vorbei."
+
+#: src/packages/shared/src/sessions/guest-world-field.tsx
+msgid "The session plays in"
+msgstr "Die Session spielt in"
 
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "The stat block could not be shown"
@@ -3017,6 +3437,10 @@ msgstr "Es gibt keine andere Kampagne mit diesem Regelsystem."
 msgid "There is nothing to choose here."
 msgstr "Hier gibt es nichts zu wählen."
 
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
+msgid "These campaigns play single sessions in this world."
+msgstr "Diese Kampagnen spielen einzelne Sessions in dieser Welt."
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Things and rules"
 msgstr "Dinge und Regeln"
@@ -3038,6 +3462,10 @@ msgstr "Dieser Artikel wurde nicht gefunden"
 msgid "This campaign has no members."
 msgstr "Diese Kampagne hat keine Mitglieder."
 
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "This campaign has no scenes yet."
+msgstr "Diese Kampagne hat noch keine Szenen."
+
 #: src/packages/shared/src/pages/characters/rule-system-changed.tsx
 msgid "This character belongs to another rule system"
 msgstr "Dieser Charakter gehört zu einem anderen Regelsystem"
@@ -3051,6 +3479,10 @@ msgstr "Dieser Charakter ist noch nicht fertig"
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "This could not be loaded"
 msgstr "Das konnte nicht geladen werden"
+
+#: src/packages/shared/src/sessions/poll-setup.tsx
+msgid "This date is already in the list."
+msgstr "Dieser Termin ist schon in der Liste."
 
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "This does not exist or you have no access"
@@ -3084,6 +3516,10 @@ msgstr "Dieses Regelsystem hat kein Plugin"
 msgid "This section is not available"
 msgstr "Dieser Abschnitt ist nicht verfügbar"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "This session no longer exists"
+msgstr "Diese Session gibt es nicht mehr"
+
 #: src/packages/shared/src/pages/statblocks/statblock-detail.tsx
 msgid "This stat block was not found"
 msgstr "Dieser Statblock wurde nicht gefunden"
@@ -3098,10 +3534,12 @@ msgid "Thursday"
 msgstr "Donnerstag"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
+#: src/packages/shared/src/sessions/session-date-picker.tsx
 msgid "Time"
 msgstr "Uhrzeit"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/sessions/session-title.tsx
 msgid "Title"
 msgstr "Titel"
 
@@ -3179,6 +3617,10 @@ msgstr "Einzigartiger Gegner"
 msgid "Unknown person"
 msgstr "Unbekannte Person"
 
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "Unknown player"
+msgstr "Unbekannter Spieler"
+
 #: src/packages/shared/src/books/campaign-book-row.tsx
 msgid "Unlocked"
 msgstr "Freigeschaltet"
@@ -3196,10 +3638,18 @@ msgstr "Unbenannter Charakter"
 msgid "Unnamed user"
 msgstr "Person ohne Namen"
 
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "unread"
+msgstr "ungelesen"
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "upcoming"
 msgstr "ausstehend"
+
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Upcoming"
+msgstr "Anstehend"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Upcoming sessions"
@@ -3294,6 +3744,10 @@ msgstr "Einladung für {name} zurückziehen"
 msgid "Withdrew the invitation for {name}"
 msgstr "Einladung für {name} zurückgezogen"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Without a date"
+msgstr "Ohne Termin"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Work in progress, may still change."
 msgstr "In Arbeit, kann sich noch ändern."
@@ -3306,6 +3760,7 @@ msgstr "Wird ausgeführt…"
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/sessions/guest-world-field.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "World"
 msgstr "Welt"
@@ -3352,11 +3807,20 @@ msgstr "Schreiben"
 msgid "Write a pitch"
 msgstr "Pitch schreiben"
 
+#: src/packages/shared/src/sessions/session-scenes.tsx
+msgid "Write one in the articles"
+msgstr "Schreibe eine in den Artikeln"
+
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 msgid "Write your own opponents, copy a monster or make a unique one out of it."
 msgstr "Schreib eigene Gegner, kopiere ein Monster oder mach daraus einen einzigartigen Gegner."
 
+#: src/packages/shared/src/sessions/use-session-labels.ts
+msgid "Yes"
+msgstr "Ja"
+
 #: src/packages/shared/src/members/membership-badges.tsx
+#: src/packages/shared/src/sessions/date-poll.tsx
 msgid "You"
 msgstr "Du"
 
@@ -3389,6 +3853,10 @@ msgstr "Deine Kampagnen, Welten und nächsten Sessions auf einen Blick."
 msgid "Your character"
 msgstr "Dein Charakter"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Your game master has not planned a session yet."
+msgstr "Deine Spielleitung hat noch keine Session geplant."
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Your name and email come from your Lorewyrm account."
 msgstr "Name und E-Mail kommen aus deinem Lorewyrm-Konto."
@@ -3396,6 +3864,10 @@ msgstr "Name und E-Mail kommen aus deinem Lorewyrm-Konto."
 #: src/packages/shared/src/pages/worlds/worlds-page.tsx
 msgid "Your own worlds and the official settings you play in."
 msgstr "Deine eigenen Welten und die offiziellen Settings, in denen du spielst."
+
+#: src/packages/shared/src/sessions/date-poll.tsx
+msgid "Your vote for {text}"
+msgstr "Deine Stimme für {text}"
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Zoom in"

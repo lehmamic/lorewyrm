@@ -5,6 +5,7 @@ export { BadgeVariant } from './components/core/badge-variant';
 export { Button, type ButtonProps } from './components/core/button';
 export { ButtonVariant } from './components/core/button-variant';
 export { ControlSize } from './components/core/control-size';
+export { CountBadge, type CountBadgeProps } from './components/core/count-badge';
 export { Heading, type HeadingProps } from './components/core/heading';
 export { HeadingSize } from './components/core/heading-size';
 export { IconButton, type IconButtonProps } from './components/core/icon-button';

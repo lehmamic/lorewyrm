@@ -92,6 +92,21 @@ export async function createWorldAndCampaign(page: Page) {
   await expect(campaignCard).toContainText(flowRuleSystem.name);
 }
 
+export async function createSession(page: Page) {
+  await page
+    .getByRole('region', { name: 'I lead' })
+    .getByRole('link', { name: /The Sunken Crown/ })
+    .click();
+  await page.getByRole('navigation', { name: 'Campaign modes' }).getByRole('link', { name: 'Sessions' }).click();
+  await page.getByRole('button', { name: 'New session' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Session 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Status: Draft' })).toBeVisible();
+
+  await openDashboard(page);
+  const upcoming = page.getByRole('list', { name: 'Upcoming sessions' });
+  await expect(upcoming.getByRole('link', { name: /Session 1/ })).toBeVisible();
+}
+
 export async function rollFromCompendium(page: Page) {
   await page
     .getByRole('region', { name: 'I lead' })
@@ -122,12 +137,15 @@ export async function rollFromCompendium(page: Page) {
 
 export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpected: string[]) {
   expect(unexpected, 'unexpected GraphQL calls').toEqual([]);
-  expect(mutations.map((mutation) => mutation.name)).toEqual(['createWorld', 'createCampaign']);
+  expect(mutations.map((mutation) => mutation.name)).toEqual(['createWorld', 'createCampaign', 'createSession']);
 
-  const [createWorld, createCampaign] = mutations;
+  const [createWorld, createCampaign, createdSession] = mutations;
   expect(createWorld.variables).toMatchObject({ world: { kind: 'OWN', name: flowWorldName } });
   expect(createCampaign.variables).toMatchObject({
     input: { worldId: 'smoke-world-1', newWorld: null, name: flowCampaignName, ruleSystemId: flowRuleSystem.id },
+  });
+  expect(createdSession.variables).toMatchObject({
+    input: { campaignId: 'smoke-campaign-1', title: 'Session 1', date: null },
   });
 }
 

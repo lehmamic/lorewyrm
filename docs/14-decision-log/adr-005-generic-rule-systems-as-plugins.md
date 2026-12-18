@@ -71,7 +71,7 @@ on the server and in a web worker in the client, behind a versioned host API.
   storage access, and stops a hanging plugin by terminating the worker. Entries of the plugin pack are a
   snapshot in the worker. Entries outside the pack (the compendium of task 10b) are loaded lazily: in strict mode the
   worker records every unknown id, the adapter asks the `RuleEntrySource` of the call on the main thread and retries, at
-  most eight rounds (see [ADR-016](adr-016-compendium-entries-in-rule-plugins.md)). A synchronous lookup across threads would need `SharedArrayBuffer` and cross-origin isolation, which the
+  most eight rounds (see [ADR-017](adr-017-compendium-entries-in-rule-plugins.md)). A synchronous lookup across threads would need `SharedArrayBuffer` and cross-origin isolation, which the
   BFF and the Studio do not have.
 - **Studio CSP.** The renderer CSP stays without `'unsafe-eval'`. Plugins are evaluated only inside the worker, which
   is loaded from the app files and does not inherit the renderer's policy; `npm run smoke` runs every bundle in the

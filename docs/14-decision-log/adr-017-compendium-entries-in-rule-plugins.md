@@ -1,4 +1,4 @@
-# ADR-016: Compendium entries in rule plugins and licensed character options
+# ADR-017: Compendium entries in rule plugins and licensed character options
 
 ## Context
 

@@ -1,5 +1,6 @@
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Images;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 
@@ -16,6 +17,10 @@ public interface ICampaignRepository
     Task<long> CountByWorldAsync(WorldId worldId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Campaign>> ListByCoverImageAsync(ImageId imageId, CancellationToken cancellationToken);
+
+    Task<Campaign?> FindByInvitationTokenAsync(InvitationToken token, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Campaign>> ListByInviteeAsync(UserId user, string? verifiedEmail, CancellationToken cancellationToken);
 
     Task AddAsync(Campaign campaign, CancellationToken cancellationToken);
 

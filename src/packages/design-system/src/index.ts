@@ -56,6 +56,7 @@ export {
   MarkdownView,
   type MarkdownViewProps,
 } from './components/data-display/markdown-view';
+export { MemberList, type MemberListProps, MemberRow, type MemberRowProps } from './components/data-display/member-row';
 export { Progress, type ProgressProps } from './components/data-display/progress';
 export { ProgressSize } from './components/data-display/progress-size';
 export { Stat, type StatProps } from './components/data-display/stat';
@@ -174,6 +175,10 @@ export {
   ContextBarActions,
   ContextBarContent,
   ContextBarLabel,
+  ContextBarNav,
+  ContextBarNavItem,
+  type ContextBarNavItemProps,
+  type ContextBarNavProps,
   type ContextBarProps,
 } from './components/layout/context-bar';
 export {

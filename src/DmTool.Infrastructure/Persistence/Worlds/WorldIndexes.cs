@@ -20,6 +20,12 @@ internal sealed class WorldIndexes : ICollectionIndexes
                     keys.Ascending(world => world.Appearance.CoverImageId),
                     new CreateIndexOptions { Name = "cover_image", Sparse = true }),
                 new CreateIndexModel<WorldDocument>(
+                    keys.Ascending("invitations.token"), new CreateIndexOptions { Name = "invitations_token", Sparse = true }),
+                new CreateIndexModel<WorldDocument>(
+                    keys.Ascending("invitations.userId"), new CreateIndexOptions { Name = "invitations_user", Sparse = true }),
+                new CreateIndexModel<WorldDocument>(
+                    keys.Ascending("invitations.email"), new CreateIndexOptions { Name = "invitations_email", Sparse = true }),
+                new CreateIndexModel<WorldDocument>(
                     keys.Ascending(world => world.DeletedAt),
                     new CreateIndexOptions { Name = "deleted_ttl", ExpireAfter = DeletedRetention }),
             ],

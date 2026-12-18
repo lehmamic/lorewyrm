@@ -6,10 +6,12 @@ export const signedInRoutes = [
   '/campaigns/new',
   `/campaigns/${smokeIds.campaign}`,
   `/campaigns/${smokeIds.campaign}/settings`,
+  `/campaigns/${smokeIds.campaign}/members`,
   '/worlds',
   '/worlds/new',
   `/worlds/${smokeIds.world}`,
   `/worlds/${smokeIds.world}/settings`,
+  `/worlds/${smokeIds.world}/members`,
   `/worlds/${smokeIds.world}/wiki`,
   `/worlds/${smokeIds.world}/wiki/${smokeIds.wikiArticle}`,
   '/settings/books',
@@ -20,6 +22,7 @@ export const signedInRoutes = [
   `/campaigns/${smokeIds.campaign}/compendium/books`,
   `/campaigns/${smokeIds.campaign}/compendium/books/${encodeURIComponent(smokeIds.book)}`,
   `/campaigns/${smokeIds.campaign}/compendium/books/${encodeURIComponent(smokeIds.book)}/basics/legal`,
+  `/invitations/${smokeIds.invitation}`,
 ];
 
 export const smokeUser = {

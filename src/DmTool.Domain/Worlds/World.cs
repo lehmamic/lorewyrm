@@ -1,5 +1,6 @@
 using DmTool.Domain.Appearances;
 using DmTool.Domain.Authorization;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using NodaTime;
@@ -12,6 +13,8 @@ public sealed class World : Entity<WorldId>
     public const int DescriptionMaxLength = 20_000;
     public const int SettingNotesMaxLength = 20_000;
 
+    private readonly List<RemovedContributor> _removedContributors;
+
     public World(
         WorldId id,
         string name,
@@ -23,7 +26,10 @@ public sealed class World : Entity<WorldId>
         WorldMembers members,
         Instant createdAt,
         Instant? updatedAt,
-        Instant? deletedAt)
+        Instant? deletedAt,
+        InvitationBook<WorldInvitation>? invitations = null,
+        IEnumerable<RemovedContributor>? removedContributors = null,
+        long? version = null)
     {
         Id = id;
         Name = name;
@@ -36,6 +42,9 @@ public sealed class World : Entity<WorldId>
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
+        Invitations = invitations ?? InvitationBook<WorldInvitation>.Empty();
+        _removedContributors = [.. removedContributors ?? []];
+        Version = version;
     }
 
     public string Name { get; private set; }
@@ -50,13 +59,19 @@ public sealed class World : Entity<WorldId>
 
     public Appearance Appearance { get; private set; }
 
-    public WorldMembers Members { get; }
+    public WorldMembers Members { get; private set; }
+
+    public InvitationBook<WorldInvitation> Invitations { get; }
+
+    public IReadOnlyList<RemovedContributor> RemovedContributors => _removedContributors;
 
     public Instant CreatedAt { get; }
 
     public Instant? UpdatedAt { get; private set; }
 
     public Instant? DeletedAt { get; private set; }
+
+    public long? Version { get; private set; }
 
     public bool IsDeleted => DeletedAt is not null;
 
@@ -124,6 +139,91 @@ public sealed class World : Entity<WorldId>
         UpdatedAt = now;
     }
 
+    public WorldInvitation Invite(Invitee invitee, UserId invitedBy, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (invitee.UserId is { } user && Members.IsMember(user))
+        {
+            throw new DomainException("This person is already a member.");
+        }
+
+        var invitation = new WorldInvitation(InvitationId.New(), InvitationToken.New(), invitee, invitedBy, now);
+        Invitations.Add(invitation, now);
+        ChangeMembership(now);
+
+        return invitation;
+    }
+
+    public void WithdrawInvitation(InvitationId id, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Invitations.Withdraw(id, now);
+        ChangeMembership(now);
+    }
+
+    public void RestoreInvitation(InvitationId id, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Invitations.PutBack(id, Members.IsMember, now);
+        ChangeMembership(now);
+    }
+
+    public void AcceptInvitation(InvitationToken token, UserId user, string? verifiedEmail, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Invitations.Take(token, user, Members.IsMember(user), now);
+        Invitations.DropAllFor(user, verifiedEmail);
+        Members = Members.WithContributor(user);
+        _removedContributors.RemoveAll(removed => removed.UserId == user);
+        ChangeMembership(now);
+    }
+
+    public void DeclineInvitation(InvitationToken token, UserId user, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Invitations.Take(token, user, Members.IsMember(user), now);
+        ChangeMembership(now);
+    }
+
+    public void RemoveContributor(UserId user, string? email, Instant now)
+    {
+        EnsureNotDeleted();
+
+        var remaining = Members.WithoutContributor(user);
+        RequireContributor(user);
+        Members = remaining;
+        Invitations.DropAllFor(user, email);
+        _removedContributors.Add(new RemovedContributor(user, now));
+        ChangeMembership(now);
+    }
+
+    public void RestoreContributor(UserId user, Instant now)
+    {
+        EnsureNotDeleted();
+
+        var removed = _removedContributors.Find(contributor =>
+                          contributor.UserId == user && MembershipLimits.CanUndo(contributor.RemovedAt, now))
+                      ?? throw new DomainException("This contributor can no longer be restored.");
+
+        Members = Members.WithContributor(user);
+        _removedContributors.Remove(removed);
+        ChangeMembership(now);
+    }
+
+    public void TransferOwnership(UserId newOwner, Instant now)
+    {
+        EnsureNotDeleted();
+        RequireContributor(newOwner);
+
+        Members = Members.TransferOwnership(newOwner);
+        ChangeMembership(now);
+    }
+
     public void Delete(Instant now)
     {
         EnsureNotDeleted();
@@ -143,10 +243,26 @@ public sealed class World : Entity<WorldId>
         UpdatedAt = now;
     }
 
+    public void MarkSaved(long version) => Version = version;
+
     public bool IsSetting(RuleSystemId ruleSystemId, string settingName) =>
         Setting is { } setting
         && setting.RuleSystemId == ruleSystemId
         && string.Equals(setting.Name, settingName.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private void RequireContributor(UserId user)
+    {
+        if (!Members.Contributors.Contains(user))
+        {
+            throw new DomainException("This person is not a contributor of the world.");
+        }
+    }
+
+    private void ChangeMembership(Instant now)
+    {
+        _removedContributors.RemoveAll(removed => !MembershipLimits.CanUndo(removed.RemovedAt, now));
+        UpdatedAt = now;
+    }
 
     internal void EnsureNotDeleted()
     {

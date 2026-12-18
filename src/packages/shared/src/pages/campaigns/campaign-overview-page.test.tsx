@@ -19,7 +19,11 @@ describe('CampaignOverviewPage', () => {
 
     const steps = screen.getByRole('list', { name: 'Next steps' });
     expect(within(steps).getByText('Write a pitch')).toBeInTheDocument();
-    expect(within(steps).getAllByText('Coming soon')).toHaveLength(2);
+    expect(within(steps).getAllByText('Coming soon')).toHaveLength(1);
+    expect(within(steps).getByRole('link', { name: 'Invite players' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/members',
+    );
 
     await expectNoAxeViolations(container);
   });

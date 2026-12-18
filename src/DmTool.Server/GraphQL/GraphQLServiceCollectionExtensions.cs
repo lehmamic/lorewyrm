@@ -1,9 +1,11 @@
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Errors;
@@ -30,6 +32,7 @@ public static class GraphQLServiceCollectionExtensions
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<CampaignId>(id => id.Value, CampaignId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<ArticleId>(id => id.Value, ArticleId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<UserId>(id => id.Value, UserId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<InvitationId>(id => id.Value, InvitationId.From))
             .AddInputObjectType<AppearanceData>(descriptor => descriptor.Name("AppearanceInput"))
             .AddInputObjectType<WorldDraft>(descriptor => descriptor.Name("WorldDraftInput"))
             .AddInputObjectType<PartyData>(descriptor => descriptor.Name("PartyInput"))
@@ -39,6 +42,11 @@ public static class GraphQLServiceCollectionExtensions
             {
                 descriptor.Name("ArticleReferenceInput");
                 descriptor.Field(reference => reference.TargetId).ID("Article");
+            })
+            .AddInputObjectType<InviteeData>(descriptor =>
+            {
+                descriptor.Name("InviteeInput");
+                descriptor.Field(invitee => invitee.UserId).ID("User");
             })
             .AddErrorFilter<AuthorizationErrorFilter>()
             .AddNodaTimeScalars();

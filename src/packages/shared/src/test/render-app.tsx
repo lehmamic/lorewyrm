@@ -30,6 +30,7 @@ type RenderAppOptions = AppRoutesOptions & {
   fetchGraphQL?: FetchGraphQL;
   signOut?: () => void;
   pluginHost?: PluginHost;
+  platform?: Platform;
 };
 
 export function renderApp({
@@ -39,13 +40,14 @@ export function renderApp({
   fetchGraphQL = createFixtureApi(),
   signOut = vi.fn(),
   pluginHost = createTestPluginHost(),
+  platform = createTestPlatform(),
   ...routeOptions
 }: RenderAppOptions = {}) {
   const router = createMemoryRouter(routes ?? createAppRoutes(routeOptions), { initialEntries: [path] });
   const environment = createRelayEnvironment(fetchGraphQL);
 
   const result = render(
-    <Providers locale={locale}>
+    <Providers locale={locale} platform={platform}>
       <RelayEnvironmentProvider environment={environment}>
         <SessionProvider session={{ user: testUser, signOut }}>
           <ImageUrlProvider imageUrl={defaultImageUrl}>
@@ -58,7 +60,7 @@ export function renderApp({
     </Providers>,
   );
 
-  return { ...result, router, fetchGraphQL, signOut };
+  return { ...result, router, fetchGraphQL, signOut, platform };
 }
 
 export function Providers({

@@ -141,7 +141,7 @@ the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `App
 | Port | Web adapter | Studio adapter |
 |---|---|---|
 | `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `validateChoices` | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
-| `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications` | `localStorage`, file input, download link, `Notification` | `localStorage`, file input, save dialog and notification in `main` over IPC |
+| `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy) | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address) |
 | Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
 | `AppCommands` (planned: commands the Studio agent and the command bar share) | | |
 
@@ -243,10 +243,18 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   In the cluster an administrator uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
   which checks the realm role and passes the content to the same import. How to: [Content packs](03-content-packs.md).
   Test packs: `src/packages/system-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
-- **API.** GraphQL `compendiumEntries(systemId, types, search, campaignId, locale, first, after)`,
-  `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
+- **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
+  `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
   `search_compendium`, `get_compendium_entries` and `check_prerequisites`. Images of entries are served by
   `/images/{id}?campaignId={guid}`. Without a campaign there is only the SRD.
+- **Books.** A pack can carry the text of its books (`BookSection`, collection `bookSections`) and the filters of its entry
+  types (facets). GraphQL `readableBooks(campaignId, locale)`, `bookSection(campaignId, bookId, chapterId, sectionId,
+  locale)` and `searchBooks(campaignId, search, bookId, locale, first, after)`. Every use case that reads
+  `IBookContentRepository` takes `ICompendiumSourceAccess` (architecture test), and a locked book answers like an unknown
+  one. Reasons: [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
+- **UI.** `src/compendium` in `@dm-tool/shared` holds the entry views, rolls and the peek, `src/books` the reader. The
+  routes are below `/campaigns/:campaignId/compendium`. Markdown links `entry:<id>` open the peek everywhere. `⌘P`
+  (`src/command-bar`) finds entries of the active campaign with `#`.
 - **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
   `CompendiumEntry.resolvedRolls(campaignId, character, slotLevel, locale)` and `characterRolls(campaignId, character)`,
   MCP `describe_entry_rolls` and `describe_character_rolls`. Encounters are rated by `difficulty`: GraphQL
@@ -275,6 +283,25 @@ article references its campaign and its world.
 - Delete is soft with undo; children of a deleted article show at the top level until it is restored.
 - Frontend: routes `/worlds/:worldId/wiki[/:articleId]` and `/campaigns/:campaignId/articles[/:articleId]`, a sortable
   `Tree` (drag or Alt+↑/↓) and one `DocumentLayout` for reading and editing.
+
+## Members and invitations
+
+Members and open invitations belong to the `Campaign` and `World` aggregates. Both hold an `InvitationBook<T>` with the
+open and the recently withdrawn invitations. See
+[ADR-009](14-decision-log/adr-009-invitations-by-link-and-verified-email.md).
+
+- Roles: a campaign has game masters (at least one) and players, a world has one owner and contributors. Transferring
+  the ownership makes the previous owner a contributor.
+- Authorization: `ManageMembers` (game masters, world owner) for every change, and to see emails and invitations.
+  Other members see names and roles, everyone else gets "not found".
+- Accept and decline: from the dashboard (`myInvitations`) or the link `/invitations/:token`. The web login returns to
+  the link through `returnUrl`.
+- Undo: `restore…` commands bring back a removed member or a withdrawn invitation within ten minutes.
+- Concurrent changes: campaign and world documents carry a `version`. A save only goes through when the document still
+  has the version that was loaded, otherwise it is refused with a `ValidationError` and nothing is written. Documents
+  without a `version` count as never saved since the field exists.
+- Frontend: routes `/campaigns/:campaignId/members`, `/worlds/:worldId/members` and `/invitations/:token`. The context
+  bar shows the modes of a campaign (Overview, Articles, Members) and a world (Overview, Wiki, Members).
 
 ## Authentication (Keycloak)
 

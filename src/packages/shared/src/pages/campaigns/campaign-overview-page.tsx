@@ -28,7 +28,7 @@ import {
 import { toCoverColor } from '../../appearance/appearance-color';
 import { deriveNextSteps, NextStepId } from '../../campaigns/next-steps';
 import { rhythmDraftOf } from '../../campaigns/rhythm-draft';
-import { useCampaignLabels } from '../../campaigns/use-campaign-labels';
+import { CampaignRole, useCampaignLabels } from '../../campaigns/use-campaign-labels';
 import { useRhythmSummary } from '../../campaigns/use-rhythm-summary';
 import { useCoverUrl } from '../../images/image-url-context';
 import { MarkdownText } from '../../markdown/markdown-text';
@@ -36,6 +36,7 @@ import {
   AppPath,
   campaignArticlesPath,
   campaignCompendiumPath,
+  campaignMembersPath,
   campaignSettingsPath,
   worldPath,
 } from '../../routing/app-path';
@@ -85,6 +86,14 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
             color
             coverImageId
           }
+          membership {
+            members {
+              role
+            }
+            invitations {
+              role
+            }
+          }
         }
       }
     `,
@@ -116,6 +125,9 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
     pitch: campaign.pitch,
     coverImageId: campaign.appearance.coverImageId,
     rhythmKind: campaign.rhythm.kind,
+    hasPlayers: [...campaign.membership.members, ...campaign.membership.invitations].some(
+      (person) => person.role === CampaignRole.Player,
+    ),
   }).map((step) => ({
     id: step.id,
     title: stepTitles[step.id],
@@ -125,7 +137,11 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
     action:
       step.state === ChecklistItemState.Open && campaign.viewerCanEdit ? (
         <Button asChild size={ControlSize.Small} variant={ButtonVariant.Ghost}>
-          <Link to={settings}>{t`Open settings`}</Link>
+          {step.id === NextStepId.InvitePlayers ? (
+            <Link to={campaignMembersPath(campaign.id)}>{t`Invite players`}</Link>
+          ) : (
+            <Link to={settings}>{t`Open settings`}</Link>
+          )}
         </Button>
       ) : undefined,
   }));

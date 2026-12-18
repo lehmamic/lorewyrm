@@ -1,5 +1,6 @@
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns.Queries.GetCampaign;
+using DmTool.Application.Campaigns.Queries.GetCampaignMembership;
 using DmTool.Domain.Campaigns;
 using Mediator;
 
@@ -22,4 +23,8 @@ internal static partial class CampaignNode
             return null;
         }
     }
+
+    public static async Task<CampaignMembershipModel> GetMembershipAsync(
+        [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        CampaignMembershipModel.From(await mediator.Send(new GetCampaignMembershipQuery(campaign.Id), cancellationToken));
 }

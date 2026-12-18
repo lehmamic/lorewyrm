@@ -22,6 +22,7 @@ import { groupByWorld } from '../campaigns/group-by-world';
 import { useCampaignLabels } from '../campaigns/use-campaign-labels';
 import { AppPath, campaignPath } from '../routing/app-path';
 import type { campaignSwitcherQuery } from './__generated__/campaignSwitcherQuery.graphql';
+import { CampaignModes } from './campaign-modes';
 import { SwitcherEmpty, SwitcherEntry, SwitcherName, SwitcherTrigger } from './context-switcher.styled';
 
 export function CampaignSwitcher({ activeId }: { activeId: string | null }) {
@@ -34,6 +35,7 @@ export function CampaignSwitcher({ activeId }: { activeId: string | null }) {
         myCampaigns {
           id
           name
+          ...campaignModes_campaign
           viewerRole
           appearance {
             color
@@ -55,47 +57,50 @@ export function CampaignSwitcher({ activeId }: { activeId: string | null }) {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <SwitcherTrigger type="button" aria-label={t`Switch campaign`}>
-          {active && <Cover color={toCoverColor(active.appearance.color)} size={CoverSize.Dot} />}
-          <SwitcherName>{active ? active.name : t`Choose a campaign`}</SwitcherName>
-          <ChevronsUpDown aria-hidden />
-        </SwitcherTrigger>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        {groupByWorld(data.myCampaigns).map((group, index) => (
-          <Fragment key={group.world.worldId}>
-            {index > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{group.world.name}</DropdownMenuLabel>
-              {group.campaigns.map((campaign) => {
-                const role = roleLabel(campaign.viewerRole);
-                const isActive = campaign.id === activeId;
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <SwitcherTrigger type="button" aria-label={t`Switch campaign`}>
+            {active && <Cover color={toCoverColor(active.appearance.color)} size={CoverSize.Dot} />}
+            <SwitcherName>{active ? active.name : t`Choose a campaign`}</SwitcherName>
+            <ChevronsUpDown aria-hidden />
+          </SwitcherTrigger>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          {groupByWorld(data.myCampaigns).map((group, index) => (
+            <Fragment key={group.world.worldId}>
+              {index > 0 && <DropdownMenuSeparator />}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>{group.world.name}</DropdownMenuLabel>
+                {group.campaigns.map((campaign) => {
+                  const role = roleLabel(campaign.viewerRole);
+                  const isActive = campaign.id === activeId;
 
-                return (
-                  <DropdownMenuItem
-                    key={campaign.id}
-                    icon={<Cover color={toCoverColor(campaign.appearance.color)} size={CoverSize.Dot} />}
-                    aria-current={isActive ? 'true' : undefined}
-                    onSelect={() => void navigate(campaignPath(campaign.id))}
-                  >
-                    <SwitcherEntry>
-                      <SwitcherName>{campaign.name}</SwitcherName>
-                      {role && <Badge>{role}</Badge>}
-                      {isActive && <Check aria-label={t`Active`} />}
-                    </SwitcherEntry>
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuGroup>
-          </Fragment>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem icon={<Plus aria-hidden />} onSelect={() => void navigate(AppPath.NewCampaign)}>
-          {t`New campaign`}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+                  return (
+                    <DropdownMenuItem
+                      key={campaign.id}
+                      icon={<Cover color={toCoverColor(campaign.appearance.color)} size={CoverSize.Dot} />}
+                      aria-current={isActive ? 'true' : undefined}
+                      onSelect={() => void navigate(campaignPath(campaign.id))}
+                    >
+                      <SwitcherEntry>
+                        <SwitcherName>{campaign.name}</SwitcherName>
+                        {role && <Badge>{role}</Badge>}
+                        {isActive && <Check aria-label={t`Active`} />}
+                      </SwitcherEntry>
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuGroup>
+            </Fragment>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem icon={<Plus aria-hidden />} onSelect={() => void navigate(AppPath.NewCampaign)}>
+            {t`New campaign`}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {active && <CampaignModes campaign={active} />}
+    </>
   );
 }

@@ -20,6 +20,12 @@ internal sealed class CampaignIndexes : ICollectionIndexes
                     keys.Ascending(campaign => campaign.Appearance.CoverImageId),
                     new CreateIndexOptions { Name = "cover_image", Sparse = true }),
                 new CreateIndexModel<CampaignDocument>(
+                    keys.Ascending("invitations.token"), new CreateIndexOptions { Name = "invitations_token", Sparse = true }),
+                new CreateIndexModel<CampaignDocument>(
+                    keys.Ascending("invitations.userId"), new CreateIndexOptions { Name = "invitations_user", Sparse = true }),
+                new CreateIndexModel<CampaignDocument>(
+                    keys.Ascending("invitations.email"), new CreateIndexOptions { Name = "invitations_email", Sparse = true }),
+                new CreateIndexModel<CampaignDocument>(
                     keys.Ascending(campaign => campaign.DeletedAt),
                     new CreateIndexOptions { Name = "deleted_ttl", ExpireAfter = WorldIndexes.DeletedRetention }),
             ],

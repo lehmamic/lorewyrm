@@ -15,5 +15,6 @@ export function createTestPlatform(): Platform {
       requestPermission: () => Promise.resolve(NotificationPermission.Granted),
       notify: vi.fn(),
     },
+    links: { copy: vi.fn(() => Promise.resolve()) },
   };
 }

@@ -40,5 +40,8 @@ public static class CampaignFactory
             members,
             campaign.CreatedAt,
             campaign.UpdatedAt,
-            campaign.DeletedAt);
+            campaign.DeletedAt,
+            campaign.Invitations,
+            campaign.RemovedMembers,
+            campaign.Version);
 }

@@ -35,5 +35,6 @@ export function createStudioPlatform(studio: StudioApi, storage: Storage = windo
         void studio.notify(notification);
       },
     },
+    links: { copy: (path) => studio.copyLink(path) },
   };
 }

@@ -20,6 +20,61 @@ export const ruleSystemsFixture = [
   { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter', status: 'PLANNED', officialSettings: [] },
 ];
 
+export function memberFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    userId: 'user-1',
+    displayName: 'Mira Stone' as string | null,
+    email: 'mira@example.com' as string | null,
+    role: 'GAME_MASTER',
+    isViewer: true,
+    ...overrides,
+  };
+}
+
+export function membershipFixture(
+  kind: 'Campaign' | 'World',
+  {
+    members = [memberFixture({ role: kind === 'Campaign' ? 'GAME_MASTER' : 'OWNER' })],
+    invitations = [],
+    viewerCanManage = true,
+  }: {
+    members?: ReturnType<typeof memberFixture>[];
+    invitations?: Record<string, unknown>[];
+    viewerCanManage?: boolean;
+  } = {},
+) {
+  return {
+    __typename: `${kind}Membership`,
+    viewerCanManage,
+    members: members.map((member) => ({ __typename: `${kind}Member`, ...member })),
+    invitations: invitations.map((invitation) => ({
+      __typename: `${kind}Invitation`,
+      invitationId: 'invitation-1',
+      token: 'token-1',
+      name: null,
+      email: null,
+      invitedAt: '2026-12-01T09:00:00Z',
+      ...(kind === 'Campaign' ? { role: 'PLAYER' } : {}),
+      ...invitation,
+    })),
+  };
+}
+
+export function invitationFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'Invitation',
+    token: 'token-1',
+    kind: 'CAMPAIGN',
+    campaignId: 'campaign-1' as string | null,
+    worldId: null as string | null,
+    targetName: 'The Sunken Crown',
+    role: 'PLAYER' as string | null,
+    invitedBy: 'Hanna' as string | null,
+    viewerIsMember: false,
+    ...overrides,
+  };
+}
+
 export type WorldFixture = ReturnType<typeof worldFixture>;
 export type CampaignFixture = ReturnType<typeof campaignFixture>;
 
@@ -37,6 +92,7 @@ export function worldFixture(overrides: Partial<Record<string, unknown>> = {}) {
     viewerCanDelete: true,
     ruleSystem: null as null | { __typename: string; id: string; name: string },
     appearance: appearance('EMERALD'),
+    membership: membershipFixture('World'),
     ...overrides,
   };
 }
@@ -64,6 +120,7 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     party: { __typename: 'Party', name: null as string | null, plannedPlayers: [] as string[] },
     rhythm: { __typename: 'Rhythm', kind: 'BY_ARRANGEMENT', slots: [] as unknown[] },
     appearance: appearance('INDIGO'),
+    membership: membershipFixture('Campaign'),
     books: [] as unknown[],
     rulePlugin: null as unknown,
     ...overrides,
@@ -142,6 +199,8 @@ export type FixtureApiOptions = {
   worlds?: WorldFixture[];
   campaigns?: CampaignFixture[];
   articles?: ArticleFixture[];
+  invitations?: ReturnType<typeof invitationFixture>[];
+  knownPeople?: { userId: string; displayName: string }[];
   bookOwners?: BookOwnerFixture[];
   isAdministrator?: boolean;
   onMutation?: MutationHandler;
@@ -158,6 +217,8 @@ export function createFixtureApi({
   worlds = [],
   campaigns = [],
   articles = [],
+  invitations = [],
+  knownPeople = [],
   bookOwners = [],
   isAdministrator = false,
   onMutation,
@@ -187,6 +248,9 @@ export function createFixtureApi({
         myCampaigns: campaigns,
         myWorlds: worlds,
         ruleSystems: ruleSystemsFixture,
+        myInvitations: invitations.filter((invitation) => !invitation.viewerIsMember),
+        invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,
+        knownPeople: knownPeople.map((person) => ({ __typename: 'KnownPerson', ...person })),
         campaign: campaign ? { ...campaign, articles: secrets, worldArticles: wiki } : null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), articles: wiki } : null,
         viewer: { __typename: 'User', id: 'viewer-1', isAdministrator },

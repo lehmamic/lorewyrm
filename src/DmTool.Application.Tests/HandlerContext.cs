@@ -5,8 +5,10 @@ using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium;
+using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -17,6 +19,8 @@ namespace DmTool.Application.Tests;
 
 internal sealed class HandlerContext
 {
+    private readonly List<User> _people = [];
+
     public HandlerContext()
     {
         CurrentUser.IsAuthenticated.Returns(true);
@@ -25,6 +29,11 @@ internal sealed class HandlerContext
         CoverImages = new CoverImages(Images, CurrentUser);
         Drafts = new WorldDrafts(Worlds, CoverImages, CurrentUser, Clock);
         Scopes = new ArticleScopes(Worlds, Campaigns);
+        KnownPeople = new KnownPeople(Campaigns, Worlds, CurrentUser);
+        Invitees = new Invitees(Users, KnownPeople);
+        Invitations = new InvitationAccess(Campaigns, Worlds, Users, CurrentUser);
+        Users.FindByIdsAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
+            .Returns(call => [.. _people.Where(user => call.Arg<IReadOnlyCollection<UserId>>().Contains(user.Id))]);
     }
 
     public UserId SignedIn { get; set; } = UserId.New();
@@ -34,6 +43,8 @@ internal sealed class HandlerContext
     public IWorldRepository Worlds { get; } = Substitute.For<IWorldRepository>();
 
     public ICampaignRepository Campaigns { get; } = Substitute.For<ICampaignRepository>();
+
+    public IUserRepository Users { get; } = Substitute.For<IUserRepository>();
 
     public InMemoryRulePluginRepository RulePlugins { get; } = new();
 
@@ -53,8 +64,6 @@ internal sealed class HandlerContext
 
     public InMemoryBookUnlockRepository BookUnlocks { get; } = new();
 
-    public IUserRepository Users { get; } = Substitute.For<IUserRepository>();
-
     public IImageStore Images { get; } = Substitute.For<IImageStore>();
 
     public MutableClock Clock { get; } = new(WorldFactory.CreatedAt);
@@ -67,8 +76,25 @@ internal sealed class HandlerContext
 
     public ArticleScopes Scopes { get; }
 
+    public KnownPeople KnownPeople { get; }
+
+    public Invitees Invitees { get; }
+
+    public InvitationAccess Invitations { get; }
+
+    public User Has(User user)
+    {
+        _people.Add(user);
+        return user;
+    }
+
     public World Has(World world)
     {
+        Worlds.ListForMemberAsync(SignedIn, CancellationToken.None)
+            .ReturnsForAnyArgs(call => world.Members.IsMember(call.Arg<UserId>()) ? [world] : []);
+        Worlds.FindByInvitationTokenAsync(InvitationToken.New(), CancellationToken.None)
+            .ReturnsForAnyArgs(call => world.Invitations.FindOpen(call.Arg<InvitationToken>()) is null ? null : world);
+        Worlds.ListByInviteeAsync(SignedIn, null, CancellationToken.None).ReturnsForAnyArgs([world]);
         Worlds.FindByIdAsync(world.Id, Arg.Any<CancellationToken>()).Returns(world);
         Worlds.FindByIdsAsync(Arg.Any<IReadOnlyCollection<WorldId>>(), Arg.Any<CancellationToken>()).Returns([world]);
         return world;
@@ -78,6 +104,11 @@ internal sealed class HandlerContext
 
     public Campaign Has(Campaign campaign)
     {
+        Campaigns.ListForMemberAsync(SignedIn, CancellationToken.None)
+            .ReturnsForAnyArgs(call => campaign.Members.IsMember(call.Arg<UserId>()) ? [campaign] : []);
+        Campaigns.FindByInvitationTokenAsync(InvitationToken.New(), CancellationToken.None)
+            .ReturnsForAnyArgs(call => campaign.Invitations.FindOpen(call.Arg<InvitationToken>()) is null ? null : campaign);
+        Campaigns.ListByInviteeAsync(SignedIn, null, CancellationToken.None).ReturnsForAnyArgs([campaign]);
         Campaigns.FindByIdAsync(campaign.Id, Arg.Any<CancellationToken>()).Returns(campaign);
         return campaign;
     }

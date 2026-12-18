@@ -65,6 +65,29 @@ describe('uploadArchive', () => {
     });
   });
 
+  it('reports the book sections when the server counts them', async () => {
+    answer(
+      200,
+      JSON.stringify({
+        packId: 'sample',
+        version: '1.1.0',
+        status: 'updated',
+        added: 0,
+        changed: 1,
+        unchanged: 4,
+        removed: 0,
+        sectionsChanged: 3,
+        sectionsRemoved: 2,
+      }),
+    );
+
+    expect(await uploadArchive(apiUrl, 'secret', archive)).toEqual({
+      ok: true,
+      message:
+        'sample 1.1.0: updated (0 added, 1 changed, 4 unchanged, 0 removed; book sections: 3 changed, 2 removed)',
+    });
+  });
+
   it('lists the problems of a rejected pack', async () => {
     answer(422, JSON.stringify({ detail: 'Rejected.', problems: ['first', 'second'] }));
 

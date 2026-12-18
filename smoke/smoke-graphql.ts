@@ -8,6 +8,59 @@ const ruleSystem = {
   officialSettings: ['Eberron'],
 };
 
+const members = (kind: 'Campaign' | 'World', viewerRole: string, otherRole: string) => [
+  {
+    __typename: `${kind}Member`,
+    userId: 'smoke-user-id',
+    displayName: 'Smoke Test',
+    email: 'smoke@example.com',
+    role: viewerRole,
+    isViewer: true,
+  },
+  {
+    __typename: `${kind}Member`,
+    userId: 'smoke-other-id',
+    displayName: 'Aria',
+    email: 'aria@example.com',
+    role: otherRole,
+    isViewer: false,
+  },
+];
+
+const openInvitation = {
+  invitationId: 'smoke-open-invitation',
+  token: 'smoke-open-token',
+  name: null,
+  email: 'bram@example.com',
+  invitedAt: '2026-12-01T09:00:00Z',
+};
+
+const worldMembership = {
+  __typename: 'WorldMembership',
+  viewerCanManage: true,
+  members: members('World', 'OWNER', 'CONTRIBUTOR'),
+  invitations: [{ __typename: 'WorldInvitation', ...openInvitation }],
+};
+
+const campaignMembership = {
+  __typename: 'CampaignMembership',
+  viewerCanManage: true,
+  members: members('Campaign', 'GAME_MASTER', 'PLAYER'),
+  invitations: [{ __typename: 'CampaignInvitation', ...openInvitation, role: 'PLAYER' }],
+};
+
+const invitation = {
+  __typename: 'Invitation',
+  token: 'smoke-token',
+  kind: 'CAMPAIGN',
+  campaignId: 'smoke-other-campaign',
+  worldId: null,
+  targetName: 'Shadows of Sharn',
+  role: 'PLAYER',
+  invitedBy: 'Aria',
+  viewerIsMember: false,
+};
+
 const world = {
   __typename: 'World',
   id: 'smoke-world',
@@ -22,6 +75,7 @@ const world = {
   viewerCanDelete: true,
   ruleSystem: null,
   appearance: appearance('EMERALD'),
+  membership: worldMembership,
 };
 
 const campaign = {
@@ -50,6 +104,7 @@ const campaign = {
     slots: [{ __typename: 'RhythmSlot', day: 'FRIDAY', time: '19:00:00', weeks: [] }],
   },
   appearance: appearance('INDIGO'),
+  membership: campaignMembership,
 };
 
 const summary = (article: typeof wikiArticle) => ({
@@ -158,6 +213,7 @@ export const smokeIds = {
   campaign: campaign.id,
   wikiArticle: wikiArticle.id,
   campaignArticle: campaignArticle.id,
+  invitation: invitation.token,
 };
 
 export const smokeGraphQLData = {
@@ -165,6 +221,9 @@ export const smokeGraphQLData = {
   myCampaigns: [campaign],
   myWorlds: [world],
   ruleSystems: [ruleSystem],
+  myInvitations: [invitation],
+  invitation,
+  knownPeople: [{ __typename: 'KnownPerson', userId: 'smoke-known-id', displayName: 'Cleo' }],
   viewer: { __typename: 'User', id: 'smoke-viewer', isAdministrator: true },
   books: [book],
   bookOwners: {

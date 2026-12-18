@@ -25,6 +25,18 @@ msgstr "{days} T."
 msgid "{hours} h"
 msgstr "{hours} Std."
 
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "{inviter} invites you to lead this campaign with them."
+msgstr "{inviter} lädt dich ein, diese Kampagne mitzuleiten."
+
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "{inviter} invites you to play in this campaign."
+msgstr "{inviter} lädt dich ein, in dieser Kampagne mitzuspielen."
+
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "{inviter} invites you to write this world with them."
+msgstr "{inviter} lädt dich ein, an dieser Welt mitzuschreiben."
+
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "{label} could not be rolled. Try again."
 msgstr "{label} konnte nicht gewürfelt werden. Versuche es noch einmal."
@@ -41,9 +53,25 @@ msgstr "{minutes} Min."
 msgid "{name} deleted"
 msgstr "{name} gelöscht"
 
+#: src/packages/shared/src/members/campaign-members.tsx
+msgid "{name} is now a game master"
+msgstr "{name} gehört jetzt zur Spielleitung"
+
+#: src/packages/shared/src/members/campaign-members.tsx
+msgid "{name} is now a player"
+msgstr "{name} spielt jetzt mit"
+
 #: src/packages/shared/src/articles/article-tree-panel.tsx
 msgid "{name} moved to position {position} of {count}"
 msgstr "{name} an Position {position} von {count} verschoben"
+
+#: src/packages/shared/src/members/world-members.tsx
+msgid "{name} now owns the world"
+msgstr "Die Welt gehört jetzt {name}"
+
+#: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
+msgstr "{name} verwaltet danach die Mitglieder und kann die Welt löschen. Du wirkst weiter mit, kannst das aber nicht selbst rückgängig machen."
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "{shown} of {total} entries"
@@ -93,6 +121,18 @@ msgstr "Eine Zusammenfassung vor jeder Session."
 msgid "Abilities"
 msgstr "Attribute"
 
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "Accept"
+msgstr "Annehmen"
+
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "Accept the invitation to {targetName}"
+msgstr "Einladung zu {targetName} annehmen"
+
+#: src/packages/shared/src/members/membership-badges.tsx
+msgid "Accepted"
+msgstr "Angenommen"
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
 msgid "Account"
@@ -130,6 +170,10 @@ msgstr "Alle Bücher"
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "All campaigns you lead or play in, grouped by world."
 msgstr "Alle Kampagnen, die du leitest oder spielst, nach Welt gruppiert."
+
+#: src/packages/shared/src/members/use-copy-invitation-link.ts
+msgid "Allow access to the clipboard and try again."
+msgstr "Erlaube den Zugriff auf die Zwischenablage und versuche es nochmals."
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Amber"
@@ -169,6 +213,7 @@ msgstr "Rüstungsklasse"
 #: src/packages/shared/src/command-bar/command-results.tsx
 #: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Articles"
 msgstr "Artikel"
 
@@ -206,6 +251,7 @@ msgid "Back to the campaign"
 msgstr "Zurück zur Kampagne"
 
 #: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-members-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
@@ -217,11 +263,13 @@ msgstr "Zurück zu den Kampagnen"
 msgid "Back to the compendium"
 msgstr "Zurück zum Kompendium"
 
+#: src/packages/shared/src/pages/invitations/invitation-page.tsx
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Back to the dashboard"
 msgstr "Zurück zum Dashboard"
 
 #: src/packages/shared/src/pages/articles/world-wiki-page.tsx
+#: src/packages/shared/src/pages/worlds/world-members-page.tsx
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Back to the worlds"
@@ -290,6 +338,10 @@ msgstr "Kampagne"
 msgid "Campaign context"
 msgstr "Kampagnenkontext"
 
+#: src/packages/shared/src/shell/campaign-modes.tsx
+msgid "Campaign modes"
+msgstr "Modi der Kampagne"
+
 #: src/packages/shared/src/command-bar/command-results.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Campaign settings"
@@ -304,6 +356,7 @@ msgstr "Kampagnen"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -366,6 +419,10 @@ msgstr "Wähle einen Artikel im Baum, um ihn zu lesen oder zu bearbeiten."
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Choose image"
 msgstr "Bild wählen"
+
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "Choose or type a person"
+msgstr "Person wählen oder eingeben"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Class"
@@ -442,9 +499,26 @@ msgstr "Inhalt"
 msgid "Contents"
 msgstr "Inhalt"
 
+#: src/packages/shared/src/worlds/use-world-role-label.ts
 #: src/packages/shared/src/worlds/world-card.tsx
 msgid "Contributor"
 msgstr "Mitwirkend"
+
+#: src/packages/shared/src/members/world-members.tsx
+msgid "Contributors read and write the world wiki. Secrets of a campaign stay with its game masters."
+msgstr "Mitwirkende lesen und schreiben das Welt-Wiki. Geheimnisse einer Kampagne bleiben bei deren Spielleitung."
+
+#: src/packages/shared/src/members/open-invitations.tsx
+msgid "Copy link"
+msgstr "Link kopieren"
+
+#: src/packages/shared/src/members/open-invitations.tsx
+msgid "Copy the invitation link for {name}"
+msgstr "Einladungslink für {name} kopieren"
+
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "Copy the link of the invitation and send it."
+msgstr "Kopiere den Link der Einladung und verschicke ihn."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Country"
@@ -519,6 +593,14 @@ msgstr "Terminumfragen, fixe Termine und neue Session-Logs."
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Day"
 msgstr "Tag"
+
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "Decline"
+msgstr "Ablehnen"
+
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "Decline the invitation to {targetName}"
+msgstr "Einladung zu {targetName} ablehnen"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Deity"
@@ -715,6 +797,14 @@ msgstr "vierten"
 msgid "Friday"
 msgstr "Freitag"
 
+#: src/packages/shared/src/members/campaign-members.tsx
+msgid "Game master"
+msgstr "Spielleitung"
+
+#: src/packages/shared/src/members/campaign-members.tsx
+msgid "Game masters see all secrets and preparations of the campaign, players do not."
+msgstr "Die Spielleitung sieht alle Geheimnisse und Vorbereitungen der Kampagne, Spieler nicht."
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "General"
@@ -780,9 +870,45 @@ msgstr "Initiative"
 msgid "Int"
 msgstr "Int"
 
+#: src/packages/shared/src/pages/invitations/invitation-page.tsx
+msgid "Invitation"
+msgstr "Einladung"
+
+#: src/packages/shared/src/members/use-copy-invitation-link.ts
+msgid "Invitation link copied"
+msgstr "Einladungslink kopiert"
+
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "Invitation to {targetName}"
+msgstr "Einladung zu {targetName}"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Invitations"
+msgstr "Einladungen"
+
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "Invite"
+msgstr "Einladen"
+
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "Invite {query}"
+msgstr "{query} einladen"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "Invite players"
+msgstr "Spieler einladen"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Invite your players"
 msgstr "Spieler einladen"
+
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "Invited {name}"
+msgstr "{name} eingeladen"
+
+#: src/packages/shared/src/members/open-invitations.tsx
+msgid "Invited on {date}"
+msgstr "Eingeladen am {date}"
 
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "It comes from a book that is not unlocked in this campaign."
@@ -795,6 +921,10 @@ msgstr "Er existiert nicht, oder sein Buch ist in dieser Kampagne nicht freigesc
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "It may have been deleted, or you are not a member."
 msgstr "Vielleicht wurde es gelöscht, oder du bist kein Mitglied."
+
+#: src/packages/shared/src/pages/invitations/invitation-page.tsx
+msgid "It was already used, withdrawn or meant for another account. Ask for a new one."
+msgstr "Sie wurde bereits benutzt, zurückgezogen oder gilt für ein anderes Konto. Bitte um eine neue."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
@@ -863,6 +993,14 @@ msgstr "Magischer Gegenstand"
 msgid "Magic items"
 msgstr "Magische Gegenstände"
 
+#: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+msgid "Make {name} the owner"
+msgstr "Besitz übertragen an {name}"
+
+#: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+msgid "Make owner"
+msgstr "Besitz übertragen"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Managed in your Lorewyrm account."
 msgstr "Wird in deinem Lorewyrm-Konto verwaltet."
@@ -874,6 +1012,15 @@ msgstr "Markdown wird unterstützt"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Material"
 msgstr "Material"
+
+#: src/packages/shared/src/members/campaign-members.tsx
+#: src/packages/shared/src/members/world-members.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-members-page.tsx
+#: src/packages/shared/src/pages/worlds/world-members-page.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/shell/world-modes.tsx
+msgid "Members"
+msgstr "Mitglieder"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Military"
@@ -925,6 +1072,7 @@ msgstr "Name"
 msgid "Name of a player"
 msgstr "Name einer Spielerin oder eines Spielers"
 
+#: src/packages/shared/src/members/invite-form.tsx
 #: src/packages/shared/src/pages/settings/book-settings.tsx
 msgid "Name or email"
 msgstr "Name oder E-Mail"
@@ -1026,6 +1174,10 @@ msgstr "Gilt nicht mehr, bleibt zum Nachschlagen."
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "No more results"
 msgstr "Keine weiteren Ergebnisse"
+
+#: src/packages/shared/src/members/open-invitations.tsx
+msgid "No open invitations"
+msgstr "Keine offenen Einladungen"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "No party name yet"
@@ -1136,12 +1288,21 @@ msgstr "offen"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/members/membership-badges.tsx
 msgid "Open"
-msgstr "Öffnen"
+msgstr "Offen"
 
 #: src/packages/shared/src/command-bar/command-results.tsx
 msgid "Open a campaign to search its compendium."
 msgstr "Öffne eine Kampagne, um ihr Kompendium zu durchsuchen."
+
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "Open campaign"
+msgstr "Kampagne öffnen"
+
+#: src/packages/shared/src/members/open-invitations.tsx
+msgid "Open invitations"
+msgstr "Offene Einladungen"
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Open rules"
@@ -1150,6 +1311,10 @@ msgstr "Offene Regeln"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
+
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "Open world"
+msgstr "Welt öffnen"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Optional, e.g. the name your group gave itself."
@@ -1180,6 +1345,8 @@ msgid "Outdated"
 msgstr "Veraltet"
 
 #: src/packages/shared/src/command-bar/command-results.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/shell/world-modes.tsx
 msgid "Overview"
 msgstr "Übersicht"
 
@@ -1190,6 +1357,7 @@ msgid "Own world"
 msgstr "Eigene Welt"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/worlds/use-world-role-label.ts
 msgid "Owner"
 msgstr "Besitzer"
 
@@ -1269,6 +1437,7 @@ msgid "Play in one of your worlds."
 msgstr "Spiele in einer deiner Welten."
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
+#: src/packages/shared/src/members/campaign-members.tsx
 msgid "Player"
 msgstr "Spieler"
 
@@ -1323,6 +1492,8 @@ msgid "Religion"
 msgstr "Religion"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
+#: src/packages/shared/src/members/campaign-members.tsx
+#: src/packages/shared/src/members/world-members.tsx
 msgid "Remove {name}"
 msgstr "{name} entfernen"
 
@@ -1333,6 +1504,11 @@ msgstr "Bild entfernen"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Remove slot"
 msgstr "Termin entfernen"
+
+#: src/packages/shared/src/members/campaign-members.tsx
+#: src/packages/shared/src/members/world-members.tsx
+msgid "Removed {name}"
+msgstr "{name} entfernt"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Removes the campaign. You can undo it right after."
@@ -1372,6 +1548,14 @@ msgstr "Rhythmus"
 #: src/packages/shared/src/compendium/spell-card.tsx
 msgid "Ritual"
 msgstr "Ritual"
+
+#: src/packages/shared/src/members/campaign-members.tsx
+msgid "Role"
+msgstr "Rolle"
+
+#: src/packages/shared/src/members/campaign-members.tsx
+msgid "Role of {name}"
+msgstr "Rolle von {name}"
 
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "Roll {label}: {text}"
@@ -1585,6 +1769,10 @@ msgstr "Schiefer"
 msgid "Slot {0}"
 msgstr "Termin {0}"
 
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "Someone"
+msgstr "Jemand"
+
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "Source: {sources}"
 msgstr "Quelle: {sources}"
@@ -1706,6 +1894,14 @@ msgstr "Das Kompendium ist leer"
 msgid "The image could not be uploaded"
 msgstr "Das Bild konnte nicht hochgeladen werden"
 
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "The invitation did not work. Please try again."
+msgstr "Die Einladung hat nicht funktioniert. Bitte versuche es nochmals."
+
+#: src/packages/shared/src/members/use-copy-invitation-link.ts
+msgid "The link could not be copied"
+msgstr "Der Link konnte nicht kopiert werden"
+
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "The link may be outdated or mistyped."
 msgstr "Der Link ist vielleicht veraltet oder falsch geschrieben."
@@ -1760,6 +1956,10 @@ msgstr "Das gibt es nicht, oder du hast keinen Zugriff"
 msgid "This entry is locked"
 msgstr "Dieser Eintrag ist gesperrt"
 
+#: src/packages/shared/src/pages/invitations/invitation-page.tsx
+msgid "This invitation is no longer open"
+msgstr "Diese Einladung ist nicht mehr offen"
+
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "This page does not exist"
 msgstr "Diese Seite gibt es nicht"
@@ -1789,6 +1989,14 @@ msgstr "Oberste Ebene"
 msgid "Tradition"
 msgstr "Tradition"
 
+#: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+msgid "Transfer ownership"
+msgstr "Besitz übertragen"
+
+#: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+msgid "Transfer the world to {name}?"
+msgstr "Die Welt an {name} übertragen?"
+
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "Try another name or email. People appear here after they have signed in once."
 msgstr "Versuche einen anderen Namen oder eine andere E-Mail. Personen erscheinen hier, nachdem sie sich einmal angemeldet haben."
@@ -1806,9 +2014,21 @@ msgstr "Dienstag"
 msgid "Type"
 msgstr "Art"
 
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "Type a name or an email"
+msgstr "Name oder E-Mail eingeben"
+
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "Type a name or an email to invite someone new."
+msgstr "Gib einen Namen oder eine E-Mail ein, um jemand Neues einzuladen."
+
 #: src/packages/shared/src/feedback/use-undo-toast.ts
 msgid "Undo"
 msgstr "Rückgängig"
+
+#: src/packages/shared/src/members/use-person-name.ts
+msgid "Unknown person"
+msgstr "Unbekannte Person"
 
 #: src/packages/shared/src/books/campaign-book-row.tsx
 msgid "Unlocked"
@@ -1883,13 +2103,27 @@ msgstr "Wann spielt die Gruppe üblicherweise?"
 msgid "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."
 msgstr "Wer spielt mit? Einladungen folgen, sobald Mitglieder eingeladen werden können. Bis zu {maxPlannedPlayers}."
 
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "Whoever opens the invitation link can join. Send it only to the person you mean."
+msgstr "Wer den Einladungslink öffnet, kann beitreten. Schick ihn nur der Person, die du meinst."
+
 #: src/packages/shared/src/pages/articles/world-wiki-page.tsx
+#: src/packages/shared/src/shell/world-modes.tsx
 msgid "Wiki"
 msgstr "Wiki"
 
 #: src/packages/shared/src/compendium/monster-statblock.tsx
 msgid "Wis"
 msgstr "Wei"
+
+#: src/packages/shared/src/members/open-invitations.tsx
+msgid "Withdraw the invitation for {name}"
+msgstr "Einladung für {name} zurückziehen"
+
+#: src/packages/shared/src/members/campaign-members.tsx
+#: src/packages/shared/src/members/world-members.tsx
+msgid "Withdrew the invitation for {name}"
+msgstr "Einladung für {name} zurückgezogen"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Work in progress, may still change."
@@ -1904,6 +2138,10 @@ msgstr "Welt"
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "World context"
 msgstr "Weltkontext"
+
+#: src/packages/shared/src/shell/world-modes.tsx
+msgid "World modes"
+msgstr "Modi der Welt"
 
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "World settings"
@@ -1935,6 +2173,14 @@ msgstr "Schreiben"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Write a pitch"
 msgstr "Pitch schreiben"
+
+#: src/packages/shared/src/members/membership-badges.tsx
+msgid "You"
+msgstr "Du"
+
+#: src/packages/shared/src/members/invitation-card.tsx
+msgid "You are already a member. The invitation stays open."
+msgstr "Du bist bereits Mitglied. Die Einladung bleibt offen."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "You have no world yet."

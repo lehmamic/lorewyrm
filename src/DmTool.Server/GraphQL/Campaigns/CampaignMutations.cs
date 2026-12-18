@@ -1,14 +1,24 @@
 using DmTool.Application.Appearances;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Campaigns.Commands.ChangeCampaignAppearance;
+using DmTool.Application.Campaigns.Commands.ChangeCampaignMemberRole;
 using DmTool.Application.Campaigns.Commands.ChangeCampaignParty;
 using DmTool.Application.Campaigns.Commands.ChangeCampaignRhythm;
 using DmTool.Application.Campaigns.Commands.CreateCampaign;
 using DmTool.Application.Campaigns.Commands.DeleteCampaign;
+using DmTool.Application.Campaigns.Commands.InviteToCampaign;
+using DmTool.Application.Campaigns.Commands.RemoveCampaignMember;
 using DmTool.Application.Campaigns.Commands.RestoreCampaign;
+using DmTool.Application.Campaigns.Commands.RestoreCampaignInvitation;
+using DmTool.Application.Campaigns.Commands.RestoreCampaignMember;
 using DmTool.Application.Campaigns.Commands.UpdateCampaignBasics;
+using DmTool.Application.Campaigns.Commands.WithdrawCampaignInvitation;
+using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
+using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Invitations;
+using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Errors;
 using Mediator;
@@ -81,4 +91,54 @@ internal static partial class CampaignMutations
     public static async Task<CampaignModel> RestoreCampaignAsync(
         [ID("Campaign")] CampaignId id, [Service] IMediator mediator, CancellationToken cancellationToken) =>
         CampaignModel.From(await mediator.Send(new RestoreCampaignCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CampaignModel> InviteToCampaignAsync(
+        [ID("Campaign")] CampaignId id,
+        InviteeData invitee,
+        CampaignRole role,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CampaignModel.From(await mediator.Send(new InviteToCampaignCommand(id, invitee, role), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CampaignModel> WithdrawCampaignInvitationAsync(
+        [ID("Campaign")] CampaignId id,
+        [ID("Invitation")] InvitationId invitationId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CampaignModel.From(await mediator.Send(new WithdrawCampaignInvitationCommand(id, invitationId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CampaignModel> RestoreCampaignInvitationAsync(
+        [ID("Campaign")] CampaignId id,
+        [ID("Invitation")] InvitationId invitationId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CampaignModel.From(await mediator.Send(new RestoreCampaignInvitationCommand(id, invitationId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CampaignModel> ChangeCampaignMemberRoleAsync(
+        [ID("Campaign")] CampaignId id,
+        [ID("User")] UserId userId,
+        CampaignRole role,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CampaignModel.From(await mediator.Send(new ChangeCampaignMemberRoleCommand(id, userId, role), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CampaignModel> RemoveCampaignMemberAsync(
+        [ID("Campaign")] CampaignId id,
+        [ID("User")] UserId userId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CampaignModel.From(await mediator.Send(new RemoveCampaignMemberCommand(id, userId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CampaignModel> RestoreCampaignMemberAsync(
+        [ID("Campaign")] CampaignId id,
+        [ID("User")] UserId userId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CampaignModel.From(await mediator.Send(new RestoreCampaignMemberCommand(id, userId), cancellationToken));
 }

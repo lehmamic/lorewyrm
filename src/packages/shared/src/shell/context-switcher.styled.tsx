@@ -4,6 +4,7 @@ export const SwitcherTrigger = styled.button`
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
   max-width: 100%;
   min-height: var(--control-height-sm);
   padding: 0 var(--space-2);

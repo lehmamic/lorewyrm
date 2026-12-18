@@ -10,3 +10,5 @@
 | [ADR-006](adr-006-compendium-and-content-packs.md) | Compendium and content packs | Accepted |
 | [ADR-007](adr-007-import-through-the-api-with-source-keys.md) | Import through the API with source keys | Accepted |
 | [ADR-008](adr-008-book-licenses-per-user-and-campaign.md) | Book licenses per user, unlocks per campaign | Accepted |
+| [ADR-009](adr-009-invitations-by-link-and-verified-email.md) | Invitations by link and verified email | Accepted |
+| [ADR-010](adr-010-book-content-in-content-packs.md) | Book content in content packs | Accepted |

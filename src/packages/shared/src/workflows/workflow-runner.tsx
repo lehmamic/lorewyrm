@@ -19,12 +19,13 @@ import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@dm-too
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { useCompleteCharacterWorkflowMutation } from '../characters/use-complete-character-workflow-mutation';
 import { useLocale } from '../i18n/locale-provider';
-import { WizardCard, WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
+import { WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { GainsList } from './gains-list';
 import { missingNameCode } from './issues';
 import { type OpenPoint, OpenPoints } from './open-points';
+import { originOfChoice } from './origin-of-choice';
 import { ChoicesStep } from './steps/choices-step';
 import { EquipmentStep } from './steps/equipment-step';
 import { ReviewStep } from './steps/review-step';
@@ -37,7 +38,7 @@ import { useStepOptions } from './use-step-options';
 import { SaveStatus, useWorkflowDraft } from './use-workflow-draft';
 import { currentStep, visibleSteps } from './visible-steps';
 import { WorkflowPreview } from './workflow-preview';
-import { IssueList, RunnerLayout, SaveText } from './workflow-runner.styled';
+import { IssueList, RunnerCard, RunnerLayout, SaveText } from './workflow-runner.styled';
 
 const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>> = {
   'select-entry': SelectEntryStep,
@@ -167,12 +168,18 @@ export function WorkflowRunner({
     goTo(stepId);
   };
 
+  const withOrigin = (message: string, choice: string) => {
+    const origin = originOfChoice(choice, find);
+    return origin ? `${message} (${localize(origin.name)})` : message;
+  };
+
   const openPoints: OpenPoint[] = [
     ...steps.flatMap((candidate) =>
-      (issues[candidate.id] ?? []).map(({ message }, position) => ({
+      (issues[candidate.id] ?? []).map(({ message, choice }, position, all) => ({
         id: `${candidate.id}-${position}`,
         stepLabel: localize(candidate.label),
-        message,
+        message:
+          choice && all.filter((other) => other.message === message).length > 1 ? withOrigin(message, choice) : message,
         open: () => (candidate === step ? headingRef.current?.focus() : moveTo(candidate.id)),
       })),
     ),
@@ -241,7 +248,7 @@ export function WorkflowRunner({
       />
 
       <RunnerLayout>
-        <WizardCard>
+        <RunnerCard>
           <Heading level={2} ref={headingRef} tabIndex={-1}>
             {label}
           </Heading>
@@ -329,7 +336,7 @@ export function WorkflowRunner({
               </Button>
             </WizardFooterEnd>
           </WizardFooter>
-        </WizardCard>
+        </RunnerCard>
         {previewed.length > 0 && (
           <WorkflowPreview
             sections={previewed}

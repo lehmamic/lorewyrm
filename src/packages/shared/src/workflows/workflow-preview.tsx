@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 import {
   Accordion,
@@ -61,13 +61,19 @@ function PreviewValues({ sections, pack, pluginId, character, sheet: data }: Wor
 const valuesItem = 'values';
 const narrowLayout = '(max-width: 1180px)';
 
+function subscribeToLayout(onChange: () => void) {
+  const query = window.matchMedia(narrowLayout);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
 export function WorkflowPreview(props: WorkflowPreviewProps) {
   const { t } = useLingui();
-  const [startItem] = useState(() => (window.matchMedia(narrowLayout).matches ? '' : valuesItem));
+  const isNarrow = useSyncExternalStore(subscribeToLayout, () => window.matchMedia(narrowLayout).matches);
 
   return (
     <PreviewRoot aria-label={t`Your character`}>
-      <Accordion type="single" collapsible defaultValue={startItem}>
+      <Accordion key={String(isNarrow)} type="single" collapsible defaultValue={isNarrow ? '' : valuesItem}>
         <AccordionItem value={valuesItem}>
           <AccordionTrigger>{t`Your character`}</AccordionTrigger>
           <AccordionContent>

@@ -68,6 +68,7 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
 
   return (
     <Page
+      isWide
       title={workflow ? localize(workflow.label) : (character.name ?? t`Unnamed character`)}
       description={<Link to={characterPath(campaignId, character.id)}>{character.name ?? t`Unnamed character`}</Link>}
     >

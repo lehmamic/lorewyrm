@@ -21,6 +21,18 @@ function factsOf(entry: Entry | null, count: number, localize: Localize): EntryF
     : [];
 }
 
+const isSameFact = (left: string, right: string) => left.startsWith(right) || right.startsWith(left);
+
+function columnsOf(facts: readonly EntryFact[][]): string[] {
+  return facts.flat().reduce<string[]>((columns, { label }) => {
+    const known = columns.findIndex((column) => isSameFact(column, label));
+    if (known < 0) {
+      return [...columns, label];
+    }
+    return columns.map((column, index) => (index === known && label.length > column.length ? label : column));
+  }, []);
+}
+
 export function EntriesWidget(props: WidgetProps) {
   const { t } = useLingui();
   const { field, isDense, label, character, data, localize } = props;
@@ -42,7 +54,7 @@ export function EntriesWidget(props: WidgetProps) {
             {t`Book not available`}
           </Badge>
         ) : (
-          !isDense && entry && <EntryDetailsButton entryId={id} name={entryName} />
+          !isDense && entry?.description && <EntryDetailsButton entryId={id} name={entryName} />
         )}
       </>
     );
@@ -50,8 +62,8 @@ export function EntriesWidget(props: WidgetProps) {
 
   const list = (shown: readonly ShownEntry[], name: string) => {
     const facts = shown.map(({ entry }) => (field.facts && !isDense ? factsOf(entry, field.facts, localize) : []));
-    const columns = facts.find(({ length }) => length > 0)?.map(({ label: column }) => column);
-    if (columns) {
+    const columns = columnsOf(facts);
+    if (columns.length > 0) {
       return (
         <SheetTable
           label={name}
@@ -60,14 +72,16 @@ export function EntriesWidget(props: WidgetProps) {
             id: entry.id,
             cells: [
               <EntryName key="name">{row(entry)}</EntryName>,
-              ...columns.map((column) => facts[index]!.find((fact) => fact.label === column)?.value ?? missingValue),
+              ...columns.map(
+                (column) => facts[index]!.find(({ label }) => isSameFact(label, column))?.value ?? missingValue,
+              ),
             ],
           }))}
         />
       );
     }
     return (
-      <EntryList aria-label={name}>
+      <EntryList aria-label={name} $isCompact={shown.every(({ entry }) => !entry?.description)}>
         {shown.map((entry) => (
           <EntryRow key={entry.id}>{row(entry)}</EntryRow>
         ))}

@@ -319,4 +319,34 @@ describe('ChoiceField', () => {
     expect(values()).toEqual({ str: 3, dex: 2 });
     expect(screen.getByText('0 of 9 points left')).toBeInTheDocument();
   });
+
+  it('names the entry a choice comes from', async () => {
+    const choice: Choice = {
+      id: 'languages',
+      label: { en: 'Languages' },
+      type: 'pick',
+      count: 1,
+      from: { types: ['skill'] },
+    };
+    const character: CharacterDraft = { systemId: 'demo', values: {}, choices: {}, entries: [] };
+    render(
+      <Providers>
+        <PluginHostProvider createPluginHost={() => createTestPluginHost()}>
+          <ChoiceField
+            open={{ key: 'demo:skill:arcana#languages', choice }}
+            error={undefined}
+            character={character}
+            pack={pack}
+            pluginId="demo@1.0.0"
+            sheet={null}
+            dispatch={() => undefined}
+          />
+        </PluginHostProvider>
+      </Providers>,
+    );
+
+    expect(
+      within(await screen.findByRole('group', { name: 'Languages' })).getByText('From Arcana'),
+    ).toBeInTheDocument();
+  });
 });

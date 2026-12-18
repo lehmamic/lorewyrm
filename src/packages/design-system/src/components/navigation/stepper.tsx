@@ -35,7 +35,7 @@ export function Stepper({ steps, label, onStepClick }: StepperProps) {
                 index + 1
               )}
             </StepNumber>
-            <StepLabel>{step.label}</StepLabel>
+            <StepLabel $state={step.state}>{step.label}</StepLabel>
             {step.stateLabel && <VisuallyHidden.Root>{step.stateLabel}</VisuallyHidden.Root>}
           </>
         );

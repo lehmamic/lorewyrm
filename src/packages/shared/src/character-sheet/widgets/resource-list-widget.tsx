@@ -14,9 +14,12 @@ const maxPips = 10;
 export function ResourceListWidget(props: WidgetProps) {
   const { t } = useLingui();
   const play = useSheetPlay();
-  const { field, label, pack, localize } = props;
+  const { field, isDense, label, pack, localize } = props;
   const resources = shownResources(field, props);
 
+  if (field.marks && isDense) {
+    return null;
+  }
   if (resources.length === 0) {
     return (
       <Labelled label={label}>
@@ -24,7 +27,7 @@ export function ResourceListWidget(props: WidgetProps) {
       </Labelled>
     );
   }
-  return (
+  const grid = (
     <ResourceGrid role="group" aria-label={label}>
       {resources.map(({ key, max, used, recharge }) => {
         const name = valueLabel(pack, key, localize);
@@ -67,4 +70,5 @@ export function ResourceListWidget(props: WidgetProps) {
       })}
     </ResourceGrid>
   );
+  return field.marks ? <Labelled label={label}>{grid}</Labelled> : grid;
 }

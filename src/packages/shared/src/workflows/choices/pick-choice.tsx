@@ -70,12 +70,16 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
   useLoadRuleEntries(grantedIds(choice.options ?? []));
 
   if (choice.options) {
-    const options = choice.options.map((option) => ({
-      id: option.id,
-      label: option.label ? localize(option.label) : option.id,
-      description: contentsOf(option, find, localize) || undefined,
-      hasDetails: false,
-    }));
+    const options = choice.options.map((option) => {
+      const label = option.label ? localize(option.label) : option.id;
+      const contents = contentsOf(option, find, localize);
+      return {
+        id: option.id,
+        label,
+        description: contents === label ? undefined : contents || undefined,
+        hasDetails: false,
+      };
+    });
     return { options, status: OfferStatus.Ready, retry: offered.retry };
   }
   const open = offered.items.map((found) => ({

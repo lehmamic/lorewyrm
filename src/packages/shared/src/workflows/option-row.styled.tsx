@@ -10,6 +10,10 @@ export const OptionRow = styled.div`
     flex: 1;
     min-width: 0;
   }
+
+  & > [role='radio'] {
+    align-self: stretch;
+  }
 `;
 
 export const OptionBonusRoot = styled.span`

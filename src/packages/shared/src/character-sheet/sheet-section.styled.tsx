@@ -32,7 +32,7 @@ export const SectionFields = styled.div<{ $layout: SheetLayout; $isDense: boolea
   ${({ $layout }) =>
     $layout === 'stacks' &&
     css`
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 3)), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 3.25)), 1fr));
       align-items: start;
     `}
 

@@ -285,6 +285,7 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
   `search_compendium`, `get_compendium_entries` and `check_prerequisites`. Images of entries are served by
   `/images/{id}?campaignId={guid}`. Without a campaign there is only the SRD.
+  `includeOwnBooks: true` also opens the books assigned to the caller; only characters ask for it (ADR-008).
 - **Books.** A pack can carry the text of its books (`BookSection`, collection `bookSections`) and the filters of its entry
   types (facets). GraphQL `readableBooks(campaignId, locale)`, `bookSection(campaignId, bookId, chapterId, sectionId,
   locale)` and `searchBooks(campaignId, search, bookId, locale, first, after)`. Every use case that reads

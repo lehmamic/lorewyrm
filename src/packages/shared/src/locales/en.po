@@ -1647,6 +1647,7 @@ msgstr "Free scene"
 msgid "Friday"
 msgstr "Friday"
 
+#: src/packages/shared/src/workflows/choices/choice-field.tsx
 #: src/packages/shared/src/workflows/fixed-options.tsx
 msgid "From {origin}"
 msgstr "From {origin}"

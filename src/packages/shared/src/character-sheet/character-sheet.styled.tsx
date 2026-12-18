@@ -22,7 +22,7 @@ export const TabsScroller = styled.div`
   position: sticky;
   top: var(--layout-sticky-top, 0);
   z-index: 1;
-  background: var(--bg);
+  background: var(--sheet-surface, var(--bg));
 `;
 
 export const SheetHeader = styled.div`

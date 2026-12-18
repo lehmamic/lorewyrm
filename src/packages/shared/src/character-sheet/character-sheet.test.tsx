@@ -65,6 +65,7 @@ describe('CharacterSheet', () => {
     expect(screen.getByRole('region', { name: 'Overview' })).toHaveTextContent(/Passive Perception\D*11/);
     expect(screen.getByRole('region', { name: 'Passive Values' })).toHaveTextContent('Insight');
     expect(screen.getByRole('group', { name: /^Failures: 0 of 3/ })).toBeInTheDocument();
+    expect(screen.getByText('Death Saving Throws')).toBeVisible();
     expect(screen.getByText(/System Reference Document 5\.2\.1/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
@@ -167,6 +168,31 @@ describe('CharacterSheet', () => {
     expect(within(cantrips).getByRole('row', { name: /^Sacred Flame/ })).toHaveTextContent(/Action.*60 feet.*V, S/);
     expect(screen.getByRole('table', { name: 'Level 1' })).toHaveTextContent('Bless');
     await expectNoAxeViolations(container);
+  });
+
+  it('keeps one column for a fact in singular and plural and offers details only where there are any', async () => {
+    const user = userEvent.setup();
+    const caster: CharacterDraft = {
+      ...fighter,
+      entries: [
+        { id: 'dnd-2024:class:cleric' },
+        { id: 'dnd-2024:spell:guidance', as: 'cantrip' },
+        { id: 'dnd-2024:spell:light', as: 'cantrip' },
+      ],
+    };
+    renderSheet(testBundle('dnd-2024'), caster);
+
+    await user.click(await screen.findByRole('tab', { name: 'Spells' }));
+    const cantrips = screen.getByRole('table', { name: 'Cantrips' });
+    expect(
+      within(cantrips)
+        .getAllByRole('columnheader')
+        .map((head) => head.textContent),
+    ).toEqual(['Name', 'Casting Time', 'Range', 'Components']);
+    expect(within(cantrips).getByRole('row', { name: /^Guidance/ })).toHaveTextContent('V, S');
+    expect(within(cantrips).getByRole('row', { name: /^Light/ })).toHaveTextContent('V, M');
+    expect(screen.getByRole('region', { name: 'Proficiencies' })).toHaveTextContent('Simple Weapons');
+    expect(screen.queryByRole('button', { name: /Simple Weapons/ })).not.toBeInTheDocument();
   });
 
   it('shows the label of a chosen detail and leaves out weapons known only by their mastery', async () => {

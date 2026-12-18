@@ -17,8 +17,10 @@ const stepBase = css`
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  position: relative;
   width: 100%;
   min-width: 0;
+  min-height: var(--control-height-lg);
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-md);
@@ -54,11 +56,15 @@ const stepState = css<StepProps>`
 `;
 
 export const StepperItem = styled.li`
-  flex: 1 1 calc(var(--space-12) + var(--space-2));
+  flex: none;
   min-width: 0;
 
+  &[aria-current] {
+    flex: 1 1 auto;
+  }
+
   @media (min-width: 821px) {
-    flex-basis: auto;
+    flex: 1 1 auto;
   }
 `;
 
@@ -118,9 +124,20 @@ export const StepNumber = styled.span<StepProps>`
     `}
 `;
 
-export const StepLabel = styled.span`
+export const StepLabel = styled.span<StepProps>`
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  ${({ $state }) =>
+    $state !== StepState.Current &&
+    css`
+      @media (max-width: 820px) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+      }
+    `}
 `;

@@ -52,4 +52,8 @@ Accepted
 - API 1.7 adds the areas of a sheet (header, side, main), rests, the widgets of a playable sheet, how a field can be changed
   (`edit`), the condition of a workflow (`when`) and what a step brings (`gains`). A rest can be data of the sheet now; a
   rest as a workflow still works.
+- API 1.8 adds the hook `describeOptions` (subtitle, ability, bonus and group of an option), the sheet widget `ability`
+  with its saving throw and skills, the area `start`, `facts`, `marks` and `hideEmpty` of a sheet field, proficiency and
+  notes of a roll, and the `attribution` of a pack.
+- "Next" in a workflow never blocks. A step with open points is marked, and only "Finish" needs all of them.
 - Theme errors are found at import, not by a player who cannot read a button.

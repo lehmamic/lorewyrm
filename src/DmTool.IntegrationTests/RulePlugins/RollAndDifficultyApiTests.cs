@@ -8,8 +8,8 @@ public sealed class RollAndDifficultyApiTests(ApiFactory factory) : IClassFixtur
 {
     private const string ResolvedRolls =
         """
-        query($ids: [String!]!, $locale: String!) {
-          compendiumEntriesByIds(ids: $ids) {
+        query($ids: [String!]!, $locale: String!, $campaignId: ID) {
+          compendiumEntriesByIds(ids: $ids, campaignId: $campaignId) {
             resolvedRolls(locale: $locale) {
               id type label dice modifier difficulty stat damageType onSuccess text
               damage { id type dice modifier damageType text }
@@ -19,11 +19,12 @@ public sealed class RollAndDifficultyApiTests(ApiFactory factory) : IClassFixtur
         """;
 
     [Fact]
-    public async Task ResolvesTheRollsOfAMonsterWithoutACampaign()
+    public async Task ResolvesTheRollsOfAMonsterInTheCampaignItWasReadIn()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
 
-        var rolls = await RollsAsync(client, "dnd-2024:monster:cave-toad", "en");
+        var rolls = await RollsAsync(client, "dnd-2024:monster:cave-toad", "en", campaignId);
 
         var bite = Assert.Single(rolls);
         Assert.Equal(("bite", "attack", "1d20+3", 3, "1d20+3"), (
@@ -55,7 +56,7 @@ public sealed class RollAndDifficultyApiTests(ApiFactory factory) : IClassFixtur
     public async Task RatesAnEncounterWithTheCampaignPlugin()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
-        var campaignId = await client.CreateCampaignAsync();
+        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
 
         var result = await client.GraphQLAsync(
             """
@@ -105,9 +106,10 @@ public sealed class RollAndDifficultyApiTests(ApiFactory factory) : IClassFixtur
         Assert.Equal("SG 13 KON", result[0].GetProperty("text").GetString());
     }
 
-    private static async Task<JsonElement[]> RollsAsync(HttpClient client, string id, string locale)
+    private static async Task<JsonElement[]> RollsAsync(
+        HttpClient client, string id, string locale, string? campaignId = null)
     {
-        var result = await client.GraphQLAsync(ResolvedRolls, new { ids = new[] { id }, locale });
+        var result = await client.GraphQLAsync(ResolvedRolls, new { ids = new[] { id }, locale, campaignId });
         var entry = Assert.Single(result.GetProperty("data").GetProperty("compendiumEntriesByIds").EnumerateArray());
         return [.. entry.GetProperty("resolvedRolls").EnumerateArray()];
     }

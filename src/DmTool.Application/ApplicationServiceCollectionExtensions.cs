@@ -1,6 +1,9 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
+using DmTool.Application.Books;
+using DmTool.Application.Compendium;
 using DmTool.Application.Worlds;
 using Microsoft.Extensions.DependencyInjection;
 using NodaTime;
@@ -17,6 +20,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CoverImages>();
         services.AddScoped<WorldDrafts>();
         services.AddScoped<ArticleScopes>();
+        services.AddScoped<BookCatalog>();
+        services.AddScoped<ICompendiumSourceAccess, CompendiumSourceAccess>();
 
         services.AddMediator(options =>
         {

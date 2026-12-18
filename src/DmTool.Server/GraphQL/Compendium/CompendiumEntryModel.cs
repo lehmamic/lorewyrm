@@ -1,4 +1,5 @@
 using DmTool.Application.Compendium;
+using DmTool.Domain.Campaigns;
 using DmTool.Server.Images;
 
 namespace DmTool.Server.GraphQL.Compendium;
@@ -18,6 +19,8 @@ public sealed record CompendiumEntryModel(
     string? TextSource,
     IReadOnlyList<CompendiumEntrySourceModel> Sources,
     IReadOnlyList<string> Tags,
+    Guid? ImageId,
+    [property: GraphQLDescription("The campaign to pass to /images/{id} with the image id.")] Guid? ImageCampaignId,
     string? ImageUrl,
     string? ImageAlt,
     string? ImageCredit,
@@ -29,9 +32,10 @@ public sealed record CompendiumEntryModel(
     string? Prerequisites,
     string? Params,
     string? Capacity,
-    int SchemaVersion)
+    int SchemaVersion,
+    [property: GraphQLIgnore] CampaignId? CampaignId)
 {
-    public static CompendiumEntryModel From(CompendiumEntryResponse entry) =>
+    public static CompendiumEntryModel From(CompendiumEntryResponse entry, CampaignId? campaignId) =>
         new(
             entry.Id,
             entry.SystemId,
@@ -46,7 +50,9 @@ public sealed record CompendiumEntryModel(
             entry.TextSource,
             [.. entry.Sources.Select(CompendiumEntrySourceModel.From)],
             entry.Tags,
-            entry.ImageId is { } image ? $"{ImageEndpoints.Prefix}/{image}" : null,
+            entry.ImageId,
+            entry.ImageId is null ? null : campaignId?.Value,
+            entry.ImageId is { } image ? ImageEndpoints.UrlOf(image, campaignId) : null,
             entry.ImageAlt,
             entry.ImageCredit,
             entry.Data,
@@ -57,5 +63,6 @@ public sealed record CompendiumEntryModel(
             entry.Prerequisites,
             entry.Params,
             entry.Capacity,
-            entry.SchemaVersion);
+            entry.SchemaVersion,
+            campaignId);
 }

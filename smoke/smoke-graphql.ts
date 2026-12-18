@@ -102,6 +102,26 @@ const campaignArticle = {
   ],
 };
 
+const book = { __typename: 'Book', id: 'dnd-2024:smoke-book', systemId: 'dnd-2024', name: 'Smoke Handbook' };
+
+const campaignBook = {
+  __typename: 'CampaignBook',
+  id: `${campaign.id}:${book.id}`,
+  bookId: book.id,
+  name: book.name,
+  isOpen: true,
+  unlockedByViewer: true,
+  viewerCanUnlock: true,
+};
+
+const bookOwner = {
+  __typename: 'BookOwner',
+  id: 'smoke-owner',
+  displayName: 'Smoke Test',
+  email: 'smoke@example.com',
+  bookIds: [book.id],
+};
+
 export const smokeIds = {
   world: world.id,
   campaign: campaign.id,
@@ -114,7 +134,20 @@ export const smokeGraphQLData = {
   myCampaigns: [campaign],
   myWorlds: [world],
   ruleSystems: [ruleSystem],
-  campaign: { ...campaign, articles: [summary(campaignArticle)], worldArticles: [summary(wikiArticle)] },
+  viewer: { __typename: 'User', id: 'smoke-viewer', isAdministrator: true },
+  books: [book],
+  bookOwners: {
+    __typename: 'BookOwnersConnection',
+    totalCount: 1,
+    edges: [{ __typename: 'BookOwnersEdge', cursor: 'MA==', node: bookOwner }],
+    pageInfo: { __typename: 'PageInfo', endCursor: 'MA==', hasNextPage: false },
+  },
+  campaign: {
+    ...campaign,
+    books: [campaignBook],
+    articles: [summary(campaignArticle)],
+    worldArticles: [summary(wikiArticle)],
+  },
   world: { ...world, campaigns: [campaign], articles: [summary(wikiArticle)] },
   node: wikiArticle,
 };

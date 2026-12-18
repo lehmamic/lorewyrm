@@ -19,7 +19,7 @@ public sealed class ViewerQueryTests
         var id = Guid.CreateVersion7();
         var mediator = Substitute.For<IMediator>();
         mediator.Send(Arg.Any<GetViewerQuery>(), Arg.Any<CancellationToken>())
-            .Returns(new UserResponse(id, "Ada", "ada@example.com"));
+            .Returns(new UserResponse(id, "Ada", "ada@example.com", true));
 
         var executor = await new ServiceCollection()
             .AddSingleton(mediator)
@@ -29,11 +29,12 @@ public sealed class ViewerQueryTests
             .BuildRequestExecutorAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var result = await executor.ExecuteAsync(
-            "{ viewer { id displayName email } }", TestContext.Current.CancellationToken);
+            "{ viewer { id displayName email isAdministrator } }", TestContext.Current.CancellationToken);
         var viewer = JsonDocument.Parse(result.ToJson()).RootElement.GetProperty("data").GetProperty("viewer");
 
         Assert.Equal(id.ToString(), viewer.GetProperty("id").GetString());
         Assert.Equal("Ada", viewer.GetProperty("displayName").GetString());
         Assert.Equal("ada@example.com", viewer.GetProperty("email").GetString());
+        Assert.True(viewer.GetProperty("isAdministrator").GetBoolean());
     }
 }

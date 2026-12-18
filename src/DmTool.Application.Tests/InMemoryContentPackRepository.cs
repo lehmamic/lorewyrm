@@ -12,6 +12,9 @@ internal sealed class InMemoryContentPackRepository : IContentPackRepository
     public Task<ContentPack?> FindByIdAsync(ContentPackId id, CancellationToken cancellationToken) =>
         Task.FromResult(_packs.GetValueOrDefault(id));
 
+    public Task<IReadOnlyList<ContentPack>> ListAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ContentPack>>([.. _packs.Values]);
+
     public Task SaveAsync(ContentPack pack, CancellationToken cancellationToken)
     {
         _packs[pack.Id] = pack;

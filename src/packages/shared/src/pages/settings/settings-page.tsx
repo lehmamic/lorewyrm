@@ -1,14 +1,18 @@
 import { useLingui } from '@lingui/react/macro';
-import { Bell, CircleUserRound, Palette, ShieldCheck } from 'lucide-react';
+import { Bell, BookLock, CircleUserRound, Palette, ShieldCheck } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { Navigate, NavLink, useParams } from 'react-router';
 
 import { NavItem, NavList, SettingsLayout } from '@dm-tool/design-system';
 
+import { AdministratorOnly } from '../../account/administrator-only';
+import { QueryBoundary } from '../../relay/query-boundary';
 import { settingsPath } from '../../routing/app-path';
 import { Page } from '../page';
+import { PageQueryBoundary } from '../page-query-boundary';
 import { AccountSettings } from './account-settings';
 import { AppearanceSettings } from './appearance-settings';
+import { BookSettings } from './book-settings';
 import { NotificationSettings } from './notification-settings';
 import { ProfileSettings } from './profile-settings';
 import type { SettingsExtension } from './settings-extension';
@@ -19,7 +23,24 @@ type SettingsEntry = {
   label: ReactNode;
   icon?: ReactNode;
   element: ReactNode;
+  isForAdministrators?: boolean;
 };
+
+function SettingsNavItem({ entry }: { entry: SettingsEntry }) {
+  const item = (
+    <NavItem asChild icon={entry.icon}>
+      <NavLink to={settingsPath(entry.id)}>{entry.label}</NavLink>
+    </NavItem>
+  );
+
+  return entry.isForAdministrators ? (
+    <QueryBoundary fallback={null} errorFallback={null}>
+      <AdministratorOnly>{item}</AdministratorOnly>
+    </QueryBoundary>
+  ) : (
+    item
+  );
+}
 
 export function SettingsPage({ extensions = [] }: { extensions?: SettingsExtension[] }) {
   const { t } = useLingui();
@@ -46,6 +67,13 @@ export function SettingsPage({ extensions = [] }: { extensions?: SettingsExtensi
       element: <NotificationSettings />,
     },
     {
+      id: SettingsSectionId.Books,
+      label: t`Books`,
+      icon: <BookLock aria-hidden />,
+      element: <BookSettings />,
+      isForAdministrators: true,
+    },
+    {
       id: SettingsSectionId.Account,
       label: t`Account`,
       icon: <ShieldCheck aria-hidden />,
@@ -55,8 +83,10 @@ export function SettingsPage({ extensions = [] }: { extensions?: SettingsExtensi
 
   const active = entries.find((entry) => entry.id === section);
 
+  const toProfile = <Navigate to={settingsPath(SettingsSectionId.Profile)} replace />;
+
   if (!active) {
-    return <Navigate to={settingsPath(SettingsSectionId.Profile)} replace />;
+    return toProfile;
   }
 
   return (
@@ -65,14 +95,18 @@ export function SettingsPage({ extensions = [] }: { extensions?: SettingsExtensi
         navigation={
           <NavList label={t`Settings sections`}>
             {entries.map((entry) => (
-              <NavItem key={entry.id} asChild icon={entry.icon}>
-                <NavLink to={settingsPath(entry.id)}>{entry.label}</NavLink>
-              </NavItem>
+              <SettingsNavItem key={entry.id} entry={entry} />
             ))}
           </NavList>
         }
       >
-        {active.element}
+        {active.isForAdministrators ? (
+          <PageQueryBoundary key={active.id}>
+            <AdministratorOnly otherwise={toProfile}>{active.element}</AdministratorOnly>
+          </PageQueryBoundary>
+        ) : (
+          active.element
+        )}
       </SettingsLayout>
     </Page>
   );

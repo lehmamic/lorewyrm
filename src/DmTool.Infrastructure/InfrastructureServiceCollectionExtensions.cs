@@ -7,6 +7,7 @@ using DmTool.Infrastructure.DataProtection;
 using DmTool.Infrastructure.Images;
 using DmTool.Infrastructure.Persistence;
 using DmTool.Infrastructure.Persistence.Articles;
+using DmTool.Infrastructure.Persistence.Books;
 using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Infrastructure.Persistence.RulePlugins;
@@ -44,6 +45,10 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, CompendiumEntryIndexes>();
         builder.Services.AddScoped<IContentPackRepository, MongoContentPackRepository>();
+        builder.Services.AddScoped<IBookLicenseRepository, MongoBookLicenseRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, BookLicenseIndexes>();
+        builder.Services.AddScoped<IBookUnlockRepository, MongoBookUnlockRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, BookUnlockIndexes>();
         builder.Services.AddScoped<IImageStore, GridFsImageStore>();
         builder.Services.AddHostedService<MongoIndexInitializer>();
 
@@ -61,21 +66,12 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton(new CompendiumOptions
         {
             PackPath = compendium[nameof(CompendiumOptions.PackPath)],
-            UnlockedSources = SplitList(compendium[nameof(CompendiumOptions.UnlockedSources)])
-                              ?? compendium.GetSection(nameof(CompendiumOptions.UnlockedSources)).GetChildren()
-                                  .Select(child => child.Value).OfType<string>().ToArray(),
         });
         builder.Services.AddSingleton<IContentPackSource, ContentPackFolderReader>();
         builder.Services.AddSingleton(new ContentPackArchiveLimits());
         builder.Services.AddSingleton<IContentPackArchiveReader, ZipContentPackArchiveReader>();
-        builder.Services.AddSingleton<ICompendiumSourceAccess, ConfiguredCompendiumSourceAccess>();
         builder.Services.AddHostedService<CompendiumPackStartup>();
 
         return builder;
     }
-
-    private static string[]? SplitList(string? value) =>
-        string.IsNullOrWhiteSpace(value)
-            ? null
-            : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

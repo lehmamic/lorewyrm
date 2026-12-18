@@ -7,7 +7,7 @@ using Mediator;
 
 namespace DmTool.Application.Compendium.Queries.CheckPrerequisites;
 
-[AllowWithoutResourceAuthorization("Checks a character the caller sends against public compendium entries; nothing is stored.")]
+[AllowWithoutResourceAuthorization("Checks a character the caller sends; ICompendiumSourceAccess checks the campaign and decides which books are open.")]
 public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
     : IQueryHandler<CheckPrerequisitesQuery, IReadOnlyList<PrerequisiteCheckResponse>>
 {
@@ -22,7 +22,7 @@ public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compend
 
         var ids = CompendiumEntryIds.Parse(query.EntryIds, CheckPrerequisitesQuery.MaxIds);
         var found = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
-        var access = await sourceAccess.GetAsync(cancellationToken);
+        var access = await sourceAccess.GetAsync(query.CampaignId, cancellationToken);
         var facts = CharacterFactsReader.Read(query.Character);
 
         return

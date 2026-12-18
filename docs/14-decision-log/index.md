@@ -8,3 +8,4 @@
 | [ADR-004](adr-004-cover-images-in-mongodb-gridfs.md) | Cover images in MongoDB GridFS | Accepted |
 | [ADR-005](adr-005-generic-rule-systems-as-plugins.md) | Generic rule systems as plugins | Accepted |
 | [ADR-006](adr-006-compendium-and-content-packs.md) | Compendium and content packs | Accepted |
+| [ADR-007](adr-007-book-licenses-per-user-and-campaign.md) | Book licenses per user, unlocks per campaign | Accepted |

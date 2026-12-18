@@ -1,9 +1,7 @@
-using System.Globalization;
-using System.Text;
 using DmTool.Application.Compendium.Queries.CheckPrerequisites;
 using DmTool.Application.Compendium.Queries.GetCompendiumEntries;
 using DmTool.Application.Compendium.Queries.SearchCompendium;
-using DmTool.Domain;
+using DmTool.Domain.Campaigns;
 using HotChocolate.Types.Pagination;
 using Mediator;
 
@@ -17,57 +15,59 @@ internal static partial class CompendiumQueries
         AllowBackwardPagination = false,
         DefaultPageSize = SearchCompendiumQuery.DefaultLimit,
         MaxPageSize = SearchCompendiumQuery.MaxLimit)]
+    [GraphQLDescription("Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD.")]
     public static async Task<Connection<CompendiumEntryModel>> GetCompendiumEntriesAsync(
         string systemId,
         IReadOnlyList<string>? types,
         string? search,
+        [ID("Campaign")] CampaignId? campaignId,
         int? first,
         string? after,
         [Service] IMediator mediator,
         CancellationToken cancellationToken,
         string locale = "en")
     {
-        var offset = after is null ? 0 : Offset(after) + 1;
         var page = await mediator.Send(
-            new SearchCompendiumQuery(systemId, types, search, locale, offset, first ?? SearchCompendiumQuery.DefaultLimit),
+            new SearchCompendiumQuery(
+                systemId,
+                types,
+                search,
+                locale,
+                OffsetCursor.StartAfter(after),
+                first ?? SearchCompendiumQuery.DefaultLimit,
+                campaignId),
             cancellationToken);
 
-        var edges = page.Entries
-            .Select((entry, index) => new Edge<CompendiumEntryModel>(CompendiumEntryModel.From(entry), Cursor(offset + index)))
-            .ToArray();
-
-        return new Connection<CompendiumEntryModel>(
-            edges,
-            new ConnectionPageInfo(page.HasNextPage, offset > 0, edges.FirstOrDefault()?.Cursor, edges.LastOrDefault()?.Cursor),
+        return OffsetCursor.ToConnection(
+            page.Entries.Select(entry => CompendiumEntryModel.From(entry, campaignId)),
+            page.Offset,
+            page.HasNextPage,
             page.TotalCount);
     }
 
+    [GraphQLDescription("Returns entries by id. An entry of a book that is not unlocked in the campaign shows only its name.")]
     public static async Task<IReadOnlyList<CompendiumEntryModel>> GetCompendiumEntriesByIdsAsync(
-        IReadOnlyList<string> ids, [Service] IMediator mediator, CancellationToken cancellationToken, string locale = "en") =>
-        [.. (await mediator.Send(new GetCompendiumEntriesQuery(ids, locale), cancellationToken)).Select(CompendiumEntryModel.From)];
+        IReadOnlyList<string> ids,
+        [ID("Campaign")] CampaignId? campaignId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        string locale = "en") =>
+        [
+            .. (await mediator.Send(new GetCompendiumEntriesQuery(ids, locale, campaignId), cancellationToken))
+                .Select(entry => CompendiumEntryModel.From(entry, campaignId)),
+        ];
 
     [GraphQLDescription("Checks the prerequisites of compendium entries against a character draft given as JSON.")]
     public static async Task<IReadOnlyList<PrerequisiteCheckModel>> CheckPrerequisitesAsync(
-        IReadOnlyList<string> entryIds, string character, [Service] IMediator mediator, CancellationToken cancellationToken)
-    {
-        return [.. (await mediator.Send(new CheckPrerequisitesQuery(entryIds, JsonArguments.Parse(character, "character")), cancellationToken)).Select(PrerequisiteCheckModel.From)];
-    }
-
-    private static string Cursor(int offset) =>
-        Convert.ToBase64String(Encoding.UTF8.GetBytes(offset.ToString(CultureInfo.InvariantCulture)));
-
-    private static int Offset(string cursor)
-    {
-        try
-        {
-            var text = Encoding.UTF8.GetString(Convert.FromBase64String(cursor));
-            return int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var offset)
-                ? offset
-                : throw new DomainException("The cursor is invalid.");
-        }
-        catch (FormatException)
-        {
-            throw new DomainException("The cursor is invalid.");
-        }
-    }
+        IReadOnlyList<string> entryIds,
+        string character,
+        [ID("Campaign")] CampaignId? campaignId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        [
+            .. (await mediator.Send(
+                    new CheckPrerequisitesQuery(entryIds, JsonArguments.Parse(character, "character"), campaignId),
+                    cancellationToken))
+                .Select(PrerequisiteCheckModel.From),
+        ];
 }

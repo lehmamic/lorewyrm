@@ -187,6 +187,9 @@
   - Applies everywhere content appears: compendium, search and command bar, auto-linking and short version on hover, NPC stat blocks, encounters, print, WebApp assistant and both MCP servers or agents.
   - Entries that are not unlocked are not just hidden, but are not delivered by the server at all. A reference to a book entry then shows at most the name with the note "only in the book".
   - Feasibility: the SRD 5.2.1 is available in `dnd-books` as PDF and text (EN and DE). This makes it possible to mark every compendium entry as "SRD" or "book".
+  - Licence holder (decided 2026-12-18): the user to whom an administrator has assigned the book. There is no marketplace and no purchase in the app.
+  - Proof (decided 2026-12-18): the assignment replaces both a checkbox per campaign and a proof of purchase. Emails are not verified, so the administrator checks who it is before assigning.
+  - Assignment and unlock apply per book. A game master unlocks only their own books, and an unlock counts only while they hold the book and are game master of the campaign ([ADR-007](14-decision-log/adr-007-book-licenses-per-user-and-campaign.md)).
 
 - **Markdown everywhere:** Every text field that has more than one line is Markdown, with preview and automatic linking (NPC fields, logs, live notes, pitch, descriptions, character details, stat block sections). Single-line fields stay text.
 
@@ -361,7 +364,7 @@
 - Images: are AI-generated images allowed?
 - Characters: may a character play in several campaigns at the same time (e.g. a one-shot alongside the main campaign)? Is "assign" enough for continuing to play, or should it be the same character with a shared history across several campaigns? And what if the new campaign has a different system (conversion)? Who may kill a character or send it into retirement (player, game master, both)? Multiclassing from the start?
 - Members: are there "readers" for worlds (read only, not write)? May a campaign have several game masters with equal rights?
-- Licence: who is the licence holder (the game master who bought the books)? Is a checkbox per campaign enough, or is proof needed? What happens to content an agent has written from book content (e.g. an NPC with a book stat block) when someone without an unlock sees it?
+- Licence: what happens to content an agent has written from book content (e.g. an NPC with a book stat block) when someone without an unlock sees it?
 - App MCP: which commands are really needed (navigation, side panel, highlighting, initiative)? May the agent prefill forms, or only show? One server for both or two separate ones?
 - Agents in the chat panel (headless, structured) or as a real terminal like in Magpie (full agent interface, follow-up questions, approvals)?
 - Plot instead of Part and Quest: is one type "Plot" enough, or does a quest need fields of its own (quest giver, reward, status open/done)? Can plots be nested (main plot with side plots)?

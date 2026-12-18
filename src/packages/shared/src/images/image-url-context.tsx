@@ -1,8 +1,9 @@
 import { createContext, type ReactNode, useContext } from 'react';
 
-export type ImageUrl = (imageId: string) => string;
+export type ImageUrl = (imageId: string, campaignId?: string | null) => string;
 
-export const defaultImageUrl: ImageUrl = (imageId) => `/images/${encodeURIComponent(imageId)}`;
+export const defaultImageUrl: ImageUrl = (imageId, campaignId) =>
+  `/images/${encodeURIComponent(imageId)}${campaignId ? `?campaignId=${encodeURIComponent(campaignId)}` : ''}`;
 
 const ImageUrlContext = createContext<ImageUrl>(defaultImageUrl);
 

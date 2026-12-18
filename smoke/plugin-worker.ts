@@ -45,6 +45,14 @@ function hostile(id: string, file: string): Bundle {
   };
 }
 
+export function readBuiltPlugin(directory: string): Bundle {
+  return {
+    manifest: readJson<Bundle['manifest']>(join(directory, 'dist/manifest.json')),
+    script: readFileSync(join(directory, 'dist/system.js'), 'utf8'),
+    pack: readJson<Bundle['pack']>(join(directory, 'dist/pack.json')),
+  };
+}
+
 export function pluginWorkerRun(): WorkerRun & { expected: WorkerRun['cases'] } {
   const directories = pluginRoots.flatMap((root) =>
     readdirSync(join(repositoryRoot, root), { withFileTypes: true })
@@ -55,11 +63,7 @@ export function pluginWorkerRun(): WorkerRun & { expected: WorkerRun['cases'] } 
     throw new Error('No built rule system plugins found, run npm run build first.');
   }
   const plugins = directories.map((directory) => ({
-    bundle: {
-      manifest: readJson<Bundle['manifest']>(join(directory, 'dist/manifest.json')),
-      script: readFileSync(join(directory, 'dist/system.js'), 'utf8'),
-      pack: readJson<Bundle['pack']>(join(directory, 'dist/pack.json')),
-    },
+    bundle: readBuiltPlugin(directory),
     golden: readJson<GoldenCase[]>(join(directory, 'golden.json')),
   }));
   const cases = plugins

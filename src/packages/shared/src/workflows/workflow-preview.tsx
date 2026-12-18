@@ -46,6 +46,7 @@ function PreviewValues({ sections, pack, pluginId, character }: WorkflowPreviewP
           key={section.id}
           section={section}
           level={3}
+          isDense
           pack={pack}
           pluginId={pluginId}
           character={character}

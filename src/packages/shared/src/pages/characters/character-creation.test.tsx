@@ -108,6 +108,9 @@ describe('Creating a character with compendium entries', () => {
     await waitFor(() => expect(preview()).toHaveTextContent(/Hit points\D*5/i));
     expect(preview()).toHaveTextContent(/Spell save DC\D*9/i);
     expect(asked.every(({ campaignId }) => campaignId === 'campaign-1')).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toBeInTheDocument();
   });
 
   it.each([

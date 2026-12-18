@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
 
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
+import { characterFlowSeed, createAndAssignCharacter, expectCharacterFlowMutations } from './character-flow';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
@@ -13,7 +14,7 @@ import { studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { smokeGraphQLData, smokeNodes } from './smoke-graphql';
-import { createSmokeGraphQLStore, type SmokeGraphQLStore } from './smoke-graphql-store';
+import { createSmokeGraphQLStore, type SmokeGraphQLSeed, type SmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes, smokeUser } from './smoke-routes';
 
 const electronPath = createRequire(join(studioRoot, 'package.json'))('electron') as string;
@@ -168,8 +169,7 @@ test('studio runs every rule plugin in the built plugin worker under its CSP', a
 
 type StoreGlobal = { smokeGraphQLStore?: SmokeGraphQLStore };
 
-test('studio creates a world and a campaign and rolls from a compendium entry', async () => {
-  await signIn();
+async function installStore(graphQLSeed: SmokeGraphQLSeed) {
   await app.evaluate(
     ({ ipcMain }, { source, seed }) => {
       let store: SmokeGraphQLStore;
@@ -187,17 +187,38 @@ test('studio creates a world and a campaign and rolls from a compendium entry', 
         store.resolve(request),
       );
     },
-    { source: createSmokeGraphQLStore.toString(), seed: flowSeed },
+    { source: createSmokeGraphQLStore.toString(), seed: graphQLSeed },
   );
+}
+
+async function recordedCalls() {
+  return app.evaluate(() => {
+    const store = (globalThis as StoreGlobal).smokeGraphQLStore;
+    return { mutations: store?.mutations ?? [], unexpected: store?.unexpected ?? ['store not installed'] };
+  });
+}
+
+test('studio creates a world and a campaign and rolls from a compendium entry', async () => {
+  await signIn();
+  await installStore(flowSeed);
 
   await openRoute('/');
   await createWorldAndCampaign(window);
   await rollFromCompendium(window);
 
-  const { mutations, unexpected } = await app.evaluate(() => {
-    const store = (globalThis as StoreGlobal).smokeGraphQLStore;
-    return { mutations: store?.mutations ?? [], unexpected: store?.unexpected ?? ['store not installed'] };
-  });
+  const { mutations, unexpected } = await recordedCalls();
   expectFlowMutations(mutations, unexpected);
+  await expectNoErrors();
+});
+
+test('studio creates a D&D character through every step and assigns it to a campaign', async () => {
+  await signIn();
+  await installStore(characterFlowSeed);
+
+  await openRoute('/');
+  await createAndAssignCharacter(window);
+
+  const { mutations, unexpected } = await recordedCalls();
+  expectCharacterFlowMutations(mutations, unexpected);
   await expectNoErrors();
 });

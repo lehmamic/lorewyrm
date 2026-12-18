@@ -6,6 +6,14 @@ export const PreviewRoot = styled.aside`
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
+
+  @media (min-width: 1181px) {
+    --preview-top: calc(var(--layout-header-height) + var(--layout-context-bar-height) + var(--space-4));
+    position: sticky;
+    top: var(--preview-top);
+    max-height: calc(100dvh - var(--preview-top) - var(--space-4));
+    overflow-y: auto;
+  }
 `;
 
 export const PreviewSections = styled.div`

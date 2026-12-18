@@ -141,7 +141,7 @@ const character = {
   draft: {
     __typename: 'WorkflowDraft',
     workflowId: 'create',
-    stepId: 'choices',
+    stepId: 'background',
     state: JSON.stringify({
       systemId: ruleSystem.id,
       level: 1,
@@ -298,6 +298,13 @@ const compendiumEntry = {
   imageUrl: null,
   imageAlt: null,
   imageCredit: null,
+  tags: [],
+  choices: null,
+  grants: null,
+  progression: null,
+  prerequisites: null,
+  params: null,
+  capacity: null,
   data: JSON.stringify({ ac: 11, hp: 9, cr: 0.25, abilities: { str: { score: 12, mod: 1, save: 1 } } }),
   rolls: null,
   facets: [{ __typename: 'EntryFacet', key: 'cr', label: 'Challenge rating', values: ['1/4'] }],

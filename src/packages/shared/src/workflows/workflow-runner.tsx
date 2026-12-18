@@ -20,6 +20,7 @@ import { useCompleteCharacterWorkflowMutation } from '../characters/use-complete
 import { useLocale } from '../i18n/locale-provider';
 import { WizardCard, WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
+import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { missingNameCode } from './issues';
@@ -80,6 +81,7 @@ export function WorkflowRunner({
   const { locale } = useLocale();
   const localize = useLocalize();
   const host = usePluginHost();
+  const entries = useRuleEntries() ?? undefined;
   const complete = useCompleteCharacterWorkflowMutation();
   const find = useFindEntry(pack);
   const { state, dispatch, goTo, flush, status, refusal } = useWorkflowDraft(
@@ -108,7 +110,9 @@ export function WorkflowRunner({
   const options = useStepOptions(pluginId, workflow.id, step.id, state.character);
   const StepInput = stepInputs[step.kind];
   const previewed =
-    step.kind === 'review' ? [] : (pack.sheet?.sections ?? []).filter(({ id }) => workflow.preview?.includes(id));
+    step.kind === 'review'
+      ? []
+      : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
 
   useEffect(() => {
     if (checked && checked.issues.length > 0) {
@@ -140,7 +144,7 @@ export function WorkflowRunner({
       const found = await host.validateStep(
         pluginId,
         { workflow: workflow.id, step: step.id, character: state.character },
-        { locale },
+        { locale, entries },
       );
       const missing =
         isLast && !state.name.trim()

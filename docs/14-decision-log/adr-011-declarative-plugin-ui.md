@@ -45,6 +45,8 @@ Accepted
 - Neutral design system tokens cannot change without the theme reference; a test compares both.
 - The state of a character is opaque JSON for the core. Only the plugin knows whether it is valid.
 - Current resource values (damage taken, slots used) are not stored yet, so resources show their maximum.
-- Creation offers the entries of the plugin pack only. Compendium entries come through `offeredEntries` and the entry
-  lookup of the plugin host.
+- Creation offers the open compendium entries of the character's campaign, and the plugin pack only as a fallback
+  ([ADR-016](adr-016-compendium-entries-in-rule-plugins.md)).
+- API 1.5 adds text fields of a step (`fields`, stored in `data.details.<id>`), the sheet sections shown next to every
+  step (`preview`), the filters `anyTags` and `exceptIds`, and `exceptRoles` for lists of entries on the sheet.
 - Theme errors are found at import, not by a player who cannot read a button.

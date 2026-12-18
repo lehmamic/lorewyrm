@@ -13,13 +13,14 @@ export type SheetSectionLevel = 2 | 3;
 type SheetSectionProps = {
   section: SheetSectionData;
   level: SheetSectionLevel;
+  isDense?: boolean;
   pack: PluginPack;
   pluginId: string;
   character: CharacterDraft;
   data: CharacterSheetData;
 };
 
-export function SheetSection({ section, level, ...context }: SheetSectionProps) {
+export function SheetSection({ section, level, isDense = false, ...context }: SheetSectionProps) {
   const localize = useLocalize();
   const headingId = useId();
 
@@ -33,9 +34,9 @@ export function SheetSection({ section, level, ...context }: SheetSectionProps) 
           {localize(section.description)}
         </Text>
       )}
-      <SectionFields $layout={section.layout ?? 'grid'}>
+      <SectionFields $layout={section.layout ?? 'grid'} $isDense={isDense}>
         {section.fields.map((field) => (
-          <SheetField key={field.id} field={field} {...context} />
+          <SheetField key={field.id} field={field} isDense={isDense} {...context} />
         ))}
       </SectionFields>
     </SectionRoot>

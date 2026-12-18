@@ -70,7 +70,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   it in `smoke/stub-api.ts` (web) and the `studio:graphql` handler in `smoke/studio.smoke.ts`. The create flow (world,
   campaign with a rule system, dashboard) lives in `smoke/flow.ts` and runs in both apps against the stateful stub
   `smoke/smoke-graphql-store.ts`; keep that file free of imports, since the Studio injects its source into `main`, and
-  add a mutation a flow needs there. Once per Playwright
+  add a
+  mutation a flow needs there. `smoke/character-flow.ts` builds a D&D character through every step and assigns it to a
+  campaign, with invented compendium entries in the same store. Once per Playwright
   version: `npx playwright install --only-shell chromium`. The preview port is derived from the
   worktree path, so parallel worktrees do not collide; `SMOKE_WEB_PORT` overrides it.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.

@@ -27,6 +27,7 @@ const missing = '—';
 
 type SheetFieldProps = {
   field: SheetFieldData;
+  isDense?: boolean;
   pack: PluginPack;
   pluginId: string;
   character: CharacterDraft;
@@ -152,20 +153,20 @@ function PoolWidget({ field, label, source, pluginId, character }: WidgetProps) 
   );
 }
 
-function RollLine({ roll, label }: { roll: RollDescription; label: string }) {
+function RollLine({ roll, label, isDense }: { roll: RollDescription; label: string; isDense?: boolean }) {
   return (
-    <RollRow>
+    <RollRow $isDense={isDense}>
       <span>{label}</span>
       <RollText>{roll.text}</RollText>
     </RollRow>
   );
 }
 
-function RollWidget({ field, label, data, localize }: WidgetProps) {
+function RollWidget({ field, isDense, label, data, localize }: WidgetProps) {
   if (field.roll) {
     const roll = data.rolls.find((candidate) => candidate.id === field.roll);
     const name = field.label ? localize(field.label) : (roll?.label ?? label);
-    return <RollLine roll={roll ?? { id: field.roll, type: 'check', text: missing }} label={name} />;
+    return <RollLine roll={roll ?? { id: field.roll, type: 'check', text: missing }} label={name} isDense={isDense} />;
   }
   return (
     <Labelled label={label}>

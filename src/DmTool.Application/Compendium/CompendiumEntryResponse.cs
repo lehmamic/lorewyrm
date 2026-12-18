@@ -25,4 +25,5 @@ public sealed record CompendiumEntryResponse(
     string? Prerequisites,
     string? Params,
     string? Capacity,
-    int SchemaVersion);
+    int SchemaVersion,
+    IReadOnlyList<EntryFacetResponse> Facets);

@@ -19,6 +19,8 @@ type ImportResult = {
   changed: number;
   unchanged: number;
   removed: number;
+  sectionsChanged?: number;
+  sectionsRemoved?: number;
 };
 
 export const maxArchiveBytes = 90 * 1024 * 1024;
@@ -54,6 +56,12 @@ export function isAdministrator(accessToken: string): boolean {
   }
 }
 
+function sectionCounts({ sectionsChanged, sectionsRemoved }: ImportResult): string {
+  return sectionsChanged === undefined || sectionsRemoved === undefined
+    ? ''
+    : `; book sections: ${sectionsChanged} changed, ${sectionsRemoved} removed`;
+}
+
 export async function uploadArchive(
   apiUrl: string,
   accessToken: string,
@@ -82,7 +90,7 @@ export async function uploadArchive(
     return result?.status
       ? {
           ok: true,
-          message: `${result.packId} ${result.version}: ${result.status} (${result.added} added, ${result.changed} changed, ${result.unchanged} unchanged, ${result.removed} removed)`,
+          message: `${result.packId} ${result.version}: ${result.status} (${result.added} added, ${result.changed} changed, ${result.unchanged} unchanged, ${result.removed} removed${sectionCounts(result)})`,
         }
       : { ok: false, message: `${apiUrl} did not answer like the content pack endpoint. Is the server up to date?` };
   }

@@ -10,6 +10,36 @@ type Query {
   nodes("The list of node IDs." ids: [ID!]!): [Node]! @cost(weight: "10")
   apiVersion: String!
   viewer: User! @cost(weight: "10")
+  "The books that are open in the campaign and have readable text, with their chapters and sections."
+  readableBooks(campaignId: ID!, locale: String! = "en"): [ReadableBook!]!
+    @cost(weight: "10")
+  "One section of a book. Null when it does not exist or its book is locked in the campaign."
+  bookSection(
+    campaignId: ID!
+    bookId: String!
+    chapterId: String!
+    sectionId: String!
+    locale: String! = "en"
+  ): BookSection @cost(weight: "10")
+  "Full text search in the open books of the campaign. Needs at least two characters."
+  searchBooks(
+    campaignId: ID!
+    search: String!
+    bookId: String
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    locale: String! = "en"
+  ): SearchBooksConnection
+    @listSize(
+      assumedSize: 100
+      slicingArguments: ["first"]
+      slicingArgumentDefaultValue: 20
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
   "The books of all imported content packs. Only for administrators."
   books(locale: String! = "en"): [Book!]! @cost(weight: "10")
   "Users who signed in at least once, found by name or email, with their books. Only for administrators."
@@ -35,6 +65,7 @@ type Query {
     systemId: String!
     types: [String!]
     search: String
+    facets: [CompendiumFacetInput!]
     campaignId: ID
     "Returns the first _n_ elements from the list."
     first: Int
@@ -50,6 +81,13 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
+  "The entry types with their counts and, for one type, the values to filter by. Entries of locked books are not counted."
+  compendiumFilters(
+    systemId: String!
+    type: String
+    campaignId: ID
+    locale: String! = "en"
+  ): CompendiumFilters! @cost(weight: "10")
   "Returns entries by id. An entry of a book that is not unlocked in the campaign shows only its name."
   compendiumEntriesByIds(
     ids: [String!]!
@@ -231,6 +269,45 @@ type BookOwnersEdge {
   node: BookOwner!
 }
 
+type BookSearchHit {
+  bookId: String!
+  bookName: String!
+  chapterId: String!
+  chapterTitle: String!
+  sectionId: String!
+  sectionTitle: String!
+  page: Int
+  snippet: String!
+}
+
+type BookSection {
+  bookId: String!
+  chapterId: String!
+  sectionId: String!
+  chapterTitle: String!
+  title: String!
+  text: String!
+  language: String!
+  page: Int
+  "The campaign to pass to /images/{id} with the image ids."
+  imageCampaignId: UUID!
+  images: [BookSectionImage!]!
+  previous: BookSectionLink
+  next: BookSectionLink
+}
+
+type BookSectionImage {
+  "The file name the text uses, as in images/<file>."
+  file: String!
+  imageId: UUID!
+}
+
+type BookSectionLink {
+  chapterId: String!
+  sectionId: String!
+  title: String!
+}
+
 type Campaign implements Node {
   id: ID!
   membership: CampaignMembership! @cost(weight: "10")
@@ -363,6 +440,7 @@ type CompendiumEntry {
   params: String
   capacity: String
   schemaVersion: Int!
+  facets: [EntryFacet!]!
   "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign (by default the one the entry was read in) its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
   resolvedRolls(
     campaignId: ID
@@ -376,6 +454,28 @@ type CompendiumEntrySource {
   source: String!
   kind: String!
   page: Int
+}
+
+type CompendiumFacet {
+  key: String!
+  label: String!
+  values: [CompendiumFacetValue!]!
+}
+
+type CompendiumFacetValue {
+  value: String!
+  label: String!
+  count: Int!
+}
+
+type CompendiumFilters {
+  types: [CompendiumType!]!
+  facets: [CompendiumFacet!]!
+}
+
+type CompendiumType {
+  type: String!
+  count: Int!
 }
 
 type ConfirmRuleSystemUpgradePayload {
@@ -427,6 +527,12 @@ type EncounterDifficulty {
   rating: String!
   value: Int!
   thresholds: [DifficultyThreshold!]!
+}
+
+type EntryFacet {
+  key: String!
+  label: String!
+  values: [String!]!
 }
 
 type Invitation {
@@ -482,6 +588,25 @@ type PrerequisiteCheck {
   found: Boolean!
   met: Boolean!
   unmet: [UnmetPrerequisite!]!
+}
+
+type ReadableBook {
+  bookId: String!
+  name: String!
+  isLicensed: Boolean!
+  chapters: [ReadableChapter!]!
+}
+
+type ReadableChapter {
+  chapterId: String!
+  title: String!
+  sections: [ReadableSection!]!
+}
+
+type ReadableSection {
+  sectionId: String!
+  title: String!
+  page: Int
 }
 
 type RemoveCampaignMemberPayload {
@@ -587,6 +712,26 @@ type RuleSystem {
 type RuleSystemUpgrade {
   fromVersion: String
   toVersion: String!
+}
+
+"A connection to a list of items."
+type SearchBooksConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [SearchBooksEdge!]
+  "A flattened list of the nodes."
+  nodes: [BookSearchHit!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type SearchBooksEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: BookSearchHit!
 }
 
 type TransferWorldOwnershipPayload {
@@ -820,6 +965,11 @@ input ChangeCampaignRhythmInput {
 input ChangeWorldAppearanceInput {
   id: ID!
   appearance: AppearanceInput!
+}
+
+input CompendiumFacetInput {
+  key: String!
+  values: [String!]!
 }
 
 input ConfirmRuleSystemUpgradeInput {

@@ -1,16 +1,54 @@
+import { join } from 'node:path';
+
 import { expect, type Page } from '@playwright/test';
 
+import { repositoryRoot } from './paths';
+import { readBuiltPlugin } from './plugin-worker';
 import type { SmokeGraphQLSeed, SmokeRecordedMutation } from './smoke-graphql-store';
 
 export const flowWorldName = 'Aerthos';
 export const flowCampaignName = 'The Sunken Crown';
 
-const flowRuleSystem = { id: 'smoke-rules', name: 'Smoke Rules' };
+const flowRuleSystem = { id: 'mausritter', name: 'Smoke Rules' };
+const flowEntry = { name: 'Rope Climb', roll: 'Climb' };
+const flowLockedEntry = { id: 'mausritter:rule:owl-secret', name: 'Owl Secret' };
+
+const flowPlugin = readBuiltPlugin(join(repositoryRoot, 'src/packages/system-api/fixtures/plugins/mausritter'));
 
 export const flowSeed: SmokeGraphQLSeed = {
   ruleSystems: [
     { id: 'dnd-2024', name: 'D&D 2024', status: 'ACTIVE', officialSettings: ['Eberron'] },
     { id: flowRuleSystem.id, name: flowRuleSystem.name, status: 'ACTIVE', officialSettings: [] },
+  ],
+  rulePlugins: [
+    {
+      systemId: flowRuleSystem.id,
+      version: flowPlugin.manifest.version,
+      manifest: JSON.stringify(flowPlugin.manifest),
+      script: flowPlugin.script,
+      pack: JSON.stringify(flowPlugin.pack),
+    },
+  ],
+  compendium: [
+    {
+      id: 'mausritter:rule:rope-climb',
+      systemId: flowRuleSystem.id,
+      type: 'rule',
+      name: flowEntry.name,
+      description: 'A mouse climbs a rope.',
+      rolls: [
+        { label: flowEntry.roll, dice: '1d20', roll: { id: 'climb', type: 'roll-under', stat: 'dex', dice: '1d20' } },
+      ],
+      isLocked: false,
+    },
+    {
+      ...flowLockedEntry,
+      systemId: flowRuleSystem.id,
+      type: 'rule',
+      description: 'Only in a locked book.',
+      rolls: [],
+      isLocked: true,
+    },
   ],
 };
 
@@ -52,6 +90,34 @@ export async function createWorldAndCampaign(page: Page) {
   await expect(campaignCard).toBeVisible();
   await expect(campaignCard).toContainText(flowWorldName);
   await expect(campaignCard).toContainText(flowRuleSystem.name);
+}
+
+export async function rollFromCompendium(page: Page) {
+  await page
+    .getByRole('region', { name: 'I lead' })
+    .getByRole('link', { name: /The Sunken Crown/ })
+    .click();
+  await page.getByRole('navigation', { name: 'Campaign modes' }).getByRole('link', { name: 'Compendium' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Compendium' })).toBeVisible();
+  await expect(page.getByText(flowLockedEntry.name)).toHaveCount(0);
+
+  await page.getByRole('searchbox', { name: 'Search the compendium' }).fill(flowLockedEntry.name);
+  await expect(page.getByText('No entries found')).toBeVisible();
+  await page.getByRole('button', { name: 'Reset the search' }).click();
+
+  await page.getByRole('link', { name: flowEntry.name }).click();
+  await expect(page.getByRole('heading', { level: 1, name: flowEntry.name })).toBeVisible();
+  await page.getByRole('button', { name: `Roll ${flowEntry.roll}: 1d20` }).click();
+  await expect(page.getByRole('status')).toHaveText(/^Climb 1d20: ([1-9]|1\d|20) \u00b7 \1 \u00b7 Failure$/);
+
+  await page.keyboard.press('ControlOrMeta+p');
+  const commands = page.getByRole('dialog', { name: 'Command bar' });
+  await commands.getByRole('combobox').fill(`#${flowLockedEntry.name}`);
+  await expect(commands.getByRole('status')).toHaveText('Nothing found. Try another name.');
+  await commands.getByRole('combobox').fill('#rope');
+  await expect(commands.getByRole('option', { name: new RegExp(flowEntry.name) })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(commands).toBeHidden();
 }
 
 export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpected: string[]) {

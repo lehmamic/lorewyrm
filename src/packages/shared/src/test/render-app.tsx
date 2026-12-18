@@ -14,9 +14,12 @@ import type { Platform } from '../platform/platform';
 import { PlatformProvider } from '../platform/platform-context';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
 import { type AppRoutesOptions, createAppRoutes } from '../routing/create-app-routes';
+import type { PluginHost } from '../rule-engine/plugin-host';
+import { PluginHostProvider } from '../rule-engine/plugin-host-context';
 import { SessionProvider } from '../session/session-context';
 import { createFixtureApi } from './api-fixtures';
 import { createTestPlatform } from './test-platform';
+import { createTestPluginHost } from './test-plugin-host';
 
 export const testUser: AccountUser = { displayName: 'Mira Stone', email: 'mira@example.com' };
 
@@ -26,6 +29,7 @@ type RenderAppOptions = AppRoutesOptions & {
   locale?: Locale;
   fetchGraphQL?: FetchGraphQL;
   signOut?: () => void;
+  pluginHost?: PluginHost;
   platform?: Platform;
 };
 
@@ -35,6 +39,7 @@ export function renderApp({
   locale = Locale.English,
   fetchGraphQL = createFixtureApi(),
   signOut = vi.fn(),
+  pluginHost = createTestPluginHost(),
   platform = createTestPlatform(),
   ...routeOptions
 }: RenderAppOptions = {}) {
@@ -46,7 +51,9 @@ export function renderApp({
       <RelayEnvironmentProvider environment={environment}>
         <SessionProvider session={{ user: testUser, signOut }}>
           <ImageUrlProvider imageUrl={defaultImageUrl}>
-            <RouterProvider router={router} />
+            <PluginHostProvider createPluginHost={() => pluginHost}>
+              <RouterProvider router={router} />
+            </PluginHostProvider>
           </ImageUrlProvider>
         </SessionProvider>
       </RelayEnvironmentProvider>

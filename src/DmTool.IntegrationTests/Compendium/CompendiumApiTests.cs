@@ -57,7 +57,8 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.False(second.GetProperty("pageInfo").GetProperty("hasNextPage").GetBoolean());
         var ids = Ids(first).Concat(Ids(second)).ToArray();
         Assert.Equal(5, ids.Distinct().Count());
-        Assert.Equal(ids.Order(StringComparer.Ordinal), ids);
+        Assert.Equal(
+            ["cave-toad", "ember-dart", "frost-veil", "keen-caster", "sample-rule"], ids.Select(id => id!.Split(':')[2]));
     }
 
     [Fact]

@@ -10,7 +10,8 @@ public sealed record SearchCompendiumQuery(
     string Locale = "en",
     int Offset = 0,
     int Limit = SearchCompendiumQuery.DefaultLimit,
-    CampaignId? CampaignId = null)
+    CampaignId? CampaignId = null,
+    IReadOnlyList<SearchCompendiumFacet>? Facets = null)
     : IQuery<CompendiumPageResponse>
 {
     public const int DefaultLimit = 50;

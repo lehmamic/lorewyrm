@@ -1,0 +1,36 @@
+import { useLingui } from '@lingui/react/macro';
+import { useCallback, useMemo } from 'react';
+
+type TypeLabels = { one: string; many: string };
+
+function humanize(type: string): string {
+  const words = type.replaceAll('-', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+export function useEntryTypeLabels() {
+  const { t } = useLingui();
+  const labels = useMemo<Record<string, TypeLabels>>(
+    () => ({
+      spell: { one: t`Spell`, many: t`Spells` },
+      monster: { one: t`Monster`, many: t`Monsters` },
+      'magic-item': { one: t`Magic item`, many: t`Magic items` },
+      item: { one: t`Item`, many: t`Items` },
+      weapon: { one: t`Weapon`, many: t`Weapons` },
+      armor: { one: t`Armor`, many: t`Armor` },
+      rule: { one: t`Rule`, many: t`Rules` },
+      feat: { one: t`Feat`, many: t`Feats` },
+      class: { one: t`Class`, many: t`Classes` },
+      subclass: { one: t`Subclass`, many: t`Subclasses` },
+      species: { one: t`Species`, many: t`Species` },
+      background: { one: t`Background`, many: t`Backgrounds` },
+      feature: { one: t`Feature`, many: t`Features` },
+      skill: { one: t`Skill`, many: t`Skills` },
+    }),
+    [t],
+  );
+  const typeLabel = useCallback((type: string) => labels[type]?.one ?? humanize(type), [labels]);
+  const typePluralLabel = useCallback((type: string) => labels[type]?.many ?? humanize(type), [labels]);
+
+  return { typeLabel, typePluralLabel };
+}

@@ -248,10 +248,18 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   In the cluster an administrator uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
   which checks the realm role and passes the content to the same import. How to: [Content packs](03-content-packs.md).
   Test packs: `src/packages/system-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
-- **API.** GraphQL `compendiumEntries(systemId, types, search, campaignId, locale, first, after)`,
-  `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
+- **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
+  `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
   `search_compendium`, `get_compendium_entries` and `check_prerequisites`. Images of entries are served by
   `/images/{id}?campaignId={guid}`. Without a campaign there is only the SRD.
+- **Books.** A pack can carry the text of its books (`BookSection`, collection `bookSections`) and the filters of its entry
+  types (facets). GraphQL `readableBooks(campaignId, locale)`, `bookSection(campaignId, bookId, chapterId, sectionId,
+  locale)` and `searchBooks(campaignId, search, bookId, locale, first, after)`. Every use case that reads
+  `IBookContentRepository` takes `ICompendiumSourceAccess` (architecture test), and a locked book answers like an unknown
+  one. Reasons: [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
+- **UI.** `src/compendium` in `@dm-tool/shared` holds the entry views, rolls and the peek, `src/books` the reader. The
+  routes are below `/campaigns/:campaignId/compendium`. Markdown links `entry:<id>` open the peek everywhere. The
+  commands `compendium.open` and `book.open` make entries and readable books findable in `⌘P` with `#`.
 - **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
   `CompendiumEntry.resolvedRolls(campaignId, character, slotLevel, locale)` and `characterRolls(campaignId, character)`,
   MCP `describe_entry_rolls` and `describe_character_rolls`. Encounters are rated by `difficulty`: GraphQL

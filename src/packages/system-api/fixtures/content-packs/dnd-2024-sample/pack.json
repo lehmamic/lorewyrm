@@ -30,6 +30,52 @@
         },
         "license": "proprietary"
       }
+    ],
+    "facets": [
+      {
+        "type": "spell",
+        "key": "level",
+        "label": {
+          "en": "Level",
+          "de": "Grad"
+        },
+        "values": {
+          "0": {
+            "en": "Cantrip",
+            "de": "Zaubertrick"
+          },
+          "1": {
+            "en": "Level 1",
+            "de": "Grad 1"
+          }
+        }
+      },
+      {
+        "type": "spell",
+        "key": "school",
+        "label": {
+          "en": "School",
+          "de": "Schule"
+        },
+        "values": {
+          "evocation": {
+            "en": "Evocation",
+            "de": "Hervorrufung"
+          },
+          "abjuration": {
+            "en": "Abjuration",
+            "de": "Bannzauber"
+          }
+        }
+      },
+      {
+        "type": "monster",
+        "key": "cr",
+        "label": {
+          "en": "Challenge rating",
+          "de": "Herausforderungsgrad"
+        }
+      }
     ]
   },
   "entries": [
@@ -214,6 +260,102 @@
       "sources": [
         {
           "source": "sample-srd"
+        }
+      ]
+    }
+  ],
+  "books": [
+    {
+      "source": "sample-srd",
+      "chapters": [
+        {
+          "id": "basics",
+          "title": {
+            "en": "Basics",
+            "de": "Grundlagen"
+          },
+          "sections": [
+            {
+              "id": "rolling",
+              "title": {
+                "en": "Rolling dice",
+                "de": "Würfeln"
+              },
+              "text": {
+                "en": "Roll a die and compare it with the lantern number.",
+                "de": "Wirf einen Würfel und vergleiche ihn mit der Laternenzahl."
+              }
+            },
+            {
+              "id": "legal",
+              "title": {
+                "en": "Legal notes"
+              },
+              "text": {
+                "en": "Invented test content."
+              },
+              "untranslated": ["de"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "sample-book",
+      "chapters": [
+        {
+          "id": "magic",
+          "title": {
+            "en": "Magic",
+            "de": "Magie"
+          },
+          "sections": [
+            {
+              "id": "casting",
+              "title": {
+                "en": "Casting spells",
+                "de": "Zauber wirken"
+              },
+              "text": {
+                "en": "Start with [Ember Dart](entry:dnd-2024:spell:ember-dart). Creatures are in [The deep caves](section:creatures/deep-caves).",
+                "de": "Beginne mit [Glutpfeil](entry:dnd-2024:spell:ember-dart). Kreaturen stehen in [Die tiefen Höhlen](section:creatures/deep-caves)."
+              },
+              "page": 11
+            },
+            {
+              "id": "schools",
+              "title": {
+                "en": "Schools of magic",
+                "de": "Schulen der Magie"
+              },
+              "text": {
+                "en": "| School | Focus |\n| --- | --- |\n| Evocation | Fire |\n| Abjuration | Frost |",
+                "de": "| Schule | Schwerpunkt |\n| --- | --- |\n| Hervorrufung | Feuer |\n| Bannzauber | Frost |"
+              },
+              "page": 12
+            }
+          ]
+        },
+        {
+          "id": "creatures",
+          "title": {
+            "en": "Creatures",
+            "de": "Kreaturen"
+          },
+          "sections": [
+            {
+              "id": "deep-caves",
+              "title": {
+                "en": "The deep caves",
+                "de": "Die tiefen Höhlen"
+              },
+              "text": {
+                "en": "![A pale toad](images/cave-toad.png)\n\nThe glimmerpond is home to the [Cave Toad](entry:dnd-2024:monster:cave-toad).",
+                "de": "![Eine bleiche Kröte](images/cave-toad.png)\n\nIm Schimmerteich lebt die [Höhlenkröte](entry:dnd-2024:monster:cave-toad)."
+              },
+              "page": 40
+            }
+          ]
         }
       ]
     }

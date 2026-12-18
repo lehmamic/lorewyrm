@@ -11,6 +11,8 @@ public sealed class SourceAccess(IReadOnlySet<BookId> openBooks)
     public bool IsUnlocked(RuleSystemId system, string source, SourceKind kind) =>
         kind == SourceKind.Srd || OpenBooks.Any(book => book.SystemId == system && book.Source == source);
 
+    public bool IsUnlocked(BookId book, SourceKind kind) => IsUnlocked(book.SystemId, book.Source, kind);
+
     public IReadOnlyList<string> OpenSourcesOf(RuleSystemId system) =>
         [.. OpenBooks.Where(book => book.SystemId == system).Select(book => book.Source)];
 }

@@ -3,6 +3,8 @@ import {
   BookOpen,
   Globe,
   LayoutDashboard,
+  Library,
+  LibraryBig,
   type LucideIcon,
   Map as MapIcon,
   Settings,
@@ -14,6 +16,8 @@ import { useNavigate } from 'react-router';
 
 import {
   AppPath,
+  campaignBooksPath,
+  campaignCompendiumPath,
   campaignMembersPath,
   campaignPath,
   campaignSettingsPath,
@@ -53,6 +57,8 @@ export function useNavigationCommands(): AppCommand[] {
       goTo('navigation.worlds', t`Go to worldbuilding`, Globe, AppPath.Worlds),
       goTo('navigation.settings', t`Go to settings`, Settings, AppPath.Settings),
       goTo('campaign.overview', t`Go to campaign overview`, MapIcon, inCampaign(campaignPath)),
+      goTo('campaign.compendium', t`Go to compendium`, LibraryBig, inCampaign(campaignCompendiumPath)),
+      goTo('campaign.books', t`Go to books`, Library, inCampaign(campaignBooksPath)),
       goTo('campaign.members', t`Go to campaign members`, Users, inCampaign(campaignMembersPath)),
       goTo('campaign.settings', t`Go to campaign settings`, Settings, inCampaign(campaignSettingsPath)),
       goTo('world.overview', t`Go to world overview`, MapIcon, inWorld(worldPath)),

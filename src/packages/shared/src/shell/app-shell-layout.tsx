@@ -15,8 +15,10 @@ import {
 import { AppCommandsProvider } from '../app-commands';
 import { CoreAppCommands } from '../app-commands/commands/core-app-commands';
 import { CommandBar } from '../command-bar/command-bar';
+import { CompendiumPeekProvider } from '../compendium/compendium-peek-provider';
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
+import { useActiveContext } from '../routing/use-active-context';
 import { AreaNavigation } from './area-navigation';
 import { ProfileMenu } from './profile-menu';
 import { ShellContextBar } from './shell-context-bar';
@@ -24,6 +26,7 @@ import { ShellContextBar } from './shell-context-bar';
 export function AppShellLayout({ extension }: { extension?: ReactNode }) {
   const { t } = useLingui();
   const matches = useMatches();
+  const { campaignId } = useActiveContext();
   const context = matches
     .map((match) => (match.handle as AppRouteHandle | undefined)?.context)
     .filter((kind) => kind !== undefined)
@@ -31,29 +34,31 @@ export function AppShellLayout({ extension }: { extension?: ReactNode }) {
 
   return (
     <AppCommandsProvider>
-      <CoreAppCommands />
-      {extension}
-      <AppShell
-        header={
-          <AppShellHeader>
-            <AppShellBrand>
-              <Link to={AppPath.Dashboard} aria-label={t`Lorewyrm home`}>
-                <Logo size={LogoSize.Small} />
-              </Link>
-            </AppShellBrand>
-            <AreaNavigation />
-            <AppShellActions>
-              <CommandBar />
-              <ProfileMenu />
-            </AppShellActions>
-          </AppShellHeader>
-        }
-        contextBar={context && <ShellContextBar kind={context} />}
-      >
-        <AppShellMain>
-          <Outlet />
-        </AppShellMain>
-      </AppShell>
+      <CompendiumPeekProvider campaignId={campaignId}>
+        <CoreAppCommands />
+        {extension}
+        <AppShell
+          header={
+            <AppShellHeader>
+              <AppShellBrand>
+                <Link to={AppPath.Dashboard} aria-label={t`Lorewyrm home`}>
+                  <Logo size={LogoSize.Small} />
+                </Link>
+              </AppShellBrand>
+              <AreaNavigation />
+              <AppShellActions>
+                <CommandBar />
+                <ProfileMenu />
+              </AppShellActions>
+            </AppShellHeader>
+          }
+          contextBar={context && <ShellContextBar kind={context} />}
+        >
+          <AppShellMain>
+            <Outlet />
+          </AppShellMain>
+        </AppShell>
+      </CompendiumPeekProvider>
     </AppCommandsProvider>
   );
 }

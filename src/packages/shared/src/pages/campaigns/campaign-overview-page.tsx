@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, Settings } from 'lucide-react';
+import { BookOpen, LibraryBig, Settings } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
@@ -35,6 +35,7 @@ import { MarkdownText } from '../../markdown/markdown-text';
 import {
   AppPath,
   campaignArticlesPath,
+  campaignCompendiumPath,
   campaignMembersPath,
   campaignSettingsPath,
   worldPath,
@@ -159,16 +160,21 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
         </BannerMeta>
       </Cover>
 
-      {campaign.viewerCanEdit && (
-        <OverviewActions>
-          <Button asChild iconStart={<BookOpen aria-hidden />}>
-            <Link to={campaignArticlesPath(campaign.id)}>{t`Articles`}</Link>
-          </Button>
-          <Button asChild iconStart={<Settings aria-hidden />}>
-            <Link to={settings}>{t`Campaign settings`}</Link>
-          </Button>
-        </OverviewActions>
-      )}
+      <OverviewActions>
+        <Button asChild iconStart={<LibraryBig aria-hidden />}>
+          <Link to={campaignCompendiumPath(campaign.id)}>{t`Compendium`}</Link>
+        </Button>
+        {campaign.viewerCanEdit && (
+          <>
+            <Button asChild iconStart={<BookOpen aria-hidden />}>
+              <Link to={campaignArticlesPath(campaign.id)}>{t`Articles`}</Link>
+            </Button>
+            <Button asChild iconStart={<Settings aria-hidden />}>
+              <Link to={settings}>{t`Campaign settings`}</Link>
+            </Button>
+          </>
+        )}
+      </OverviewActions>
 
       {campaign.pitch && <MarkdownText>{campaign.pitch}</MarkdownText>}
 

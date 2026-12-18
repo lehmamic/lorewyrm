@@ -280,7 +280,7 @@ describe('CommandBar', () => {
     await user.keyboard('{Enter}');
 
     const entry = await screen.findByRole('dialog', { name: 'Bandit' });
-    expect(entry).toHaveTextContent('monster · SRD 5.2, page 344');
+    expect(entry).toHaveTextContent('Source: SRD 5.2, page 344');
     expect(within(entry).getByText('rough')).toBeInTheDocument();
     await expectNoAxeViolations(entry);
   });
@@ -301,7 +301,54 @@ describe('CommandBar', () => {
     await screen.findByText('rough');
 
     expect(campaignsOf('query findCompendiumEntriesQuery')).toEqual([campaignId]);
-    expect(campaignsOf('query compendiumEntryDialogQuery')).toEqual([campaignId]);
+    expect(campaignsOf('query compendiumPeekProviderQuery')).toEqual([campaignId]);
+  });
+
+  it('opens the compendium, the books and a found entry of the active campaign', async () => {
+    const { user, router } = await openBar({ path: '/campaigns/campaign-1' });
+
+    await user.keyboard('>go to compendium');
+    await option('Go to compendium');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/compendium'));
+
+    await user.keyboard('{Control>}p{/Control}>go to books');
+    await option('Go to books');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/compendium/books'));
+
+    await user.keyboard('{Control>}p{/Control}#bandit');
+    await user.click(await option(/^Bandit/));
+    const entry = await screen.findByRole('dialog', { name: 'Bandit' });
+    await user.click(within(entry).getByRole('link', { name: 'Open' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/campaigns/campaign-1/compendium/entries/monster%3Abandit'),
+    );
+  });
+
+  it('opens a readable book of the active campaign', async () => {
+    const book = { __typename: 'ReadableBook', bookId: 'dnd-2024:tides', name: 'Tome of Tides' };
+    const fetchGraphQL = createFixtureApi({
+      ...content,
+      onQuery: (name) => (name === 'loadReadableBooksQuery' ? { readableBooks: [book] } : {}),
+    });
+    const { user, router } = await openBar({ path: '/campaigns/campaign-1', fetchGraphQL });
+
+    await user.keyboard('#tides');
+    await user.click(await option(/^Tome of Tides/));
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/campaigns/campaign-1/compendium/books/dnd-2024%3Atides'),
+    );
+  });
+
+  it('finds nothing of a locked entry', async () => {
+    const { user } = await openBar({ path: '/campaigns/campaign-1' });
+
+    await user.keyboard('#bandit lord');
+
+    expect((await screen.findAllByText('Nothing found. Try another name.'))[0]).toBeInTheDocument();
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
   });
 
   it('finds compendium entries without a campaign', async () => {

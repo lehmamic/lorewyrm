@@ -21,7 +21,8 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
         EntryRules rules,
         int schemaVersion,
         string contentHash,
-        Instant? removedAt)
+        Instant? removedAt,
+        IReadOnlyList<EntryFacet>? facets = null)
     {
         if (sources.Count == 0)
         {
@@ -42,6 +43,7 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
         SchemaVersion = schemaVersion;
         ContentHash = contentHash;
         RemovedAt = removedAt;
+        Facets = facets ?? [];
     }
 
     public ContentPackId PackId { get; }
@@ -67,6 +69,8 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
     public IReadOnlyList<string> Untranslated { get; }
 
     public EntryRules Rules { get; }
+
+    public IReadOnlyList<EntryFacet> Facets { get; }
 
     public int SchemaVersion { get; }
 
@@ -103,6 +107,8 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
     public bool IsLocked(SourceAccess access) => SelectText(access).Restricted;
 
     public EntryRules SelectRules(SourceAccess access) => IsLocked(access) ? EntryRules.None : Rules;
+
+    public IReadOnlyList<EntryFacet> SelectFacets(SourceAccess access) => IsLocked(access) ? [] : Facets;
 
     public bool ShowsImage(SourceAccess access) =>
         Image is not null && access.IsUnlocked(SystemId, PrimarySource.Source, PrimarySource.Kind);

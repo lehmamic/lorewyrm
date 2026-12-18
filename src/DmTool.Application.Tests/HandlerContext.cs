@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
+using DmTool.Application.Compendium;
 using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Campaigns;
@@ -52,6 +53,10 @@ internal sealed class HandlerContext
     public InMemoryCompendiumRepository Compendium { get; } = new();
 
     public InMemoryContentPackRepository ContentPacks { get; } = new();
+
+    public InMemoryBookContentRepository BookContent { get; } = new();
+
+    public FacetCatalog FacetCatalog => new(ContentPacks);
 
     public FixedSourceAccess SourceAccess { get; } = new();
 

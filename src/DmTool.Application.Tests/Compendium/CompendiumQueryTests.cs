@@ -2,8 +2,10 @@ using System.Text.Json;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Compendium.Queries.CheckPrerequisites;
 using DmTool.Application.Compendium.Queries.GetCompendiumEntries;
+using DmTool.Application.Compendium.Queries.GetCompendiumFilters;
 using DmTool.Application.Compendium.Queries.SearchCompendium;
 using DmTool.Domain;
+using DmTool.Domain.Compendium;
 using DmTool.Testing;
 
 namespace DmTool.Application.Tests.Compendium;
@@ -16,7 +18,8 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var import = new ImportContentPackCommandHandler(_context.Compendium, _context.ContentPacks, _context.Images, _context.Clock);
+        var import = new ImportContentPackCommandHandler(
+            _context.Compendium, _context.BookContent, _context.ContentPacks, _context.Images, _context.Clock);
         foreach (var name in new[] { SampleContentPack.Dnd, SampleContentPack.Mausritter })
         {
             var sample = SampleContentPack.Load(name);
@@ -115,7 +118,7 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
         var toad = await Search(new SearchCompendiumQuery("dnd-2024", Text: "toad"));
 
         Assert.Equal(
-            ["dnd-2024:rule:sample-rule", "dnd-2024:spell:ember-dart", "dnd-2024:spell:frost-veil"],
+            ["dnd-2024:spell:ember-dart", "dnd-2024:spell:frost-veil", "dnd-2024:rule:sample-rule"],
             page.Entries.Select(entry => entry.Id));
         Assert.Equal((3, false), (page.TotalCount, page.HasNextPage));
         Assert.Equal((0, 0), (toad.Entries.Count, toad.TotalCount));
@@ -126,9 +129,9 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     {
         _context.SourceAccess.UnlockedBooks.Add("sample-book");
 
-        var page = await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess)
+        var page = await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
             .Handle(new SearchCompendiumQuery("dnd-2024"), Token);
-        var toad = (await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess)
+        var toad = (await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
             .Handle(new GetCompendiumEntriesQuery(["dnd-2024:monster:cave-toad"]), Token)).Single();
 
         Assert.Equal(3, page.TotalCount);
@@ -206,6 +209,64 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
         await Assert.ThrowsAsync<DomainException>(async () =>
             await Check(JsonDocument.Parse("""{"values":{}}""").RootElement, "dnd-2024:feat:keen-caster"));
 
+    [Fact]
+    public async Task SearchCombinesTheValuesOfAFacetWithOrAndSeveralFacetsWithAnd()
+    {
+        var both = await Search(Spells(new SearchCompendiumFacet("level", ["0", "1"])));
+        var one = await Search(Spells(new SearchCompendiumFacet("level", ["0", "1"]), new SearchCompendiumFacet("school", ["abjuration"])));
+        var none = await Search(Spells(new SearchCompendiumFacet("level", ["0"]), new SearchCompendiumFacet("school", ["abjuration"])));
+
+        Assert.Equal((2, 1, 0), (both.TotalCount, one.TotalCount, none.TotalCount));
+        Assert.Equal("dnd-2024:spell:frost-veil", one.Entries[0].Id);
+    }
+
+    [Fact]
+    public async Task EntriesCarryTheirFacetsWithLocalizedLabels()
+    {
+        var dart = (await ByIdsIn("de", "dnd-2024:spell:ember-dart")).Single();
+        var toad = (await ByIdsIn("de", "dnd-2024:monster:cave-toad")).Single();
+
+        Assert.Equal(
+            [("level", "Grad", "Zaubertrick"), ("school", "Schule", "Hervorrufung")],
+            dart.Facets.Select(facet => (facet.Key, facet.Label, Assert.Single(facet.Values))));
+        Assert.Empty(toad.Facets);
+    }
+
+    [Fact]
+    public async Task FiltersCountOnlyOpenEntries()
+    {
+        var locked = await Filters("monster");
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+        var open = await Filters("monster");
+
+        Assert.Equal([("rule", 1), ("spell", 2)], locked.Types.Select(type => (type.Type, type.Count)));
+        Assert.Empty(locked.Facets);
+        Assert.Equal(["feat", "monster", "rule", "spell"], open.Types.Select(type => type.Type));
+        Assert.Equal(("cr", "1/4", 1), (open.Facets[0].Key, open.Facets[0].Values[0].Value, open.Facets[0].Values[0].Count));
+    }
+
+    [Fact]
+    public async Task FacetValuesWithoutLabelAreSortedAsNumbers()
+    {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+        foreach (var rating in new[] { "10", "2", "1/2" })
+        {
+            _context.Compendium.Seed(CompendiumEntryFactory.Entry(
+                $"dnd-2024:monster:cr-{rating.Replace('/', '-')}", facets: [new EntryFacet("cr", rating)]));
+        }
+
+        var filters = await Filters("monster");
+
+        Assert.Equal(["1/4", "1/2", "2", "10"], filters.Facets.Single().Values.Select(value => value.Value));
+    }
+
+    private static SearchCompendiumQuery Spells(params SearchCompendiumFacet[] facets) =>
+        new("dnd-2024", Types: ["spell"], Facets: facets);
+
+    private async Task<Application.Compendium.CompendiumFiltersResponse> Filters(string type) =>
+        await new GetCompendiumFiltersQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
+            .Handle(new GetCompendiumFiltersQuery("dnd-2024", type, "en", _context.SourceAccess.CampaignWithBooks), Token);
+
     private static JsonElement Character(int intelligence, params string[] entries) =>
         JsonSerializer.SerializeToElement(new
         {
@@ -216,13 +277,13 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
         });
 
     private async Task<Application.Compendium.CompendiumPageResponse> Search(SearchCompendiumQuery query) =>
-        await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess)
+        await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
             .Handle(query with { CampaignId = _context.SourceAccess.CampaignWithBooks }, Token);
 
     private Task<IReadOnlyList<Application.Compendium.CompendiumEntryResponse>> ByIds(params string[] ids) => ByIdsIn("en", ids);
 
     private async Task<IReadOnlyList<Application.Compendium.CompendiumEntryResponse>> ByIdsIn(string locale, params string[] ids) =>
-        await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess)
+        await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
             .Handle(new GetCompendiumEntriesQuery(ids, locale, _context.SourceAccess.CampaignWithBooks), Token);
 
     private async Task<IReadOnlyList<Application.Compendium.PrerequisiteCheckResponse>> Check(JsonElement character, params string[] ids) =>

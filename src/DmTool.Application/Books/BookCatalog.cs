@@ -6,15 +6,11 @@ namespace DmTool.Application.Books;
 
 public sealed class BookCatalog(IContentPackRepository packs)
 {
-    internal async Task<IReadOnlyList<CatalogBook>> ListAsync(CancellationToken cancellationToken) =>
-    [
-        .. (await packs.ListAsync(cancellationToken))
-            .OrderBy(pack => pack.Id.Value, StringComparer.Ordinal)
-            .SelectMany(pack => pack.Sources
-                .Where(source => source.Kind == SourceKind.Book)
-                .Select(source => new CatalogBook(BookId.Of(pack.SystemId, source.Id), source.Name, pack.OriginalLanguage)))
-            .DistinctBy(book => book.Id),
-    ];
+    internal Task<IReadOnlyList<CatalogBook>> ListAsync(CancellationToken cancellationToken) =>
+        ListAsync(source => source.Kind == SourceKind.Book, cancellationToken);
+
+    internal Task<IReadOnlyList<CatalogBook>> ListWithOpenSourcesAsync(CancellationToken cancellationToken) =>
+        ListAsync(_ => true, cancellationToken);
 
     internal async Task EnsureKnownAsync(BookId id, CancellationToken cancellationToken)
     {
@@ -26,4 +22,15 @@ public sealed class BookCatalog(IContentPackRepository packs)
 
     internal static BookId Parse(string value) =>
         BookId.TryFrom(value, out var id) ? id : throw new DomainException($"'{value}' is not a book id.");
+
+    private async Task<IReadOnlyList<CatalogBook>> ListAsync(
+        Func<ContentSource, bool> isListed, CancellationToken cancellationToken) =>
+    [
+        .. (await packs.ListAsync(cancellationToken))
+            .OrderBy(pack => pack.Id.Value, StringComparer.Ordinal)
+            .SelectMany(pack => pack.Sources
+                .Where(isListed)
+                .Select(source => new CatalogBook(BookId.Of(pack.SystemId, source.Id), source.Name, pack.OriginalLanguage)))
+            .DistinctBy(book => book.Id),
+    ];
 }

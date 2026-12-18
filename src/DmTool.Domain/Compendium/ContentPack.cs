@@ -14,7 +14,8 @@ public sealed class ContentPack : Entity<ContentPackId>
         IReadOnlyList<ContentSource> sources,
         string contentHash,
         int entryCount,
-        Instant importedAt)
+        Instant importedAt,
+        IReadOnlyList<FacetDefinition>? facets = null)
     {
         if (sources.Count == 0)
         {
@@ -35,6 +36,7 @@ public sealed class ContentPack : Entity<ContentPackId>
         ContentHash = contentHash;
         EntryCount = entryCount;
         ImportedAt = importedAt;
+        Facets = facets ?? [];
     }
 
     public RuleSystemId SystemId { get; }
@@ -53,8 +55,10 @@ public sealed class ContentPack : Entity<ContentPackId>
 
     public Instant ImportedAt { get; }
 
+    public IReadOnlyList<FacetDefinition> Facets { get; }
+
     public ContentPack WithoutContentHash() =>
-        new(Id, SystemId, Version, OriginalLanguage, Languages, Sources, string.Empty, EntryCount, ImportedAt);
+        new(Id, SystemId, Version, OriginalLanguage, Languages, Sources, string.Empty, EntryCount, ImportedAt, Facets);
 
     public ContentSource? FindSource(string id) => Sources.FirstOrDefault(source => source.Id == id);
 }

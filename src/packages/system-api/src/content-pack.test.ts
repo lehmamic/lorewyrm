@@ -10,7 +10,12 @@ import { contentPackProblems } from '../../../../tooling/validate-content-pack.t
 const samples = join(import.meta.dirname, '..', 'fixtures', 'content-packs');
 const copies: string[] = [];
 
-type Pack = { entries: Record<string, unknown>[] };
+type Section = { id: string; title: Record<string, string>; text: Record<string, string>; untranslated?: string[] };
+type Pack = {
+  manifest: { facets: Record<string, unknown>[] };
+  entries: Record<string, unknown>[];
+  books: { source: string; chapters: { id: string; sections: Section[] }[] }[];
+};
 
 function copyOf(name: string, change: (pack: Pack) => void): string {
   const directory = mkdtempSync(join(tmpdir(), 'content-pack-'));
@@ -57,6 +62,48 @@ describe('content packs', () => {
       'dnd-2024:monster:cave-toad: the image missing.webp is missing',
       'dnd-2024:spell:frost-veil: duplicate id',
     ]);
+  });
+
+  it('accepts a pack that only brings a book', () => {
+    const directory = copyOf('dnd-2024-sample', (pack) => {
+      pack.entries = [];
+    });
+
+    expect(contentPackProblems(directory)).toEqual([]);
+  });
+
+  it('rejects broken books', () => {
+    const directory = copyOf('dnd-2024-sample', (pack) => {
+      const [open, book] = pack.books;
+      open!.source = 'unknown-book';
+      const [casting, schools] = book!.chapters[0]!.sections;
+      casting!.text['en'] = [
+        '![Map](images/missing.png)',
+        '![Remote](https://example.com/map.png)',
+        '[Nowhere](section:magic/unknown)',
+        '[Spell](entry:ember-dart)',
+      ].join(' ');
+      schools!.id = casting!.id;
+      delete schools!.text['de'];
+    });
+
+    expect(contentPackProblems(directory)).toEqual([
+      'unknown-book: the source unknown-book is not declared in the manifest',
+      'sample-book:magic/casting: duplicate section',
+      'sample-book:magic/casting: the image missing.png is missing',
+      'sample-book:magic/casting: the image https://example.com/map.png must be a file in images/',
+      'sample-book:magic/casting: section:magic/unknown links to no section of the book',
+      'sample-book:magic/casting: entry:ember-dart is no link to a compendium entry',
+      'sample-book:magic/casting: the text has no de text',
+    ]);
+  });
+
+  it('rejects a facet that is declared twice', () => {
+    const directory = copyOf('dnd-2024-sample', (pack) => {
+      pack.manifest.facets.push({ ...pack.manifest.facets[0]! });
+    });
+
+    expect(contentPackProblems(directory)).toEqual(['the facet spell.level is declared twice']);
   });
 
   it('rejects a source kind outside srd and book', () => {

@@ -3,8 +3,9 @@ import { QueryBoundary } from '../../relay/query-boundary';
 import { useActiveContext } from '../../routing/use-active-context';
 import { useRegisterAppCommands } from '../app-commands-context';
 import { ArticleCommands } from './article-commands';
-import { CompendiumCommands } from './compendium-commands';
 import { useAppearanceCommands } from './use-appearance-commands';
+import { useBookCommands } from './use-book-commands';
+import { useCompendiumCommands } from './use-compendium-commands';
 import { useContentCommands } from './use-content-commands';
 import { useCreateCommands } from './use-create-commands';
 import { useNavigationCommands } from './use-navigation-commands';
@@ -15,17 +16,16 @@ export function CoreAppCommands() {
 
   useRegisterAppCommands(useNavigationCommands());
   useRegisterAppCommands(useContentCommands());
+  useRegisterAppCommands(useCompendiumCommands());
+  useRegisterAppCommands(useBookCommands());
   useRegisterAppCommands(useCreateCommands());
   useRegisterAppCommands(useAppearanceCommands());
 
   return (
-    <>
-      <CompendiumCommands />
-      {scopeId && (
-        <QueryBoundary key={scopeId} fallback={null} errorFallback={null}>
-          <ArticleCommands kind={campaignId ? ArticleScopeKind.Campaign : ArticleScopeKind.World} id={scopeId} />
-        </QueryBoundary>
-      )}
-    </>
+    scopeId && (
+      <QueryBoundary key={scopeId} fallback={null} errorFallback={null}>
+        <ArticleCommands kind={campaignId ? ArticleScopeKind.Campaign : ArticleScopeKind.World} id={scopeId} />
+      </QueryBoundary>
+    )
   );
 }

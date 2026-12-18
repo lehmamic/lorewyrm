@@ -22,6 +22,21 @@ uv run tools/compendium/build_pack.py
 The result is the folder `dist/compendium/dnd-2024-core` with `pack.json` and `images/`. Any other pack has the same
 layout; samples are in `src/packages/system-api/fixtures/content-packs/`.
 
+### Filters and book text
+
+Both are optional, see [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
+
+- `manifest.facets`: which `data` keys of an entry type can be filtered, with labels for the key and its values.
+- `books`: the text of a source of the pack, as chapters with sections in GitHub Markdown without HTML.
+
+| Link in the text | Meaning |
+|---|---|
+| `![alt](images/<file>)` | Image of the pack |
+| `[Ember Dart](entry:<system>:<type>:<slug>)` | Opens the entry |
+| `[Resting](section:<chapter>/<section>)` | Another section of the same book |
+
+A pack may have no `entries`, so a large book can be a pack of its own and stay below the limits in step 5.
+
 ## 3. Check
 
 ```bash
@@ -46,6 +61,8 @@ override the addresses of the target.
 | `imported` | The pack is new |
 | `updated` | Only changed entries were written; entries left out of the pack are marked as removed |
 | `unchanged` | The server already has exactly this pack |
+
+For a pack with books the result also counts the changed and removed sections.
 
 | Error | What to do |
 |---|---|

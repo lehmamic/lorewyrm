@@ -7,7 +7,7 @@ import { _electron as electron, type ElectronApplication, expect, type Page, tes
 
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
-import { createWorldAndCampaign, expectFlowMutations, flowSeed } from './flow';
+import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { smokeGraphQLData } from './smoke-graphql';
@@ -144,7 +144,7 @@ test('studio runs every rule plugin in the built plugin worker under its CSP', a
 
 type StoreGlobal = { smokeGraphQLStore?: SmokeGraphQLStore };
 
-test('studio creates a world and a campaign with a rule system and shows both on the dashboard', async () => {
+test('studio creates a world and a campaign and rolls from a compendium entry', async () => {
   await signIn();
   await app.evaluate(
     ({ ipcMain }, { source, seed }) => {
@@ -168,6 +168,7 @@ test('studio creates a world and a campaign with a rule system and shows both on
 
   await openRoute('/');
   await createWorldAndCampaign(window);
+  await rollFromCompendium(window);
 
   const { mutations, unexpected } = await app.evaluate(() => {
     const store = (globalThis as StoreGlobal).smokeGraphQLStore;

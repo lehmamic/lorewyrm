@@ -1,11 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, LayoutDashboard, Users } from 'lucide-react';
+import { BookOpen, LayoutDashboard, LibraryBig, Users } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { NavLink } from 'react-router';
 
 import { ContextBarNav, ContextBarNavItem } from '@dm-tool/design-system';
 
-import { campaignArticlesPath, campaignMembersPath, campaignPath } from '../routing/app-path';
+import { campaignArticlesPath, campaignCompendiumPath, campaignMembersPath, campaignPath } from '../routing/app-path';
 import type { campaignModes_campaign$key } from './__generated__/campaignModes_campaign.graphql';
 
 export function CampaignModes({ campaign: campaignRef }: { campaign: campaignModes_campaign$key }) {
@@ -32,6 +32,9 @@ export function CampaignModes({ campaign: campaignRef }: { campaign: campaignMod
           <NavLink to={campaignArticlesPath(campaign.id)}>{t`Articles`}</NavLink>
         </ContextBarNavItem>
       )}
+      <ContextBarNavItem asChild icon={<LibraryBig aria-hidden />}>
+        <NavLink to={campaignCompendiumPath(campaign.id)}>{t`Compendium`}</NavLink>
+      </ContextBarNavItem>
       <ContextBarNavItem asChild icon={<Users aria-hidden />}>
         <NavLink to={campaignMembersPath(campaign.id)}>{t`Members`}</NavLink>
       </ContextBarNavItem>

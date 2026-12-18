@@ -131,6 +131,21 @@ public sealed class ImageTests
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(new GetImageQuery(image.Id), Token));
     }
 
+    [Fact]
+    public async Task ABookImageIsShownOnlyWhileItsBookIsOpenInTheCampaign()
+    {
+        var image = Stored(null);
+        await _context.BookContent.SaveAsync(
+            [BookSectionFactory.Section(images: [new BookSectionImage("map.png", image.Id)])], Token);
+        var inCampaign = new GetImageQuery(image.Id, _context.SourceAccess.CampaignWithBooks);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(inCampaign, Token));
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+
+        Assert.True((await Get().Handle(inCampaign, Token)).NeedsLicense);
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(new GetImageQuery(image.Id), Token));
+    }
+
     private StoredImage Stored(UserId? uploader)
     {
         var image = new StoredImage(ImageId.New(), "image/png", Png, uploader, WorldFactory.CreatedAt);
@@ -146,6 +161,7 @@ public sealed class ImageTests
             _context.Worlds,
             _context.Campaigns,
             _context.Compendium,
+            _context.BookContent,
             _context.SourceAccess,
             _context.CurrentUser,
             _context.Policy);

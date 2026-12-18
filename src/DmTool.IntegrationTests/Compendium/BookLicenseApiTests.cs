@@ -305,7 +305,7 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
         string[] ids = [.. connection.GetProperty("nodes").EnumerateArray().Select(node => node.GetProperty("id").GetString()!)];
         Assert.Equal(ids.Length, connection.GetProperty("totalCount").GetInt32());
 
-        return ids;
+        return [.. ids.Order(StringComparer.Ordinal)];
     }
 
     private static async Task<JsonElement> ById(HttpClient client, string? campaignId, string id)

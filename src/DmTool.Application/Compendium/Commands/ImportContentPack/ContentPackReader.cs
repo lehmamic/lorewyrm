@@ -1,29 +1,27 @@
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
-using DmTool.Application.Abstractions.Images;
-using DmTool.Application.Images;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain;
 using DmTool.Domain.Compendium;
-using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
 using NodaTime;
+using static DmTool.Application.Compendium.Commands.ImportContentPack.ContentPackJson;
 
 namespace DmTool.Application.Compendium.Commands.ImportContentPack;
 
 internal sealed class ContentPackReader
 {
+    public const string DerivationVersion = "derivation-2";
+
     private readonly ImportContentPackCommand _command;
     private readonly Instant _now;
     private readonly List<string> _problems = [];
-    private readonly Dictionary<ImageId, StoredImage> _images = [];
-    private readonly Dictionary<string, string> _imageHashes = new(StringComparer.Ordinal);
+    private readonly ContentPackImages _images;
 
     private ContentPackReader(ImportContentPackCommand command, Instant now)
     {
         _command = command;
         _now = now;
+        _images = new ContentPackImages(command.Images, now, _problems);
     }
 
     public static ParsedContentPack Read(ImportContentPackCommand command, Instant now) =>
@@ -56,7 +54,11 @@ internal sealed class ContentPackReader
         }
 
         var sources = ReadSources(manifest);
-        var entries = ReadEntries(root.Value.GetProperty("entries"), packId, systemId, originalLanguage, languages, sources);
+        var facets = FacetReader.ReadDefinitions(manifest, _problems);
+        var entries = ReadEntries(
+            root.Value.GetProperty("entries"), packId, systemId, originalLanguage, languages, sources, facets);
+        var sections = new BookContentReader(packId, systemId, originalLanguage, languages, sources, _images, _problems)
+            .Read(root.Value);
 
         if (_problems.Count > 0)
         {
@@ -72,9 +74,10 @@ internal sealed class ContentPackReader
             [.. sources.Values],
             PackHash(),
             entries.Count,
-            _now);
+            _now,
+            facets);
 
-        return new ParsedContentPack(pack, entries, _images);
+        return new ParsedContentPack(pack, entries, sections, _images.Stored);
     }
 
     private JsonElement? Parse()
@@ -118,7 +121,8 @@ internal sealed class ContentPackReader
         RuleSystemId systemId,
         string originalLanguage,
         IReadOnlyList<string> languages,
-        IReadOnlyDictionary<string, ContentSource> sources)
+        IReadOnlyDictionary<string, ContentSource> sources,
+        IReadOnlyList<FacetDefinition> definitions)
     {
         var result = new List<CompendiumEntry>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -144,9 +148,7 @@ internal sealed class ContentPackReader
                 _problems.Add($"{id}: the id must contain the type {element.GetProperty("type").GetString()}");
             }
 
-            var untranslated = Optional(element, "untranslated") is { } list
-                ? list.EnumerateArray().Select(language => language.GetString()!).ToArray()
-                : [];
+            var untranslated = Strings(element, "untranslated");
             var name = Text(element.GetProperty("name"));
             var description = Optional(element, "description") is { } text ? Text(text) : null;
             CheckLanguages(id, name, description, languages.Except(untranslated, StringComparer.Ordinal));
@@ -154,6 +156,7 @@ internal sealed class ContentPackReader
             var entrySources = ReadEntrySources(id, element, sources);
             var variants = ReadVariants(id, element, sources);
             var (image, imageHash) = ReadImage(id, element);
+            var facets = FacetReader.ReadValues(id, entryId.Type, element, definitions, _problems);
 
             if (_problems.Count > problemsBefore)
             {
@@ -168,7 +171,7 @@ internal sealed class ContentPackReader
                     name,
                     description,
                     originalLanguage,
-                    Optional(element, "tags") is { } tags ? [.. tags.EnumerateArray().Select(tag => tag.GetString()!)] : [],
+                    Strings(element, "tags"),
                     entrySources,
                     variants,
                     image,
@@ -185,13 +188,16 @@ internal sealed class ContentPackReader
                     Optional(element, "schemaVersion")?.GetInt32() ?? CompendiumEntry.CurrentSchemaVersion,
                     Hash(
                     [
+                        DerivationVersion,
                         element.GetRawText(),
                         imageHash ?? string.Empty,
                         originalLanguage,
                         .. entrySources.Select(source => $"{source.Source}={source.Kind}"),
                         .. variants.Select(variant => $"{variant.Source}={variant.Kind}"),
+                        .. facets.Select(facet => $"{facet.Key}={facet.Value}"),
                     ]),
-                    null));
+                    null,
+                    facets));
             }
             catch (DomainException exception)
             {
@@ -281,70 +287,20 @@ internal sealed class ContentPackReader
             return (null, null);
         }
 
-        var file = image.GetProperty("file").GetString()!;
-        if (!_command.Images.TryGetValue(file, out var data))
+        if (_images.Read(id, String(image, "file")) is not { } stored)
         {
-            _problems.Add($"{id}: the image {file} is missing in the images folder");
             return (null, null);
         }
-
-        var contentType = Path.GetExtension(file) switch
-        {
-            ".png" => ImageFormat.Png,
-            ".webp" => ImageFormat.Webp,
-            _ => ImageFormat.Jpeg,
-        };
-
-        try
-        {
-            ImageFormat.EnsureValid(contentType, data);
-        }
-        catch (DomainException exception)
-        {
-            _problems.Add($"{id}: the image {file} is invalid ({exception.Message})");
-            return (null, null);
-        }
-
-        var hash = Convert.ToHexStringLower(SHA256.HashData(data));
-        _imageHashes[file] = hash;
-        var imageId = ImageId.From(DeterministicGuid(hash));
-        _images.TryAdd(imageId, new StoredImage(imageId, contentType, data, null, _now));
 
         return (
             new EntryImage(
-                imageId,
+                stored.Id,
                 Optional(image, "alt") is { } alt ? Text(alt) : null,
                 Optional(image, "credit")?.GetString()),
-            hash);
+            stored.Hash);
     }
 
-    private string PackHash() =>
-        Hash(
-            [
-                _command.Pack,
-                .. _imageHashes.OrderBy(image => image.Key, StringComparer.Ordinal)
-                    .Select(image => $"{image.Key}={image.Value}"),
-            ]);
+    private string PackHash() => Hash([DerivationVersion, _command.Pack, .. _images.Hashes]);
 
     private ContentPackRejectedException Rejected() => new(_problems);
-
-    private static Guid DeterministicGuid(string hash)
-    {
-        var bytes = Convert.FromHexString(hash[..32]);
-        bytes[7] = (byte)((bytes[7] & 0x0F) | 0x80);
-        bytes[8] = (byte)((bytes[8] & 0x3F) | 0x80);
-        return new Guid(bytes, bigEndian: true);
-    }
-
-    private static string Hash(params string[] parts) =>
-        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\0', parts))));
-
-    private static LocalizedText Text(JsonElement element) =>
-        new(element.EnumerateObject().ToDictionary(
-            property => property.Name, property => property.Value.GetString()!, StringComparer.Ordinal));
-
-    private static JsonElement? Optional(JsonElement element, string property) =>
-        element.TryGetProperty(property, out var value) ? value : null;
-
-    private static string? Raw(JsonElement element, string property) => Optional(element, property)?.GetRawText();
 }

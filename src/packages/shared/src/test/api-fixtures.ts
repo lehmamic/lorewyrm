@@ -2,6 +2,7 @@ import type { GraphQLResponse } from 'relay-runtime';
 import { vi } from 'vitest';
 
 import type { FetchGraphQL, GraphQLRequest } from '../relay/create-relay-environment';
+import { type EntryFixture, entryFixture } from './compendium-fixtures';
 
 const appearance = (color = 'INDIGO', coverImageId: string | null = null) => ({
   __typename: 'Appearance',
@@ -122,6 +123,7 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     appearance: appearance('INDIGO'),
     membership: membershipFixture('Campaign'),
     books: [] as unknown[],
+    rulePlugin: null as unknown,
     ...overrides,
   };
 }
@@ -191,20 +193,17 @@ function articleSummary(article: ArticleFixture) {
   };
 }
 
-export type CompendiumEntryFixture = ReturnType<typeof compendiumEntryFixture>;
-
-export function compendiumEntryFixture(overrides: Partial<Record<string, unknown>> = {}) {
-  return {
-    __typename: 'CompendiumEntry',
+export function compendiumEntryFixture(overrides: Partial<Record<string, unknown>> = {}): EntryFixture {
+  return entryFixture({
     id: 'monster:bandit',
     name: 'Bandit',
     type: 'monster',
-    description: 'A **rough** outlaw.' as string | null,
-    restricted: false,
-    removed: false,
-    sources: [{ __typename: 'CompendiumEntrySource', source: 'SRD 5.2', page: 344 as number | null }],
+    description: 'A **rough** outlaw.',
+    sources: [{ __typename: 'CompendiumEntrySource', source: 'SRD 5.2', kind: 'srd', page: 344 }],
+    data: null,
+    facets: [],
     ...overrides,
-  };
+  });
 }
 
 type MutationResult = Record<string, unknown> | undefined;
@@ -214,12 +213,13 @@ export type FixtureApiOptions = {
   worlds?: WorldFixture[];
   campaigns?: CampaignFixture[];
   articles?: ArticleFixture[];
-  compendium?: CompendiumEntryFixture[];
+  compendium?: EntryFixture[];
   invitations?: ReturnType<typeof invitationFixture>[];
   knownPeople?: { userId: string; displayName: string }[];
   bookOwners?: BookOwnerFixture[];
   isAdministrator?: boolean;
   onMutation?: MutationHandler;
+  onQuery?: (name: string, variables: Record<string, unknown>) => Record<string, unknown>;
 };
 
 function operationName(query: string): { kind: string; name: string } {
@@ -238,6 +238,7 @@ export function createFixtureApi({
   bookOwners = [],
   isAdministrator = false,
   onMutation,
+  onQuery,
 }: FixtureApiOptions = {}) {
   return vi.fn<FetchGraphQL>(async ({ query, variables }: GraphQLRequest): Promise<GraphQLResponse> => {
     const { kind, name } = operationName(query);
@@ -276,6 +277,7 @@ export function createFixtureApi({
         compendiumEntriesByIds: compendium.filter((entry) =>
           (variables.ids as string[] | undefined)?.includes(entry.id),
         ),
+        readableBooks: [],
         viewer: { __typename: 'User', id: 'viewer-1', isAdministrator },
         books: booksFixture,
         bookOwners: {
@@ -284,6 +286,7 @@ export function createFixtureApi({
           edges: owners.slice(start, end).map((owner, index) => ({ cursor: String(start + index), node: owner })),
           pageInfo: { __typename: 'PageInfo', endCursor: String(end - 1), hasNextPage: end < owners.length },
         },
+        ...onQuery?.(name, variables),
       },
     } as GraphQLResponse;
   });

@@ -8,6 +8,12 @@ internal static class McpJson
 {
     public static readonly JsonSerializerOptions Options = new(McpJsonUtilities.DefaultOptions)
     {
-        Converters = { new JsonStringEnumConverter(allowIntegerValues: false), new InstantJsonConverter(), new LocalTimeJsonConverter() },
+        Converters =
+        {
+            new JsonStringEnumConverter(allowIntegerValues: false),
+            new InstantJsonConverter(),
+            new LocalTimeJsonConverter(),
+            new LocalDateTimeJsonConverter(),
+        },
     };
 }

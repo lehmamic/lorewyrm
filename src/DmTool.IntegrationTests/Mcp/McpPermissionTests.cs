@@ -1,0 +1,219 @@
+using System.Text.Json;
+using DmTool.IntegrationTests.Api;
+using DmTool.IntegrationTests.Compendium;
+using DmTool.IntegrationTests.RulePlugins;
+
+namespace DmTool.IntegrationTests.Mcp;
+
+public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLifetime
+{
+    private const string Date = "2026-12-04T19:00";
+
+    private readonly HttpClient _gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+    private readonly HttpClient _player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+    private readonly HttpClient _stranger = factory.CreateClientFor(Guid.NewGuid().ToString(), "Eve");
+
+    private Guid _campaignId;
+    private Guid _worldId;
+    private Guid _releasedNpc;
+    private Guid _hiddenNpc;
+    private Guid _statblock;
+    private Guid _encounter;
+    private Guid _session;
+    private Guid _proposal;
+    private Guid _ownCharacter;
+    private Guid _otherCharacter;
+
+    public async ValueTask InitializeAsync()
+    {
+        var globalId = await _gameMaster.CreateCampaignAsync();
+        _campaignId = BookClient.ToGuid(globalId);
+        _worldId = (await _gameMaster.CallToolAsync("get_campaign", new { campaignId = _campaignId }))
+            .GetProperty("world").GetProperty("id").GetGuid();
+        await factory.JoinAsync(globalId, _player);
+        await _gameMaster.CallToolAsync("invite_to_campaign", new { campaignId = _campaignId, name = "Hidden guest" });
+
+        _statblock = await CreateAsync("create_statblock", new { campaignId = _campaignId, name = "Hidden guard" });
+        _releasedNpc = await CreateAsync("create_article", new { campaignId = _campaignId, name = "Vex", category = "Person" });
+        _hiddenNpc = await CreateAsync("create_article", new { campaignId = _campaignId, name = "Vexing hidden spy", category = "Person" });
+        await CreateAsync("create_article", new { worldId = _worldId, name = "Vex, the hidden past", category = "Myth" });
+        await _gameMaster.CallToolAsync("update_article", new
+        {
+            articleId = _releasedNpc,
+            name = "Vex",
+            category = "Person",
+            status = "Canon",
+            npc = new
+            {
+                appearance = "A scar",
+                secret = "Hidden crown spy",
+                statblock = new { statblockId = _statblock },
+                loot = new[] { new { text = "Hidden pearls" } },
+            },
+        });
+        await _gameMaster.CallToolAsync("release_article", new { articleId = _releasedNpc });
+
+        _encounter = await CreateAsync("create_encounter", new { campaignId = _campaignId, title = "Hidden ambush" });
+        _session = await CreateAsync("create_session", new { campaignId = _campaignId, title = "Session 1" });
+        await _gameMaster.CallToolAsync(
+            "change_session_prep_tasks", new { sessionId = _session, tasks = new[] { new { text = "Print hidden maps", isDone = false } } });
+        _proposal = (await _gameMaster.CallToolAsync("open_date_poll", new { sessionId = _session, dates = new[] { Date } }))
+            .GetProperty("proposals")[0].GetProperty("id").GetGuid();
+
+        _ownCharacter = BookClient.ToGuid(await _player.StartCharacterAsync(globalId));
+        _otherCharacter = BookClient.ToGuid(await _gameMaster.StartCharacterAsync(globalId));
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _gameMaster.Dispose();
+        _player.Dispose();
+        _stranger.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task APlayerReadsOnlyPlayerContent()
+    {
+        var overview = await _player.CallToolAsync("get_campaign_overview", new { campaignId = _campaignId });
+
+        Assert.Equal("Player", overview.GetProperty("campaign").GetProperty("viewerRole").GetString());
+        Assert.Equal([_releasedNpc], Ids(overview.GetProperty("articles")));
+        Assert.Equal([_session], Ids(overview.GetProperty("sessions")));
+        Assert.Equal([_ownCharacter], Ids(overview.GetProperty("characters")));
+        Assert.Empty(Ids(overview.GetProperty("encounters")));
+        Assert.Empty(Ids(overview.GetProperty("statblocks")));
+        Assert.Empty(Ids(await _player.CallToolAsync("list_encounters", new { campaignId = _campaignId })));
+        Assert.Empty(Ids(await _player.CallToolAsync("list_statblocks", new { campaignId = _campaignId })));
+        Assert.Equal([_ownCharacter], Ids(await _player.CallToolAsync("list_campaign_characters", new { campaignId = _campaignId })));
+        Assert.Equal([_ownCharacter], Ids(await _player.CallToolAsync("list_my_characters", new { })));
+        Assert.Equal([_releasedNpc], Ids(await _player.CallToolAsync("search_content", new { campaignId = _campaignId, query = "vex" })));
+
+        var npc = await _player.CallToolAsync("get_article", new { articleId = _releasedNpc });
+        Assert.Equal("A scar", npc.GetProperty("npc").GetProperty("appearance").GetString());
+        Assert.DoesNotContain(_statblock.ToString(), npc.ToString(), StringComparison.OrdinalIgnoreCase);
+
+        JsonElement[] answers =
+        [
+            overview,
+            npc,
+            await _player.CallToolAsync("list_articles", new { campaignId = _campaignId }),
+            await _player.CallToolAsync("list_sessions", new { campaignId = _campaignId }),
+            await _player.CallToolAsync("get_session", new { sessionId = _session }),
+            await _player.CallToolAsync("list_campaign_members", new { campaignId = _campaignId }),
+            await _player.CallToolAsync("search_content", new { campaignId = _campaignId, query = "hidden" }),
+        ];
+        Assert.All(answers, answer => Assert.DoesNotContain("hidden", answer.ToString(), StringComparison.OrdinalIgnoreCase));
+        Assert.All(answers, answer => Assert.DoesNotContain("@example.com", answer.ToString(), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AGameMasterReadsEverything()
+    {
+        var overview = await _gameMaster.CallToolAsync("get_campaign_overview", new { campaignId = _campaignId });
+
+        Assert.Equal(new[] { _releasedNpc, _hiddenNpc }.Order(), Ids(overview.GetProperty("articles")).Order());
+        Assert.Equal([_encounter], Ids(overview.GetProperty("encounters")));
+        Assert.Equal([_statblock], Ids(overview.GetProperty("statblocks")));
+        Assert.Equal(new[] { _ownCharacter, _otherCharacter }.Order(), Ids(overview.GetProperty("characters")).Order());
+        Assert.Equal(1, overview.GetProperty("sessions")[0].GetProperty("openPrepTasks").GetInt32());
+
+        var found = await _gameMaster.CallToolAsync("search_content", new { campaignId = _campaignId, query = "VÉX" });
+        Assert.Equal(
+            ["Vex", "Vex, the hidden past", "Vexing hidden spy"], found.EnumerateArray().Select(target => target.GetProperty("name").GetString()));
+        Assert.Contains(
+            "Hidden guest",
+            (await _gameMaster.CallToolAsync("list_campaign_members", new { campaignId = _campaignId })).GetProperty("invitations").ToString(),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task APlayerAnswersThePollButPreparesNothing()
+    {
+        var voted = await _player.CallToolAsync(
+            "vote_on_session_date", new { sessionId = _session, proposalId = _proposal, vote = "Yes" });
+        Assert.Equal("Yes", voted.GetProperty("proposals")[0].GetProperty("votes")[0].GetProperty("vote").GetString());
+        var withdrawn = await _player.CallToolAsync(
+            "vote_on_session_date", new { sessionId = _session, proposalId = _proposal, vote = (string?)null });
+        Assert.Empty(withdrawn.GetProperty("proposals")[0].GetProperty("votes").EnumerateArray());
+        var proposed = await _player.CallToolAsync("propose_session_date", new { sessionId = _session, date = "2026-12-05T14:00:00" });
+        Assert.Equal(2, proposed.GetProperty("proposals").GetArrayLength());
+
+        await AssertRefusedAsync(_player, "Not allowed:", [
+            ("create_session", new { campaignId = _campaignId, title = "Mine" }),
+            ("open_date_poll", new { sessionId = _session, dates = new[] { Date } }),
+            ("add_date_proposal", new { sessionId = _session, date = Date }),
+            ("fix_session_date", new { sessionId = _session, proposalId = _proposal }),
+            ("schedule_session", new { sessionId = _session, date = Date }),
+            ("change_session_prep_tasks", new { sessionId = _session, tasks = Array.Empty<object>() }),
+            ("change_session_scenes", new { sessionId = _session, expectedSceneIds = Array.Empty<Guid>() }),
+            ("invite_to_campaign", new { campaignId = _campaignId, name = "Friend" }),
+        ]);
+        await AssertRefusedAsync(_player, "Not found:", [
+            ("get_article", new { articleId = _hiddenNpc }),
+            ("get_statblock", new { statblockId = _statblock }),
+            ("get_character", new { characterId = _otherCharacter }),
+            .. EncounterCalls(),
+            ("list_world_members", new { worldId = _worldId }),
+            ("search_content", new { worldId = _worldId, query = "vex" }),
+        ]);
+    }
+
+    [Fact]
+    public async Task AStrangerFindsNothing() =>
+        await AssertRefusedAsync(_stranger, "Not found:", [
+            ("get_campaign", new { campaignId = _campaignId }),
+            ("get_campaign_overview", new { campaignId = _campaignId }),
+            ("list_articles", new { campaignId = _campaignId }),
+            ("list_campaign_characters", new { campaignId = _campaignId }),
+            ("list_campaign_members", new { campaignId = _campaignId }),
+            ("list_encounters", new { campaignId = _campaignId }),
+            ("list_free_session_dates", new { campaignId = _campaignId, after = Date }),
+            ("list_scene_transitions", new { campaignId = _campaignId }),
+            ("list_sessions", new { campaignId = _campaignId }),
+            ("list_statblocks", new { campaignId = _campaignId }),
+            ("list_world_members", new { worldId = _worldId }),
+            ("search_content", new { campaignId = _campaignId, query = "vex" }),
+            ("search_content", new { worldId = _worldId, query = "vex" }),
+            ("get_article", new { articleId = _releasedNpc }),
+            ("get_character", new { characterId = _ownCharacter }),
+            ("get_session", new { sessionId = _session }),
+            ("get_statblock", new { statblockId = _statblock }),
+            ("create_article", new { campaignId = _campaignId, name = "Mine", category = "Person" }),
+            ("create_session", new { campaignId = _campaignId, title = "Mine" }),
+            ("vote_on_session_date", new { sessionId = _session, proposalId = _proposal, vote = "No" }),
+            ("propose_session_date", new { sessionId = _session, date = Date }),
+            ("create_statblock", new { campaignId = _campaignId, name = "Mine" }),
+            ("invite_to_campaign", new { campaignId = _campaignId, name = "Friend" }),
+            ("invite_to_world", new { worldId = _worldId, name = "Friend" }),
+            .. EncounterCalls(),
+        ]);
+
+    private (string Tool, object Arguments)[] EncounterCalls() =>
+    [
+        ("get_encounter", new { encounterId = _encounter }),
+        ("rate_saved_encounters", new { encounterIds = new[] { _encounter } }),
+        ("create_encounter", new { campaignId = _campaignId, title = "Mine" }),
+        ("change_encounter_combatants", new { encounterId = _encounter, combatants = Array.Empty<object>() }),
+        ("change_encounter_participants", new { encounterId = _encounter }),
+        ("link_encounter_to_scene", new { encounterId = _encounter, sceneId = (Guid?)null }),
+        ("link_encounter_to_session", new { encounterId = _encounter, sessionId = (Guid?)null }),
+        ("rename_encounter", new { encounterId = _encounter, title = "Mine" }),
+        ("delete_encounter", new { encounterId = _encounter }),
+    ];
+
+    private static async Task AssertRefusedAsync(HttpClient client, string reason, (string Tool, object Arguments)[] calls)
+    {
+        foreach (var (tool, arguments) in calls)
+        {
+            var (isError, text) = await client.TryCallToolAsync(tool, arguments);
+
+            Assert.True(isError && text.Contains(reason, StringComparison.Ordinal), $"{tool}: {text}");
+        }
+    }
+
+    private async Task<Guid> CreateAsync(string tool, object arguments) =>
+        (await _gameMaster.CallToolAsync(tool, arguments)).GetProperty("id").GetGuid();
+
+    private static Guid[] Ids(JsonElement items) => [.. items.EnumerateArray().Select(item => item.GetProperty("id").GetGuid())];
+}

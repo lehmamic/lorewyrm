@@ -6,12 +6,23 @@ import type {
   ChoiceOption,
   ChoiceSelection,
   Entry,
+  EntryFilter,
   Grant,
 } from './v1/schema-types';
 
 export type OpenChoice = { key: string; choice: Choice };
 
 export type FindEntry = (id: string) => Entry | null;
+
+export function matchesFilter(entry: Entry, filter: EntryFilter | undefined): boolean {
+  const { types, tags, anyTags, ids } = filter ?? {};
+  return (
+    (!types || types.includes(entry.type)) &&
+    (!tags || tags.every((tag) => entry.tags?.includes(tag))) &&
+    (!anyTags || anyTags.some((tag) => entry.tags?.includes(tag))) &&
+    (!ids || ids.includes(entry.id))
+  );
+}
 
 type Contribution = { grants: Grant[]; choices: OpenChoice[] };
 

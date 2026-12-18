@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { characterEntryIds, openChoices } from './character-entries';
+import { characterEntryIds, matchesFilter, openChoices } from './character-entries';
 import type { CharacterDraft, Entry } from './v1/schema-types';
 
 const entries: Entry[] = [
@@ -51,6 +51,23 @@ const find = (id: string) => entries.find((entry) => entry.id === id) ?? null;
 function knight(overrides: Partial<CharacterDraft> = {}): CharacterDraft {
   return { systemId: 'x', level: 1, values: {}, choices: {}, entries: [{ id: 'x:class:knight' }], ...overrides };
 }
+
+describe('matchesFilter', () => {
+  const spark: Entry = { id: 'x:spell:spark', type: 'spell', name: { en: 'Spark' }, tags: ['mage', 'level-1'] };
+
+  it('needs every tag, one of anyTags and one of the types and ids', () => {
+    expect(matchesFilter(spark, undefined)).toBe(true);
+    expect(matchesFilter(spark, { types: ['spell'], tags: ['mage'], anyTags: ['level-1', 'level-2'] })).toBe(true);
+    expect(matchesFilter(spark, { tags: ['mage', 'level-2'] })).toBe(false);
+    expect(matchesFilter(spark, { anyTags: ['level-2', 'level-3'] })).toBe(false);
+    expect(matchesFilter(spark, { types: ['feat'] })).toBe(false);
+    expect(matchesFilter(spark, { ids: ['x:spell:other'] })).toBe(false);
+  });
+
+  it('matches no tag filter without tags', () => {
+    expect(matchesFilter({ ...spark, tags: undefined }, { anyTags: ['level-1'] })).toBe(false);
+  });
+});
 
 describe('openChoices', () => {
   it('lists the choices of the reached level', () => {

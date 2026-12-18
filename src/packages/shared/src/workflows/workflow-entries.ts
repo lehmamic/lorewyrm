@@ -1,16 +1,7 @@
-import type { CharacterDraft, Entry, EntryFilter, PluginPack } from '@dm-tool/system-api';
+import { type CharacterDraft, type Entry, type EntryFilter, matchesFilter, type PluginPack } from '@dm-tool/system-api';
 
 function typeOf(entryId: string): string | undefined {
   return entryId.split(':')[1];
-}
-
-export function matchesFilter(entry: Entry, filter: EntryFilter | undefined): boolean {
-  const { types, tags, ids } = filter ?? {};
-  return (
-    (!types || types.includes(entry.type)) &&
-    (!tags || tags.every((tag) => entry.tags?.includes(tag))) &&
-    (!ids || ids.includes(entry.id))
-  );
 }
 
 export function offeredEntries(

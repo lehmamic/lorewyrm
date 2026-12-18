@@ -29,6 +29,14 @@ export function packReferenceErrors(pack: PluginPack): string[] {
   requireUnique('workflow', workflows);
   for (const workflow of workflows) {
     requireUnique(`step of workflow '${workflow.id}'`, workflow.steps);
+    for (const step of workflow.steps) {
+      requireUnique(`field of step '${step.id}' of workflow '${workflow.id}'`, step.fields ?? []);
+    }
+    for (const preview of workflow.preview ?? []) {
+      if (!sections.some((section) => section.id === preview)) {
+        errors.push(`workflow '${workflow.id}' previews the unknown sheet section '${preview}'`);
+      }
+    }
   }
   if (workflows.filter((workflow) => workflow.kind === 'create').length > 1) {
     errors.push('only one workflow can be of kind create');

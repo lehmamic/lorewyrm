@@ -1,4 +1,4 @@
-# ADR-015: Sessions and notifications
+# ADR-016: Sessions and notifications
 
 ## Context
 

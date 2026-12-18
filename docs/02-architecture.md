@@ -353,7 +353,7 @@ open and the recently withdrawn invitations. See
 ## Sessions and notifications
 
 A `Session` is its own aggregate (collection `sessions`), not part of `Campaign`, so votes never collide with campaign
-edits. See [ADR-015](14-decision-log/adr-015-sessions-and-notifications.md).
+edits. See [ADR-016](14-decision-log/adr-016-sessions-and-notifications.md).
 
 - Lifecycle: draft, date poll, scheduled, played. Every transition is a method that guards itself; there is no generic
   "set status". Played is set by hand. A scheduled session whose day has passed is only grouped under "Past" in the app.

@@ -7,8 +7,8 @@ namespace DmTool.Infrastructure.Persistence.Characters;
 
 internal sealed record CharacterDocument(
     CharacterId Id,
-    CampaignId CampaignId,
-    UserId OwnerId,
+    CampaignId? CampaignId,
+    UserId? OwnerId,
     string RuleSystemId,
     string? Name,
     string? State,
@@ -16,7 +16,11 @@ internal sealed record CharacterDocument(
     Instant CreatedAt,
     Instant? UpdatedAt,
     Instant? DeletedAt,
-    long? Version = null)
+    long? Version = null,
+    CharacterStatus? Status = null,
+    IReadOnlyList<CampaignAssignmentDocument>? Assignments = null,
+    CharacterOriginDocument? Origin = null,
+    CampaignId? CreatedForCampaignId = null)
 {
     public const string CollectionName = "characters";
 
@@ -34,19 +38,29 @@ internal sealed record CharacterDocument(
             character.CreatedAt,
             character.UpdatedAt,
             character.DeletedAt,
-            character.Version);
+            character.Version,
+            character.Status,
+            [.. character.Assignments.Select(CampaignAssignmentDocument.From)],
+            character.Origin is { } origin ? CharacterOriginDocument.From(origin) : null,
+            character.CreatedForCampaignId);
 
     public Character ToCharacter() =>
         new(
             Id,
-            CampaignId,
             OwnerId,
             Domain.RuleSystems.RuleSystemId.From(RuleSystemId),
             Name,
+            Status ?? (State is null ? CharacterStatus.Draft : CharacterStatus.Active),
             State,
             Draft is { } draft ? new WorkflowDraft(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt) : null,
+            Assignments?.Select(assignment => assignment.ToAssignment()) ?? AssignmentsBeforeHistory(),
+            Origin?.ToOrigin(),
+            CreatedForCampaignId,
             CreatedAt,
             UpdatedAt,
             DeletedAt,
             Version);
+
+    private IEnumerable<CampaignAssignment> AssignmentsBeforeHistory() =>
+        CampaignId is { } campaign ? [new CampaignAssignment(campaign, CreatedAt, EndedAt: null)] : [];
 }

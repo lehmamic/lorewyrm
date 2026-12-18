@@ -7,6 +7,9 @@ describe('createAppRoutes', () => {
   it.each([
     ['/', 'Welcome, Mira Stone'],
     ['/campaigns', 'Campaigns'],
+    ['/characters', 'My characters'],
+    ['/characters/unknown', 'Not found'],
+    ['/characters/unknown/workflow', 'Not found'],
     ['/worlds', 'Worldbuilding'],
     ['/campaigns/new', 'New campaign'],
     ['/worlds/new', 'New world'],

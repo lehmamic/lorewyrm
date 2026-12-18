@@ -7,6 +7,7 @@ namespace DmTool.Application.Characters.Queries.GetCharacter;
 public sealed class GetCharacterQueryHandler(
     ICharacterRepository characters,
     CharacterAccess access,
+    CharacterResponses responses,
     IAuthorizationPolicy policy)
     : IQueryHandler<GetCharacterQuery, CharacterResponse>
 {
@@ -15,6 +16,6 @@ public sealed class GetCharacterQueryHandler(
         var character = await characters.LoadLiveAsync(query.CharacterId, cancellationToken);
         await access.AuthorizeAsync(character, policy, cancellationToken);
 
-        return character.ToResponse(viewerCanEdit: true);
+        return await responses.CreateAsync(character, cancellationToken);
     }
 }

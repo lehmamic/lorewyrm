@@ -1,3 +1,4 @@
+using DmTool.Application.RuleSystems;
 using DmTool.Domain.Characters;
 using NodaTime;
 
@@ -5,12 +6,19 @@ namespace DmTool.Application.Characters;
 
 public sealed record CharacterResponse(
     Guid Id,
-    Guid CampaignId,
     string RuleSystemId,
+    RuleSystemResponse RuleSystem,
     string? Name,
     CharacterStatus Status,
     string? State,
     WorkflowDraftResponse? Draft,
+    Guid? OwnerId,
+    string? OwnerName,
+    CharacterCampaignResponse? CurrentCampaign,
+    IReadOnlyList<CampaignAssignmentResponse> Assignments,
+    CharacterOriginResponse? Origin,
     bool ViewerCanEdit,
+    bool ViewerIsOwner,
+    bool ViewerCanChangeOwner,
     Instant CreatedAt,
     Instant? UpdatedAt);

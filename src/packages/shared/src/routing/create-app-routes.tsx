@@ -12,6 +12,7 @@ import { NewCampaignPage } from '../pages/campaigns/new-campaign-page';
 import { CampaignCharactersPage } from '../pages/characters/campaign-characters-page';
 import { CharacterPage } from '../pages/characters/character-page';
 import { CharacterWorkflowPage } from '../pages/characters/character-workflow-page';
+import { MyCharactersPage } from '../pages/characters/my-characters-page';
 import { BookReaderPage } from '../pages/compendium/book-reader-page';
 import { BooksPage } from '../pages/compendium/books-page';
 import { CompendiumEntryPage } from '../pages/compendium/compendium-entry-page';
@@ -70,6 +71,9 @@ export function createAppRoutes({ settingsExtensions = [], shellExtension }: App
             },
           ],
         },
+        { path: 'characters', element: <MyCharactersPage /> },
+        { path: 'characters/:characterId', element: <CharacterPage /> },
+        { path: 'characters/:characterId/workflow', element: <CharacterWorkflowPage /> },
         {
           path: 'worlds',
           handle: worldContext,

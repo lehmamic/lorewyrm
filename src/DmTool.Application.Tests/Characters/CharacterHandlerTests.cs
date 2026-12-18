@@ -166,7 +166,7 @@ public sealed class CharacterHandlerTests
 
         var completed = await CompleteAsync(character, "de");
 
-        Assert.Equal(CharacterStatus.Ready, completed.Status);
+        Assert.Equal(CharacterStatus.Active, completed.Status);
         Assert.Null(completed.Draft);
         Assert.Equal<string?>(["class", "review"], ValidatedSteps("de"));
     }
@@ -180,7 +180,7 @@ public sealed class CharacterHandlerTests
 
         Assert.Equal(2, ParseJson(started.Draft!.State).GetProperty("level").GetInt32());
         Assert.Equal(1, ParseJson(started.State!).GetProperty("level").GetInt32());
-        Assert.Equal(CharacterStatus.Ready, started.Status);
+        Assert.Equal(CharacterStatus.Active, started.Status);
     }
 
     [Fact]
@@ -262,7 +262,8 @@ public sealed class CharacterHandlerTests
         Assert.Empty(await ListAsync());
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(character));
 
-        await new RestoreCharacterCommandHandler(_context.Characters, _context.CharacterAccess, _context.Policy, _context.Clock)
+        await new RestoreCharacterCommandHandler(
+                _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new RestoreCharacterCommand(CharacterId.From(character.Id)), Token);
         Assert.Single(await ListAsync());
     }
@@ -300,23 +301,23 @@ public sealed class CharacterHandlerTests
 
     private async Task<CharacterResponse> StartAsync(string workflow = "creation") =>
         await new StartCharacterCommandHandler(
-                _context.Campaigns, _context.Characters, _context.RulePlugins, _context.CurrentUser, _context.Policy, _context.Clock)
+                _context.Campaigns, _context.Characters, _context.CharacterRules, _context.CharacterResponses, _context.CurrentUser, _context.Policy, _context.Clock)
             .Handle(new StartCharacterCommand(_campaign.Id, workflow), Token);
 
     private async Task<CharacterResponse> SaveAsync(
         CharacterResponse character, string step, string state, string? name = "Mira") =>
         await new SaveCharacterDraftCommandHandler(
-                _context.Characters, _context.RulePlugins, _context.CharacterAccess, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterRules, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new SaveCharacterDraftCommand(CharacterId.From(character.Id), step, state, name), Token);
 
     private async Task<CharacterResponse> StartWorkflowAsync(CharacterResponse character, string workflow) =>
         await new StartCharacterWorkflowCommandHandler(
-                _context.Characters, _context.RulePlugins, _context.CharacterAccess, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterRules, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new StartCharacterWorkflowCommand(CharacterId.From(character.Id), workflow), Token);
 
     private async Task<CharacterResponse> CompleteAsync(CharacterResponse character, string locale = "en") =>
         await new CompleteCharacterWorkflowCommandHandler(
-                _context.Characters, _context.RulePlugins, _engine, _context.CharacterAccess, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterRules, _engine, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new CompleteCharacterWorkflowCommand(CharacterId.From(character.Id), locale), Token);
 
     private async Task<CharacterId> DeleteAsync(CharacterResponse character) =>
@@ -324,11 +325,11 @@ public sealed class CharacterHandlerTests
             .Handle(new DeleteCharacterCommand(CharacterId.From(character.Id)), Token);
 
     private async Task<CharacterResponse> GetAsync(CharacterResponse character) =>
-        await new GetCharacterQueryHandler(_context.Characters, _context.CharacterAccess, _context.Policy)
+        await new GetCharacterQueryHandler(_context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy)
             .Handle(new GetCharacterQuery(CharacterId.From(character.Id)), Token);
 
     private async Task<IReadOnlyList<CharacterResponse>> ListAsync() =>
         await new ListCampaignCharactersQueryHandler(
-                _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Policy)
+                _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy)
             .Handle(new ListCampaignCharactersQuery(_campaign.Id), Token);
 }

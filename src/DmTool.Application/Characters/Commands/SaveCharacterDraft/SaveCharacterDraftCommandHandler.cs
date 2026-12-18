@@ -1,6 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
-using DmTool.Application.RulePlugins;
 using Mediator;
 using NodaTime;
 
@@ -8,8 +7,9 @@ namespace DmTool.Application.Characters.Commands.SaveCharacterDraft;
 
 public sealed class SaveCharacterDraftCommandHandler(
     ICharacterRepository characters,
-    IRulePluginRepository plugins,
+    CharacterRules rules,
     CharacterAccess access,
+    CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<SaveCharacterDraftCommand, CharacterResponse>
@@ -20,13 +20,13 @@ public sealed class SaveCharacterDraftCommandHandler(
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
         var draft = character.RequireDraft();
 
-        CharacterState.Read(command.State, campaign);
-        var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
-        PluginWorkflow.Find(plugin.Require(campaign).Pack, draft.WorkflowId).EnsureHasStep(command.StepId);
+        CharacterState.Read(command.State, character.RuleSystemId);
+        var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
+        PluginWorkflow.Find(plugin.Pack, draft.WorkflowId).EnsureHasStep(command.StepId);
 
         character.SaveDraft(command.StepId, command.State, command.Name, clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 
-        return character.ToResponse(viewerCanEdit: true);
+        return await responses.CreateAsync(character, cancellationToken);
     }
 }

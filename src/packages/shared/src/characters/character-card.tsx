@@ -1,23 +1,28 @@
 import { useLingui } from '@lingui/react/macro';
-import { Trash2 } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Badge, Button, Card, CardContent, ControlSize, Heading, IconButton, Tone } from '@dm-tool/design-system';
+import { Button, Card, CardContent, ControlSize, Heading } from '@dm-tool/design-system';
 
 import { characterPath, characterWorkflowPath } from '../routing/app-path';
 import type { characterCard_character$key } from './__generated__/characterCard_character.graphql';
 import { CharacterFooter, CharacterHeader, CharacterName } from './character-card.styled';
-import { CharacterStatus } from './character-status';
+import { CharacterFacts } from './character-facts';
+import { CharacterMenu } from './character-menu';
+import { isFormerCharacter } from './character-status';
+import { CharacterStatusBadge } from './character-status-badge';
+import type { CharacterActions } from './use-character-actions';
+import { useCharacterLabels } from './use-character-labels';
 
 type CharacterCardProps = {
   character: characterCard_character$key;
-  campaignId: string;
-  onDelete: (id: string, name: string) => void;
+  campaignId: string | null;
+  actions: CharacterActions;
 };
 
-export function CharacterCard({ character: characterRef, campaignId, onDelete }: CharacterCardProps) {
+export function CharacterCard({ character: characterRef, campaignId, actions }: CharacterCardProps) {
   const { t } = useLingui();
+  const { characterName } = useCharacterLabels();
   const character = useFragment(
     graphql`
       fragment characterCard_character on Character {
@@ -28,12 +33,13 @@ export function CharacterCard({ character: characterRef, campaignId, onDelete }:
         draft {
           workflowId
         }
+        ...characterFacts_character
+        ...characterMenu_character
       }
     `,
     characterRef,
   );
-  const name = character.name ?? t`Unnamed character`;
-  const isDraft = character.status === CharacterStatus.Draft;
+  const name = characterName(character.name);
 
   return (
     <Card role="listitem">
@@ -44,17 +50,12 @@ export function CharacterCard({ character: characterRef, campaignId, onDelete }:
               <Link to={characterPath(campaignId, character.id)}>{name}</Link>
             </Heading>
           </CharacterName>
-          {character.viewerCanEdit && (
-            <IconButton
-              label={t`Delete ${name}`}
-              icon={<Trash2 aria-hidden />}
-              onClick={() => onDelete(character.id, name)}
-            />
-          )}
+          <CharacterMenu character={character} actions={actions} />
         </CharacterHeader>
+        <CharacterFacts character={character} inCampaign={campaignId !== null} />
         <CharacterFooter>
-          <Badge tone={isDraft ? Tone.Warning : Tone.Success}>{isDraft ? t`In creation` : t`Ready`}</Badge>
-          {character.draft && character.viewerCanEdit && (
+          <CharacterStatusBadge status={character.status} />
+          {character.draft && character.viewerCanEdit && !isFormerCharacter(character.status) && (
             <Button asChild size={ControlSize.Small}>
               <Link to={characterWorkflowPath(campaignId, character.id)} aria-label={t`Continue ${name}`}>
                 {t`Continue`}

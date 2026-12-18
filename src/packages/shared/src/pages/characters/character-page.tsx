@@ -1,42 +1,60 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
 import { Alert, Button, ButtonVariant, Tone } from '@dm-tool/design-system';
 import type { CharacterDraft, Workflow } from '@dm-tool/system-api';
 
 import { CharacterSheet } from '../../character-sheet/character-sheet';
-import { CharacterStatus } from '../../characters/character-status';
+import { CharacterFacts } from '../../characters/character-facts';
+import { CharacterHistory } from '../../characters/character-history';
+import { CharacterMenu } from '../../characters/character-menu';
+import { CharacterStatus, isFormerCharacter } from '../../characters/character-status';
+import { CharacterStatusBadge } from '../../characters/character-status-badge';
+import { useCharacterActions } from '../../characters/use-character-actions';
+import { useCharacterLabels } from '../../characters/use-character-labels';
 import { useStartCharacterWorkflowMutation } from '../../characters/use-start-character-workflow-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
-import { campaignCharactersPath, characterWorkflowPath } from '../../routing/app-path';
-import { CampaignRulesBoundary } from '../../rule-engine/campaign-rules-boundary';
+import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
+import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { characterPageQuery, characterPageQuery$data } from './__generated__/characterPageQuery.graphql';
+import { CharacterSummary } from './character-page.styled';
 import { RuleSystemChanged } from './rule-system-changed';
 
-type CampaignData = NonNullable<characterPageQuery$data['campaign']>;
 type CharacterData = NonNullable<characterPageQuery$data['character']>;
 
-function CharacterDetails({ campaign, character }: { campaign: CampaignData; character: CharacterData }) {
+type CharacterDetailsProps = {
+  campaignId: string | null;
+  isSameSystem: boolean;
+  character: CharacterData;
+};
+
+function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDetailsProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const navigate = useNavigate();
   const showError = useErrorToast();
+  const { characterName } = useCharacterLabels();
   const start = useStartCharacterWorkflowMutation();
-  const pack = useRulePack(campaign);
+  const listPath = charactersPath(campaignId);
+  const actions = useCharacterActions({
+    onGone: () => void navigate(listPath),
+    onRestored: (id) => void navigate(characterPath(campaignId, id)),
+  });
+  const pack = useRulePack(character.rulePlugin);
   const isDraft = character.status === CharacterStatus.Draft;
+  const isFormer = isFormerCharacter(character.status);
   const state = character.state ?? character.draft?.state;
   const values = useMemo(() => (state ? (JSON.parse(state) as CharacterDraft) : null), [state]);
-  const isSameSystem = campaign.ruleSystem.id === character.ruleSystemId;
-  const canStart = character.viewerCanEdit && !isDraft && !character.draft && isSameSystem;
+  const canStart = character.viewerCanEdit && !isDraft && !isFormer && !character.draft && isSameSystem;
   const flows = canStart ? (pack?.workflows ?? []).filter((workflow) => workflow.kind !== 'create') : [];
-  const workflowPath = characterWorkflowPath(campaign.id, character.id);
+  const workflowPath = characterWorkflowPath(campaignId, character.id);
 
   const startFlow = async (workflow: Workflow) => {
     try {
@@ -49,23 +67,28 @@ function CharacterDetails({ campaign, character }: { campaign: CampaignData; cha
 
   return (
     <Page
-      title={character.name ?? t`Unnamed character`}
-      description={<Link to={campaignCharactersPath(campaign.id)}>{t`All characters`}</Link>}
+      title={characterName(character.name)}
+      description={<Link to={listPath}>{campaignId ? t`All characters` : t`My characters`}</Link>}
       actions={
-        flows.length > 0
-          ? flows.map((workflow) => (
-              <Button key={workflow.id} disabled={start.isProcessing} onClick={() => void startFlow(workflow)}>
-                {localize(workflow.label)}
-              </Button>
-            ))
-          : undefined
+        <>
+          {flows.map((workflow) => (
+            <Button key={workflow.id} disabled={start.isProcessing} onClick={() => void startFlow(workflow)}>
+              {localize(workflow.label)}
+            </Button>
+          ))}
+          <CharacterMenu character={character} actions={actions} />
+        </>
       }
     >
+      <CharacterSummary>
+        <CharacterStatusBadge status={character.status} />
+        <CharacterFacts character={character} inCampaign={campaignId !== null} />
+      </CharacterSummary>
       {!isSameSystem ? (
         <RuleSystemChanged />
       ) : (
         <>
-          {character.draft && (
+          {character.draft && !isFormer && (
             <Alert
               tone={Tone.Info}
               title={isDraft ? t`This character is not finished yet` : t`There are changes that are not finished yet`}
@@ -79,56 +102,76 @@ function CharacterDetails({ campaign, character }: { campaign: CampaignData; cha
               }
             />
           )}
-          <CampaignRulesBoundary campaign={campaign}>
+          <RulesBoundary plugin={character.rulePlugin}>
             {(rules) => values && <CharacterSheet {...rules} character={values} />}
-          </CampaignRulesBoundary>
+          </RulesBoundary>
         </>
       )}
+      <CharacterHistory character={character} />
     </Page>
   );
 }
 
-function CharacterContent({ campaignId, characterId }: { campaignId: string; characterId: string }) {
+function CharacterContent({ campaignId, characterId }: { campaignId: string | null; characterId: string }) {
   const { t } = useLingui();
   const data = useLazyLoadQuery<characterPageQuery>(
     graphql`
-      query characterPageQuery($campaignId: ID!, $characterId: ID!) {
-        campaign(id: $campaignId) {
+      query characterPageQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!) {
+        campaign(id: $campaignId) @include(if: $inCampaign) {
           id
           ruleSystem {
             id
           }
-          ...useRulePack_campaign
-          ...useCampaignRules_campaign
         }
         character(id: $characterId) {
           id
-          campaignId
-          ruleSystemId
           name
           status
           state
           viewerCanEdit
+          ruleSystem {
+            id
+          }
+          rulePlugin {
+            ...useRulePack_plugin
+            ...useRules_plugin
+          }
+          currentCampaign {
+            campaignId
+          }
           draft {
             workflowId
             state
           }
+          ...characterFacts_character
+          ...characterMenu_character
+          ...characterHistory_character
         }
       }
     `,
-    { campaignId, characterId },
+    { campaignId: campaignId ?? '', characterId, inCampaign: campaignId !== null },
     { fetchPolicy: 'store-and-network' },
   );
   const { campaign, character } = data;
 
-  if (!campaign || character?.campaignId !== campaign.id) {
-    return <ResourceNotFound backTo={campaignCharactersPath(campaignId)} backLabel={t`Back to the characters`} />;
+  if (!character || (campaignId && !campaign)) {
+    return <ResourceNotFound backTo={charactersPath(campaignId)} backLabel={t`Back to the characters`} />;
   }
-  return <CharacterDetails campaign={campaign} character={character} />;
+  if (campaignId && character.currentCampaign?.campaignId !== campaignId) {
+    const path = character.viewerCanEdit ? characterPath(null, characterId) : charactersPath(campaignId);
+    return <Navigate to={path} replace />;
+  }
+  return (
+    <CharacterDetails
+      campaignId={campaignId}
+      isSameSystem={!campaign || campaign.ruleSystem.id === character.ruleSystem.id}
+      character={character}
+    />
+  );
 }
 
 export function CharacterPage() {
-  const { campaignId = '', characterId = '' } = useParams();
+  const { campaignId = null, characterId = '' } = useParams();
 
   return (
     <PageQueryBoundary>

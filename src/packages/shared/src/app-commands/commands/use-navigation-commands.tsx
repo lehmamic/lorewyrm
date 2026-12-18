@@ -9,6 +9,7 @@ import {
   Map as MapIcon,
   Settings,
   Swords,
+  UserRound,
   Users,
 } from 'lucide-react';
 import { useMemo } from 'react';
@@ -17,6 +18,7 @@ import { useNavigate } from 'react-router';
 import {
   AppPath,
   campaignBooksPath,
+  campaignCharactersPath,
   campaignCompendiumPath,
   campaignMembersPath,
   campaignPath,
@@ -54,11 +56,13 @@ export function useNavigationCommands(): AppCommand[] {
     return [
       goTo('navigation.dashboard', t`Go to dashboard`, LayoutDashboard, AppPath.Dashboard),
       goTo('navigation.campaigns', t`Go to campaigns`, Swords, AppPath.Campaigns),
+      goTo('navigation.characters', t`Go to my characters`, UserRound, AppPath.Characters),
       goTo('navigation.worlds', t`Go to worldbuilding`, Globe, AppPath.Worlds),
       goTo('navigation.settings', t`Go to settings`, Settings, AppPath.Settings),
       goTo('campaign.overview', t`Go to campaign overview`, MapIcon, inCampaign(campaignPath)),
       goTo('campaign.compendium', t`Go to compendium`, LibraryBig, inCampaign(campaignCompendiumPath)),
       goTo('campaign.books', t`Go to books`, Library, inCampaign(campaignBooksPath)),
+      goTo('campaign.characters', t`Go to campaign characters`, UserRound, inCampaign(campaignCharactersPath)),
       goTo('campaign.members', t`Go to campaign members`, Users, inCampaign(campaignMembersPath)),
       goTo('campaign.settings', t`Go to campaign settings`, Settings, inCampaign(campaignSettingsPath)),
       goTo('world.overview', t`Go to world overview`, MapIcon, inWorld(worldPath)),

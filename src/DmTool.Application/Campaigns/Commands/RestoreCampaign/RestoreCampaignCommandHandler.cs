@@ -1,7 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Worlds;
-using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using Mediator;
 using NodaTime;
@@ -21,13 +20,7 @@ public sealed class RestoreCampaignCommandHandler(
         policy.EnsureCan(campaign.Members, CampaignPermission.Delete);
 
         var world = await worlds.LoadAsync(campaign.WorldId, cancellationToken);
-
-        if (world.IsDeleted)
-        {
-            throw new DomainException("Restore the world of this campaign first.");
-        }
-
-        campaign.Restore(clock.GetCurrentInstant());
+        campaign.Restore(world, clock.GetCurrentInstant());
         await campaigns.UpdateAsync(campaign, cancellationToken);
 
         return campaign.ToResponse(world, policy);

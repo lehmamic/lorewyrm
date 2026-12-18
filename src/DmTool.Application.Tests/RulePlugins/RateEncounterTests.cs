@@ -1,8 +1,8 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins.Queries.RateEncounter;
-using DmTool.Domain;
 using DmTool.Domain.Campaigns;
 using DmTool.Testing;
 using NSubstitute;
@@ -61,7 +61,7 @@ public sealed class RateEncounterTests : IAsyncLifetime
     [Fact]
     public async Task RejectsAnUnknownOpponent()
     {
-        var exception = await Assert.ThrowsAsync<DomainException>(async () => await Handler().Handle(
+        var exception = await Assert.ThrowsAsync<ReferenceNotFoundException>(async () => await Handler().Handle(
             new RateEncounterQuery(OwnCampaign().Id, [1], [new EncounterOpponent("dnd-2024:monster:unknown", 1)]), Token));
 
         Assert.Contains("dnd-2024:monster:unknown", exception.Message, StringComparison.Ordinal);
@@ -72,7 +72,7 @@ public sealed class RateEncounterTests : IAsyncLifetime
     {
         _context.SourceAccess.UnlockedBooks.Clear();
 
-        var exception = await Assert.ThrowsAsync<DomainException>(async () => await Handler().Handle(
+        var exception = await Assert.ThrowsAsync<ReferenceNotFoundException>(async () => await Handler().Handle(
             new RateEncounterQuery(OwnCampaign().Id, [1], [new EncounterOpponent(CaveToad, 1)]), Token));
 
         Assert.Contains(CaveToad, exception.Message, StringComparison.Ordinal);
@@ -80,7 +80,7 @@ public sealed class RateEncounterTests : IAsyncLifetime
 
     [Fact]
     public async Task RejectsAnOpponentOfAnotherSystem() =>
-        await Assert.ThrowsAsync<DomainException>(async () => await Handler().Handle(
+        await Assert.ThrowsAsync<InvalidInputException>(async () => await Handler().Handle(
             new RateEncounterQuery(OwnCampaign().Id, [1], [new EncounterOpponent("mausritter:item:twig-spear", 1)]), Token));
 
     [Theory]
@@ -88,7 +88,7 @@ public sealed class RateEncounterTests : IAsyncLifetime
     [InlineData(1, 0)]
     [InlineData(1, 1001)]
     public async Task RejectsAnInvalidPartyOrQuantity(int partySize, int quantity) =>
-        await Assert.ThrowsAsync<DomainException>(async () => await Handler().Handle(
+        await Assert.ThrowsAsync<InvalidInputException>(async () => await Handler().Handle(
             new RateEncounterQuery(OwnCampaign().Id, [.. Enumerable.Repeat(1, partySize)], [new EncounterOpponent(CaveToad, quantity)]),
             Token));
 

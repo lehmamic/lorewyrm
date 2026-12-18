@@ -1,4 +1,4 @@
-using DmTool.Domain;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Invitations;
@@ -35,7 +35,7 @@ public sealed class ConcurrentChangeTests(MongoFixture mongo) : IClassFixture<Mo
         await repository.UpdateAsync(first, Token);
         stale.ChangeParty(Party.Create("Lanterns", []), Now);
 
-        await Assert.ThrowsAsync<DomainException>(() => repository.UpdateAsync(stale, Token));
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         Assert.False((await repository.FindByIdAsync(campaign.Id, Token))!.Members.IsMember(Guest));
     }
 
@@ -54,7 +54,7 @@ public sealed class ConcurrentChangeTests(MongoFixture mongo) : IClassFixture<Mo
         await repository.UpdateAsync(first, Token);
         stale.Update("Renamed", null, null, Now);
 
-        await Assert.ThrowsAsync<DomainException>(() => repository.UpdateAsync(stale, Token));
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         Assert.False((await repository.FindByIdAsync(world.Id, Token))!.Members.IsMember(Guest));
     }
 

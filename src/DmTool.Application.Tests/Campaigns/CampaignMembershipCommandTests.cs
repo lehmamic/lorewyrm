@@ -7,6 +7,7 @@ using DmTool.Application.Campaigns.Commands.RestoreCampaignInvitation;
 using DmTool.Application.Campaigns.Commands.RestoreCampaignMember;
 using DmTool.Application.Campaigns.Commands.WithdrawCampaignInvitation;
 using DmTool.Application.Campaigns.Queries.GetCampaignMembership;
+using DmTool.Application.Exceptions;
 using DmTool.Application.Invitations;
 using DmTool.Domain;
 using DmTool.Domain.Authorization;
@@ -118,8 +119,8 @@ public sealed class CampaignMembershipCommandTests
     [Fact]
     public async Task RefusesAnUnclearInvitee()
     {
-        await Assert.ThrowsAsync<DomainException>(() => InviteAsync(new InviteeData(null, null, null)));
-        await Assert.ThrowsAsync<DomainException>(() => InviteAsync(new InviteeData(null, "a@example.com", "Ada")));
+        await Assert.ThrowsAsync<InvalidInputException>(() => InviteAsync(new InviteeData(null, null, null)));
+        await Assert.ThrowsAsync<InvalidInputException>(() => InviteAsync(new InviteeData(null, "a@example.com", "Ada")));
     }
 
     [Fact]

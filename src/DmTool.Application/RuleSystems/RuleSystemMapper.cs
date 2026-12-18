@@ -1,4 +1,4 @@
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.RuleSystems;
 using Riok.Mapperly.Abstractions;
 
@@ -15,7 +15,7 @@ internal static partial class RuleSystemMapper
     public static RuleSystemId ParseRuleSystemId(string value) =>
         RuleSystemId.TryFrom(value, out var id)
             ? id
-            : throw new DomainException($"The rule system '{value}' is unknown.");
+            : throw new InvalidInputException($"The rule system '{value}' is unknown.");
 
     private static string MapId(RuleSystemId id) => id.Value;
 }

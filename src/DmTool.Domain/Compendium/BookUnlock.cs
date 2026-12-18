@@ -24,8 +24,14 @@ public sealed class BookUnlock : Entity<BookUnlockId>
 
     public Instant UnlockedAt { get; }
 
-    public static BookUnlock Create(Campaign campaign, BookId book, UserId gameMaster, Instant now)
+    public static BookUnlock Create(
+        Campaign campaign, BookId book, UserId gameMaster, IReadOnlyCollection<BookLicense> licenses, Instant now)
     {
+        if (!licenses.Any(license => license.UserId == gameMaster && license.BookId == book))
+        {
+            throw new DomainException("This book is not assigned to you.");
+        }
+
         if (book.SystemId != campaign.RuleSystemId)
         {
             throw new DomainException($"The book {book} does not belong to the rule system of the campaign.");

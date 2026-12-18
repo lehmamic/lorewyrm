@@ -1,6 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
-using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Worlds;
 using Mediator;
@@ -20,12 +19,8 @@ public sealed class DeleteWorldCommandHandler(
         var world = await worlds.LoadLiveAsync(command.WorldId, cancellationToken);
         policy.EnsureCan(world.Members, WorldPermission.Delete);
 
-        if (await campaigns.CountByWorldAsync(world.Id, cancellationToken) > 0)
-        {
-            throw new DomainException("Move or delete its campaigns first.");
-        }
-
-        world.Delete(clock.GetCurrentInstant());
+        var campaignCount = await campaigns.CountByWorldAsync(world.Id, cancellationToken);
+        world.Delete(campaignCount, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
 
         return world.Id;

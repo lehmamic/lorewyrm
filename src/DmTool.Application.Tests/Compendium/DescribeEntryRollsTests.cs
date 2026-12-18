@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Compendium.Queries.DescribeEntryRolls;
+using DmTool.Application.Exceptions;
 using DmTool.Domain;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Users;
@@ -118,7 +119,7 @@ public sealed class DescribeEntryRollsTests : IAsyncLifetime
         var campaign = OwnCampaign();
         _context.Has(Plugin("1.0.0"));
 
-        await Assert.ThrowsAsync<DomainException>(async () =>
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
             await Handler().Handle(new DescribeEntryRollsQuery("mausritter:item:twig-spear", CampaignId: campaign.Id), Token));
     }
 
@@ -156,7 +157,7 @@ public sealed class DescribeEntryRollsTests : IAsyncLifetime
         _context.Has(Plugin("1.0.0"));
         var foreign = ParseJson(Character.GetRawText().Replace("\"systemId\":\"dnd-2024\"", "\"systemId\":\"mausritter\"", StringComparison.Ordinal));
 
-        await Assert.ThrowsAsync<DomainException>(async () =>
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
             await Handler().Handle(new DescribeEntryRollsQuery(FrostVeil, foreign), Token));
     }
 

@@ -10,6 +10,7 @@ using DmTool.Application.Books.Queries.ListCampaignBooks;
 using DmTool.Application.Books.Queries.SearchBookOwners;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Exceptions;
 using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -77,14 +78,14 @@ public sealed class BookHandlerTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("dnd-2024:unknown-book")]
-    [InlineData("dnd-2024:sample-srd")]
-    [InlineData("sample-book")]
-    public async Task RejectsWhatIsNoBookOfAPack(string book)
+    [InlineData("dnd-2024:unknown-book", typeof(ReferenceNotFoundException))]
+    [InlineData("dnd-2024:sample-srd", typeof(ReferenceNotFoundException))]
+    [InlineData("sample-book", typeof(InvalidInputException))]
+    public async Task RejectsWhatIsNoBookOfAPack(string book, Type exception)
     {
         Administrate();
 
-        await Assert.ThrowsAsync<DomainException>(async () => await Assign(book));
+        await Assert.ThrowsAsync(exception, async () => await Assign(book));
     }
 
     [Fact]

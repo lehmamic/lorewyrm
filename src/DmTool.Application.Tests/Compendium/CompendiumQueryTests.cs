@@ -4,6 +4,7 @@ using DmTool.Application.Compendium.Queries.CheckPrerequisites;
 using DmTool.Application.Compendium.Queries.GetCompendiumEntries;
 using DmTool.Application.Compendium.Queries.GetCompendiumFilters;
 using DmTool.Application.Compendium.Queries.SearchCompendium;
+using DmTool.Application.Exceptions;
 using DmTool.Domain;
 using DmTool.Domain.Compendium;
 using DmTool.Testing;
@@ -66,7 +67,7 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
 
     [Fact]
     public async Task SearchRejectsAMalformedSystemId() =>
-        await Assert.ThrowsAsync<DomainException>(async () => await Search(new SearchCompendiumQuery("Not a system")));
+        await Assert.ThrowsAsync<InvalidInputException>(async () => await Search(new SearchCompendiumQuery("Not a system")));
 
     [Fact]
     public async Task ByIdsResolvesAcrossSystemsInTheRequestedOrder()
@@ -78,7 +79,7 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
 
     [Fact]
     public async Task ByIdsRejectsMalformedIds() =>
-        await Assert.ThrowsAsync<DomainException>(async () => await ByIds("fire bolt"));
+        await Assert.ThrowsAsync<InvalidInputException>(async () => await ByIds("fire bolt"));
 
     [Fact]
     public async Task ShowsTheBookTextInTheRequestedLanguageWhenTheBookIsUnlocked()
@@ -206,7 +207,7 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
 
     [Fact]
     public async Task RejectsAnInvalidCharacter() =>
-        await Assert.ThrowsAsync<DomainException>(async () =>
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
             await Check(JsonDocument.Parse("""{"values":{}}""").RootElement, "dnd-2024:feat:keen-caster"));
 
     [Fact]

@@ -99,7 +99,7 @@ public sealed class CompendiumSourceAccessTests
         var first = await CampaignWith(Phb);
         var campaign = Copy(first, first.Members.With(second, CampaignRole.GameMaster));
         await License(second, Phb);
-        await _context.BookUnlocks.AddAsync(BookUnlock.Create(campaign, Phb, second, WorldFactory.CreatedAt), Token);
+        await _context.BookUnlocks.AddAsync(Unlock(campaign, Phb, second), Token);
         _context.SignedIn = _player;
 
         await _context.BookLicenses.RemoveAsync(_gameMaster, Phb, Token);
@@ -121,15 +121,20 @@ public sealed class CompendiumSourceAccessTests
     private CompendiumSourceAccess Access() =>
         new(_context.Campaigns, _context.BookUnlocks, _context.BookLicenses, _context.Policy);
 
-    private Task License(UserId user, BookId book) =>
-        _context.BookLicenses.AddAsync(BookLicense.Assign(user, book, UserId.New(), WorldFactory.CreatedAt), Token);
+    private Task License(UserId user, BookId book) => _context.BookLicenses.AddAsync(Assigned(user, book), Token);
+
+    private static BookLicense Assigned(UserId user, BookId book) =>
+        BookLicense.Assign(user, book, UserId.New(), WorldFactory.CreatedAt);
+
+    private static BookUnlock Unlock(Campaign campaign, BookId book, UserId gameMaster) =>
+        BookUnlock.Create(campaign, book, gameMaster, [Assigned(gameMaster, book)], WorldFactory.CreatedAt);
 
     private async Task<Campaign> CampaignWith(BookId book)
     {
         var started = CampaignFactory.Start(WorldFactory.Own(_gameMaster), _gameMaster);
         var campaign = _context.Has(Copy(started, started.Members.With(_player, CampaignRole.Player)));
         await License(_gameMaster, book);
-        await _context.BookUnlocks.AddAsync(BookUnlock.Create(campaign, book, _gameMaster, WorldFactory.CreatedAt), Token);
+        await _context.BookUnlocks.AddAsync(Unlock(campaign, book, _gameMaster), Token);
         return campaign;
     }
 

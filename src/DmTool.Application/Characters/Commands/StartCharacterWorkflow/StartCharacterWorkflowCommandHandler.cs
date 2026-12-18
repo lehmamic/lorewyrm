@@ -1,7 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
-using DmTool.Domain;
 using Mediator;
 using NodaTime;
 
@@ -19,14 +19,14 @@ public sealed class StartCharacterWorkflowCommandHandler(
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
-        var state = character.State ?? throw new DomainException("Finish creating this character first.");
+        var state = character.RequireFinishedState();
 
         CharacterState.Read(state, campaign);
         var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
         var workflow = PluginWorkflow.Find(plugin.Require(campaign).Pack, command.WorkflowId);
         if (workflow.Kind == PluginWorkflow.Create)
         {
-            throw new DomainException($"The workflow '{workflow.Id}' only creates new characters.");
+            throw new InvalidInputException($"The workflow '{workflow.Id}' only creates new characters.");
         }
 
         character.StartWorkflow(

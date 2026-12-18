@@ -1,8 +1,8 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Appearances;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RuleSystems;
-using DmTool.Domain;
 using DmTool.Domain.Worlds;
 using NodaTime;
 
@@ -21,7 +21,7 @@ public sealed class WorldDrafts(IWorldRepository worlds, CoverImages coverImages
         }
 
         var ruleSystemId = RuleSystemMapper.ParseRuleSystemId(
-            draft.RuleSystemId ?? throw new DomainException("An official setting needs a rule system."));
+            draft.RuleSystemId ?? throw new InvalidInputException("An official setting needs a rule system."));
         var settingName = draft.SettingName ?? string.Empty;
 
         var existing = await worlds.FindOfficialSettingAsync(currentUser.Id, ruleSystemId, settingName, cancellationToken);

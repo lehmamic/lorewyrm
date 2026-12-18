@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Compendium.Prerequisites;
 
@@ -18,7 +18,7 @@ internal static class PrerequisiteJson
     {
         if (element.ValueKind != JsonValueKind.Object)
         {
-            throw new DomainException("A prerequisite is an object.");
+            throw new InvalidInputException("A prerequisite is an object.");
         }
 
         if (element.TryGetProperty("all", out var all))
@@ -48,7 +48,7 @@ internal static class PrerequisiteJson
             return new MinPrerequisite(key, minimum);
         }
 
-        throw new DomainException($"Unknown prerequisite: {element.GetRawText()}");
+        throw new InvalidInputException($"Unknown prerequisite: {element.GetRawText()}");
     }
 
     public static string Serialize(Prerequisite prerequisite) => ToNode(prerequisite).ToJsonString();

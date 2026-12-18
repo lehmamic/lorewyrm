@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Characters;
 
@@ -18,14 +18,14 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
                && workflows.EnumerateArray().FirstOrDefault(workflow => IdOf(workflow) == workflowId) is
                    { ValueKind: JsonValueKind.Object } found
             ? Read(found)
-            : throw new DomainException($"The rule plugin has no workflow '{workflowId}'.");
+            : throw new ReferenceNotFoundException($"The rule plugin has no workflow '{workflowId}'.");
     }
 
     public void EnsureHasStep(string stepId)
     {
         if (Steps.All(step => step.Id != stepId))
         {
-            throw new DomainException($"The workflow '{Id}' has no step '{stepId}'.");
+            throw new ReferenceNotFoundException($"The workflow '{Id}' has no step '{stepId}'.");
         }
     }
 

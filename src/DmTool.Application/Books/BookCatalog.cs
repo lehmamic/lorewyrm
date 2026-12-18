@@ -1,5 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Compendium;
 
 namespace DmTool.Application.Books;
@@ -16,12 +16,12 @@ public sealed class BookCatalog(IContentPackRepository packs)
     {
         if ((await ListAsync(cancellationToken)).All(book => book.Id != id))
         {
-            throw new DomainException($"The book '{id}' is in no content pack.");
+            throw new ReferenceNotFoundException($"The book '{id}' is in no content pack.");
         }
     }
 
     internal static BookId Parse(string value) =>
-        BookId.TryFrom(value, out var id) ? id : throw new DomainException($"'{value}' is not a book id.");
+        BookId.TryFrom(value, out var id) ? id : throw new InvalidInputException($"'{value}' is not a book id.");
 
     private async Task<IReadOnlyList<CatalogBook>> ListAsync(
         Func<ContentSource, bool> isListed, CancellationToken cancellationToken) =>

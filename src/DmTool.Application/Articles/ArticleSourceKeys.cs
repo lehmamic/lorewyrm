@@ -1,5 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Articles;
 
 namespace DmTool.Application.Articles;
@@ -18,7 +18,7 @@ internal static class ArticleSourceKeys
 
         if (live.Any(other => other.Id != article.Id && other.SourceKey == article.SourceKey))
         {
-            throw new DomainException($"An article with the source key '{article.SourceKey}' already exists here.");
+            throw new ConflictException($"An article with the source key '{article.SourceKey}' already exists here.");
         }
     }
 }

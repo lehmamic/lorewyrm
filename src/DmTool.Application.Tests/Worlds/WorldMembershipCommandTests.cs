@@ -64,7 +64,7 @@ public sealed class WorldMembershipCommandTests
     [MemberData(nameof(Actions))]
     public async Task ADeletedWorldIsNotFound(string action)
     {
-        _world.Delete(_context.Clock.Now);
+        _world.Delete(0, _context.Clock.Now);
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => RunAsync(action));
     }

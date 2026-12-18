@@ -1,6 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
-using DmTool.Domain;
 using DmTool.Domain.RulePlugins;
 using Mediator;
 using NodaTime;
@@ -19,10 +18,8 @@ public sealed class InstallRulePluginCommandHandler(IRulePluginRepository plugin
 
         if (await plugins.FindByIdAsync(id, cancellationToken) is { } installed)
         {
-            return installed.ContentHash == RulePlugin.HashOf(command.Manifest, command.Script, command.Pack)
-                ? new InstallRulePluginResponse(installed.ToResponse(), Installed: false)
-                : throw new DomainException(
-                    $"The rule plugin {id} is already installed with other content. Publish a new version instead.");
+            installed.EnsureSameContent(command.Manifest, command.Script, command.Pack);
+            return new InstallRulePluginResponse(installed.ToResponse(), Installed: false);
         }
 
         var plugin = RulePlugin.Install(manifest, command.Manifest, command.Script, command.Pack, clock.GetCurrentInstant());

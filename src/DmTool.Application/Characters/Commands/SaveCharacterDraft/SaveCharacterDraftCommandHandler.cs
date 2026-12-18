@@ -1,7 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.RulePlugins;
-using DmTool.Domain;
 using Mediator;
 using NodaTime;
 
@@ -19,7 +18,7 @@ public sealed class SaveCharacterDraftCommandHandler(
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
-        var draft = character.Draft ?? throw new DomainException("This character has no open workflow.");
+        var draft = character.RequireDraft();
 
         CharacterState.Read(command.State, campaign);
         var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);

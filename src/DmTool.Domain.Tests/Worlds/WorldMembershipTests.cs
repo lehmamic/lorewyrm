@@ -102,7 +102,7 @@ public sealed class WorldMembershipTests
     public void ADeletedWorldTakesNoMembershipChanges()
     {
         Join(Ada);
-        _world.Delete(Now);
+        _world.Delete(0, Now);
 
         Assert.Throws<DomainException>(() => Invite(Invitee.ForName("Ben")));
         Assert.Throws<DomainException>(() => _world.RemoveContributor(Ada, null, Now));

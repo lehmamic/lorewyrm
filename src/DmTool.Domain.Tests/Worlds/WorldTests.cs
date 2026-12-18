@@ -87,11 +87,20 @@ public sealed class WorldTests
     {
         var world = WorldFactory.Own(Owner);
 
-        world.Delete(Later);
+        world.Delete(0, Later);
         Assert.True(world.IsDeleted);
         Assert.Throws<DomainException>(() => world.Update("Other", null, null, Later));
 
         world.Restore(Later);
+        Assert.False(world.IsDeleted);
+    }
+
+    [Fact]
+    public void AWorldWithCampaignsCannotBeDeleted()
+    {
+        var world = WorldFactory.Own(Owner);
+
+        Assert.Throws<DomainException>(() => world.Delete(1, Later));
         Assert.False(world.IsDeleted);
     }
 }

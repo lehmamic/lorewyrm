@@ -52,7 +52,7 @@ public sealed class InstallRulePluginTests
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(new InstallRulePluginCommand(Manifest(api: api), Script, Pack), Token));
 
         Assert.Contains(message, exception.Message, StringComparison.Ordinal);
@@ -63,7 +63,7 @@ public sealed class InstallRulePluginTests
     [InlineData("not json", "no valid JSON")]
     public async Task RejectsAnInvalidManifest(string manifest, string message)
     {
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(new InstallRulePluginCommand(manifest, Script, Pack), Token));
 
         Assert.Contains(message, exception.Message, StringComparison.Ordinal);
@@ -71,7 +71,7 @@ public sealed class InstallRulePluginTests
 
     [Fact]
     public async Task RejectsAManifestWithoutGerman() =>
-        await Assert.ThrowsAsync<DomainException>(async () =>
+        await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(new InstallRulePluginCommand(Manifest(languages: """["en"]"""), Script, Pack), Token));
 
     [Fact]
@@ -79,14 +79,14 @@ public sealed class InstallRulePluginTests
     {
         var manifest = Manifest().Replace("\"license\"", "\"extra\":1,\"license\"", StringComparison.Ordinal);
 
-        await Assert.ThrowsAsync<DomainException>(async () =>
+        await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(new InstallRulePluginCommand(manifest, Script, Pack), Token));
     }
 
     [Fact]
     public async Task RejectsASystemOutsideTheCatalog()
     {
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(new InstallRulePluginCommand(Manifest(id: "v2-demo"), Script, Pack), Token));
 
         Assert.Contains("not in the catalog", exception.Message, StringComparison.Ordinal);
@@ -97,7 +97,7 @@ public sealed class InstallRulePluginTests
     {
         var pack = Pack.Replace("dnd-2024:class", "mausritter:class", StringComparison.Ordinal);
 
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("must start with dnd-2024:", exception.Message, StringComparison.Ordinal);
@@ -108,7 +108,7 @@ public sealed class InstallRulePluginTests
     {
         var entry = """{"id":"dnd-2024:class:fighter","type":"class","name":{"en":"Fighter"}}""";
 
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(Install(pack: $$"""{"entries":[{{entry}},{{entry}}]}"""), Token));
 
         Assert.Contains("duplicate entry ids", exception.Message, StringComparison.Ordinal);
@@ -120,7 +120,7 @@ public sealed class InstallRulePluginTests
         const string pack =
             """{"entries":[{"id":"dnd-2024:background:acolyte","type":"background","name":{"en":"Acolyte"},"choices":["pick two skills"]}]}""";
 
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("pack /entries/0/choices/0", exception.Message, StringComparison.Ordinal);
@@ -132,7 +132,7 @@ public sealed class InstallRulePluginTests
         const string pack =
             """{"entries":[],"theme":{"tokens":{"accent":{"dark":"#e5484d","light":"#b3261e"},"accent-text":{"dark":"#ff9592","light":"#a31f18"}}}}""";
 
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("theme dark: accent-contrast on accent is 3.91, needs 4.5", exception.Message, StringComparison.Ordinal);
@@ -144,7 +144,7 @@ public sealed class InstallRulePluginTests
         const string pack =
             """{"entries":[],"sheet":{"sections":[{"id":"main","label":{"en":"Main"},"tab":"lost","fields":[{"id":"str","widget":"stat","bind":"values.str"}]}]}}""";
 
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("sheet section 'main' is on the unknown tab 'lost'", exception.Message, StringComparison.Ordinal);
@@ -157,7 +157,7 @@ public sealed class InstallRulePluginTests
         var pack =
             $$"""{"entries":[],"workflows":[{"id":"a","label":{"en":"A"},"kind":"create","steps":[{{step}},{{step}}]},{"id":"b","label":{"en":"B"},"kind":"create","steps":[{{step}}]}]}""";
 
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("step of workflow 'a' 'review' is declared twice", exception.Message, StringComparison.Ordinal);
@@ -166,7 +166,7 @@ public sealed class InstallRulePluginTests
 
     [Fact]
     public async Task RejectsAnEmptyScript() =>
-        await Assert.ThrowsAsync<DomainException>(async () => await Handler().Handle(Install(script: " "), Token));
+        await Assert.ThrowsAsync<RulePluginRejectedException>(async () => await Handler().Handle(Install(script: " "), Token));
 
     private InstallRulePluginCommandHandler Handler() => new(_context.RulePlugins, _context.Clock);
 }

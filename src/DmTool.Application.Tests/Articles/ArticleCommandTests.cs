@@ -8,6 +8,7 @@ using DmTool.Application.Articles.Queries.GetArticle;
 using DmTool.Application.Articles.Queries.ListCampaignArticles;
 using DmTool.Application.Articles.Queries.ListWorldArticles;
 using DmTool.Application.Authorization;
+using DmTool.Application.Exceptions;
 using DmTool.Domain;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
@@ -227,7 +228,7 @@ public sealed class ArticleCommandTests
         var world = _context.Has(WorldFactory.Own(_context.SignedIn));
         _context.Articles.Seed(ArticleFactory.InWorld(world, sourceKey: "world/port"));
 
-        await Assert.ThrowsAsync<DomainException>(async () => await Create(WithSourceKey(world, " world/port ")));
+        await Assert.ThrowsAsync<ConflictException>(async () => await Create(WithSourceKey(world, " world/port ")));
         Assert.Equal("world/coast", (await Create(WithSourceKey(world, "world/coast"))).SourceKey);
     }
 
@@ -251,7 +252,7 @@ public sealed class ArticleCommandTests
         await Delete(deleted.Id);
         var successor = await Create(WithSourceKey(world, "world/port"));
 
-        await Assert.ThrowsAsync<DomainException>(async () => await Restore(deleted.Id));
+        await Assert.ThrowsAsync<ConflictException>(async () => await Restore(deleted.Id));
         Assert.True(deleted.IsDeleted);
 
         await Delete(ArticleId.From(successor.Id));

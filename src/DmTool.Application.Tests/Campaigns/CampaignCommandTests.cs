@@ -8,8 +8,8 @@ using DmTool.Application.Campaigns.Commands.RestoreCampaign;
 using DmTool.Application.Campaigns.Commands.UpdateCampaignBasics;
 using DmTool.Application.Campaigns.Queries.GetCampaign;
 using DmTool.Application.Campaigns.Queries.ListMyCampaigns;
+using DmTool.Application.Exceptions;
 using DmTool.Application.Worlds;
-using DmTool.Domain;
 using DmTool.Domain.Appearances;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -61,7 +61,7 @@ public sealed class CampaignCommandTests
 
     [Fact]
     public async Task NeedsEitherAWorldOrADraft() =>
-        await Assert.ThrowsAsync<DomainException>(async () => await CreateHandler().Handle(Create(null, null), Token));
+        await Assert.ThrowsAsync<InvalidInputException>(async () => await CreateHandler().Handle(Create(null, null), Token));
 
     [Fact]
     public async Task CannotStartACampaignInAWorldOfSomeoneElse()

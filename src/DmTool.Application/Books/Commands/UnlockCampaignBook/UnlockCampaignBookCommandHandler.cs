@@ -3,7 +3,6 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Worlds;
-using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Compendium;
 using Mediator;
@@ -28,13 +27,8 @@ public sealed class UnlockCampaignBookCommandHandler(
 
         var book = BookCatalog.Parse(command.BookId);
         var owned = await licenses.ListByUsersAsync([currentUser.Id], cancellationToken);
-        if (owned.All(license => license.BookId != book))
-        {
-            throw new DomainException("This book is not assigned to you.");
-        }
-
         await unlocks.AddAsync(
-            BookUnlock.Create(campaign, book, currentUser.Id, clock.GetCurrentInstant()), cancellationToken);
+            BookUnlock.Create(campaign, book, currentUser.Id, owned, clock.GetCurrentInstant()), cancellationToken);
 
         return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);
     }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins.Queries.DescribeCharacterRolls;
 using DmTool.Domain;
 using DmTool.Domain.Campaigns;
@@ -58,7 +59,7 @@ public sealed class RollDescriptionTests
         _context.Has(Plugin("1.0.0"));
         var foreign = ParseJson(Character.GetRawText().Replace("\"systemId\":\"dnd-2024\"", "\"systemId\":\"mausritter\"", StringComparison.Ordinal));
 
-        await Assert.ThrowsAsync<DomainException>(async () =>
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
             await Handler().Handle(new DescribeCharacterRollsQuery(campaign.Id, foreign), Token));
     }
 

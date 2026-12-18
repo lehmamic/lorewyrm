@@ -24,7 +24,7 @@ internal static class InstallRulePluginValidator
 
         return errors.Count == 0 && manifest is not null
             ? manifest
-            : throw new DomainException($"The rule plugin cannot be installed: {string.Join("; ", errors)}.");
+            : throw new RulePluginRejectedException(errors);
     }
 
     private static PluginManifest? ValidateManifest(string text, List<string> errors)

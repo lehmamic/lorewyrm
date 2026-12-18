@@ -80,6 +80,18 @@ public sealed class CharacterTests
 
         Assert.Throws<DomainException>(() => character.SaveDraft("class", "{}", "Mira", Later));
         Assert.Throws<DomainException>(() => character.CompleteWorkflow(Later));
+        Assert.Throws<DomainException>(() => character.RequireDraft());
+    }
+
+    [Fact]
+    public void OnlyAFinishedCharacterStartsAnotherWorkflow()
+    {
+        var unfinished = new Character(
+            CharacterId.New(), CampaignId.New(), UserId.New(), RuleSystemCatalog.DnD2024, null, null, null, Now, null, null);
+
+        Assert.Throws<DomainException>(() => unfinished.RequireFinishedState());
+        Assert.Throws<DomainException>(() => unfinished.StartWorkflow("level-up", "points", "{}", Later));
+        Assert.Equal("""{"level":1}""", Ready().RequireFinishedState());
     }
 
     [Fact]

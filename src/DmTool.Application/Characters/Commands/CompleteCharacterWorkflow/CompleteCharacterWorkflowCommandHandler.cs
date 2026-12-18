@@ -4,7 +4,6 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.RulePlugins;
-using DmTool.Domain;
 using Mediator;
 using NodaTime;
 
@@ -23,7 +22,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
-        var draft = character.Draft ?? throw new DomainException("This character has no open workflow.");
+        var draft = character.RequireDraft();
 
         var state = CharacterState.Read(draft.State, campaign);
         var (resolved, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
@@ -53,7 +52,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
 
         if (messages.Count > 0)
         {
-            throw new DomainException(string.Join(" ", messages.Distinct(StringComparer.Ordinal)));
+            throw new CharacterIncompleteException([.. messages.Distinct(StringComparer.Ordinal)]);
         }
 
         character.CompleteWorkflow(clock.GetCurrentInstant());

@@ -1,8 +1,8 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Exceptions;
 using DmTool.Application.Worlds;
-using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using Mediator;
 using NodaTime;
@@ -26,7 +26,7 @@ public sealed class ConfirmRuleSystemUpgradeCommandHandler(
         var (_, pending) = await plugins.ResolveForAsync(campaign, cancellationToken);
         if (pending is null)
         {
-            throw new DomainException("No newer major version of the rule system is installed.");
+            throw new ConflictException("No newer major version of the rule system is installed.");
         }
 
         campaign.ConfirmRuleSystemUpgrade(pending.Manifest.Version.MajorLine, clock.GetCurrentInstant());

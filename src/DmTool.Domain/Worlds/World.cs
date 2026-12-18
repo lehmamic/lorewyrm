@@ -224,9 +224,14 @@ public sealed class World : Entity<WorldId>
         ChangeMembership(now);
     }
 
-    public void Delete(Instant now)
+    public void Delete(long campaignCount, Instant now)
     {
         EnsureNotDeleted();
+
+        if (campaignCount > 0)
+        {
+            throw new DomainException("Move or delete its campaigns first.");
+        }
 
         DeletedAt = now;
         UpdatedAt = now;

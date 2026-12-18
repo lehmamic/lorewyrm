@@ -1,4 +1,4 @@
-using DmTool.Domain;
+using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Images;
 
@@ -14,12 +14,12 @@ internal static class ImageFormat
     {
         if (data.Length == 0)
         {
-            throw new DomainException("The image is empty.");
+            throw new InvalidInputException("The image is empty.");
         }
 
         if (data.Length > MaxBytes)
         {
-            throw new DomainException($"An image must not exceed {MaxBytes / (1024 * 1024)} MB.");
+            throw new InvalidInputException($"An image must not exceed {MaxBytes / (1024 * 1024)} MB.");
         }
 
         var matches = contentType switch
@@ -28,12 +28,12 @@ internal static class ImageFormat
             Png => StartsWith(data, 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A),
             Webp => data.Length >= 12 && StartsWith(data, 0x52, 0x49, 0x46, 0x46) && data[8] == 0x57 && data[9] == 0x45
                     && data[10] == 0x42 && data[11] == 0x50,
-            _ => throw new DomainException("Only JPEG, PNG and WebP images are supported."),
+            _ => throw new InvalidInputException("Only JPEG, PNG and WebP images are supported."),
         };
 
         if (!matches)
         {
-            throw new DomainException("The image content does not match its type.");
+            throw new InvalidInputException("The image content does not match its type.");
         }
     }
 

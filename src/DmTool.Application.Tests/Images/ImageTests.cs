@@ -1,8 +1,8 @@
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Authorization;
+using DmTool.Application.Exceptions;
 using DmTool.Application.Images.Commands.UploadImage;
 using DmTool.Application.Images.Queries.GetImage;
-using DmTool.Domain;
 using DmTool.Domain.Appearances;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
@@ -34,7 +34,7 @@ public sealed class ImageTests
     [InlineData("image/gif")]
     [InlineData("image/jpeg")]
     public async Task RejectsUnsupportedOrMismatchingContent(string contentType) =>
-        await Assert.ThrowsAsync<DomainException>(async () => await Upload().Handle(new UploadImageCommand(contentType, Png), Token));
+        await Assert.ThrowsAsync<InvalidInputException>(async () => await Upload().Handle(new UploadImageCommand(contentType, Png), Token));
 
     [Fact]
     public async Task RejectsImagesOverTwoMegabytes()
@@ -42,7 +42,7 @@ public sealed class ImageTests
         var data = new byte[(2 * 1024 * 1024) + 1];
         Png.CopyTo(data, 0);
 
-        await Assert.ThrowsAsync<DomainException>(async () => await Upload().Handle(new UploadImageCommand("image/png", data), Token));
+        await Assert.ThrowsAsync<InvalidInputException>(async () => await Upload().Handle(new UploadImageCommand("image/png", data), Token));
     }
 
     [Fact]

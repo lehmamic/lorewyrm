@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Images;
+using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Appearances;
@@ -8,6 +9,7 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Invitations;
+using DmTool.Application.Mail;
 using DmTool.Application.Statblocks;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Campaigns;
@@ -16,6 +18,7 @@ using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Testing;
+using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
 namespace DmTool.Application.Tests;
@@ -40,6 +43,11 @@ internal sealed class HandlerContext
             .Returns(call => [.. _campaigns.Where(campaign => call.Arg<IReadOnlyCollection<CampaignId>>().Contains(campaign.Id))]);
         KnownPeople = new KnownPeople(Campaigns, Worlds, CurrentUser);
         Invitees = new Invitees(Users, KnownPeople);
+        InvitationMailer = new InvitationMailer(
+            Outbox, Users, new PublicAddress("https://lorewyrm.example"), NullLogger<InvitationMailer>.Instance);
+        Outbox.EnqueueAsync(Arg.Do<MailMessage>(Mails.Add), Arg.Any<CancellationToken>());
+        Users.FindByIdAsync(SignedIn, CancellationToken.None)
+            .ReturnsForAnyArgs(call => _people.Find(user => user.Id == call.Arg<UserId>()));
         Invitations = new InvitationAccess(Campaigns, Worlds, Users, CurrentUser);
         Users.FindByIdsAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
             .Returns(call => [.. _people.Where(user => call.Arg<IReadOnlyCollection<UserId>>().Contains(user.Id))]);
@@ -106,6 +114,12 @@ internal sealed class HandlerContext
     public KnownPeople KnownPeople { get; }
 
     public Invitees Invitees { get; }
+
+    public IMailOutbox Outbox { get; } = Substitute.For<IMailOutbox>();
+
+    public List<MailMessage> Mails { get; } = [];
+
+    public InvitationMailer InvitationMailer { get; }
 
     public InvitationAccess Invitations { get; }
 

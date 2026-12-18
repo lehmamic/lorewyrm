@@ -1731,11 +1731,13 @@ input InviteToCampaignInput {
   id: ID!
   invitee: InviteeInput!
   role: CampaignRole!
+  locale: String
 }
 
 input InviteToWorldInput {
   id: ID!
   invitee: InviteeInput!
+  locale: String
 }
 
 input LockCampaignBookInput {

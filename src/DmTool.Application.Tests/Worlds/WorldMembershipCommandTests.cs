@@ -101,6 +101,29 @@ public sealed class WorldMembershipCommandTests
     }
 
     [Fact]
+    public async Task InvitingByEmailMailsTheLinkInTheLanguageOfTheInviter()
+    {
+        await InviteAsync(new InviteeData(null, "dora@example.com", null), "de");
+
+        var mail = Assert.Single(_context.Mails);
+        var token = _world.Invitations.Open.Single(invitation => invitation.Invitee.Email == "dora@example.com").Token;
+        Assert.Equal("dora@example.com", mail.To);
+        Assert.Equal($"{_owner.DisplayName} lädt dich zur Welt „{_world.Name}“ ein", mail.Subject);
+        Assert.Contains($"https://lorewyrm.example/invitations/{token.Value}", mail.Text, StringComparison.Ordinal);
+        Assert.Contains($"href=\"https://lorewyrm.example/invitations/{token.Value}\"", mail.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task InvitingByNameOrRestoringSendsNoMail()
+    {
+        await RunAsync("invite");
+        await RunAsync("withdraw");
+        await RunAsync("restoreInvitation");
+
+        Assert.Empty(_context.Mails);
+    }
+
+    [Fact]
     public async Task OnlyTheOwnerSeesEmailsAndInvitations()
     {
         var asOwner = await MembershipAsync();
@@ -120,12 +143,20 @@ public sealed class WorldMembershipCommandTests
         new GetWorldMembershipQueryHandler(_context.Worlds, _context.Users, _context.CurrentUser, _context.Policy)
             .Handle(new GetWorldMembershipQuery(_world.Id), Token).AsTask();
 
+    private Task<WorldResponse> InviteAsync(InviteeData invitee, string? locale = null) =>
+        new InviteToWorldCommandHandler(
+                _context.Worlds,
+                _context.Invitees,
+                _context.InvitationMailer,
+                _context.CurrentUser,
+                _context.Policy,
+                _context.Clock)
+            .Handle(new InviteToWorldCommand(_world.Id, invitee, locale), Token).AsTask();
+
     private Task<WorldResponse> RunAsync(string action) =>
         action switch
         {
-            "invite" => new InviteToWorldCommandHandler(
-                    _context.Worlds, _context.Invitees, _context.CurrentUser, _context.Policy, _context.Clock)
-                .Handle(new InviteToWorldCommand(_world.Id, new InviteeData(null, null, "Dora")), Token).AsTask(),
+            "invite" => InviteAsync(new InviteeData(null, null, "Dora")),
             "withdraw" => new WithdrawWorldInvitationCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
                 .Handle(new WithdrawWorldInvitationCommand(_world.Id, _invitation.Id), Token).AsTask(),
             "restoreInvitation" => new RestoreWorldInvitationCommandHandler(_context.Worlds, _context.Policy, _context.Clock)

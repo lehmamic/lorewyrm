@@ -3403,6 +3403,10 @@ msgstr "Die letzten Änderungen sind noch nicht gespeichert. Versuche es nochmal
 msgid "The link could not be copied"
 msgstr "Der Link konnte nicht kopiert werden"
 
+#: src/packages/shared/src/members/invite-form.tsx
+msgid "The link goes out by email. You can also copy it from the invitation."
+msgstr "Der Link geht per E-Mail raus. Du kannst ihn auch bei der Einladung kopieren."
+
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "The link may be outdated or mistyped."
 msgstr "Der Link ist vielleicht veraltet oder falsch geschrieben."

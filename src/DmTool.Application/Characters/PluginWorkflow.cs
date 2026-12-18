@@ -1,0 +1,42 @@
+using System.Text.Json;
+using DmTool.Domain;
+
+namespace DmTool.Application.Characters;
+
+internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<PluginWorkflowStep> Steps)
+{
+    public const string Create = "create";
+    public const string Advance = "advance";
+
+    public PluginWorkflowStep FirstStep => Steps[0];
+
+    public static PluginWorkflow Find(string pack, string workflowId)
+    {
+        using var document = JsonDocument.Parse(pack);
+
+        return document.RootElement.TryGetProperty("workflows", out var workflows)
+               && workflows.EnumerateArray().FirstOrDefault(workflow => IdOf(workflow) == workflowId) is
+                   { ValueKind: JsonValueKind.Object } found
+            ? Read(found)
+            : throw new DomainException($"The rule plugin has no workflow '{workflowId}'.");
+    }
+
+    public void EnsureHasStep(string stepId)
+    {
+        if (Steps.All(step => step.Id != stepId))
+        {
+            throw new DomainException($"The workflow '{Id}' has no step '{stepId}'.");
+        }
+    }
+
+    private static PluginWorkflow Read(JsonElement workflow) =>
+        new(
+            IdOf(workflow),
+            workflow.TryGetProperty("kind", out var kind) ? kind.GetString() : null,
+            [
+                .. workflow.GetProperty("steps").EnumerateArray().Select(step =>
+                    new PluginWorkflowStep(IdOf(step), step.TryGetProperty("when", out var when) ? when.Clone() : null)),
+            ]);
+
+    private static string IdOf(JsonElement element) => element.GetProperty("id").GetString()!;
+}

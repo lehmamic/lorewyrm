@@ -135,6 +135,8 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       },
       appearance: toAppearance(input.appearance),
       membership: membership('Campaign', 'GAME_MASTER'),
+      rulePlugin: null,
+      characters: [],
     };
     campaigns.push(campaign);
     return campaign;

@@ -1,5 +1,6 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.Invitations;
@@ -32,6 +33,7 @@ internal static class MongoSerialization
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<CampaignId>(CampaignId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<WorldId>(WorldId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<ImageId>(ImageId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<CharacterId>(CharacterId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<ArticleId>(ArticleId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<InvitationId>(InvitationId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<BookLicenseId>(BookLicenseId.From, id => id.Value));

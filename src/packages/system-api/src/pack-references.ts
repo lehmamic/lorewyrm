@@ -1,0 +1,37 @@
+import type { PluginPack } from './v1/schema-types';
+
+function duplicates(ids: readonly string[]): string[] {
+  return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+}
+
+export function packReferenceErrors(pack: PluginPack): string[] {
+  const errors: string[] = [];
+  const requireUnique = (what: string, items: readonly { id: string }[]) =>
+    errors.push(...duplicates(items.map((item) => item.id)).map((id) => `${what} '${id}' is declared twice`));
+
+  const tabs = pack.sheet?.tabs ?? [];
+  const sections = pack.sheet?.sections ?? [];
+  requireUnique('sheet tab', tabs);
+  requireUnique('sheet section', sections);
+  for (const section of sections) {
+    if (section.tab !== undefined && !tabs.some((tab) => tab.id === section.tab)) {
+      errors.push(`sheet section '${section.id}' is on the unknown tab '${section.tab}'`);
+    }
+    requireUnique(`field of sheet section '${section.id}'`, section.fields);
+    for (const field of section.fields) {
+      if (field.widget === 'pool-roller' && field.action?.type !== 'pool') {
+        errors.push(`field '${field.id}' of sheet section '${section.id}' needs an action of type pool`);
+      }
+    }
+  }
+
+  const workflows = pack.workflows ?? [];
+  requireUnique('workflow', workflows);
+  for (const workflow of workflows) {
+    requireUnique(`step of workflow '${workflow.id}'`, workflow.steps);
+  }
+  if (workflows.filter((workflow) => workflow.kind === 'create').length > 1) {
+    errors.push('only one workflow can be of kind create');
+  }
+  return errors;
+}

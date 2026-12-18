@@ -28,6 +28,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "@js-joda/core": "^6.3.2",
     "@js-joda/locale": "^6.0.2",
     "@js-joda/locale_de-de": "^6.0.0",

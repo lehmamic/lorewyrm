@@ -23,6 +23,15 @@ environment, the session (`useSession`) and the router with the app shell.
 `/settings/:section` and a not-found page. A route sets the context bar through its `handle`
 (`{ context: ContextKind.Campaign }`). Paths live in `AppPath`.
 
+Every route below `/campaigns/:campaignId` renders inside `CampaignThemeScope`, which applies the theme of the
+campaign's rule plugin to the page. Header, context bar, the campaign list and everything else stay neutral.
+
+## Rule system UI
+
+- `character-sheet/` renders the `sheet` of any plugin pack from the design system widgets.
+- `workflows/` renders any plugin `workflow` (creation, level up, rest) and saves the draft while the user types.
+- `CampaignRulesBoundary` loads the plugin of a campaign and hands over its pack and plugin id.
+
 ## Data
 
 Queries and fragments use Relay against `src/schema.graphql`. Artifacts are generated into `__generated__/` next to

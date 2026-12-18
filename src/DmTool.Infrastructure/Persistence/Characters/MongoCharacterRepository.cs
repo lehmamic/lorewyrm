@@ -1,0 +1,44 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using MongoDB.Driver;
+
+namespace DmTool.Infrastructure.Persistence.Characters;
+
+internal sealed class MongoCharacterRepository(IMongoDatabase database) : ICharacterRepository
+{
+    private readonly IMongoCollection<CharacterDocument> _characters =
+        database.GetCollection<CharacterDocument>(CharacterDocument.CollectionName);
+
+    public async Task<Character?> FindByIdAsync(CharacterId id, CancellationToken cancellationToken)
+    {
+        var document = await _characters.Find(character => character.Id == id).FirstOrDefaultAsync(cancellationToken);
+        return document?.ToCharacter();
+    }
+
+    public async Task<IReadOnlyList<Character>> ListByCampaignAsync(
+        CampaignId campaignId, CancellationToken cancellationToken)
+    {
+        var documents = await _characters
+            .Find(character => character.DeletedAt == null && character.CampaignId == campaignId)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToCharacter())];
+    }
+
+    public Task AddAsync(Character character, CancellationToken cancellationToken) =>
+        _characters.InsertOneAsync(CharacterDocument.From(character), cancellationToken: cancellationToken);
+
+    public async Task UpdateAsync(Character character, CancellationToken cancellationToken)
+    {
+        var loaded = character.Version;
+        var next = (loaded ?? 0) + 1;
+        var result = await _characters.ReplaceOneAsync(
+            document => document.Id == character.Id && document.Version == loaded,
+            CharacterDocument.From(character) with { Version = next },
+            cancellationToken: cancellationToken);
+
+        ConcurrentChange.ThrowIfNotMatched(result);
+        character.MarkSaved(next);
+    }
+}

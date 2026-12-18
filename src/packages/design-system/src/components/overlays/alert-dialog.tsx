@@ -1,6 +1,7 @@
 import { AlertDialog as RadixAlertDialog } from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import { Button, type ButtonProps } from '../core/button';
 import { ButtonVariant } from '../core/button-variant';
 import {
@@ -16,8 +17,9 @@ export const AlertDialog = RadixAlertDialog.Root;
 export const AlertDialogTrigger = RadixAlertDialog.Trigger;
 
 export function AlertDialogContent({ children, ...props }: ComponentProps<typeof RadixAlertDialog.Content>) {
+  const container = usePortalContainer();
   return (
-    <RadixAlertDialog.Portal>
+    <RadixAlertDialog.Portal container={container}>
       <AlertDialogOverlay>
         <AlertDialogPanel {...props}>{children}</AlertDialogPanel>
       </AlertDialogOverlay>

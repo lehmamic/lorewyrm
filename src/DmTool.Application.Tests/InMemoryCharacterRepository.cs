@@ -1,0 +1,27 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+
+namespace DmTool.Application.Tests;
+
+internal sealed class InMemoryCharacterRepository : ICharacterRepository
+{
+    private readonly List<Character> _characters = [];
+
+    public IReadOnlyList<Character> All => _characters;
+
+    public Task<Character?> FindByIdAsync(CharacterId id, CancellationToken cancellationToken) =>
+        Task.FromResult(_characters.FirstOrDefault(character => character.Id == id));
+
+    public Task<IReadOnlyList<Character>> ListByCampaignAsync(CampaignId campaignId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Character>>(
+            [.. _characters.Where(character => !character.IsDeleted && character.CampaignId == campaignId)]);
+
+    public Task AddAsync(Character character, CancellationToken cancellationToken)
+    {
+        _characters.Add(character);
+        return Task.CompletedTask;
+    }
+
+    public Task UpdateAsync(Character character, CancellationToken cancellationToken) => Task.CompletedTask;
+}

@@ -13,6 +13,9 @@ import type {
   RolledDie,
   RollRequest,
   RollResult,
+  StepIssue,
+  StepOptions,
+  StepRequest,
 } from './schema-types';
 
 export type DiceSpec = {
@@ -46,13 +49,15 @@ export type PluginV1 = {
   migrate?: (character: CharacterDraft, fromVersion: string, host: HostApiV1) => CharacterDraft;
   describeRolls?: (request: RollDescriptionRequest, host: HostApiV1) => RollDescription[];
   difficulty?: (request: DifficultyRequest, host: HostApiV1) => DifficultyResult;
+  options?: (request: StepRequest, host: HostApiV1) => StepOptions;
+  validateStep?: (request: StepRequest, host: HostApiV1) => StepIssue[];
 };
 
 export function definePlugin<T extends PluginV1>(plugin: T): T {
   return plugin;
 }
 
-export const supportedApiVersions = ['1.2'] as const;
+export const supportedApiVersions = ['1.3'] as const;
 
 export type PluginBundle = {
   manifest: PluginManifest;

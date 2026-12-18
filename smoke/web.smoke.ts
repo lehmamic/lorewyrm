@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { test } from '@playwright/test';
 
+import { expectCampaignTheme, expectCharacterPages } from './campaign-theme';
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
 import { createWorldAndCampaign, expectFlowMutations, flowSeed } from './flow';
 import { webIndexPath } from './paths';
@@ -31,6 +32,18 @@ for (const route of signedInRoutes) {
     collector.expectNone();
   });
 }
+
+test('web shows the theme, the sheet and the creation flow of the rule plugin inside a campaign', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  const open = (route: string) => page.goto(route);
+
+  await open('/');
+  await expectCampaignTheme(page, open);
+  await expectCharacterPages(page, open);
+
+  collector.expectNone();
+});
 
 test('web creates a world and a campaign with a rule system and shows both on the dashboard', async ({ page }) => {
   const collector = collectErrors(page);

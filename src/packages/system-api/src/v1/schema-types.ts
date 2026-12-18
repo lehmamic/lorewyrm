@@ -289,6 +289,13 @@ export type Prerequisite =
       has: EntryId;
     };
 /**
+ * Path into the character or the derived stats, such as values.str or entries:item.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "BindPath".
+ */
+export type BindPath = string;
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HexColor".
  */
@@ -324,7 +331,15 @@ export type GoldenCase = {
  * via the `definition` "PluginOperation".
  */
 export type PluginOperation =
-  'deriveStats' | 'resolveRoll' | 'validateChoices' | 'advanceCost' | 'migrate' | 'describeRolls' | 'difficulty';
+  | 'deriveStats'
+  | 'resolveRoll'
+  | 'validateChoices'
+  | 'advanceCost'
+  | 'migrate'
+  | 'describeRolls'
+  | 'difficulty'
+  | 'options'
+  | 'validateStep';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -336,6 +351,18 @@ export type GoldenCases = GoldenCase[];
  * via the `definition` "RollDescriptions".
  */
 export type RollDescriptions = RollDescription[];
+/**
+ * <entry id>#<choice id>, or <workflow id>#<choice id> for a choice of a step.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceKey".
+ */
+export type ChoiceKey = string;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StepIssues".
+ */
+export type StepIssues = StepIssue[];
 
 /**
  * Contract of the rule system plugin API v1. Every type is a definition in $defs.
@@ -357,6 +384,9 @@ export interface SystemApiV1 {
   rollDescriptions?: RollDescriptions;
   difficultyRequest?: DifficultyRequest;
   difficultyResult?: DifficultyResult;
+  stepRequest?: StepRequest;
+  stepOptions?: StepOptions;
+  stepIssues?: StepIssues;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -396,6 +426,12 @@ export interface LocalizedText {
  */
 export interface PluginPack {
   entries: Entry[];
+  /**
+   * Labels, limits and defaults of the values a character has.
+   */
+  values?: {
+    [k: string]: ValueDefinition;
+  };
   sheet?: Sheet;
   workflows?: Workflow[];
   theme?: Theme;
@@ -683,7 +719,21 @@ export interface EntryImage {
   credit?: string;
 }
 /**
- * Declarative character sheet. Rendered by the app (task 22a).
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ValueDefinition".
+ */
+export interface ValueDefinition {
+  label: LocalizedText;
+  abbreviation?: LocalizedText;
+  min?: number;
+  max?: number;
+  /**
+   * The value a new character starts with.
+   */
+  default?: number;
+}
+/**
+ * Declarative character sheet, rendered by the app. Sections without a tab stay visible above the tabs.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Sheet".
@@ -692,7 +742,19 @@ export interface Sheet {
   /**
    * @minItems 1
    */
+  tabs?: SheetTab[];
+  /**
+   * @minItems 1
+   */
   sections: SheetSection[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SheetTab".
+ */
+export interface SheetTab {
+  id: Slug;
+  label: LocalizedText;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -701,6 +763,11 @@ export interface Sheet {
 export interface SheetSection {
   id: Slug;
   label: LocalizedText;
+  description?: LocalizedText;
+  /**
+   * Id of the tab the section belongs to.
+   */
+  tab?: string;
   layout?: 'grid' | 'list' | 'columns';
   /**
    * @minItems 1
@@ -714,15 +781,32 @@ export interface SheetSection {
 export interface SheetField {
   id: Slug;
   label?: LocalizedText;
-  widget: 'number' | 'stat' | 'resource' | 'track' | 'text' | 'markdown' | 'entries' | 'roll' | 'tags';
+  widget:
+    | 'number'
+    | 'stat'
+    | 'resource'
+    | 'track'
+    | 'text'
+    | 'markdown'
+    | 'entries'
+    | 'roll'
+    | 'tags'
+    | 'condition-monitor'
+    | 'slot-grid'
+    | 'pool-roller';
+  bind: BindPath;
   /**
    * Path into the character or the derived stats, such as values.str or entries:item.
    */
-  bind: string;
-  roll?: Slug;
+  max?: string;
+  /**
+   * Id of one of the character's own rolls.
+   */
+  roll?: string;
+  action?: Roll;
 }
 /**
- * A guided flow such as character creation or level up. Rendered by the app (task 22a).
+ * A guided flow such as character creation, level up or a rest, rendered by the app.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Workflow".
@@ -743,12 +827,20 @@ export interface Workflow {
 export interface WorkflowStep {
   id: Slug;
   label: LocalizedText;
+  description?: LocalizedText;
   kind: 'select-entry' | 'choices' | 'values' | 'equipment' | 'review' | 'text';
+  when?: Prerequisite;
   entries?: EntryFilter;
+  /**
+   * Choices of the step itself. Their selection key is <workflow id>#<choice id>.
+   *
+   * @minItems 1
+   */
+  choices?: Choice[];
   values?: ValueKey[];
 }
 /**
- * Overrides of known design tokens, per color scheme.
+ * Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Theme".
@@ -761,7 +853,10 @@ export interface Theme {
     'accent-text'?: ThemeColor;
     brand?: ThemeColor;
     'brand-soft'?: ThemeColor;
+    'accent-contrast'?: ThemeColor;
+    'surface-tint'?: ThemeColor;
   };
+  headingFont?: 'sans' | 'serif' | 'mono';
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -800,6 +895,9 @@ export interface ChoiceSelection {
     [k: string]: number;
   };
   rolls?: number[];
+  /**
+   * Points spent per target. The value reached is in CharacterDraft.values.
+   */
   spend?: {
     [k: string]: number;
   };
@@ -1032,4 +1130,45 @@ export interface DifficultyResult {
   details?: {
     [k: string]: string | number | boolean;
   };
+}
+/**
+ * A step of a workflow and the character as entered so far.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StepRequest".
+ */
+export interface StepRequest {
+  workflow: Slug;
+  step: Slug;
+  character: CharacterDraft;
+}
+/**
+ * What a step offers. Without entries or choices the host offers what the workflow and the entries declare.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StepOptions".
+ */
+export interface StepOptions {
+  entries?: EntryId[];
+  choices?: StepChoice[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StepChoice".
+ */
+export interface StepChoice {
+  key: ChoiceKey;
+  choice: Choice;
+}
+/**
+ * Why a step is not complete. The plugin localizes the message.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StepIssue".
+ */
+export interface StepIssue {
+  code: Slug;
+  message: string;
+  choice?: ChoiceKey;
+  value?: ValueKey;
 }

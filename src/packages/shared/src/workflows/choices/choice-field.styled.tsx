@@ -1,0 +1,44 @@
+import { styled } from 'next-yak';
+
+export const ChoiceRoot = styled.fieldset`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+`;
+
+export const ChoiceLegend = styled.legend`
+  padding: 0 0 var(--space-2);
+  color: var(--text);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+`;
+
+export const ChoiceError = styled.p`
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--font-size-sm);
+`;
+
+export const ChoiceHint = styled.p`
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+`;
+
+export const ChoiceColumns = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-12) * 4)), 1fr));
+  gap: var(--space-3);
+`;
+
+export const ChoiceActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+`;

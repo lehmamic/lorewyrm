@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router';
 
+import { CampaignThemeScope } from '../campaign-theme/campaign-theme-scope';
 import { CampaignArticlesPage } from '../pages/articles/campaign-articles-page';
 import { WorldWikiPage } from '../pages/articles/world-wiki-page';
 import { CampaignMembersPage } from '../pages/campaigns/campaign-members-page';
@@ -7,6 +8,9 @@ import { CampaignOverviewPage } from '../pages/campaigns/campaign-overview-page'
 import { CampaignSettingsPage } from '../pages/campaigns/campaign-settings-page';
 import { CampaignsPage } from '../pages/campaigns/campaigns-page';
 import { NewCampaignPage } from '../pages/campaigns/new-campaign-page';
+import { CampaignCharactersPage } from '../pages/characters/campaign-characters-page';
+import { CharacterPage } from '../pages/characters/character-page';
+import { CharacterWorkflowPage } from '../pages/characters/character-workflow-page';
 import { DashboardPage } from '../pages/dashboard/dashboard-page';
 import { InvitationPage } from '../pages/invitations/invitation-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
@@ -40,11 +44,20 @@ export function createAppRoutes({ settingsExtensions = [] }: AppRoutesOptions = 
           children: [
             { index: true, element: <CampaignsPage /> },
             { path: 'new', element: <NewCampaignPage /> },
-            { path: ':campaignId', element: <CampaignOverviewPage /> },
-            { path: ':campaignId/settings', element: <CampaignSettingsPage /> },
-            { path: ':campaignId/members', element: <CampaignMembersPage /> },
-            { path: ':campaignId/articles', element: <CampaignArticlesPage /> },
-            { path: ':campaignId/articles/:articleId', element: <CampaignArticlesPage /> },
+            {
+              path: ':campaignId',
+              element: <CampaignThemeScope />,
+              children: [
+                { index: true, element: <CampaignOverviewPage /> },
+                { path: 'settings', element: <CampaignSettingsPage /> },
+                { path: 'members', element: <CampaignMembersPage /> },
+                { path: 'articles', element: <CampaignArticlesPage /> },
+                { path: 'articles/:articleId', element: <CampaignArticlesPage /> },
+                { path: 'characters', element: <CampaignCharactersPage /> },
+                { path: 'characters/:characterId', element: <CharacterPage /> },
+                { path: 'characters/:characterId/workflow', element: <CharacterWorkflowPage /> },
+              ],
+            },
           ],
         },
         {

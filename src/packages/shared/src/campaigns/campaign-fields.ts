@@ -23,6 +23,10 @@ export const campaignFieldsFragment = graphql`
       id
       name
     }
+    rulePlugin {
+      id
+      theme
+    }
     party {
       name
       plannedPlayers

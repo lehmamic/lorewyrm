@@ -37,6 +37,14 @@ export const PageDescription = styled.p`
   margin: 0;
   color: var(--muted);
   font-size: var(--font-size-sm);
+
+  a {
+    color: var(--accent-text);
+  }
+
+  a:hover {
+    color: var(--accent-hover);
+  }
 `;
 
 export const PageSection = styled.section`

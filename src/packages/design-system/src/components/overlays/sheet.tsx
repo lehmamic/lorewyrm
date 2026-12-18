@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { Dialog as RadixDialog } from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import { ControlSize } from '../core/control-size';
 import { IconButton } from '../core/icon-button';
 import {
@@ -27,8 +28,9 @@ export type SheetContentProps = ComponentProps<typeof RadixDialog.Content> & {
 };
 
 export function SheetContent({ side = SheetSide.Right, children, ...props }: SheetContentProps) {
+  const container = usePortalContainer();
   return (
-    <RadixDialog.Portal>
+    <RadixDialog.Portal container={container}>
       <SheetOverlay />
       <SheetPanel $side={side} {...props}>
         {children}

@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+
+import { packReferenceErrors } from './pack-references';
+import { findPluginDirectories } from './testing';
+import type { SheetField, SheetSection, Workflow } from './v1/schema-types';
+
+const label = { en: 'Label' };
+const field: SheetField = { id: 'str', widget: 'stat', bind: 'values.str' };
+const section: SheetSection = { id: 'main', label, fields: [field] };
+const workflow: Workflow = { id: 'create', label, kind: 'create', steps: [{ id: 'review', label, kind: 'review' }] };
+
+describe('packReferenceErrors', () => {
+  it.each(findPluginDirectories().map((plugin) => [plugin.bundle.manifest.id, plugin] as const))(
+    'accepts the pack of %s',
+    (_, plugin) => {
+      expect(packReferenceErrors(plugin.bundle.pack)).toEqual([]);
+    },
+  );
+
+  it('names an unknown tab, duplicates and a pool roller without a pool', () => {
+    expect(
+      packReferenceErrors({
+        entries: [],
+        sheet: {
+          tabs: [
+            { id: 'a', label },
+            { id: 'a', label },
+          ],
+          sections: [
+            { ...section, tab: 'b' },
+            { ...section, fields: [{ ...field, widget: 'pool-roller' }] },
+          ],
+        },
+      }),
+    ).toEqual([
+      "sheet tab 'a' is declared twice",
+      "sheet section 'main' is declared twice",
+      "sheet section 'main' is on the unknown tab 'b'",
+      "field 'str' of sheet section 'main' needs an action of type pool",
+    ]);
+  });
+
+  it('names duplicate workflows and steps and a second creation', () => {
+    expect(
+      packReferenceErrors({
+        entries: [],
+        workflows: [workflow, { ...workflow, steps: [...workflow.steps, ...workflow.steps] }],
+      }),
+    ).toEqual([
+      "workflow 'create' is declared twice",
+      "step of workflow 'create' 'review' is declared twice",
+      'only one workflow can be of kind create',
+    ]);
+  });
+});

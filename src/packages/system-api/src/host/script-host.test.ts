@@ -40,8 +40,8 @@ describe('host scripts', () => {
     const host = createFakeHost();
 
     expect(() => host.load(scriptBundle('current', passThrough, '1.0'))).not.toThrow();
-    expect(() => host.load(scriptBundle('latest', passThrough, '1.2'))).not.toThrow();
-    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.3')))).toMatch(/^UNSUPPORTED_API/);
+    expect(() => host.load(scriptBundle('latest', passThrough, '1.3'))).not.toThrow();
+    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.4')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('future', passThrough, '9.0')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('beta', passThrough, 'beta')))).toMatch(/^UNSUPPORTED_API/);
   });
@@ -80,6 +80,8 @@ describe('host scripts', () => {
       /^UNSUPPORTED_OPERATION/,
     );
     expect(host.call('plain', 'validateChoices', {})).toEqual([]);
+    expect(host.call('plain', 'options', {})).toEqual({});
+    expect(host.call('plain', 'validateStep', {})).toEqual([]);
     expect(host.call('plain', 'migrate', { character: { values: { a: 1 } }, fromVersion: '0.1.0' })).toEqual({
       values: { a: 1 },
     });
@@ -107,6 +109,28 @@ describe('host scripts', () => {
       rating: 'low',
       value: 2,
     });
+  });
+
+  it('offer options and validate a step through the optional hooks of API 1.3', () => {
+    const host = createFakeHost();
+    host.load(
+      scriptBundle(
+        'guide',
+        `definePlugin({
+          deriveStats() { return { values: {} }; },
+          resolveRoll() { return null; },
+          options(request) { return { entries: ['guide:class:' + request.step] }; },
+          validateStep(request, host) { return request.character.entries.length ? [] : [{ code: 'missing', message: host.localize({ en: 'Missing', de: 'Fehlt' }) }]; },
+        });`,
+        '1.3',
+      ),
+    );
+    const request = { workflow: 'create', step: 'class', character: { entries: [] } };
+
+    expect(host.call('guide', 'options', request)).toEqual({ entries: ['guide:class:class'] });
+    expect(host.call('guide', 'validateStep', request, { locale: 'de' })).toEqual([
+      { code: 'missing', message: 'Fehlt' },
+    ]);
   });
 
   it('reject a describeRolls result that is no array and a difficulty without rating', () => {

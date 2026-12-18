@@ -56,6 +56,10 @@ const stepState = css<StepProps>`
 export const StepperItem = styled.li`
   flex: 1 1 0;
   min-width: 0;
+
+  @media (min-width: 821px) {
+    flex-basis: auto;
+  }
 `;
 
 export const StepBox = styled.div<StepProps>`

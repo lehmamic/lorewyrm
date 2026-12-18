@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.2',
+    apiVersion: '1.3',
     get locale() {
       return __primitives.locale();
     },
@@ -42,7 +42,15 @@ __shims['1'] = (function () {
   });
 
   var requiredHooks = ['deriveStats', 'resolveRoll'];
-  var optionalHooks = ['validateChoices', 'advanceCost', 'migrate', 'describeRolls', 'difficulty'];
+  var optionalHooks = [
+    'validateChoices',
+    'advanceCost',
+    'migrate',
+    'describeRolls',
+    'difficulty',
+    'options',
+    'validateStep',
+  ];
 
   function validate(pluginId, plugin) {
     if (plugin === null || typeof plugin !== 'object') {
@@ -79,7 +87,7 @@ __shims['1'] = (function () {
   }
 
   return {
-    minor: 2,
+    minor: 3,
     host: host,
     validate: validate,
     operations: {
@@ -107,6 +115,12 @@ __shims['1'] = (function () {
         return plugin.difficulty
           ? requireObject(plugin.difficulty(request, host), 'difficulty', 'rating')
           : unsupported('difficulty');
+      },
+      options: function (plugin, request) {
+        return plugin.options ? plugin.options(request, host) : {};
+      },
+      validateStep: function (plugin, request) {
+        return plugin.validateStep ? requireArray(plugin.validateStep(request, host), 'validateStep') : [];
       },
     },
   };

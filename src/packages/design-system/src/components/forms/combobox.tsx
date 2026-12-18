@@ -2,6 +2,7 @@ import { Check, ChevronDown, Plus, Search } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { type ReactNode, type Ref, useMemo, useState } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import { ControlSize } from '../core/control-size';
 import {
   ComboboxContent,
@@ -74,6 +75,7 @@ export function Combobox({
   ref,
   ...props
 }: ComboboxProps) {
+  const container = usePortalContainer();
   const [innerValue, setInnerValue] = useState<string | null>(defaultValue);
   const [innerOpen, setInnerOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -143,7 +145,7 @@ export function Combobox({
         </ComboboxTrigger>
       </Popover.Trigger>
       {name && <input type="hidden" name={name} value={current ?? ''} />}
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <ComboboxContent
           aria-label={props['aria-label'] ?? searchPlaceholder}
           align="start"

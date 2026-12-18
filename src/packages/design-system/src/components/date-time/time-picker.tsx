@@ -3,6 +3,7 @@ import { Clock, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useMemo, useRef, useState } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import { useFieldControl, useFieldLabelId } from '../forms/field-context';
 import { formatHour, formatLocalTime } from './date-format';
 import { formatIsoLocalTime, pad } from './date-utils';
@@ -53,6 +54,7 @@ export function TimePicker({
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
 }: TimePickerProps) {
+  const container = usePortalContainer();
   const control = useFieldControl({
     id,
     'aria-describedby': ariaDescribedBy,
@@ -121,7 +123,7 @@ export function TimePicker({
         )}
         {name && <input type="hidden" name={name} value={value ? formatIsoLocalTime(value) : ''} />}
       </PickerWrapper>
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <PickerContent align="start" sideOffset={6} collisionPadding={8} $compact aria-label={ariaLabel ?? placeholder}>
           <TimeColumns>
             <TimeColumn

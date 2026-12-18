@@ -1,0 +1,50 @@
+# ADR-010: Declarative plugin UI and characters
+
+## Context
+
+Every rule system has its own character sheet, its own way to create a character and its own look. ADR-005 makes a rule
+system a plugin of data and a small script, and forbids branches per system in app code. The app still has to show
+something usable, accessible and safe for a plugin it does not know.
+
+## Decision
+
+We will let a plugin describe its UI as data in `pack.json` and render it with generic components from the design system.
+A plugin ships no markup, no styles and no images.
+
+- **Sheet.** Tabs, sections and fields. A field names a widget from a fixed list and the value it is bound to
+  (`values.<key>`, `resources.<key>`, `entries:<type>`, `data.<path>`, `tags`, `rolls`). `values` in the pack carries
+  labels and limits. An unknown widget shows nothing and a missing value a dash, so one bad field never breaks a sheet.
+- **Workflows.** A flow is a list of steps of a fixed kind (`select-entry`, `choices`, `values`, `equipment`, `text`,
+  `review`), each with an optional condition. The hooks `options` (what a step offers) and `validateStep` (why it is not
+  complete) are optional. The same runner shows creation, level up and rest.
+- **Theme.** Accent, a surface tint and a heading font from a list, per mode. The other tokens are mixed from the neutral
+  ones with integers, described in `theme/theme-reference.json`, which TypeScript and C# both read.
+- **Contrast.** The import calculates every text and background pair of both modes and refuses the plugin when one is
+  below WCAG AA (4.5:1 for text, 3:1 for the accent as a shape). The message names mode, pair and ratio.
+- **Scope of the theme.** `ThemeScope` sets the tokens on an element around the campaign page, and dialogs and menus open
+  inside it. Header, context bar and every page outside a campaign stay neutral.
+- **Character.** An aggregate with the finished `state` and at most one open `draft` (flow, step, state). The client saves
+  the draft while the player types. Finishing a flow runs `validateStep` for every step on the server. A repeated flow
+  starts without its last choices. What happens to them depends on its kind:
+  - `advance`: they stay in `choices`, renamed from `<workflow>#<choice>` to `<workflow>@<level>#<choice>`, where
+    `<level>` is the level before it is raised again. So the bonuses and options of every level up are kept.
+    Picked entries are also added to `entries`, so that prerequisites and later flows see them.
+  - Any other flow, such as a rest: they are removed, and entries picked in it stay with the character. Otherwise the
+    state would grow with every rest.
+- **Access.** Every member creates characters. The owner and the game masters see and change one; for everybody else it does
+  not exist.
+
+## Status
+
+Accepted
+
+## Consequences
+
+- A new look or a new kind of step needs a minor version of the plugin API (this is 1.3). An app with an older API refuses
+  such a plugin.
+- Neutral design system tokens cannot change without the theme reference; a test compares both.
+- The state of a character is opaque JSON for the core. Only the plugin knows whether it is valid.
+- Current resource values (damage taken, slots used) are not stored yet, so resources show their maximum.
+- Creation offers the entries of the plugin pack only. Compendium entries come through `offeredEntries` and the entry
+  lookup of the plugin host.
+- Theme errors are found at import, not by a player who cannot read a button.

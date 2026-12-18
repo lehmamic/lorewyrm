@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DmTool.Application.RulePlugins;
 
 namespace DmTool.Server.GraphQL.RulePlugins;
@@ -25,4 +26,11 @@ public sealed record RulePluginModel(
             plugin.Manifest,
             plugin.Script,
             plugin.Pack);
+
+    [GraphQLDescription("The theme of the plugin as JSON, or null when it has none.")]
+    public string? GetTheme()
+    {
+        using var document = JsonDocument.Parse(Pack);
+        return document.RootElement.TryGetProperty("theme", out var theme) ? theme.GetRawText() : null;
+    }
 }

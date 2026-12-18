@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { Dialog as RadixDialog, VisuallyHidden } from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import {
   CommandDialogPanel,
   CommandEmptyState,
@@ -112,9 +113,10 @@ export function CommandDialog({
   children,
   ...props
 }: CommandDialogProps) {
+  const container = usePortalContainer();
   return (
     <RadixDialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-      <RadixDialog.Portal>
+      <RadixDialog.Portal container={container}>
         <DialogOverlay>
           <CommandDialogPanel {...(description ? {} : { 'aria-describedby': undefined })}>
             <VisuallyHidden.Root>

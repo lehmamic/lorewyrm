@@ -68,6 +68,7 @@ export const titleStyles = css`
   margin: 0;
   padding-right: var(--space-8);
   color: var(--text);
+  font-family: var(--font-heading);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-snug);

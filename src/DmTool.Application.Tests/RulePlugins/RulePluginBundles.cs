@@ -22,7 +22,7 @@ internal static class RulePluginBundles
     public static InstallRulePluginCommand Install(string version = "1.0.0", string script = Script, string pack = Pack) =>
         new(Manifest(version), script, pack);
 
-    public static RulePlugin Plugin(string version, string script = Script) =>
+    public static RulePlugin Plugin(string version, string script = Script, string pack = Pack) =>
         RulePlugin.Install(
             PluginManifest.Create(
                 RuleSystemCatalog.DnD2024,
@@ -33,7 +33,7 @@ internal static class RulePluginBundles
                 "proprietary"),
             Manifest(version),
             script,
-            Pack,
+            pack,
             WorldFactory.CreatedAt);
 
     public static JsonElement ParseJson(string text) => JsonDocument.Parse(text).RootElement.Clone();

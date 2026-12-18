@@ -3,6 +3,9 @@ import { join, relative, resolve } from 'node:path';
 
 import { build } from 'esbuild';
 
+import { packReferenceErrors } from '../src/packages/system-api/src/pack-references.ts';
+import { themeContrastErrors } from '../src/packages/system-api/src/theme/index.ts';
+import type { PluginPack } from '../src/packages/system-api/src/v1/schema-types.ts';
 import { type SchemaDefinition, schemaErrors } from './system-api-schema.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
@@ -55,7 +58,12 @@ export async function buildSystemPlugin(directory: string): Promise<void> {
   const packPath = join(directory, 'pack.json');
   const pack = existsSync(packPath) ? readJson(packPath) : { entries: [] };
   requireValid('PluginPack', pack, `${name}/pack.json`);
-  const entryIds = (pack as { entries: { id: string }[] }).entries.map((entry) => entry.id);
+  const { entries, theme } = pack as PluginPack;
+  const problems = [...packReferenceErrors(pack as PluginPack), ...themeContrastErrors(theme ?? {})];
+  if (problems.length > 0) {
+    throw new Error(`${name}/pack.json:\n  ${problems.join('\n  ')}`);
+  }
+  const entryIds = entries.map((entry) => entry.id);
   const foreign = entryIds.filter((id) => !id.startsWith(`${manifest.id}:`));
   if (foreign.length > 0) {
     throw new Error(`${name}: entry ids must start with ${manifest.id}: (${foreign.join(', ')}).`);

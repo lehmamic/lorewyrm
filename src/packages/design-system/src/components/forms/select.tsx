@@ -2,6 +2,7 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { Select as RadixSelect } from 'radix-ui';
 import { type ComponentProps, Fragment, type ReactNode, type Ref } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import { ControlSize } from '../core/control-size';
 import { useFieldControl } from './field-context';
 import {
@@ -55,8 +56,9 @@ export function SelectContent({
   sideOffset = 4,
   ...props
 }: ComponentProps<typeof RadixSelect.Content>) {
+  const container = usePortalContainer();
   return (
-    <RadixSelect.Portal>
+    <RadixSelect.Portal container={container}>
       <SelectContentRoot position={position} sideOffset={sideOffset} collisionPadding={8} {...props}>
         <RadixSelect.ScrollUpButton asChild>
           <SelectScrollButton>

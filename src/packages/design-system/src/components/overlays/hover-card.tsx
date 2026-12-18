@@ -1,6 +1,7 @@
 import { HoverCard as RadixHoverCard } from 'radix-ui';
 import type { ComponentProps } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import { HoverCardPanel } from './popover.styled';
 
 export function HoverCard({ openDelay = 350, closeDelay = 150, ...props }: ComponentProps<typeof RadixHoverCard.Root>) {
@@ -16,8 +17,9 @@ export function HoverCardContent({
   collisionPadding = 8,
   ...props
 }: ComponentProps<typeof RadixHoverCard.Content>) {
+  const container = usePortalContainer();
   return (
-    <RadixHoverCard.Portal>
+    <RadixHoverCard.Portal container={container}>
       <HoverCardPanel
         side={side}
         align={align}

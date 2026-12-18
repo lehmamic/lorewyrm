@@ -51,13 +51,21 @@
           "id": "hit-protection",
           "type": "roll",
           "dice": "1d6",
-          "targets": ["hp"]
+          "targets": ["hp"],
+          "label": {
+            "en": "Hit protection",
+            "de": "Trefferschutz"
+          }
         },
         {
           "id": "pips",
           "type": "roll",
           "dice": "1d6",
-          "targets": ["pips"]
+          "targets": ["pips"],
+          "label": {
+            "en": "Pips",
+            "de": "Kerne"
+          }
         },
         {
           "id": "background",
@@ -201,6 +209,270 @@
       "capacity": {
         "size": 1
       }
+    }
+  ],
+  "values": {
+    "str": {
+      "label": {
+        "en": "Strength",
+        "de": "Stärke"
+      },
+      "abbreviation": {
+        "en": "STR",
+        "de": "STÄ"
+      },
+      "min": 2,
+      "max": 12
+    },
+    "dex": {
+      "label": {
+        "en": "Dexterity",
+        "de": "Geschick"
+      },
+      "abbreviation": {
+        "en": "DEX",
+        "de": "GES"
+      },
+      "min": 2,
+      "max": 12
+    },
+    "wil": {
+      "label": {
+        "en": "Will",
+        "de": "Wille"
+      },
+      "abbreviation": {
+        "en": "WIL",
+        "de": "WIL"
+      },
+      "min": 2,
+      "max": 12
+    },
+    "hp": {
+      "label": {
+        "en": "Hit protection",
+        "de": "Trefferschutz"
+      },
+      "min": 1,
+      "max": 6
+    },
+    "pips": {
+      "label": {
+        "en": "Pips",
+        "de": "Kerne"
+      },
+      "min": 0,
+      "default": 0
+    },
+    "freeSlots": {
+      "label": {
+        "en": "Free slots",
+        "de": "Freie Plätze"
+      }
+    },
+    "hitProtection": {
+      "label": {
+        "en": "Hit protection",
+        "de": "Trefferschutz"
+      }
+    }
+  },
+  "sheet": {
+    "sections": [
+      {
+        "id": "attributes",
+        "label": {
+          "en": "Attributes",
+          "de": "Attribute"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "str",
+            "widget": "stat",
+            "bind": "values.str"
+          },
+          {
+            "id": "dex",
+            "widget": "stat",
+            "bind": "values.dex"
+          },
+          {
+            "id": "wil",
+            "widget": "stat",
+            "bind": "values.wil"
+          },
+          {
+            "id": "hit-protection",
+            "widget": "resource",
+            "bind": "resources.hitProtection"
+          },
+          {
+            "id": "pips",
+            "widget": "number",
+            "bind": "values.pips"
+          }
+        ]
+      },
+      {
+        "id": "inventory",
+        "label": {
+          "en": "Inventory",
+          "de": "Inventar"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "slots",
+            "widget": "slot-grid",
+            "bind": "entries:body",
+            "label": {
+              "en": "Slots",
+              "de": "Plätze"
+            }
+          },
+          {
+            "id": "free-slots",
+            "widget": "number",
+            "bind": "values.freeSlots"
+          },
+          {
+            "id": "conditions",
+            "widget": "tags",
+            "bind": "tags",
+            "label": {
+              "en": "Conditions",
+              "de": "Zustände"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": {
+        "en": "Create a mouse",
+        "de": "Maus erstellen"
+      },
+      "steps": [
+        {
+          "id": "body",
+          "kind": "select-entry",
+          "label": {
+            "en": "Body",
+            "de": "Körper"
+          },
+          "entries": {
+            "types": ["body"]
+          }
+        },
+        {
+          "id": "rolls",
+          "kind": "choices",
+          "label": {
+            "en": "Roll",
+            "de": "Würfeln"
+          }
+        },
+        {
+          "id": "gear",
+          "kind": "equipment",
+          "label": {
+            "en": "Gear",
+            "de": "Ausrüstung"
+          },
+          "entries": {
+            "types": ["item", "spell"]
+          }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rest",
+      "kind": "rest",
+      "label": {
+        "en": "Rest",
+        "de": "Rasten"
+      },
+      "steps": [
+        {
+          "id": "length",
+          "kind": "choices",
+          "label": {
+            "en": "Length",
+            "de": "Dauer"
+          },
+          "choices": [
+            {
+              "id": "length",
+              "type": "pick",
+              "label": {
+                "en": "How long do you rest?",
+                "de": "Wie lange rastest du?"
+              },
+              "count": 1,
+              "options": [
+                {
+                  "id": "short",
+                  "label": {
+                    "en": "Short rest",
+                    "de": "Kurze Rast"
+                  }
+                },
+                {
+                  "id": "long",
+                  "label": {
+                    "en": "Long rest",
+                    "de": "Lange Rast"
+                  }
+                },
+                {
+                  "id": "full",
+                  "label": {
+                    "en": "Full rest",
+                    "de": "Volle Rast"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bed",
+          "kind": "text",
+          "label": {
+            "en": "A bed",
+            "de": "Ein Bett"
+          },
+          "description": {
+            "en": "You have enough pips for a bed in a settlement.",
+            "de": "Du hast genug Kerne für ein Bett in einer Siedlung."
+          },
+          "when": {
+            "value": "pips",
+            "min": 1
+          }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          }
+        }
+      ]
     }
   ]
 }

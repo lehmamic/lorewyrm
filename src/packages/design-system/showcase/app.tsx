@@ -7,11 +7,13 @@ import { FormsSection } from './sections/forms-section';
 import { LayoutSection } from './sections/layout-section';
 import { NavigationSection } from './sections/navigation-section';
 import { OverlaysSection } from './sections/overlays-section';
+import { ThemeSection } from './sections/theme-section';
 import { TokensSection } from './sections/tokens-section';
 import { Header, Layout, Main, PageTitle, Sidebar, SidebarLink, SidebarTitle } from './showcase.styled';
 
 const sections = [
   { id: 'tokens', title: 'Tokens' },
+  { id: 'theme', title: 'Theme Scope' },
   { id: 'core', title: 'Core' },
   { id: 'forms', title: 'Forms' },
   { id: 'date-time', title: 'Date & Time' },
@@ -40,6 +42,7 @@ export function App() {
             <ThemeToggle darkLabel="Switch to Dark Mode" lightLabel="Switch to Light Mode" />
           </Header>
           <TokensSection />
+          <ThemeSection />
           <CoreSection />
           <FormsSection />
           <DateTimeSection />

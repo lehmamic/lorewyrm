@@ -163,5 +163,117 @@
         "target": 8
       }
     }
+  },
+  {
+    "name": "asks for a body",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "body",
+      "character": {
+        "systemId": "mausritter",
+        "values": {
+          "pips": 2
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": [
+      {
+        "code": "missing-body",
+        "message": "Choose a body."
+      }
+    ]
+  },
+  {
+    "name": "asks for the open rolls in German",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "rolls",
+      "character": {
+        "systemId": "mausritter",
+        "values": {
+          "pips": 2
+        },
+        "choices": {
+          "mausritter:body:mouse#attributes": {
+            "rolls": [9, 11, 8]
+          }
+        },
+        "entries": [
+          {
+            "id": "mausritter:body:mouse"
+          }
+        ]
+      }
+    },
+    "locale": "de",
+    "expected": [
+      {
+        "code": "missing",
+        "choice": "mausritter:body:mouse#hit-protection",
+        "message": "Trefferschutz: Würfle."
+      },
+      {
+        "code": "missing",
+        "choice": "mausritter:body:mouse#pips",
+        "message": "Kerne: Würfle."
+      },
+      {
+        "code": "missing",
+        "choice": "mausritter:body:mouse#background",
+        "message": "Hintergrund: Würfle."
+      }
+    ]
+  },
+  {
+    "name": "asks for the length of a rest",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "rest",
+      "step": "length",
+      "character": {
+        "systemId": "mausritter",
+        "values": {
+          "pips": 2
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": [
+      {
+        "code": "missing",
+        "choice": "rest#length",
+        "message": "Choose how long you rest."
+      }
+    ]
+  },
+  {
+    "name": "accepts a short rest",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "rest",
+      "step": "length",
+      "character": {
+        "systemId": "mausritter",
+        "values": {
+          "pips": 2
+        },
+        "choices": {
+          "rest#length": {
+            "options": ["short"]
+          }
+        },
+        "entries": []
+      }
+    },
+    "expected": []
   }
 ]

@@ -3,6 +3,7 @@ import { CalendarDays, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useRef, useState } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import { useFieldControl, useFieldLabelId } from '../forms/field-context';
 import { Calendar } from './calendar';
 import { formatLocalDate } from './date-format';
@@ -50,6 +51,7 @@ export function DatePicker({
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
 }: DatePickerProps) {
+  const container = usePortalContainer();
   const control = useFieldControl({
     id,
     'aria-describedby': ariaDescribedBy,
@@ -100,7 +102,7 @@ export function DatePicker({
         )}
         {name && <input type="hidden" name={name} value={value?.toString() ?? ''} />}
       </PickerWrapper>
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <PickerContent
           align="start"
           sideOffset={6}

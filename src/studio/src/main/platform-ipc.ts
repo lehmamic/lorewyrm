@@ -59,3 +59,12 @@ export function showNotification(notification: unknown, factory: NotificationFac
     body: typeof request.body === 'string' ? request.body.slice(0, 1000) : undefined,
   });
 }
+
+const invitationPath = /^\/invitations\/[\w-]+$/;
+
+export function copyLink(path: unknown, webUrl: string, writeText: (text: string) => Promise<void> | void) {
+  if (typeof path !== 'string' || !invitationPath.test(path)) {
+    throw new Error('Invalid link.');
+  }
+  return writeText(new URL(path, webUrl).href);
+}

@@ -28,8 +28,13 @@ export type PlatformNotifications = {
   notify: (notification: PlatformNotification) => void;
 };
 
+export type PlatformLinks = {
+  copy: (path: string) => Promise<void>;
+};
+
 export type Platform = {
   storage: PlatformStorage;
   files: PlatformFiles;
   notifications: PlatformNotifications;
+  links: PlatformLinks;
 };

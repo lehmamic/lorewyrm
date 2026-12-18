@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
@@ -27,7 +27,7 @@ describe('WorldOverviewPage', () => {
     expect(screen.getByText('Last War', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Setting notes' })).toBeInTheDocument();
     expect(screen.getByText('No dragonmarks').tagName).toBe('LI');
-    expect(screen.getByRole('link', { name: 'Wiki' })).toHaveAttribute('target', '_blank');
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Wiki' })).toHaveAttribute('target', '_blank');
 
     await expectNoAxeViolations(container);
   });

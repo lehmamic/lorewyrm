@@ -55,6 +55,22 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     coverImageId: input.coverImageId ?? null,
   });
 
+  const membership = (kind: string, role: string) => ({
+    __typename: `${kind}Membership`,
+    viewerCanManage: true,
+    members: [
+      {
+        __typename: `${kind}Member`,
+        userId: 'smoke-user-id',
+        displayName: 'Smoke Test',
+        email: 'smoke@example.com',
+        role,
+        isViewer: true,
+      },
+    ],
+    invitations: [],
+  });
+
   const createWorld = (input: WorldInput): World => {
     const ruleSystem = input.kind === 'OWN' ? null : ruleSystemRef(input.ruleSystemId);
     const world: World = {
@@ -70,6 +86,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       viewerCanDelete: true,
       ruleSystem,
       appearance: toAppearance(input.appearance),
+      membership: membership('World', 'OWNER'),
     };
     worlds.push(world);
     return world;
@@ -117,6 +134,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         slots: input.rhythm.slots.map((slot) => ({ __typename: 'RhythmSlot', ...slot })),
       },
       appearance: toAppearance(input.appearance),
+      membership: membership('Campaign', 'GAME_MASTER'),
     };
     campaigns.push(campaign);
     return campaign;
@@ -146,6 +164,9 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           myWorlds: worlds.map(withCampaigns),
           myCampaigns: campaigns,
           ruleSystems,
+          myInvitations: [],
+          invitation: null,
+          knownPeople: [],
           world: world ? withCampaigns(world) : null,
           campaign: campaign ?? null,
         },

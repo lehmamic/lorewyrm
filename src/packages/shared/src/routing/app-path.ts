@@ -20,6 +20,10 @@ export function campaignSettingsPath(id: string): string {
   return `${campaignPath(id)}/settings`;
 }
 
+export function campaignMembersPath(id: string): string {
+  return `${campaignPath(id)}/members`;
+}
+
 export function newCampaignPath(worldId?: string): string {
   return worldId ? `${AppPath.NewCampaign}?world=${encodeURIComponent(worldId)}` : AppPath.NewCampaign;
 }
@@ -30,6 +34,14 @@ export function worldPath(id: string): string {
 
 export function worldSettingsPath(id: string): string {
   return `${worldPath(id)}/settings`;
+}
+
+export function worldMembersPath(id: string): string {
+  return `${worldPath(id)}/members`;
+}
+
+export function invitationPath(token: string): string {
+  return `/invitations/${encodeURIComponent(token)}`;
 }
 
 export function worldWikiPath(worldId: string, articleId?: string): string {

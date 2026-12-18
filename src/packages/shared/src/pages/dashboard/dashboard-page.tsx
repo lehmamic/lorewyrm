@@ -7,6 +7,7 @@ import { Button, ButtonVariant, Card, CardContent, EmptyState, Heading } from '@
 
 import { CampaignCard } from '../../campaigns/campaign-card';
 import { CampaignRole } from '../../campaigns/use-campaign-labels';
+import { InvitationCard } from '../../members/invitation-card';
 import { AppPath } from '../../routing/app-path';
 import { useSession } from '../../session/session-context';
 import { WorldCard } from '../../worlds/world-card';
@@ -28,6 +29,10 @@ function DashboardContent() {
           id
           ...worldCard_world
         }
+        myInvitations {
+          token
+          ...invitationCard_invitation
+        }
       }
     `,
     {},
@@ -37,23 +42,39 @@ function DashboardContent() {
   const leading = data.myCampaigns.filter((campaign) => campaign.viewerRole === CampaignRole.GameMaster);
   const playing = data.myCampaigns.filter((campaign) => campaign.viewerRole === CampaignRole.Player);
 
+  const invitations = data.myInvitations.length > 0 && (
+    <PageSection aria-labelledby="dashboard-invitations">
+      <Heading level={2} id="dashboard-invitations">{t`Invitations`}</Heading>
+      <CardGrid>
+        {data.myInvitations.map((invitation) => (
+          <InvitationCard key={invitation.token} invitation={invitation} headingLevel={3} />
+        ))}
+      </CardGrid>
+    </PageSection>
+  );
+
   if (data.myCampaigns.length === 0 && data.myWorlds.length === 0) {
     return (
-      <EmptyState
-        icon={<Swords />}
-        title={t`Start your first campaign`}
-        description={t`Pick a world or an official setting, name your campaign and set the rhythm of your sessions.`}
-        action={
-          <Button asChild variant={ButtonVariant.Primary}>
-            <Link to={AppPath.NewCampaign}>{t`New campaign`}</Link>
-          </Button>
-        }
-      />
+      <>
+        {invitations}
+        <EmptyState
+          icon={<Swords />}
+          title={t`Start your first campaign`}
+          description={t`Pick a world or an official setting, name your campaign and set the rhythm of your sessions.`}
+          action={
+            <Button asChild variant={ButtonVariant.Primary}>
+              <Link to={AppPath.NewCampaign}>{t`New campaign`}</Link>
+            </Button>
+          }
+        />
+      </>
     );
   }
 
   return (
     <>
+      {invitations}
+
       <PageSection aria-labelledby="dashboard-upcoming">
         <Heading level={2} id="dashboard-upcoming">{t`Upcoming sessions`}</Heading>
         <Card>

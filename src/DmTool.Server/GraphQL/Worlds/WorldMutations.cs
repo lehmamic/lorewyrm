@@ -1,10 +1,19 @@
 using DmTool.Application.Appearances;
+using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
 using DmTool.Application.Worlds.Commands.ChangeWorldAppearance;
 using DmTool.Application.Worlds.Commands.CreateWorld;
 using DmTool.Application.Worlds.Commands.DeleteWorld;
+using DmTool.Application.Worlds.Commands.InviteToWorld;
+using DmTool.Application.Worlds.Commands.RemoveWorldContributor;
 using DmTool.Application.Worlds.Commands.RestoreWorld;
+using DmTool.Application.Worlds.Commands.RestoreWorldContributor;
+using DmTool.Application.Worlds.Commands.RestoreWorldInvitation;
+using DmTool.Application.Worlds.Commands.TransferWorldOwnership;
 using DmTool.Application.Worlds.Commands.UpdateWorld;
+using DmTool.Application.Worlds.Commands.WithdrawWorldInvitation;
+using DmTool.Domain.Invitations;
+using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Errors;
 using Mediator;
@@ -45,4 +54,52 @@ internal static partial class WorldMutations
     public static async Task<WorldModel> RestoreWorldAsync(
         [ID("World")] WorldId id, [Service] IMediator mediator, CancellationToken cancellationToken) =>
         WorldModel.From(await mediator.Send(new RestoreWorldCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<WorldModel> InviteToWorldAsync(
+        [ID("World")] WorldId id,
+        InviteeData invitee,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        WorldModel.From(await mediator.Send(new InviteToWorldCommand(id, invitee), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<WorldModel> WithdrawWorldInvitationAsync(
+        [ID("World")] WorldId id,
+        [ID("Invitation")] InvitationId invitationId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        WorldModel.From(await mediator.Send(new WithdrawWorldInvitationCommand(id, invitationId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<WorldModel> RestoreWorldInvitationAsync(
+        [ID("World")] WorldId id,
+        [ID("Invitation")] InvitationId invitationId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        WorldModel.From(await mediator.Send(new RestoreWorldInvitationCommand(id, invitationId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<WorldModel> RemoveWorldContributorAsync(
+        [ID("World")] WorldId id,
+        [ID("User")] UserId userId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        WorldModel.From(await mediator.Send(new RemoveWorldContributorCommand(id, userId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<WorldModel> RestoreWorldContributorAsync(
+        [ID("World")] WorldId id,
+        [ID("User")] UserId userId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        WorldModel.From(await mediator.Send(new RestoreWorldContributorCommand(id, userId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<WorldModel> TransferWorldOwnershipAsync(
+        [ID("World")] WorldId id,
+        [ID("User")] UserId newOwnerId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        WorldModel.From(await mediator.Send(new TransferWorldOwnershipCommand(id, newOwnerId), cancellationToken));
 }

@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Images;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -66,14 +67,48 @@ internal sealed class MongoWorldRepository(IMongoDatabase database) : IWorldRepo
         return [.. documents.Select(document => document.ToWorld())];
     }
 
+    public async Task<World?> FindByInvitationTokenAsync(InvitationToken token, CancellationToken cancellationToken)
+    {
+        var value = token.Value;
+        var document = await _worlds
+            .Find(world => world.DeletedAt == null && world.Invitations!.Any(invitation => invitation.Token == value))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return document?.ToWorld();
+    }
+
+    public async Task<IReadOnlyList<World>> ListByInviteeAsync(
+        UserId user, string? verifiedEmail, CancellationToken cancellationToken)
+    {
+        UserId? invitee = user;
+        var documents = verifiedEmail is null
+            ? await _worlds
+                .Find(world => world.DeletedAt == null && world.Invitations!.Any(invitation => invitation.UserId == invitee))
+                .ToListAsync(cancellationToken)
+            : await _worlds
+                .Find(world => world.DeletedAt == null
+                                  && world.Invitations!.Any(invitation =>
+                                      invitation.UserId == invitee || invitation.Email == verifiedEmail))
+                .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToWorld())];
+    }
+
     public Task AddAsync(World world, CancellationToken cancellationToken) =>
         _worlds.InsertOneAsync(WorldDocument.From(world), cancellationToken: cancellationToken);
 
-    public Task UpdateAsync(World world, CancellationToken cancellationToken) =>
-        _worlds.ReplaceOneAsync(
-            document => document.Id == world.Id,
-            WorldDocument.From(world),
+    public async Task UpdateAsync(World world, CancellationToken cancellationToken)
+    {
+        var loaded = world.Version;
+        var next = (loaded ?? 0) + 1;
+        var result = await _worlds.ReplaceOneAsync(
+            document => document.Id == world.Id && document.Version == loaded,
+            WorldDocument.From(world) with { Version = next },
             cancellationToken: cancellationToken);
+
+        ConcurrentChange.ThrowIfNotMatched(result);
+        world.MarkSaved(next);
+    }
 
     public Task RemoveAsync(WorldId id, CancellationToken cancellationToken) =>
         _worlds.DeleteOneAsync(document => document.Id == id, cancellationToken);

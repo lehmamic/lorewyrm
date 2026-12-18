@@ -71,7 +71,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   campaign with a rule system, dashboard) lives in `smoke/flow.ts` and runs in both apps against the stateful stub
   `smoke/smoke-graphql-store.ts`; keep that file free of imports, since the Studio injects its source into `main`, and
   add a mutation a flow needs there. Once per Playwright
-  version: `npx playwright install --only-shell chromium`. `SMOKE_WEB_PORT` overrides the preview port (4319).
+  version: `npx playwright install --only-shell chromium`. The preview port is derived from the
+  worktree path, so parallel worktrees do not collide; `SMOKE_WEB_PORT` overrides it.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.
 - `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.
 - `npm run dev:web`, `npm run dev:studio`.

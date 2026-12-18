@@ -1,4 +1,7 @@
-import { styled } from 'next-yak';
+import { css, styled } from 'next-yak';
+import { Slot } from 'radix-ui';
+
+import { focusRing } from '../../styles/focus';
 
 export const ContextBarRoot = styled.div`
   display: flex;
@@ -28,6 +31,60 @@ export const ContextBarContentRoot = styled.div`
   min-width: 0;
   color: var(--text-2);
   font-size: var(--font-size-sm);
+`;
+
+export const ContextBarNavRoot = styled.nav`
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-0-5);
+  min-width: calc(var(--space-12) * 2);
+  padding: var(--space-1) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+`;
+
+const navItemStyles = css`
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: var(--control-height-sm);
+  padding: 0 var(--space-2-5);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: var(--transition-colors);
+
+  ${focusRing};
+
+  &:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  &[aria-current='page'] {
+    background: var(--surface-3);
+    color: var(--text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  & > svg {
+    flex: none;
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+  }
+`;
+
+export const ContextBarNavLink = styled.a`
+  ${navItemStyles};
+`;
+
+export const ContextBarNavSlot = styled(Slot.Root)`
+  ${navItemStyles};
 `;
 
 export const ContextBarActionsRoot = styled.div`

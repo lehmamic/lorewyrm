@@ -2,13 +2,13 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { app, BrowserWindow, dialog, ipcMain, Notification, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Notification, shell } from 'electron';
 
 import { executeGraphQL, type GraphQLRequest } from './api-client';
 import { OidcSession } from './auth/oidc-session';
 import { handleImageProtocol, registerImageScheme } from './image-protocol';
 import { isAppUrl, isExternalHttpUrl } from './navigation-policy';
-import { saveFile, showNotification } from './platform-ipc';
+import { copyLink, saveFile, showNotification } from './platform-ipc';
 import { loadStudioConfig } from './studio-config';
 
 function logLoadError(error: unknown) {
@@ -88,6 +88,9 @@ void app.whenReady().then(() => {
       isSupported: () => Notification.isSupported(),
       show: (request) => new Notification(request).show(),
     }),
+  );
+  ipcMain.handle('studio:copy-link', (_event, path: unknown) =>
+    copyLink(path, config.webUrl, (text) => clipboard.writeText(text)),
   );
 
   createWindow();

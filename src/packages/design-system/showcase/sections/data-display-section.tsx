@@ -1,10 +1,11 @@
-import { Heart, Map as MapIcon, ScrollText, Shield, Sparkles, Swords } from 'lucide-react';
+import { Heart, Map as MapIcon, ScrollText, Shield, Sparkles, Swords, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Badge } from '../../src/components/core/badge';
 import { Button } from '../../src/components/core/button';
 import { ButtonVariant } from '../../src/components/core/button-variant';
 import { ControlSize } from '../../src/components/core/control-size';
+import { IconButton } from '../../src/components/core/icon-button';
 import { IconTile } from '../../src/components/core/icon-tile';
 import { Tone } from '../../src/components/core/tone';
 import {
@@ -30,6 +31,7 @@ import {
 import { DescriptionListLayout } from '../../src/components/data-display/description-list-layout';
 import { EmptyState } from '../../src/components/data-display/empty-state';
 import { MarkdownView } from '../../src/components/data-display/markdown-view';
+import { MemberList, MemberRow } from '../../src/components/data-display/member-row';
 import { Progress } from '../../src/components/data-display/progress';
 import { ProgressSize } from '../../src/components/data-display/progress-size';
 import { Stat } from '../../src/components/data-display/stat';
@@ -163,6 +165,25 @@ export function DataDisplaySection() {
           <Progress value={38} max={52} label="Hit Points" tone={Tone.Success} size={ProgressSize.Small} />
           <Progress value={12} label="Danger" tone={Tone.Danger} size={ProgressSize.Small} />
         </Stack>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Members</ExampleTitle>
+        <Card>
+          <MemberList aria-label="Members">
+            <MemberRow
+              name="Mira Stonehand"
+              detail="mira@example.com"
+              badges={<Badge tone={Tone.Success}>Accepted</Badge>}
+              controls={<IconButton label="Remove Mira Stonehand" icon={<Trash2 aria-hidden />} />}
+            />
+            <MemberRow
+              name="bram@example.com"
+              detail="Invited as player"
+              badges={<Badge tone={Tone.Warning}>Open</Badge>}
+            />
+          </MemberList>
+        </Card>
       </Example>
 
       <Example>

@@ -1,5 +1,6 @@
 using DmTool.Domain.Appearances;
 using DmTool.Domain.Authorization;
+using DmTool.Domain.Invitations;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -13,6 +14,8 @@ public sealed class Campaign : Entity<CampaignId>
     public const int PitchMaxLength = 2_000;
     public const int MinStartLevel = 1;
     public const int MaxStartLevel = 20;
+
+    private readonly List<RemovedCampaignMember> _removedMembers;
 
     public Campaign(
         CampaignId id,
@@ -29,7 +32,10 @@ public sealed class Campaign : Entity<CampaignId>
         CampaignMembers members,
         Instant createdAt,
         Instant? updatedAt,
-        Instant? deletedAt)
+        Instant? deletedAt,
+        InvitationBook<CampaignInvitation>? invitations = null,
+        IEnumerable<RemovedCampaignMember>? removedMembers = null,
+        long? version = null)
     {
         Id = id;
         WorldId = worldId;
@@ -46,6 +52,9 @@ public sealed class Campaign : Entity<CampaignId>
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
+        Invitations = invitations ?? InvitationBook<CampaignInvitation>.Empty();
+        _removedMembers = [.. removedMembers ?? []];
+        Version = version;
     }
 
     public WorldId WorldId { get; }
@@ -68,13 +77,19 @@ public sealed class Campaign : Entity<CampaignId>
 
     public Appearance Appearance { get; private set; }
 
-    public CampaignMembers Members { get; }
+    public CampaignMembers Members { get; private set; }
+
+    public InvitationBook<CampaignInvitation> Invitations { get; }
+
+    public IReadOnlyList<RemovedCampaignMember> RemovedMembers => _removedMembers;
 
     public Instant CreatedAt { get; }
 
     public Instant? UpdatedAt { get; private set; }
 
     public Instant? DeletedAt { get; private set; }
+
+    public long? Version { get; private set; }
 
     public bool IsDeleted => DeletedAt is not null;
 
@@ -185,6 +200,91 @@ public sealed class Campaign : Entity<CampaignId>
         UpdatedAt = now;
     }
 
+    public CampaignInvitation Invite(Invitee invitee, CampaignRole role, UserId invitedBy, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (invitee.UserId is { } user && Members.IsMember(user))
+        {
+            throw new DomainException("This person is already a member.");
+        }
+
+        var invitation = new CampaignInvitation(
+            InvitationId.New(), InvitationToken.New(), invitee, RequireRole(role), invitedBy, now);
+        Invitations.Add(invitation, now);
+        ChangeMembership(now);
+
+        return invitation;
+    }
+
+    public void WithdrawInvitation(InvitationId id, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Invitations.Withdraw(id, now);
+        ChangeMembership(now);
+    }
+
+    public void RestoreInvitation(InvitationId id, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Invitations.PutBack(id, Members.IsMember, now);
+        ChangeMembership(now);
+    }
+
+    public void AcceptInvitation(InvitationToken token, UserId user, string? verifiedEmail, Instant now)
+    {
+        EnsureNotDeleted();
+
+        var invitation = Invitations.Take(token, user, Members.IsMember(user), now);
+        Invitations.DropAllFor(user, verifiedEmail);
+        Members = Members.With(user, invitation.Role);
+        _removedMembers.RemoveAll(removed => removed.UserId == user);
+        ChangeMembership(now);
+    }
+
+    public void DeclineInvitation(InvitationToken token, UserId user, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Invitations.Take(token, user, Members.IsMember(user), now);
+        ChangeMembership(now);
+    }
+
+    public void ChangeMemberRole(UserId user, CampaignRole role, Instant now)
+    {
+        EnsureNotDeleted();
+        RequireMember(user);
+
+        Members = Members.With(user, RequireRole(role));
+        ChangeMembership(now);
+    }
+
+    public void RemoveMember(UserId user, string? email, Instant now)
+    {
+        EnsureNotDeleted();
+
+        var role = RequireMember(user);
+        Members = Members.Without(user);
+        Invitations.DropAllFor(user, email);
+        _removedMembers.Add(new RemovedCampaignMember(user, role, now));
+        ChangeMembership(now);
+    }
+
+    public void RestoreMember(UserId user, Instant now)
+    {
+        EnsureNotDeleted();
+
+        var removed = _removedMembers.Find(member =>
+                          member.UserId == user && MembershipLimits.CanUndo(member.RemovedAt, now))
+                      ?? throw new DomainException("This member can no longer be restored.");
+
+        Members = Members.With(user, removed.Role);
+        _removedMembers.Remove(removed);
+        ChangeMembership(now);
+    }
+
     public void Delete(Instant now)
     {
         EnsureNotDeleted();
@@ -204,6 +304,8 @@ public sealed class Campaign : Entity<CampaignId>
         UpdatedAt = now;
     }
 
+    public void MarkSaved(long version) => Version = version;
+
     private static void EnsureRuleSystemFits(World world, RuleSystemId ruleSystemId)
     {
         RuleSystemCatalog.RequireActive(ruleSystemId);
@@ -217,6 +319,9 @@ public sealed class Campaign : Entity<CampaignId>
     private static CampaignKind RequireKind(CampaignKind kind) =>
         Enum.IsDefined(kind) ? kind : throw new DomainException("The kind of a campaign is not known.");
 
+    private static CampaignRole RequireRole(CampaignRole role) =>
+        Enum.IsDefined(role) ? role : throw new DomainException("The role of a member is not known.");
+
     private static int RequireRuleSystemMajor(int major) =>
         major < 1 ? throw new DomainException("The major version of a rule system is at least 1.") : major;
 
@@ -224,6 +329,15 @@ public sealed class Campaign : Entity<CampaignId>
         startLevel is < MinStartLevel or > MaxStartLevel
             ? throw new DomainException($"The start level must be between {MinStartLevel} and {MaxStartLevel}.")
             : startLevel;
+
+    private CampaignRole RequireMember(UserId user) =>
+        Members.RoleOf(user) ?? throw new DomainException("This person is not a member of the campaign.");
+
+    private void ChangeMembership(Instant now)
+    {
+        _removedMembers.RemoveAll(removed => !MembershipLimits.CanUndo(removed.RemovedAt, now));
+        UpdatedAt = now;
+    }
 
     private void EnsureNotDeleted()
     {

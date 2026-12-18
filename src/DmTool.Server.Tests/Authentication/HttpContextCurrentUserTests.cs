@@ -55,6 +55,24 @@ public sealed class HttpContextCurrentUserTests
         Assert.Equal(expected, CurrentUser(context).IsAdministrator);
     }
 
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    [InlineData("false", false)]
+    [InlineData("yes", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void TrustsAnEmailOnlyWhenItIsVerified(string? claim, bool expected)
+    {
+        var context = AuthenticatedContext();
+        if (claim is not null)
+        {
+            ((ClaimsIdentity)context.User.Identity!).AddClaim(new Claim("email_verified", claim));
+        }
+
+        Assert.Equal(expected, CurrentUser(context).IsEmailVerified);
+    }
+
     private static HttpContextCurrentUser CurrentUser(HttpContext context) =>
         new(new HttpContextAccessor { HttpContext = context });
 

@@ -22,8 +22,11 @@ internal static partial class CampaignMapper
             policy.Can(campaign.Members, CampaignPermission.Delete));
 
     [MapperIgnoreSource(nameof(Campaign.Members))]
+    [MapperIgnoreSource(nameof(Campaign.Invitations))]
+    [MapperIgnoreSource(nameof(Campaign.RemovedMembers))]
     [MapperIgnoreSource(nameof(Campaign.DeletedAt))]
     [MapperIgnoreSource(nameof(Campaign.IsDeleted))]
+    [MapperIgnoreSource(nameof(Campaign.Version))]
     [MapperIgnoreSource(nameof(Campaign.WorldId))]
     [MapProperty(nameof(Campaign.RuleSystemId), nameof(CampaignResponse.RuleSystem))]
     public static partial CampaignResponse ToResponse(

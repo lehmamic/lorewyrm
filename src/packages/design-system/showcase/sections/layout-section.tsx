@@ -1,4 +1,4 @@
-import { Globe, LayoutDashboard, Swords, Trash2 } from 'lucide-react';
+import { BookOpen, Globe, LayoutDashboard, Swords, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 
 import { Avatar } from '../../src/components/core/avatar';
@@ -16,7 +16,13 @@ import {
   AppShellNav,
   AppShellNavItem,
 } from '../../src/components/layout/app-shell';
-import { ContextBar, ContextBarContent, ContextBarLabel } from '../../src/components/layout/context-bar';
+import {
+  ContextBar,
+  ContextBarContent,
+  ContextBarLabel,
+  ContextBarNav,
+  ContextBarNavItem,
+} from '../../src/components/layout/context-bar';
 import { DocumentAside, DocumentLayout, DocumentMain } from '../../src/components/layout/document-layout';
 import {
   SettingRow,
@@ -74,7 +80,20 @@ export function LayoutSection() {
           {area !== 'dashboard' && (
             <ContextBar label="Context">
               <ContextBarLabel>{area === 'worlds' ? 'World' : 'Campaign'}</ContextBarLabel>
-              <ContextBarContent>{area === 'worlds' ? 'Eldoria' : 'The Sunken Crown'}</ContextBarContent>
+              <ContextBarContent>
+                {area === 'worlds' ? 'Eldoria' : 'The Sunken Crown'}
+                <ContextBarNav label="Modes">
+                  <ContextBarNavItem href="#layout" icon={<LayoutDashboard aria-hidden />}>
+                    Overview
+                  </ContextBarNavItem>
+                  <ContextBarNavItem href="#layout" icon={<BookOpen aria-hidden />}>
+                    Articles
+                  </ContextBarNavItem>
+                  <ContextBarNavItem href="#layout" icon={<Users aria-hidden />} active>
+                    Members
+                  </ContextBarNavItem>
+                </ContextBarNav>
+              </ContextBarContent>
             </ContextBar>
           )}
           <FrameBody>Page content</FrameBody>

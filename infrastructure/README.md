@@ -38,6 +38,12 @@ terraform init && terraform plan
 | `MONGODB_ATLAS_CLIENT_ID` | client id of the Atlas service account |
 | `MONGODB_ATLAS_CLIENT_SECRET` | client secret of the Atlas service account |
 
+## Administrators
+
+Terraform creates the realm role `administrator` in both realms and assigns it to the local test user. In production
+assign it by hand, so that no user is named in this repository: Keycloak admin console, realm `lorewyrm`, *Users →
+(user) → Role mapping → Assign role → administrator*. It applies from the next sign-in.
+
 ## Outputs
 
 - `terraform output issuers`

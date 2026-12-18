@@ -7,7 +7,7 @@ using NodaTime;
 
 namespace DmTool.Application.Compendium.Commands.ImportContentPack;
 
-[AllowWithoutResourceAuthorization("Only the server imports the content packs it is given at start; no user reaches this command.")]
+[AllowWithoutResourceAuthorization("Sent by the server at start and by the upload, which checks the administrator before.")]
 public sealed class ImportContentPackCommandHandler(
     ICompendiumRepository compendium,
     IContentPackRepository packs,
@@ -22,7 +22,8 @@ public sealed class ImportContentPackCommandHandler(
         var parsed = ContentPackReader.Read(command, now);
         var pack = parsed.Pack;
 
-        if (await packs.FindByIdAsync(pack.Id, cancellationToken) is { } installed && installed.ContentHash == pack.ContentHash)
+        var installed = await packs.FindByIdAsync(pack.Id, cancellationToken);
+        if (installed?.ContentHash == pack.ContentHash)
         {
             return new ImportContentPackResponse(pack.Id.Value, pack.Version, ImportStatus.Unchanged, 0, 0, parsed.Entries.Count, 0);
         }
@@ -40,6 +41,11 @@ public sealed class ImportContentPackCommandHandler(
         foreach (var entry in removed)
         {
             entry.MarkRemoved(now);
+        }
+
+        if (installed is not null)
+        {
+            await packs.SaveAsync(installed.WithoutContentHash(), cancellationToken);
         }
 
         await SaveImagesAsync(parsed, [.. added, .. changed], cancellationToken);

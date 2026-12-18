@@ -2,6 +2,7 @@ using DmTool.Application;
 using DmTool.Infrastructure;
 using DmTool.Server.Authentication;
 using DmTool.Server.Bff;
+using DmTool.Server.Compendium;
 using DmTool.Server.DataProtection;
 using DmTool.Server.GraphQL;
 using DmTool.Server.Images;
@@ -52,6 +53,8 @@ app.MapGraphQL().RequireAuthorization();
 app.MapMcp("/mcp").RequireAuthorization();
 
 app.MapImages();
+
+app.MapContentPacks();
 
 app.MapDefaultEndpoints();
 

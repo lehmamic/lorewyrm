@@ -46,6 +46,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   The server imports every pack folder under `Compendium:PackPath` at start; locally set it in the AppHost
   configuration (`dotnet user-secrets set "Compendium:PackPath" <dnd-books>/dist/compendium --project src/DmTool.AppHost`).
   Book content never goes into this repository.
+- `npm run packs:upload -- <folder> --target local|production`: checks a content pack and uploads it to a running server.
+  Signs in through the browser, needs the realm role `administrator`. See `docs/03-content-packs.md`.
 - `npm run schema:types`: regenerates `src/packages/system-api/src/v1/schema-types.ts` from the JSON Schema. A test
   fails when it is stale.
 - Once per clone, for `git blame` without the formatting commit: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.

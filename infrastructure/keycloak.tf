@@ -75,6 +75,29 @@ resource "keycloak_openid_audience_protocol_mapper" "api" {
   add_to_access_token      = true
 }
 
+# May act on the whole installation, for example upload content packs. In production it is assigned by hand.
+resource "keycloak_role" "administrator" {
+  for_each = local.realms
+
+  realm_id    = keycloak_realm.realm[each.key].id
+  name        = "administrator"
+  description = "Administrator of the DM Tool"
+}
+
+# The access token carries the realm roles through the scope "roles", the ID token of the web session does not
+resource "keycloak_openid_user_realm_role_protocol_mapper" "api" {
+  for_each = local.realms
+
+  realm_id            = keycloak_realm.realm[each.key].id
+  client_scope_id     = keycloak_openid_client_scope.api[each.key].id
+  name                = "lorewyrm-realm-roles"
+  claim_name          = "realm_access.roles"
+  multivalued         = true
+  add_to_id_token     = true
+  add_to_access_token = false
+  add_to_userinfo     = false
+}
+
 resource "random_password" "web_client_secret" {
   for_each = local.realms
 
@@ -165,4 +188,12 @@ resource "keycloak_user" "local_test" {
     value     = random_password.local_test_user.result
     temporary = false
   }
+}
+
+resource "keycloak_user_roles" "local_test" {
+  realm_id = keycloak_realm.realm["local"].id
+  user_id  = keycloak_user.local_test.id
+  role_ids = [keycloak_role.administrator["local"].id]
+  # Keeps the default roles of the realm
+  exhaustive = false
 }

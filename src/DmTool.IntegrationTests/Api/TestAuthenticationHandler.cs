@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -15,6 +16,7 @@ internal sealed class TestAuthenticationHandler(
     public const string SchemeName = "Test";
     public const string SubjectHeader = "X-Test-Subject";
     public const string NameHeader = "X-Test-Name";
+    public const string RealmRoleHeader = "X-Test-Realm-Role";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -30,6 +32,11 @@ internal sealed class TestAuthenticationHandler(
                 new Claim("email", $"{subject}@example.com"),
             ],
             SchemeName);
+
+        if (Request.Headers.TryGetValue(RealmRoleHeader, out var role))
+        {
+            identity.AddClaim(new Claim("realm_access", JsonSerializer.Serialize(new { roles = new[] { role.ToString() } })));
+        }
 
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
     }

@@ -27,6 +27,9 @@ architecture tests.
   gets `ResourceNotFoundException`, so an id does not reveal that the campaign exists; a member without the
   permission gets `AccessDeniedException`. GraphQL maps them to the codes `NOT_FOUND` and `FORBIDDEN`, MCP to a tool
   error ("Not found: …", "Not allowed: …").
+- One role is global: the Keycloak realm role `administrator`, for actions on the whole installation such as uploading
+  content packs. The server reads it from the token (`ICurrentUser.IsAdministrator`), a handler asks
+  `IAuthorizationPolicy.EnsureAdministrator()`. It gives no access to campaigns or worlds.
 - A secret field is a `GameMasterSecret<T>`. It reaches a response only through `IAuthorizationPolicy.Reveal`, which
   returns `null` for everyone but game masters.
 - Every handler takes `IAuthorizationPolicy` or is marked with `[AllowWithoutResourceAuthorization(reason)]` when it

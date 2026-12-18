@@ -66,6 +66,8 @@ public static class InfrastructureServiceCollectionExtensions
                                   .Select(child => child.Value).OfType<string>().ToArray(),
         });
         builder.Services.AddSingleton<IContentPackSource, ContentPackFolderReader>();
+        builder.Services.AddSingleton(new ContentPackArchiveLimits());
+        builder.Services.AddSingleton<IContentPackArchiveReader, ZipContentPackArchiveReader>();
         builder.Services.AddSingleton<ICompendiumSourceAccess, ConfiguredCompendiumSourceAccess>();
         builder.Services.AddHostedService<CompendiumPackStartup>();
 

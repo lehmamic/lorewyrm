@@ -15,6 +15,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly MongoDbContainer _container = new MongoDbBuilder("mongo:8").Build();
 
+    public string PackPath { get; init; } = SampleContentPack.Folder;
+
+    public string UnlockedSources { get; init; } = "sample-book";
+
     public IMongoDatabase Database => new MongoClient(ConnectionString).GetDatabase(DatabaseName);
 
     private string ConnectionString =>
@@ -37,8 +41,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting($"ConnectionStrings:{InfrastructureServiceCollectionExtensions.DatabaseConnectionName}", ConnectionString);
         builder.UseSetting("Authentication:Keycloak:Authority", "https://auth.example.com/realms/test");
         builder.UseSetting("Authentication:Keycloak:WebClientSecret", "test-secret");
-        builder.UseSetting("Compendium:PackPath", SampleContentPack.Folder);
-        builder.UseSetting("Compendium:UnlockedSources", "sample-book");
+        builder.UseSetting("Compendium:PackPath", PackPath);
+        builder.UseSetting("Compendium:UnlockedSources", UnlockedSources);
 
         builder.ConfigureServices(services =>
         {

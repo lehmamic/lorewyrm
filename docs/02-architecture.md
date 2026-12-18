@@ -239,6 +239,8 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   prerequisite specifications in `Compendium.Prerequisites`.
 - **Import.** `ImportContentPackCommand` validates the whole pack before writing, skips an unchanged pack, upserts
   changed entries and marks removed ones. `CompendiumPackStartup` imports every folder under `Compendium:PackPath`.
+  In the cluster an administrator uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
+  which checks the realm role and passes the content to the same import. How to: [Content packs](03-content-packs.md).
   Test packs: `src/packages/system-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
 - **API.** GraphQL `compendiumEntries(systemId, types, search, locale, first, after)`,
   `compendiumEntriesByIds(ids, locale)` and `checkPrerequisites(entryIds, character)`; MCP `search_compendium`,
@@ -279,7 +281,9 @@ article references its campaign and its world.
     `http://127.0.0.1:47813/callback`). The client scope `lorewyrm-api` puts the audience `lorewyrm-api` into the access
     token, the API accepts nothing else.
   - Own theme (template `WorldBuilder.AppHost/Keycloak/`), texts EN/DE: still open.
-- **API:** `/graphql` and `/mcp` accept a Bearer token (validated against JWKS) or the BFF cookie and never redirect to
+  - Realm role `administrator`: may act on the whole installation (upload content packs). Assigned by hand in
+    production. Use cases ask `IAuthorizationPolicy.EnsureAdministrator()`.
+- **API:** `/graphql`, `/mcp` and `/admin` accept a Bearer token (validated against JWKS) or the BFF cookie and never redirect to
   login (ADR-007). Only `/bff/login` starts the login.
 - **Web app:** backend-for-frontend in the API (like ADR-008, but without Next.js). The token never reaches the
   browser.
@@ -292,7 +296,7 @@ article references its campaign and its world.
     Vite dev server proxies `/graphql`, `/mcp`, `/bff`, `/signin-oidc` and `/signout-callback-oidc` to the API. So
     there is no CORS.
   - CSRF protection: `SameSite=Strict`, and in addition the API requires a custom header on `/graphql`
-    (`X-CSRF: 1`).
+    and `/admin` (`X-CSRF: 1`).
   - The API knows two schemes: cookie (web app) and Bearer (Studio, agent). Both lead to the same
     `ICurrentUser`.
   - Plain ASP.NET Core, no Duende BFF (license).

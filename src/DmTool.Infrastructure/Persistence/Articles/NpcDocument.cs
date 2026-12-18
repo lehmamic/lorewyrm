@@ -25,7 +25,7 @@ internal sealed record NpcDocument(
             npc.Secret?.Value,
             npc.Statblock?.Value.EntryId?.Value,
             npc.Statblock?.Value.StatblockId,
-            [.. npc.Loot.Value.Select(item => new LootItemDocument(item.EntryId?.Value, item.Text))]);
+            [.. npc.Loot.Value.Select(LootItemDocument.From)]);
 
     public NpcDetails ToNpcDetails() =>
         new(
@@ -38,9 +38,5 @@ internal sealed record NpcDocument(
             StatblockEntryId is { } entryId ? NpcStatblock.OfEntry(CompendiumEntryId.From(entryId))
             : StatblockId is { } statblockId ? NpcStatblock.OfStatblock(statblockId)
             : null,
-            [
-                .. (Loot ?? []).Select(item => item.EntryId is { } lootId
-                    ? LootItem.OfEntry(CompendiumEntryId.From(lootId))
-                    : LootItem.OfText(item.Text!)),
-            ]);
+            [.. (Loot ?? []).Select(item => item.ToLootItem())]);
 }

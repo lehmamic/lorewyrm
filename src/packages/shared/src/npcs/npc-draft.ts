@@ -1,6 +1,6 @@
 import { ArticleCategory } from '../articles/article-category';
 import type { ArticleData } from '../articles/article-data';
-import type { LootItem } from '../loot/loot-item';
+import { type LootItem, lootItemsOf } from '../loot/loot-item';
 import { StatblockSourceKind } from '../statblocks/statblock-source';
 import { npcSecretField, type NpcTextField, npcTextFields } from './npc-text-field';
 
@@ -21,12 +21,7 @@ export function statblockChoiceOf({ statblock }: NpcData): NpcStatblockChoice | 
 }
 
 export function lootOf({ loot }: NpcData): LootItem[] {
-  return (loot ?? []).map(({ entryId, text }, index) => ({
-    key: `saved-${index}`,
-    entryId: entryId ?? null,
-    text: text ?? null,
-    name: null,
-  }));
+  return lootItemsOf(loot ?? []);
 }
 
 export function entryIdsOf({ statblock, loot }: NpcDraft): string[] {

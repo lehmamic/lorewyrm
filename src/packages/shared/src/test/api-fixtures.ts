@@ -128,6 +128,7 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     sessions: [] as SessionFixture[],
     freeSessionDates: [] as string[],
     statblocks: [] as StatblockFixture[],
+    encounters: [] as EncounterFixture[],
     ...overrides,
   };
 }
@@ -191,6 +192,69 @@ export function notificationFixture(overrides: Partial<Record<string, unknown>> 
     isRead: false,
     campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
     session: { __typename: 'NotificationSession', sessionId: 'session-1', title: 'Session 1' },
+    ...overrides,
+  };
+}
+
+export type EncounterFixture = ReturnType<typeof encounterFixture>;
+
+export function encounterRatingFixture(rating = 'moderate', value = 250) {
+  return {
+    __typename: 'EncounterRating',
+    issue: null as string | null,
+    opponents: [] as string[],
+    difficulty: {
+      __typename: 'EncounterDifficulty',
+      rating,
+      value,
+      thresholds: [
+        { __typename: 'DifficultyThreshold', rating: 'low', value: 200 },
+        { __typename: 'DifficultyThreshold', rating: 'moderate', value: 300 },
+        { __typename: 'DifficultyThreshold', rating: 'high', value: 400 },
+      ],
+    } as Record<string, unknown> | null,
+  };
+}
+
+export function combatantFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'Combatant',
+    id: 'combatant-1',
+    name: 'Harbour Guard',
+    entryId: null as string | null,
+    statblockId: 'statblock-1' as string | null,
+    npcId: null as string | null,
+    side: 'ENEMY',
+    quantity: 1,
+    loot: [] as { __typename: string; entryId: string | null; text: string | null }[],
+    ...overrides,
+  };
+}
+
+export function encounterCharacterFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'EncounterCharacter',
+    characterId: 'character-1',
+    name: 'Mira' as string | null,
+    level: 3,
+    status: 'ACTIVE',
+    takesPart: true,
+    ...overrides,
+  };
+}
+
+export function encounterFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'Encounter',
+    id: 'encounter-1',
+    campaignId: 'campaign-1',
+    title: 'Ambush at the docks',
+    combatants: [] as ReturnType<typeof combatantFixture>[],
+    party: [] as ReturnType<typeof encounterCharacterFixture>[],
+    usesActiveParty: true,
+    scene: null as { __typename: string; articleId: string; name: string } | null,
+    session: null as { __typename: string; sessionId: string; title: string } | null,
+    rating: encounterRatingFixture() as ReturnType<typeof encounterRatingFixture> | null,
     ...overrides,
   };
 }
@@ -465,6 +529,8 @@ export function createFixtureApi({
             }
           : null,
         character: character ?? null,
+        encounter:
+          campaigns.flatMap((candidate) => candidate.encounters).find((candidate) => candidate.id === id) ?? null,
         statblock:
           campaigns.flatMap((candidate) => candidate.statblocks).find((candidate) => candidate.id === id) ?? null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), guestCampaigns, articles: wiki } : null,

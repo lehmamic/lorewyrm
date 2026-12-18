@@ -348,6 +348,7 @@
 
 - Scene graph: arrows and conditions are drawn along the points of the automatic layout, long conditions are shortened in the graph and complete in the panel and in the scene. This settles the question of overlapping conditions.
 - Plan mode: a tree of the storyline only (plots, scenes and what hangs below them). Arcs and phases are plots. The same articles stay reachable under Articles.
+- Encounters: one encounter belongs to at most one scene and one session. Without a choice, all active characters take part. Allies do not change the difficulty, because the DMG 2024 has no rule for them. The difficulty is calculated on every read and never stored ([ADR-018](14-decision-log/adr-018-encounters.md)).
 - Transitions belong to the scene they start from ([ADR-014](14-decision-log/adr-014-scene-transitions-on-the-source-scene.md)).
 
 ## Open questions

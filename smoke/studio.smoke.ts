@@ -8,7 +8,14 @@ import { _electron as electron, type ElectronApplication, expect, type Page, tes
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
-import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
+import {
+  buildEncounter,
+  createSession,
+  createWorldAndCampaign,
+  expectFlowMutations,
+  flowSeed,
+  rollFromCompendium,
+} from './flow';
 import { expectNpcPage } from './npc-page';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
@@ -170,7 +177,7 @@ test('studio runs every rule plugin in the built plugin worker under its CSP', a
 
 type StoreGlobal = { smokeGraphQLStore?: SmokeGraphQLStore };
 
-test('studio creates a world and a campaign and rolls from a compendium entry', async () => {
+test('studio creates a world and a campaign, builds an encounter and rolls from a compendium entry', async () => {
   await signIn();
   await app.evaluate(
     ({ ipcMain }, { source, seed }) => {
@@ -195,6 +202,7 @@ test('studio creates a world and a campaign and rolls from a compendium entry', 
   await openRoute('/');
   await createWorldAndCampaign(window);
   await createSession(window);
+  await buildEncounter(window);
   await rollFromCompendium(window);
 
   const { mutations, unexpected } = await app.evaluate(() => {

@@ -1,0 +1,102 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
+using DmTool.Domain.Statblocks;
+using DmTool.Infrastructure.Persistence.Encounters;
+using DmTool.Testing;
+using NodaTime;
+
+namespace DmTool.IntegrationTests.Persistence;
+
+public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFixture<MongoFixture>
+{
+    private static readonly Instant Now = WorldFactory.CreatedAt;
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task StoresCombatantsParticipantsAndLinks()
+    {
+        var repository = await CreateAsync();
+        var (scene, session, character) = (ArticleId.New(), SessionId.New(), CharacterId.New());
+        var encounter = Encounter.Create(CampaignId.New(), "Ambush", scene, session, Now);
+        encounter.ChangeCombatants(
+            [
+                Row(CombatantSource.OfEntry(CompendiumEntryId.From("dnd-2024:monster:cave-toad")), 3, LootItem.OfText("2d6 gold")),
+                Row(CombatantSource.OfStatblock(StatblockId.New()), 1, LootItem.OfEntry(CompendiumEntryId.From("dnd-2024:item:rope"))),
+                Row(CombatantSource.OfNpc(ArticleId.New()), 1),
+            ],
+            Now);
+        encounter.ChangeParticipants([character], Now);
+        await repository.AddAsync(encounter, Token);
+
+        var loaded = (await repository.FindByIdAsync(encounter.Id, Token))!;
+
+        Assert.Equal(("Ambush", scene, session), (loaded.Title, loaded.SceneId, loaded.SessionId));
+        Assert.Equal([character], loaded.ParticipantIds!);
+        Assert.Equal(
+            encounter.Combatants.Select(row => (row.Id, row.Name, row.Source, row.Side, row.Quantity)),
+            loaded.Combatants.Select(row => (row.Id, row.Name, row.Source, row.Side, row.Quantity)));
+        Assert.Equal(encounter.Combatants.SelectMany(row => row.Loot), loaded.Combatants.SelectMany(row => row.Loot));
+    }
+
+    [Fact]
+    public async Task KeepsNobodyApartFromTheActiveParty()
+    {
+        var repository = await CreateAsync();
+        var byDefault = Encounter.Create(CampaignId.New(), "Ambush", null, null, Now);
+        var nobody = Encounter.Create(byDefault.CampaignId, "Trap", null, null, Now);
+        nobody.ChangeParticipants([], Now);
+        await repository.AddAsync(byDefault, Token);
+        await repository.AddAsync(nobody, Token);
+
+        Assert.True((await repository.FindByIdAsync(byDefault.Id, Token))!.UsesActiveParty);
+        Assert.False((await repository.FindByIdAsync(nobody.Id, Token))!.UsesActiveParty);
+    }
+
+    [Fact]
+    public async Task ListsOnlyLiveEncountersOfTheCampaign()
+    {
+        var repository = await CreateAsync();
+        var live = Encounter.Create(CampaignId.New(), "Ambush", null, null, Now);
+        var deleted = Encounter.Create(live.CampaignId, "Trap", null, null, Now);
+        deleted.Delete(Now);
+        await repository.AddAsync(live, Token);
+        await repository.AddAsync(deleted, Token);
+        await repository.AddAsync(Encounter.Create(CampaignId.New(), "Elsewhere", null, null, Now), Token);
+
+        Assert.Equal([live.Id], (await repository.ListByCampaignAsync(live.CampaignId, Token)).Select(found => found.Id));
+        Assert.Equal(2, (await repository.FindByIdsAsync([live.Id, deleted.Id], Token)).Count);
+    }
+
+    [Fact]
+    public async Task RefusesAnUpdateOfAnOldVersion()
+    {
+        var repository = await CreateAsync();
+        var encounter = Encounter.Create(CampaignId.New(), "Ambush", null, null, Now);
+        await repository.AddAsync(encounter, Token);
+        var first = (await repository.FindByIdAsync(encounter.Id, Token))!;
+        var second = (await repository.FindByIdAsync(encounter.Id, Token))!;
+
+        first.Rename("Trap", Now);
+        await repository.UpdateAsync(first, Token);
+        second.Rename("Chase", Now);
+
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(second, Token));
+        Assert.Equal("Trap", (await repository.FindByIdAsync(encounter.Id, Token))!.Title);
+    }
+
+    private static Combatant Row(CombatantSource source, int quantity, params LootItem[] loot) =>
+        new(CombatantId.New(), "Guard", source, CombatantSide.Enemy, quantity, loot);
+
+    private async Task<MongoEncounterRepository> CreateAsync()
+    {
+        var database = mongo.NewDatabase();
+        await new EncounterIndexes().CreateAsync(database, Token);
+        return new MongoEncounterRepository(database);
+    }
+}

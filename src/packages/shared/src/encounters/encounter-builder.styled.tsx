@@ -1,0 +1,56 @@
+import { styled } from 'next-yak';
+
+export const EncounterRoot = styled.article`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: var(--layout-content-max);
+  min-width: 0;
+`;
+
+export const EncounterHeader = styled.header`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+`;
+
+export const EncounterLinks = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 5)), 1fr));
+  gap: var(--space-4);
+
+  & a {
+    color: var(--accent-text);
+    font-size: var(--font-size-sm);
+  }
+`;
+
+export const EncounterLinkField = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+`;
+
+export const EncounterSection = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+`;
+
+export const EncounterSectionHeader = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+`;
+
+export const EncounterHint = styled.p`
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+`;

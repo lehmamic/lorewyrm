@@ -100,6 +100,7 @@ type Query {
   "Checks the prerequisites of compendium entries against a character draft given as JSON."
   checkPrerequisites(entryIds: [String!]!, character: String!, campaignId: ID): [PrerequisiteCheck!]!
     @cost(weight: "10")
+  encounter(id: ID!): Encounter @cost(weight: "10")
   myInvitations: [Invitation!]! @cost(weight: "10")
   invitation(token: String!): Invitation @cost(weight: "10")
   knownPeople: [KnownPerson!]! @cost(weight: "10")
@@ -197,6 +198,22 @@ type Mutation {
   changeCharacterOwner(input: ChangeCharacterOwnerInput!): ChangeCharacterOwnerPayload!
     @cost(weight: "10")
   transferCharacter(input: TransferCharacterInput!): TransferCharacterPayload!
+    @cost(weight: "10")
+  createEncounter(input: CreateEncounterInput!): CreateEncounterPayload!
+    @cost(weight: "10")
+  renameEncounter(input: RenameEncounterInput!): RenameEncounterPayload!
+    @cost(weight: "10")
+  changeEncounterCombatants(input: ChangeEncounterCombatantsInput!): ChangeEncounterCombatantsPayload!
+    @cost(weight: "10")
+  changeEncounterParticipants(input: ChangeEncounterParticipantsInput!): ChangeEncounterParticipantsPayload!
+    @cost(weight: "10")
+  linkEncounterToScene(input: LinkEncounterToSceneInput!): LinkEncounterToScenePayload!
+    @cost(weight: "10")
+  linkEncounterToSession(input: LinkEncounterToSessionInput!): LinkEncounterToSessionPayload!
+    @cost(weight: "10")
+  restoreEncounter(input: RestoreEncounterInput!): RestoreEncounterPayload!
+    @cost(weight: "10")
+  deleteEncounter(input: DeleteEncounterInput!): DeleteEncounterPayload!
     @cost(weight: "10")
   uploadImage(input: UploadImageInput!): UploadImagePayload! @cost(weight: "10")
   acceptInvitation(input: AcceptInvitationInput!): AcceptInvitationPayload!
@@ -439,6 +456,8 @@ type Campaign implements Node {
   books(locale: String! = "en"): [CampaignBook!]! @cost(weight: "10")
   "The characters the viewer may see: their own, or all of them for a game master."
   characters: [Character!]! @cost(weight: "10")
+  "The encounters of the campaign. Empty for players."
+  encounters: [Encounter!]! @cost(weight: "10")
   rulePlugin: RulePlugin @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
   sessions: [Session!]! @cost(weight: "10")
@@ -522,6 +541,16 @@ type ChangeCharacterStatusPayload {
   errors: [ChangeCharacterStatusError!]
 }
 
+type ChangeEncounterCombatantsPayload {
+  encounter: Encounter
+  errors: [ChangeEncounterCombatantsError!]
+}
+
+type ChangeEncounterParticipantsPayload {
+  encounter: Encounter
+  errors: [ChangeEncounterParticipantsError!]
+}
+
 type ChangeSessionGuestWorldPayload {
   session: Session
   errors: [ChangeSessionGuestWorldError!]
@@ -591,6 +620,18 @@ type CharacterOwner {
 type ClearSessionDatePayload {
   session: Session
   errors: [ClearSessionDateError!]
+}
+
+"A row of an encounter: exactly one of entryId (compendium), statblockId and npcId."
+type Combatant {
+  id: ID!
+  name: String!
+  entryId: String
+  statblockId: ID
+  npcId: ID
+  side: CombatantSide!
+  quantity: Int!
+  loot: [LootItem!]!
 }
 
 "A connection to a list of items."
@@ -705,6 +746,11 @@ type CreateCampaignPayload {
   errors: [CreateCampaignError!]
 }
 
+type CreateEncounterPayload {
+  encounter: Encounter
+  errors: [CreateEncounterError!]
+}
+
 type CreateSessionPayload {
   session: Session
   errors: [CreateSessionError!]
@@ -748,6 +794,11 @@ type DeleteCharacterPayload {
   errors: [DeleteCharacterError!]
 }
 
+type DeleteEncounterPayload {
+  id: ID
+  errors: [DeleteEncounterError!]
+}
+
 type DeleteSessionPayload {
   id: ID
   errors: [DeleteSessionError!]
@@ -768,10 +819,54 @@ type DifficultyThreshold {
   value: Int!
 }
 
+type Encounter implements Node {
+  id: ID!
+  rating(locale: String! = "en"): EncounterRating @cost(weight: "10")
+  campaignId: ID!
+  title: String!
+  combatants: [Combatant!]!
+  "Every finished character of the campaign, and who of them takes part."
+  party: [EncounterCharacter!]!
+  "True until the game master chooses the characters: every active one takes part."
+  usesActiveParty: Boolean!
+  "The scene, or null when there is none or it was deleted."
+  scene: EncounterScene
+  "The session, or null when there is none or it was deleted."
+  session: EncounterSession
+  createdAt: DateTime!
+  updatedAt: DateTime
+}
+
+type EncounterCharacter {
+  characterId: ID!
+  name: String
+  level: Int!
+  status: CharacterStatus!
+  takesPart: Boolean!
+}
+
 type EncounterDifficulty {
   rating: String!
   value: Int!
   thresholds: [DifficultyThreshold!]!
+}
+
+"Either the difficulty or the reason why the encounter cannot be rated."
+type EncounterRating {
+  difficulty: EncounterDifficulty
+  issue: EncounterRatingIssue
+  "The names of the opponents the issue is about."
+  opponents: [String!]!
+}
+
+type EncounterScene {
+  articleId: ID!
+  name: String!
+}
+
+type EncounterSession {
+  sessionId: ID!
+  title: String!
 }
 
 type EntryFacet {
@@ -809,6 +904,16 @@ type InviteToWorldPayload {
 type KnownPerson {
   userId: ID!
   displayName: String!
+}
+
+type LinkEncounterToScenePayload {
+  encounter: Encounter
+  errors: [LinkEncounterToSceneError!]
+}
+
+type LinkEncounterToSessionPayload {
+  encounter: Encounter
+  errors: [LinkEncounterToSessionError!]
 }
 
 type LockCampaignBookPayload {
@@ -949,6 +1054,11 @@ type RemoveWorldContributorPayload {
   errors: [RemoveWorldContributorError!]
 }
 
+type RenameEncounterPayload {
+  encounter: Encounter
+  errors: [RenameEncounterError!]
+}
+
 type RenameSessionPayload {
   session: Session
   errors: [RenameSessionError!]
@@ -1012,6 +1122,11 @@ type RestoreCharacterPayload {
 type RestoreDateProposalPayload {
   session: Session
   errors: [RestoreDateProposalError!]
+}
+
+type RestoreEncounterPayload {
+  encounter: Encounter
+  errors: [RestoreEncounterError!]
 }
 
 type RestoreSessionPayload {
@@ -1394,6 +1509,10 @@ union ChangeCharacterOwnerError = ValidationError
 
 union ChangeCharacterStatusError = ValidationError
 
+union ChangeEncounterCombatantsError = ValidationError
+
+union ChangeEncounterParticipantsError = ValidationError
+
 union ChangeSessionGuestWorldError = ValidationError
 
 union ChangeSessionPrepTasksError = ValidationError
@@ -1414,6 +1533,8 @@ union CreateArticleError = ValidationError
 
 union CreateCampaignError = ValidationError
 
+union CreateEncounterError = ValidationError
+
 union CreateSessionError = ValidationError
 
 union CreateStatblockError = ValidationError
@@ -1428,6 +1549,8 @@ union DeleteCampaignError = ValidationError
 
 union DeleteCharacterError = ValidationError
 
+union DeleteEncounterError = ValidationError
+
 union DeleteSessionError = ValidationError
 
 union DeleteStatblockError = ValidationError
@@ -1439,6 +1562,10 @@ union FixSessionDateError = ValidationError
 union InviteToCampaignError = ValidationError
 
 union InviteToWorldError = ValidationError
+
+union LinkEncounterToSceneError = ValidationError
+
+union LinkEncounterToSessionError = ValidationError
 
 union LockCampaignBookError = ValidationError
 
@@ -1457,6 +1584,8 @@ union RemoveCharacterFromCampaignError = ValidationError
 union RemoveDateProposalError = ValidationError
 
 union RemoveWorldContributorError = ValidationError
+
+union RenameEncounterError = ValidationError
 
 union RenameSessionError = ValidationError
 
@@ -1477,6 +1606,8 @@ union RestoreCampaignMemberError = ValidationError
 union RestoreCharacterError = ValidationError
 
 union RestoreDateProposalError = ValidationError
+
+union RestoreEncounterError = ValidationError
 
 union RestoreSessionError = ValidationError
 
@@ -1592,6 +1723,17 @@ input ChangeCharacterStatusInput {
   status: CharacterStatus!
 }
 
+input ChangeEncounterCombatantsInput {
+  id: ID!
+  combatants: [CombatantInput!]!
+}
+
+input ChangeEncounterParticipantsInput {
+  id: ID!
+  "Null lets every active character take part."
+  participantIds: [ID!]
+}
+
 input ChangeSessionGuestWorldInput {
   id: ID!
   worldId: ID
@@ -1615,6 +1757,17 @@ input ChangeWorldAppearanceInput {
 
 input ClearSessionDateInput {
   id: ID!
+}
+
+input CombatantInput {
+  id: ID
+  statblockId: ID
+  npcId: ID
+  name: String!
+  entryId: String
+  side: CombatantSide!
+  quantity: Int!
+  loot: [LootItemInput!]
 }
 
 input CompendiumFacetInput {
@@ -1661,6 +1814,13 @@ input CreateCampaignInput {
   appearance: AppearanceInput!
 }
 
+input CreateEncounterInput {
+  campaignId: ID!
+  title: String!
+  sceneId: ID
+  sessionId: ID
+}
+
 input CreateSessionInput {
   campaignId: ID!
   title: String!
@@ -1694,6 +1854,10 @@ input DeleteCampaignInput {
 }
 
 input DeleteCharacterInput {
+  id: ID!
+}
+
+input DeleteEncounterInput {
   id: ID!
 }
 
@@ -1736,6 +1900,16 @@ input InviteToCampaignInput {
 input InviteToWorldInput {
   id: ID!
   invitee: InviteeInput!
+}
+
+input LinkEncounterToSceneInput {
+  id: ID!
+  sceneId: ID
+}
+
+input LinkEncounterToSessionInput {
+  id: ID!
+  sessionId: ID
 }
 
 input LockCampaignBookInput {
@@ -1812,6 +1986,11 @@ input RemoveWorldContributorInput {
   userId: ID!
 }
 
+input RenameEncounterInput {
+  id: ID!
+  title: String!
+}
+
 input RenameSessionInput {
   id: ID!
   title: String!
@@ -1857,6 +2036,10 @@ input RestoreCharacterInput {
 input RestoreDateProposalInput {
   id: ID!
   proposalId: ID!
+}
+
+input RestoreEncounterInput {
+  id: ID!
 }
 
 input RestoreSessionInput {
@@ -2099,10 +2282,23 @@ enum CharacterStatus {
   RETIRED
 }
 
+enum CombatantSide {
+  ENEMY
+  ALLY
+}
+
 enum DateVote {
   YES
   MAYBE
   NO
+}
+
+enum EncounterRatingIssue {
+  NO_PARTICIPANTS
+  OPPONENT_NOT_AVAILABLE
+  OPPONENT_WITHOUT_STATBLOCK
+  NOT_SUPPORTED
+  NOT_RATABLE
 }
 
 enum InvitationKind {

@@ -7,6 +7,7 @@ public enum RuleEngineFailure
     RecursionLimit,
     ScriptError,
     UnsupportedApi,
+    UnsupportedOperation,
     UnknownPlugin,
     MissingEntry,
 }

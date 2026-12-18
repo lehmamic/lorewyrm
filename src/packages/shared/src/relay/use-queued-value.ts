@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useErrorToast } from '../feedback/use-error-toast';
-import { useMutationQueue } from '../relay/use-mutation-queue';
+import { useMutationQueue } from './use-mutation-queue';
 
 export function useQueuedValue<T>(saved: T, save: (value: T) => Promise<unknown>, load: () => Promise<T>) {
   const showError = useErrorToast();

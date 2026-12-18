@@ -11,6 +11,7 @@ using DmTool.Infrastructure.Persistence.Books;
 using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Infrastructure.Persistence.Characters;
 using DmTool.Infrastructure.Persistence.Compendium;
+using DmTool.Infrastructure.Persistence.Encounters;
 using DmTool.Infrastructure.Persistence.Notifications;
 using DmTool.Infrastructure.Persistence.RulePlugins;
 using DmTool.Infrastructure.Persistence.Serialization;
@@ -52,6 +53,8 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, NotificationIndexes>();
         builder.Services.AddScoped<IStatblockRepository, MongoStatblockRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, StatblockIndexes>();
+        builder.Services.AddScoped<IEncounterRepository, MongoEncounterRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, EncounterIndexes>();
         builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();

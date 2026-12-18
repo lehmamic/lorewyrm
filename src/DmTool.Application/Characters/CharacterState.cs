@@ -52,6 +52,9 @@ internal static class CharacterState
         return character.ToJsonString();
     }
 
+    public static int LevelOf(string? state) =>
+        state is null ? 0 : JsonNode.Parse(state)![Level]?.GetValue<int>() ?? 0;
+
     public static JsonElement Read(string state, RuleSystemId systemId)
     {
         var character = Parse(state);

@@ -1,10 +1,13 @@
+import { Check } from 'lucide-react';
 import type { RadioGroup } from 'radix-ui';
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode, useId, useState } from 'react';
 
 import {
   ChoiceCardDescription,
   ChoiceCardGroupRoot,
   ChoiceCardIcon,
+  ChoiceCardImage,
+  ChoiceCardIndicator,
   ChoiceCardItem,
   ChoiceCardText,
   ChoiceCardTitle,
@@ -24,19 +27,30 @@ export type ChoiceCardProps = Omit<ComponentProps<typeof RadioGroup.Item>, 'titl
   description?: ReactNode;
   icon?: ReactNode;
   badge?: ReactNode;
+  image?: string;
 };
 
-export function ChoiceCard({ title, description, icon, badge, ...props }: ChoiceCardProps) {
+export function ChoiceCard({ title, description, icon, badge, image, ...props }: ChoiceCardProps) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const [brokenImage, setBrokenImage] = useState<string>();
+
   return (
-    <ChoiceCardItem {...props}>
+    <ChoiceCardItem aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} {...props}>
+      {image && image !== brokenImage && (
+        <ChoiceCardImage src={image} alt="" loading="lazy" onError={() => setBrokenImage(image)} />
+      )}
       {icon && <ChoiceCardIcon aria-hidden>{icon}</ChoiceCardIcon>}
       <ChoiceCardText>
-        <ChoiceCardTitle>
+        <ChoiceCardTitle id={titleId}>
           {title}
           {badge}
         </ChoiceCardTitle>
-        {description && <ChoiceCardDescription>{description}</ChoiceCardDescription>}
+        {description && <ChoiceCardDescription id={descriptionId}>{description}</ChoiceCardDescription>}
       </ChoiceCardText>
+      <ChoiceCardIndicator aria-hidden>
+        <Check />
+      </ChoiceCardIndicator>
     </ChoiceCardItem>
   );
 }

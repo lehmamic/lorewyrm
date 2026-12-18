@@ -7,7 +7,7 @@ import { ChoiceList } from '../choice-list';
 import { choicesOfStep } from '../use-step-options';
 import type { StepProps } from './step-props';
 
-export function ChoicesStep({ workflow, step, state, options, issues, pack, dispatch }: StepProps) {
+export function ChoicesStep({ workflow, step, state, options, issues, pack, pluginId, sheet, dispatch }: StepProps) {
   const { t } = useLingui();
   const find = useFindEntry(pack);
   const choices = choicesOfStep(workflow, step, options, state.character, find);
@@ -15,5 +15,15 @@ export function ChoicesStep({ workflow, step, state, options, issues, pack, disp
   if (choices.length === 0) {
     return <Text>{t`There is nothing to choose here.`}</Text>;
   }
-  return <ChoiceList choices={choices} issues={issues} character={state.character} pack={pack} dispatch={dispatch} />;
+  return (
+    <ChoiceList
+      choices={choices}
+      issues={issues}
+      character={state.character}
+      pack={pack}
+      pluginId={pluginId}
+      sheet={sheet}
+      dispatch={dispatch}
+    />
+  );
 }

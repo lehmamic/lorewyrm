@@ -50,6 +50,10 @@ msgstr "{amount} EP"
 msgid "{count, plural, one {# die} other {# dice}}"
 msgstr "{count, plural, one {# Würfel} other {# Würfel}}"
 
+#: src/packages/shared/src/workflows/option-groups.tsx
+msgid "{count} chosen"
+msgstr "{count} gewählt"
+
 #: src/packages/shared/src/workflows/choices/pick-choice.tsx
 msgid "{count} chosen, {min} to {max} possible"
 msgstr "{count} gewählt, {min} bis {max} möglich"
@@ -445,6 +449,10 @@ msgstr "Erlaube den Zugriff auf die Zwischenablage und versuche es nochmals."
 #: src/packages/shared/src/encounters/combatant-item.tsx
 msgid "Ally"
 msgstr "Verbündet"
+
+#: src/packages/shared/src/workflows/fixed-options.tsx
+msgid "Already yours"
+msgstr "Hast du schon"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Amber"
@@ -1542,7 +1550,7 @@ msgstr "Erwartete Szenen"
 msgid "Experience points"
 msgstr "Erfahrungspunkte"
 
-#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+#: src/packages/shared/src/character-sheet/use-proficiency-names.ts
 msgid "expertise"
 msgstr "Expertise"
 
@@ -1638,6 +1646,10 @@ msgstr "Freie Szene"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Friday"
 msgstr "Freitag"
+
+#: src/packages/shared/src/workflows/fixed-options.tsx
+msgid "From {origin}"
+msgstr "Von {origin}"
 
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Game master"
@@ -1776,7 +1788,7 @@ msgstr "Gast-Kampagnen"
 msgid "Guest world"
 msgstr "Gast-Welt"
 
-#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+#: src/packages/shared/src/character-sheet/use-proficiency-names.ts
 msgid "half proficiency"
 msgstr "halb geübt"
 
@@ -2132,6 +2144,10 @@ msgstr "Fehlt eine Übersetzung, erscheint der englische Text."
 msgid "Moderate"
 msgstr "Moderat"
 
+#: src/packages/shared/src/workflows/choices/score-cards.tsx
+msgid "Modifier"
+msgstr "Modifikator"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Monday"
@@ -2360,6 +2376,10 @@ msgstr "Kein Artikel gefunden"
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "No articles yet."
 msgstr "Noch keine Artikel."
+
+#: src/packages/shared/src/workflows/choices/score-cards.tsx
+msgid "No bonus"
+msgstr "Kein Bonus"
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "No books to read"
@@ -2594,7 +2614,7 @@ msgstr "Nicht gefunden"
 msgid "Not played yet"
 msgstr "Noch nicht gespielt"
 
-#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+#: src/packages/shared/src/character-sheet/use-proficiency-names.ts
 msgid "not proficient"
 msgstr "nicht geübt"
 
@@ -2797,6 +2817,10 @@ msgstr "Begegnung öffnen"
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Open invitations"
 msgstr "Offene Einladungen"
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "open points"
+msgstr "offene Punkte"
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Open rules"
@@ -3109,7 +3133,7 @@ msgstr "Karten ausdrucken"
 msgid "Profession"
 msgstr "Beruf"
 
-#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+#: src/packages/shared/src/character-sheet/use-proficiency-names.ts
 msgid "proficient"
 msgstr "geübt"
 
@@ -3882,6 +3906,10 @@ msgstr "Status: {label}"
 msgid "Steps"
 msgstr "Schritte"
 
+#: src/packages/shared/src/workflows/open-points.tsx
+msgid "Still open before you can finish"
+msgstr "Noch offen, bevor du abschließen kannst"
+
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "Stored on this device until notifications are sent by the server."
 msgstr "Auf diesem Gerät gespeichert, bis der Server Benachrichtigungen verschickt."
@@ -4221,6 +4249,10 @@ msgstr "Dieser Charakter ist noch nicht fertig"
 msgid "This character sheet no longer exists"
 msgstr "Diesen Charakterbogen gibt es nicht mehr"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "This could not be finished"
+msgstr "Das konnte nicht abgeschlossen werden"
+
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
@@ -4318,6 +4350,10 @@ msgstr "{name} aus {0} genommen"
 #: src/packages/shared/src/articles/article-view.tsx
 msgid "Top level"
 msgstr "Oberste Ebene"
+
+#: src/packages/shared/src/workflows/choices/score-cards.tsx
+msgid "Total"
+msgstr "Gesamt"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Tradition"
@@ -4484,6 +4520,10 @@ msgstr "Wochen im Monat"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Welcome, {name}"
 msgstr "Willkommen, {name}"
+
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "What {name} brings"
+msgstr "Was {name} mitbringt"
 
 #: src/packages/shared/src/articles/scene-links.tsx
 #: src/packages/shared/src/articles/scene-transitions-field.tsx

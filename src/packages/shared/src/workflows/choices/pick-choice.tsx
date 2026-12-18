@@ -6,16 +6,24 @@ import { type ChoiceOption, countRange, type FindEntry } from '@dm-tool/system-a
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { OfferStatus, useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
+import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry-image';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { type Localize, useLocalize } from '../../rule-engine/use-localize';
+import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { EntryDetailsButton } from '../entry-details-button';
+import { FixedOptions } from '../fixed-options';
 import { nestedChoiceKeys } from '../nested-choice-keys';
 import { OfferState } from '../offer-state';
+import { OptionBonus } from '../option-bonus';
 import { OptionCards } from '../option-cards';
+import { OptionGroups } from '../option-groups';
 import { OptionRow } from '../option-row.styled';
+import { rollOf } from '../roll-of';
 import { SearchableList } from '../searchable-list';
 import type { StepOption } from '../step-option';
-import { ChoiceActions, ChoiceColumns, ChoiceHint } from './choice-field.styled';
+import { toStepOption } from '../to-step-option';
+import { useFixedOptions } from '../use-fixed-options';
+import { ChoiceActions, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 
 function grantedIds(options: readonly ChoiceOption[]): string[] {
@@ -48,12 +56,17 @@ function contentsOf({ grants = [] }: ChoiceOption, find: FindEntry, localize: Lo
 
 type Offer = { options: StepOption[]; status: OfferStatus; retry: () => void };
 
-function useOffer({ choice, pack }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
+function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
   const { t } = useLingui();
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const entries = useRuleEntries();
+  const imageOf = useRuleEntryImage();
   const offered = useOfferedEntries(pack, choice.options ? undefined : (choice.from ?? {}));
+  const describe = useOptionDescriptions(
+    pluginId,
+    offered.items.map(({ entry }) => entry.id),
+  );
   useLoadRuleEntries(grantedIds(choice.options ?? []));
 
   if (choice.options) {
@@ -65,10 +78,9 @@ function useOffer({ choice, pack }: ChoiceProps<'pick'>, picked: readonly string
     }));
     return { options, status: OfferStatus.Ready, retry: offered.retry };
   }
-  const open = offered.items.map(({ entry, isInCompendium }) => ({
-    id: entry.id,
-    label: localize(entry.name),
-    hasDetails: isInCompendium,
+  const open = offered.items.map((found) => ({
+    ...toStepOption(found, describe(found.entry.id), imageOf(found.image), localize),
+    roll: rollOf(sheet, found.entry.id),
   }));
   const gone = picked
     .filter((id) => !open.some((option) => option.id === id))
@@ -90,6 +102,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
   const { choice, choiceKey, label, selection, dispatch } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
   const { options, status, retry } = useOffer(props, picked);
+  const fixed = useFixedOptions(props);
   const { min, max } = countRange(choice.count);
   const count = picked.length;
 
@@ -124,14 +137,15 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
       <ChoiceHint aria-live="polite">
         {min === max ? t`${count} of ${max} chosen` : t`${count} chosen, ${min} to ${max} possible`}
       </ChoiceHint>
+      <FixedOptions options={fixed} />
       <OfferState status={status} isEmpty={options.length === 0} onRetry={retry}>
-        <SearchableList items={options} label={label}>
+        <SearchableList items={options.filter(({ id }) => !fixed.some((option) => option.id === id))} label={label}>
           {(found) => (
-            <ChoiceColumns>
-              {found.map((option) => {
+            <OptionGroups options={found} label={label} picked={picked}>
+              {(option) => {
                 const isPicked = picked.includes(option.id);
                 return (
-                  <OptionRow key={option.id}>
+                  <OptionRow>
                     <Checkbox
                       label={option.label}
                       description={option.description}
@@ -141,11 +155,12 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
                         select(isPicked ? picked.filter((id) => id !== option.id) : [...picked, option.id])
                       }
                     />
+                    <OptionBonus option={option} />
                     {option.hasDetails && <EntryDetailsButton entryId={option.id} name={option.label} />}
                   </OptionRow>
                 );
-              })}
-            </ChoiceColumns>
+              }}
+            </OptionGroups>
           )}
         </SearchableList>
       </OfferState>

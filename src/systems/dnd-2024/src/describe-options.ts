@@ -11,7 +11,7 @@ import type {
 import type { ClassData } from './character';
 import { featCategories, optionTexts, schools } from './option-texts';
 import { type Size, statblockTexts } from './statblock-texts';
-import { type Ability, abilityKeys, isAbility, textsFor } from './tables';
+import { type Ability, isAbility, textsFor } from './tables';
 import { weaponNotes } from './weapon-notes';
 
 type Describer = { host: HostApiV1; texts: ReturnType<typeof optionTexts> };
@@ -178,17 +178,6 @@ function describeByAbility(entry: Entry, describer: Describer): OptionDescriptio
   return subtitle ? { subtitle } : {};
 }
 
-function describeSkill(entry: Entry, describer: Describer): OptionDescription {
-  const { ability } = (entry.data ?? {}) as { ability?: string };
-  const described = describeByAbility(entry, describer);
-  return described.subtitle
-    ? {
-        ...described,
-        group: { order: (abilityKeys as readonly string[]).indexOf(ability!), label: described.subtitle },
-      }
-    : {};
-}
-
 function describeFeat(entry: Entry, { host }: Describer): OptionDescription {
   const { category } = (entry.data ?? {}) as { category?: string };
   const subtitle = category ? host.localize(featCategories[category]) : '';
@@ -209,7 +198,7 @@ const describers: Record<string, (entry: Entry, describer: Describer) => OptionD
   background: describeBackground,
   species: describeSpecies,
   spell: describeSpell,
-  skill: describeSkill,
+  skill: describeByAbility,
   tool: describeByAbility,
   feat: describeFeat,
   weapon: describeWeapon,

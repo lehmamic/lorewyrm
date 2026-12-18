@@ -47,7 +47,7 @@ const stepState = css<StepProps>`
     `}
 
   ${({ $state }) =>
-    $state === StepState.Done &&
+    ($state === StepState.Done || $state === StepState.Incomplete) &&
     css`
       color: var(--text-2);
     `}
@@ -108,6 +108,13 @@ export const StepNumber = styled.span<StepProps>`
     css`
       background: var(--success-soft);
       color: var(--success);
+    `}
+
+  ${({ $state }) =>
+    $state === StepState.Incomplete &&
+    css`
+      background: var(--warning-soft);
+      color: var(--warning);
     `}
 `;
 

@@ -3,7 +3,10 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { useLocale } from '../i18n/locale-provider';
 import { PeekFrame, PeekMessage } from '../links/peek-frame';
+import { MarkdownText } from '../markdown/markdown-text';
 import { compendiumEntryPath } from '../routing/app-path';
+import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
+import { useLocalize } from '../rule-engine/use-localize';
 import type { compendiumPeekQuery } from './__generated__/compendiumPeekQuery.graphql';
 import { CompendiumEntryView } from './compendium-entry-view';
 import { useIncludeOwnBooks } from './own-books-context';
@@ -11,6 +14,7 @@ import { useIncludeOwnBooks } from './own-books-context';
 export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const localize = useLocalize();
   const includeOwnBooks = useIncludeOwnBooks();
   const data = useLazyLoadQuery<compendiumPeekQuery>(
     graphql`
@@ -25,7 +29,15 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
     { fetchPolicy: 'store-or-network' },
   );
   const entry = data.compendiumEntriesByIds[0];
+  const packed = useRuleEntries()?.find(id)?.entry;
 
+  if (!entry && packed) {
+    return (
+      <PeekFrame title={localize(packed.name)} path={null}>
+        {packed.description && <MarkdownText>{localize(packed.description)}</MarkdownText>}
+      </PeekFrame>
+    );
+  }
   if (!entry) {
     return <PeekMessage title={t`Entry not found`} description={t`The compendium has no such entry.`} />;
   }

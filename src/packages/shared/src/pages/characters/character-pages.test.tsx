@@ -581,19 +581,71 @@ describe('CharacterWorkflowPage', () => {
     expect(stateOf(saves().at(-1)).entries).toEqual([{ id: 'dnd-2024:class:wizard' }]);
   });
 
-  it('shows and focuses what is missing and stays on the step', async () => {
+  it('moves on from an unfinished step, marks it and shows what is missing there', async () => {
     const { container, user } = setUp(workflow, [characterFixture()]);
 
-    await user.click(await screen.findByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('radio', { name: 'Wizard' })).toBeInTheDocument();
+    expect(screen.queryByText('This step is not complete yet')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
 
-    const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Choose a class.');
-    expect(alert).toHaveFocus();
-    expect(screen.getByRole('heading', { level: 2, name: 'Class' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toHaveFocus();
+    const passed = await screen.findByRole('button', { name: /Class.*open points/ });
     await expectNoAxeViolations(container);
+
+    await user.click(passed);
+    expect(await screen.findByText('Choose a class.')).toBeInTheDocument();
+    await user.click(await screen.findByRole('radio', { name: 'Wizard' }));
+    await waitFor(() => expect(screen.queryByText('Choose a class.')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: /Background.*open points/ })).toBeInTheDocument();
   });
 
-  it('shows an issue next to the value it names and goes back without a check', async () => {
+  it('lists every open point as a link to its step and finishes only without them', async () => {
+    const { container, user, calls } = setUp(workflow, [
+      characterFixture({ name: 'Aria', draft: draftAt('review', fighter) }),
+    ]);
+
+    const point = await screen.findByRole('button', { name: /Origin: Species Choose a species\./ });
+    expect(
+      screen.getAllByRole('button', { name: /^Skills .*(make your choice|number of picks)/ }).length,
+    ).toBeGreaterThan(0);
+    await expectNoAxeViolations(container);
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+
+    await waitFor(() => expect(point.closest('[tabindex="-1"]')).toHaveFocus());
+    expect(calls.map(({ name }) => name)).not.toContain('completeCharacterWorkflow');
+
+    await user.click(screen.getByRole('button', { name: /Origin: Species Choose a species\./ }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Species' })).toHaveFocus();
+  });
+
+  it('does not finish a level-up with open points', async () => {
+    const { user, calls } = setUp(workflow, [
+      characterFixture({
+        ...active,
+        draft: workflowDraftFixture({
+          workflowId: 'level-up',
+          stepId: 'review',
+          state: JSON.stringify({ ...fighter, level: 2 }),
+        }),
+      }),
+    ]);
+
+    const point = await screen.findByRole('button', { name: /^Hit Points .*: / });
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    await waitFor(() => expect(point.closest('[tabindex="-1"]')).toHaveFocus());
+    expect(calls.map(({ name }) => name)).not.toContain('completeCharacterWorkflow');
+  });
+
+  it('leaves out a step without anything to choose', async () => {
+    const { user } = setUp(workflow, [characterFixture({ draft: draftAt('class', fighter) })]);
+
+    const steps = within(await screen.findByRole('list', { name: 'Steps' }));
+    await waitFor(() => expect(steps.queryByText('Spells')).not.toBeInTheDocument());
+    await user.click(await screen.findByRole('radio', { name: 'Wizard' }));
+    expect(await steps.findByText('Spells')).toBeInTheDocument();
+  });
+
+  it('shows an issue next to the value it names when the step is opened again', async () => {
     const bundle: PluginBundle = {
       ...dnd,
       pack: {
@@ -614,12 +666,10 @@ describe('CharacterWorkflowPage', () => {
     });
 
     await user.click(await screen.findByRole('button', { name: 'Next' }));
-    await screen.findByRole('alert');
+    await user.click(await screen.findByRole('button', { name: 'Back' }));
+    await screen.findByText('This step is not complete yet');
     expect(screen.getByRole('spinbutton', { name: 'Strength' })).toHaveAccessibleDescription(/between 3 and 20/);
     expect(screen.getByRole('spinbutton', { name: 'Dexterity' })).not.toHaveAccessibleDescription(/between 3 and 20/);
-
-    await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Species' })).toBeInTheDocument();
   });
 
   it('drops the skills of a class that is replaced', async () => {
@@ -637,7 +687,9 @@ describe('CharacterWorkflowPage', () => {
   });
 
   it('names and finishes the character', async () => {
-    const { user, router, calls } = setUp(workflow, [characterFixture({ draft: draftAt('review', fighter) })]);
+    const { user, router, calls } = setUp(workflow, [characterFixture({ draft: draftAt('review', fighter) })], {
+      host: { validateStep: () => Promise.resolve([]) },
+    });
 
     await user.type(await screen.findByRole('textbox', { name: 'Character name' }), 'Aria');
     await user.click(screen.getByRole('button', { name: 'Finish' }));
@@ -648,7 +700,9 @@ describe('CharacterWorkflowPage', () => {
   });
 
   it('asks for a name instead of finishing without one', async () => {
-    const { container, user, calls } = setUp(workflow, [characterFixture({ draft: draftAt('review', fighter) })]);
+    const { container, user, calls } = setUp(workflow, [characterFixture({ draft: draftAt('review', fighter) })], {
+      host: { validateStep: () => Promise.resolve([]) },
+    });
 
     const name = await screen.findByRole('textbox', { name: 'Character name' });
     expect(name).toHaveAccessibleDescription('The character needs a name before you can finish.');
@@ -656,11 +710,12 @@ describe('CharacterWorkflowPage', () => {
     await user.type(name, ' ');
     await user.click(screen.getByRole('button', { name: 'Finish' }));
 
-    const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Give the character a name to finish.');
-    expect(alert).toHaveFocus();
+    const point = screen.getByRole('button', { name: /Give the character a name to finish\./ });
+    await waitFor(() => expect(point.closest('[tabindex="-1"]')).toHaveFocus());
     expect(name).toBeInvalid();
     expect(calls.map((call) => call.name)).not.toContain('completeCharacterWorkflow');
+    await user.click(point);
+    expect(name).toHaveFocus();
     await expectNoAxeViolations(container);
   });
 

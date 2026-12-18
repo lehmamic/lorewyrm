@@ -26,6 +26,12 @@ import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { createSmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes } from './smoke-routes';
+import {
+  createSrdCleric,
+  expectSrdFlowMutations,
+  readSheetAndLevelUp,
+  srdCharacterFlowSeed,
+} from './srd-character-flow';
 import { ApiSession, stubApi } from './stub-api';
 
 test('web shows the sign-in page when signed out', async ({ page }) => {
@@ -119,6 +125,19 @@ test('web creates a D&D character through every step, assigns it to a campaign a
   await playAndLevelUp(page);
 
   expectCharacterFlowMutations(store.mutations, store.unexpected);
+  collector.expectNone();
+});
+
+test('web creates a cleric and levels it up without a single book', async ({ page }) => {
+  const collector = collectErrors(page);
+  const store = createSmokeGraphQLStore(srdCharacterFlowSeed);
+  await stubApi(page, collector, ApiSession.SignedIn, { store });
+
+  await page.goto('/');
+  await createSrdCleric(page);
+  await readSheetAndLevelUp(page);
+
+  expectSrdFlowMutations(store.mutations, store.unexpected);
   collector.expectNone();
 });
 

@@ -7,7 +7,12 @@ import type { StepProps } from './step-props';
 
 const longestName = 120;
 
-export function NameField({ state, issues, dispatch }: Pick<StepProps, 'state' | 'issues' | 'dispatch'>) {
+export function NameField({
+  state,
+  issues,
+  nameInputRef,
+  dispatch,
+}: Pick<StepProps, 'state' | 'issues' | 'nameInputRef' | 'dispatch'>) {
   const { t } = useLingui();
 
   return (
@@ -17,6 +22,7 @@ export function NameField({ state, issues, dispatch }: Pick<StepProps, 'state' |
       error={nameError(issues)}
     >
       <Input
+        ref={nameInputRef}
         value={state.name}
         maxLength={longestName}
         autoComplete="off"

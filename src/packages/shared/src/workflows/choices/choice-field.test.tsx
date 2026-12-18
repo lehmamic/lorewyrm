@@ -4,9 +4,11 @@ import { useReducer } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
-import type { CharacterDraft, Choice, PluginPack } from '@dm-tool/system-api';
+import type { CharacterDraft, Choice, OptionDescriptions, PluginPack } from '@dm-tool/system-api';
 
+import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';
+import { createTestPluginHost } from '../../test/test-plugin-host';
 import { workflowDraftReducer } from '../workflow-draft';
 import { ChoiceField } from './choice-field';
 
@@ -43,7 +45,7 @@ function Harness({
   });
   onState(state.character);
 
-  const shared = { character: state.character, pack, dispatch };
+  const shared = { character: state.character, pack, pluginId: 'demo@1.0.0', sheet: null, dispatch };
   return (
     <>
       <ChoiceField open={{ key: 'create#test', choice }} error={error} {...shared} />
@@ -56,12 +58,19 @@ function Harness({
 
 async function renderChoice(
   choice: Choice,
-  options: { initial?: Partial<CharacterDraft>; error?: string; nested?: Choice } = {},
+  {
+    descriptions = {},
+    ...options
+  }: { initial?: Partial<CharacterDraft>; error?: string; nested?: Choice; descriptions?: OptionDescriptions } = {},
 ) {
   let character!: CharacterDraft;
   const { container } = render(
     <Providers>
-      <Harness choice={choice} {...options} onState={(next) => (character = next)} />
+      <PluginHostProvider
+        createPluginHost={() => createTestPluginHost({ describeOptions: () => Promise.resolve(descriptions) })}
+      >
+        <Harness choice={choice} {...options} onState={(next) => (character = next)} />
+      </PluginHostProvider>
     </Providers>,
   );
   await screen.findByRole('group', { name: choice.label?.en ?? choice.id });
@@ -75,6 +84,31 @@ async function renderChoice(
 }
 
 describe('ChoiceField', () => {
+  it('lists the options under their headings with a counter each', async () => {
+    const { user } = await renderChoice(
+      { id: 'skills', type: 'pick', label: { en: 'Skills' }, count: 2, from: { types: ['skill'] } },
+      {
+        descriptions: {
+          'demo:skill:insight': { subtitle: 'Wisdom', group: { order: 0, label: 'Cantrips' } },
+          'demo:skill:history': { group: { order: 2, label: 'Level 2' } },
+          'demo:skill:arcana': { group: { order: 1, label: 'Level 1' } },
+        },
+      },
+    );
+
+    const groups = await screen.findAllByRole('region', { name: /^Skills: / });
+    expect(groups.map((group) => within(group).getByRole('heading').textContent)).toEqual([
+      'Cantrips',
+      'Level 1',
+      'Level 2',
+    ]);
+    expect(within(groups[0]!).getByText('Wisdom')).toBeInTheDocument();
+    await user.click(within(groups[1]!).getByRole('checkbox', { name: 'Arcana' }));
+    expect(within(groups[1]!).getByText('1 chosen')).toBeInTheDocument();
+    expect(within(groups[2]!).getByText('0 chosen')).toBeInTheDocument();
+    expect(screen.getByText('1 of 2 chosen')).toBeInTheDocument();
+  });
+
   it('picks several entries up to the limit', async () => {
     const { user, selection } = await renderChoice({
       id: 'skills',

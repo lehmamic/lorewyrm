@@ -4115,6 +4115,7 @@
       {
         "id": "skill-acrobatics",
         "type": "check",
+        "entry": "dnd-2024:skill:acrobatics",
         "label": "Acrobatics",
         "stat": "DEX",
         "dice": "1d20+1",
@@ -4125,6 +4126,7 @@
       {
         "id": "skill-animal-handling",
         "type": "check",
+        "entry": "dnd-2024:skill:animal-handling",
         "label": "Animal Handling",
         "stat": "WIS",
         "dice": "1d20+2",
@@ -4135,6 +4137,7 @@
       {
         "id": "skill-arcana",
         "type": "check",
+        "entry": "dnd-2024:skill:arcana",
         "label": "Arcana",
         "stat": "INT",
         "dice": "1d20+5",
@@ -4145,6 +4148,7 @@
       {
         "id": "skill-athletics",
         "type": "check",
+        "entry": "dnd-2024:skill:athletics",
         "label": "Athletics",
         "stat": "STR",
         "dice": "1d20-1",
@@ -4155,6 +4159,7 @@
       {
         "id": "skill-deception",
         "type": "check",
+        "entry": "dnd-2024:skill:deception",
         "label": "Deception",
         "stat": "CHA",
         "dice": "1d20",
@@ -4165,6 +4170,7 @@
       {
         "id": "skill-history",
         "type": "check",
+        "entry": "dnd-2024:skill:history",
         "label": "History",
         "stat": "INT",
         "dice": "1d20+3",
@@ -4175,6 +4181,7 @@
       {
         "id": "skill-insight",
         "type": "check",
+        "entry": "dnd-2024:skill:insight",
         "label": "Insight",
         "stat": "WIS",
         "dice": "1d20+4",
@@ -4185,6 +4192,7 @@
       {
         "id": "skill-intimidation",
         "type": "check",
+        "entry": "dnd-2024:skill:intimidation",
         "label": "Intimidation",
         "stat": "CHA",
         "dice": "1d20",
@@ -4195,6 +4203,7 @@
       {
         "id": "skill-investigation",
         "type": "check",
+        "entry": "dnd-2024:skill:investigation",
         "label": "Investigation",
         "stat": "INT",
         "dice": "1d20+5",
@@ -4205,6 +4214,7 @@
       {
         "id": "skill-medicine",
         "type": "check",
+        "entry": "dnd-2024:skill:medicine",
         "label": "Medicine",
         "stat": "WIS",
         "dice": "1d20+2",
@@ -4215,6 +4225,7 @@
       {
         "id": "skill-nature",
         "type": "check",
+        "entry": "dnd-2024:skill:nature",
         "label": "Nature",
         "stat": "INT",
         "dice": "1d20+3",
@@ -4225,6 +4236,7 @@
       {
         "id": "skill-perception",
         "type": "check",
+        "entry": "dnd-2024:skill:perception",
         "label": "Perception",
         "stat": "WIS",
         "dice": "1d20+2",
@@ -4235,6 +4247,7 @@
       {
         "id": "skill-performance",
         "type": "check",
+        "entry": "dnd-2024:skill:performance",
         "label": "Performance",
         "stat": "CHA",
         "dice": "1d20",
@@ -4245,6 +4258,7 @@
       {
         "id": "skill-persuasion",
         "type": "check",
+        "entry": "dnd-2024:skill:persuasion",
         "label": "Persuasion",
         "stat": "CHA",
         "dice": "1d20",
@@ -4255,6 +4269,7 @@
       {
         "id": "skill-religion",
         "type": "check",
+        "entry": "dnd-2024:skill:religion",
         "label": "Religion",
         "stat": "INT",
         "dice": "1d20+5",
@@ -4265,6 +4280,7 @@
       {
         "id": "skill-sleight-of-hand",
         "type": "check",
+        "entry": "dnd-2024:skill:sleight-of-hand",
         "label": "Sleight of Hand",
         "stat": "DEX",
         "dice": "1d20+1",
@@ -4275,6 +4291,7 @@
       {
         "id": "skill-stealth",
         "type": "check",
+        "entry": "dnd-2024:skill:stealth",
         "label": "Stealth",
         "stat": "DEX",
         "dice": "1d20+1",
@@ -4285,6 +4302,7 @@
       {
         "id": "skill-survival",
         "type": "check",
+        "entry": "dnd-2024:skill:survival",
         "label": "Survival",
         "stat": "WIS",
         "dice": "1d20+2",
@@ -4492,6 +4510,7 @@
       {
         "id": "skill-acrobatics",
         "type": "check",
+        "entry": "dnd-2024:skill:acrobatics",
         "label": "Akrobatik",
         "stat": "GES",
         "dice": "1d20+2",
@@ -4502,6 +4521,7 @@
       {
         "id": "skill-animal-handling",
         "type": "check",
+        "entry": "dnd-2024:skill:animal-handling",
         "label": "Mit Tieren umgehen",
         "stat": "WEI",
         "dice": "1d20",
@@ -4512,6 +4532,7 @@
       {
         "id": "skill-arcana",
         "type": "check",
+        "entry": "dnd-2024:skill:arcana",
         "label": "Arkane Kunde",
         "stat": "INT",
         "dice": "1d20-1",
@@ -4522,6 +4543,7 @@
       {
         "id": "skill-athletics",
         "type": "check",
+        "entry": "dnd-2024:skill:athletics",
         "label": "Athletik",
         "stat": "STÄ",
         "dice": "1d20+5",
@@ -4532,6 +4554,7 @@
       {
         "id": "skill-deception",
         "type": "check",
+        "entry": "dnd-2024:skill:deception",
         "label": "Täuschen",
         "stat": "CHA",
         "dice": "1d20+1",
@@ -4542,6 +4565,7 @@
       {
         "id": "skill-history",
         "type": "check",
+        "entry": "dnd-2024:skill:history",
         "label": "Geschichte",
         "stat": "INT",
         "dice": "1d20-1",
@@ -4552,6 +4576,7 @@
       {
         "id": "skill-insight",
         "type": "check",
+        "entry": "dnd-2024:skill:insight",
         "label": "Motiv erkennen",
         "stat": "WEI",
         "dice": "1d20",
@@ -4562,6 +4587,7 @@
       {
         "id": "skill-intimidation",
         "type": "check",
+        "entry": "dnd-2024:skill:intimidation",
         "label": "Einschüchtern",
         "stat": "CHA",
         "dice": "1d20+3",
@@ -4572,6 +4598,7 @@
       {
         "id": "skill-investigation",
         "type": "check",
+        "entry": "dnd-2024:skill:investigation",
         "label": "Nachforschungen",
         "stat": "INT",
         "dice": "1d20-1",
@@ -4582,6 +4609,7 @@
       {
         "id": "skill-medicine",
         "type": "check",
+        "entry": "dnd-2024:skill:medicine",
         "label": "Heilkunde",
         "stat": "WEI",
         "dice": "1d20",
@@ -4592,6 +4620,7 @@
       {
         "id": "skill-nature",
         "type": "check",
+        "entry": "dnd-2024:skill:nature",
         "label": "Naturkunde",
         "stat": "INT",
         "dice": "1d20-1",
@@ -4602,6 +4631,7 @@
       {
         "id": "skill-perception",
         "type": "check",
+        "entry": "dnd-2024:skill:perception",
         "label": "Wahrnehmung",
         "stat": "WEI",
         "dice": "1d20+2",
@@ -4612,6 +4642,7 @@
       {
         "id": "skill-performance",
         "type": "check",
+        "entry": "dnd-2024:skill:performance",
         "label": "Auftreten",
         "stat": "CHA",
         "dice": "1d20+1",
@@ -4622,6 +4653,7 @@
       {
         "id": "skill-persuasion",
         "type": "check",
+        "entry": "dnd-2024:skill:persuasion",
         "label": "Überzeugen",
         "stat": "CHA",
         "dice": "1d20+1",
@@ -4632,6 +4664,7 @@
       {
         "id": "skill-religion",
         "type": "check",
+        "entry": "dnd-2024:skill:religion",
         "label": "Religion",
         "stat": "INT",
         "dice": "1d20-1",
@@ -4642,6 +4675,7 @@
       {
         "id": "skill-sleight-of-hand",
         "type": "check",
+        "entry": "dnd-2024:skill:sleight-of-hand",
         "label": "Fingerfertigkeit",
         "stat": "GES",
         "dice": "1d20+2",
@@ -4652,6 +4686,7 @@
       {
         "id": "skill-stealth",
         "type": "check",
+        "entry": "dnd-2024:skill:stealth",
         "label": "Heimlichkeit",
         "stat": "GES",
         "dice": "1d20+2",
@@ -4662,6 +4697,7 @@
       {
         "id": "skill-survival",
         "type": "check",
+        "entry": "dnd-2024:skill:survival",
         "label": "Überlebenskunst",
         "stat": "WEI",
         "dice": "1d20+2",
@@ -8332,6 +8368,7 @@
       {
         "id": "skill-acrobatics",
         "type": "check",
+        "entry": "dnd-2024:skill:acrobatics",
         "label": "Akrobatik",
         "stat": "GES",
         "dice": "1d20+2",
@@ -8342,6 +8379,7 @@
       {
         "id": "skill-animal-handling",
         "type": "check",
+        "entry": "dnd-2024:skill:animal-handling",
         "label": "Mit Tieren umgehen",
         "stat": "WEI",
         "dice": "1d20",
@@ -8352,6 +8390,7 @@
       {
         "id": "skill-arcana",
         "type": "check",
+        "entry": "dnd-2024:skill:arcana",
         "label": "Arkane Kunde",
         "stat": "INT",
         "dice": "1d20-1",
@@ -8362,6 +8401,7 @@
       {
         "id": "skill-athletics",
         "type": "check",
+        "entry": "dnd-2024:skill:athletics",
         "label": "Athletik",
         "stat": "STÄ",
         "dice": "1d20+2",
@@ -8372,6 +8412,7 @@
       {
         "id": "skill-deception",
         "type": "check",
+        "entry": "dnd-2024:skill:deception",
         "label": "Täuschen",
         "stat": "CHA",
         "dice": "1d20+1",
@@ -8382,6 +8423,7 @@
       {
         "id": "skill-history",
         "type": "check",
+        "entry": "dnd-2024:skill:history",
         "label": "Geschichte",
         "stat": "INT",
         "dice": "1d20-1",
@@ -8392,6 +8434,7 @@
       {
         "id": "skill-insight",
         "type": "check",
+        "entry": "dnd-2024:skill:insight",
         "label": "Motiv erkennen",
         "stat": "WEI",
         "dice": "1d20",
@@ -8402,6 +8445,7 @@
       {
         "id": "skill-intimidation",
         "type": "check",
+        "entry": "dnd-2024:skill:intimidation",
         "label": "Einschüchtern",
         "stat": "CHA",
         "dice": "1d20+1",
@@ -8412,6 +8456,7 @@
       {
         "id": "skill-investigation",
         "type": "check",
+        "entry": "dnd-2024:skill:investigation",
         "label": "Nachforschungen",
         "stat": "INT",
         "dice": "1d20-1",
@@ -8422,6 +8467,7 @@
       {
         "id": "skill-medicine",
         "type": "check",
+        "entry": "dnd-2024:skill:medicine",
         "label": "Heilkunde",
         "stat": "WEI",
         "dice": "1d20",
@@ -8432,6 +8478,7 @@
       {
         "id": "skill-nature",
         "type": "check",
+        "entry": "dnd-2024:skill:nature",
         "label": "Naturkunde",
         "stat": "INT",
         "dice": "1d20-1",
@@ -8442,6 +8489,7 @@
       {
         "id": "skill-perception",
         "type": "check",
+        "entry": "dnd-2024:skill:perception",
         "label": "Wahrnehmung",
         "stat": "WEI",
         "dice": "1d20",
@@ -8452,6 +8500,7 @@
       {
         "id": "skill-performance",
         "type": "check",
+        "entry": "dnd-2024:skill:performance",
         "label": "Auftreten",
         "stat": "CHA",
         "dice": "1d20+1",
@@ -8462,6 +8511,7 @@
       {
         "id": "skill-persuasion",
         "type": "check",
+        "entry": "dnd-2024:skill:persuasion",
         "label": "Überzeugen",
         "stat": "CHA",
         "dice": "1d20+1",
@@ -8472,6 +8522,7 @@
       {
         "id": "skill-religion",
         "type": "check",
+        "entry": "dnd-2024:skill:religion",
         "label": "Religion",
         "stat": "INT",
         "dice": "1d20-1",
@@ -8482,6 +8533,7 @@
       {
         "id": "skill-sleight-of-hand",
         "type": "check",
+        "entry": "dnd-2024:skill:sleight-of-hand",
         "label": "Fingerfertigkeit",
         "stat": "GES",
         "dice": "1d20+2",
@@ -8492,6 +8544,7 @@
       {
         "id": "skill-stealth",
         "type": "check",
+        "entry": "dnd-2024:skill:stealth",
         "label": "Heimlichkeit",
         "stat": "GES",
         "dice": "1d20+9",
@@ -8502,6 +8555,7 @@
       {
         "id": "skill-survival",
         "type": "check",
+        "entry": "dnd-2024:skill:survival",
         "label": "Überlebenskunst",
         "stat": "WEI",
         "dice": "1d20",
@@ -9120,11 +9174,7 @@
         }
       },
       "dnd-2024:skill:arcana": {
-        "subtitle": "Intelligenz",
-        "group": {
-          "order": 3,
-          "label": "Intelligenz"
-        }
+        "subtitle": "Intelligenz"
       },
       "dnd-2024:feat:alert": {
         "subtitle": "Herkunftstalent"

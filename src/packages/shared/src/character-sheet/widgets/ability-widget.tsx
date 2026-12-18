@@ -1,11 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { ProficiencyLevel, ProficiencyMark } from '@dm-tool/design-system';
+import { type ProficiencyLevel, ProficiencyMark } from '@dm-tool/design-system';
 import type { RollDescription } from '@dm-tool/system-api';
 
 import { boundKey, boundNumber } from '../bind-value';
 import { RollText } from '../sheet-field.styled';
 import { signed } from '../signed';
+import { useProficiencyNames } from '../use-proficiency-names';
 import {
   AbilityBlock,
   AbilityHeader,
@@ -26,12 +27,7 @@ export function AbilityWidget({ field, label, source, character, data }: WidgetP
   const modifier = boundNumber(`${field.bind}Modifier`, source);
   const valueKey = boundKey(field.bind);
   const rolls = (field.rolls ?? []).flatMap((id) => data.rolls.find((roll) => roll.id === id) ?? []);
-  const levelNames: Record<ProficiencyLevel, string> = {
-    none: t`not proficient`,
-    half: t`half proficiency`,
-    proficient: t`proficient`,
-    expertise: t`expertise`,
-  };
+  const levelNames = useProficiencyNames();
   const nameOf = (roll: RollDescription) => (roll.type === 'save' ? t`Saving throw` : (roll.label ?? roll.id));
 
   return (

@@ -93,11 +93,13 @@ function ownRoll(
   ability: Ability,
   modifier: number,
   proficiency?: RollDescription['proficiency'],
+  entry?: string,
 ): RollDescription {
   const dice = d20Text(describer, modifier);
   return {
     id,
     type,
+    ...(entry ? { entry } : {}),
     label,
     stat: abbreviation(describer, ability)!,
     dice,
@@ -158,6 +160,7 @@ function characterRolls(sheet: CharacterSheet, describer: Describer): RollDescri
         ability,
         values[`skill.${camelCase(slug)}`]!,
         skillProficiency(sheet, slug),
+        skillId(slug),
       ),
     );
   }

@@ -2,6 +2,7 @@ import type { Dispatch } from 'react';
 
 import type { CharacterDraft, Choice, ChoiceSelection, PluginPack } from '@dm-tool/system-api';
 
+import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import type { WorkflowDraftAction } from '../workflow-draft';
 
 export type ChoiceProps<TType extends Choice['type']> = {
@@ -11,5 +12,7 @@ export type ChoiceProps<TType extends Choice['type']> = {
   selection: ChoiceSelection | undefined;
   character: CharacterDraft;
   pack: PluginPack;
+  pluginId: string;
+  sheet: CharacterSheetData | null;
   dispatch: Dispatch<WorkflowDraftAction>;
 };

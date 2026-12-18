@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, TriangleAlert } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
 import type { ReactNode } from 'react';
 
@@ -11,6 +11,8 @@ export type StepperStep = {
   state: StepState;
   stateLabel?: string;
 };
+
+const reachedStates: readonly StepState[] = [StepState.Done, StepState.Incomplete];
 
 type StepperProps = {
   steps: StepperStep[];
@@ -25,14 +27,20 @@ export function Stepper({ steps, label, onStepClick }: StepperProps) {
         const content = (
           <>
             <StepNumber $state={step.state} aria-hidden>
-              {step.state === StepState.Done ? <Check /> : index + 1}
+              {step.state === StepState.Done ? (
+                <Check />
+              ) : step.state === StepState.Incomplete ? (
+                <TriangleAlert />
+              ) : (
+                index + 1
+              )}
             </StepNumber>
             <StepLabel>{step.label}</StepLabel>
             {step.stateLabel && <VisuallyHidden.Root>{step.stateLabel}</VisuallyHidden.Root>}
           </>
         );
 
-        const isClickable = step.state === StepState.Done && onStepClick;
+        const isClickable = reachedStates.includes(step.state) && onStepClick;
 
         return (
           <StepperItem key={step.id} aria-current={step.state === StepState.Current ? 'step' : undefined}>

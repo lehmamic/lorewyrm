@@ -2,6 +2,7 @@ import { useId } from 'react';
 
 import type { CharacterDraft, Choice, OpenChoice, PluginPack } from '@dm-tool/system-api';
 
+import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { AssignChoice } from './assign-choice';
 import { BudgetChoice } from './budget-choice';
@@ -16,6 +17,8 @@ type ChoiceFieldProps = {
   error: string | undefined;
   character: CharacterDraft;
   pack: PluginPack;
+  pluginId: string;
+  sheet: CharacterSheetData | null;
   dispatch: ChoiceProps<'pick'>['dispatch'];
 };
 

@@ -26,7 +26,7 @@ public sealed class InviteToWorldCommandHandler(
             command.Invitee, [world.Members.Owner, .. world.Members.Contributors], cancellationToken);
         var invitation = world.Invite(invitee, currentUser.Id, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
-        await mailer.SendAsync(invitation, world, command.Locale, cancellationToken);
+        await mailer.SendAsync(invitation, world, command.Locale);
 
         return world.ToResponse(policy);
     }

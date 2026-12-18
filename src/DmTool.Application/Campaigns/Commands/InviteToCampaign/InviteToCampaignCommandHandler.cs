@@ -27,7 +27,7 @@ public sealed class InviteToCampaignCommandHandler(
         var invitee = await invitees.ResolveAsync(command.Invitee, [.. campaign.Members.Roles.Keys], cancellationToken);
         var invitation = campaign.Invite(invitee, command.Role, currentUser.Id, clock.GetCurrentInstant());
         await campaigns.UpdateAsync(campaign, cancellationToken);
-        await mailer.SendAsync(invitation, campaign, command.Locale, cancellationToken);
+        await mailer.SendAsync(invitation, campaign, command.Locale);
 
         return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);
     }

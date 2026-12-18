@@ -34,5 +34,6 @@ Accepted
 - The outbox holds invitation links until the mail is sent. Tokens are stored in the campaign and world documents anyway.
 - Restoring a withdrawn invitation sends no second mail, because the link is the same.
 - A user with an unconfirmed email must confirm it at the next sign-in, which depends on Mailtrap delivering.
-- There is no sending limit per user. The only limit is 50 open invitations per campaign or world.
+- There is no sending limit per user. At most 50 invitations can be open per campaign or world, but withdrawing one frees
+  its slot, so the number of mails is not limited.
 - Without a connection string `mail` the server starts, logs a warning and leaves the mails in the outbox.

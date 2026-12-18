@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Campaigns.Commands.ChangeCampaignMemberRole;
@@ -154,9 +155,22 @@ public sealed class CampaignMembershipCommandTests
     }
 
     [Fact]
-    public async Task AFailingOutboxDoesNotFailTheInvitation()
+    public async Task ADisconnectAfterSavingStillMailsTheLink()
     {
-        _context.Outbox.EnqueueAsync(null!, Token).ThrowsAsyncForAnyArgs(new IOException("Outbox unreachable."));
+        await InviteAsync(new InviteeData(null, "new@example.com", null));
+
+        await _context.Users.Received(1).FindByIdAsync(_gameMaster.Id, CancellationToken.None);
+        await _context.Outbox.Received(1).EnqueueAsync(Arg.Any<MailMessage>(), CancellationToken.None);
+    }
+
+    public static TheoryData<Exception> OutboxFailures =>
+        [new IOException("Outbox unreachable."), new OperationCanceledException()];
+
+    [Theory]
+    [MemberData(nameof(OutboxFailures))]
+    public async Task AFailingOutboxDoesNotFailTheInvitation(Exception failure)
+    {
+        _context.Outbox.EnqueueAsync(null!, Token).ThrowsAsyncForAnyArgs(failure);
 
         await RunAsync("invite");
 

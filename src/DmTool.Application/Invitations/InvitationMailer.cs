@@ -11,36 +11,33 @@ namespace DmTool.Application.Invitations;
 public sealed partial class InvitationMailer(
     IMailOutbox outbox, IUserRepository users, PublicAddress address, ILogger<InvitationMailer> logger)
 {
-    public Task SendAsync(
-        CampaignInvitation invitation, Campaign campaign, string? locale, CancellationToken cancellationToken) =>
+    public Task SendAsync(CampaignInvitation invitation, Campaign campaign, string? locale) =>
         SendAsync(
             invitation,
             (invitedBy, link) =>
-                InvitationMail.ToCampaign(MailLanguages.From(locale), invitedBy, campaign.Name, invitation.Role, link),
-            cancellationToken);
+                InvitationMail.ToCampaign(MailLanguages.From(locale), invitedBy, campaign.Name, invitation.Role, link));
 
-    public Task SendAsync(WorldInvitation invitation, World world, string? locale, CancellationToken cancellationToken) =>
+    public Task SendAsync(WorldInvitation invitation, World world, string? locale) =>
         SendAsync(
             invitation,
-            (invitedBy, link) => InvitationMail.ToWorld(MailLanguages.From(locale), invitedBy, world.Name, link),
-            cancellationToken);
+            (invitedBy, link) => InvitationMail.ToWorld(MailLanguages.From(locale), invitedBy, world.Name, link));
 
-    private async Task SendAsync(
-        Invitation invitation, Func<string?, string, MailContent> compose, CancellationToken cancellationToken)
+    private async Task SendAsync(Invitation invitation, Func<string?, string, MailContent> compose)
     {
         if (invitation.Invitee.Email is not { } email)
         {
             return;
         }
 
+        // The invitation is already saved, so a disconnected client must not stop its mail
         try
         {
-            var inviter = await users.FindByIdAsync(invitation.InvitedBy, cancellationToken);
+            var inviter = await users.FindByIdAsync(invitation.InvitedBy, CancellationToken.None);
             var content = compose(inviter?.DisplayName, address.LinkTo($"/invitations/{invitation.Token.Value}"));
 
-            await outbox.EnqueueAsync(MailLayout.Render(email, content, address), cancellationToken);
+            await outbox.EnqueueAsync(MailLayout.Render(email, content, address), CancellationToken.None);
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception)
         {
             LogFailed(logger, exception, invitation.Id.Value);
         }

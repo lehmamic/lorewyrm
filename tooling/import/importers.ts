@@ -7,6 +7,6 @@ import { worldArticlesImporter } from './world-articles-importer.ts';
 export const importers: Importer[] = [
   worldArticlesImporter,
   campaignsImporter,
-  campaignArticlesImporter,
   statblocksImporter,
+  campaignArticlesImporter,
 ];

@@ -21,11 +21,14 @@ import {
 } from '@dm-tool/design-system';
 
 import { MarkdownText } from '../markdown/markdown-text';
+import { NpcRelease } from '../npcs/npc-release';
+import { hasNpcContent, NpcSections } from '../npcs/npc-sections';
 import { ArticleCategory } from './article-category';
 import { ArticleCategoryIcon } from './article-category-icon';
 import type { ArticleData } from './article-data';
 import type { ArticleLinkTarget, ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
+import { type ArticleScope } from './article-scope';
 import { ArticleStatusDot } from './article-status-dot';
 import { ArticleActions, ArticleHeader, ArticleSummary, CategoryLine, MetaValue } from './article-view.styled';
 import { PlotScenes } from './plot-scenes';
@@ -37,6 +40,7 @@ import type { ChangeTransitions, RestoreTransition } from './use-scene-links';
 
 export type ArticleViewProps = {
   article: ArticleData;
+  scope: ArticleScope;
   articles: readonly ArticleListItem[];
   sceneLinks: readonly SceneLink[];
   onChangeTransitions: ChangeTransitions;
@@ -44,6 +48,7 @@ export type ArticleViewProps = {
   pathOf: ArticlePathOf;
   onEdit: () => void;
   onDelete: () => void;
+  onReleaseChanged: () => void;
   onCreateChild: (category?: ArticleCategory) => void;
   isDeleting: boolean;
 };
@@ -56,6 +61,7 @@ function ArticleLink({ target, name, pathOf }: { target: ArticleLinkTarget; name
 
 export function ArticleView({
   article,
+  scope,
   articles,
   sceneLinks,
   onChangeTransitions,
@@ -63,13 +69,18 @@ export function ArticleView({
   pathOf,
   onEdit,
   onDelete,
+  onReleaseChanged,
   onCreateChild,
   isDeleting,
 }: ArticleViewProps) {
   const { t } = useLingui();
   const { categoryLabel, fieldLabel } = useArticleLabels();
   const parent = article.parentId ? articles.find((candidate) => candidate.id === article.parentId) : undefined;
-  const fields = referenceFieldsOf(article.category);
+  const isPlayerView = article.isCampaignArticle && !article.viewerCanEdit;
+  const fields = referenceFieldsOf(article.category).filter(
+    ({ name }) => !isPlayerView || article.references.some(({ field }) => field === name),
+  );
+  const { npc } = article;
 
   return (
     <DocumentLayout>
@@ -84,11 +95,11 @@ export function ArticleView({
           </Heading>
           {article.summary && <ArticleSummary>{article.summary}</ArticleSummary>}
         </ArticleHeader>
-        {article.content ? (
-          <MarkdownText>{article.content}</MarkdownText>
-        ) : (
+        {article.content && <MarkdownText>{article.content}</MarkdownText>}
+        {!article.content && !(npc && hasNpcContent(npc)) && (
           <Text color={TextColor.Muted}>{t`This article has no content yet.`}</Text>
         )}
+        {npc && <NpcSections campaignId={scope.id} npc={npc} />}
       </DocumentMain>
       <DocumentAside label={t`Details`}>
         {article.viewerCanEdit && (
@@ -115,27 +126,34 @@ export function ArticleView({
             </Button>
           </ArticleActions>
         )}
+        {article.viewerCanEdit && npc && (
+          <NpcRelease articleId={article.id} isReleased={article.isReleased} onChanged={onReleaseChanged} />
+        )}
         <DescriptionList>
           <DescriptionItem>
             <DescriptionTerm>{t`Category`}</DescriptionTerm>
             <DescriptionDetails>{categoryLabel(article.category)}</DescriptionDetails>
           </DescriptionItem>
-          <DescriptionItem>
-            <DescriptionTerm>{t`Status`}</DescriptionTerm>
-            <DescriptionDetails>
-              <ArticleStatusDot status={article.status} showLabel />
-            </DescriptionDetails>
-          </DescriptionItem>
-          <DescriptionItem>
-            <DescriptionTerm>{t`Belongs to`}</DescriptionTerm>
-            <DescriptionDetails>
-              {parent ? (
-                <ArticleLink target={parent} name={parent.name} pathOf={pathOf} />
-              ) : (
-                <MetaValue>{t`Top level`}</MetaValue>
-              )}
-            </DescriptionDetails>
-          </DescriptionItem>
+          {!isPlayerView && (
+            <DescriptionItem>
+              <DescriptionTerm>{t`Status`}</DescriptionTerm>
+              <DescriptionDetails>
+                <ArticleStatusDot status={article.status} showLabel />
+              </DescriptionDetails>
+            </DescriptionItem>
+          )}
+          {(parent || !isPlayerView) && (
+            <DescriptionItem>
+              <DescriptionTerm>{t`Belongs to`}</DescriptionTerm>
+              <DescriptionDetails>
+                {parent ? (
+                  <ArticleLink target={parent} name={parent.name} pathOf={pathOf} />
+                ) : (
+                  <MetaValue>{t`Top level`}</MetaValue>
+                )}
+              </DescriptionDetails>
+            </DescriptionItem>
+          )}
           {fields.map((field) => {
             const reference = article.references.find((candidate) => candidate.field === field.name);
 

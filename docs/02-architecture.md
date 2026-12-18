@@ -307,7 +307,11 @@ article references its campaign and its world.
 
 - Authorization: world articles need `WorldPermission.View`/`EditContent` (owner and contributors write the wiki).
   Campaign articles are game master only (`CampaignPermission.ViewSecrets`/`EditContent`); everyone else gets "not
-  found", and `Campaign.articles` is empty for players.
+  found". The one exception are released NPCs, which players read; `Campaign.articles` lists only those for them.
+- NPCs: a campaign article of the category `Person` has `Article.npc` (appearance, background, motivation,
+  relationships, rumours, secret, stat block, loot) and can be released with `setArticleRelease`. Secret, stat block and
+  loot are `GameMasterSecret<T>` and `null` for players; references to articles they may not open, an unreleased parent
+  and the source key are left out. See [ADR-017](14-decision-log/adr-017-npcs-are-articles.md).
 - Order: `reorderArticles` takes the complete ordered sibling list and writes `order = index` in one bulk write.
   Without `order`, siblings sort by category group, then name.
 - Scenes: a scene keeps its transitions (target scene plus an optional condition), in order and also into other plots of
@@ -336,7 +340,7 @@ into data and describes data for display. See
 - Encounters: `EncounterOpponentInput` takes `entryId` or `statblockId`, also in the MCP tool `rate_encounter`. MCP has
   `list_`, `get_`, `create_`, `update_`, `delete_`, `restore_statblock` and `copy_monster_to_statblock`.
 - Frontend: route `/campaigns/:campaignId/statblocks[/:statblockId]`. `StatblockPicker` picks a monster or an own stat
-  block and is meant for the encounter builder and NPCs too.
+  block; NPCs use it, and it is meant for the encounter builder too.
 
 ## Members and invitations
 
@@ -353,12 +357,13 @@ open and the recently withdrawn invitations. See
 - Mail: inviting by email also queues a mail with the link (`InvitationMailer`), in the UI language of the inviter. A
   known user, a plain name and a restored invitation send none.
 - Undo: `restore…` commands bring back a removed member or a withdrawn invitation within ten minutes.
-- Concurrent changes: campaign and world documents carry a `version`. A save only goes through when the document still
-  has the version that was loaded, otherwise it is refused with a `ValidationError` and nothing is written. Documents
-  without a `version` count as never saved since the field exists.
+- Concurrent changes: campaign, world and article documents carry a `version`. A save only goes through when the
+  document still has the version that was loaded, otherwise it is refused with a `ValidationError` and nothing is
+  written. Documents without a `version` count as never saved since the field exists. A new order of articles raises
+  the `version` too.
 - Frontend: routes `/campaigns/:campaignId/members`, `/worlds/:worldId/members` and `/invitations/:token`. The context
-  bar shows the modes of a campaign (Overview, Sessions, Plan, Articles, Stat blocks, Members) and a world (Overview,
-  Wiki, Members).
+  bar shows the modes of a campaign (Overview, Sessions, Plan, Articles, Stat blocks, Members; players see NPCs
+  instead of Articles, and no Plan) and a world (Overview, Wiki, Members).
 
 ## Sessions and notifications
 

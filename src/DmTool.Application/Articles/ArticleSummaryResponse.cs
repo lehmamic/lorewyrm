@@ -11,4 +11,5 @@ public sealed record ArticleSummaryResponse(
     int? Order,
     ArticleStatus Status,
     string? Summary,
-    string? SourceKey);
+    string? SourceKey,
+    bool IsReleased);

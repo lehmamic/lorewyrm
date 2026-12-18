@@ -70,14 +70,12 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
     return <ResourceNotFound backTo={AppPath.Campaigns} backLabel={t`Back to the campaigns`} />;
   }
 
-  if (!data.campaign.viewerCanEdit) {
+  if (isPlan && !data.campaign.viewerCanEdit) {
     return (
       <PageRoot>
         <EmptyState
           icon={<Lock />}
-          title={
-            isPlan ? t`Only the game masters plan the campaign` : t`Only the game masters see the campaign articles`
-          }
+          title={t`Only the game masters plan the campaign`}
           action={<Link to={campaignPath(data.campaign.id)}>{t`Back to the campaign`}</Link>}
         />
       </PageRoot>
@@ -88,7 +86,7 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
     <ArticlesWorkspace
       key={campaignId}
       scope={scope}
-      title={isPlan ? t`Plan` : t`Articles`}
+      title={isPlan ? t`Plan` : data.campaign.viewerCanEdit ? t`Articles` : t`NPCs`}
       subtitle={<Link to={campaignPath(data.campaign.id)}>{data.campaign.name}</Link>}
       articles={data.campaign.articles}
       sceneLinks={data.campaign.sceneTransitions}

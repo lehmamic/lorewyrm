@@ -28,6 +28,7 @@ export function useCreateArticleInScope(scope: ArticleScope) {
         status: ArticleStatus.Draft,
         summary: null,
         isCampaignArticle: scope.kind === ArticleScopeKind.Campaign,
+        isReleased: false,
       };
     },
     [execute, scope],

@@ -1,0 +1,340 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+
+import { Locale } from '../../i18n/locale';
+import {
+  type ArticleFixture,
+  articleFixture,
+  campaignFixture,
+  createFixtureApi,
+  type FixtureApiOptions,
+  statblockFixture,
+} from '../../test/api-fixtures';
+import { caveToad, entryFixture, lockedEntry } from '../../test/compendium-fixtures';
+import { renderApp } from '../../test/render-app';
+import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+
+const list = '/campaigns/campaign-1/articles';
+const page = `${list}/vex`;
+const dagger = entryFixture({
+  id: 'dnd-2024:weapon:dagger',
+  type: 'weapon',
+  name: 'Dagger',
+  description: 'A short blade.',
+  data: null,
+  facets: [],
+});
+
+const emptyDetails = {
+  __typename: 'NpcDetails',
+  appearance: null as string | null,
+  background: null as string | null,
+  motivation: null as string | null,
+  relationships: null as string | null,
+  rumours: null as string | null,
+  secret: null as string | null,
+  statblock: null as Record<string, unknown> | null,
+  loot: [] as Record<string, unknown>[] | null,
+};
+
+const fullDetails = {
+  ...emptyDetails,
+  appearance: 'A scar across the cheek.',
+  rumours: 'She is a ghost.',
+  secret: 'Works for the crown.',
+  statblock: { __typename: 'NpcStatblock', entryId: caveToad.id, statblockId: null },
+  loot: [
+    { __typename: 'LootItem', entryId: dagger.id, text: null },
+    { __typename: 'LootItem', entryId: null, text: '2W6 gold' },
+    { __typename: 'LootItem', entryId: null, text: 'A letter' },
+  ],
+};
+
+const ownStatblock = { __typename: 'NpcStatblock', entryId: null, statblockId: 'statblock-1' };
+
+function npc(details: Partial<typeof emptyDetails> | null = {}, overrides: Partial<Record<string, unknown>> = {}) {
+  return articleFixture({
+    id: 'vex',
+    name: 'Captain Vex',
+    category: 'PERSON',
+    isCampaignArticle: true,
+    npc: details && { ...emptyDetails, ...details },
+    ...overrides,
+  });
+}
+
+function setUp(
+  path: string,
+  articles: ArticleFixture[],
+  {
+    campaign = {},
+    locale,
+    message,
+  }: { campaign?: Partial<Record<string, unknown>>; locale?: Locale; message?: string } = {},
+) {
+  const calls: { name: string; variables: Record<string, unknown> }[] = [];
+  const onMutation: FixtureApiOptions['onMutation'] = (name, variables) => {
+    const field = name.replace(/^use|Mutation$/g, '').replace(/^./, (first) => first.toLowerCase());
+    calls.push({ name: field, variables });
+    if (message) {
+      return {
+        [field]: { article: null, errors: [{ __typename: 'ValidationError', __isError: 'ValidationError', message }] },
+      };
+    }
+    const index = articles.findIndex(({ id }) => id === variables.id);
+    if (field === 'setArticleRelease') {
+      articles[index] = { ...articles[index]!, isReleased: variables.isReleased as boolean };
+    }
+    return { [field]: { article: articles[index], errors: null } };
+  };
+  const app = renderApp({
+    path,
+    locale,
+    createPluginHost: () => createTestPluginHost([]),
+    fetchGraphQL: createFixtureApi({
+      campaigns: [campaignFixture({ rulePlugin: rulePluginFixture(testBundle('dnd-2024')), ...campaign })],
+      compendium: [caveToad, dagger, lockedEntry],
+      articles,
+      onMutation,
+    }),
+  });
+
+  return { ...app, user: userEvent.setup(), calls };
+}
+
+const player = { viewerRole: 'PLAYER', viewerCanEdit: false };
+
+async function edit(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Edit' }));
+  return screen.findByRole('form', { name: 'Edit article' });
+}
+
+describe('an NPC for a game master', () => {
+  it('shows the filled texts, the secret, the stat block and the loot', async () => {
+    const { container } = setUp(page, [npc(fullDetails)]);
+
+    expect(await screen.findByRole('heading', { name: 'Appearance' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Background' })).not.toBeInTheDocument();
+    const secrets = screen.getByRole('region', { name: 'Behind the screen' });
+    expect(within(secrets).getByText('Game masters only')).toBeInTheDocument();
+    expect(within(secrets).getByText('Works for the crown.')).toBeInTheDocument();
+    expect(await within(secrets).findByRole('link', { name: 'Cave Toad' })).toBeInTheDocument();
+    const loot = await within(secrets).findByRole('list', { name: 'Loot' });
+    expect(within(loot).getByRole('link', { name: 'Dagger' })).toBeInTheDocument();
+    expect(within(loot).getByText('Average 7')).toBeInTheDocument();
+    expect(within(loot).getAllByRole('button')).toHaveLength(1);
+    await expectNoAxeViolations(container);
+  });
+
+  it('rolls the dice of a loot item', async () => {
+    const { user } = setUp(page, [npc(fullDetails)]);
+    const loot = await screen.findByRole('list', { name: 'Loot' });
+
+    await user.click(within(loot).getByRole('button', { name: 'Roll 2W6 gold: 2d6' }));
+
+    const result = within(loot).getByRole('status');
+    expect(result).toHaveTextContent(/2W6 gold: rolled (\d|1[0-2])$/);
+  });
+
+  it('writes dice and averages in German', async () => {
+    setUp(page, [npc({ loot: [{ __typename: 'LootItem', entryId: null, text: '1d6 Dolche' }] })], {
+      locale: Locale.German,
+    });
+
+    expect(await screen.findByRole('button', { name: '1d6 Dolche würfeln: 1W6' })).toBeInTheDocument();
+    expect(screen.getByText('Im Schnitt 3,5')).toBeInTheDocument();
+  });
+
+  it('shows an item on hover and opens it on click', async () => {
+    const { user } = setUp(page, [npc(fullDetails)]);
+    const link = await screen.findByRole('link', { name: 'Dagger' });
+
+    await user.hover(link);
+    expect(await screen.findByText('A short blade.')).toBeInTheDocument();
+
+    await user.click(link);
+    expect(await screen.findByRole('dialog', { name: 'Dagger' })).toBeInTheDocument();
+  });
+
+  it('shows an own stat block', async () => {
+    setUp(page, [npc({ statblock: ownStatblock })], {
+      campaign: { statblocks: [statblockFixture({ id: 'statblock-1', data: '{"cr":"1/2","ac":14}' })] },
+    });
+
+    expect(await screen.findByRole('link', { name: 'Harbour Guard' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/statblocks/statblock-1',
+    );
+    expect(await screen.findByText('1/2 (100 XP; PB +2)')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['a deleted stat block', ownStatblock, 'This stat block no longer exists'],
+    [
+      'a locked book',
+      { __typename: 'NpcStatblock', entryId: lockedEntry.id, statblockId: null },
+      'This entry is locked',
+    ],
+  ])('explains %s', async (_case, statblock, notice) => {
+    setUp(page, [npc({ statblock })]);
+
+    expect(await screen.findByText(notice)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['nothing', {}, true],
+    ['only a stat block', { statblock: fullDetails.statblock }, false],
+    ['only loot', { loot: fullDetails.loot }, false],
+  ])('says whether an NPC with %s is empty', async (_case, details, isEmpty) => {
+    setUp(page, [npc(details)]);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Captain Vex' })).toBeInTheDocument();
+    expect(screen.queryAllByText('This article has no content yet.')).toHaveLength(isEmpty ? 1 : 0);
+  });
+
+  it('releases the NPC and marks it in the tree', async () => {
+    const { user, calls } = setUp(page, [npc()]);
+    const release = await screen.findByRole('switch', { name: 'Visible to players' });
+    expect(release).not.toBeChecked();
+    expect(release).toHaveAccessibleDescription(
+      'Players see everything except the secret, the stat block and the loot.',
+    );
+
+    await user.click(release);
+
+    await waitFor(() => expect(release).toBeChecked());
+    expect(calls).toEqual([{ name: 'setArticleRelease', variables: { id: 'vex', isReleased: true } }]);
+    expect(await within(screen.getByRole('tree')).findByText('Visible to players')).toBeInTheDocument();
+  });
+
+  it('offers no release for other articles', async () => {
+    setUp(page, [npc(null, { category: 'PLOT' })]);
+
+    expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+});
+
+describe('the NPC editor', () => {
+  it('adds loot and a stat block and sends all details', async () => {
+    const { container, user, calls } = setUp(page, [npc(fullDetails)], {
+      campaign: { statblocks: [statblockFixture()] },
+    });
+    const form = await edit(user);
+    const loot = await within(form).findByRole('list', { name: 'Loot' });
+    expect(within(loot).getByText('Dagger')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    const search = within(form).getByRole('combobox', { name: 'Add loot' });
+    await user.type(search, 'W6 × 10 silver');
+    await user.click(await within(form).findByRole('option', { name: /as free text/ }));
+    expect(within(loot).getByText('1d6 × 10, average 35')).toBeInTheDocument();
+    expect(search).toHaveValue('');
+
+    await user.type(search, 'dag');
+    await user.click(await within(form).findByRole('option', { name: /^Dagger/ }));
+    await user.click(within(loot).getByRole('button', { name: 'Remove A letter' }));
+    expect(search).toHaveFocus();
+
+    await user.click(within(form).getByRole('button', { name: 'Change the stat block' }));
+    await user.click(await within(form).findByRole('option', { name: /Harbour Guard/ }));
+    expect(within(form).getByRole('button', { name: 'Remove Harbour Guard' })).toBeInTheDocument();
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]!.variables.npc).toEqual({
+      appearance: 'A scar across the cheek.',
+      background: null,
+      motivation: null,
+      relationships: null,
+      rumours: 'She is a ghost.',
+      secret: 'Works for the crown.',
+      statblock: { entryId: null, statblockId: 'statblock-1' },
+      loot: [
+        { entryId: dagger.id, text: null },
+        { entryId: null, text: '2W6 gold' },
+        { entryId: null, text: 'W6 × 10 silver' },
+        { entryId: dagger.id, text: null },
+      ],
+    });
+  });
+
+  it('removes the stat block', async () => {
+    const { user, calls } = setUp(page, [npc(fullDetails)]);
+    const form = await edit(user);
+
+    await user.click(await within(form).findByRole('button', { name: 'Remove Cave Toad' }));
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls[0]?.variables.npc).toMatchObject({ statblock: null }));
+  });
+
+  it('works without a rule system plugin', async () => {
+    const { user, calls } = setUp(page, [npc(fullDetails)], { campaign: { rulePlugin: null } });
+    const form = await edit(user);
+
+    expect(await within(form).findByText('This rule system has no plugin')).toBeInTheDocument();
+    expect(within(form).getByRole('combobox', { name: 'Add loot' })).toBeInTheDocument();
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(calls[0]?.variables.npc).toMatchObject({ statblock: { entryId: caveToad.id, statblockId: null } }),
+    );
+  });
+
+  it('keeps stored details when an article becomes a person', async () => {
+    const { user, calls } = setUp(page, [npc(null, { category: 'GENERAL' })]);
+    const form = await edit(user);
+
+    await user.click(within(form).getByRole('combobox', { name: 'Category' }));
+    await user.click(await screen.findByRole('option', { name: 'Person' }));
+    expect(within(form).getByText('Save the article as a person first')).toBeInTheDocument();
+    expect(within(form).getByText('Role')).toBeInTheDocument();
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls[0]?.variables).toMatchObject({ category: 'PERSON', npc: null }));
+  });
+
+  it('keeps the form open when saving fails', async () => {
+    const { user } = setUp(page, [npc()], { message: 'The stat block does not exist in this campaign.' });
+    const form = await edit(user);
+
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('The stat block does not exist in this campaign.')).toBeInTheDocument();
+    expect(form).toBeInTheDocument();
+  });
+});
+
+describe('an NPC for a player', () => {
+  it('shows the released NPC without status, unset fields and actions', async () => {
+    const released = npc(
+      { appearance: 'A scar across the cheek.', loot: null },
+      { isReleased: true, viewerCanEdit: false },
+    );
+    const { container } = setUp(page, [released], { campaign: player });
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Captain Vex' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'NPCs' })).toBeInTheDocument();
+    expect(screen.getByText('A scar across the cheek.')).toBeInTheDocument();
+    for (const hidden of ['Status', 'Draft', 'Belongs to', 'Not set', 'Behind the screen', 'Visible to players']) {
+      expect(screen.queryByText(hidden)).not.toBeInTheDocument();
+    }
+    for (const action of ['Edit', 'Delete', 'New article']) {
+      expect(screen.queryByRole('button', { name: action })).not.toBeInTheDocument();
+    }
+    const modes = screen.getByRole('navigation', { name: 'Campaign modes' });
+    expect(within(modes).getByRole('link', { name: 'NPCs' })).toHaveAttribute('aria-current', 'page');
+    await expectNoAxeViolations(container);
+  });
+
+  it('explains that nothing is released yet', async () => {
+    setUp(list, [], { campaign: player });
+
+    expect(await screen.findByText('No NPCs have been revealed yet')).toBeInTheDocument();
+    expect(screen.queryByRole('tree')).not.toBeInTheDocument();
+  });
+});

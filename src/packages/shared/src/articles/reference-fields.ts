@@ -1,6 +1,7 @@
 import { ArticleCategory } from './article-category';
 
 export const ArticleReferenceField = {
+  Role: 'role' as ArticleReferenceField,
   Affiliation: 'affiliation' as ArticleReferenceField,
   Residence: 'residence' as ArticleReferenceField,
   LocatedIn: 'locatedIn' as ArticleReferenceField,
@@ -8,7 +9,7 @@ export const ArticleReferenceField = {
   Religion: 'religion' as ArticleReferenceField,
   Owner: 'owner' as ArticleReferenceField,
 };
-export type ArticleReferenceField = 'affiliation' | 'residence' | 'locatedIn' | 'seat' | 'religion' | 'owner';
+export type ArticleReferenceField = 'role' | 'affiliation' | 'residence' | 'locatedIn' | 'seat' | 'religion' | 'owner';
 
 export type ReferenceFieldDefinition = {
   name: ArticleReferenceField;
@@ -27,6 +28,7 @@ const seat: ReferenceFieldDefinition = {
 
 const catalog: Partial<Record<ArticleCategory, ReferenceFieldDefinition[]>> = {
   [ArticleCategory.Person]: [
+    { name: ArticleReferenceField.Role, targets: [ArticleCategory.Profession, ArticleCategory.Title] },
     {
       name: ArticleReferenceField.Affiliation,
       targets: [

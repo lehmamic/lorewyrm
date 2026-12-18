@@ -22,6 +22,6 @@ public sealed class SetSceneTransitionsCommandHandler(
             scene, command.Transitions, clock.GetCurrentInstant(), cancellationToken);
         await articles.UpdateAsync(scene, cancellationToken);
 
-        return await scene.ToResponseAsync(grant.CanEdit, articles, scopes, policy, cancellationToken);
+        return await scene.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
     }
 }

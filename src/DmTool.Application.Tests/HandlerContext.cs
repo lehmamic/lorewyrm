@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
@@ -9,6 +10,7 @@ using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Invitations;
 using DmTool.Application.Mail;
+using DmTool.Application.Statblocks;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Invitations;
@@ -94,6 +96,14 @@ internal sealed class HandlerContext
     public WorldDrafts Drafts { get; }
 
     public ArticleScopes Scopes { get; }
+
+    public NpcReferences NpcReferences =>
+        new(
+            Statblocks,
+            new StatblockRules(RulePlugins, Substitute.For<IRuleEngine>()),
+            new StatblockResolver(Statblocks, Compendium, SourceAccess),
+            Compendium,
+            SourceAccess);
 
     public CharacterAccess CharacterAccess { get; }
 

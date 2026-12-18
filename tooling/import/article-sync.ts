@@ -1,5 +1,13 @@
 import { type ArticleHref, rewriteLinks } from './article-links.ts';
-import type { ArticleDetails, ArticleEntry, ArticleScope, ArticleUpdate, ImportApi } from './import-api.ts';
+import type {
+  ArticleDetails,
+  ArticleEntry,
+  ArticleScope,
+  ArticleUpdate,
+  ImportApi,
+  NpcDetails,
+  NpcTexts,
+} from './import-api.ts';
 import { emptyReport, type ImportReport } from './importer.ts';
 import { normalizeText, type SourceArticle } from './source-article.ts';
 
@@ -8,12 +16,12 @@ export type ArticleSync = {
   isDryRun: boolean;
   scope: ArticleScope;
   scopeExists: boolean;
-  keyPrefix: string;
+  keyPrefixes: readonly string[];
   articles: readonly SourceArticle[];
   hrefOf: (key: string, idByKey: ReadonlyMap<string, string>) => ReturnType<ArticleHref>;
 };
 
-type LiveArticle = ArticleEntry & Pick<ArticleDetails, 'content' | 'references' | 'transitions'>;
+type LiveArticle = ArticleEntry & Pick<ArticleDetails, 'content' | 'references' | 'transitions' | 'npc'>;
 
 const detailsBatchSize = 25;
 const plannedIdPrefix = 'planned:';
@@ -27,8 +35,9 @@ export async function syncArticles(
   const entries = sync.scopeExists ? await api.articles(scope) : [];
   const idByKey = idsBySourceKey(entries);
   const sourceKeys = new Set(source.map((article) => article.key));
+  const isImported = (key: string) => sync.keyPrefixes.some((prefix) => key.startsWith(prefix));
   report.missing = entries
-    .filter((entry) => entry.sourceKey?.startsWith(sync.keyPrefix) && !sourceKeys.has(entry.sourceKey))
+    .filter((entry) => entry.sourceKey !== null && isImported(entry.sourceKey) && !sourceKeys.has(entry.sourceKey))
     .map((entry) => entry.name);
 
   const live = await loadLiveArticles(
@@ -59,31 +68,41 @@ export async function syncArticles(
       status: 'DRAFT',
       content: null,
       references: [],
+      npc: null,
       transitions: [],
     });
     report.created.push(article.name);
   }
 
   for (const article of source) {
-    const current = live.get(idByKey.get(article.key)!)!;
-    const { markdown, warnings } = rewriteLinks(article.content ?? '', article.path, (key) =>
-      sync.hrefOf(key, idByKey),
-    );
-    report.warnings.push(...warnings.map((warning) => `${article.key}: ${warning}`));
+    let current = live.get(idByKey.get(article.key)!)!;
+    const rewrite = (text: string | null) => {
+      const { markdown, warnings } = rewriteLinks(text ?? '', article.path, (key) => sync.hrefOf(key, idByKey));
+      report.warnings.push(...warnings.map((warning) => `${article.key}: ${warning}`));
+      return normalizeText(markdown);
+    };
 
-    const update = updateOf(article, current, normalizeText(markdown), idByKey);
-    if (!isChanged(current, update)) {
+    const update = updateOf(article, current, rewrite(article.content), idByKey);
+    const hidesNpc = article.npcDetails !== undefined && current.category !== article.category;
+    if (hidesNpc && !isDryRun) {
+      await withArticle(article, () => api.updateArticle(update));
+      const [details] = await api.articleDetails([current.articleId]);
+      if (!details) {
+        throw new Error(`The article ${current.articleId} could not be read. Run the import again.`);
+      }
+      current = afterUpdate(current, update, details.npc);
+    }
+    if (article.npcDetails) {
+      update.npc = npcOf(article.npcDetails, current.npc, rewrite);
+    }
+    const needsUpdate = isChanged(current, update);
+    if (!needsUpdate && !hidesNpc) {
       continue;
     }
-    if (!isDryRun) {
+    if (needsUpdate && !isDryRun) {
       await withArticle(article, () => api.updateArticle(update));
     }
-    live.set(current.articleId, {
-      ...current,
-      ...update,
-      order: update.parentId === current.parentId ? current.order : null,
-      references: update.references.map(({ field, targetId }) => ({ field, target: { articleId: targetId } })),
-    });
+    live.set(current.articleId, afterUpdate(current, update, update.npc ?? current.npc));
     changed.add(article.key);
   }
 
@@ -162,6 +181,7 @@ async function loadLiveArticles(
         parentId: entry.parentId !== null && liveIds.has(entry.parentId) ? entry.parentId : null,
         content: details.get(entry.articleId)?.content ?? null,
         references: details.get(entry.articleId)?.references ?? [],
+        npc: details.get(entry.articleId)?.npc ?? null,
         transitions: details.get(entry.articleId)?.transitions ?? [],
       },
     ]),
@@ -174,9 +194,10 @@ function updateOf(
   content: string | null,
   idByKey: ReadonlyMap<string, string>,
 ): ArticleUpdate {
-  const mapped = article.references.flatMap(({ field, targetKey }) =>
-    targetKey === null ? [] : [{ field, targetId: idByKey.get(targetKey)! }],
-  );
+  const mapped = article.references.flatMap(({ field, targetKey, targetId }) => {
+    const id = targetId ?? (targetKey === null ? undefined : idByKey.get(targetKey)!);
+    return id === undefined ? [] : [{ field, targetId: id }];
+  });
   const kept = current.references
     .filter(
       ({ field }) =>
@@ -196,6 +217,48 @@ function updateOf(
   };
 }
 
+function afterUpdate(current: LiveArticle, update: ArticleUpdate, npc: NpcDetails | null): LiveArticle {
+  return {
+    ...current,
+    ...update,
+    npc,
+    order: update.parentId === current.parentId ? current.order : null,
+    references: update.references.map(({ field, targetId }) => ({ field, target: { articleId: targetId } })),
+  };
+}
+
+function npcOf(
+  source: NpcDetails,
+  current: NpcDetails | null,
+  rewrite: (text: string | null) => string | null,
+): NpcDetails {
+  return {
+    ...mapTexts(source, rewrite),
+    statblock: source.statblock ?? current?.statblock ?? null,
+    loot: source.loot.length > 0 ? source.loot : (current?.loot ?? []),
+  };
+}
+
+function mapTexts(npc: NpcDetails | null, change: (text: string | null) => string | null): NpcTexts {
+  return {
+    appearance: change(npc?.appearance ?? null),
+    background: change(npc?.background ?? null),
+    motivation: change(npc?.motivation ?? null),
+    relationships: change(npc?.relationships ?? null),
+    rumours: change(npc?.rumours ?? null),
+    secret: change(npc?.secret ?? null),
+  };
+}
+
+function comparableNpc(npc: NpcDetails | null): string {
+  return JSON.stringify([
+    mapTexts(npc, normalizeText),
+    npc?.statblock?.entryId ?? null,
+    npc?.statblock?.statblockId ?? null,
+    (npc?.loot ?? []).map(({ entryId, text }) => [entryId ?? null, text ?? null]),
+  ]);
+}
+
 function isChanged(current: LiveArticle, update: ArticleUpdate): boolean {
   return (
     current.name !== update.name ||
@@ -204,6 +267,7 @@ function isChanged(current: LiveArticle, update: ArticleUpdate): boolean {
     current.parentId !== update.parentId ||
     normalizeText(current.summary) !== update.summary ||
     normalizeText(current.content) !== update.content ||
+    (update.npc !== undefined && comparableNpc(current.npc) !== comparableNpc(update.npc)) ||
     current.references.length !== update.references.length ||
     update.references.some(
       ({ field, targetId }) =>

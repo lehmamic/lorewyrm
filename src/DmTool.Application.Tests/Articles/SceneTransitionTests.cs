@@ -114,7 +114,8 @@ public sealed class SceneTransitionTests
             .Handle(new SetSceneTransitionsCommand(scene.Id, transitions), Token);
 
     private async Task<ArticleResponse> Update(Article scene, IReadOnlyList<SceneTransitionData>? transitions) =>
-        await new UpdateArticleCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new UpdateArticleCommandHandler(
+                _context.Articles, _context.Scopes, _context.NpcReferences, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
                     scene.Id, scene.Name, scene.Category, scene.Status, null, "New text", scene.ParentId, [], transitions),

@@ -13,7 +13,8 @@ public sealed record ArticleSummaryModel(
     int? Order,
     ArticleStatus Status,
     string? Summary,
-    string? SourceKey)
+    string? SourceKey,
+    bool IsReleased)
 {
     public static ArticleSummaryModel From(ArticleSummaryResponse article) =>
         new(
@@ -25,5 +26,6 @@ public sealed record ArticleSummaryModel(
             article.Order,
             article.Status,
             article.Summary,
-            article.SourceKey);
+            article.SourceKey,
+            article.IsReleased);
 }

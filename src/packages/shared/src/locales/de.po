@@ -58,6 +58,10 @@ msgstr "{count} von {max} gewählt"
 msgid "{days} d"
 msgstr "{days} T."
 
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "{expression}, average {average}"
+msgstr "{expression}, im Schnitt {average}"
+
 #: src/packages/shared/src/character-sheet/sheet-field.tsx
 msgid "{hits, plural, one {# hit} other {# hits}}"
 msgstr "{hits, plural, one {# Erfolg} other {# Erfolge}}"
@@ -85,6 +89,10 @@ msgstr "{label} konnte nicht gewürfelt werden. Versuche es noch einmal."
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "{label} damage"
 msgstr "{label}: Schaden"
+
+#: src/packages/shared/src/loot/loot-roll.tsx
+msgid "{label}: rolled"
+msgstr "{label}: gewürfelt"
 
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
@@ -244,6 +252,10 @@ msgstr "Aktiv"
 msgid "Add"
 msgstr "Hinzufügen"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Add «{entered}» as free text"
+msgstr "«{entered}» als Freitext hinzufügen"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Add a cover image"
 msgstr "Cover-Bild hinzufügen"
@@ -263,6 +275,10 @@ msgstr "Weiteren Termin hinzufügen"
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Add date"
 msgstr "Termin hinzufügen"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Add loot"
+msgstr "Beute hinzufügen"
 
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Add next scene"
@@ -344,6 +360,11 @@ msgstr "API-Version"
 msgid "Appearance"
 msgstr "Darstellung"
 
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgctxt "Looks of a person"
+msgid "Appearance"
+msgstr "Aussehen"
+
 #: src/packages/shared/src/shell/area-navigation.tsx
 msgid "Areas"
 msgstr "Bereiche"
@@ -394,6 +415,10 @@ msgstr "Angriff"
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Avatar"
 msgstr "Avatar"
+
+#: src/packages/shared/src/loot/loot-roll.tsx
+msgid "Average {average}"
+msgstr "Im Schnitt {average}"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
@@ -449,6 +474,7 @@ msgid "Back to the worlds"
 msgstr "Zurück zu den Welten"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
+#: src/packages/shared/src/npcs/use-npc-labels.ts
 msgid "Background"
 msgstr "Hintergrund"
 
@@ -465,6 +491,10 @@ msgstr "Basiert auf {baseName}"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Basics"
 msgstr "Grunddaten"
+
+#: src/packages/shared/src/npcs/npc-secrets-group.tsx
+msgid "Behind the screen"
+msgstr "Hinter dem Schirm"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Beliefs and lore"
@@ -602,6 +632,10 @@ msgstr "Rhythmus ändern"
 msgid "Change the player of {name}"
 msgstr "Spieler von {name} ändern"
 
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Change the stat block"
+msgstr "Statblock ändern"
+
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Changed"
 msgstr "Geändert"
@@ -666,6 +700,10 @@ msgstr "Wähle links eine Session, um Termin und Umfrage zu sehen."
 msgid "Choose a setting"
 msgstr "Setting wählen"
 
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Choose a stat block"
+msgstr "Statblock wählen"
+
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 msgid "Choose a stat block in the list to read or edit it."
 msgstr "Wähle einen Statblock in der Liste, um ihn zu lesen oder zu bearbeiten."
@@ -682,6 +720,14 @@ msgstr "Wähle eine Welt oder fülle die neue aus."
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Choose an article in the tree to read or edit it."
 msgstr "Wähle einen Artikel im Baum, um ihn zu lesen oder zu bearbeiten."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Choose an NPC in the list to read about them."
+msgstr "Wähle links einen NSC, um mehr zu lesen."
+
+#: src/packages/shared/src/npcs/npc-statblock-section.tsx
+msgid "Choose another one when you edit the article."
+msgstr "Wähle einen anderen, wenn du den Artikel bearbeitest."
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Choose image"
@@ -756,6 +802,7 @@ msgstr "Befehle"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+#: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
@@ -1333,6 +1380,10 @@ msgstr "Freitag"
 msgid "Game master"
 msgstr "Spielleitung"
 
+#: src/packages/shared/src/npcs/npc-secrets-group.tsx
+msgid "Game masters only"
+msgstr "Nur für die Spielleitung"
+
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Game masters see all secrets and preparations of the campaign, players do not."
 msgstr "Die Spielleitung sieht alle Geheimnisse und Vorbereitungen der Kampagne, Spieler nicht."
@@ -1405,6 +1456,10 @@ msgstr "Gehe zum Dashboard"
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to my characters"
 msgstr "Zu meinen Charakteren"
+
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
+msgid "Go to NPCs"
+msgstr "Zu den NSC"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "Go to planning"
@@ -1630,7 +1685,9 @@ msgstr "Mehr laden"
 
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Loading"
 msgstr "Wird geladen"
@@ -1639,6 +1696,7 @@ msgstr "Wird geladen"
 msgid "Loading the character sheet"
 msgstr "Der Charakterbogen wird geladen"
 
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "Loading the rule system"
 msgstr "Das Regelsystem wird geladen"
@@ -1654,6 +1712,13 @@ msgstr "Der Schritt wird geladen"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Located in"
 msgstr "Liegt in"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-list.tsx
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/npcs/npc-sections.tsx
+msgid "Loot"
+msgstr "Beute"
 
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
@@ -1753,6 +1818,10 @@ msgstr "Mehr Termine"
 msgid "Most votes"
 msgstr "Meiste Stimmen"
 
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgid "Motivation"
+msgstr "Motivation"
+
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Move {name} down"
 msgstr "{name} nach unten"
@@ -1798,6 +1867,10 @@ msgstr "Name einer Spielerin oder eines Spielers"
 msgid "Name of the article"
 msgstr "Name des Artikels"
 
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
+msgid "Name of the NPC"
+msgstr "Name des NSC"
+
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
 msgid "Name of the stat block"
 msgstr "Name des Statblocks"
@@ -1842,6 +1915,10 @@ msgstr "Neue Kampagne in dieser Welt"
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "New character"
 msgstr "Neuer Charakter"
+
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
+msgid "New NPC"
+msgstr "Neuer NSC"
 
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
@@ -1981,6 +2058,14 @@ msgstr "Keine weiteren Ergebnisse"
 msgid "No next scene yet."
 msgstr "Noch keine Folgeszene."
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "No NPCs have been revealed yet"
+msgstr "Noch keine NSC bekannt"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "No NPCs yet."
+msgstr "Noch keine NSC."
+
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "No open invitations"
 msgstr "Keine offenen Einladungen"
@@ -2112,6 +2197,7 @@ msgstr "Notizen"
 msgid "Nothing found"
 msgstr "Nichts gefunden"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing found. Only books that are unlocked in this campaign are searched."
 msgstr "Nichts gefunden. Durchsucht werden nur Bücher, die in dieser Kampagne freigeschaltet sind."
@@ -2138,6 +2224,11 @@ msgstr "Benachrichtigungen"
 #: src/packages/shared/src/notifications/notification-bell.tsx
 msgid "Notifications, {unread, plural, one {# unread} other {# unread}}"
 msgstr "Benachrichtigungen, {unread, plural, one {# ungelesen} other {# ungelesen}}"
+
+#: src/packages/shared/src/pages/articles/campaign-articles.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
+msgid "NPCs"
+msgstr "NSC"
 
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "Number of dates"
@@ -2176,10 +2267,6 @@ msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 msgid "Only the game masters plan the campaign"
 msgstr "Nur die Spielleitung plant die Kampagne"
-
-#: src/packages/shared/src/pages/articles/campaign-articles.tsx
-msgid "Only the game masters see the campaign articles"
-msgstr "Nur die Spielleitung sieht die Kampagnen-Artikel"
 
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Only the game masters see the stat blocks"
@@ -2395,6 +2482,10 @@ msgstr "Wähle eine Welt oder ein offizielles Setting, benenne deine Kampagne un
 msgid "Pick an article"
 msgstr "Wähle einen Artikel"
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Pick an NPC"
+msgstr "Wähle einen NSC"
+
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Pick another world when the party travels. Only game masters see this."
 msgstr "Wähle eine andere Welt, wenn die Gruppe reist. Nur die Spielleitung sieht das."
@@ -2451,6 +2542,10 @@ msgstr "Gespielt von {0}"
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Player"
 msgstr "Spieler"
+
+#: src/packages/shared/src/npcs/npc-release.tsx
+msgid "Players see everything except the secret, the stat block and the loot."
+msgstr "Spieler sehen alles ausser dem Geheimnis, dem Statblock und der Beute."
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
 msgid "Please choose"
@@ -2551,6 +2646,10 @@ msgstr "Zuletzt"
 msgid "Red"
 msgstr "Rot"
 
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgid "Relationships"
+msgstr "Beziehungen"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Religion"
 msgstr "Religion"
@@ -2565,8 +2664,10 @@ msgid "Remove {0}"
 msgstr "{0} entfernen"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
+#: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Remove {name}"
@@ -2681,6 +2782,7 @@ msgstr "Rhythmus"
 msgid "Ritual"
 msgstr "Ritual"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Role"
 msgstr "Rolle"
@@ -2708,6 +2810,10 @@ msgstr "{expression} würfeln"
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Roll {expression} again"
 msgstr "{expression} nochmals würfeln"
+
+#: src/packages/shared/src/loot/loot-roll.tsx
+msgid "Roll {label}: {expression}"
+msgstr "{label} würfeln: {expression}"
 
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "Roll {label}: {text}"
@@ -2752,6 +2858,10 @@ msgstr "Regelsystem"
 msgid "Rules"
 msgstr "Regeln"
 
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgid "Rumours"
+msgstr "Gerüchte"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Saturday"
@@ -2785,6 +2895,10 @@ msgstr "Gruppe speichern"
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Save rhythm"
 msgstr "Rhythmus speichern"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Save the article as a person first"
+msgstr "Speichere den Artikel zuerst als Person"
 
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Saved"
@@ -2831,6 +2945,14 @@ msgstr "{label} suchen"
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Search a monster"
 msgstr "Monster suchen"
+
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Search a stat block"
+msgstr "Statblock suchen"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Search an item or write something like 2d6 gold"
+msgstr "Gegenstand suchen oder etwas wie 2W6 GM schreiben"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search and commands"
@@ -2908,6 +3030,10 @@ msgstr "Sitz"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "second"
 msgstr "zweiten"
+
+#: src/packages/shared/src/npcs/use-npc-labels.ts
+msgid "Secret"
+msgstr "Geheimnis"
 
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "Sections"
@@ -3103,12 +3229,22 @@ msgid "Start your first campaign"
 msgstr "Starte deine erste Kampagne"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/npcs/npc-sections.tsx
 msgid "Stat block"
 msgstr "Statblock"
+
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+msgid "Stat block and loot could not be loaded"
+msgstr "Statblock und Beute konnten nicht geladen werden"
 
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Stat block preview"
 msgstr "Vorschau des Statblocks"
+
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+msgid "Stat block that no longer exists"
+msgstr "Statblock, den es nicht mehr gibt"
 
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
@@ -3233,10 +3369,12 @@ msgstr "Der Charakter gehört dir. Du kannst ihn jederzeit einer Kampagne zuweis
 msgid "The character needs a name before you can finish."
 msgstr "Der Charakter braucht einen Namen, bevor du abschliessen kannst."
 
+#: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "The compendium could not be searched."
 msgstr "Das Kompendium konnte nicht durchsucht werden."
 
+#: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 msgid "The compendium has no such entry."
 msgstr "Diesen Eintrag gibt es im Kompendium nicht."
@@ -3329,6 +3467,7 @@ msgstr "Das Regelsystem eines Charakters kann später nicht geändert werden."
 msgid "The rule system of this campaign cannot create characters yet."
 msgstr "Das Regelsystem dieser Kampagne kann noch keine Charaktere erstellen."
 
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
@@ -3359,6 +3498,10 @@ msgstr "Design"
 msgid "Theme: {label}"
 msgstr "Design: {label}"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Then it gets the fields of an NPC. Earlier NPC details come back."
+msgstr "Dann bekommt er die Felder eines NSC. Frühere NSC-Angaben sind dann wieder da."
+
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "There are changes that are not finished yet"
 msgstr "Es gibt Änderungen, die noch nicht abgeschlossen sind"
@@ -3384,6 +3527,10 @@ msgstr "Hier gibt es nichts zu wählen."
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "These campaigns play single sessions in this world."
 msgstr "Diese Kampagnen spielen einzelne Sessions in dieser Welt."
+
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+msgid "They stay as they are when you save."
+msgstr "Beim Speichern bleiben sie, wie sie sind."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Things and rules"
@@ -3419,7 +3566,9 @@ msgid "This character is not finished yet"
 msgstr "Dieser Charakter ist noch nicht fertig"
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "This could not be loaded"
 msgstr "Das konnte nicht geladen werden"
@@ -3439,6 +3588,10 @@ msgstr "Dieser Eintrag ist gesperrt"
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 msgid "This invitation is no longer open"
 msgstr "Diese Einladung ist nicht mehr offen"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "This NPC carries the maximum of {maxItems} items."
+msgstr "Dieser NSC trägt schon das Maximum von {maxItems} Gegenständen."
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "This page does not exist"
@@ -3463,6 +3616,10 @@ msgstr "Dieser Abschnitt ist nicht verfügbar"
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "This session no longer exists"
 msgstr "Diese Session gibt es nicht mehr"
+
+#: src/packages/shared/src/npcs/npc-statblock-section.tsx
+msgid "This stat block no longer exists"
+msgstr "Diesen Statblock gibt es nicht mehr"
 
 #: src/packages/shared/src/pages/statblocks/statblock-detail.tsx
 msgid "This stat block was not found"
@@ -3610,6 +3767,11 @@ msgstr "Fahrzeug"
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Violet"
 msgstr "Violett"
+
+#: src/packages/shared/src/articles/released-marker.tsx
+#: src/packages/shared/src/npcs/npc-release.tsx
+msgid "Visible to players"
+msgstr "Für Spieler sichtbar"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Weapon"
@@ -3791,6 +3953,10 @@ msgstr "Deine Kampagnen, Welten und nächsten Sessions auf einen Blick."
 #: src/packages/shared/src/characters/character-facts.tsx
 msgid "Your character"
 msgstr "Dein Charakter"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Your game master decides which NPCs show up here."
+msgstr "Deine Spielleitung entscheidet, welche NSC hier erscheinen."
 
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "Your game master has not planned a session yet."

@@ -325,6 +325,8 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     content: null as string | null,
     viewerCanEdit: true,
     isCampaignArticle: false,
+    isReleased: false,
+    npc: null as Record<string, unknown> | null,
     references: [] as unknown[],
     transitions: [] as TransitionFixture[],
     ...overrides,
@@ -359,6 +361,7 @@ function articleSummary(article: ArticleFixture) {
     status: article.status,
     summary: article.summary,
     isCampaignArticle: article.isCampaignArticle,
+    isReleased: article.isReleased,
   };
 }
 

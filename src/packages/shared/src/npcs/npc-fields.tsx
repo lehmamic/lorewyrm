@@ -1,0 +1,33 @@
+import { Field } from '@dm-tool/design-system';
+
+import { MarkdownInput } from '../markdown/markdown-input';
+import type { NpcDraft } from './npc-draft';
+import { NpcRulesFields } from './npc-rules-fields';
+import { NpcSecretsGroup } from './npc-secrets-group';
+import { npcSecretField, type NpcTextField, npcTextFields } from './npc-text-field';
+import { useNpcLabels } from './use-npc-labels';
+
+export type NpcFieldsProps = {
+  campaignId: string;
+  draft: NpcDraft;
+  onChange: (patch: Partial<NpcDraft>) => void;
+};
+
+export function NpcFields({ campaignId, draft, onChange }: NpcFieldsProps) {
+  const labels = useNpcLabels();
+  const textField = (field: NpcTextField) => (
+    <Field key={field} label={labels[field]}>
+      <MarkdownInput value={draft[field]} onChange={(text) => onChange({ [field]: text })} minRows={3} />
+    </Field>
+  );
+
+  return (
+    <>
+      {npcTextFields.map(textField)}
+      <NpcSecretsGroup level={2}>
+        {textField(npcSecretField)}
+        <NpcRulesFields campaignId={campaignId} draft={draft} onChange={onChange} />
+      </NpcSecretsGroup>
+    </>
+  );
+}

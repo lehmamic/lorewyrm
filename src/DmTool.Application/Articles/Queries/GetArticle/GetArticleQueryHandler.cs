@@ -13,8 +13,8 @@ public sealed class GetArticleQueryHandler(
     public async ValueTask<ArticleResponse> Handle(GetArticleQuery query, CancellationToken cancellationToken)
     {
         var article = await articles.LoadLiveAsync(query.ArticleId, cancellationToken);
-        var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.View, policy, cancellationToken);
+        var grant = await scopes.AuthorizeReadAsync(article, policy, cancellationToken);
 
-        return await article.ToResponseAsync(grant.CanEdit, articles, scopes, policy, cancellationToken);
+        return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
     }
 }

@@ -29,6 +29,8 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     [Fact]
     public async Task SearchReturnsOnlyEntriesOfTheGivenSystem()
     {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+
         var page = await Search(new SearchCompendiumQuery("mausritter"));
 
         Assert.Equal(["mausritter:item:twig-spear"], page.Entries.Select(entry => entry.Id));
@@ -38,6 +40,8 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     [Fact]
     public async Task SearchFiltersByTypeAndText()
     {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+
         var spells = await Search(new SearchCompendiumQuery("dnd-2024", Types: ["spell"]));
         var frost = await Search(new SearchCompendiumQuery("dnd-2024", Text: "frost"));
 
@@ -48,6 +52,8 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     [Fact]
     public async Task SearchPages()
     {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+
         var first = await Search(new SearchCompendiumQuery("dnd-2024", Limit: 2));
         var last = await Search(new SearchCompendiumQuery("dnd-2024", Offset: 4, Limit: 2));
 
@@ -103,12 +109,30 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task SearchHidesTheRuleDataOfLockedBookEntries()
+    public async Task SearchLeavesOutLockedBookEntriesAndDoesNotCountThem()
     {
-        var locked = (await Search(new SearchCompendiumQuery("dnd-2024"))).Entries.Where(entry => entry.Restricted).ToArray();
+        var page = await Search(new SearchCompendiumQuery("dnd-2024"));
+        var toad = await Search(new SearchCompendiumQuery("dnd-2024", Text: "toad"));
 
-        Assert.NotEmpty(locked);
-        Assert.All(locked, entry => Assert.Equal((null, null), (entry.Data, entry.Rolls)));
+        Assert.Equal(
+            ["dnd-2024:rule:sample-rule", "dnd-2024:spell:ember-dart", "dnd-2024:spell:frost-veil"],
+            page.Entries.Select(entry => entry.Id));
+        Assert.Equal((3, false), (page.TotalCount, page.HasNextPage));
+        Assert.Equal((0, 0), (toad.Entries.Count, toad.TotalCount));
+    }
+
+    [Fact]
+    public async Task UnlockedBooksAreOnlyOpenInTheirCampaign()
+    {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+
+        var page = await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess)
+            .Handle(new SearchCompendiumQuery("dnd-2024"), Token);
+        var toad = (await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess)
+            .Handle(new GetCompendiumEntriesQuery(["dnd-2024:monster:cave-toad"]), Token)).Single();
+
+        Assert.Equal(3, page.TotalCount);
+        Assert.True(toad.Restricted);
     }
 
     [Fact]
@@ -192,14 +216,16 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
         });
 
     private async Task<Application.Compendium.CompendiumPageResponse> Search(SearchCompendiumQuery query) =>
-        await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess).Handle(query, Token);
+        await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess)
+            .Handle(query with { CampaignId = _context.SourceAccess.CampaignWithBooks }, Token);
 
     private Task<IReadOnlyList<Application.Compendium.CompendiumEntryResponse>> ByIds(params string[] ids) => ByIdsIn("en", ids);
 
     private async Task<IReadOnlyList<Application.Compendium.CompendiumEntryResponse>> ByIdsIn(string locale, params string[] ids) =>
         await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess)
-            .Handle(new GetCompendiumEntriesQuery(ids, locale), Token);
+            .Handle(new GetCompendiumEntriesQuery(ids, locale, _context.SourceAccess.CampaignWithBooks), Token);
 
     private async Task<IReadOnlyList<Application.Compendium.PrerequisiteCheckResponse>> Check(JsonElement character, params string[] ids) =>
-        await new CheckPrerequisitesQueryHandler(_context.Compendium, _context.SourceAccess).Handle(new CheckPrerequisitesQuery(ids, character), Token);
+        await new CheckPrerequisitesQueryHandler(_context.Compendium, _context.SourceAccess)
+            .Handle(new CheckPrerequisitesQuery(ids, character, _context.SourceAccess.CampaignWithBooks), Token);
 }

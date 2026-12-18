@@ -10,5 +10,6 @@ public sealed record DescribeEntryRollsQuery(
     JsonElement? Character = null,
     CampaignId? CampaignId = null,
     int? SlotLevel = null,
-    string Locale = "en")
+    string Locale = "en",
+    bool AllowOtherSystem = false)
     : IQuery<IReadOnlyList<RollDescriptionResponse>>;

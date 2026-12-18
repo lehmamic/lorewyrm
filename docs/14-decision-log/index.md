@@ -9,3 +9,4 @@
 | [ADR-005](adr-005-generic-rule-systems-as-plugins.md) | Generic rule systems as plugins | Accepted |
 | [ADR-006](adr-006-compendium-and-content-packs.md) | Compendium and content packs | Accepted |
 | [ADR-007](adr-007-import-through-the-api-with-source-keys.md) | Import through the API with source keys | Accepted |
+| [ADR-008](adr-008-book-licenses-per-user-and-campaign.md) | Book licenses per user, unlocks per campaign | Accepted |

@@ -86,6 +86,31 @@ public sealed class MongoUserRepositoryTests(MongoFixture mongo) : IClassFixture
         await Assert.ThrowsAsync<DuplicateUserException>(() => repository.AddAsync(second, Token));
     }
 
+    [Fact]
+    public async Task SearchesUsersByNameAndEmailSortedByName()
+    {
+        var (repository, _) = await CreateAsync();
+        foreach (var (name, email) in new[]
+                 {
+                     ("zoe", "zoe@example.com"), ("Änne Müller", "a.mueller@example.com"), ("Bob", "bob+dm@example.com"),
+                     ((string?)null, "nameless@example.com"),
+                 })
+        {
+            await repository.AddAsync(new User(UserId.New(), Guid.NewGuid().ToString(), name, email, UserFaker.CreatedAt, null), Token);
+        }
+
+        async Task<string[]> Emails(string? text, int skip = 0, int take = 10) =>
+            [.. (await repository.SearchAsync(text, skip, take, Token)).Users.Select(user => user.Email!)];
+
+        Assert.Equal(["nameless@example.com", "a.mueller@example.com", "bob+dm@example.com", "zoe@example.com"], await Emails(null));
+        Assert.Equal(["a.mueller@example.com"], await Emails("MÜLLER"));
+        Assert.Equal(["zoe@example.com"], await Emails("ZOE@"));
+        Assert.Equal(["bob+dm@example.com"], await Emails("b+dm"));
+        Assert.Empty(await Emails(".*"));
+        Assert.Equal(["bob+dm@example.com"], await Emails(null, 2, 1));
+        Assert.Equal(4, (await repository.SearchAsync("example.com", 0, 1, Token)).TotalCount);
+    }
+
     private async Task<(MongoUserRepository Repository, IMongoDatabase Database)> CreateAsync()
     {
         var database = mongo.NewDatabase();

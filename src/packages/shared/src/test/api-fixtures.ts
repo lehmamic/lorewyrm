@@ -64,6 +64,38 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     party: { __typename: 'Party', name: null as string | null, plannedPlayers: [] as string[] },
     rhythm: { __typename: 'Rhythm', kind: 'BY_ARRANGEMENT', slots: [] as unknown[] },
     appearance: appearance('INDIGO'),
+    books: [] as unknown[],
+    ...overrides,
+  };
+}
+
+export type BookOwnerFixture = ReturnType<typeof bookOwnerFixture>;
+
+export const booksFixture = [
+  { __typename: 'Book', id: 'dnd-2024:phb-2024', name: "Player's Handbook" },
+  { __typename: 'Book', id: 'dnd-2024:mm-2024', name: 'Monster Manual' },
+];
+
+export function bookOwnerFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'BookOwner',
+    id: 'owner-1',
+    displayName: 'Ada',
+    email: 'ada@example.com',
+    bookIds: [] as string[],
+    ...overrides,
+  };
+}
+
+export function campaignBookFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'CampaignBook',
+    id: 'campaign-1:dnd-2024:phb-2024',
+    bookId: 'dnd-2024:phb-2024',
+    name: "Player's Handbook",
+    isOpen: false,
+    unlockedByViewer: false,
+    viewerCanUnlock: true,
     ...overrides,
   };
 }
@@ -102,12 +134,15 @@ function articleSummary(article: ArticleFixture) {
   };
 }
 
-type MutationHandler = (name: string, variables: Record<string, unknown>) => Record<string, unknown> | undefined;
+type MutationResult = Record<string, unknown> | undefined;
+type MutationHandler = (name: string, variables: Record<string, unknown>) => MutationResult | Promise<MutationResult>;
 
 export type FixtureApiOptions = {
   worlds?: WorldFixture[];
   campaigns?: CampaignFixture[];
   articles?: ArticleFixture[];
+  bookOwners?: BookOwnerFixture[];
+  isAdministrator?: boolean;
   onMutation?: MutationHandler;
 };
 
@@ -117,14 +152,25 @@ function operationName(query: string): { kind: string; name: string } {
   return { kind: match?.[1] ?? 'query', name: match?.[2] ?? '' };
 }
 
-export function createFixtureApi({ worlds = [], campaigns = [], articles = [], onMutation }: FixtureApiOptions = {}) {
+export function createFixtureApi({
+  worlds = [],
+  campaigns = [],
+  articles = [],
+  bookOwners = [],
+  isAdministrator = false,
+  onMutation,
+}: FixtureApiOptions = {}) {
   return vi.fn<FetchGraphQL>(async ({ query, variables }: GraphQLRequest): Promise<GraphQLResponse> => {
     const { kind, name } = operationName(query);
 
     if (kind === 'mutation') {
-      return { data: onMutation?.(name, variables) ?? {} } as GraphQLResponse;
+      return { data: (await onMutation?.(name, variables)) ?? {} } as GraphQLResponse;
     }
 
+    const search = ((variables.search as string | null | undefined) ?? '').toLowerCase();
+    const owners = bookOwners.filter((owner) => `${owner.displayName} ${owner.email}`.toLowerCase().includes(search));
+    const start = variables.cursor ? Number(variables.cursor) + 1 : 0;
+    const end = start + ((variables.count as number | undefined) ?? 20);
     const id = variables.id as string | undefined;
     const world = worlds.find((candidate) => candidate.id === id);
     const campaignsOf = (worldId: string) => campaigns.filter((campaign) => campaign.world.worldId === worldId);
@@ -140,6 +186,14 @@ export function createFixtureApi({ worlds = [], campaigns = [], articles = [], o
         ruleSystems: ruleSystemsFixture,
         campaign: campaign ? { ...campaign, articles: secrets, worldArticles: wiki } : null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), articles: wiki } : null,
+        viewer: { __typename: 'User', id: 'viewer-1', isAdministrator },
+        books: booksFixture,
+        bookOwners: {
+          __typename: 'BookOwnersConnection',
+          totalCount: owners.length,
+          edges: owners.slice(start, end).map((owner, index) => ({ cursor: String(start + index), node: owner })),
+          pageInfo: { __typename: 'PageInfo', endCursor: String(end - 1), hasNextPage: end < owners.length },
+        },
         node: articles.find((article) => article.id === id) ?? null,
       },
     } as GraphQLResponse;

@@ -10,12 +10,32 @@ type Query {
   nodes("The list of node IDs." ids: [ID!]!): [Node]! @cost(weight: "10")
   apiVersion: String!
   viewer: User! @cost(weight: "10")
+  "The books of all imported content packs. Only for administrators."
+  books(locale: String! = "en"): [Book!]! @cost(weight: "10")
+  "Users who signed in at least once, found by name or email, with their books. Only for administrators."
+  bookOwners(
+    search: String
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+  ): BookOwnersConnection
+    @listSize(
+      assumedSize: 100
+      slicingArguments: ["first"]
+      slicingArgumentDefaultValue: 20
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
   myCampaigns: [Campaign!]! @cost(weight: "10")
   campaign(id: ID!): Campaign @cost(weight: "10")
+  "Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD."
   compendiumEntries(
     systemId: String!
     types: [String!]
     search: String
+    campaignId: ID
     "Returns the first _n_ elements from the list."
     first: Int
     "Returns the elements in the list that come after the specified cursor."
@@ -30,10 +50,14 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
-  compendiumEntriesByIds(ids: [String!]!, locale: String! = "en"): [CompendiumEntry!]!
-    @cost(weight: "10")
+  "Returns entries by id. An entry of a book that is not unlocked in the campaign shows only its name."
+  compendiumEntriesByIds(
+    ids: [String!]!
+    campaignId: ID
+    locale: String! = "en"
+  ): [CompendiumEntry!]! @cost(weight: "10")
   "Checks the prerequisites of compendium entries against a character draft given as JSON."
-  checkPrerequisites(entryIds: [String!]!, character: String!): [PrerequisiteCheck!]!
+  checkPrerequisites(entryIds: [String!]!, character: String!, campaignId: ID): [PrerequisiteCheck!]!
     @cost(weight: "10")
   rulePlugins: [RulePlugin!]! @cost(weight: "10")
   "Returns the rolls of a character draft (given as JSON) as resolved expressions, by the rule plugin of the campaign."
@@ -61,6 +85,12 @@ type Mutation {
   deleteArticle(input: DeleteArticleInput!): DeleteArticlePayload!
     @cost(weight: "10")
   restoreArticle(input: RestoreArticleInput!): RestoreArticlePayload!
+    @cost(weight: "10")
+  assignBook(input: AssignBookInput!): AssignBookPayload! @cost(weight: "10")
+  revokeBook(input: RevokeBookInput!): RevokeBookPayload! @cost(weight: "10")
+  unlockCampaignBook(input: UnlockCampaignBookInput!): UnlockCampaignBookPayload!
+    @cost(weight: "10")
+  lockCampaignBook(input: LockCampaignBookInput!): LockCampaignBookPayload!
     @cost(weight: "10")
   createCampaign(input: CreateCampaignInput!): CreateCampaignPayload!
     @cost(weight: "10")
@@ -127,6 +157,44 @@ type ArticleSummary {
   sourceKey: String
 }
 
+type AssignBookPayload {
+  bookOwner: BookOwner
+  errors: [AssignBookError!]
+}
+
+type Book {
+  id: ID!
+  systemId: String!
+  name: String!
+}
+
+type BookOwner {
+  id: ID!
+  displayName: String
+  email: String
+  bookIds: [ID!]!
+}
+
+"A connection to a list of items."
+type BookOwnersConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [BookOwnersEdge!]
+  "A flattened list of the nodes."
+  nodes: [BookOwner!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type BookOwnersEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: BookOwner!
+}
+
 type Campaign implements Node {
   id: ID!
   world: WorldSummary!
@@ -146,8 +214,19 @@ type Campaign implements Node {
   updatedAt: DateTime
   articles: [ArticleSummary!]! @cost(weight: "10")
   worldArticles: [ArticleSummary!]! @cost(weight: "10")
+  "The books that are open in the campaign and, for a game master, the own books to unlock."
+  books(locale: String! = "en"): [CampaignBook!]! @cost(weight: "10")
   rulePlugin: RulePlugin @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
+}
+
+type CampaignBook {
+  id: ID!
+  bookId: ID!
+  name: String!
+  isOpen: Boolean!
+  unlockedByViewer: Boolean!
+  viewerCanUnlock: Boolean!
 }
 
 type ChangeCampaignAppearancePayload {
@@ -204,6 +283,9 @@ type CompendiumEntry {
   textSource: String
   sources: [CompendiumEntrySource!]!
   tags: [String!]!
+  imageId: UUID
+  "The campaign to pass to /images/{id} with the image id."
+  imageCampaignId: UUID
   imageUrl: String
   imageAlt: String
   imageCredit: String
@@ -216,7 +298,7 @@ type CompendiumEntry {
   params: String
   capacity: String
   schemaVersion: Int!
-  "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
+  "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign (by default the one the entry was read in) its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
   resolvedRolls(
     campaignId: ID
     character: String
@@ -275,6 +357,11 @@ type EncounterDifficulty {
   rating: String!
   value: Int!
   thresholds: [DifficultyThreshold!]!
+}
+
+type LockCampaignBookPayload {
+  campaign: Campaign
+  errors: [LockCampaignBookError!]
 }
 
 "Information about pagination in a connection."
@@ -336,6 +423,11 @@ type RestoreWorldPayload {
   errors: [RestoreWorldError!]
 }
 
+type RevokeBookPayload {
+  bookOwner: BookOwner
+  errors: [RevokeBookError!]
+}
+
 type Rhythm {
   kind: RhythmKind!
   slots: [RhythmSlot!]!
@@ -371,6 +463,11 @@ type RuleSystemUpgrade {
   toVersion: String!
 }
 
+type UnlockCampaignBookPayload {
+  campaign: Campaign
+  errors: [UnlockCampaignBookError!]
+}
+
 type UnmetPrerequisite {
   description: String!
   condition: String!
@@ -400,6 +497,7 @@ type User {
   id: ID!
   displayName: String
   email: String
+  isAdministrator: Boolean!
 }
 
 type ValidationError implements Error {
@@ -441,6 +539,8 @@ interface Node {
   id: ID!
 }
 
+union AssignBookError = ValidationError
+
 union ChangeCampaignAppearanceError = ValidationError
 
 union ChangeCampaignPartyError = ValidationError
@@ -463,6 +563,8 @@ union DeleteCampaignError = ValidationError
 
 union DeleteWorldError = ValidationError
 
+union LockCampaignBookError = ValidationError
+
 union ReorderArticlesError = ValidationError
 
 union RestoreArticleError = ValidationError
@@ -470,6 +572,10 @@ union RestoreArticleError = ValidationError
 union RestoreCampaignError = ValidationError
 
 union RestoreWorldError = ValidationError
+
+union RevokeBookError = ValidationError
+
+union UnlockCampaignBookError = ValidationError
 
 union UpdateArticleError = ValidationError
 
@@ -487,6 +593,11 @@ input AppearanceInput {
 input ArticleReferenceInput {
   targetId: ID!
   field: String!
+}
+
+input AssignBookInput {
+  userId: ID!
+  bookId: ID!
 }
 
 input ChangeCampaignAppearanceInput {
@@ -557,6 +668,11 @@ input EncounterOpponentInput {
   quantity: Int! = 1
 }
 
+input LockCampaignBookInput {
+  campaignId: ID!
+  bookId: ID!
+}
+
 input PartyInput {
   name: String
   plannedPlayers: [String!]!
@@ -581,6 +697,11 @@ input RestoreWorldInput {
   id: ID!
 }
 
+input RevokeBookInput {
+  userId: ID!
+  bookId: ID!
+}
+
 input RhythmInput {
   kind: RhythmKind!
   slots: [RhythmSlotInput!]!
@@ -590,6 +711,11 @@ input RhythmSlotInput {
   day: IsoDayOfWeek!
   time: LocalTime!
   weeks: [MonthWeek!]!
+}
+
+input UnlockCampaignBookInput {
+  campaignId: ID!
+  bookId: ID!
 }
 
 input UpdateArticleInput {

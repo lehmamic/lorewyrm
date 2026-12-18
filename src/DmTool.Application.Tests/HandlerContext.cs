@@ -44,6 +44,12 @@ internal sealed class HandlerContext
 
     public FixedSourceAccess SourceAccess { get; } = new();
 
+    public InMemoryBookLicenseRepository BookLicenses { get; } = new();
+
+    public InMemoryBookUnlockRepository BookUnlocks { get; } = new();
+
+    public IUserRepository Users { get; } = Substitute.For<IUserRepository>();
+
     public IImageStore Images { get; } = Substitute.For<IImageStore>();
 
     public MutableClock Clock { get; } = new(WorldFactory.CreatedAt);

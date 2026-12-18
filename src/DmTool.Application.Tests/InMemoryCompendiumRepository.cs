@@ -19,7 +19,7 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
     public Task<CompendiumPage> SearchAsync(CompendiumSearch search, CancellationToken cancellationToken)
     {
         var matches = _entries.Values
-            .Where(entry => entry.SystemId == search.SystemId && !entry.IsRemoved)
+            .Where(entry => entry.SystemId == search.SystemId && !entry.IsRemoved && !entry.IsLocked(search.Access))
             .Where(entry => search.Types.Count == 0 || search.Types.Contains(entry.Type))
             .Where(entry => search.Text is null
                             || entry.Name.Texts.Values.Any(name => name.Contains(search.Text, StringComparison.OrdinalIgnoreCase)))

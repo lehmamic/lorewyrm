@@ -31,7 +31,7 @@ public sealed class RateEncounterQueryHandler(
         var ids = query.Opponents.Select(opponent => CompendiumEntryId.From(opponent.EntryId)).Distinct().ToArray();
         var entries = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
         EnsureKnown(campaign, ids, entries);
-        EnsureUnlocked(entries.Values, await sourceAccess.GetAsync(cancellationToken));
+        EnsureUnlocked(entries.Values, await sourceAccess.GetForAsync(campaign, cancellationToken));
 
         var request = new JsonObject
         {

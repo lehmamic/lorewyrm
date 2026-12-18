@@ -46,7 +46,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   against the schema and the import rules. Test packs live in `src/packages/system-api/fixtures/content-packs/`.
   The server imports every pack folder under `Compendium:PackPath` at start; locally set it in the AppHost
   configuration (`dotnet user-secrets set "Compendium:PackPath" <dnd-books>/dist/compendium --project src/DmTool.AppHost`).
-  Book content never goes into this repository.
+  Book content never goes into this repository. Books are closed until an administrator assigns them (Settings > Books)
+  and a game master unlocks them in a campaign, also locally.
 - `npm run packs:upload -- <folder> --target local|production`: checks a content pack and uploads it to a running server.
   Signs in through the browser, needs the realm role `administrator`. See `docs/03-content-packs.md`.
 - `npm run import -- --target local|production --wiki <folder> --prototype <folder> [--dry-run]`: imports a Markdown wiki
@@ -177,6 +178,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   caller's own data with `[AllowWithoutResourceAuthorization("<reason>")]`. Secret fields are `GameMasterSecret<T>`
   and reach a response only through `IAuthorizationPolicy.Reveal`. See
   `docs/14-decision-log/adr-003-authorization-in-the-application-layer.md`.
+- **MUST** read the compendium only together with `ICompendiumSourceAccess`, which decides which books are open in a
+  campaign. See `docs/14-decision-log/adr-008-book-licenses-per-user-and-campaign.md`.
 - **MUST** place every type in its own file.
 - **MUST** run `dotnet test src/DmTool.ArchitectureTests` after backend changes. Capture new conventions as a
   test there, not only here.

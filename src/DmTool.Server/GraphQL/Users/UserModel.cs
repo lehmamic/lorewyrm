@@ -6,7 +6,8 @@ namespace DmTool.Server.GraphQL.Users;
 public sealed record UserModel(
     [property: GraphQLType<NonNullType<IdType>>] string Id,
     string? DisplayName,
-    string? Email)
+    string? Email,
+    bool IsAdministrator)
 {
-    public static UserModel From(UserResponse user) => new(user.Id.ToString(), user.DisplayName, user.Email);
+    public static UserModel From(UserResponse user) => new(user.Id.ToString(), user.DisplayName, user.Email, user.IsAdministrator);
 }

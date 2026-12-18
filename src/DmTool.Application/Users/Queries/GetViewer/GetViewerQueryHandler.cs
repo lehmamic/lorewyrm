@@ -6,7 +6,7 @@ using Mediator;
 namespace DmTool.Application.Users.Queries.GetViewer;
 
 [AllowWithoutResourceAuthorization("Returns only the caller's own user.")]
-public sealed class GetViewerQueryHandler(ICurrentUser currentUser, IUserRepository users)
+public sealed class GetViewerQueryHandler(ICurrentUser currentUser, IUserRepository users, IAuthorizationPolicy policy)
     : IQueryHandler<GetViewerQuery, UserResponse>
 {
     public async ValueTask<UserResponse> Handle(GetViewerQuery query, CancellationToken cancellationToken)
@@ -14,6 +14,6 @@ public sealed class GetViewerQueryHandler(ICurrentUser currentUser, IUserReposit
         var user = await users.FindByIdAsync(currentUser.Id, cancellationToken)
                    ?? throw new InvalidOperationException("The signed-in user has not been provisioned.");
 
-        return user.ToResponse();
+        return user.ToResponse(policy.IsAdministrator);
     }
 }

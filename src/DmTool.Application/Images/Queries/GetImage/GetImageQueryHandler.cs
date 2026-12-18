@@ -4,6 +4,8 @@ using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using Mediator;
 
@@ -24,11 +26,12 @@ public sealed class GetImageQueryHandler(
         var image = await images.FindAsync(query.ImageId, cancellationToken)
                     ?? throw new ResourceNotFoundException("image");
 
-        var visible = image.UploadedBy is null
-            ? await IsShownInTheCompendiumAsync(image.Id, cancellationToken)
-            : image.UploadedBy == currentUser.Id || await IsVisibleAsync(image.Id, cancellationToken);
+        if (image.UploadedBy is null)
+        {
+            return await ReadCompendiumImageAsync(image, query.CampaignId, cancellationToken);
+        }
 
-        if (!visible)
+        if (image.UploadedBy != currentUser.Id && !await IsVisibleAsync(image.Id, cancellationToken))
         {
             throw new ResourceNotFoundException("image");
         }
@@ -36,16 +39,21 @@ public sealed class GetImageQueryHandler(
         return new ImageContentResponse(image.ContentType, image.Data);
     }
 
-    private async Task<bool> IsShownInTheCompendiumAsync(ImageId id, CancellationToken cancellationToken)
+    private async Task<ImageContentResponse> ReadCompendiumImageAsync(
+        StoredImage image, CampaignId? campaignId, CancellationToken cancellationToken)
     {
-        var entries = await compendium.ListByImageAsync(id, cancellationToken);
-        if (entries.Count == 0)
+        var entries = await compendium.ListByImageAsync(image.Id, cancellationToken);
+
+        if (entries.Any(entry => entry.ShowsImage(SourceAccess.OnlyOpen)))
         {
-            return false;
+            return new ImageContentResponse(image.ContentType, image.Data);
         }
 
-        var access = await sourceAccess.GetAsync(cancellationToken);
-        return entries.Any(entry => entry.ShowsImage(access));
+        var access = await sourceAccess.GetAsync(campaignId, cancellationToken);
+
+        return entries.Any(entry => entry.ShowsImage(access))
+            ? new ImageContentResponse(image.ContentType, image.Data, NeedsLicense: true)
+            : throw new ResourceNotFoundException("image");
     }
 
     private async Task<bool> IsVisibleAsync(ImageId id, CancellationToken cancellationToken)

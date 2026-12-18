@@ -12,6 +12,7 @@ export const signedInRoutes = [
   `/worlds/${smokeIds.world}/settings`,
   `/worlds/${smokeIds.world}/wiki`,
   `/worlds/${smokeIds.world}/wiki/${smokeIds.wikiArticle}`,
+  '/settings/books',
   `/campaigns/${smokeIds.campaign}/articles`,
   `/campaigns/${smokeIds.campaign}/articles/${smokeIds.wikiArticle}`,
 ];

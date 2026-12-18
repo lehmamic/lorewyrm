@@ -13,6 +13,13 @@ internal static class GraphQLClient
         return client;
     }
 
+    public static HttpClient CreateAdministratorClient(this ApiFactory factory)
+    {
+        var client = factory.CreateClientFor(Guid.NewGuid().ToString(), "Admin");
+        client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RealmRoleHeader, "administrator");
+        return client;
+    }
+
     public static async Task<JsonElement> GraphQLAsync(
         this HttpClient client, string query, object? variables = null, bool allowErrors = false)
     {

@@ -36,10 +36,11 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     public async Task PagesWithCursors()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
         const string query =
             """
-            query($after: String) {
-              compendiumEntries(systemId: "dnd-2024", first: 3, after: $after) {
+            query($after: String, $campaignId: ID) {
+              compendiumEntries(systemId: "dnd-2024", first: 3, after: $after, campaignId: $campaignId) {
                 totalCount
                 pageInfo { hasNextPage endCursor }
                 nodes { id }
@@ -47,9 +48,9 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
             }
             """;
 
-        var first = (await client.GraphQLAsync(query)).GetProperty("data").GetProperty("compendiumEntries");
+        var first = (await client.GraphQLAsync(query, new { campaignId })).GetProperty("data").GetProperty("compendiumEntries");
         var cursor = first.GetProperty("pageInfo").GetProperty("endCursor").GetString();
-        var second = (await client.GraphQLAsync(query, new { after = cursor })).GetProperty("data").GetProperty("compendiumEntries");
+        var second = (await client.GraphQLAsync(query, new { after = cursor, campaignId })).GetProperty("data").GetProperty("compendiumEntries");
 
         Assert.Equal(5, first.GetProperty("totalCount").GetInt32());
         Assert.True(first.GetProperty("pageInfo").GetProperty("hasNextPage").GetBoolean());
@@ -63,15 +64,17 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     public async Task ResolvesIdsAcrossSystemsWithTextImageAndRolls()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
 
         var result = await client.GraphQLAsync(
             """
-            {
-              compendiumEntriesByIds(ids: ["mausritter:item:twig-spear", "dnd-2024:monster:cave-toad"], locale: "de") {
+            query($campaignId: ID) {
+              compendiumEntriesByIds(campaignId: $campaignId, ids: ["mausritter:item:twig-spear", "dnd-2024:monster:cave-toad"], locale: "de") {
                 id name description language restricted textSource imageUrl imageAlt rolls data
               }
             }
-            """);
+            """,
+            new { campaignId });
 
         var entries = result.GetProperty("data").GetProperty("compendiumEntriesByIds").EnumerateArray().ToArray();
         Assert.Equal(["mausritter:item:twig-spear", "dnd-2024:monster:cave-toad"], entries.Select(entry => entry.GetProperty("id").GetString()));
@@ -91,16 +94,17 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     public async Task ChecksPrerequisites()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
 
         var result = await client.GraphQLAsync(
             """
-            query($character: String!) {
-              checkPrerequisites(entryIds: ["dnd-2024:feat:keen-caster"], character: $character) {
+            query($character: String!, $campaignId: ID) {
+              checkPrerequisites(entryIds: ["dnd-2024:feat:keen-caster"], character: $character, campaignId: $campaignId) {
                 entryId found met unmet { description condition }
               }
             }
             """,
-            new { character = Character });
+            new { character = Character, campaignId });
 
         var check = Assert.Single(result.GetProperty("data").GetProperty("checkPrerequisites").EnumerateArray());
         Assert.False(check.GetProperty("met").GetBoolean());
@@ -136,7 +140,10 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task McpSearchesTheCompendiumOfOneSystem()
     {
-        var result = await factory.CallToolAsync("search_compendium", new { systemId = "dnd-2024", search = "frost", locale = "de" });
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = BookClient.ToGuid(await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook));
+
+        var result = await client.CallToolAsync("search_compendium", new { systemId = "dnd-2024", search = "frost", locale = "de", campaignId });
 
         var entry = Assert.Single(result.GetProperty("entries").EnumerateArray());
         Assert.Equal(("dnd-2024:spell:frost-veil", "Frostschleier"), (entry.GetProperty("id").GetString(), entry.GetProperty("name").GetString()));
@@ -145,8 +152,11 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task McpResolvesEntriesAcrossSystems()
     {
-        var result = await factory.CallToolAsync(
-            "get_compendium_entries", new { ids = new[] { "dnd-2024:spell:ember-dart", "mausritter:item:twig-spear" } });
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = BookClient.ToGuid(await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook));
+
+        var result = await client.CallToolAsync(
+            "get_compendium_entries", new { ids = new[] { "dnd-2024:spell:ember-dart", "mausritter:item:twig-spear" }, campaignId });
 
         Assert.Equal(2, result.GetArrayLength());
     }
@@ -154,9 +164,12 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task McpChecksPrerequisites()
     {
-        var result = await factory.CallToolAsync(
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = BookClient.ToGuid(await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook));
+
+        var result = await client.CallToolAsync(
             "check_prerequisites",
-            new { entryIds = new[] { "dnd-2024:feat:keen-caster" }, character = JsonDocument.Parse(Character).RootElement });
+            new { entryIds = new[] { "dnd-2024:feat:keen-caster" }, character = JsonDocument.Parse(Character).RootElement, campaignId });
 
         var check = result[0];
         Assert.False(check.GetProperty("met").GetBoolean());

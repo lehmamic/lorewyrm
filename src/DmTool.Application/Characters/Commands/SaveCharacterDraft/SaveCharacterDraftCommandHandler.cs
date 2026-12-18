@@ -8,6 +8,7 @@ namespace DmTool.Application.Characters.Commands.SaveCharacterDraft;
 public sealed class SaveCharacterDraftCommandHandler(
     ICharacterRepository characters,
     CharacterRules rules,
+    CharacterOptions options,
     CharacterAccess access,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
@@ -20,9 +21,11 @@ public sealed class SaveCharacterDraftCommandHandler(
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
         var draft = character.RequireDraft();
 
-        CharacterState.Read(command.State, character.RuleSystemId);
+        var state = CharacterState.Read(command.State, character.RuleSystemId);
         var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
         PluginWorkflow.Find(plugin.Pack, draft.WorkflowId).EnsureHasStep(command.StepId);
+        await options.EnsureOpenAsync(
+            character, state, plugin, await options.AccessAsync(character, campaign, cancellationToken), cancellationToken);
 
         character.SaveDraft(command.StepId, command.State, command.Name, clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);

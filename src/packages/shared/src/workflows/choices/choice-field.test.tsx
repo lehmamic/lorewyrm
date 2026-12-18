@@ -26,11 +26,13 @@ function Harness({
   choice,
   initial,
   error,
+  nested,
   onState,
 }: {
   choice: Choice;
   initial?: Partial<CharacterDraft>;
   error?: string;
+  nested?: Choice;
   onState: (character: CharacterDraft) => void;
 }) {
   const [state, dispatch] = useReducer(workflowDraftReducer, {
@@ -41,18 +43,21 @@ function Harness({
   });
   onState(state.character);
 
+  const shared = { character: state.character, pack, dispatch };
   return (
-    <ChoiceField
-      open={{ key: 'create#test', choice }}
-      error={error}
-      character={state.character}
-      pack={pack}
-      dispatch={dispatch}
-    />
+    <>
+      <ChoiceField open={{ key: 'create#test', choice }} error={error} {...shared} />
+      {nested && state.character.choices['create#test'] && (
+        <ChoiceField open={{ key: `create#${nested.id}`, choice: nested }} error={undefined} {...shared} />
+      )}
+    </>
   );
 }
 
-async function renderChoice(choice: Choice, options: { initial?: Partial<CharacterDraft>; error?: string } = {}) {
+async function renderChoice(
+  choice: Choice,
+  options: { initial?: Partial<CharacterDraft>; error?: string; nested?: Choice } = {},
+) {
   let character!: CharacterDraft;
   const { container } = render(
     <Providers>
@@ -62,7 +67,11 @@ async function renderChoice(choice: Choice, options: { initial?: Partial<Charact
   await screen.findByRole('group', { name: choice.label?.en ?? choice.id });
   await expectNoAxeViolations(container);
 
-  return { user: userEvent.setup(), selection: () => character.choices['create#test'], values: () => character.values };
+  return {
+    user: userEvent.setup(),
+    selection: (key = 'create#test') => character.choices[key],
+    values: () => character.values,
+  };
 }
 
 describe('ChoiceField', () => {
@@ -239,5 +248,41 @@ describe('ChoiceField', () => {
     expect(selection()).toEqual({ spend: { dex: 4 } });
     expect(values()).toEqual({ str: 6, dex: 2 });
     expect(screen.getByText('1 of 5 points left')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['inside', { str: 2, dex: 2 }],
+    ['above', { str: 9, dex: 12 }],
+  ])('starts a point buy from the start values when the old scores are %s its cost table', async (_, old) => {
+    const points: Choice = {
+      id: 'points',
+      type: 'budget',
+      label: { en: 'Points' },
+      budget: 9,
+      items: [
+        { target: 'str', min: 1, costs: [0, 2, 5] },
+        { target: 'dex', min: 1, costs: [0, 4] },
+      ],
+    };
+    const { user, selection, values } = await renderChoice(
+      {
+        id: 'method',
+        type: 'pick',
+        count: 1,
+        options: [{ id: 'buy', label: { en: 'Buy' }, grants: [{ type: 'choice', choice: points }] }],
+      },
+      { initial: { values: old }, nested: points },
+    );
+
+    await user.click(screen.getByRole('radio', { name: 'Buy' }));
+    expect(values()).toEqual({ str: 1, dex: 1 });
+
+    await user.click(screen.getByRole('button', { name: 'Increase Strength' }));
+    await user.click(screen.getByRole('button', { name: 'Increase Strength' }));
+    await user.click(screen.getByRole('button', { name: 'Increase Dexterity' }));
+
+    expect(selection('create#points')).toEqual({ spend: { str: 5, dex: 4 } });
+    expect(values()).toEqual({ str: 3, dex: 2 });
+    expect(screen.getByText('0 of 9 points left')).toBeInTheDocument();
   });
 });

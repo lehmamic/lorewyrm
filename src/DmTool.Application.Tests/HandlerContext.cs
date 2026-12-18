@@ -12,6 +12,7 @@ using DmTool.Application.Invitations;
 using DmTool.Application.Mail;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.Statblocks;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Invitations;
@@ -114,6 +115,10 @@ internal sealed class HandlerContext
     public CharacterRules CharacterRules { get; }
 
     public CharacterResponses CharacterResponses { get; }
+
+    public CharacterOptions CharacterOptions => new(Compendium, SourceAccess, Policy);
+
+    public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, Compendium, SourceAccess);
 
     public KnownPeople KnownPeople { get; }
 

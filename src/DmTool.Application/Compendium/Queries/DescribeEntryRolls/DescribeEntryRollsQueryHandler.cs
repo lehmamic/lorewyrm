@@ -20,7 +20,7 @@ public sealed class DescribeEntryRollsQueryHandler(
     ICompendiumSourceAccess sourceAccess,
     ICampaignRepository campaigns,
     IRulePluginRepository plugins,
-    IRuleEngine engine,
+    CharacterRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<DescribeEntryRollsQuery, IReadOnlyList<RollDescriptionResponse>>
 {
@@ -38,9 +38,10 @@ public sealed class DescribeEntryRollsQueryHandler(
             entry.SystemId.EnsureSameSystem(character);
         }
 
-        var rules = entry.SelectRules(campaign is null
+        var access = campaign is null
             ? await sourceAccess.GetAsync(null, cancellationToken)
-            : await sourceAccess.GetForAsync(campaign, cancellationToken));
+            : await sourceAccess.GetForAsync(campaign, cancellationToken);
+        var rules = entry.SelectRules(access);
         if (rules.Rolls is not { } json || Parse(json) is not { ValueKind: JsonValueKind.Array } rolls || rolls.GetArrayLength() == 0)
         {
             return [];
@@ -57,9 +58,7 @@ public sealed class DescribeEntryRollsQueryHandler(
             request["options"] = JsonSerializer.SerializeToElement(new Dictionary<string, int> { ["slotLevel"] = slotLevel });
         }
 
-        var result = await engine.InvokeAsync(
-            system,
-            plugin,
+        var result = await engine.Open(system, plugin, access).InvokeAsync(
             PluginOperation.DescribeRolls,
             (RulePluginSchemas.RollDescriptionRequest, JsonSerializer.SerializeToElement(request)),
             RulePluginSchemas.RollDescriptions,

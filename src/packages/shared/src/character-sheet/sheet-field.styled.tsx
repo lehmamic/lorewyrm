@@ -1,4 +1,4 @@
-import { styled } from 'next-yak';
+import { css, styled } from 'next-yak';
 
 export const FieldBlock = styled.div`
   display: flex;
@@ -23,7 +23,7 @@ export const RollList = styled.ul`
   list-style: none;
 `;
 
-export const RollRow = styled.div`
+export const RollRow = styled.div<{ $isDense?: boolean }>`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -34,6 +34,14 @@ export const RollRow = styled.div`
   border-radius: var(--radius-md);
   background: var(--surface);
   font-size: var(--font-size-sm);
+
+  ${({ $isDense }) =>
+    $isDense &&
+    css`
+      padding: 0;
+      border: 0;
+      background: none;
+    `}
 `;
 
 export const RollText = styled.span`

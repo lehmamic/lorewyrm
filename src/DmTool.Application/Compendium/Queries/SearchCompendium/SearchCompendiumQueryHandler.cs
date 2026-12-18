@@ -31,7 +31,9 @@ public sealed class SearchCompendiumQueryHandler(
                         .Where(facet => facet.Values.Count > 0)
                         .Select(facet => new FacetFilter(facet.Key, facet.Values)),
                 ],
-                query.Locale),
+                query.Locale,
+                query.Tags,
+                query.AnyTags),
             cancellationToken);
         var labels = await facetCatalog.LoadAsync(query.Locale, cancellationToken);
 

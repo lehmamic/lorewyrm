@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 
-import { type PluginBundle, pluginKey, type PluginOperation } from '@dm-tool/system-api';
+import { type Entry, type PluginBundle, pluginKey, type PluginOperation } from '@dm-tool/system-api';
 import { createFakeHost, readPluginDirectory, repositoryRoot } from '@dm-tool/system-api/testing';
 
-import type { PluginHost } from '../rule-engine/plugin-host';
+import type { PluginCallOptions, PluginHost } from '../rule-engine/plugin-host';
 
 const directories = {
   'dnd-2024': 'src/systems/dnd-2024',
@@ -38,8 +38,44 @@ export function createTestPluginHost(
   const overrides = Array.isArray(bundlesOrOverrides) ? moreOverrides : bundlesOrOverrides;
   const host = createFakeHost();
   bundles.forEach((bundle) => host.load(bundle));
-  const call = <T>(pluginId: string, operation: PluginOperation, input: unknown, options = {}) =>
-    Promise.resolve().then(() => host.call(pluginId.split('@')[0]!, operation, input, options) as T);
+  const call = async <T>(
+    pluginId: string,
+    operation: PluginOperation,
+    input: unknown,
+    { entries, ...options }: PluginCallOptions & { seed?: number } = {},
+  ): Promise<T> => {
+    await Promise.resolve();
+    const found = new Map<string, Entry | null>();
+    for (;;) {
+      const missing = new Set<string>();
+      const findEntry = (id: string) => {
+        if (!found.has(id)) {
+          missing.add(id);
+        }
+        return found.get(id) ?? null;
+      };
+      let result: T | undefined;
+      let failure: unknown;
+      try {
+        result = host.call(
+          pluginId.split('@')[0]!,
+          operation,
+          input,
+          entries ? { ...options, findEntry } : options,
+        ) as T;
+      } catch (error) {
+        failure = error;
+      }
+      if (!entries || missing.size === 0) {
+        if (failure !== undefined) {
+          throw failure;
+        }
+        return result as T;
+      }
+      const resolved = await entries.resolve([...missing]);
+      missing.forEach((id) => found.set(id, resolved[id] ?? null));
+    }
+  };
 
   return {
     load: (bundle) =>

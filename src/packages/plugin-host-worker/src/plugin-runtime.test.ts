@@ -139,6 +139,21 @@ describe('createPluginRuntime', () => {
     expect(runtime.call(callOf(keyOf(entryReader), 'deriveStats', input))).toEqual({ values: { a: 0, b: 0, c: 0 } });
   });
 
+  it('prefers the entries sent with the call over the pack and asks for pack entries in strict mode', () => {
+    const runtime = createTestRuntime();
+    const item = (n: number) => ({ id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n } });
+    runtime.load({ ...entryReader, pack: { entries: [item(1)] } });
+    const call = {
+      ...callOf(keyOf(entryReader), 'deriveStats', { entries: [{ id: 'x:item:a' }] }),
+      strictEntries: true,
+    };
+
+    expect(failureOf(() => runtime.call(call)).missingEntries).toEqual(['x:item:a']);
+    expect(runtime.call({ ...call, entries: { 'x:item:a': item(9) } })).toEqual({ values: { a: 9 } });
+    expect(runtime.call({ ...call, entries: { 'x:item:a': null } })).toEqual({ values: { a: 0 } });
+    expect(runtime.call({ ...call, strictEntries: false })).toEqual({ values: { a: 1 } });
+  });
+
   it('reports a script error of the plugin', () => {
     const runtime = createTestRuntime();
     const broken = scriptBundle(

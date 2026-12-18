@@ -1,0 +1,142 @@
+using System.Text.Json;
+using DmTool.IntegrationTests.Api;
+using DmTool.IntegrationTests.RulePlugins;
+using static DmTool.IntegrationTests.Compendium.CharacterOptionsFixture;
+
+namespace DmTool.IntegrationTests.Compendium;
+
+public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixture) : IClassFixture<CharacterOptionsFixture>
+{
+    private const string Skills =
+        """
+        {"dnd-2024:class:fighter#skills":{"entries":["dnd-2024:skill:history","dnd-2024:skill:perception"]},
+         "create#ability-method":{"options":["standard-array"]},"create#standard-array":{"assign":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12}},"create#languages":{"entries":["dnd-2024:language:elvish","dnd-2024:language:giant"]}}
+        """;
+
+    private static readonly string WithBookBackground = State(
+        $$"""[{"id":"dnd-2024:class:fighter"},{"id":"{{SrdSpecies}}"},{"id":"{{BookBackground}}"}]""", Skills);
+
+    private static readonly string OnlyOpen = State(
+        $$"""[{"id":"dnd-2024:class:fighter"},{"id":"{{SrdSpecies}}"}]""", Skills);
+
+    private ApiFactory Api => fixture.Api;
+
+    [Fact]
+    public async Task WithoutACampaignABookOptionIsRefusedAndTheDraftStaysAsItWas()
+    {
+        using var owner = NewUser();
+        await Api.CreateCampaignWithBooksAsync(owner, BookClient.SampleBook);
+        var id = await StartOwnAsync(owner);
+        Assert.Null(await SaveAsync(owner, id, OnlyOpen));
+
+        AssertRefused(await SaveAsync(owner, id, WithBookBackground), "Reed Cutter");
+
+        Assert.Equal(OnlyOpen, await StoredDraftAsync(owner, id));
+    }
+
+    [Fact]
+    public async Task InACampaignWithoutTheBookTheOptionIsRefused()
+    {
+        using var gameMaster = NewUser();
+        await Api.AssignBookAsync(gameMaster, BookClient.SampleBook);
+        var id = await StartInAsync(gameMaster, await gameMaster.CreateCampaignAsync());
+
+        AssertRefused(await SaveAsync(gameMaster, id, WithBookBackground), "Reed Cutter");
+    }
+
+    [Theory]
+    [InlineData("""[{"id":"dnd-2024:class:fighter","children":[{"id":"dnd-2024:feat:marsh-sense"}]}]""", "{}")]
+    [InlineData("""[{"id":"dnd-2024:class:fighter"}]""", """{"dnd-2024:class:fighter#skills":{"entries":["dnd-2024:feat:marsh-sense"]}}""")]
+    [InlineData("""[{"id":"dnd-2024:class:fighter"}]""", """{"dnd-2024:feat:marsh-sense#size":{"options":["small"]}}""")]
+    public async Task ALockedOptionInsideAnotherOneIsRefused(string entries, string choices)
+    {
+        using var owner = NewUser();
+        var id = await StartOwnAsync(owner);
+
+        AssertRefused(await SaveAsync(owner, id, State(entries, choices)), "Marsh Sense");
+    }
+
+    [Fact]
+    public async Task WithTheUnlockedBookTheCharacterIsSavedCompletedAndCalculatedWithTheCompendium()
+    {
+        using var gameMaster = NewUser();
+        using var player = NewUser();
+        var campaignId = await Api.CreateCampaignWithBooksAsync(gameMaster, BookClient.SampleBook);
+        await Api.JoinAsync(campaignId, player);
+        var id = await StartInAsync(player, campaignId);
+
+        Assert.Null(await SaveAsync(player, id, WithBookBackground));
+        Assert.Null(await CompleteAsync(player, id));
+
+        var rolls = await player.CallToolAsync(
+            "describe_character_rolls",
+            new { campaignId = BookClient.ToGuid(campaignId), character = JsonDocument.Parse(WithBookBackground).RootElement });
+        int Modifier(string roll) =>
+            rolls.EnumerateArray().Single(candidate => candidate.GetProperty("id").GetString() == roll).GetProperty("modifier").GetInt32();
+        Assert.Equal((9, 2), (Modifier("initiative"), Modifier("skill-survival")));
+    }
+
+    [Fact]
+    public async Task ABookRevokedAfterSavingStopsTheCompletion()
+    {
+        using var gameMaster = NewUser();
+        var campaignId = await Api.CreateCampaignWithBooksAsync(gameMaster, BookClient.SampleBook);
+        var id = await StartInAsync(gameMaster, campaignId);
+        Assert.Null(await SaveAsync(gameMaster, id, WithBookBackground));
+
+        await Api.RevokeBookAsync(gameMaster, BookClient.SampleBook);
+
+        AssertRefused(await CompleteAsync(gameMaster, id), "Reed Cutter");
+        Assert.Equal(WithBookBackground, await StoredDraftAsync(gameMaster, id));
+    }
+
+    private static string State(string entries, string choices) =>
+        $$$"""
+        {"systemId":"dnd-2024","level":1,"values":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12},"choices":{{{choices}}},"entries":{{{entries}}}}
+        """;
+
+    private static void AssertRefused(string? message, string option)
+    {
+        Assert.NotNull(message);
+        Assert.Contains("not available", message, StringComparison.Ordinal);
+        Assert.Contains(option, message, StringComparison.Ordinal);
+    }
+
+    private static Task<string> StartOwnAsync(HttpClient client) =>
+        StartAsync(client, "startOwnCharacter", new { ruleSystemId = "dnd-2024" });
+
+    private static Task<string> StartInAsync(HttpClient client, string campaignId) =>
+        StartAsync(client, "startCharacter", new { campaignId, workflowId = "create" });
+
+    private static async Task<string> StartAsync(HttpClient client, string mutation, object input)
+    {
+        var payload = await MutateAsync(client, mutation, input);
+        return payload.GetProperty("character").GetProperty("id").GetString()!;
+    }
+
+    private static async Task<string?> SaveAsync(HttpClient client, string id, string state) =>
+        ErrorOf(await MutateAsync(client, "saveCharacterDraft", new { id, stepId = "review", state, name = "Mira" }));
+
+    private static async Task<string?> CompleteAsync(HttpClient client, string id) =>
+        ErrorOf(await MutateAsync(client, "completeCharacterWorkflow", new { id, locale = "en" }));
+
+    private static async Task<JsonElement> MutateAsync(HttpClient client, string mutation, object input)
+    {
+        var type = $"{char.ToUpperInvariant(mutation[0])}{mutation[1..]}Input";
+        var result = await client.GraphQLAsync(
+            $$"""mutation($input: {{type}}!) { {{mutation}}(input: $input) { character { id } errors { ... on Error { message } } } }""",
+            new { input });
+        return result.GetProperty("data").GetProperty(mutation);
+    }
+
+    private static string? ErrorOf(JsonElement payload) =>
+        payload.GetProperty("errors") is { ValueKind: JsonValueKind.Array } errors
+            ? errors[0].GetProperty("message").GetString()
+            : null;
+
+    private static async Task<string?> StoredDraftAsync(HttpClient client, string id) =>
+        (await client.GraphQLAsync("query($id: ID!) { character(id: $id) { draft { state } } }", new { id }))
+        .GetProperty("data").GetProperty("character").GetProperty("draft").GetProperty("state").GetString();
+
+    private HttpClient NewUser() => Api.CreateClientFor(Guid.NewGuid().ToString("N"));
+}

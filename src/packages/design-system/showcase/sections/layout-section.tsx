@@ -24,6 +24,7 @@ import {
   ContextBarNavItem,
 } from '../../src/components/layout/context-bar';
 import { DocumentAside, DocumentLayout, DocumentMain } from '../../src/components/layout/document-layout';
+import { Expandable } from '../../src/components/layout/expandable';
 import {
   SettingRow,
   SettingsLayout,
@@ -41,6 +42,8 @@ const areas = [
   { id: 'campaigns', label: 'Campaigns', icon: <Swords aria-hidden /> },
   { id: 'worlds', label: 'Worldbuilding', icon: <Globe aria-hidden /> },
 ];
+
+const chronicle = [1203, 1217, 1231, 1240, 1258, 1266];
 
 export function LayoutSection() {
   const [area, setArea] = useState('campaigns');
@@ -149,6 +152,14 @@ export function LayoutSection() {
             </SettingsSection>
           </SettingsFrameBody>
         </Frame>
+      </Example>
+      <Example>
+        <ExampleTitle>Expandable · Long Text</ExampleTitle>
+        <Expandable moreLabel="Show more" lessLabel="Show less">
+          {chronicle.map((year) => (
+            <p key={year}>In the year {year}, the Lantern council added another lamp to the harbour wall.</p>
+          ))}
+        </Expandable>
       </Example>
       <Example>
         <ExampleTitle>Document Layout · Content and Metadata</ExampleTitle>

@@ -53,6 +53,29 @@ describe('packReferenceErrors', () => {
     ]);
   });
 
+  it('names duplicate text fields and a preview of an unknown section', () => {
+    const details: Workflow['steps'][number] = {
+      id: 'details',
+      label,
+      kind: 'text',
+      fields: [
+        { id: 'story', label },
+        { id: 'story', label },
+      ],
+    };
+
+    expect(
+      packReferenceErrors({
+        entries: [],
+        sheet: { sections: [section] },
+        workflows: [{ ...workflow, steps: [details], preview: ['main', 'gone'] }],
+      }),
+    ).toEqual([
+      "field of step 'details' of workflow 'create' 'story' is declared twice",
+      "workflow 'create' previews the unknown sheet section 'gone'",
+    ]);
+  });
+
   it('names stat block fields that cannot work', () => {
     const option = { id: 'a', label };
 

@@ -4,6 +4,7 @@ using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Books;
 using DmTool.Application.Characters;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.Compendium;
 using DmTool.Application.Encounters;
 using DmTool.Application.Invitations;
@@ -32,6 +33,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<NpcReferences>();
         services.AddScoped<CharacterAccess>();
         services.AddScoped<CharacterRules>();
+        services.AddScoped<CharacterOptions>();
+        services.AddScoped<CharacterRuleEngine>();
         services.AddScoped<CharacterResponses>();
         services.AddScoped<SessionAccess>();
         services.AddScoped<SessionNotifier>();

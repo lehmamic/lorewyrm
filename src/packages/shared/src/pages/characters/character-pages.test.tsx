@@ -514,12 +514,12 @@ describe('CharacterWorkflowPage', () => {
 
     await first.user.click(await screen.findByRole('radio', { name: /Fighter/ }));
     await first.user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(await screen.findByRole('heading', { level: 2, name: 'Background' })).toHaveFocus();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toHaveFocus();
     await waitFor(() => expect(first.saves().at(-1)?.stepId).toBe('background'));
     first.unmount();
 
     const { user } = setUp(workflow, characters);
-    expect(await screen.findByRole('heading', { level: 2, name: 'Background' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Class/ }));
     expect(await screen.findByRole('radio', { name: /Fighter/ })).toBeChecked();
   });
@@ -580,16 +580,32 @@ describe('CharacterWorkflowPage', () => {
   });
 
   it('shows an issue next to the value it names and goes back without a check', async () => {
-    const { user } = setUp(workflow, [
-      characterFixture({ draft: draftAt('abilities', { ...fighter, values: { ...fighter.values, str: 2 } }) }),
-    ]);
+    const bundle: PluginBundle = {
+      ...dnd,
+      pack: {
+        ...dnd.pack,
+        workflows: dnd.pack.workflows!.map((flow) => ({
+          ...flow,
+          steps: flow.steps.map((step) =>
+            step.id === 'abilities' ? { id: step.id, label: step.label, kind: 'values', values: ['str', 'dex'] } : step,
+          ),
+        })),
+      },
+    };
+    const validateStep = () =>
+      Promise.resolve([{ code: 'out-of-range', value: 'str', message: 'Strength must be between 3 and 20.' }]);
+    const { user } = setUp(workflow, [characterFixture({ draft: draftAt('abilities', fighter) })], {
+      bundle,
+      host: { validateStep },
+    });
 
     await user.click(await screen.findByRole('button', { name: 'Next' }));
     await screen.findByRole('alert');
     expect(screen.getByRole('spinbutton', { name: 'Strength' })).toHaveAccessibleDescription(/between 3 and 20/);
+    expect(screen.getByRole('spinbutton', { name: 'Dexterity' })).not.toHaveAccessibleDescription(/between 3 and 20/);
 
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(await screen.findByRole('heading', { level: 2, name: 'Background' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Species' })).toBeInTheDocument();
   });
 
   it('drops the skills of a class that is replaced', async () => {
@@ -709,7 +725,7 @@ describe('CharacterWorkflowPage', () => {
     setUp(workflow, [characterFixture()], { host: { options } });
 
     expect(await screen.findByText('The rule system could not narrow down this step')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Fighter/ })).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: /Fighter/ })).toBeInTheDocument();
   });
 
   it('opens the sheet when nothing is open', async () => {

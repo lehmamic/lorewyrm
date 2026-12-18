@@ -6,6 +6,7 @@ import { Link, Navigate, useParams } from 'react-router';
 import { Alert, Tone } from '@dm-tool/design-system';
 import type { CharacterDraft } from '@dm-tool/system-api';
 
+import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -72,7 +73,15 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
     >
       {isSameSystem ? (
         <RulesBoundary plugin={character.rulePlugin}>
-          {(rules) => <DraftRunner character={character} draft={draft} {...rules} />}
+          {(rules) => (
+            <CharacterRulesScope
+              systemId={character.ruleSystem.id}
+              campaign={character.currentCampaign}
+              pack={rules.pack}
+            >
+              <DraftRunner character={character} draft={draft} {...rules} />
+            </CharacterRulesScope>
+          )}
         </RulesBoundary>
       ) : (
         <RuleSystemChanged />
@@ -103,6 +112,7 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
           }
           currentCampaign {
             campaignId
+            viewerCanOpen
           }
           name
           viewerCanEdit

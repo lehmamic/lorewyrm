@@ -12,7 +12,8 @@ namespace DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
 public sealed class CompleteCharacterWorkflowCommandHandler(
     ICharacterRepository characters,
     CharacterRules rules,
-    IRuleEngine engine,
+    CharacterOptions options,
+    CharacterRuleEngine engine,
     CharacterAccess access,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
@@ -30,6 +31,10 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
         var plugin = ruleSet.RequirePlugin();
         var workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
 
+        var bookAccess = await options.AccessAsync(character, campaign, cancellationToken);
+        await options.EnsureOpenAsync(character, state, plugin, bookAccess, cancellationToken);
+
+        var session = engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, bookAccess);
         var messages = new List<string>();
         foreach (var step in workflow.Steps.Where(step => step.AppliesTo(state)))
         {
@@ -39,9 +44,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
                 ["step"] = step.Id,
                 ["character"] = JsonNode.Parse(draft.State),
             };
-            var issues = await engine.InvokeAsync(
-                (ruleSet.SystemId, ruleSet.Major),
-                plugin,
+            var issues = await session.InvokeAsync(
                 PluginOperation.ValidateStep,
                 (RulePluginSchemas.StepRequest, JsonSerializer.SerializeToElement(request)),
                 RulePluginSchemas.StepIssues,

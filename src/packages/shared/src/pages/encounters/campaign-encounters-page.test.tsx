@@ -16,7 +16,7 @@ import {
   sessionFixture,
   statblockFixture,
 } from '../../test/api-fixtures';
-import { caveToad } from '../../test/compendium-fixtures';
+import { caveToad, entryFixture } from '../../test/compendium-fixtures';
 import { createEncounterMutations } from '../../test/encounter-api';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
@@ -42,7 +42,7 @@ function openEncounters(
     createPluginHost: () => createTestPluginHost([]),
     fetchGraphQL: createFixtureApi({
       campaigns: [campaign],
-      compendium: [caveToad],
+      compendium: [caveToad, toadIdol],
       articles: [
         articleFixture({ id: 'scene-1', name: 'The gate', category: 'SCENE', isCampaignArticle: true }),
         articleFixture({ id: 'person-1', name: 'Captain Vex', category: 'PERSON', isCampaignArticle: true }),
@@ -70,6 +70,8 @@ async function addCombatant(user: ReturnType<typeof userEvent.setup>, name: RegE
   }
   await user.click(await screen.findByRole('option', { name }));
 }
+
+const toadIdol = entryFixture({ id: 'dnd-2024:item:toad-idol', type: 'item', name: 'Toad Idol', data: null });
 
 describe('CampaignEncountersPage', () => {
   it('lists the encounters with their difficulty', async () => {
@@ -215,7 +217,7 @@ describe('CampaignEncountersPage', () => {
     const search = within(popover).getByRole('combobox', { name: 'Add loot' });
     expect(search).toHaveFocus();
     await user.type(search, 'toad');
-    await user.click(await within(popover).findByRole('option', { name: /Cave Toad/ }));
+    await user.click(await within(popover).findByRole('option', { name: /Toad Idol/ }));
     await user.type(search, '2d6 gold');
     await user.click(within(popover).getByRole('option', { name: /Add «2d6 gold» as free text/ }));
     expect(within(popover).getByText('2d6, average 7')).toBeInTheDocument();
@@ -226,7 +228,7 @@ describe('CampaignEncountersPage', () => {
         combatants: [
           {
             loot: [
-              { entryId: caveToad.id, text: null },
+              { entryId: toadIdol.id, text: null },
               { entryId: null, text: '2d6 gold' },
             ],
           },
@@ -236,18 +238,18 @@ describe('CampaignEncountersPage', () => {
     await user.keyboard('{Escape}');
     expect(await screen.findByRole('button', { name: 'Loot (2): Harbour Guard' })).toHaveFocus();
     const loot = screen.getByRole('list', { name: 'Loot' });
-    expect(within(loot).getByRole('link', { name: 'Cave Toad' })).toBeInTheDocument();
+    expect(within(loot).getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
     expect(within(loot).getByRole('button', { name: 'Roll 2d6 gold: 2d6' })).toBeInTheDocument();
   });
 
   it('shows the names of saved loot', async () => {
     openEncounters([
       encounterFixture({
-        combatants: [combatantFixture({ loot: [{ __typename: 'LootItem', entryId: caveToad.id, text: null }] })],
+        combatants: [combatantFixture({ loot: [{ __typename: 'LootItem', entryId: toadIdol.id, text: null }] })],
       }),
     ]);
 
-    expect(await screen.findByRole('link', { name: 'Cave Toad' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
   });
 
   it('takes every active character until some are chosen', async () => {

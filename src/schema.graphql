@@ -69,6 +69,10 @@ type Query {
     types: [String!]
     search: String
     facets: [CompendiumFacetInput!]
+    "The entry has every one of these tags."
+    tags: [String!]
+    "The entry has at least one of these tags."
+    anyTags: [String!]
     campaignId: ID
     "Returns the first _n_ elements from the list."
     first: Int

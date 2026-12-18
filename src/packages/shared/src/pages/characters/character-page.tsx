@@ -10,6 +10,7 @@ import { CharacterSheet } from '../../character-sheet/character-sheet';
 import { CharacterFacts } from '../../characters/character-facts';
 import { CharacterHistory } from '../../characters/character-history';
 import { CharacterMenu } from '../../characters/character-menu';
+import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { CharacterStatus, isFormerCharacter } from '../../characters/character-status';
 import { CharacterStatusBadge } from '../../characters/character-status-badge';
 import { useCharacterActions } from '../../characters/use-character-actions';
@@ -103,7 +104,17 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
             />
           )}
           <RulesBoundary plugin={character.rulePlugin}>
-            {(rules) => values && <CharacterSheet {...rules} character={values} />}
+            {(rules) =>
+              values && (
+                <CharacterRulesScope
+                  systemId={character.ruleSystem.id}
+                  campaign={character.currentCampaign}
+                  pack={rules.pack}
+                >
+                  <CharacterSheet {...rules} character={values} />
+                </CharacterRulesScope>
+              )
+            }
           </RulesBoundary>
         </>
       )}
@@ -138,6 +149,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           }
           currentCampaign {
             campaignId
+            viewerCanOpen
           }
           draft {
             workflowId

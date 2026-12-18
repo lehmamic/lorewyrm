@@ -111,6 +111,10 @@ msgstr "{name} Bonus"
 msgid "{name} deleted"
 msgstr "{name} gelöscht"
 
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "{name} is no longer open here"
+msgstr "{name} ist hier nicht mehr freigeschaltet"
+
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "{name} is now a game master"
 msgstr "{name} gehört jetzt zur Spielleitung"
@@ -577,6 +581,10 @@ msgstr "Nach Absprache"
 msgid "Calculated values are missing until the character is complete."
 msgstr "Berechnete Werte fehlen, bis der Charakter vollständig ist."
 
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "Calculating the values"
+msgstr "Die Werte werden berechnet"
+
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/articles/article-reference-field.tsx
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
@@ -687,7 +695,7 @@ msgstr "Geändert, Basis: {baseText}"
 msgid "Character"
 msgstr "Charakter"
 
-#: src/packages/shared/src/workflows/steps/review-step.tsx
+#: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "Character name"
 msgstr "Name des Charakters"
 
@@ -719,6 +727,7 @@ msgid "Check your connection and reload the page."
 msgstr "Prüfe deine Verbindung und lade die Seite neu."
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/workflows/offer-state.tsx
 msgid "Check your connection and try again."
 msgstr "Prüfe deine Verbindung und versuche es noch einmal."
 
@@ -958,6 +967,10 @@ msgid "Copy to another campaign…"
 msgstr "In andere Kampagne kopieren …"
 
 #: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Could not save."
+msgstr "Konnte nicht speichern."
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Could not save. Your input is kept and saved with the next change."
 msgstr "Speichern fehlgeschlagen. Deine Eingaben bleiben und werden mit der nächsten Änderung gespeichert."
 
@@ -1169,6 +1182,10 @@ msgstr "Von der Basis lösen"
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
 msgid "Details"
 msgstr "Details"
+
+#: src/packages/shared/src/workflows/entry-details-button.tsx
+msgid "Details of {name}"
+msgstr "Details zu {name}"
 
 #: src/packages/shared/src/compendium/monster-statblock.tsx
 msgid "Dex"
@@ -1725,6 +1742,10 @@ msgstr "Gegenstand"
 msgid "Items"
 msgstr "Gegenstände"
 
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "Its book is not unlocked for this character. Choose something else to go on."
+msgstr "Das Buch dazu ist für diesen Charakter nicht freigeschaltet. Wähle etwas anderes, um weiterzumachen."
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Kind"
 msgstr "Art"
@@ -1788,6 +1809,10 @@ msgstr "Wird geladen"
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 msgid "Loading the character sheet"
 msgstr "Der Charakterbogen wird geladen"
+
+#: src/packages/shared/src/workflows/offer-state.tsx
+msgid "Loading the options"
+msgstr "Die Optionen werden geladen"
 
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
@@ -1923,6 +1948,10 @@ msgstr "Monatlich"
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "More dates"
 msgstr "Mehr Termine"
+
+#: src/packages/shared/src/workflows/steps/equipment-step.tsx
+msgid "More equipment"
+msgstr "Weitere Ausrüstung"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Most votes"
@@ -2186,6 +2215,10 @@ msgstr "Zu dieser Kampagne gehört noch kein fertiger Charakter."
 msgid "No longer in the compendium"
 msgstr "Nicht mehr im Kompendium"
 
+#: src/packages/shared/src/workflows/choices/pick-choice.tsx
+msgid "No longer open here"
+msgstr "Hier nicht mehr freigeschaltet"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "No longer true, kept for reference."
 msgstr "Gilt nicht mehr, bleibt zum Nachschlagen."
@@ -2324,6 +2357,10 @@ msgstr "Nicht verfügbar"
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Not available any more, or in a locked book: {who}."
 msgstr "Nicht mehr verfügbar oder in einem gesperrten Buch: {who}."
+
+#: src/packages/shared/src/workflows/steps/text-step.tsx
+msgid "Not chosen"
+msgstr "Nicht gewählt"
 
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "Not found"
@@ -3359,6 +3396,14 @@ msgstr "Siedlung"
 msgid "Short description"
 msgstr "Kurzbeschreibung"
 
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "Show less"
+msgstr "Weniger anzeigen"
+
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "Show more"
+msgstr "Mehr anzeigen"
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Show the whole graph"
 msgstr "Ganzen Graph anzeigen"
@@ -3618,7 +3663,7 @@ msgstr "Die Kampagne hat ihr Regelsystem gewechselt. Der Charakter bleibt erhalt
 msgid "The character belongs to you. You can assign it to a campaign at any time."
 msgstr "Der Charakter gehört dir. Du kannst ihn jederzeit einer Kampagne zuweisen."
 
-#: src/packages/shared/src/workflows/steps/review-step.tsx
+#: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "The character needs a name before you can finish."
 msgstr "Der Charakter braucht einen Namen, bevor du abschliessen kannst."
 
@@ -3667,6 +3712,10 @@ msgstr "Der Link ist vielleicht veraltet oder falsch geschrieben."
 #: src/packages/shared/src/pages/settings/book-settings.tsx
 msgid "The list could not be loaded. Reload the page to try again."
 msgstr "Die Liste konnte nicht geladen werden. Lade die Seite neu, um es nochmals zu versuchen."
+
+#: src/packages/shared/src/workflows/offer-state.tsx
+msgid "The options could not be loaded"
+msgstr "Die Optionen konnten nicht geladen werden"
 
 #: src/packages/shared/src/characters/transfer-character-dialog.tsx
 msgid "The other campaign gets an active copy that remembers where it came from. This character stays as it is."
@@ -3738,6 +3787,10 @@ msgstr "Das Regelsystem dieser Kampagne bewertet keine Begegnungen."
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "The server did not accept your last choice"
+msgstr "Der Server hat deine letzte Auswahl nicht angenommen"
+
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "The session has no date yet."
 msgstr "Die Session hat noch keinen Termin."
@@ -3753,6 +3806,14 @@ msgstr "Die Session spielt in"
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "The stat block could not be shown"
 msgstr "Der Statblock konnte nicht angezeigt werden"
+
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "The values appear here after your first choice."
+msgstr "Die Werte erscheinen hier nach deiner ersten Auswahl."
+
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "The values cannot be calculated yet."
+msgstr "Die Werte können noch nicht berechnet werden."
 
 #: src/packages/shared/src/encounters/encounter-difficulty.tsx
 msgid "The XP of all enemies compared with the budget of the characters taking part. Their number adds nothing on top, and allies do not change it."
@@ -3792,9 +3853,8 @@ msgstr "Es gibt keine andere Kampagne mit diesem Regelsystem."
 msgid "There is no rating for this encounter."
 msgstr "Für diese Begegnung gibt es keine Bewertung."
 
+#: src/packages/shared/src/workflows/offer-state.tsx
 #: src/packages/shared/src/workflows/steps/choices-step.tsx
-#: src/packages/shared/src/workflows/steps/equipment-step.tsx
-#: src/packages/shared/src/workflows/steps/select-entry-step.tsx
 msgid "There is nothing to choose here."
 msgstr "Hier gibt es nichts zu wählen."
 
@@ -3951,6 +4011,10 @@ msgstr "Die Welt an {name} übertragen?"
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Transition removed"
 msgstr "Übergang entfernt"
+
+#: src/packages/shared/src/workflows/offer-state.tsx
+msgid "Try again"
+msgstr "Erneut versuchen"
 
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "Try another name or email. People appear here after they have signed in once."
@@ -4250,6 +4314,7 @@ msgid "Your campaigns, worlds and next sessions at a glance."
 msgstr "Deine Kampagnen, Welten und nächsten Sessions auf einen Blick."
 
 #: src/packages/shared/src/characters/character-facts.tsx
+#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Your character"
 msgstr "Dein Charakter"
 

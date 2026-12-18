@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
-import { type CharacterDraft, type PluginBundle, pluginKey, type SheetField } from '@dm-tool/system-api';
+import { type CharacterDraft, type Entry, type PluginBundle, pluginKey, type SheetField } from '@dm-tool/system-api';
 
 import { Locale } from '../i18n/locale';
 import type { PluginHost } from '../rule-engine/plugin-host';
@@ -70,9 +70,43 @@ describe('CharacterSheet', () => {
     expect(screen.getByRole('tab', { name: 'Skills' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('region', { name: 'Skill Checks' })).toBeInTheDocument();
 
-    await user.keyboard('{End}');
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Equipment' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('Chain Mail')).toBeInTheDocument();
     expect(screen.getByText('Equipped')).toBeInTheDocument();
+
+    await user.keyboard('{End}');
+    expect(screen.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the label of a chosen detail and leaves out weapons known only by their mastery', async () => {
+    const user = userEvent.setup();
+    const bundle = testBundle('dnd-2024');
+    const weapon = (id: string): Entry => ({ id: `dnd-2024:weapon:${id}`, type: 'weapon', name: { en: id } });
+    const training: Entry = {
+      id: 'dnd-2024:feat:drill',
+      type: 'feat',
+      name: { en: 'Drill' },
+      grants: [{ type: 'entry', entry: 'dnd-2024:weapon:test-pike', as: 'mastery' }],
+    };
+    renderSheet(
+      {
+        ...bundle,
+        pack: { ...bundle.pack, entries: [...bundle.pack.entries, training, weapon('test-pike'), weapon('test-club')] },
+      },
+      {
+        ...fighter,
+        entries: [...fighter.entries, { id: training.id }, { id: 'dnd-2024:weapon:test-club' }],
+        data: { details: { alignment: 'lawful-good' } },
+      },
+    );
+
+    await user.click(await screen.findByRole('tab', { name: 'Equipment' }));
+    const weapons = screen.getByRole('list', { name: 'Weapons' });
+    expect(weapons).toHaveTextContent('test-club');
+    expect(weapons).not.toHaveTextContent('test-pike');
+    await user.click(screen.getByRole('tab', { name: 'Details' }));
+    expect(screen.getByText('Lawful Good')).toBeInTheDocument();
   });
 
   it('shows the labels in German', async () => {

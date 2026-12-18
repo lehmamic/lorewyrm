@@ -300,7 +300,7 @@ describe('CommandBar', () => {
     await screen.findByText('rough');
 
     expect(campaignsOf('query findCompendiumEntriesQuery')).toEqual([campaignId]);
-    expect(campaignsOf('query compendiumPeekProviderQuery')).toEqual([campaignId]);
+    expect(campaignsOf('query compendiumPeekQuery')).toEqual([campaignId]);
   });
 
   it('opens the compendium, the books and a found entry of the active campaign', async () => {

@@ -12,12 +12,14 @@ import { Field } from '../../src/components/forms/field';
 import { ImagePicker } from '../../src/components/forms/image-picker';
 import { Input } from '../../src/components/forms/input';
 import { MarkdownField } from '../../src/components/forms/markdown-field';
+import { markdownReferenceCompletion } from '../../src/components/forms/markdown-reference-completion';
 import { NumberInput } from '../../src/components/forms/number-input';
 import { RadioGroup, RadioGroupItem } from '../../src/components/forms/radio-group';
 import { SearchInput } from '../../src/components/forms/search-input';
 import { SegmentedControl } from '../../src/components/forms/segmented-control';
 import { Select } from '../../src/components/forms/select';
 import { Switch } from '../../src/components/forms/switch';
+import { TagInput } from '../../src/components/forms/tag-input';
 import { Textarea } from '../../src/components/forms/textarea';
 import { ToggleChip, ToggleChipGroup, ToggleChipGroupItem } from '../../src/components/forms/toggle-chip';
 import { Example, ExampleTitle, Grid, Row, Section, SectionTitle, Stack } from '../showcase.styled';
@@ -51,7 +53,19 @@ const initialTargets: ComboboxOption[] = [
   { value: 'thorn', label: 'Thorn', description: 'Ranger', group: 'NPCs', icon: <User aria-hidden /> },
 ];
 
+const references = ['Adria', 'Port Lantern', 'Ember Dart'].map((label) => ({
+  label,
+  detail: 'Entry',
+  insert: `[${label}](#${label})`,
+}));
+
+const referenceCompletion = markdownReferenceCompletion({
+  listLabel: 'References',
+  search: (query) => references.filter(({ label }) => label.toLowerCase().includes(query.toLowerCase())),
+});
+
 export function FormsSection() {
+  const [aliases, setAliases] = useState<string[]>(['Adri', 'The Captain']);
   const [color, setColor] = useState<CoverColor>(CoverColor.Indigo);
   const [preview, setPreview] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -119,6 +133,13 @@ export function FormsSection() {
         </Example>
 
         <Example>
+          <ExampleTitle>Tag Input</ExampleTitle>
+          <Field label="Aliases" description="Press Enter or a comma to add one.">
+            <TagInput value={aliases} onChange={setAliases} removeLabel={(tag) => `Remove ${tag}`} maxCount={5} />
+          </Field>
+        </Example>
+
+        <Example>
           <ExampleTitle>Markdown Field</ExampleTitle>
           <Field label="World Description" description="Write in Markdown, check it in the preview.">
             <MarkdownField
@@ -129,7 +150,8 @@ export function FormsSection() {
               modeLabel="Editor mode"
               emptyPreviewText="Nothing to preview"
               hint="Markdown supported"
-              placeholder="What is this world about?"
+              placeholder="What is this world about? Type @ or [[ for a reference."
+              extensions={referenceCompletion}
             />
           </Field>
           <Field label="Pitch" error="Keep it under 2000 characters.">

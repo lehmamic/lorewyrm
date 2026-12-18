@@ -135,6 +135,20 @@ describe('second import', () => {
     expect(api.article(portKey)).toMatchObject({ name: 'Port Ember', content: 'New text' });
   });
 
+  it('overwrites aliases only when the source names them', async () => {
+    api.article(portKey).aliases = ['By hand'];
+
+    await run();
+    expect(api.writes).toEqual([]);
+
+    await run((context) => (sourceArticle(context, portKey).aliases = ['The Port']));
+    expect(api.writes).toEqual([`update ${portKey}`]);
+    expect(api.article(portKey).aliases).toEqual(['The Port']);
+
+    await run((context) => (sourceArticle(context, portKey).aliases = ['The Port']));
+    expect(api.writes).toEqual([]);
+  });
+
   it('overwrites transitions and counts a changed scene once', async () => {
     const fog = api.article('doc:scene-fog');
     fog.transitions = fog.transitions.slice(1);

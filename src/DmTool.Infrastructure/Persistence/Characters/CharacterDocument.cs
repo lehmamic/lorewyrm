@@ -20,7 +20,8 @@ internal sealed record CharacterDocument(
     CharacterStatus? Status = null,
     IReadOnlyList<CampaignAssignmentDocument>? Assignments = null,
     CharacterOriginDocument? Origin = null,
-    CampaignId? CreatedForCampaignId = null)
+    CampaignId? CreatedForCampaignId = null,
+    IReadOnlyList<string>? Aliases = null)
 {
     public const string CollectionName = "characters";
 
@@ -42,7 +43,8 @@ internal sealed record CharacterDocument(
             character.Status,
             [.. character.Assignments.Select(CampaignAssignmentDocument.From)],
             character.Origin is { } origin ? CharacterOriginDocument.From(origin) : null,
-            character.CreatedForCampaignId);
+            character.CreatedForCampaignId,
+            character.Aliases);
 
     public Character ToCharacter() =>
         new(
@@ -59,7 +61,8 @@ internal sealed record CharacterDocument(
             CreatedAt,
             UpdatedAt,
             DeletedAt,
-            Version);
+            Version,
+            Aliases);
 
     private IEnumerable<CampaignAssignment> AssignmentsBeforeHistory() =>
         CampaignId is { } campaign ? [new CampaignAssignment(campaign, CreatedAt, EndedAt: null)] : [];

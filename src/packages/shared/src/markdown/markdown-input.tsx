@@ -1,14 +1,20 @@
 import { useLingui } from '@lingui/react/macro';
+import { useMemo } from 'react';
 
 import { MarkdownField, type MarkdownFieldProps } from '@dm-tool/design-system';
+
+import { useReferenceCompletion } from '../links/use-reference-completion';
+import { MarkdownText } from './markdown-text';
 
 export type MarkdownInputProps = Omit<
   MarkdownFieldProps,
   'writeLabel' | 'previewLabel' | 'modeLabel' | 'emptyPreviewText' | 'hint'
 >;
 
-export function MarkdownInput(props: MarkdownInputProps) {
+export function MarkdownInput({ extensions, ...props }: MarkdownInputProps) {
   const { t } = useLingui();
+  const completion = useReferenceCompletion();
+  const allExtensions = useMemo(() => (extensions ? [completion, extensions] : completion), [completion, extensions]);
 
   return (
     <MarkdownField
@@ -17,6 +23,8 @@ export function MarkdownInput(props: MarkdownInputProps) {
       modeLabel={t`Editor mode`}
       emptyPreviewText={t`Nothing to preview`}
       hint={t`Markdown supported`}
+      renderPreview={(value) => <MarkdownText>{value}</MarkdownText>}
+      extensions={allExtensions}
       {...props}
     />
   );

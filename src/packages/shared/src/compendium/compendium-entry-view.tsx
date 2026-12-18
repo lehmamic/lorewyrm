@@ -6,6 +6,8 @@ import { Badge, EmptyState, Text, TextColor, TextSize } from '@dm-tool/design-sy
 
 import { useLocale } from '../i18n/locale-provider';
 import { useImageUrl } from '../images/image-url-context';
+import { LinkKind } from '../links/link-kind';
+import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
 import type {
   compendiumEntryView_entry$data,
@@ -178,20 +180,22 @@ export function CompendiumEntryView({ entry: entryKey, campaignId }: CompendiumE
     .join(' \u00b7 ');
 
   return (
-    <EntryCard>
-      <EntryBadges>
-        <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
-        {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
-        {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
-      </EntryBadges>
-      <EntryPicture entry={entry} />
-      <EntryBody entry={entry} />
-      <EntryRolls key={entry.id} entryId={entry.id} rolls={entry.rolls} campaignId={campaignId} />
-      {sources && (
-        <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
-          {t`Source: ${sources}`}
-        </Text>
-      )}
-    </EntryCard>
+    <LinkScope self={{ kind: LinkKind.Compendium, id: entry.id }}>
+      <EntryCard>
+        <EntryBadges>
+          <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
+          {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
+          {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
+        </EntryBadges>
+        <EntryPicture entry={entry} />
+        <EntryBody entry={entry} />
+        <EntryRolls key={entry.id} entryId={entry.id} rolls={entry.rolls} campaignId={campaignId} />
+        {sources && (
+          <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
+            {t`Source: ${sources}`}
+          </Text>
+        )}
+      </EntryCard>
+    </LinkScope>
   );
 }

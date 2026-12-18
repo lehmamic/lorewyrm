@@ -1,6 +1,7 @@
 ---
 title: Mira Voss
 description: Head of the Lantern Order.
+aliases: [Lantern Mother]
 category: character
 status: draft
 tags: [seed]

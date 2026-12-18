@@ -42,6 +42,25 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     [Fact]
+    public async Task StoresAliasesAndLoadsDocumentsWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCharacterRepository(database);
+        var character = Start(CampaignId.New());
+        character.ChangeAliases(["Red Mira"], Now);
+        await repository.AddAsync(character, Token);
+
+        Assert.Equal(["Red Mira"], (await repository.FindByIdAsync(character.Id, Token))!.Aliases);
+
+        await database.GetCollection<CharacterDocument>(CharacterDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == character.Id,
+            Builders<CharacterDocument>.Update.Unset(document => document.Aliases),
+            cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(character.Id, Token))!.Aliases);
+    }
+
+    [Fact]
     public async Task ListsTheLiveCharactersOfACampaign()
     {
         var repository = await CreateAsync();

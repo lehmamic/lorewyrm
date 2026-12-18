@@ -5,6 +5,7 @@ import { test } from '@playwright/test';
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
+import { expectEntryLinks } from './entry-links';
 import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
 import { expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
@@ -55,6 +56,15 @@ test('web shows a plot with its scene graph in the plan mode', async ({ page }) 
   await stubApi(page, collector, ApiSession.SignedIn);
 
   await expectPlanMode(page, (route) => page.goto(route));
+
+  collector.expectNone();
+});
+
+test('web links entries in a text, shows their short version and opens them in the side panel', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+
+  await expectEntryLinks(page, (route) => page.goto(route));
 
   collector.expectNone();
 });

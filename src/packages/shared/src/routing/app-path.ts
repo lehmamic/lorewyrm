@@ -1,3 +1,5 @@
+import { LinkKind } from '../links/link-kind';
+
 export const AppPath = {
   Dashboard: '/' as AppPath,
   Campaigns: '/campaigns' as AppPath,
@@ -107,4 +109,28 @@ export function characterWorkflowPath(campaignId: string | null, characterId: st
 export function campaignStatblocksPath(campaignId: string, statblockId?: string): string {
   const statblocks = `${campaignPath(campaignId)}/statblocks`;
   return statblockId ? `${statblocks}/${encodeURIComponent(statblockId)}` : statblocks;
+}
+
+export type EntryLocation = { campaignId: string | null; worldId: string | null };
+
+export function entryTargetPath(
+  { kind, id, isCampaignArticle }: { kind: LinkKind; id: string; isCampaignArticle: boolean },
+  { campaignId, worldId }: EntryLocation,
+): string | null {
+  if (kind === LinkKind.Article && !isCampaignArticle) {
+    return worldId && worldWikiPath(worldId, id);
+  }
+  if (!campaignId) {
+    return null;
+  }
+  switch (kind) {
+    case LinkKind.Character:
+      return characterPath(campaignId, id);
+    case LinkKind.Statblock:
+      return campaignStatblocksPath(campaignId, id);
+    case LinkKind.Compendium:
+      return compendiumEntryPath(campaignId, id);
+    default:
+      return campaignArticlesPath(campaignId, id);
+  }
 }

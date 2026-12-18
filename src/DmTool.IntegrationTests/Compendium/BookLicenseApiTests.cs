@@ -159,6 +159,44 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
     }
 
     [Fact]
+    public async Task LinkTargetsFollowTheOpenBooksAndTheRole()
+    {
+        using var gameMaster = NewUser();
+        using var player = NewUser();
+        var campaignId = await Api.CreateCampaignWithBooksAsync(gameMaster, FirstBook);
+        await Api.JoinAsync(campaignId, player);
+        await gameMaster.GraphQLAsync(
+            "mutation($input: CreateArticleInput!) { createArticle(input: $input) { article { id } } }",
+            new { input = new { campaignId, name = "Captain Vex", category = "PERSON" } });
+        await gameMaster.GraphQLAsync(
+            "mutation($input: CreateStatblockInput!) { createStatblock(input: $input) { statblock { id } } }",
+            new { input = new { campaignId, name = "Dock Guard", data = "{}" } });
+
+        var all = await LinkTargets(gameMaster, campaignId);
+        Assert.Equal(
+            [("ARTICLE", "Captain Vex"), ("STATBLOCK", "Dock Guard")],
+            all.GetProperty("linkTargets").EnumerateArray()
+                .Select(target => (target.GetProperty("kind").GetString()!, target.GetProperty("name").GetString()!)));
+        foreach (var target in all.GetProperty("linkTargets").EnumerateArray())
+        {
+            var node = await gameMaster.GraphQLAsync(
+                "query($id: ID!) { node(id: $id) { id } }", new { id = target.GetProperty("targetId").GetString() });
+            Assert.Equal(target.GetProperty("targetId").GetString(), node.GetProperty("data").GetProperty("node").GetProperty("id").GetString());
+        }
+
+        Assert.Equal(5, all.GetProperty("compendiumLinkTargets").GetArrayLength());
+        var seen = await LinkTargets(player, campaignId);
+        Assert.Empty(seen.GetProperty("linkTargets").EnumerateArray());
+        Assert.Equal(5, seen.GetProperty("compendiumLinkTargets").GetArrayLength());
+
+        await gameMaster.SwitchCampaignBookAsync("lockCampaignBook", campaignId, FirstBook);
+        Assert.Equal(
+            SrdEntries.Order(StringComparer.Ordinal),
+            (await LinkTargets(player, campaignId)).GetProperty("compendiumLinkTargets").EnumerateArray()
+                .Select(target => target.GetProperty("entryId").GetString()!));
+    }
+
+    [Fact]
     public async Task APlayerCannotUnlockAnOwnBook()
     {
         using var gameMaster = NewUser();
@@ -286,6 +324,12 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
     }
 
     private HttpClient NewUser() => Api.CreateClientFor(Guid.NewGuid().ToString("N"));
+
+    private static async Task<JsonElement> LinkTargets(HttpClient client, string campaignId) =>
+        (await client.GraphQLAsync(
+            "query($id: ID!) { campaign(id: $id) { linkTargets { targetId kind name } compendiumLinkTargets { entryId type name } } }",
+            new { id = campaignId }))
+        .GetProperty("data").GetProperty("campaign");
 
     private static async Task<bool> IsAdministrator(HttpClient client) =>
         (await client.GraphQLAsync("{ viewer { isAdministrator } }"))

@@ -79,14 +79,22 @@ function setUp(
     }),
     ...others,
   ];
+  const fetchGraphQL = createFixtureApi({ campaigns, characters: ownCharacters, onMutation });
   const app = renderApp({
     path,
     locale,
     createPluginHost: () => createTestPluginHost([], host),
-    fetchGraphQL: createFixtureApi({ campaigns, characters: ownCharacters, onMutation }),
+    fetchGraphQL,
   });
 
-  return { ...app, user: userEvent.setup(), calls, fail, saves: () => calls.filter(isSave).map(({ input }) => input) };
+  return {
+    ...app,
+    fetchGraphQL,
+    user: userEvent.setup(),
+    calls,
+    fail,
+    saves: () => calls.filter(isSave).map(({ input }) => input),
+  };
 }
 
 function isSave({ name }: { name: string }) {
@@ -725,5 +733,45 @@ describe('CharacterWorkflowPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Charakter erstellen' })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Weiter' })).toBeInTheDocument();
+  });
+});
+
+describe('the aliases of a character', () => {
+  const ready = { ...active, aliases: ['Ari'] };
+
+  it('are saved at once and load the links again', async () => {
+    const { user, calls, fetchGraphQL, container } = setUp(page, [characterFixture(ready)]);
+    const field = await screen.findByRole('textbox', { name: 'Aliases' });
+    const loads = () =>
+      fetchGraphQL.mock.calls.filter(([{ query }]) => query.includes('query linkIndexProviderCampaignQuery')).length;
+    const before = loads();
+
+    await user.type(field, 'Songbird{Enter}');
+
+    await waitFor(() =>
+      expect(calls).toEqual([
+        { name: 'changeCharacterAliases', input: { id: 'character-1', aliases: ['Ari', 'Songbird'] } },
+      ]),
+    );
+    expect(await screen.findByRole('button', { name: 'Remove Songbird' })).toBeInTheDocument();
+    await waitFor(() => expect(loads()).toBeGreaterThan(before));
+    await expectNoAxeViolations(container);
+  });
+
+  it('come back when saving failed', async () => {
+    const { user, fail } = setUp(page, [characterFixture(ready)]);
+    fail.set('changeCharacterAliases', 'Not possible');
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Ari' }));
+
+    expect(await screen.findByText('Not possible')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Remove Ari' })).toBeInTheDocument();
+  });
+
+  it('are not shown to people who cannot edit', async () => {
+    setUp(page, [characterFixture({ ...ready, viewerCanEdit: false })]);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Aliases' })).not.toBeInTheDocument();
   });
 });

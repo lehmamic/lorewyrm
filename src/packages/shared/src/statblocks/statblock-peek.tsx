@@ -1,0 +1,61 @@
+import { graphql, useLazyLoadQuery } from 'react-relay';
+
+import { useLocale } from '../i18n/locale-provider';
+import { PeekFrame, PeekNotFound } from '../links/peek-frame';
+import { campaignStatblocksPath } from '../routing/app-path';
+import { RulesBoundary } from '../rule-engine/rules-boundary';
+import type { statblockPeekQuery } from './__generated__/statblockPeekQuery.graphql';
+import { StatblockOrigin } from './statblock-origin';
+import { PeekStatblock } from './statblock-peek.styled';
+import { StatblockReading } from './statblock-reading';
+
+export function StatblockPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
+  const { locale } = useLocale();
+  const { campaign, statblock } = useLazyLoadQuery<statblockPeekQuery>(
+    graphql`
+      query statblockPeekQuery($campaignId: ID!, $id: ID!, $locale: String!) {
+        campaign(id: $campaignId) {
+          id
+          rulePlugin {
+            ...useRules_plugin
+          }
+        }
+        statblock(id: $id) {
+          id
+          name
+          campaignId
+          copiedFromEntryId
+          baseEntryId
+          baseStatblockId
+          view(locale: $locale) {
+            baseName
+          }
+          ...statblockReading_statblock
+        }
+      }
+    `,
+    { campaignId: campaignId ?? '', id, locale },
+    { fetchPolicy: 'store-and-network' },
+  );
+
+  if (!statblock) {
+    return <PeekNotFound />;
+  }
+
+  return (
+    <PeekFrame title={statblock.name} path={campaignStatblocksPath(statblock.campaignId, id)}>
+      <PeekStatblock>
+        <StatblockOrigin
+          campaignId={statblock.campaignId}
+          baseName={statblock.view?.baseName ?? null}
+          baseEntryId={statblock.baseEntryId ?? null}
+          baseStatblockId={statblock.baseStatblockId ?? null}
+          copiedFromEntryId={statblock.copiedFromEntryId ?? null}
+        />
+        <RulesBoundary plugin={campaign?.rulePlugin}>
+          {({ pluginId }) => <StatblockReading statblock={statblock} pluginId={pluginId} />}
+        </RulesBoundary>
+      </PeekStatblock>
+    </PeekFrame>
+  );
+}

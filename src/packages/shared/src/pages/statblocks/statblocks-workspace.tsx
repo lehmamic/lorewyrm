@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
 import type { Statblock } from '@dm-tool/system-api';
 
+import { useRefreshLinks } from '../../links/link-index-context';
 import { campaignPath, campaignStatblocksPath } from '../../routing/app-path';
 import { NewStatblockDialog } from '../../statblocks/new-statblock-dialog';
 import { StatblockList } from '../../statblocks/statblock-list';
@@ -36,10 +37,15 @@ export function StatblocksWorkspace({
   pluginId,
   activeId,
   fetchKey,
-  onChanged,
+  onChanged: onStatblocksChanged,
 }: StatblocksWorkspaceProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const refreshLinks = useRefreshLinks();
+  const onChanged = () => {
+    onStatblocksChanged();
+    refreshLinks();
+  };
   const [isCreating, setIsCreating] = useState(false);
   const campaign = useFragment(
     graphql`

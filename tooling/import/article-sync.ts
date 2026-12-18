@@ -21,7 +21,7 @@ export type ArticleSync = {
   hrefOf: (key: string, idByKey: ReadonlyMap<string, string>) => ReturnType<ArticleHref>;
 };
 
-type LiveArticle = ArticleEntry & Pick<ArticleDetails, 'content' | 'references' | 'transitions' | 'npc'>;
+type LiveArticle = ArticleEntry & Pick<ArticleDetails, 'aliases' | 'content' | 'references' | 'transitions' | 'npc'>;
 
 const detailsBatchSize = 25;
 const plannedIdPrefix = 'planned:';
@@ -66,6 +66,7 @@ export async function syncArticles(
       articleId: id,
       order: null,
       status: 'DRAFT',
+      aliases: [],
       content: null,
       references: [],
       npc: null,
@@ -179,6 +180,7 @@ async function loadLiveArticles(
       {
         ...entry,
         parentId: entry.parentId !== null && liveIds.has(entry.parentId) ? entry.parentId : null,
+        aliases: details.get(entry.articleId)?.aliases ?? [],
         content: details.get(entry.articleId)?.content ?? null,
         references: details.get(entry.articleId)?.references ?? [],
         npc: details.get(entry.articleId)?.npc ?? null,
@@ -208,6 +210,7 @@ function updateOf(
   return {
     id: current.articleId,
     name: article.name.trim(),
+    ...(article.aliases && { aliases: article.aliases }),
     category: article.category,
     status: article.status ?? current.status,
     summary: article.summary === undefined ? current.summary : article.summary,
@@ -267,6 +270,7 @@ function isChanged(current: LiveArticle, update: ArticleUpdate): boolean {
     current.parentId !== update.parentId ||
     normalizeText(current.summary) !== update.summary ||
     normalizeText(current.content) !== update.content ||
+    (update.aliases !== undefined && JSON.stringify(current.aliases) !== JSON.stringify(update.aliases)) ||
     (update.npc !== undefined && comparableNpc(current.npc) !== comparableNpc(update.npc)) ||
     current.references.length !== update.references.length ||
     update.references.some(

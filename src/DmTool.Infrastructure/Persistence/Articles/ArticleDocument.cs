@@ -25,7 +25,8 @@ internal sealed record ArticleDocument(
     Instant? DeletedAt,
     NpcDocument? Npc = null,
     bool IsReleased = false,
-    [property: BsonIgnoreIfNull] long? Version = null)
+    [property: BsonIgnoreIfNull] long? Version = null,
+    IReadOnlyList<string>? Aliases = null)
 {
     public const string CollectionName = "articles";
 
@@ -49,7 +50,8 @@ internal sealed record ArticleDocument(
             article.DeletedAt,
             article.Npc is { } npc ? NpcDocument.From(npc) : null,
             article.IsReleased,
-            article.Version);
+            article.Version,
+            article.Aliases);
 
     public Article ToArticle() =>
         new(
@@ -70,5 +72,6 @@ internal sealed record ArticleDocument(
             DeletedAt,
             Npc?.ToNpcDetails(),
             IsReleased,
-            Version);
+            Version,
+            Aliases);
 }

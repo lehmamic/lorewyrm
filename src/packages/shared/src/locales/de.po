@@ -304,6 +304,11 @@ msgstr "Zugehörigkeit"
 msgid "Agent"
 msgstr "Agent"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/characters/character-aliases.tsx
+msgid "Aliases"
+msgstr "Aliase"
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
 msgstr "Alle"
@@ -650,6 +655,7 @@ msgstr "Geändert, Basis: {baseText}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
+#: src/packages/shared/src/links/use-target-kind-label.ts
 msgid "Character"
 msgstr "Charakter"
 
@@ -675,7 +681,7 @@ msgstr "Charaktere und Statblöcke brauchen ein Regelsystem mit Plugin."
 msgid "Check"
 msgstr "Probe"
 
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Check your connection and reload the page."
 msgstr "Prüfe deine Verbindung und lade die Seite neu."
@@ -767,7 +773,7 @@ msgstr "Auswahl aufheben"
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/peek-frame.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -1238,7 +1244,12 @@ msgstr "Leer"
 msgid "Ends your session on this device."
 msgstr "Beendet deine Sitzung auf diesem Gerät."
 
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/use-reference-completion.ts
+msgid "Entries"
+msgstr "Einträge"
+
+#: src/packages/shared/src/compendium/compendium-peek.tsx
+#: src/packages/shared/src/links/peek-frame.tsx
 msgid "Entry not found"
 msgstr "Eintrag nicht gefunden"
 
@@ -1628,6 +1639,10 @@ msgstr "Sie wurde bereits benutzt, zurückgezogen oder gilt für ein anderes Kon
 msgid "It was deleted or its book is locked. You see only the values that were changed here."
 msgstr "Sie wurde gelöscht oder ihr Buch ist gesperrt. Du siehst nur die Werte, die hier geändert wurden."
 
+#: src/packages/shared/src/links/peek-frame.tsx
+msgid "It was deleted, or you do not have access to it."
+msgstr "Er wurde gelöscht, oder du hast keinen Zugriff darauf."
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Item"
@@ -1686,7 +1701,8 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/entry-hover-card.tsx
+#: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Loading"
@@ -2102,6 +2118,10 @@ msgstr "Noch keine Sessions"
 msgid "No setting found"
 msgstr "Kein Setting gefunden"
 
+#: src/packages/shared/src/links/entry-summary.tsx
+msgid "No short version yet."
+msgstr "Noch keine Kurzversion."
+
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "No start scene"
 msgstr "Keine Startszene"
@@ -2186,8 +2206,8 @@ msgstr "Nicht übersetzt"
 msgid "Note what you want to prepare before the session."
 msgstr "Notiere, was du vor der Session vorbereiten willst."
 
-#: src/packages/shared/src/statblocks/statblock-card.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-reading.tsx
 msgid "Notes"
 msgstr "Notizen"
 
@@ -2224,6 +2244,10 @@ msgstr "Benachrichtigungen"
 #: src/packages/shared/src/notifications/notification-bell.tsx
 msgid "Notifications, {unread, plural, one {# unread} other {# unread}}"
 msgstr "Benachrichtigungen, {unread, plural, one {# ungelesen} other {# ungelesen}}"
+
+#: src/packages/shared/src/links/use-target-kind-label.ts
+msgid "NPC"
+msgstr "NSC"
 
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
@@ -2281,7 +2305,7 @@ msgstr "Nur die Spielleitung sieht diesen Charakter, bis du ihn jemandem gibst."
 msgid "open"
 msgstr "offen"
 
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/peek-frame.tsx
 #: src/packages/shared/src/members/membership-badges.tsx
 msgid "Open"
 msgstr "Offen"
@@ -2382,6 +2406,18 @@ msgstr "Organisation"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Other"
 msgstr "Sonstiges"
+
+#: src/packages/shared/src/characters/character-aliases.tsx
+msgid "Other names of this character. Texts link to it by these names too. Changes are saved at once."
+msgstr "Weitere Namen dieses Charakters. Texte verlinken ihn auch unter diesen Namen. Änderungen werden sofort gespeichert."
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Other names. Texts link to the article by these names too."
+msgstr "Weitere Namen. Texte verlinken den Artikel auch unter diesen Namen."
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Other names. Texts link to the article by these names too. Players see them once the NPC is released."
+msgstr "Weitere Namen. Texte verlinken den Artikel auch unter diesen Namen. Spieler sehen sie, sobald der NSC freigegeben ist."
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Other plot: {plot}"
@@ -2662,6 +2698,10 @@ msgstr "Lade die Seite neu. Es geht nichts verloren."
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Remove {0}"
 msgstr "{0} entfernen"
+
+#: src/packages/shared/src/links/alias-input.tsx
+msgid "Remove {alias}"
+msgstr "{alias} entfernen"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
@@ -3229,6 +3269,7 @@ msgid "Start your first campaign"
 msgstr "Starte deine erste Kampagne"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/links/use-target-kind-label.ts
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 msgid "Stat block"
@@ -3357,7 +3398,7 @@ msgstr "Die Basis dieses Statblocks ist nicht verfügbar"
 msgid "The books could not be loaded. Reload the page to try again."
 msgstr "Die Bücher konnten nicht geladen werden. Lade die Seite neu, um es nochmals zu versuchen."
 
-#: src/packages/shared/src/pages/characters/rule-system-changed.tsx
+#: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
 msgstr "Die Kampagne hat ihr Regelsystem gewechselt. Der Charakter bleibt erhalten, kann hier aber nicht angezeigt oder bearbeitet werden."
 
@@ -3375,7 +3416,7 @@ msgid "The compendium could not be searched."
 msgstr "Das Kompendium konnte nicht durchsucht werden."
 
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/compendium/compendium-peek.tsx
 msgid "The compendium has no such entry."
 msgstr "Diesen Eintrag gibt es im Kompendium nicht."
 
@@ -3540,7 +3581,7 @@ msgstr "Dinge und Regeln"
 msgid "third"
 msgstr "dritten"
 
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-reading.tsx
 msgid "This article has no content yet."
 msgstr "Dieser Artikel hat noch keinen Inhalt."
 
@@ -3557,7 +3598,7 @@ msgstr "Diese Kampagne hat keine Mitglieder."
 msgid "This campaign has no scenes yet."
 msgstr "Diese Kampagne hat noch keine Szenen."
 
-#: src/packages/shared/src/pages/characters/rule-system-changed.tsx
+#: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "This character belongs to another rule system"
 msgstr "Dieser Charakter gehört zu einem anderen Regelsystem"
 
@@ -3567,7 +3608,8 @@ msgstr "Dieser Charakter ist noch nicht fertig"
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/entry-hover-card.tsx
+#: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "This could not be loaded"
@@ -3584,6 +3626,10 @@ msgstr "Das gibt es nicht, oder du hast keinen Zugriff"
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "This entry is locked"
 msgstr "Dieser Eintrag ist gesperrt"
+
+#: src/packages/shared/src/links/entry-summary.tsx
+msgid "This entry is not available."
+msgstr "Dieser Eintrag ist nicht verfügbar."
 
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 msgid "This invitation is no longer open"
@@ -3685,6 +3731,10 @@ msgstr "Dienstag"
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 msgid "Type"
 msgstr "Art"
+
+#: src/packages/shared/src/links/alias-input.tsx
+msgid "Type a name and press Enter"
+msgstr "Namen eingeben und Enter drücken"
 
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Type a name or an email"

@@ -1,4 +1,5 @@
 using DmTool.Application.Characters.Commands.AssignCharacter;
+using DmTool.Application.Characters.Commands.ChangeCharacterAliases;
 using DmTool.Application.Characters.Commands.ChangeCharacterOwner;
 using DmTool.Application.Characters.Commands.ChangeCharacterStatus;
 using DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
@@ -89,6 +90,14 @@ internal static partial class CharacterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         CharacterModel.From(await mediator.Send(new ChangeCharacterStatusCommand(id, status.ToDomain()), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CharacterModel> ChangeCharacterAliasesAsync(
+        [ID("Character")] CharacterId id,
+        IReadOnlyList<string> aliases,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new ChangeCharacterAliasesCommand(id, aliases), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> AssignCharacterAsync(

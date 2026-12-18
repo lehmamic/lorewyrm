@@ -1,0 +1,77 @@
+import { useMemo } from 'react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+
+import type { CharacterDraft } from '@dm-tool/system-api';
+
+import { CharacterSheet } from '../character-sheet/character-sheet';
+import { LinkKind } from '../links/link-kind';
+import { LinkScope } from '../links/link-scope';
+import { PeekFrame, PeekNotFound } from '../links/peek-frame';
+import { characterPath } from '../routing/app-path';
+import { RulesBoundary } from '../rule-engine/rules-boundary';
+import type { characterPeekQuery } from './__generated__/characterPeekQuery.graphql';
+import { CharacterFacts } from './character-facts';
+import { PeekCharacter } from './character-peek.styled';
+import { CharacterStatusBadge } from './character-status-badge';
+import { RuleSystemChanged } from './rule-system-changed';
+import { useCharacterLabels } from './use-character-labels';
+
+export function CharacterPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
+  const { characterName } = useCharacterLabels();
+  const { campaign, character } = useLazyLoadQuery<characterPeekQuery>(
+    graphql`
+      query characterPeekQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!) {
+        campaign(id: $campaignId) @include(if: $inCampaign) {
+          id
+          ruleSystem {
+            id
+          }
+        }
+        character(id: $characterId) {
+          id
+          name
+          status
+          state
+          ruleSystem {
+            id
+          }
+          rulePlugin {
+            ...useRules_plugin
+          }
+          draft {
+            state
+          }
+          ...characterFacts_character
+        }
+      }
+    `,
+    { campaignId: campaignId ?? '', characterId: id, inCampaign: campaignId !== null },
+    { fetchPolicy: 'store-and-network' },
+  );
+  const state = character?.state ?? character?.draft?.state;
+  const values = useMemo(() => (state ? (JSON.parse(state) as CharacterDraft) : null), [state]);
+
+  if (!character) {
+    return <PeekNotFound />;
+  }
+
+  return (
+    <PeekFrame title={characterName(character.name)} path={characterPath(campaignId, id)}>
+      <LinkScope self={{ kind: LinkKind.Character, id }}>
+        <PeekCharacter>
+          <span>
+            <CharacterStatusBadge status={character.status} />
+          </span>
+          <CharacterFacts character={character} inCampaign={campaignId !== null} />
+          {campaign && campaign.ruleSystem.id !== character.ruleSystem.id ? (
+            <RuleSystemChanged />
+          ) : (
+            <RulesBoundary plugin={character.rulePlugin}>
+              {(rules) => values && <CharacterSheet {...rules} character={values} headingLevel={3} />}
+            </RulesBoundary>
+          )}
+        </PeekCharacter>
+      </LinkScope>
+    </PeekFrame>
+  );
+}

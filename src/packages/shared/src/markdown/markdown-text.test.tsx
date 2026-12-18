@@ -6,6 +6,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
+import { LinkScopeKind } from '../links/can-link';
+import { EntryPeekContext } from '../links/entry-peek-context';
+import { createLinkIndex } from '../links/link-index';
+import { LinkIndexContext } from '../links/link-index-context';
+import { LinkScope } from '../links/link-scope';
+import { articleTarget } from '../test/link-fixtures';
+import { Providers } from '../test/render-app';
 import { MarkdownText } from './markdown-text';
 
 function renderAt(markdown: string) {
@@ -107,5 +114,35 @@ describe('MarkdownText', () => {
     renderAt('Do not [click](javascript:alert(1)).');
 
     expect(screen.getByText('click')).not.toHaveAttribute('href', expect.stringContaining('javascript'));
+  });
+
+  it('lets references through a custom urlTransform and shows unknown ones as text', async () => {
+    const index = createLinkIndex({
+      campaignId: 'c1',
+      worldId: 'w1',
+      targets: [articleTarget('port', 'Port Lantern')],
+      types: { loot: [], statblock: [] },
+    });
+    const element = (
+      <EntryPeekContext value={{ open: vi.fn() }}>
+        <LinkIndexContext value={index}>
+          <LinkScope scope={LinkScopeKind.Campaign}>
+            <MarkdownText urlTransform={(url) => `/books/${url}`}>
+              {'[a](ref:article:port), [b](ref:article:gone), [c](ref:nonsense) and [d](d).'}
+            </MarkdownText>
+          </LinkScope>
+        </LinkIndexContext>
+      </EntryPeekContext>
+    );
+    render(
+      <Providers>
+        <RouterProvider router={createMemoryRouter([{ path: '/', element }])} />
+      </Providers>,
+    );
+
+    expect(await screen.findByRole('link', { name: 'a' })).toHaveAttribute('href', '/worlds/w1/wiki/port');
+    expect(screen.getByRole('link', { name: 'd' })).toHaveAttribute('href', '/books/d');
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.getByText(/b, c and/)).toBeInTheDocument();
   });
 });

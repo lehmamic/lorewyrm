@@ -8,6 +8,7 @@ import { _electron as electron, type ElectronApplication, expect, type Page, tes
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
+import { expectEntryLinks } from './entry-links';
 import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
 import { expectNpcPage } from './npc-page';
 import { studioMainPath, studioRoot } from './paths';
@@ -137,6 +138,14 @@ test('studio shows a plot with its scene graph in the plan mode', async () => {
   await signIn();
 
   await expectPlanMode(window, openRoute);
+
+  await expectNoErrors();
+});
+
+test('studio links entries in a text, shows their short version and opens them in the side panel', async () => {
+  await signIn();
+
+  await expectEntryLinks(window, openRoute);
 
   await expectNoErrors();
 });

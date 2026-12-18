@@ -85,6 +85,17 @@ export const MarkdownViewRoot = styled.div`
     text-decoration-color: currentcolor;
   }
 
+  & a[data-quiet] {
+    color: inherit;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--muted);
+  }
+
+  & a[data-quiet]:hover {
+    color: var(--accent-text);
+    text-decoration-color: currentcolor;
+  }
+
   & a:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);

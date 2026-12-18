@@ -16,6 +16,7 @@ import { NewArticleDialog } from '../../articles/new-article-dialog';
 import { useReorderArticlesMutation } from '../../articles/use-reorder-articles-mutation';
 import { useSceneLinks } from '../../articles/use-scene-links';
 import { useErrorToast } from '../../feedback/use-error-toast';
+import { useRefreshLinks } from '../../links/link-index-context';
 import { PageQueryBoundary } from '../page-query-boundary';
 import {
   WorkspaceContent,
@@ -112,11 +113,16 @@ export function ArticlesWorkspace({
   listPath,
   pathOf,
   fetchKey,
-  onChanged,
+  onChanged: onArticlesChanged,
 }: ArticlesWorkspaceProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const showError = useErrorToast();
+  const refreshLinks = useRefreshLinks();
+  const onChanged = useCallback(() => {
+    onArticlesChanged();
+    refreshLinks();
+  }, [onArticlesChanged, refreshLinks]);
   const reorder = useReorderArticlesMutation();
   const loaded = useFragment(articlesFragment, articlesKey);
   const loadedReferences = useFragment(articlesFragment, referenceKey ?? null);

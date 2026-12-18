@@ -6,6 +6,7 @@ import { Link, Navigate, useParams } from 'react-router';
 import { Alert, Tone } from '@dm-tool/design-system';
 import type { CharacterDraft } from '@dm-tool/system-api';
 
+import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -18,7 +19,6 @@ import type {
   characterWorkflowPageQuery,
   characterWorkflowPageQuery$data,
 } from './__generated__/characterWorkflowPageQuery.graphql';
-import { RuleSystemChanged } from './rule-system-changed';
 
 type CharacterData = NonNullable<characterWorkflowPageQuery$data['character']>;
 type DraftData = NonNullable<CharacterData['draft']>;

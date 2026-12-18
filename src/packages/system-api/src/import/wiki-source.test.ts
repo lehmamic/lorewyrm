@@ -67,6 +67,15 @@ describe('readWiki', () => {
     });
   });
 
+  it('reads aliases as a list or a single name and leaves a missing field out', () => {
+    write('a.md', 'title: A\ncategory: general\naliases: [" One ", Two, One, ""]');
+    write('b.md', 'title: B\ncategory: general\naliases: Only');
+    write('c.md', 'title: C\ncategory: general');
+    write('d.md', 'title: D\ncategory: general\naliases:');
+
+    expect(readWiki(folder).articles.map(({ aliases }) => aliases)).toEqual([['One', 'Two'], ['Only'], undefined, []]);
+  });
+
   it('tells an empty seat from one that was not found', () => {
     write('a.md', 'title: A\ncategory: military');
     write('b.md', 'title: B\ncategory: military\nseat: nowhere');

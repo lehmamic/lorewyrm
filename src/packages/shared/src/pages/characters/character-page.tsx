@@ -7,15 +7,19 @@ import { Alert, Button, ButtonVariant, Tone } from '@dm-tool/design-system';
 import type { CharacterDraft, Workflow } from '@dm-tool/system-api';
 
 import { CharacterSheet } from '../../character-sheet/character-sheet';
+import { CharacterAliases } from '../../characters/character-aliases';
 import { CharacterFacts } from '../../characters/character-facts';
 import { CharacterHistory } from '../../characters/character-history';
 import { CharacterMenu } from '../../characters/character-menu';
 import { CharacterStatus, isFormerCharacter } from '../../characters/character-status';
 import { CharacterStatusBadge } from '../../characters/character-status-badge';
+import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { useCharacterActions } from '../../characters/use-character-actions';
 import { useCharacterLabels } from '../../characters/use-character-labels';
 import { useStartCharacterWorkflowMutation } from '../../characters/use-start-character-workflow-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
+import { LinkKind } from '../../links/link-kind';
+import { LinkScope } from '../../links/link-scope';
 import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -25,7 +29,6 @@ import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { characterPageQuery, characterPageQuery$data } from './__generated__/characterPageQuery.graphql';
 import { CharacterSummary } from './character-page.styled';
-import { RuleSystemChanged } from './rule-system-changed';
 
 type CharacterData = NonNullable<characterPageQuery$data['character']>;
 
@@ -103,10 +106,17 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
             />
           )}
           <RulesBoundary plugin={character.rulePlugin}>
-            {(rules) => values && <CharacterSheet {...rules} character={values} />}
+            {(rules) =>
+              values && (
+                <LinkScope self={{ kind: LinkKind.Character, id: character.id }}>
+                  <CharacterSheet {...rules} character={values} />
+                </LinkScope>
+              )
+            }
           </RulesBoundary>
         </>
       )}
+      <CharacterAliases character={character} />
       <CharacterHistory character={character} />
     </Page>
   );
@@ -143,6 +153,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
             workflowId
             state
           }
+          ...characterAliases_character
           ...characterFacts_character
           ...characterMenu_character
           ...characterHistory_character

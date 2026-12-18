@@ -92,7 +92,30 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             var expected = entries.Where(entry => !entry.IsLocked(access)).Select(entry => entry.Id.Value).Order(StringComparer.Ordinal);
             Assert.Equal(expected, page.Entries.Select(entry => entry.Id.Value));
             Assert.Equal(page.Entries.Count, page.TotalCount);
+
+            var names = await repository.ListNamesAsync(Dnd, access, Token);
+            Assert.Equal(expected, names.Select(name => name.Id.Value).Order(StringComparer.Ordinal));
+            Assert.All(names, name => Assert.NotNull(name.Select(access)));
         }
+    }
+
+    [Fact]
+    public async Task ListsTheNamesOfOpenEntriesWithTheNameOfTheirVariant()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Entry("dnd-2024:spell:a", variants: [new EntryVariant(Srd, SourceKind.Srd, Text("Open Dart", "Offener Pfeil"), Text("Open."))]),
+                Entry("dnd-2024:spell:b"),
+                Entry("dnd-2024:spell:c", sources: [Source(Srd)], removedAt: WorldFactory.CreatedAt),
+            ],
+            Token);
+
+        var open = Assert.Single(await repository.ListNamesAsync(Dnd, SourceAccess.OnlyOpen, Token));
+
+        Assert.Equal("Offener Pfeil", open.Select(SourceAccess.OnlyOpen)!.Texts["de"]);
+        Assert.Equal("Glutpfeil", open.Select(WithBook)!.Texts["de"]);
+        Assert.Equal(2, (await repository.ListNamesAsync(Dnd, WithBook, Token)).Count);
     }
 
     [Fact]

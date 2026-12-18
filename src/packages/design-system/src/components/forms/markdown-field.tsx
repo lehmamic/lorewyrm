@@ -34,6 +34,7 @@ export type MarkdownFieldProps = {
   extensions?: Extension;
   remarkPlugins?: Options['remarkPlugins'];
   components?: Components;
+  renderPreview?: (value: string) => ReactNode;
 };
 
 export function MarkdownField({
@@ -55,6 +56,7 @@ export function MarkdownField({
   extensions,
   remarkPlugins,
   components,
+  renderPreview,
 }: MarkdownFieldProps) {
   const [mode, setMode] = useState<MarkdownFieldMode>(defaultMode);
   const isPreview = mode === MarkdownFieldMode.Preview;
@@ -89,12 +91,14 @@ export function MarkdownField({
       </div>
       {isPreview && (
         <MarkdownFieldPreview $minRows={minRows}>
-          {value.trim() ? (
+          {!value.trim() ? (
+            <MarkdownFieldEmpty>{emptyPreviewText}</MarkdownFieldEmpty>
+          ) : renderPreview ? (
+            renderPreview(value)
+          ) : (
             <MarkdownView remarkPlugins={remarkPlugins} components={components}>
               {value}
             </MarkdownView>
-          ) : (
-            <MarkdownFieldEmpty>{emptyPreviewText}</MarkdownFieldEmpty>
           )}
         </MarkdownFieldPreview>
       )}

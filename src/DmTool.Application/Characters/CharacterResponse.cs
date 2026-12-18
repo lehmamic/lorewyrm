@@ -9,6 +9,7 @@ public sealed record CharacterResponse(
     string RuleSystemId,
     RuleSystemResponse RuleSystem,
     string? Name,
+    IReadOnlyList<string> Aliases,
     CharacterStatus Status,
     string? State,
     WorkflowDraftResponse? Draft,

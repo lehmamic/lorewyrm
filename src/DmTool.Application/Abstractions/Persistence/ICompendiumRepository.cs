@@ -11,6 +11,9 @@ public interface ICompendiumRepository
     Task<CompendiumCounts> CountAsync(
         RuleSystemId systemId, SourceAccess access, string? facetType, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<CompendiumEntryName>> ListNamesAsync(
+        RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken);
 

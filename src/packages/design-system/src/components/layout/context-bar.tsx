@@ -1,9 +1,20 @@
-import type { ComponentProps } from 'react';
+import { Slot } from 'radix-ui';
+import {
+  type AnchorHTMLAttributes,
+  Children,
+  type ComponentProps,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 import {
   ContextBarActionsRoot,
   ContextBarContentRoot,
   ContextBarLabelRoot,
+  ContextBarNavLink,
+  ContextBarNavRoot,
+  ContextBarNavSlot,
   ContextBarRoot,
 } from './context-bar.styled';
 
@@ -21,6 +32,48 @@ export function ContextBarLabel(props: ComponentProps<'span'>) {
 
 export function ContextBarContent(props: ComponentProps<'div'>) {
   return <ContextBarContentRoot {...props} />;
+}
+
+export type ContextBarNavProps = ComponentProps<'nav'> & {
+  label: string;
+};
+
+export function ContextBarNav({ label, ...props }: ContextBarNavProps) {
+  return <ContextBarNavRoot aria-label={label} {...props} />;
+}
+
+export type ContextBarNavItemProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+  asChild?: boolean;
+  active?: boolean;
+  icon?: ReactNode;
+};
+
+export function ContextBarNavItem({ asChild, active, icon, children, ...props }: ContextBarNavItemProps) {
+  const current = active ? 'page' : undefined;
+
+  if (asChild && isValidElement(children)) {
+    const child = Children.only(children) as ReactElement<{ children?: ReactNode }>;
+
+    return (
+      <ContextBarNavSlot aria-current={current} {...props}>
+        <Slot.Slottable child={child}>
+          {(content: ReactNode) => (
+            <>
+              {icon}
+              {content}
+            </>
+          )}
+        </Slot.Slottable>
+      </ContextBarNavSlot>
+    );
+  }
+
+  return (
+    <ContextBarNavLink aria-current={current} {...props}>
+      {icon}
+      {children}
+    </ContextBarNavLink>
+  );
 }
 
 export function ContextBarActions(props: ComponentProps<'div'>) {

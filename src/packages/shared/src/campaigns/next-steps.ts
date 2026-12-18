@@ -20,6 +20,7 @@ type CampaignProgress = {
   pitch?: string | null;
   coverImageId?: string | null;
   rhythmKind: string;
+  hasPlayers: boolean;
 };
 
 function doneWhen(condition: boolean): ChecklistItemState {
@@ -31,7 +32,7 @@ export function deriveNextSteps(campaign: CampaignProgress): NextStep[] {
     { id: NextStepId.Pitch, state: doneWhen(Boolean(campaign.pitch?.trim())) },
     { id: NextStepId.Cover, state: doneWhen(Boolean(campaign.coverImageId)) },
     { id: NextStepId.Rhythm, state: doneWhen(campaign.rhythmKind !== RhythmKind.ByArrangement) },
-    { id: NextStepId.InvitePlayers, state: ChecklistItemState.Planned },
+    { id: NextStepId.InvitePlayers, state: doneWhen(campaign.hasPlayers) },
     { id: NextStepId.FirstSession, state: ChecklistItemState.Planned },
   ];
 }

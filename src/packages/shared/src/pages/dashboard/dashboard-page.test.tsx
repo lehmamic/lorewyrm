@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
-import { campaignFixture, createFixtureApi, worldFixture } from '../../test/api-fixtures';
+import { campaignFixture, createFixtureApi, invitationFixture, worldFixture } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
 
 describe('DashboardPage', () => {
@@ -35,5 +36,23 @@ describe('DashboardPage', () => {
     expect(screen.getByText('No sessions planned yet')).toBeInTheDocument();
 
     await expectNoAxeViolations(container);
+  });
+
+  it('shows open invitations also without any campaign and removes a declined one', async () => {
+    const user = userEvent.setup();
+    const onMutation = vi.fn(() => ({ declineInvitation: { token: 'token-1', errors: null } }));
+    const { container } = renderApp({
+      path: '/',
+      fetchGraphQL: createFixtureApi({ invitations: [invitationFixture()], onMutation }),
+    });
+
+    const invitations = await screen.findByRole('region', { name: 'Invitations' });
+    expect(within(invitations).getByText('The Sunken Crown')).toBeInTheDocument();
+    expect(screen.getByText('Start your first campaign')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(within(invitations).getByRole('button', { name: 'Decline the invitation to The Sunken Crown' }));
+
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Invitations' })).not.toBeInTheDocument());
   });
 });

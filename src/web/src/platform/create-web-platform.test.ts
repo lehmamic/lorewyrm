@@ -65,6 +65,18 @@ describe('createWebPlatform', () => {
     expect(createWebPlatform(fakeWindow(null).target).notifications.permission()).toBe(NotificationPermission.Denied);
   });
 
+  it('copies a link with the public address', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    const target = {
+      navigator: { clipboard: { writeText } },
+      location: { origin: 'https://lorewyrm.example' },
+    } as unknown as Window;
+
+    await createWebPlatform(target).links.copy('/invitations/abc');
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('https://lorewyrm.example/invitations/abc');
+  });
+
   it('downloads a saved file through a link', async () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     URL.createObjectURL = vi.fn(() => 'blob:export');

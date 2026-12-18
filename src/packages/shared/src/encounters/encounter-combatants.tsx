@@ -132,7 +132,12 @@ export function EncounterCombatants({
     addRef.current?.focus();
     showUndo({
       title: t`Removed ${removed.name}`,
-      onUndo: () => change((current) => [...current.slice(0, index), removed, ...current.slice(index)]),
+      onUndo: () =>
+        change((current) =>
+          removed.npcId && current.some(({ npcId }) => npcId === removed.npcId)
+            ? current
+            : [...current.slice(0, index), removed, ...current.slice(index)],
+        ),
     });
   };
 

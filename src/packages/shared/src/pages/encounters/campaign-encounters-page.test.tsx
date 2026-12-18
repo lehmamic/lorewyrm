@@ -188,6 +188,25 @@ describe('CampaignEncountersPage', () => {
     );
   });
 
+  it('does not bring back an NPC that was added again', async () => {
+    const { user, calls } = openEncounters([
+      encounterFixture({
+        combatants: [combatantFixture({ name: 'Captain Vex', statblockId: null, npcId: 'person-1', side: 'ENEMY' })],
+      }),
+    ]);
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Captain Vex' }));
+    await addCombatant(user, /Captain Vex/);
+    await waitFor(() => expect(inputsOf(calls, 'changeEncounterCombatants')).toHaveLength(2));
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+
+    await waitFor(() => expect(inputsOf(calls, 'changeEncounterCombatants')).toHaveLength(3));
+    expect(inputsOf(calls, 'changeEncounterCombatants').at(-1)).toMatchObject({
+      combatants: [{ npcId: 'person-1', side: 'ALLY' }],
+    });
+    expect(screen.getAllByRole('listitem', { name: 'Captain Vex' })).toHaveLength(1);
+  });
+
   it('gives a combatant loot from the compendium and as a text with dice', async () => {
     const { user, calls } = openEncounters([encounterFixture({ combatants: [combatantFixture()] })]);
 

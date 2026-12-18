@@ -103,6 +103,20 @@ public sealed class EncounterTests
     }
 
     [Fact]
+    public void RefusesTheSameNpcInTwoRows()
+    {
+        var encounter = Create();
+        var npcId = ArticleId.New();
+        var vex = Npc(npcId, CombatantSide.Ally);
+
+        Assert.Throws<DomainException>(() => encounter.ChangeCombatants([vex, Npc(npcId, CombatantSide.Enemy)], Now));
+        Assert.Empty(encounter.Combatants);
+
+        encounter.ChangeCombatants([vex, Npc(ArticleId.New(), CombatantSide.Enemy), Row(CombatantSide.Enemy)], Now);
+        Assert.Equal(3, encounter.Combatants.Count);
+    }
+
+    [Fact]
     public void RefusesAnUnknownSideAnEmptyNameAndTooMuchLoot()
     {
         var source = CombatantSource.OfStatblock(StatblockId.New());
@@ -156,6 +170,9 @@ public sealed class EncounterTests
     }
 
     private static Encounter Create() => Encounter.Create(Campaign, "Ambush", null, null, Now);
+
+    private static Combatant Npc(ArticleId id, CombatantSide side) =>
+        new(CombatantId.New(), "Vex", CombatantSource.OfNpc(id), side, 1, []);
 
     private static Combatant Row(CombatantSide side, int quantity = 1) =>
         new(CombatantId.New(), "Guard", CombatantSource.OfStatblock(StatblockId.New()), side, quantity, []);

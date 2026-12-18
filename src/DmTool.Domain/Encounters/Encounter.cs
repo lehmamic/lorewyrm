@@ -110,6 +110,13 @@ public sealed class Encounter : Entity<EncounterId>
             throw new DomainException("Every combatant is listed only once.");
         }
 
+        var npcIds = combatants.Select(combatant => combatant.Source.NpcId).Where(npcId => npcId is not null).ToList();
+
+        if (npcIds.Distinct().Count() != npcIds.Count)
+        {
+            throw new DomainException("An NPC takes part only once.");
+        }
+
         Combatants = [.. combatants];
         UpdatedAt = now;
     }

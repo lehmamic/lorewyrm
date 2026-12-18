@@ -67,16 +67,21 @@ function applyOverrides(values: Record<string, number>, character: CharacterDraf
   }
 }
 
-export function abilityScores(active: ActiveCharacter) {
+export function assignedScores(active: ActiveCharacter, highestCap = Number.POSITIVE_INFINITY) {
   const scores: Record<string, number> = {};
   for (const key of abilityKeys) {
     scores[key] = baseScore(active.character, key);
   }
-  for (const { values, mode } of scoreAssignments(active)) {
+  for (const { values, mode } of scoreAssignments(active).filter(({ maxScore = 0 }) => maxScore <= highestCap)) {
     for (const [target, amount] of Object.entries(values)) {
       scores[target] = mode === 'set' ? amount : (scores[target] ?? 10) + amount;
     }
   }
+  return scores;
+}
+
+export function abilityScores(active: ActiveCharacter) {
+  const scores = assignedScores(active);
   for (const grant of valueGrants(active.entries).filter((value) => isAbility(value.target))) {
     applyValue(scores, grant, 10);
   }

@@ -12,3 +12,4 @@ src/studio/build/
 src/schema.graphql
 # Why: generated, one entry per line.
 src/systems/*/srd/*.json
+src/systems/*/src/test/*.snap.json

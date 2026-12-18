@@ -6,14 +6,13 @@ export type SplitDescription = {
   body: string;
 };
 
-const factPattern = /\*\*([^*\n]{1,40}?):?\*\*[ \t]*([^*\n]+)/g;
-const factLine = /^\*\*[^*\n]{1,40}\*\*[ \t]*[^*\s]/;
+const factPattern = /\*\*([^*\n]{1,40}?):?\*\*[ \t]*([^*\s][^*\n]*)/g;
 const maximumSubtitleLength = 160;
 
 function factsOf(block: string): EntryFact[] | null {
   const lines = block.split('\n').map((line) => line.trim());
 
-  if (!lines.every((line) => factLine.test(line))) {
+  if (!lines.every((line) => line.replace(factPattern, '') === '')) {
     return null;
   }
 

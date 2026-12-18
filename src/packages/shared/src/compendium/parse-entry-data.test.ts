@@ -105,6 +105,19 @@ describe('splitDescription', () => {
     expect(splitDescription(text, { dropTables: false }).body).toBe('| A |\n|---|\n| 1 |');
   });
 
+  it.each([
+    '**Multiattack.** The toad makes *two* bite attacks.',
+    '**Range** 60 ft (*see text*)',
+    '**Range** 60 ft\n**Targets** *one* creature',
+  ])('keeps a block with emphasis in its text in the body: %s', (block) => {
+    expect(splitDescription(`**AC** 11\n\n${block}`, { dropTables: false })).toEqual({
+      subtitle: null,
+      facts: [{ label: 'AC', value: '11' }],
+      body: block,
+    });
+    expect(splitDescription(block, { dropTables: false })).toEqual({ subtitle: null, facts: [], body: block });
+  });
+
   it.each(['', 'Just a text.', 'First line.\n\nSecond line.', '***Trait.*** A text.'])('leaves "%s" alone', (text) => {
     expect(splitDescription(text, { dropTables: true })).toEqual({ subtitle: null, facts: [], body: text });
   });

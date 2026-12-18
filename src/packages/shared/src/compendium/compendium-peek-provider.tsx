@@ -87,13 +87,18 @@ export function CompendiumPeekProvider({ campaignId, children }: { campaignId: s
   const { pathname } = useLocation();
   const [peek, setPeek] = useState<PeekState | null>(null);
   const open = useCallback((entryId: string) => setPeek({ entryId, pathname, isOpen: true }), [pathname]);
+
+  if (peek?.isOpen && peek.pathname !== pathname) {
+    setPeek({ ...peek, isOpen: false });
+  }
+
   const value = useMemo(() => ({ campaignId, open }), [campaignId, open]);
 
   return (
     <CompendiumPeekContext value={value}>
       {children}
       <Sheet
-        open={peek !== null && peek.isOpen && peek.pathname === pathname}
+        open={peek?.isOpen ?? false}
         onOpenChange={(isOpen) => setPeek((current) => current && { ...current, isOpen })}
       >
         <SheetContent aria-describedby={undefined}>

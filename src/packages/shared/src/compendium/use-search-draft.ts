@@ -1,26 +1,34 @@
 import { useEffect, useState } from 'react';
 
-import { useDebouncedValue } from '../books/use-debounced-value';
-
 const searchDelay = 250;
 
 export function useSearchDraft(value: string, onSubmit: (value: string) => void) {
   const [draft, setDraft] = useState(value);
   const [known, setKnown] = useState(value);
-  const debounced = useDebouncedValue(draft, searchDelay);
+  const [pending, setPending] = useState<readonly string[]>([]);
 
   if (value !== known) {
+    const submitted = pending.lastIndexOf(value);
     setKnown(value);
-    if (value !== draft.trim()) {
+    setPending(submitted < 0 ? [] : pending.slice(submitted + 1));
+    if (submitted < 0 && value !== draft.trim()) {
       setDraft(value);
     }
   }
 
   useEffect(() => {
-    if (debounced === draft && debounced.trim() !== value) {
-      onSubmit(debounced.trim());
+    const search = draft.trim();
+    if (search === value) {
+      return;
     }
-  }, [debounced, draft, value, onSubmit]);
+
+    const timer = setTimeout(() => {
+      setPending((current) => [...current, search]);
+      onSubmit(search);
+    }, searchDelay);
+
+    return () => clearTimeout(timer);
+  }, [draft, value, onSubmit]);
 
   return [draft, setDraft] as const;
 }

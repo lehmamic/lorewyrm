@@ -39,6 +39,8 @@ public sealed class BookSectionTests
     [InlineData("## Harbour\n\nFish, **fog** and [smugglers](entry:a:b:c).", "Harbour Fish, fog and smugglers.")]
     [InlineData("![A toad](images/toad.png)\n\n> Quote\n\n- one\n- two", "Quote one two")]
     [InlineData("| School | Focus |\n| --- | :---: |\n| Fire | Heat |", "School Focus Fire Heat")]
+    [InlineData("School | Focus\r\n:--- | ---:\r\nFire | Heat", "School Focus Fire Heat")]
+    [InlineData("Above\n\n---\n\n# Below", "Above Below")]
     [InlineData("snake_case and _emphasis_", "snake_case and emphasis")]
     public void PlainTextLeavesOutTheMarkup(string markdown, string expected) =>
         Assert.Equal(expected, BookPlainText.Of(markdown));
@@ -53,5 +55,26 @@ public sealed class BookSectionTests
         Assert.Equal("…before before lantern after after after…", snippet);
         Assert.Equal("short text", BookPlainText.Snippet("short text", "text"));
         Assert.Equal("short text", BookPlainText.Snippet("short text", "title only"));
+    }
+
+    [Fact]
+    public async Task ALongRunOfDashesBeforeTextIsReadQuickly()
+    {
+        var line = new string('-', 5_000) + " end";
+
+        var text = await Task.Run(() => BookPlainText.Of(line), TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        Assert.Equal(line, text);
+    }
+
+    [Fact]
+    public void ASnippetShowsAHitInsideALongToken()
+    {
+        var token = new string('a', 200) + "lantern" + new string('b', 193);
+
+        Assert.Equal(
+            "…" + new string('a', 20) + "lantern" + new string('b', 20) + "…",
+            BookPlainText.Snippet($"before {token} after", "lantern", 20));
     }
 }

@@ -22,7 +22,7 @@ public static partial class BookPlainText
     public static string Snippet(string plainText, string search, int radius = 80)
     {
         var hit = Math.Max(plainText.IndexOf(Collapse(search), StringComparison.OrdinalIgnoreCase), 0);
-        var start = hit <= radius ? 0 : WordStart(plainText, hit - radius);
+        var start = hit <= radius ? 0 : WordStart(plainText, hit - radius, hit);
         var end = Math.Min(plainText.Length, hit + search.Length + radius);
         if (end < plainText.Length && plainText.LastIndexOf(' ', end) is var space && space > hit + search.Length)
         {
@@ -32,9 +32,9 @@ public static partial class BookPlainText
         return (start > 0 ? Ellipsis : string.Empty) + plainText[start..end] + (end < plainText.Length ? Ellipsis : string.Empty);
     }
 
-    private static int WordStart(string text, int from)
+    private static int WordStart(string text, int from, int hit)
     {
-        var space = text.IndexOf(' ', from);
+        var space = text.IndexOf(' ', from, hit - from);
         return space < 0 ? from : space + 1;
     }
 
@@ -44,7 +44,7 @@ public static partial class BookPlainText
     [GeneratedRegex(@"\[([^\]]*)\]\([^)]*\)")]
     private static partial Regex LinkPattern();
 
-    [GeneratedRegex(@"^\s*\|?(\s*:?-{3,}:?\s*\|?)+\s*$", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^[ \t]*(\|[ \t]*)?:?-{3,}:?[ \t]*(\|[ \t]*:?-{3,}:?[ \t]*)*(\|[ \t]*)?\r?$", RegexOptions.Multiline)]
     private static partial Regex TableRulePattern();
 
     [GeneratedRegex(@"^\s*(#{1,6}\s+|>\s?|[-*+]\s+)", RegexOptions.Multiline)]

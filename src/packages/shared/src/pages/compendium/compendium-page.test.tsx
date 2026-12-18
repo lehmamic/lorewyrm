@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -91,6 +91,21 @@ describe('CompendiumPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Cave Toad' })).toBeInTheDocument();
     expect(router.state.location.pathname).toContain('/entries/');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('does not open a left peek again on the way back', async () => {
+    const user = userEvent.setup();
+    const { router } = renderCompendium();
+
+    await user.click(await screen.findByRole('button', { name: 'Peek at Frost Veil' }));
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'Frost Veil' })).getByRole('link', { name: 'Open' }),
+    );
+    expect(await screen.findByRole('heading', { level: 1, name: 'Frost Veil' })).toBeInTheDocument();
+    await act(() => router.navigate(-1));
+
+    expect(await screen.findByRole('button', { name: 'Peek at Frost Veil' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

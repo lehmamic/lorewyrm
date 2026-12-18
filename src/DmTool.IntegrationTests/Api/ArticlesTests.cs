@@ -94,6 +94,34 @@ public sealed class ArticlesTests(ApiFactory factory) : IClassFixture<ApiFactory
     }
 
     [Fact]
+    public async Task ReturnsTheSourceKeyAndRejectsADuplicate()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var worldId = await CreateWorldAsync(client);
+        var input = new { worldId, name = "Coast", category = "GEOGRAPHY", sourceKey = "world/coast" };
+        var id = await CreateArticleAsync(client, input);
+
+        var duplicate = await client.GraphQLAsync(
+            "mutation($input: CreateArticleInput!) { createArticle(input: $input) { errors { ... on Error { message } } } }",
+            new { input });
+        var read = await client.GraphQLAsync(
+            """
+            query($world: ID!, $article: ID!) {
+              world: node(id: $world) { ... on World { articles { sourceKey } } }
+              article: node(id: $article) { ... on Article { sourceKey } }
+            }
+            """,
+            new { world = worldId, article = id });
+
+        Assert.Contains(
+            "world/coast",
+            duplicate.GetProperty("data").GetProperty("createArticle").GetProperty("errors")[0].GetProperty("message").GetString());
+        var data = read.GetProperty("data");
+        Assert.Equal("world/coast", data.GetProperty("article").GetProperty("sourceKey").GetString());
+        Assert.Equal("world/coast", data.GetProperty("world").GetProperty("articles")[0].GetProperty("sourceKey").GetString());
+    }
+
+    [Fact]
     public async Task WritesArticlesThroughMcp()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());

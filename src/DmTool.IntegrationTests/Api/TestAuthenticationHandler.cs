@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -20,14 +21,16 @@ internal sealed class TestAuthenticationHandler(
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (!Request.Headers.TryGetValue(SubjectHeader, out var subject))
+        var subject = Request.Headers[SubjectHeader].FirstOrDefault() ?? BearerSubject();
+
+        if (subject is null)
         {
             return Task.FromResult(AuthenticateResult.NoResult());
         }
 
         var identity = new ClaimsIdentity(
             [
-                new Claim("sub", subject.ToString()),
+                new Claim("sub", subject),
                 new Claim("name", Request.Headers[NameHeader].ToString()),
                 new Claim("email", $"{subject}@example.com"),
             ],
@@ -40,4 +43,9 @@ internal sealed class TestAuthenticationHandler(
 
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
     }
+
+    private string? BearerSubject() =>
+        AuthenticationHeaderValue.TryParse(Request.Headers.Authorization, out var header) && header.Scheme == "Bearer"
+            ? header.Parameter
+            : null;
 }

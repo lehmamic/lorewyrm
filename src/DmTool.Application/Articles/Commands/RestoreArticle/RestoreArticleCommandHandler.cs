@@ -18,6 +18,8 @@ public sealed class RestoreArticleCommandHandler(
         var article = await articles.LoadAsync(command.ArticleId, cancellationToken);
         var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.Edit, policy, cancellationToken);
 
+        await articles.EnsureSourceKeyIsFreeAsync(article, cancellationToken);
+
         var now = clock.GetCurrentInstant();
 
         article.Restore(now);

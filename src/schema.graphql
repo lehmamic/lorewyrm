@@ -133,6 +133,7 @@ type Article implements Node {
   summary: String
   content: String
   references: [ArticleReference!]!
+  sourceKey: String
   isCampaignArticle: Boolean!
   viewerCanEdit: Boolean!
   createdAt: DateTime!
@@ -153,6 +154,7 @@ type ArticleSummary {
   order: Int
   status: ArticleStatus!
   summary: String
+  sourceKey: String
 }
 
 type AssignBookPayload {
@@ -629,6 +631,7 @@ input CreateArticleInput {
   category: ArticleCategory!
   parentId: ID
   summary: String
+  sourceKey: String
 }
 
 input CreateCampaignInput {

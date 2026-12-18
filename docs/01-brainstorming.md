@@ -189,7 +189,7 @@
   - Feasibility: the SRD 5.2.1 is available in `dnd-books` as PDF and text (EN and DE). This makes it possible to mark every compendium entry as "SRD" or "book".
   - Licence holder (decided 2026-12-18): the user to whom an administrator has assigned the book. There is no marketplace and no purchase in the app.
   - Proof (decided 2026-12-18): the assignment replaces both a checkbox per campaign and a proof of purchase. Emails are not verified, so the administrator checks who it is before assigning.
-  - Assignment and unlock apply per book. A game master unlocks only their own books, and an unlock counts only while they hold the book and are game master of the campaign ([ADR-007](14-decision-log/adr-007-book-licenses-per-user-and-campaign.md)).
+  - Assignment and unlock apply per book. A game master unlocks only their own books, and an unlock counts only while they hold the book and are game master of the campaign ([ADR-008](14-decision-log/adr-008-book-licenses-per-user-and-campaign.md)).
 
 - **Markdown everywhere:** Every text field that has more than one line is Markdown, with preview and automatic linking (NPC fields, logs, live notes, pitch, descriptions, character details, stat block sections). Single-line fields stay text.
 

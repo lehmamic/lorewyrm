@@ -198,7 +198,7 @@ Adopted from the template:
 - Keycloak cannot run on MongoDB: Keycloak gets its own PostgreSQL (like ADR-012), only for that.
 - Images (covers, later maps) live in the GridFS bucket `images` behind `IImageStore`, upload through the GraphQL
   mutation `uploadImage`, delivery through `GET /images/{id}` (ADR-004 of this repo). Images
-  of licensed books need `?campaignId=` and are checked on every use (ADR-007).
+  of licensed books need `?campaignId=` and are checked on every use (ADR-008).
 - Until a unit of work exists, a use case that writes two documents compensates: `CreateCampaign` removes a newly
   created world again when the campaign cannot be stored.
 
@@ -256,7 +256,7 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   for search, entries, images, rolls and encounters. Every use case that reads the compendium takes it (architecture
   test). GraphQL: `books`, `bookOwners`, `assignBook`, `revokeBook` for administrators; `Campaign.books`,
   `unlockCampaignBook`, `lockCampaignBook` for game masters. Reasons:
-  [ADR-007](14-decision-log/adr-007-book-licenses-per-user-and-campaign.md).
+  [ADR-008](14-decision-log/adr-008-book-licenses-per-user-and-campaign.md).
 
 ## Articles
 

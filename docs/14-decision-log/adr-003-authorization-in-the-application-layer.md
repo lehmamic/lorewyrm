@@ -28,7 +28,7 @@ architecture tests.
   permission gets `AccessDeniedException`. GraphQL maps them to the codes `NOT_FOUND` and `FORBIDDEN`, MCP to a tool
   error ("Not found: …", "Not allowed: …").
 - One role is global: the Keycloak realm role `administrator`, for actions on the whole installation such as uploading
-  content packs and assigning books (ADR-007). The server reads it from the token (`ICurrentUser.IsAdministrator`), a handler asks
+  content packs and assigning books (ADR-008). The server reads it from the token (`ICurrentUser.IsAdministrator`), a handler asks
   `IAuthorizationPolicy.EnsureAdministrator()`; `IsAdministrator` only tells the viewer what to show. The role gives no
   access to campaigns, worlds or books.
 - A secret field is a `GameMasterSecret<T>`. It reaches a response only through `IAuthorizationPolicy.Reveal`, which

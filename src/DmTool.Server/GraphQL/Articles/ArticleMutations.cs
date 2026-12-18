@@ -23,11 +23,13 @@ internal static partial class ArticleMutations
         ArticleCategory category,
         [ID("Article")] ArticleId? parentId,
         string? summary,
+        string? sourceKey,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(
             await mediator.Send(
-                new CreateArticleCommand(worldId, campaignId, name, category, parentId, summary), cancellationToken));
+                new CreateArticleCommand(worldId, campaignId, name, category, parentId, summary, sourceKey),
+                cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<ArticleModel> UpdateArticleAsync(

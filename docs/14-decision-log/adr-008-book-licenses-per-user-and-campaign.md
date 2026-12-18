@@ -1,4 +1,4 @@
-# ADR-007: Book licenses per user, unlocks per campaign
+# ADR-008: Book licenses per user, unlocks per campaign
 
 ## Context
 

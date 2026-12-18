@@ -43,7 +43,7 @@ command, and select the text per request from the unlocked sources.
   encounter.
   Missing translations fall back to the original language of the pack, then English; the response says which
   language was served. An image is shown only when the primary source is unlocked. Which books are
-  unlocked depends on the campaign of the request (ADR-007); a search leaves out and does not count restricted entries.
+  unlocked depends on the campaign of the request (ADR-008); a search leaves out and does not count restricted entries.
 - **Prerequisites.** Data (`{ all: [...] }`, `{ any: [...] }`, `{ not: ... }`, `{ value: <value key>, min: n }`,
   `{ has: <entry id> }`), evaluated by a specification in the domain (`And`, `Or`, `Not`, `Min`, `Has`) that returns
   the unmet conditions. The minimum uses `value` instead of `ability`, because the core knows no D&D terms. Special
@@ -54,7 +54,7 @@ command, and select the text per request from the unlocked sources.
 ## Consequences
 
 - Any system gets a compendium by shipping a content pack; no code branches on a system.
-- Book text sits in the database. Without an assigned and unlocked book (ADR-007) the server delivers only SRD
+- Book text sits in the database. Without an assigned and unlocked book (ADR-008) the server delivers only SRD
   text.
 - An upload holds the archive and its unpacked content in memory. It is limited to 90 MB (the tunnel allows 100 MB per
   request), 5,000 files and 256 MB unpacked; a larger pack needs an upload in parts.

@@ -221,6 +221,52 @@ public sealed class ArticleCommandTests
         Assert.Equal(middle.Id, bottom.ParentId);
     }
 
+    [Fact]
+    public async Task RejectsASourceKeyThatALiveArticleOfTheScopeHas()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        _context.Articles.Seed(ArticleFactory.InWorld(world, sourceKey: "world/port"));
+
+        await Assert.ThrowsAsync<DomainException>(async () => await Create(WithSourceKey(world, " world/port ")));
+        Assert.Equal("world/coast", (await Create(WithSourceKey(world, "world/coast"))).SourceKey);
+    }
+
+    [Fact]
+    public async Task AllowsTheSourceKeyOfAnotherScopeOrOfADeletedArticle()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        var campaign = _context.Has(CampaignFactory.Start(world, _context.SignedIn));
+        _context.Articles.Seed(ArticleFactory.InCampaign(campaign, sourceKey: "world/port"));
+        var deleted = _context.Articles.Seed(ArticleFactory.InWorld(world, sourceKey: "world/port"));
+        await Delete(deleted.Id);
+
+        Assert.Equal("world/port", (await Create(WithSourceKey(world, "world/port"))).SourceKey);
+    }
+
+    [Fact]
+    public async Task RejectsRestoringAnArticleWhoseSourceKeyIsTaken()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        var deleted = _context.Articles.Seed(ArticleFactory.InWorld(world, sourceKey: "world/port"));
+        await Delete(deleted.Id);
+        var successor = await Create(WithSourceKey(world, "world/port"));
+
+        await Assert.ThrowsAsync<DomainException>(async () => await Restore(deleted.Id));
+        Assert.True(deleted.IsDeleted);
+
+        await Delete(ArticleId.From(successor.Id));
+        await Restore(deleted.Id);
+        Assert.False(deleted.IsDeleted);
+        Assert.Equal("world/port", (await Restore(deleted.Id)).SourceKey);
+    }
+
+    private async Task<ArticleResponse> Restore(ArticleId id) =>
+        await new RestoreArticleCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+            .Handle(new RestoreArticleCommand(id), Token);
+
+    private static CreateArticleCommand WithSourceKey(World world, string sourceKey) =>
+        new(world.Id, null, "Port Lantern", ArticleCategory.Settlement, null, null, sourceKey);
+
     private static World WithContributor(World world, UserId contributor) =>
         new(
             world.Id,

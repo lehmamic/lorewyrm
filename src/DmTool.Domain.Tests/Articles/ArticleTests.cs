@@ -133,4 +133,20 @@ public sealed class ArticleTests
         article.Restore(Later);
         Assert.False(article.IsDeleted);
     }
+
+    [Fact]
+    public void KeepsItsSourceKey()
+    {
+        var article = ArticleFactory.InWorld(World, sourceKey: " world/port-lantern ");
+
+        article.Update("Renamed", ArticleCategory.Settlement, ArticleStatus.Canon, null, null, Later);
+
+        Assert.Equal("world/port-lantern", article.SourceKey);
+        Assert.Null(ArticleFactory.InWorld(World).SourceKey);
+    }
+
+    [Fact]
+    public void RejectsATooLongSourceKey() =>
+        Assert.Throws<DomainException>(() =>
+            ArticleFactory.InWorld(World, sourceKey: new string('x', Article.SourceKeyMaxLength + 1)));
 }

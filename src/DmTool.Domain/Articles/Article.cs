@@ -7,6 +7,7 @@ public sealed class Article : Entity<ArticleId>
     public const int NameMaxLength = 200;
     public const int SummaryMaxLength = 300;
     public const int ContentMaxLength = 200_000;
+    public const int SourceKeyMaxLength = 300;
 
     public Article(
         ArticleId id,
@@ -19,6 +20,7 @@ public sealed class Article : Entity<ArticleId>
         string? summary,
         string? content,
         IReadOnlyList<ArticleReference> references,
+        string? sourceKey,
         Instant createdAt,
         Instant? updatedAt,
         Instant? deletedAt)
@@ -33,6 +35,7 @@ public sealed class Article : Entity<ArticleId>
         Summary = summary;
         Content = content;
         References = references;
+        SourceKey = sourceKey;
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
@@ -56,6 +59,8 @@ public sealed class Article : Entity<ArticleId>
 
     public IReadOnlyList<ArticleReference> References { get; private set; }
 
+    public string? SourceKey { get; }
+
     public Instant CreatedAt { get; }
 
     public Instant? UpdatedAt { get; private set; }
@@ -65,7 +70,13 @@ public sealed class Article : Entity<ArticleId>
     public bool IsDeleted => DeletedAt is not null;
 
     public static Article Create(
-        ArticleScope scope, string name, ArticleCategory category, Article? parent, string? summary, Instant now)
+        ArticleScope scope,
+        string name,
+        ArticleCategory category,
+        Article? parent,
+        string? summary,
+        Instant now,
+        string? sourceKey = null)
     {
         var article = new Article(
             ArticleId.New(),
@@ -78,6 +89,7 @@ public sealed class Article : Entity<ArticleId>
             Text.Optional(summary, SummaryMaxLength, "short description of an article"),
             content: null,
             references: [],
+            Text.Optional(sourceKey, SourceKeyMaxLength, "source key of an article"),
             now,
             updatedAt: null,
             deletedAt: null);

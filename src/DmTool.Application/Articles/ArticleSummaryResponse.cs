@@ -10,4 +10,5 @@ public sealed record ArticleSummaryResponse(
     ArticleCategory Category,
     int? Order,
     ArticleStatus Status,
-    string? Summary);
+    string? Summary,
+    string? SourceKey);

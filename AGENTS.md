@@ -31,6 +31,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | `src/DmTool.<Project>.Tests/` | Unit tests per project |
 | `src/DmTool.ArchitectureTests/` | ArchUnitNET: layering and assembly references |
 | `src/DmTool.IntegrationTests/` | Repositories and API against MongoDB from Testcontainers |
+| `seed/` | Invented sample world and campaign for `npm run import:seed` and the integration tests. Never real content |
 | `src/DmTool.Testing/` | Shared Bogus fakers and test helpers (`MutableClock`) |
 
 ## Commands
@@ -49,6 +50,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   and a game master unlocks them in a campaign, also locally.
 - `npm run packs:upload -- <folder> --target local|production`: checks a content pack and uploads it to a running server.
   Signs in through the browser, needs the realm role `administrator`. See `docs/03-content-packs.md`.
+- `npm run import -- --target local|production --wiki <folder> --prototype <folder> [--dry-run]`: imports a Markdown wiki
+  and prototype campaigns through the GraphQL endpoint; the source overwrites. `npm run import:seed` fills a local server
+  from `seed/`. A new type is one importer in `tooling/import/`. See `docs/04-import.md`.
 - `npm run schema:types`: regenerates `src/packages/system-api/src/v1/schema-types.ts` from the JSON Schema. A test
   fails when it is stale.
 - Once per clone, for `git blame` without the formatting commit: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
@@ -175,7 +179,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   and reach a response only through `IAuthorizationPolicy.Reveal`. See
   `docs/14-decision-log/adr-003-authorization-in-the-application-layer.md`.
 - **MUST** read the compendium only together with `ICompendiumSourceAccess`, which decides which books are open in a
-  campaign. See `docs/14-decision-log/adr-007-book-licenses-per-user-and-campaign.md`.
+  campaign. See `docs/14-decision-log/adr-008-book-licenses-per-user-and-campaign.md`.
 - **MUST** place every type in its own file.
 - **MUST** run `dotnet test src/DmTool.ArchitectureTests` after backend changes. Capture new conventions as a
   test there, not only here.

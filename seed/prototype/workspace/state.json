@@ -10,7 +10,16 @@
       "party": { "name": "The Crumbs", "players": [{ "user": "lea" }] }, "series": null }
   ],
   "items": [
-    { "id": "doc:scene-fog", "kind": "doc", "category": "scene", "campaignId": "camp:wiederkehr", "parent": "doc:arc-01-fog/phase-01/quest-wicks", "name": { "de": "Fog on the pier" }, "md": { "de": "Scenes are not supported yet." } },
+    { "id": "doc:scene-fog", "kind": "doc", "category": "scene", "campaignId": "camp:wiederkehr", "parent": "doc:arc-01-fog/phase-01/quest-wicks", "name": { "de": "Fog on the pier" }, "md": { "de": "A lamp goes out while the group watches. Wet wax leads away from it." },
+      "next": [{ "to": "doc:scene-door", "when": "if they follow the wax" }, { "to": "doc:scene-watch", "when": "if they call the harbour watch" }] },
+    { "id": "doc:scene-watch", "kind": "doc", "category": "scene", "campaignId": "camp:wiederkehr", "parent": "doc:arc-01-fog/phase-01/quest-wicks", "name": { "de": "The harbour watch" }, "md": { "de": "The sergeant has heard this story before." },
+      "next": [{ "to": "doc:scene-door", "when": "" }] },
+    { "id": "doc:scene-door", "kind": "doc", "category": "scene", "campaignId": "camp:wiederkehr", "parent": "doc:arc-01-fog/phase-01/quest-wicks", "name": { "de": "The cellar door" }, "md": { "de": "Locked from the inside." },
+      "next": [{ "to": "doc:scene-cliff", "when": "if the thief escapes" }] },
+    { "id": "doc:plot-keeper", "kind": "doc", "category": "plot", "campaignId": "camp:wiederkehr", "parent": "doc:arc-01-fog/01-plot", "name": { "de": "The silent keeper" }, "md": { "de": "Nobody has seen the lighthouse keeper for a week." } },
+    { "id": "doc:scene-cliff", "kind": "doc", "category": "scene", "campaignId": "camp:wiederkehr", "parent": "doc:plot-keeper", "name": { "de": "Light on the cliff" }, "md": { "de": "One window is still lit." }, "next": [] },
+    { "id": "doc:scene-dream", "kind": "doc", "category": "scene", "campaignId": "camp:wiederkehr", "parent": null, "name": { "de": "A dream without stars" }, "md": { "de": "Fits before any night in Port Ember." },
+      "next": [{ "to": "doc:scene-fog", "when": "after the dream" }] },
     { "id": "doc:tracks", "kind": "doc", "category": "generic", "campaignId": "camp:wiederkehr", "parent": "doc:scene-fog", "name": { "de": "Tracks in the wax" }, "md": { "de": "Small bare feet." } },
     { "id": "doc:log-1", "kind": "doc", "category": "log", "campaignId": "camp:wiederkehr", "parent": null, "name": { "de": "Session 1" }, "md": { "de": "The group followed the tracks." } },
     { "id": "doc:heist", "kind": "doc", "category": "plot", "campaignId": "camp:kornkammer", "parent": null, "name": { "de": "The way in" }, "md": { "de": "Through the drain." } }

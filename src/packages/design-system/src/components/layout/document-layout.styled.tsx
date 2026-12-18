@@ -25,6 +25,11 @@ export const StyledDocumentMain = styled.div`
 `;
 
 export const StyledDocumentAside = styled.aside`
+  align-self: stretch;
+  min-width: 0;
+`;
+
+export const DocumentAsidePanel = styled.div`
   position: sticky;
   top: var(--space-4);
   display: flex;
@@ -39,4 +44,12 @@ export const StyledDocumentAside = styled.aside`
   @container (max-width: 760px) {
     position: static;
   }
+`;
+
+export const StyledDocumentFooter = styled.div`
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  gap: var(--space-5);
+  min-width: 0;
 `;

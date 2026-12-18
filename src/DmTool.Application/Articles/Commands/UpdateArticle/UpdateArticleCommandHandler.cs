@@ -26,6 +26,11 @@ public sealed class UpdateArticleCommandHandler(
         var hidden = await HiddenWorldReferencesAsync(article, command.References, cancellationToken);
         article.ReplaceReferences([.. sent, .. hidden], now);
 
+        if (command.Transitions is { } transitions)
+        {
+            await articles.ReplaceTransitionsAsync(article, transitions, now, cancellationToken);
+        }
+
         await articles.UpdateAsync(article, cancellationToken);
 
         return await article.ToResponseAsync(grant.CanEdit, articles, scopes, policy, cancellationToken);

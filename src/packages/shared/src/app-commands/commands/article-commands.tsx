@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, FilePlus } from 'lucide-react';
+import { BookOpen, FilePlus, Waypoints } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
 import { useNavigate } from 'react-router';
@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router';
 import { ArticleCategory } from '../../articles/article-category';
 import { type ArticleScope, ArticleScopeKind } from '../../articles/article-scope';
 import { useCreateArticleInScope } from '../../articles/use-create-article-in-scope';
-import { campaignArticlesPath, worldWikiPath } from '../../routing/app-path';
+import { campaignArticlesPath, campaignPlanPath, worldWikiPath } from '../../routing/app-path';
 import { type AppCommand, AppCommandSection, noParameters } from '../app-command';
 import { useRegisterAppCommands } from '../app-commands-context';
 import type { articleCommandsQuery } from './__generated__/articleCommandsQuery.graphql';
@@ -39,6 +39,17 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
 
   const commands = useMemo(
     (): AppCommand[] => [
+      {
+        id: 'campaign.plan',
+        title: t`Go to planning`,
+        section: AppCommandSection.GoTo,
+        icon: <Waypoints aria-hidden />,
+        parameters: noParameters,
+        isAvailable: canEdit && kind === ArticleScopeKind.Campaign,
+        run: async () => {
+          await navigate(campaignPlanPath(id));
+        },
+      },
       {
         id: 'campaign.articles',
         title: t`Go to campaign articles`,

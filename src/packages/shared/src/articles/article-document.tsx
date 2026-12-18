@@ -6,23 +6,29 @@ import { useNavigate } from 'react-router';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import type { articleDocument_article$key } from './__generated__/articleDocument_article.graphql';
+import type { ArticleCategory } from './article-category';
 import { ArticleEditor } from './article-editor';
 import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
 import type { ArticleScope } from './article-scope';
 import { ArticleView } from './article-view';
+import type { SceneLink } from './scene-transitions';
 import { useDeleteArticleMutation } from './use-delete-article-mutation';
 import { useRestoreArticleMutation } from './use-restore-article-mutation';
+import type { ChangeTransitions, RestoreTransition } from './use-scene-links';
 
 export type ArticleDocumentProps = {
   article: articleDocument_article$key;
   scope: ArticleScope;
   articles: readonly ArticleListItem[];
   candidates: readonly ArticleListItem[];
+  sceneLinks: readonly SceneLink[];
+  onChangeTransitions: ChangeTransitions;
+  onRestoreTransition: RestoreTransition;
   pathOf: ArticlePathOf;
   listPath: string;
   onChanged: () => void;
-  onCreateChild: (parentId: string) => void;
+  onCreateChild: (parentId: string, category?: ArticleCategory) => void;
 };
 
 export function ArticleDocument({
@@ -30,6 +36,9 @@ export function ArticleDocument({
   scope,
   articles,
   candidates,
+  sceneLinks,
+  onChangeTransitions,
+  onRestoreTransition,
   pathOf,
   listPath,
   onChanged,
@@ -61,6 +70,13 @@ export function ArticleDocument({
             name
             category
             isCampaignArticle
+          }
+        }
+        transitions {
+          condition
+          target {
+            articleId
+            name
           }
         }
       }
@@ -114,10 +130,13 @@ export function ArticleDocument({
     <ArticleView
       article={article}
       articles={articles}
+      sceneLinks={sceneLinks}
+      onChangeTransitions={onChangeTransitions}
+      onRestoreTransition={onRestoreTransition}
       pathOf={pathOf}
       onEdit={() => setEditing(true)}
       onDelete={() => void remove()}
-      onCreateChild={() => onCreateChild(article.id)}
+      onCreateChild={(category) => onCreateChild(article.id, category)}
       isDeleting={deleteArticle.isProcessing}
     />
   );

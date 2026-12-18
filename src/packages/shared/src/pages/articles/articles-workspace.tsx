@@ -1,11 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Waypoints } from 'lucide-react';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useNavigate } from 'react-router';
 
 import { EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
 
+import { ArticleCategory } from '../../articles/article-category';
 import type { ArticlePathOf } from '../../articles/article-links';
 import type { ArticleListItem } from '../../articles/article-list-item';
 import { type ArticleScope, scopeVariables } from '../../articles/article-scope';
@@ -13,9 +14,11 @@ import { applyOrder, moveAmongSiblings } from '../../articles/article-tree';
 import { ArticleTreePanel } from '../../articles/article-tree-panel';
 import { NewArticleDialog } from '../../articles/new-article-dialog';
 import { useReorderArticlesMutation } from '../../articles/use-reorder-articles-mutation';
+import { useSceneLinks } from '../../articles/use-scene-links';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { articlesWorkspace_articles$key } from './__generated__/articlesWorkspace_articles.graphql';
+import type { articlesWorkspace_sceneLinks$key } from './__generated__/articlesWorkspace_sceneLinks.graphql';
 import { ArticleDetail } from './article-detail';
 import {
   WorkspaceContent,
@@ -35,6 +38,14 @@ const articlesFragment = graphql`
     status
     summary
     isCampaignArticle
+  }
+`;
+
+const sceneLinksFragment = graphql`
+  fragment articlesWorkspace_sceneLinks on SceneLink @relay(plural: true) {
+    sourceId
+    targetId
+    condition
   }
 `;
 
@@ -68,6 +79,8 @@ export type ArticlesWorkspaceProps = {
   subtitle: ReactNode;
   articles: articlesWorkspace_articles$key;
   referenceArticles?: articlesWorkspace_articles$key | null;
+  sceneLinks?: articlesWorkspace_sceneLinks$key | null;
+  treeOf?: (articles: readonly ArticleListItem[]) => ArticleListItem[];
   canEdit: boolean;
   activeArticleId: string | null;
   articlePath: (id: string) => string;
@@ -88,6 +101,8 @@ export function ArticlesWorkspace({
   subtitle,
   articles: articlesKey,
   referenceArticles: referenceKey,
+  sceneLinks: sceneLinksKey,
+  treeOf,
   canEdit,
   activeArticleId,
   articlePath,
@@ -102,16 +117,28 @@ export function ArticlesWorkspace({
   const reorder = useReorderArticlesMutation();
   const loaded = useFragment(articlesFragment, articlesKey);
   const loadedReferences = useFragment(articlesFragment, referenceKey ?? null);
+  const loadedLinks = useFragment(sceneLinksFragment, sceneLinksKey ?? null);
   const base = useMemo(() => toItems(loaded), [loaded]);
   const references = useMemo(() => toItems(loadedReferences ?? []), [loadedReferences]);
   const [override, setOverride] = useState<OrderOverride | null>(null);
-  const [newArticle, setNewArticle] = useState<{ parentId: string | null } | null>(null);
+  const [newArticle, setNewArticle] = useState<{ parentId: string | null; category?: ArticleCategory } | null>(null);
   const articles = override?.base === base ? override.items : base;
+  const baseLinks = useMemo(
+    () => (loadedLinks ?? []).map((link) => ({ ...link, condition: link.condition ?? null })),
+    [loadedLinks],
+  );
+  const { links, changeTransitions, restoreTransition } = useSceneLinks(scope.id, baseLinks);
+  const treeArticles = useMemo(() => (treeOf ? treeOf(articles) : articles), [articles, treeOf]);
+  const treeIds = useMemo(() => new Set(treeArticles.map((article) => article.id)), [treeArticles]);
+  const treePathOf = useCallback<ArticlePathOf>(
+    (target) => (treeIds.has(target.id) ? articlePath(target.id) : pathOf(target)),
+    [articlePath, pathOf, treeIds],
+  );
   const candidates = useMemo(() => [...articles, ...references], [articles, references]);
 
   const move = useCallback(
     (id: string, toIndex: number) => {
-      const change = moveAmongSiblings(articles, id, toIndex);
+      const change = moveAmongSiblings(articles, id, toIndex, treeIds);
 
       if (!change) {
         return;
@@ -126,7 +153,7 @@ export function ArticlesWorkspace({
           showError(error);
         });
     },
-    [articles, base, onChanged, reorder, scope, showError],
+    [articles, base, onChanged, reorder, scope, showError, treeIds],
   );
 
   return (
@@ -140,12 +167,14 @@ export function ArticlesWorkspace({
         </WorkspaceHeader>
         <ArticleTreePanel
           label={title}
-          articles={articles}
+          articles={treeArticles}
           activeId={activeArticleId}
           canEdit={canEdit}
           onSelect={(id) => void navigate(articlePath(id))}
           onMove={move}
-          onNew={() => setNewArticle({ parentId: null })}
+          newLabel={treeOf ? t`New plot` : t`New article`}
+          emptyText={treeOf ? t`No plots yet.` : t`No articles yet.`}
+          onNew={() => setNewArticle({ parentId: null, category: treeOf ? ArticleCategory.Plot : undefined })}
         />
       </WorkspaceSidebar>
       <WorkspaceContent>
@@ -157,20 +186,31 @@ export function ArticlesWorkspace({
               scope={scope}
               articles={articles}
               candidates={candidates}
-              pathOf={pathOf}
+              sceneLinks={links}
+              onChangeTransitions={changeTransitions}
+              onRestoreTransition={restoreTransition}
+              pathOf={treePathOf}
               listPath={listPath}
               onChanged={onChanged}
-              onCreateChild={(parentId) => setNewArticle({ parentId })}
+              onCreateChild={(parentId, category) => setNewArticle({ parentId, category })}
             />
           </PageQueryBoundary>
         ) : (
           <EmptyState
-            icon={<BookOpen />}
-            title={articles.length > 0 ? t`Pick an article` : t`Start with a first article`}
+            icon={treeOf ? <Waypoints /> : <BookOpen />}
+            title={
+              treeArticles.length > 0
+                ? t`Pick an article`
+                : treeOf
+                  ? t`Start with a first plot`
+                  : t`Start with a first article`
+            }
             description={
-              articles.length > 0
+              treeArticles.length > 0
                 ? t`Choose an article in the tree to read or edit it.`
-                : t`Articles hold places, people, plots and everything else you write down.`
+                : treeOf
+                  ? t`A plot holds scenes and side plots. Arcs and phases are plots too.`
+                  : t`Articles hold places, people, plots and everything else you write down.`
             }
           />
         )}
@@ -180,11 +220,13 @@ export function ArticlesWorkspace({
           scope={scope}
           parents={articles}
           parentId={newArticle.parentId}
+          category={newArticle.category}
           onOpenChange={(open) => !open && setNewArticle(null)}
           onCreated={(article) => {
             setNewArticle(null);
             onChanged();
-            void navigate(articlePath(article.id));
+            const isInTree = !treeOf || treeOf([...articles, article]).some(({ id }) => id === article.id);
+            void navigate((isInTree ? articlePath(article.id) : pathOf(article)) ?? listPath);
           }}
         />
       )}

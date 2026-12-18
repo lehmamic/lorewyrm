@@ -26,13 +26,13 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         Assert.Contains("World articles: 9 created, 0 updated, 0 unchanged", first);
         Assert.Contains("Campaigns: 1 created, 0 updated, 0 unchanged", first);
-        Assert.Contains("Campaign articles: 6 created, 0 updated, 0 unchanged", first);
+        Assert.Contains("Campaign articles: 12 created, 0 updated, 0 unchanged", first);
         Assert.Contains("the rule system Mausritter is not active yet", first);
         AssertImported(imported);
 
         Assert.Contains("World articles: 0 created, 0 updated, 8 unchanged", second);
         Assert.Contains("Campaigns: 0 created, 0 updated, 1 unchanged", second);
-        Assert.Contains("Campaign articles: 0 created, 0 updated, 6 unchanged", second);
+        Assert.Contains("Campaign articles: 0 created, 0 updated, 12 unchanged", second);
         Assert.Equal(imported.ToString(), unchanged.ToString());
 
         var port = Article(imported.GetProperty("myWorlds")[0], "world/coast/port-ember");
@@ -52,6 +52,16 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Equal("SETTLEMENT", port.GetProperty("category").GetString());
         Assert.Equal("CANON", port.GetProperty("status").GetString());
         Assert.Equal(Id(Article(world, "world/coast/index")), port.GetProperty("parentId").GetString());
+
+        var fog = Article(campaign, "doc:scene-fog");
+        var door = Article(campaign, "doc:scene-door");
+        Assert.Equal("SCENE", fog.GetProperty("category").GetString());
+        Assert.Equal(5, campaign.GetProperty("sceneTransitions").GetArrayLength());
+        Assert.Contains(
+            campaign.GetProperty("sceneTransitions").EnumerateArray(),
+            link => link.GetProperty("sourceId").GetString() == Id(fog)
+                    && link.GetProperty("targetId").GetString() == Id(door)
+                    && link.GetProperty("condition").GetString() == "if they follow the wax");
 
         var cellar = Article(campaign, "doc:arc-01-fog/phase-01/place-cellar");
         var quest = Article(campaign, "doc:arc-01-fog/phase-01/quest-wicks");
@@ -89,7 +99,7 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
             $$"""
             query {
               myWorlds { id name updatedAt {{ArticleFields}} }
-              myCampaigns { id name updatedAt rhythm { kind } {{ArticleFields}} }
+              myCampaigns { id name updatedAt rhythm { kind } {{ArticleFields}} sceneTransitions { sourceId targetId condition } }
             }
             """);
         return result.GetProperty("data");

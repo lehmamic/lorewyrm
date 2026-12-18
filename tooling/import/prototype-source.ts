@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { toArticleCategory } from './article-category.ts';
 import type { AppearanceColor, ArticleCategory, CampaignDraft, RhythmInput } from './import-api.ts';
-import { campaignsPath, normalizeText, type SourceArticle } from './source-article.ts';
+import { campaignsPath, normalizeText, type SourceArticle, type SourceTransition } from './source-article.ts';
 
 type Slot = { weekday: number; time: string; nths?: number[] };
 
@@ -44,6 +44,7 @@ type Doc = {
   parent?: string | null;
   plot?: string | null;
   order?: number | null;
+  next?: { to: string; when?: string }[];
   open?: { text: string; done: boolean }[];
 };
 
@@ -67,10 +68,12 @@ export type SourceCampaign = {
   world: SourceWorld | null;
   articles: SourceArticle[];
   skipped: string[];
+  warnings: string[];
 };
 
 export type PrototypeSource = { campaigns: SourceCampaign[] };
 
+const conditionMaxLength = 300;
 const documentedCampaign = 'camp:wiederkehr';
 const defaultRuleSystem = 'D&D 2024';
 const ruleSystemIds = new Map([
@@ -217,10 +220,15 @@ function arcPlot(id: string, known: ReadonlySet<string>): string | null {
   return plot && known.has(plot) ? plot : null;
 }
 
-function toArticles(docs: readonly Doc[]): { articles: SourceArticle[]; skipped: string[] } {
+function toArticles(docs: readonly Doc[]): Pick<SourceCampaign, 'articles' | 'skipped' | 'warnings'> {
   const byId = new Map(docs.map((doc) => [doc.id, doc]));
-  const categories = new Map(docs.filter((doc) => doc.kind === 'doc').map((doc) => [doc.id, categoryOf(doc)] as const));
-  const isArticle = (id: string) => categories.has(id) && categories.get(id) !== 'SCENE';
+  const categories = new Map(
+    docs.flatMap((doc) => {
+      const category = doc.kind === 'doc' ? categoryOf(doc) : null;
+      return category ? [[doc.id, category] as const] : [];
+    }),
+  );
+  const isArticle = (id: string) => categories.has(id);
 
   const importedAncestor = (doc: Doc): string | null => {
     const visited = new Set([doc.id]);
@@ -235,34 +243,84 @@ function toArticles(docs: readonly Doc[]): { articles: SourceArticle[]; skipped:
 
   const counts = new Map<string, number>();
   for (const doc of docs.filter((candidate) => !isArticle(candidate.id))) {
-    const kind = doc.kind === 'doc' ? 'scene' : (doc.kind ?? 'unknown');
+    const kind = (doc.kind === 'doc' ? doc.type : doc.kind) ?? 'unknown';
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
   }
 
-  return {
-    skipped: [...counts].map(([kind, count]) => `${count} of the type "${kind}" (not supported yet)`),
-    articles: docs
-      .filter((doc) => isArticle(doc.id))
-      .map((doc) => ({
+  const warnings: string[] = [];
+  const articles = docs
+    .filter((doc) => isArticle(doc.id))
+    .map((doc): SourceArticle => {
+      const category = categories.get(doc.id)!;
+      return {
         key: doc.id,
         parentKey: importedAncestor(doc),
         name: doc.name.de ?? doc.name.en ?? doc.id,
-        category: categories.get(doc.id)!,
+        category,
         content: contentOf(doc),
         references: [],
+        ...(category === 'SCENE' ? { transitions: transitionsOf(doc, categories, warnings) } : {}),
         order: doc.order ?? null,
         path: campaignsPath + (doc.file ?? 'own.md'),
-      })),
+      };
+    });
+
+  return {
+    warnings,
+    articles: withSceneOrder(articles),
+    skipped: [...counts].map(([kind, count]) => `${count} of the type "${kind}" (not supported yet)`),
   };
+}
+
+function transitionsOf(
+  doc: Doc,
+  categories: ReadonlyMap<string, ArticleCategory>,
+  warnings: string[],
+): SourceTransition[] {
+  const transitions = new Map<string, SourceTransition>();
+
+  for (const { to, when } of doc.next ?? []) {
+    if (categories.get(to) !== 'SCENE' || to === doc.id) {
+      warnings.push(`${doc.id}: The transition to ${to} was left out, it is no other scene of this campaign.`);
+      continue;
+    }
+    const known = transitions.get(to);
+    const condition = [known?.condition, normalizeText(when)].filter(Boolean).join(' / ') || null;
+    if (known) {
+      warnings.push(`${doc.id}: The transitions to ${to} became one.`);
+    }
+    if (condition && condition.length > conditionMaxLength) {
+      warnings.push(`${doc.id}: The condition of the transition to ${to} was cut to ${conditionMaxLength} characters.`);
+    }
+    transitions.set(to, { targetKey: to, condition: condition?.slice(0, conditionMaxLength).trim() ?? null });
+  }
+  return [...transitions.values()];
+}
+
+function withSceneOrder(articles: readonly SourceArticle[]): SourceArticle[] {
+  const last = new Map<string, number>();
+  for (const { parentKey, order } of articles) {
+    if (parentKey !== null && order !== null) {
+      last.set(parentKey, Math.max(order, last.get(parentKey) ?? -1));
+    }
+  }
+  return articles.map((article) => {
+    if (article.category !== 'SCENE' || article.order !== null || article.parentKey === null) {
+      return article;
+    }
+    const order = (last.get(article.parentKey) ?? -1) + 1;
+    last.set(article.parentKey, order);
+    return { ...article, order };
+  });
 }
 
 function parentOf(doc: Doc): string | null {
   return (doc.parent === undefined ? doc.plot : doc.parent) ?? null;
 }
 
-function categoryOf(doc: Doc): ArticleCategory {
+function categoryOf(doc: Doc): ArticleCategory | null {
   if (!doc.category) {
-    return categoryByType[doc.type ?? ''] ?? 'SCENE';
+    return categoryByType[doc.type ?? ''] ?? null;
   }
   const category = toArticleCategory(doc.category);
   if (!category) {

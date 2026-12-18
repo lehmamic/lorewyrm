@@ -20,6 +20,12 @@ export const TriggerValue = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  & > svg {
+    flex: none;
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+  }
 `;
 
 export const ComboboxContent = styled(Popover.Content)`

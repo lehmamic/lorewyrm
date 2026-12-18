@@ -103,6 +103,28 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Null((await repository.FindByIdAsync(old.Id, Token))!.SourceKey);
     }
 
+    [Fact]
+    public async Task StoresTransitionsAndLoadsDocumentsWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = await CreateAsync(database);
+        var gameMaster = UserId.New();
+        var campaign = CampaignFactory.Start(WorldFactory.Own(gameMaster), gameMaster);
+        var road = ArticleFactory.InCampaign(campaign, "Road", ArticleCategory.Scene);
+        var camp = ArticleFactory.InCampaign(campaign, "Camp", ArticleCategory.Scene);
+        road.ReplaceTransitions([(camp, "at night")], [], Later);
+        await repository.AddAsync(road, Token);
+        await repository.AddAsync(camp, Token);
+        await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == camp.Id,
+            Builders<ArticleDocument>.Update.Unset(document => document.Transitions),
+            cancellationToken: Token);
+
+        Assert.Equal(
+            [new SceneTransition(camp.Id, "at night")], (await repository.FindByIdAsync(road.Id, Token))!.Transitions);
+        Assert.Empty((await repository.FindByIdAsync(camp.Id, Token))!.Transitions);
+    }
+
     private async Task<MongoArticleRepository> CreateAsync(IMongoDatabase? existing = null)
     {
         var database = existing ?? mongo.NewDatabase();

@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 
 import {
+  DocumentAsidePanel,
   DocumentLayoutGrid,
   DocumentLayoutRoot,
   StyledDocumentAside,
+  StyledDocumentFooter,
   StyledDocumentMain,
 } from './document-layout.styled';
 
@@ -34,5 +36,17 @@ export type DocumentAsideProps = {
 };
 
 export function DocumentAside({ label, children }: DocumentAsideProps) {
-  return <StyledDocumentAside aria-label={label}>{children}</StyledDocumentAside>;
+  return (
+    <StyledDocumentAside aria-label={label}>
+      <DocumentAsidePanel>{children}</DocumentAsidePanel>
+    </StyledDocumentAside>
+  );
+}
+
+export type DocumentFooterProps = {
+  children: ReactNode;
+};
+
+export function DocumentFooter({ children }: DocumentFooterProps) {
+  return <StyledDocumentFooter>{children}</StyledDocumentFooter>;
 }

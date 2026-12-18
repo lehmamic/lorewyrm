@@ -32,6 +32,6 @@ public sealed class CreateArticleCommandHandler(
         await articles.EnsureSourceKeyIsFreeAsync(article, cancellationToken);
         await articles.AddAsync(article, cancellationToken);
 
-        return article.ToResponse([], grant.CanEdit);
+        return article.ToResponse([], [], grant.CanEdit);
     }
 }

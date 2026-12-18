@@ -8,6 +8,8 @@ public sealed class Article : Entity<ArticleId>
     public const int SummaryMaxLength = 300;
     public const int ContentMaxLength = 200_000;
     public const int SourceKeyMaxLength = 300;
+    public const int TransitionConditionMaxLength = 300;
+    public const int MaxTransitions = 50;
 
     public Article(
         ArticleId id,
@@ -20,6 +22,7 @@ public sealed class Article : Entity<ArticleId>
         string? summary,
         string? content,
         IReadOnlyList<ArticleReference> references,
+        IReadOnlyList<SceneTransition> transitions,
         string? sourceKey,
         Instant createdAt,
         Instant? updatedAt,
@@ -35,6 +38,7 @@ public sealed class Article : Entity<ArticleId>
         Summary = summary;
         Content = content;
         References = references;
+        Transitions = transitions;
         SourceKey = sourceKey;
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
@@ -58,6 +62,8 @@ public sealed class Article : Entity<ArticleId>
     public string? Content { get; private set; }
 
     public IReadOnlyList<ArticleReference> References { get; private set; }
+
+    public IReadOnlyList<SceneTransition> Transitions { get; private set; }
 
     public string? SourceKey { get; }
 
@@ -89,6 +95,7 @@ public sealed class Article : Entity<ArticleId>
             Text.Optional(summary, SummaryMaxLength, "short description of an article"),
             content: null,
             references: [],
+            transitions: [],
             Text.Optional(sourceKey, SourceKeyMaxLength, "source key of an article"),
             now,
             updatedAt: null,
@@ -114,6 +121,7 @@ public sealed class Article : Entity<ArticleId>
         Summary = Text.Optional(summary, SummaryMaxLength, "short description of an article");
         Content = Text.Optional(content, ContentMaxLength, "content of an article");
         References = [.. References.Where(reference => ArticleReferenceFields.Has(Category, reference.Field))];
+        Transitions = Category == ArticleCategory.Scene ? Transitions : [];
         UpdatedAt = now;
     }
 
@@ -170,6 +178,59 @@ public sealed class Article : Entity<ArticleId>
         References = replaced;
         UpdatedAt = now;
     }
+
+    public void ReplaceTransitions(
+        IReadOnlyCollection<(Article Target, string? Condition)> transitions,
+        IReadOnlyCollection<Article> currentTargets,
+        Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (transitions.Count > 0 && Category != ArticleCategory.Scene)
+        {
+            throw new DomainException("Only a scene leads to other scenes.");
+        }
+
+        if (transitions.Count > MaxTransitions)
+        {
+            throw new DomainException($"A scene must not lead to more than {MaxTransitions} scenes.");
+        }
+
+        var replaced = new List<SceneTransition>();
+
+        foreach (var (target, condition) in transitions)
+        {
+            if (target.Id == Id)
+            {
+                throw new DomainException("A scene cannot lead to itself.");
+            }
+
+            if (!CanLeadTo(target))
+            {
+                throw new DomainException("The next scene is not available here.");
+            }
+
+            if (replaced.Any(transition => transition.Target == target.Id))
+            {
+                throw new DomainException("A scene leads to another scene only once.");
+            }
+
+            replaced.Add(new SceneTransition(
+                target.Id, Text.Optional(condition, TransitionConditionMaxLength, "condition of a transition")));
+        }
+
+        var hidden = currentTargets.Where(target => !CanLeadTo(target)).Select(target => target.Id).ToHashSet();
+
+        Transitions = [.. replaced, .. Transitions.Where(transition => hidden.Contains(transition.Target))];
+        UpdatedAt = now;
+    }
+
+    public bool CanLeadTo(Article target) =>
+        Category == ArticleCategory.Scene
+        && target.Category == ArticleCategory.Scene
+        && target.Id != Id
+        && !target.IsDeleted
+        && target.Scope == Scope;
 
     public void MoveTo(int order, Instant now)
     {

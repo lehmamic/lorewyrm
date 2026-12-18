@@ -15,6 +15,7 @@ describe('createAppRoutes', () => {
     ['/settings/appearance', 'Settings'],
     ['/worlds/unknown/wiki', 'Not found'],
     ['/campaigns/unknown/articles', 'Not found'],
+    ['/campaigns/unknown/plan', 'Not found'],
   ])('shows the page for %s', async (path, heading) => {
     renderApp({ path });
 

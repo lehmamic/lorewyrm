@@ -14,12 +14,15 @@ internal static class ArticleResponses
         IAuthorizationPolicy policy,
         CancellationToken cancellationToken)
     {
-        if (article.References.Count == 0)
+        if (article.References.Count == 0 && article.Transitions.Count == 0)
         {
-            return article.ToResponse([], viewerCanEdit);
+            return article.ToResponse([], [], viewerCanEdit);
         }
 
-        var targets = (await articles.ListByIdsAsync([.. article.References.Select(reference => reference.Target)], cancellationToken))
+        var ids = article.References.Select(reference => reference.Target)
+            .Concat(article.Transitions.Select(transition => transition.Target))
+            .ToHashSet();
+        var targets = (await articles.ListByIdsAsync(ids, cancellationToken))
             .Where(target => !target.IsDeleted && article.Scope.CanReference(target.Scope))
             .ToDictionary(target => target.Id);
 
@@ -33,7 +36,12 @@ internal static class ArticleResponses
             .Select(reference => new ArticleReferenceResponse(reference.Field, targets[reference.Target].ToSummary()))
             .ToList();
 
-        return article.ToResponse(references, viewerCanEdit);
+        var transitions = article.Transitions
+            .Where(transition => targets.TryGetValue(transition.Target, out var target) && article.CanLeadTo(target))
+            .Select(transition => new SceneTransitionResponse(targets[transition.Target].ToSummary(), transition.Condition))
+            .ToList();
+
+        return article.ToResponse(references, transitions, viewerCanEdit);
     }
 
     public static IReadOnlyList<ArticleSummaryResponse> ToSummaries(this IEnumerable<Article> articles) =>

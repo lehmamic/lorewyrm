@@ -66,21 +66,25 @@ export function moveAmongSiblings(
   articles: readonly ArticleListItem[],
   id: string,
   toIndex: number,
+  visibleIds: ReadonlySet<string> = new Set(articles.map((article) => article.id)),
 ): { parentId: string | null; orderedIds: string[] } | null {
   const siblings = siblingsOf(articles, id);
-  const from = siblings.findIndex((article) => article.id === id);
+  const visible = siblings.filter((article) => visibleIds.has(article.id));
+  const from = visible.findIndex((article) => article.id === id);
 
-  if (from < 0 || toIndex < 0 || toIndex >= siblings.length || from === toIndex) {
+  if (from < 0 || toIndex < 0 || toIndex >= visible.length || from === toIndex) {
     return null;
   }
 
   const ids = new Set(articles.map((article) => article.id));
-  const reordered = siblings.filter((article) => article.id !== id);
-  reordered.splice(toIndex, 0, siblings[from]!);
+  const reordered = visible.filter((article) => article.id !== id);
+  reordered.splice(toIndex, 0, visible[from]!);
 
   return {
-    parentId: effectiveParentId(siblings[from]!, ids),
-    orderedIds: reordered.map((article) => article.id),
+    parentId: effectiveParentId(visible[from]!, ids),
+    orderedIds: siblings.map((article) =>
+      visibleIds.has(article.id) ? reordered[visible.indexOf(article)]!.id : article.id,
+    ),
   };
 }
 

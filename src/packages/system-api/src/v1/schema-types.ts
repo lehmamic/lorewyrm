@@ -487,6 +487,7 @@ export interface PluginPack {
   theme?: Theme;
   statblock?: Statblock;
   loot?: Loot;
+  initiative?: Initiative;
 }
 /**
  * A rule element: a class, background, item, spell, skill, augmentation and so on.
@@ -1130,6 +1131,26 @@ export interface Loot {
    * @minItems 1
    */
   entryTypes: Slug[];
+}
+/**
+ * How a fight starts. Without it a game master types the values in.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Initiative".
+ */
+export interface Initiative {
+  /**
+   * Dice in the notation NdS with an optional keep (khN, klN) and a modifier, such as 1d20, 2d20kh1 or 3d6+2.
+   */
+  dice: string;
+  /**
+   * Key of a numeric value of a character, such as an attribute or a resource.
+   */
+  value: string;
+  /**
+   * Key of a numeric value of a character, such as an attribute or a resource.
+   */
+  hitPoints?: string;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

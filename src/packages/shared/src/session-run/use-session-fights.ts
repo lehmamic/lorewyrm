@@ -1,0 +1,134 @@
+import { useCallback, useMemo } from 'react';
+import { fetchQuery, graphql, readInlineData, useFragment, useRelayEnvironment } from 'react-relay';
+
+import { useQueuedValues } from '../relay/use-queued-values';
+import type { useSessionFights_fight$key } from './__generated__/useSessionFights_fight.graphql';
+import type { useSessionFights_session$key } from './__generated__/useSessionFights_session.graphql';
+import type { useSessionFightsQuery } from './__generated__/useSessionFightsQuery.graphql';
+import type { Fight } from './fight-order';
+import { useChangeSessionFightMutation } from './use-change-session-fight-mutation';
+
+const query = graphql`
+  query useSessionFightsQuery($id: ID!) {
+    node(id: $id) {
+      ... on Session {
+        run {
+          fights {
+            encounterId
+            ...useSessionFights_fight
+          }
+        }
+      }
+    }
+  }
+`;
+
+function toFight(fightRef: useSessionFights_fight$key): Fight {
+  const { round, activeFighterId, fighters } = readInlineData(
+    graphql`
+      fragment useSessionFights_fight on SessionFight @inline {
+        round
+        activeFighterId
+        fighters {
+          fighterId
+          combatantId
+          characterId
+          name
+          number
+          side
+          groupKey
+          initiative
+          initiativeBonus
+          maximumHitPoints
+          damage
+          conditions {
+            entryId
+            level
+          }
+          isOut
+        }
+      }
+    `,
+    fightRef,
+  );
+
+  return {
+    round,
+    activeFighterId: activeFighterId ?? null,
+    fighters: fighters.map(({ fighterId, ...fighter }) => ({
+      ...fighter,
+      id: fighterId,
+      combatantId: fighter.combatantId ?? null,
+      characterId: fighter.characterId ?? null,
+      initiative: fighter.initiative ?? null,
+      initiativeBonus: fighter.initiativeBonus ?? null,
+      maximumHitPoints: fighter.maximumHitPoints ?? null,
+    })),
+  };
+}
+
+const emptyFight: Fight = { round: 0, activeFighterId: null, fighters: [] };
+
+export type ChangeFight = (update: (current: Fight) => Fight) => void;
+
+export type FightState = { fight: Fight; change: ChangeFight; isSaving: boolean };
+
+export type SessionFights = { fightOf: (encounterId: string) => FightState | null };
+
+export function useSessionFights(sessionRef: useSessionFights_session$key): SessionFights {
+  const environment = useRelayEnvironment();
+  const { execute } = useChangeSessionFightMutation();
+  const { id: sessionId, run } = useFragment(
+    graphql`
+      fragment useSessionFights_session on Session {
+        id
+        run {
+          fights {
+            encounterId
+            ...useSessionFights_fight
+          }
+        }
+      }
+    `,
+    sessionRef,
+  );
+  const saved = useMemo(() => new Map(run?.fights.map((fight) => [fight.encounterId, toFight(fight)] as const)), [run]);
+  const save = useCallback(
+    (encounterId: string, { round, activeFighterId, fighters }: Fight) =>
+      execute({
+        input: {
+          id: sessionId,
+          encounterId,
+          round,
+          activeFighterId,
+          fighters: fighters.map(({ id, initiative, maximumHitPoints, damage, conditions, isOut }) => ({
+            fighterId: id,
+            initiative,
+            maximumHitPoints,
+            damage,
+            conditions: conditions.map(({ entryId, level }) => ({ entryId, level })),
+            isOut,
+          })),
+        },
+      }),
+    [execute, sessionId],
+  );
+  const load = useCallback(
+    async (encounterId: string) => {
+      const data = await fetchQuery<useSessionFightsQuery>(environment, query, { id: sessionId }).toPromise();
+      const found = data?.node?.run?.fights.find((fight) => fight.encounterId === encounterId);
+      return found ? toFight(found) : emptyFight;
+    },
+    [environment, sessionId],
+  );
+  const { values, change, isSaving } = useQueuedValues(saved, save, load);
+  const fightOf = useCallback(
+    (encounterId: string): FightState | null => {
+      const fight = values.get(encounterId);
+      return fight ? { fight, change: (update) => change(encounterId, update), isSaving: isSaving(encounterId) } : null;
+    },
+    [change, isSaving, values],
+  );
+
+  return { fightOf };
+}

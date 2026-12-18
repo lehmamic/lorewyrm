@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { Button, Field, HitPointBar, NumberInput, VisuallyHidden } from '@dm-tool/design-system';
 
 import { boundKey, boundNumber } from '../bind-value';
+import { damaged, healed, type HitPoints, hitPointsOf, hitPointsPatch } from '../hit-points';
 import { useIsSectionLabel } from '../section-label';
 import { useSheetPlay } from '../sheet-play';
 import { HitPointActions, HitPointButtons, HitPointPanel } from './hit-points-widget.styled';
@@ -17,21 +18,15 @@ export function HitPointsWidget({ field, label, source, character }: WidgetProps
   const isRepeated = useIsSectionLabel(label);
   const [amount, setAmount] = useState<number | null>(null);
   const key = boundKey(field.bind);
-  const temporaryKey = `${key}.temp`;
-  const max = boundNumber(field.bind, source) ?? 0;
-  const used = Math.min(max, character.play?.used?.[key] ?? 0);
-  const temporary = character.play?.values?.[temporaryKey] ?? 0;
+  const hitPoints = hitPointsOf(key, boundNumber(field.bind, source) ?? 0, character.play);
+  const { max, used, temporary } = hitPoints;
   const current = max - used;
   const points = amount ?? 0;
   const amountRef = useRef<HTMLInputElement>(null);
 
-  const apply = (nextUsed: number, nextTemporary: number) => {
-    play?.change({ used: { [key]: nextUsed || null }, values: { [temporaryKey]: nextTemporary || null } });
+  const apply = (next: HitPoints) => {
+    play?.change(hitPointsPatch(next));
     setAmount(null);
-  };
-  const damage = () => {
-    const absorbed = Math.min(temporary, points);
-    apply(Math.min(max, used + points - absorbed), temporary - absorbed);
   };
 
   const withAmount = (action: () => void) => () => (amount === null ? amountRef.current?.focus() : action());
@@ -73,15 +68,15 @@ export function HitPointsWidget({ field, label, source, character }: WidgetProps
             />
           </Field>
           <HitPointButtons>
-            <Button onClick={withAmount(damage)}>
+            <Button onClick={withAmount(() => apply(damaged(hitPoints, points)))}>
               <Swords aria-hidden />
               {t`Damage`}
             </Button>
-            <Button disabled={used === 0} onClick={withAmount(() => apply(Math.max(0, used - points), temporary))}>
+            <Button disabled={used === 0} onClick={withAmount(() => apply(healed(hitPoints, points)))}>
               <HeartPlus aria-hidden />
               {t`Heal`}
             </Button>
-            <Button onClick={withAmount(() => apply(used, points))}>
+            <Button onClick={withAmount(() => apply({ ...hitPoints, temporary: points }))}>
               <ShieldPlus aria-hidden />
               {t`Set temporary`}
             </Button>

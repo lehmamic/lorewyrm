@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  canMoveGroup,
+  changeFighter,
+  type Fight,
+  type Fighter,
+  FighterSide,
+  isDown,
+  moveGroup,
+  nextTurn,
+  startRounds,
+  takeOut,
+  turnOrder,
+  undoTakeOut,
+  withInitiatives,
+} from './fight-order';
+
+function fighter(id: string, groupKey: string, initiative: number | null, overrides: Partial<Fighter> = {}): Fighter {
+  return {
+    id,
+    combatantId: `combatant-${groupKey}`,
+    characterId: null,
+    name: groupKey,
+    number: 1,
+    side: FighterSide.Enemy,
+    groupKey,
+    initiative,
+    initiativeBonus: 0,
+    maximumHitPoints: 10,
+    damage: 0,
+    conditions: [],
+    isOut: false,
+    ...overrides,
+  };
+}
+
+const mira = fighter('mira', 'mira', 12, {
+  characterId: 'character-1',
+  combatantId: null,
+  side: FighterSide.Party,
+  maximumHitPoints: null,
+});
+const owls = [fighter('owl-1', 'owl', 15), fighter('owl-2', 'owl', 15)];
+const vex = fighter('vex', 'vex', 12);
+const fightOf = (fighters: Fighter[], round = 0, activeFighterId: string | null = null): Fight => ({
+  round,
+  activeFighterId,
+  fighters,
+});
+const keys = ({ fighters }: Fight) => turnOrder(fighters).map(({ key }) => key);
+
+describe('fight order', () => {
+  it('sorts groups by initiative, lets the list decide ties and puts open ones last', () => {
+    const open = fighter('rat', 'rat', null);
+
+    expect(keys(fightOf([open, mira, vex, ...owls]))).toEqual(['owl', 'mira', 'vex', 'rat']);
+  });
+
+  it('gives a group one turn and counts the rounds', () => {
+    const started = startRounds(fightOf([mira, ...owls, vex]));
+    const second = nextTurn(started);
+    const third = nextTurn(second);
+
+    expect(started).toMatchObject({ round: 1, activeFighterId: 'owl-1' });
+    expect(second).toMatchObject({ round: 1, activeFighterId: 'mira' });
+    expect(third).toMatchObject({ round: 1, activeFighterId: 'vex' });
+    expect(nextTurn(third)).toMatchObject({ round: 2, activeFighterId: 'owl-1' });
+  });
+
+  it('skips groups that are out or down, but not a character', () => {
+    const down = { damage: 10 };
+    const fight = fightOf([{ ...owls[0]!, ...down }, { ...owls[1]!, isOut: true }, mira, vex], 1, 'vex');
+
+    expect(isDown(fight.fighters[0]!)).toBe(true);
+    expect(isDown({ ...mira, damage: 10 })).toBe(false);
+    expect(nextTurn(fight)).toMatchObject({ round: 2, activeFighterId: 'mira' });
+  });
+
+  it('keeps the turn with the only group that can act', () => {
+    expect(nextTurn(fightOf([vex], 1, 'vex'))).toMatchObject({ round: 2, activeFighterId: 'vex' });
+  });
+
+  it('passes the turn on when the active fighter is taken out', () => {
+    const fight = fightOf([...owls, mira], 1, 'owl-1');
+    const first = takeOut(fight, 'owl-1');
+    const second = takeOut(first, 'owl-2');
+    const last = takeOut(second, 'mira');
+
+    expect(first.activeFighterId).toBe('owl-2');
+    expect(second.activeFighterId).toBe('mira');
+    expect(last.activeFighterId).toBeNull();
+    expect(changeFighter(last, 'mira', (one) => ({ ...one, isOut: false })).activeFighterId).toBe('mira');
+  });
+
+  it('gives turn and round back when taking out the last group is undone', () => {
+    const before = fightOf([...owls, vex], 1, 'vex');
+    const after = takeOut(before, 'vex');
+
+    expect(after).toMatchObject({ round: 2, activeFighterId: 'owl-1' });
+    expect(undoTakeOut(after, 'vex', before, after)).toEqual(before);
+  });
+
+  it('keeps a later turn when taking out is undone', () => {
+    const before = fightOf([...owls, mira, vex], 1, 'vex');
+    const after = takeOut(before, 'vex');
+    const undone = undoTakeOut(nextTurn(after), 'vex', before, after);
+
+    expect(undone).toMatchObject({ round: 2, activeFighterId: 'mira' });
+    expect(undone.fighters.some(({ isOut }) => isOut)).toBe(false);
+  });
+
+  it('gives somebody the turn when the initiative or the order changes and nobody had it', () => {
+    const fight = fightOf([{ ...owls[0]!, isOut: true }, mira, vex], 1);
+
+    expect(withInitiatives(fight, new Map([['vex', 20]]))).toMatchObject({ round: 1, activeFighterId: 'vex' });
+    expect(moveGroup(fight, 'vex', -1)).toMatchObject({ round: 1, activeFighterId: 'vex' });
+    expect(withInitiatives({ ...fight, round: 0 }, new Map([['vex', 20]])).activeFighterId).toBeNull();
+  });
+
+  it('starts with somebody who is down when nobody else is left', () => {
+    expect(startRounds(fightOf([{ ...vex, damage: 10 }]))).toMatchObject({ round: 1, activeFighterId: 'vex' });
+    expect(startRounds(fightOf([{ ...vex, isOut: true }]))).toMatchObject({ round: 1, activeFighterId: null });
+  });
+
+  it('gives a whole group the same initiative', () => {
+    const { fighters } = withInitiatives(fightOf([...owls, vex]), new Map([['owl', 3]]));
+
+    expect(fighters.map(({ initiative }) => initiative)).toEqual([3, 3, 12]);
+  });
+
+  it('moves a group only within a tie', () => {
+    const fight = fightOf([...owls, mira, vex]);
+    const groups = turnOrder(fight.fighters);
+
+    expect(canMoveGroup(groups, 'mira', -1)).toBe(false);
+    expect(canMoveGroup(groups, 'vex', 1)).toBe(false);
+    expect(moveGroup(fight, 'mira', -1)).toBe(fight);
+    expect(keys(moveGroup(fight, 'vex', -1))).toEqual(['owl', 'vex', 'mira']);
+    expect(keys(moveGroup(fight, 'mira', 1))).toEqual(['owl', 'vex', 'mira']);
+  });
+});

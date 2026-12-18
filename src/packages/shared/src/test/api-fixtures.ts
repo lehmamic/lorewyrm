@@ -164,6 +164,16 @@ export function sessionPlanFixture(overrides: Partial<Record<string, unknown>> =
   };
 }
 
+export function sessionRunFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'SessionRun',
+    path: [] as Record<string, unknown>[],
+    notes: '',
+    fights: [] as (Record<string, unknown> & { encounterId: string; fighters: Record<string, unknown>[] })[],
+    ...overrides,
+  };
+}
+
 export function sessionFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Session',
@@ -178,6 +188,7 @@ export function sessionFixture(overrides: Partial<Record<string, unknown>> = {})
     viewerCanEdit: true,
     viewerCanVote: false,
     plan: sessionPlanFixture() as ReturnType<typeof sessionPlanFixture> | null,
+    run: sessionRunFixture() as ReturnType<typeof sessionRunFixture> | null,
     ...overrides,
   };
 }

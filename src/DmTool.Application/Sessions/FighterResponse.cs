@@ -1,0 +1,18 @@
+using DmTool.Domain.Sessions;
+
+namespace DmTool.Application.Sessions;
+
+public sealed record FighterResponse(
+    Guid Id,
+    Guid? CombatantId,
+    Guid? CharacterId,
+    string Name,
+    int Number,
+    FighterSide Side,
+    string GroupKey,
+    int? Initiative,
+    int? InitiativeBonus,
+    int? MaximumHitPoints,
+    int Damage,
+    IReadOnlyList<FighterConditionResponse> Conditions,
+    bool IsOut);

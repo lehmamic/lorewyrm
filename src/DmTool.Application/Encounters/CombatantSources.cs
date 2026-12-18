@@ -1,13 +1,12 @@
-using System.Text.Json.Nodes;
-using DmTool.Application.RulePlugins;
 using DmTool.Domain.Articles;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Statblocks;
 
-namespace DmTool.Application.Encounters.Queries.RateEncounters;
+namespace DmTool.Application.Encounters;
 
-internal sealed record OpponentSources(
+internal sealed record CombatantSources(
     IReadOnlyDictionary<ArticleId, NpcStatblock?> Npcs,
     IReadOnlyDictionary<CompendiumEntryId, CompendiumEntry> Entries,
     IReadOnlyDictionary<StatblockId, string> Statblocks)
@@ -15,18 +14,22 @@ internal sealed record OpponentSources(
     public bool IsNpcWithoutStatblock(Combatant combatant) =>
         combatant.Source.NpcId is { } npcId && Npcs.TryGetValue(npcId, out var statblock) && statblock is null;
 
-    public JsonObject? Find(Combatant combatant)
+    public CharacterId? FindCharacterId(Combatant combatant) => FindNpc(combatant)?.CharacterId;
+
+    public (CompendiumEntry? Entry, string? Statblock) Find(Combatant combatant)
     {
-        var npc = combatant.Source.NpcId is { } npcId ? Npcs.GetValueOrDefault(npcId) : null;
+        var npc = FindNpc(combatant);
 
         if ((combatant.Source.EntryId ?? npc?.EntryId) is { } entryId)
         {
-            return Entries.GetValueOrDefault(entryId)?.ToOpponent(combatant.Quantity);
+            return (Entries.GetValueOrDefault(entryId), null);
         }
 
         return (combatant.Source.StatblockId ?? npc?.StatblockId) is { } statblockId
-               && Statblocks.TryGetValue(statblockId, out var data)
-            ? EncounterDifficultyCalculation.ToOpponent(data, combatant.Quantity)
-            : null;
+            ? (null, Statblocks.GetValueOrDefault(statblockId))
+            : (null, null);
     }
+
+    private NpcStatblock? FindNpc(Combatant combatant) =>
+        combatant.Source.NpcId is { } npcId ? Npcs.GetValueOrDefault(npcId) : null;
 }

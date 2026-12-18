@@ -67,16 +67,16 @@ internal sealed class StatblockRuleSet(
         return result.GetRawText();
     }
 
-    public async Task<string> SummarizeAsync(string data, string locale, CancellationToken cancellationToken)
-    {
-        var view = await InvokeAsync(
+    public async Task<string> SummarizeAsync(string data, string locale, CancellationToken cancellationToken) =>
+        (await DescribeAsync(data, locale, cancellationToken)).GetProperty("summary").GetString()!;
+
+    public Task<JsonElement> DescribeAsync(string data, string locale, CancellationToken cancellationToken) =>
+        InvokeAsync(
             PluginOperation.DescribeStatblock,
             (RulePluginSchemas.StatblockDescribeRequest, new JsonObject { ["data"] = JsonNode.Parse(data) }),
             RulePluginSchemas.StatblockView,
             locale,
             cancellationToken);
-        return view.GetProperty("summary").GetString()!;
-    }
 
     private static JsonElement Parse(string data)
     {

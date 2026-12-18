@@ -1,16 +1,14 @@
+using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
-using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
-using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.RulePlugins;
-using DmTool.Domain.Statblocks;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
@@ -19,10 +17,9 @@ namespace DmTool.Application.Encounters.Queries.RateEncounters;
 public sealed partial class RateEncountersQueryHandler(
     IEncounterRepository encounters,
     ICharacterRepository characters,
-    IArticleRepository articles,
     IRulePluginRepository plugins,
     EncounterAccess access,
-    OpponentLoader opponentLoader,
+    CombatantSourceLoader sourceLoader,
     IRuleEngine engine,
     IAuthorizationPolicy policy,
     ILogger<RateEncountersQueryHandler> logger)
@@ -40,7 +37,8 @@ public sealed partial class RateEncountersQueryHandler(
             var campaign = await access.AuthorizeAsync(group.Key, CampaignPermission.ViewSecrets, policy, cancellationToken);
             var party = await characters.ListByCampaignAsync(campaign.Id, cancellationToken);
             var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
-            var sources = await LoadSourcesAsync(campaign, [.. group], query.Locale, cancellationToken);
+            var sources = await sourceLoader.LoadAsync(
+                campaign, group.SelectMany(encounter => encounter.Opponents), query.Locale, cancellationToken);
 
             foreach (var encounter in group)
             {
@@ -56,6 +54,14 @@ public sealed partial class RateEncountersQueryHandler(
         return ratings;
     }
 
+    private static JsonObject? OpponentOf(Combatant combatant, CombatantSources sources) =>
+        sources.Find(combatant) switch
+        {
+            { Entry: { } entry } => entry.ToOpponent(combatant.Quantity),
+            { Statblock: { } data } => EncounterDifficultyCalculation.ToOpponent(data, combatant.Quantity),
+            _ => null,
+        };
+
     private static EncounterRatingResponse NotRated(
         Encounter encounter, EncounterRatingIssue issue, IEnumerable<Combatant>? opponents = null) =>
         new(
@@ -69,7 +75,7 @@ public sealed partial class RateEncountersQueryHandler(
         Campaign campaign,
         RulePlugin? plugin,
         int[] levels,
-        OpponentSources sources,
+        CombatantSources sources,
         string locale,
         CancellationToken cancellationToken)
     {
@@ -90,7 +96,7 @@ public sealed partial class RateEncountersQueryHandler(
             return NotRated(encounter, EncounterRatingIssue.OpponentWithoutStatblock, withoutStatblock);
         }
 
-        var resolved = opponents.Select(combatant => (Combatant: combatant, Data: sources.Find(combatant))).ToArray();
+        var resolved = opponents.Select(combatant => (Combatant: combatant, Data: OpponentOf(combatant, sources))).ToArray();
         Combatant[] missing = [.. resolved.Where(entry => entry.Data is null).Select(entry => entry.Combatant)];
         if (missing.Length > 0)
         {
@@ -113,41 +119,6 @@ public sealed partial class RateEncountersQueryHandler(
             LogNotRatable(logger, exception, encounter.Id.Value);
             return NotRated(encounter, EncounterRatingIssue.NotRatable);
         }
-    }
-
-    private async Task<OpponentSources> LoadSourcesAsync(
-        Campaign campaign, IReadOnlyList<Encounter> rated, string locale, CancellationToken cancellationToken)
-    {
-        CombatantSource[] sources =
-        [
-            .. rated.SelectMany(encounter => encounter.Opponents).Select(combatant => combatant.Source).Distinct(),
-        ];
-        ArticleId[] npcIds = [.. sources.Select(source => source.NpcId).OfType<ArticleId>()];
-        var npcs = npcIds.Length == 0
-            ? []
-            : (await articles.ListByIdsAsync(npcIds, cancellationToken))
-                .Where(article => article.IsNpcOf(campaign.Id))
-                .ToDictionary(article => article.Id, article => article.Npc?.Statblock?.Value);
-
-        CompendiumEntryId[] entryIds =
-        [
-            .. sources.Select(source => source.EntryId)
-                .Concat(npcs.Values.Select(statblock => statblock?.EntryId))
-                .OfType<CompendiumEntryId>()
-                .Distinct(),
-        ];
-        StatblockId[] statblockIds =
-        [
-            .. sources.Select(source => source.StatblockId)
-                .Concat(npcs.Values.Select(statblock => statblock?.StatblockId))
-                .OfType<StatblockId>()
-                .Distinct(),
-        ];
-
-        return new OpponentSources(
-            npcs,
-            (await opponentLoader.LoadEntriesAsync(campaign, entryIds, cancellationToken)).Usable,
-            (await opponentLoader.LoadStatblocksAsync(campaign, statblockIds, locale, cancellationToken)).Data);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The encounter {EncounterId} could not be rated.")]

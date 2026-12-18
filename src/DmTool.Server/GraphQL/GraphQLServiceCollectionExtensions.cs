@@ -3,6 +3,8 @@ using DmTool.Application.Articles;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Encounters;
 using DmTool.Application.Invitations;
+using DmTool.Application.Sessions.Commands.ChangeSessionFight;
+using DmTool.Application.Sessions.Commands.ChangeSessionPath;
 using DmTool.Application.Sessions.Commands.ChangeSessionPrepTasks;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Articles;
@@ -48,6 +50,8 @@ public static class GraphQLServiceCollectionExtensions
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<NotificationId>(id => id.Value, NotificationId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<EncounterId>(id => id.Value, EncounterId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<CombatantId>(id => id.Value, CombatantId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<SessionPathStepId>(id => id.Value, SessionPathStepId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<FighterId>(id => id.Value, FighterId.From))
             .AddInputObjectType<AppearanceData>(descriptor => descriptor.Name("AppearanceInput"))
             .AddInputObjectType<WorldDraft>(descriptor => descriptor.Name("WorldDraftInput"))
             .AddInputObjectType<PartyData>(descriptor => descriptor.Name("PartyInput"))
@@ -78,6 +82,19 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("PrepTaskInput");
                 descriptor.Field(task => task.Id).ID("PrepTask");
             })
+            .AddInputObjectType<PathStepData>(descriptor =>
+            {
+                descriptor.Name("PathStepInput");
+                descriptor.Description("A known step by its id, a new scene or a new note.");
+                descriptor.Field(step => step.Id).ID("SessionPathStep");
+                descriptor.Field(step => step.SceneId).ID("Article");
+            })
+            .AddInputObjectType<FighterData>(descriptor =>
+            {
+                descriptor.Name("FighterInput");
+                descriptor.Field(fighter => fighter.FighterId).ID("Fighter");
+            })
+            .AddInputObjectType<FighterConditionData>(descriptor => descriptor.Name("FighterConditionInput"))
             .AddInputObjectType<SceneTransitionData>(descriptor =>
             {
                 descriptor.Name("SceneTransitionInput");

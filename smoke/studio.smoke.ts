@@ -10,7 +10,14 @@ import { characterFlowSeed, createAndAssignCharacter, expectCharacterFlowMutatio
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { expectEntryLinks } from './entry-links';
-import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
+import {
+  buildEncounter,
+  createSession,
+  createWorldAndCampaign,
+  expectFlowMutations,
+  flowSeed,
+  rollFromCompendium,
+} from './flow';
 import { expectNpcPage } from './npc-page';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
@@ -209,13 +216,14 @@ async function recordedCalls() {
   });
 }
 
-test('studio creates a world and a campaign and rolls from a compendium entry', async () => {
+test('studio creates a world and a campaign, builds an encounter and rolls from a compendium entry', async () => {
   await signIn();
   await installStore(flowSeed);
 
   await openRoute('/');
   await createWorldAndCampaign(window);
   await createSession(window);
+  await buildEncounter(window);
   await rollFromCompendium(window);
 
   const { mutations, unexpected } = await recordedCalls();

@@ -54,6 +54,18 @@ export type SmokeCampaignInput = {
   rhythm: { kind: string; slots: { day: string; time: string; weeks: string[] }[] };
   appearance: Appearance;
 };
+type ArticleVariables = { campaignId?: string | null; name: string; category: string; parentId?: string | null };
+type EncounterInput = { campaignId: string; title: string; sceneId?: string | null; sessionId?: string | null };
+type CombatantInput = {
+  id?: string | null;
+  name: string;
+  side: string;
+  quantity: number;
+  entryId?: string | null;
+  statblockId?: string | null;
+  npcId?: string | null;
+  loot?: { entryId?: string | null; text?: string | null }[] | null;
+};
 type SessionInput = { campaignId: string; title: string; date?: string | null };
 type World = Record<string, unknown> & { id: string; name: string; kind: string; appearance: unknown };
 type CharacterInput = {
@@ -79,6 +91,8 @@ type Campaign = Record<string, unknown> & {
   id: string;
   name: string;
   sessions: Record<string, unknown>[];
+  articles: Record<string, unknown>[];
+  encounters: Record<string, unknown>[];
   world: Record<string, unknown> & { worldId: string };
 };
 
@@ -265,6 +279,8 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       membership: membership('Campaign', 'GAME_MASTER'),
       characters: [],
       sessions: [],
+      articles: [],
+      encounters: [],
       freeSessionDates: [],
       sceneTransitions: [],
       statblocks: [],
@@ -391,6 +407,145 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     return session;
   };
 
+  const createArticle = ({ campaignId, name, category, parentId }: ArticleVariables) => {
+    const campaign = campaigns.find((candidate) => candidate.id === campaignId);
+
+    if (!campaign) {
+      return `unknown campaign ${String(campaignId)}`;
+    }
+
+    const article = {
+      __typename: 'Article',
+      id: `smoke-article-${campaign.articles.length + 1}`,
+      name,
+      category,
+      parentId: parentId ?? null,
+      order: null,
+      status: 'DRAFT',
+      summary: null,
+      content: null,
+      viewerCanEdit: true,
+      isCampaignArticle: true,
+      isReleased: false,
+      npc: null,
+      references: [],
+      transitions: [],
+    };
+    campaign.articles.push(article);
+    return article;
+  };
+
+  const articleSummaries = (campaign: Campaign) =>
+    campaign.articles.map((article) => ({ ...article, __typename: 'ArticleSummary', articleId: article.id }));
+
+  const xpOfEachOpponent = 100;
+  const budget = { low: 150, moderate: 225, high: 400 };
+
+  const ratingOf = (combatants: CombatantInput[]) => {
+    const value = combatants
+      .filter(({ side }) => side === 'ENEMY')
+      .reduce((sum, { quantity }) => sum + quantity * xpOfEachOpponent, 0);
+    const rating =
+      value === 0
+        ? 'trivial'
+        : value <= budget.low
+          ? 'low'
+          : value <= budget.moderate
+            ? 'moderate'
+            : value <= budget.high
+              ? 'high'
+              : 'extreme';
+
+    return {
+      __typename: 'EncounterRating',
+      issue: null,
+      opponents: [],
+      difficulty: {
+        __typename: 'EncounterDifficulty',
+        rating,
+        value,
+        thresholds: Object.entries(budget).map(([name, limit]) => ({
+          __typename: 'DifficultyThreshold',
+          rating: name,
+          value: limit,
+        })),
+      },
+    };
+  };
+
+  const sceneRef = (campaign: Campaign, id: string | null | undefined) => {
+    const scene = campaign.articles.find((article) => article.id === id && article.category === 'SCENE');
+    return scene ? { __typename: 'EncounterScene', articleId: scene.id, name: scene.name } : null;
+  };
+  const sessionRef = (campaign: Campaign, id: string | null | undefined) => {
+    const session = campaign.sessions.find((candidate) => candidate.id === id);
+    return session ? { __typename: 'EncounterSession', sessionId: session.id, title: session.title } : null;
+  };
+
+  const createEncounter = (input: EncounterInput) => {
+    const campaign = campaigns.find((candidate) => candidate.id === input.campaignId);
+
+    if (!campaign) {
+      return `unknown campaign ${input.campaignId}`;
+    }
+
+    const encounter = {
+      __typename: 'Encounter',
+      id: `smoke-encounter-${campaign.encounters.length + 1}`,
+      campaignId: campaign.id,
+      title: input.title,
+      combatants: [],
+      party: [
+        {
+          __typename: 'EncounterCharacter',
+          characterId: 'smoke-character',
+          name: 'Mira',
+          level: 3,
+          status: 'ACTIVE',
+          takesPart: true,
+        },
+      ],
+      usesActiveParty: true,
+      scene: sceneRef(campaign, input.sceneId),
+      session: sessionRef(campaign, input.sessionId),
+      rating: ratingOf([]),
+    };
+    campaign.encounters.push(encounter);
+    return encounter;
+  };
+
+  const changeEncounter = (
+    id: unknown,
+    change: (campaign: Campaign, encounter: Record<string, unknown>) => Record<string, unknown>,
+  ) => {
+    for (const campaign of campaigns) {
+      const encounter = campaign.encounters.find((candidate) => candidate.id === id);
+      if (encounter) {
+        return Object.assign(encounter, change(campaign, encounter));
+      }
+    }
+    return `unknown encounter ${String(id)}`;
+  };
+
+  let combatantCount = 0;
+  const encounterMutations: Record<string, (input: Record<string, unknown>) => Record<string, unknown> | string> = {
+    createEncounter: (input) => createEncounter(input as EncounterInput),
+    changeEncounterCombatants: ({ id, combatants }) =>
+      changeEncounter(id, () => ({
+        combatants: (combatants as CombatantInput[]).map((combatant) => ({
+          __typename: 'Combatant',
+          ...combatant,
+          id: combatant.id ?? `smoke-combatant-${++combatantCount}`,
+          loot: (combatant.loot ?? []).map((item) => ({ __typename: 'LootItem', ...item })),
+        })),
+        rating: ratingOf(combatants as CombatantInput[]),
+      })),
+    linkEncounterToScene: ({ id, sceneId }) =>
+      changeEncounter(id, (campaign) => ({ scene: sceneRef(campaign, sceneId as string | null) })),
+    linkEncounterToSession: ({ id, sessionId }) =>
+      changeEncounter(id, (campaign) => ({ session: sessionRef(campaign, sessionId as string | null) })),
+  };
+
   const withCampaigns = (world: World) => ({
     ...world,
     campaigns: campaigns.filter((campaign) => campaign.world.worldId === world.id),
@@ -418,7 +573,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         data: {
           apiVersion: '1.0.0',
           myWorlds: worlds.map((candidate) => ({ ...withCampaigns(candidate), articles: [] })),
-          myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: [] })),
+          myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: articleSummaries(candidate) })),
           myCharacters: characters,
           character: characters.find((candidate) => candidate.id === variables.characterId) ?? null,
           mySessions: campaigns.flatMap((candidate) => candidate.sessions),
@@ -429,9 +584,13 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           invitation: null,
           knownPeople: [],
           world: world ? withCampaigns(world) : null,
-          campaign: campaign ? { ...campaign, articles: [], worldArticles: [] } : null,
+          campaign: campaign ? { ...campaign, articles: articleSummaries(campaign), worldArticles: [] } : null,
           ...compendiumData(variables),
-          node: world ?? campaign ?? null,
+          node:
+            world ??
+            campaign ??
+            campaigns.flatMap(({ articles }) => articles).find((article) => article.id === variables.id) ??
+            null,
         },
       };
     }
@@ -470,6 +629,26 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         return fail(`createSession failed: ${session}`);
       }
       return { data: { createSession: { __typename: 'CreateSessionPayload', session, errors: null } } };
+    }
+
+    if (operation?.[1] === 'mutation' && /\bcreateArticle\s*\(/.test(query)) {
+      mutations.push({ name: 'createArticle', variables });
+      const article = createArticle(variables as ArticleVariables);
+      if (typeof article === 'string') {
+        return fail(`createArticle failed: ${article}`);
+      }
+      return { data: { createArticle: { __typename: 'CreateArticlePayload', article, errors: null } } };
+    }
+
+    const encounterMutation = /\{\s*(\w+)\s*\(/.exec(query)?.[1] ?? '';
+    const changeOf = encounterMutations[encounterMutation];
+    if (operation?.[1] === 'mutation' && changeOf) {
+      mutations.push({ name: encounterMutation, variables });
+      const encounter = changeOf(variables.input as Record<string, unknown>);
+      if (typeof encounter === 'string') {
+        return fail(`${encounterMutation} failed: ${encounter}`);
+      }
+      return { data: { [encounterMutation]: { __typename: 'EncounterPayload', encounter, errors: null } } };
     }
 
     return fail(`Unexpected GraphQL call: ${operation?.[2] ?? 'anonymous'}`);

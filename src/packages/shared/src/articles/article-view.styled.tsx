@@ -1,5 +1,10 @@
 import { styled } from 'next-yak';
 
+export const ArticleEncounters = styled.div`
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+`;
+
 export const ArticleHeader = styled.header`
   display: flex;
   flex-direction: column;

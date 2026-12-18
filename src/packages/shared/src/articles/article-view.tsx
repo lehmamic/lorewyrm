@@ -16,6 +16,8 @@ import {
   DocumentMain,
 } from '@dm-tool/design-system';
 
+import { EncounterLinkKind } from '../encounters/encounter-link';
+import { LinkedEncounters } from '../encounters/linked-encounters';
 import { NpcRelease } from '../npcs/npc-release';
 import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';
@@ -24,7 +26,7 @@ import type { ArticleListItem } from './article-list-item';
 import { ArticleReading } from './article-reading';
 import { type ArticleScope, ArticleScopeKind } from './article-scope';
 import { ArticleStatusDot } from './article-status-dot';
-import { ArticleActions, MetaValue } from './article-view.styled';
+import { ArticleActions, ArticleEncounters, MetaValue } from './article-view.styled';
 import { PlotScenes } from './plot-scenes';
 import { referenceFieldsOf } from './reference-fields';
 import { SceneLinks } from './scene-links';
@@ -157,6 +159,11 @@ export function ArticleView({
         </DescriptionList>
         {article.category === ArticleCategory.Scene && (
           <SceneLinks article={article} articles={articles} sceneLinks={sceneLinks} pathOf={pathOf} />
+        )}
+        {article.category === ArticleCategory.Scene && article.isCampaignArticle && article.viewerCanEdit && (
+          <ArticleEncounters>
+            <LinkedEncounters campaignId={scope.id} target={{ kind: EncounterLinkKind.Scene, id: article.id }} />
+          </ArticleEncounters>
         )}
       </DocumentAside>
       {article.category === ArticleCategory.Plot && article.isCampaignArticle && (

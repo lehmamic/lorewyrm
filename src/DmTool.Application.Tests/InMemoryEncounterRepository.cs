@@ -1,0 +1,59 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Encounters;
+
+namespace DmTool.Application.Tests;
+
+internal sealed class InMemoryEncounterRepository : IEncounterRepository
+{
+    private readonly Dictionary<EncounterId, Encounter> _encounters = [];
+
+    public Action<Encounter>? CompetingChange { get; set; }
+
+    public Encounter Stored(Guid id) => _encounters[EncounterId.From(id)];
+
+    public Task<Encounter?> FindByIdAsync(EncounterId id, CancellationToken cancellationToken) =>
+        Task.FromResult(_encounters.TryGetValue(id, out var encounter) ? Copy(encounter) : null);
+
+    public Task<IReadOnlyList<Encounter>> FindByIdsAsync(
+        IReadOnlyCollection<EncounterId> ids, CancellationToken cancellationToken) =>
+        Find(encounter => ids.Contains(encounter.Id));
+
+    public Task<IReadOnlyList<Encounter>> ListByCampaignAsync(CampaignId campaignId, CancellationToken cancellationToken) =>
+        Find(encounter => !encounter.IsDeleted && encounter.CampaignId == campaignId);
+
+    public Task AddAsync(Encounter encounter, CancellationToken cancellationToken)
+    {
+        _encounters[encounter.Id] = Copy(encounter);
+        return Task.CompletedTask;
+    }
+
+    public Task UpdateAsync(Encounter encounter, CancellationToken cancellationToken)
+    {
+        if (CompetingChange is { } compete)
+        {
+            CompetingChange = null;
+            compete(_encounters[encounter.Id]);
+            throw new ConcurrentChangeException();
+        }
+
+        return AddAsync(encounter, cancellationToken);
+    }
+
+    private static Encounter Copy(Encounter encounter) =>
+        new(
+            encounter.Id,
+            encounter.CampaignId,
+            encounter.Title,
+            encounter.Combatants,
+            encounter.ParticipantIds,
+            encounter.SceneId,
+            encounter.SessionId,
+            encounter.CreatedAt,
+            encounter.UpdatedAt,
+            encounter.DeletedAt,
+            encounter.Version);
+
+    private Task<IReadOnlyList<Encounter>> Find(Func<Encounter, bool> predicate) =>
+        Task.FromResult<IReadOnlyList<Encounter>>([.. _encounters.Values.Where(predicate).Select(Copy)]);
+}

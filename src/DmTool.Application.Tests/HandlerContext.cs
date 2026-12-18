@@ -10,6 +10,7 @@ using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Invitations;
 using DmTool.Application.Mail;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.Statblocks;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.Worlds;
@@ -103,8 +104,11 @@ internal sealed class HandlerContext
             Statblocks,
             new StatblockRules(RulePlugins, Substitute.For<IRuleEngine>()),
             new StatblockResolver(Statblocks, Compendium, SourceAccess),
-            Compendium,
-            SourceAccess);
+            LootReferences);
+
+    public UsableEntries UsableEntries => new(Compendium, SourceAccess);
+
+    public LootReferences LootReferences => new(UsableEntries);
 
     public CharacterAccess CharacterAccess { get; }
 
@@ -127,6 +131,14 @@ internal sealed class HandlerContext
     public InvitationMailer InvitationMailer { get; }
 
     public InvitationAccess Invitations { get; }
+
+    public OpponentLoader OpponentLoader(IRuleEngine engine) =>
+        new(
+            Compendium,
+            SourceAccess,
+            Statblocks,
+            new StatblockRules(RulePlugins, engine),
+            new StatblockResolver(Statblocks, Compendium, SourceAccess));
 
     public User Has(User user)
     {

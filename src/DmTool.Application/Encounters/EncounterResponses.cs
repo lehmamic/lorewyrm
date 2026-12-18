@@ -1,0 +1,66 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Sessions;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
+
+namespace DmTool.Application.Encounters;
+
+public sealed class EncounterResponses(
+    ICharacterRepository characters, IArticleRepository articles, ISessionRepository sessions)
+{
+    public async Task<EncounterResponse> CreateAsync(
+        Encounter encounter, Campaign campaign, CancellationToken cancellationToken) =>
+        (await CreateAsync([encounter], campaign, cancellationToken))[0];
+
+    public async Task<IReadOnlyList<EncounterResponse>> CreateAsync(
+        IReadOnlyList<Encounter> encounters, Campaign campaign, CancellationToken cancellationToken)
+    {
+        if (encounters.Count == 0)
+        {
+            return [];
+        }
+
+        ArticleId[] sceneIds = [.. encounters.Select(encounter => encounter.SceneId).OfType<ArticleId>().Distinct()];
+        SessionId[] sessionIds = [.. encounters.Select(encounter => encounter.SessionId).OfType<SessionId>().Distinct()];
+
+        var party = await characters.ListByCampaignAsync(campaign.Id, cancellationToken);
+        var scenesById = sceneIds.Length == 0
+            ? []
+            : (await articles.ListByIdsAsync(sceneIds, cancellationToken))
+                .Where(article => article.IsSceneOf(campaign.Id))
+                .ToDictionary(article => article.Id);
+        var sessionsById = sessionIds.Length == 0
+            ? []
+            : (await sessions.FindByIdsAsync(sessionIds, cancellationToken))
+                .Where(session => !session.IsDeleted && session.CampaignId == campaign.Id)
+                .ToDictionary(session => session.Id);
+
+        return [.. encounters.Select(encounter => Create(encounter, party, scenesById, sessionsById))];
+    }
+
+    private static EncounterResponse Create(
+        Encounter encounter,
+        IReadOnlyList<Character> characters,
+        Dictionary<ArticleId, Article> scenesById,
+        Dictionary<SessionId, Session> sessionsById)
+    {
+        var participants = encounter.ParticipantsAmong(characters).Select(character => character.Id).ToHashSet();
+
+        return encounter.ToResponse(
+            [
+                .. encounter.PartyAmong(characters)
+                    .OrderBy(character => character.Name, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(character => character.Id.Value)
+                    .Select(character => character.ToEncounterResponse(participants.Contains(character.Id))),
+            ],
+            encounter.SceneId is { } sceneId && scenesById.GetValueOrDefault(sceneId) is { } scene
+                ? new EncounterLinkResponse(scene.Id.Value, scene.Name)
+                : null,
+            encounter.SessionId is { } sessionId && sessionsById.GetValueOrDefault(sessionId) is { } session
+                ? new EncounterLinkResponse(session.Id.Value, session.Title)
+                : null);
+    }
+}

@@ -1,0 +1,407 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Articles;
+using DmTool.Application.Authorization;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Encounters;
+using DmTool.Application.Encounters.Commands.ChangeEncounterCombatants;
+using DmTool.Application.Encounters.Commands.ChangeEncounterParticipants;
+using DmTool.Application.Encounters.Commands.CreateEncounter;
+using DmTool.Application.Encounters.Commands.DeleteEncounter;
+using DmTool.Application.Encounters.Commands.LinkEncounterToScene;
+using DmTool.Application.Encounters.Commands.LinkEncounterToSession;
+using DmTool.Application.Encounters.Commands.RenameEncounter;
+using DmTool.Application.Encounters.Commands.RestoreEncounter;
+using DmTool.Application.Encounters.Queries.GetEncounter;
+using DmTool.Application.Encounters.Queries.ListCampaignEncounters;
+using DmTool.Application.Encounters.Queries.RateEncounters;
+using DmTool.Application.Exceptions;
+using DmTool.Application.Statblocks;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
+using DmTool.Domain.Statblocks;
+using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
+using DmTool.Testing;
+using Microsoft.Extensions.Logging.Abstractions;
+using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
+
+namespace DmTool.Application.Tests.Encounters;
+
+public sealed class EncounterHandlerTests : IAsyncLifetime
+{
+    private const string CaveToad = "dnd-2024:monster:cave-toad";
+    private const string TwigSpear = "mausritter:item:twig-spear";
+
+    private const string StatblockPack =
+        """{ "entries": [], "statblock": { "entryTypes": ["monster"], "fields": [] } }""";
+
+    private readonly HandlerContext _context = new();
+    private readonly InMemoryEncounterRepository _encounters = new();
+    private readonly InMemorySessionRepository _sessions = new();
+    private readonly FakeDifficultyEngine _engine = new();
+    private readonly UserId _gameMaster = UserId.New();
+    private readonly UserId _player = UserId.New();
+    private readonly World _world;
+    private readonly Campaign _campaign;
+    private readonly Campaign _other;
+    private readonly Character _mira;
+    private readonly Character _tom;
+
+    public EncounterHandlerTests()
+    {
+        _world = _context.Has(WorldFactory.Own(_gameMaster));
+        _other = _context.Has(CampaignFactory.Start(_world, _gameMaster, "Second Table"));
+        _campaign = _context.Has(CampaignFactory.With(
+            CampaignFactory.Start(_world, _gameMaster),
+            CampaignMembers.StartedBy(_gameMaster).With(_player, CampaignRole.Player)));
+        _context.Has(Plugin("1.0.0", pack: StatblockPack));
+        _context.SignedIn = _gameMaster;
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+        _mira = Add(CharacterFactory.InCampaign(_campaign.Id, "Mira", level: 3));
+        _tom = Add(CharacterFactory.InCampaign(_campaign.Id, "Tom", level: 5, CharacterStatus.Retired));
+    }
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private EncounterAccess Access => new(_context.Campaigns);
+
+    private EncounterResponses Responses => new(_context.Characters, _context.Articles, _sessions);
+
+    private EncounterEditor Editor => new(_encounters, Access, Responses, _context.Clock);
+
+    private EncounterReferences References =>
+        new(
+            _context.Articles,
+            _sessions,
+            _context.Statblocks,
+            new StatblockRules(_context.RulePlugins, _engine),
+            _context.UsableEntries,
+            _context.LootReferences);
+
+    public async ValueTask InitializeAsync()
+    {
+        var import = new ImportContentPackCommandHandler(
+            _context.Compendium, _context.BookContent, _context.ContentPacks, _context.Images, _context.Clock);
+        foreach (var name in new[] { SampleContentPack.Dnd, SampleContentPack.Mausritter })
+        {
+            var sample = SampleContentPack.Load(name);
+            await import.Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
+        }
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task CreatesRenamesDeletesAndRestores()
+    {
+        var created = await CreateAsync();
+        Assert.Equal(("Ambush", true), (created.Title, created.UsesActiveParty));
+        Assert.Equal([("Mira", 3, true), ("Tom", 5, false)], created.Party.Select(entry => (entry.Name, entry.Level, entry.TakesPart)));
+
+        var id = EncounterId.From(created.Id);
+        await new RenameEncounterCommandHandler(Editor, _context.Policy).Handle(new RenameEncounterCommand(id, "Trap"), Token);
+        Assert.Equal("Trap", Assert.Single(await ListAsync()).Title);
+
+        await new DeleteEncounterCommandHandler(_encounters, Access, _context.Policy, _context.Clock)
+            .Handle(new DeleteEncounterCommand(id), Token);
+        Assert.Empty(await ListAsync());
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(id));
+
+        await new RestoreEncounterCommandHandler(_encounters, Access, Responses, _context.Policy, _context.Clock)
+            .Handle(new RestoreEncounterCommand(id), Token);
+        Assert.Equal("Trap", (await GetAsync(id)).Title);
+    }
+
+    [Fact]
+    public async Task PlayersSeeAndChangeNothing()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        _context.SignedIn = _player;
+
+        Assert.Empty(await ListAsync());
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(id));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => CreateAsync());
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => FillAsync(id));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => RateAsync(id));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
+            await new DeleteEncounterCommandHandler(_encounters, Access, _context.Policy, _context.Clock)
+                .Handle(new DeleteEncounterCommand(id), Token));
+    }
+
+    [Fact]
+    public async Task KeepsCombatantsOfEverySourceWithTheirLoot()
+    {
+        var guard = Guard();
+        var npc = Npc(NpcStatblock.OfEntry(CompendiumEntryId.From(CaveToad)));
+        var id = EncounterId.From((await CreateAsync()).Id);
+
+        var filled = await FillAsync(
+            id,
+            Entry(quantity: 3) with { Loot = [new LootItemData(EntryId: CaveToad), new LootItemData(Text: "2d6 gold")] },
+            Own(guard.Id),
+            Person(npc.Id, CombatantSide.Ally));
+
+        Assert.Equal(
+            [(CaveToad, null, null, 3), (null, guard.Id.Value, null, 1), (null, null, npc.Id.Value, 1)],
+            filled.Combatants.Select(row => (row.EntryId, row.StatblockId, row.NpcId, row.Quantity)));
+        Assert.Equal([new LootItemResponse(CaveToad, null), new LootItemResponse(null, "2d6 gold")], filled.Combatants[0].Loot);
+
+        var reordered = await FillAsync(id, [.. filled.Combatants.Reverse().Select(Again)]);
+        Assert.Equal(filled.Combatants.Reverse().Select(row => row.Id), reordered.Combatants.Select(row => row.Id));
+    }
+
+    [Fact]
+    public async Task RefusesSourcesThatAreNotAvailable()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        var foreign = Statblock.Create(_other.Id, "Guard", "{}", null, WorldFactory.CreatedAt);
+        await _context.Statblocks.AddAsync(foreign, Token);
+        var place = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign));
+        var foreignNpc = _context.Articles.Seed(ArticleFactory.InCampaign(_other, "Vex", ArticleCategory.Person));
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => FillAsync(id, Entry("dnd-2024:monster:unknown")));
+        await Assert.ThrowsAsync<InvalidInputException>(() => FillAsync(id, Entry("toad")));
+        await Assert.ThrowsAsync<InvalidInputException>(() => FillAsync(id, Entry(TwigSpear)));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => FillAsync(id, Own(foreign.Id)));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => FillAsync(id, Person(place.Id)));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => FillAsync(id, Person(foreignNpc.Id)));
+        await Assert.ThrowsAsync<InvalidInputException>(() => FillAsync(id, Entry() with { NpcId = place.Id }));
+        await Assert.ThrowsAsync<InvalidInputException>(() => FillAsync(id, Entry() with { Loot = [new LootItemData()] }));
+
+        _context.SourceAccess.UnlockedBooks.Clear();
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => FillAsync(id, Entry()));
+    }
+
+    [Fact]
+    public async Task KeepsKnownReferencesWhenTheyAreNoLongerAvailable()
+    {
+        var guard = Guard();
+        var id = EncounterId.From((await CreateAsync()).Id);
+        var filled = await FillAsync(id, Entry() with { Loot = [new LootItemData(EntryId: CaveToad)] }, Own(guard.Id));
+        _context.SourceAccess.UnlockedBooks.Clear();
+        guard.Delete(WorldFactory.CreatedAt);
+
+        var saved = await FillAsync(id, [.. filled.Combatants.Select(row => Again(row) with { Quantity = 2 })]);
+
+        Assert.All(saved.Combatants, row => Assert.Equal(2, row.Quantity));
+    }
+
+    [Fact]
+    public async Task ChoosesParticipantsOfTheCampaign()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        var stranger = Add(CharacterFactory.InCampaign(_other.Id, "Rik"));
+
+        var chosen = await ChooseAsync(id, [_tom.Id]);
+        Assert.False(chosen.UsesActiveParty);
+        Assert.Equal([false, true], chosen.Party.Select(character => character.TakesPart));
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => ChooseAsync(id, [stranger.Id]));
+
+        _tom.Delete(WorldFactory.CreatedAt);
+        Assert.Equal(["Mira"], (await ChooseAsync(id, [_tom.Id, _mira.Id])).Party.Select(character => character.Name));
+
+        Assert.True((await ChooseAsync(id, null)).UsesActiveParty);
+    }
+
+    [Fact]
+    public async Task LinksASceneAndASessionOfTheCampaign()
+    {
+        var scene = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "The bridge", ArticleCategory.Scene));
+        var session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", null, WorldFactory.CreatedAt));
+        var created = await CreateAsync(scene.Id, session.Id);
+        var id = EncounterId.From(created.Id);
+
+        Assert.Equal(("The bridge", "Session 1"), (created.Scene?.Name, created.Session?.Name));
+
+        scene.Delete(WorldFactory.CreatedAt);
+        Assert.Null((await GetAsync(id)).Scene);
+        scene.Restore(WorldFactory.CreatedAt);
+        Assert.Equal("The bridge", (await GetAsync(id)).Scene?.Name);
+
+        Assert.Null((await LinkAsync(id, sceneId: null)).Scene);
+        Assert.Null((await LinkAsync(id, sessionId: null)).Session);
+    }
+
+    [Fact]
+    public async Task RefusesASceneOrSessionOfAnotherCampaign()
+    {
+        var scene = _context.Articles.Seed(ArticleFactory.InCampaign(_other, "The bridge", ArticleCategory.Scene));
+        var plot = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign));
+        var session = _sessions.Seed(Session.Create(_other.Id, "Session 1", null, WorldFactory.CreatedAt));
+        var id = EncounterId.From((await CreateAsync()).Id);
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => CreateAsync(scene.Id));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => CreateAsync(sessionId: session.Id));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => LinkAsync(id, scene.Id));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => LinkAsync(id, plot.Id));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => LinkAsync(id, session.Id));
+    }
+
+    [Fact]
+    public async Task ReappliesAfterAChangeElsewhereButNeverOverwritesTheSamePart()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+
+        _encounters.CompetingChange = stored => stored.Rename("Trap", WorldFactory.CreatedAt);
+        var filled = await FillAsync(id, Entry());
+        Assert.Equal(("Trap", 1), (filled.Title, filled.Combatants.Count));
+
+        _encounters.CompetingChange = stored => stored.ChangeCombatants([], WorldFactory.CreatedAt);
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => FillAsync(id, Entry(quantity: 4)));
+    }
+
+    [Fact]
+    public async Task RatesTheOpponentsAgainstTheLevelsOfTheParticipants()
+    {
+        var npc = Npc(NpcStatblock.OfEntry(CompendiumEntryId.From(CaveToad)));
+        var id = EncounterId.From((await CreateAsync()).Id);
+        await FillAsync(id, Entry(quantity: 3), Own(Guard().Id), Person(npc.Id), Entry() with { Side = CombatantSide.Ally });
+        await ChooseAsync(id, [_mira.Id, _tom.Id]);
+
+        var rating = Assert.Single(await RateAsync(id));
+
+        Assert.Equal(("low", 100), (rating.Difficulty?.Rating, rating.Difficulty?.Value));
+        Assert.Null(rating.Issue);
+        var request = Assert.Single(_engine.Requests);
+        Assert.Equal([3, 5], request.GetProperty("party").EnumerateArray().Select(member => member.GetProperty("level").GetInt32()));
+        Assert.Equal([3, 1, 1], request.GetProperty("opponents").EnumerateArray().Select(opponent => opponent.GetProperty("quantity").GetInt32()));
+        Assert.Equal("2", request.GetProperty("opponents")[1].GetProperty("data").GetProperty("cr").GetString());
+        Assert.Equal(CaveToad, request.GetProperty("opponents")[2].GetProperty("entry").GetString());
+    }
+
+    [Fact]
+    public async Task NamesTheReasonWhenAnEncounterCannotBeRated()
+    {
+        var guard = Guard();
+        var empty = EncounterId.From((await CreateAsync()).Id);
+        var deleted = EncounterId.From((await CreateAsync()).Id);
+        var withoutStatblock = EncounterId.From((await CreateAsync()).Id);
+        var fine = EncounterId.From((await CreateAsync()).Id);
+        await ChooseAsync(empty, []);
+        await FillAsync(deleted, Own(guard.Id));
+        await FillAsync(withoutStatblock, Person(Npc(null).Id));
+        guard.Delete(WorldFactory.CreatedAt);
+
+        var ratings = (await RateAsync(empty, deleted, withoutStatblock, fine)).ToDictionary(rating => rating.EncounterId);
+
+        Assert.Equal(EncounterRatingIssue.NoParticipants, ratings[empty.Value].Issue);
+        Assert.Equal(EncounterRatingIssue.OpponentNotAvailable, ratings[deleted.Value].Issue);
+        Assert.Equal(["Guard"], ratings[deleted.Value].Opponents);
+        Assert.Equal(EncounterRatingIssue.OpponentWithoutStatblock, ratings[withoutStatblock.Value].Issue);
+        Assert.Equal(["Vex"], ratings[withoutStatblock.Value].Opponents);
+        Assert.NotNull(ratings[fine.Value].Difficulty);
+    }
+
+    [Fact]
+    public async Task AnEntryOfALockedBookIsNotRated()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        await FillAsync(id, Entry());
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        Assert.Equal(EncounterRatingIssue.OpponentNotAvailable, Assert.Single(await RateAsync(id)).Issue);
+    }
+
+    [Theory]
+    [InlineData(RuleEngineFailure.UnsupportedOperation, EncounterRatingIssue.NotSupported)]
+    [InlineData(RuleEngineFailure.ScriptError, EncounterRatingIssue.NotRatable)]
+    public async Task ABrokenEncounterDoesNotBreakTheOthers(RuleEngineFailure failure, EncounterRatingIssue issue)
+    {
+        var broken = EncounterId.From((await CreateAsync()).Id);
+        var fine = EncounterId.From((await CreateAsync()).Id);
+        await FillAsync(broken, Entry());
+        _engine.FailureWithOpponents = failure;
+
+        var ratings = (await RateAsync(broken, fine)).ToDictionary(rating => rating.EncounterId);
+
+        Assert.Equal(issue, ratings[broken.Value].Issue);
+        Assert.NotNull(ratings[fine.Value].Difficulty);
+    }
+
+    private static CombatantData Entry(string entryId = CaveToad, int quantity = 1) =>
+        new(null, "Cave Toad", entryId, null, null, CombatantSide.Enemy, quantity, null);
+
+    private static CombatantData Own(StatblockId id) => new(null, "Guard", null, id, null, CombatantSide.Enemy, 1, null);
+
+    private static CombatantData Person(ArticleId id, CombatantSide side = CombatantSide.Enemy) =>
+        new(null, "Vex", null, null, id, side, 1, null);
+
+    private static CombatantData Again(CombatantResponse row) =>
+        new(
+            CombatantId.From(row.Id),
+            row.Name,
+            row.EntryId,
+            row.StatblockId is { } statblockId ? StatblockId.From(statblockId) : null,
+            row.NpcId is { } npcId ? ArticleId.From(npcId) : null,
+            row.Side,
+            row.Quantity,
+            [.. row.Loot.Select(item => new LootItemData(item.EntryId, item.Text))]);
+
+    private Character Add(Character character)
+    {
+        _context.Characters.AddAsync(character, CancellationToken.None);
+        return character;
+    }
+
+    private Statblock Guard()
+    {
+        var guard = Statblock.Create(_campaign.Id, "Guard", """{"cr":"2"}""", null, WorldFactory.CreatedAt);
+        _context.Statblocks.AddAsync(guard, CancellationToken.None);
+        return guard;
+    }
+
+    private Article Npc(NpcStatblock? statblock)
+    {
+        var npc = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Vex", ArticleCategory.Person));
+        npc.ChangeNpc(new NpcDetails(null, null, null, null, null, null, statblock, []), WorldFactory.CreatedAt);
+        return npc;
+    }
+
+    private async Task<EncounterResponse> CreateAsync(ArticleId? sceneId = null, SessionId? sessionId = null) =>
+        await new CreateEncounterCommandHandler(_encounters, Access, References, Responses, _context.Policy, _context.Clock)
+            .Handle(new CreateEncounterCommand(_campaign.Id, "Ambush", sceneId, sessionId), Token);
+
+    private async Task<EncounterResponse> FillAsync(EncounterId id, params CombatantData[] combatants) =>
+        await new ChangeEncounterCombatantsCommandHandler(Editor, References, _context.Policy)
+            .Handle(new ChangeEncounterCombatantsCommand(id, combatants), Token);
+
+    private async Task<EncounterResponse> ChooseAsync(EncounterId id, IReadOnlyList<CharacterId>? participants) =>
+        await new ChangeEncounterParticipantsCommandHandler(Editor, _context.Characters, _context.Policy)
+            .Handle(new ChangeEncounterParticipantsCommand(id, participants), Token);
+
+    private async Task<EncounterResponse> LinkAsync(EncounterId id, ArticleId? sceneId) =>
+        await new LinkEncounterToSceneCommandHandler(Editor, References, _context.Policy)
+            .Handle(new LinkEncounterToSceneCommand(id, sceneId), Token);
+
+    private async Task<EncounterResponse> LinkAsync(EncounterId id, SessionId? sessionId) =>
+        await new LinkEncounterToSessionCommandHandler(Editor, References, _context.Policy)
+            .Handle(new LinkEncounterToSessionCommand(id, sessionId), Token);
+
+    private async Task<EncounterResponse> GetAsync(EncounterId id) =>
+        await new GetEncounterQueryHandler(_encounters, Access, Responses, _context.Policy)
+            .Handle(new GetEncounterQuery(id), Token);
+
+    private async Task<IReadOnlyList<EncounterResponse>> ListAsync() =>
+        await new ListCampaignEncountersQueryHandler(_context.Campaigns, _encounters, Responses, _context.Policy)
+            .Handle(new ListCampaignEncountersQuery(_campaign.Id), Token);
+
+    private async Task<IReadOnlyList<EncounterRatingResponse>> RateAsync(params EncounterId[] ids) =>
+        await new RateEncountersQueryHandler(
+                _encounters,
+                _context.Characters,
+                _context.Articles,
+                _context.RulePlugins,
+                Access,
+                _context.OpponentLoader(_engine),
+                _engine,
+                _context.Policy,
+                NullLogger<RateEncountersQueryHandler>.Instance)
+            .Handle(new RateEncountersQuery(ids), Token);
+}

@@ -6,11 +6,11 @@ import { fetchQuery, graphql, useFragment, useRelayEnvironment } from 'react-rel
 import { Button, Checkbox, ControlSize, Heading, HeadingSize, IconButton, Input } from '@dm-tool/design-system';
 
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useQueuedValue } from '../relay/use-queued-value';
 import type { sessionPrepTasks_session$key } from './__generated__/sessionPrepTasks_session.graphql';
 import type { sessionPrepTasksQuery } from './__generated__/sessionPrepTasksQuery.graphql';
 import { PlanForm, PlanHint, PlanList, PlanRow, PlanRowText, PlanSection } from './session-plan.styled';
 import { useChangeSessionPrepTasksMutation } from './use-change-session-prep-tasks-mutation';
-import { useQueuedValue } from './use-queued-value';
 
 const maxTextLength = 300;
 

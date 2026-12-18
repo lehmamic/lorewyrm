@@ -393,6 +393,65 @@ const compendiumEntry = {
   resolvedRolls: [],
 };
 
+const encounter = {
+  __typename: 'Encounter',
+  id: 'smoke-encounter',
+  campaignId: campaign.id,
+  title: 'Ambush in the fog',
+  combatants: [
+    {
+      __typename: 'Combatant',
+      id: 'smoke-combatant-1',
+      name: compendiumEntry.name,
+      entryId: compendiumEntry.id,
+      statblockId: null,
+      npcId: null,
+      side: 'ENEMY',
+      quantity: 3,
+      loot: [{ __typename: 'LootItem', entryId: null, text: '2d6 gold' }],
+    },
+    {
+      __typename: 'Combatant',
+      id: 'smoke-combatant-2',
+      name: campaignArticle.name,
+      entryId: null,
+      statblockId: null,
+      npcId: campaignArticle.id,
+      side: 'ALLY',
+      quantity: 1,
+      loot: [],
+    },
+  ],
+  party: [
+    {
+      __typename: 'EncounterCharacter',
+      characterId: character.id,
+      name: character.name,
+      level: 1,
+      status: 'ACTIVE',
+      takesPart: true,
+    },
+  ],
+  usesActiveParty: true,
+  scene: { __typename: 'EncounterScene', articleId: arrivalScene.id, name: arrivalScene.name },
+  session: { __typename: 'EncounterSession', sessionId: session.id, title: session.title },
+  rating: {
+    __typename: 'EncounterRating',
+    issue: null,
+    opponents: [],
+    difficulty: {
+      __typename: 'EncounterDifficulty',
+      rating: 'extreme',
+      value: 150,
+      thresholds: [
+        { __typename: 'DifficultyThreshold', rating: 'low', value: 50 },
+        { __typename: 'DifficultyThreshold', rating: 'moderate', value: 75 },
+        { __typename: 'DifficultyThreshold', rating: 'high', value: 100 },
+      ],
+    },
+  },
+};
+
 export const smokeNames = {
   wikiArticle: wikiArticle.name,
   compendiumEntry: compendiumEntry.name,
@@ -436,6 +495,7 @@ export const smokeIds = {
   session: session.id,
   character: character.id,
   statblock: statblock.id,
+  encounter: encounter.id,
   wikiArticle: wikiArticle.id,
   campaignArticle: campaignArticle.id,
   plot: plot.id,
@@ -445,7 +505,7 @@ export const smokeIds = {
 
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
-  myCampaigns: [{ ...campaign, articles: campaignArticles, statblocks: [statblock] }],
+  myCampaigns: [{ ...campaign, articles: campaignArticles, statblocks: [statblock], encounters: [encounter] }],
   myWorlds: [{ ...world, articles: [summary(wikiArticle)] }],
   myCharacters: [character],
   mySessions: [session],
@@ -469,6 +529,7 @@ export const smokeGraphQLData = {
     freeSessionDates: ['2099-01-16T19:00:00'],
     characters: [character],
     statblocks: [statblock],
+    encounters: [encounter],
     articles: campaignArticles,
     sceneTransitions,
     worldArticles: [summary(wikiArticle)],

@@ -14,13 +14,6 @@ export const DetailHeader = styled.header`
   gap: var(--space-2);
 `;
 
-export const TitleRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  overflow-wrap: anywhere;
-`;
-
 export const DetailFacts = styled.div`
   display: flex;
   flex-wrap: wrap;

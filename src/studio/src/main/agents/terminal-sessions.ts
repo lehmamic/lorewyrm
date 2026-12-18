@@ -13,7 +13,7 @@ import {
 } from '../../preload/agent-api';
 import type { AgentAdapter } from './agent-adapter';
 import { type CampaignRole, isViewContext } from './agent-context';
-import { sessionInstructions } from './agent-instructions';
+import { contextLine, sessionInstructions } from './agent-instructions';
 import { isAgentId } from './agent-settings';
 import { readJsonFile, writePrivateFile } from './json-file';
 import type { McpProxy } from './mcp-proxy';
@@ -121,6 +121,11 @@ export class TerminalSessions {
   async write(id: string, data: string): Promise<void> {
     await this.find(id);
     this.options.host.write(id, data);
+  }
+
+  async insertContext(id: string, context: AgentViewContext): Promise<void> {
+    await this.find(id);
+    this.options.host.write(id, contextLine(context));
   }
 
   async resize(id: string, size: TerminalSize): Promise<void> {

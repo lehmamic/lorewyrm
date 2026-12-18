@@ -33,6 +33,7 @@ const studio: StudioApi = {
       start: (request) => ipcRenderer.invoke('studio:agents:sessions:start', request),
       resume: (id, size, locale) => ipcRenderer.invoke('studio:agents:sessions:resume', id, size, locale),
       write: (id, data) => ipcRenderer.invoke('studio:agents:sessions:write', id, data),
+      insertContext: (id, context) => ipcRenderer.invoke('studio:agents:sessions:insert-context', id, context),
       resize: (id, size) => ipcRenderer.invoke('studio:agents:sessions:resize', id, size),
       close: (id) => ipcRenderer.invoke('studio:agents:sessions:close', id),
       remove: (id) => ipcRenderer.invoke('studio:agents:sessions:remove', id),

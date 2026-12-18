@@ -8,7 +8,7 @@ import { McpProxy } from '../mcp-proxy';
 import { SessionFolders } from '../session-folders';
 import type { ProcessListener } from '../setup/start-process';
 import { temporaryFolder } from '../test-dependencies';
-import { AgentJobs, type JobOrder,jobTimeoutMs } from './agent-jobs';
+import { AgentJobs, type JobOrder, jobTimeoutMs } from './agent-jobs';
 import { jobPrompt } from './job-prompts';
 
 const uuid = '11111111-2222-3333-4444-555555555555';

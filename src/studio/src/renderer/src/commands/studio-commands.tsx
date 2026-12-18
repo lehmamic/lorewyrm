@@ -1,18 +1,33 @@
 import { useLingui } from '@lingui/react/macro';
-import { Bot } from 'lucide-react';
-import { useMemo } from 'react';
-import { useNavigate } from 'react-router';
+import { Bot, FileText } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
 
-import { toast } from '@dm-tool/design-system';
-import { type AppCommand, AppCommandSection, settingsPath, useRegisterAppCommands } from '@dm-tool/shared';
+import {
+  type AppCommand,
+  AppCommandSection,
+  noParameters,
+  useCurrentView,
+  useLocale,
+  useRegisterAppCommands,
+} from '@dm-tool/shared';
 
-import { agentSettingsExtension } from '../settings/agent-settings-extension';
+import { agentJobKinds } from '../../../preload/agent-api';
+import { useAgentStore } from '../agent/agent-store-context';
+import { jobsFor, useJobText } from '../agent/use-agent-texts';
 
 export function StudioCommands() {
   const { t } = useLingui();
-  const navigate = useNavigate();
-  const commands = useMemo(
-    (): AppCommand[] => [
+  const { locale } = useLocale();
+  const store = useAgentStore();
+  const view = useCurrentView();
+  const jobText = useJobText();
+  const jobTitles = agentJobKinds.map(jobText).join('\n');
+
+  useEffect(() => store.connect(), [store]);
+
+  const commands = useMemo((): AppCommand[] => {
+    const titles = jobTitles.split('\n');
+    return [
       {
         id: 'agent.ask',
         title: t`Ask agent`,
@@ -24,17 +39,28 @@ export function StudioCommands() {
           required: ['prompt'],
         },
         isAvailable: true,
-        run: async () => {
-          await navigate(settingsPath(agentSettingsExtension.id));
-          toast({
-            title: t`The agent is not available yet`,
-            description: t`Your question was not sent.`,
-          });
-        },
+        run: ({ prompt }) => void store.ask(prompt ?? '', view, locale),
       },
-    ],
-    [navigate, t],
-  );
+      {
+        id: 'agent.open',
+        title: t`Open agent`,
+        section: AppCommandSection.Agent,
+        icon: <Bot aria-hidden />,
+        parameters: noParameters,
+        isAvailable: true,
+        run: () => store.setOpen(true),
+      },
+      ...agentJobKinds.map((kind, position): AppCommand => ({
+        id: `agent.${kind}`,
+        title: titles[position] ?? kind,
+        section: AppCommandSection.Agent,
+        icon: <FileText aria-hidden />,
+        parameters: noParameters,
+        isAvailable: jobsFor(view).includes(kind),
+        run: () => void store.runJob(kind, view, locale),
+      })),
+    ];
+  }, [jobTitles, locale, store, t, view]);
   useRegisterAppCommands(commands);
 
   return null;

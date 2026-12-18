@@ -373,7 +373,8 @@
 - Members: are there "readers" for worlds (read only, not write)? May a campaign have several game masters with equal rights?
 - Licence: what happens to content an agent has written from book content (e.g. an NPC with a book stat block) when someone without an unlock sees it?
 - App MCP: which commands are really needed (navigation, side panel, highlighting, initiative)? May the agent prefill forms, or only show? One server for both or two separate ones?
-- Agents in the chat panel (headless, structured) or as a real terminal like in Magpie (full agent interface, follow-up questions, approvals)?
+- ~~Agents in the chat panel (headless, structured) or as a real terminal like in Magpie (full agent interface, follow-up questions, approvals)?~~
+  Decided on 2026-12-19: **a real terminal**. The agent CLIs already bring approvals, follow-up questions, resuming and their own commands; a chat panel would rebuild all of that three times and lag behind every release. Working sessions are therefore terminals in a panel next to the page. Small jobs (draft of a session log, summary, style check) run headless and show their result as text to copy. See [ADR-023](14-decision-log/adr-023-local-agents-in-the-studio.md).
 - Plot instead of Part and Quest: is one type "Plot" enough, or does a quest need fields of its own (quest giver, reward, status open/done)? Can plots be nested (main plot with side plots)?
 - Stat blocks: only per campaign, or also at world level, so that several campaigns of the same world can share them?
 - Campaign articles and world articles: when is a campaign article (e.g. a faction that only appears in this campaign) promoted to a world article?

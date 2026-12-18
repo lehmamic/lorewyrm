@@ -38,15 +38,22 @@ import { type AppRouteHandle, ContextKind } from './context-kind';
 export type AppRoutesOptions = {
   settingsExtensions?: SettingsExtension[];
   shellExtension?: ReactNode;
+  shellActions?: ReactNode;
+  shellAside?: ReactNode;
 };
 
 const campaignContext = { context: ContextKind.Campaign } satisfies AppRouteHandle;
 const worldContext = { context: ContextKind.World } satisfies AppRouteHandle;
 
-export function createAppRoutes({ settingsExtensions = [], shellExtension }: AppRoutesOptions = {}): RouteObject[] {
+export function createAppRoutes({
+  settingsExtensions = [],
+  shellExtension,
+  shellActions,
+  shellAside,
+}: AppRoutesOptions = {}): RouteObject[] {
   return [
     {
-      element: <AppShellLayout extension={shellExtension} />,
+      element: <AppShellLayout extension={shellExtension} actions={shellActions} aside={shellAside} />,
       children: [
         { index: true, element: <DashboardPage /> },
         {

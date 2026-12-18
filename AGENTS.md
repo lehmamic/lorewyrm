@@ -22,7 +22,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | `src/packages/plugin-host-worker/` | `@dm-tool/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
 | `src/systems/<id>/` | Own rule system plugins (`@dm-tool/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json` |
 | `src/web/` | `@dm-tool/web`: Vite app, a thin shell around `@dm-tool/shared` |
-| `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows |
+| `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows. Local agents in `src/main/agents/` (ADR-023) |
 | `src/DmTool.Domain/` | Aggregates, Vogen ids, rules. Only NodaTime and Vogen |
 | `src/DmTool.Application/` | Use cases (Mediator), ports, Mapperly responses |
 | `src/DmTool.Infrastructure/` | MongoDB adapters, mail over SMTP |
@@ -146,6 +146,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 - **NEVER** abbreviate names in styled components (`IconButton`, not `IconBtn`).
 - **ALWAYS** use kebab-case file names.
+- **MUST** keep every flag and path of an agent CLI in its folder `src/studio/src/main/agents/<id>/`, decide the file access
+  in `main` (`agent-context.ts`) and send the CLI only the secret of the MCP proxy, never the access token. The smoke
+  tests use the fake CLI in `smoke/fake-agents/` (`DM_STUDIO_AGENT_PATH`), never a real one.
 - **MUST** keep `contextIsolation` on and `nodeIntegration` off in the Studio. The renderer talks to `main` only
   through the typed API in `src/studio/src/preload/`. Tokens stay in the `main` process.
 - **MUST** design every UI change (new or changed component, page, layout or styling, in the design system,

@@ -83,6 +83,9 @@ export function registerAgentIpc(handle: HandleIpc, agents: StudioAgents): void 
     sessions.resume(valid(id, isSessionId), valid(size, isSize), valid(locale, isLocale)),
   );
   on('sessions:write', (id, data) => sessions.write(valid(id, isSessionId), valid(data, isText(maximumInputLength))));
+  on('sessions:insert-context', (id, context) =>
+    sessions.insertContext(valid(id, isSessionId), valid(context, isViewContext)),
+  );
   on('sessions:resize', (id, size) => sessions.resize(valid(id, isSessionId), valid(size, isSize)));
   on('sessions:close', (id) => sessions.close(valid(id, isSessionId)));
   on('sessions:remove', (id) => sessions.remove(valid(id, isSessionId)));

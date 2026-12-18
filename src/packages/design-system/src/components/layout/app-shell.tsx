@@ -10,6 +10,7 @@ import {
 
 import {
   AppShellActionsRoot,
+  AppShellBody,
   AppShellBrandRoot,
   AppShellHeaderRoot,
   AppShellMainRoot,
@@ -23,16 +24,24 @@ import {
 export type AppShellProps = ComponentProps<'div'> & {
   header: ReactNode;
   contextBar?: ReactNode;
+  aside?: ReactNode;
 };
 
-export function AppShell({ header, contextBar, children, ...props }: AppShellProps) {
+export function AppShell({ header, contextBar, aside, children, ...props }: AppShellProps) {
   return (
-    <AppShellRoot {...props}>
+    <AppShellRoot data-context-bar={contextBar ? '' : undefined} {...props}>
       <AppShellTop>
         {header}
         {contextBar}
       </AppShellTop>
-      {children}
+      {aside ? (
+        <AppShellBody>
+          {children}
+          {aside}
+        </AppShellBody>
+      ) : (
+        children
+      )}
     </AppShellRoot>
   );
 }

@@ -5,7 +5,7 @@ import type { AgentAdapter, JobReply } from '../agent-adapter';
 import type { McpProxy } from '../mcp-proxy';
 import type { Programs } from '../programs';
 import type { SessionFolders } from '../session-folders';
-import { type RunningProcess, type StartProcess,startProcess } from '../setup/start-process';
+import { type RunningProcess, type StartProcess, startProcess } from '../setup/start-process';
 
 export const jobTimeoutMs = 5 * 60_000;
 const maximumOutputLength = 5 * 1024 * 1024;

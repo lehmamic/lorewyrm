@@ -27,6 +27,8 @@ export type AgentState = 'checking' | 'missing' | 'too-old' | 'logged-out' | 're
 
 export type AgentSettings = { id: AgentId; isEnabled: boolean; model?: string; effort?: AgentEffort };
 
+export const modelNamePattern = /^[a-z0-9][a-z0-9.\-[\]]{0,59}$/i;
+
 export type AgentModel = { id: string; label: string };
 
 export const SetupJobKind = {
@@ -183,6 +185,7 @@ export type StudioAgentsApi = {
     start: (request: StartSessionRequest) => Promise<StartSessionResult>;
     resume: (id: string, size: TerminalSize, locale: string) => Promise<StartSessionResult>;
     write: (id: string, data: string) => Promise<void>;
+    insertContext: (id: string, context: AgentViewContext) => Promise<void>;
     resize: (id: string, size: TerminalSize) => Promise<void>;
     close: (id: string) => Promise<void>;
     remove: (id: string) => Promise<void>;

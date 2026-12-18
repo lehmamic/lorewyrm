@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
 
+import { endAndResumeAgentSession, expectAgentSettings, isRunning, workInAgentSession } from './agent-panel';
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import {
   characterFlowSeed,
@@ -24,7 +25,7 @@ import {
   rollFromCompendium,
 } from './flow';
 import { expectNpcPage } from './npc-page';
-import { studioMainPath, studioRoot } from './paths';
+import { fakeAgentsPath, studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { smokeGraphQLData, smokeNodes } from './smoke-graphql';
@@ -48,7 +49,7 @@ test.beforeAll(async () => {
     executablePath: electronPath,
     args: [studioMainPath, `--user-data-dir=${userDataDir}`, '--lang=en-US'],
     cwd: studioRoot,
-    env: { ...process.env, ELECTRON_RENDERER_URL: '', DM_STUDIO_HIDDEN: '1' },
+    env: { ...process.env, ELECTRON_RENDERER_URL: '', DM_STUDIO_HIDDEN: '1', DM_STUDIO_AGENT_PATH: fakeAgentsPath },
     timeout: 30_000,
   });
   app.process().stderr?.on('data', (chunk: Buffer) => mainOutput.push(chunk.toString()));
@@ -169,16 +170,6 @@ test('studio finds an article and a compendium entry through the command bar', a
 
   await findThroughCommandBar(window);
 
-  await window.keyboard.press('ControlOrMeta+Shift+P');
-  await window.keyboard.type('ask agent');
-  await expect(window.getByRole('option', { name: 'Ask agent…' })).toBeVisible();
-  await window.keyboard.press('Enter');
-  await expect(window.getByRole('dialog', { name: 'Ask agent' })).toBeVisible();
-  await window.keyboard.type('Plan the next session');
-  await window.keyboard.press('Enter');
-  await expect(window.getByText('The agent is not available yet', { exact: true })).toBeVisible();
-  await expect(window.getByRole('link', { name: 'Agent' })).toHaveAttribute('aria-current', 'page');
-
   await expectNoErrors();
 });
 
@@ -247,4 +238,30 @@ test('studio creates a D&D character through every step, assigns it to a campaig
   const { mutations, unexpected } = await recordedCalls();
   expectCharacterFlowMutations(mutations, unexpected);
   await expectNoErrors();
+});
+
+test('studio shows the agents of this computer in the settings and tests the connection', async () => {
+  await signIn();
+  await openRoute('/settings/agent');
+
+  await expectAgentSettings(window);
+
+  await expectNoErrors();
+});
+
+test('studio works with an agent in a terminal, resumes it and leaves no process behind', async () => {
+  await signIn();
+  await openRoute('/');
+
+  const ended = await workInAgentSession(window);
+  await endAndResumeAgentSession(window);
+  await expect.poll(() => isRunning(ended)).toBe(false);
+
+  await expect(window.locator('.xterm-rows')).toContainText(/agent \d+ started/);
+  const resumed = Number(/agent (\d+) started/.exec(await window.locator('.xterm-rows').innerText())?.[1]);
+  expect(isRunning(resumed)).toBe(true);
+  await expectNoErrors();
+
+  await app.close();
+  await expect.poll(() => isRunning(resumed)).toBe(false);
 });

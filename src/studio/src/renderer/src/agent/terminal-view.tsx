@@ -1,0 +1,105 @@
+import '@xterm/xterm/css/xterm.css';
+
+import { FitAddon } from '@xterm/addon-fit';
+import { Terminal } from '@xterm/xterm';
+import { useEffect, useEffectEvent, useRef } from 'react';
+
+import { useTheme } from '@dm-tool/design-system';
+
+import type { AgentSession } from '../../../preload/agent-api';
+import { useAgentState, useAgentStore } from './agent-store-context';
+import { createOutputWriter } from './create-output-writer';
+import { terminalTheme, tokenValue } from './terminal-theme';
+import { TerminalRoot } from './terminal-view.styled';
+
+const leaveKey = 'F6';
+const isMac = navigator.userAgent.includes('Mac');
+
+export type TerminalViewProps = {
+  session: AgentSession;
+  label: string;
+  onLeave: () => void;
+};
+
+function isForBrowser(event: KeyboardEvent, hasSelection: boolean): boolean {
+  return !isMac && event.ctrlKey && !event.altKey && (event.key === 'v' || (event.key === 'c' && hasSelection));
+}
+
+export function TerminalView({ session: { id, isRunning }, label, onLeave }: TerminalViewProps) {
+  const store = useAgentStore();
+  const { focusRequests } = useAgentState();
+  const { resolvedTheme } = useTheme();
+  const container = useRef<HTMLDivElement>(null);
+  const terminal = useRef<Terminal | null>(null);
+  const leave = useEffectEvent(onLeave);
+
+  useEffect(() => {
+    const element = container.current;
+    if (!element) {
+      return;
+    }
+    const xterm = new Terminal({
+      fontFamily: tokenValue('--font-mono') || 'monospace',
+      fontSize: Number.parseInt(tokenValue('--font-size-sm'), 10) || 13,
+      theme: terminalTheme(),
+      scrollback: 5_000,
+      linkHandler: {
+        activate: (_event, url) => {
+          if (/^https?:\/\//.test(url)) {
+            window.open(url);
+          }
+        },
+      },
+    });
+    const fit = new FitAddon();
+    xterm.loadAddon(fit);
+    xterm.open(element);
+    xterm.textarea?.setAttribute('aria-label', label);
+    xterm.attachCustomKeyEventHandler((event) => {
+      if (event.key === leaveKey) {
+        if (event.type === 'keydown') {
+          leave();
+        }
+        return false;
+      }
+      return !isForBrowser(event, xterm.hasSelection());
+    });
+    terminal.current = xterm;
+
+    const ignore = () => undefined;
+    const subscriptions = [
+      xterm.onData((data) => void store.api.sessions.write(id, data).catch(ignore)),
+      xterm.onResize(({ cols, rows }) => void store.api.sessions.resize(id, { columns: cols, rows }).catch(ignore)),
+    ];
+    const writer = createOutputWriter((data) => xterm.write(data));
+    const unsubscribe = store.onOutput(id, writer.add);
+    void store.api.sessions.output(id).then(writer.restore, ignore);
+
+    const observer = new ResizeObserver(() => fit.fit());
+    observer.observe(element);
+    fit.fit();
+    void store.api.sessions.resize(id, { columns: xterm.cols, rows: xterm.rows }).catch(ignore);
+
+    return () => {
+      observer.disconnect();
+      unsubscribe();
+      subscriptions.forEach((subscription) => subscription.dispose());
+      xterm.dispose();
+      terminal.current = null;
+    };
+  }, [id, label, store]);
+
+  useEffect(() => {
+    if (terminal.current) {
+      terminal.current.options.theme = terminalTheme();
+    }
+  }, [resolvedTheme]);
+
+  useEffect(() => {
+    if (isRunning) {
+      terminal.current?.focus();
+    }
+  }, [isRunning, focusRequests]);
+
+  return <TerminalRoot ref={container} />;
+}

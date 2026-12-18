@@ -2,7 +2,7 @@ import { type AgentId, type SetupJob, SetupJobError, type SetupJobKind } from '.
 import type { SetupCommand } from '../agent-setup';
 import type { Programs } from '../programs';
 import { stripAnsi } from '../strip-ansi';
-import { type RunningProcess, type StartProcess,startProcess } from './start-process';
+import { type RunningProcess, type StartProcess, startProcess } from './start-process';
 
 export const setupTimeoutMs = 10 * 60_000;
 const keptOutputLength = 3_000;

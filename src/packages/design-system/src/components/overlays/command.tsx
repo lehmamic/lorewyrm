@@ -167,7 +167,8 @@ export function CommandDialog({
             }}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              if (previousFocus.current instanceof HTMLElement) {
+              const isFocusFree = document.activeElement === null || document.activeElement === document.body;
+              if (isFocusFree && previousFocus.current instanceof HTMLElement) {
                 previousFocus.current.focus({ preventScroll: true });
               }
             }}

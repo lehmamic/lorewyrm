@@ -25,7 +25,13 @@ import { AreaNavigation } from './area-navigation';
 import { ProfileMenu } from './profile-menu';
 import { ShellContextBar } from './shell-context-bar';
 
-export function AppShellLayout({ extension }: { extension?: ReactNode }) {
+export type AppShellLayoutProps = {
+  extension?: ReactNode;
+  actions?: ReactNode;
+  aside?: ReactNode;
+};
+
+export function AppShellLayout({ extension, actions, aside }: AppShellLayoutProps) {
   const { t } = useLingui();
   const matches = useMatches();
   const { campaignId, worldId } = useActiveContext();
@@ -51,12 +57,14 @@ export function AppShellLayout({ extension }: { extension?: ReactNode }) {
                 <AreaNavigation />
                 <AppShellActions>
                   <CommandBar />
+                  {actions}
                   <NotificationBell />
                   <ProfileMenu />
                 </AppShellActions>
               </AppShellHeader>
             }
             contextBar={context && <ShellContextBar kind={context} />}
+            aside={aside}
           >
             <AppShellMain>
               <Outlet />

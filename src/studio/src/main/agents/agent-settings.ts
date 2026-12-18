@@ -1,12 +1,19 @@
-import { AgentEffort, agentEfforts, AgentId, agentIds, type AgentSettings, AgentState } from '../../preload/agent-api';
-
-const modelName = /^[a-z0-9][a-z0-9.\-[\]]{0,59}$/i;
+import {
+  AgentEffort,
+  agentEfforts,
+  AgentId,
+  agentIds,
+  type AgentSettings,
+  AgentState,
+  modelNamePattern,
+} from '../../preload/agent-api';
 
 export const isAgentId = (value: unknown): value is AgentId => agentIds.includes(value as AgentId);
 
 const isAgentEffort = (value: unknown): value is AgentEffort => agentEfforts.includes(value as AgentEffort);
 
-export const isModelName = (value: unknown): value is string => typeof value === 'string' && modelName.test(value);
+export const isModelName = (value: unknown): value is string =>
+  typeof value === 'string' && modelNamePattern.test(value);
 
 function cleanOne(value: unknown): AgentSettings | null {
   const raw = value as Partial<AgentSettings> | null;

@@ -157,6 +157,22 @@ const campaignArticle = {
   ],
 };
 
+const compendiumEntry = {
+  __typename: 'CompendiumEntry',
+  id: 'smoke-bandit',
+  name: 'Bandit',
+  type: 'monster',
+  description: 'A **rough** outlaw.',
+  restricted: false,
+  removed: false,
+  sources: [{ __typename: 'CompendiumEntrySource', source: 'SRD 5.2', page: 344 }],
+};
+
+export const smokeNames = {
+  wikiArticle: wikiArticle.name,
+  compendiumEntry: compendiumEntry.name,
+};
+
 const book = { __typename: 'Book', id: 'dnd-2024:smoke-book', systemId: 'dnd-2024', name: 'Smoke Handbook' };
 
 const campaignBook = {
@@ -187,8 +203,8 @@ export const smokeIds = {
 
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
-  myCampaigns: [campaign],
-  myWorlds: [world],
+  myCampaigns: [{ ...campaign, articles: [summary(campaignArticle)] }],
+  myWorlds: [{ ...world, articles: [summary(wikiArticle)] }],
   ruleSystems: [ruleSystem],
   myInvitations: [invitation],
   invitation,
@@ -209,4 +225,6 @@ export const smokeGraphQLData = {
   },
   world: { ...world, campaigns: [campaign], articles: [summary(wikiArticle)] },
   node: wikiArticle,
+  compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: [compendiumEntry] },
+  compendiumEntriesByIds: [compendiumEntry],
 };

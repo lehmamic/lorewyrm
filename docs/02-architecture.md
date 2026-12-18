@@ -143,7 +143,12 @@ the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `App
 | `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `validateChoices` | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
 | `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy) | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address) |
 | Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
-| `AppCommands` (planned: commands the Studio agent and the command bar share) | | |
+| `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@dm-tool/shared` | the same, plus `agent.ask` through `shellExtension` |
+
+`AppCommands` points the other way than the other ports: the app registers commands, and adapters list and execute them.
+The command bar (⌘P) is the first adapter, the App MCP of the Studio is the next. `execute(id, parameters)` checks
+availability and parameters, so a caller needs no UI. A page or component with a new action or entity registers a
+command; the bar needs no change.
 
 Shared code that stores something (locale, notification preferences) goes through `usePlatform().storage`. The design
 system keeps its own `ThemeProvider` storage key, because it must not depend on `shared`.

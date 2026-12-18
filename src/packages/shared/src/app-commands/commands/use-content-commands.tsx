@@ -1,0 +1,137 @@
+import { useLingui } from '@lingui/react/macro';
+import { ArrowRightLeft, FileText, Globe, ScrollText } from 'lucide-react';
+import { useMemo } from 'react';
+import { useRelayEnvironment } from 'react-relay';
+import { useNavigate } from 'react-router';
+
+import { Cover, CoverSize } from '@dm-tool/design-system';
+
+import { toCoverColor } from '../../appearance/appearance-color';
+import { ArticleCategoryIcon } from '../../articles/article-category-icon';
+import { useArticleLabels } from '../../articles/use-article-labels';
+import { useCampaignLabels } from '../../campaigns/use-campaign-labels';
+import { campaignArticlesPath, campaignPath, worldPath, worldWikiPath } from '../../routing/app-path';
+import { useActiveContext } from '../../routing/use-active-context';
+import {
+  type AppCommand,
+  AppCommandGroup,
+  type AppCommandHit,
+  type AppCommandParameters,
+  AppCommandSearchKind,
+  AppCommandSection,
+} from '../app-command';
+import { type CommandContent, type CommandContentArticle, loadCommandContent } from './load-command-content';
+
+function idParameters(titles: Record<string, string>): AppCommandParameters {
+  return {
+    type: 'object',
+    properties: Object.fromEntries(
+      Object.entries(titles).map(([name, title]) => [name, { type: 'string', title, minLength: 1 }]),
+    ),
+    required: Object.keys(titles),
+  };
+}
+
+export function useContentCommands(): AppCommand[] {
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const environment = useRelayEnvironment();
+  const { campaignId: activeCampaignId } = useActiveContext();
+  const { categoryLabel } = useArticleLabels();
+  const { roleLabel } = useCampaignLabels();
+
+  return useMemo(() => {
+    const listOf = (group: AppCommandGroup, hitsOf: (content: CommandContent) => AppCommandHit[]) => ({
+      kind: AppCommandSearchKind.List,
+      group,
+      load: async () => hitsOf(await loadCommandContent(environment)),
+    });
+    const articleHit = (
+      article: CommandContentArticle,
+      owner: { name: string; parameters: Record<string, string> },
+    ): AppCommandHit => ({
+      key: article.articleId,
+      title: article.name,
+      description: `${categoryLabel(article.category)} · ${owner.name}`,
+      icon: <ArticleCategoryIcon category={article.category} />,
+      parameters: { ...owner.parameters, articleId: article.articleId },
+    });
+
+    return [
+      {
+        id: 'campaign.switch',
+        title: t`Switch campaign`,
+        section: AppCommandSection.GoTo,
+        icon: <ArrowRightLeft aria-hidden />,
+        parameters: idParameters({ campaignId: t`Campaign` }),
+        isAvailable: true,
+        run: ({ campaignId }) => navigate(campaignPath(campaignId)),
+        search: listOf(AppCommandGroup.Campaigns, ({ campaigns }) =>
+          campaigns.map((campaign) => ({
+            key: campaign.id,
+            title: campaign.name,
+            description: [
+              campaign.world.name,
+              roleLabel(campaign.viewerRole),
+              campaign.id === activeCampaignId ? t`Active` : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            icon: <Cover color={toCoverColor(campaign.appearance.color)} size={CoverSize.Dot} />,
+            parameters: { campaignId: campaign.id },
+          })),
+        ),
+      },
+      {
+        id: 'world.open',
+        title: t`Open world`,
+        section: AppCommandSection.GoTo,
+        icon: <Globe aria-hidden />,
+        parameters: idParameters({ worldId: t`World` }),
+        isAvailable: true,
+        run: ({ worldId }) => navigate(worldPath(worldId)),
+        search: listOf(AppCommandGroup.World, ({ worlds }) =>
+          worlds.map((world) => ({
+            key: world.id,
+            title: world.name,
+            description: t`World`,
+            icon: <Cover color={toCoverColor(world.appearance.color)} size={CoverSize.Dot} />,
+            parameters: { worldId: world.id },
+          })),
+        ),
+      },
+      {
+        id: 'worldArticle.open',
+        title: t`Open world article`,
+        section: AppCommandSection.GoTo,
+        icon: <FileText aria-hidden />,
+        parameters: idParameters({ worldId: t`World`, articleId: t`Article` }),
+        isAvailable: true,
+        run: ({ worldId, articleId }) => navigate(worldWikiPath(worldId, articleId)),
+        search: listOf(AppCommandGroup.World, ({ worlds }) =>
+          worlds.flatMap((world) =>
+            world.articles.map((article) =>
+              articleHit(article, { name: world.name, parameters: { worldId: world.id } }),
+            ),
+          ),
+        ),
+      },
+      {
+        id: 'campaignArticle.open',
+        title: t`Open campaign article`,
+        section: AppCommandSection.GoTo,
+        icon: <ScrollText aria-hidden />,
+        parameters: idParameters({ campaignId: t`Campaign`, articleId: t`Article` }),
+        isAvailable: true,
+        run: ({ campaignId, articleId }) => navigate(campaignArticlesPath(campaignId, articleId)),
+        search: listOf(AppCommandGroup.CampaignContent, ({ campaigns }) =>
+          campaigns.flatMap((campaign) =>
+            campaign.articles.map((article) =>
+              articleHit(article, { name: campaign.name, parameters: { campaignId: campaign.id } }),
+            ),
+          ),
+        ),
+      },
+    ];
+  }, [activeCampaignId, categoryLabel, environment, navigate, roleLabel, t]);
+}

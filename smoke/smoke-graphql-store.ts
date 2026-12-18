@@ -169,6 +169,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           knownPeople: [],
           world: world ? withCampaigns(world) : null,
           campaign: campaign ?? null,
+          node: world ?? campaign ?? null,
         },
       };
     }

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
 
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
+import { findThroughCommandBar } from './command-bar';
 import { createWorldAndCampaign, expectFlowMutations, flowSeed } from './flow';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
@@ -110,6 +111,25 @@ test('studio renders the app shell on every route when signed in', async () => {
     await openRoute(route);
     await expectAppShell(window);
   }
+
+  await expectNoErrors();
+});
+
+test('studio finds an article and a compendium entry through the command bar', async () => {
+  await signIn();
+  await openRoute('/');
+
+  await findThroughCommandBar(window);
+
+  await window.keyboard.press('ControlOrMeta+Shift+P');
+  await window.keyboard.type('ask agent');
+  await expect(window.getByRole('option', { name: 'Ask agent…' })).toBeVisible();
+  await window.keyboard.press('Enter');
+  await expect(window.getByRole('dialog', { name: 'Ask agent' })).toBeVisible();
+  await window.keyboard.type('Plan the next session');
+  await window.keyboard.press('Enter');
+  await expect(window.getByText('The agent is not available yet', { exact: true })).toBeVisible();
+  await expect(window.getByRole('link', { name: 'Agent' })).toHaveAttribute('aria-current', 'page');
 
   await expectNoErrors();
 });

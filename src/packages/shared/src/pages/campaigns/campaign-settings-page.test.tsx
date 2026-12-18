@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -31,7 +31,9 @@ describe('CampaignSettingsPage', () => {
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/campaigns'));
     expect(onMutation).toHaveBeenCalledWith('useDeleteCampaignMutation', { id: 'campaign-1' });
 
-    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    const undo = await screen.findByRole('button', { name: 'Undo' });
+    await waitFor(() => expect(getComputedStyle(undo).pointerEvents).not.toBe('none'));
+    await user.click(undo);
 
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1'));
     expect(onMutation).toHaveBeenCalledWith('useRestoreCampaignMutation', { id: 'campaign-1' });

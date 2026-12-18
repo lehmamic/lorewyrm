@@ -191,6 +191,22 @@ function articleSummary(article: ArticleFixture) {
   };
 }
 
+export type CompendiumEntryFixture = ReturnType<typeof compendiumEntryFixture>;
+
+export function compendiumEntryFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'CompendiumEntry',
+    id: 'monster:bandit',
+    name: 'Bandit',
+    type: 'monster',
+    description: 'A **rough** outlaw.' as string | null,
+    restricted: false,
+    removed: false,
+    sources: [{ __typename: 'CompendiumEntrySource', source: 'SRD 5.2', page: 344 as number | null }],
+    ...overrides,
+  };
+}
+
 type MutationResult = Record<string, unknown> | undefined;
 type MutationHandler = (name: string, variables: Record<string, unknown>) => MutationResult | Promise<MutationResult>;
 
@@ -198,6 +214,7 @@ export type FixtureApiOptions = {
   worlds?: WorldFixture[];
   campaigns?: CampaignFixture[];
   articles?: ArticleFixture[];
+  compendium?: CompendiumEntryFixture[];
   invitations?: ReturnType<typeof invitationFixture>[];
   knownPeople?: { userId: string; displayName: string }[];
   bookOwners?: BookOwnerFixture[];
@@ -215,6 +232,7 @@ export function createFixtureApi({
   worlds = [],
   campaigns = [],
   articles = [],
+  compendium = [],
   invitations = [],
   knownPeople = [],
   bookOwners = [],
@@ -239,17 +257,25 @@ export function createFixtureApi({
     const wiki = articles.filter((article) => !article.isCampaignArticle).map(articleSummary);
     const secrets = articles.filter((article) => article.isCampaignArticle).map(articleSummary);
 
+    const findEntries = (search: unknown) =>
+      compendium.filter((entry) => entry.name.toLowerCase().includes(String(search).toLowerCase()));
+
     return {
       data: {
         apiVersion: '1.2.3',
-        myCampaigns: campaigns,
-        myWorlds: worlds,
+        myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: secrets })),
+        myWorlds: worlds.map((candidate) => ({ ...candidate, articles: wiki })),
         ruleSystems: ruleSystemsFixture,
         myInvitations: invitations.filter((invitation) => !invitation.viewerIsMember),
         invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,
         knownPeople: knownPeople.map((person) => ({ __typename: 'KnownPerson', ...person })),
         campaign: campaign ? { ...campaign, articles: secrets, worldArticles: wiki } : null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), articles: wiki } : null,
+        node: [...articles, ...campaigns, ...worlds].find((candidate) => candidate.id === id) ?? null,
+        compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: findEntries(variables.search) },
+        compendiumEntriesByIds: compendium.filter((entry) =>
+          (variables.ids as string[] | undefined)?.includes(entry.id),
+        ),
         viewer: { __typename: 'User', id: 'viewer-1', isAdministrator },
         books: booksFixture,
         bookOwners: {
@@ -258,7 +284,6 @@ export function createFixtureApi({
           edges: owners.slice(start, end).map((owner, index) => ({ cursor: String(start + index), node: owner })),
           pageInfo: { __typename: 'PageInfo', endCursor: String(end - 1), hasNextPage: end < owners.length },
         },
-        node: articles.find((article) => article.id === id) ?? null,
       },
     } as GraphQLResponse;
   });

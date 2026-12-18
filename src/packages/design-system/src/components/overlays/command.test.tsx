@@ -10,6 +10,7 @@ import {
   CommandEmpty,
   CommandFooter,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,
@@ -78,6 +79,24 @@ describe('Command', () => {
     expect(onSelect).toHaveBeenCalledWith('Fireball');
   });
 
+  it('shows a description and highlighted letters without splitting the name', async () => {
+    const { container } = render(
+      <Command label="Search" shouldFilter={false}>
+        <CommandInput start={<span>Switch theme</span>} />
+        <CommandList>
+          <CommandItem value="bandit" description="Humanoid">
+            <CommandHighlight text="Bandit" positions={[0, 1, 4]} />
+          </CommandItem>
+        </CommandList>
+      </Command>,
+    );
+
+    expect(screen.getByText('Switch theme')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Bandit Humanoid' })).toBeInTheDocument();
+    expect([...container.querySelectorAll('mark')].map((mark) => mark.textContent)).toEqual(['Ba', 'i']);
+    await expectNoAxeViolations(container);
+  });
+
   it('has no axe violations', async () => {
     const { container } = render(
       <Command label="Search">
@@ -113,5 +132,29 @@ describe('CommandDialog', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('keeps open when Escape is handled and returns the focus on close', async () => {
+    const onEscapeKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    const dialog = (open: boolean) => (
+      <>
+        <button type="button">Opener</button>
+        <CommandDialog open={open} title="Command Palette" onEscapeKeyDown={onEscapeKeyDown}>
+          <Items onSelect={vi.fn()} />
+        </CommandDialog>
+      </>
+    );
+    const { rerender } = render(dialog(false));
+    screen.getByRole('button', { name: 'Opener' }).focus();
+
+    rerender(dialog(true));
+    await userEvent.keyboard('{Escape}');
+
+    expect(onEscapeKeyDown).toHaveBeenCalledOnce();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    rerender(dialog(false));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus());
   });
 });

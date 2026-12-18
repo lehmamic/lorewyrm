@@ -21,7 +21,7 @@ import { useDiscardWorkflow } from '../../characters/use-discard-workflow';
 import { useStartCharacterWorkflowMutation } from '../../characters/use-start-character-workflow-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useLocale } from '../../i18n/locale-provider';
-import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
+import { campaignArticlesPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -50,7 +50,9 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const { characterName } = useCharacterLabels();
   const { execute: startWorkflow, isProcessing } = useStartCharacterWorkflowMutation();
   const discard = useDiscardWorkflow();
-  const listPath = charactersPath(campaignId);
+  const npcPath =
+    campaignId && character.npcArticleId ? campaignArticlesPath(campaignId, character.npcArticleId) : null;
+  const listPath = npcPath ?? charactersPath(campaignId);
   const actions = useCharacterActions({
     onGone: () => void navigate(listPath),
     onRestored: (id) => void navigate(characterPath(campaignId, id)),
@@ -78,8 +80,11 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
 
   return (
     <Page
+      isWide
       title={characterName(character.name)}
-      description={<Link to={listPath}>{campaignId ? t`All characters` : t`My characters`}</Link>}
+      description={
+        <Link to={listPath}>{npcPath ? t`Back to the NPC` : campaignId ? t`All characters` : t`My characters`}</Link>
+      }
       actions={
         <>
           {canStart && pack && (
@@ -179,6 +184,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           status
           state
           viewerCanEdit
+          npcArticleId
           ruleSystem {
             id
           }

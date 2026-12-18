@@ -42,7 +42,7 @@ msgstr "{actor} schlägt {date} für {title} vor"
 msgid "{actor} started a date poll for {title}"
 msgstr "{actor} hat eine Terminumfrage für {title} gestartet"
 
-#: src/packages/shared/src/character-sheet/sheet-field.tsx
+#: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
 msgid "{count, plural, one {# die} other {# dice}}"
 msgstr "{count, plural, one {# Würfel} other {# Würfel}}"
 
@@ -54,15 +54,27 @@ msgstr "{count} gewählt, {min} bis {max} möglich"
 msgid "{count} of {max} chosen"
 msgstr "{count} von {max} gewählt"
 
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+msgid "{current} of {max}"
+msgstr "{current} von {max}"
+
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+msgid "{current} of {max}, {temporary} temporary"
+msgstr "{current} von {max}, {temporary} temporär"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{days} d"
 msgstr "{days} T."
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "{diceLabel} to spend"
+msgstr "{diceLabel} einsetzen"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "{expression}, average {average}"
 msgstr "{expression}, im Schnitt {average}"
 
-#: src/packages/shared/src/character-sheet/sheet-field.tsx
+#: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
 msgid "{hits, plural, one {# hit} other {# hits}}"
 msgstr "{hits, plural, one {# Erfolg} other {# Erfolge}}"
 
@@ -94,9 +106,21 @@ msgstr "{label}: Schaden"
 msgid "{label}: rolled"
 msgstr "{label}: gewürfelt"
 
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "{left} left, d{sides} each"
+msgstr "{left} übrig, je W{sides}"
+
+#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+msgid "{left} of {max} left"
+msgstr "{left} von {max} übrig"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
 msgstr "{minutes} Min."
+
+#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+msgid "{name} {level}"
+msgstr "{name} {level}"
 
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "{name} bonus"
@@ -106,6 +130,10 @@ msgstr "{name} Bonus"
 #: src/packages/shared/src/statblocks/statblock-document.tsx
 msgid "{name} deleted"
 msgstr "{name} gelöscht"
+
+#: src/packages/shared/src/characters/locked-options-alert.tsx
+msgid "{name} from {list}"
+msgstr "{name} aus {list}"
 
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "{name} is no longer open here"
@@ -118,6 +146,10 @@ msgstr "{name} gehört jetzt zur Spielleitung"
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "{name} is now a player"
 msgstr "{name} spielt jetzt mit"
+
+#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+msgid "{name} left"
+msgstr "{name} übrig"
 
 #: src/packages/shared/src/articles/article-tree-panel.tsx
 msgid "{name} moved to position {position} of {count}"
@@ -139,6 +171,18 @@ msgstr "{name} verwaltet danach die Mitglieder und kann die Welt löschen. Du wi
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "{name}: equipped"
 msgstr "{name}: ausgerüstet"
+
+#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+msgid "{name}: use {position}"
+msgstr "{name}: Anwendung {position}"
+
+#: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
+msgid "{reached} of {needed} XP"
+msgstr "{reached} von {needed} EP"
+
+#: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
+msgid "{reached} XP"
+msgstr "{reached} EP"
 
 #: src/packages/shared/src/workflows/choices/budget-choice.tsx
 msgid "{remaining} of {budget} points left"
@@ -172,13 +216,17 @@ msgstr "{title} findet am {date} statt"
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# Eintrag} other {# Einträge}}"
 
-#: src/packages/shared/src/character-sheet/sheet-field.tsx
+#: src/packages/shared/src/character-sheet/widgets/slot-grid-widget.tsx
 msgid "{used} of {size}"
 msgstr "{used} von {size}"
 
-#: src/packages/shared/src/character-sheet/sheet-field.tsx
+#: src/packages/shared/src/character-sheet/widgets/stat-widget.tsx
 msgid "{value} of {max}"
 msgstr "{value} von {max}"
+
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+msgid "+{temporary} temporary"
+msgstr "+{temporary} temporär"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "1st"
@@ -253,12 +301,21 @@ msgid "Active"
 msgstr "Aktiv"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
+#: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "Add"
 msgstr "Hinzufügen"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Add “{name}” as your own item"
+msgstr "«{name}» als eigenen Gegenstand hinzufügen"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Add «{entered}» as free text"
 msgstr "«{entered}» als Freitext hinzufügen"
+
+#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+msgid "Add a condition"
+msgstr "Zustand hinzufügen"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Add a cover image"
@@ -272,6 +329,10 @@ msgstr "Termin hinzufügen"
 msgid "Add an expected scene"
 msgstr "Erwartete Szene hinzufügen"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Add an item"
+msgstr "Gegenstand hinzufügen"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Add another time"
 msgstr "Weiteren Termin hinzufügen"
@@ -279,6 +340,10 @@ msgstr "Weiteren Termin hinzufügen"
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Add date"
 msgstr "Termin hinzufügen"
+
+#: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
+msgid "Add experience"
+msgstr "Erfahrung hinzufügen"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Add loot"
@@ -339,6 +404,10 @@ msgstr "Erlaube den Zugriff auf die Zwischenablage und versuche es nochmals."
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Amber"
 msgstr "Bernstein"
+
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+msgid "Amount"
+msgstr "Anzahl"
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "An administrator assigns books to you. Without them everyone in the campaign sees the open rules (SRD)."
@@ -412,6 +481,7 @@ msgstr "Eigenen Charakter zuweisen"
 msgid "At a glance"
 msgstr "Auf einen Blick"
 
+#: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Attack"
 msgstr "Angriff"
@@ -466,6 +536,10 @@ msgstr "Zurück zum Kompendium"
 msgid "Back to the dashboard"
 msgstr "Zurück zum Dashboard"
 
+#: src/packages/shared/src/pages/characters/character-page.tsx
+msgid "Back to the NPC"
+msgstr "Zurück zum NSC"
+
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Back to the search"
 msgstr "Zurück zur Suche"
@@ -513,6 +587,10 @@ msgstr "Gehört zu"
 #: src/packages/shared/src/app-commands/commands/use-book-commands.tsx
 msgid "Book"
 msgstr "Buch"
+
+#: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
+msgid "Book not available"
+msgstr "Buch nicht verfügbar"
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
@@ -588,6 +666,8 @@ msgstr "Kampagnen"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
@@ -628,6 +708,10 @@ msgstr "Cha"
 msgid "Challenge rating"
 msgstr "Herausforderungsgrad"
 
+#: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
+msgid "Change {label}"
+msgstr "{label} ändern"
+
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Change player…"
 msgstr "Spieler ändern …"
@@ -648,6 +732,10 @@ msgstr "Statblock ändern"
 msgid "Changed"
 msgstr "Geändert"
 
+#: src/packages/shared/src/character-sheet/widgets/stat-widget.tsx
+msgid "Changed by hand"
+msgstr "Von Hand geändert"
+
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Changed the player of {name}"
 msgstr "Spieler von {name} geändert"
@@ -658,6 +746,7 @@ msgstr "Geändert, Basis: {baseText}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Character"
 msgstr "Charakter"
 
@@ -666,6 +755,7 @@ msgid "Character name"
 msgstr "Name des Charakters"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
 msgid "Character sheet"
 msgstr "Charakterbogen"
 
@@ -717,6 +807,14 @@ msgstr "Statblock wählen"
 msgid "Choose a stat block in the list to read or edit it."
 msgstr "Wähle einen Statblock in der Liste, um ihn zu lesen oder zu bearbeiten."
 
+#: src/packages/shared/src/npcs/npc-character-start.tsx
+msgid "Choose a stat block when you edit the article, or build a full character."
+msgstr "Wähle beim Bearbeiten des Artikels einen Statblock, oder baue einen ganzen Charakter."
+
+#: src/packages/shared/src/npcs/npc-character-start.tsx
+msgid "Choose a stat block when you edit the article."
+msgstr "Wähle beim Bearbeiten des Artikels einen Statblock."
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Choose a world"
@@ -737,6 +835,10 @@ msgstr "Wähle links einen NSC, um mehr zu lesen."
 #: src/packages/shared/src/npcs/npc-statblock-section.tsx
 msgid "Choose another one when you edit the article."
 msgstr "Wähle einen anderen, wenn du den Artikel bearbeitest."
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "Choose how many dice to spend."
+msgstr "Wähle, wie viele Würfel du einsetzt."
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Choose image"
@@ -774,6 +876,7 @@ msgid "Clear the selection"
 msgstr "Auswahl aufheben"
 
 #: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
@@ -962,6 +1065,10 @@ msgstr "Kampagne erstellen"
 msgid "Create character"
 msgstr "Charakter erstellen"
 
+#: src/packages/shared/src/npcs/npc-character-start.tsx
+msgid "Create character sheet"
+msgstr "Charakterbogen erstellen"
+
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Create stat block"
 msgstr "Statblock erstellen"
@@ -1003,6 +1110,8 @@ msgstr "aktuell"
 msgid "Current characters"
 msgstr "Aktuelle Charaktere"
 
+#: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Damage"
 msgstr "Schaden"
@@ -1150,6 +1259,14 @@ msgstr "Ges"
 msgid "Dice pool"
 msgstr "Würfelpool"
 
+#: src/packages/shared/src/pages/characters/character-page.tsx
+msgid "Discard"
+msgstr "Verwerfen"
+
+#: src/packages/shared/src/characters/use-discard-workflow.ts
+msgid "Discarded the changes"
+msgstr "Änderungen verworfen"
+
 #: src/packages/shared/src/app/app-root.tsx
 msgid "Dismiss"
 msgstr "Schliessen"
@@ -1219,6 +1336,10 @@ msgstr "Bearbeiten"
 msgid "Edit article"
 msgstr "Artikel bearbeiten"
 
+#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
+msgid "Edit notes"
+msgstr "Notizen bearbeiten"
+
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Edit stat block"
 msgstr "Statblock bearbeiten"
@@ -1255,6 +1376,10 @@ msgstr "Leer"
 msgid "Ends your session on this device."
 msgstr "Beendet deine Sitzung auf diesem Gerät."
 
+#: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
+msgid "Enough for the next level."
+msgstr "Genug für das nächste Level."
+
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 msgid "Entry not found"
 msgstr "Eintrag nicht gefunden"
@@ -1263,10 +1388,23 @@ msgstr "Eintrag nicht gefunden"
 msgid "Entry types"
 msgstr "Arten von Einträgen"
 
-#: src/packages/shared/src/character-sheet/sheet-field.tsx
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Equip {name}"
+msgstr "{name} ausrüsten"
+
+#: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
+msgid "Equip a weapon in the inventory to see its attacks here."
+msgstr "Rüste im Inventar eine Waffe aus, dann siehst du hier ihre Angriffe."
+
+#: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "Equipped"
 msgstr "Ausgerüstet"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Equipping and items from the compendium are locked until the missing option is available again."
+msgstr "Ausrüsten und Gegenstände aus dem Kompendium sind gesperrt, bis die fehlende Option wieder verfügbar ist."
 
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "every {day} at {time}"
@@ -1418,6 +1556,10 @@ msgstr "Aus deinen Initialen erzeugt."
 msgid "Geography"
 msgstr "Geografie"
 
+#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+msgid "Give one back"
+msgstr "Eine zurückgeben"
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Give the campaign a name and a start level between 1 and 20."
 msgstr "Gib der Kampagne einen Namen und eine Startstufe zwischen 1 und 20."
@@ -1521,6 +1663,10 @@ msgstr "Gast-Kampagnen"
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Guest world"
 msgstr "Gast-Welt"
+
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+msgid "Heal"
+msgstr "Heilen"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Higher level"
@@ -1694,6 +1840,17 @@ msgstr "Lass ihn leer, um den Namen des Monsters zu behalten."
 msgid "Leaves {0} and keeps it as history."
 msgstr "Verlässt {0} und behält die Kampagne in der Historie."
 
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
+msgid "Less"
+msgstr "Weniger"
+
+#: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
+#: src/packages/shared/src/npcs/npc-character-summary.tsx
+msgid "Level {level}"
+msgstr "Level {level}"
+
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "Light"
 msgstr "Hell"
@@ -1714,6 +1871,7 @@ msgid "Loading"
 msgstr "Wird geladen"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Loading the character sheet"
 msgstr "Der Charakterbogen wird geladen"
 
@@ -1738,6 +1896,10 @@ msgstr "Der Schritt wird geladen"
 msgid "Located in"
 msgstr "Liegt in"
 
+#: src/packages/shared/src/characters/character-flows.tsx
+msgid "Locked until the missing option is open again or replaced"
+msgstr "Gesperrt, bis die fehlende Option wieder frei oder ersetzt ist"
+
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/loot/loot-list.tsx
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
@@ -1748,6 +1910,10 @@ msgstr "Beute"
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
 msgstr "Lorewyrm Startseite"
+
+#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+msgid "Lower {name}"
+msgstr "{name} senken"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Lower level"
@@ -1793,6 +1959,10 @@ msgstr "{title} als gespielt markiert"
 msgid "Material"
 msgstr "Material"
 
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+msgid "Maximum of {label}"
+msgstr "Maximum von {label}"
+
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Maybe"
 msgstr "Vielleicht"
@@ -1834,6 +2004,12 @@ msgstr "Monster"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Monthly"
 msgstr "Monatlich"
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
+msgid "More"
+msgstr "Mehr"
 
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "More dates"
@@ -1880,6 +2056,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -2063,6 +2240,10 @@ msgstr "Noch keine Kampagnen"
 msgid "No characters yet"
 msgstr "Noch keine Charaktere"
 
+#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+msgid "No condition found"
+msgstr "Kein Zustand gefunden"
+
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "No email"
 msgstr "Keine E-Mail"
@@ -2090,6 +2271,10 @@ msgstr "Keine weiteren Ergebnisse"
 #: src/packages/shared/src/articles/scene-links.tsx
 msgid "No next scene yet."
 msgstr "Noch keine Folgeszene."
+
+#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
+msgid "No notes yet."
+msgstr "Noch keine Notizen."
 
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "No NPCs have been revealed yet"
@@ -2276,6 +2461,14 @@ msgstr "Anzahl Termine"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Official setting"
 msgstr "Offizielles Setting"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "One {name} less"
+msgstr "{name}: eins weniger"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "One {name} more"
+msgstr "{name}: eins mehr"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "One line, shown in lists and links."
@@ -2671,6 +2864,14 @@ msgstr "Vorgeschlagene Termine"
 msgid "Prose"
 msgstr "Prosa"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Quantity of {name}"
+msgstr "Menge von {name}"
+
+#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+msgid "Raise {name}"
+msgstr "{name} erhöhen"
+
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "Range"
 msgstr "Reichweite"
@@ -2701,6 +2902,8 @@ msgid "Remove {0}"
 msgstr "{0} entfernen"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
+#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
@@ -2727,6 +2930,10 @@ msgstr "Termin {0} entfernen"
 msgid "Remove image"
 msgstr "Bild entfernen"
 
+#: src/packages/shared/src/npcs/npc-character-summary.tsx
+msgid "Remove it when you edit the article. Then you can create a new one."
+msgstr "Entferne ihn beim Bearbeiten des Artikels. Danach kannst du einen neuen erstellen."
+
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Remove next scene {position}"
 msgstr "Folgeszene {position} entfernen"
@@ -2744,6 +2951,7 @@ msgstr "Übergang entfernen"
 msgid "Removed {0}"
 msgstr "{0} entfernt"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
@@ -2778,6 +2986,10 @@ msgstr "Letzte Umfrage wieder öffnen"
 msgid "Replace image"
 msgstr "Bild ersetzen"
 
+#: src/packages/shared/src/characters/locked-options-alert.tsx
+msgid "Replace option"
+msgstr "Option ersetzen"
+
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Reset"
 msgstr "Zurücksetzen"
@@ -2793,6 +3005,10 @@ msgstr "Suche zurücksetzen"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Residence"
 msgstr "Wohnort"
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "Rest"
+msgstr "Rasten"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Results"
@@ -2828,7 +3044,7 @@ msgstr "Rolle"
 msgid "Role of {name}"
 msgstr "Rolle von {name}"
 
-#: src/packages/shared/src/character-sheet/sheet-field.tsx
+#: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
 msgid "Roll"
 msgstr "Würfeln"
 
@@ -2856,9 +3072,17 @@ msgstr "{label} würfeln: {expression}"
 msgid "Roll {label}: {text}"
 msgstr "{label} würfeln: {text}"
 
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "Roll and rest"
+msgstr "Würfeln und rasten"
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Roll under"
 msgstr "Unterwürfeln"
+
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+msgid "Rolled {rolled}, restored {restored}."
+msgstr "Gewürfelt: {rolled}, wiederhergestellt: {restored}."
 
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Rolled {rolls}: {result}"
@@ -2905,6 +3129,8 @@ msgid "Saturday"
 msgstr "Samstag"
 
 #: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
@@ -3003,6 +3229,10 @@ msgstr "Artikel suchen"
 msgid "Search by name"
 msgstr "Nach Namen suchen"
 
+#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+msgid "Search conditions"
+msgstr "Zustände suchen"
+
 #: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Search in {label}"
 msgstr "In {label} suchen"
@@ -3046,6 +3276,10 @@ msgstr "Kompendium durchsuchen"
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Search worlds"
 msgstr "Welten suchen"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Search, or type a name of your own"
+msgstr "Suchen oder eigenen Namen eingeben"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search…"
@@ -3107,6 +3341,10 @@ msgstr "Sessions und Terminumfragen aus dem Rhythmus deiner Kampagnen erscheinen
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Set date"
 msgstr "Termin setzen"
+
+#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+msgid "Set temporary"
+msgstr "Temporär setzen"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Set the rhythm of your sessions"
@@ -3201,6 +3439,10 @@ msgstr "Schiefer"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Slot {0}"
 msgstr "Termin {0}"
+
+#: src/packages/shared/src/characters/locked-options-alert.tsx
+msgid "Some options of this character are not available here"
+msgstr "Einige Optionen dieses Charakters sind hier nicht verfügbar"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Some results could not be loaded."
@@ -3621,9 +3863,14 @@ msgstr "Diese Kampagne hat noch keine Szenen."
 msgid "This character belongs to another rule system"
 msgstr "Dieser Charakter gehört zu einem anderen Regelsystem"
 
+#: src/packages/shared/src/npcs/npc-character-summary.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "This character is not finished yet"
 msgstr "Dieser Charakter ist noch nicht fertig"
+
+#: src/packages/shared/src/npcs/npc-character-summary.tsx
+msgid "This character sheet no longer exists"
+msgstr "Diesen Charakterbogen gibt es nicht mehr"
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
@@ -3758,6 +4005,10 @@ msgstr "Name oder E-Mail eingeben"
 msgid "Type a name or an email to invite someone new."
 msgstr "Gib einen Namen oder eine E-Mail ein, um jemand Neues einzuladen."
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Type a name to add your own item"
+msgstr "Gib einen Namen ein, um einen eigenen Gegenstand hinzuzufügen"
+
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Type a name to search, or > for commands."
 msgstr "Gib einen Namen ein, oder > für Befehle."
@@ -3820,6 +4071,14 @@ msgstr "Nächste Sessions"
 msgid "Use a PNG, JPEG or WebP image."
 msgstr "Verwende ein PNG-, JPEG- oder WebP-Bild."
 
+#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+msgid "Use one"
+msgstr "Eine verbrauchen"
+
+#: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
+msgid "Use the calculated value"
+msgstr "Berechneten Wert verwenden"
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Used for markers and as the banner when there is no cover image."
 msgstr "Für Markierungen und als Banner, wenn kein Cover-Bild gesetzt ist."
@@ -3870,6 +4129,10 @@ msgstr "Wie geht es weiter?"
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
 msgid "What you entered is kept."
 msgstr "Deine Eingaben bleiben erhalten."
+
+#: src/packages/shared/src/workflows/gains-list.tsx
+msgid "What you gain"
+msgstr "Was du erhältst"
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "WhatsApp group"
@@ -3973,6 +4236,10 @@ msgstr "Schreiben"
 msgid "Write a pitch"
 msgstr "Pitch schreiben"
 
+#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
+msgid "Write notes"
+msgstr "Notizen schreiben"
+
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Write one in the articles"
 msgstr "Schreibe eine in den Artikeln"
@@ -3993,6 +4260,14 @@ msgstr "Du"
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "You are already a member. The invitation stays open."
 msgstr "Du bist bereits Mitglied. Die Einladung bleibt offen."
+
+#: src/packages/shared/src/characters/locked-options-alert.tsx
+msgid "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again or the option is replaced."
+msgstr "Du kannst mit den zuletzt berechneten Werten weiterspielen. Level-up und andere Änderungen sind gesperrt, bis das Buch wieder frei oder die Option ersetzt ist."
+
+#: src/packages/shared/src/characters/locked-options-alert.tsx
+msgid "You can go on playing with the last calculated values. They are calculated again when the book is open."
+msgstr "Du kannst mit den zuletzt berechneten Werten weiterspielen. Sie werden neu berechnet, sobald das Buch frei ist."
 
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 msgid "You have no other active character with this rule system."

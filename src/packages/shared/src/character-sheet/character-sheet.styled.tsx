@@ -21,7 +21,7 @@ export const TabsScroller = styled.div`
 
 export const SheetHeader = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 7)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 8.5)), 1fr));
   gap: var(--space-5);
   align-items: start;
 `;

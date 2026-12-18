@@ -10,12 +10,13 @@ type PageProps = {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
+  isWide?: boolean;
   children?: ReactNode;
 };
 
-export function Page({ title, description, actions, children }: PageProps) {
+export function Page({ title, description, actions, isWide = false, children }: PageProps) {
   return (
-    <PageRoot>
+    <PageRoot $isWide={isWide}>
       <PageHeader>
         <PageHeading>
           <Heading level={1}>{title}</Heading>

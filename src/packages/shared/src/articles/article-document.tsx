@@ -74,6 +74,10 @@ export function ArticleDocument({
           statblock {
             entryId
             statblockId
+            characterId
+            character {
+              name
+            }
           }
           loot {
             entryId

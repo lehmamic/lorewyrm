@@ -46,6 +46,7 @@ export function CharacterMenu({ character: characterRef, actions }: CharacterMen
         name
         status
         viewerCanEdit
+        npcArticleId
         viewerIsOwner
         viewerCanChangeOwner
         ruleSystem {
@@ -104,7 +105,7 @@ export function CharacterMenu({ character: characterRef, actions }: CharacterMen
               {t`Change player…`}
             </DropdownMenuItem>
           )}
-          {isFinished && campaign && (
+          {isFinished && campaign && !character.npcArticleId && (
             <DropdownMenuItem icon={<Copy aria-hidden />} onSelect={() => setDialog(MenuDialog.Transfer)}>
               {t`Copy to another campaign…`}
             </DropdownMenuItem>

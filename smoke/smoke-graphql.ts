@@ -192,6 +192,10 @@ const character = {
       entries: [{ id: 'dnd-2024:class:fighter' }, { id: 'dnd-2024:background:soldier' }],
     }),
   },
+  play: null,
+  calculation: null,
+  lockedOptions: [],
+  npcArticleId: null,
   viewerCanEdit: true,
 };
 
@@ -275,7 +279,13 @@ const campaignArticle = {
     relationships: null,
     rumours: 'She is a ghost.',
     secret: 'Works for the crown.',
-    statblock: { __typename: 'NpcStatblock', entryId: null, statblockId: statblock.id },
+    statblock: {
+      __typename: 'NpcStatblock',
+      entryId: null,
+      statblockId: statblock.id,
+      characterId: null,
+      character: null,
+    },
     loot: [
       { __typename: 'LootItem', entryId: 'dnd-2024:monster:smoke-bandit', text: null },
       { __typename: 'LootItem', entryId: null, text: '2W6 gold' },
@@ -294,6 +304,22 @@ const campaignArticle = {
       },
     },
   ],
+};
+
+const sheetNpc = {
+  ...campaignArticle,
+  id: 'smoke-sheet-npc',
+  name: 'Old Marrow',
+  npc: {
+    ...campaignArticle.npc,
+    statblock: {
+      __typename: 'NpcStatblock',
+      entryId: null,
+      statblockId: null,
+      characterId: character.id,
+      character: { __typename: 'Character', id: character.id, name: character.name },
+    },
+  },
 };
 
 const harbourScene = {
@@ -327,7 +353,7 @@ const plot = {
   isCampaignArticle: true,
 };
 
-const campaignArticles = [campaignArticle, plot, arrivalScene, harbourScene].map(summary);
+const campaignArticles = [campaignArticle, sheetNpc, plot, arrivalScene, harbourScene].map(summary);
 
 const sceneTransitions = [
   {
@@ -339,7 +365,7 @@ const sceneTransitions = [
 ];
 
 export const smokeNodes: Record<string, unknown> = Object.fromEntries(
-  [wikiArticle, campaignArticle, plot, arrivalScene, harbourScene].map((article) => [article.id, article]),
+  [wikiArticle, campaignArticle, sheetNpc, plot, arrivalScene, harbourScene].map((article) => [article.id, article]),
 );
 
 const compendiumEntry = {
@@ -416,6 +442,7 @@ export const smokeIds = {
   statblock: statblock.id,
   wikiArticle: wikiArticle.id,
   campaignArticle: campaignArticle.id,
+  sheetNpc: sheetNpc.id,
   plot: plot.id,
   arrivalScene: arrivalScene.id,
   invitation: invitation.token,

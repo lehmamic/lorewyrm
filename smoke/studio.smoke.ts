@@ -6,7 +6,12 @@ import { join } from 'node:path';
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
 
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
-import { characterFlowSeed, createAndAssignCharacter, expectCharacterFlowMutations } from './character-flow';
+import {
+  characterFlowSeed,
+  createAndAssignCharacter,
+  expectCharacterFlowMutations,
+  playAndLevelUp,
+} from './character-flow';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
@@ -214,12 +219,13 @@ test('studio creates a world and a campaign and rolls from a compendium entry', 
   await expectNoErrors();
 });
 
-test('studio creates a D&D character through every step and assigns it to a campaign', async () => {
+test('studio creates a D&D character through every step, assigns it to a campaign and levels it up', async () => {
   await signIn();
   await installStore(characterFlowSeed);
 
   await openRoute('/');
   await createAndAssignCharacter(window);
+  await playAndLevelUp(window);
 
   const { mutations, unexpected } = await recordedCalls();
   expectCharacterFlowMutations(mutations, unexpected);

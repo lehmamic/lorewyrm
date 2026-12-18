@@ -99,7 +99,14 @@ export function ArticleView({
         {!article.content && !(npc && hasNpcContent(npc)) && (
           <Text color={TextColor.Muted}>{t`This article has no content yet.`}</Text>
         )}
-        {npc && <NpcSections campaignId={scope.id} npc={npc} />}
+        {npc && (
+          <NpcSections
+            campaignId={scope.id}
+            articleId={article.id}
+            npc={npc}
+            canEdit={article.viewerCanEdit && article.isCampaignArticle}
+          />
+        )}
       </DocumentMain>
       <DocumentAside label={t`Details`}>
         {article.viewerCanEdit && (

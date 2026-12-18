@@ -7,6 +7,7 @@ import { LootList } from '../loot/loot-list';
 import { MarkdownText } from '../markdown/markdown-text';
 import { QueryBoundary } from '../relay/query-boundary';
 import { NpcSection } from './npc.styled';
+import { NpcCharacterStart } from './npc-character-start';
 import { lootOf, type NpcData, statblockChoiceOf } from './npc-draft';
 import { NpcLootSection } from './npc-loot-section';
 import { NpcSecretsGroup } from './npc-secrets-group';
@@ -25,7 +26,9 @@ function Section({ title, level, children }: { title: string; level: 3 | 4; chil
   );
 }
 
-export function NpcSections({ campaignId, npc }: { campaignId: string; npc: NpcData }) {
+type NpcSectionsProps = { campaignId: string; articleId: string; npc: NpcData; canEdit: boolean };
+
+export function NpcSections({ campaignId, articleId, npc, canEdit }: NpcSectionsProps) {
   const { t } = useLingui();
   const labels = useNpcLabels();
   const statblock = useMemo(() => statblockChoiceOf(npc), [npc]);
@@ -43,7 +46,7 @@ export function NpcSections({ campaignId, npc }: { campaignId: string; npc: NpcD
           </Section>
         ) : null;
       })}
-      {(npc.secret || statblock || loot.length > 0) && (
+      {(npc.secret || statblock || loot.length > 0 || canEdit) && (
         <NpcSecretsGroup level={3}>
           {npc.secret && (
             <Section title={labels.secret} level={4}>
@@ -54,6 +57,13 @@ export function NpcSections({ campaignId, npc }: { campaignId: string; npc: NpcD
             <Section title={t`Stat block`} level={4}>
               <QueryBoundary key={statblock.id} fallback={loading} errorFallback={failed}>
                 <NpcStatblockSection campaignId={campaignId} choice={statblock} />
+              </QueryBoundary>
+            </Section>
+          )}
+          {!statblock && canEdit && (
+            <Section title={t`Stat block`} level={4}>
+              <QueryBoundary fallback={loading} errorFallback={failed}>
+                <NpcCharacterStart campaignId={campaignId} articleId={articleId} />
               </QueryBoundary>
             </Section>
           )}

@@ -5,12 +5,13 @@ import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } fro
 
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
+import { SectionLabelProvider } from './section-label';
 import { shownFields } from './sheet-content';
 import { SheetField } from './sheet-field';
 import { SectionFields, SectionRoot } from './sheet-section.styled';
 import type { CharacterSheetData } from './use-character-sheet';
 
-export type SheetSectionLevel = 2 | 3;
+export type SheetSectionLevel = 2 | 3 | 5;
 
 type SheetSectionProps = {
   section: SheetSectionData;
@@ -39,9 +40,11 @@ export function SheetSection({ section, level, isDense = false, ...context }: Sh
         </Text>
       )}
       <SectionFields $layout={section.layout ?? 'grid'} $isDense={isDense}>
-        {fields.map((field) => (
-          <SheetField key={field.id} field={field} isDense={isDense} {...context} />
-        ))}
+        <SectionLabelProvider value={localize(section.label)}>
+          {fields.map((field) => (
+            <SheetField key={field.id} field={field} isDense={isDense} {...context} />
+          ))}
+        </SectionLabelProvider>
       </SectionFields>
     </SectionRoot>
   );

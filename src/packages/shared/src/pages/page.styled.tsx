@@ -1,10 +1,10 @@
 import { styled } from 'next-yak';
 
-export const PageRoot = styled.div`
+export const PageRoot = styled.div<{ $isWide?: boolean }>`
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  max-width: var(--layout-content-max);
+  max-width: ${({ $isWide }) => ($isWide ? 'calc(var(--space-12) * 26)' : 'var(--layout-content-max)')};
   padding: var(--layout-page-padding-y) var(--layout-page-padding-x);
 
   @media (max-width: 820px) {

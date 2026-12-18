@@ -3,7 +3,12 @@ import { join } from 'node:path';
 import { test } from '@playwright/test';
 
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
-import { characterFlowSeed, createAndAssignCharacter, expectCharacterFlowMutations } from './character-flow';
+import {
+  characterFlowSeed,
+  createAndAssignCharacter,
+  expectCharacterFlowMutations,
+  playAndLevelUp,
+} from './character-flow';
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
@@ -84,13 +89,14 @@ test('web creates a world and a campaign with a rule system and rolls from a com
   collector.expectNone();
 });
 
-test('web creates a D&D character through every step and assigns it to a campaign', async ({ page }) => {
+test('web creates a D&D character through every step, assigns it to a campaign and levels it up', async ({ page }) => {
   const collector = collectErrors(page);
   const store = createSmokeGraphQLStore(characterFlowSeed);
   await stubApi(page, collector, ApiSession.SignedIn, { store });
 
   await page.goto('/');
   await createAndAssignCharacter(page);
+  await playAndLevelUp(page);
 
   expectCharacterFlowMutations(store.mutations, store.unexpected);
   collector.expectNone();

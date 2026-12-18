@@ -9,6 +9,7 @@ import {
   type ArticleFixture,
   articleFixture,
   campaignFixture,
+  characterFixture,
   createFixtureApi,
   type FixtureApiOptions,
   statblockFixture,
@@ -45,7 +46,13 @@ const fullDetails = {
   appearance: 'A scar across the cheek.',
   rumours: 'She is a ghost.',
   secret: 'Works for the crown.',
-  statblock: { __typename: 'NpcStatblock', entryId: caveToad.id, statblockId: null },
+  statblock: {
+    __typename: 'NpcStatblock',
+    entryId: caveToad.id,
+    statblockId: null,
+    characterId: null,
+    character: null,
+  },
   loot: [
     { __typename: 'LootItem', entryId: dagger.id, text: null },
     { __typename: 'LootItem', entryId: null, text: '2W6 gold' },
@@ -53,7 +60,13 @@ const fullDetails = {
   ],
 };
 
-const ownStatblock = { __typename: 'NpcStatblock', entryId: null, statblockId: 'statblock-1' };
+const ownStatblock = {
+  __typename: 'NpcStatblock',
+  entryId: null,
+  statblockId: 'statblock-1',
+  characterId: null,
+  character: null,
+};
 
 function npc(details: Partial<typeof emptyDetails> | null = {}, overrides: Partial<Record<string, unknown>> = {}) {
   return articleFixture({
@@ -65,6 +78,35 @@ function npc(details: Partial<typeof emptyDetails> | null = {}, overrides: Parti
     ...overrides,
   });
 }
+
+function npcCharacter(overrides: Partial<Record<string, unknown>> = {}) {
+  return characterFixture({
+    id: 'character-npc',
+    name: 'Vex',
+    status: 'ACTIVE',
+    owner: null,
+    npcArticleId: 'vex',
+    state: JSON.stringify({ systemId: 'dnd-2024', level: 5, values: {}, choices: {}, entries: [] }),
+    play: JSON.stringify({ used: { hitPoints: 4 } }),
+    calculation: {
+      __typename: 'CharacterCalculation',
+      pluginVersion: '1.0.0',
+      stats: JSON.stringify({ values: { armorClass: 17 }, resources: { hitPoints: { max: 40 } } }),
+      rolls: '[]',
+    },
+    draft: null,
+    rulePlugin: rulePluginFixture(testBundle('dnd-2024')),
+    ...overrides,
+  });
+}
+
+const sheetStatblock = {
+  __typename: 'NpcStatblock',
+  entryId: null,
+  statblockId: null,
+  characterId: 'character-npc',
+  character: { __typename: 'Character', id: 'character-npc', name: 'Vex' },
+};
 
 function setUp(
   path: string,
@@ -83,6 +125,9 @@ function setUp(
       return {
         [field]: { article: null, errors: [{ __typename: 'ValidationError', __isError: 'ValidationError', message }] },
       };
+    }
+    if (field === 'startNpcCharacter') {
+      return { [field]: { character: npcCharacter({ status: 'DRAFT', state: null }), errors: null } };
     }
     const index = articles.findIndex(({ id }) => id === variables.id);
     if (field === 'setArticleRelease') {
@@ -175,7 +220,7 @@ describe('an NPC for a game master', () => {
     ['a deleted stat block', ownStatblock, 'This stat block no longer exists'],
     [
       'a locked book',
-      { __typename: 'NpcStatblock', entryId: lockedEntry.id, statblockId: null },
+      { __typename: 'NpcStatblock', entryId: lockedEntry.id, statblockId: null, characterId: null, character: null },
       'This entry is locked',
     ],
   ])('explains %s', async (_case, statblock, notice) => {
@@ -252,7 +297,7 @@ describe('the NPC editor', () => {
       relationships: null,
       rumours: 'She is a ghost.',
       secret: 'Works for the crown.',
-      statblock: { entryId: null, statblockId: 'statblock-1' },
+      statblock: { entryId: null, statblockId: 'statblock-1', characterId: null },
       loot: [
         { entryId: dagger.id, text: null },
         { entryId: null, text: '2W6 gold' },
@@ -336,5 +381,56 @@ describe('an NPC for a player', () => {
 
     expect(await screen.findByText('No NPCs have been revealed yet')).toBeInTheDocument();
     expect(screen.queryByRole('tree')).not.toBeInTheDocument();
+  });
+});
+
+describe('an NPC with a character sheet', () => {
+  it('creates one from the article', async () => {
+    const { user, calls, router } = setUp(page, [npc()]);
+
+    await user.click(await screen.findByRole('button', { name: 'Create character sheet' }));
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toContain('/campaigns/campaign-1/characters/character-npc'),
+    );
+    expect(calls).toEqual([{ name: 'startNpcCharacter', variables: { input: { articleId: 'vex' } } }]);
+  });
+
+  it('shows the key values with a link to the sheet, which leads back', async () => {
+    const { container, user, router } = setUp(page, [npc({ statblock: sheetStatblock })], {
+      campaign: { characters: [npcCharacter()] },
+    });
+
+    const secrets = await screen.findByRole('region', { name: 'Behind the screen' });
+    const link = await within(secrets).findByRole('link', { name: 'Vex' });
+    expect(secrets).toHaveTextContent('Level 5');
+    expect(await within(secrets).findByRole('progressbar', { name: 'Hit Points' })).toHaveAttribute(
+      'aria-valuetext',
+      '36 of 40',
+    );
+    expect(secrets).toHaveTextContent(/Armor Class\D*17/);
+    expect(within(secrets).queryByRole('button', { name: 'Damage' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(link);
+    expect(await screen.findByRole('link', { name: 'Back to the NPC' })).toHaveAttribute('href', page);
+    expect(router.state.location.pathname).toBe('/campaigns/campaign-1/characters/character-npc');
+  });
+
+  it('keeps the sheet when the article is saved and can take it away', async () => {
+    const { user, calls } = setUp(page, [npc({ statblock: sheetStatblock })], {
+      campaign: { characters: [npcCharacter()] },
+    });
+
+    const form = await edit(user);
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(calls[0]?.variables.npc).toMatchObject({ statblock: { characterId: 'character-npc', entryId: null } }),
+    );
+
+    const again = await edit(user);
+    await user.click(await within(again).findByRole('button', { name: 'Remove Vex' }));
+    await user.click(within(again).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls[1]?.variables.npc).toMatchObject({ statblock: null }));
   });
 });

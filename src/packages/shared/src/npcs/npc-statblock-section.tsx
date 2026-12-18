@@ -17,6 +17,7 @@ import { StatblockSourceKind } from '../statblocks/statblock-source';
 import { useStatblockView } from '../statblocks/use-statblock-view';
 import type { npcStatblockSectionEntryQuery } from './__generated__/npcStatblockSectionEntryQuery.graphql';
 import type { npcStatblockSectionOwnQuery } from './__generated__/npcStatblockSectionOwnQuery.graphql';
+import { NpcCharacterSummary } from './npc-character-summary';
 import type { NpcStatblockChoice } from './npc-draft';
 
 function MissingStatblock() {
@@ -109,9 +110,12 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
 }
 
 export function NpcStatblockSection({ campaignId, choice }: { campaignId: string; choice: NpcStatblockChoice }) {
-  return choice.kind === StatblockSourceKind.Entry ? (
-    <EntryStatblock campaignId={campaignId} entryId={choice.id} />
-  ) : (
-    <OwnStatblock campaignId={campaignId} statblockId={choice.id} />
-  );
+  switch (choice.kind) {
+    case StatblockSourceKind.Entry:
+      return <EntryStatblock campaignId={campaignId} entryId={choice.id} />;
+    case StatblockSourceKind.Character:
+      return <NpcCharacterSummary campaignId={campaignId} characterId={choice.id} />;
+    default:
+      return <OwnStatblock campaignId={campaignId} statblockId={choice.id} />;
+  }
 }

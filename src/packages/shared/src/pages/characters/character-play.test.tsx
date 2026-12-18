@@ -119,7 +119,6 @@ type User = ReturnType<typeof userEvent.setup>;
 
 async function enter(user: User, amount: string, button: string) {
   await user.type(await screen.findByRole('spinbutton', { name: 'Amount' }), amount);
-  await user.tab();
   await user.click(screen.getByRole('button', { name: button }));
 }
 
@@ -140,6 +139,15 @@ describe('Playing a character', () => {
         { used: { hitPoints: null }, values: { 'hitPoints.temp': null } },
       ]),
     );
+  });
+
+  it('asks for the amount when there is none', async () => {
+    const { user, calls } = setUp();
+
+    await user.click(await screen.findByRole('button', { name: 'Damage' }));
+
+    expect(screen.getByRole('spinbutton', { name: 'Amount' })).toHaveFocus();
+    expect(calls).toEqual([]);
   });
 
   it('takes a change back and says why when the server refuses it', async () => {
@@ -355,5 +363,56 @@ describe('Level-up', () => {
     await user.click(await screen.findByRole('option', { name: /Level up/ }));
 
     await waitFor(() => expect(calls[0]?.input).toEqual({ id: 'character-1', workflowId: 'level-up' }));
+  });
+
+  it('leads through rolled hit points and what the level brings', async () => {
+    const draft = workflowDraftFixture({
+      workflowId: 'level-up',
+      stepId: 'hit-points',
+      state: JSON.stringify({ ...hero, level: 4 }),
+    });
+    const { container, user, characters } = setUp(
+      { draft },
+      {},
+      {
+        deriveStats: () => Promise.resolve(stats),
+        options: (_plugin, { step }) =>
+          Promise.resolve(
+            step === 'hit-points'
+              ? {
+                  choices: [
+                    {
+                      key: 'level-up#hit-points-roll',
+                      choice: {
+                        id: 'hit-points-roll',
+                        type: 'roll',
+                        label: { en: 'Hit die' },
+                        dice: '1d10',
+                        targets: ['hitPointRoll'],
+                      },
+                    },
+                  ],
+                }
+              : { choices: [], gains: ['dnd-2024:class:fighter'] },
+          ),
+        validateStep: () => Promise.resolve([]),
+      },
+    );
+
+    await user.click(await screen.findByRole('link', { name: 'Continue' }));
+    await user.click(await screen.findByRole('button', { name: 'Roll 1d10' }));
+    expect(screen.getByText(/^Rolled: \d+$/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    const gains = await screen.findByRole('region', { name: 'What you gain' });
+    expect(gains).toHaveTextContent('Fighter');
+    await expectNoAxeViolations(container);
+    await waitFor(
+      () => {
+        const saved = JSON.parse(characters[0]!.draft!.state) as CharacterDraft;
+        expect(saved.choices['level-up#hit-points-roll']!.rolls![0]).toBeGreaterThan(0);
+      },
+      { timeout: 3000 },
+    );
   });
 });

@@ -14,4 +14,9 @@ export async function expectNpcPage(page: Page, open: (route: string) => Promise
   await expect(loot.getByRole('link', { name: 'Bandit' })).toBeVisible();
   await loot.getByRole('button', { name: 'Roll 2W6 gold: 2d6' }).click();
   await expect(loot.getByRole('status')).toHaveText(/\d+$/);
+
+  await open(`/campaigns/${smokeIds.campaign}/articles/${smokeIds.sheetNpc}`);
+  await expect(page.getByRole('heading', { name: 'Old Marrow' })).toBeVisible();
+  await expect(secrets.getByRole('link', { name: 'Mira' })).toBeVisible();
+  await expect(secrets.getByText('This character is not finished yet')).toBeVisible();
 }

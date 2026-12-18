@@ -1,0 +1,106 @@
+import { useLingui } from '@lingui/react/macro';
+import { useMemo } from 'react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+import { Link } from 'react-router';
+
+import { Alert, Text, TextColor, TextSize, Tone } from '@dm-tool/design-system';
+import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@dm-tool/system-api';
+
+import { SheetSection } from '../character-sheet/sheet-section';
+import { CharacterStatus } from '../characters/character-status';
+import { useCharacterLabels } from '../characters/use-character-labels';
+import { characterPath, characterWorkflowPath } from '../routing/app-path';
+import { type LoadedRules, RulesBoundary } from '../rule-engine/rules-boundary';
+import type { npcCharacterSummaryQuery } from './__generated__/npcCharacterSummaryQuery.graphql';
+
+type KeyValuesProps = LoadedRules & { state: string; play: string | null | undefined; stats: string };
+
+function keySections(pack: PluginPack) {
+  const previewed = new Set(pack.workflows?.flatMap(({ preview }) => preview ?? []));
+  return (pack.sheet?.sections ?? []).filter(({ id, area }) => area === 'header' && previewed.has(id));
+}
+
+function KeyValues({ pack, pluginId, state, play, stats }: KeyValuesProps) {
+  const character = useMemo(
+    (): CharacterDraft => ({
+      ...(JSON.parse(state) as CharacterDraft),
+      play: play ? (JSON.parse(play) as CharacterPlay) : undefined,
+    }),
+    [play, state],
+  );
+  const data = useMemo(() => ({ stats: JSON.parse(stats) as DerivedStats, rolls: [], hasFailed: false }), [stats]);
+
+  return keySections(pack).map((section) => (
+    <SheetSection
+      key={section.id}
+      section={section}
+      level={5}
+      isDense
+      pack={pack}
+      pluginId={pluginId}
+      character={character}
+      data={data}
+    />
+  ));
+}
+
+export function NpcCharacterSummary({ campaignId, characterId }: { campaignId: string; characterId: string }) {
+  const { t } = useLingui();
+  const { characterName } = useCharacterLabels();
+  const { character } = useLazyLoadQuery<npcCharacterSummaryQuery>(
+    graphql`
+      query npcCharacterSummaryQuery($characterId: ID!) {
+        character(id: $characterId) {
+          id
+          name
+          status
+          state
+          play
+          rulePlugin {
+            ...useRules_plugin
+          }
+          calculation {
+            stats
+          }
+        }
+      }
+    `,
+    { characterId },
+    { fetchPolicy: 'store-and-network' },
+  );
+
+  if (!character) {
+    return (
+      <Alert
+        tone={Tone.Info}
+        title={t`This character sheet no longer exists`}
+        description={t`Remove it when you edit the article. Then you can create a new one.`}
+      />
+    );
+  }
+
+  const { id, state, play, calculation } = character;
+  const isDraft = (character.status as CharacterStatus) === CharacterStatus.Draft;
+  const level = state ? (JSON.parse(state) as CharacterDraft).level : undefined;
+
+  return (
+    <>
+      <Text>
+        <Link to={isDraft ? characterWorkflowPath(campaignId, id) : characterPath(campaignId, id)}>
+          {characterName(character.name)}
+        </Link>
+        {level !== undefined && ` · ${t`Level ${level}`}`}
+      </Text>
+      {isDraft && (
+        <Text size={TextSize.Small} color={TextColor.Muted}>
+          {t`This character is not finished yet`}
+        </Text>
+      )}
+      {state && calculation && (
+        <RulesBoundary plugin={character.rulePlugin}>
+          {(rules) => <KeyValues {...rules} state={state} play={play} stats={calculation.stats} />}
+        </RulesBoundary>
+      )}
+    </>
+  );
+}

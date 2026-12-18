@@ -17,6 +17,7 @@ export type HitPointBarProps = {
   current: number;
   max: number;
   valueLabel: string;
+  isLabelHidden?: boolean;
   temporaryLabel?: string;
   action?: ReactNode;
   className?: string;
@@ -29,11 +30,20 @@ function toneOf(current: number, max: number): Tone {
   return current * 2 <= max ? Tone.Warning : Tone.Success;
 }
 
-export function HitPointBar({ label, current, max, valueLabel, temporaryLabel, action, className }: HitPointBarProps) {
+export function HitPointBar({
+  label,
+  current,
+  max,
+  valueLabel,
+  isLabelHidden = false,
+  temporaryLabel,
+  action,
+  className,
+}: HitPointBarProps) {
   return (
     <HitPointBarRoot className={className}>
       <HitPointBarHeader>
-        <HitPointBarLabel>{label}</HitPointBarLabel>
+        {!isLabelHidden && <HitPointBarLabel>{label}</HitPointBarLabel>}
         <HitPointBarValues>
           <HitPointBarCurrent>{current}</HitPointBarCurrent>
           <HitPointBarMaximum>

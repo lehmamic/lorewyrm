@@ -187,5 +187,5 @@ public sealed class DescribeEntryRollsTests : IAsyncLifetime
     }
 
     private DescribeEntryRollsQueryHandler Handler() =>
-        new(_context.Compendium, _context.SourceAccess, _context.Campaigns, _context.RulePlugins, _engine, _context.Policy);
+        new(_context.Compendium, _context.SourceAccess, _context.Campaigns, _context.RulePlugins, _context.CharacterRuleEngine(_engine), _context.Policy);
 }

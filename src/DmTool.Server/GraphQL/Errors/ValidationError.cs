@@ -21,6 +21,8 @@ public sealed class ValidationError
 
     public ValidationError(CharacterIncompleteException exception) => Message = exception.Message;
 
+    public ValidationError(CharacterOptionLockedException exception) => Message = exception.Message;
+
     public ValidationError(ConcurrentChangeException exception) => Message = exception.Message;
 
     public string Message { get; }

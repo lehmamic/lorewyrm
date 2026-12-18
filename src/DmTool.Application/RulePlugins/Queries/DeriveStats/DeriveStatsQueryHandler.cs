@@ -10,7 +10,7 @@ namespace DmTool.Application.RulePlugins.Queries.DeriveStats;
 public sealed class DeriveStatsQueryHandler(
     ICampaignRepository campaigns,
     IRulePluginRepository plugins,
-    IRuleEngine engine,
+    CharacterRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<DeriveStatsQuery, RuleResultResponse>
 {
@@ -21,9 +21,8 @@ public sealed class DeriveStatsQueryHandler(
         campaign.EnsureSameSystem(query.Character);
 
         var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
-        return await engine.InvokeAsync(
-            campaign,
-            plugin,
+        var session = await engine.OpenAsync(campaign, plugin, cancellationToken);
+        return await session.InvokeAsync(
             PluginOperation.DeriveStats,
             (RulePluginSchemas.CharacterDraft, query.Character),
             RulePluginSchemas.DerivedStats,

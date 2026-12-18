@@ -23,6 +23,7 @@ public sealed class ValidationErrorTests
         [nameof(ConflictException)] = () => throw new ConflictException("The source key is taken."),
         [nameof(RulePluginMissingException)] = () => throw new RulePluginMissingException(RuleSystemCatalog.DnD2024, 1),
         [nameof(CharacterIncompleteException)] = () => throw new CharacterIncompleteException(["Choose a class."]),
+        [nameof(CharacterOptionLockedException)] = () => throw new CharacterOptionLockedException(["Cartographer"]),
         [nameof(ConcurrentChangeException)] = () => throw new ConcurrentChangeException(),
     };
 

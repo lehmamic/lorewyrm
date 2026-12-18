@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, VenetianMask } from 'lucide-react';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useNavigate } from 'react-router';
@@ -8,7 +8,7 @@ import { EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
 
 import type { ArticlePathOf } from '../../articles/article-links';
 import type { ArticleListItem } from '../../articles/article-list-item';
-import { type ArticleScope, scopeVariables } from '../../articles/article-scope';
+import { type ArticleScope, ArticleScopeKind, scopeVariables } from '../../articles/article-scope';
 import { applyOrder, moveAmongSiblings } from '../../articles/article-tree';
 import { ArticleTreePanel } from '../../articles/article-tree-panel';
 import { NewArticleDialog } from '../../articles/new-article-dialog';
@@ -35,6 +35,7 @@ const articlesFragment = graphql`
     status
     summary
     isCampaignArticle
+    isReleased
   }
 `;
 
@@ -48,6 +49,7 @@ function toItems(
     readonly status: string;
     readonly summary: string | null | undefined;
     readonly isCampaignArticle: boolean;
+    readonly isReleased: boolean;
   }>,
 ): ArticleListItem[] {
   return articles.map((article) => ({
@@ -59,6 +61,7 @@ function toItems(
     status: article.status,
     summary: article.summary ?? null,
     isCampaignArticle: article.isCampaignArticle,
+    isReleased: article.isReleased,
   }));
 }
 
@@ -107,6 +110,7 @@ export function ArticlesWorkspace({
   const [override, setOverride] = useState<OrderOverride | null>(null);
   const [newArticle, setNewArticle] = useState<{ parentId: string | null } | null>(null);
   const articles = override?.base === base ? override.items : base;
+  const isPlayerView = scope.kind === ArticleScopeKind.Campaign && !canEdit;
   const candidates = useMemo(() => [...articles, ...references], [articles, references]);
 
   const move = useCallback(
@@ -143,6 +147,8 @@ export function ArticlesWorkspace({
           articles={articles}
           activeId={activeArticleId}
           canEdit={canEdit}
+          showStatus={!isPlayerView}
+          emptyText={isPlayerView ? t`No NPCs yet.` : t`No articles yet.`}
           onSelect={(id) => void navigate(articlePath(id))}
           onMove={move}
           onNew={() => setNewArticle({ parentId: null })}
@@ -163,6 +169,16 @@ export function ArticlesWorkspace({
               onCreateChild={(parentId) => setNewArticle({ parentId })}
             />
           </PageQueryBoundary>
+        ) : isPlayerView ? (
+          <EmptyState
+            icon={<VenetianMask />}
+            title={articles.length > 0 ? t`Pick an NPC` : t`No NPCs have been revealed yet`}
+            description={
+              articles.length > 0
+                ? t`Choose an NPC in the list to read about them.`
+                : t`Your game master decides which NPCs show up here.`
+            }
+          />
         ) : (
           <EmptyState
             icon={<BookOpen />}

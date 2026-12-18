@@ -9,9 +9,10 @@ import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from '
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
+import { expectNpcPage } from './npc-page';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
-import { smokeGraphQLData } from './smoke-graphql';
+import { smokeGraphQLData, smokeNodes } from './smoke-graphql';
 import { createSmokeGraphQLStore, type SmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes, smokeUser } from './smoke-routes';
 
@@ -42,19 +43,22 @@ test.beforeAll(async () => {
     }
   });
 
-  await app.evaluate(({ ipcMain }, data) => {
-    const calls: string[] = [];
-    (globalThis as { smokeGraphQLCalls?: string[] }).smokeGraphQLCalls = calls;
-    ipcMain.removeHandler('studio:graphql');
-    ipcMain.handle('studio:graphql', (_event, request: { query?: string }) => {
-      const match = /(query|mutation|subscription)\s+(\w+)/.exec(request?.query ?? '');
-      if (match?.[1] === 'query') {
-        return { data };
-      }
-      calls.push(`Unexpected GraphQL call: ${match?.[2] ?? 'anonymous'}`);
-      throw new Error('unexpected GraphQL call in smoke test');
-    });
-  }, smokeGraphQLData);
+  await app.evaluate(
+    ({ ipcMain }, { data, nodes }) => {
+      const calls: string[] = [];
+      (globalThis as { smokeGraphQLCalls?: string[] }).smokeGraphQLCalls = calls;
+      ipcMain.removeHandler('studio:graphql');
+      ipcMain.handle('studio:graphql', (_event, request: { query?: string; variables?: { id?: string } }) => {
+        const match = /(query|mutation|subscription)\s+(\w+)/.exec(request?.query ?? '');
+        if (match?.[1] === 'query') {
+          return { data: { ...data, node: nodes[request.variables?.id ?? ''] ?? data.node } };
+        }
+        calls.push(`Unexpected GraphQL call: ${match?.[2] ?? 'anonymous'}`);
+        throw new Error('unexpected GraphQL call in smoke test');
+      });
+    },
+    { data: smokeGraphQLData, nodes: smokeNodes },
+  );
 
   window = await app.firstWindow({ timeout: 30_000 });
   collector = collectErrors(window);
@@ -123,6 +127,7 @@ test('studio shows the theme, the sheet and the creation flow of the rule plugin
   await expectCampaignTheme(window, openRoute);
   await expectCharacterPages(window, openRoute);
   await expectStatblockPage(window, openRoute);
+  await expectNpcPage(window, openRoute);
 
   await expectNoErrors();
 });

@@ -1,0 +1,37 @@
+# ADR-016: NPCs are articles
+
+## Context
+
+An NPC has a description, links to other articles, texts of its own, a stat block and loot. Players should read the NPCs
+they have met, but never what the game master keeps for later. Until now every campaign article was hidden from players.
+
+## Decision
+
+- **No own aggregate.** An NPC is a campaign article of the category `Person` with a value object `NpcDetails`. Tree,
+  references, search, import and undo work as for every article. People of a world wiki have no NPC details: stat blocks
+  and loot depend on the rule system of a campaign, and a world has no game master.
+- **A release of its own.** `Article.IsReleased` is separate from the status: "Canon" means settled, not visible. Only
+  `SetArticleRelease` changes it, so neither a save nor the import can publish something. A save
+  based on an older version of the article is refused, so it cannot undo a withdrawal either.
+- **Secrets stay on the server.** Secret, stat block and loot are `GameMasterSecret<T>` and are `null` for players.
+  References to articles a player may not open, an unreleased parent and the source key are left out, because names give
+  secrets away too. Relationships are visible after the release; the UI says so next to the switch.
+- **Loot is a compendium entry or a text.** Dice in a text (`2W6`, `2d6`) are recognised when it is shown. Rolls are not
+  stored.
+- **The rule system names the loot types** in the optional pack field `loot` (host API 1.5). Without it the search
+  covers every type.
+- **Only a new choice is checked.** A stat block or an entry that was already there stays when its book is locked again
+  or it was deleted, so the NPC can still be saved. The page shows a notice instead.
+
+## Status
+
+Accepted
+
+## Consequences
+
+- **Text in the visible fields is public after the release**, including the names in links. The import therefore puts
+  open points and notes about the stat block into the secret.
+- Only NPCs can be released. A faction or place that is a campaign article stays hidden from players, also as a
+  reference of a released NPC.
+- A change of the category keeps the details but hides them and clears the release. After a change back they return.
+- An older server that saves an NPC drops the new fields, because it replaces the whole document.

@@ -19,12 +19,11 @@ public sealed class ListCampaignArticlesQueryHandler(
         var campaign = await campaigns.LoadLiveAsync(query.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
-        if (!policy.Can(campaign.Members, CampaignPermission.ViewSecrets))
-        {
-            return [];
-        }
+        var live = await articles.ListByScopeAsync(
+            ArticleScope.OfCampaign(campaign.WorldId, campaign.Id), cancellationToken);
 
-        return (await articles.ListByScopeAsync(
-            ArticleScope.OfCampaign(campaign.WorldId, campaign.Id), cancellationToken)).ToSummaries();
+        return policy.Can(campaign.Members, CampaignPermission.ViewSecrets)
+            ? live.ToSummaries()
+            : live.ToReleasedSummaries();
     }
 }

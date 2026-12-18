@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Worlds;
+using MongoDB.Bson.Serialization.Attributes;
 using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Articles;
@@ -20,7 +21,10 @@ internal sealed record ArticleDocument(
     string? SourceKey,
     Instant CreatedAt,
     Instant? UpdatedAt,
-    Instant? DeletedAt)
+    Instant? DeletedAt,
+    NpcDocument? Npc = null,
+    bool IsReleased = false,
+    [property: BsonIgnoreIfNull] long? Version = null)
 {
     public const string CollectionName = "articles";
 
@@ -40,7 +44,10 @@ internal sealed record ArticleDocument(
             article.SourceKey,
             article.CreatedAt,
             article.UpdatedAt,
-            article.DeletedAt);
+            article.DeletedAt,
+            article.Npc is { } npc ? NpcDocument.From(npc) : null,
+            article.IsReleased,
+            article.Version);
 
     public Article ToArticle() =>
         new(
@@ -57,5 +64,8 @@ internal sealed record ArticleDocument(
             SourceKey,
             CreatedAt,
             UpdatedAt,
-            DeletedAt);
+            DeletedAt,
+            Npc?.ToNpcDetails(),
+            IsReleased,
+            Version);
 }

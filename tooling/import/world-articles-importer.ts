@@ -26,7 +26,7 @@ export const worldArticlesImporter: Importer = {
       isDryRun: context.isDryRun,
       scope: { worldId: world.id },
       scopeExists: world.exists,
-      keyPrefix: 'world/',
+      keyPrefixes: ['world/'],
       articles: context.wiki.articles,
       hrefOf: (key, idByKey) => {
         const id = idByKey.get(key);

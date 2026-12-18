@@ -10,6 +10,7 @@ namespace DmTool.Application.Articles.Commands.UpdateArticle;
 public sealed class UpdateArticleCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
+    NpcReferences npcReferences,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<UpdateArticleCommand, ArticleResponse>
@@ -25,10 +26,23 @@ public sealed class UpdateArticleCommandHandler(
         var sent = await LoadTargetsAsync(article, command.References, cancellationToken);
         var hidden = await HiddenWorldReferencesAsync(article, command.References, cancellationToken);
         article.ReplaceReferences([.. sent, .. hidden], now);
+        await ChangeNpcAsync(article, grant, command.Npc, now, cancellationToken);
 
         await articles.UpdateAsync(article, cancellationToken);
 
-        return await article.ToResponseAsync(grant.CanEdit, articles, scopes, policy, cancellationToken);
+        return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+    }
+
+    private async Task ChangeNpcAsync(
+        Article article, ArticleScopeGrant grant, NpcDetailsData? npc, Instant now, CancellationToken cancellationToken)
+    {
+        if (npc is null)
+        {
+            return;
+        }
+
+        article.EnsureIsNpc();
+        article.ChangeNpc(await npcReferences.ResolveAsync(grant.Campaign!, article.Npc, npc, cancellationToken), now);
     }
 
     private async Task ChangeParentAsync(

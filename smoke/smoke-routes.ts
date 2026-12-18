@@ -24,7 +24,7 @@ export const signedInRoutes = [
   `/worlds/${smokeIds.world}/wiki/${smokeIds.wikiArticle}`,
   '/settings/books',
   `/campaigns/${smokeIds.campaign}/articles`,
-  `/campaigns/${smokeIds.campaign}/articles/${smokeIds.wikiArticle}`,
+  `/campaigns/${smokeIds.campaign}/articles/${smokeIds.campaignArticle}`,
   `/campaigns/${smokeIds.campaign}/compendium`,
   `/campaigns/${smokeIds.campaign}/compendium/entries/${encodeURIComponent(smokeIds.entry)}`,
   `/campaigns/${smokeIds.campaign}/compendium/books`,

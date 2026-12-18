@@ -4,6 +4,7 @@ namespace DmTool.Domain.Articles;
 
 public static class ArticleReferenceFields
 {
+    public const string Role = "role";
     public const string Affiliation = "affiliation";
     public const string Residence = "residence";
     public const string LocatedIn = "locatedIn";
@@ -22,6 +23,7 @@ public static class ArticleReferenceFields
         {
             [ArticleCategory.Person] =
             [
+                new(Role, [ArticleCategory.Profession, ArticleCategory.Title]),
                 new(Affiliation, [ArticleCategory.Organisation, ArticleCategory.Military, ArticleCategory.Formation, ArticleCategory.Religion]),
                 new(Residence, [ArticleCategory.Settlement, ArticleCategory.Building, ArticleCategory.Geography, ArticleCategory.Country]),
             ],

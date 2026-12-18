@@ -26,7 +26,7 @@ public sealed class RestoreArticleCommandHandler(
         await DetachFromCycleAsync(article, now, cancellationToken);
         await articles.UpdateAsync(article, cancellationToken);
 
-        return await article.ToResponseAsync(grant.CanEdit, articles, scopes, policy, cancellationToken);
+        return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
     }
 
     private async Task DetachFromCycleAsync(Article article, Instant now, CancellationToken cancellationToken)

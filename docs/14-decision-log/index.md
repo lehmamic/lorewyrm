@@ -16,3 +16,4 @@
 | [ADR-012](adr-012-exceptions-per-layer.md) | Exceptions per layer | Accepted |
 | [ADR-013](adr-013-characters-belong-to-users.md) | Characters belong to users | Accepted |
 | [ADR-014](adr-014-custom-stat-blocks.md) | Custom stat blocks and unique opponents | Accepted |
+| [ADR-016](adr-016-npcs-are-articles.md) | NPCs are articles | Accepted |

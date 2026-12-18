@@ -19,16 +19,17 @@ describe('CampaignArticlesPage', () => {
     expect(screen.queryByRole('treeitem', { name: 'Port Lantern' })).not.toBeInTheDocument();
   });
 
-  it('keeps the articles from players', async () => {
+  it('keeps unreleased articles from players', async () => {
     renderApp({
-      path: '/campaigns/campaign-1/articles',
+      path: '/campaigns/campaign-1/articles/heist',
       fetchGraphQL: createFixtureApi({
         campaigns: [campaignFixture({ viewerRole: 'PLAYER', viewerCanEdit: false })],
-        articles: [heist],
+        articles: [],
       }),
     });
 
-    expect(await screen.findByText('Only the game masters see the campaign articles')).toBeInTheDocument();
+    expect(await screen.findByText('This article was not found')).toBeInTheDocument();
     expect(screen.queryByRole('tree')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'New article' })).not.toBeInTheDocument();
   });
 });

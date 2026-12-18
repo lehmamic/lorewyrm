@@ -23,6 +23,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CoverImages>();
         services.AddScoped<WorldDrafts>();
         services.AddScoped<ArticleScopes>();
+        services.AddScoped<NpcReferences>();
         services.AddScoped<CharacterAccess>();
         services.AddScoped<CharacterRules>();
         services.AddScoped<CharacterResponses>();

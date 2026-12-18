@@ -1,16 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
-import { Lock } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
-
-import { EmptyState } from '@dm-tool/design-system';
 
 import type { ArticlePathOf } from '../../articles/article-links';
 import { ArticleScopeKind } from '../../articles/article-scope';
 import { AppPath, campaignArticlesPath, campaignPath, worldWikiPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
-import { PageRoot } from '../page.styled';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { campaignArticlesPageQuery } from './__generated__/campaignArticlesPageQuery.graphql';
 import { ArticlesWorkspace } from './articles-workspace';
@@ -58,22 +54,10 @@ function CampaignArticles({ campaignId, articleId }: { campaignId: string; artic
     return <ResourceNotFound backTo={AppPath.Campaigns} backLabel={t`Back to the campaigns`} />;
   }
 
-  if (!data.campaign.viewerCanEdit) {
-    return (
-      <PageRoot>
-        <EmptyState
-          icon={<Lock />}
-          title={t`Only the game masters see the campaign articles`}
-          action={<Link to={campaignPath(data.campaign.id)}>{t`Back to the campaign`}</Link>}
-        />
-      </PageRoot>
-    );
-  }
-
   return (
     <ArticlesWorkspace
       scope={scope}
-      title={t`Articles`}
+      title={data.campaign.viewerCanEdit ? t`Articles` : t`NPCs`}
       subtitle={<Link to={campaignPath(data.campaign.id)}>{data.campaign.name}</Link>}
       articles={data.campaign.articles}
       referenceArticles={data.campaign.worldArticles}

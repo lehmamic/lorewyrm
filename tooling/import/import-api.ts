@@ -77,10 +77,28 @@ export type ArticleEntry = {
   sourceKey: string | null;
 };
 
+export type NpcTexts = {
+  appearance: string | null;
+  background: string | null;
+  motivation: string | null;
+  relationships: string | null;
+  rumours: string | null;
+  secret: string | null;
+};
+
+export type NpcStatblock = { entryId: string | null; statblockId: string | null };
+
+export type LootItem = { entryId: string | null; text: string | null };
+
+export type NpcDetails = NpcTexts & { statblock: NpcStatblock | null; loot: LootItem[] };
+
+export type CompendiumEntry = { id: string; restricted: boolean };
+
 export type ArticleDetails = {
   id: string;
   content: string | null;
   references: { field: string; target: { articleId: string } }[];
+  npc: NpcDetails | null;
 };
 
 export type ArticleCreation = {
@@ -100,6 +118,7 @@ export type ArticleUpdate = {
   content: string | null;
   parentId: string | null;
   references: { field: string; targetId: string }[];
+  npc?: NpcDetails;
 };
 
 export type StatblockEntry = {
@@ -128,11 +147,13 @@ export type ImportApi = {
   updateArticle(article: ArticleUpdate): Promise<void>;
   reorderArticles(scope: ArticleScope, parentId: string | null, orderedIds: string[]): Promise<void>;
   statblocks(campaignId: string): Promise<StatblockEntry[]>;
-  createStatblock(campaignId: string, statblock: StatblockCreation): Promise<void>;
+  createStatblock(campaignId: string, statblock: StatblockCreation): Promise<string>;
   updateStatblock(statblock: StatblockUpdate): Promise<void>;
+  compendiumEntries(campaignId: string | null, ids: string[]): Promise<CompendiumEntry[]>;
 };
 
 const articleFields = 'articles { articleId parentId name category order status summary sourceKey }';
+const compendiumBatchSize = 200;
 const errorFields = 'errors { ... on Error { message } }';
 
 export function createImportApi(client: GraphQLClient): ImportApi {
@@ -185,7 +206,18 @@ export function createImportApi(client: GraphQLClient): ImportApi {
     async articleDetails(ids) {
       const data = await client<{ nodes: (ArticleDetails | null)[] }>(
         `query($ids: [ID!]!) {
-          nodes(ids: $ids) { ... on Article { id content references { field target { articleId } } } }
+          nodes(ids: $ids) {
+            ... on Article {
+              id
+              content
+              references { field target { articleId } }
+              npc {
+                appearance background motivation relationships rumours secret
+                statblock { entryId statblockId }
+                loot { entryId text }
+              }
+            }
+          }
         }`,
         { ids },
       );
@@ -230,10 +262,11 @@ export function createImportApi(client: GraphQLClient): ImportApi {
     },
 
     async createStatblock(campaignId, statblock) {
-      await client(
+      const data = await client<{ createStatblock: { statblock: { id: string } } }>(
         `mutation($input: CreateStatblockInput!) { createStatblock(input: $input) { statblock { id } ${errorFields} } }`,
         { input: { campaignId, ...statblock } },
       );
+      return data.createStatblock.statblock.id;
     },
 
     async updateStatblock(statblock) {
@@ -241,6 +274,20 @@ export function createImportApi(client: GraphQLClient): ImportApi {
         `mutation($input: UpdateStatblockInput!) { updateStatblock(input: $input) { statblock { id } ${errorFields} } }`,
         { input: statblock },
       );
+    },
+
+    async compendiumEntries(campaignId, ids) {
+      const entries: CompendiumEntry[] = [];
+      for (let start = 0; start < ids.length; start += compendiumBatchSize) {
+        const data = await client<{ compendiumEntriesByIds: CompendiumEntry[] }>(
+          `query($ids: [String!]!, $campaignId: ID) {
+            compendiumEntriesByIds(ids: $ids, campaignId: $campaignId) { id restricted }
+          }`,
+          { ids: ids.slice(start, start + compendiumBatchSize), campaignId },
+        );
+        entries.push(...data.compendiumEntriesByIds);
+      }
+      return entries;
     },
   };
 }

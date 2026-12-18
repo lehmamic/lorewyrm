@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { toArticleCategory } from './article-category.ts';
 import type { AppearanceColor, ArticleCategory, CampaignDraft, RhythmInput } from './import-api.ts';
+import { type NpcDoc, npcPath, toSourceNpc } from './npc-source.ts';
 import { campaignsPath, normalizeText, type SourceArticle } from './source-article.ts';
 
 type Slot = { weekday: number; time: string; nths?: number[] };
@@ -46,7 +47,7 @@ type Doc = {
   order?: number | null;
   open?: { text: string; done: boolean }[];
   sb?: Record<string, unknown>;
-};
+} & NpcDoc;
 
 type Override = { deleted?: boolean; name?: string; body?: string; fields?: Partial<Doc> };
 
@@ -234,7 +235,12 @@ function arcPlot(id: string, known: ReadonlySet<string>): string | null {
 
 function toArticles(docs: readonly Doc[]): { articles: SourceArticle[]; skipped: string[] } {
   const byId = new Map(docs.map((doc) => [doc.id, doc]));
-  const categories = new Map(docs.filter((doc) => doc.kind === 'doc').map((doc) => [doc.id, categoryOf(doc)] as const));
+  const isNpc = (doc: Doc) => doc.kind === 'npc';
+  const categories = new Map(
+    docs
+      .filter((doc) => doc.kind === 'doc' || isNpc(doc))
+      .map((doc) => [doc.id, isNpc(doc) ? 'PERSON' : categoryOf(doc)] as const),
+  );
   const isArticle = (id: string) => categories.has(id) && categories.get(id) !== 'SCENE';
 
   const importedAncestor = (doc: Doc): string | null => {
@@ -255,7 +261,10 @@ function toArticles(docs: readonly Doc[]): { articles: SourceArticle[]; skipped:
   }
 
   return {
-    skipped: [...counts].map(([kind, count]) => `${count} of the type "${kind}" (not supported yet)`),
+    skipped: [
+      ...[...counts].map(([kind, count]) => `${count} of the type "${kind}" (not supported yet)`),
+      ...leftOut(docs.filter(isNpc)),
+    ],
     articles: docs
       .filter((doc) => isArticle(doc.id))
       .map((doc) => ({
@@ -263,12 +272,26 @@ function toArticles(docs: readonly Doc[]): { articles: SourceArticle[]; skipped:
         parentKey: importedAncestor(doc),
         name: doc.name.de ?? doc.name.en ?? doc.id,
         category: categories.get(doc.id)!,
-        content: contentOf(doc),
+        content: isNpc(doc) ? normalizeText(doc.md?.de) : contentOf(doc),
         references: [],
         order: doc.order ?? null,
-        path: campaignsPath + (doc.file ?? 'own.md'),
+        path: isNpc(doc) ? npcPath(doc) : campaignsPath + (doc.file ?? 'own.md'),
+        ...(isNpc(doc) ? npcFieldsOf(doc) : {}),
       })),
   };
+}
+
+function npcFieldsOf(doc: Doc): Pick<SourceArticle, 'summary' | 'npc'> {
+  const npc = toSourceNpc(doc);
+  return { npc, ...(npc.role === null ? {} : { summary: npc.role }) };
+}
+
+function leftOut(npcs: readonly Doc[]): string[] {
+  const fields: [string, number][] = [
+    ['phase', npcs.filter((npc) => npc.phase).length],
+    ['relationIds', npcs.filter((npc) => npc.relationIds?.length).length],
+  ];
+  return fields.flatMap(([field, count]) => (count > 0 ? [`"${field}" of ${count} NPCs`] : []));
 }
 
 function parentOf(doc: Doc): string | null {

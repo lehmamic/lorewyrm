@@ -198,6 +198,12 @@ describe('the v1 schema', () => {
     expect(schemaErrors('StatblockData', { skills: [{ id: 'stealth' }] })).not.toEqual([]);
   });
 
+  it('accepts the loot types of API 1.5', () => {
+    expect(schemaErrors('PluginPack', { entries: [], loot: { entryTypes: ['weapon'] } })).toEqual([]);
+    expect(schemaErrors('PluginPack', { entries: [], loot: { entryTypes: [] } })).not.toEqual([]);
+    expect(schemaErrors('PluginPack', { entries: [], loot: { types: ['weapon'] } })).not.toEqual([]);
+  });
+
   it('requires a message on a step issue', () => {
     expect(schemaErrors('StepIssues', [{ code: 'missing', message: 'Choose a class.' }])).toEqual([]);
     expect(schemaErrors('StepIssues', [{ code: 'missing' }])).not.toEqual([]);

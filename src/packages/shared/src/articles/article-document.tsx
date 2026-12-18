@@ -54,6 +54,23 @@ export function ArticleDocument({
         content
         viewerCanEdit
         isCampaignArticle
+        isReleased
+        npc {
+          appearance
+          background
+          motivation
+          relationships
+          rumours
+          secret
+          statblock {
+            entryId
+            statblockId
+          }
+          loot {
+            entryId
+            text
+          }
+        }
         references {
           field
           target {
@@ -113,10 +130,12 @@ export function ArticleDocument({
   return (
     <ArticleView
       article={article}
+      scope={scope}
       articles={articles}
       pathOf={pathOf}
       onEdit={() => setEditing(true)}
       onDelete={() => void remove()}
+      onReleaseChanged={onChanged}
       onCreateChild={() => onCreateChild(article.id)}
       isDeleting={deleteArticle.isProcessing}
     />

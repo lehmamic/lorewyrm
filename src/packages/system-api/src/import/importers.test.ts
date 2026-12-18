@@ -44,11 +44,11 @@ beforeEach(() => {
 
 describe('first import', () => {
   it('creates world, campaign and articles with parents, references and links', async () => {
-    const [world, campaigns, campaignArticles] = await run();
+    const [world, campaigns, , campaignArticles] = await run();
 
     expect(world!.created).toHaveLength(9);
     expect(campaigns!.created).toEqual(['The Dimming Lamps']);
-    expect(campaignArticles!.created).toHaveLength(6);
+    expect(campaignArticles!.created).toHaveLength(7);
     expect(api.worldEntries[0]!.draft!.description).toBe('A small sample world for development and tests.');
 
     const worldId = api.worldEntries[0]!.id;
@@ -89,11 +89,14 @@ describe('first import', () => {
   });
 
   it('writes nothing in a dry run', async () => {
-    const [world, campaigns, campaignArticles] = await run((context) => (context.isDryRun = true));
+    const [world, campaigns, , campaignArticles] = await run((context) => (context.isDryRun = true));
 
     expect(api.writes).toEqual([]);
-    expect([world, campaigns, campaignArticles].map((report) => report!.created.length)).toEqual([9, 1, 6]);
-    expect(campaignArticles!.warnings).toEqual(['doc:kampagne: The link to print/handout.tex became plain text.']);
+    expect([world, campaigns, campaignArticles].map((report) => report!.created.length)).toEqual([9, 1, 7]);
+    expect(campaignArticles!.warnings).toEqual([
+      `npc:tallow: "Port Ember, the stall on the pier" is no article for residence and went into the content.`,
+      'doc:kampagne: The link to print/handout.tex became plain text.',
+    ]);
   });
 });
 
@@ -106,7 +109,7 @@ describe('second import', () => {
     const reports = await run();
 
     expect(api.writes).toEqual([]);
-    expect(reports.map((report) => report.unchanged)).toEqual([8, 1, 6, 1]);
+    expect(reports.map((report) => report.unchanged)).toEqual([8, 1, 1, 7]);
   });
 
   it('updates exactly the changed article, also after it was renamed', async () => {
@@ -185,7 +188,7 @@ describe('second import', () => {
     await run();
     expect(api.writes).toEqual([]);
 
-    const [, , campaignArticles] = await run((context) => {
+    const [, , , campaignArticles] = await run((context) => {
       sourceArticle(context, questKey).order = 0;
       sourceArticle(context, cellarKey).order = 1;
     });
@@ -229,7 +232,7 @@ describe('stat blocks', () => {
   const sourceGuard = (context: ImportContext) => context.prototype!.campaigns[0]!.statblocks[0]!;
 
   it('creates them in their campaign', async () => {
-    const [, , , statblocks] = await run();
+    const [, , statblocks] = await run();
 
     expect(statblocks).toMatchObject({ created: ['Wax Guard'], warnings: [] });
     const guard = api.statblock(guardKey);
@@ -238,7 +241,7 @@ describe('stat blocks', () => {
   });
 
   it('writes nothing in a dry run', async () => {
-    const [, , , statblocks] = await run((context) => (context.isDryRun = true));
+    const [, , statblocks] = await run((context) => (context.isDryRun = true));
 
     expect(api.writes).toEqual([]);
     expect(statblocks!.created).toEqual(['Wax Guard']);
@@ -248,7 +251,7 @@ describe('stat blocks', () => {
     await run();
     Object.assign(api.statblock(guardKey), { name: 'Renamed', baseEntryId: 'dnd-2024:monster:cave-toad' });
 
-    const [, , , statblocks] = await run();
+    const [, , statblocks] = await run();
 
     expect(api.writes).toEqual([`update ${guardKey}`]);
     expect(statblocks!.updated).toEqual(['Wax Guard']);
@@ -269,14 +272,14 @@ describe('stat blocks', () => {
     await run();
     await api.createStatblock(api.campaignEntries[0]!.id, { name: 'By hand', data: '{}', notes: null, sourceKey: 'x' });
 
-    const [, , , statblocks] = await run((context) => (context.prototype!.campaigns[0]!.statblocks = []));
+    const [, , statblocks] = await run((context) => (context.prototype!.campaigns[0]!.statblocks = []));
 
     expect(statblocks!.missing).toEqual(['Wax Guard']);
     expect(api.writes).toEqual([]);
   });
 
   it('names what it cannot map', async () => {
-    const [, , , statblocks] = await run((context) => {
+    const [, , statblocks] = await run((context) => {
       sourceGuard(context).values = { size: 'Winzig', skills: 'Kochen +3', crit: '19' };
     });
 
@@ -288,13 +291,199 @@ describe('stat blocks', () => {
 
   it('skips those of a rule system it has no mapping for', async () => {
     api.systems = api.systems.map((system) => ({ ...system, status: 'ACTIVE' }));
-    const [, , , statblocks] = await run((context) => {
+    const [, , statblocks] = await run((context) => {
       context.worldName = 'Thalmere';
       context.prototype!.campaigns[1]!.statblocks = [{ ...sourceGuard(context), key: 'statblock:cat' }];
     });
 
     expect(statblocks!.skipped).toEqual(['The Granary Heist: 1 stat blocks of Mausritter (not supported yet)']);
     expect(api.storedStatblocks).toHaveLength(1);
+  });
+});
+
+describe('NPCs', () => {
+  const tallowKey = 'npc:tallow';
+  const tallow = (context: ImportContext) => sourceArticle(context, tallowKey).npc!;
+  const entry = (id: string, restricted = false) => ({ id, restricted });
+
+  it('become people with references, texts, stat block and loot', async () => {
+    const [, , , campaignArticles] = await run();
+
+    const npc = api.article(tallowKey);
+    const campaignId = api.campaignEntries[0]!.id;
+    expect(npc).toMatchObject({ name: 'Tallow', category: 'PERSON', status: 'DRAFT', summary: 'Wax trader' });
+    expect(npc.content).toBe('**Ort:** Port Ember, the stall on the pier\n\nBuys candle ends and asks no questions.');
+    expect(npc.references).toEqual([
+      { field: 'affiliation', target: { articleId: api.article('world/order/index').articleId } },
+      { field: 'residence', target: { articleId: api.article(portKey).articleId } },
+    ]);
+    expect(npc.npc).toEqual({
+      appearance: 'Sleeves stiff with wax.',
+      background: 'Once lit the lamps himself.',
+      motivation: 'Pays off an old debt.',
+      relationships: `Meets the thief in the [cellar](/campaigns/${campaignId}/articles/${api.article(cellarKey).articleId}).`,
+      rumours: 'Never sleeps when it is dark.',
+      secret:
+        'Melts the stolen wicks.\n\n**Statblock:** Wax Guard. Wears a coat over the wax\n\n## Offen\n\n- [ ] Who is the debt owed to?',
+      statblock: { entryId: null, statblockId: api.statblock('statblock:wax-guard').id },
+      loot: [
+        { entryId: null, text: '2W6 copper coins' },
+        { entryId: null, text: 'a bent wick trimmer' },
+      ],
+    });
+    expect(campaignArticles!.skipped).toEqual(
+      expect.arrayContaining(['The Dimming Lamps: "phase" of 1 NPCs', 'The Dimming Lamps: "relationIds" of 1 NPCs']),
+    );
+  });
+
+  it('take monsters and items from the compendium', async () => {
+    api.compendium = [entry('dnd-2024:monster:goblin-boss'), entry('dnd-2024:magic-item:bag-of-holding')];
+
+    await run((context) =>
+      Object.assign(tallow(context), {
+        statblock: 'monster:GoblinBoss',
+        loot: ['magic-item:BagOfHolding', 'item:Unknown', 'note: burnt'],
+      }),
+    );
+
+    expect(api.article(tallowKey).npc).toMatchObject({
+      statblock: { entryId: 'dnd-2024:monster:goblin-boss', statblockId: null },
+      loot: [
+        { entryId: 'dnd-2024:magic-item:bag-of-holding', text: null },
+        { entryId: null, text: 'item:Unknown' },
+        { entryId: null, text: 'note: burnt' },
+      ],
+    });
+  });
+
+  it.each([
+    ['unknown', [], 'The stat block monster:GoblinBoss was not found.'],
+    [
+      'locked',
+      [entry('dnd-2024:monster:goblin-boss', true)],
+      'The stat block monster:GoblinBoss is in a book that is locked in this campaign. Unlock it and import again.',
+    ],
+  ])('warn about an %s monster and come without a stat block', async (_case, compendium, warning) => {
+    api.compendium = compendium;
+
+    const [, , , campaignArticles] = await run((context) => (tallow(context).statblock = 'monster:GoblinBoss'));
+
+    expect(campaignArticles!.warnings).toContain(`${tallowKey}: ${warning}`);
+    expect(api.article(tallowKey).npc!.statblock).toBeNull();
+  });
+
+  it('keep a faction without an article in the content', async () => {
+    const [, , , campaignArticles] = await run((context) => (tallow(context).group.name = 'The Forest'));
+
+    expect(api.article(tallowKey).content).toMatch(/^\*\*Fraktion:\*\* The Forest\\\n\*\*Ort:\*\*/);
+    expect(api.article(tallowKey).references.map(({ field }) => field)).toEqual(['residence']);
+    expect(campaignArticles!.warnings).toContain(
+      `${tallowKey}: "The Forest" is no article for affiliation and went into the content.`,
+    );
+  });
+
+  it('prefer the linked article and one of the campaign over the world', async () => {
+    await run();
+    const scopeId = api.campaignEntries[0]!.id;
+    const trader = api.add({ name: 'Wax trader', category: 'PROFESSION', scopeId });
+    const order = api.add({ name: 'Lantern Order', category: 'MILITARY', scopeId });
+
+    await run((context) => (tallow(context).location = { key: cellarKey, name: 'The wax cellar' }));
+
+    expect(api.article(tallowKey).references).toEqual([
+      { field: 'role', target: { articleId: trader.articleId } },
+      { field: 'affiliation', target: { articleId: order.articleId } },
+      { field: 'residence', target: { articleId: api.article(cellarKey).articleId } },
+    ]);
+  });
+
+  it('keep a stat block and loot set by hand and the release', async () => {
+    await run();
+    const npc = api.article(tallowKey);
+    const byHand = {
+      statblock: { entryId: 'dnd-2024:monster:knight', statblockId: null },
+      loot: [{ entryId: null, text: 'A ring' }],
+    };
+    Object.assign(npc, { isReleased: true, npc: { ...npc.npc!, ...byHand } });
+
+    await run((context) => Object.assign(tallow(context), { statblock: null, loot: [] }));
+    expect(api.writes).toEqual([]);
+
+    const [, , , campaignArticles] = await run((context) => {
+      Object.assign(tallow(context), { statblock: null, loot: [] });
+      tallow(context).texts.rumours = 'Changed';
+    });
+    expect(campaignArticles!.updated).toEqual(['Tallow']);
+    expect(npc).toMatchObject({ isReleased: true, npc: { ...byHand, rumours: 'Changed' } });
+  });
+
+  it('keep a stat block and loot set by hand after a change of the category', async () => {
+    await run();
+    const npc = api.article(tallowKey);
+    const byHand = {
+      statblock: { entryId: 'dnd-2024:monster:knight', statblockId: null },
+      loot: [{ entryId: null, text: 'A ring' }],
+    };
+    const change = (context: ImportContext) => {
+      Object.assign(tallow(context), { statblock: null, loot: [] });
+      tallow(context).texts.rumours = 'Changed';
+    };
+    Object.assign(npc, { category: 'GENERAL', npc: { ...npc.npc!, ...byHand } });
+
+    const [, , , planned] = await run((context) => {
+      change(context);
+      context.isDryRun = true;
+    });
+    expect(planned!.updated).toEqual(['Tallow']);
+    expect(api.writes).toEqual([]);
+
+    const [, , , campaignArticles] = await run(change);
+    expect(campaignArticles!.updated).toEqual(['Tallow']);
+    expect(npc).toMatchObject({ category: 'PERSON', npc: { ...byHand, rumours: 'Changed' } });
+
+    await run(change);
+    expect(api.writes).toEqual([]);
+  });
+
+  it('shorten a long role and loot text and keep the full text', async () => {
+    const role = 'r'.repeat(301);
+    const loot = `${'l'.repeat(198)}😀 and more`;
+    const change = (context: ImportContext) => {
+      const article = sourceArticle(context, tallowKey);
+      Object.assign(article, { summary: role, npc: { ...article.npc!, role, loot: [loot, 'x'.repeat(200)] } });
+    };
+
+    const [, , , planned] = await run((context) => {
+      change(context);
+      context.isDryRun = true;
+    });
+    const [, , , campaignArticles] = await run(change);
+
+    const npc = api.article(tallowKey);
+    expect(npc.summary).toBe(`${'r'.repeat(299)}…`);
+    expect(npc.content).toContain(`**Rolle:** ${role}`);
+    expect(npc.npc!.loot.map(({ text }) => text)).toEqual([`${'l'.repeat(198)}…`, 'x'.repeat(200)]);
+    expect(npc.npc!.secret).toContain(`**Loot:** ${loot}`);
+    for (const report of [planned!, campaignArticles!]) {
+      expect(report.warnings.filter((warning) => warning.includes('was shortened'))).toEqual([
+        `${tallowKey}: The role is longer than 300 characters. It was shortened and went into the content in full.`,
+        `${tallowKey}: A loot text is longer than 200 characters. It was shortened and went into the secret in full.`,
+      ]);
+    }
+
+    await run(change);
+    expect(api.writes).toEqual([]);
+  });
+
+  it('are reported when they are missing in the source', async () => {
+    await run();
+
+    const [, , , campaignArticles] = await run((context) => {
+      const campaign = context.prototype!.campaigns[0]!;
+      campaign.articles = campaign.articles.filter(({ key }) => key !== tallowKey);
+    });
+
+    expect(campaignArticles!.missing).toEqual(['Tallow']);
   });
 });
 

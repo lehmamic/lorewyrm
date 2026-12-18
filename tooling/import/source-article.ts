@@ -1,6 +1,7 @@
-import type { ArticleCategory, ArticleStatus } from './import-api.ts';
+import type { ArticleCategory, ArticleStatus, NpcDetails } from './import-api.ts';
+import type { SourceNpc } from './npc-source.ts';
 
-export type SourceReference = { field: string; targetKey: string | null };
+export type SourceReference = { field: string; targetKey: string | null; targetId?: string };
 
 export type SourceArticle = {
   key: string;
@@ -13,6 +14,8 @@ export type SourceArticle = {
   references: SourceReference[];
   order: number | null;
   path: string;
+  npc?: SourceNpc;
+  npcDetails?: NpcDetails;
 };
 
 export const worldContentPath = 'src/content/world/';

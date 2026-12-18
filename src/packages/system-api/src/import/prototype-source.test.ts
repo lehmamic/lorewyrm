@@ -45,12 +45,13 @@ describe('readPrototype', () => {
     expect(article('doc:log-1')).toMatchObject({ category: 'SESSION_REPORT', parentKey: null });
   });
 
-  it('skips scenes and NPCs and moves their children up', () => {
+  it('skips scenes and moves their children up', () => {
     expect(article('doc:scene-fog')).toBeUndefined();
     expect(article('doc:tracks').parentKey).toBe('doc:arc-01-fog/phase-01/quest-wicks');
     expect(campaign!.skipped).toEqual([
-      '1 of the type "npc" (not supported yet)',
       '1 of the type "scene" (not supported yet)',
+      '"phase" of 1 NPCs',
+      '"relationIds" of 1 NPCs',
     ]);
   });
 

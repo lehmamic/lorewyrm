@@ -1,0 +1,117 @@
+import { useLingui } from '@lingui/react/macro';
+import { useMemo } from 'react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+import { Link } from 'react-router';
+
+import { Alert, Text, Tone } from '@dm-tool/design-system';
+
+import { CompendiumEntryLink } from '../compendium/compendium-entry-link';
+import { CompendiumEntryView } from '../compendium/compendium-entry-view';
+import { useLocale } from '../i18n/locale-provider';
+import { campaignStatblocksPath } from '../routing/app-path';
+import { RulesBoundary } from '../rule-engine/rules-boundary';
+import { BaseMissingAlert } from '../statblocks/base-missing-alert';
+import { StatblockBody } from '../statblocks/statblock-body';
+import { parseStatblockData } from '../statblocks/statblock-data';
+import { StatblockSourceKind } from '../statblocks/statblock-source';
+import { useStatblockView } from '../statblocks/use-statblock-view';
+import type { npcStatblockSectionEntryQuery } from './__generated__/npcStatblockSectionEntryQuery.graphql';
+import type { npcStatblockSectionOwnQuery } from './__generated__/npcStatblockSectionOwnQuery.graphql';
+import type { NpcStatblockChoice } from './npc-draft';
+
+function MissingStatblock() {
+  const { t } = useLingui();
+
+  return (
+    <Alert
+      tone={Tone.Info}
+      title={t`This stat block no longer exists`}
+      description={t`Choose another one when you edit the article.`}
+    />
+  );
+}
+
+function EntryStatblock({ campaignId, entryId }: { campaignId: string; entryId: string }) {
+  const { locale } = useLocale();
+  const { compendiumEntriesByIds } = useLazyLoadQuery<npcStatblockSectionEntryQuery>(
+    graphql`
+      query npcStatblockSectionEntryQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
+        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
+          name
+          ...compendiumEntryView_entry
+        }
+      }
+    `,
+    { ids: [entryId], campaignId, locale },
+    { fetchPolicy: 'store-and-network' },
+  );
+  const entry = compendiumEntriesByIds[0];
+
+  return entry ? (
+    <>
+      <Text>
+        <CompendiumEntryLink entryId={entryId}>{entry.name}</CompendiumEntryLink>
+      </Text>
+      <CompendiumEntryView entry={entry} campaignId={campaignId} />
+    </>
+  ) : (
+    <MissingStatblock />
+  );
+}
+
+function OwnStatblockBody({ pluginId, source }: { pluginId: string; source: string }) {
+  const data = useMemo(() => parseStatblockData(source), [source]);
+
+  return <StatblockBody {...useStatblockView(pluginId, data)} />;
+}
+
+function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblockId: string }) {
+  const { locale } = useLocale();
+  const { campaign, statblock } = useLazyLoadQuery<npcStatblockSectionOwnQuery>(
+    graphql`
+      query npcStatblockSectionOwnQuery($campaignId: ID!, $id: ID!, $locale: String!) {
+        campaign(id: $campaignId) {
+          id
+          rulePlugin {
+            ...useRules_plugin
+          }
+        }
+        statblock(id: $id) {
+          id
+          name
+          data
+          view(locale: $locale) {
+            data
+            isBaseAvailable
+          }
+        }
+      }
+    `,
+    { campaignId, id: statblockId, locale },
+    { fetchPolicy: 'store-and-network' },
+  );
+
+  if (!statblock) {
+    return <MissingStatblock />;
+  }
+
+  return (
+    <>
+      <Text>
+        <Link to={campaignStatblocksPath(campaignId, statblock.id)}>{statblock.name}</Link>
+      </Text>
+      {statblock.view?.isBaseAvailable === false && <BaseMissingAlert />}
+      <RulesBoundary plugin={campaign?.rulePlugin}>
+        {({ pluginId }) => <OwnStatblockBody pluginId={pluginId} source={statblock.view?.data ?? statblock.data} />}
+      </RulesBoundary>
+    </>
+  );
+}
+
+export function NpcStatblockSection({ campaignId, choice }: { campaignId: string; choice: NpcStatblockChoice }) {
+  return choice.kind === StatblockSourceKind.Entry ? (
+    <EntryStatblock campaignId={campaignId} entryId={choice.id} />
+  ) : (
+    <OwnStatblock campaignId={campaignId} statblockId={choice.id} />
+  );
+}

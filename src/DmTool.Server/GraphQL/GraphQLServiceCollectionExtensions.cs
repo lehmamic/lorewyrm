@@ -47,6 +47,13 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("ArticleReferenceInput");
                 descriptor.Field(reference => reference.TargetId).ID("Article");
             })
+            .AddInputObjectType<LootItemData>(descriptor => descriptor.Name("LootItemInput"))
+            .AddInputObjectType<NpcDetailsData>(descriptor => descriptor.Name("NpcDetailsInput"))
+            .AddInputObjectType<NpcStatblockData>(descriptor =>
+            {
+                descriptor.Name("NpcStatblockInput");
+                descriptor.Field(statblock => statblock.StatblockId).ID("Statblock");
+            })
             .AddInputObjectType<InviteeData>(descriptor =>
             {
                 descriptor.Name("InviteeInput");

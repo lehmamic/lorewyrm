@@ -13,6 +13,7 @@ const mutation = graphql`
     $content: String
     $parentId: ID
     $references: [ArticleReferenceInput!]!
+    $npc: NpcDetailsInput
   ) {
     updateArticle(
       input: {
@@ -24,6 +25,7 @@ const mutation = graphql`
         content: $content
         parentId: $parentId
         references: $references
+        npc: $npc
       }
     ) {
       article {

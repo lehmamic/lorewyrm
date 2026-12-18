@@ -31,6 +31,24 @@ public sealed class ArticleScopes(IWorldRepository worlds, ICampaignRepository c
             ? AuthorizeCampaignAsync(campaignId, level, policy, cancellationToken)
             : AuthorizeWorldAsync(scope.WorldId, level, policy, cancellationToken);
 
+    public async Task<ArticleScopeGrant> AuthorizeReadAsync(
+        Article article, IAuthorizationPolicy policy, CancellationToken cancellationToken)
+    {
+        if (article is not { IsReleased: true, Scope.CampaignId: { } campaignId })
+        {
+            return await AuthorizeAsync(article.Scope, ArticleAccessLevel.View, policy, cancellationToken);
+        }
+
+        var campaign = await campaigns.LoadLiveAsync(campaignId, cancellationToken);
+        policy.EnsureCan(campaign.Members, CampaignPermission.View);
+
+        return new ArticleScopeGrant(
+            article.Scope,
+            policy.Can(campaign.Members, CampaignPermission.EditContent),
+            campaign,
+            SeesOnlyReleased: !policy.Can(campaign.Members, CampaignPermission.ViewSecrets));
+    }
+
     public async Task<bool> CanViewWorldAsync(
         WorldId worldId, IAuthorizationPolicy policy, CancellationToken cancellationToken) =>
         await worlds.FindByIdAsync(worldId, cancellationToken) is { IsDeleted: false } world
@@ -69,6 +87,7 @@ public sealed class ArticleScopes(IWorldRepository worlds, ICampaignRepository c
 
         return new ArticleScopeGrant(
             ArticleScope.OfCampaign(campaign.WorldId, campaign.Id),
-            policy.Can(campaign.Members, CampaignPermission.EditContent));
+            policy.Can(campaign.Members, CampaignPermission.EditContent),
+            campaign);
     }
 }

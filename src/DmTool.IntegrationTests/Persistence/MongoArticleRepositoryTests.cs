@@ -1,4 +1,7 @@
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Articles;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.Testing;
@@ -101,6 +104,106 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
 
         Assert.Equal("world/port", (await repository.FindByIdAsync(imported.Id, Token))!.SourceKey);
         Assert.Null((await repository.FindByIdAsync(old.Id, Token))!.SourceKey);
+    }
+
+    [Fact]
+    public async Task StoresNpcDetailsAndLoadsDocumentsWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = await CreateAsync(database);
+        var gameMaster = UserId.New();
+        var campaign = CampaignFactory.Start(WorldFactory.Own(gameMaster), gameMaster);
+        var statblockId = StatblockId.New();
+        var dagger = CompendiumEntryId.From("dnd-2024:weapon:dagger");
+        var vex = ArticleFactory.InCampaign(campaign, "Vex", ArticleCategory.Person);
+        vex.ChangeNpc(
+            new NpcDetails(
+                "Scar", "Navy", "Gold", "Hates Mira", "A ghost", "A spy", NpcStatblock.OfStatblock(statblockId),
+                [LootItem.OfEntry(dagger), LootItem.OfText("2W6 gold")]),
+            Later);
+        vex.Release(Later);
+        var old = ArticleFactory.InCampaign(campaign, "Old", ArticleCategory.Person);
+        await repository.AddAsync(vex, Token);
+        await repository.AddAsync(old, Token);
+        await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == old.Id,
+            Builders<ArticleDocument>.Update.Unset(document => document.Npc).Unset(document => document.IsReleased),
+            cancellationToken: Token);
+
+        var loaded = (await repository.FindByIdAsync(vex.Id, Token))!;
+        var loadedOld = (await repository.FindByIdAsync(old.Id, Token))!;
+
+        Assert.True(loaded.IsReleased);
+        var npc = loaded.Npc!;
+        Assert.Equal(
+            ("Scar", "Navy", "Gold", "Hates Mira", "A ghost"),
+            (npc.Appearance, npc.Background, npc.Motivation, npc.Relationships, npc.Rumours));
+        Assert.Equal(vex.Npc!.Secret, npc.Secret);
+        Assert.Equal(vex.Npc.Statblock, npc.Statblock);
+        Assert.NotNull(npc.Secret);
+        Assert.NotNull(npc.Statblock);
+        Assert.False(loadedOld.IsReleased);
+        Assert.Null(loadedOld.Npc);
+    }
+
+    [Fact]
+    public async Task AStaleSaveDoesNotReleaseAWithdrawnNpcAgain()
+    {
+        var repository = await CreateAsync();
+        var gameMaster = UserId.New();
+        var campaign = CampaignFactory.Start(WorldFactory.Own(gameMaster), gameMaster);
+        var vex = ArticleFactory.InCampaign(campaign, "Vex", ArticleCategory.Person);
+        vex.Release(Later);
+        await repository.AddAsync(vex, Token);
+        var withdrawn = (await repository.FindByIdAsync(vex.Id, Token))!;
+        var stale = (await repository.FindByIdAsync(vex.Id, Token))!;
+
+        withdrawn.Withdraw(Later);
+        await repository.UpdateAsync(withdrawn, Token);
+        stale.Update("Stale", ArticleCategory.Person, ArticleStatus.Canon, null, null, Later);
+
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
+        var stored = (await repository.FindByIdAsync(vex.Id, Token))!;
+        Assert.False(stored.IsReleased);
+        Assert.Equal("Vex", stored.Name);
+    }
+
+    [Fact]
+    public async Task AStaleSaveDoesNotRevertANewOrder()
+    {
+        var repository = await CreateAsync();
+        var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()));
+        await repository.AddAsync(article, Token);
+        var stale = (await repository.FindByIdAsync(article.Id, Token))!;
+
+        article.MoveTo(3, Later);
+        await repository.UpdateOrdersAsync([article], Later, Token);
+
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
+        var current = (await repository.FindByIdAsync(article.Id, Token))!;
+        Assert.Equal(3, current.Order);
+        await repository.UpdateAsync(current, Token);
+    }
+
+    [Fact]
+    public async Task SavesADocumentWithoutAVersionAndTwiceInARow()
+    {
+        var database = mongo.NewDatabase();
+        var repository = await CreateAsync(database);
+        var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()));
+        await repository.AddAsync(article, Token);
+        await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == article.Id,
+            Builders<ArticleDocument>.Update.Unset(document => document.Version),
+            cancellationToken: Token);
+        var loaded = (await repository.FindByIdAsync(article.Id, Token))!;
+
+        loaded.Update("First", ArticleCategory.General, ArticleStatus.Draft, null, null, Later);
+        await repository.UpdateAsync(loaded, Token);
+        loaded.Update("Second", ArticleCategory.General, ArticleStatus.Draft, null, null, Later);
+        await repository.UpdateAsync(loaded, Token);
+
+        Assert.Equal("Second", (await repository.FindByIdAsync(article.Id, Token))!.Name);
     }
 
     private async Task<MongoArticleRepository> CreateAsync(IMongoDatabase? existing = null)

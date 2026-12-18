@@ -34,8 +34,10 @@ import { DicePool, type DicePoolDieData } from '../../src/components/data-displa
 import { EmptyState } from '../../src/components/data-display/empty-state';
 import { FlowGraph } from '../../src/components/data-display/flow-graph';
 import { FlowGraphNodeTone } from '../../src/components/data-display/flow-graph-node-tone';
+import { HitPointBar } from '../../src/components/data-display/hit-point-bar';
 import { MarkdownView } from '../../src/components/data-display/markdown-view';
 import { MemberList, MemberRow } from '../../src/components/data-display/member-row';
+import { Pips } from '../../src/components/data-display/pips';
 import { Progress } from '../../src/components/data-display/progress';
 import { ProgressSize } from '../../src/components/data-display/progress-size';
 import { SlotGrid } from '../../src/components/data-display/slot-grid';
@@ -135,6 +137,7 @@ const markdownSample = [
 export function DataDisplaySection() {
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [selected, setSelected] = useState('Owlbear');
+  const [usedSlots, setUsedSlots] = useState(1);
   const [dice, setDice] = useState<DicePoolDieData[]>([]);
   const [conditions, setConditions] = useState(initialConditions);
 
@@ -225,6 +228,23 @@ export function DataDisplaySection() {
           <Progress value={38} max={52} label="Hit Points" tone={Tone.Success} size={ProgressSize.Small} />
           <Progress value={12} label="Danger" tone={Tone.Danger} size={ProgressSize.Small} />
         </Stack>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Hit Points and Pips</ExampleTitle>
+        <Grid>
+          <HitPointBar label="Hit Points" current={24} max={31} valueLabel="24 of 31" temporaryLabel="+5 temporary" />
+          <HitPointBar label="Hit Points" current={6} max={31} valueLabel="6 of 31" />
+          <Pips
+            label="Level 1"
+            used={usedSlots}
+            max={4}
+            valueLabel={`${4 - usedSlots} of 4 left`}
+            pipLabel={(position) => `Slot ${position}`}
+            onUsedChange={setUsedSlots}
+          />
+          <Pips label="Rage" used={1} max={3} valueLabel="2 of 3 left" pipLabel={(position) => `Use ${position}`} />
+        </Grid>
       </Example>
 
       <Example>

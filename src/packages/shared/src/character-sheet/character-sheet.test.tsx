@@ -62,21 +62,21 @@ describe('CharacterSheet', () => {
 
     expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent(/Armor Class\D*16/);
     expect(screen.getByRole('region', { name: 'Ability Scores' })).toHaveTextContent('+3');
-    expect(screen.getByRole('region', { name: 'Saving Throws' })).toHaveTextContent(/1d20\+5/);
+    expect(screen.getByRole('region', { name: 'Passive Values' })).toHaveTextContent('Perception');
     await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole('tab', { name: 'Abilities' }));
+    await user.click(screen.getByRole('tab', { name: 'Actions' }));
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('tab', { name: 'Skills' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Skills and Saves' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('region', { name: 'Saving Throws' })).toHaveTextContent(/1d20\+5/);
     expect(screen.getByRole('region', { name: 'Skill Checks' })).toBeInTheDocument();
 
-    await user.keyboard('{ArrowRight}{ArrowRight}');
-    expect(screen.getByRole('tab', { name: 'Equipment' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('Chain Mail')).toBeInTheDocument();
-    expect(screen.getByText('Equipped')).toBeInTheDocument();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('list', { name: 'Items' })).toHaveTextContent('Chain Mail · Equipped');
 
     await user.keyboard('{End}');
-    expect(screen.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('shows the label of a chosen detail and leaves out weapons known only by their mastery', async () => {
@@ -101,18 +101,18 @@ describe('CharacterSheet', () => {
       },
     );
 
-    await user.click(await screen.findByRole('tab', { name: 'Equipment' }));
-    const weapons = screen.getByRole('list', { name: 'Weapons' });
+    await user.click(await screen.findByRole('tab', { name: 'Inventory' }));
+    const weapons = screen.getByRole('list', { name: 'Items' });
     expect(weapons).toHaveTextContent('test-club');
     expect(weapons).not.toHaveTextContent('test-pike');
-    await user.click(screen.getByRole('tab', { name: 'Details' }));
+    await user.click(screen.getByRole('tab', { name: 'Background' }));
     expect(screen.getByText('Lawful Good')).toBeInTheDocument();
   });
 
   it('shows the labels in German', async () => {
     renderSheet(testBundle('dnd-2024'), fighter, { locale: Locale.German });
 
-    expect(await screen.findByRole('tab', { name: 'Fertigkeiten' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Fertigkeiten und Rettungswürfe' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Übersicht' })).toBeInTheDocument();
   });
 

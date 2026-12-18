@@ -1,0 +1,31 @@
+import { graphql } from 'react-relay';
+
+import { usePromiseMutation } from '../relay/use-promise-mutation';
+import type { useChangeCharacterPlayMutation as Mutation } from './__generated__/useChangeCharacterPlayMutation.graphql';
+
+const mutation = graphql`
+  mutation useChangeCharacterPlayMutation($input: ChangeCharacterPlayInput!, $locale: String!) {
+    changeCharacterPlay(input: $input) {
+      character {
+        id
+        play
+        calculation {
+          pluginVersion
+          stats
+          rolls(locale: $locale)
+        }
+      }
+      errors {
+        ... on Error {
+          message
+        }
+      }
+    }
+  }
+`;
+
+const errorsOf = (response: Mutation['response']) => response.changeCharacterPlay.errors;
+
+export function useChangeCharacterPlayMutation() {
+  return usePromiseMutation<Mutation>(mutation, errorsOf);
+}

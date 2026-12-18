@@ -36,7 +36,7 @@ export function bindValue(path: string, { character, stats }: BindSource): Bound
   const [, scope = path, key = ''] = /^([a-zA-Z]+)[.:](.+)$/.exec(path) ?? [];
   switch (scope) {
     case 'values':
-      return valueOf(stats.values[key] ?? character.values[key]);
+      return valueOf(character.play?.values?.[key] ?? stats.values[key] ?? character.values[key]);
     case 'resources':
       return valueOf(stats.resources?.[key]?.max);
     case 'data':

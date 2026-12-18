@@ -1,0 +1,106 @@
+import { useLingui } from '@lingui/react/macro';
+import { ArrowUpRight, ListChecks } from 'lucide-react';
+import { useMemo } from 'react';
+import { graphql, useFragment } from 'react-relay';
+
+import { Button, ButtonVariant } from '@dm-tool/design-system';
+import {
+  type CharacterDraft,
+  type CharacterPlay,
+  type DerivedStats,
+  meetsPrerequisite,
+  type PluginPack,
+  type Workflow,
+} from '@dm-tool/system-api';
+
+import { type AppCommand, AppCommandSection, noParameters } from '../app-commands/app-command';
+import { useRegisterAppCommands } from '../app-commands/app-commands-context';
+import { boundNumber } from '../character-sheet/bind-value';
+import { useLocalize } from '../rule-engine/use-localize';
+import type { characterFlows_character$key } from './__generated__/characterFlows_character.graphql';
+import { useLockedOptions } from './use-locked-options';
+
+type CharacterFlowsProps = {
+  character: characterFlows_character$key;
+  pack: PluginPack;
+  isProcessing: boolean;
+  onStart: (workflow: Workflow) => void;
+};
+
+function hasReachedNext(pack: PluginPack, character: CharacterDraft, stats: DerivedStats): boolean {
+  const fields = pack.sheet?.sections.flatMap((section) => section.fields) ?? [];
+  const experience = fields.find((field) => field.widget === 'experience');
+  const points = experience && boundNumber(experience.bind, { character, stats });
+  const next = experience && boundNumber(experience.max, { character, stats });
+  return typeof points === 'number' && typeof next === 'number' && next > 0 && points >= next;
+}
+
+export function CharacterFlows({ character: characterRef, pack, isProcessing, onStart }: CharacterFlowsProps) {
+  const { t } = useLingui();
+  const localize = useLocalize();
+  const { id, state, play, calculation, currentCampaign } = useFragment(
+    graphql`
+      fragment characterFlows_character on Character {
+        id
+        state
+        play
+        currentCampaign {
+          campaignId
+        }
+        calculation {
+          stats
+        }
+      }
+    `,
+    characterRef,
+  );
+  const isLocked = useLockedOptions(id, currentCampaign?.campaignId ?? null).some(({ isChosen }) => isChosen);
+  const character = useMemo(
+    (): CharacterDraft | null =>
+      state
+        ? { ...(JSON.parse(state) as CharacterDraft), play: play ? (JSON.parse(play) as CharacterPlay) : undefined }
+        : null,
+    [play, state],
+  );
+  const stats = useMemo(
+    () => (calculation ? (JSON.parse(calculation.stats) as DerivedStats) : { values: {} }),
+    [calculation],
+  );
+  const flows = useMemo(
+    () =>
+      (character ? (pack.workflows ?? []) : []).filter(
+        (workflow) => workflow.kind !== 'create' && (!workflow.when || meetsPrerequisite(workflow.when, character!)),
+      ),
+    [character, pack],
+  );
+  const isReady = character !== null && hasReachedNext(pack, character, stats);
+  const isBlocked = (workflow: Workflow) => isLocked && workflow.kind === 'advance';
+
+  const commands = useMemo(
+    (): AppCommand[] =>
+      flows.map((workflow) => ({
+        id: `character.workflow.${workflow.id}`,
+        title: localize(workflow.label),
+        section: AppCommandSection.Character,
+        icon: workflow.kind === 'advance' ? <ArrowUpRight aria-hidden /> : <ListChecks aria-hidden />,
+        parameters: noParameters,
+        isAvailable: !(isLocked && workflow.kind === 'advance'),
+        run: () => onStart(workflow),
+      })),
+    [flows, isLocked, localize, onStart],
+  );
+  useRegisterAppCommands(commands);
+
+  return flows.map((workflow) => (
+    <Button
+      key={workflow.id}
+      variant={workflow.kind === 'advance' && isReady ? ButtonVariant.Primary : undefined}
+      iconStart={workflow.kind === 'advance' ? <ArrowUpRight aria-hidden /> : undefined}
+      disabled={isProcessing || isBlocked(workflow)}
+      title={isBlocked(workflow) ? t`Locked until the missing option is open again or replaced` : undefined}
+      onClick={() => onStart(workflow)}
+    >
+      {localize(workflow.label)}
+    </Button>
+  ));
+}

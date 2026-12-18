@@ -6,3 +6,9 @@ export const CharacterSummary = styled.div`
   align-items: center;
   gap: var(--space-2) var(--space-3);
 `;
+
+export const AlertButtons = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+`;

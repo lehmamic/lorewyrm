@@ -1,0 +1,51 @@
+import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
+
+import { Button, ButtonVariant, Field, Text, TextColor } from '@dm-tool/design-system';
+
+import { MarkdownInput } from '../../markdown/markdown-input';
+import { MarkdownText } from '../../markdown/markdown-text';
+import { useSheetPlay } from '../sheet-play';
+import { NotesActions, NotesRoot } from './notes-widget.styled';
+import type { WidgetProps } from './widget-props';
+
+export function NotesWidget({ character, label }: WidgetProps) {
+  const { t } = useLingui();
+  const play = useSheetPlay();
+  const notes = character.play?.notes ?? '';
+  const [draft, setDraft] = useState<string | null>(null);
+
+  if (draft !== null && play) {
+    return (
+      <NotesRoot>
+        <Field label={label}>
+          <MarkdownInput value={draft} onChange={setDraft} />
+        </Field>
+        <NotesActions>
+          <Button variant={ButtonVariant.Ghost} onClick={() => setDraft(null)}>
+            {t`Cancel`}
+          </Button>
+          <Button
+            variant={ButtonVariant.Primary}
+            onClick={() => {
+              play.change({ notes: draft || null });
+              setDraft(null);
+            }}
+          >
+            {t`Save`}
+          </Button>
+        </NotesActions>
+      </NotesRoot>
+    );
+  }
+  return (
+    <NotesRoot>
+      {notes ? <MarkdownText>{notes}</MarkdownText> : <Text color={TextColor.Muted}>{t`No notes yet.`}</Text>}
+      {play && (
+        <NotesActions>
+          <Button onClick={() => setDraft(notes)}>{notes ? t`Edit notes` : t`Write notes`}</Button>
+        </NotesActions>
+      )}
+    </NotesRoot>
+  );
+}

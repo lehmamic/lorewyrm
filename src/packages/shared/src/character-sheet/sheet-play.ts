@@ -1,0 +1,24 @@
+import { createContext, useContext } from 'react';
+
+import type { PlayPatch } from './merge-patch';
+
+export type UndoableChange = {
+  title: string;
+  description?: string;
+  patch: PlayPatch;
+  undoPatch?: PlayPatch;
+};
+
+export type SheetPlay = {
+  isFrozen: boolean;
+  change: (patch: PlayPatch) => void;
+  changeWithUndo: (change: UndoableChange) => void;
+};
+
+const SheetPlayContext = createContext<SheetPlay | null>(null);
+
+export const SheetPlayProvider = SheetPlayContext.Provider;
+
+export function useSheetPlay(): SheetPlay | null {
+  return useContext(SheetPlayContext);
+}

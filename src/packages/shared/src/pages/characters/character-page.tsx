@@ -1,31 +1,34 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMemo } from 'react';
+import { Suspense, useCallback, useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
-import { Alert, Button, ButtonVariant, Tone } from '@dm-tool/design-system';
+import { Alert, Button, ButtonVariant, Spinner, Tone } from '@dm-tool/design-system';
 import type { CharacterDraft, Workflow } from '@dm-tool/system-api';
 
 import { CharacterSheet } from '../../character-sheet/character-sheet';
 import { CharacterFacts } from '../../characters/character-facts';
+import { CharacterFlows } from '../../characters/character-flows';
 import { CharacterHistory } from '../../characters/character-history';
 import { CharacterMenu } from '../../characters/character-menu';
+import { CharacterPlaySheet } from '../../characters/character-play-sheet';
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { CharacterStatus, isFormerCharacter } from '../../characters/character-status';
 import { CharacterStatusBadge } from '../../characters/character-status-badge';
 import { useCharacterActions } from '../../characters/use-character-actions';
 import { useCharacterLabels } from '../../characters/use-character-labels';
+import { useDiscardWorkflow } from '../../characters/use-discard-workflow';
 import { useStartCharacterWorkflowMutation } from '../../characters/use-start-character-workflow-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
+import { useLocale } from '../../i18n/locale-provider';
 import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
-import { useLocalize } from '../../rule-engine/use-localize';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { characterPageQuery, characterPageQuery$data } from './__generated__/characterPageQuery.graphql';
-import { CharacterSummary } from './character-page.styled';
+import { AlertButtons, CharacterSummary } from './character-page.styled';
 import { RuleSystemChanged } from './rule-system-changed';
 
 type CharacterData = NonNullable<characterPageQuery$data['character']>;
@@ -36,13 +39,17 @@ type CharacterDetailsProps = {
   character: CharacterData;
 };
 
+function isReplacing({ kind, steps }: Workflow): boolean {
+  return kind === 'custom' && steps.some((step) => step.kind === 'select-entry');
+}
+
 function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDetailsProps) {
   const { t } = useLingui();
-  const localize = useLocalize();
   const navigate = useNavigate();
   const showError = useErrorToast();
   const { characterName } = useCharacterLabels();
-  const start = useStartCharacterWorkflowMutation();
+  const { execute: startWorkflow, isProcessing } = useStartCharacterWorkflowMutation();
+  const discard = useDiscardWorkflow();
   const listPath = charactersPath(campaignId);
   const actions = useCharacterActions({
     onGone: () => void navigate(listPath),
@@ -54,17 +61,20 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const state = character.state ?? character.draft?.state;
   const values = useMemo(() => (state ? (JSON.parse(state) as CharacterDraft) : null), [state]);
   const canStart = character.viewerCanEdit && !isDraft && !isFormer && !character.draft && isSameSystem;
-  const flows = canStart ? (pack?.workflows ?? []).filter((workflow) => workflow.kind !== 'create') : [];
   const workflowPath = characterWorkflowPath(campaignId, character.id);
 
-  const startFlow = async (workflow: Workflow) => {
-    try {
-      await start.execute({ input: { id: character.id, workflowId: workflow.id } });
-      void navigate(workflowPath);
-    } catch (error) {
-      showError(error);
-    }
-  };
+  const startFlow = useCallback(
+    async (workflow: Workflow) => {
+      try {
+        await startWorkflow({ input: { id: character.id, workflowId: workflow.id } });
+        void navigate(workflowPath);
+      } catch (error) {
+        showError(error);
+      }
+    },
+    [character.id, navigate, showError, startWorkflow, workflowPath],
+  );
+  const replacing = canStart ? pack?.workflows?.find(isReplacing) : undefined;
 
   return (
     <Page
@@ -72,11 +82,16 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
       description={<Link to={listPath}>{campaignId ? t`All characters` : t`My characters`}</Link>}
       actions={
         <>
-          {flows.map((workflow) => (
-            <Button key={workflow.id} disabled={start.isProcessing} onClick={() => void startFlow(workflow)}>
-              {localize(workflow.label)}
-            </Button>
-          ))}
+          {canStart && pack && (
+            <Suspense fallback={null}>
+              <CharacterFlows
+                character={character}
+                pack={pack}
+                isProcessing={isProcessing}
+                onStart={(workflow) => void startFlow(workflow)}
+              />
+            </Suspense>
+          )}
           <CharacterMenu character={character} actions={actions} />
         </>
       }
@@ -96,9 +111,20 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
               description={t`Everything you entered is saved.`}
               action={
                 character.viewerCanEdit && (
-                  <Button asChild variant={ButtonVariant.Primary}>
-                    <Link to={workflowPath}>{t`Continue`}</Link>
-                  </Button>
+                  <AlertButtons>
+                    {!isDraft && (
+                      <Button
+                        variant={ButtonVariant.Ghost}
+                        disabled={discard.isProcessing}
+                        onClick={() => void discard.execute(character.id, character.name ?? null, character.draft!)}
+                      >
+                        {t`Discard`}
+                      </Button>
+                    )}
+                    <Button asChild variant={ButtonVariant.Primary}>
+                      <Link to={workflowPath}>{t`Continue`}</Link>
+                    </Button>
+                  </AlertButtons>
                 )
               }
             />
@@ -111,7 +137,19 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                   campaign={character.currentCampaign}
                   pack={rules.pack}
                 >
-                  <CharacterSheet {...rules} character={values} />
+                  {character.state ? (
+                    <Suspense fallback={<Spinner label={t`Loading the character sheet`} />}>
+                      <CharacterPlaySheet
+                        {...rules}
+                        character={character}
+                        isPlayable={character.viewerCanEdit && !isFormer}
+                        onReplace={replacing && (() => void startFlow(replacing))}
+                        isProcessing={isProcessing}
+                      />
+                    </Suspense>
+                  ) : (
+                    <CharacterSheet {...rules} character={values} />
+                  )}
                 </CharacterRulesScope>
               )
             }
@@ -125,9 +163,10 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
 
 function CharacterContent({ campaignId, characterId }: { campaignId: string | null; characterId: string }) {
   const { t } = useLingui();
+  const { locale } = useLocale();
   const data = useLazyLoadQuery<characterPageQuery>(
     graphql`
-      query characterPageQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!) {
+      query characterPageQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!, $locale: String!) {
         campaign(id: $campaignId) @include(if: $inCampaign) {
           id
           ruleSystem {
@@ -153,15 +192,18 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           }
           draft {
             workflowId
+            stepId
             state
           }
           ...characterFacts_character
+          ...characterFlows_character
+          ...characterPlaySheet_character
           ...characterMenu_character
           ...characterHistory_character
         }
       }
     `,
-    { campaignId: campaignId ?? '', characterId, inCampaign: campaignId !== null },
+    { campaignId: campaignId ?? '', characterId, inCampaign: campaignId !== null, locale },
     { fetchPolicy: 'store-and-network' },
   );
   const { campaign, character } = data;

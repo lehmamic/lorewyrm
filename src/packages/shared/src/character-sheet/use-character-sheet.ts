@@ -15,13 +15,16 @@ export type CharacterSheetData = {
 const emptyStats: DerivedStats = { values: {} };
 
 export function needsRolls(sections: readonly SheetSection[]): boolean {
-  return sections.some((section) => section.fields.some((field) => field.widget === 'roll'));
+  return sections.some((section) =>
+    section.fields.some((field) => field.widget === 'roll' || field.widget === 'attacks'),
+  );
 }
 
 export function useCharacterSheet(
   pluginId: string,
   character: CharacterDraft,
   withRolls: boolean,
+  stored: CharacterSheetData | null = null,
 ): CharacterSheetData | null {
   const host = usePluginHost();
   const { locale } = useLocale();
@@ -29,6 +32,9 @@ export function useCharacterSheet(
   const [data, setData] = useState<CharacterSheetData | null>(null);
 
   useEffect(() => {
+    if (stored) {
+      return;
+    }
     let active = true;
     Promise.all([
       host.deriveStats(pluginId, character, { locale, entries }),
@@ -40,7 +46,7 @@ export function useCharacterSheet(
     return () => {
       active = false;
     };
-  }, [character, entries, host, locale, pluginId, withRolls]);
+  }, [character, entries, host, locale, pluginId, stored, withRolls]);
 
-  return data;
+  return stored ?? data;
 }

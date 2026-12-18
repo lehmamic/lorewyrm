@@ -15,6 +15,7 @@ public sealed record ArticleResponse(
     string? Summary,
     string? Content,
     IReadOnlyList<ArticleReferenceResponse> References,
+    string? SourceKey,
     bool ViewerCanEdit,
     Instant CreatedAt,
     Instant? UpdatedAt);

@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "users": [{ "id": "ada", "name": "Ada" }, { "id": "finn", "name": "Finn" }, { "id": "lea", "name": "Lea" }],
+  "worlds": [{ "id": "w:thalmere", "name": "Thalmere", "kind": "own", "description": "A small sample world for development and tests.", "hue": 175 }],
+  "campaigns": [
+    { "id": "camp:wiederkehr", "worldId": "w:thalmere", "name": "The Dimming Lamps", "kind": "campaign", "hue": 42, "pitch": "Someone puts out the lights of the coast.",
+      "ruleset": "D&D 2024", "startLevel": 1, "party": { "name": "The Wicks", "players": [{ "user": "finn" }, { "user": "lea" }] },
+      "series": { "type": "monthly", "nth": 1, "weekday": 0, "time": "14:00" } },
+    { "id": "camp:kornkammer", "name": "The Granary Heist", "kind": "oneshot", "hue": 20, "pitch": "Mice, grain and a cat.", "ruleset": "Mausritter", "startLevel": 1,
+      "party": { "name": "The Crumbs", "players": [{ "user": "lea" }] }, "series": null }
+  ],
+  "items": [
+    { "id": "doc:scene-fog", "kind": "doc", "category": "scene", "campaignId": "camp:wiederkehr", "parent": "doc:arc-01-fog/phase-01/quest-wicks", "name": { "de": "Fog on the pier" }, "md": { "de": "Scenes are not supported yet." } },
+    { "id": "doc:tracks", "kind": "doc", "category": "generic", "campaignId": "camp:wiederkehr", "parent": "doc:scene-fog", "name": { "de": "Tracks in the wax" }, "md": { "de": "Small bare feet." } },
+    { "id": "doc:log-1", "kind": "doc", "category": "log", "campaignId": "camp:wiederkehr", "parent": null, "name": { "de": "Session 1" }, "md": { "de": "The group followed the tracks." } },
+    { "id": "doc:heist", "kind": "doc", "category": "plot", "campaignId": "camp:kornkammer", "parent": null, "name": { "de": "The way in" }, "md": { "de": "Through the drain." } }
+  ],
+  "overrides": {
+    "doc:arc-01-fog/phase-01/quest-wicks": { "name": "The missing wicks", "body": "The trail leads to the [wax cellar](place-cellar.md).", "fields": { "order": 1, "open": [{ "text": "Who pays the thief?", "done": false }, { "text": "Name the cellar", "done": true }] }, "by": "ada", "at": "2026-01-15T10:00:00Z" },
+    "doc:arc-01-fog/phase-01/place-cellar": { "fields": { "order": 0 }, "by": "ada", "at": "2026-01-15T10:00:00Z" },
+    "doc:arc-01-fog/phase-01/note-old": { "deleted": true, "by": "ada", "at": "2026-01-15T10:00:00Z" }
+  }
+}

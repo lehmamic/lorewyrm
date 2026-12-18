@@ -2,6 +2,7 @@ using DmTool.Domain.Articles;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.Testing;
+using MongoDB.Driver;
 using NodaTime;
 
 namespace DmTool.IntegrationTests.Persistence;
@@ -83,9 +84,28 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Equal(1, (await repository.FindByIdAsync(first.Id, Token))!.Order);
     }
 
-    private async Task<MongoArticleRepository> CreateAsync()
+    [Fact]
+    public async Task StoresTheSourceKeyAndLoadsDocumentsWithoutOne()
     {
         var database = mongo.NewDatabase();
+        var repository = await CreateAsync(database);
+        var world = WorldFactory.Own(UserId.New());
+        var imported = ArticleFactory.InWorld(world, sourceKey: "world/port");
+        var old = ArticleFactory.InWorld(world, sourceKey: "world/old");
+        await repository.AddAsync(imported, Token);
+        await repository.AddAsync(old, Token);
+        await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == old.Id,
+            Builders<ArticleDocument>.Update.Unset(document => document.SourceKey),
+            cancellationToken: Token);
+
+        Assert.Equal("world/port", (await repository.FindByIdAsync(imported.Id, Token))!.SourceKey);
+        Assert.Null((await repository.FindByIdAsync(old.Id, Token))!.SourceKey);
+    }
+
+    private async Task<MongoArticleRepository> CreateAsync(IMongoDatabase? existing = null)
+    {
+        var database = existing ?? mongo.NewDatabase();
         await new ArticleIndexes().CreateAsync(database, Token);
         return new MongoArticleRepository(database);
     }

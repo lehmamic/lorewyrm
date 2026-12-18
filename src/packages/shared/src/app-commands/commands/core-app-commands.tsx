@@ -2,8 +2,8 @@ import { ArticleScopeKind } from '../../articles/article-scope';
 import { QueryBoundary } from '../../relay/query-boundary';
 import { useActiveContext } from '../../routing/use-active-context';
 import { useRegisterAppCommands } from '../app-commands-context';
+import { ArticleCommands } from './article-commands';
 import { CompendiumCommands } from './compendium-commands';
-import { CreateArticleCommand } from './create-article-command';
 import { useAppearanceCommands } from './use-appearance-commands';
 import { useContentCommands } from './use-content-commands';
 import { useCreateCommands } from './use-create-commands';
@@ -23,7 +23,7 @@ export function CoreAppCommands() {
       <CompendiumCommands />
       {scopeId && (
         <QueryBoundary key={scopeId} fallback={null} errorFallback={null}>
-          <CreateArticleCommand kind={campaignId ? ArticleScopeKind.Campaign : ArticleScopeKind.World} id={scopeId} />
+          <ArticleCommands kind={campaignId ? ArticleScopeKind.Campaign : ArticleScopeKind.World} id={scopeId} />
         </QueryBoundary>
       )}
     </>

@@ -691,9 +691,13 @@ msgstr "SL"
 msgid "Go to"
 msgstr "Gehe zu"
 
-#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "Go to campaign articles"
 msgstr "Gehe zu Kampagnen-Artikeln"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaign members"
+msgstr "Gehe zu Kampagnenmitgliedern"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to campaign overview"
@@ -714,6 +718,10 @@ msgstr "Gehe zum Dashboard"
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to settings"
 msgstr "Gehe zu Einstellungen"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to world members"
+msgstr "Gehe zu Weltmitgliedern"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to world overview"
@@ -934,7 +942,7 @@ msgstr "Name"
 msgid "Name of a player"
 msgstr "Name einer Spielerin oder eines Spielers"
 
-#: src/packages/shared/src/app-commands/commands/create-article-command.tsx
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "Name of the article"
 msgstr "Name des Artikels"
 
@@ -955,7 +963,7 @@ msgstr "Auswählen"
 msgid "New"
 msgstr "Neu"
 
-#: src/packages/shared/src/app-commands/commands/create-article-command.tsx
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
 #: src/packages/shared/src/articles/article-tree-panel.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "New article"

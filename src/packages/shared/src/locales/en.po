@@ -691,9 +691,13 @@ msgstr "GM"
 msgid "Go to"
 msgstr "Go to"
 
-#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "Go to campaign articles"
 msgstr "Go to campaign articles"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaign members"
+msgstr "Go to campaign members"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to campaign overview"
@@ -714,6 +718,10 @@ msgstr "Go to dashboard"
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to settings"
 msgstr "Go to settings"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to world members"
+msgstr "Go to world members"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to world overview"
@@ -934,7 +942,7 @@ msgstr "Name"
 msgid "Name of a player"
 msgstr "Name of a player"
 
-#: src/packages/shared/src/app-commands/commands/create-article-command.tsx
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "Name of the article"
 msgstr "Name of the article"
 
@@ -955,7 +963,7 @@ msgstr "Navigate"
 msgid "New"
 msgstr "New"
 
-#: src/packages/shared/src/app-commands/commands/create-article-command.tsx
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
 #: src/packages/shared/src/articles/article-tree-panel.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "New article"

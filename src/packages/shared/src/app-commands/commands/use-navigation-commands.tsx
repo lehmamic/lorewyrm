@@ -1,13 +1,23 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, Globe, LayoutDashboard, type LucideIcon, Map as MapIcon, Settings, Swords } from 'lucide-react';
+import {
+  BookOpen,
+  Globe,
+  LayoutDashboard,
+  type LucideIcon,
+  Map as MapIcon,
+  Settings,
+  Swords,
+  Users,
+} from 'lucide-react';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
 import {
   AppPath,
-  campaignArticlesPath,
+  campaignMembersPath,
   campaignPath,
   campaignSettingsPath,
+  worldMembersPath,
   worldPath,
   worldSettingsPath,
   worldWikiPath,
@@ -43,10 +53,11 @@ export function useNavigationCommands(): AppCommand[] {
       goTo('navigation.worlds', t`Go to worldbuilding`, Globe, AppPath.Worlds),
       goTo('navigation.settings', t`Go to settings`, Settings, AppPath.Settings),
       goTo('campaign.overview', t`Go to campaign overview`, MapIcon, inCampaign(campaignPath)),
-      goTo('campaign.articles', t`Go to campaign articles`, BookOpen, inCampaign(campaignArticlesPath)),
+      goTo('campaign.members', t`Go to campaign members`, Users, inCampaign(campaignMembersPath)),
       goTo('campaign.settings', t`Go to campaign settings`, Settings, inCampaign(campaignSettingsPath)),
       goTo('world.overview', t`Go to world overview`, MapIcon, inWorld(worldPath)),
       goTo('world.wiki', t`Go to world wiki`, BookOpen, inWorld(worldWikiPath)),
+      goTo('world.members', t`Go to world members`, Users, inWorld(worldMembersPath)),
       goTo('world.settings', t`Go to world settings`, Settings, inWorld(worldSettingsPath)),
     ];
   }, [campaignId, navigate, t, worldId]);

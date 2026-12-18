@@ -285,6 +285,88 @@ describe('CommandBar', () => {
     await expectNoAxeViolations(entry);
   });
 
+  it.each([
+    ['/campaigns/campaign-1', 'campaign-1'],
+    ['/', null],
+  ])('searches and shows compendium entries on %s with the campaign %s', async (path, campaignId) => {
+    const fetchGraphQL = createFixtureApi(content);
+    const { user } = await openBar({ path, fetchGraphQL });
+    const campaignsOf = (name: string) =>
+      fetchGraphQL.mock.calls
+        .filter(([{ query }]) => query.includes(name))
+        .map(([{ variables }]) => variables.campaignId);
+
+    await user.keyboard('#bandit');
+    await user.click(await option(/^Bandit/));
+    await screen.findByText('rough');
+
+    expect(campaignsOf('query findCompendiumEntriesQuery')).toEqual([campaignId]);
+    expect(campaignsOf('query compendiumEntryDialogQuery')).toEqual([campaignId]);
+  });
+
+  it('finds compendium entries without a campaign', async () => {
+    const { user } = await openBar({ fetchGraphQL: createFixtureApi({ ...content, campaigns: [] }) });
+
+    await user.keyboard('#bandit');
+
+    expect(await screen.findAllByRole('option', { name: /^Bandit/ })).toHaveLength(1);
+  });
+
+  it('closes the compendium entry when the bar opens another page', async () => {
+    const { user, router } = await openBar();
+    await user.keyboard('#bandit');
+    await option(/^Bandit/);
+    await user.keyboard('{Enter}');
+    await screen.findByRole('dialog', { name: 'Bandit' });
+
+    await user.keyboard('{Control>}p{/Control}port');
+    await option(/Port Lantern/);
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/worlds/world-1/wiki/article-1'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('opens the articles and the members of the active campaign', async () => {
+    const { user, router } = await openBar({ path: '/campaigns/campaign-1' });
+
+    await user.keyboard('>campaign articles');
+    await option('Go to campaign articles');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/articles'));
+
+    await user.keyboard('{Control>}p{/Control}>campaign members');
+    await option('Go to campaign members');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/members'));
+  });
+
+  it('opens the members of the active world', async () => {
+    const { user, router } = await openBar({ path: '/worlds/world-1' });
+
+    await user.keyboard('>world members');
+    await option('Go to world members');
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/worlds/world-1/members'));
+  });
+
+  it('keeps the campaign articles page from players', async () => {
+    const fetchGraphQL = createFixtureApi({
+      ...content,
+      campaigns: [campaignFixture({ viewerCanEdit: false, viewerRole: 'PLAYER' })],
+    });
+    const { user } = await openBar({ path: '/campaigns/campaign-1', fetchGraphQL });
+    await waitFor(() =>
+      expect(fetchGraphQL.mock.calls.some(([{ query }]) => query.includes('articleCommandsQuery'))).toBe(true),
+    );
+
+    await user.keyboard('>go to campaign');
+
+    expect(await option('Go to campaign members')).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Go to campaign articles' })).not.toBeInTheDocument();
+  });
+
   it('keeps the selection of the user when compendium hits arrive late', async () => {
     let release: (() => void) | undefined;
     const api = createFixtureApi({

@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { BookMarked } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useRelayEnvironment } from 'react-relay';
+import { useLocation } from 'react-router';
 
 import { CompendiumEntryDialog } from '../../compendium/compendium-entry-dialog';
 import { useLocale } from '../../i18n/locale-provider';
@@ -10,12 +11,21 @@ import { type AppCommand, AppCommandGroup, AppCommandSearchKind, AppCommandSecti
 import { useRegisterAppCommands } from '../app-commands-context';
 import { findCompendiumEntries } from './find-compendium-entries';
 
+type OpenEntry = { id: string; campaignId: string | null };
+
 export function CompendiumCommands() {
   const { t } = useLingui();
   const environment = useRelayEnvironment();
   const { locale } = useLocale();
   const { campaignId } = useActiveContext();
-  const [openEntryId, setOpenEntryId] = useState<string | null>(null);
+  const { key: locationKey } = useLocation();
+  const [lastLocationKey, setLastLocationKey] = useState(locationKey);
+  const [openEntry, setOpenEntry] = useState<OpenEntry | null>(null);
+
+  if (locationKey !== lastLocationKey) {
+    setLastLocationKey(locationKey);
+    setOpenEntry(null);
+  }
 
   const commands = useMemo(
     (): AppCommand[] => [
@@ -30,7 +40,7 @@ export function CompendiumCommands() {
           required: ['entryId'],
         },
         isAvailable: true,
-        run: ({ entryId }) => setOpenEntryId(entryId),
+        run: ({ entryId }) => setOpenEntry({ id: entryId, campaignId }),
         search: {
           kind: AppCommandSearchKind.Query,
           group: AppCommandGroup.Compendium,
@@ -52,5 +62,13 @@ export function CompendiumCommands() {
   );
   useRegisterAppCommands(commands);
 
-  return openEntryId && <CompendiumEntryDialog entryId={openEntryId} onClose={() => setOpenEntryId(null)} />;
+  return (
+    openEntry && (
+      <CompendiumEntryDialog
+        entryId={openEntry.id}
+        campaignId={openEntry.campaignId}
+        onClose={() => setOpenEntry(null)}
+      />
+    )
+  );
 }

@@ -34,13 +34,15 @@ function EntryPlaceholder({ children }: { children: ReactNode }) {
   );
 }
 
-function CompendiumEntry({ entryId }: { entryId: string }) {
+type CompendiumEntryProps = { entryId: string; campaignId: string | null };
+
+function CompendiumEntry({ entryId, campaignId }: CompendiumEntryProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const data = useLazyLoadQuery<compendiumEntryDialogQuery>(
     graphql`
-      query compendiumEntryDialogQuery($ids: [String!]!, $locale: String!) {
-        compendiumEntriesByIds(ids: $ids, locale: $locale) {
+      query compendiumEntryDialogQuery($ids: [String!]!, $locale: String!, $campaignId: ID) {
+        compendiumEntriesByIds(ids: $ids, locale: $locale, campaignId: $campaignId) {
           id
           name
           type
@@ -53,7 +55,7 @@ function CompendiumEntry({ entryId }: { entryId: string }) {
         }
       }
     `,
-    { ids: [entryId], locale },
+    { ids: [entryId], locale, campaignId },
     { fetchPolicy: 'store-and-network' },
   );
   const entry = data.compendiumEntriesByIds[0];
@@ -85,7 +87,11 @@ function CompendiumEntry({ entryId }: { entryId: string }) {
   );
 }
 
-export function CompendiumEntryDialog({ entryId, onClose }: { entryId: string; onClose: () => void }) {
+export function CompendiumEntryDialog({
+  entryId,
+  campaignId,
+  onClose,
+}: CompendiumEntryProps & { onClose: () => void }) {
   const { t } = useLingui();
 
   return (
@@ -103,7 +109,7 @@ export function CompendiumEntryDialog({ entryId, onClose }: { entryId: string; o
             </EntryPlaceholder>
           }
         >
-          <CompendiumEntry entryId={entryId} />
+          <CompendiumEntry entryId={entryId} campaignId={campaignId} />
         </QueryBoundary>
       </DialogContent>
     </Dialog>

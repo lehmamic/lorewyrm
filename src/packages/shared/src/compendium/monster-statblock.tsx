@@ -34,12 +34,12 @@ export function MonsterStatblock({ subtitle, facts, abilities, children }: Monst
       <EntryFacts facts={facts} />
       {abilities.length > 0 && (
         <AbilityList aria-label={t`Abilities`}>
-          {abilities.map(({ key, score, modifier, save }) => {
+          {abilities.map(({ key, label, score, modifier, save }) => {
             const saveText = save === null ? null : formatModifier(save);
 
             return (
               <AbilityItem key={key}>
-                <AbilityName>{names[key] ?? key}</AbilityName>
+                <AbilityName>{label ?? names[key] ?? key}</AbilityName>
                 <AbilityScore>
                   {score}
                   {modifier !== null && ` (${formatModifier(modifier)})`}

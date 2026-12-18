@@ -127,6 +127,7 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     characters: [] as CharacterFixture[],
     sessions: [] as SessionFixture[],
     freeSessionDates: [] as string[],
+    statblocks: [] as StatblockFixture[],
     ...overrides,
   };
 }
@@ -190,6 +191,33 @@ export function notificationFixture(overrides: Partial<Record<string, unknown>> 
     isRead: false,
     campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
     session: { __typename: 'NotificationSession', sessionId: 'session-1', title: 'Session 1' },
+    ...overrides,
+  };
+}
+
+export type StatblockFixture = ReturnType<typeof statblockFixture>;
+
+export function statblockFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  const data = (overrides.data as string | undefined) ?? '{}';
+
+  return {
+    __typename: 'Statblock',
+    id: 'statblock-1',
+    campaignId: 'campaign-1',
+    name: 'Harbour Guard',
+    data,
+    notes: null as string | null,
+    copiedFromEntryId: null as string | null,
+    baseEntryId: null as string | null,
+    baseStatblockId: null as string | null,
+    view: {
+      __typename: 'StatblockView',
+      data,
+      baseData: null as string | null,
+      baseName: null as string | null,
+      isBaseAvailable: true,
+      summary: 'CR 1/2 · 100 XP' as string | null,
+    },
     ...overrides,
   };
 }
@@ -390,7 +418,7 @@ export function createFixtureApi({
     const secrets = articles.filter((article) => article.isCampaignArticle).map(articleSummary);
 
     const findEntries = (search: unknown) =>
-      compendium.filter((entry) => entry.name.toLowerCase().includes(String(search).toLowerCase()));
+      compendium.filter((entry) => entry.name.toLowerCase().includes(String(search ?? '').toLowerCase()));
 
     return {
       data: {
@@ -415,6 +443,8 @@ export function createFixtureApi({
             }
           : null,
         character: character ?? null,
+        statblock:
+          campaigns.flatMap((candidate) => candidate.statblocks).find((candidate) => candidate.id === id) ?? null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), guestCampaigns, articles: wiki } : null,
         node: [...articles, ...campaigns, ...worlds].find((candidate) => candidate.id === id) ?? null,
         compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: findEntries(variables.search) },

@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import { test } from '@playwright/test';
 
-import { expectCampaignTheme, expectCharacterPages } from './campaign-theme';
+import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
@@ -42,6 +42,7 @@ test('web shows the theme, the sheet and the creation flow of the rule plugin in
   await open('/');
   await expectCampaignTheme(page, open);
   await expectCharacterPages(page, open);
+  await expectStatblockPage(page, open);
 
   collector.expectNone();
 });

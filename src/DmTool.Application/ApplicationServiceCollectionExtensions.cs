@@ -8,6 +8,7 @@ using DmTool.Application.Compendium;
 using DmTool.Application.Invitations;
 using DmTool.Application.Notifications;
 using DmTool.Application.Sessions;
+using DmTool.Application.Statblocks;
 using DmTool.Application.Worlds;
 using Microsoft.Extensions.DependencyInjection;
 using NodaTime;
@@ -32,6 +33,10 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<SessionResponses>();
         services.AddScoped<SessionEditor>();
         services.AddScoped<NotificationResponses>();
+        services.AddScoped<StatblockAccess>();
+        services.AddScoped<StatblockRules>();
+        services.AddScoped<StatblockResolver>();
+        services.AddScoped<StatblockBases>();
         services.AddScoped<KnownPeople>();
         services.AddScoped<Invitees>();
         services.AddScoped<InvitationAccess>();

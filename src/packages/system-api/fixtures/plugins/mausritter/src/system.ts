@@ -5,6 +5,8 @@ import {
   type Entry,
   type HostApiV1,
   openChoices,
+  type StatblockData,
+  type StatblockScores,
   type StepIssue,
 } from '@dm-tool/system-api';
 
@@ -43,6 +45,14 @@ function rollIssues(character: CharacterDraft, host: HostApiV1): StepIssue[] {
         message: host.localize({ en: `${label}: roll the dice.`, de: `${label}: Würfle.` }),
       };
     });
+}
+
+const attributes = ['str', 'dex', 'wil'] as const;
+
+function integers(data: Record<string, unknown>, keys: readonly string[]) {
+  return Object.fromEntries(
+    keys.flatMap((key) => (Number.isInteger(data[key]) ? [[key, data[key] as number] as const] : [])),
+  );
 }
 
 export default definePlugin({
@@ -92,5 +102,37 @@ export default definePlugin({
         : [];
     }
     return step === 'body' ? bodyIssues(character, host) : step === 'rolls' ? rollIssues(character, host) : [];
+  },
+
+  readStatblock({ description, data = {} }) {
+    const scores = Object.entries(integers(data, attributes)).map(([key, score]) => [key, { score }]);
+    return {
+      ...integers(data, ['hp', 'armour']),
+      attributes: Object.fromEntries(scores) as StatblockScores,
+      ...(typeof data.attacks === 'string' ? { attacks: data.attacks } : {}),
+      ...(description ? { traits: description } : {}),
+    };
+  },
+
+  describeStatblock({ data }, host) {
+    const label = host.localize({ en: 'Hit protection', de: 'Trefferschutz' });
+    const scores = (data.attributes ?? {}) as StatblockScores;
+    const text = (key: keyof StatblockData) => (typeof data[key] === 'string' ? data[key] : '');
+    const facts = [
+      { label, value: String(data.hp ?? '') },
+      { label: host.localize({ en: 'Armour', de: 'Rüstung' }), value: String(data.armour ?? '') },
+      { label: host.localize({ en: 'Attacks', de: 'Angriffe' }), value: text('attacks') },
+      { label: host.localize({ en: 'Wants', de: 'Will' }), value: text('wants') },
+    ];
+    return {
+      summary: `${label} ${data.hp === undefined ? 0 : String(data.hp)}`,
+      facts: facts.filter((fact) => fact.value !== ''),
+      scores: attributes.flatMap((id) => {
+        const score = scores[id]?.score;
+        return score === undefined ? [] : [{ id, label: id.toUpperCase(), score }];
+      }),
+      sections: text('traits') ? [{ id: 'traits', text: text('traits') }] : [],
+      values: {},
+    };
   },
 });

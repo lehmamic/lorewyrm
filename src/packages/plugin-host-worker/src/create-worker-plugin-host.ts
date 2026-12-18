@@ -9,6 +9,8 @@ import {
   type PluginHost,
   type RollDescription,
   type RollResult,
+  type StatblockData,
+  type StatblockView,
   type StepIssue,
   type StepOptions,
 } from '@dm-tool/shared/rule-engine';
@@ -264,6 +266,10 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       (await call(pluginId, 'options', request, 0, callOptions?.locale)) as StepOptions,
     validateStep: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'validateStep', request, 0, callOptions?.locale)) as StepIssue[],
+    readStatblock: async (pluginId, request, callOptions) =>
+      (await call(pluginId, 'readStatblock', request, 0, callOptions?.locale)) as StatblockData,
+    describeStatblock: async (pluginId, request, callOptions) =>
+      (await call(pluginId, 'describeStatblock', request, 0, callOptions?.locale)) as StatblockView,
     dispose: () => {
       const detail = 'the plugin host was disposed.';
       const pending = queue.splice(0);

@@ -16,15 +16,15 @@ import { RhythmPanel } from '../../sessions/rhythm-panel';
 import { SessionDetail } from '../../sessions/session-detail';
 import { SessionList } from '../../sessions/session-list';
 import { useCreateSession } from '../../sessions/use-create-session';
+import { ResourceNotFound } from '../not-found/resource-not-found';
+import { PageQueryBoundary } from '../page-query-boundary';
 import {
   WorkspaceContent,
   WorkspaceHeader,
   WorkspaceRoot,
   WorkspaceSidebar,
   WorkspaceSubtitle,
-} from '../articles/articles-workspace.styled';
-import { ResourceNotFound } from '../not-found/resource-not-found';
-import { PageQueryBoundary } from '../page-query-boundary';
+} from '../workspace.styled';
 import type { campaignSessionsPageQuery } from './__generated__/campaignSessionsPageQuery.graphql';
 import { NewSessionActions, SessionGroup } from './campaign-sessions-page.styled';
 

@@ -31,10 +31,11 @@ imports the same files.
 
 ## Running it again
 
-The source wins. Every imported article carries a source key, so a later run finds it even after it was renamed.
+The source wins. Every imported article and stat block carries a source key, so a later run finds it even after it was
+renamed.
 
-- A changed article is overwritten. **Changes made in DM Tool to an imported article are lost** when they differ from the
-  source; `--dry-run` lists the articles first.
+- A changed article or stat block is overwritten. **Changes made in DM Tool to an imported one are lost** when they differ
+  from the source; `--dry-run` lists them first.
 - An article that is missing in the source is reported and stays. A moved file counts as a new article.
 - A seat that was set by hand is cleared when the source has none. A seat the source names but that is not found stays as
   it is, with a warning. Other references are kept.
@@ -53,9 +54,14 @@ of the next folder above; first-level folders and files in the root are top leve
 stops the import before anything is written.
 
 **Prototype.** The campaign with party, rhythm and colour, and its documents with the edits made in the prototype.
-Open points become a checklist under `## Offen` and replace an older section with them in the text. Scenes, NPCs and
-stat blocks are skipped and counted; a child of a skipped document moves up to the next imported one. A campaign is
+Open points become a checklist under `## Offen` and replace an older section with them in the text. Scenes and
+NPCs are skipped and counted; a child of a skipped document moves up to the next imported one. A campaign is
 skipped with a message while its rule system is not active (Mausritter).
+
+**Stat blocks.** The D&D stat blocks of the campaign with the prototype id as source key. German and English sizes and
+skills become the ids of the rule plugin, a missing challenge rating becomes 0. An unknown size, skill, value or field
+is named as a warning and left out, like the reference to the monster it was copied from. A base that was set in DM Tool
+is kept.
 
 **Links.** Relative links between articles become links in DM Tool, also from a campaign into the wiki. A link without
 an imported target becomes plain text and a relative image is removed, each with a warning.

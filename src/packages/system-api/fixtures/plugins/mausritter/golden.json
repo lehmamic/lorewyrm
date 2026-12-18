@@ -275,5 +275,97 @@
       }
     },
     "expected": []
+  },
+  {
+    "name": "reads a creature",
+    "operation": "readStatblock",
+    "seed": 1,
+    "input": {
+      "name": "Crow",
+      "description": "It loves shiny things.",
+      "data": {
+        "hp": 6,
+        "armour": 1,
+        "str": 12,
+        "dex": 15,
+        "wil": 10,
+        "attacks": "d8 peck"
+      }
+    },
+    "expected": {
+      "hp": 6,
+      "armour": 1,
+      "attributes": {
+        "str": {
+          "score": 12
+        },
+        "dex": {
+          "score": 15
+        },
+        "wil": {
+          "score": 10
+        }
+      },
+      "attacks": "d8 peck",
+      "traits": "It loves shiny things."
+    }
+  },
+  {
+    "name": "describes a creature in German",
+    "operation": "describeStatblock",
+    "seed": 1,
+    "locale": "de",
+    "input": {
+      "data": {
+        "hp": 6,
+        "armour": 1,
+        "attributes": {
+          "str": {
+            "score": 12
+          },
+          "dex": {
+            "score": 15
+          }
+        },
+        "attacks": "W8 Hacken",
+        "traits": "Sie liebt Glitzerndes."
+      }
+    },
+    "expected": {
+      "summary": "Trefferschutz 6",
+      "facts": [
+        {
+          "label": "Trefferschutz",
+          "value": "6"
+        },
+        {
+          "label": "Rüstung",
+          "value": "1"
+        },
+        {
+          "label": "Angriffe",
+          "value": "W8 Hacken"
+        }
+      ],
+      "scores": [
+        {
+          "id": "str",
+          "label": "STR",
+          "score": 12
+        },
+        {
+          "id": "dex",
+          "label": "DEX",
+          "score": 15
+        }
+      ],
+      "sections": [
+        {
+          "id": "traits",
+          "text": "Sie liebt Glitzerndes."
+        }
+      ],
+      "values": {}
+    }
   }
 ]

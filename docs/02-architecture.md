@@ -314,6 +314,22 @@ article references its campaign and its world.
 - Frontend: routes `/worlds/:worldId/wiki[/:articleId]` and `/campaigns/:campaignId/articles[/:articleId]`, a sortable
   `Tree` (drag or Alt+↑/↓) and one `DocumentLayout` for reading and editing.
 
+## Stat blocks
+
+A game master's own opponents are `Statblock` aggregates in the collection `statblocks`, scoped to a campaign. `data` is
+JSON by field id; the fields come from `statblock` in the pack of the rule plugin, which also reads a compendium entry
+into data and describes data for display. See
+[ADR-014](14-decision-log/adr-014-custom-stat-blocks.md).
+
+- A copy (`copyCompendiumEntryToStatblock`) holds all values. A unique opponent has a base (`baseEntryId` or
+  `baseStatblockId`) and stores only what differs; `Statblock.view` returns the resolved data, batched by a data loader.
+- Authorization: `CampaignPermission.ViewSecrets`/`EditContent`; everyone else gets "not found" and an empty list.
+- Source keys are unique among the live stat blocks of a campaign. Delete is soft with undo.
+- Encounters: `EncounterOpponentInput` takes `entryId` or `statblockId`, also in the MCP tool `rate_encounter`. MCP has
+  `list_`, `get_`, `create_`, `update_`, `delete_`, `restore_statblock` and `copy_monster_to_statblock`.
+- Frontend: route `/campaigns/:campaignId/statblocks[/:statblockId]`. `StatblockPicker` picks a monster or an own stat
+  block and is meant for the encounter builder and NPCs too.
+
 ## Members and invitations
 
 Members and open invitations belong to the `Campaign` and `World` aggregates. Both hold an `InvitationBook<T>` with the
@@ -331,7 +347,8 @@ open and the recently withdrawn invitations. See
   has the version that was loaded, otherwise it is refused with a `ValidationError` and nothing is written. Documents
   without a `version` count as never saved since the field exists.
 - Frontend: routes `/campaigns/:campaignId/members`, `/worlds/:worldId/members` and `/invitations/:token`. The context
-  bar shows the modes of a campaign (Overview, Sessions, Articles, Members) and a world (Overview, Wiki, Members).
+  bar shows the modes of a campaign (Overview, Sessions, Articles, Stat blocks, Members) and a world (Overview, Wiki,
+  Members).
 
 ## Sessions and notifications
 

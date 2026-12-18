@@ -17,7 +17,7 @@ const usage = `Usage: npm run import -- --target local|production [--wiki <folde
   --campaign <id>       campaign of the prototype, repeatable, default: camp:wiederkehr
   --dry-run             signs in and compares, writes nothing
 
-The source wins: changes made in DM Tool to imported articles are overwritten. Use --dry-run to see what would change.`;
+The source wins: changes made in DM Tool to imported articles and stat blocks are overwritten. Use --dry-run to see what would change.`;
 
 async function run(): Promise<void> {
   const { values } = parseArgs({

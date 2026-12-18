@@ -15,6 +15,7 @@ using DmTool.Infrastructure.Persistence.Notifications;
 using DmTool.Infrastructure.Persistence.RulePlugins;
 using DmTool.Infrastructure.Persistence.Serialization;
 using DmTool.Infrastructure.Persistence.Sessions;
+using DmTool.Infrastructure.Persistence.Statblocks;
 using DmTool.Infrastructure.Persistence.Users;
 using DmTool.Infrastructure.Persistence.Worlds;
 using DmTool.Infrastructure.RuleEngine;
@@ -49,6 +50,8 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, SessionIndexes>();
         builder.Services.AddScoped<INotificationRepository, MongoNotificationRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, NotificationIndexes>();
+        builder.Services.AddScoped<IStatblockRepository, MongoStatblockRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, StatblockIndexes>();
         builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();

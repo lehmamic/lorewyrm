@@ -52,4 +52,28 @@ describe('packReferenceErrors', () => {
       'only one workflow can be of kind create',
     ]);
   });
+
+  it('names stat block fields that cannot work', () => {
+    const option = { id: 'a', label };
+
+    expect(
+      packReferenceErrors({
+        entries: [],
+        statblock: {
+          entryTypes: ['monster'],
+          fields: [
+            { id: 'size', label, widget: 'select', options: [option, option], default: 'b' },
+            { id: 'scores', label, widget: 'scores', marks: { id: 'size', label } },
+            { id: 'hp', label, widget: 'number', marks: { id: 'saves', label } },
+          ],
+        },
+      }),
+    ).toEqual([
+      "stat block field 'size' is declared twice",
+      "option of stat block field 'size' 'a' is declared twice",
+      "stat block field 'size' has the unknown default 'b'",
+      "stat block field 'scores' needs options",
+      "stat block field 'hp' can only have marks with the widget scores",
+    ]);
+  });
 });

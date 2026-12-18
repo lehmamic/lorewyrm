@@ -40,8 +40,8 @@ describe('host scripts', () => {
     const host = createFakeHost();
 
     expect(() => host.load(scriptBundle('current', passThrough, '1.0'))).not.toThrow();
-    expect(() => host.load(scriptBundle('latest', passThrough, '1.3'))).not.toThrow();
-    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.4')))).toMatch(/^UNSUPPORTED_API/);
+    expect(() => host.load(scriptBundle('latest', passThrough, '1.4'))).not.toThrow();
+    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.5')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('future', passThrough, '9.0')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('beta', passThrough, 'beta')))).toMatch(/^UNSUPPORTED_API/);
   });
@@ -79,6 +79,8 @@ describe('host scripts', () => {
     expect(failureOf(() => host.call('plain', 'difficulty', { party: [], opponents: [] }))).toMatch(
       /^UNSUPPORTED_OPERATION/,
     );
+    expect(failureOf(() => host.call('plain', 'readStatblock', { name: 'Toad' }))).toMatch(/^UNSUPPORTED_OPERATION/);
+    expect(failureOf(() => host.call('plain', 'describeStatblock', { data: {} }))).toMatch(/^UNSUPPORTED_OPERATION/);
     expect(host.call('plain', 'validateChoices', {})).toEqual([]);
     expect(host.call('plain', 'options', {})).toEqual({});
     expect(host.call('plain', 'validateStep', {})).toEqual([]);
@@ -131,6 +133,33 @@ describe('host scripts', () => {
     expect(host.call('guide', 'validateStep', request, { locale: 'de' })).toEqual([
       { code: 'missing', message: 'Fehlt' },
     ]);
+  });
+
+  it('read and describe a stat block through the optional hooks of API 1.4', () => {
+    const host = createFakeHost();
+    host.load(
+      scriptBundle(
+        'keeper',
+        `definePlugin({
+          deriveStats() { return { values: {} }; },
+          resolveRoll() { return null; },
+          readStatblock(request) { return request.data.broken ? [] : { hp: request.data.hp }; },
+          describeStatblock(request, host) { return request.data.hp ? { summary: request.data.hp + ' ' + host.locale, facts: [], scores: [], sections: [], values: {} } : {}; },
+        });`,
+        '1.4',
+      ),
+    );
+
+    expect(host.call('keeper', 'readStatblock', { name: 'Toad', data: { hp: 3 } })).toEqual({ hp: 3 });
+    expect(host.call('keeper', 'describeStatblock', { data: { hp: 3 } }, { locale: 'de' })).toMatchObject({
+      summary: '3 de',
+    });
+    expect(failureOf(() => host.call('keeper', 'readStatblock', { name: 'Toad', data: { broken: 1 } }))).toMatch(
+      /^INVALID_RESULT: readStatblock/,
+    );
+    expect(failureOf(() => host.call('keeper', 'describeStatblock', { data: {} }))).toMatch(
+      /^INVALID_RESULT: describeStatblock/,
+    );
   });
 
   it('reject a describeRolls result that is no array and a difficulty without rating', () => {

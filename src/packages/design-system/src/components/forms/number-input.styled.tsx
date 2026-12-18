@@ -28,6 +28,7 @@ export const NumberGroup = styled.div`
 `;
 
 export const NumberField = styled.input`
+  flex: 1 1 7ch;
   width: 7ch;
   min-width: 0;
   padding: 0 var(--space-1);
@@ -55,6 +56,7 @@ export const StepButton = styled.button`
   display: grid;
   flex: none;
   place-items: center;
+  min-width: var(--space-6);
   aspect-ratio: 1;
   padding: 0;
   border: 0;

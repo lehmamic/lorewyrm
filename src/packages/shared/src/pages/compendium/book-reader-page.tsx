@@ -12,15 +12,15 @@ import { BookSectionView } from '../../books/book-section-view';
 import { useDebouncedValue } from '../../books/use-debounced-value';
 import { useLocale } from '../../i18n/locale-provider';
 import { bookSectionPath, campaignBooksPath } from '../../routing/app-path';
+import { ResourceNotFound } from '../not-found/resource-not-found';
+import { PageQueryBoundary } from '../page-query-boundary';
 import {
   WorkspaceContent,
   WorkspaceHeader,
   WorkspaceRoot,
   WorkspaceSidebar,
   WorkspaceSubtitle,
-} from '../articles/articles-workspace.styled';
-import { ResourceNotFound } from '../not-found/resource-not-found';
-import { PageQueryBoundary } from '../page-query-boundary';
+} from '../workspace.styled';
 import type { bookReaderPageQuery } from './__generated__/bookReaderPageQuery.graphql';
 import { ReaderPanel } from './book-reader-page.styled';
 

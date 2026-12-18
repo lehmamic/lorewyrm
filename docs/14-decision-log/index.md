@@ -15,3 +15,5 @@
 | [ADR-011](adr-011-declarative-plugin-ui.md) | Declarative plugin UI and characters | Accepted |
 | [ADR-012](adr-012-exceptions-per-layer.md) | Exceptions per layer | Accepted |
 | [ADR-013](adr-013-characters-belong-to-users.md) | Characters belong to users | Accepted |
+| [ADR-014](adr-014-custom-stat-blocks.md) | Custom stat blocks and unique opponents | Accepted |
+| [ADR-015](adr-015-sessions-and-notifications.md) | Sessions and notifications | Accepted |

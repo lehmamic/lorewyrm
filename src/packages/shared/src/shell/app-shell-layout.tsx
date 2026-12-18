@@ -15,7 +15,8 @@ import {
 import { AppCommandsProvider } from '../app-commands';
 import { CoreAppCommands } from '../app-commands/commands/core-app-commands';
 import { CommandBar } from '../command-bar/command-bar';
-import { CompendiumPeekProvider } from '../compendium/compendium-peek-provider';
+import { EntryPeekProvider } from '../links/entry-peek-provider';
+import { LinkIndexProvider } from '../links/link-index-provider';
 import { NotificationBell } from '../notifications/notification-bell';
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
@@ -27,7 +28,7 @@ import { ShellContextBar } from './shell-context-bar';
 export function AppShellLayout({ extension }: { extension?: ReactNode }) {
   const { t } = useLingui();
   const matches = useMatches();
-  const { campaignId } = useActiveContext();
+  const { campaignId, worldId } = useActiveContext();
   const context = matches
     .map((match) => (match.handle as AppRouteHandle | undefined)?.context)
     .filter((kind) => kind !== undefined)
@@ -35,32 +36,34 @@ export function AppShellLayout({ extension }: { extension?: ReactNode }) {
 
   return (
     <AppCommandsProvider>
-      <CompendiumPeekProvider campaignId={campaignId}>
-        <CoreAppCommands />
-        {extension}
-        <AppShell
-          header={
-            <AppShellHeader>
-              <AppShellBrand>
-                <Link to={AppPath.Dashboard} aria-label={t`Lorewyrm home`}>
-                  <Logo size={LogoSize.Small} />
-                </Link>
-              </AppShellBrand>
-              <AreaNavigation />
-              <AppShellActions>
-                <CommandBar />
-                <NotificationBell />
-                <ProfileMenu />
-              </AppShellActions>
-            </AppShellHeader>
-          }
-          contextBar={context && <ShellContextBar kind={context} />}
-        >
-          <AppShellMain>
-            <Outlet />
-          </AppShellMain>
-        </AppShell>
-      </CompendiumPeekProvider>
+      <LinkIndexProvider campaignId={campaignId} worldId={worldId}>
+        <EntryPeekProvider campaignId={campaignId}>
+          <CoreAppCommands />
+          {extension}
+          <AppShell
+            header={
+              <AppShellHeader>
+                <AppShellBrand>
+                  <Link to={AppPath.Dashboard} aria-label={t`Lorewyrm home`}>
+                    <Logo size={LogoSize.Small} />
+                  </Link>
+                </AppShellBrand>
+                <AreaNavigation />
+                <AppShellActions>
+                  <CommandBar />
+                  <NotificationBell />
+                  <ProfileMenu />
+                </AppShellActions>
+              </AppShellHeader>
+            }
+            contextBar={context && <ShellContextBar kind={context} />}
+          >
+            <AppShellMain>
+              <Outlet />
+            </AppShellMain>
+          </AppShell>
+        </EntryPeekProvider>
+      </LinkIndexProvider>
     </AppCommandsProvider>
   );
 }

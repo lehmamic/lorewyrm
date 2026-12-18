@@ -6,6 +6,7 @@ import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from '
 import { characterFlowSeed, createAndAssignCharacter, expectCharacterFlowMutations } from './character-flow';
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
+import { expectEntryLinks } from './entry-links';
 import {
   buildEncounter,
   createSession,
@@ -63,6 +64,15 @@ test('web shows a plot with its scene graph in the plan mode', async ({ page }) 
   await stubApi(page, collector, ApiSession.SignedIn);
 
   await expectPlanMode(page, (route) => page.goto(route));
+
+  collector.expectNone();
+});
+
+test('web links entries in a text, shows their short version and opens them in the side panel', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+
+  await expectEntryLinks(page, (route) => page.goto(route));
 
   collector.expectNone();
 });

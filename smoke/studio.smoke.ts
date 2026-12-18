@@ -9,6 +9,7 @@ import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from '
 import { characterFlowSeed, createAndAssignCharacter, expectCharacterFlowMutations } from './character-flow';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
+import { expectEntryLinks } from './entry-links';
 import {
   buildEncounter,
   createSession,
@@ -145,6 +146,14 @@ test('studio shows a plot with its scene graph in the plan mode', async () => {
   await signIn();
 
   await expectPlanMode(window, openRoute);
+
+  await expectNoErrors();
+});
+
+test('studio links entries in a text, shows their short version and opens them in the side panel', async () => {
+  await signIn();
+
+  await expectEntryLinks(window, openRoute);
 
   await expectNoErrors();
 });

@@ -9,6 +9,7 @@ export type SourceArticle = {
   key: string;
   parentKey: string | null;
   name: string;
+  aliases?: string[];
   category: ArticleCategory;
   status?: ArticleStatus;
   summary?: string | null;

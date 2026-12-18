@@ -41,3 +41,10 @@ export const ArticleActions = styled.div`
 export const MetaValue = styled.span`
   color: var(--muted);
 `;
+
+export const PeekArticle = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+`;

@@ -26,6 +26,7 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.References))]
     [MapperIgnoreSource(nameof(Article.Transitions))]
     [MapperIgnoreSource(nameof(Article.Content))]
+    [MapperIgnoreSource(nameof(Article.Aliases))]
     [MapperIgnoreSource(nameof(Article.CreatedAt))]
     [MapperIgnoreSource(nameof(Article.UpdatedAt))]
     [MapperIgnoreSource(nameof(Article.DeletedAt))]

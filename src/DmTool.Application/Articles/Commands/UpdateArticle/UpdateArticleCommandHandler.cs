@@ -28,6 +28,11 @@ public sealed class UpdateArticleCommandHandler(
         article.ReplaceReferences([.. sent, .. hidden], now);
         await ChangeNpcAsync(article, grant, command.Npc, now, cancellationToken);
 
+        if (command.Aliases is { } aliases)
+        {
+            article.ChangeAliases(aliases, now);
+        }
+
         if (command.Transitions is { } transitions)
         {
             await articles.ReplaceTransitionsAsync(article, transitions, now, cancellationToken);

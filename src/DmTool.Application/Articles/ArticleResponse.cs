@@ -8,6 +8,7 @@ public sealed record ArticleResponse(
     Guid WorldId,
     Guid? CampaignId,
     string Name,
+    IReadOnlyList<string> Aliases,
     ArticleCategory Category,
     Guid? ParentId,
     int? Order,

@@ -195,6 +195,8 @@ type Mutation {
     @cost(weight: "10")
   changeCharacterStatus(input: ChangeCharacterStatusInput!): ChangeCharacterStatusPayload!
     @cost(weight: "10")
+  changeCharacterAliases(input: ChangeCharacterAliasesInput!): ChangeCharacterAliasesPayload!
+    @cost(weight: "10")
   assignCharacter(input: AssignCharacterInput!): AssignCharacterPayload!
     @cost(weight: "10")
   removeCharacterFromCampaign(input: RemoveCharacterFromCampaignInput!): RemoveCharacterFromCampaignPayload!
@@ -316,6 +318,8 @@ type Appearance {
 type Article implements Node {
   id: ID!
   name: String!
+  "Other names the article is known by; mentions of them are linked."
+  aliases: [String!]!
   category: ArticleCategory!
   parentId: ID
   order: Int
@@ -462,6 +466,11 @@ type Campaign implements Node {
   characters: [Character!]! @cost(weight: "10")
   "The encounters of the campaign. Empty for players."
   encounters: [Encounter!]! @cost(weight: "10")
+  "The articles, characters and own stat blocks that texts of the campaign can link to."
+  linkTargets: [LinkTarget!]! @cost(weight: "10")
+  "The compendium entries that texts of the campaign can link to. Entries of locked books are left out."
+  compendiumLinkTargets(locale: String! = "en"): [CompendiumLinkTarget!]!
+    @cost(weight: "10")
   rulePlugin: RulePlugin @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
   sessions: [Session!]! @cost(weight: "10")
@@ -535,6 +544,11 @@ type ChangeCampaignRhythmPayload {
   errors: [ChangeCampaignRhythmError!]
 }
 
+type ChangeCharacterAliasesPayload {
+  character: Character
+  errors: [ChangeCharacterAliasesError!]
+}
+
 type ChangeCharacterOwnerPayload {
   character: Character
   errors: [ChangeCharacterOwnerError!]
@@ -586,6 +600,8 @@ type Character implements Node {
   ruleSystemId: String!
   ruleSystem: RuleSystem!
   name: String
+  "Other names the character is known by; mentions of them are linked."
+  aliases: [String!]!
   status: CharacterStatus!
   state: String
   draft: WorkflowDraft
@@ -718,6 +734,12 @@ type CompendiumFacetValue {
 type CompendiumFilters {
   types: [CompendiumType!]!
   facets: [CompendiumFacet!]!
+}
+
+type CompendiumLinkTarget {
+  entryId: String!
+  type: String!
+  name: String!
 }
 
 type CompendiumType {
@@ -918,6 +940,17 @@ type LinkEncounterToScenePayload {
 type LinkEncounterToSessionPayload {
   encounter: Encounter
   errors: [LinkEncounterToSessionError!]
+}
+
+"An entry that texts can link to, only as far as the viewer may open it."
+type LinkTarget {
+  "The global id of the article, character or stat block."
+  targetId: ID!
+  kind: LinkTargetKind!
+  name: String!
+  aliases: [String!]!
+  category: ArticleCategory
+  isCampaignArticle: Boolean!
 }
 
 type LockCampaignBookPayload {
@@ -1437,6 +1470,8 @@ type World implements Node {
   "Campaigns of other worlds with a session in this world, only those the viewer leads."
   guestCampaigns: [Campaign!]! @cost(weight: "10")
   articles: [ArticleSummary!]! @cost(weight: "10")
+  "The articles that texts of the world can link to."
+  linkTargets: [LinkTarget!]! @cost(weight: "10")
   membership: WorldMembership! @cost(weight: "10")
   name: String!
   kind: WorldKind!
@@ -1508,6 +1543,8 @@ union ChangeCampaignMemberRoleError = ValidationError
 union ChangeCampaignPartyError = ValidationError
 
 union ChangeCampaignRhythmError = ValidationError
+
+union ChangeCharacterAliasesError = ValidationError
 
 union ChangeCharacterOwnerError = ValidationError
 
@@ -1715,6 +1752,11 @@ input ChangeCampaignPartyInput {
 input ChangeCampaignRhythmInput {
   id: ID!
   rhythm: RhythmInput!
+}
+
+input ChangeCharacterAliasesInput {
+  id: ID!
+  aliases: [String!]!
 }
 
 input ChangeCharacterOwnerInput {
@@ -2159,6 +2201,8 @@ input UpdateArticleInput {
   transitions: [SceneTransitionInput!]
   "Replaces the NPC details of a person of a campaign. Without a value they stay as they are."
   npc: NpcDetailsInput
+  "Replaces the other names of the article. Without a value they stay as they are."
+  aliases: [String!]
 }
 
 input UpdateCampaignBasicsInput {
@@ -2321,6 +2365,12 @@ enum IsoDayOfWeek {
   FRIDAY
   SATURDAY
   SUNDAY
+}
+
+enum LinkTargetKind {
+  ARTICLE
+  CHARACTER
+  STATBLOCK
 }
 
 enum MonthWeek {

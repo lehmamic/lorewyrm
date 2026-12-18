@@ -13,7 +13,7 @@ import type {
 } from '../../../../../tooling/import/import-api.ts';
 
 export type StoredArticle = ArticleEntry &
-  Pick<ArticleDetails, 'content' | 'references' | 'transitions' | 'npc'> & {
+  Pick<ArticleDetails, 'aliases' | 'content' | 'references' | 'transitions' | 'npc'> & {
     scopeId: string;
     isReleased: boolean;
   };
@@ -46,6 +46,7 @@ export class InMemoryImportApi implements ImportApi {
       status: 'DRAFT',
       summary: null,
       sourceKey: null,
+      aliases: [],
       content: null,
       references: [],
       npc: null,
@@ -98,8 +99,9 @@ export class InMemoryImportApi implements ImportApi {
     return Promise.resolve(
       this.stored
         .filter((article) => ids.includes(article.articleId))
-        .map(({ articleId, category, content, references, transitions, npc }) => ({
+        .map(({ articleId, aliases, category, content, references, transitions, npc }) => ({
           id: articleId,
+          aliases,
           content,
           references,
           transitions,

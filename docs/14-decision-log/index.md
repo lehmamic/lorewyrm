@@ -22,3 +22,4 @@
 | [ADR-018](adr-018-mail-through-an-outbox-and-smtp.md) | Mail through an outbox and SMTP | Accepted |
 | [ADR-019](adr-019-compendium-entries-in-rule-plugins.md) | Compendium entries in rule plugins and licensed character options | Accepted |
 | [ADR-020](adr-020-encounters.md) | Encounters and their difficulty | Accepted |
+| [ADR-021](adr-021-links-between-entries.md) | Links between entries | Accepted |

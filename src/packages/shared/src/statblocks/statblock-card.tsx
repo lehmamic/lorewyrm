@@ -1,17 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import { Pencil, Trash2 } from 'lucide-react';
-import { useMemo } from 'react';
 
 import { Button, ButtonVariant, Card, ControlSize, Heading, HeadingSize } from '@dm-tool/design-system';
 
-import { MarkdownText } from '../markdown/markdown-text';
 import type { statblockDocument_statblock$data } from './__generated__/statblockDocument_statblock.graphql';
-import { BaseMissingAlert } from './base-missing-alert';
-import { StatblockBody } from './statblock-body';
-import { CardActions, CardHead, CardHeading, StatblockNotes } from './statblock-card.styled';
-import { parseStatblockData } from './statblock-data';
+import { CardActions, CardHead, CardHeading } from './statblock-card.styled';
 import { StatblockOrigin } from './statblock-origin';
-import { useStatblockView } from './use-statblock-view';
+import { StatblockReading } from './statblock-reading';
 
 export type StatblockCardProps = {
   statblock: statblockDocument_statblock$data;
@@ -24,8 +19,6 @@ export type StatblockCardProps = {
 export function StatblockCard({ statblock, pluginId, isDeleting, onEdit, onDelete }: StatblockCardProps) {
   const { t } = useLingui();
   const resolved = statblock.view;
-  const data = useMemo(() => parseStatblockData(resolved?.data ?? statblock.data), [resolved, statblock.data]);
-  const state = useStatblockView(pluginId, data);
 
   return (
     <Card>
@@ -62,16 +55,7 @@ export function StatblockCard({ statblock, pluginId, isDeleting, onEdit, onDelet
           </Button>
         </CardActions>
       </CardHead>
-      {resolved?.isBaseAvailable === false && <BaseMissingAlert />}
-      <StatblockBody {...state} />
-      {statblock.notes && (
-        <StatblockNotes>
-          <Heading level={3} size={HeadingSize.Small}>
-            {t`Notes`}
-          </Heading>
-          <MarkdownText>{statblock.notes}</MarkdownText>
-        </StatblockNotes>
-      )}
+      <StatblockReading statblock={statblock} pluginId={pluginId} />
     </Card>
   );
 }

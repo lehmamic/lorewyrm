@@ -94,6 +94,7 @@ export function worldFixture(overrides: Partial<Record<string, unknown>> = {}) {
     ruleSystem: null as null | { __typename: string; id: string; name: string },
     appearance: appearance('EMERALD'),
     membership: membershipFixture('World'),
+    linkTargets: [] as unknown[],
     ...overrides,
   };
 }
@@ -128,6 +129,8 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     sessions: [] as SessionFixture[],
     freeSessionDates: [] as string[],
     statblocks: [] as StatblockFixture[],
+    linkTargets: [] as unknown[],
+    compendiumLinkTargets: [] as unknown[],
     encounters: [] as EncounterFixture[],
     ...overrides,
   };
@@ -335,6 +338,7 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     viewerIsOwner: true,
     viewerCanChangeOwner: false,
     name: null as string | null,
+    aliases: [] as string[],
     status: 'DRAFT',
     state: null as string | null,
     draft: workflowDraftFixture() as ReturnType<typeof workflowDraftFixture> | null,
@@ -381,6 +385,7 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     __typename: 'Article',
     id: 'article-1',
     name: 'Port Lantern',
+    aliases: [] as string[],
     category: 'SETTLEMENT',
     parentId: null as string | null,
     order: null as number | null,

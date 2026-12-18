@@ -6,6 +6,7 @@ import { Button, ButtonVariant, ControlSize, toast } from '@dm-tool/design-syste
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useRefreshLinks } from '../links/link-index-context';
 import { characterPath } from '../routing/app-path';
 import type { CharacterStatus } from './character-status';
 import { useAssignCharacterMutation } from './use-assign-character-mutation';
@@ -34,6 +35,7 @@ export function useCharacterActions({ onChanged, onGone, onRestored }: Character
   const navigate = useNavigate();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
+  const refreshLinks = useRefreshLinks();
   const { statusLabel, campaignName } = useCharacterLabels();
   const status = useChangeCharacterStatusMutation();
   const assignment = useAssignCharacterMutation();
@@ -48,6 +50,7 @@ export function useCharacterActions({ onChanged, onGone, onRestored }: Character
     try {
       await action();
       onChanged?.();
+      refreshLinks();
       return true;
     } catch (error) {
       showError(error);

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { PluginPack } from '@dm-tool/system-api';
 
-import { CompendiumPeekProvider } from '../compendium/compendium-peek-provider';
+import { EntryPeekProvider } from '../links/entry-peek-provider';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 
 type CharacterRulesScopeProps = {
@@ -17,7 +17,7 @@ export function CharacterRulesScope({ systemId, campaign, pack, children }: Char
 
   return (
     <RuleEntriesProvider systemId={systemId} campaignId={campaignId} pack={pack}>
-      <CompendiumPeekProvider campaignId={campaignId}>{children}</CompendiumPeekProvider>
+      <EntryPeekProvider campaignId={campaignId}>{children}</EntryPeekProvider>
     </RuleEntriesProvider>
   );
 }

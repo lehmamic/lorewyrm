@@ -227,6 +227,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       ruleSystem,
       appearance: toAppearance(input.appearance),
       membership: membership('World', 'OWNER'),
+      linkTargets: [],
     };
     worlds.push(world);
     return world;
@@ -283,6 +284,10 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       freeSessionDates: [],
       sceneTransitions: [],
       statblocks: [],
+      linkTargets: [],
+      compendiumLinkTargets: seed.compendium
+        .filter((entry) => !entry.isLocked && entry.systemId === ruleSystem.id)
+        .map(({ id, type, name }) => ({ __typename: 'CompendiumLinkTarget', entryId: id, type, name })),
     };
     campaigns.push(campaign);
     return campaign;
@@ -318,6 +323,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       viewerCanChangeOwner: false,
       viewerCanEdit: true,
       name: null,
+      aliases: [],
       status: 'DRAFT',
       state: null,
       draft: toDraft(workflow.id, workflow.steps[0]!.id, JSON.stringify(state)),

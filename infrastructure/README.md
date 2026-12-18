@@ -1,7 +1,7 @@
 # Infrastructure
 
 Terraform for what belongs to the DM Tool alone: the Keycloak realms `lorewyrm` (production) and `lorewyrm-local`
-(local development), their clients and the local test user, and the MongoDB Atlas project `lorewyrm` with an
+(local development), their clients, their mail server (Mailtrap) and the local test user, and the MongoDB Atlas project `lorewyrm` with an
 M0 cluster, the database user of the server and the IP access list for the k3s node. HCP Terraform workspace `lorewyrm` (organization
 `lehmamic`, execution mode **local**). The cluster, Keycloak itself, DNS and the tunnel route `lorewyrm.lehmamic.ch`
 live in the repo `infrastructure-as-code`.
@@ -16,6 +16,7 @@ cloudflared access tcp --hostname k3s-api.lehmamic.ch --url 127.0.0.1:16443 &
 kubectl --context hetzner -n keycloak port-forward svc/keycloak-keycloakx-http 18080:80 &
 export TF_VAR_keycloak_terraform_client_secret="..."
 export TF_VAR_atlas_org_id="..."
+export TF_VAR_mailtrap_api_token="..." TF_VAR_mail_from="..."
 export MONGODB_ATLAS_CLIENT_ID="..." MONGODB_ATLAS_CLIENT_SECRET="..."
 terraform init && terraform plan
 ```
@@ -26,7 +27,9 @@ terraform init && terraform plan
    accounts roles* on and assign the realm role `admin` to its service account.
 2. MongoDB Atlas: a service account of the organization with the role *Organization Project Creator*.
 3. HCP Terraform: create the workspace `lorewyrm` with execution mode *local*.
-4. GitHub secrets of this repo, and the variable `ATLAS_ORG_ID` (Atlas organization id):
+4. Mailtrap Sending: verify the sending domain and create an API token with access to it.
+5. GitHub secrets of this repo, and the variables `ATLAS_ORG_ID` (Atlas organization id) and `MAIL_FROM` (sender
+   address on the domain verified in Mailtrap):
 
 | Secret | Value |
 |---|---|
@@ -37,6 +40,16 @@ terraform init && terraform plan
 | `KEYCLOAK_TERRAFORM_CLIENT_SECRET` | secret of the client `terraform` |
 | `MONGODB_ATLAS_CLIENT_ID` | client id of the Atlas service account |
 | `MONGODB_ATLAS_CLIENT_SECRET` | client secret of the Atlas service account |
+| `MAILTRAP_API_TOKEN` | Mailtrap Sending API token (SMTP password, user `api`) |
+
+## Mail
+
+Both realms send their mails (confirm the email, reset the password) through Mailtrap Sending (`mail.tf`). Users with an
+unconfirmed email must confirm it at the next sign-in. If mails do not arrive, set `verify_email = false` in
+`keycloak.tf` until delivery works, otherwise these users cannot sign in.
+
+The server uses the same token and sender. `deploy.yml` builds its connection string `ConnectionStrings__mail` from
+`MAILTRAP_API_TOKEN` and `MAIL_FROM`, with and without Terraform.
 
 ## Administrators
 
@@ -59,7 +72,7 @@ While HCP Terraform is unavailable, set the repository variable `TERRAFORM_ENABL
 
 - `terraform.yml` skips the job `keycloak` (fmt, init, validate, plan, apply). A skipped job counts as passing, so it
   blocks no pull request or merge. Changes to `infrastructure/` merged in this time are not applied.
-- `deploy.yml` does not install or call Terraform and reads its two parameters from secrets of the environment
+- `deploy.yml` does not install or call Terraform and reads the parameters of Terraform from secrets of the environment
   `production` instead:
 
 | Secret | Replaces | Where to get the value |

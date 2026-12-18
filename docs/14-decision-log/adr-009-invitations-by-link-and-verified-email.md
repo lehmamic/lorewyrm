@@ -3,7 +3,7 @@
 ## Context
 
 A game master invites people to a campaign, and a world owner invites contributors, often before they have an account.
-All they know is a name or an email. The app cannot send mail yet, so an invitation has to work without one. An
+All they know is a name or an email. Mail can fail or be missing, so an invitation has to work without one. An
 invitation also grants access, so nobody may get in by claiming an address that is not theirs.
 
 ## Decision
@@ -32,7 +32,8 @@ Accepted
 
 ## Consequences
 
-- Invitations work without mail. Mail can later send the same link.
+- Invitations work without mail. An invitation for an email also sends the same link by mail, see
+  [ADR-018](adr-018-mail-through-an-outbox-and-smtp.md).
 - A forwarded link for an email or a name lets another person in. The invite form says so, and the member list shows
   who joined.
 - People with an unverified email need the link, the dashboard shows them nothing.

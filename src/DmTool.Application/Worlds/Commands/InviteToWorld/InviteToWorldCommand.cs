@@ -4,4 +4,4 @@ using Mediator;
 
 namespace DmTool.Application.Worlds.Commands.InviteToWorld;
 
-public sealed record InviteToWorldCommand(WorldId WorldId, InviteeData Invitee) : ICommand<WorldResponse>;
+public sealed record InviteToWorldCommand(WorldId WorldId, InviteeData Invitee, string? Locale) : ICommand<WorldResponse>;

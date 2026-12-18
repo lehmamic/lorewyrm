@@ -13,6 +13,7 @@ public sealed class InviteToCampaignCommandHandler(
     ICampaignRepository campaigns,
     IWorldRepository worlds,
     Invitees invitees,
+    InvitationMailer mailer,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -24,8 +25,9 @@ public sealed class InviteToCampaignCommandHandler(
         policy.EnsureCan(campaign.Members, CampaignPermission.ManageMembers);
 
         var invitee = await invitees.ResolveAsync(command.Invitee, [.. campaign.Members.Roles.Keys], cancellationToken);
-        campaign.Invite(invitee, command.Role, currentUser.Id, clock.GetCurrentInstant());
+        var invitation = campaign.Invite(invitee, command.Role, currentUser.Id, clock.GetCurrentInstant());
         await campaigns.UpdateAsync(campaign, cancellationToken);
+        await mailer.SendAsync(invitation, campaign, command.Locale, cancellationToken);
 
         return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);
     }

@@ -11,6 +11,7 @@ namespace DmTool.Application.Worlds.Commands.InviteToWorld;
 public sealed class InviteToWorldCommandHandler(
     IWorldRepository worlds,
     Invitees invitees,
+    InvitationMailer mailer,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -23,8 +24,9 @@ public sealed class InviteToWorldCommandHandler(
 
         var invitee = await invitees.ResolveAsync(
             command.Invitee, [world.Members.Owner, .. world.Members.Contributors], cancellationToken);
-        world.Invite(invitee, currentUser.Id, clock.GetCurrentInstant());
+        var invitation = world.Invite(invitee, currentUser.Id, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
+        await mailer.SendAsync(invitation, world, command.Locale, cancellationToken);
 
         return world.ToResponse(policy);
     }

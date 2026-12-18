@@ -5,4 +5,5 @@ using Mediator;
 
 namespace DmTool.Application.Campaigns.Commands.InviteToCampaign;
 
-public sealed record InviteToCampaignCommand(CampaignId CampaignId, InviteeData Invitee, CampaignRole Role) : ICommand<CampaignResponse>;
+public sealed record InviteToCampaignCommand(CampaignId CampaignId, InviteeData Invitee, CampaignRole Role, string? Locale)
+    : ICommand<CampaignResponse>;

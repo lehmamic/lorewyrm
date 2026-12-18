@@ -53,6 +53,28 @@ describe('WorldMembersPage', () => {
     expect(screen.queryByRole('heading', { name: 'Invite' })).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['cleo@example.com', { email: 'cleo@example.com' }, /The link goes out by email/],
+    ['Cleo', { name: 'Cleo' }, 'Copy the link of the invitation and send it.'],
+  ])('invites %s and says how the link gets there', async (typed, invitee, hint) => {
+    const user = userEvent.setup();
+    const onMutation = vi.fn(() => ({
+      inviteToWorld: {
+        world: worldFixture({ membership: membershipFixture('World', { members: [owner] }) }),
+        errors: null,
+      },
+    }));
+    renderMembers(onMutation);
+
+    await user.click(await screen.findByRole('button', { name: 'Name or email' }));
+    await user.type(screen.getByPlaceholderText('Type a name or an email'), typed);
+    await user.click(screen.getByRole('option', { name: `Invite ${typed}` }));
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+
+    expect(onMutation).toHaveBeenCalledWith('useInviteToWorldMutation', { id: 'world-1', invitee, locale: 'en' });
+    expect(await screen.findByText(hint)).toBeInTheDocument();
+  });
+
   it('transfers the ownership only after a confirmation', async () => {
     const user = userEvent.setup();
     const onMutation = vi.fn(() => ({

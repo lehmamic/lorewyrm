@@ -43,7 +43,7 @@ terraform init && terraform plan
 - `terraform output issuers`
 - `terraform output -json web_client_secrets`: `local` for `dotnet user-secrets set "Parameters:web-client-secret"` (see `AGENTS.md`), `prd`
   for the deployment
-- `terraform output -raw local_test_user_password`: user `test` in `lorewyrm-local`
+- `terraform output -raw local_test_user_password`: user `test@lorewyrm.local` in `lorewyrm-local`
 - `terraform output -raw mongodb_connection_string`: the deploy parameter `dmtool`
 
 ## Terraform off in CI

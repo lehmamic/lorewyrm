@@ -11,6 +11,7 @@ import {
   LogoSize,
 } from '@dm-tool/design-system';
 
+import { CompendiumPeekProvider } from '../compendium/compendium-peek-provider';
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
 import { AreaNavigation } from './area-navigation';
@@ -24,6 +25,8 @@ export function AppShellLayout() {
     .map((match) => (match.handle as AppRouteHandle | undefined)?.context)
     .filter((kind) => kind !== undefined)
     .at(-1);
+
+  const campaignId = matches.at(-1)?.params.campaignId ?? null;
 
   return (
     <AppShell
@@ -43,7 +46,9 @@ export function AppShellLayout() {
       contextBar={context && <ShellContextBar kind={context} />}
     >
       <AppShellMain>
-        <Outlet />
+        <CompendiumPeekProvider campaignId={campaignId}>
+          <Outlet />
+        </CompendiumPeekProvider>
       </AppShellMain>
     </AppShell>
   );

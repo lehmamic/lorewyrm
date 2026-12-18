@@ -1,0 +1,226 @@
+import { useLingui } from '@lingui/react/macro';
+import { Dices } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+
+import { Button, ControlSize, Heading, HeadingSize, Text, TextColor, TextElement } from '@dm-tool/design-system';
+import type { RollResult } from '@dm-tool/system-api';
+
+import { useLocale } from '../i18n/locale-provider';
+import { QueryBoundary } from '../relay/query-boundary';
+import type { useCampaignRulePlugin_campaign$key } from '../rule-engine/__generated__/useCampaignRulePlugin_campaign.graphql';
+import { usePluginHost } from '../rule-engine/plugin-host-context';
+import { useCampaignRulePlugin } from '../rule-engine/use-campaign-rule-plugin';
+import { RulePluginStatus } from '../rule-engine/use-rule-plugin-bundle';
+import type { entryRollsPluginQuery } from './__generated__/entryRollsPluginQuery.graphql';
+import type { entryRollsQuery } from './__generated__/entryRollsQuery.graphql';
+import { RollExpressions, RollLabel, RollList, RollRow, RollSection, RollTotal } from './entry-rolls.styled';
+import { type EntryRoll, parseRolls, rawEntryRolls, resolvedEntryRolls } from './entry-rolls-data';
+import { randomSeed } from './random-seed';
+import { useRollLabels } from './use-roll-labels';
+
+type RollHandler = (roll: EntryRoll, label: string) => void;
+
+function RollExpression({ roll, label, onRoll }: { roll: EntryRoll; label: string; onRoll?: RollHandler }) {
+  const { t } = useLingui();
+  const text = roll.text;
+
+  if (!onRoll || !roll.dice || !roll.request) {
+    return (
+      <Text as={TextElement.Span} color={TextColor.Secondary}>
+        {text}
+      </Text>
+    );
+  }
+
+  return (
+    <Button
+      size={ControlSize.Small}
+      iconStart={<Dices aria-hidden />}
+      aria-label={t`Roll ${label}: ${text}`}
+      onClick={() => onRoll(roll, label)}
+    >
+      {text}
+    </Button>
+  );
+}
+
+function RollRows({ rolls, onRoll }: { rolls: readonly EntryRoll[]; onRoll?: RollHandler }) {
+  const { t } = useLingui();
+  const { rollTypeLabel } = useRollLabels();
+
+  return (
+    <RollList>
+      {rolls.map((roll) => {
+        const label = roll.label ?? rollTypeLabel(roll.type);
+
+        return (
+          <RollRow key={roll.key}>
+            <RollLabel>{label}</RollLabel>
+            <RollExpressions>
+              <RollExpression roll={roll} label={label} onRoll={onRoll} />
+              {roll.damage.map((damage) => (
+                <RollExpression
+                  key={damage.key}
+                  roll={damage}
+                  label={damage.label ?? t`${label} damage`}
+                  onRoll={onRoll}
+                />
+              ))}
+            </RollExpressions>
+          </RollRow>
+        );
+      })}
+    </RollList>
+  );
+}
+
+type RollState =
+  { status: 'result'; label: string; text: string; result: RollResult } | { status: 'failed'; label: string };
+
+function RollResultText({ state }: { state: RollState }) {
+  const { t } = useLingui();
+  const { outcomeLabel } = useRollLabels();
+  const label = state.label;
+
+  if (state.status === 'failed') {
+    return <Text color={TextColor.Danger}>{t`${label} could not be rolled. Try again.`}</Text>;
+  }
+
+  const { total, dice, outcome, successes } = state.result;
+  const details = [
+    dice.map((die) => (die.kept ? `${die.value}` : `(${die.value})`)).join(' + '),
+    outcome && outcomeLabel(outcome),
+  ].filter(Boolean);
+
+  return (
+    <Text>
+      {label} {state.text}: <RollTotal>{total ?? successes ?? '\u2013'}</RollTotal>
+      {details.length > 0 && (
+        <Text as={TextElement.Span} color={TextColor.Secondary}>
+          {` \u00b7 ${details.join(' \u00b7 ')}`}
+        </Text>
+      )}
+    </Text>
+  );
+}
+
+function PluginRolls({
+  campaign,
+  rolls,
+}: {
+  campaign: useCampaignRulePlugin_campaign$key;
+  rolls: readonly EntryRoll[];
+}) {
+  const { locale } = useLocale();
+  const host = usePluginHost();
+  const { status, pluginId } = useCampaignRulePlugin(campaign);
+  const [state, setState] = useState<RollState | null>(null);
+
+  const roll: RollHandler = ({ request, text }, label) => {
+    if (!pluginId || !request) {
+      return;
+    }
+
+    host.resolveRoll(pluginId, { roll: request }, randomSeed(), { locale }).then(
+      (result) => setState({ status: 'result', label, text, result }),
+      () => setState({ status: 'failed', label }),
+    );
+  };
+
+  return (
+    <>
+      <RollRows rolls={rolls} onRoll={status === RulePluginStatus.Ready ? roll : undefined} />
+      <div role="status">{state && <RollResultText state={state} />}</div>
+    </>
+  );
+}
+
+function CampaignRolls({ rolls, campaignId }: { rolls: readonly EntryRoll[]; campaignId: string }) {
+  const data = useLazyLoadQuery<entryRollsPluginQuery>(
+    graphql`
+      query entryRollsPluginQuery($id: ID!) {
+        campaign(id: $id) {
+          id
+          ...useCampaignRulePlugin_campaign
+        }
+      }
+    `,
+    { id: campaignId },
+    { fetchPolicy: 'store-or-network' },
+  );
+
+  return data.campaign ? <PluginRolls campaign={data.campaign} rolls={rolls} /> : <RollRows rolls={rolls} />;
+}
+
+function RollsWithHost({ rolls, campaignId }: { rolls: readonly EntryRoll[]; campaignId: string | null }) {
+  const plain = <RollRows rolls={rolls} />;
+
+  return campaignId ? (
+    <QueryBoundary fallback={plain} errorFallback={plain}>
+      <CampaignRolls rolls={rolls} campaignId={campaignId} />
+    </QueryBoundary>
+  ) : (
+    plain
+  );
+}
+
+type EntryRollsProps = {
+  entryId: string;
+  rolls: string | null | undefined;
+  campaignId: string | null;
+};
+
+function ResolvedRolls({ entryId, rolls, campaignId }: EntryRollsProps) {
+  const { locale } = useLocale();
+  const data = useLazyLoadQuery<entryRollsQuery>(
+    graphql`
+      query entryRollsQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
+        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
+          resolvedRolls(locale: $locale) {
+            type
+            label
+            dice
+            text
+            damage {
+              type
+              label
+              dice
+              text
+            }
+          }
+        }
+      }
+    `,
+    { ids: [entryId], campaignId, locale },
+    { fetchPolicy: 'store-or-network' },
+  );
+  const resolved = data.compendiumEntriesByIds[0]?.resolvedRolls;
+  const entryRolls = useMemo(() => resolvedEntryRolls(resolved ?? [], parseRolls(rolls)), [resolved, rolls]);
+
+  return <RollsWithHost rolls={entryRolls} campaignId={campaignId} />;
+}
+
+export function EntryRolls(props: EntryRollsProps) {
+  const { t } = useLingui();
+  const { locale } = useLocale();
+  const raw = useMemo(() => rawEntryRolls(parseRolls(props.rolls), locale), [props.rolls, locale]);
+
+  if (raw.length === 0) {
+    return null;
+  }
+
+  return (
+    <RollSection>
+      <Heading level={3} size={HeadingSize.Small}>
+        {t`Rolls`}
+      </Heading>
+      <QueryBoundary
+        fallback={<RollRows rolls={raw} />}
+        errorFallback={<RollsWithHost rolls={raw} campaignId={props.campaignId} />}
+      >
+        <ResolvedRolls {...props} />
+      </QueryBoundary>
+    </RollSection>
+  );
+}

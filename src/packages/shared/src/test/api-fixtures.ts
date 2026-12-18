@@ -65,6 +65,7 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     rhythm: { __typename: 'Rhythm', kind: 'BY_ARRANGEMENT', slots: [] as unknown[] },
     appearance: appearance('INDIGO'),
     books: [] as unknown[],
+    rulePlugin: null as unknown,
     ...overrides,
   };
 }
@@ -144,6 +145,7 @@ export type FixtureApiOptions = {
   bookOwners?: BookOwnerFixture[];
   isAdministrator?: boolean;
   onMutation?: MutationHandler;
+  onQuery?: (name: string, variables: Record<string, unknown>) => Record<string, unknown>;
 };
 
 function operationName(query: string): { kind: string; name: string } {
@@ -159,6 +161,7 @@ export function createFixtureApi({
   bookOwners = [],
   isAdministrator = false,
   onMutation,
+  onQuery,
 }: FixtureApiOptions = {}) {
   return vi.fn<FetchGraphQL>(async ({ query, variables }: GraphQLRequest): Promise<GraphQLResponse> => {
     const { kind, name } = operationName(query);
@@ -195,6 +198,7 @@ export function createFixtureApi({
           pageInfo: { __typename: 'PageInfo', endCursor: String(end - 1), hasNextPage: end < owners.length },
         },
         node: articles.find((article) => article.id === id) ?? null,
+        ...onQuery?.(name, variables),
       },
     } as GraphQLResponse;
   });

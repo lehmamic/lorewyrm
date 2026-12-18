@@ -889,6 +889,7 @@
             "entry": { "$ref": "#/$defs/EntryId" },
             "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 },
             "equipped": { "type": "boolean" },
+            "slot": { "$ref": "#/$defs/Slug", "description": "Only one item per slot can be equipped." },
             "note": { "type": "string", "maxLength": 500 }
           }
         },

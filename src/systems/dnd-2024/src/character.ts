@@ -61,7 +61,7 @@ function cachedFind(host: HostApiV1): FindEntry {
   };
 }
 
-function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry[] {
+export function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry[] {
   return entries.flatMap((entry) => [entry, ...ownedEntries(entry.children ?? [])]);
 }
 
@@ -151,10 +151,6 @@ export function idsWithRole(entries: readonly ActiveEntry[], roles: readonly str
 
 export function hasRole(entries: readonly ActiveEntry[], id: string, role: string): boolean {
   return entries.some(({ entry, sources }) => entry.id === id && sources.some((source) => source.role === role));
-}
-
-export function isCarried({ sources, equipped }: ActiveEntry): boolean {
-  return equipped || sources.some(({ from, role }) => from !== ownedSource && role === undefined);
 }
 
 export function valueGrants(entries: readonly ActiveEntry[]): ValueGrant[] {

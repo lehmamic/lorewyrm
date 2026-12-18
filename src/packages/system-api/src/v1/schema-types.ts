@@ -323,6 +323,10 @@ export type InventoryItem =
       entry: EntryId;
       quantity: number;
       equipped?: boolean;
+      /**
+       * Only one item per slot can be equipped.
+       */
+      slot?: string;
       note?: string;
     }
   | {

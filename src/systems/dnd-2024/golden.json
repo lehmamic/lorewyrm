@@ -66,11 +66,34 @@
         "skill.sleightOfHand": 1,
         "skill.stealth": 1,
         "skill.survival": 1,
-        "passive.perception": 11
+        "passive.perception": 11,
+        "passive.investigation": 10,
+        "passive.insight": 11,
+        "hitDie.sides": 10,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 12
+          "max": 12,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        }
+      ],
+      "inventory": {
+        "armor-leather": {
+          "entry": "dnd-2024:armor:leather",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "armor"
         }
       }
     }
@@ -146,11 +169,40 @@
         "skill.sleightOfHand": 1,
         "skill.stealth": 1,
         "skill.survival": 1,
-        "passive.perception": 11
+        "passive.perception": 11,
+        "passive.investigation": 10,
+        "passive.insight": 11,
+        "hitDie.sides": 10,
+        "experience.current": 6500,
+        "experience.next": 14000
       },
       "resources": {
         "hitPoints": {
-          "max": 44
+          "max": 44,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 5,
+          "recharge": "long-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        }
+      ],
+      "inventory": {
+        "armor-chain-mail": {
+          "entry": "dnd-2024:armor:chain-mail",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "armor"
+        },
+        "armor-shield": {
+          "entry": "dnd-2024:armor:shield",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "shield"
         }
       }
     }
@@ -222,11 +274,33 @@
         "skill.sleightOfHand": 4,
         "skill.stealth": 4,
         "skill.survival": 1,
-        "passive.perception": 11
+        "passive.perception": 11,
+        "passive.investigation": 10,
+        "passive.insight": 11,
+        "hitDie.sides": 10,
+        "experience.current": 355000
       },
       "resources": {
         "hitPoints": {
-          "max": 164
+          "max": 164,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 20,
+          "recharge": "long-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        }
+      ],
+      "inventory": {
+        "armor-scale-mail": {
+          "entry": "dnd-2024:armor:scale-mail",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "armor"
         }
       }
     }
@@ -294,15 +368,31 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 1,
-        "passive.perception": 11,
         "spellSaveDc": 13,
-        "spellAttack": 5
+        "spellAttack": 5,
+        "passive.perception": 11,
+        "passive.investigation": 13,
+        "passive.insight": 11,
+        "hitDie.sides": 6,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 7
+          "max": 7,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
         }
-      }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        }
+      ],
+      "inventory": {}
     }
   },
   {
@@ -372,13 +462,36 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 1,
-        "passive.perception": 11,
         "spellSaveDc": 15,
-        "spellAttack": 7
+        "spellAttack": 7,
+        "passive.perception": 11,
+        "passive.investigation": 13,
+        "passive.insight": 11,
+        "hitDie.sides": 6,
+        "experience.current": 48000,
+        "experience.next": 64000
       },
       "resources": {
         "hitPoints": {
-          "max": 47
+          "max": 47,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 9,
+          "recharge": "long-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        }
+      ],
+      "inventory": {
+        "armor-shield": {
+          "entry": "dnd-2024:armor:shield",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "shield"
         }
       }
     }
@@ -446,15 +559,31 @@
         "skill.sleightOfHand": -4,
         "skill.stealth": -4,
         "skill.survival": -1,
-        "passive.perception": 9,
         "spellSaveDc": 9,
-        "spellAttack": 1
+        "spellAttack": 1,
+        "passive.perception": 9,
+        "passive.investigation": 9,
+        "passive.insight": 9,
+        "hitDie.sides": 6,
+        "experience.current": 2700,
+        "experience.next": 6500
       },
       "resources": {
         "hitPoints": {
-          "max": 4
+          "max": 4,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 4,
+          "recharge": "long-rest"
         }
-      }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        }
+      ],
+      "inventory": {}
     }
   },
   {
@@ -1026,13 +1155,47 @@
         "spellSaveDc": 13,
         "spellAttack": 5,
         "gold": 50,
-        "passive.perception": 12
+        "passive.perception": 12,
+        "passive.investigation": 13,
+        "passive.insight": 14,
+        "hitDie.sides": 6,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 7
+          "max": 7,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
         }
-      }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        },
+        {
+          "id": "dnd-2024:background:acolyte"
+        },
+        {
+          "id": "dnd-2024:feat:magic-initiate-cleric"
+        },
+        {
+          "id": "dnd-2024:skill:insight",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:religion",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:tool:calligraphers-supplies",
+          "roles": ["proficiency"]
+        }
+      ],
+      "inventory": {}
     }
   },
   {
@@ -1298,11 +1461,67 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 2,
-        "passive.perception": 12
+        "passive.perception": 12,
+        "passive.investigation": 9,
+        "passive.insight": 10,
+        "hitDie.sides": 10,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 12
+          "max": 12,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:skill:perception",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:survival",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker"
+        },
+        {
+          "id": "dnd-2024:skill:athletics",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:intimidation",
+          "roles": ["proficiency"]
+        }
+      ],
+      "inventory": {
+        "armor-chain-mail": {
+          "entry": "dnd-2024:armor:chain-mail",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "armor"
+        },
+        "armor-shield": {
+          "entry": "dnd-2024:armor:shield",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "shield"
+        },
+        "weapon-longsword": {
+          "entry": "dnd-2024:weapon:longsword",
+          "quantity": 1,
+          "equipped": true
         }
       }
     }
@@ -1393,11 +1612,59 @@
         "spellSaveDc": 13,
         "spellAttack": 5,
         "gold": 50,
-        "passive.perception": 12
+        "passive.perception": 12,
+        "passive.investigation": 15,
+        "passive.insight": 14,
+        "hitDie.sides": 6,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 7
+          "max": 7,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:wizard"
+        },
+        {
+          "id": "dnd-2024:background:acolyte"
+        },
+        {
+          "id": "dnd-2024:skill:arcana",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:investigation",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feat:magic-initiate-cleric"
+        },
+        {
+          "id": "dnd-2024:skill:insight",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:religion",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:tool:calligraphers-supplies",
+          "roles": ["proficiency"]
+        }
+      ],
+      "inventory": {
+        "weapon-dagger": {
+          "entry": "dnd-2024:weapon:dagger",
+          "quantity": 1,
+          "equipped": true
         }
       }
     }
@@ -1501,11 +1768,70 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 3,
-        "passive.perception": 13
+        "passive.perception": 13,
+        "passive.investigation": 9,
+        "passive.insight": 10,
+        "hitDie.sides": 10,
+        "experience.current": 34000,
+        "experience.next": 48000
       },
       "resources": {
         "hitPoints": {
-          "max": 76
+          "max": 76,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 8,
+          "recharge": "long-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:feat:ability-score-improvement"
+        },
+        {
+          "id": "dnd-2024:skill:perception",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:survival",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker"
+        },
+        {
+          "id": "dnd-2024:skill:athletics",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:intimidation",
+          "roles": ["proficiency"]
+        }
+      ],
+      "inventory": {
+        "armor-chain-mail": {
+          "entry": "dnd-2024:armor:chain-mail",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "armor"
+        },
+        "armor-shield": {
+          "entry": "dnd-2024:armor:shield",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "shield"
+        },
+        "weapon-longsword": {
+          "entry": "dnd-2024:weapon:longsword",
+          "quantity": 1,
+          "equipped": true
         }
       }
     }
@@ -1602,11 +1928,71 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 6,
         "skill.survival": 2,
-        "passive.perception": 12
+        "passive.perception": 12,
+        "passive.investigation": 9,
+        "passive.insight": 10,
+        "hitDie.sides": 10,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 12
+          "max": 12,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
+        }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:skill:stealth",
+          "roles": ["expertise"]
+        },
+        {
+          "id": "dnd-2024:skill:perception",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:survival",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker"
+        },
+        {
+          "id": "dnd-2024:skill:athletics",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:intimidation",
+          "roles": ["proficiency"]
+        }
+      ],
+      "inventory": {
+        "armor-chain-mail": {
+          "entry": "dnd-2024:armor:chain-mail",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "armor"
+        },
+        "armor-shield": {
+          "entry": "dnd-2024:armor:shield",
+          "quantity": 1,
+          "equipped": true,
+          "slot": "shield"
+        },
+        "weapon-longsword": {
+          "entry": "dnd-2024:weapon:longsword",
+          "quantity": 1,
+          "equipped": true
         }
       }
     }
@@ -3168,6 +3554,7 @@
             "text": "1d4+1 piercing"
           }
         ],
+        "entry": "dnd-2024:weapon:dagger",
         "label": "Dagger"
       }
     ]
@@ -3519,6 +3906,7 @@
             "text": "1d8+3 Hieb"
           }
         ],
+        "entry": "dnd-2024:weapon:longsword",
         "label": "Langschwert"
       }
     ]
@@ -4741,13 +5129,51 @@
         "skill.sleightOfHand": 1,
         "skill.stealth": 1,
         "skill.survival": 1,
-        "passive.perception": 13
+        "passive.perception": 13,
+        "passive.investigation": 9,
+        "passive.insight": 11,
+        "hitDie.sides": 10,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 12
+          "max": 12,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
         }
-      }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:skill:history",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:perception",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker"
+        },
+        {
+          "id": "dnd-2024:skill:athletics",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:intimidation",
+          "roles": ["proficiency"]
+        }
+      ],
+      "inventory": {}
     }
   },
   {
@@ -4836,13 +5262,51 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": -1,
-        "passive.perception": 11
+        "passive.perception": 11,
+        "passive.investigation": 9,
+        "passive.insight": 9,
+        "hitDie.sides": 10,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 13
+          "max": 13,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
         }
-      }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:skill:history",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:perception",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker"
+        },
+        {
+          "id": "dnd-2024:skill:athletics",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:intimidation",
+          "roles": ["proficiency"]
+        }
+      ],
+      "inventory": {}
     }
   },
   {
@@ -4935,13 +5399,51 @@
         "skill.sleightOfHand": 2,
         "skill.stealth": 2,
         "skill.survival": 1,
-        "passive.perception": 13
+        "passive.perception": 13,
+        "passive.investigation": 8,
+        "passive.insight": 11,
+        "hitDie.sides": 10,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 12
+          "max": 12,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
         }
-      }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:skill:history",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:perception",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker"
+        },
+        {
+          "id": "dnd-2024:skill:athletics",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:intimidation",
+          "roles": ["proficiency"]
+        }
+      ],
+      "inventory": {}
     }
   },
   {
@@ -5038,13 +5540,54 @@
         "skill.survival": 1,
         "speed.walk": 30,
         "senses.darkvision": 120,
-        "passive.perception": 13
+        "passive.perception": 13,
+        "passive.investigation": 9,
+        "passive.insight": 11,
+        "hitDie.sides": 10,
+        "experience.current": 0,
+        "experience.next": 300
       },
       "resources": {
         "hitPoints": {
-          "max": 12
+          "max": 12,
+          "recharge": "long-rest"
+        },
+        "hitDice": {
+          "max": 1,
+          "recharge": "long-rest"
         }
-      }
+      },
+      "entries": [
+        {
+          "id": "dnd-2024:class:fighter"
+        },
+        {
+          "id": "dnd-2024:background:soldier"
+        },
+        {
+          "id": "dnd-2024:species:orc"
+        },
+        {
+          "id": "dnd-2024:skill:history",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:perception",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:feat:savage-attacker"
+        },
+        {
+          "id": "dnd-2024:skill:athletics",
+          "roles": ["proficiency"]
+        },
+        {
+          "id": "dnd-2024:skill:intimidation",
+          "roles": ["proficiency"]
+        }
+      ],
+      "inventory": {}
     }
   },
   {

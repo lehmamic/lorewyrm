@@ -5,6 +5,7 @@ import { focusRing } from '../../styles/focus';
 
 export const AppShellRoot = styled.div`
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 100dvh;
 `;

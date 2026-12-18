@@ -19,11 +19,11 @@ export const RollRow = styled.li`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-4);
 `;
 
 export const RollLabel = styled.span`
+  flex: 0 1 calc(var(--space-16) * 2);
   min-width: 0;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);

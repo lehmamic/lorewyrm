@@ -15,6 +15,7 @@ export const ResultArea = styled.div`
 export const FilterBar = styled.div`
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 `;
 

@@ -2,11 +2,15 @@ import { styled } from 'next-yak';
 
 export const AbilityList = styled.ul`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-16) + var(--space-2)), 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-1-5);
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @media (max-width: 480px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 `;
 
 export const AbilityItem = styled.li`

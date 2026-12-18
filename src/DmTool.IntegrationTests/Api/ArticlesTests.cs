@@ -78,6 +78,48 @@ public sealed class ArticlesTests(ApiFactory factory) : IClassFixture<ApiFactory
     }
 
     [Fact]
+    public async Task ConnectsScenesAndListsThemForTheCampaign()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await CreateCampaignAsync(client);
+        var road = await CreateArticleAsync(client, new { campaignId, name = "Road", category = "SCENE" });
+        var camp = await CreateArticleAsync(client, new { campaignId, name = "Camp", category = "SCENE" });
+
+        var set = await client.GraphQLAsync(
+            """
+            mutation($input: SetSceneTransitionsInput!) {
+              setSceneTransitions(input: $input) {
+                article { transitions { condition target { articleId name } } }
+                errors { ... on Error { message } }
+              }
+            }
+            """,
+            new { input = new { id = road, transitions = new[] { new { targetId = camp, condition = "at night" } } } });
+        var rejected = await client.GraphQLAsync(
+            """
+            mutation($input: SetSceneTransitionsInput!) {
+              setSceneTransitions(input: $input) { article { id } errors { ... on Error { message } } }
+            }
+            """,
+            new { input = new { id = road, transitions = new[] { new { targetId = road } } } });
+        var read = await client.GraphQLAsync(
+            "query($id: ID!) { campaign(id: $id) { sceneTransitions { sourceId targetId condition } } }",
+            new { id = campaignId });
+
+        var transition = Assert.Single(
+            set.GetProperty("data").GetProperty("setSceneTransitions").GetProperty("article")
+                .GetProperty("transitions").EnumerateArray());
+        Assert.Equal(camp, transition.GetProperty("target").GetProperty("articleId").GetString());
+        Assert.Single(
+            rejected.GetProperty("data").GetProperty("setSceneTransitions").GetProperty("errors").EnumerateArray());
+        var link = Assert.Single(
+            read.GetProperty("data").GetProperty("campaign").GetProperty("sceneTransitions").EnumerateArray());
+        Assert.Equal(road, link.GetProperty("sourceId").GetString());
+        Assert.Equal(camp, link.GetProperty("targetId").GetString());
+        Assert.Equal("at night", link.GetProperty("condition").GetString());
+    }
+
+    [Fact]
     public async Task LoadsTheContentOfTheCommandBarInOneQuery()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());

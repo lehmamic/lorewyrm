@@ -45,13 +45,28 @@ describe('readPrototype', () => {
     expect(article('doc:log-1')).toMatchObject({ category: 'SESSION_REPORT', parentKey: null });
   });
 
-  it('skips scenes and NPCs and moves their children up', () => {
-    expect(article('doc:scene-fog')).toBeUndefined();
-    expect(article('doc:tracks').parentKey).toBe('doc:arc-01-fog/phase-01/quest-wicks');
-    expect(campaign!.skipped).toEqual([
-      '1 of the type "npc" (not supported yet)',
-      '1 of the type "scene" (not supported yet)',
-    ]);
+  it('skips NPCs and keeps the children of a scene below it', () => {
+    expect(article('doc:tracks').parentKey).toBe('doc:scene-fog');
+    expect(campaign!.skipped).toEqual(['1 of the type "npc" (not supported yet)']);
+  });
+
+  it('maps scenes with their transitions', () => {
+    expect(article('doc:scene-fog')).toMatchObject({
+      category: 'SCENE',
+      parentKey: 'doc:arc-01-fog/phase-01/quest-wicks',
+      transitions: [
+        { targetKey: 'doc:scene-door', condition: 'if they follow the wax' },
+        { targetKey: 'doc:scene-watch', condition: 'if they call the harbour watch' },
+      ],
+    });
+    expect(article('doc:scene-watch').transitions).toEqual([{ targetKey: 'doc:scene-door', condition: null }]);
+    expect(article('doc:scene-dream')).toMatchObject({ parentKey: null, order: null });
+    expect(article('doc:plot-keeper').transitions).toBeUndefined();
+    expect(campaign!.warnings).toEqual([]);
+  });
+
+  it('orders scenes without a position in the order of the source', () => {
+    expect(['doc:scene-fog', 'doc:scene-watch', 'doc:scene-door'].map((key) => article(key).order)).toEqual([0, 1, 2]);
   });
 
   it('gives the imported documents only to their campaign', () => {
@@ -63,6 +78,72 @@ describe('readPrototype', () => {
 
   it('names the known campaigns when one is missing', () => {
     expect(() => readPrototype(seed, ['camp:nope'])).toThrow('camp:wiederkehr, camp:kornkammer');
+  });
+});
+
+function readItems(items: object[]) {
+  const folder = mkdtempSync(join(tmpdir(), 'prototype-source-'));
+  try {
+    mkdirSync(join(folder, 'data'));
+    mkdirSync(join(folder, 'workspace'));
+    writeFileSync(join(folder, 'data', 'campaign.json'), JSON.stringify({ docs: [] }));
+    writeFileSync(
+      join(folder, 'workspace', 'state.json'),
+      JSON.stringify({
+        campaigns: [{ id: 'camp:a', name: 'C', kind: 'campaign' }],
+        items: items.map((item) => ({ kind: 'doc', campaignId: 'camp:a', name: { de: 'A' }, ...item })),
+      }),
+    );
+    return readPrototype(folder, ['camp:a']).campaigns[0]!;
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+}
+
+describe('scenes', () => {
+  it('leaves out transitions without a scene at the end and merges duplicates', () => {
+    const { articles, warnings } = readItems([
+      {
+        id: 'doc:a',
+        category: 'scene',
+        next: [
+          { to: 'doc:b', when: 'by day' },
+          { to: 'doc:gone', when: '' },
+          { to: 'doc:plot' },
+          { to: 'doc:b', when: 'by night' },
+          { to: 'doc:a' },
+          { to: 'doc:c', when: 'x'.repeat(400) },
+        ],
+      },
+      { id: 'doc:b', category: 'scene' },
+      { id: 'doc:c', category: 'scene' },
+      { id: 'doc:plot', category: 'plot' },
+    ]);
+
+    expect(articles[0]!.transitions).toEqual([
+      { targetKey: 'doc:b', condition: 'by day / by night' },
+      { targetKey: 'doc:c', condition: 'x'.repeat(300) },
+    ]);
+    expect(warnings).toHaveLength(5);
+  });
+
+  it('puts scenes without a position behind their ordered siblings', () => {
+    const scene = (id: string, order?: number) => ({ id, category: 'scene', parent: 'doc:plot', order });
+    const { articles } = readItems([
+      { id: 'doc:plot', category: 'plot' },
+      scene('doc:late'),
+      scene('doc:second', 4),
+      scene('doc:last'),
+    ]);
+
+    expect(articles.map((entry) => entry.order)).toEqual([null, 5, 4, 6]);
+  });
+
+  it('reports an unknown type instead of importing it as a scene', () => {
+    const { articles, skipped } = readItems([{ id: 'doc:map', type: 'map' }]);
+
+    expect(articles).toEqual([]);
+    expect(skipped).toEqual(['1 of the type "map" (not supported yet)']);
   });
 });
 

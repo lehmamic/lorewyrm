@@ -4,9 +4,11 @@ using DmTool.Application.Articles.Commands.CreateArticle;
 using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
+using DmTool.Application.Articles.Commands.SetSceneTransitions;
 using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Application.Articles.Queries.GetArticle;
 using DmTool.Application.Articles.Queries.ListCampaignArticles;
+using DmTool.Application.Articles.Queries.ListSceneTransitions;
 using DmTool.Application.Articles.Queries.ListWorldArticles;
 using DmTool.Application.Exceptions;
 using DmTool.Domain.Articles;
@@ -36,7 +38,7 @@ public sealed class ArticleTools(IMediator mediator)
         });
 
     [McpServerTool(Name = "get_article", ReadOnly = true)]
-    [Description("Returns one article with its Markdown content and references.")]
+    [Description("Returns one article with its Markdown content, references and, for a scene, the transitions to the next scenes.")]
     public async Task<ArticleResponse> GetArticle(
         [Description("The id of the article (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(new GetArticleQuery(ArticleId.From(articleId)), cancellationToken));
@@ -72,6 +74,7 @@ public sealed class ArticleTools(IMediator mediator)
         [Description("The content in Markdown.")] string? content = null,
         [Description("The id of the article it belongs to, or null for the top level.")] Guid? parentId = null,
         [Description("References as field name and target article id, e.g. residence of a Person.")] IReadOnlyList<ArticleReferenceData>? references = null,
+        [Description("The next scenes of a Scene; leave it out to keep them unchanged.")] IReadOnlyList<SceneTransitionData>? transitions = null,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new UpdateArticleCommand(
@@ -82,8 +85,25 @@ public sealed class ArticleTools(IMediator mediator)
                 summary,
                 content,
                 parentId is { } parent ? ArticleId.From(parent) : null,
-                references ?? []),
+                references ?? [],
+                transitions),
             cancellationToken));
+
+    [McpServerTool(Name = "set_scene_transitions")]
+    [Description("Replaces the transitions of a scene: which scenes can follow and on which condition. Changes nothing else.")]
+    public async Task<ArticleResponse> SetSceneTransitions(
+        [Description("The id of the scene (a UUID).")] Guid articleId,
+        [Description("The next scenes as target article id and an optional condition, e.g. \"if the guard is bribed\".")] IReadOnlyList<SceneTransitionData> transitions,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new SetSceneTransitionsCommand(ArticleId.From(articleId), transitions), cancellationToken));
+
+    [McpServerTool(Name = "list_scene_transitions", ReadOnly = true)]
+    [Description("Lists all transitions between the scenes of a campaign, the scene graph.")]
+    public async Task<IReadOnlyList<SceneLinkResponse>> ListSceneTransitions(
+        [Description("The id of the campaign (a UUID).")] Guid campaignId, CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new ListSceneTransitionsQuery(CampaignId.From(campaignId)), cancellationToken));
 
     [McpServerTool(Name = "reorder_articles")]
     [Description("Sets the order of all articles that belong to one parent (or of the top level). " + ScopeHint)]

@@ -210,6 +210,7 @@ const wikiArticle = {
   viewerCanEdit: true,
   isCampaignArticle: false,
   references: [] as unknown[],
+  transitions: [] as unknown[],
 };
 
 const campaignArticle = {
@@ -234,6 +235,52 @@ const campaignArticle = {
     },
   ],
 };
+
+const harbourScene = {
+  ...wikiArticle,
+  id: 'smoke-scene-harbour',
+  name: 'The fog bell',
+  category: 'SCENE',
+  parentId: 'smoke-plot' as string | null,
+  order: 1 as number | null,
+  summary: 'Someone rings the bell.',
+  isCampaignArticle: true,
+};
+
+const arrivalScene = {
+  ...harbourScene,
+  id: 'smoke-scene-arrival',
+  name: 'Arrival by night',
+  order: 0 as number | null,
+  summary: 'The ship comes in late.',
+  transitions: [
+    { __typename: 'SceneTransition', condition: 'if they stay on deck', target: summary(harbourScene) },
+  ] as unknown[],
+};
+
+const plot = {
+  ...wikiArticle,
+  id: 'smoke-plot',
+  name: 'The drowned lantern',
+  category: 'PLOT',
+  summary: 'A light burns under water.',
+  isCampaignArticle: true,
+};
+
+const campaignArticles = [campaignArticle, plot, arrivalScene, harbourScene].map(summary);
+
+const sceneTransitions = [
+  {
+    __typename: 'SceneLink',
+    sourceId: arrivalScene.id,
+    targetId: harbourScene.id,
+    condition: 'if they stay on deck',
+  },
+];
+
+export const smokeNodes: Record<string, unknown> = Object.fromEntries(
+  [wikiArticle, campaignArticle, plot, arrivalScene, harbourScene].map((article) => [article.id, article]),
+);
 
 const compendiumEntry = {
   __typename: 'CompendiumEntry',
@@ -260,6 +307,9 @@ const compendiumEntry = {
 export const smokeNames = {
   wikiArticle: wikiArticle.name,
   compendiumEntry: compendiumEntry.name,
+  plot: plot.name,
+  arrivalScene: arrivalScene.name,
+  harbourScene: harbourScene.name,
 };
 
 const book = { __typename: 'Book', id: 'dnd-2024:smoke-book', systemId: 'dnd-2024', name: 'Smoke Handbook' };
@@ -298,12 +348,14 @@ export const smokeIds = {
   statblock: statblock.id,
   wikiArticle: wikiArticle.id,
   campaignArticle: campaignArticle.id,
+  plot: plot.id,
+  arrivalScene: arrivalScene.id,
   invitation: invitation.token,
 };
 
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
-  myCampaigns: [{ ...campaign, articles: [summary(campaignArticle)], statblocks: [statblock] }],
+  myCampaigns: [{ ...campaign, articles: campaignArticles, statblocks: [statblock] }],
   myWorlds: [{ ...world, articles: [summary(wikiArticle)] }],
   myCharacters: [character],
   ruleSystems: [ruleSystem],
@@ -323,7 +375,8 @@ export const smokeGraphQLData = {
     books: [campaignBook],
     characters: [character],
     statblocks: [statblock],
-    articles: [summary(campaignArticle)],
+    articles: campaignArticles,
+    sceneTransitions,
     worldArticles: [summary(wikiArticle)],
   },
   character,

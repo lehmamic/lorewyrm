@@ -15,6 +15,8 @@ export type ArticleTreePanelProps = {
   articles: readonly ArticleListItem[];
   activeId: string | null;
   canEdit: boolean;
+  newLabel: string;
+  emptyText: string;
   onSelect: (id: string) => void;
   onMove: (id: string, toIndex: number) => void;
   onNew: () => void;
@@ -35,6 +37,8 @@ export function ArticleTreePanel({
   articles,
   activeId,
   canEdit,
+  newLabel,
+  emptyText,
   onSelect,
   onMove,
   onNew,
@@ -51,7 +55,7 @@ export function ArticleTreePanel({
           iconStart={<Plus aria-hidden />}
           onClick={onNew}
         >
-          {t`New article`}
+          {newLabel}
         </Button>
       )}
       {nodes.length > 0 ? (
@@ -64,7 +68,7 @@ export function ArticleTreePanel({
           moveAnnouncement={(name, position, count) => t`${name} moved to position ${position} of ${count}`}
         />
       ) : (
-        <PanelEmpty>{t`No articles yet.`}</PanelEmpty>
+        <PanelEmpty>{emptyText}</PanelEmpty>
       )}
     </>
   );

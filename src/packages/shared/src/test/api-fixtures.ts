@@ -261,8 +261,26 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     viewerCanEdit: true,
     isCampaignArticle: false,
     references: [] as unknown[],
+    transitions: [] as TransitionFixture[],
     ...overrides,
   };
+}
+
+type TransitionFixture = { __typename: 'SceneTransition'; condition: string | null; target: { articleId: string } };
+
+export function transitionFixture(target: ArticleFixture, condition: string | null = null): TransitionFixture {
+  return { __typename: 'SceneTransition', condition, target: articleSummary(target) };
+}
+
+function sceneLinksOf(articles: readonly ArticleFixture[]) {
+  return articles.flatMap((article) =>
+    article.transitions.map(({ condition, target }) => ({
+      __typename: 'SceneLink',
+      sourceId: article.id,
+      targetId: target.articleId,
+      condition,
+    })),
+  );
 }
 
 function articleSummary(article: ArticleFixture) {
@@ -369,13 +387,17 @@ export function createFixtureApi({
               ),
               articles: secrets,
               worldArticles: wiki,
+              sceneTransitions: sceneLinksOf(articles),
             }
           : null,
         character: character ?? null,
         statblock:
           campaigns.flatMap((candidate) => candidate.statblocks).find((candidate) => candidate.id === id) ?? null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), articles: wiki } : null,
-        node: [...articles, ...campaigns, ...worlds].find((candidate) => candidate.id === id) ?? null,
+        node:
+          name === 'loadSceneLinksQuery' && campaign
+            ? { ...campaign, sceneTransitions: sceneLinksOf(articles) }
+            : ([...articles, ...campaigns, ...worlds].find((candidate) => candidate.id === id) ?? null),
         compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: findEntries(variables.search) },
         compendiumEntriesByIds: compendium.filter((entry) =>
           (variables.ids as string[] | undefined)?.includes(entry.id),

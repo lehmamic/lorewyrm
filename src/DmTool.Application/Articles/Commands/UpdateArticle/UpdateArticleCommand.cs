@@ -11,4 +11,5 @@ public sealed record UpdateArticleCommand(
     string? Summary,
     string? Content,
     ArticleId? ParentId,
-    IReadOnlyList<ArticleReferenceData> References) : ICommand<ArticleResponse>;
+    IReadOnlyList<ArticleReferenceData> References,
+    IReadOnlyList<SceneTransitionData>? Transitions = null) : ICommand<ArticleResponse>;

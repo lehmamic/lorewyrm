@@ -1,0 +1,54 @@
+import { styled } from 'next-yak';
+
+export const NpcSection = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+`;
+
+export const NpcSecrets = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--border);
+`;
+
+export const NpcSecretsHeader = styled.header`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+`;
+
+export const StatblockChoice = styled.div`
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+`;
+
+export const StatblockChoiceName = styled.span`
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+`;
+
+export const NpcControl = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+
+  & > * {
+    max-width: 100%;
+  }
+`;
+
+export const NpcControlWide = styled.div`
+  width: 100%;
+`;

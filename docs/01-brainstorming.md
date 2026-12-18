@@ -348,7 +348,7 @@
 
 - Scene graph: arrows and conditions are drawn along the points of the automatic layout, long conditions are shortened in the graph and complete in the panel and in the scene. This settles the question of overlapping conditions.
 - Plan mode: a tree of the storyline only (plots, scenes and what hangs below them). Arcs and phases are plots. The same articles stay reachable under Articles.
-- Character creation D&D 2024: the rules live in the plugin, not in the domain. Origin is two steps, background and species. Options come from the compendium entries that are open in the character's current campaign; without a campaign only the free rules. The server refuses locked options when saving ([ADR-017](14-decision-log/adr-017-compendium-entries-in-rule-plugins.md)). Not part of it: level up, gold spent on extra equipment.
+- Character creation D&D 2024: the rules live in the plugin, not in the domain. Origin is two steps, background and species. Options come from the compendium entries that are open in the character's current campaign; without a campaign only the free rules. The server refuses locked options when saving ([ADR-019](14-decision-log/adr-019-compendium-entries-in-rule-plugins.md)). Not part of it: level up, gold spent on extra equipment.
 - Transitions belong to the scene they start from ([ADR-014](14-decision-log/adr-014-scene-transitions-on-the-source-scene.md)).
 
 ## Open questions

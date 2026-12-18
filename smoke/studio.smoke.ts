@@ -10,6 +10,7 @@ import { characterFlowSeed, createAndAssignCharacter, expectCharacterFlowMutatio
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
+import { expectNpcPage } from './npc-page';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
@@ -128,6 +129,7 @@ test('studio shows the theme, the sheet and the creation flow of the rule plugin
   await expectCampaignTheme(window, openRoute);
   await expectCharacterPages(window, openRoute);
   await expectStatblockPage(window, openRoute);
+  await expectNpcPage(window, openRoute);
 
   await expectNoErrors();
 });

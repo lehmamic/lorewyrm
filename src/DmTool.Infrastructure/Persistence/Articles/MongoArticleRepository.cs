@@ -44,11 +44,18 @@ internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticle
     public Task AddAsync(Article article, CancellationToken cancellationToken) =>
         _articles.InsertOneAsync(ArticleDocument.From(article), cancellationToken: cancellationToken);
 
-    public Task UpdateAsync(Article article, CancellationToken cancellationToken) =>
-        _articles.ReplaceOneAsync(
-            document => document.Id == article.Id,
-            ArticleDocument.From(article),
+    public async Task UpdateAsync(Article article, CancellationToken cancellationToken)
+    {
+        var loaded = article.Version;
+        var next = (loaded ?? 0) + 1;
+        var result = await _articles.ReplaceOneAsync(
+            document => document.Id == article.Id && document.Version == loaded,
+            ArticleDocument.From(article) with { Version = next },
             cancellationToken: cancellationToken);
+
+        ConcurrentChange.ThrowIfNotMatched(result);
+        article.MarkSaved(next);
+    }
 
     public async Task UpdateOrdersAsync(IReadOnlyList<Article> articles, Instant now, CancellationToken cancellationToken)
     {
@@ -61,7 +68,10 @@ internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticle
         var writes = articles
             .Select(article => new UpdateOneModel<ArticleDocument>(
                 Builders<ArticleDocument>.Filter.Where(document => document.Id == article.Id),
-                update.Set(document => document.Order, article.Order).Set(document => document.UpdatedAt, now)))
+                update
+                    .Set(document => document.Order, article.Order)
+                    .Set(document => document.UpdatedAt, now)
+                    .Inc(document => document.Version, 1)))
             .ToList<WriteModel<ArticleDocument>>();
 
         await _articles.BulkWriteAsync(writes, cancellationToken: cancellationToken);

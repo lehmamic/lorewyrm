@@ -4,6 +4,7 @@ using DmTool.Application.Articles.Commands.CreateArticle;
 using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
+using DmTool.Application.Articles.Commands.SetArticleRelease;
 using DmTool.Application.Articles.Commands.SetSceneTransitions;
 using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Application.Articles.Queries.GetArticle;
@@ -64,7 +65,7 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "update_article")]
-    [Description("Replaces name, category, status, short description, content, parent and references of an article.")]
+    [Description("Replaces name, category, status, short description, content, parent and references of an article, and optionally the NPC details.")]
     public async Task<ArticleResponse> UpdateArticle(
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("The name of the article.")] string name,
@@ -75,6 +76,7 @@ public sealed class ArticleTools(IMediator mediator)
         [Description("The id of the article it belongs to, or null for the top level.")] Guid? parentId = null,
         [Description("References as field name and target article id, e.g. residence of a Person.")] IReadOnlyList<ArticleReferenceData>? references = null,
         [Description("The next scenes of a Scene; leave it out to keep them unchanged.")] IReadOnlyList<SceneTransitionData>? transitions = null,
+        [Description("The details of an NPC (a Person of a campaign): Markdown texts, stat block and loot. Replaces all of them; leave it out to keep them.")] NpcDetailsData? npc = null,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new UpdateArticleCommand(
@@ -86,8 +88,18 @@ public sealed class ArticleTools(IMediator mediator)
                 content,
                 parentId is { } parent ? ArticleId.From(parent) : null,
                 references ?? [],
-                transitions),
+                transitions,
+                npc),
             cancellationToken));
+
+    [McpServerTool(Name = "release_article")]
+    [Description("Shows an NPC (a Person of a campaign) to the players of the campaign, without its secret, stat block and loot, or hides it again.")]
+    public async Task<ArticleResponse> ReleaseArticle(
+        [Description("The id of the article (a UUID).")] Guid articleId,
+        [Description("True to show it to the players, false to hide it.")] bool isReleased = true,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new SetArticleReleaseCommand(ArticleId.From(articleId), isReleased), cancellationToken));
 
     [McpServerTool(Name = "set_scene_transitions")]
     [Description("Replaces the transitions of a scene: which scenes can follow and on which condition. Changes nothing else.")]

@@ -97,9 +97,10 @@ internal static partial class CampaignMutations
         [ID("Campaign")] CampaignId id,
         InviteeData invitee,
         CampaignRole role,
+        string? locale,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
-        CampaignModel.From(await mediator.Send(new InviteToCampaignCommand(id, invitee, role), cancellationToken));
+        CampaignModel.From(await mediator.Send(new InviteToCampaignCommand(id, invitee, role, locale), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CampaignModel> WithdrawCampaignInvitationAsync(

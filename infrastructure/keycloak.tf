@@ -27,12 +27,25 @@ resource "keycloak_realm" "realm" {
 
   login_with_email_allowed = true
   duplicate_emails_allowed = false
-  reset_password_allowed   = false
+  reset_password_allowed   = true
   remember_me              = true
-  # Self-registration with the email as username. No SMTP yet, so emails are not verified.
+  # Self-registration with the email as username, confirmed by a mail
   registration_allowed           = true
   registration_email_as_username = true
-  verify_email                   = false
+  verify_email                   = true
+
+  smtp_server {
+    host              = local.mailtrap_smtp_host
+    port              = local.mailtrap_smtp_port
+    from              = var.mail_from
+    from_display_name = each.value.display_name
+    starttls          = true
+
+    auth {
+      username = local.mailtrap_smtp_username
+      password = var.mailtrap_api_token
+    }
+  }
 
   access_token_lifespan    = "5m"
   sso_session_idle_timeout = "30m"

@@ -57,6 +57,7 @@ export function useArticleLabels() {
       OUTDATED: { label: t`Outdated`, description: t`No longer true, kept for reference.` },
     };
     const fields: Record<ArticleReferenceField, string> = {
+      role: t`Role`,
       affiliation: t`Affiliation`,
       residence: t`Residence`,
       locatedIn: t`Located in`,

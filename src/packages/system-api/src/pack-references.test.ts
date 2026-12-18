@@ -99,4 +99,11 @@ describe('packReferenceErrors', () => {
       "stat block field 'hp' can only have marks with the widget scores",
     ]);
   });
+
+  it('finds a loot entry type that is declared twice', () => {
+    expect(packReferenceErrors({ entries: [], loot: { entryTypes: ['weapon', 'armor'] } })).toEqual([]);
+    expect(packReferenceErrors({ entries: [], loot: { entryTypes: ['weapon', 'weapon'] } })).toEqual([
+      "loot entry type 'weapon' is declared twice",
+    ]);
+  });
 });

@@ -43,9 +43,12 @@ async function importStatblocks(
   }
 
   const existing = new Map<string, StatblockEntry>();
+  const idByKey = new Map<string, string>();
+  campaign.statblockIds = idByKey;
   for (const entry of campaign.exists ? await api.statblocks(campaign.id) : []) {
     if (entry.sourceKey?.startsWith(keyPrefix)) {
       existing.set(entry.sourceKey, entry);
+      idByKey.set(entry.sourceKey, entry.id);
     }
   }
 
@@ -57,9 +60,8 @@ async function importStatblocks(
     existing.delete(key);
     if (!entry) {
       report.created.push(name);
-      if (!isDryRun) {
-        await api.createStatblock(campaign.id, { name, data: JSON.stringify(data), notes, sourceKey: key });
-      }
+      const creation = { name, data: JSON.stringify(data), notes, sourceKey: key };
+      idByKey.set(key, isDryRun ? `planned:${key}` : await api.createStatblock(campaign.id, creation));
     } else if (entry.name === name && (entry.notes ?? null) === notes && isSame(JSON.parse(entry.data), data)) {
       report.unchanged += 1;
     } else {

@@ -46,6 +46,14 @@ public sealed class AssemblyReferenceTests
     }
 
     [Fact]
+    public void OnlyTheInfrastructureReferencesTheMailPackages()
+    {
+        AssertDoesNotReference(DomainAssembly, "MailKit", "MimeKit");
+        AssertDoesNotReference(ApplicationAssembly, "MailKit", "MimeKit");
+        AssertDoesNotReference(ServerAssembly, "MailKit", "MimeKit");
+    }
+
+    [Fact]
     public void ApplicationDoesNotReferenceAuthenticationPackages() =>
         AssertDoesNotReference(
             ApplicationAssembly, "Microsoft.IdentityModel", "System.IdentityModel");

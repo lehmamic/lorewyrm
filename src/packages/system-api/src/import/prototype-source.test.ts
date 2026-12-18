@@ -45,9 +45,9 @@ describe('readPrototype', () => {
     expect(article('doc:log-1')).toMatchObject({ category: 'SESSION_REPORT', parentKey: null });
   });
 
-  it('skips NPCs and keeps the children of a scene below it', () => {
+  it('keeps the children of a scene below it and reports what an NPC leaves out', () => {
     expect(article('doc:tracks').parentKey).toBe('doc:scene-fog');
-    expect(campaign!.skipped).toEqual(['1 of the type "npc" (not supported yet)']);
+    expect(campaign!.skipped).toEqual(['"phase" of 1 NPCs', '"relationIds" of 1 NPCs']);
   });
 
   it('maps scenes with their transitions', () => {

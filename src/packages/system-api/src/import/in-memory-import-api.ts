@@ -4,6 +4,7 @@ import type {
   ArticleScope,
   CampaignDraft,
   CampaignEntry,
+  CompendiumEntry,
   ImportApi,
   RuleSystemEntry,
   StatblockEntry,
@@ -12,7 +13,10 @@ import type {
 } from '../../../../../tooling/import/import-api.ts';
 
 export type StoredArticle = ArticleEntry &
-  Pick<ArticleDetails, 'content' | 'references' | 'transitions'> & { scopeId: string };
+  Pick<ArticleDetails, 'content' | 'references' | 'transitions' | 'npc'> & {
+    scopeId: string;
+    isReleased: boolean;
+  };
 
 export class InMemoryImportApi implements ImportApi {
   readonly worldEntries: (WorldEntry & { draft?: WorldDraft })[] = [];
@@ -21,6 +25,7 @@ export class InMemoryImportApi implements ImportApi {
   readonly storedStatblocks: (StatblockEntry & { campaignId: string })[] = [];
   readonly writes: string[] = [];
   readonly detailBatches: number[] = [];
+  compendium: CompendiumEntry[] = [];
   systems: RuleSystemEntry[] = [
     { id: 'dnd-2024', name: 'D&D 2024', status: 'ACTIVE' },
     { id: 'mausritter', name: 'Mausritter', status: 'PLANNED' },
@@ -43,6 +48,8 @@ export class InMemoryImportApi implements ImportApi {
       sourceKey: null,
       content: null,
       references: [],
+      npc: null,
+      isReleased: false,
       transitions: [],
       ...article,
     };
@@ -91,11 +98,12 @@ export class InMemoryImportApi implements ImportApi {
     return Promise.resolve(
       this.stored
         .filter((article) => ids.includes(article.articleId))
-        .map(({ articleId, content, references, transitions }) => ({
+        .map(({ articleId, category, content, references, transitions, npc }) => ({
           id: articleId,
           content,
           references,
           transitions,
+          npc: category === 'PERSON' ? npc : null,
         })),
     );
   };
@@ -108,10 +116,11 @@ export class InMemoryImportApi implements ImportApi {
     return Promise.resolve(this.add({ ...article, scopeId: scopeId(scope) }).articleId);
   };
 
-  updateArticle: ImportApi['updateArticle'] = ({ id, references, ...article }) => {
+  updateArticle: ImportApi['updateArticle'] = ({ id, references, npc, ...article }) => {
     const stored = this.stored.find((candidate) => candidate.articleId === id)!;
     this.writes.push(`update ${stored.sourceKey}`);
     Object.assign(stored, article, {
+      npc: npc ?? stored.npc,
       order: article.parentId === stored.parentId ? stored.order : null,
       references: references.map(({ field, targetId }) => ({ field, target: { articleId: targetId } })),
     });
@@ -153,7 +162,7 @@ export class InMemoryImportApi implements ImportApi {
     this.writes.push(`create ${statblock.sourceKey}`);
     const id = this.newId('statblock');
     this.storedStatblocks.push({ id, campaignId, baseEntryId: null, baseStatblockId: null, ...statblock });
-    return Promise.resolve();
+    return Promise.resolve(id);
   };
 
   updateStatblock: ImportApi['updateStatblock'] = ({ id, ...statblock }) => {
@@ -162,6 +171,9 @@ export class InMemoryImportApi implements ImportApi {
     Object.assign(stored, statblock);
     return Promise.resolve();
   };
+
+  compendiumEntries: ImportApi['compendiumEntries'] = (_campaignId, ids) =>
+    Promise.resolve(this.compendium.filter(({ id }) => ids.includes(id)));
 
   private newId(kind: string): string {
     return `${kind}-${this.nextId++}`;

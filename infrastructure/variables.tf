@@ -32,3 +32,24 @@ variable "cluster_egress_ip" {
   type        = string
   default     = "46.224.149.126"
 }
+
+variable "mailtrap_api_token" {
+  description = "Mailtrap Sending API token with access to the sending domain, the SMTP password"
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = var.mailtrap_api_token != ""
+    error_message = "Set the GitHub secret MAILTRAP_API_TOKEN (TF_VAR_mailtrap_api_token)."
+  }
+}
+
+variable "mail_from" {
+  description = "Sender address on the domain verified in Mailtrap Sending"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+$", var.mail_from))
+    error_message = "Set the GitHub variable MAIL_FROM (TF_VAR_mail_from) to an email address."
+  }
+}

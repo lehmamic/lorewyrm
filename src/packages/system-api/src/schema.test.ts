@@ -198,7 +198,13 @@ describe('the v1 schema', () => {
     expect(schemaErrors('StatblockData', { skills: [{ id: 'stealth' }] })).not.toEqual([]);
   });
 
-  it('accepts the filter, text field and preview additions of API 1.5 and refuses empty ones', () => {
+  it('accepts the loot types of API 1.5', () => {
+    expect(schemaErrors('PluginPack', { entries: [], loot: { entryTypes: ['weapon'] } })).toEqual([]);
+    expect(schemaErrors('PluginPack', { entries: [], loot: { entryTypes: [] } })).not.toEqual([]);
+    expect(schemaErrors('PluginPack', { entries: [], loot: { types: ['weapon'] } })).not.toEqual([]);
+  });
+
+  it('accepts the filter, text field and preview additions of API 1.6 and refuses empty ones', () => {
     const label = { en: 'Label' };
     const workflow = {
       id: 'create',

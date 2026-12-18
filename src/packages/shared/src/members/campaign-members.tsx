@@ -18,6 +18,7 @@ import {
 import { CampaignRole, useCampaignLabels } from '../campaigns/use-campaign-labels';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useLocale } from '../i18n/locale-provider';
 import { PageSection } from '../pages/page';
 import type {
   campaignMembers_campaign$data,
@@ -46,6 +47,7 @@ type CampaignMembersProps = {
 
 export function CampaignMembers({ campaign: campaignRef, query }: CampaignMembersProps) {
   const { t } = useLingui();
+  const { locale } = useLocale();
   const { roleLabel } = useCampaignLabels();
   const personName = usePersonName();
   const showError = useErrorToast();
@@ -141,7 +143,7 @@ export function CampaignMembers({ campaign: campaignRef, query }: CampaignMember
           memberIds={membership.members.map((member) => member.userId)}
           description={t`Game masters see all secrets and preparations of the campaign, players do not.`}
           isProcessing={invite.isProcessing}
-          onInvite={(invitee) => invite.execute({ id, invitee, role: inviteRole })}
+          onInvite={(invitee) => invite.execute({ id, invitee, role: inviteRole, locale })}
           roleField={
             <RoleField>
               <Field label={t`Role`}>

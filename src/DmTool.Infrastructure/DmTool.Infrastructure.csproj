@@ -12,6 +12,7 @@
     <ItemGroup>
         <PackageReference Include="Aspire.MongoDB.Driver"/>
         <PackageReference Include="Jint"/>
+        <PackageReference Include="MailKit"/>
         <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions"/>
         <PackageReference Include="MongoDB.Driver"/>
     </ItemGroup>

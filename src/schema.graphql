@@ -133,6 +133,9 @@ type Mutation {
     @cost(weight: "10")
   updateArticle(input: UpdateArticleInput!): UpdateArticlePayload!
     @cost(weight: "10")
+  "Shows a person of a campaign to its players, or hides it again."
+  setArticleRelease(input: SetArticleReleaseInput!): SetArticleReleasePayload!
+    @cost(weight: "10")
   setSceneTransitions(input: SetSceneTransitionsInput!): SetSceneTransitionsPayload!
     @cost(weight: "10")
   reorderArticles(input: ReorderArticlesInput!): ReorderArticlesPayload!
@@ -305,6 +308,10 @@ type Article implements Node {
   references: [ArticleReference!]!
   transitions: [SceneTransition!]!
   sourceKey: String
+  "Whether the players of the campaign can read the article."
+  isReleased: Boolean!
+  "The details of an NPC. Null for everything but a person of a campaign."
+  npc: NpcDetails
   isCampaignArticle: Boolean!
   viewerCanEdit: Boolean!
   createdAt: DateTime!
@@ -326,6 +333,7 @@ type ArticleSummary {
   status: ArticleStatus!
   summary: String
   sourceKey: String
+  isReleased: Boolean!
 }
 
 type AssignBookPayload {
@@ -812,6 +820,12 @@ type LockCampaignBookPayload {
   errors: [LockCampaignBookError!]
 }
 
+"A loot item: exactly one of entryId (compendium) and text."
+type LootItem {
+  entryId: String
+  text: String
+}
+
 type MarkNotificationsReadPayload {
   notifications: [Notification!]
   errors: [MarkNotificationsReadError!]
@@ -836,6 +850,28 @@ type Notification {
 type NotificationSession {
   sessionId: ID!
   title: String!
+}
+
+type NpcDetails {
+  appearance: String
+  background: String
+  motivation: String
+  relationships: String
+  rumours: String
+  "Null for everyone but game masters."
+  secret: String
+  "Null for everyone but game masters."
+  statblock: NpcStatblock
+  "Null for everyone but game masters."
+  loot: [LootItem!]
+}
+
+"The stat block of an NPC: exactly one of entryId (compendium) and statblockId (own stat block)."
+type NpcStatblock {
+  entryId: String
+  statblockId: ID
+  "The own stat block, or null when it was deleted."
+  statblock: Statblock @cost(weight: "10")
 }
 
 type OpenDatePollPayload {
@@ -1143,6 +1179,11 @@ type SessionVoter {
   userId: ID!
   displayName: String
   isViewer: Boolean!
+}
+
+type SetArticleReleasePayload {
+  article: Article
+  errors: [SetArticleReleaseError!]
 }
 
 type SetSceneTransitionsPayload {
@@ -1457,6 +1498,8 @@ union SaveCharacterDraftError = ValidationError
 
 union ScheduleSessionError = ValidationError
 
+union SetArticleReleaseError = ValidationError
+
 union SetSceneTransitionsError = ValidationError
 
 union StartCampaignCharacterError = ValidationError
@@ -1692,16 +1735,23 @@ input InviteToCampaignInput {
   id: ID!
   invitee: InviteeInput!
   role: CampaignRole!
+  locale: String
 }
 
 input InviteToWorldInput {
   id: ID!
   invitee: InviteeInput!
+  locale: String
 }
 
 input LockCampaignBookInput {
   campaignId: ID!
   bookId: ID!
+}
+
+input LootItemInput {
+  entryId: String
+  text: String
 }
 
 input MarkNotificationsReadInput {
@@ -1710,6 +1760,22 @@ input MarkNotificationsReadInput {
 
 input MarkSessionPlayedInput {
   id: ID!
+}
+
+input NpcDetailsInput {
+  appearance: String
+  background: String
+  motivation: String
+  relationships: String
+  rumours: String
+  secret: String
+  statblock: NpcStatblockInput
+  loot: [LootItemInput!]
+}
+
+input NpcStatblockInput {
+  statblockId: ID
+  entryId: String
 }
 
 input OpenDatePollInput {
@@ -1854,6 +1920,11 @@ input ScheduleSessionInput {
   date: LocalDateTime!
 }
 
+input SetArticleReleaseInput {
+  id: ID!
+  isReleased: Boolean!
+}
+
 input SetSceneTransitionsInput {
   id: ID!
   transitions: [SceneTransitionInput!]!
@@ -1903,6 +1974,8 @@ input UpdateArticleInput {
   parentId: ID
   references: [ArticleReferenceInput!]!
   transitions: [SceneTransitionInput!]
+  "Replaces the NPC details of a person of a campaign. Without a value they stay as they are."
+  npc: NpcDetailsInput
 }
 
 input UpdateCampaignBasicsInput {

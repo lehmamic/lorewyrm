@@ -26,7 +26,10 @@ public sealed class Article : Entity<ArticleId>
         string? sourceKey,
         Instant createdAt,
         Instant? updatedAt,
-        Instant? deletedAt)
+        Instant? deletedAt,
+        NpcDetails? npc = null,
+        bool isReleased = false,
+        long? version = null)
     {
         Id = id;
         Scope = scope;
@@ -43,6 +46,9 @@ public sealed class Article : Entity<ArticleId>
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
+        Npc = npc;
+        IsReleased = isReleased;
+        Version = version;
     }
 
     public ArticleScope Scope { get; }
@@ -72,6 +78,14 @@ public sealed class Article : Entity<ArticleId>
     public Instant? UpdatedAt { get; private set; }
 
     public Instant? DeletedAt { get; private set; }
+
+    public NpcDetails? Npc { get; private set; }
+
+    public bool IsReleased { get; private set; }
+
+    public long? Version { get; private set; }
+
+    public bool IsNpc => Scope.IsCampaign && Category == ArticleCategory.Person;
 
     public bool IsDeleted => DeletedAt is not null;
 
@@ -122,6 +136,41 @@ public sealed class Article : Entity<ArticleId>
         Content = Text.Optional(content, ContentMaxLength, "content of an article");
         References = [.. References.Where(reference => ArticleReferenceFields.Has(Category, reference.Field))];
         Transitions = Category == ArticleCategory.Scene ? Transitions : [];
+        IsReleased = IsReleased && IsNpc;
+        UpdatedAt = now;
+    }
+
+    public void EnsureIsNpc()
+    {
+        if (!IsNpc)
+        {
+            throw new DomainException("Only a person of a campaign has NPC details and can be released to the players.");
+        }
+    }
+
+    public void ChangeNpc(NpcDetails npc, Instant now)
+    {
+        EnsureNotDeleted();
+        EnsureIsNpc();
+
+        Npc = npc;
+        UpdatedAt = now;
+    }
+
+    public void Release(Instant now)
+    {
+        EnsureNotDeleted();
+        EnsureIsNpc();
+
+        IsReleased = true;
+        UpdatedAt = now;
+    }
+
+    public void Withdraw(Instant now)
+    {
+        EnsureNotDeleted();
+
+        IsReleased = false;
         UpdatedAt = now;
     }
 
@@ -258,6 +307,8 @@ public sealed class Article : Entity<ArticleId>
         DeletedAt = null;
         UpdatedAt = now;
     }
+
+    public void MarkSaved(long version) => Version = version;
 
     private static ArticleCategory RequireCategory(ArticleCategory category, ArticleScope scope) =>
         ArticleCategories.AllowedIn(category, scope)

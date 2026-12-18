@@ -11,5 +11,12 @@
     { "id": "doc:arc-01-fog/phase-01/note-old", "kind": "doc", "type": "note", "file": "arc-01-fog/phase-01/note-old.md", "name": { "de": "Deleted note" },
       "md": { "de": "Deleted in the prototype." } }
   ],
-  "npcs": [{ "id": "npc:tallow", "kind": "npc", "name": { "de": "Tallow" }, "md": { "de": "Not supported yet." } }]
+  "npcs": [
+    { "id": "npc:tallow", "kind": "npc", "name": { "de": "Tallow" }, "md": { "de": "Buys candle ends and asks no questions." },
+      "role": "Wax trader", "group": "Lantern Order", "location": "Port Ember, the stall on the pier", "phase": "phase:arc-01-fog/phase-01", "relationIds": ["npc:mira"],
+      "appearance": "Sleeves stiff with wax.", "background": "Once lit the lamps himself.", "motivation": "Pays off an old debt.",
+      "relations": "Meets the thief in the [cellar](place-cellar.md).", "secret": "Melts the stolen wicks.", "rumors": "Never sleeps when it is dark.",
+      "statblock": "statblock:wax-guard", "statblockText": "Wax Guard. Wears a coat over the wax",
+      "loot": "2W6 copper coins, a bent wick trimmer", "open": [{ "text": "Who is the debt owed to?", "done": false }] }
+  ]
 }

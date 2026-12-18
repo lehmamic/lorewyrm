@@ -1,4 +1,5 @@
 using DmTool.Application;
+using DmTool.Application.Mail;
 using DmTool.Infrastructure;
 using DmTool.Server.Authentication;
 using DmTool.Server.Bff;
@@ -28,6 +29,7 @@ builder.Services
 
 builder.AddApiGraphQL();
 
+builder.Services.AddSingleton(new PublicAddress(builder.Configuration["App:PublicUrl"]));
 builder.Services.AddApplication();
 builder.AddInfrastructure();
 builder.AddPersistentDataProtection();

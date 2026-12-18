@@ -36,6 +36,8 @@ jobs:
       TF_IN_AUTOMATION: 'true'
       TF_VAR_keycloak_terraform_client_secret: ${{ secrets.KEYCLOAK_TERRAFORM_CLIENT_SECRET }}
       TF_VAR_atlas_org_id: ${{ vars.ATLAS_ORG_ID }}
+      TF_VAR_mail_from: ${{ vars.MAIL_FROM }}
+      TF_VAR_mailtrap_api_token: ${{ secrets.MAILTRAP_API_TOKEN }}
       MONGODB_ATLAS_CLIENT_ID: ${{ secrets.MONGODB_ATLAS_CLIENT_ID }}
       MONGODB_ATLAS_CLIENT_SECRET: ${{ secrets.MONGODB_ATLAS_CLIENT_SECRET }}
     steps:

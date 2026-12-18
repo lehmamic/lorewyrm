@@ -42,6 +42,9 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     errors.push('only one workflow can be of kind create');
   }
 
+  const lootTypes = pack.loot?.entryTypes ?? [];
+  errors.push(...duplicates(lootTypes).map((type) => `loot entry type '${type}' is declared twice`));
+
   const fields = pack.statblock?.fields ?? [];
   requireUnique(
     'stat block field',

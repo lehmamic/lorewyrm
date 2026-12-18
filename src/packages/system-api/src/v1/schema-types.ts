@@ -464,6 +464,7 @@ export interface PluginPack {
   workflows?: Workflow[];
   theme?: Theme;
   statblock?: Statblock;
+  loot?: Loot;
 }
 /**
  * A rule element: a class, background, item, spell, skill, augmentation and so on.
@@ -1000,6 +1001,20 @@ export interface StatblockField {
 export interface StatblockOption {
   id: StatblockOptionId;
   label: LocalizedText;
+}
+/**
+ * What an NPC can carry.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Loot".
+ */
+export interface Loot {
+  /**
+   * Compendium entry types offered as loot.
+   *
+   * @minItems 1
+   */
+  entryTypes: Slug[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

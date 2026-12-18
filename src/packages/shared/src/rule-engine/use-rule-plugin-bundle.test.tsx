@@ -2,22 +2,13 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { createTestPluginHost } from '../test/test-plugin-host';
 import type { PluginHost } from './plugin-host';
 import { PluginHostProvider } from './plugin-host-context';
 import { type RulePluginSource, RulePluginStatus, useRulePluginBundle } from './use-rule-plugin-bundle';
 
 function fakeHost(load: PluginHost['load'] = vi.fn(() => Promise.resolve())): PluginHost {
-  return {
-    load,
-    deriveStats: vi.fn(),
-    resolveRoll: vi.fn(),
-    validateChoices: vi.fn(),
-    describeRolls: vi.fn(),
-    difficulty: vi.fn(),
-    options: vi.fn(),
-    validateStep: vi.fn(),
-    dispose: vi.fn(),
-  };
+  return createTestPluginHost({ load });
 }
 
 function source(version: string, overrides: Partial<RulePluginSource> = {}): RulePluginSource {

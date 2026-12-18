@@ -121,6 +121,22 @@ export const CommandItemLabel = styled.span`
   white-space: nowrap;
 `;
 
+export const CommandItemDescription = styled.span`
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+export const CommandHighlightMark = styled.mark`
+  background: transparent;
+  color: var(--accent);
+  font-weight: var(--font-weight-semibold);
+`;
+
 export const CommandShortcutText = styled.span`
   flex: none;
   margin-left: auto;

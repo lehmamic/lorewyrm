@@ -6,7 +6,8 @@ using Mediator;
 namespace DmTool.Application.Compendium.Queries.GetCompendiumEntries;
 
 [AllowWithoutResourceAuthorization("The compendium is no user data; ICompendiumSourceAccess checks the campaign and decides which books are open.")]
-public sealed class GetCompendiumEntriesQueryHandler(ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
+public sealed class GetCompendiumEntriesQueryHandler(
+    ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess, FacetCatalog facetCatalog)
     : IQueryHandler<GetCompendiumEntriesQuery, IReadOnlyList<CompendiumEntryResponse>>
 {
     public async ValueTask<IReadOnlyList<CompendiumEntryResponse>> Handle(
@@ -21,9 +22,11 @@ public sealed class GetCompendiumEntriesQueryHandler(ICompendiumRepository compe
 
         var found = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
 
+        var labels = await facetCatalog.LoadAsync(query.Locale, cancellationToken);
+
         return
         [
-            .. ids.Where(found.ContainsKey).Select(id => found[id].ToResponse(access, query.Locale)),
+            .. ids.Where(found.ContainsKey).Select(id => found[id].ToResponse(access, query.Locale, labels)),
         ];
     }
 }

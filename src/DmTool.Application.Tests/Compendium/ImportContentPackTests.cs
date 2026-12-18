@@ -195,7 +195,9 @@ public sealed class ImportContentPackTests
 
         var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Handler(_context).Handle(command, Token));
 
-        Assert.Contains("the image cave-toad.png is invalid", Assert.Single(exception.Problems), StringComparison.Ordinal);
+        Assert.Equal(2, exception.Problems.Count);
+        Assert.All(
+            exception.Problems, problem => Assert.Contains("the image cave-toad.png is invalid", problem, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -209,6 +211,124 @@ public sealed class ImportContentPackTests
         Assert.Equal(0, _context.ContentPacks.SavedCount);
     }
 
+    [Fact]
+    public async Task ReadsFacetsFromTheDeclaredDataValues()
+    {
+        await Import(Sample());
+
+        Assert.Equal(
+            [new EntryFacet("level", "0"), new EntryFacet("school", "evocation")], Entry("dnd-2024:spell:ember-dart").Facets);
+        Assert.Equal([new EntryFacet("cr", "1/4")], Entry("dnd-2024:monster:cave-toad").Facets);
+        var pack = Assert.Single(await _context.ContentPacks.ListAsync(Token));
+        Assert.Equal(["level", "school", "cr"], pack.Facets.Select(facet => facet.Key));
+    }
+
+    [Fact]
+    public async Task AListOfValuesIsSeveralFacetsAndAnObjectIsRejected()
+    {
+        var pack = Sample();
+        pack["entries"]![0]!["data"]!["school"] = new JsonArray("evocation", "illusion");
+        await Import(pack);
+        Assert.Equal(["0", "evocation", "illusion"], Entry("dnd-2024:spell:ember-dart").Facets.Select(facet => facet.Value));
+
+        pack["entries"]![0]!["data"]!["school"] = new JsonObject { ["name"] = "evocation" };
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Contains("data.school is a facet", Assert.Single(exception.Problems), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ImportsTheSectionsOfTheBooksInReadingOrder()
+    {
+        var response = await Import(Sample());
+
+        Assert.Equal((5, 0), (response.SectionsChanged, response.SectionsRemoved));
+        Assert.Equal(
+            ["magic:casting", "magic:schools", "creatures:deep-caves"],
+            BookSections().OrderBy(section => section.Position).Select(section => $"{section.Id.Chapter}:{section.Id.Section}"));
+        var caves = Section("creatures:deep-caves");
+        Assert.Equal((SourceKind.Book, 40, "Kreaturen"), (caves.Kind, caves.Page, caves.ChapterTitle.Texts["de"]));
+        Assert.Equal("cave-toad.png", Assert.Single(caves.Images).File);
+        Assert.Equal(Entry("dnd-2024:monster:cave-toad").Image!.ImageId, caves.Images[0].ImageId);
+    }
+
+    [Fact]
+    public async Task ANewVersionWritesChangedSectionsAndDeletesDroppedOnes()
+    {
+        await Import(Sample());
+        var saved = _context.BookContent.SavedCount;
+        var pack = Sample();
+        var magic = pack["books"]![1]!["chapters"]![0]!["sections"]!.AsArray();
+        magic[0]!["text"]!["en"] = "Rewritten.";
+        pack["books"]![1]!["chapters"]!.AsArray().RemoveAt(1);
+        magic[0]!["text"]!["de"] = "Neu geschrieben.";
+
+        var response = await Import(pack);
+
+        Assert.Equal((ImportStatus.Updated, 1, 1), (response.Status, response.SectionsChanged, response.SectionsRemoved));
+        Assert.Equal(saved + 1, _context.BookContent.SavedCount);
+        Assert.Equal(["casting", "schools"], BookSections().Select(section => section.Id.Section).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task APackCanBringOnlyABook()
+    {
+        var pack = Sample();
+        pack["entries"] = new JsonArray();
+
+        var response = await Import(pack);
+
+        Assert.Equal((ImportStatus.Imported, 0, 5), (response.Status, response.Added, response.SectionsChanged));
+    }
+
+    [Fact]
+    public async Task RejectsSectionsThatBelongToAnotherPack()
+    {
+        await _context.BookContent.SaveAsync([BookSectionFactory.Section(pack: "other-pack")], Token);
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(Sample()));
+
+        Assert.Contains("the section belongs to the content pack other-pack", Assert.Single(exception.Problems), StringComparison.Ordinal);
+        Assert.Empty(_context.Compendium.All);
+    }
+
+    [Theory]
+    [InlineData("books/1/source", "unknown-book", "the source unknown-book is not declared")]
+    [InlineData("books/1/source", "sample-srd", "the book is in the pack twice")]
+    [InlineData("books/1/chapters/1/id", "magic", "duplicate chapter")]
+    [InlineData("books/1/chapters/0/sections/1/id", "casting", "duplicate section")]
+    [InlineData("books/1/chapters/0/sections/0/text/en", "![Map](images/missing.png)", "the image missing.png is missing")]
+    [InlineData("books/1/chapters/0/sections/0/text/en", "![Map](https://example.com/map.png)", "must be a file in images/")]
+    [InlineData("books/1/chapters/0/sections/0/text/en", "[Gone](section:magic/gone)", "links to no section of the book")]
+    [InlineData("books/1/chapters/0/sections/0/text/en", "[Dart](entry:ember-dart)", "is no link to a compendium entry")]
+    [InlineData("books/1/chapters/0/sections/0/text/de", null, "the text has no 'de' text")]
+    [InlineData("books/1/chapters/0/sections/0/title/de", null, "the title has no 'de' text")]
+    [InlineData("manifest/facets/1/key", "level", "the facet spell.level is declared twice")]
+    public async Task RejectsBrokenBooksAndFacets(string path, string? value, string problem)
+    {
+        var pack = Sample();
+        var parts = path.Split('/');
+        var parent = parts[..^1].Aggregate((JsonNode)pack, (node, part) => int.TryParse(part, out var index) ? node[index]! : node[part]!);
+        if (value is null)
+        {
+            parent.AsObject().Remove(parts[^1]);
+        }
+        else
+        {
+            parent[parts[^1]] = value;
+        }
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Contains(exception.Problems, candidate => candidate.Contains(problem, StringComparison.Ordinal));
+        Assert.Empty(_context.BookContent.All);
+    }
+
+    private IEnumerable<BookSection> BookSections() =>
+        _context.BookContent.All.Where(section => section.Id.BookId.Source == "sample-book");
+
+    private BookSection Section(string path) => BookSections().Single(section => section.Id.Value.EndsWith(path, StringComparison.Ordinal));
+
     private CompendiumEntry Entry(string id) => _context.Compendium.All.Single(entry => entry.Id.Value == id);
 
     private static JsonNode Sample() => JsonNode.Parse(SampleContentPack.Load(SampleContentPack.Dnd).Pack)!;
@@ -219,5 +339,5 @@ public sealed class ImportContentPackTests
     private async Task<ImportContentPackResponse> Import(JsonNode pack) => await Handler(_context).Handle(Command(pack), Token);
 
     private static ImportContentPackCommandHandler Handler(HandlerContext context) =>
-        new(context.Compendium, context.ContentPacks, context.Images, context.Clock);
+        new(context.Compendium, context.BookContent, context.ContentPacks, context.Images, context.Clock);
 }

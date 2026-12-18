@@ -27,6 +27,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Invitees>();
         services.AddScoped<InvitationAccess>();
         services.AddScoped<BookCatalog>();
+        services.AddScoped<FacetCatalog>();
         services.AddScoped<ICompendiumSourceAccess, CompendiumSourceAccess>();
 
         services.AddMediator(options =>

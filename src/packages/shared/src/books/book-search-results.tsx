@@ -1,0 +1,119 @@
+import { useLingui } from '@lingui/react/macro';
+import { SearchX } from 'lucide-react';
+import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
+import { Link } from 'react-router';
+
+import { Button, EmptyState, Text, TextColor } from '@dm-tool/design-system';
+
+import { useLocale } from '../i18n/locale-provider';
+import { bookSectionPath } from '../routing/app-path';
+import type { bookSearchResults_query$key } from './__generated__/bookSearchResults_query.graphql';
+import type { bookSearchResultsPaginationQuery } from './__generated__/bookSearchResultsPaginationQuery.graphql';
+import type { bookSearchResultsQuery } from './__generated__/bookSearchResultsQuery.graphql';
+import { HitList, HitMark, HitPlace, HitRow, HitSnippet } from './book-search-results.styled';
+import { splitMatches } from './split-matches';
+
+const pageSize = 20;
+
+export const minimumBookSearchLength = 2;
+
+export type BookSearchResultsProps = {
+  campaignId: string;
+  bookId: string | null;
+  search: string;
+};
+
+export function BookSearchResults({ campaignId, bookId, search }: BookSearchResultsProps) {
+  const { t } = useLingui();
+  const { locale } = useLocale();
+  const query = useLazyLoadQuery<bookSearchResultsQuery>(
+    graphql`
+      query bookSearchResultsQuery($campaignId: ID!, $bookId: String, $search: String!, $locale: String!) {
+        ...bookSearchResults_query
+          @arguments(campaignId: $campaignId, bookId: $bookId, search: $search, locale: $locale)
+      }
+    `,
+    { campaignId, bookId, search, locale },
+    { fetchPolicy: 'store-or-network' },
+  );
+  const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
+    bookSearchResultsPaginationQuery,
+    bookSearchResults_query$key
+  >(
+    graphql`
+      fragment bookSearchResults_query on Query
+      @argumentDefinitions(
+        campaignId: { type: "ID!" }
+        bookId: { type: "String" }
+        search: { type: "String!" }
+        locale: { type: "String!" }
+        count: { type: "Int", defaultValue: 20 }
+        cursor: { type: "String" }
+      )
+      @refetchable(queryName: "bookSearchResultsPaginationQuery") {
+        searchBooks(
+          campaignId: $campaignId
+          bookId: $bookId
+          search: $search
+          locale: $locale
+          first: $count
+          after: $cursor
+        ) @connection(key: "bookSearchResults_searchBooks") {
+          edges {
+            node {
+              bookId
+              bookName
+              chapterId
+              chapterTitle
+              sectionId
+              sectionTitle
+              page
+              snippet
+            }
+          }
+        }
+      }
+    `,
+    query,
+  );
+  const hits = data.searchBooks?.edges?.map((edge) => edge.node) ?? [];
+
+  if (hits.length === 0) {
+    return (
+      <EmptyState
+        icon={<SearchX />}
+        title={t`Nothing found`}
+        description={t`Only books that are unlocked in this campaign are searched.`}
+      />
+    );
+  }
+
+  return (
+    <>
+      <HitList aria-label={t`Search results`}>
+        {hits.map((hit) => (
+          <HitRow key={`${hit.bookId}/${hit.chapterId}/${hit.sectionId}`}>
+            <Link to={bookSectionPath(campaignId, hit.bookId, hit.chapterId, hit.sectionId)}>{hit.sectionTitle}</Link>
+            <HitPlace>
+              {[bookId ? null : hit.bookName, hit.chapterTitle, hit.page ? t`page ${hit.page}` : null]
+                .filter(Boolean)
+                .join(' \u00b7 ')}
+            </HitPlace>
+            <HitSnippet>
+              {splitMatches(hit.snippet, search).map((part, index) =>
+                part.isMatch ? <HitMark key={index}>{part.text}</HitMark> : part.text,
+              )}
+            </HitSnippet>
+          </HitRow>
+        ))}
+      </HitList>
+      {hasNext ? (
+        <Button isLoading={isLoadingNext} onClick={() => loadNext(pageSize)}>
+          {t`Load more`}
+        </Button>
+      ) : (
+        <Text color={TextColor.Muted}>{t`No more results`}</Text>
+      )}
+    </>
+  );
+}

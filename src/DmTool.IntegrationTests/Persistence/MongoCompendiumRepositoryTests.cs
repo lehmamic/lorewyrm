@@ -77,6 +77,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
              from variant in sources.Prepend(null)
              select Entry(
                  $"dnd-2024:spell:{main}-{second}-{variant ?? "none"}",
+                 name: Text($"{main}-{second}-{variant ?? "none"}"),
                  sources: [Source(main), Source(second)],
                  variants: variant is null ? [] : [new EntryVariant(variant, KindOf(variant), null, Text("Variant."))]))
             .ToArray();
@@ -92,6 +93,73 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             Assert.Equal(expected, page.Entries.Select(entry => entry.Id.Value));
             Assert.Equal(page.Entries.Count, page.TotalCount);
         }
+    }
+
+    [Fact]
+    public async Task SortsByTheNameInTheRequestedLanguage()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Entry("dnd-2024:spell:a", name: Text("Alarm", "Zeter")),
+                Entry("dnd-2024:spell:b", name: Text("Zone", "Öffnung")),
+                Entry("dnd-2024:spell:c", name: Text("Mirror"), untranslated: ["de"]),
+                Entry("dnd-2024:spell:d", name: Text("Light", "Pein")),
+            ],
+            Token);
+
+        async Task<string> Order(string locale) =>
+            string.Concat((await repository.SearchAsync(
+                    new CompendiumSearch(Dnd, WithBook, [], null, 0, 10, Locale: locale), Token))
+                .Entries.Select(entry => entry.Id.Slug));
+
+        Assert.Equal("adcb", await Order("en"));
+        Assert.Equal("cbda", await Order("de"));
+        Assert.Equal("cbda", await Order("de-CH"));
+    }
+
+    [Fact]
+    public async Task FiltersAndCountsFacetsOfOpenEntries()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Entry("dnd-2024:spell:a", facets: [new EntryFacet("level", "0"), new EntryFacet("school", "evocation")]),
+                Entry("dnd-2024:spell:b", facets: [new EntryFacet("level", "1"), new EntryFacet("school", "evocation")]),
+                Entry("dnd-2024:spell:c", sources: [Source("second-book")], facets: [new EntryFacet("level", "1")]),
+                Entry("dnd-2024:monster:d", facets: [new EntryFacet("level", "1")]),
+                Entry("dnd-2024:spell:e", removedAt: WorldFactory.CreatedAt, facets: [new EntryFacet("level", "1")]),
+            ],
+            Token);
+
+        async Task<int> Count(params FacetFilter[] facets) =>
+            (await repository.SearchAsync(new CompendiumSearch(Dnd, WithBook, ["spell"], null, 0, 10, facets), Token)).TotalCount;
+
+        Assert.Equal(1, await Count(new FacetFilter("level", ["1"])));
+        Assert.Equal(2, await Count(new FacetFilter("level", ["0", "1"]), new FacetFilter("school", ["evocation"])));
+        Assert.Equal(0, await Count(new FacetFilter("level", ["1"]), new FacetFilter("school", ["illusion"])));
+
+        var counts = await repository.CountAsync(Dnd, WithBook, "spell", Token);
+        Assert.Equal((2, 1), (counts.Types["spell"], counts.Types["monster"]));
+        Assert.Equal(
+            (1, 1, 2),
+            (counts.Facets[new("level", "0")], counts.Facets[new("level", "1")], counts.Facets[new("school", "evocation")]));
+    }
+
+    [Fact]
+    public async Task EntriesStoredBeforeFacetsAndSortNamesStillLoad()
+    {
+        var (repository, database) = await CreateAsync();
+        await repository.SaveAsync([Entry("dnd-2024:spell:b"), Entry("dnd-2024:spell:a")], Token);
+        var update = Builders<CompendiumEntryDocument>.Update.Unset(entry => entry.FacetValues).Unset(entry => entry.SortNames);
+        await database.GetCollection<CompendiumEntryDocument>(CompendiumEntryDocument.CollectionName)
+            .UpdateManyAsync(_ => true, update, cancellationToken: Token);
+
+        var page = await repository.SearchAsync(new CompendiumSearch(Dnd, WithBook, [], null, 0, 10), Token);
+
+        Assert.Equal(["a", "b"], page.Entries.Select(entry => entry.Id.Slug));
+        Assert.All(page.Entries, entry => Assert.Empty(entry.Facets));
+        Assert.Equal(2, (await repository.CountAsync(Dnd, WithBook, "spell", Token)).Types["spell"]);
     }
 
     [Fact]
@@ -136,7 +204,8 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             [new ContentSource(Book, SourceKind.Book, Text("Sample Handbook", "Beispiel-Handbuch"), "proprietary", null)],
             "hash",
             5,
-            WorldFactory.CreatedAt);
+            WorldFactory.CreatedAt,
+            [new FacetDefinition("spell", "level", Text("Level", "Grad"), [new FacetValueLabel("0", Text("Cantrip", "Zaubertrick"))])]);
 
         await repository.SaveAsync(pack, Token);
         await repository.SaveAsync(pack, Token);
@@ -146,6 +215,8 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         Assert.NotNull(loaded);
         Assert.Equal((pack.Version, pack.ContentHash, pack.EntryCount), (loaded.Version, loaded.ContentHash, loaded.EntryCount));
         Assert.Equal(SourceKind.Book, Assert.Single(loaded.Sources).Kind);
+        var facet = Assert.Single(loaded.Facets);
+        Assert.Equal(("spell", "level", "Zaubertrick"), (facet.Type, facet.Key, Assert.Single(facet.Values).Label.Texts["de"]));
         Assert.Equal(1, await database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName)
             .CountDocumentsAsync(_ => true, cancellationToken: Token));
     }

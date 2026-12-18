@@ -1,0 +1,56 @@
+import { useLingui } from '@lingui/react/macro';
+import type { ReactNode } from 'react';
+
+import { Text, TextColor } from '@dm-tool/design-system';
+
+import { EntryCard } from './entry-card.styled';
+import type { EntryFact } from './entry-fact';
+import { EntryFacts } from './entry-facts';
+import { formatModifier } from './format-modifier';
+import { AbilityDetail, AbilityItem, AbilityList, AbilityName, AbilityScore } from './monster-statblock.styled';
+import type { MonsterAbility } from './parse-monster-data';
+
+export type MonsterStatblockProps = {
+  subtitle?: string | null;
+  facts: readonly EntryFact[];
+  abilities: readonly MonsterAbility[];
+  children?: ReactNode;
+};
+
+export function MonsterStatblock({ subtitle, facts, abilities, children }: MonsterStatblockProps) {
+  const { t } = useLingui();
+  const names: Record<string, string> = {
+    str: t`Str`,
+    dex: t`Dex`,
+    con: t`Con`,
+    int: t`Int`,
+    wis: t`Wis`,
+    cha: t`Cha`,
+  };
+
+  return (
+    <EntryCard>
+      {subtitle && <Text color={TextColor.Secondary}>{subtitle}</Text>}
+      <EntryFacts facts={facts} />
+      {abilities.length > 0 && (
+        <AbilityList aria-label={t`Abilities`}>
+          {abilities.map(({ key, score, modifier, save }) => {
+            const saveText = save === null ? null : formatModifier(save);
+
+            return (
+              <AbilityItem key={key}>
+                <AbilityName>{names[key] ?? key}</AbilityName>
+                <AbilityScore>
+                  {score}
+                  {modifier !== null && ` (${formatModifier(modifier)})`}
+                </AbilityScore>
+                {saveText && <AbilityDetail>{t`Save ${saveText}`}</AbilityDetail>}
+              </AbilityItem>
+            );
+          })}
+        </AbilityList>
+      )}
+      {children}
+    </EntryCard>
+  );
+}

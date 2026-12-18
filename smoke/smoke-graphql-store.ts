@@ -4,7 +4,23 @@ export type SmokeGraphQLResponse = { data: Record<string, unknown> } | { errors:
 
 export type SmokeRuleSystem = { id: string; name: string; status: string; officialSettings: string[] };
 
-export type SmokeGraphQLSeed = { ruleSystems: SmokeRuleSystem[] };
+export type SmokeRulePlugin = { systemId: string; version: string; manifest: string; script: string; pack: string };
+
+export type SmokeCompendiumEntry = {
+  id: string;
+  systemId: string;
+  type: string;
+  name: string;
+  description: string;
+  rolls: { label: string; dice: string; roll: Record<string, unknown> }[];
+  isLocked: boolean;
+};
+
+export type SmokeGraphQLSeed = {
+  ruleSystems: SmokeRuleSystem[];
+  rulePlugins: SmokeRulePlugin[];
+  compendium: SmokeCompendiumEntry[];
+};
 
 export type SmokeRecordedMutation = { name: string; variables: Record<string, unknown> };
 
@@ -54,6 +70,72 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     color: input.color,
     coverImageId: input.coverImageId ?? null,
   });
+
+  const rulePluginOf = (systemId: string) => {
+    const plugin = seed.rulePlugins.find((candidate) => candidate.systemId === systemId);
+    return plugin ? { __typename: 'RulePlugin', id: `${plugin.systemId}@${plugin.version}`, ...plugin } : null;
+  };
+
+  const toEntry = (entry: SmokeCompendiumEntry) => ({
+    __typename: 'CompendiumEntry',
+    id: entry.id,
+    systemId: entry.systemId,
+    type: entry.type,
+    name: entry.name,
+    description: entry.isLocked ? null : entry.description,
+    language: 'en',
+    restricted: entry.isLocked,
+    removed: false,
+    sources: [],
+    imageId: null,
+    imageCampaignId: null,
+    imageUrl: null,
+    imageAlt: null,
+    imageCredit: null,
+    data: null,
+    rolls: entry.isLocked ? null : JSON.stringify(entry.rolls.map(({ roll }) => roll)),
+    facets: [],
+    resolvedRolls: entry.isLocked
+      ? []
+      : entry.rolls.map(({ label, dice, roll }) => ({
+          __typename: 'ResolvedRoll',
+          type: roll.type,
+          label,
+          dice,
+          text: dice,
+          damage: [],
+        })),
+  });
+
+  const compendiumData = (variables: Record<string, unknown>) => {
+    const search = String(variables.search ?? '').toLowerCase();
+    const types = (variables.types ?? []) as string[];
+    const ids = (variables.ids ?? []) as string[];
+    const open = seed.compendium.filter((entry) => !entry.isLocked && entry.systemId === variables.systemId);
+    const hits = open
+      .filter((entry) => entry.name.toLowerCase().includes(search))
+      .filter((entry) => types.length === 0 || types.includes(entry.type));
+
+    return {
+      compendiumEntries: {
+        __typename: 'CompendiumEntriesConnection',
+        totalCount: hits.length,
+        nodes: hits.map(toEntry),
+        edges: hits.map((entry) => ({ __typename: 'CompendiumEntriesEdge', cursor: entry.id, node: toEntry(entry) })),
+        pageInfo: { __typename: 'PageInfo', endCursor: null, hasNextPage: false },
+      },
+      compendiumFilters: {
+        __typename: 'CompendiumFilters',
+        types: [...new Set(open.map((entry) => entry.type))].map((type) => ({
+          __typename: 'CompendiumType',
+          type,
+          count: open.filter((entry) => entry.type === type).length,
+        })),
+        facets: [],
+      },
+      compendiumEntriesByIds: seed.compendium.filter((entry) => ids.includes(entry.id)).map(toEntry),
+    };
+  };
 
   const membership = (kind: string, role: string) => ({
     __typename: `${kind}Membership`,
@@ -123,6 +205,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       },
       ruleSystem,
       ruleSystemMajor: 1,
+      rulePlugin: rulePluginOf(ruleSystem.id),
       party: {
         __typename: 'Party',
         name: input.party.name ?? null,
@@ -135,7 +218,6 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       },
       appearance: toAppearance(input.appearance),
       membership: membership('Campaign', 'GAME_MASTER'),
-      rulePlugin: null,
       characters: [],
     };
     campaigns.push(campaign);
@@ -163,14 +245,17 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       return {
         data: {
           apiVersion: '1.0.0',
-          myWorlds: worlds.map(withCampaigns),
-          myCampaigns: campaigns,
+          myWorlds: worlds.map((candidate) => ({ ...withCampaigns(candidate), articles: [] })),
+          myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: [] })),
+          readableBooks: [],
           ruleSystems,
           myInvitations: [],
           invitation: null,
           knownPeople: [],
           world: world ? withCampaigns(world) : null,
           campaign: campaign ?? null,
+          ...compendiumData(variables),
+          node: world ?? campaign ?? null,
         },
       };
     }

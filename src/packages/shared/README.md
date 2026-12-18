@@ -44,6 +44,38 @@ All visible texts go through Lingui macros. English is the source, German lives 
 (`npm run lingui:extract` updates it). The Studio has its own catalog for its texts and passes it as
 `loadMessages`. The language is chosen per device (`dm-tool-locale`), defaulting to the browser language.
 
+## Commands
+
+`src/app-commands/` is the registry of everything the app can do. The command bar (⌘P, Ctrl P on Windows and Linux) only
+reads it. Register a memoized list from a component inside the shell:
+
+```tsx
+const commands = useMemo(
+  (): AppCommand[] => [
+    {
+      id: 'session.open',
+      title: t`Open session`,
+      section: AppCommandSection.GoTo,
+      parameters: {
+        type: 'object',
+        properties: { sessionId: { type: 'string', title: t`Session` } },
+        required: ['sessionId'],
+      },
+      isAvailable: true,
+      run: ({ sessionId }) => navigate(sessionPath(sessionId)),
+      search: { kind: AppCommandSearchKind.List, group: AppCommandGroup.Sessions, load: loadSessions, next: loadNextSession },
+    },
+  ],
+  [navigate, t],
+);
+useRegisterAppCommands(commands);
+```
+
+- No required parameter: the bar runs the command. With `search`: the bar shows its hits and offers it as a list to pick
+  from. One required text parameter without `search`: the bar asks for the text.
+- `List` loads all hits when the bar opens and the bar filters them; `Query` asks the source for every text.
+- Commands of one app come in through `shellExtension` of `AppRoot`.
+
 ## Deleting
 
 Deletes have no confirmation dialog. Delete at once and offer undo:

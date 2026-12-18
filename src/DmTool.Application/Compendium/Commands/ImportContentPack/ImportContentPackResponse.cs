@@ -7,4 +7,6 @@ public sealed record ImportContentPackResponse(
     int Added,
     int Changed,
     int Unchanged,
-    int Removed);
+    int Removed,
+    int SectionsChanged = 0,
+    int SectionsRemoved = 0);

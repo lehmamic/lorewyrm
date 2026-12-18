@@ -1011,6 +1011,7 @@ export interface MigrateRequest {
 export interface ContentPack {
   manifest: ContentPackManifest;
   entries: Entry[];
+  books?: BookContent[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1034,6 +1035,12 @@ export interface ContentPackManifest {
    * @minItems 1
    */
   sources: ContentSource[];
+  /**
+   * The data values of a type a reader can filter by, in display order.
+   *
+   * @maxItems 100
+   */
+  facets?: FacetDefinition[];
 }
 /**
  * A source of compendium text: the SRD (open) or a book (must be unlocked).
@@ -1053,6 +1060,80 @@ export interface ContentSource {
    */
   license: string;
   attribution?: string;
+}
+/**
+ * Makes one key of the data of an entry type filterable. Its values are strings, numbers, booleans or lists of strings.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "FacetDefinition".
+ */
+export interface FacetDefinition {
+  /**
+   * The entry type, such as spell.
+   */
+  type: string;
+  /**
+   * The key in the data of the entry, such as level.
+   */
+  key: string;
+  label: LocalizedText;
+  /**
+   * Labels of the values, in display order. A value without label is shown as it is.
+   */
+  values?: {
+    [k: string]: LocalizedText;
+  };
+}
+/**
+ * The readable text of one source, in reading order.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "BookContent".
+ */
+export interface BookContent {
+  /**
+   * Id of a source declared in the content pack manifest.
+   */
+  source: string;
+  /**
+   * @minItems 1
+   */
+  chapters: BookChapter[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "BookChapter".
+ */
+export interface BookChapter {
+  id: Slug;
+  title: LocalizedText;
+  /**
+   * @minItems 1
+   */
+  sections: BookSection[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "BookSection".
+ */
+export interface BookSection {
+  id: Slug;
+  title: LocalizedText;
+  text: BookText;
+  page?: number;
+  /**
+   * Languages the section has no text in on purpose. Its text falls back to the original language.
+   */
+  untranslated?: Locale[];
+}
+/**
+ * Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "BookText".
+ */
+export interface BookText {
+  [k: string]: string;
 }
 /**
  * Rolls to describe as resolved expressions without rolling: the given rolls of an entry, or without rolls the character's own rolls.

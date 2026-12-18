@@ -1,4 +1,4 @@
-# ADR-010: Declarative plugin UI and characters
+# ADR-011: Declarative plugin UI and characters
 
 ## Context
 

@@ -1,0 +1,526 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useMemo } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+
+import {
+  type AppCommand,
+  AppCommandGroup,
+  AppCommandSearchKind,
+  AppCommandSection,
+  useRegisterAppCommands,
+} from '../app-commands';
+import {
+  articleFixture,
+  campaignFixture,
+  compendiumEntryFixture,
+  createFixtureApi,
+  type FixtureApiOptions,
+  worldFixture,
+} from '../test/api-fixtures';
+import { renderApp } from '../test/render-app';
+
+const content: FixtureApiOptions = {
+  worlds: [worldFixture()],
+  campaigns: [campaignFixture(), campaignFixture({ id: 'campaign-2', name: 'Shadows of Sharn', viewerRole: 'PLAYER' })],
+  articles: [articleFixture(), articleFixture({ id: 'article-2', name: 'Captain Vex', isCampaignArticle: true })],
+  compendium: [
+    compendiumEntryFixture(),
+    compendiumEntryFixture({ id: 'monster:bandit-lord', name: 'Bandit Lord', restricted: true }),
+  ],
+};
+
+async function openBar(options: Parameters<typeof renderApp>[0] = {}, shortcut = '{Control>}p{/Control}') {
+  const user = userEvent.setup();
+  const app = renderApp({ fetchGraphQL: createFixtureApi(content), ...options });
+  await screen.findByRole('button', { name: 'Search and commands' });
+  await user.keyboard(shortcut);
+  const bar = await screen.findByRole('dialog', { name: 'Command bar' });
+
+  return { ...app, user, bar };
+}
+
+const option = (name: string | RegExp) => screen.findByRole('option', { name });
+const groupNames = () => [...document.querySelectorAll('[cmdk-group-heading]')].map((heading) => heading.textContent);
+
+function SessionCommands() {
+  const commands = useMemo((): AppCommand[] => {
+    const hit = { key: 's1', title: 'Session 3: The ruin', parameters: { sessionId: 's1' } };
+
+    return [
+      {
+        id: 'session.open',
+        title: 'Open session',
+        section: AppCommandSection.GoTo,
+        parameters: {
+          type: 'object',
+          properties: { sessionId: { type: 'string', title: 'Session' } },
+          required: ['sessionId'],
+        },
+        isAvailable: true,
+        run: () => undefined,
+        search: {
+          kind: AppCommandSearchKind.List,
+          group: AppCommandGroup.Sessions,
+          load: () => Promise.resolve([hit]),
+          next: () => Promise.resolve(hit),
+        },
+      },
+    ];
+  }, []);
+  useRegisterAppCommands(commands);
+
+  return null;
+}
+
+describe('CommandBar', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('opens and closes with the shortcut and stops the print dialog', async () => {
+    const { user } = await openBar();
+    const event = new KeyboardEvent('keydown', { key: 'p', ctrlKey: true, cancelable: true, bubbles: true });
+
+    act(() => void window.dispatchEvent(event));
+
+    expect(event.defaultPrevented).toBe(true);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'Search and commands' }));
+    expect(await screen.findByRole('dialog', { name: 'Command bar' })).toBeInTheDocument();
+  });
+
+  it('listens to the command key on a Mac and leaves Ctrl P alone', async () => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
+    const user = userEvent.setup();
+    renderApp();
+    await screen.findByRole('button', { name: 'Search and commands' });
+
+    await user.keyboard('{Control>}p{/Control}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.keyboard('{Meta>}p{/Meta}');
+    expect(await screen.findByRole('dialog', { name: 'Command bar' })).toBeInTheDocument();
+  });
+
+  it('opens with the commands and from a focused input', async () => {
+    const user = userEvent.setup();
+    renderApp({ path: '/worlds/new', fetchGraphQL: createFixtureApi(content) });
+    const name = await screen.findByRole('textbox', { name: /^Name/ });
+    await user.click(name);
+
+    await user.keyboard('{Control>}{Shift>}P{/Shift}{/Control}');
+
+    expect(await screen.findByRole('combobox')).toHaveValue('>');
+    expect(groupNames()).toEqual(['Go to', 'New', 'Appearance']);
+    for (const group of screen.getAllByRole('group')) {
+      expect(within(group).getAllByRole('option').length).toBeLessThanOrEqual(5);
+    }
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(name).toHaveFocus());
+  });
+
+  it('finds and opens a world article', async () => {
+    const { user, router } = await openBar();
+
+    await user.keyboard('prt lan');
+    const hit = await option(/Port Lantern/);
+    expect([...hit.querySelectorAll('mark')].map((mark) => mark.textContent).join('')).toBe('PrtLan');
+    await waitFor(() => expect(hit).toHaveAttribute('aria-selected', 'true'));
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/worlds/world-1/wiki/article-1'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('limits @ to world and campaign content and opens a campaign article', async () => {
+    const { user, router } = await openBar();
+
+    await user.keyboard('@');
+    await option(/Port Lantern/);
+    expect(groupNames()).toEqual(['World', 'Campaign content']);
+
+    await user.keyboard('vex');
+    await user.click((await screen.findAllByRole('option', { name: /Captain Vex/ }))[0]);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/articles/article-2'));
+  });
+
+  it('loads the content once per opening and not before', async () => {
+    const fetchGraphQL = createFixtureApi(content);
+    const loads = () => fetchGraphQL.mock.calls.filter(([{ query }]) => query.includes('loadCommandContentQuery'));
+    const user = userEvent.setup();
+    renderApp({ fetchGraphQL });
+    await screen.findByRole('heading', { level: 1 });
+    expect(loads()).toHaveLength(0);
+
+    await user.keyboard('{Control>}p{/Control}port');
+    await option(/Port Lantern/);
+
+    expect(loads()).toHaveLength(1);
+  });
+
+  it('adds the wiki of a world that only a campaign gives access to', async () => {
+    const { user } = await openBar({
+      fetchGraphQL: vi.fn(async (request) => {
+        const response = await createFixtureApi(content)(request);
+        return request.query.includes('loadCommandContentQuery')
+          ? ({ data: { ...(response as { data: object }).data, myWorlds: [] } } as never)
+          : response;
+      }),
+    });
+
+    await user.keyboard('port');
+
+    expect(await option(/Port Lantern/)).toBeInTheDocument();
+  });
+
+  it('switches the campaign in pick mode and steps back with Escape and Backspace', async () => {
+    const { user, router } = await openBar();
+
+    await user.keyboard('>switch camp');
+    await user.click(await option('Switch campaign…'));
+    expect(await screen.findByRole('dialog', { name: 'Switch campaign' })).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(await screen.findByRole('dialog', { name: 'Command bar' })).toBeInTheDocument();
+
+    await user.keyboard('>switch camp{Enter}');
+    expect(await screen.findByRole('dialog', { name: 'Switch campaign' })).toBeInTheDocument();
+    await user.keyboard('{Backspace}');
+    expect(await screen.findByRole('dialog', { name: 'Command bar' })).toBeInTheDocument();
+
+    await user.keyboard('>switch camp{Enter}');
+    act(() => screen.getByRole('button', { name: 'Back to the search' }).focus());
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('dialog', { name: 'Command bar' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveFocus();
+
+    await user.keyboard('>switch camp{Enter}sharn');
+    expect(await option(/Shadows of Sharn/)).toHaveAccessibleName('Shadows of Sharn Aerthos · Player');
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-2'));
+  });
+
+  it('switches theme and language', async () => {
+    const { user } = await openBar();
+
+    await user.keyboard('>theme light');
+    await option('Theme: Light');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('light'));
+
+    await user.keyboard('{Control>}p{/Control}>deutsch');
+    await option('Language: Deutsch');
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('button', { name: 'Suche und Befehle' })).toBeInTheDocument();
+  });
+
+  it('creates an article in the active campaign and keeps the text when it fails', async () => {
+    let fails = true;
+    const onMutation = vi.fn(() => ({
+      createArticle: fails
+        ? {
+            article: null,
+            errors: [{ __typename: 'ValidationError', __isError: 'ValidationError', message: 'Name is taken' }],
+          }
+        : { article: articleFixture({ id: 'article-9', name: 'Harbour' }), errors: null },
+    }));
+    const { user, router } = await openBar({
+      path: '/campaigns/campaign-1',
+      fetchGraphQL: createFixtureApi({ ...content, onMutation }),
+    });
+
+    await user.keyboard('>new art');
+    await option('New article…');
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('dialog', { name: 'New article' })).toBeInTheDocument();
+    await user.keyboard('Harbour{Enter}');
+
+    expect(await screen.findByText('Name is taken')).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveValue('Harbour');
+
+    fails = false;
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/articles/article-9'));
+    expect(onMutation).toHaveBeenLastCalledWith(
+      'useCreateArticleMutation',
+      expect.objectContaining({ campaignId: 'campaign-1', name: 'Harbour', category: 'GENERAL' }),
+    );
+    expect(JSON.stringify({ ...window.localStorage })).not.toContain('Harbour');
+  });
+
+  it.each([
+    ['/', content],
+    [
+      '/campaigns/campaign-1',
+      { ...content, campaigns: [campaignFixture({ viewerCanEdit: false, viewerRole: 'PLAYER' })] },
+    ],
+  ])('offers no new article on %s without the right to write', async (path, options) => {
+    const { user } = await openBar({ path, fetchGraphQL: createFixtureApi(options) });
+
+    await user.keyboard('>new');
+
+    expect(await option('New campaign')).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /New article/ })).not.toBeInTheDocument();
+  });
+
+  it('finds an unlocked compendium entry with # and shows it', async () => {
+    const { user } = await openBar();
+
+    await user.keyboard('#b');
+    expect(screen.getAllByText('Type at least 2 letters to search.')[0]).toBeInTheDocument();
+    await user.keyboard('andit');
+    expect(await option(/^Bandit/)).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /Bandit Lord/ })).not.toBeInTheDocument();
+    await user.keyboard('{Enter}');
+
+    const entry = await screen.findByRole('dialog', { name: 'Bandit' });
+    expect(entry).toHaveTextContent('Source: SRD 5.2, page 344');
+    expect(within(entry).getByText('rough')).toBeInTheDocument();
+    await expectNoAxeViolations(entry);
+  });
+
+  it.each([
+    ['/campaigns/campaign-1', 'campaign-1'],
+    ['/', null],
+  ])('searches and shows compendium entries on %s with the campaign %s', async (path, campaignId) => {
+    const fetchGraphQL = createFixtureApi(content);
+    const { user } = await openBar({ path, fetchGraphQL });
+    const campaignsOf = (name: string) =>
+      fetchGraphQL.mock.calls
+        .filter(([{ query }]) => query.includes(name))
+        .map(([{ variables }]) => variables.campaignId);
+
+    await user.keyboard('#bandit');
+    await user.click(await option(/^Bandit/));
+    await screen.findByText('rough');
+
+    expect(campaignsOf('query findCompendiumEntriesQuery')).toEqual([campaignId]);
+    expect(campaignsOf('query compendiumPeekProviderQuery')).toEqual([campaignId]);
+  });
+
+  it('opens the compendium, the books and a found entry of the active campaign', async () => {
+    const { user, router } = await openBar({ path: '/campaigns/campaign-1' });
+
+    await user.keyboard('>go to compendium');
+    await option('Go to compendium');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/compendium'));
+
+    await user.keyboard('{Control>}p{/Control}>go to books');
+    await option('Go to books');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/compendium/books'));
+
+    await user.keyboard('{Control>}p{/Control}#bandit');
+    await user.click(await option(/^Bandit/));
+    const entry = await screen.findByRole('dialog', { name: 'Bandit' });
+    await user.click(within(entry).getByRole('link', { name: 'Open' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/campaigns/campaign-1/compendium/entries/monster%3Abandit'),
+    );
+  });
+
+  it('opens a readable book of the active campaign', async () => {
+    const book = { __typename: 'ReadableBook', bookId: 'dnd-2024:tides', name: 'Tome of Tides' };
+    const fetchGraphQL = createFixtureApi({
+      ...content,
+      onQuery: (name) => (name === 'loadReadableBooksQuery' ? { readableBooks: [book] } : {}),
+    });
+    const { user, router } = await openBar({ path: '/campaigns/campaign-1', fetchGraphQL });
+
+    await user.keyboard('#tides');
+    await user.click(await option(/^Tome of Tides/));
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/campaigns/campaign-1/compendium/books/dnd-2024%3Atides'),
+    );
+  });
+
+  it('finds nothing of a locked entry', async () => {
+    const { user } = await openBar({ path: '/campaigns/campaign-1' });
+
+    await user.keyboard('#bandit lord');
+
+    expect((await screen.findAllByText('Nothing found. Try another name.'))[0]).toBeInTheDocument();
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+  });
+
+  it('finds compendium entries without a campaign', async () => {
+    const { user } = await openBar({ fetchGraphQL: createFixtureApi({ ...content, campaigns: [] }) });
+
+    await user.keyboard('#bandit');
+
+    expect(await screen.findAllByRole('option', { name: /^Bandit/ })).toHaveLength(1);
+  });
+
+  it('closes the compendium entry when the bar opens another page', async () => {
+    const { user, router } = await openBar();
+    await user.keyboard('#bandit');
+    await option(/^Bandit/);
+    await user.keyboard('{Enter}');
+    await screen.findByRole('dialog', { name: 'Bandit' });
+
+    await user.keyboard('{Control>}p{/Control}port');
+    await option(/Port Lantern/);
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/worlds/world-1/wiki/article-1'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('opens the articles and the members of the active campaign', async () => {
+    const { user, router } = await openBar({ path: '/campaigns/campaign-1' });
+
+    await user.keyboard('>campaign articles');
+    await option('Go to campaign articles');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/articles'));
+
+    await user.keyboard('{Control>}p{/Control}>campaign members');
+    await option('Go to campaign members');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/members'));
+  });
+
+  it('opens the members of the active world', async () => {
+    const { user, router } = await openBar({ path: '/worlds/world-1' });
+
+    await user.keyboard('>world members');
+    await option('Go to world members');
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/worlds/world-1/members'));
+  });
+
+  it('keeps the campaign articles page from players', async () => {
+    const fetchGraphQL = createFixtureApi({
+      ...content,
+      campaigns: [campaignFixture({ viewerCanEdit: false, viewerRole: 'PLAYER' })],
+    });
+    const { user } = await openBar({ path: '/campaigns/campaign-1', fetchGraphQL });
+    await waitFor(() =>
+      expect(fetchGraphQL.mock.calls.some(([{ query }]) => query.includes('articleCommandsQuery'))).toBe(true),
+    );
+
+    await user.keyboard('>go to campaign');
+
+    expect(await option('Go to campaign members')).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Go to campaign articles' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the selection of the user when compendium hits arrive late', async () => {
+    let release: (() => void) | undefined;
+    const api = createFixtureApi({
+      ...content,
+      articles: [articleFixture({ name: 'Old bandit camp' }), articleFixture({ id: 'a2', name: 'Old bandit hut' })],
+    });
+    const { user } = await openBar({
+      fetchGraphQL: vi.fn(async (request) => {
+        if (request.query.includes('findCompendiumEntriesQuery')) {
+          await new Promise<void>((resolve) => {
+            release = resolve;
+          });
+        }
+        return api(request);
+      }),
+    });
+
+    await user.keyboard('bandit');
+    await option(/Old bandit camp/);
+    await waitFor(() => expect(release).toBeDefined());
+    await user.keyboard('{ArrowDown}');
+    const [, second] = screen.getAllByRole('option');
+    expect(second).toHaveAttribute('aria-selected', 'true');
+    release?.();
+
+    expect(await option(/^Bandit/)).toHaveAttribute('aria-selected', 'false');
+    expect(groupNames()[0]).toBe('Compendium');
+    expect(second).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the other results and a notice when a source fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const api = createFixtureApi(content);
+    const { user } = await openBar({
+      fetchGraphQL: vi.fn((request) =>
+        request.query.includes('loadCommandContentQuery') ? Promise.reject(new Error('offline')) : api(request),
+      ),
+    });
+
+    await user.keyboard('settings');
+
+    expect(await option('Go to settings')).toBeInTheDocument();
+    expect(await screen.findByText('Some results could not be loaded.')).toBeInTheDocument();
+  });
+
+  it('shows recent choices first and drops the ones that are gone', async () => {
+    window.localStorage.setItem(
+      'dm-tool-recent-commands:mira@example.com',
+      JSON.stringify([
+        { commandId: 'worldArticle.open', parameters: { worldId: 'world-1', articleId: 'gone' }, title: 'Old place' },
+        { commandId: 'unknown.command', parameters: {}, title: 'Unknown' },
+      ]),
+    );
+    const { user } = await openBar();
+    await waitFor(() => expect(screen.queryByRole('option', { name: 'Old place' })).not.toBeInTheDocument());
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+
+    await user.keyboard('port');
+    await option(/Port Lantern/);
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.keyboard('{Control>}p{/Control}');
+
+    expect(await option(/Port Lantern/)).toBeInTheDocument();
+    expect(groupNames()).toEqual(['Recent']);
+  });
+
+  it('shows an empty state for sessions without a session command', async () => {
+    const { user } = await openBar();
+
+    await user.keyboard('!');
+
+    expect((await screen.findAllByText('There are no sessions yet.'))[0]).toBeInTheDocument();
+  });
+
+  it('shows the next session and the sessions of a registered command', async () => {
+    const { user } = await openBar({ shellExtension: <SessionCommands /> });
+
+    expect(await option('Session 3: The ruin')).toBeInTheDocument();
+    expect(groupNames()).toEqual(['Next session']);
+
+    await user.keyboard('!ruin');
+    await waitFor(() => expect(groupNames()).toEqual(['Sessions']));
+  });
+
+  it('offers no agent command without an extension', async () => {
+    const { user } = await openBar();
+
+    await user.keyboard('>agent');
+
+    expect((await screen.findAllByText('Nothing found. Try another name.'))[0]).toBeInTheDocument();
+  });
+
+  it('ignores the shortcut during text composition', async () => {
+    renderApp();
+    await screen.findByRole('button', { name: 'Search and commands' });
+
+    fireEvent.keyDown(window, { key: 'p', ctrlKey: true, isComposing: true });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('has no axe violations', async () => {
+    const { user } = await openBar();
+    await user.keyboard('a');
+    await option(/Port Lantern/);
+
+    await expectNoAxeViolations(document.body);
+  });
+});

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 
 import { CampaignThemeScope } from '../campaign-theme/campaign-theme-scope';
@@ -11,6 +12,10 @@ import { NewCampaignPage } from '../pages/campaigns/new-campaign-page';
 import { CampaignCharactersPage } from '../pages/characters/campaign-characters-page';
 import { CharacterPage } from '../pages/characters/character-page';
 import { CharacterWorkflowPage } from '../pages/characters/character-workflow-page';
+import { BookReaderPage } from '../pages/compendium/book-reader-page';
+import { BooksPage } from '../pages/compendium/books-page';
+import { CompendiumEntryPage } from '../pages/compendium/compendium-entry-page';
+import { CompendiumPage } from '../pages/compendium/compendium-page';
 import { DashboardPage } from '../pages/dashboard/dashboard-page';
 import { InvitationPage } from '../pages/invitations/invitation-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
@@ -27,15 +32,16 @@ import { type AppRouteHandle, ContextKind } from './context-kind';
 
 export type AppRoutesOptions = {
   settingsExtensions?: SettingsExtension[];
+  shellExtension?: ReactNode;
 };
 
 const campaignContext = { context: ContextKind.Campaign } satisfies AppRouteHandle;
 const worldContext = { context: ContextKind.World } satisfies AppRouteHandle;
 
-export function createAppRoutes({ settingsExtensions = [] }: AppRoutesOptions = {}): RouteObject[] {
+export function createAppRoutes({ settingsExtensions = [], shellExtension }: AppRoutesOptions = {}): RouteObject[] {
   return [
     {
-      element: <AppShellLayout />,
+      element: <AppShellLayout extension={shellExtension} />,
       children: [
         { index: true, element: <DashboardPage /> },
         {
@@ -53,6 +59,10 @@ export function createAppRoutes({ settingsExtensions = [] }: AppRoutesOptions = 
                 { path: 'members', element: <CampaignMembersPage /> },
                 { path: 'articles', element: <CampaignArticlesPage /> },
                 { path: 'articles/:articleId', element: <CampaignArticlesPage /> },
+                { path: 'compendium', element: <CompendiumPage /> },
+                { path: 'compendium/entries/:entryId', element: <CompendiumEntryPage /> },
+                { path: 'compendium/books', element: <BooksPage /> },
+                { path: 'compendium/books/:bookId/:chapterId?/:sectionId?', element: <BookReaderPage /> },
                 { path: 'characters', element: <CampaignCharactersPage /> },
                 { path: 'characters/:characterId', element: <CharacterPage /> },
                 { path: 'characters/:characterId/workflow', element: <CharacterWorkflowPage /> },

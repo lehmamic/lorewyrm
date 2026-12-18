@@ -1,0 +1,197 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+
+import { campaignFixture, createFixtureApi } from '../../test/api-fixtures';
+import { compendiumQueries, emberDart } from '../../test/compendium-fixtures';
+import { renderApp } from '../../test/render-app';
+
+const imageId = '0f0e0d0c-0000-4000-8000-000000000001';
+
+const sections = [
+  {
+    chapterId: 'magic',
+    chapterTitle: 'Magic',
+    sectionId: 'casting',
+    title: 'Casting spells',
+    text: 'Cast [Ember Dart](entry:dnd-2024:spell:ember-dart), then read [the schools](section:magic/schools).\n\n![A toad](images/toad.png)\n\n![Gone](images/missing.png)',
+  },
+  { chapterId: 'magic', chapterTitle: 'Magic', sectionId: 'schools', title: 'Schools', text: 'Eight schools.' },
+  { chapterId: 'deep', chapterTitle: 'The deep', sectionId: 'caves', title: 'Caves', text: 'The glimmerpond.' },
+];
+
+const book = {
+  __typename: 'ReadableBook',
+  bookId: 'dnd-2024:sample-book',
+  name: 'Sample Handbook',
+  isLicensed: true,
+  chapters: ['magic', 'deep'].map((chapterId) => ({
+    __typename: 'ReadableChapter',
+    chapterId,
+    title: sections.find((section) => section.chapterId === chapterId)!.chapterTitle,
+    sections: sections
+      .filter((section) => section.chapterId === chapterId)
+      .map(({ sectionId, title }) => ({ __typename: 'ReadableSection', sectionId, title, page: null })),
+  })),
+};
+
+const linkTo = (index: number) => {
+  const target = sections[index];
+  return target
+    ? { __typename: 'BookSectionLink', chapterId: target.chapterId, sectionId: target.sectionId, title: target.title }
+    : null;
+};
+
+function bookQueries(isOpen: boolean) {
+  const compendium = compendiumQueries([emberDart]);
+
+  return (name: string, variables: Record<string, unknown>) => {
+    const index = sections.findIndex(
+      (section) => section.chapterId === variables.chapterId && section.sectionId === variables.sectionId,
+    );
+    const search = ((variables.search as string | undefined) ?? '').toLowerCase();
+    const hits = isOpen ? sections.filter((section) => search && section.text.toLowerCase().includes(search)) : [];
+
+    return {
+      ...compendium(name, variables),
+      readableBooks: isOpen ? [book] : [],
+      bookSection:
+        isOpen && index >= 0
+          ? {
+              __typename: 'BookSection',
+              ...sections[index],
+              bookId: book.bookId,
+              language: 'en',
+              page: 12,
+              imageCampaignId: 'campaign-1',
+              images: [{ __typename: 'BookSectionImage', file: 'toad.png', imageId }],
+              previous: linkTo(index - 1),
+              next: linkTo(index + 1),
+            }
+          : null,
+      searchBooks: {
+        __typename: 'SearchBooksConnection',
+        edges: hits.map((section, position) => ({
+          cursor: String(position),
+          node: {
+            __typename: 'BookSearchHit',
+            bookId: book.bookId,
+            bookName: book.name,
+            chapterId: section.chapterId,
+            chapterTitle: section.chapterTitle,
+            sectionId: section.sectionId,
+            sectionTitle: section.title,
+            page: null,
+            snippet: section.text,
+          },
+        })),
+        pageInfo: { __typename: 'PageInfo', endCursor: null, hasNextPage: false },
+      },
+    };
+  };
+}
+
+const shelf = '/campaigns/campaign-1/compendium/books';
+const reader = `${shelf}/dnd-2024%3Asample-book`;
+
+function renderBooks(path: string, isOpen = true) {
+  return renderApp({
+    path,
+    fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], onQuery: bookQueries(isOpen) }),
+  });
+}
+
+describe('BooksPage', () => {
+  it('shows the readable books and searches in them', async () => {
+    const user = userEvent.setup();
+    const { container, router } = renderBooks(shelf);
+
+    expect(await screen.findByRole('link', { name: /Sample Handbook/ })).toHaveAttribute('href', reader);
+    await expectNoAxeViolations(container);
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search in all books' }), 'glimmer');
+
+    const results = within(await screen.findByRole('list', { name: 'Search results' }));
+    expect(results.getByRole('link', { name: 'Caves' })).toHaveAttribute('href', `${reader}/deep/caves`);
+    expect(results.getByText('glimmer', { selector: 'mark' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?q=glimmer');
+  });
+
+  it('shows an empty shelf without open books', async () => {
+    renderBooks(shelf, false);
+
+    expect(await screen.findByText('No books to read')).toBeInTheDocument();
+  });
+});
+
+describe('BookReaderPage', () => {
+  it('opens a book at the first section and later at the last read one', async () => {
+    const user = userEvent.setup();
+    const { router, unmount } = renderBooks(reader);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Casting spells' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`${reader}/magic/casting`);
+
+    await user.click(screen.getByRole('link', { name: 'Next: Schools' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Schools' })).toHaveFocus();
+    await user.click(screen.getByRole('link', { name: 'Next: Caves' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Caves' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Next/ })).not.toBeInTheDocument();
+    unmount();
+
+    renderBooks(reader);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Caves' })).toBeInTheDocument();
+  });
+
+  it('shows images and follows section and entry links', async () => {
+    const user = userEvent.setup();
+    const { container } = renderBooks(`${reader}/magic/casting`);
+
+    expect(await screen.findByRole('img', { name: 'A toad' })).toHaveAttribute(
+      'src',
+      `/images/${imageId}?campaignId=campaign-1`,
+    );
+    expect(screen.getByRole('img', { name: 'Gone' })).not.toHaveAttribute('src');
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('link', { name: 'Ember Dart' }));
+    const peek = within(await screen.findByRole('dialog', { name: 'Ember Dart' }));
+    await user.click(peek.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('link', { name: 'the schools' }));
+
+    expect(await screen.findByText('Eight schools.')).toBeInTheDocument();
+  });
+
+  it('marks the open section in the outline and searches in the book', async () => {
+    const user = userEvent.setup();
+    renderBooks(`${reader}/magic/casting`);
+
+    const outline = within(await screen.findByRole('navigation', { name: 'Contents' }));
+    expect(outline.getByRole('link', { name: 'Casting spells' })).toHaveAttribute('aria-current', 'page');
+    await user.click(outline.getByRole('button', { name: 'The deep' }));
+    expect(await outline.findByRole('link', { name: 'Caves' })).toBeInTheDocument();
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search in this book' }), 'glimmer');
+    await user.click(await screen.findByRole('link', { name: 'Caves' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Caves' })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toHaveValue('glimmer');
+  });
+
+  it('answers a locked book like an unknown one', async () => {
+    renderBooks(`${reader}/magic/casting`, false);
+
+    expect(await screen.findByRole('link', { name: 'Back to the books' })).toHaveAttribute('href', shelf);
+    expect(screen.queryByText('Sample Handbook')).not.toBeInTheDocument();
+  });
+
+  it('says when a section does not exist', async () => {
+    renderBooks(`${reader}/magic/nothing`);
+
+    expect(await screen.findByText('This section is not available')).toBeInTheDocument();
+  });
+});

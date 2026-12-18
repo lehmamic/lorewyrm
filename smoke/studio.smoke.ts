@@ -7,7 +7,8 @@ import { _electron as electron, type ElectronApplication, expect, type Page, tes
 
 import { expectCampaignTheme, expectCharacterPages } from './campaign-theme';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
-import { createWorldAndCampaign, expectFlowMutations, flowSeed } from './flow';
+import { findThroughCommandBar } from './command-bar';
+import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { smokeGraphQLData } from './smoke-graphql';
@@ -125,6 +126,25 @@ test('studio shows the theme, the sheet and the creation flow of the rule plugin
   await expectNoErrors();
 });
 
+test('studio finds an article and a compendium entry through the command bar', async () => {
+  await signIn();
+  await openRoute('/');
+
+  await findThroughCommandBar(window);
+
+  await window.keyboard.press('ControlOrMeta+Shift+P');
+  await window.keyboard.type('ask agent');
+  await expect(window.getByRole('option', { name: 'Ask agent…' })).toBeVisible();
+  await window.keyboard.press('Enter');
+  await expect(window.getByRole('dialog', { name: 'Ask agent' })).toBeVisible();
+  await window.keyboard.type('Plan the next session');
+  await window.keyboard.press('Enter');
+  await expect(window.getByText('The agent is not available yet', { exact: true })).toBeVisible();
+  await expect(window.getByRole('link', { name: 'Agent' })).toHaveAttribute('aria-current', 'page');
+
+  await expectNoErrors();
+});
+
 test('studio runs every rule plugin in the built plugin worker under its CSP', async () => {
   const asset = pluginWorkerAsset(join(studioRoot, 'out/renderer/assets'));
 
@@ -135,7 +155,7 @@ test('studio runs every rule plugin in the built plugin worker under its CSP', a
 
 type StoreGlobal = { smokeGraphQLStore?: SmokeGraphQLStore };
 
-test('studio creates a world and a campaign with a rule system and shows both on the dashboard', async () => {
+test('studio creates a world and a campaign and rolls from a compendium entry', async () => {
   await signIn();
   await app.evaluate(
     ({ ipcMain }, { source, seed }) => {
@@ -159,6 +179,7 @@ test('studio creates a world and a campaign with a rule system and shows both on
 
   await openRoute('/');
   await createWorldAndCampaign(window);
+  await rollFromCompendium(window);
 
   const { mutations, unexpected } = await app.evaluate(() => {
     const store = (globalThis as StoreGlobal).smokeGraphQLStore;

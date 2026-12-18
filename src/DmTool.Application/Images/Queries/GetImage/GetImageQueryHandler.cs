@@ -16,6 +16,7 @@ public sealed class GetImageQueryHandler(
     IWorldRepository worlds,
     ICampaignRepository campaigns,
     ICompendiumRepository compendium,
+    IBookContentRepository books,
     ICompendiumSourceAccess sourceAccess,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy)
@@ -43,15 +44,19 @@ public sealed class GetImageQueryHandler(
         StoredImage image, CampaignId? campaignId, CancellationToken cancellationToken)
     {
         var entries = await compendium.ListByImageAsync(image.Id, cancellationToken);
+        var sections = await books.ListByImageAsync(image.Id, cancellationToken);
 
-        if (entries.Any(entry => entry.ShowsImage(SourceAccess.OnlyOpen)))
+        bool IsShown(SourceAccess access) =>
+            entries.Any(entry => entry.ShowsImage(access)) || sections.Any(section => section.IsOpen(access));
+
+        if (IsShown(SourceAccess.OnlyOpen))
         {
             return new ImageContentResponse(image.ContentType, image.Data);
         }
 
         var access = await sourceAccess.GetAsync(campaignId, cancellationToken);
 
-        return entries.Any(entry => entry.ShowsImage(access))
+        return IsShown(access)
             ? new ImageContentResponse(image.ContentType, image.Data, NeedsLicense: true)
             : throw new ResourceNotFoundException("image");
     }

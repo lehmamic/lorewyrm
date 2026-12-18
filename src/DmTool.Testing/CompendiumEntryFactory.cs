@@ -25,7 +25,9 @@ public static class CompendiumEntryFactory
         EntryImage? image = null,
         string? prerequisites = null,
         string hash = "hash",
-        Instant? removedAt = null) =>
+        Instant? removedAt = null,
+        IReadOnlyList<EntryFacet>? facets = null,
+        IReadOnlyList<string>? untranslated = null) =>
         new(
             CompendiumEntryId.From(id),
             ContentPackId.From(pack),
@@ -36,11 +38,12 @@ public static class CompendiumEntryFactory
             sources ?? [new EntrySource(Book, SourceKind.Book, 12)],
             variants ?? [],
             image,
-            [],
+            untranslated ?? [],
             new EntryRules("""{"level":0}""", null, null, null, null, prerequisites, null, null),
             CompendiumEntry.CurrentSchemaVersion,
             hash,
-            removedAt);
+            removedAt,
+            facets);
 
     public static EntryImage Image() => new(ImageId.New(), Text("A toad", "Eine Kröte"), null);
 }

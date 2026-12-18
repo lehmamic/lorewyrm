@@ -183,6 +183,33 @@ const campaignArticle = {
   ],
 };
 
+const compendiumEntry = {
+  __typename: 'CompendiumEntry',
+  id: 'dnd-2024:monster:smoke-bandit',
+  systemId: 'dnd-2024',
+  type: 'monster',
+  name: 'Bandit',
+  description: '### Actions\n\n***Club.*** A **rough** outlaw strikes.',
+  language: 'en',
+  restricted: false,
+  removed: false,
+  sources: [{ __typename: 'CompendiumEntrySource', source: 'SRD 5.2', kind: 'srd', page: 344 }],
+  imageId: null,
+  imageCampaignId: null,
+  imageUrl: null,
+  imageAlt: null,
+  imageCredit: null,
+  data: JSON.stringify({ ac: 11, hp: 9, cr: 0.25, abilities: { str: { score: 12, mod: 1, save: 1 } } }),
+  rolls: null,
+  facets: [{ __typename: 'EntryFacet', key: 'cr', label: 'Challenge rating', values: ['1/4'] }],
+  resolvedRolls: [],
+};
+
+export const smokeNames = {
+  wikiArticle: wikiArticle.name,
+  compendiumEntry: compendiumEntry.name,
+};
+
 const book = { __typename: 'Book', id: 'dnd-2024:smoke-book', systemId: 'dnd-2024', name: 'Smoke Handbook' };
 
 const campaignBook = {
@@ -203,7 +230,16 @@ const bookOwner = {
   bookIds: [book.id],
 };
 
+const sectionLink = {
+  __typename: 'BookSectionLink',
+  chapterId: 'basics',
+  sectionId: 'rolling',
+  title: 'Rolling dice',
+};
+
 export const smokeIds = {
+  entry: compendiumEntry.id,
+  book: book.id,
   world: world.id,
   campaign: campaign.id,
   character: character.id,
@@ -214,8 +250,8 @@ export const smokeIds = {
 
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
-  myCampaigns: [campaign],
-  myWorlds: [world],
+  myCampaigns: [{ ...campaign, articles: [summary(campaignArticle)] }],
+  myWorlds: [{ ...world, articles: [summary(wikiArticle)] }],
   ruleSystems: [ruleSystem],
   myInvitations: [invitation],
   invitation,
@@ -238,4 +274,51 @@ export const smokeGraphQLData = {
   character,
   world: { ...world, campaigns: [campaign], articles: [summary(wikiArticle)] },
   node: wikiArticle,
+  compendiumEntries: {
+    __typename: 'CompendiumEntriesConnection',
+    totalCount: 1,
+    nodes: [compendiumEntry],
+    edges: [{ __typename: 'CompendiumEntriesEdge', cursor: 'MA==', node: compendiumEntry }],
+    pageInfo: { __typename: 'PageInfo', endCursor: 'MA==', hasNextPage: false },
+  },
+  compendiumFilters: {
+    __typename: 'CompendiumFilters',
+    types: [{ __typename: 'CompendiumType', type: 'monster', count: 1 }],
+    facets: [],
+  },
+  compendiumEntriesByIds: [compendiumEntry],
+  readableBooks: [
+    {
+      __typename: 'ReadableBook',
+      bookId: book.id,
+      name: book.name,
+      isLicensed: true,
+      chapters: [
+        {
+          __typename: 'ReadableChapter',
+          chapterId: 'basics',
+          title: 'Basics',
+          sections: [
+            { __typename: 'ReadableSection', sectionId: 'rolling', title: 'Rolling dice', page: 1 },
+            { __typename: 'ReadableSection', sectionId: 'legal', title: 'Legal', page: 2 },
+          ],
+        },
+      ],
+    },
+  ],
+  bookSection: {
+    __typename: 'BookSection',
+    bookId: book.id,
+    chapterId: 'basics',
+    sectionId: 'legal',
+    chapterTitle: 'Basics',
+    title: 'Legal',
+    text: 'See the [bandit](entry:dnd-2024:monster:smoke-bandit) and [dice](section:basics/rolling).',
+    language: 'en',
+    page: 2,
+    imageCampaignId: campaign.id,
+    images: [],
+    previous: sectionLink,
+    next: null,
+  },
 };

@@ -20,6 +20,11 @@ export const signedInRoutes = [
   '/settings/books',
   `/campaigns/${smokeIds.campaign}/articles`,
   `/campaigns/${smokeIds.campaign}/articles/${smokeIds.wikiArticle}`,
+  `/campaigns/${smokeIds.campaign}/compendium`,
+  `/campaigns/${smokeIds.campaign}/compendium/entries/${encodeURIComponent(smokeIds.entry)}`,
+  `/campaigns/${smokeIds.campaign}/compendium/books`,
+  `/campaigns/${smokeIds.campaign}/compendium/books/${encodeURIComponent(smokeIds.book)}`,
+  `/campaigns/${smokeIds.campaign}/compendium/books/${encodeURIComponent(smokeIds.book)}/basics/legal`,
   `/invitations/${smokeIds.invitation}`,
 ];
 

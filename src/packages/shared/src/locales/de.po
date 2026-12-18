@@ -7,10 +7,26 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
 
+#. placeholder {0}: book.chapters.length
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "{0, plural, one {# chapter} other {# chapters}}"
+msgstr "{0, plural, one {# Kapitel} other {# Kapitel}}"
+
+#. placeholder {0}: items.length
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "{0, plural, one {# result} other {# results}}"
+msgstr "{0, plural, one {# Treffer} other {# Treffer}}"
+
 #. placeholder {0}: system.name
 #: src/packages/shared/src/rule-systems/rule-system-select.tsx
 msgid "{0} (planned)"
 msgstr "{0} (geplant)"
+
+#. placeholder {0}: modeCommand.title
+#. placeholder {1}: query.text
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "{0}: “{1}”"
+msgstr "{0}: «{1}»"
 
 #: src/packages/shared/src/character-sheet/sheet-field.tsx
 msgid "{count, plural, one {# die} other {# dice}}"
@@ -48,6 +64,14 @@ msgstr "{inviter} lädt dich ein, in dieser Kampagne mitzuspielen."
 msgid "{inviter} invites you to write this world with them."
 msgstr "{inviter} lädt dich ein, an dieser Welt mitzuschreiben."
 
+#: src/packages/shared/src/compendium/entry-rolls.tsx
+msgid "{label} could not be rolled. Try again."
+msgstr "{label} konnte nicht gewürfelt werden. Versuche es noch einmal."
+
+#: src/packages/shared/src/compendium/entry-rolls.tsx
+msgid "{label} damage"
+msgstr "{label}: Schaden"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
 msgstr "{minutes} Min."
@@ -84,9 +108,21 @@ msgstr "{name}: ausgerüstet"
 msgid "{remaining} of {budget} points left"
 msgstr "{remaining} von {budget} Punkten übrig"
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "{shown} of {total} entries"
+msgstr "{shown} von {total} Einträgen"
+
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "{shown} of {total} users"
 msgstr "{shown} von {total} Personen"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "{source}, page {page}"
+msgstr "{source}, Seite {page}"
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "{total, plural, one {# entry} other {# entries}}"
+msgstr "{total, plural, one {# Eintrag} other {# Einträge}}"
 
 #: src/packages/shared/src/character-sheet/sheet-field.tsx
 msgid "{used} of {size}"
@@ -124,6 +160,10 @@ msgstr "Ein veröffentlichtes Setting eines Regelsystems, etwa Eberron."
 msgid "A summary before every session."
 msgstr "Eine Zusammenfassung vor jeder Session."
 
+#: src/packages/shared/src/compendium/monster-statblock.tsx
+msgid "Abilities"
+msgstr "Attribute"
+
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "Accept"
 msgstr "Annehmen"
@@ -141,6 +181,7 @@ msgstr "Angenommen"
 msgid "Account"
 msgstr "Konto"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Active"
@@ -162,6 +203,18 @@ msgstr "Weiteren Termin hinzufügen"
 msgid "Affiliation"
 msgstr "Zugehörigkeit"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Agent"
+msgstr "Agent"
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "All"
+msgstr "Alle"
+
+#: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+msgid "All books"
+msgstr "Alle Bücher"
+
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "All campaigns you lead or play in, grouped by world."
 msgstr "Alle Kampagnen, die du leitest oder spielst, nach Welt gruppiert."
@@ -182,10 +235,15 @@ msgstr "Bernstein"
 msgid "An administrator assigns books to you. Without them everyone in the campaign sees the open rules (SRD)."
 msgstr "Ein Administrator weist dir Bücher zu. Ohne sie sehen alle in der Kampagne nur die offenen Regeln (SRD)."
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Any {label}"
+msgstr "{label}: alle"
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "API version"
 msgstr "API-Version"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
@@ -196,6 +254,18 @@ msgstr "Darstellung"
 #: src/packages/shared/src/shell/area-navigation.tsx
 msgid "Areas"
 msgstr "Bereiche"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Armor"
+msgstr "Rüstung"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Armor class"
+msgstr "Rüstungsklasse"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Article"
+msgstr "Artikel"
 
 #: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
@@ -215,14 +285,24 @@ msgstr "Weise Personen lizenzierte Bücher zu, die sie dann in ihren Kampagnen f
 msgid "At a glance"
 msgstr "Auf einen Blick"
 
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Attack"
+msgstr "Angriff"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Avatar"
 msgstr "Avatar"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Back"
 msgstr "Zurück"
+
+#: src/packages/shared/src/books/book-section-view.tsx
+#: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+msgid "Back to the books"
+msgstr "Zurück zu den Büchern"
 
 #: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
 msgid "Back to the campaign"
@@ -233,6 +313,8 @@ msgstr "Zurück zur Kampagne"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Back to the campaigns"
 msgstr "Zurück zu den Kampagnen"
 
@@ -241,10 +323,18 @@ msgstr "Zurück zu den Kampagnen"
 msgid "Back to the characters"
 msgstr "Zurück zu den Charakteren"
 
+#: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
+msgid "Back to the compendium"
+msgstr "Zurück zum Kompendium"
+
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Back to the dashboard"
 msgstr "Zurück zum Dashboard"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Back to the search"
+msgstr "Zurück zur Suche"
 
 #: src/packages/shared/src/pages/articles/world-wiki-page.tsx
 #: src/packages/shared/src/pages/worlds/world-members-page.tsx
@@ -252,6 +342,14 @@ msgstr "Zurück zum Dashboard"
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Back to the worlds"
 msgstr "Zurück zu den Welten"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Background"
+msgstr "Hintergrund"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Backgrounds"
+msgstr "Hintergründe"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
@@ -268,7 +366,13 @@ msgstr "Glaube und Überlieferung"
 msgid "Belongs to"
 msgstr "Gehört zu"
 
+#: src/packages/shared/src/app-commands/commands/use-book-commands.tsx
+msgid "Book"
+msgstr "Buch"
+
 #: src/packages/shared/src/books/campaign-books-section.tsx
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/pages/settings/book-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
 msgid "Books"
@@ -277,6 +381,10 @@ msgstr "Bücher"
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "Books come from imported content packs. Upload a pack with a book first."
 msgstr "Bücher kommen aus importierten Content-Packs. Lade zuerst ein Pack mit einem Buch hoch."
+
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "Books with text appear here once a game master has unlocked them in the campaign settings."
+msgstr "Bücher mit Text erscheinen hier, sobald eine Spielleitung sie in den Kampagneneinstellungen freigeschaltet hat."
 
 #: src/packages/shared/src/pages/worlds/new-world-page.tsx
 msgid "Build your own world or play in an official setting."
@@ -295,11 +403,16 @@ msgstr "Nach Absprache"
 msgid "Calculated values are missing until the character is complete."
 msgstr "Berechnete Werte fehlen, bis der Charakter vollständig ist."
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/articles/article-reference-field.tsx
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "Campaign"
 msgstr "Kampagne"
+
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Campaign content"
+msgstr "Kampagneninhalte"
 
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "Campaign context"
@@ -313,6 +426,7 @@ msgstr "Modi der Kampagne"
 msgid "Campaign settings"
 msgstr "Kampagnen-Einstellungen"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/shell/area-navigation.tsx
@@ -329,11 +443,23 @@ msgstr "Abbrechen"
 msgid "Canon"
 msgstr "Kanon"
 
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Casting time"
+msgstr "Zeitaufwand"
+
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-view.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "Category"
 msgstr "Kategorie"
+
+#: src/packages/shared/src/compendium/monster-statblock.tsx
+msgid "Cha"
+msgstr "Cha"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Challenge rating"
+msgstr "Herausforderungsgrad"
 
 #: src/packages/shared/src/workflows/steps/review-step.tsx
 msgid "Character name"
@@ -352,6 +478,11 @@ msgstr "Charaktere"
 msgid "Characters need a rule system with a plugin."
 msgstr "Charaktere brauchen ein Regelsystem mit einem Plugin."
 
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Check"
+msgstr "Probe"
+
+#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Check your connection and reload the page."
 msgstr "Prüfe deine Verbindung und lade die Seite neu."
@@ -389,6 +520,17 @@ msgstr "Bild wählen"
 msgid "Choose or type a person"
 msgstr "Person wählen oder eingeben"
 
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Class"
+msgstr "Klasse"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Classes"
+msgstr "Klassen"
+
+#: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/pages/settings/book-settings.tsx
 msgid "Clear the search"
 msgstr "Suche leeren"
@@ -398,6 +540,8 @@ msgid "Clear the selection"
 msgstr "Auswahl aufheben"
 
 #: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 msgid "Close"
 msgstr "Schliessen"
 
@@ -418,9 +562,48 @@ msgstr "folgt bald"
 msgid "Coming soon"
 msgstr "Folgt bald"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Command bar"
+msgstr "Befehlsleiste"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Commands"
+msgstr "Befehle"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
+msgid "Compendium"
+msgstr "Kompendium"
+
+#: src/packages/shared/src/app-commands/commands/use-compendium-commands.tsx
+msgid "Compendium entry"
+msgstr "Kompendium-Eintrag"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Components"
+msgstr "Komponenten"
+
+#: src/packages/shared/src/compendium/monster-statblock.tsx
+msgid "Con"
+msgstr "Kon"
+
+#: src/packages/shared/src/compendium/spell-card.tsx
+msgid "Concentration"
+msgstr "Konzentration"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Condition"
 msgstr "Zustand"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Confirm"
+msgstr "Bestätigen"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Conflict"
@@ -428,6 +611,10 @@ msgstr "Konflikt"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "Content"
+msgstr "Inhalt"
+
+#: src/packages/shared/src/books/book-outline.tsx
+msgid "Contents"
 msgstr "Inhalt"
 
 #: src/packages/shared/src/characters/character-card.tsx
@@ -504,6 +691,14 @@ msgstr "Welt erstellen"
 msgid "Create your own world or pick an official setting."
 msgstr "Erstelle deine eigene Welt oder wähle ein offizielles Setting."
 
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Critical failure"
+msgstr "Kritischer Fehlschlag"
+
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Critical success"
+msgstr "Kritischer Erfolg"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Culture"
 msgstr "Kultur"
@@ -512,6 +707,10 @@ msgstr "Kultur"
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "current"
 msgstr "aktuell"
+
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Damage"
+msgstr "Schaden"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
@@ -588,8 +787,18 @@ msgstr "Beschreibung"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/compendium/compendium-entry-table.tsx
+#: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
 msgid "Details"
 msgstr "Details"
+
+#: src/packages/shared/src/compendium/monster-statblock.tsx
+msgid "Dex"
+msgstr "Ges"
+
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Dice pool"
+msgstr "Würfelpool"
 
 #: src/packages/shared/src/app/app-root.tsx
 msgid "Dismiss"
@@ -616,6 +825,14 @@ msgstr "erledigt"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Draft"
 msgstr "Entwurf"
+
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Duality roll"
+msgstr "Dualitätswurf"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Duration"
+msgstr "Wirkungsdauer"
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "e.g. Aerthos"
@@ -657,6 +874,14 @@ msgstr "Smaragd"
 msgid "Ends your session on this device."
 msgstr "Beendet deine Sitzung auf diesem Gerät."
 
+#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+msgid "Entry not found"
+msgstr "Eintrag nicht gefunden"
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Entry types"
+msgstr "Arten von Einträgen"
+
 #: src/packages/shared/src/character-sheet/sheet-field.tsx
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "Equipped"
@@ -685,6 +910,30 @@ msgstr "Alles, was du eingegeben hast, ist gespeichert."
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Existing world"
 msgstr "Bestehende Welt"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Experience points"
+msgstr "Erfahrungspunkte"
+
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Failure"
+msgstr "Fehlschlag"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Feat"
+msgstr "Talent"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Feats"
+msgstr "Talente"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Feature"
+msgstr "Merkmal"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Features"
+msgstr "Merkmale"
 
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Finish"
@@ -748,9 +997,73 @@ msgstr "Gib dem Charakter einen Namen, um abzuschliessen."
 msgid "GM"
 msgstr "SL"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Go to"
+msgstr "Gehe zu"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to books"
+msgstr "Gehe zu den Büchern"
+
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
+msgid "Go to campaign articles"
+msgstr "Gehe zu Kampagnen-Artikeln"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaign members"
+msgstr "Gehe zu Kampagnenmitgliedern"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaign overview"
+msgstr "Gehe zur Kampagnenübersicht"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaign settings"
+msgstr "Gehe zu Kampagneneinstellungen"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaigns"
+msgstr "Gehe zu Kampagnen"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to compendium"
+msgstr "Gehe zum Kompendium"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to dashboard"
+msgstr "Gehe zum Dashboard"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to settings"
+msgstr "Gehe zu Einstellungen"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to world members"
+msgstr "Gehe zu Weltmitgliedern"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to world overview"
+msgstr "Gehe zur Weltübersicht"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to world settings"
+msgstr "Gehe zu Welteinstellungen"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to world wiki"
+msgstr "Gehe zum Welt-Wiki"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to worldbuilding"
+msgstr "Gehe zu Worldbuilding"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Higher level"
 msgstr "Höhere Stufe"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Hit points"
+msgstr "Trefferpunkte"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Hours"
@@ -784,6 +1097,14 @@ msgstr "{label} erhöhen"
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Indigo"
 msgstr "Indigo"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Initiative"
+msgstr "Initiative"
+
+#: src/packages/shared/src/compendium/monster-statblock.tsx
+msgid "Int"
+msgstr "Int"
 
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 msgid "Invitation"
@@ -825,6 +1146,14 @@ msgstr "{name} eingeladen"
 msgid "Invited on {date}"
 msgstr "Eingeladen am {date}"
 
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "It comes from a book that is not unlocked in this campaign."
+msgstr "Er stammt aus einem Buch, das in dieser Kampagne nicht freigeschaltet ist."
+
+#: src/packages/shared/src/books/book-section-view.tsx
+msgid "It does not exist, or its book is not unlocked in this campaign."
+msgstr "Er existiert nicht, oder sein Buch ist in dieser Kampagne nicht freigeschaltet."
+
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "It may have been deleted, or you are not a member."
 msgstr "Vielleicht wurde es gelöscht, oder du bist kein Mitglied."
@@ -834,8 +1163,13 @@ msgid "It was already used, withdrawn or meant for another account. Ask for a ne
 msgstr "Sie wurde bereits benutzt, zurückgezogen oder gilt für ein anderes Konto. Bitte um eine neue."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Item"
 msgstr "Gegenstand"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Items"
+msgstr "Gegenstände"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Kind"
@@ -845,10 +1179,16 @@ msgstr "Art"
 msgid "Kind of world"
 msgstr "Art der Welt"
 
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Language"
 msgstr "Sprache"
+
+#. placeholder {0}: localeNames[locale]
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Language: {0}"
+msgstr "Sprache: {0}"
 
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "last"
@@ -863,10 +1203,13 @@ msgid "Light"
 msgstr "Hell"
 
 #: src/packages/shared/src/books/book-owner-list.tsx
+#: src/packages/shared/src/books/book-search-results.tsx
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Load more"
 msgstr "Mehr laden"
 
 #: src/packages/shared/src/app/app-root.tsx
+#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Loading"
 msgstr "Wird geladen"
@@ -894,6 +1237,14 @@ msgstr "Lorewyrm Startseite"
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Lower level"
 msgstr "Tiefere Stufe"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Magic item"
+msgstr "Magischer Gegenstand"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Magic items"
+msgstr "Magische Gegenstände"
 
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "Make {name} the owner"
@@ -941,6 +1292,14 @@ msgstr "Fehlt eine Übersetzung, erscheint der englische Text."
 msgid "Monday"
 msgstr "Montag"
 
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Monster"
+msgstr "Monster"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Monsters"
+msgstr "Monster"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Monthly"
 msgstr "Monatlich"
@@ -956,6 +1315,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Name"
@@ -964,6 +1324,10 @@ msgstr "Name"
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Name of a player"
 msgstr "Name einer Spielerin oder eines Spielers"
+
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
+msgid "Name of the article"
+msgstr "Name des Artikels"
 
 #: src/packages/shared/src/members/invite-form.tsx
 #: src/packages/shared/src/pages/settings/book-settings.tsx
@@ -974,11 +1338,21 @@ msgstr "Name oder E-Mail"
 msgid "Natural law"
 msgstr "Naturgesetz"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Navigate"
+msgstr "Auswählen"
+
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "New"
+msgstr "Neu"
+
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
 #: src/packages/shared/src/articles/article-tree-panel.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "New article"
 msgstr "Neuer Artikel"
 
+#: src/packages/shared/src/app-commands/commands/use-create-commands.tsx
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
@@ -994,6 +1368,7 @@ msgstr "Neue Kampagne in dieser Welt"
 msgid "New sub-article"
 msgstr "Neuer Unterartikel"
 
+#: src/packages/shared/src/app-commands/commands/use-create-commands.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 #: src/packages/shared/src/pages/worlds/new-world-page.tsx
@@ -1007,9 +1382,18 @@ msgstr "Neue Welt"
 msgid "Next"
 msgstr "Weiter"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Next session"
+msgstr "Nächste Session"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Next steps"
 msgstr "Nächste Schritte"
+
+#. placeholder {0}: next.title
+#: src/packages/shared/src/books/book-section-view.tsx
+msgid "Next: {0}"
+msgstr "Weiter: {0}"
 
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "No article found"
@@ -1018,6 +1402,10 @@ msgstr "Kein Artikel gefunden"
 #: src/packages/shared/src/articles/article-tree-panel.tsx
 msgid "No articles yet."
 msgstr "Noch keine Artikel."
+
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "No books to read"
+msgstr "Keine Bücher zum Lesen"
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "No books to unlock"
@@ -1048,9 +1436,21 @@ msgstr "Noch keine Charaktere"
 msgid "No email"
 msgstr "Keine E-Mail"
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "No entries found"
+msgstr "Keine Einträge gefunden"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "No longer in the compendium"
+msgstr "Nicht mehr im Kompendium"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "No longer true, kept for reference."
 msgstr "Gilt nicht mehr, bleibt zum Nachschlagen."
+
+#: src/packages/shared/src/books/book-search-results.tsx
+msgid "No more results"
+msgstr "Keine weiteren Ergebnisse"
 
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "No open invitations"
@@ -1071,6 +1471,10 @@ msgstr "Kein Setting gefunden"
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "No user found"
 msgstr "Niemand gefunden"
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "No value found"
+msgstr "Kein Wert gefunden"
 
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
@@ -1106,9 +1510,19 @@ msgstr "Nicht angegeben"
 msgid "Not set"
 msgstr "Nicht gesetzt"
 
+#: src/packages/shared/src/books/book-section-view.tsx
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Not translated"
+msgstr "Nicht übersetzt"
+
+#: src/packages/shared/src/books/book-search-results.tsx
 #: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Nothing found"
 msgstr "Nichts gefunden"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Nothing found. Try another name."
+msgstr "Nichts gefunden. Versuche einen anderen Namen."
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Nothing to preview"
@@ -1138,6 +1552,10 @@ msgstr "One-Shot"
 msgid "Only a placeholder, the content is still missing."
 msgstr "Nur ein Platzhalter, der Inhalt fehlt noch."
 
+#: src/packages/shared/src/books/book-search-results.tsx
+msgid "Only books that are unlocked in this campaign are searched."
+msgstr "Durchsucht werden nur Bücher, die in dieser Kampagne freigeschaltet sind."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
@@ -1150,25 +1568,52 @@ msgstr "Nur die Spielleitung sieht die Kampagnen-Artikel"
 msgid "open"
 msgstr "offen"
 
+#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 #: src/packages/shared/src/members/membership-badges.tsx
 msgid "Open"
 msgstr "Offen"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgctxt "action"
+msgid "Open"
+msgstr "Öffnen"
+
+#: src/packages/shared/src/app-commands/commands/use-book-commands.tsx
+msgid "Open book"
+msgstr "Buch öffnen"
 
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "Open campaign"
 msgstr "Kampagne öffnen"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Open campaign article"
+msgstr "Kampagnen-Artikel öffnen"
+
+#: src/packages/shared/src/app-commands/commands/use-compendium-commands.tsx
+msgid "Open compendium entry"
+msgstr "Kompendium-Eintrag öffnen"
+
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Open invitations"
 msgstr "Offene Einladungen"
+
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "Open rules"
+msgstr "Offene Regeln"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "Open world"
 msgstr "Welt öffnen"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Open world article"
+msgstr "Welt-Artikel öffnen"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Optional, e.g. the name your group gave itself."
@@ -1218,6 +1663,15 @@ msgstr "Eigene Welt"
 msgid "Owner"
 msgstr "Besitzer"
 
+#. placeholder {0}: hit.page
+#: src/packages/shared/src/books/book-search-results.tsx
+msgid "page {0}"
+msgstr "Seite {0}"
+
+#: src/packages/shared/src/books/book-section-view.tsx
+msgid "page {page}"
+msgstr "Seite {page}"
+
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
@@ -1231,6 +1685,14 @@ msgstr "Gruppe"
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Party name"
 msgstr "Gruppenname"
+
+#: src/packages/shared/src/compendium/compendium-entry-table.tsx
+msgid "Peek"
+msgstr "Vorschau"
+
+#: src/packages/shared/src/compendium/compendium-entry-table.tsx
+msgid "Peek at {name}"
+msgstr "Vorschau von {name}"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "People and groups"
@@ -1301,6 +1763,11 @@ msgstr "Ausgegebene Punkte: {cost}"
 msgid "Preview"
 msgstr "Vorschau"
 
+#. placeholder {0}: previous.title
+#: src/packages/shared/src/books/book-section-view.tsx
+msgid "Previous: {0}"
+msgstr "Zurück: {0}"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Profession"
 msgstr "Beruf"
@@ -1318,9 +1785,17 @@ msgstr "Profil und Einstellungen"
 msgid "Prose"
 msgstr "Prosa"
 
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Range"
+msgstr "Reichweite"
+
 #: src/packages/shared/src/characters/character-card.tsx
 msgid "Ready"
 msgstr "Fertig"
+
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Recent"
+msgstr "Zuletzt"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Red"
@@ -1365,9 +1840,17 @@ msgstr "Entfernt die Welt. Du kannst es direkt danach rückgängig machen."
 msgid "Replace image"
 msgstr "Bild ersetzen"
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Reset the search"
+msgstr "Suche zurücksetzen"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Residence"
 msgstr "Wohnort"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Results"
+msgstr "Ergebnisse"
 
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "Revoked {bookName} from {name}"
@@ -1379,6 +1862,10 @@ msgstr "{bookName} wurde {name} entzogen"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Rhythm"
 msgstr "Rhythmus"
+
+#: src/packages/shared/src/compendium/spell-card.tsx
+msgid "Ritual"
+msgstr "Ritual"
 
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Role"
@@ -1408,6 +1895,14 @@ msgstr "{expression} würfeln"
 msgid "Roll {expression} again"
 msgstr "{expression} nochmals würfeln"
 
+#: src/packages/shared/src/compendium/entry-rolls.tsx
+msgid "Roll {label}: {text}"
+msgstr "{label} würfeln: {text}"
+
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Roll under"
+msgstr "Unterwürfeln"
+
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Rolled {rolls}: {result}"
 msgstr "Gewürfelt {rolls}: {result}"
@@ -1420,15 +1915,27 @@ msgstr "Gewürfelt {rolls}: kein Ergebnis"
 msgid "Rolled: {shownRolls}"
 msgstr "Gewürfelt: {shownRolls}"
 
+#: src/packages/shared/src/compendium/entry-rolls.tsx
+msgid "Rolls"
+msgstr "Würfe"
+
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Rose"
 msgstr "Rose"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Rule"
+msgstr "Regel"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Rule system"
 msgstr "Regelsystem"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Rules"
+msgstr "Regeln"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
@@ -1439,6 +1946,10 @@ msgstr "Samstag"
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Save"
 msgstr "Speichern"
+
+#: src/packages/shared/src/compendium/monster-statblock.tsx
+msgid "Save {saveText}"
+msgstr "RW {saveText}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
@@ -1461,6 +1972,10 @@ msgstr "Rhythmus speichern"
 msgid "Saved"
 msgstr "Gespeichert"
 
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Saving throw"
+msgstr "Rettungswurf"
+
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Saving…"
 msgstr "Wird gespeichert…"
@@ -1473,21 +1988,66 @@ msgstr "Szene"
 msgid "Search"
 msgstr "Suchen"
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Search {label}"
+msgstr "{label} suchen"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Search and commands"
+msgstr "Suche und Befehle"
+
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "Search articles"
 msgstr "Artikel suchen"
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Search by name"
+msgstr "Nach Namen suchen"
 
 #: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Search in {label}"
 msgstr "In {label} suchen"
 
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "Search in all books"
+msgstr "In allen Büchern suchen"
+
+#: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+msgid "Search in this book"
+msgstr "In diesem Buch suchen"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Search or type a command…"
+msgstr "Suchen oder Befehl eingeben…"
+
 #: src/packages/shared/src/pages/settings/book-settings.tsx
 msgid "Search people"
 msgstr "Personen suchen"
 
+#: src/packages/shared/src/books/book-search-results.tsx
+msgid "Search results"
+msgstr "Suchergebnisse"
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Search settings"
 msgstr "Settings durchsuchen"
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Search the compendium"
+msgstr "Kompendium durchsuchen"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Search…"
+msgstr "Suchen…"
+
+#: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "Searching"
+msgstr "Suche läuft"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Searching…"
+msgstr "Sucht…"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Seat"
@@ -1497,9 +2057,18 @@ msgstr "Sitz"
 msgid "second"
 msgstr "zweiten"
 
+#: src/packages/shared/src/books/book-section-view.tsx
+msgid "Sections"
+msgstr "Abschnitte"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Session report"
 msgstr "Sitzungsbericht"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Sessions"
+msgstr "Sessions"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Sessions and date polls from your campaign rhythm will show up here."
@@ -1557,6 +2126,14 @@ msgstr "Abmelden"
 msgid "Sign-in"
 msgstr "Anmeldung"
 
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Skill"
+msgstr "Fertigkeit"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Skills"
+msgstr "Fertigkeiten"
+
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Sky"
 msgstr "Himmel"
@@ -1570,6 +2147,10 @@ msgstr "Schiefer"
 msgid "Slot {0}"
 msgstr "Termin {0}"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Some results could not be loaded."
+msgstr "Einige Ergebnisse konnten nicht geladen werden."
+
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "Someone"
 msgstr "Jemand"
@@ -1578,12 +2159,22 @@ msgstr "Jemand"
 msgid "Something went wrong."
 msgstr "Etwas ist schiefgelaufen."
 
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "Source: {sources}"
+msgstr "Quelle: {sources}"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Species"
 msgstr "Spezies"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Spell"
+msgstr "Zauber"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Spells"
 msgstr "Zauber"
 
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
@@ -1625,18 +2216,43 @@ msgstr "Auf diesem Gerät gespeichert."
 msgid "Story"
 msgstr "Geschichte"
 
+#: src/packages/shared/src/compendium/monster-statblock.tsx
+msgid "Str"
+msgstr "Stä"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Stub"
 msgstr "Platzhalter"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Subclass"
+msgstr "Unterklasse"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Subclasses"
+msgstr "Unterklassen"
+
+#: src/packages/shared/src/compendium/use-roll-labels.ts
+msgid "Success"
+msgstr "Erfolg"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Sunday"
 msgstr "Sonntag"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Switch campaign"
 msgstr "Kampagne wechseln"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Switch language"
+msgstr "Sprache wechseln"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Switch theme"
+msgstr "Design wechseln"
 
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Switch world"
@@ -1669,6 +2285,14 @@ msgstr "Die Kampagne hat ihr Regelsystem gewechselt. Der Charakter bleibt erhalt
 #: src/packages/shared/src/workflows/steps/review-step.tsx
 msgid "The character needs a name before you can finish."
 msgstr "Der Charakter braucht einen Namen, bevor du abschliessen kannst."
+
+#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+msgid "The compendium has no such entry."
+msgstr "Diesen Eintrag gibt es im Kompendium nicht."
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "The compendium is empty"
+msgstr "Das Kompendium ist leer"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "The image could not be uploaded"
@@ -1722,14 +2346,27 @@ msgstr "Das Regelsystem dieser Kampagne kann noch keine Charaktere erstellen."
 msgid "The rule system of this campaign has no plugin"
 msgstr "Das Regelsystem dieser Kampagne hat kein Plugin"
 
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/shell/profile-menu.tsx
 msgid "Theme"
 msgstr "Design"
 
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Theme: {label}"
+msgstr "Design: {label}"
+
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "There are changes that are not finished yet"
 msgstr "Es gibt Änderungen, die noch nicht abgeschlossen sind"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "There are no sessions yet."
+msgstr "Es gibt noch keine Sessions."
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "There is no content for this rule system yet."
+msgstr "Für dieses Regelsystem gibt es noch keine Inhalte."
 
 #: src/packages/shared/src/workflows/steps/choices-step.tsx
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
@@ -1761,6 +2398,7 @@ msgstr "Dieser Charakter gehört zu einem anderen Regelsystem"
 msgid "This character is not finished yet"
 msgstr "Dieser Charakter ist noch nicht fertig"
 
+#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "This could not be loaded"
 msgstr "Das konnte nicht geladen werden"
@@ -1768,6 +2406,10 @@ msgstr "Das konnte nicht geladen werden"
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "This does not exist or you have no access"
 msgstr "Das gibt es nicht, oder du hast keinen Zugriff"
+
+#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+msgid "This entry is locked"
+msgstr "Dieser Eintrag ist gesperrt"
 
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 msgid "This invitation is no longer open"
@@ -1780,6 +2422,10 @@ msgstr "Diese Seite gibt es nicht"
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 msgid "This rule system has no character sheet yet"
 msgstr "Dieses Regelsystem hat noch keinen Charakterbogen"
+
+#: src/packages/shared/src/books/book-section-view.tsx
+msgid "This section is not available"
+msgstr "Dieser Abschnitt ist nicht verfügbar"
 
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "This step is not complete yet"
@@ -1818,10 +2464,18 @@ msgstr "Die Welt an {name} übertragen?"
 msgid "Try another name or email. People appear here after they have signed in once."
 msgstr "Versuche einen anderen Namen oder eine andere E-Mail. Personen erscheinen hier, nachdem sie sich einmal angemeldet haben."
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Try another search or fewer filters. Books that are not unlocked in this campaign are not searched."
+msgstr "Versuche eine andere Suche oder weniger Filter. Bücher, die in dieser Kampagne nicht freigeschaltet sind, werden nicht durchsucht."
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Tuesday"
 msgstr "Dienstag"
+
+#: src/packages/shared/src/compendium/compendium-entry-table.tsx
+msgid "Type"
+msgstr "Art"
 
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Type a name or an email"
@@ -1830,6 +2484,14 @@ msgstr "Name oder E-Mail eingeben"
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Type a name or an email to invite someone new."
 msgstr "Gib einen Namen oder eine E-Mail ein, um jemand Neues einzuladen."
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Type a name to search, or > for commands."
+msgstr "Gib einen Namen ein, oder > für Befehle."
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Type at least {minQueryLength} letters to search."
+msgstr "Gib mindestens {minQueryLength} Buchstaben ein."
 
 #: src/packages/shared/src/feedback/use-undo-toast.ts
 msgid "Undo"
@@ -1882,6 +2544,14 @@ msgstr "Fahrzeug"
 msgid "Violet"
 msgstr "Violett"
 
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Weapon"
+msgstr "Waffe"
+
+#: src/packages/shared/src/compendium/use-entry-type-labels.ts
+msgid "Weapons"
+msgstr "Waffen"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Wednesday"
@@ -1924,6 +2594,10 @@ msgstr "Wer den Einladungslink öffnet, kann beitreten. Schick ihn nur der Perso
 msgid "Wiki"
 msgstr "Wiki"
 
+#: src/packages/shared/src/compendium/monster-statblock.tsx
+msgid "Wis"
+msgstr "Wei"
+
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Withdraw the invitation for {name}"
 msgstr "Einladung für {name} zurückziehen"
@@ -1937,11 +2611,21 @@ msgstr "Einladung für {name} zurückgezogen"
 msgid "Work in progress, may still change."
 msgstr "In Arbeit, kann sich noch ändern."
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Working…"
+msgstr "Wird ausgeführt…"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "World"
 msgstr "Welt"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "World and campaign"
+msgstr "Welt und Kampagne"
 
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "World context"

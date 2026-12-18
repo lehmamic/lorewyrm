@@ -7,6 +7,13 @@ export type GraphQLRequest = {
 
 export type FetchGraphQL = (request: GraphQLRequest) => Promise<GraphQLResponse>;
 
+const viewScopedTypes = new Set(['CompendiumEntry']);
+
+// The same entry id has other content per campaign and locale, so those records are kept per query path.
+function getDataID(fieldValue: { readonly id?: string | null }, typeName: string) {
+  return viewScopedTypes.has(typeName) ? null : fieldValue.id;
+}
+
 export function createRelayEnvironment(fetchGraphQL: FetchGraphQL): Environment {
   return new Environment({
     network: Network.create((operation, variables) => {
@@ -16,6 +23,7 @@ export function createRelayEnvironment(fetchGraphQL: FetchGraphQL): Environment 
 
       return fetchGraphQL({ query: operation.text, variables });
     }),
+    getDataID,
     store: new Store(new RecordSource()),
   });
 }

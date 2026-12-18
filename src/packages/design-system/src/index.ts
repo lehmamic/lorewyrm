@@ -51,6 +51,7 @@ export { DescriptionListLayout } from './components/data-display/description-lis
 export { DicePool, type DicePoolDieData, type DicePoolProps } from './components/data-display/dice-pool';
 export { EmptyState, type EmptyStateProps } from './components/data-display/empty-state';
 export {
+  defaultMarkdownUrlTransform,
   isExternalHref,
   MarkdownLink,
   type MarkdownLinkProps,
@@ -245,6 +246,7 @@ export {
   CommandFooter,
   type CommandFooterHint,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,

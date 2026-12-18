@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
+using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Tests;
 
@@ -23,10 +24,24 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
             .Where(entry => search.Types.Count == 0 || search.Types.Contains(entry.Type))
             .Where(entry => search.Text is null
                             || entry.Name.Texts.Values.Any(name => name.Contains(search.Text, StringComparison.OrdinalIgnoreCase)))
-            .OrderBy(entry => entry.Id.Value, StringComparer.Ordinal)
+            .Where(entry => (search.Facets ?? []).All(facet =>
+                entry.Facets.Any(value => value.Key == facet.Key && facet.Values.Contains(value.Value))))
+            .OrderBy(entry => entry.Name.Resolve(search.Locale, entry.OriginalLanguage).Text, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(entry => entry.Id.Value, StringComparer.Ordinal)
             .ToArray();
 
         return Task.FromResult(new CompendiumPage([.. matches.Skip(search.Skip).Take(search.Take)], matches.Length));
+    }
+
+    public Task<CompendiumCounts> CountAsync(
+        RuleSystemId systemId, SourceAccess access, string? facetType, CancellationToken cancellationToken)
+    {
+        var open = _entries.Values
+            .Where(entry => entry.SystemId == systemId && !entry.IsRemoved && !entry.IsLocked(access))
+            .ToArray();
+        return Task.FromResult(new CompendiumCounts(
+            open.CountBy(entry => entry.Type).ToDictionary(),
+            open.Where(entry => entry.Type == facetType).SelectMany(entry => entry.Facets).CountBy(facet => facet).ToDictionary()));
     }
 
     public Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(

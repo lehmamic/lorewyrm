@@ -14,7 +14,8 @@ internal sealed record ContentPackDocument(
     string ContentHash,
     int EntryCount,
     Instant ImportedAt,
-    int SchemaVersion)
+    int SchemaVersion,
+    List<FacetDefinitionDocument>? Facets = null)
 {
     public const string CollectionName = "contentPacks";
 
@@ -31,7 +32,8 @@ internal sealed record ContentPackDocument(
             pack.ContentHash,
             pack.EntryCount,
             pack.ImportedAt,
-            CurrentSchemaVersion);
+            CurrentSchemaVersion,
+            [.. pack.Facets.Select(FacetDefinitionDocument.From)]);
 
     public ContentPack ToPack() =>
         new(
@@ -43,5 +45,6 @@ internal sealed record ContentPackDocument(
             [.. Sources.Select(source => source.ToSource())],
             ContentHash,
             EntryCount,
-            ImportedAt);
+            ImportedAt,
+            [.. (Facets ?? []).Select(facet => facet.ToFacet())]);
 }

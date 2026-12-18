@@ -143,7 +143,12 @@ the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `App
 | `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `describeRolls`, `options`, `validateStep` and the other hooks | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
 | `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy) | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address) |
 | Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
-| `AppCommands` (planned: commands the Studio agent and the command bar share) | | |
+| `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@dm-tool/shared` | the same, plus `agent.ask` through `shellExtension` |
+
+`AppCommands` points the other way than the other ports: the app registers commands, and adapters list and execute them.
+The command bar (⌘P) is the first adapter, the App MCP of the Studio is the next. `execute(id, parameters)` checks
+availability and parameters, so a caller needs no UI. A page or component with a new action or entity registers a
+command; the bar needs no change.
 
 Shared code that stores something (locale, notification preferences) goes through `usePlatform().storage`. The design
 system keeps its own `ThemeProvider` storage key, because it must not depend on `shared`.
@@ -233,7 +238,7 @@ flowchart LR
 
 ### Sheet, workflows and theme
 
-Decision and reasons: [ADR-010](14-decision-log/adr-010-declarative-plugin-ui.md).
+Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md).
 
 - **Pack.** `values` (labels, limits, start values), `sheet`, `workflows` and `theme` are data in `pack.json`. The hooks
   `options` and `validateStep` are optional.
@@ -259,10 +264,18 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   In the cluster an administrator uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
   which checks the realm role and passes the content to the same import. How to: [Content packs](03-content-packs.md).
   Test packs: `src/packages/system-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
-- **API.** GraphQL `compendiumEntries(systemId, types, search, campaignId, locale, first, after)`,
-  `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
+- **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
+  `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
   `search_compendium`, `get_compendium_entries` and `check_prerequisites`. Images of entries are served by
   `/images/{id}?campaignId={guid}`. Without a campaign there is only the SRD.
+- **Books.** A pack can carry the text of its books (`BookSection`, collection `bookSections`) and the filters of its entry
+  types (facets). GraphQL `readableBooks(campaignId, locale)`, `bookSection(campaignId, bookId, chapterId, sectionId,
+  locale)` and `searchBooks(campaignId, search, bookId, locale, first, after)`. Every use case that reads
+  `IBookContentRepository` takes `ICompendiumSourceAccess` (architecture test), and a locked book answers like an unknown
+  one. Reasons: [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
+- **UI.** `src/compendium` in `@dm-tool/shared` holds the entry views, rolls and the peek, `src/books` the reader. The
+  routes are below `/campaigns/:campaignId/compendium`. Markdown links `entry:<id>` open the peek everywhere. The
+  commands `compendium.open` and `book.open` make entries and readable books findable in `⌘P` with `#`.
 - **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
   `CompendiumEntry.resolvedRolls(campaignId, character, slotLevel, locale)` and `characterRolls(campaignId, character)`,
   MCP `describe_entry_rolls` and `describe_character_rolls`. Encounters are rated by `difficulty`: GraphQL

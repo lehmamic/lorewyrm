@@ -20,6 +20,26 @@ export function campaignSettingsPath(id: string): string {
   return `${campaignPath(id)}/settings`;
 }
 
+export function campaignCompendiumPath(campaignId: string, search?: string): string {
+  return `${campaignPath(campaignId)}/compendium${search ? `?${search}` : ''}`;
+}
+
+export function compendiumEntryPath(campaignId: string, entryId: string): string {
+  return `${campaignCompendiumPath(campaignId)}/entries/${encodeURIComponent(entryId)}`;
+}
+
+export function campaignBooksPath(campaignId: string): string {
+  return `${campaignCompendiumPath(campaignId)}/books`;
+}
+
+export function campaignBookPath(campaignId: string, bookId: string): string {
+  return `${campaignBooksPath(campaignId)}/${encodeURIComponent(bookId)}`;
+}
+
+export function bookSectionPath(campaignId: string, bookId: string, chapterId: string, sectionId: string): string {
+  return `${campaignBookPath(campaignId, bookId)}/${encodeURIComponent(chapterId)}/${encodeURIComponent(sectionId)}`;
+}
+
 export function campaignMembersPath(id: string): string {
   return `${campaignPath(id)}/members`;
 }

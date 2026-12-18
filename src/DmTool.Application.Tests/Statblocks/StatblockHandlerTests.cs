@@ -360,11 +360,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
         await new RateEncounterQueryHandler(
                 _context.Campaigns,
                 _context.RulePlugins,
-                _context.Compendium,
-                _context.SourceAccess,
-                _context.Statblocks,
-                Rules,
-                Resolver,
+                _context.OpponentLoader(_engine),
                 _engine,
                 _context.Policy)
             .Handle(new RateEncounterQuery(_campaign.Id, [1], opponents), Token);

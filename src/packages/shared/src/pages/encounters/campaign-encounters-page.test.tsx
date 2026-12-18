@@ -1,0 +1,355 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+
+import { Locale } from '../../i18n/locale';
+import {
+  articleFixture,
+  campaignFixture,
+  combatantFixture,
+  createFixtureApi,
+  encounterCharacterFixture,
+  encounterFixture,
+  encounterRatingFixture,
+  sessionFixture,
+  statblockFixture,
+} from '../../test/api-fixtures';
+import { caveToad, entryFixture } from '../../test/compendium-fixtures';
+import { createEncounterMutations } from '../../test/encounter-api';
+import { renderApp } from '../../test/render-app';
+import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+
+const list = '/campaigns/campaign-1/encounters';
+const page = `${list}/encounter-1`;
+
+function openEncounters(
+  encounters: ReturnType<typeof encounterFixture>[],
+  { path = page, locale, campaign: overrides = {} }: { path?: string; locale?: Locale; campaign?: object } = {},
+) {
+  const campaign = campaignFixture({
+    rulePlugin: rulePluginFixture(testBundle('dnd-2024')),
+    statblocks: [statblockFixture()],
+    sessions: [sessionFixture()],
+    encounters,
+    ...overrides,
+  });
+  const api = createEncounterMutations(campaign, { 'scene-1': 'The gate' });
+  const app = renderApp({
+    path,
+    locale,
+    createPluginHost: () => createTestPluginHost([]),
+    fetchGraphQL: createFixtureApi({
+      campaigns: [campaign],
+      compendium: [caveToad, toadIdol],
+      articles: [
+        articleFixture({ id: 'scene-1', name: 'The gate', category: 'SCENE', isCampaignArticle: true }),
+        articleFixture({ id: 'person-1', name: 'Captain Vex', category: 'PERSON', isCampaignArticle: true }),
+      ],
+      onMutation: api.onMutation,
+    }),
+  });
+
+  return { ...app, ...api, user: userEvent.setup() };
+}
+
+const inputsOf = (calls: { name: string; input: unknown }[], name: string) =>
+  calls.filter((call) => call.name === name).map(({ input }) => input);
+
+const party = () => [
+  encounterCharacterFixture(),
+  encounterCharacterFixture({ characterId: 'character-2', name: 'Bram', level: 4 }),
+  encounterCharacterFixture({ characterId: 'character-3', name: 'Cleo', status: 'RETIRED', takesPart: false }),
+];
+
+async function addCombatant(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
+  const toggle = await screen.findByRole('button', { name: 'Add opponents and allies' });
+  if (toggle.getAttribute('aria-expanded') === 'false') {
+    await user.click(toggle);
+  }
+  await user.click(await screen.findByRole('option', { name }));
+}
+
+const toadIdol = entryFixture({ id: 'dnd-2024:item:toad-idol', type: 'item', name: 'Toad Idol', data: null });
+
+describe('CampaignEncountersPage', () => {
+  it('lists the encounters with their difficulty', async () => {
+    const { container } = openEncounters(
+      [
+        encounterFixture({ id: 'encounter-10', title: 'Encounter 10', rating: encounterRatingFixture('extreme', 900) }),
+        encounterFixture({ id: 'encounter-2', title: 'Encounter 2', rating: encounterRatingFixture('deadly', 1200) }),
+        encounterFixture({ title: 'Encounter 1' }),
+      ],
+      { path: list },
+    );
+
+    const items = await screen.findByRole('list', { name: 'Encounters' });
+    expect(
+      within(items)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Encounter 1Moderate · 250 XP', 'Encounter 2deadly · 1,200 XP', 'Encounter 10Above High · 900 XP']);
+    const modes = screen.getByRole('navigation', { name: 'Campaign modes' });
+    expect(within(modes).getByRole('link', { name: 'Encounters' })).toHaveAttribute('aria-current', 'page');
+    await expectNoAxeViolations(container);
+  });
+
+  it('explains the rating in a tooltip that opens with the keyboard', async () => {
+    openEncounters([encounterFixture()], { path: list });
+
+    (await screen.findByRole('link', { name: /Ambush at the docks/ })).focus();
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Difficulty Moderate, 250 XP');
+  });
+
+  it('creates an encounter with one click and renames it', async () => {
+    const { user, calls, router } = openEncounters([], { path: list });
+
+    expect(await screen.findByText('No encounters yet')).toBeInTheDocument();
+    const create = screen.getByRole('button', { name: 'New encounter' });
+    fireEvent.click(create);
+    fireEvent.click(create);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Encounter 1' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(page);
+    expect(inputsOf(calls, 'createEncounter')).toEqual([
+      { campaignId: 'campaign-1', title: 'Encounter 1', sceneId: null, sessionId: null },
+    ]);
+
+    await user.click(screen.getByRole('button', { name: 'Rename Encounter 1' }));
+    await user.clear(screen.getByRole('textbox', { name: 'Title' }));
+    await user.type(screen.getByRole('textbox', { name: 'Title' }), 'Toad pond{Enter}');
+    expect(await screen.findByRole('link', { name: /Toad pond/ })).toBeInTheDocument();
+  });
+
+  it('builds an encounter from a monster, an own stat block and an NPC', async () => {
+    const { container, user, calls } = openEncounters([encounterFixture()]);
+
+    await addCombatant(user, /Cave Toad/);
+    await addCombatant(user, /Harbour Guard/);
+    await addCombatant(user, /Captain Vex/);
+    expect(screen.getByText('Added Captain Vex.')).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /Captain Vex/ })).not.toBeInTheDocument();
+
+    const rows = await screen.findByRole('list', { name: 'Opponents and allies' });
+    const vex = within(rows).getByRole('listitem', { name: 'Captain Vex' });
+    expect(within(vex).getByRole('radio', { name: 'Ally' })).toBeChecked();
+    expect(within(vex).queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(within(rows).getByRole('link', { name: 'Harbour Guard' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/statblocks/statblock-1',
+    );
+
+    const toad = within(rows).getByRole('listitem', { name: 'Cave Toad' });
+    await user.click(within(toad).getByRole('button', { name: 'One more' }));
+    await user.click(within(toad).getByRole('button', { name: 'One more' }));
+    const difficulty = screen.getByRole('region', { name: 'Difficulty' });
+    expect(await within(difficulty).findByText('High · 400 XP')).toBeInTheDocument();
+
+    expect(inputsOf(calls, 'changeEncounterCombatants').at(-1)).toMatchObject({
+      id: 'encounter-1',
+      combatants: [
+        { entryId: caveToad.id, statblockId: null, npcId: null, side: 'ENEMY', quantity: 3 },
+        { entryId: null, statblockId: 'statblock-1', npcId: null, side: 'ENEMY', quantity: 1 },
+        { entryId: null, statblockId: null, npcId: 'person-1', side: 'ALLY', quantity: 1 },
+      ],
+    });
+    await expectNoAxeViolations(container);
+  });
+
+  it('changes the side of a combatant', async () => {
+    const { user, calls } = openEncounters([encounterFixture({ combatants: [combatantFixture()] })]);
+
+    await user.click(await screen.findByRole('radio', { name: 'Ally' }));
+
+    await waitFor(() =>
+      expect(inputsOf(calls, 'changeEncounterCombatants')).toMatchObject([
+        { combatants: [{ id: 'combatant-1', side: 'ALLY' }] },
+      ]),
+    );
+    const difficulty = screen.getByRole('region', { name: 'Difficulty' });
+    expect(await within(difficulty).findByText('No XP yet')).toBeInTheDocument();
+  });
+
+  it('removes a combatant at once and brings it back to its place', async () => {
+    const { user } = openEncounters([
+      encounterFixture({
+        combatants: [combatantFixture(), combatantFixture({ id: 'combatant-2', name: 'Cave Toad', statblockId: 's2' })],
+      }),
+    ]);
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Harbour Guard' }));
+    expect(await screen.findByText('Removed Harbour Guard')).toBeInTheDocument();
+    expect(screen.queryByRole('listitem', { name: 'Harbour Guard' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add opponents and allies' })).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    const rows = screen.getByRole('list', { name: 'Opponents and allies' });
+    await waitFor(() =>
+      expect([...rows.children].map((row) => row.getAttribute('aria-label'))).toEqual(['Harbour Guard', 'Cave Toad']),
+    );
+  });
+
+  it('does not bring back an NPC that was added again', async () => {
+    const { user, calls } = openEncounters([
+      encounterFixture({
+        combatants: [combatantFixture({ name: 'Captain Vex', statblockId: null, npcId: 'person-1', side: 'ENEMY' })],
+      }),
+    ]);
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Captain Vex' }));
+    await addCombatant(user, /Captain Vex/);
+    await waitFor(() => expect(inputsOf(calls, 'changeEncounterCombatants')).toHaveLength(2));
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+
+    await waitFor(() => expect(inputsOf(calls, 'changeEncounterCombatants')).toHaveLength(3));
+    expect(inputsOf(calls, 'changeEncounterCombatants').at(-1)).toMatchObject({
+      combatants: [{ npcId: 'person-1', side: 'ALLY' }],
+    });
+    expect(screen.getAllByRole('listitem', { name: 'Captain Vex' })).toHaveLength(1);
+  });
+
+  it('gives a combatant loot from the compendium and as a text with dice', async () => {
+    const { user, calls } = openEncounters([encounterFixture({ combatants: [combatantFixture()] })]);
+
+    await user.click(await screen.findByRole('button', { name: 'Loot: Harbour Guard' }));
+    const popover = await screen.findByRole('dialog', { name: 'Loot of Harbour Guard' });
+    const search = within(popover).getByRole('combobox', { name: 'Add loot' });
+    expect(search).toHaveFocus();
+    await user.type(search, 'toad');
+    await user.click(await within(popover).findByRole('option', { name: /Toad Idol/ }));
+    await user.type(search, '2d6 gold');
+    await user.click(within(popover).getByRole('option', { name: /Add «2d6 gold» as free text/ }));
+    expect(within(popover).getByText('2d6, average 7')).toBeInTheDocument();
+    await expectNoAxeViolations(popover);
+
+    await waitFor(() =>
+      expect(inputsOf(calls, 'changeEncounterCombatants').at(-1)).toMatchObject({
+        combatants: [
+          {
+            loot: [
+              { entryId: toadIdol.id, text: null },
+              { entryId: null, text: '2d6 gold' },
+            ],
+          },
+        ],
+      }),
+    );
+    await user.keyboard('{Escape}');
+    expect(await screen.findByRole('button', { name: 'Loot (2): Harbour Guard' })).toHaveFocus();
+    const loot = screen.getByRole('list', { name: 'Loot' });
+    expect(within(loot).getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
+    expect(within(loot).getByRole('button', { name: 'Roll 2d6 gold: 2d6' })).toBeInTheDocument();
+  });
+
+  it('shows the names of saved loot', async () => {
+    openEncounters([
+      encounterFixture({
+        combatants: [combatantFixture({ loot: [{ __typename: 'LootItem', entryId: toadIdol.id, text: null }] })],
+      }),
+    ]);
+
+    expect(await screen.findByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
+  });
+
+  it('takes every active character until some are chosen', async () => {
+    const { user, calls } = openEncounters([encounterFixture({ party: party() })]);
+
+    const characters = await screen.findByRole('toolbar', { name: 'Characters taking part' });
+    const chip = (name: string) => within(characters).getByRole('button', { name });
+    expect(chip('Mira · Level 3')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('Cleo · Level 3 · Retired')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText(/Every active character takes part/)).toBeInTheDocument();
+
+    await user.click(chip('Bram · Level 4'));
+    expect(await screen.findByText('Only the chosen characters take part.')).toBeInTheDocument();
+    expect(chip('Bram · Level 4')).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(screen.getByRole('button', { name: 'Whole party' }));
+    await waitFor(() => expect(chip('Bram · Level 4')).toHaveAttribute('aria-pressed', 'true'));
+    expect(inputsOf(calls, 'changeEncounterParticipants')).toEqual([
+      { id: 'encounter-1', participantIds: ['character-1'] },
+      { id: 'encounter-1', participantIds: null },
+    ]);
+  });
+
+  it('says why an encounter has no rating', async () => {
+    const rating = {
+      ...encounterRatingFixture(),
+      issue: 'OPPONENT_NOT_AVAILABLE',
+      opponents: ['Cave Toad', 'Harbour Guard'],
+      difficulty: null,
+    };
+    openEncounters([encounterFixture({ rating })]);
+
+    const difficulty = await screen.findByRole('region', { name: 'Difficulty' });
+    expect(difficulty).toHaveTextContent('Not available any more, or in a locked book: Cave Toad and Harbour Guard.');
+    expect(screen.getByRole('link', { name: /Ambush at the docks/ })).toHaveTextContent('Not rated');
+  });
+
+  it('attaches the encounter to a scene and a session', async () => {
+    const { user, calls } = openEncounters([encounterFixture()]);
+
+    await user.click(await screen.findByRole('button', { name: 'Scene' }));
+    await user.click(await screen.findByRole('option', { name: 'The gate' }));
+    expect(await screen.findByRole('link', { name: 'Open The gate' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/articles/scene-1',
+    );
+    await user.click(screen.getByRole('button', { name: 'Session' }));
+    await user.click(await screen.findByRole('option', { name: 'Session 1' }));
+    expect(await screen.findByRole('link', { name: 'Open Session 1' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Scene' }));
+    await user.click(await screen.findByRole('option', { name: 'No scene' }));
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Open The gate' })).not.toBeInTheDocument());
+    expect(inputsOf(calls, 'linkEncounterToScene')).toEqual([
+      { id: 'encounter-1', sceneId: 'scene-1' },
+      { id: 'encounter-1', sceneId: null },
+    ]);
+  });
+
+  it('deletes at once and restores on undo', async () => {
+    const { user, router } = openEncounters([encounterFixture()]);
+
+    await user.click(await screen.findByRole('button', { name: 'Delete Ambush at the docks' }));
+    expect(await screen.findByText('Deleted Ambush at the docks')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(list);
+    expect(await screen.findByText('No encounters yet')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Ambush at the docks' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(page);
+  });
+
+  it('keeps what was saved when a change fails', async () => {
+    const { user, failures } = openEncounters([encounterFixture({ combatants: [combatantFixture()] })]);
+    failures.set('changeEncounterCombatants', 'The stat block does not exist in this campaign.');
+
+    await user.click(await screen.findByRole('radio', { name: 'Ally' }));
+
+    expect(await screen.findByText('The stat block does not exist in this campaign.')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Enemy' })).toBeChecked();
+  });
+
+  it('keeps the encounters from players', async () => {
+    openEncounters([], { path: list, campaign: { viewerRole: 'PLAYER', viewerCanEdit: false } });
+
+    expect(await screen.findByText('Only the game masters see the encounters')).toBeInTheDocument();
+    const modes = screen.getByRole('navigation', { name: 'Campaign modes' });
+    expect(within(modes).queryByRole('link', { name: 'Encounters' })).not.toBeInTheDocument();
+  });
+
+  it('says when an encounter no longer exists', async () => {
+    openEncounters([]);
+
+    expect(await screen.findByText('This encounter no longer exists')).toBeInTheDocument();
+  });
+
+  it('speaks German', async () => {
+    openEncounters([encounterFixture()], { locale: Locale.German });
+
+    const difficulty = await screen.findByRole('region', { name: 'Schwierigkeit' });
+    expect(difficulty).toHaveTextContent('Moderat · 250 EP');
+  });
+});

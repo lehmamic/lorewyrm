@@ -1,0 +1,50 @@
+using DmTool.Application.Articles;
+using DmTool.Application.Characters;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Statblocks;
+using Riok.Mapperly.Abstractions;
+
+namespace DmTool.Application.Encounters;
+
+[Mapper]
+internal static partial class EncounterMapper
+{
+    [MapperIgnoreSource(nameof(Encounter.Opponents))]
+    [MapperIgnoreSource(nameof(Encounter.ParticipantIds))]
+    [MapperIgnoreSource(nameof(Encounter.SceneId))]
+    [MapperIgnoreSource(nameof(Encounter.SessionId))]
+    [MapperIgnoreSource(nameof(Encounter.DeletedAt))]
+    [MapperIgnoreSource(nameof(Encounter.IsDeleted))]
+    [MapperIgnoreSource(nameof(Encounter.Version))]
+    public static partial EncounterResponse ToResponse(
+        this Encounter encounter,
+        IReadOnlyList<EncounterCharacterResponse> party,
+        EncounterLinkResponse? scene,
+        EncounterLinkResponse? session);
+
+    public static EncounterCharacterResponse ToEncounterResponse(this Character character, bool takesPart) =>
+        new(character.Id.Value, character.Name, CharacterState.LevelOf(character.State), character.Status, takesPart);
+
+    [MapProperty([nameof(Combatant.Source), nameof(CombatantSource.EntryId)], [nameof(CombatantResponse.EntryId)])]
+    [MapProperty([nameof(Combatant.Source), nameof(CombatantSource.StatblockId)], [nameof(CombatantResponse.StatblockId)])]
+    [MapProperty([nameof(Combatant.Source), nameof(CombatantSource.NpcId)], [nameof(CombatantResponse.NpcId)])]
+    private static partial CombatantResponse ToResponse(Combatant combatant);
+
+    private static partial LootItemResponse ToResponse(LootItem item);
+
+    private static Guid MapEncounterId(EncounterId id) => id.Value;
+
+    private static Guid MapCombatantId(CombatantId id) => id.Value;
+
+    private static Guid MapCampaignId(CampaignId id) => id.Value;
+
+    private static Guid MapStatblockId(StatblockId id) => id.Value;
+
+    private static Guid MapArticleId(ArticleId id) => id.Value;
+
+    private static string MapEntryId(CompendiumEntryId id) => id.Value;
+}

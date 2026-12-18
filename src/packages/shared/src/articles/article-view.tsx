@@ -20,6 +20,8 @@ import {
   TextColor,
 } from '@dm-tool/design-system';
 
+import { EncounterLinkKind } from '../encounters/encounter-link';
+import { LinkedEncounters } from '../encounters/linked-encounters';
 import { MarkdownText } from '../markdown/markdown-text';
 import { NpcRelease } from '../npcs/npc-release';
 import { hasNpcContent, NpcSections } from '../npcs/npc-sections';
@@ -30,7 +32,14 @@ import type { ArticleLinkTarget, ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
 import { type ArticleScope } from './article-scope';
 import { ArticleStatusDot } from './article-status-dot';
-import { ArticleActions, ArticleHeader, ArticleSummary, CategoryLine, MetaValue } from './article-view.styled';
+import {
+  ArticleActions,
+  ArticleEncounters,
+  ArticleHeader,
+  ArticleSummary,
+  CategoryLine,
+  MetaValue,
+} from './article-view.styled';
 import { PlotScenes } from './plot-scenes';
 import { referenceFieldsOf } from './reference-fields';
 import { SceneLinks } from './scene-links';
@@ -177,6 +186,11 @@ export function ArticleView({
         </DescriptionList>
         {article.category === ArticleCategory.Scene && (
           <SceneLinks article={article} articles={articles} sceneLinks={sceneLinks} pathOf={pathOf} />
+        )}
+        {article.category === ArticleCategory.Scene && article.isCampaignArticle && article.viewerCanEdit && (
+          <ArticleEncounters>
+            <LinkedEncounters campaignId={scope.id} target={{ kind: EncounterLinkKind.Scene, id: article.id }} />
+          </ArticleEncounters>
         )}
       </DocumentAside>
       {article.category === ArticleCategory.Plot && article.isCampaignArticle && (

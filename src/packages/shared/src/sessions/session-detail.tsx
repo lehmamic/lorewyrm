@@ -6,6 +6,8 @@ import { graphql, useFragment } from 'react-relay';
 
 import { Button, ButtonVariant, IconButton } from '@dm-tool/design-system';
 
+import { EncounterLinkKind } from '../encounters/encounter-link';
+import { LinkedEncounters } from '../encounters/linked-encounters';
 import { useDateFormat } from '../i18n/format-date';
 import { parseLocalDateTime } from '../relay/scalars';
 import type { sessionDetail_session$key } from './__generated__/sessionDetail_session.graphql';
@@ -54,6 +56,9 @@ export function SessionDetail({
         date
         canReopenPoll
         viewerCanEdit
+        campaign {
+          campaignId
+        }
         ...datePoll_session
         ...sessionScenes_session
         ...sessionPrepTasks_session
@@ -134,6 +139,7 @@ export function SessionDetail({
       {viewerCanEdit && (
         <>
           <SessionScenes session={session} scenes={scenes} />
+          <LinkedEncounters campaignId={session.campaign.campaignId} target={{ kind: EncounterLinkKind.Session, id }} />
           <SessionPrepTasks session={session} />
           <GuestWorldField session={session} homeWorldName={homeWorldName} worlds={worlds} />
         </>

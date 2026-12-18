@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   LibraryBig,
   Skull,
+  Swords,
   UserRound,
   Users,
   VenetianMask,
@@ -19,6 +20,7 @@ import {
   campaignArticlesPath,
   campaignCharactersPath,
   campaignCompendiumPath,
+  campaignEncountersPath,
   campaignMembersPath,
   campaignPath,
   campaignPlanPath,
@@ -52,6 +54,11 @@ export function CampaignModes({ campaign: campaignRef }: { campaign: campaignMod
       {campaign.viewerCanEdit && (
         <ContextBarNavItem asChild icon={<Waypoints aria-hidden />}>
           <NavLink to={campaignPlanPath(campaign.id)}>{t`Plan`}</NavLink>
+        </ContextBarNavItem>
+      )}
+      {campaign.viewerCanEdit && (
+        <ContextBarNavItem asChild icon={<Swords aria-hidden />}>
+          <NavLink to={campaignEncountersPath(campaign.id)}>{t`Encounters`}</NavLink>
         </ContextBarNavItem>
       )}
       <ContextBarNavItem

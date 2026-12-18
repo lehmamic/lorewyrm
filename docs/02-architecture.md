@@ -341,7 +341,25 @@ into data and describes data for display. See
 - Encounters: `EncounterOpponentInput` takes `entryId` or `statblockId`, also in the MCP tool `rate_encounter`. MCP has
   `list_`, `get_`, `create_`, `update_`, `delete_`, `restore_statblock` and `copy_monster_to_statblock`.
 - Frontend: route `/campaigns/:campaignId/statblocks[/:statblockId]`. `StatblockPicker` picks a monster or an own stat
-  block; NPCs use it, and it is meant for the encounter builder too.
+  block; NPCs use it, and the encounter builder too, where it also lists the NPCs of the campaign.
+
+## Encounters
+
+An `Encounter` is its own aggregate (collection `encounters`), scoped to a campaign. See
+[ADR-020](14-decision-log/adr-020-encounters.md).
+
+- Combatants: each row has exactly one source (compendium entry, own stat block or NPC), a side (enemy or ally), a
+  quantity and loot (an entry or a text, like the loot of an NPC; the rules are shared in `LootReferences`).
+- Participants: null means every active character of the campaign. The domain decides with `ParticipantsAmong` who counts
+  and with `Opponents` whom they fight.
+- Difficulty: `Encounter.rating` asks the rule plugin (`difficulty`) and is never stored. It returns the difficulty or an
+  `issue` with the names of the opponents it is about. `OpponentLoader` resolves the opponents, also for
+  `rateEncounter` and the MCP tool `rate_encounter`, and a data loader batches all encounters of a list.
+- Links: `linkEncounterToScene` and `linkEncounterToSession`; the scene and the session derive their list.
+- Authorization: `CampaignPermission.ViewSecrets`/`EditContent`; everyone else gets "not found" and an empty list.
+- Delete is soft with undo. MCP has no tools for stored encounters yet.
+- Frontend: route `/campaigns/:campaignId/encounters[/:encounterId]`. Every change is saved at once (`useQueuedValue`),
+  and every mutation returns the new rating. `LinkedEncounters` shows them on a scene and in a session.
 
 ## Members and invitations
 

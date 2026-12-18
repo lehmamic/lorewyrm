@@ -1,6 +1,6 @@
 import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
-import { ArrowRightLeft, CalendarDays, FileText, Globe, ScrollText, Skull, UserRound } from 'lucide-react';
+import { ArrowRightLeft, CalendarDays, FileText, Globe, ScrollText, Skull, Swords, UserRound } from 'lucide-react';
 import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 import { useNavigate } from 'react-router';
@@ -16,6 +16,7 @@ import { useDateFormat } from '../../i18n/format-date';
 import { parseLocalDateTime } from '../../relay/scalars';
 import {
   campaignArticlesPath,
+  campaignEncountersPath,
   campaignPath,
   campaignSessionsPath,
   campaignStatblocksPath,
@@ -198,6 +199,26 @@ export function useContentCommands(): AppCommand[] {
               description: `${t`Stat block`} · ${campaign.name}`,
               icon: <Skull aria-hidden />,
               parameters: { campaignId: campaign.id, statblockId: statblock.id },
+            })),
+          ),
+        ),
+      },
+      {
+        id: 'encounter.open',
+        title: t`Open encounter`,
+        section: AppCommandSection.GoTo,
+        icon: <Swords aria-hidden />,
+        parameters: idParameters({ campaignId: t`Campaign`, encounterId: t`Encounter` }),
+        isAvailable: true,
+        run: ({ campaignId, encounterId }) => navigate(campaignEncountersPath(campaignId, encounterId)),
+        search: listOf(AppCommandGroup.CampaignContent, ({ campaigns }) =>
+          campaigns.flatMap((campaign) =>
+            campaign.encounters.map((encounter) => ({
+              key: encounter.id,
+              title: encounter.title,
+              description: `${t`Encounter`} · ${campaign.name}`,
+              icon: <Swords aria-hidden />,
+              parameters: { campaignId: campaign.id, encounterId: encounter.id },
             })),
           ),
         ),

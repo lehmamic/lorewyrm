@@ -7,12 +7,12 @@ import { Link } from 'react-router';
 import { Combobox, ControlSize, Field, Heading, HeadingSize, IconButton } from '@dm-tool/design-system';
 
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useQueuedValue } from '../relay/use-queued-value';
 import { campaignArticlesPath } from '../routing/app-path';
 import type { sessionScenes_session$key } from './__generated__/sessionScenes_session.graphql';
 import type { sessionScenesQuery } from './__generated__/sessionScenesQuery.graphql';
 import { OrderedPlanList, PlanHint, PlanRow, PlanRowText, PlanSection } from './session-plan.styled';
 import { useChangeSessionScenesMutation } from './use-change-session-scenes-mutation';
-import { useQueuedValue } from './use-queued-value';
 
 const noScene = 'none';
 

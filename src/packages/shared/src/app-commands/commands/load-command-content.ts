@@ -52,6 +52,10 @@ const contentQuery = graphql`
         id
         name
       }
+      encounters {
+        id
+        title
+      }
     }
     myCharacters {
       id

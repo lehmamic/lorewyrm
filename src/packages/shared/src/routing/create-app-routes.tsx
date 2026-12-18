@@ -19,6 +19,7 @@ import { BooksPage } from '../pages/compendium/books-page';
 import { CompendiumEntryPage } from '../pages/compendium/compendium-entry-page';
 import { CompendiumPage } from '../pages/compendium/compendium-page';
 import { DashboardPage } from '../pages/dashboard/dashboard-page';
+import { CampaignEncountersPage } from '../pages/encounters/campaign-encounters-page';
 import { InvitationPage } from '../pages/invitations/invitation-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
 import { CampaignSessionsPage } from '../pages/sessions/campaign-sessions-page';
@@ -62,6 +63,7 @@ export function createAppRoutes({ settingsExtensions = [], shellExtension }: App
                 { path: 'sessions/:sessionId?', element: <CampaignSessionsPage /> },
                 { path: 'settings', element: <CampaignSettingsPage /> },
                 { path: 'members', element: <CampaignMembersPage /> },
+                { path: 'encounters/:encounterId?', element: <CampaignEncountersPage /> },
                 { path: 'plan/:articleId?', element: <CampaignPlanPage /> },
                 { path: 'articles', element: <CampaignArticlesPage /> },
                 { path: 'articles/:articleId', element: <CampaignArticlesPage /> },

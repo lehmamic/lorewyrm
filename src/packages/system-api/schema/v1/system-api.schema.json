@@ -48,10 +48,7 @@
       "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
       "maxLength": 64
     },
-    "Locale": {
-      "type": "string",
-      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
-    },
+    "Locale": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
     "SemanticVersion": {
       "type": "string",
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
@@ -360,9 +357,7 @@
     "EntryParams": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {
-        "rating": { "$ref": "#/$defs/RatingParam" }
-      }
+      "properties": { "rating": { "$ref": "#/$defs/RatingParam" } }
     },
     "RatingParam": {
       "description": "The entry takes a rating when it is added to a character, such as cyberware rating 1 to 6.",
@@ -836,8 +831,78 @@
           "additionalProperties": { "$ref": "#/$defs/ChoiceSelection" }
         },
         "entries": { "type": "array", "items": { "$ref": "#/$defs/CharacterEntry" } },
-        "data": { "$ref": "#/$defs/SystemData" }
+        "data": { "$ref": "#/$defs/SystemData" },
+        "play": { "$ref": "#/$defs/CharacterPlay" }
       }
+    },
+    "CharacterPlay": {
+      "description": "What changes while playing. Kept apart from the choices, so it stays editable while they are locked.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "used": {
+          "description": "Amount used per resource. Hit points are stored as damage taken.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "values": {
+          "description": "Values tracked while playing, such as experience or <resource>.temp.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer" }
+        },
+        "conditions": {
+          "description": "Level per condition entry, 1 for a condition without levels.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/EntryId" },
+          "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 20 }
+        },
+        "overrides": {
+          "description": "Replaces a derived value, or the maximum of a resource with <resource>.max.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer" }
+        },
+        "inventory": { "$ref": "#/$defs/Inventory" },
+        "notes": { "description": "Markdown.", "type": "string", "maxLength": 50000 }
+      }
+    },
+    "Inventory": {
+      "description": "What a character carries, by an id that is unique within the character. Missing play values mean the starting equipment.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+        "maxLength": 200
+      },
+      "additionalProperties": { "$ref": "#/$defs/InventoryItem" }
+    },
+    "InventoryItem": {
+      "description": "An item from the compendium or one with its own name.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entry", "quantity"],
+          "properties": {
+            "entry": { "$ref": "#/$defs/EntryId" },
+            "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+            "equipped": { "type": "boolean" },
+            "note": { "type": "string", "maxLength": 500 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "quantity"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+            "note": { "type": "string", "maxLength": 500 }
+          }
+        }
+      ]
     },
     "DerivedStats": {
       "type": "object",
@@ -856,10 +921,31 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["max"],
-            "properties": { "max": { "type": "integer" } }
+            "properties": {
+              "max": { "type": "integer" },
+              "recharge": {
+                "$ref": "#/$defs/Slug",
+                "description": "The rest that gives the resource back, such as short-rest."
+              }
+            }
           }
         },
-        "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" } }
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" } },
+        "entries": {
+          "description": "Entries the character has, so that the host can list them without the rules.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id"],
+            "properties": {
+              "id": { "$ref": "#/$defs/EntryId" },
+              "roles": { "type": "array", "items": { "type": "string", "maxLength": 80 } },
+              "level": { "type": "integer" }
+            }
+          }
+        },
+        "inventory": { "$ref": "#/$defs/Inventory" }
       }
     },
     "RollRequest": {
@@ -924,10 +1010,7 @@
         }
       }
     },
-    "ChoiceIssues": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/ChoiceIssue" }
-    },
+    "ChoiceIssues": { "type": "array", "items": { "$ref": "#/$defs/ChoiceIssue" } },
     "AdvanceRequest": {
       "type": "object",
       "additionalProperties": false,
@@ -968,6 +1051,10 @@
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 200 },
         "type": { "enum": ["attack", "save", "check", "damage", "duality", "roll-under", "pool"] },
+        "entry": {
+          "$ref": "#/$defs/EntryId",
+          "description": "The entry the roll belongs to."
+        },
         "label": { "type": "string", "maxLength": 200 },
         "dice": { "type": "string", "maxLength": 100, "description": "Dice and modifier, such as 1d20+7 or 2d6+3." },
         "modifier": { "type": "integer" },
@@ -984,10 +1071,7 @@
         "damage": { "type": "array", "items": { "$ref": "#/$defs/RollDescription" } }
       }
     },
-    "RollDescriptions": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/RollDescription" }
-    },
+    "RollDescriptions": { "type": "array", "items": { "$ref": "#/$defs/RollDescription" } },
     "DifficultyRequest": {
       "description": "A party and its opponents. The host passes the data of each opponent's entry.",
       "type": "object",
@@ -1065,7 +1149,12 @@
       "additionalProperties": false,
       "properties": {
         "entries": { "type": "array", "items": { "$ref": "#/$defs/EntryId" } },
-        "choices": { "type": "array", "items": { "$ref": "#/$defs/StepChoice" } }
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/StepChoice" } },
+        "gains": {
+          "description": "Entries the character receives in this step without choosing.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" }
+        }
       }
     },
     "StepChoice": {
@@ -1094,10 +1183,7 @@
         "value": { "$ref": "#/$defs/ValueKey" }
       }
     },
-    "StepIssues": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/StepIssue" }
-    },
+    "StepIssues": { "type": "array", "items": { "$ref": "#/$defs/StepIssue" } },
     "Sheet": {
       "description": "Declarative character sheet, rendered by the app. Sections without a tab stay visible above the tabs.",
       "type": "object",
@@ -1105,7 +1191,53 @@
       "required": ["sections"],
       "properties": {
         "tabs": { "type": "array", "items": { "$ref": "#/$defs/SheetTab" }, "minItems": 1 },
-        "sections": { "type": "array", "items": { "$ref": "#/$defs/SheetSection" }, "minItems": 1 }
+        "sections": { "type": "array", "items": { "$ref": "#/$defs/SheetSection" }, "minItems": 1 },
+        "rests": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SheetRest" },
+          "minItems": 1
+        }
+      }
+    },
+    "SheetRest": {
+      "description": "A rest, applied by the app to the play values without the plugin.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "recharge"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
+        "recharge": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1,
+          "description": "Gives back every resource with one of these recharges."
+        },
+        "clears": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ValueKey" },
+          "minItems": 1,
+          "description": "Values tracked while playing that the rest removes."
+        },
+        "lowersConditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "minItems": 1,
+          "description": "Conditions that lose one level."
+        },
+        "spend": {
+          "description": "Dice the player can spend: each die of the resource restores its roll plus the bonus, at least 1.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["resource", "restores", "sides", "bonus"],
+          "properties": {
+            "resource": { "$ref": "#/$defs/ValueKey" },
+            "restores": { "$ref": "#/$defs/ValueKey" },
+            "sides": { "$ref": "#/$defs/ValueKey" },
+            "bonus": { "$ref": "#/$defs/ValueKey" }
+          }
+        }
       }
     },
     "SheetTab": {
@@ -1126,6 +1258,10 @@
         "label": { "$ref": "#/$defs/LocalizedText" },
         "description": { "$ref": "#/$defs/LocalizedText" },
         "tab": { "$ref": "#/$defs/Slug", "description": "Id of the tab the section belongs to." },
+        "area": {
+          "description": "Where a section without a tab is shown. Default main.",
+          "enum": ["header", "side", "main"]
+        },
         "layout": { "enum": ["grid", "list", "columns"] },
         "fields": { "type": "array", "items": { "$ref": "#/$defs/SheetField" }, "minItems": 1 }
       }
@@ -1150,7 +1286,16 @@
             "tags",
             "condition-monitor",
             "slot-grid",
-            "pool-roller"
+            "pool-roller",
+            "hit-points",
+            "experience",
+            "toggle",
+            "resource-list",
+            "value-list",
+            "conditions",
+            "attacks",
+            "inventory",
+            "notes"
           ]
         },
         "bind": { "$ref": "#/$defs/BindPath" },
@@ -1161,6 +1306,30 @@
           "type": "array",
           "items": { "type": "string", "maxLength": 80 },
           "minItems": 1
+        },
+        "roles": {
+          "description": "Widget entries: shows only entries the character has in one of these roles.",
+          "type": "array",
+          "items": { "type": "string", "maxLength": 80 },
+          "minItems": 1
+        },
+        "groupLabels": {
+          "description": "Widget entries: groups the entries by their level, with a label per level.",
+          "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^\\d+$" },
+          "additionalProperties": { "$ref": "#/$defs/LocalizedText" },
+          "minProperties": 1
+        },
+        "except": {
+          "description": "Widgets resource-list and value-list: leaves out these keys and everything below them.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ValueKey" },
+          "minItems": 1
+        },
+        "from": { "$ref": "#/$defs/EntryFilter" },
+        "edit": {
+          "description": "How the value can be changed: as an override of the calculation, or as a value tracked while playing.",
+          "enum": ["override", "play"]
         },
         "action": { "$ref": "#/$defs/Roll" }
       }
@@ -1180,6 +1349,7 @@
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "kind": { "enum": ["create", "advance", "rest", "custom"] },
+        "when": { "$ref": "#/$defs/Prerequisite" },
         "steps": { "type": "array", "items": { "$ref": "#/$defs/WorkflowStep" }, "minItems": 1 },
         "preview": {
           "description": "Ids of the sheet sections shown with the current values next to every step.",
@@ -1467,10 +1637,7 @@
         "light": { "$ref": "#/$defs/HexColor" }
       }
     },
-    "HexColor": {
-      "type": "string",
-      "pattern": "^#[0-9a-fA-F]{6}$"
-    },
+    "HexColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
     "PluginOperation": {
       "enum": [
         "deriveStats",
@@ -1501,9 +1668,6 @@
       },
       "oneOf": [{ "required": ["expected"] }, { "required": ["error"] }]
     },
-    "GoldenCases": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/GoldenCase" }
-    }
+    "GoldenCases": { "type": "array", "items": { "$ref": "#/$defs/GoldenCase" } }
   }
 }

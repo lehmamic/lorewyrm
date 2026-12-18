@@ -230,6 +230,27 @@ describe('the v1 schema', () => {
     expect(schemaErrors('EntryFilter', { anyTags: [] })).not.toEqual([]);
   });
 
+  it('accepts play values with items of both kinds and refuses negative use', () => {
+    const play = {
+      used: { hitPoints: 4 },
+      values: { 'hitPoints.temp': 3 },
+      conditions: { 'x:rule:dazed': 1 },
+      overrides: { 'hitPoints.max': 20 },
+      inventory: {
+        'armor-mail': { entry: 'x:armor:mail', quantity: 1, equipped: true },
+        map: { name: 'Old map', quantity: 1, note: 'Torn' },
+      },
+      notes: '**Met** the miller.',
+    };
+
+    expect(schemaErrors('CharacterPlay', play)).toEqual([]);
+    expect(schemaErrors('CharacterPlay', {})).toEqual([]);
+    expect(schemaErrors('CharacterPlay', { used: { hitPoints: -1 } })).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', { conditions: { 'x:rule:dazed': 0 } })).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', { inventory: { map: { quantity: 1 } } })).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', { hitPoints: 3 })).not.toEqual([]);
+  });
+
   it('requires a message on a step issue', () => {
     expect(schemaErrors('StepIssues', [{ code: 'missing', message: 'Choose a class.' }])).toEqual([]);
     expect(schemaErrors('StepIssues', [{ code: 'missing' }])).not.toEqual([]);

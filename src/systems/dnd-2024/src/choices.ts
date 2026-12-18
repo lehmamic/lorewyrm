@@ -157,7 +157,7 @@ function assignIssues(key: string, choice: Extract<Choice, { type: 'assign' }>, 
 
 function pickIssues(
   active: ActiveCharacter,
-  { key, choice, isBlocked }: OfferedChoice & { choice: PickChoice },
+  { key, choice }: OfferedChoice & { choice: PickChoice },
   selection: ChoiceSelection,
   owned: () => CharacterDraft,
 ): ChoiceIssue[] {
@@ -172,7 +172,7 @@ function pickIssues(
   const outside = [
     ...entries.filter((id, index) => {
       const entry = active.find(id);
-      return isBlocked || !choice.from || !entry || !matchesFilter(entry, choice.from) || entries.indexOf(id) !== index;
+      return !choice.from || !entry || !matchesFilter(entry, choice.from) || entries.indexOf(id) !== index;
     }),
     ...options.filter(
       (id, index) => !choice.options?.some((option) => option.id === id) || options.indexOf(id) !== index,
@@ -196,11 +196,16 @@ export function choiceIssues(active: ActiveCharacter, offered: readonly OfferedC
   return offered.flatMap((offer) => {
     const { key, choice } = offer;
     const selection = active.character.choices[key];
+    const isOptional =
+      ('optional' in choice && choice.optional) || (choice.type === 'pick' && countRange(choice.count).min === 0);
+    if (!selection && isOptional) {
+      return [];
+    }
+    if (offer.isBlocked) {
+      return [{ choice: key, code: 'blocked' }];
+    }
     if (!selection) {
-      const isOptional = 'optional' in choice && choice.optional;
-      return isOptional || (choice.type === 'pick' && countRange(choice.count).min === 0)
-        ? []
-        : [{ choice: key, code: 'missing' }];
+      return [{ choice: key, code: 'missing' }];
     }
     if (choice.type === 'assign') {
       return assignIssues(key, choice, selection);

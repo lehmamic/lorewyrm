@@ -172,7 +172,23 @@ describe('narrowed picks', () => {
 
     expect(
       codes('spells', character(['class:scribe-mage'], { [prepared]: { entries: [id('spell:mist')] } })),
-    ).toContainEqual([id(prepared), 'not-allowed']);
+    ).toContainEqual([id(prepared), 'blocked']);
+  });
+
+  it('says that nothing is left when every offered skill is already taken', () => {
+    const keenSenses = 'species:keen-folk#keen-senses';
+    const draft = (choices: Record<string, ChoiceSelection> = {}) =>
+      character(['class:guard', 'background:watcher', 'species:keen-folk'], {
+        'class:guard#skills': { entries: [id('skill:history'), id('skill:stealth')] },
+        ...choices,
+      });
+
+    expect(offered('skills', draft()).map(({ key }) => key)).not.toContain(id(keenSenses));
+    expect(codes('skills', draft())).toContainEqual([id(keenSenses), 'blocked']);
+    expect(codes('skills', draft({ [keenSenses]: { entries: [id('skill:history')] } }))).toContainEqual([
+      id(keenSenses),
+      'blocked',
+    ]);
   });
 
   it('leaves out a cantrip, skill or feat the character already has', () => {

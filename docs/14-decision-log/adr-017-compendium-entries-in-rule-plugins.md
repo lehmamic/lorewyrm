@@ -22,7 +22,8 @@ We will give the plugin the compendium entries that are open for the character, 
   campaign never appear in another.
 - **License check on save.** `saveCharacterDraft` and `completeCharacterWorkflow` refuse every entry that is not open:
   owned entries with their children, picks and the owners of choice keys. Entries already in the finished state are not
-  checked again, so a character keeps working after a book was revoked.
+  checked again, so a finished character can still be saved after a book was revoked. The sheet cannot calculate a
+  character with a locked entry until the calculated values are stored (task 23).
 - **Rules stay in the plugin.** The app knows entries, choices and grants. What a pick means, which options are left and
   whether a step is complete is decided by `options` and `validateStep`. `traceEntries` in `@dm-tool/system-api` tells
   where an entry of a character comes from.
@@ -41,3 +42,4 @@ Accepted
 - Rolled ability scores come from the browser. The server checks that they fit the stored rolls, not that the dice were
   honest.
 - Books revoked during creation block saving until the player chooses another option; the step names the locked one.
+  The picks that came with the locked option are dropped with it.

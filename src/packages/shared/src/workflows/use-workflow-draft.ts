@@ -78,6 +78,12 @@ export function useWorkflowDraft(
     );
   }, [characterId, enqueue, execute]);
 
+  useEffect(() => {
+    if (state.isCleanupPending) {
+      dispatch({ type: 'cleanUp' });
+    }
+  }, [find, state.isCleanupPending]);
+
   const goTo = useCallback(
     (stepId: string) => {
       const action = { type: 'goTo', stepId } as const;

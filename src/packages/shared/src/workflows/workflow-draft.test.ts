@@ -136,7 +136,7 @@ describe('reduceWithEntries', () => {
         'demo:species:elf#talent': { entries: ['demo:feat:tough'] },
         'demo:feat:lucky#charm': { options: ['coin'] },
         'demo:feat:tough#armor': { options: ['leather'] },
-        'demo:feat:unknown#x': { options: ['kept'] },
+        'create#x': { options: ['kept'] },
       },
     },
   };
@@ -148,11 +148,7 @@ describe('reduceWithEntries', () => {
       find,
     );
 
-    expect(Object.keys(character.choices)).toEqual([
-      'demo:species:elf#talent',
-      'demo:feat:tough#armor',
-      'demo:feat:unknown#x',
-    ]);
+    expect(Object.keys(character.choices)).toEqual(['demo:species:elf#talent', 'demo:feat:tough#armor', 'create#x']);
   });
 
   it('drops the choices of a feat that is picked no more', () => {
@@ -163,9 +159,104 @@ describe('reduceWithEntries', () => {
     );
 
     expect(Object.keys(character.choices).sort()).toEqual([
+      'create#x',
       'demo:feat:lucky#charm',
-      'demo:feat:unknown#x',
       'demo:species:elf#talent',
     ]);
+  });
+
+  describe('choices without an owner', () => {
+    const known = [
+      entry('demo:background:revoked'),
+      entry('demo:background:sailor', { grants: [{ type: 'entry', entry: 'demo:feat:tough' }] }),
+      entry('demo:class:mage', {
+        choices: [{ id: 'talent', type: 'pick', count: 1, from: { types: ['feat'] } }],
+      }),
+      entry('demo:feat:nested', {
+        choices: [{ id: 'more', type: 'pick', count: 1, from: { types: ['feat'] } }],
+      }),
+      entry('demo:feat:lucky'),
+      entry('demo:feat:tough'),
+    ];
+    const findIn =
+      (...missing: string[]) =>
+      (id: string) =>
+        missing.includes(id) ? null : (known.find((candidate) => candidate.id === id) ?? null);
+    const revoked: WorkflowDraftState = {
+      ...start,
+      character: {
+        ...start.character,
+        entries: [{ id: 'demo:background:revoked' }, { id: 'demo:class:mage' }],
+        choices: {
+          'create#languages': { entries: ['demo:feat:lucky'] },
+          'demo:class:mage#talent': { entries: ['demo:feat:lucky'] },
+          'demo:feat:lucky#charm': { options: ['coin'] },
+          'demo:feat:booked#cantrips': { entries: ['demo:feat:nested'] },
+          'demo:feat:nested#more': { entries: ['demo:feat:tough'] },
+        },
+      },
+    };
+    const replace = {
+      type: 'selectEntry',
+      entryId: 'demo:background:sailor',
+      replaces: ['demo:background:revoked'],
+    } as const;
+    const kept = ['create#languages', 'demo:class:mage#talent', 'demo:feat:lucky#charm'];
+
+    it('drops the picks that came with a locked entry once it is replaced', () => {
+      const { character } = reduceWithEntries(revoked, replace, findIn());
+
+      expect(Object.keys(character.choices)).toEqual(kept);
+    });
+
+    it('drops the choices of an entry a dropped pick had chosen', () => {
+      const state = {
+        ...revoked,
+        character: {
+          ...revoked.character,
+          choices: {
+            'demo:feat:nested#more': { entries: ['demo:feat:tough'] },
+            'demo:feat:tough#armor': { options: ['leather'] },
+            'demo:class:mage#talent': { entries: ['demo:feat:nested'] },
+          },
+        },
+      };
+      const { character } = reduceWithEntries(
+        state,
+        { type: 'choose', key: 'demo:class:mage#talent', selection: null },
+        findIn(),
+      );
+
+      expect(character.choices).toEqual({});
+    });
+
+    it('waits for entries that are still loading and cleans up when they are known', () => {
+      const waiting = reduceWithEntries(revoked, replace, findIn('demo:feat:tough'));
+      expect(Object.keys(waiting.character.choices)).toEqual(Object.keys(revoked.character.choices));
+      expect(reduceWithEntries(waiting, { type: 'cleanUp' }, findIn('demo:feat:tough')).character.choices).toEqual(
+        waiting.character.choices,
+      );
+
+      const { character } = reduceWithEntries(waiting, { type: 'cleanUp' }, findIn());
+      expect(Object.keys(character.choices)).toEqual(kept);
+    });
+
+    it('keeps the picks of a locked entry as long as nothing was changed', () => {
+      expect(reduceWithEntries(revoked, { type: 'cleanUp' }, findIn())).toBe(revoked);
+      expect(reduceWithEntries(revoked, { type: 'rename', name: 'Mira' }, findIn()).character).toBe(revoked.character);
+    });
+
+    it('resets the values a dropped choice wrote', () => {
+      const state = {
+        ...revoked,
+        character: {
+          ...revoked.character,
+          values: { edge: 4 },
+          choices: { 'demo:feat:booked#points': { spend: { edge: 3 } } },
+        },
+      };
+
+      expect(reduceWithEntries(state, replace, findIn()).character.values).toEqual({ edge: 1 });
+    });
   });
 });

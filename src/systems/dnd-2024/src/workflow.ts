@@ -23,6 +23,8 @@ const messages = {
     background: 'Choose a background.',
     species: 'Choose a species.',
     missing: (label: string) => `${label}: make your choice.`,
+    blocked: (label: string) =>
+      `${label}: no option is left, because you already have all of them or an earlier pick is missing. Change another pick.`,
     'count-mismatch': (label: string) => `${label}: the number of picks does not fit.`,
     'pattern-mismatch': (label: string) => `${label}: assign every bonus of one pattern.`,
     'not-allowed': (label: string) => `${label}: one of the picks is not available or you already have it.`,
@@ -35,6 +37,8 @@ const messages = {
     background: 'Wähle einen Hintergrund.',
     species: 'Wähle eine Spezies.',
     missing: (label: string) => `${label}: Triff deine Wahl.`,
+    blocked: (label: string) =>
+      `${label}: Keine Option ist mehr frei, weil du schon alle hast oder eine frühere Auswahl fehlt. Ändere eine andere Auswahl.`,
     'count-mismatch': (label: string) => `${label}: Die Anzahl der Auswahlen passt nicht.`,
     'pattern-mismatch': (label: string) => `${label}: Verteile alle Boni eines Musters.`,
     'not-allowed': (label: string) => `${label}: Eine der Auswahlen ist nicht verfügbar oder du hast sie schon.`,

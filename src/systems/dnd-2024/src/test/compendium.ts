@@ -115,6 +115,16 @@ export const compendium: Entry[] = [
       pick('versatile', 1, { types: ['feat'], tags: ['origin'] }),
     ],
   }),
+  entry('species:keen-folk', {
+    choices: [
+      pick(
+        'keen-senses',
+        1,
+        { types: ['skill'], ids: ['skill:history', 'skill:perception', 'skill:stealth'].map(id) },
+        'proficiency',
+      ),
+    ],
+  }),
   entry('tool:flute'),
   {
     ...spell('spark', 'wizard', 'cantrip'),

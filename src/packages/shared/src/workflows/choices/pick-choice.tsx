@@ -22,6 +22,14 @@ function grantedIds(options: readonly ChoiceOption[]): string[] {
   return options.flatMap(({ grants = [] }) => grants.flatMap((grant) => (grant.type === 'entry' ? [grant.entry] : [])));
 }
 
+function budgetTargets(options: readonly ChoiceOption[]): string[] {
+  return options
+    .flatMap(({ grants = [] }) => grants)
+    .flatMap((grant) =>
+      grant.type === 'choice' && grant.choice.type === 'budget' ? grant.choice.items.map(({ target }) => target) : [],
+    );
+}
+
 function contentsOf({ grants = [] }: ChoiceOption, find: FindEntry, localize: Localize): string {
   return grants
     .flatMap((grant) => {
@@ -91,6 +99,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
       key: choiceKey,
       selection: ids.length === 0 ? null : choice.options ? { options: ids } : { entries: ids },
       drops: nestedChoiceKeys(choiceKey, choice.options ?? [], ids),
+      resets: budgetTargets((choice.options ?? []).filter(({ id }) => ids.includes(id) && !picked.includes(id))),
     });
 
   if (max === 1) {

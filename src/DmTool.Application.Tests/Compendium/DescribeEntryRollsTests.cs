@@ -96,6 +96,17 @@ public sealed class DescribeEntryRollsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ReturnsNothingForALockedBookEntryWithoutCallingThePlugin()
+    {
+        _context.Has(Plugin("1.0.0"));
+
+        var rolls = await Handler().Handle(new DescribeEntryRollsQuery("dnd-2024:monster:cave-toad"), Token);
+
+        Assert.Empty(rolls);
+        await _engine.DidNotReceiveWithAnyArgs().InvokeAsync(default!, default!, default!, default, default, default!, Token);
+    }
+
+    [Fact]
     public async Task FailsForAnUnknownEntry() =>
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
             await Handler().Handle(new DescribeEntryRollsQuery("dnd-2024:spell:unknown"), Token));
@@ -146,5 +157,5 @@ public sealed class DescribeEntryRollsTests : IAsyncLifetime
     }
 
     private DescribeEntryRollsQueryHandler Handler() =>
-        new(_context.Compendium, _context.Campaigns, _context.RulePlugins, _engine, _context.Policy);
+        new(_context.Compendium, _context.SourceAccess, _context.Campaigns, _context.RulePlugins, _engine, _context.Policy);
 }

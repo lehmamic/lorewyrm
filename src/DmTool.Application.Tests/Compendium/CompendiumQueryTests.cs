@@ -91,12 +91,35 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ShowsOnlyTheNameAndNoImageOfALockedBookEntry()
+    public async Task ShowsOnlyTheNameOfALockedBookEntry()
     {
         var toad = (await ByIdsIn("en", "dnd-2024:monster:cave-toad")).Single();
 
         Assert.Equal(("Cave Toad", null, true, null), (toad.Name, toad.Description, toad.Restricted, toad.ImageId));
+        Assert.All(
+            [toad.Data, toad.Choices, toad.Grants, toad.Rolls, toad.Progression, toad.Prerequisites, toad.Params, toad.Capacity],
+            Assert.Null);
+        Assert.Empty(toad.Tags);
+    }
+
+    [Fact]
+    public async Task SearchHidesTheRuleDataOfLockedBookEntries()
+    {
+        var locked = (await Search(new SearchCompendiumQuery("dnd-2024"))).Entries.Where(entry => entry.Restricted).ToArray();
+
+        Assert.NotEmpty(locked);
+        Assert.All(locked, entry => Assert.Equal((null, null), (entry.Data, entry.Rolls)));
+    }
+
+    [Fact]
+    public async Task ShowsTheRuleDataOfAnUnlockedBookEntry()
+    {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+
+        var toad = (await ByIdsIn("en", "dnd-2024:monster:cave-toad")).Single();
+
         Assert.Contains("\"bite\"", toad.Rolls, StringComparison.Ordinal);
+        Assert.NotNull(toad.Data);
     }
 
     [Fact]
@@ -121,6 +144,8 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     [Fact]
     public async Task ReportsTheUnmetPrerequisites()
     {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+
         var check = (await Check(Character(intelligence: 12), "dnd-2024:feat:keen-caster")).Single();
 
         Assert.True(check.Found);
@@ -132,10 +157,24 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     [Fact]
     public async Task PrerequisitesAreMetByValuesAndEntries()
     {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+
         var checks = await Check(
             Character(intelligence: 14, "dnd-2024:spell:ember-dart"), "dnd-2024:feat:keen-caster", "dnd-2024:spell:frost-veil", "dnd-2024:feat:unknown");
 
         Assert.Equal([(true, true), (true, true), (false, false)], checks.Select(check => (check.Found, check.Met)));
+    }
+
+    [Fact]
+    public async Task DoesNotRevealThePrerequisitesOfALockedBookEntry()
+    {
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(
+            "dnd-2024:feat:book-feat", prerequisites: """{"value":"int","min":13}"""));
+
+        var check = (await Check(Character(intelligence: 8), "dnd-2024:feat:book-feat")).Single();
+
+        Assert.Equal((false, false), (check.Found, check.Met));
+        Assert.Empty(check.Unmet);
     }
 
     [Fact]
@@ -162,5 +201,5 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
             .Handle(new GetCompendiumEntriesQuery(ids, locale), Token);
 
     private async Task<IReadOnlyList<Application.Compendium.PrerequisiteCheckResponse>> Check(JsonElement character, params string[] ids) =>
-        await new CheckPrerequisitesQueryHandler(_context.Compendium).Handle(new CheckPrerequisitesQuery(ids, character), Token);
+        await new CheckPrerequisitesQueryHandler(_context.Compendium, _context.SourceAccess).Handle(new CheckPrerequisitesQuery(ids, character), Token);
 }

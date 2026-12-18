@@ -8,4 +8,7 @@ public sealed record EntryRules(
     string? Progression,
     string? Prerequisites,
     string? Params,
-    string? Capacity);
+    string? Capacity)
+{
+    public static EntryRules None { get; } = new(null, null, null, null, null, null, null, null);
+}

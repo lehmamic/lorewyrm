@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
@@ -16,6 +17,7 @@ public sealed class RateEncounterQueryHandler(
     ICampaignRepository campaigns,
     IRulePluginRepository plugins,
     ICompendiumRepository compendium,
+    ICompendiumSourceAccess sourceAccess,
     IRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<RateEncounterQuery, EncounterDifficultyResponse>
@@ -29,6 +31,7 @@ public sealed class RateEncounterQueryHandler(
         var ids = query.Opponents.Select(opponent => CompendiumEntryId.From(opponent.EntryId)).Distinct().ToArray();
         var entries = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
         EnsureKnown(campaign, ids, entries);
+        EnsureUnlocked(entries.Values, await sourceAccess.GetAsync(cancellationToken));
 
         var request = new JsonObject
         {
@@ -89,6 +92,15 @@ public sealed class RateEncounterQueryHandler(
         {
             throw new DomainException(
                 $"These compendium entries do not belong to {campaign.RuleSystemId}: {string.Join(", ", foreign)}.");
+        }
+    }
+
+    private static void EnsureUnlocked(IEnumerable<CompendiumEntry> entries, SourceAccess access)
+    {
+        var locked = entries.Where(entry => entry.IsLocked(access)).Select(entry => entry.Id).ToArray();
+        if (locked.Length > 0)
+        {
+            throw new DomainException($"The books of these compendium entries are not unlocked: {string.Join(", ", locked)}.");
         }
     }
 

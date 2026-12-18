@@ -29,6 +29,7 @@ public sealed class RateEncounterTests : IAsyncLifetime
         }
 
         _context.Has(Plugin("1.0.0"));
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
@@ -66,6 +67,17 @@ public sealed class RateEncounterTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task RejectsAnOpponentFromALockedBook()
+    {
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        var exception = await Assert.ThrowsAsync<DomainException>(async () => await Handler().Handle(
+            new RateEncounterQuery(OwnCampaign().Id, [1], [new EncounterOpponent(CaveToad, 1)]), Token));
+
+        Assert.Contains(CaveToad, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task RejectsAnOpponentOfAnotherSystem() =>
         await Assert.ThrowsAsync<DomainException>(async () => await Handler().Handle(
             new RateEncounterQuery(OwnCampaign().Id, [1], [new EncounterOpponent("mausritter:item:twig-spear", 1)]), Token));
@@ -86,5 +98,5 @@ public sealed class RateEncounterTests : IAsyncLifetime
     }
 
     private RateEncounterQueryHandler Handler() =>
-        new(_context.Campaigns, _context.RulePlugins, _context.Compendium, _engine, _context.Policy);
+        new(_context.Campaigns, _context.RulePlugins, _context.Compendium, _context.SourceAccess, _engine, _context.Policy);
 }

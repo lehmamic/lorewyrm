@@ -100,6 +100,10 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
             : new CompendiumText(source, variant.Name ?? Name, variant.Description);
     }
 
+    public bool IsLocked(SourceAccess access) => SelectText(access).Restricted;
+
+    public EntryRules SelectRules(SourceAccess access) => IsLocked(access) ? EntryRules.None : Rules;
+
     public bool ShowsImage(SourceAccess access) =>
         Image is not null && access.IsUnlocked(PrimarySource.Source, PrimarySource.Kind);
 

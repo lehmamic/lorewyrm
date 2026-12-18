@@ -21,3 +21,4 @@
 | [ADR-017](adr-017-npcs-are-articles.md) | NPCs are articles | Accepted |
 | [ADR-018](adr-018-mail-through-an-outbox-and-smtp.md) | Mail through an outbox and SMTP | Accepted |
 | [ADR-019](adr-019-compendium-entries-in-rule-plugins.md) | Compendium entries in rule plugins and licensed character options | Accepted |
+| [ADR-020](adr-020-play-values-and-stored-calculation.md) | Play values and stored calculation of a character | Accepted |

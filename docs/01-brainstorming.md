@@ -236,7 +236,7 @@
   - The game master can create characters for players and assign them; the player then sees and edits them themselves.
   - Important NPCs can have a full character sheet instead of a monster stat block (e.g. a rival who levels up with the group).
   - Creation workflow following the Player's Handbook 2024, guided in steps: class → origin (background with ability score increase and origin feat, species) → ability scores (standard array, point buy or rolling) → skills → equipment (A/B or gold) → spells → details (name, alignment, appearance, backstory) → overview. Each step explains the options with texts from the book (observe the licence) and calculates live (HP, AC, saving throws, skills, spell save DC).
-  - Character sheet as an editor: all values calculated, manually overridable; guided level-up (HP, new class features, subclass from level 3, ability score increase/feat, new spells); play values during play (current HP, temporary HP, hit dice, spell slots, conditions).
+  - Character sheet as an editor: all values calculated, manually overridable; guided level-up (HP, new class features, subclass from level 3, ability score increase/feat, new spells); play values during play (current HP, temporary HP, hit dice, spell slots, conditions). Decision 2026-12-18: when a book is lost, the character stays playable with its last calculated values ([ADR-020](14-decision-log/adr-020-play-values-and-stored-calculation.md)).
   - The agent can also lead the workflow in conversation.
 - Two MCP servers with a clear separation:
   - **Data MCP** (exists in the prototype as `dmtool`): read and CRUD on worlds, campaigns, NPCs, sessions etc. Also works without a running app, e.g. from the terminal.

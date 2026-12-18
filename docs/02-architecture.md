@@ -259,6 +259,12 @@ Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md
   `startCharacterWorkflow`, `completeCharacterWorkflow`, `deleteCharacter` and `restoreCharacter` work on the character
   itself. `CharacterAccess` is the one place that decides who sees and changes a character: its owner and the game
   masters of its current campaign. `CharacterRules` picks the plugin version.
+- **Play values and stored calculation.** Decision and reasons:
+  [ADR-020](14-decision-log/adr-020-play-values-and-stored-calculation.md). `Character.play` (hit points, slots,
+  conditions, inventory, overrides, notes) changes with the merge patch of `changeCharacterPlay`;
+  `Character.calculation` holds the last derived stats and rolls, `Character.lockedOptions(locale)` what is not open now.
+  `refreshCharacterCalculation` and `discardCharacterWorkflow` complete it. `startNpcCharacter` creates the character of an
+  NPC, which `NpcStatblock.characterId` refers to.
 - **Character pages.** `/characters` ("My characters") and `/campaigns/:campaignId/characters` share the cards, the
   sheet and the workflow. The rules come from `Character.rulePlugin`, so a character works without a campaign.
 

@@ -1,3 +1,5 @@
+import type { StudioAgentsApi } from './agent-api';
+
 export type StudioUser = {
   displayName: string;
   email?: string;
@@ -31,4 +33,5 @@ export type StudioApi = {
   };
   notify: (notification: StudioNotification) => Promise<void>;
   copyLink: (path: string) => Promise<void>;
+  agents: StudioAgentsApi;
 };

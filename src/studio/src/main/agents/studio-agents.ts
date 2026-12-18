@@ -1,0 +1,222 @@
+import { join } from 'node:path';
+
+import {
+  AgentAccess,
+  type AgentEvent,
+  AgentFailure,
+  AgentId,
+  type AgentJobRequest,
+  type AgentJobResult,
+  type AgentSettings,
+  AgentState,
+  type AgentsView,
+  type AgentTestResult,
+} from '../../preload/agent-api';
+import type { AdapterDependencies, AgentAdapter } from './agent-adapter';
+import { type ExecuteGraphQL, lookUpRole } from './agent-context';
+import { jobInstructions } from './agent-instructions';
+import { chooseAgent } from './agent-settings';
+import { AgentSettingsStore } from './agent-settings-store';
+import { createAntigravityAdapter } from './antigravity/antigravity-adapter';
+import { createAntigravitySetup } from './antigravity/antigravity-setup';
+import { createClaudeAdapter } from './claude/claude-adapter';
+import { createClaudeSetup } from './claude/claude-setup';
+import { createCodexAdapter } from './codex/codex-adapter';
+import { createCodexSetup } from './codex/codex-setup';
+import { AgentJobs } from './jobs/agent-jobs';
+import { jobPrompt } from './jobs/job-prompts';
+import { McpProxy } from './mcp-proxy';
+import { createPrograms } from './programs';
+import { SearchPath } from './search-path';
+import { SessionFolders } from './session-folders';
+import { AgentSetups } from './setup/agent-setups';
+import { SetupJobs } from './setup/setup-jobs';
+import { createSpawnPty, TerminalHost } from './terminal-host';
+import { type SelectedAgent, TerminalSessions } from './terminal-sessions';
+
+export type StudioAgentsOptions = {
+  folder: string;
+  home: string;
+  apiUrl: string;
+  searchPath?: string;
+  accessToken: () => Promise<string | null>;
+  currentUser: () => Promise<string | null>;
+  executeGraphQL: ExecuteGraphQL;
+  openExternally: (url: string) => void;
+  emit: (event: AgentEvent) => void;
+};
+
+export class StudioAgents {
+  readonly setups: AgentSetups;
+  readonly sessions: TerminalSessions;
+  private readonly settings: AgentSettingsStore;
+  private readonly path: SearchPath;
+  private readonly setupJobs: SetupJobs;
+  private readonly jobs: AgentJobs;
+  private readonly host: TerminalHost;
+  private readonly proxy: McpProxy;
+  private readonly adapters: readonly AgentAdapter[];
+  private readonly ready: Promise<void>;
+
+  constructor(private readonly options: StudioAgentsOptions) {
+    const { folder, home, emit } = options;
+    const { platform } = process;
+    const codexHome = join(folder, 'codex');
+    const antigravityHome = join(folder, 'antigravity');
+    this.settings = new AgentSettingsStore(join(folder, 'settings.json'));
+    this.path = new SearchPath({ platform, environment: process.env, home, fixed: options.searchPath });
+    const programs = createPrograms(this.path, platform);
+    const dependencies: AdapterDependencies = { platform, home, environment: programs.environment };
+    this.adapters = [
+      createClaudeAdapter(dependencies),
+      createCodexAdapter(dependencies, codexHome),
+      createAntigravityAdapter(dependencies, antigravityHome),
+    ];
+    const emitAgents = () => emit({ type: 'agents', view: this.view() });
+    this.setupJobs = new SetupJobs(programs, emitAgents);
+    this.setups = new AgentSetups(
+      [
+        createClaudeSetup(programs),
+        createCodexSetup(programs, codexHome),
+        createAntigravitySetup(programs, antigravityHome),
+      ],
+      this.setupJobs,
+      options.openExternally,
+      emitAgents,
+    );
+    this.proxy = new McpProxy({ apiUrl: options.apiUrl, accessToken: options.accessToken });
+    const folders = new SessionFolders(join(folder, 'sessions'));
+    this.host = new TerminalHost(createSpawnPty(platform), {
+      onOutput: (sessionId, output) => emit({ type: 'output', sessionId, output }),
+      onExit: (id) => this.sessions.ended(id),
+    });
+    this.sessions = new TerminalSessions({
+      file: join(folder, 'sessions.json'),
+      platform,
+      folders,
+      proxy: this.proxy,
+      host: this.host,
+      choose: (access) => this.choose(access),
+      select: (id) => this.select(id),
+      roleIn: (campaignId) => lookUpRole(options.executeGraphQL, campaignId),
+      currentUser: options.currentUser,
+      onChange: () => void this.emitSessions(),
+    });
+    this.jobs = new AgentJobs(folders, this.proxy, programs);
+    this.ready = Promise.all([this.settings.load(), this.sessions.load(), this.path.load()]).then(() => undefined);
+    this.ready
+      .then(() => this.setups.check())
+      .catch((error: unknown) => console.error('The agents could not be checked', error));
+  }
+
+  async whenReady(): Promise<void> {
+    await this.ready;
+  }
+
+  view(): AgentsView {
+    const agents = this.settings.current().map((settings) => ({
+      ...this.setups.view(settings.id),
+      canWorkWithoutFiles: this.adapterOf(settings.id).supports(AgentAccess.ToolsOnly),
+      settings,
+    }));
+    const defaultId = chooseAgent(this.settings.current(), (id) => this.setups.stateOf(id));
+    return { agents, defaultId, job: this.setups.job };
+  }
+
+  async check(): Promise<AgentsView> {
+    await this.path.load();
+    await this.setups.check();
+    return this.view();
+  }
+
+  async saveSettings(settings: AgentSettings[]): Promise<AgentsView> {
+    await this.settings.save(settings);
+    const view = this.view();
+    this.options.emit({ type: 'agents', view });
+    return view;
+  }
+
+  async test(id: AgentId): Promise<AgentTestResult> {
+    const selected = this.select(id);
+    const startedAt = performance.now();
+    const finish = (failure: AgentFailure | null): AgentTestResult => ({
+      failure,
+      durationMs: Math.round(performance.now() - startedAt),
+    });
+    if (typeof selected === 'string') {
+      return finish(selected);
+    }
+    if (!selected.adapter.supports(AgentAccess.ToolsOnly)) {
+      return finish(AgentFailure.NeedsMacOs);
+    }
+    const reply = await this.jobs.run({
+      ...selected,
+      instructions: 'You are tested for a working connection.',
+      prompt: 'Answer with the single word OK.',
+      hasTools: false,
+    });
+    return finish(reply.failure);
+  }
+
+  async runJob(request: AgentJobRequest): Promise<AgentJobResult> {
+    const prompt = jobPrompt(request);
+    const selected = this.choose(AgentAccess.ToolsOnly);
+    if (typeof selected === 'string' || !prompt) {
+      return { text: null, failure: typeof selected === 'string' ? selected : AgentFailure.Failed };
+    }
+    return this.jobs.run({ ...selected, instructions: jobInstructions(request.locale), prompt, hasTools: true });
+  }
+
+  cancelJob(): void {
+    this.jobs.cancel();
+  }
+
+  async endAll(): Promise<void> {
+    this.jobs.cancel();
+    await this.sessions.closeAll();
+  }
+
+  async stop(): Promise<void> {
+    this.setups.cancel();
+    await this.endAll();
+    await this.proxy.stop();
+  }
+
+  get hasRunningTerminals(): boolean {
+    return this.host.hasRunning;
+  }
+
+  private async emitSessions(): Promise<void> {
+    this.options.emit({ type: 'sessions', sessions: await this.sessions.list() });
+  }
+
+  private adapterOf(id: AgentId): AgentAdapter {
+    const adapter = this.adapters.find((candidate) => candidate.id === id);
+    if (!adapter) {
+      throw new Error(`Unknown agent ${id}.`);
+    }
+    return adapter;
+  }
+
+  private choose(access: AgentAccess): SelectedAgent | AgentFailure {
+    const stateOf = (id: AgentId) => this.setups.stateOf(id);
+    const id = chooseAgent(this.settings.current(), stateOf, (candidate) => this.adapterOf(candidate).supports(access));
+    if (id) {
+      return this.select(id);
+    }
+    return chooseAgent(this.settings.current(), stateOf) ? AgentFailure.NeedsMacOs : AgentFailure.NoAgent;
+  }
+
+  private select(id: AgentId): SelectedAgent | AgentFailure {
+    const program = this.setups.programOf(id);
+    const settings = this.settings.current().find((candidate) => candidate.id === id);
+    if (!program || !settings) {
+      return AgentFailure.NotFound;
+    }
+    const state = this.setups.stateOf(id);
+    if (state !== AgentState.Ready) {
+      return state === AgentState.LoggedOut ? AgentFailure.LoggedOut : AgentFailure.NotFound;
+    }
+    return { adapter: this.adapterOf(id), program, settings };
+  }
+}

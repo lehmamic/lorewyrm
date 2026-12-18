@@ -25,6 +25,7 @@ export class OidcSession {
   private metadata: ProviderMetadata | null = null;
   private tokens: TokenSet | null = null;
   private loaded = false;
+  private refreshing: Promise<TokenSet | null> | null = null;
 
   constructor(private readonly config: StudioConfig) {}
 
@@ -96,7 +97,10 @@ export class OidcSession {
       return this.tokens;
     }
 
-    return this.refresh();
+    this.refreshing ??= this.refresh().finally(() => {
+      this.refreshing = null;
+    });
+    return this.refreshing;
   }
 
   private async refresh(): Promise<TokenSet | null> {

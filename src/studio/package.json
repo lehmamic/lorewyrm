@@ -22,6 +22,7 @@
     "@lingui/react": "^6.12.0",
     "lucide-react": "^1.89.0",
     "next-yak": "^9.11.0",
+    "node-pty": "^1.1.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-relay": "^21.0.1",
@@ -31,6 +32,8 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",

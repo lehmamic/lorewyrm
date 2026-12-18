@@ -6,12 +6,13 @@ import type { SceneLink } from './scene-transitions';
 
 const sceneLinksQuery = graphql`
   query loadSceneLinksQuery($campaignId: ID!) {
-    campaign(id: $campaignId) {
-      id
-      sceneTransitions {
-        sourceId
-        targetId
-        condition
+    node(id: $campaignId) {
+      ... on Campaign {
+        sceneTransitions {
+          sourceId
+          targetId
+          condition
+        }
       }
     }
   }
@@ -25,5 +26,9 @@ export async function loadSceneLinks(environment: IEnvironment, campaignId: stri
     { fetchPolicy: 'network-only' },
   ).toPromise();
 
-  return (data?.campaign?.sceneTransitions ?? []).map((link) => ({ ...link, condition: link.condition ?? null }));
+  if (!data?.node?.sceneTransitions) {
+    throw new Error('The transitions could not be loaded');
+  }
+
+  return data.node.sceneTransitions.map((link) => ({ ...link, condition: link.condition ?? null }));
 }

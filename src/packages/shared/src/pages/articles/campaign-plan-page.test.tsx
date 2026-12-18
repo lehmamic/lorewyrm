@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { GraphQLResponse } from 'relay-runtime';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
@@ -64,7 +65,8 @@ function renderPlanWithServer() {
   };
   const saves: SavedTransition[][] = [];
   const answers: ((error?: string) => void)[] = [];
-  const fetchGraphQL = createFixtureApi({
+  const reload = { fails: false };
+  const api = createFixtureApi({
     campaigns: [campaignFixture()],
     articles: stored,
     onMutation: async (name, variables) => {
@@ -88,6 +90,11 @@ function renderPlanWithServer() {
       return { setSceneTransitions: { __typename: 'Payload', article, errors: null } };
     },
   });
+  const fetchGraphQL: typeof api = vi.fn(async (request) =>
+    reload.fails && request.query.includes('query loadSceneLinksQuery')
+      ? ({ data: { node: null }, errors: [{ message: 'Database error' }] } as GraphQLResponse)
+      : api(request),
+  );
   const answer = async (index: number, error?: string) => {
     await waitFor(() => expect(answers.length).toBeGreaterThan(index));
     await act(async () => {
@@ -96,7 +103,7 @@ function renderPlanWithServer() {
     });
   };
 
-  return { ...renderApp({ path: '/campaigns/campaign-1/plan/act-one', fetchGraphQL }), store, saves, answer };
+  return { ...renderApp({ path: '/campaigns/campaign-1/plan/act-one', fetchGraphQL }), store, saves, answer, reload };
 }
 
 async function changeCondition(transition: string, condition: string) {
@@ -301,6 +308,20 @@ describe('CampaignPlanPage', () => {
     ]);
     expect(await screen.findByRole('button', { name: 'Road leads to Camp: if they rest' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Road leads to Dream: asleep' })).toBeInTheDocument();
+  });
+
+  it('sends nothing when the transitions cannot be loaded before an undo', async () => {
+    const { saves, answer, reload } = renderPlanWithServer();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Road leads to Camp: if they rest' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove transition' }));
+    await answer(0);
+    reload.fails = true;
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    expect(await screen.findByText('Please try again.')).toBeInTheDocument();
+    expect(saves).toEqual([[{ targetId: 'harbour', condition: null }]]);
+    expect(screen.getByRole('button', { name: 'Road leads to Harbour' })).toBeInTheDocument();
   });
 
   it('edits transitions by keyboard in the editor and saves them with the article', async () => {

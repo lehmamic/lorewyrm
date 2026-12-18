@@ -5,6 +5,7 @@ import { HeadingSize } from './heading-size';
 const headingStyles = css<{ $size: HeadingSize }>`
   margin: 0;
   color: var(--text);
+  font-family: var(--font-heading);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-tight);
   line-height: var(--line-height-tight);

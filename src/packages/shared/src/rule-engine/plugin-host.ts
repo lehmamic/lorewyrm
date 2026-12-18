@@ -10,6 +10,9 @@ import type {
   RollDescriptionRequest,
   RollRequest,
   RollResult,
+  StepIssue,
+  StepOptions,
+  StepRequest,
 } from '@dm-tool/system-api';
 
 export type {
@@ -24,6 +27,9 @@ export type {
   RollDescriptionRequest,
   RollRequest,
   RollResult,
+  StepIssue,
+  StepOptions,
+  StepRequest,
 };
 
 export type PluginCallOptions = { locale?: string };
@@ -44,6 +50,8 @@ export type PluginHost = {
     options?: PluginCallOptions,
   ) => Promise<RollDescription[]>;
   difficulty: (pluginId: string, request: DifficultyRequest, options?: PluginCallOptions) => Promise<DifficultyResult>;
+  options: (pluginId: string, request: StepRequest, options?: PluginCallOptions) => Promise<StepOptions>;
+  validateStep: (pluginId: string, request: StepRequest, options?: PluginCallOptions) => Promise<StepIssue[]>;
   dispose: () => void;
 };
 

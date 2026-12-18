@@ -36,6 +36,7 @@ export {
 export { CardVariant } from './components/data-display/card-variant';
 export { Checklist, type ChecklistItem, type ChecklistProps } from './components/data-display/checklist';
 export { ChecklistItemState } from './components/data-display/checklist-item-state';
+export { ConditionMonitor, type ConditionMonitorProps } from './components/data-display/condition-monitor';
 export { Cover, type CoverProps } from './components/data-display/cover';
 export { CoverColor, coverColors } from './components/data-display/cover-color';
 export { CoverSize } from './components/data-display/cover-size';
@@ -47,6 +48,7 @@ export {
   DescriptionTerm,
 } from './components/data-display/description-list';
 export { DescriptionListLayout } from './components/data-display/description-list-layout';
+export { DicePool, type DicePoolDieData, type DicePoolProps } from './components/data-display/dice-pool';
 export { EmptyState, type EmptyStateProps } from './components/data-display/empty-state';
 export {
   defaultMarkdownUrlTransform,
@@ -59,6 +61,12 @@ export {
 export { MemberList, type MemberListProps, MemberRow, type MemberRowProps } from './components/data-display/member-row';
 export { Progress, type ProgressProps } from './components/data-display/progress';
 export { ProgressSize } from './components/data-display/progress-size';
+export {
+  SlotGrid,
+  type SlotGridItemData,
+  type SlotGridProps,
+  type SlotGridSlotData,
+} from './components/data-display/slot-grid';
 export { Stat, type StatProps } from './components/data-display/stat';
 export {
   Table,
@@ -290,6 +298,10 @@ export {
 } from './components/overlays/sheet';
 export { SheetSide } from './components/overlays/sheet-side';
 export { Tooltip, TooltipProvider } from './components/overlays/tooltip';
+export { HeadingFont } from './theme/heading-font';
+export { usePortalContainer } from './theme/portal-container';
 export { Theme } from './theme/theme';
 export { ThemeProvider, useTheme } from './theme/theme-provider';
+export { ThemeScope, type ThemeScopeProps } from './theme/theme-scope';
+export type { ThemeScopeFill, ThemeScopeTokens } from './theme/theme-scope-tokens';
 export { ThemeToggle } from './theme/theme-toggle';

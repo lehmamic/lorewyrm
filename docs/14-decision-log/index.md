@@ -12,3 +12,4 @@
 | [ADR-008](adr-008-book-licenses-per-user-and-campaign.md) | Book licenses per user, unlocks per campaign | Accepted |
 | [ADR-009](adr-009-invitations-by-link-and-verified-email.md) | Invitations by link and verified email | Accepted |
 | [ADR-010](adr-010-book-content-in-content-packs.md) | Book content in content packs | Accepted |
+| [ADR-011](adr-011-declarative-plugin-ui.md) | Declarative plugin UI and characters | Accepted |

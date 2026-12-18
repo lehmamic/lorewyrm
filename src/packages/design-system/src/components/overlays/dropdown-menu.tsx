@@ -2,6 +2,7 @@ import { Check, ChevronRight } from 'lucide-react';
 import { DropdownMenu as RadixDropdownMenu } from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import {
   MenuCheckboxItem,
   MenuContent,
@@ -29,8 +30,9 @@ export function DropdownMenuContent({
   collisionPadding = 8,
   ...props
 }: ComponentProps<typeof RadixDropdownMenu.Content>) {
+  const container = usePortalContainer();
   return (
-    <RadixDropdownMenu.Portal>
+    <RadixDropdownMenu.Portal container={container}>
       <MenuContent align={align} sideOffset={sideOffset} collisionPadding={collisionPadding} {...props} />
     </RadixDropdownMenu.Portal>
   );
@@ -110,8 +112,9 @@ export function DropdownMenuSubContent({
   collisionPadding = 8,
   ...props
 }: ComponentProps<typeof RadixDropdownMenu.SubContent>) {
+  const container = usePortalContainer();
   return (
-    <RadixDropdownMenu.Portal>
+    <RadixDropdownMenu.Portal container={container}>
       <MenuSubContent sideOffset={sideOffset} collisionPadding={collisionPadding} {...props} />
     </RadixDropdownMenu.Portal>
   );

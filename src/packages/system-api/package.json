@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./host": "./src/host/index.ts",
+    "./theme": "./src/theme/index.ts",
     "./testing": "./src/testing/index.ts",
     "./schema/v1/system-api.schema.json": "./schema/v1/system-api.schema.json"
   },

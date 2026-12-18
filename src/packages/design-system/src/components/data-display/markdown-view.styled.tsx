@@ -23,6 +23,7 @@ export const MarkdownViewRoot = styled.div`
   & :where(h1, h2, h3, h4, h5, h6) {
     margin: var(--space-5) 0 var(--space-2);
     color: var(--text);
+    font-family: var(--font-heading);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-tight);
     line-height: var(--line-height-snug);

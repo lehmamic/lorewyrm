@@ -1,0 +1,15 @@
+import type { Dispatch } from 'react';
+
+import type { CharacterDraft, Choice, ChoiceSelection, PluginPack } from '@dm-tool/system-api';
+
+import type { WorkflowDraftAction } from '../workflow-draft';
+
+export type ChoiceProps<TType extends Choice['type']> = {
+  choiceKey: string;
+  choice: Extract<Choice, { type: TType }>;
+  label: string;
+  selection: ChoiceSelection | undefined;
+  character: CharacterDraft;
+  pack: PluginPack;
+  dispatch: Dispatch<WorkflowDraftAction>;
+};

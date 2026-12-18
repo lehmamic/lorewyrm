@@ -123,7 +123,35 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     appearance: appearance('INDIGO'),
     membership: membershipFixture('Campaign'),
     books: [] as unknown[],
-    rulePlugin: null as unknown,
+    rulePlugin: null as Record<string, unknown> | null,
+    characters: [] as CharacterFixture[],
+    ...overrides,
+  };
+}
+
+export type CharacterFixture = ReturnType<typeof characterFixture>;
+
+export function workflowDraftFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'WorkflowDraft',
+    workflowId: 'create',
+    stepId: 'class',
+    state: JSON.stringify({ systemId: 'dnd-2024', level: 1, values: {}, choices: {}, entries: [] }),
+    ...overrides,
+  };
+}
+
+export function characterFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'Character',
+    id: 'character-1',
+    campaignId: 'campaign-1',
+    ruleSystemId: 'dnd-2024',
+    name: null as string | null,
+    status: 'DRAFT',
+    state: null as string | null,
+    draft: workflowDraftFixture() as ReturnType<typeof workflowDraftFixture> | null,
+    viewerCanEdit: true,
     ...overrides,
   };
 }
@@ -254,7 +282,10 @@ export function createFixtureApi({
     const id = variables.id as string | undefined;
     const world = worlds.find((candidate) => candidate.id === id);
     const campaignsOf = (worldId: string) => campaigns.filter((campaign) => campaign.world.worldId === worldId);
-    const campaign = campaigns.find((candidate) => candidate.id === id);
+    const campaign = campaigns.find((candidate) => candidate.id === (variables.campaignId ?? id));
+    const character = campaigns
+      .flatMap((candidate) => candidate.characters)
+      .find((candidate) => candidate.id === variables.characterId);
     const wiki = articles.filter((article) => !article.isCampaignArticle).map(articleSummary);
     const secrets = articles.filter((article) => article.isCampaignArticle).map(articleSummary);
 
@@ -271,6 +302,7 @@ export function createFixtureApi({
         invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,
         knownPeople: knownPeople.map((person) => ({ __typename: 'KnownPerson', ...person })),
         campaign: campaign ? { ...campaign, articles: secrets, worldArticles: wiki } : null,
+        character: character ?? null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), articles: wiki } : null,
         node: [...articles, ...campaigns, ...worlds].find((candidate) => candidate.id === id) ?? null,
         compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: findEntries(variables.search) },

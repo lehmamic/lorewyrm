@@ -14,6 +14,8 @@ const outputDefinition = {
   migrate: 'CharacterDraft',
   describeRolls: 'RollDescriptions',
   difficulty: 'DifficultyResult',
+  options: 'StepOptions',
+  validateStep: 'StepIssues',
 } as const;
 
 const inputDefinition = {
@@ -24,6 +26,8 @@ const inputDefinition = {
   migrate: 'MigrateRequest',
   describeRolls: 'RollDescriptionRequest',
   difficulty: 'DifficultyRequest',
+  options: 'StepRequest',
+  validateStep: 'StepRequest',
 } as const;
 
 function readSource(directory: string, file: string): unknown {
@@ -107,5 +111,66 @@ describe('the v1 schema', () => {
       'pool',
     ]);
     expect(schema.$defs.Grant!.properties.type.enum).toEqual(['entry', 'value', 'resource', 'currency', 'choice']);
+  });
+
+  it('accepts the sheet, workflow and theme additions of API 1.3 and refuses unknown names', () => {
+    const label = { en: 'Label' };
+    const colour = { dark: '#d13438', light: '#b3261e' };
+    const pack = {
+      entries: [],
+      values: { str: { label, abbreviation: label, min: 3, max: 20, default: 10 } },
+      sheet: {
+        tabs: [{ id: 'main', label }],
+        sections: [
+          {
+            id: 'health',
+            label,
+            description: label,
+            tab: 'main',
+            fields: [
+              { id: 'monitor', widget: 'condition-monitor', bind: 'values.damage', max: 'resources.monitor' },
+              { id: 'slots', widget: 'slot-grid', bind: 'entries:body' },
+              {
+                id: 'shoot',
+                widget: 'pool-roller',
+                bind: 'values.firearms',
+                action: { id: 'shoot', type: 'pool', pool: ['firearms'] },
+              },
+            ],
+          },
+        ],
+      },
+      workflows: [
+        {
+          id: 'rest',
+          label,
+          kind: 'rest',
+          steps: [
+            {
+              id: 'heal',
+              label,
+              description: label,
+              kind: 'choices',
+              when: { value: 'level', min: 2 },
+              choices: [{ id: 'dice', type: 'roll', dice: '1d6', targets: ['hp'] }],
+            },
+          ],
+        },
+      ],
+      theme: { tokens: { accent: colour, 'accent-contrast': colour, 'surface-tint': colour }, headingFont: 'serif' },
+    };
+
+    expect(schemaErrors('PluginPack', pack)).toEqual([]);
+    expect(schemaErrors('PluginPack', { ...pack, theme: { headingFont: 'Comic Sans' } })).not.toEqual([]);
+    expect(schemaErrors('PluginPack', { ...pack, theme: { tokens: { danger: colour } } })).not.toEqual([]);
+    expect(schemaErrors('PluginPack', { ...pack, theme: { logo: 'logo.png' } })).not.toEqual([]);
+    expect(schemaErrors('PluginPack', { ...pack, values: { str: { min: 3 } } })).not.toEqual([]);
+    expect(schemaErrors('SheetField', { id: 'x', widget: 'map', bind: 'values.x' })).not.toEqual([]);
+  });
+
+  it('requires a message on a step issue', () => {
+    expect(schemaErrors('StepIssues', [{ code: 'missing', message: 'Choose a class.' }])).toEqual([]);
+    expect(schemaErrors('StepIssues', [{ code: 'missing' }])).not.toEqual([]);
+    expect(schemaErrors('StepOptions', { entries: ['x:class:a'], choices: [] })).toEqual([]);
   });
 });

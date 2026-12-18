@@ -16,6 +16,9 @@ internal static class RulePluginSchemas
     public const string RollDescriptions = "RollDescriptions";
     public const string DifficultyRequest = "DifficultyRequest";
     public const string DifficultyResult = "DifficultyResult";
+    public const string StepRequest = "StepRequest";
+    public const string StepOptions = "StepOptions";
+    public const string StepIssues = "StepIssues";
 
     private const string ResourceName = "DmTool.Application.RulePlugins.system-api.schema.json";
     private const int MaxErrors = 20;

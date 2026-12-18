@@ -48,7 +48,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.3", "host API 1.3 is not supported")]
+    [InlineData("1.4", "host API 1.4 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
@@ -124,6 +124,44 @@ public sealed class InstallRulePluginTests
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("pack /entries/0/choices/0", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsAThemeWithoutEnoughContrast()
+    {
+        const string pack =
+            """{"entries":[],"theme":{"tokens":{"accent":{"dark":"#e5484d","light":"#b3261e"},"accent-text":{"dark":"#ff9592","light":"#a31f18"}}}}""";
+
+        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+            await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Contains("theme dark: accent-contrast on accent is 3.91, needs 4.5", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsASheetSectionOnAnUnknownTab()
+    {
+        const string pack =
+            """{"entries":[],"sheet":{"sections":[{"id":"main","label":{"en":"Main"},"tab":"lost","fields":[{"id":"str","widget":"stat","bind":"values.str"}]}]}}""";
+
+        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+            await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Contains("sheet section 'main' is on the unknown tab 'lost'", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsASecondCreationWorkflowAndDuplicateSteps()
+    {
+        const string step = """{"id":"review","label":{"en":"Review"},"kind":"review"}""";
+        var pack =
+            $$"""{"entries":[],"workflows":[{"id":"a","label":{"en":"A"},"kind":"create","steps":[{{step}},{{step}}]},{"id":"b","label":{"en":"B"},"kind":"create","steps":[{{step}}]}]}""";
+
+        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+            await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Contains("step of workflow 'a' 'review' is declared twice", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("only one workflow can be of kind create", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

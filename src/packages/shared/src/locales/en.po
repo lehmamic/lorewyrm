@@ -28,9 +28,25 @@ msgstr "{0} (planned)"
 msgid "{0}: “{1}”"
 msgstr "{0}: “{1}”"
 
+#: src/packages/shared/src/character-sheet/sheet-field.tsx
+msgid "{count, plural, one {# die} other {# dice}}"
+msgstr "{count, plural, one {# die} other {# dice}}"
+
+#: src/packages/shared/src/workflows/choices/pick-choice.tsx
+msgid "{count} chosen, {min} to {max} possible"
+msgstr "{count} chosen, {min} to {max} possible"
+
+#: src/packages/shared/src/workflows/choices/pick-choice.tsx
+msgid "{count} of {max} chosen"
+msgstr "{count} of {max} chosen"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{days} d"
 msgstr "{days} d"
+
+#: src/packages/shared/src/character-sheet/sheet-field.tsx
+msgid "{hits, plural, one {# hit} other {# hits}}"
+msgstr "{hits, plural, one {# hit} other {# hits}}"
 
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{hours} h"
@@ -84,6 +100,14 @@ msgstr "{name} now owns the world"
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 msgstr "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 
+#: src/packages/shared/src/workflows/steps/equipment-step.tsx
+msgid "{name}: equipped"
+msgstr "{name}: equipped"
+
+#: src/packages/shared/src/workflows/choices/budget-choice.tsx
+msgid "{remaining} of {budget} points left"
+msgstr "{remaining} of {budget} points left"
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "{shown} of {total} entries"
 msgstr "{shown} of {total} entries"
@@ -99,6 +123,14 @@ msgstr "{source}, page {page}"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# entry} other {# entries}}"
+
+#: src/packages/shared/src/character-sheet/sheet-field.tsx
+msgid "{used} of {size}"
+msgstr "{used} of {size}"
+
+#: src/packages/shared/src/character-sheet/sheet-field.tsx
+msgid "{value} of {max}"
+msgstr "{value} of {max}"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "1st"
@@ -187,6 +219,10 @@ msgstr "All books"
 msgid "All campaigns you lead or play in, grouped by world."
 msgstr "All campaigns you lead or play in, grouped by world."
 
+#: src/packages/shared/src/pages/characters/character-page.tsx
+msgid "All characters"
+msgstr "All characters"
+
 #: src/packages/shared/src/members/use-copy-invitation-link.ts
 msgid "Allow access to the clipboard and try again."
 msgstr "Allow access to the clipboard and try again."
@@ -259,6 +295,7 @@ msgstr "Avatar"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Back"
 msgstr "Back"
 
@@ -275,10 +312,16 @@ msgstr "Back to the campaign"
 #: src/packages/shared/src/pages/campaigns/campaign-members-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Back to the campaigns"
 msgstr "Back to the campaigns"
+
+#: src/packages/shared/src/pages/characters/character-page.tsx
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "Back to the characters"
+msgstr "Back to the characters"
 
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
 msgid "Back to the compendium"
@@ -356,6 +399,10 @@ msgstr "Building"
 msgid "By arrangement"
 msgstr "By arrangement"
 
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "Calculated values are missing until the character is complete."
+msgstr "Calculated values are missing until the character is complete."
+
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/articles/article-reference-field.tsx
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
@@ -414,6 +461,23 @@ msgstr "Cha"
 msgid "Challenge rating"
 msgstr "Challenge rating"
 
+#: src/packages/shared/src/workflows/steps/review-step.tsx
+msgid "Character name"
+msgstr "Character name"
+
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "Character sheet"
+msgstr "Character sheet"
+
+#: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
+msgid "Characters"
+msgstr "Characters"
+
+#: src/packages/shared/src/rule-engine/campaign-rules-boundary.tsx
+msgid "Characters need a rule system with a plugin."
+msgstr "Characters need a rule system with a plugin."
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Check"
 msgstr "Check"
@@ -470,6 +534,10 @@ msgstr "Classes"
 #: src/packages/shared/src/pages/settings/book-settings.tsx
 msgid "Clear the search"
 msgstr "Clear the search"
+
+#: src/packages/shared/src/workflows/choices/pick-choice.tsx
+msgid "Clear the selection"
+msgstr "Clear the selection"
 
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
@@ -549,6 +617,15 @@ msgstr "Content"
 msgid "Contents"
 msgstr "Contents"
 
+#: src/packages/shared/src/characters/character-card.tsx
+#: src/packages/shared/src/pages/characters/character-page.tsx
+msgid "Continue"
+msgstr "Continue"
+
+#: src/packages/shared/src/characters/character-card.tsx
+msgid "Continue {name}"
+msgstr "Continue {name}"
+
 #: src/packages/shared/src/worlds/use-world-role-label.ts
 #: src/packages/shared/src/worlds/world-card.tsx
 msgid "Contributor"
@@ -569,6 +646,10 @@ msgstr "Copy the invitation link for {name}"
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Copy the link of the invitation and send it."
 msgstr "Copy the link of the invitation and send it."
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Could not save. Your input is kept and saved with the next change."
+msgstr "Could not save. Your input is kept and saved with the next change."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Country"
@@ -594,6 +675,14 @@ msgstr "Create article"
 msgid "Create campaign"
 msgstr "Create campaign"
 
+#: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
+msgid "Create character"
+msgstr "Create character"
+
+#: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
+msgid "Create the first character. You can stop at any step and continue later."
+msgstr "Create the first character. You can stop at any step and continue later."
+
 #: src/packages/shared/src/pages/worlds/new-world-page.tsx
 msgid "Create world"
 msgstr "Create world"
@@ -615,6 +704,7 @@ msgid "Culture"
 msgstr "Culture"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "current"
 msgstr "current"
 
@@ -651,6 +741,11 @@ msgstr "Decline"
 msgid "Decline the invitation to {targetName}"
 msgstr "Decline the invitation to {targetName}"
 
+#: src/packages/shared/src/workflows/choices/budget-choice.tsx
+#: src/packages/shared/src/workflows/steps/values-step.tsx
+msgid "Decrease {label}"
+msgstr "Decrease {label}"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Deity"
 msgstr "Deity"
@@ -658,6 +753,10 @@ msgstr "Deity"
 #: src/packages/shared/src/articles/article-view.tsx
 msgid "Delete"
 msgstr "Delete"
+
+#: src/packages/shared/src/characters/character-card.tsx
+msgid "Delete {name}"
+msgstr "Delete {name}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Delete campaign"
@@ -676,6 +775,7 @@ msgid "Delete world"
 msgstr "Delete world"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
+#: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Deleted {name}"
 msgstr "Deleted {name}"
@@ -708,12 +808,17 @@ msgstr "Dismiss"
 msgid "Display name"
 msgstr "Display name"
 
+#: src/packages/shared/src/workflows/choices/assign-choice.tsx
+msgid "Distribution"
+msgstr "Distribution"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Document"
 msgstr "Document"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "done"
 msgstr "done"
 
@@ -777,6 +882,11 @@ msgstr "Entry not found"
 msgid "Entry types"
 msgstr "Entry types"
 
+#: src/packages/shared/src/character-sheet/sheet-field.tsx
+#: src/packages/shared/src/workflows/steps/equipment-step.tsx
+msgid "Equipped"
+msgstr "Equipped"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "every {day} at {time}"
 msgstr "every {day} at {time}"
@@ -792,6 +902,10 @@ msgstr "Every time needs a day and a time; monthly times need at least one week.
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "Everyone in this campaign sees the content of the books you unlock here."
 msgstr "Everyone in this campaign sees the content of the books you unlock here."
+
+#: src/packages/shared/src/pages/characters/character-page.tsx
+msgid "Everything you entered is saved."
+msgstr "Everything you entered is saved."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Existing world"
@@ -820,6 +934,10 @@ msgstr "Feature"
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Features"
 msgstr "Features"
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Finish"
+msgstr "Finish"
 
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "first"
@@ -870,6 +988,10 @@ msgstr "Geography"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Give the campaign a name and a start level between 1 and 20."
 msgstr "Give the campaign a name and a start level between 1 and 20."
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Give the character a name to finish."
+msgstr "Give the character a name to finish."
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 msgid "GM"
@@ -962,6 +1084,15 @@ msgstr "I lead"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "I play in"
 msgstr "I play in"
+
+#: src/packages/shared/src/characters/character-card.tsx
+msgid "In creation"
+msgstr "In creation"
+
+#: src/packages/shared/src/workflows/choices/budget-choice.tsx
+#: src/packages/shared/src/workflows/steps/values-step.tsx
+msgid "Increase {label}"
+msgstr "Increase {label}"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Indigo"
@@ -1082,6 +1213,18 @@ msgstr "Load more"
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Loading"
 msgstr "Loading"
+
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "Loading the character sheet"
+msgstr "Loading the character sheet"
+
+#: src/packages/shared/src/rule-engine/campaign-rules-boundary.tsx
+msgid "Loading the rule system"
+msgstr "Loading the rule system"
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Loading the step"
+msgstr "Loading the step"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Located in"
@@ -1235,6 +1378,7 @@ msgid "New world"
 msgstr "New world"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Next"
 msgstr "Next"
 
@@ -1283,6 +1427,10 @@ msgstr "No campaigns in this world yet"
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "No campaigns yet"
 msgstr "No campaigns yet"
+
+#: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
+msgid "No characters yet"
+msgstr "No characters yet"
 
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "No email"
@@ -1342,6 +1490,10 @@ msgstr "No worlds yet"
 msgid "None"
 msgstr "None"
 
+#: src/packages/shared/src/workflows/choices/number-targets.tsx
+msgid "Not assigned"
+msgstr "Not assigned"
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "Not available"
 msgstr "Not available"
@@ -1364,6 +1516,7 @@ msgid "Not translated"
 msgstr "Not translated"
 
 #: src/packages/shared/src/books/book-search-results.tsx
+#: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Nothing found"
 msgstr "Nothing found"
 
@@ -1478,6 +1631,10 @@ msgstr "Optional. Replaces the colour on banners and cards."
 msgid "Optional. What is this world about?"
 msgstr "Optional. What is this world about?"
 
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "Or pick a result"
+msgstr "Or pick a result"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Organisation"
 msgstr "Organisation"
@@ -1545,6 +1702,10 @@ msgstr "People and groups"
 msgid "Person"
 msgstr "Person"
 
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "Pick a result"
+msgstr "Pick a result"
+
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Pick a world or an official setting, name your campaign and set the rhythm of your sessions."
 msgstr "Pick a world or an official setting, name your campaign and set the rhythm of your sessions."
@@ -1594,6 +1755,10 @@ msgstr "Plot"
 msgid "PNG, JPEG or WebP. Large images are scaled down."
 msgstr "PNG, JPEG or WebP. Large images are scaled down."
 
+#: src/packages/shared/src/workflows/choices/budget-choice.tsx
+msgid "Points spent: {cost}"
+msgstr "Points spent: {cost}"
+
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Preview"
 msgstr "Preview"
@@ -1624,6 +1789,10 @@ msgstr "Prose"
 msgid "Range"
 msgstr "Range"
 
+#: src/packages/shared/src/characters/character-card.tsx
+msgid "Ready"
+msgstr "Ready"
+
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Recent"
 msgstr "Recent"
@@ -1635,6 +1804,10 @@ msgstr "Red"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Religion"
 msgstr "Religion"
+
+#: src/packages/shared/src/rule-engine/campaign-rules-boundary.tsx
+msgid "Reload the page. The characters are safe."
+msgstr "Reload the page. The characters are safe."
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
@@ -1702,6 +1875,26 @@ msgstr "Role"
 msgid "Role of {name}"
 msgstr "Role of {name}"
 
+#: src/packages/shared/src/character-sheet/sheet-field.tsx
+msgid "Roll"
+msgstr "Roll"
+
+#: src/packages/shared/src/workflows/choices/roll-choice.tsx
+msgid "Roll {dice}"
+msgstr "Roll {dice}"
+
+#: src/packages/shared/src/workflows/choices/roll-choice.tsx
+msgid "Roll {dice} again"
+msgstr "Roll {dice} again"
+
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "Roll {expression}"
+msgstr "Roll {expression}"
+
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "Roll {expression} again"
+msgstr "Roll {expression} again"
+
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "Roll {label}: {text}"
 msgstr "Roll {label}: {text}"
@@ -1709,6 +1902,18 @@ msgstr "Roll {label}: {text}"
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Roll under"
 msgstr "Roll under"
+
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "Rolled {rolls}: {result}"
+msgstr "Rolled {rolls}: {result}"
+
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "Rolled {rolls}: no result"
+msgstr "Rolled {rolls}: no result"
+
+#: src/packages/shared/src/workflows/choices/roll-choice.tsx
+msgid "Rolled: {shownRolls}"
+msgstr "Rolled: {shownRolls}"
 
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "Rolls"
@@ -1763,13 +1968,25 @@ msgstr "Save party"
 msgid "Save rhythm"
 msgstr "Save rhythm"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Saved"
+msgstr "Saved"
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Saving throw"
 msgstr "Saving throw"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Saving…"
+msgstr "Saving…"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Scene"
 msgstr "Scene"
+
+#: src/packages/shared/src/workflows/searchable-list.tsx
+msgid "Search"
+msgstr "Search"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Search {label}"
@@ -1786,6 +2003,10 @@ msgstr "Search articles"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Search by name"
 msgstr "Search by name"
+
+#: src/packages/shared/src/workflows/searchable-list.tsx
+msgid "Search in {label}"
+msgstr "Search in {label}"
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Search in all books"
@@ -1934,6 +2155,10 @@ msgstr "Some results could not be loaded."
 msgid "Someone"
 msgstr "Someone"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Something went wrong."
+msgstr "Something went wrong."
+
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "Source: {sources}"
 msgstr "Source: {sources}"
@@ -1975,6 +2200,7 @@ msgid "Status"
 msgstr "Status"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Steps"
 msgstr "Steps"
 
@@ -2052,6 +2278,14 @@ msgstr "That did not work"
 msgid "The books could not be loaded. Reload the page to try again."
 msgstr "The books could not be loaded. Reload the page to try again."
 
+#: src/packages/shared/src/pages/characters/rule-system-changed.tsx
+msgid "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
+msgstr "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
+
+#: src/packages/shared/src/workflows/steps/review-step.tsx
+msgid "The character needs a name before you can finish."
+msgstr "The character needs a name before you can finish."
+
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 msgid "The compendium has no such entry."
 msgstr "The compendium has no such entry."
@@ -2067,6 +2301,10 @@ msgstr "The image could not be uploaded"
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "The invitation did not work. Please try again."
 msgstr "The invitation did not work. Please try again."
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "The last changes are not saved yet. Try again."
+msgstr "The last changes are not saved yet. Try again."
 
 #: src/packages/shared/src/members/use-copy-invitation-link.ts
 msgid "The link could not be copied"
@@ -2084,6 +2322,30 @@ msgstr "The list could not be loaded. Reload the page to try again."
 msgid "The pitch can have at most {pitchMaxLength} characters."
 msgstr "The pitch can have at most {pitchMaxLength} characters."
 
+#: src/packages/shared/src/rule-engine/campaign-rules-boundary.tsx
+msgid "The rule system could not be loaded"
+msgstr "The rule system could not be loaded"
+
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "The rule system could not calculate this character"
+msgstr "The rule system could not calculate this character"
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "The rule system could not narrow down this step"
+msgstr "The rule system could not narrow down this step"
+
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "The rule system no longer offers this flow"
+msgstr "The rule system no longer offers this flow"
+
+#: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
+msgid "The rule system of this campaign cannot create characters yet."
+msgstr "The rule system of this campaign cannot create characters yet."
+
+#: src/packages/shared/src/rule-engine/campaign-rules-boundary.tsx
+msgid "The rule system of this campaign has no plugin"
+msgstr "The rule system of this campaign has no plugin"
+
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/shell/profile-menu.tsx
@@ -2094,6 +2356,10 @@ msgstr "Theme"
 msgid "Theme: {label}"
 msgstr "Theme: {label}"
 
+#: src/packages/shared/src/pages/characters/character-page.tsx
+msgid "There are changes that are not finished yet"
+msgstr "There are changes that are not finished yet"
+
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "There are no sessions yet."
 msgstr "There are no sessions yet."
@@ -2101,6 +2367,12 @@ msgstr "There are no sessions yet."
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "There is no content for this rule system yet."
 msgstr "There is no content for this rule system yet."
+
+#: src/packages/shared/src/workflows/steps/choices-step.tsx
+#: src/packages/shared/src/workflows/steps/equipment-step.tsx
+#: src/packages/shared/src/workflows/steps/select-entry-step.tsx
+msgid "There is nothing to choose here."
+msgstr "There is nothing to choose here."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Things and rules"
@@ -2117,6 +2389,14 @@ msgstr "This article has no content yet."
 #: src/packages/shared/src/pages/articles/article-detail.tsx
 msgid "This article was not found"
 msgstr "This article was not found"
+
+#: src/packages/shared/src/pages/characters/rule-system-changed.tsx
+msgid "This character belongs to another rule system"
+msgstr "This character belongs to another rule system"
+
+#: src/packages/shared/src/pages/characters/character-page.tsx
+msgid "This character is not finished yet"
+msgstr "This character is not finished yet"
 
 #: src/packages/shared/src/compendium/compendium-peek-provider.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
@@ -2139,9 +2419,17 @@ msgstr "This invitation is no longer open"
 msgid "This page does not exist"
 msgstr "This page does not exist"
 
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "This rule system has no character sheet yet"
+msgstr "This rule system has no character sheet yet"
+
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "This section is not available"
 msgstr "This section is not available"
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "This step is not complete yet"
+msgstr "This step is not complete yet"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
@@ -2221,11 +2509,18 @@ msgstr "Unlocked"
 msgid "Unlocked by another game master."
 msgstr "Unlocked by another game master."
 
+#: src/packages/shared/src/characters/character-card.tsx
+#: src/packages/shared/src/pages/characters/character-page.tsx
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "Unnamed character"
+msgstr "Unnamed character"
+
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "Unnamed user"
 msgstr "Unnamed user"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "upcoming"
 msgstr "upcoming"
 
@@ -2273,6 +2568,10 @@ msgstr "Weeks of the month"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Welcome, {name}"
 msgstr "Welcome, {name}"
+
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "What you entered is kept."
+msgstr "What you entered is kept."
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "WhatsApp group"
@@ -2377,6 +2676,10 @@ msgstr "You are already a member. The invitation stays open."
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "You have no world yet."
 msgstr "You have no world yet."
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "You see everything it offers in general."
+msgstr "You see everything it offers in general."
 
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "You sign in with your Lorewyrm account."

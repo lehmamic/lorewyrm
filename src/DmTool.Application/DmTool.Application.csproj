@@ -23,6 +23,7 @@
 
     <ItemGroup>
         <EmbeddedResource Include="..\packages\system-api\schema\v1\system-api.schema.json" LogicalName="DmTool.Application.RulePlugins.system-api.schema.json" Link="RulePlugins\system-api.schema.json"/>
+        <EmbeddedResource Include="..\packages\system-api\theme\theme-reference.json" LogicalName="DmTool.Application.RulePlugins.theme-reference.json" Link="RulePlugins\theme-reference.json"/>
     </ItemGroup>
 
 </Project>

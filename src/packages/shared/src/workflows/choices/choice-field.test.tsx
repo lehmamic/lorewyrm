@@ -1,0 +1,243 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useReducer } from 'react';
+import { describe, expect, it } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import type { CharacterDraft, Choice, PluginPack } from '@dm-tool/system-api';
+
+import { Providers } from '../../test/render-app';
+import { workflowDraftReducer } from '../workflow-draft';
+import { ChoiceField } from './choice-field';
+
+const pack: PluginPack = {
+  entries: ['Arcana', 'History', 'Insight'].map((name) => ({
+    id: `demo:skill:${name.toLowerCase()}`,
+    type: 'skill',
+    name: { en: name },
+  })),
+  values: {
+    str: { label: { en: 'Strength' }, default: 1 },
+    dex: { label: { en: 'Dexterity' }, default: 1 },
+  },
+};
+
+function Harness({
+  choice,
+  initial,
+  error,
+  onState,
+}: {
+  choice: Choice;
+  initial?: Partial<CharacterDraft>;
+  error?: string;
+  onState: (character: CharacterDraft) => void;
+}) {
+  const [state, dispatch] = useReducer(workflowDraftReducer, {
+    stepId: 'choices',
+    name: '',
+    character: { systemId: 'demo', values: { str: 1, dex: 1 }, choices: {}, entries: [], ...initial },
+    startValues: { str: 1, dex: 1 },
+  });
+  onState(state.character);
+
+  return (
+    <ChoiceField
+      open={{ key: 'create#test', choice }}
+      error={error}
+      character={state.character}
+      pack={pack}
+      dispatch={dispatch}
+    />
+  );
+}
+
+async function renderChoice(choice: Choice, options: { initial?: Partial<CharacterDraft>; error?: string } = {}) {
+  let character!: CharacterDraft;
+  const { container } = render(
+    <Providers>
+      <Harness choice={choice} {...options} onState={(next) => (character = next)} />
+    </Providers>,
+  );
+  await screen.findByRole('group', { name: choice.label?.en ?? choice.id });
+  await expectNoAxeViolations(container);
+
+  return { user: userEvent.setup(), selection: () => character.choices['create#test'], values: () => character.values };
+}
+
+describe('ChoiceField', () => {
+  it('picks several entries up to the limit', async () => {
+    const { user, selection } = await renderChoice({
+      id: 'skills',
+      type: 'pick',
+      label: { en: 'Skills' },
+      count: 2,
+      from: { types: ['skill'] },
+    });
+
+    await user.click(screen.getByRole('checkbox', { name: 'Arcana' }));
+    await user.click(screen.getByRole('checkbox', { name: 'History' }));
+
+    expect(screen.getByText('2 of 2 chosen')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Insight' })).toBeDisabled();
+    expect(selection()).toEqual({ entries: ['demo:skill:arcana', 'demo:skill:history'] });
+  });
+
+  it('keeps showing a pick that is no longer offered so it can be removed', async () => {
+    const { user, selection } = await renderChoice(
+      { id: 'skills', type: 'pick', count: 2, from: { ids: ['demo:skill:arcana'] } },
+      { initial: { choices: { 'create#test': { entries: ['demo:skill:insight'] } } } },
+    );
+
+    await user.click(screen.getByRole('checkbox', { name: 'Insight' }));
+
+    expect(selection()).toBeUndefined();
+  });
+
+  it('picks one option and shows why a step was refused', async () => {
+    const { user, selection } = await renderChoice(
+      {
+        id: 'length',
+        type: 'pick',
+        count: 1,
+        options: [
+          { id: 'short', label: { en: 'Short rest' } },
+          { id: 'long', label: { en: 'Long rest' } },
+        ],
+      },
+      { error: 'Choose how long you rest.' },
+    );
+
+    expect(screen.getByRole('group', { name: 'length' })).toHaveAccessibleDescription('Choose how long you rest.');
+    await user.click(screen.getByRole('radio', { name: 'Long rest' }));
+
+    expect(selection()).toEqual({ options: ['long'] });
+  });
+
+  it('assigns the numbers of a pattern to targets', async () => {
+    const { user, selection, values } = await renderChoice({
+      id: 'scores',
+      type: 'assign',
+      targets: ['str', 'dex'],
+      patterns: [
+        [2, 1],
+        [1, 1],
+      ],
+    });
+
+    await user.click(screen.getByRole('combobox', { name: 'Strength' }));
+    await user.click(screen.getByRole('option', { name: '+2' }));
+    await user.click(screen.getByRole('combobox', { name: 'Dexterity' }));
+    expect(screen.queryByRole('option', { name: '+2' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: '+1' }));
+
+    expect(selection()).toEqual({ assign: { str: 2, dex: 1 } });
+    expect(values()).toEqual({ str: 1, dex: 1 });
+
+    await user.click(screen.getByRole('radio', { name: '+1 / +1' }));
+    expect(selection()).toBeUndefined();
+  });
+
+  it('rolls in order and writes the values', async () => {
+    const { user, selection, values } = await renderChoice({
+      id: 'scores',
+      type: 'roll',
+      dice: '1d1',
+      targets: ['str', 'dex'],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1' }));
+
+    expect(selection()).toEqual({ rolls: [1, 1], assign: { str: 1, dex: 1 } });
+    expect(values()).toEqual({ str: 1, dex: 1 });
+    expect(screen.getByRole('button', { name: 'Roll 1d1 again' })).toBeInTheDocument();
+  });
+
+  it('rolls and lets the player arrange the results', async () => {
+    const { user, selection, values } = await renderChoice({
+      id: 'scores',
+      type: 'roll',
+      dice: '1d1+7',
+      targets: ['str', 'dex'],
+      arrange: 'free',
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+7' }));
+    await user.click(screen.getByRole('combobox', { name: 'Dexterity' }));
+    await user.click(screen.getByRole('option', { name: '8' }));
+
+    expect(selection()).toEqual({ rolls: [8, 8], assign: { dex: 8 } });
+    expect(values()).toEqual({ str: 1, dex: 8 });
+  });
+
+  it('rolls on a table and allows a pick instead', async () => {
+    const { user, selection } = await renderChoice({
+      id: 'background',
+      type: 'table',
+      dice: ['1d1'],
+      allowPick: true,
+      rows: [
+        { when: [1], result: { id: 'forager', label: { en: 'Forager' } } },
+        { when: [2], result: { id: 'herder', label: { en: 'Herder' } } },
+      ],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1' }));
+    expect(screen.getByText('Rolled 1: Forager')).toBeInTheDocument();
+    expect(selection()).toEqual({ rolls: [1], options: ['forager'] });
+
+    await user.click(screen.getByRole('combobox', { name: 'Or pick a result' }));
+    await user.click(screen.getByRole('option', { name: 'Herder' }));
+    expect(selection()).toEqual({ options: ['herder'] });
+  });
+
+  it('spends points and stops at the budget', async () => {
+    const { user, selection, values } = await renderChoice({
+      id: 'points',
+      type: 'budget',
+      budget: 5,
+      items: [
+        { target: 'str', min: 1, costs: [0, 2, 5] },
+        { target: 'dex', min: 1, costs: [0, 4] },
+      ],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Increase Strength' }));
+
+    expect(selection()).toEqual({ spend: { str: 2 } });
+    expect(values()).toEqual({ str: 2, dex: 1 });
+    expect(screen.getByText('3 of 5 points left')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Increase Dexterity' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Increase Strength' }));
+    expect(screen.getByText('0 of 5 points left')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Decrease Strength' }));
+    await user.click(screen.getByRole('button', { name: 'Decrease Strength' }));
+    expect(selection()).toBeUndefined();
+    expect(values()).toEqual({ str: 1, dex: 1 });
+    expect(within(document.body).getByText('5 of 5 points left')).toBeInTheDocument();
+  });
+
+  it('leaves a value above its cost table alone when another one is raised', async () => {
+    const { user, selection, values } = await renderChoice(
+      {
+        id: 'points',
+        type: 'budget',
+        budget: 5,
+        items: [
+          { target: 'str', min: 1, costs: [0, 2] },
+          { target: 'dex', min: 1, costs: [0, 4] },
+        ],
+      },
+      { initial: { values: { str: 6, dex: 1 } } },
+    );
+
+    expect(screen.getByRole('button', { name: 'Increase Strength' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Decrease Strength' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Increase Dexterity' }));
+
+    expect(selection()).toEqual({ spend: { dex: 4 } });
+    expect(values()).toEqual({ str: 6, dex: 2 });
+    expect(screen.getByText('1 of 5 points left')).toBeInTheDocument();
+  });
+});

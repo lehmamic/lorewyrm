@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 
+import { CampaignThemeScope } from '../campaign-theme/campaign-theme-scope';
 import { CampaignArticlesPage } from '../pages/articles/campaign-articles-page';
 import { WorldWikiPage } from '../pages/articles/world-wiki-page';
 import { CampaignMembersPage } from '../pages/campaigns/campaign-members-page';
@@ -8,6 +9,9 @@ import { CampaignOverviewPage } from '../pages/campaigns/campaign-overview-page'
 import { CampaignSettingsPage } from '../pages/campaigns/campaign-settings-page';
 import { CampaignsPage } from '../pages/campaigns/campaigns-page';
 import { NewCampaignPage } from '../pages/campaigns/new-campaign-page';
+import { CampaignCharactersPage } from '../pages/characters/campaign-characters-page';
+import { CharacterPage } from '../pages/characters/character-page';
+import { CharacterWorkflowPage } from '../pages/characters/character-workflow-page';
 import { BookReaderPage } from '../pages/compendium/book-reader-page';
 import { BooksPage } from '../pages/compendium/books-page';
 import { CompendiumEntryPage } from '../pages/compendium/compendium-entry-page';
@@ -46,17 +50,23 @@ export function createAppRoutes({ settingsExtensions = [], shellExtension }: App
           children: [
             { index: true, element: <CampaignsPage /> },
             { path: 'new', element: <NewCampaignPage /> },
-            { path: ':campaignId', element: <CampaignOverviewPage /> },
-            { path: ':campaignId/settings', element: <CampaignSettingsPage /> },
-            { path: ':campaignId/members', element: <CampaignMembersPage /> },
-            { path: ':campaignId/articles', element: <CampaignArticlesPage /> },
-            { path: ':campaignId/articles/:articleId', element: <CampaignArticlesPage /> },
-            { path: ':campaignId/compendium', element: <CompendiumPage /> },
-            { path: ':campaignId/compendium/entries/:entryId', element: <CompendiumEntryPage /> },
-            { path: ':campaignId/compendium/books', element: <BooksPage /> },
             {
-              path: ':campaignId/compendium/books/:bookId/:chapterId?/:sectionId?',
-              element: <BookReaderPage />,
+              path: ':campaignId',
+              element: <CampaignThemeScope />,
+              children: [
+                { index: true, element: <CampaignOverviewPage /> },
+                { path: 'settings', element: <CampaignSettingsPage /> },
+                { path: 'members', element: <CampaignMembersPage /> },
+                { path: 'articles', element: <CampaignArticlesPage /> },
+                { path: 'articles/:articleId', element: <CampaignArticlesPage /> },
+                { path: 'compendium', element: <CompendiumPage /> },
+                { path: 'compendium/entries/:entryId', element: <CompendiumEntryPage /> },
+                { path: 'compendium/books', element: <BooksPage /> },
+                { path: 'compendium/books/:bookId/:chapterId?/:sectionId?', element: <BookReaderPage /> },
+                { path: 'characters', element: <CampaignCharactersPage /> },
+                { path: 'characters/:characterId', element: <CharacterPage /> },
+                { path: 'characters/:characterId/workflow', element: <CharacterWorkflowPage /> },
+              ],
             },
           ],
         },

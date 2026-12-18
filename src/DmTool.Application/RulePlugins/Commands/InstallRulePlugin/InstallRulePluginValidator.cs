@@ -87,6 +87,9 @@ internal static class InstallRulePluginValidator
             return;
         }
 
+        errors.AddRange(PluginPackReferences.Errors(root));
+        errors.AddRange(PluginThemeReader.ContrastErrors(root));
+
         var ids = root.GetProperty("entries").EnumerateArray().Select(entry => entry.GetProperty("id").GetString()!).ToArray();
         var prefix = $"{systemId.Value}:";
 

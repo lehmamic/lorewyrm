@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
 
+import { expectCampaignTheme, expectCharacterPages } from './campaign-theme';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
@@ -111,6 +112,16 @@ test('studio renders the app shell on every route when signed in', async () => {
     await openRoute(route);
     await expectAppShell(window);
   }
+
+  await expectNoErrors();
+});
+
+test('studio shows the theme, the sheet and the creation flow of the rule plugin inside a campaign', async () => {
+  await signIn();
+
+  await openRoute('/');
+  await expectCampaignTheme(window, openRoute);
+  await expectCharacterPages(window, openRoute);
 
   await expectNoErrors();
 });

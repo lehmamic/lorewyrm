@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
+using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
@@ -29,6 +30,7 @@ internal sealed class HandlerContext
         CoverImages = new CoverImages(Images, CurrentUser);
         Drafts = new WorldDrafts(Worlds, CoverImages, CurrentUser, Clock);
         Scopes = new ArticleScopes(Worlds, Campaigns);
+        CharacterAccess = new CharacterAccess(Campaigns, CurrentUser);
         KnownPeople = new KnownPeople(Campaigns, Worlds, CurrentUser);
         Invitees = new Invitees(Users, KnownPeople);
         Invitations = new InvitationAccess(Campaigns, Worlds, Users, CurrentUser);
@@ -49,6 +51,8 @@ internal sealed class HandlerContext
     public InMemoryRulePluginRepository RulePlugins { get; } = new();
 
     public InMemoryArticleRepository Articles { get; } = new();
+
+    public InMemoryCharacterRepository Characters { get; } = new();
 
     public InMemoryCompendiumRepository Compendium { get; } = new();
 
@@ -75,6 +79,8 @@ internal sealed class HandlerContext
     public WorldDrafts Drafts { get; }
 
     public ArticleScopes Scopes { get; }
+
+    public CharacterAccess CharacterAccess { get; }
 
     public KnownPeople KnownPeople { get; }
 

@@ -17,4 +17,7 @@ export type {
   RollDescriptionRequest,
   RollRequest,
   RollResult,
+  StepIssue,
+  StepOptions,
+  StepRequest,
 } from './plugin-host';

@@ -108,6 +108,7 @@ export const SheetHeading = styled.div`
 export const SheetTitle = styled(Dialog.Title)`
   margin: 0;
   overflow: hidden;
+  font-family: var(--font-heading);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-tight);

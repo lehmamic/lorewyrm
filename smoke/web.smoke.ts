@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { test } from '@playwright/test';
 
+import { expectCampaignTheme, expectCharacterPages } from './campaign-theme';
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
 import { createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
@@ -33,6 +34,18 @@ for (const route of signedInRoutes) {
   });
 }
 
+test('web shows the theme, the sheet and the creation flow of the rule plugin inside a campaign', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  const open = (route: string) => page.goto(route);
+
+  await open('/');
+  await expectCampaignTheme(page, open);
+  await expectCharacterPages(page, open);
+
+  collector.expectNone();
+});
+
 test('web finds an article and a compendium entry through the command bar', async ({ page }) => {
   const collector = collectErrors(page);
   await stubApi(page, collector, ApiSession.SignedIn);
@@ -43,7 +56,7 @@ test('web finds an article and a compendium entry through the command bar', asyn
   collector.expectNone();
 });
 
-test('web creates a world and a campaign and rolls from a compendium entry', async ({ page }) => {
+test('web creates a world and a campaign with a rule system and rolls from a compendium entry', async ({ page }) => {
   const collector = collectErrors(page);
   const store = createSmokeGraphQLStore(flowSeed);
   await stubApi(page, collector, ApiSession.SignedIn, { store });

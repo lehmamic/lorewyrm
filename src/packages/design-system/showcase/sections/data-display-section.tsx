@@ -19,6 +19,7 @@ import {
 import { CardVariant } from '../../src/components/data-display/card-variant';
 import { Checklist } from '../../src/components/data-display/checklist';
 import { ChecklistItemState } from '../../src/components/data-display/checklist-item-state';
+import { ConditionMonitor } from '../../src/components/data-display/condition-monitor';
 import { Cover } from '../../src/components/data-display/cover';
 import { coverColors } from '../../src/components/data-display/cover-color';
 import { CoverSize } from '../../src/components/data-display/cover-size';
@@ -29,11 +30,13 @@ import {
   DescriptionTerm,
 } from '../../src/components/data-display/description-list';
 import { DescriptionListLayout } from '../../src/components/data-display/description-list-layout';
+import { DicePool, type DicePoolDieData } from '../../src/components/data-display/dice-pool';
 import { EmptyState } from '../../src/components/data-display/empty-state';
 import { MarkdownView } from '../../src/components/data-display/markdown-view';
 import { MemberList, MemberRow } from '../../src/components/data-display/member-row';
 import { Progress } from '../../src/components/data-display/progress';
 import { ProgressSize } from '../../src/components/data-display/progress-size';
+import { SlotGrid } from '../../src/components/data-display/slot-grid';
 import { Stat } from '../../src/components/data-display/stat';
 import {
   Table,
@@ -56,6 +59,38 @@ const monsters = [
 
 const initialConditions = ['Poisoned', 'Prone', 'Frightened'];
 
+const pool = [6, 5, 5, 4, 3, 2, 1, 1].map((value) => ({ value, isHit: value >= 5 }));
+
+const slots = [
+  {
+    id: 'paws',
+    label: 'Paws',
+    size: 2,
+    usageLabel: '2 of 2',
+    items: [{ id: 'axe', name: 'Heavy Weapon', size: 2 }],
+  },
+  {
+    id: 'pack',
+    label: 'Pack',
+    size: 6,
+    usageLabel: '2 of 6',
+    items: [
+      { id: 'torch', name: 'Torch', size: 1 },
+      { id: 'rope', name: 'Rope', size: 1 },
+    ],
+  },
+  {
+    id: 'belt',
+    label: 'Belt',
+    size: 1,
+    usageLabel: '2 of 1',
+    items: [
+      { id: 'knife', name: 'Knife', size: 1 },
+      { id: 'flask', name: 'Flask', size: 1 },
+    ],
+  },
+];
+
 const markdownSample = [
   '## The Sunken Crown',
   '',
@@ -76,6 +111,7 @@ const markdownSample = [
 
 export function DataDisplaySection() {
   const [selected, setSelected] = useState('Owlbear');
+  const [dice, setDice] = useState<DicePoolDieData[]>([]);
   const [conditions, setConditions] = useState(initialConditions);
 
   return (
@@ -165,6 +201,24 @@ export function DataDisplaySection() {
           <Progress value={38} max={52} label="Hit Points" tone={Tone.Success} size={ProgressSize.Small} />
           <Progress value={12} label="Danger" tone={Tone.Danger} size={ProgressSize.Small} />
         </Stack>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Condition Monitor, Slot Grid and Dice Pool</ExampleTitle>
+        <Grid>
+          <ConditionMonitor label="Physical" value={3} max={10} valueLabel="3 of 10" />
+          <ConditionMonitor label="Stun" value={0} max={9} valueLabel="0 of 9" />
+          <DicePool
+            label="Firearms"
+            count={pool.length}
+            countLabel="8 dice"
+            rollLabel="Roll"
+            onRoll={() => setDice(pool)}
+            dice={dice}
+            resultLabel={dice.length > 0 ? '3 hits' : undefined}
+          />
+        </Grid>
+        <SlotGrid label="Inventory" slots={slots} />
       </Example>
 
       <Example>

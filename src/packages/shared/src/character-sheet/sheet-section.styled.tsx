@@ -1,0 +1,31 @@
+import { css, styled } from 'next-yak';
+
+import type { SheetSection } from '@dm-tool/system-api';
+
+type SheetLayout = NonNullable<SheetSection['layout']>;
+
+export const SectionRoot = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+`;
+
+export const SectionFields = styled.div<{ $layout: SheetLayout }>`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+
+  ${({ $layout }) =>
+    $layout === 'grid' &&
+    css`
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-12) * 2.5)), 1fr));
+    `}
+
+  ${({ $layout }) =>
+    $layout === 'columns' &&
+    css`
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 5)), 1fr));
+      align-items: start;
+    `}
+`;

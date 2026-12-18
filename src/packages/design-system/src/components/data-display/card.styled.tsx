@@ -72,6 +72,7 @@ export const CardHeader = styled.div`
 export const CardTitle = styled.h3`
   margin: 0;
   color: var(--text);
+  font-family: var(--font-heading);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-tight);

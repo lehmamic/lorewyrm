@@ -9,6 +9,8 @@ import {
   type PluginHost,
   type RollDescription,
   type RollResult,
+  type StepIssue,
+  type StepOptions,
 } from '@dm-tool/shared/rule-engine';
 import { type PluginBundle, pluginKey, type PluginOperation } from '@dm-tool/system-api';
 
@@ -258,6 +260,10 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       (await call(pluginId, 'describeRolls', request, 0, callOptions?.locale)) as RollDescription[],
     difficulty: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'difficulty', request, 0, callOptions?.locale)) as DifficultyResult,
+    options: async (pluginId, request, callOptions) =>
+      (await call(pluginId, 'options', request, 0, callOptions?.locale)) as StepOptions,
+    validateStep: async (pluginId, request, callOptions) =>
+      (await call(pluginId, 'validateStep', request, 0, callOptions?.locale)) as StepIssue[],
     dispose: () => {
       const detail = 'the plugin host was disposed.';
       const pending = queue.splice(0);

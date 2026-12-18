@@ -1,6 +1,7 @@
 import { Tooltip as RadixTooltip } from 'radix-ui';
 import { createContext, type ReactNode, useContext } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import { TooltipContent, TooltipShortcut } from './tooltip.styled';
 
 type TooltipProps = {
@@ -36,12 +37,13 @@ export function Tooltip({
   onOpenChange,
   children,
 }: TooltipProps) {
+  const container = usePortalContainer();
   const hasProvider = useContext(TooltipProviderPresent);
 
   const tooltip = (
     <RadixTooltip.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} delayDuration={delayDuration}>
       <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
-      <RadixTooltip.Portal>
+      <RadixTooltip.Portal container={container}>
         <TooltipContent side={side} align={align} sideOffset={6} collisionPadding={8}>
           {content}
           {shortcut && <TooltipShortcut translate="no">{shortcut}</TooltipShortcut>}

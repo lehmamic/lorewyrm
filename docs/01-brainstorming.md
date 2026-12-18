@@ -342,7 +342,7 @@
 
 2026-12-17:
 
-- Generic rule systems: a rule system is a plugin of data (entries with `choices`, `grants`, `progression`, `rolls`, ratings and capacity, plus sheet, workflows and theme) and a small JavaScript bundle built from TypeScript. The server runs it with Jint, the client in a web worker, both behind a versioned host API; patch and minor updates of a plugin apply automatically, a new major needs a confirmation per campaign. Our own plugins live in `src/systems/*` and are installed the same way community plugins will be. The prototype's branches per system are not carried over. Details: [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md) and [02-architecture.md](02-architecture.md#rule-systems-as-plugins).
+- Generic rule systems: a rule system is a plugin of data (entries with `choices`, `grants`, `progression`, `rolls`, ratings and capacity, plus sheet, workflows and theme) and a small JavaScript bundle built from TypeScript. The server runs it with Jint, the client in a web worker, both behind a versioned host API; patch and minor updates of a plugin apply automatically, a new major needs a confirmation per campaign. Our own plugins live in `src/systems/*` and are installed the same way community plugins will be. The prototype's branches per system are not carried over. Sheet, workflows and theme are data that generic components render ([ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md)). Details: [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md) and [02-architecture.md](02-architecture.md#rule-systems-as-plugins).
 
 ## Open questions
 

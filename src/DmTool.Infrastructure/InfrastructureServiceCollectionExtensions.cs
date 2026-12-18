@@ -9,6 +9,7 @@ using DmTool.Infrastructure.Persistence;
 using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.Infrastructure.Persistence.Books;
 using DmTool.Infrastructure.Persistence.Campaigns;
+using DmTool.Infrastructure.Persistence.Characters;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Infrastructure.Persistence.RulePlugins;
 using DmTool.Infrastructure.Persistence.Serialization;
@@ -40,6 +41,8 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, CampaignIndexes>();
         builder.Services.AddScoped<IArticleRepository, MongoArticleRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, ArticleIndexes>();
+        builder.Services.AddScoped<ICharacterRepository, MongoCharacterRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, CharacterIndexes>();
         builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();

@@ -117,5 +117,311 @@
         }
       ]
     }
+  ],
+  "values": {
+    "body": {
+      "label": {
+        "en": "Body",
+        "de": "Konstitution"
+      },
+      "min": 1,
+      "max": 6,
+      "default": 1
+    },
+    "agility": {
+      "label": {
+        "en": "Agility",
+        "de": "Geschicklichkeit"
+      },
+      "min": 1,
+      "max": 6,
+      "default": 1
+    },
+    "reaction": {
+      "label": {
+        "en": "Reaction",
+        "de": "Reaktion"
+      },
+      "min": 1,
+      "max": 6,
+      "default": 1
+    },
+    "strength": {
+      "label": {
+        "en": "Strength",
+        "de": "Stärke"
+      },
+      "min": 1,
+      "max": 6,
+      "default": 1
+    },
+    "willpower": {
+      "label": {
+        "en": "Willpower",
+        "de": "Willenskraft"
+      },
+      "min": 1,
+      "max": 6,
+      "default": 1
+    },
+    "logic": {
+      "label": {
+        "en": "Logic",
+        "de": "Logik"
+      },
+      "min": 1,
+      "max": 6,
+      "default": 1
+    },
+    "intuition": {
+      "label": {
+        "en": "Intuition",
+        "de": "Intuition"
+      },
+      "min": 1,
+      "max": 6,
+      "default": 1
+    },
+    "charisma": {
+      "label": {
+        "en": "Charisma",
+        "de": "Charisma"
+      },
+      "min": 1,
+      "max": 6,
+      "default": 1
+    },
+    "edge": {
+      "label": {
+        "en": "Edge",
+        "de": "Edge"
+      },
+      "min": 1,
+      "max": 7,
+      "default": 1
+    },
+    "magic": {
+      "label": {
+        "en": "Magic",
+        "de": "Magie"
+      },
+      "min": 0,
+      "max": 6,
+      "default": 0
+    },
+    "firearms": {
+      "label": {
+        "en": "Firearms",
+        "de": "Feuerwaffen"
+      },
+      "min": 0,
+      "max": 6,
+      "default": 0
+    },
+    "essence": {
+      "label": {
+        "en": "Essence",
+        "de": "Essenz"
+      }
+    },
+    "initiative": {
+      "label": {
+        "en": "Initiative",
+        "de": "Initiative"
+      }
+    },
+    "physicalDamage": {
+      "label": {
+        "en": "Physical damage",
+        "de": "Körperlicher Schaden"
+      },
+      "min": 0,
+      "default": 0
+    },
+    "stunDamage": {
+      "label": {
+        "en": "Stun damage",
+        "de": "Geistiger Schaden"
+      },
+      "min": 0,
+      "default": 0
+    }
+  },
+  "sheet": {
+    "tabs": [
+      {
+        "id": "status",
+        "label": {
+          "en": "Status",
+          "de": "Zustand"
+        }
+      },
+      {
+        "id": "combat",
+        "label": {
+          "en": "Combat",
+          "de": "Kampf"
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "attributes",
+        "label": {
+          "en": "Attributes",
+          "de": "Attribute"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "body",
+            "widget": "number",
+            "bind": "values.body"
+          },
+          {
+            "id": "agility",
+            "widget": "number",
+            "bind": "values.agility"
+          },
+          {
+            "id": "reaction",
+            "widget": "number",
+            "bind": "values.reaction"
+          },
+          {
+            "id": "strength",
+            "widget": "number",
+            "bind": "values.strength"
+          },
+          {
+            "id": "willpower",
+            "widget": "number",
+            "bind": "values.willpower"
+          },
+          {
+            "id": "logic",
+            "widget": "number",
+            "bind": "values.logic"
+          },
+          {
+            "id": "intuition",
+            "widget": "number",
+            "bind": "values.intuition"
+          },
+          {
+            "id": "charisma",
+            "widget": "number",
+            "bind": "values.charisma"
+          },
+          {
+            "id": "essence",
+            "widget": "number",
+            "bind": "values.essence"
+          },
+          {
+            "id": "initiative",
+            "widget": "number",
+            "bind": "values.initiative"
+          }
+        ]
+      },
+      {
+        "id": "monitors",
+        "tab": "status",
+        "label": {
+          "en": "Condition monitors",
+          "de": "Zustandsmonitore"
+        },
+        "layout": "columns",
+        "fields": [
+          {
+            "id": "physical",
+            "widget": "condition-monitor",
+            "bind": "values.physicalDamage",
+            "max": "resources.physicalMonitor"
+          },
+          {
+            "id": "stun",
+            "widget": "condition-monitor",
+            "bind": "values.stunDamage",
+            "max": "resources.stunMonitor"
+          }
+        ]
+      },
+      {
+        "id": "pools",
+        "tab": "combat",
+        "label": {
+          "en": "Dice pools",
+          "de": "Würfelpools"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "firearms",
+            "widget": "pool-roller",
+            "bind": "values.firearms",
+            "action": {
+              "id": "shoot",
+              "type": "pool",
+              "pool": ["agility", "firearms"],
+              "sides": 6,
+              "hitOn": 5
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "advance",
+      "kind": "advance",
+      "label": {
+        "en": "Spend karma",
+        "de": "Karma ausgeben"
+      },
+      "steps": [
+        {
+          "id": "karma",
+          "kind": "choices",
+          "label": {
+            "en": "Karma",
+            "de": "Karma"
+          },
+          "choices": [
+            {
+              "id": "karma",
+              "type": "budget",
+              "label": {
+                "en": "Karma",
+                "de": "Karma"
+              },
+              "budget": 20,
+              "items": [
+                {
+                  "target": "firearms",
+                  "min": 0,
+                  "costs": [0, 5, 15, 30]
+                },
+                {
+                  "target": "agility",
+                  "min": 1,
+                  "costs": [0, 10, 25, 45]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          }
+        }
+      ]
+    }
   ]
 }

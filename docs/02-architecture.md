@@ -140,7 +140,7 @@ the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `App
 
 | Port | Web adapter | Studio adapter |
 |---|---|---|
-| `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `validateChoices` | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
+| `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `describeRolls`, `options`, `validateStep` and the other hooks | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
 | `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy) | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address) |
 | Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
 | `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@dm-tool/shared` | the same, plus `agent.ask` through `shellExtension` |
@@ -235,6 +235,22 @@ flowchart LR
   `confirmRuleSystemUpgrade`. The host runs several API majors side by side; minors are additive.
 - **Rules for plugin code.** Results contain only integers; no time, no network, no `Math.random` (use `host.dice`
   and `host.random`); everything system specific lives in an entry's `data`.
+
+### Sheet, workflows and theme
+
+Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md).
+
+- **Pack.** `values` (labels, limits, start values), `sheet`, `workflows` and `theme` are data in `pack.json`. The hooks
+  `options` and `validateStep` are optional.
+- **Rendering.** `CharacterSheet` and `WorkflowRunner` in `@dm-tool/shared` know widgets, step kinds and choice types, but
+  no rule system. Widgets such as `ConditionMonitor`, `SlotGrid` and `DicePool` live in the design system.
+- **Theme.** `@dm-tool/system-api/theme` resolves a theme to tokens for dark and light; `CampaignThemeScope` applies them to
+  the routes below `/campaigns/:campaignId`. `PluginThemeReader` and Domain `RulePlugins.Themes` repeat the calculation at
+  import and refuse a pair below WCAG AA. Both read `theme/theme-reference.json` and share their test vectors.
+- **Characters.** Domain `Characters`: `Character` holds the finished `State` and an optional `WorkflowDraft`. GraphQL:
+  `Campaign.characters`, `character(id)`, `startCharacter`, `saveCharacterDraft`, `startCharacterWorkflow`,
+  `completeCharacterWorkflow`, `deleteCharacter`, `restoreCharacter`. `CharacterAccess` is the one place that decides who
+  sees and changes a character: its owner and the game masters.
 
 ## Compendium
 

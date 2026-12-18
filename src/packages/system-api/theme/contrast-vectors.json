@@ -1,0 +1,127 @@
+{
+  "ratios": [
+    {
+      "foreground": "#ffffff",
+      "background": "#e5484d",
+      "ratio": "3.91"
+    },
+    {
+      "foreground": "#ffffff",
+      "background": "#d13438",
+      "ratio": "4.93"
+    },
+    {
+      "foreground": "#ffffff",
+      "background": "#000000",
+      "ratio": "21.00"
+    },
+    {
+      "foreground": "#64748b",
+      "background": "#f8fafc",
+      "ratio": "4.54"
+    }
+  ],
+  "mixes": [
+    {
+      "from": "#000000",
+      "to": "#ffffff",
+      "percent": 30,
+      "result": "#4d4d4d"
+    },
+    {
+      "from": "#0b1020",
+      "to": "#3a0f0f",
+      "percent": 30,
+      "result": "#19101b"
+    },
+    {
+      "from": "#ffffff",
+      "to": "#efe0c2",
+      "percent": 30,
+      "result": "#faf6ed"
+    }
+  ],
+  "themes": [
+    {
+      "name": "an empty theme",
+      "theme": {},
+      "errors": []
+    },
+    {
+      "name": "a heading font only",
+      "theme": {
+        "headingFont": "serif"
+      },
+      "errors": []
+    },
+    {
+      "name": "red with a tint",
+      "theme": {
+        "tokens": {
+          "accent": {
+            "dark": "#d13438",
+            "light": "#b3261e"
+          },
+          "accent-text": {
+            "dark": "#ff9592",
+            "light": "#a31f18"
+          },
+          "surface-tint": {
+            "dark": "#3a0f0f",
+            "light": "#efe0c2"
+          }
+        },
+        "headingFont": "serif"
+      },
+      "errors": []
+    },
+    {
+      "name": "a dark accent too bright for white text",
+      "theme": {
+        "tokens": {
+          "accent": {
+            "dark": "#e5484d",
+            "light": "#b3261e"
+          },
+          "accent-text": {
+            "dark": "#ff9592",
+            "light": "#a31f18"
+          }
+        }
+      },
+      "errors": ["theme dark: accent-contrast on accent is 3.91, needs 4.5"]
+    },
+    {
+      "name": "a grey tint that swallows the muted text",
+      "theme": {
+        "tokens": {
+          "surface-tint": {
+            "dark": "#808080",
+            "light": "#808080"
+          }
+        }
+      },
+      "errors": [
+        "theme dark: muted on surface-3 is 4.35, needs 4.5",
+        "theme dark: danger on bg is 3.88, needs 4.5",
+        "theme dark: danger on surface is 3.61, needs 4.5",
+        "theme dark: danger on surface-2 is 3.34, needs 4.5",
+        "theme dark: accent-text on surface-2 is 4.34, needs 4.5",
+        "theme dark: accent-text on accent-soft is 3.98, needs 4.5",
+        "theme light: success on bg is 4.19, needs 4.5",
+        "theme light: success on surface is 4.36, needs 4.5",
+        "theme light: success on surface-2 is 4.19, needs 4.5",
+        "theme light: warning on bg is 4.23, needs 4.5",
+        "theme light: warning on surface is 4.40, needs 4.5",
+        "theme light: warning on surface-2 is 4.23, needs 4.5",
+        "theme light: danger on bg is 4.14, needs 4.5",
+        "theme light: danger on surface is 4.31, needs 4.5",
+        "theme light: danger on surface-2 is 4.14, needs 4.5",
+        "theme light: accent-text on bg is 3.51, needs 4.5",
+        "theme light: accent-text on surface is 3.66, needs 4.5",
+        "theme light: accent-text on surface-2 is 3.51, needs 4.5",
+        "theme light: accent-text on accent-soft is 3.34, needs 4.5"
+      ]
+    }
+  ]
+}

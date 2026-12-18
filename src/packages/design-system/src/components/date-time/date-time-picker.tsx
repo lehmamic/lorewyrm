@@ -3,6 +3,7 @@ import { CalendarDays, Clock, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useEffect, useRef, useState } from 'react';
 
+import { usePortalContainer } from '../../theme/portal-container';
 import { Button } from '../core/button';
 import { ButtonVariant } from '../core/button-variant';
 import { ControlSize } from '../core/control-size';
@@ -78,6 +79,7 @@ export function DateTimePicker({
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
 }: DateTimePickerProps) {
+  const container = usePortalContainer();
   const control = useFieldControl({
     id,
     'aria-describedby': ariaDescribedBy,
@@ -153,7 +155,7 @@ export function DateTimePicker({
         )}
         {name && <input type="hidden" name={name} value={value ? formatIsoLocalDateTime(value) : ''} />}
       </PickerWrapper>
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <PickerContent
           align="start"
           sideOffset={6}

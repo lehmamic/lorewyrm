@@ -1,4 +1,12 @@
-import { type CharacterEntry, definePlugin, type Entry, type HostApiV1 } from '@dm-tool/system-api';
+import {
+  type CharacterDraft,
+  type CharacterEntry,
+  definePlugin,
+  type Entry,
+  type HostApiV1,
+  openChoices,
+  type StepIssue,
+} from '@dm-tool/system-api';
 
 function entryOf(owned: CharacterEntry, host: HostApiV1) {
   const entry = host.entries.get<Entry>(owned.id);
@@ -16,6 +24,25 @@ function usedSlots(character: { entries: CharacterEntry[] }, host: HostApiV1) {
     }
   }
   return used;
+}
+
+function bodyIssues(character: CharacterDraft, host: HostApiV1): StepIssue[] {
+  return character.entries.some((owned) => entryOf(owned, host).type === 'body')
+    ? []
+    : [{ code: 'missing-body', message: host.localize({ en: 'Choose a body.', de: 'Wähle einen Körper.' }) }];
+}
+
+function rollIssues(character: CharacterDraft, host: HostApiV1): StepIssue[] {
+  return openChoices(character, (id) => host.entries.get<Entry>(id))
+    .filter(({ key }) => !character.choices[key])
+    .map(({ key, choice }) => {
+      const label = host.localize(choice.label ?? { en: choice.id });
+      return {
+        code: 'missing',
+        choice: key,
+        message: host.localize({ en: `${label}: roll the dice.`, de: `${label}: Würfle.` }),
+      };
+    });
 }
 
 export default definePlugin({
@@ -50,5 +77,20 @@ export default definePlugin({
       outcome: roll.total <= target ? 'success' : 'failure',
       details: { target },
     };
+  },
+
+  validateStep({ workflow, step, character }, host) {
+    if (workflow === 'rest') {
+      return step === 'length' && !character.choices['rest#length']
+        ? [
+            {
+              code: 'missing',
+              choice: 'rest#length',
+              message: host.localize({ en: 'Choose how long you rest.', de: 'Wähle, wie lange du rastest.' }),
+            },
+          ]
+        : [];
+    }
+    return step === 'body' ? bodyIssues(character, host) : step === 'rolls' ? rollIssues(character, host) : [];
   },
 });

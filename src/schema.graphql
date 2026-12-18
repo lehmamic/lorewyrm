@@ -60,6 +60,7 @@ type Query {
     @cost(weight: "10")
   myCampaigns: [Campaign!]! @cost(weight: "10")
   campaign(id: ID!): Campaign @cost(weight: "10")
+  character(id: ID!): Character @cost(weight: "10")
   "Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD."
   compendiumEntries(
     systemId: String!
@@ -158,6 +159,18 @@ type Mutation {
   removeCampaignMember(input: RemoveCampaignMemberInput!): RemoveCampaignMemberPayload!
     @cost(weight: "10")
   restoreCampaignMember(input: RestoreCampaignMemberInput!): RestoreCampaignMemberPayload!
+    @cost(weight: "10")
+  startCharacter(input: StartCharacterInput!): StartCharacterPayload!
+    @cost(weight: "10")
+  saveCharacterDraft(input: SaveCharacterDraftInput!): SaveCharacterDraftPayload!
+    @cost(weight: "10")
+  startCharacterWorkflow(input: StartCharacterWorkflowInput!): StartCharacterWorkflowPayload!
+    @cost(weight: "10")
+  completeCharacterWorkflow(input: CompleteCharacterWorkflowInput!): CompleteCharacterWorkflowPayload!
+    @cost(weight: "10")
+  deleteCharacter(input: DeleteCharacterInput!): DeleteCharacterPayload!
+    @cost(weight: "10")
+  restoreCharacter(input: RestoreCharacterInput!): RestoreCharacterPayload!
     @cost(weight: "10")
   uploadImage(input: UploadImageInput!): UploadImagePayload! @cost(weight: "10")
   acceptInvitation(input: AcceptInvitationInput!): AcceptInvitationPayload!
@@ -330,6 +343,8 @@ type Campaign implements Node {
   worldArticles: [ArticleSummary!]! @cost(weight: "10")
   "The books that are open in the campaign and, for a game master, the own books to unlock."
   books(locale: String! = "en"): [CampaignBook!]! @cost(weight: "10")
+  "The characters the viewer may see: their own, or all of them for a game master."
+  characters: [Character!]! @cost(weight: "10")
   rulePlugin: RulePlugin @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
 }
@@ -389,6 +404,19 @@ type ChangeCampaignRhythmPayload {
 type ChangeWorldAppearancePayload {
   world: World
   errors: [ChangeWorldAppearanceError!]
+}
+
+type Character implements Node {
+  id: ID!
+  campaignId: ID!
+  ruleSystemId: String!
+  name: String
+  status: CharacterStatus!
+  state: String
+  draft: WorkflowDraft
+  viewerCanEdit: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime
 }
 
 "A connection to a list of items."
@@ -478,6 +506,11 @@ type CompendiumType {
   count: Int!
 }
 
+type CompleteCharacterWorkflowPayload {
+  character: Character
+  errors: [CompleteCharacterWorkflowError!]
+}
+
 type ConfirmRuleSystemUpgradePayload {
   campaign: Campaign
   errors: [ConfirmRuleSystemUpgradeError!]
@@ -511,6 +544,11 @@ type DeleteArticlePayload {
 type DeleteCampaignPayload {
   id: ID
   errors: [DeleteCampaignError!]
+}
+
+type DeleteCharacterPayload {
+  id: ID
+  errors: [DeleteCharacterError!]
 }
 
 type DeleteWorldPayload {
@@ -659,6 +697,11 @@ type RestoreCampaignPayload {
   errors: [RestoreCampaignError!]
 }
 
+type RestoreCharacterPayload {
+  character: Character
+  errors: [RestoreCharacterError!]
+}
+
 type RestoreWorldContributorPayload {
   world: World
   errors: [RestoreWorldContributorError!]
@@ -691,6 +734,8 @@ type RhythmSlot {
 }
 
 type RulePlugin {
+  "The theme of the plugin as JSON, or null when it has none."
+  theme: String
   id: ID!
   systemId: String!
   version: String!
@@ -714,6 +759,11 @@ type RuleSystemUpgrade {
   toVersion: String!
 }
 
+type SaveCharacterDraftPayload {
+  character: Character
+  errors: [SaveCharacterDraftError!]
+}
+
 "A connection to a list of items."
 type SearchBooksConnection {
   "Information to aid in pagination."
@@ -732,6 +782,16 @@ type SearchBooksEdge {
   cursor: String!
   "The item at the end of the edge."
   node: BookSearchHit!
+}
+
+type StartCharacterPayload {
+  character: Character
+  errors: [StartCharacterError!]
+}
+
+type StartCharacterWorkflowPayload {
+  character: Character
+  errors: [StartCharacterWorkflowError!]
 }
 
 type TransferWorldOwnershipPayload {
@@ -788,6 +848,13 @@ type WithdrawCampaignInvitationPayload {
 type WithdrawWorldInvitationPayload {
   world: World
   errors: [WithdrawWorldInvitationError!]
+}
+
+type WorkflowDraft {
+  workflowId: String!
+  stepId: String!
+  state: String!
+  updatedAt: DateTime!
 }
 
 type World implements Node {
@@ -862,6 +929,8 @@ union ChangeCampaignRhythmError = ValidationError
 
 union ChangeWorldAppearanceError = ValidationError
 
+union CompleteCharacterWorkflowError = ValidationError
+
 union ConfirmRuleSystemUpgradeError = ValidationError
 
 union CreateArticleError = ValidationError
@@ -875,6 +944,8 @@ union DeclineInvitationError = ValidationError
 union DeleteArticleError = ValidationError
 
 union DeleteCampaignError = ValidationError
+
+union DeleteCharacterError = ValidationError
 
 union DeleteWorldError = ValidationError
 
@@ -898,6 +969,8 @@ union RestoreCampaignInvitationError = ValidationError
 
 union RestoreCampaignMemberError = ValidationError
 
+union RestoreCharacterError = ValidationError
+
 union RestoreWorldContributorError = ValidationError
 
 union RestoreWorldError = ValidationError
@@ -905,6 +978,12 @@ union RestoreWorldError = ValidationError
 union RestoreWorldInvitationError = ValidationError
 
 union RevokeBookError = ValidationError
+
+union SaveCharacterDraftError = ValidationError
+
+union StartCharacterError = ValidationError
+
+union StartCharacterWorkflowError = ValidationError
 
 union TransferWorldOwnershipError = ValidationError
 
@@ -972,6 +1051,11 @@ input CompendiumFacetInput {
   values: [String!]!
 }
 
+input CompleteCharacterWorkflowInput {
+  id: ID!
+  locale: String! = "en"
+}
+
 input ConfirmRuleSystemUpgradeInput {
   campaignId: ID!
 }
@@ -1012,6 +1096,10 @@ input DeleteArticleInput {
 }
 
 input DeleteCampaignInput {
+  id: ID!
+}
+
+input DeleteCharacterInput {
   id: ID!
 }
 
@@ -1086,6 +1174,10 @@ input RestoreCampaignMemberInput {
   userId: ID!
 }
 
+input RestoreCharacterInput {
+  id: ID!
+}
+
 input RestoreWorldContributorInput {
   id: ID!
   userId: ID!
@@ -1114,6 +1206,23 @@ input RhythmSlotInput {
   day: IsoDayOfWeek!
   time: LocalTime!
   weeks: [MonthWeek!]!
+}
+
+input SaveCharacterDraftInput {
+  id: ID!
+  stepId: String!
+  state: String!
+  name: String
+}
+
+input StartCharacterInput {
+  campaignId: ID!
+  workflowId: String!
+}
+
+input StartCharacterWorkflowInput {
+  id: ID!
+  workflowId: String!
 }
 
 input TransferWorldOwnershipInput {
@@ -1238,6 +1347,11 @@ enum CampaignKind {
 enum CampaignRole {
   GAME_MASTER
   PLAYER
+}
+
+enum CharacterStatus {
+  DRAFT
+  READY
 }
 
 enum InvitationKind {

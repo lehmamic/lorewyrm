@@ -1,0 +1,105 @@
+{
+  "neutral": {
+    "dark": {
+      "bg": "#0b1020",
+      "surface": "#111827",
+      "surface-2": "#161f32",
+      "surface-3": "#1e293b",
+      "surface-overlay": "#161f32",
+      "hover": "#1a2438",
+      "active": "#243044",
+      "border": "#243044",
+      "border-strong": "#334155",
+      "text": "#e5e9f0",
+      "text-2": "#b4bfcf",
+      "muted": "#8592a6",
+      "success": "#22c55e",
+      "warning": "#f59e0b",
+      "danger": "#ef4444",
+      "info": "#38bdf8",
+      "accent": "#3b82f6",
+      "accent-text": "#60a5fa",
+      "brand": "#6366f1"
+    },
+    "light": {
+      "bg": "#f8fafc",
+      "surface": "#ffffff",
+      "surface-2": "#f8fafc",
+      "surface-3": "#f1f5f9",
+      "surface-overlay": "#ffffff",
+      "hover": "#f1f5f9",
+      "active": "#e9eef4",
+      "border": "#e2e8f0",
+      "border-strong": "#cbd5e1",
+      "text": "#0f172a",
+      "text-2": "#334155",
+      "muted": "#64748b",
+      "success": "#15803d",
+      "warning": "#b45309",
+      "danger": "#dc2626",
+      "info": "#0369a1",
+      "accent": "#2563eb",
+      "accent-text": "#2563eb",
+      "brand": "#6366f1"
+    }
+  },
+  "accentContrast": "#ffffff",
+  "tinted": [
+    "bg",
+    "surface",
+    "surface-2",
+    "surface-3",
+    "surface-overlay",
+    "hover",
+    "active",
+    "border",
+    "border-strong"
+  ],
+  "status": ["success", "warning", "danger", "info"],
+  "mix": {
+    "tint": 30,
+    "muted": 30,
+    "status": 15,
+    "accentHover": 25,
+    "accentFilledHover": 12,
+    "soft": {
+      "dark": 14,
+      "light": 8
+    }
+  },
+  "pairs": [
+    {
+      "foregrounds": ["text", "text-2", "muted"],
+      "backgrounds": ["bg", "surface", "surface-2", "surface-3"],
+      "minimum": 4.5,
+      "onlyWith": "surface-tint"
+    },
+    {
+      "foregrounds": ["success", "warning", "danger", "info"],
+      "backgrounds": ["bg", "surface", "surface-2"],
+      "minimum": 4.5,
+      "onlyWith": "surface-tint"
+    },
+    {
+      "foregrounds": ["accent-contrast"],
+      "backgrounds": ["accent", "accent-filled-hover"],
+      "minimum": 4.5,
+      "onlyWith": "accent"
+    },
+    {
+      "foregrounds": ["accent-text"],
+      "backgrounds": ["bg", "surface", "surface-2", "accent-soft"],
+      "minimum": 4.5
+    },
+    {
+      "foregrounds": ["accent-hover"],
+      "backgrounds": ["bg", "surface"],
+      "minimum": 4.5
+    },
+    {
+      "foregrounds": ["accent"],
+      "backgrounds": ["bg", "surface"],
+      "minimum": 3
+    }
+  ]
+}

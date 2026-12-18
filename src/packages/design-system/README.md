@@ -38,8 +38,13 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Layout (`components/layout`) | `AppShell` (+ `AppShellHeader`, `AppShellBrand`, `AppShellNav`, `AppShellNavItem`, `AppShellActions`, `AppShellMain`), `ContextBar` (+ `ContextBarLabel`, `ContextBarContent`, `ContextBarNav`, `ContextBarNavItem`, `ContextBarActions`), `SettingsLayout`, `SettingsSection` (+ `SettingsSectionBody`, `SettingsSectionFooter`, `tone`: `SettingsSectionTone`), `SettingRow` |
 | Navigation (`components/navigation`) | `Tabs` (pill, underline), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
 | Feedback (`components/feedback`) | `Alert`, `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
-| Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `MemberList` with `MemberRow`, `DescriptionList`, `Tag`, `Progress`, `Stat`, `MarkdownView` (`react-markdown` + GFM, no raw HTML, extra `remarkPlugins` and `components`) |
-| Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme` |
+| Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `MemberList` with `MemberRow`, `DescriptionList`, `Tag`, `Progress`, `Stat`, `ConditionMonitor`, `SlotGrid`, `DicePool`, `MarkdownView` (`react-markdown` + GFM, no raw HTML, extra `remarkPlugins` and `components`) |
+| Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme`, `ThemeScope`, `usePortalContainer`, enum `HeadingFont` |
+
+`ThemeScope` overrides colors and the heading font for a part of the page (a campaign of a rule system). It takes
+resolved tokens (`ThemeScopeTokens`), or `null` for the neutral look. Overlays render into the scope through
+`usePortalContainer()`, so a new overlay component **must** pass it to its Radix portal. The scope must not create a
+stacking context, otherwise dialogs slip under the app header. New titles use `--font-heading`.
 
 Date and time values are js-joda types: `LocalDate`, `LocalTime` and `LocalDateTime` (`null` for none), formatted for
 display in English or German from the `locale` prop (see
@@ -80,7 +85,7 @@ All values live in `src/tokens/` as CSS custom properties, in three layers:
 |---|---|---|
 | Primitives | `primitives.css` | `--ink-900`, `--slate-200`, `--blue-500`, `--violet-400`. Never use them in components. |
 | Semantic | `colors.css`, `elevation.css` | `--bg`, `--surface`, `--surface-2`, `--surface-3`, `--surface-overlay`, `--hover`, `--active`, `--border`, `--border-strong`, `--text`, `--text-2`, `--muted`, `--accent`, `--accent-text`, `--accent-soft`, `--brand`, `--grad-brand`, `--success`, `--warning`, `--danger`, `--info` (each with `-soft`), entity kinds `--spell`, `--monster`, `--item`, `--rule`, `--world`, `--npc`, `--doc`, `--dm`, shadows `--shadow-xs` … `--shadow-lg`, `--shadow-popover` |
-| Scales | `typography.css`, `spacing.css`, `motion.css`, `focus.css` | `--font-size-2xs` (11) … `--font-size-3xl` (32), `--font-weight-*`, `--line-height-*`, `--tracking-*`, `--space-1` (4px grid, `--space-N` = N × 4px, plus `-0-5`, `-1-5`, `-2-5`, `-3-5`), `--radius-xs` … `--radius-full`, `--control-height-xs` … `--control-height-lg`, `--icon-size-*`, `--layout-*`, `--z-*`, `--duration-*`, `--ease-*`, `--transition-colors`, `--focus-ring-*`, `--focus-halo` |
+| Scales | `typography.css`, `spacing.css`, `motion.css`, `focus.css` | `--font-heading` (titles; a `ThemeScope` may set it to `--font-serif` or `--font-mono`), `--font-size-2xs` (11) … `--font-size-3xl` (32), `--font-weight-*`, `--line-height-*`, `--tracking-*`, `--space-1` (4px grid, `--space-N` = N × 4px, plus `-0-5`, `-1-5`, `-2-5`, `-3-5`), `--radius-xs` … `--radius-full`, `--control-height-xs` … `--control-height-lg`, `--icon-size-*`, `--layout-*`, `--z-*`, `--duration-*`, `--ease-*`, `--transition-colors`, `--focus-ring-*`, `--focus-halo` |
 
 Semantic colors and shadows are defined per theme (`:root[data-theme='dark' | 'light']`). Reduced motion sets all
 durations to 1ms.

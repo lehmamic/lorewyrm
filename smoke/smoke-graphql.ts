@@ -1,3 +1,5 @@
+import { smokeRulePlugin } from './smoke-rule-plugin';
+
 const appearance = (color: string) => ({ __typename: 'Appearance', color, coverImageId: null });
 
 const ruleSystem = {
@@ -105,6 +107,30 @@ const campaign = {
   },
   appearance: appearance('INDIGO'),
   membership: campaignMembership,
+  rulePlugin: smokeRulePlugin,
+};
+
+const character = {
+  __typename: 'Character',
+  id: 'smoke-character',
+  campaignId: campaign.id,
+  ruleSystemId: ruleSystem.id,
+  name: 'Mira',
+  status: 'DRAFT',
+  state: null,
+  draft: {
+    __typename: 'WorkflowDraft',
+    workflowId: 'create',
+    stepId: 'choices',
+    state: JSON.stringify({
+      systemId: ruleSystem.id,
+      level: 1,
+      values: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+      choices: {},
+      entries: [{ id: 'dnd-2024:class:fighter' }, { id: 'dnd-2024:background:soldier' }],
+    }),
+  },
+  viewerCanEdit: true,
 };
 
 const summary = (article: typeof wikiArticle) => ({
@@ -216,6 +242,7 @@ export const smokeIds = {
   book: book.id,
   world: world.id,
   campaign: campaign.id,
+  character: character.id,
   wikiArticle: wikiArticle.id,
   campaignArticle: campaignArticle.id,
   invitation: invitation.token,
@@ -239,11 +266,12 @@ export const smokeGraphQLData = {
   },
   campaign: {
     ...campaign,
-    rulePlugin: null,
     books: [campaignBook],
+    characters: [character],
     articles: [summary(campaignArticle)],
     worldArticles: [summary(wikiArticle)],
   },
+  character,
   world: { ...world, campaigns: [campaign], articles: [summary(wikiArticle)] },
   node: wikiArticle,
   compendiumEntries: {

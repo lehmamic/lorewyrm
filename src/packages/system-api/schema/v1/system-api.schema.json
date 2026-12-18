@@ -21,7 +21,10 @@
     "rollDescriptionRequest": { "$ref": "#/$defs/RollDescriptionRequest" },
     "rollDescriptions": { "$ref": "#/$defs/RollDescriptions" },
     "difficultyRequest": { "$ref": "#/$defs/DifficultyRequest" },
-    "difficultyResult": { "$ref": "#/$defs/DifficultyResult" }
+    "difficultyResult": { "$ref": "#/$defs/DifficultyResult" },
+    "stepRequest": { "$ref": "#/$defs/StepRequest" },
+    "stepOptions": { "$ref": "#/$defs/StepOptions" },
+    "stepIssues": { "$ref": "#/$defs/StepIssues" }
   },
   "$defs": {
     "Slug": {
@@ -104,6 +107,12 @@
       "required": ["entries"],
       "properties": {
         "entries": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+        "values": {
+          "description": "Labels, limits and defaults of the values a character has.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "$ref": "#/$defs/ValueDefinition" }
+        },
         "sheet": { "$ref": "#/$defs/Sheet" },
         "workflows": { "type": "array", "items": { "$ref": "#/$defs/Workflow" } },
         "theme": { "$ref": "#/$defs/Theme" }
@@ -794,6 +803,7 @@
         },
         "rolls": { "type": "array", "items": { "type": "integer" } },
         "spend": {
+          "description": "Points spent per target. The value reached is in CharacterDraft.values.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/ValueKey" },
           "additionalProperties": { "type": "integer" }
@@ -1018,13 +1028,85 @@
         }
       }
     },
+    "ValueDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "abbreviation": { "$ref": "#/$defs/LocalizedText" },
+        "min": { "type": "integer" },
+        "max": { "type": "integer" },
+        "default": { "type": "integer", "description": "The value a new character starts with." }
+      }
+    },
+    "StepRequest": {
+      "description": "A step of a workflow and the character as entered so far.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workflow", "step", "character"],
+      "properties": {
+        "workflow": { "$ref": "#/$defs/Slug" },
+        "step": { "$ref": "#/$defs/Slug" },
+        "character": { "$ref": "#/$defs/CharacterDraft" }
+      }
+    },
+    "StepOptions": {
+      "description": "What a step offers. Without entries or choices the host offers what the workflow and the entries declare.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/EntryId" } },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/StepChoice" } }
+      }
+    },
+    "StepChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "choice"],
+      "properties": {
+        "key": { "$ref": "#/$defs/ChoiceKey" },
+        "choice": { "$ref": "#/$defs/Choice" }
+      }
+    },
+    "ChoiceKey": {
+      "description": "<entry id>#<choice id>, or <workflow id>#<choice id> for a choice of a step.",
+      "type": "string",
+      "pattern": "^[^#]+#[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "StepIssue": {
+      "description": "Why a step is not complete. The plugin localizes the message.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "$ref": "#/$defs/Slug" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "choice": { "$ref": "#/$defs/ChoiceKey" },
+        "value": { "$ref": "#/$defs/ValueKey" }
+      }
+    },
+    "StepIssues": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/StepIssue" }
+    },
     "Sheet": {
-      "description": "Declarative character sheet. Rendered by the app (task 22a).",
+      "description": "Declarative character sheet, rendered by the app. Sections without a tab stay visible above the tabs.",
       "type": "object",
       "additionalProperties": false,
       "required": ["sections"],
       "properties": {
+        "tabs": { "type": "array", "items": { "$ref": "#/$defs/SheetTab" }, "minItems": 1 },
         "sections": { "type": "array", "items": { "$ref": "#/$defs/SheetSection" }, "minItems": 1 }
+      }
+    },
+    "SheetTab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "SheetSection": {
@@ -1034,6 +1116,8 @@
       "properties": {
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
+        "tab": { "$ref": "#/$defs/Slug", "description": "Id of the tab the section belongs to." },
         "layout": { "enum": ["grid", "list", "columns"] },
         "fields": { "type": "array", "items": { "$ref": "#/$defs/SheetField" }, "minItems": 1 }
       }
@@ -1046,19 +1130,35 @@
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "widget": {
-          "enum": ["number", "stat", "resource", "track", "text", "markdown", "entries", "roll", "tags"]
+          "enum": [
+            "number",
+            "stat",
+            "resource",
+            "track",
+            "text",
+            "markdown",
+            "entries",
+            "roll",
+            "tags",
+            "condition-monitor",
+            "slot-grid",
+            "pool-roller"
+          ]
         },
-        "bind": {
-          "description": "Path into the character or the derived stats, such as values.str or entries:item.",
-          "type": "string",
-          "pattern": "^[a-zA-Z][a-zA-Z0-9.:-]*$",
-          "maxLength": 200
-        },
-        "roll": { "$ref": "#/$defs/Slug" }
+        "bind": { "$ref": "#/$defs/BindPath" },
+        "max": { "$ref": "#/$defs/BindPath", "description": "Path of the maximum, such as resources.hitPoints." },
+        "roll": { "$ref": "#/$defs/Slug", "description": "Id of one of the character's own rolls." },
+        "action": { "$ref": "#/$defs/Roll" }
       }
     },
+    "BindPath": {
+      "description": "Path into the character or the derived stats, such as values.str or entries:item.",
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9.:-]*$",
+      "maxLength": 200
+    },
     "Workflow": {
-      "description": "A guided flow such as character creation or level up. Rendered by the app (task 22a).",
+      "description": "A guided flow such as character creation, level up or a rest, rendered by the app.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label", "steps"],
@@ -1076,13 +1176,21 @@
       "properties": {
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
         "kind": { "enum": ["select-entry", "choices", "values", "equipment", "review", "text"] },
+        "when": { "$ref": "#/$defs/Prerequisite" },
         "entries": { "$ref": "#/$defs/EntryFilter" },
+        "choices": {
+          "description": "Choices of the step itself. Their selection key is <workflow id>#<choice id>.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Choice" },
+          "minItems": 1
+        },
         "values": { "type": "array", "items": { "$ref": "#/$defs/ValueKey" } }
       }
     },
     "Theme": {
-      "description": "Overrides of known design tokens, per color scheme.",
+      "description": "Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -1095,9 +1203,12 @@
             "accent-soft": { "$ref": "#/$defs/ThemeColor" },
             "accent-text": { "$ref": "#/$defs/ThemeColor" },
             "brand": { "$ref": "#/$defs/ThemeColor" },
-            "brand-soft": { "$ref": "#/$defs/ThemeColor" }
+            "brand-soft": { "$ref": "#/$defs/ThemeColor" },
+            "accent-contrast": { "$ref": "#/$defs/ThemeColor" },
+            "surface-tint": { "$ref": "#/$defs/ThemeColor" }
           }
-        }
+        },
+        "headingFont": { "enum": ["sans", "serif", "mono"] }
       }
     },
     "ThemeColor": {
@@ -1114,7 +1225,17 @@
       "pattern": "^#[0-9a-fA-F]{6}$"
     },
     "PluginOperation": {
-      "enum": ["deriveStats", "resolveRoll", "validateChoices", "advanceCost", "migrate", "describeRolls", "difficulty"]
+      "enum": [
+        "deriveStats",
+        "resolveRoll",
+        "validateChoices",
+        "advanceCost",
+        "migrate",
+        "describeRolls",
+        "difficulty",
+        "options",
+        "validateStep"
+      ]
     },
     "GoldenCase": {
       "type": "object",

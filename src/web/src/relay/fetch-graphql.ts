@@ -1,11 +1,19 @@
 import type { FetchGraphQL } from '@dm-tool/shared';
 
+const keepaliveLimit = 60_000;
+
+function outlivesThePage(body: string): boolean {
+  return document.visibilityState === 'hidden' && new Blob([body]).size < keepaliveLimit;
+}
+
 export const fetchGraphQL: FetchGraphQL = async (request) => {
+  const body = JSON.stringify(request);
   const response = await fetch('/graphql', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', 'X-CSRF': '1' },
-    body: JSON.stringify(request),
+    body,
+    keepalive: outlivesThePage(body),
   });
 
   if (response.status === 401) {

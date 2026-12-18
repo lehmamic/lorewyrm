@@ -10,6 +10,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <None Include="..\packages\system-api\theme\contrast-vectors.json" Link="contrast-vectors.json" CopyToOutputDirectory="PreserveNewest"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\DmTool.Application\DmTool.Application.csproj"/>
         <ProjectReference Include="..\DmTool.Testing\DmTool.Testing.csproj"/>
     </ItemGroup>

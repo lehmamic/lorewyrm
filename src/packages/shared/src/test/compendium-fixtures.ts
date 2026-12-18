@@ -96,6 +96,7 @@ export const rulePluginFixture = {
   manifest: '{"id":"dnd-2024","version":"1.0.0"}',
   script: 'definePlugin({});',
   pack: '{"entries":[]}',
+  theme: null,
 };
 
 function facetValues(entry: EntryFixture, key: string): string[] {

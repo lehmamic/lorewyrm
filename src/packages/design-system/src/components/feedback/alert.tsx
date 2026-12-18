@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, Ref } from 'react';
 
 import { Tone } from '../core/tone';
 import { AlertAction, AlertBody, AlertDescription, AlertIcon, AlertTitle, StyledAlert } from './alert.styled';
@@ -10,6 +10,7 @@ type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   description?: ReactNode;
   icon?: ReactNode | false;
   action?: ReactNode;
+  ref?: Ref<HTMLDivElement>;
 };
 
 export function Alert({ tone = Tone.Info, title, description, icon, action, role, children, ...props }: AlertProps) {

@@ -5,8 +5,12 @@ import { Link } from 'react-router';
 
 import { Button, ControlSize, EmptyState, SheetBody, SheetHeader, SheetTitle, Spinner } from '@dm-tool/design-system';
 
+import { isPlainClick } from '../routing/is-plain-click';
+import { useEntryPeek } from './entry-peek-context';
+
 export function PeekFrame({ title, path, children }: { title: string; path: string | null; children: ReactNode }) {
   const { t } = useLingui();
+  const peek = useEntryPeek();
 
   return (
     <>
@@ -15,7 +19,9 @@ export function PeekFrame({ title, path, children }: { title: string; path: stri
         actions={
           path && (
             <Button asChild size={ControlSize.Small}>
-              <Link to={path}>{t`Open`}</Link>
+              <Link to={path} onClick={(event) => isPlainClick(event) && peek?.close()}>
+                {t`Open`}
+              </Link>
             </Button>
           )
         }

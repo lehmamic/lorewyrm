@@ -32,6 +32,7 @@ import { useRestoreCampaignMutation } from '../../campaigns/use-restore-campaign
 import { useUpdateCampaignBasicsMutation } from '../../campaigns/use-update-campaign-basics-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useUndoToast } from '../../feedback/use-undo-toast';
+import { useRefreshLinks } from '../../links/link-index-context';
 import { AppPath, campaignPath } from '../../routing/app-path';
 import { WorldDraftKind } from '../../worlds/world-draft';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -51,6 +52,7 @@ function BasicsSection({
 }) {
   const { t } = useLingui();
   const showError = useErrorToast();
+  const refreshLinks = useRefreshLinks();
   const update = useUpdateCampaignBasicsMutation();
   const [basics, setBasics] = useState<CampaignBasicsDraft>(() => ({
     kind: campaign.kind as CampaignKind,
@@ -75,6 +77,7 @@ function BasicsSection({
           startLevel: basics.startLevel ?? 1,
         },
       })
+      .then(refreshLinks)
       .catch(showError);
 
   return (

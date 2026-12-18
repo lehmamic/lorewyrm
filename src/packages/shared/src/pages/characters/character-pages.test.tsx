@@ -784,6 +784,39 @@ describe('the aliases of a character', () => {
     expect(await screen.findByRole('button', { name: 'Remove Ari' })).toBeInTheDocument();
   });
 
+  it('are saved one after the other, and only the latest list is sent', async () => {
+    const { user, calls, fetchGraphQL } = setUp(page, [characterFixture(ready)]);
+    const respond = fetchGraphQL.getMockImplementation()!;
+    let release = () => {};
+    const firstSave = new Promise<void>((resolve) => (release = resolve));
+    const isAliasSave = ({ query }: { query: string }) => query.includes('mutation useChangeCharacterAliasesMutation');
+    fetchGraphQL.mockImplementation(async (request) => {
+      if (isAliasSave(request)) {
+        await firstSave;
+      }
+      return respond(request);
+    });
+    const requests = () => fetchGraphQL.mock.calls.filter(([request]) => isAliasSave(request));
+
+    await user.type(await screen.findByRole('textbox', { name: 'Aliases' }), 'Songbird');
+    await user.click(screen.getByRole('button', { name: 'Remove Ari' }));
+    await user.type(screen.getByRole('textbox', { name: 'Aliases' }), 'Wren{Enter}');
+
+    expect(requests()).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Remove Wren' })).toBeInTheDocument();
+    release();
+
+    await waitFor(() =>
+      expect(calls.map(({ input }) => input.aliases)).toEqual([
+        ['Ari', 'Songbird'],
+        ['Songbird', 'Wren'],
+      ]),
+    );
+    expect(await screen.findByRole('button', { name: 'Remove Songbird' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Wren' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove Ari' })).not.toBeInTheDocument();
+  });
+
   it('are not shown to people who cannot edit', async () => {
     setUp(page, [characterFixture({ ...ready, viewerCanEdit: false })]);
 

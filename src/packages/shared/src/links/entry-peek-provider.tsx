@@ -43,7 +43,8 @@ export function EntryPeekProvider({ campaignId, children }: { campaignId: string
     setPeek({ ...peek, isOpen: false });
   }
 
-  const value = useMemo(() => ({ open }), [open]);
+  const setIsOpen = useCallback((isOpen: boolean) => setPeek((current) => current && { ...current, isOpen }), []);
+  const value = useMemo(() => ({ open, close: () => setIsOpen(false) }), [open, setIsOpen]);
   const compendiumValue = useMemo(
     () => ({ campaignId, open: (id: string) => open({ kind: LinkKind.Compendium, id }) }),
     [campaignId, open],
@@ -53,10 +54,7 @@ export function EntryPeekProvider({ campaignId, children }: { campaignId: string
     <EntryPeekContext value={value}>
       <CompendiumPeekContext value={compendiumValue}>
         {children}
-        <Sheet
-          open={peek?.isOpen ?? false}
-          onOpenChange={(isOpen) => setPeek((current) => current && { ...current, isOpen })}
-        >
+        <Sheet open={peek?.isOpen ?? false} onOpenChange={setIsOpen}>
           <SheetContent aria-describedby={undefined}>
             {peek && (
               <QueryBoundary

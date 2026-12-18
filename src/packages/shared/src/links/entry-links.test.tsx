@@ -7,6 +7,7 @@ import { expectNoAxeViolations, typeInMarkdownEditor } from '@dm-tool/design-sys
 import {
   type ArticleFixture,
   articleFixture,
+  type CampaignFixture,
   campaignFixture,
   characterFixture,
   createFixtureApi,
@@ -50,7 +51,12 @@ const emberTarget = { __typename: 'CompendiumLinkTarget', entryId: emberDart.id,
 
 function setUp(
   pitch: string,
-  { path = '/campaigns/campaign-1', compendiumLinkTargets = [emberTarget], worldArticles = [port] } = {},
+  {
+    path = '/campaigns/campaign-1',
+    compendiumLinkTargets = [emberTarget],
+    worldArticles = [port],
+    onSaveBasics = (_campaign: CampaignFixture) => {},
+  } = {},
 ) {
   const campaign = campaignFixture({
     pitch,
@@ -64,18 +70,32 @@ function setUp(
     characters: [brakka],
     statblocks: [guard],
   });
+  const failing = new Set<string>();
+  const answer = compendiumQueries([emberDart]);
   const fetchGraphQL = createFixtureApi({
     campaigns: [campaign],
     worlds: [worldFixture({ linkTargets: worldArticles.map(targetOf) })],
     articles: [vex, ...worldArticles],
-    onQuery: compendiumQueries([emberDart]),
+    onQuery: (name, variables) => {
+      if (failing.has(name)) {
+        throw new Error('offline');
+      }
+      return answer(name, variables);
+    },
+    onMutation: (name) => {
+      if (name === 'useUpdateCampaignBasicsMutation') {
+        onSaveBasics(campaign);
+      }
+      return { updateCampaignBasics: { campaign: { ...campaign }, errors: null } };
+    },
   });
   const user = userEvent.setup();
   const app = renderApp({ path, fetchGraphQL });
+  const visit = async (target: string) => act(() => app.router.navigate(target));
   const countOf = (name: string) =>
     fetchGraphQL.mock.calls.filter(([{ query }]) => query.includes(`query ${name}`)).length;
 
-  return { ...app, user, campaign, countOf };
+  return { ...app, user, campaign, countOf, failing, visit };
 }
 
 const everything = 'The Captain, Port Lantern, Brakka, a Harbour Guard and Ember Dart.';
@@ -175,6 +195,30 @@ describe('links between entries', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('closes the panel with "Open", also when its page is already open', async () => {
+    const tower = articleFixture({ id: 'tower', name: 'Fog Tower', content: 'Seen from Port Lantern.' });
+    const harbour = { ...port, content: 'Below Fog Tower.' };
+    const path = '/worlds/world-1/wiki/tower';
+    const { user, router } = setUp('', { path, worldArticles: [harbour, tower] });
+    await user.click(await screen.findByRole('link', { name: 'Port Lantern' }));
+    const first = within(await screen.findByRole('dialog', { name: 'Port Lantern' }));
+    await user.click(await first.findByRole('link', { name: 'Fog Tower' }));
+    const open = within(await screen.findByRole('dialog', { name: 'Fog Tower' })).getByRole('link', { name: 'Open' });
+    const preventNavigation = (event: Event) => event.preventDefault();
+    open.addEventListener('click', preventNavigation);
+
+    await user.keyboard('{Control>}');
+    await user.click(open);
+    await user.keyboard('{/Control}');
+    expect(screen.getByRole('dialog', { name: 'Fog Tower' })).toBeInTheDocument();
+    open.removeEventListener('click', preventNavigation);
+
+    await user.click(open);
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(router.state.location.pathname).toBe(path);
+  });
+
   it('links a world text only to world articles, also in the panel of a campaign', async () => {
     const tower = articleFixture({ id: 'tower', name: 'Fog Tower', content: 'Seen by The Captain from Port Lantern.' });
     const { user } = setUp('Look at Fog Tower.', { worldArticles: [port, tower] });
@@ -237,6 +281,73 @@ describe('links between entries', () => {
     await visit('/campaigns/campaign-1');
     await screen.findByText('Cast Ember Dart.');
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Ember Dart' })).not.toBeInTheDocument());
+  });
+
+  it('keeps the links when a later request fails', async () => {
+    const { failing, visit, countOf } = setUp(everything, { path: '/campaigns/campaign-1/articles' });
+    const loads = () => countOf('linkIndexProviderCompendiumQuery');
+    await waitFor(() => expect(loads()).toBe(1));
+    await visit('/campaigns/campaign-1');
+    expect(await screen.findByRole('link', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(loads()).toBe(1);
+
+    failing.add('linkIndexProviderCampaignQuery');
+    await visit('/campaigns/campaign-1/articles');
+    await visit('/campaigns/campaign-1');
+    expect(await screen.findByRole('link', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Port Lantern' })).toBeInTheDocument();
+    expect(loads()).toBe(1);
+  });
+
+  it('brings the links to the compendium back after a failed request', async () => {
+    const { failing, visit, countOf } = setUp(everything, { path: '/campaigns/campaign-1/settings' });
+    failing.add('linkIndexProviderCompendiumQuery');
+    const loads = () => countOf('linkIndexProviderCompendiumQuery');
+    await waitFor(() => expect(loads()).toBe(1));
+    await visit('/campaigns/campaign-1');
+    await waitFor(() => expect(loads()).toBe(2));
+    expect(await screen.findByRole('link', { name: 'Port Lantern' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ember Dart' })).not.toBeInTheDocument();
+
+    failing.clear();
+    await visit('/campaigns/campaign-1/settings');
+    await waitFor(() => expect(loads()).toBe(3));
+    await visit('/campaigns/campaign-1');
+
+    expect(await screen.findByRole('link', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(loads()).toBe(3);
+  });
+
+  it('drops the names of the old rule system when the campaign changes it', async () => {
+    const { user, visit, countOf } = setUp(everything, {
+      path: '/campaigns/campaign-1/settings',
+      onSaveBasics: (campaign) =>
+        Object.assign(campaign, {
+          ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' },
+          compendiumLinkTargets: [{ ...emberTarget, entryId: 'mausritter:spell:harbour', name: 'Harbour Guard' }],
+        }),
+    });
+    const loads = () => countOf('linkIndexProviderCompendiumQuery');
+    await waitFor(() => expect(loads()).toBe(1));
+
+    await user.click(await screen.findByRole('button', { name: 'Save basics' }));
+    await waitFor(() => expect(loads()).toBe(2));
+    await visit('/campaigns/campaign-1');
+
+    expect(await screen.findByRole('link', { name: 'Port Lantern' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ember Dart' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the compendium when the basics are saved without another rule system', async () => {
+    const { user, countOf } = setUp(everything, { path: '/campaigns/campaign-1/settings' });
+    await waitFor(() => expect(countOf('linkIndexProviderCompendiumQuery')).toBe(1));
+    const before = countOf('linkIndexProviderCampaignQuery');
+
+    await user.click(await screen.findByRole('button', { name: 'Save basics' }));
+
+    await waitFor(() => expect(countOf('linkIndexProviderCampaignQuery')).toBeGreaterThan(before));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(countOf('linkIndexProviderCompendiumQuery')).toBe(1);
   });
 
   it('completes a reference in the editor and shows it in the preview', async () => {

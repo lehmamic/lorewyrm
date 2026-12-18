@@ -22,6 +22,9 @@ const campaignQuery = graphql`
       world {
         worldId
       }
+      ruleSystem {
+        id
+      }
       linkTargets {
         kind
         targetId
@@ -54,6 +57,9 @@ const compendiumQuery = graphql`
   query linkIndexProviderCompendiumQuery($id: ID!, $locale: String!) {
     campaign(id: $id) {
       id
+      ruleSystem {
+        id
+      }
       rulePlugin {
         id
         pack
@@ -72,11 +78,19 @@ type Snapshot<T> = { key: string; data: T; text: string };
 function useQuietQuery<TQuery extends OperationType>(
   query: GraphQLTaggedNode,
   variables: TQuery['variables'] | null,
-  trigger: string | number,
+  trigger: string,
+  retryTrigger = trigger,
 ): TQuery['response'] | null {
   const environment = useRelayEnvironment();
   const key = variables && JSON.stringify(variables);
   const [snapshot, setSnapshot] = useState<Snapshot<TQuery['response']> | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
+  const [attempt, setAttempt] = useState({ retryTrigger, count: 0 });
+
+  if (attempt.retryTrigger !== retryTrigger) {
+    setAttempt({ retryTrigger, count: hasFailed ? attempt.count + 1 : attempt.count });
+    setHasFailed(false);
+  }
 
   useEffect(() => {
     if (key === null) {
@@ -86,12 +100,13 @@ function useQuietQuery<TQuery extends OperationType>(
     const subscription = fetchQuery<TQuery>(environment, query, JSON.parse(key) as TQuery['variables']).subscribe({
       next: (data) => {
         const text = JSON.stringify(data);
+        setHasFailed(false);
         setSnapshot((current) => (current?.key === key && current.text === text ? current : { key, data, text }));
       },
-      error: () => setSnapshot(null),
+      error: () => setHasFailed(true),
     });
     return () => subscription.unsubscribe();
-  }, [environment, key, query, trigger]);
+  }, [environment, key, query, trigger, attempt.count]);
 
   return snapshot?.key === key ? snapshot.data : null;
 }
@@ -137,11 +152,14 @@ export function LinkIndexProvider({ campaignId, worldId, children }: LinkIndexPr
     routeWorldId ? { id: routeWorldId } : null,
     trigger,
   )?.world;
-  const compendium = useQuietQuery<linkIndexProviderCompendiumQuery>(
+  const ruleSystemId = campaign?.ruleSystem.id;
+  const loadedCompendium = useQuietQuery<linkIndexProviderCompendiumQuery>(
     compendiumQuery,
-    campaignId ? { id: campaignId, locale } : null,
-    invalidationCount,
+    campaignId && ruleSystemId ? { id: campaignId, locale } : null,
+    `${ruleSystemId}#${invalidationCount}`,
+    pathname,
   )?.campaign;
+  const compendium = loadedCompendium?.ruleSystem.id === ruleSystemId ? loadedCompendium : null;
 
   const index = useMemo(() => {
     const loaded = campaign ?? world;

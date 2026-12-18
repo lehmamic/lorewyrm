@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 import { Field } from '@dm-tool/design-system';
@@ -28,6 +28,8 @@ export function CharacterAliases({ character: characterKey }: { character: chara
     characterKey,
   );
   const [pending, setPending] = useState<string[] | null>(null);
+  const queued = useRef<string[] | null>(null);
+  const isSaving = useRef(false);
 
   if (!viewerCanEdit) {
     return null;
@@ -35,13 +37,25 @@ export function CharacterAliases({ character: characterKey }: { character: chara
 
   const save = async (next: string[]) => {
     setPending(next);
+    queued.current = next;
+    if (isSaving.current) {
+      return;
+    }
+
+    isSaving.current = true;
     try {
-      await execute({ input: { id, aliases: next } });
-      refreshLinks();
+      while (queued.current) {
+        const latest = queued.current;
+        queued.current = null;
+        await execute({ input: { id, aliases: latest } });
+        refreshLinks();
+      }
     } catch (error) {
+      queued.current = null;
       showError(error);
     } finally {
-      setPending((current) => (current === next ? null : current));
+      isSaving.current = false;
+      setPending(null);
     }
   };
 

@@ -1,0 +1,133 @@
+using System.ComponentModel;
+using DmTool.Application.Encounters;
+using DmTool.Application.Encounters.Commands.ChangeEncounterCombatants;
+using DmTool.Application.Encounters.Commands.ChangeEncounterParticipants;
+using DmTool.Application.Encounters.Commands.CreateEncounter;
+using DmTool.Application.Encounters.Commands.DeleteEncounter;
+using DmTool.Application.Encounters.Commands.LinkEncounterToScene;
+using DmTool.Application.Encounters.Commands.LinkEncounterToSession;
+using DmTool.Application.Encounters.Commands.RenameEncounter;
+using DmTool.Application.Encounters.Commands.RestoreEncounter;
+using DmTool.Application.Encounters.Queries.GetEncounter;
+using DmTool.Application.Encounters.Queries.ListCampaignEncounters;
+using DmTool.Application.Encounters.Queries.RateEncounters;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
+using Mediator;
+using ModelContextProtocol.Server;
+
+namespace DmTool.Server.Mcp;
+
+[McpServerToolType]
+public sealed class EncounterTools(IMediator mediator)
+{
+    [McpServerTool(Name = "list_encounters", ReadOnly = true)]
+    [Description("Lists the saved encounters of a campaign with combatants and party (game master; empty for players).")]
+    public async Task<IReadOnlyList<EncounterResponse>> ListEncounters(
+        [Description("The id of the campaign (a UUID).")] Guid campaignId,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new ListCampaignEncountersQuery(CampaignId.From(campaignId)), cancellationToken));
+
+    [McpServerTool(Name = "get_encounter", ReadOnly = true)]
+    [Description("Returns one saved encounter with combatants, party, scene and session.")]
+    public async Task<EncounterResponse> GetEncounter(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new GetEncounterQuery(EncounterId.From(encounterId)), cancellationToken));
+
+    [McpServerTool(Name = "rate_saved_encounters", ReadOnly = true)]
+    [Description("Rates the difficulty of saved encounters for their party by the rule plugin of the campaign. An issue says why one cannot be rated.")]
+    public async Task<IReadOnlyList<EncounterRatingResponse>> RateSavedEncounters(
+        [Description("The ids of the encounters (UUIDs).")] IReadOnlyList<Guid> encounterIds,
+        [Description("Language of the texts, en or de.")] string locale = "en",
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new RateEncountersQuery([.. encounterIds.Select(EncounterId.From)], locale), cancellationToken));
+
+    [McpServerTool(Name = "create_encounter")]
+    [Description("Creates an empty encounter in a campaign. Add opponents and allies with change_encounter_combatants.")]
+    public async Task<EncounterResponse> CreateEncounter(
+        [Description("The id of the campaign (a UUID).")] Guid campaignId,
+        [Description("The title of the encounter.")] string title,
+        [Description("The id of the scene it belongs to (a UUID).")] Guid? sceneId = null,
+        [Description("The id of the session it belongs to (a UUID).")] Guid? sessionId = null,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new CreateEncounterCommand(
+                CampaignId.From(campaignId),
+                title,
+                sceneId is { } scene ? ArticleId.From(scene) : null,
+                sessionId is { } session ? SessionId.From(session) : null), cancellationToken));
+
+    [McpServerTool(Name = "change_encounter_combatants")]
+    [Description("Replaces all combatants of an encounter. Read the encounter first and pass the existing combatants complete, with their ids and loot: a combatant or loot you leave out is removed. rate_saved_encounters rates the result.")]
+    public async Task<EncounterResponse> ChangeEncounterCombatants(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        [Description(
+            "All combatants: id (leave it out for a new one), name, side (Enemy or Ally), quantity, loot (each an entryId or a text) and exactly one "
+            + "source: entryId (a compendium entry, e.g. of a monster), statblockId (an own stat block) or npcId (a Person of the campaign).")]
+        IReadOnlyList<CombatantData> combatants,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new ChangeEncounterCombatantsCommand(EncounterId.From(encounterId), combatants), cancellationToken));
+
+    [McpServerTool(Name = "change_encounter_participants")]
+    [Description("Sets which characters take part in an encounter.")]
+    public async Task<EncounterResponse> ChangeEncounterParticipants(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        [Description("The ids of the characters (UUIDs), or null for all active characters of the campaign.")] IReadOnlyList<Guid>? characterIds = null,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new ChangeEncounterParticipantsCommand(
+                EncounterId.From(encounterId), characterIds is null ? null : [.. characterIds.Select(CharacterId.From)]), cancellationToken));
+
+    [McpServerTool(Name = "link_encounter_to_scene")]
+    [Description("Links an encounter to a scene of the campaign or removes the link.")]
+    public async Task<EncounterResponse> LinkEncounterToScene(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        [Description("The id of the scene (a UUID), or null to remove the link.")] Guid? sceneId,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new LinkEncounterToSceneCommand(
+                EncounterId.From(encounterId), sceneId is { } scene ? ArticleId.From(scene) : null), cancellationToken));
+
+    [McpServerTool(Name = "link_encounter_to_session")]
+    [Description("Links an encounter to a session of the campaign or removes the link.")]
+    public async Task<EncounterResponse> LinkEncounterToSession(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        [Description("The id of the session (a UUID), or null to remove the link.")] Guid? sessionId,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new LinkEncounterToSessionCommand(
+                EncounterId.From(encounterId), sessionId is { } session ? SessionId.From(session) : null), cancellationToken));
+
+    [McpServerTool(Name = "rename_encounter")]
+    [Description("Changes the title of an encounter.")]
+    public async Task<EncounterResponse> RenameEncounter(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        [Description("The new title.")] string title,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new RenameEncounterCommand(EncounterId.From(encounterId), title), cancellationToken));
+
+    [McpServerTool(Name = "delete_encounter", Destructive = true)]
+    [Description("Deletes an encounter; it can be restored with restore_encounter.")]
+    public async Task<Guid> DeleteEncounter(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        CancellationToken cancellationToken) =>
+        (await McpErrors.TranslateAsync(() => mediator.Send(
+            new DeleteEncounterCommand(EncounterId.From(encounterId)), cancellationToken))).Value;
+
+    [McpServerTool(Name = "restore_encounter")]
+    [Description("Restores a deleted encounter.")]
+    public async Task<EncounterResponse> RestoreEncounter(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new RestoreEncounterCommand(EncounterId.From(encounterId)), cancellationToken));
+}

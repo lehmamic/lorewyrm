@@ -1,0 +1,37 @@
+using System.ComponentModel;
+using DmTool.Application.Characters;
+using DmTool.Application.Characters.Queries.GetCharacter;
+using DmTool.Application.Characters.Queries.ListCampaignCharacters;
+using DmTool.Application.Characters.Queries.ListMyCharacters;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using Mediator;
+using ModelContextProtocol.Server;
+
+namespace DmTool.Server.Mcp;
+
+[McpServerToolType]
+public sealed class CharacterTools(IMediator mediator)
+{
+    [McpServerTool(Name = "list_my_characters", ReadOnly = true)]
+    [Description("Lists the signed-in user's own characters of all rule systems with their level (0 until the creation is finished) and the campaign each plays in.")]
+    public async Task<IReadOnlyList<CharacterSummary>> ListMyCharacters(CancellationToken cancellationToken) =>
+        Summarize(await McpErrors.TranslateAsync(() => mediator.Send(new ListMyCharactersQuery(), cancellationToken)));
+
+    [McpServerTool(Name = "list_campaign_characters", ReadOnly = true)]
+    [Description("Lists the characters of a campaign with their level (0 until the creation is finished). Game masters get all of them, players only their own.")]
+    public async Task<IReadOnlyList<CharacterSummary>> ListCampaignCharacters(
+        [Description("The id of the campaign (a UUID).")] Guid campaignId, CancellationToken cancellationToken) =>
+        Summarize(await McpErrors.TranslateAsync(() => mediator.Send(
+            new ListCampaignCharactersQuery(CampaignId.From(campaignId)), cancellationToken)));
+
+    [McpServerTool(Name = "get_character", ReadOnly = true)]
+    [Description("Returns one character with its choices, calculated values and play values (hit points, resources, inventory) as JSON. The result is large.")]
+    public async Task<CharacterResponse> GetCharacter(
+        [Description("The id of the character (a UUID).")] Guid characterId, CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new GetCharacterQuery(CharacterId.From(characterId)), cancellationToken));
+
+    private static CharacterSummary[] Summarize(IReadOnlyList<CharacterResponse> characters) =>
+        [.. characters.Select(CharacterSummary.From)];
+}

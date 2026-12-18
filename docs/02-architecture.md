@@ -378,7 +378,7 @@ An `Encounter` is its own aggregate (collection `encounters`), scoped to a campa
   `rateEncounter` and the MCP tool `rate_encounter`, and a data loader batches all encounters of a list.
 - Links: `linkEncounterToScene` and `linkEncounterToSession`; the scene and the session derive their list.
 - Authorization: `CampaignPermission.ViewSecrets`/`EditContent`; everyone else gets "not found" and an empty list.
-- Delete is soft with undo. MCP has no tools for stored encounters yet.
+- Delete is soft with undo. The MCP tools for stored encounters are listed under [Data MCP](#data-mcp).
 - Frontend: route `/campaigns/:campaignId/encounters[/:encounterId]`. Every change is saved at once (`useQueuedValue`),
   and every mutation returns the new rating. `LinkedEncounters` shows them on a scene and in a session.
 
@@ -453,6 +453,31 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
   passes the base of all links as `App__PublicUrl`.
 - Both Keycloak realms send their own mails (confirm the email, reset the password) through Mailtrap too
   (`infrastructure/mail.tf`). The Keycloak in the cluster cannot reach a local Mailpit.
+
+## Data MCP
+
+`/mcp` gives an agent the operations of the UI with the rights of the signed-in user. The tools live in
+`src/DmTool.Server/Mcp`, one class per area:
+
+| Area | Tools |
+|---|---|
+| User, worlds, campaigns | `get_viewer`, `list_worlds`, `get_world`, `create_world`, `list_rule_systems`, `list_campaigns`, `get_campaign`, `get_campaign_overview`, `create_campaign` |
+| Members | `list_campaign_members`, `list_world_members`, `list_known_people`, `invite_to_campaign`, `invite_to_world` |
+| Content | `search_content`, articles (with NPCs and scenes), stat blocks |
+| Characters | `list_my_characters`, `list_campaign_characters`, `get_character` |
+| Encounters | `list_`, `get_`, `create_`, `rename_`, `delete_`, `restore_encounter`, combatants, participants, links, `rate_saved_encounters` |
+| Sessions | `list_sessions`, `get_session`, `list_free_session_dates`, `create_session`, `schedule_session`, the date poll, prep tasks, scenes |
+| Compendium, rules | `search_compendium`, `get_compendium_entries`, `check_prerequisites`, rolls, `rate_encounter` |
+
+- A tool sends existing commands and queries and maps the result. Rights and book licenses are checked only in the handlers, so
+  the agent of a player gets what the player sees. An architecture test allows tools nothing but `IMediator`.
+- One tool is one command, as in the UI. Creating and filling an encounter are two calls, so a failure leaves no half-done
+  change unnoticed. Only `get_campaign_overview` joins several queries, as short lists.
+- `search_content` searches names and aliases (the link targets), not the text of articles.
+- Dates are texts in the local time of the group (`2026-12-04T19:00`).
+- Tools that notify or mail others say in their description that they need the user's consent.
+- Left out: the book reader and the rest of the lifecycle (rename, delete or play a session, cancel a poll, character
+  workflows). The log of a session (`add_session_log`) follows when session logs exist.
 
 ## Authentication (Keycloak)
 

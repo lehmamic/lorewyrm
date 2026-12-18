@@ -46,6 +46,7 @@ public sealed class CharacterResponses(
 
         return character.ToResponse(
             character.RuleSystemId.ToResponse(),
+            CharacterState.LevelOf(character.State),
             character.OwnerId is { } owner ? ownersById.GetValueOrDefault(owner)?.DisplayName : null,
             character.CampaignId is { } currentId ? Reference(currentId) : null,
             [

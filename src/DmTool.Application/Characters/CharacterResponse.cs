@@ -11,6 +11,7 @@ public sealed record CharacterResponse(
     string? Name,
     IReadOnlyList<string> Aliases,
     CharacterStatus Status,
+    int Level,
     string? State,
     WorkflowDraftResponse? Draft,
     Guid? OwnerId,

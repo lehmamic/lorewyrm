@@ -32,7 +32,7 @@ export function App() {
       shellExtension={shellExtension}
       loadMessages={loadStudioMessages}
       imageUrl={imageUrl}
-      createPluginHost={(context) => createWorkerPluginHost({ resolveEntry: context.resolveEntry })}
+      createPluginHost={createWorkerPluginHost}
       platform={platform}
     />
   );

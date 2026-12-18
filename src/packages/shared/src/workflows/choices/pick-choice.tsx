@@ -1,43 +1,95 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Button, ButtonVariant, Checkbox, ChoiceCard, ChoiceCardGroup, ControlSize } from '@dm-tool/design-system';
-import { countRange } from '@dm-tool/system-api';
+import { Button, ButtonVariant, Checkbox, ControlSize } from '@dm-tool/design-system';
+import { type ChoiceOption, countRange, type FindEntry } from '@dm-tool/system-api';
 
+import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
+import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
+import { OfferStatus, useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
-import { useLocalize } from '../../rule-engine/use-localize';
+import { type Localize, useLocalize } from '../../rule-engine/use-localize';
+import { EntryDetailsButton } from '../entry-details-button';
+import { nestedChoiceKeys } from '../nested-choice-keys';
+import { OfferState } from '../offer-state';
+import { OptionCards } from '../option-cards';
+import { OptionRow } from '../option-row.styled';
 import { SearchableList } from '../searchable-list';
-import { offeredEntries } from '../workflow-entries';
+import type { StepOption } from '../step-option';
 import { ChoiceActions, ChoiceColumns, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 
-type PickOption = { id: string; label: string };
+function grantedIds(options: readonly ChoiceOption[]): string[] {
+  return options.flatMap(({ grants = [] }) => grants.flatMap((grant) => (grant.type === 'entry' ? [grant.entry] : [])));
+}
 
-function useOffered({ choice, pack }: ChoiceProps<'pick'>, picked: readonly string[]): PickOption[] {
+function budgetTargets(options: readonly ChoiceOption[]): string[] {
+  return options
+    .flatMap(({ grants = [] }) => grants)
+    .flatMap((grant) =>
+      grant.type === 'choice' && grant.choice.type === 'budget' ? grant.choice.items.map(({ target }) => target) : [],
+    );
+}
+
+function contentsOf({ grants = [] }: ChoiceOption, find: FindEntry, localize: Localize): string {
+  return grants
+    .flatMap((grant) => {
+      if (grant.type === 'currency') {
+        return [`${grant.amount} ${grant.currency.toUpperCase()}`];
+      }
+      const entry = grant.type === 'entry' ? find(grant.entry) : null;
+      if (!entry || grant.type !== 'entry') {
+        return [];
+      }
+      const quantity = grant.quantity ?? 1;
+      return [quantity > 1 ? `${localize(entry.name)} ×${quantity}` : localize(entry.name)];
+    })
+    .join(', ');
+}
+
+type Offer = { options: StepOption[]; status: OfferStatus; retry: () => void };
+
+function useOffer({ choice, pack }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
+  const { t } = useLingui();
   const localize = useLocalize();
   const find = useFindEntry(pack);
+  const entries = useRuleEntries();
+  const offered = useOfferedEntries(pack, choice.options ? undefined : (choice.from ?? {}));
+  useLoadRuleEntries(grantedIds(choice.options ?? []));
 
   if (choice.options) {
-    return choice.options.map((option) => ({
+    const options = choice.options.map((option) => ({
       id: option.id,
       label: option.label ? localize(option.label) : option.id,
+      description: contentsOf(option, find, localize) || undefined,
+      hasDetails: false,
     }));
+    return { options, status: OfferStatus.Ready, retry: offered.retry };
   }
-  const offered = offeredEntries(pack, choice.from).map((entry) => ({ id: entry.id, label: localize(entry.name) }));
-  const gone = picked.filter((id) => !offered.some((option) => option.id === id));
-  return [
-    ...offered,
-    ...gone.map((id) => {
+  const open = offered.items.map(({ entry, isInCompendium }) => ({
+    id: entry.id,
+    label: localize(entry.name),
+    hasDetails: isInCompendium,
+  }));
+  const gone = picked
+    .filter((id) => !open.some((option) => option.id === id))
+    .map((id) => {
       const entry = find(id);
-      return { id, label: entry ? localize(entry.name) : id };
-    }),
-  ];
+      const isLocked = entries?.find(id)?.isOpen === false;
+      return {
+        id,
+        label: entry ? localize(entry.name) : id,
+        description: isLocked ? t`No longer open here` : undefined,
+        hasDetails: false,
+      };
+    });
+  return { options: [...open, ...gone], status: offered.status, retry: offered.retry };
 }
 
 export function PickChoice(props: ChoiceProps<'pick'>) {
   const { t } = useLingui();
   const { choice, choiceKey, label, selection, dispatch } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
-  const offered = useOffered(props, picked);
+  const { options, status, retry } = useOffer(props, picked);
   const { min, max } = countRange(choice.count);
   const count = picked.length;
 
@@ -46,20 +98,16 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
       type: 'choose',
       key: choiceKey,
       selection: ids.length === 0 ? null : choice.options ? { options: ids } : { entries: ids },
+      drops: nestedChoiceKeys(choiceKey, choice.options ?? [], ids),
+      resets: budgetTargets((choice.options ?? []).filter(({ id }) => ids.includes(id) && !picked.includes(id))),
     });
 
   if (max === 1) {
     return (
       <>
-        <SearchableList items={offered} label={label}>
-          {(options) => (
-            <ChoiceCardGroup aria-label={label} value={picked[0] ?? ''} onValueChange={(id) => select([id])}>
-              {options.map((option) => (
-                <ChoiceCard key={option.id} value={option.id} title={option.label} />
-              ))}
-            </ChoiceCardGroup>
-          )}
-        </SearchableList>
+        <OfferState status={status} isEmpty={options.length === 0} onRetry={retry}>
+          <OptionCards label={label} options={options} value={picked[0]} onSelect={(id) => select([id])} />
+        </OfferState>
         {count > 0 && (min === 0 || choice.optional) && (
           <ChoiceActions>
             <Button variant={ButtonVariant.Ghost} size={ControlSize.Small} onClick={() => select([])}>
@@ -76,26 +124,31 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
       <ChoiceHint aria-live="polite">
         {min === max ? t`${count} of ${max} chosen` : t`${count} chosen, ${min} to ${max} possible`}
       </ChoiceHint>
-      <SearchableList items={offered} label={label}>
-        {(options) => (
-          <ChoiceColumns>
-            {options.map((option) => {
-              const isPicked = picked.includes(option.id);
-              return (
-                <Checkbox
-                  key={option.id}
-                  label={option.label}
-                  checked={isPicked}
-                  disabled={!isPicked && count >= max}
-                  onCheckedChange={() =>
-                    select(isPicked ? picked.filter((id) => id !== option.id) : [...picked, option.id])
-                  }
-                />
-              );
-            })}
-          </ChoiceColumns>
-        )}
-      </SearchableList>
+      <OfferState status={status} isEmpty={options.length === 0} onRetry={retry}>
+        <SearchableList items={options} label={label}>
+          {(found) => (
+            <ChoiceColumns>
+              {found.map((option) => {
+                const isPicked = picked.includes(option.id);
+                return (
+                  <OptionRow key={option.id}>
+                    <Checkbox
+                      label={option.label}
+                      description={option.description}
+                      checked={isPicked}
+                      disabled={!isPicked && count >= max}
+                      onCheckedChange={() =>
+                        select(isPicked ? picked.filter((id) => id !== option.id) : [...picked, option.id])
+                      }
+                    />
+                    {option.hasDetails && <EntryDetailsButton entryId={option.id} name={option.label} />}
+                  </OptionRow>
+                );
+              })}
+            </ChoiceColumns>
+          )}
+        </SearchableList>
+      </OfferState>
     </>
   );
 }

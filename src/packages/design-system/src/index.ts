@@ -206,6 +206,7 @@ export {
   DocumentMain,
   type DocumentMainProps,
 } from './components/layout/document-layout';
+export { Expandable, type ExpandableProps } from './components/layout/expandable';
 export {
   SettingRow,
   type SettingRowProps,

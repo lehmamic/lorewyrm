@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { characterEntryIds, openChoices } from './character-entries';
+import { characterEntryIds, matchesFilter, openChoices, traceEntries } from './character-entries';
 import type { CharacterDraft, Entry } from './v1/schema-types';
 
 const entries: Entry[] = [
@@ -51,6 +51,25 @@ const find = (id: string) => entries.find((entry) => entry.id === id) ?? null;
 function knight(overrides: Partial<CharacterDraft> = {}): CharacterDraft {
   return { systemId: 'x', level: 1, values: {}, choices: {}, entries: [{ id: 'x:class:knight' }], ...overrides };
 }
+
+describe('matchesFilter', () => {
+  const spark: Entry = { id: 'x:spell:spark', type: 'spell', name: { en: 'Spark' }, tags: ['mage', 'level-1'] };
+
+  it('needs every tag, one of anyTags and one of the types and ids', () => {
+    expect(matchesFilter(spark, undefined)).toBe(true);
+    expect(matchesFilter(spark, { types: ['spell'], tags: ['mage'], anyTags: ['level-1', 'level-2'] })).toBe(true);
+    expect(matchesFilter(spark, { tags: ['mage', 'level-2'] })).toBe(false);
+    expect(matchesFilter(spark, { anyTags: ['level-2', 'level-3'] })).toBe(false);
+    expect(matchesFilter(spark, { types: ['feat'] })).toBe(false);
+    expect(matchesFilter(spark, { ids: ['x:spell:other'] })).toBe(false);
+    expect(matchesFilter(spark, { types: ['spell'], exceptIds: ['x:spell:spark'] })).toBe(false);
+    expect(matchesFilter(spark, { types: ['spell'], exceptIds: ['x:spell:other'] })).toBe(true);
+  });
+
+  it('matches no tag filter without tags', () => {
+    expect(matchesFilter({ ...spark, tags: undefined }, { anyTags: ['level-1'] })).toBe(false);
+  });
+});
 
 describe('openChoices', () => {
   it('lists the choices of the reached level', () => {
@@ -114,5 +133,23 @@ describe('characterEntryIds', () => {
     const character = knight({ entries: [], choices: { 'x:class:knight#skills': { entries: ['x:skill:ride'] } } });
 
     expect(characterEntryIds(character, find)).toEqual([]);
+  });
+});
+
+describe('traceEntries', () => {
+  it('tells where each entry comes from, also when it comes twice', () => {
+    const character = knight({
+      entries: [{ id: 'x:class:knight' }, { id: 'x:item:sword', as: 'equipped' }],
+      choices: { 'x:class:knight#kit': { options: ['a'] }, 'create#extra': { entries: ['x:item:map'] } },
+    });
+
+    const traced = new Map(traceEntries(character, find).map((entry) => [entry.id, entry.sources]));
+
+    expect(traced.get('x:item:sword')).toEqual([
+      { from: 'owned', root: 'x:item:sword', role: 'equipped' },
+      { from: 'x:class:knight', root: 'x:class:knight' },
+    ]);
+    expect(traced.get('x:feat:calm')).toEqual([{ from: 'x:feat:brave', root: 'x:class:knight' }]);
+    expect(traced.get('x:item:map')).toEqual([{ from: 'create#extra', root: 'create#extra' }]);
   });
 });

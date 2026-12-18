@@ -19,6 +19,13 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
     imageCredit: null as string | null,
     data: JSON.stringify({ level: 0, school: 'evocation', range: '60 ft' }) as string | null,
     rolls: null as string | null,
+    tags: [] as string[],
+    choices: null as string | null,
+    grants: null as string | null,
+    progression: null as string | null,
+    prerequisites: null as string | null,
+    params: null as string | null,
+    capacity: null as string | null,
     facets: [
       { __typename: 'EntryFacet', key: 'level', label: 'Level', values: ['Cantrip'] },
       { __typename: 'EntryFacet', key: 'school', label: 'School', values: ['Evocation'] },

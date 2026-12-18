@@ -38,6 +38,17 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             filter &= filters.Where(entry => entry.FacetValues!.Any(value => values.Contains(value)));
         }
 
+        foreach (var tag in search.Tags ?? [])
+        {
+            filter &= filters.Where(entry => entry.Tags.Contains(tag));
+        }
+
+        if (search.AnyTags is { Count: > 0 })
+        {
+            var anyTags = search.AnyTags.ToArray();
+            filter &= filters.Where(entry => entry.Tags.Any(tag => anyTags.Contains(tag)));
+        }
+
         var language = SearchableText.Language(search.Locale);
         var total = await _entries.CountDocumentsAsync(filter, cancellationToken: cancellationToken);
         var documents = await _entries.Find(filter)

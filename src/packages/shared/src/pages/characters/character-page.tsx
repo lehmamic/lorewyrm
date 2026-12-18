@@ -11,6 +11,7 @@ import { CharacterAliases } from '../../characters/character-aliases';
 import { CharacterFacts } from '../../characters/character-facts';
 import { CharacterHistory } from '../../characters/character-history';
 import { CharacterMenu } from '../../characters/character-menu';
+import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { CharacterStatus, isFormerCharacter } from '../../characters/character-status';
 import { CharacterStatusBadge } from '../../characters/character-status-badge';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
@@ -108,9 +109,15 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
           <RulesBoundary plugin={character.rulePlugin}>
             {(rules) =>
               values && (
-                <LinkScope self={{ kind: LinkKind.Character, id: character.id }}>
-                  <CharacterSheet {...rules} character={values} />
-                </LinkScope>
+                <CharacterRulesScope
+                  systemId={character.ruleSystem.id}
+                  campaign={character.currentCampaign}
+                  pack={rules.pack}
+                >
+                  <LinkScope self={{ kind: LinkKind.Character, id: character.id }}>
+                    <CharacterSheet {...rules} character={values} />
+                  </LinkScope>
+                </CharacterRulesScope>
               )
             }
           </RulesBoundary>
@@ -148,6 +155,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           }
           currentCampaign {
             campaignId
+            viewerCanOpen
           }
           draft {
             workflowId

@@ -1,4 +1,11 @@
-import type { CharacterDraft, CharacterEntry, ChoiceSelection } from '@dm-tool/system-api';
+import {
+  type CharacterDraft,
+  type CharacterEntry,
+  characterEntryIds,
+  type ChoiceSelection,
+  type FindEntry,
+  traceEntries,
+} from '@dm-tool/system-api';
 
 export type StartValues = Record<string, number>;
 
@@ -7,6 +14,7 @@ export type WorkflowDraftState = {
   name: string;
   character: CharacterDraft;
   startValues: StartValues;
+  isCleanupPending?: boolean;
 };
 
 export type ValueChanges = Record<string, number | null>;
@@ -18,7 +26,16 @@ export type WorkflowDraftAction =
   | { type: 'toggleEntry'; entryId: string }
   | { type: 'toggleEquipped'; entryId: string }
   | { type: 'setValues'; values: ValueChanges }
-  | { type: 'choose'; key: string; selection: ChoiceSelection | null; values?: ValueChanges };
+  | {
+      type: 'choose';
+      key: string;
+      selection: ChoiceSelection | null;
+      values?: ValueChanges;
+      drops?: readonly string[];
+      resets?: readonly string[];
+    }
+  | { type: 'setDetail'; field: string; text: string }
+  | { type: 'cleanUp' };
 
 export const equippedRole = 'equipped';
 
@@ -38,19 +55,24 @@ export function writtenTargets(selection: ChoiceSelection | undefined): string[]
   return [...(selection?.rolls ? Object.keys(selection.assign ?? {}) : []), ...Object.keys(selection?.spend ?? {})];
 }
 
-function resetOf(selections: (ChoiceSelection | undefined)[], startValues: StartValues): ValueChanges {
-  return Object.fromEntries(selections.flatMap(writtenTargets).map((key) => [key, startValues[key] ?? null]));
+function startValuesFor(targets: readonly string[], startValues: StartValues): ValueChanges {
+  return Object.fromEntries(targets.map((key) => [key, startValues[key] ?? null]));
 }
 
-function withoutEntries(state: WorkflowDraftState, ids: readonly string[]): CharacterDraft {
-  const { character, startValues } = state;
-  const belongs = (key: string) => ids.some((id) => key.startsWith(`${id}#`));
-  const removed = Object.entries(character.choices).filter(([key]) => belongs(key));
+function resetOf(selections: (ChoiceSelection | undefined)[], startValues: StartValues): ValueChanges {
+  return startValuesFor(selections.flatMap(writtenTargets), startValues);
+}
+
+function withoutChoices(
+  { character, startValues }: WorkflowDraftState,
+  isDropped: (key: string) => boolean,
+): CharacterDraft {
+  const choices = Object.entries(character.choices);
+  const removed = choices.filter(([key]) => isDropped(key));
 
   return {
     ...character,
-    entries: character.entries.filter((entry) => !ids.includes(entry.id)),
-    choices: Object.fromEntries(Object.entries(character.choices).filter(([key]) => !belongs(key))),
+    choices: Object.fromEntries(choices.filter(([key]) => !isDropped(key))),
     values: withValues(
       character.values,
       resetOf(
@@ -59,6 +81,20 @@ function withoutEntries(state: WorkflowDraftState, ids: readonly string[]): Char
       ),
     ),
   };
+}
+
+function belongsTo(ids: readonly string[]) {
+  return (key: string) => ids.some((id) => key.startsWith(`${id}#`));
+}
+
+function withoutEntries(state: WorkflowDraftState, ids: readonly string[]): CharacterDraft {
+  const character = withoutChoices(state, belongsTo(ids));
+  return { ...character, entries: character.entries.filter((entry) => !ids.includes(entry.id)) };
+}
+
+function withDetail(character: CharacterDraft, field: string, text: string): CharacterDraft {
+  const { [field]: _, ...others } = (character.data?.details ?? {}) as Record<string, unknown>;
+  return { ...character, data: { ...character.data, details: text === '' ? others : { ...others, [field]: text } } };
 }
 
 function withEntry(
@@ -117,7 +153,52 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
       };
     case 'setValues':
       return { ...state, character: { ...character, values: withValues(character.values, action.values) } };
-    case 'choose':
-      return { ...state, character: choose(state, action.key, action.selection, action.values) };
+    case 'choose': {
+      const { drops, resets = [] } = action;
+      const kept = drops ? { ...state, character: withoutChoices(state, (key) => drops.includes(key)) } : state;
+      const values = { ...startValuesFor(resets, state.startValues), ...action.values };
+      return { ...state, character: choose(kept, action.key, action.selection, values) };
+    }
+    case 'setDetail':
+      return { ...state, character: withDetail(character, action.field, action.text) };
+    case 'cleanUp':
+      return state;
   }
+}
+
+function ownerOf(key: string): string {
+  return key.slice(0, key.lastIndexOf('#'));
+}
+
+function withoutOrphans(state: WorkflowDraftState, find: FindEntry): WorkflowDraftState {
+  const traced = traceEntries(state.character, find);
+  const ids = new Set(traced.map(({ id }) => id));
+  const isOrphan = (key: string) => ownerOf(key).includes(':') && !ids.has(ownerOf(key));
+
+  if (!Object.keys(state.character.choices).some(isOrphan)) {
+    return { ...state, isCleanupPending: false };
+  }
+  if (traced.some(({ entry }) => !entry)) {
+    return { ...state, isCleanupPending: true };
+  }
+  return withoutOrphans({ ...state, character: withoutChoices(state, isOrphan) }, find);
+}
+
+export function reduceWithEntries(
+  state: WorkflowDraftState,
+  action: WorkflowDraftAction,
+  find: FindEntry,
+): WorkflowDraftState {
+  if (action.type === 'cleanUp') {
+    return state.isCleanupPending ? withoutOrphans(state, find) : state;
+  }
+  const next = workflowDraftReducer(state, action);
+  const { entries, choices } = state.character;
+  if (next.character.entries === entries && next.character.choices === choices) {
+    return next;
+  }
+  const left = new Set(characterEntryIds(next.character, find));
+  const gone = characterEntryIds(state.character, find).filter((id) => !left.has(id));
+  const cleaned = gone.length > 0 ? { ...next, character: withoutChoices(next, belongsTo(gone)) } : next;
+  return withoutOrphans(cleaned, find);
 }

@@ -1,4 +1,4 @@
-# ADR-019: Links between entries
+# ADR-021: Links between entries
 
 ## Context
 

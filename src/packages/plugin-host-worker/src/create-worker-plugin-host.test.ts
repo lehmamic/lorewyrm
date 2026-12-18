@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { type CharacterDraft, type Entry, PluginError, PluginErrorKind } from '@dm-tool/shared/rule-engine';
+import {
+  type CharacterDraft,
+  type Entry,
+  PluginError,
+  PluginErrorKind,
+  type RuleEntrySource,
+} from '@dm-tool/shared/rule-engine';
 import {
   type DifficultyRequest,
   type PluginBundle,
@@ -53,6 +59,11 @@ const lookupPlugin = scriptBundle(
     resolveRoll() { return { dice: [] }; },
   });`,
 );
+
+const numbered: Record<string, Entry> = {
+  'x:item:a': { id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n: 2, next: 'x:item:b' } },
+  'x:item:b': { id: 'x:item:b', type: 'item', name: { en: 'B' }, data: { n: 3 } },
+};
 
 const noInput: CharacterDraft = { systemId: 'x', values: {}, choices: {}, entries: [] };
 
@@ -347,29 +358,41 @@ describe('createWorkerPluginHost', () => {
     await expect(queued).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError });
   });
 
-  it('loads unknown entries through the resolver and retries the call', async () => {
-    const entries: Record<string, Entry> = {
-      'x:item:a': { id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n: 2, next: 'x:item:b' } },
-      'x:item:b': { id: 'x:item:b', type: 'item', name: { en: 'B' }, data: { n: 3 } },
-    };
-    const asked: string[] = [];
-    const { host, workers } = hostWithFakes(
-      {},
-      {
-        resolveEntry: (_, id) => {
-          asked.push(id);
-          return Promise.resolve(entries[id] ?? null);
-        },
+  it('loads unknown entries from the source and retries the call', async () => {
+    const asked: string[][] = [];
+    const entries: RuleEntrySource = {
+      resolve: (ids) => {
+        asked.push([...ids]);
+        return Promise.resolve(Object.fromEntries(ids.map((id) => [id, numbered[id] ?? null])));
       },
-    );
+    };
+    const { host, workers } = hostWithFakes();
     await host.load(lookupPlugin);
     const character = { ...noInput, entries: [{ id: 'x:item:a' }, { id: 'x:item:gone' }] };
 
-    await expect(host.deriveStats(keyOf(lookupPlugin), character)).resolves.toEqual({ values: { total: 5 } });
-    await expect(host.deriveStats(keyOf(lookupPlugin), character)).resolves.toEqual({ values: { total: 5 } });
+    for (let call = 0; call < 2; call++) {
+      await expect(host.deriveStats(keyOf(lookupPlugin), character, { entries })).resolves.toEqual({
+        values: { total: 5 },
+      });
+    }
 
-    expect(asked).toEqual(['x:item:a', 'x:item:gone', 'x:item:b']);
+    expect(asked).toEqual([['x:item:a', 'x:item:gone'], ['x:item:b']]);
     expect(workers[0]!.requests.filter((request) => request.type === 'call')).toHaveLength(4);
+  });
+
+  it('never shows the entries of one source in a call with another', async () => {
+    const sourceOf = (n: number): RuleEntrySource => ({
+      resolve: () => Promise.resolve({ 'x:item:a': { ...numbered['x:item:a']!, data: { n } } }),
+    });
+    const { host } = hostWithFakes();
+    await host.load(lookupPlugin);
+    const character = { ...noInput, entries: [{ id: 'x:item:a' }] };
+    const totals = [sourceOf(1), sourceOf(7)].map((entries) =>
+      host.deriveStats(keyOf(lookupPlugin), character, { entries }),
+    );
+
+    await expect(Promise.all(totals)).resolves.toEqual([{ values: { total: 1 } }, { values: { total: 7 } }]);
+    await expect(host.deriveStats(keyOf(lookupPlugin), character)).resolves.toEqual({ values: { total: 0 } });
   });
 
   it('gives up after the maximum number of entry rounds', async () => {
@@ -391,26 +414,28 @@ describe('createWorkerPluginHost', () => {
         resolveRoll() { return { dice: [] }; },
       });`,
     );
-    const { host } = hostWithFakes(
-      {},
-      { maxEntryRounds: 2, resolveEntry: (_, id) => Promise.resolve(chain(Number(id.slice('x:item:e'.length)))) },
-    );
+    const { host } = hostWithFakes({}, { maxEntryRounds: 2 });
+    const entries: RuleEntrySource = {
+      resolve: (ids) =>
+        Promise.resolve(Object.fromEntries(ids.map((id) => [id, chain(Number(id.slice('x:item:e'.length)))]))),
+    };
     await host.load(deepLookup);
 
     await expect(
-      host.deriveStats(keyOf(deepLookup), { ...noInput, entries: [{ id: 'x:item:e0' }] }),
+      host.deriveStats(keyOf(deepLookup), { ...noInput, entries: [{ id: 'x:item:e0' }] }, { entries }),
     ).rejects.toMatchObject({
       kind: PluginErrorKind.MissingEntry,
       missingEntries: ['x:item:e2'],
     });
   });
 
-  it('reports a failing resolver as a missing entry', async () => {
-    const { host } = hostWithFakes({}, { resolveEntry: () => Promise.reject(new Error('offline')) });
+  it('reports a failing source as a missing entry', async () => {
+    const entries: RuleEntrySource = { resolve: () => Promise.reject(new Error('offline')) };
+    const { host } = hostWithFakes();
     await host.load(lookupPlugin);
 
     await expect(
-      host.deriveStats(keyOf(lookupPlugin), { ...noInput, entries: [{ id: 'x:item:a' }] }),
+      host.deriveStats(keyOf(lookupPlugin), { ...noInput, entries: [{ id: 'x:item:a' }] }, { entries }),
     ).rejects.toMatchObject({
       kind: PluginErrorKind.MissingEntry,
       message: expect.stringContaining('offline') as string,
@@ -446,7 +471,7 @@ describe('createWorkerPluginHost', () => {
       expect(workers).toHaveLength(2);
     }));
 
-  it('returns null for unknown entries without a resolver', async () => {
+  it('returns null for unknown entries without a source', async () => {
     const { host } = hostWithFakes();
     await host.load(lookupPlugin);
 

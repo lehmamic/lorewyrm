@@ -11,7 +11,7 @@ namespace DmTool.Application.RulePlugins.Queries.DescribeCharacterRolls;
 public sealed class DescribeCharacterRollsQueryHandler(
     ICampaignRepository campaigns,
     IRulePluginRepository plugins,
-    IRuleEngine engine,
+    CharacterRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<DescribeCharacterRollsQuery, IReadOnlyList<RollDescriptionResponse>>
 {
@@ -24,9 +24,8 @@ public sealed class DescribeCharacterRollsQueryHandler(
 
         var request = JsonSerializer.SerializeToElement(new Dictionary<string, JsonElement> { ["character"] = query.Character });
         var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
-        var result = await engine.InvokeAsync(
-            campaign,
-            plugin,
+        var session = await engine.OpenAsync(campaign, plugin, cancellationToken);
+        var result = await session.InvokeAsync(
             PluginOperation.DescribeRolls,
             (RulePluginSchemas.RollDescriptionRequest, request),
             RulePluginSchemas.RollDescriptions,

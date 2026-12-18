@@ -76,7 +76,6 @@ export {
   type ChoiceIssue,
   type CreatePluginHost,
   type DerivedStats,
-  type EntryResolver,
   type PluginBundle,
   type PluginCallOptions,
   PluginError,

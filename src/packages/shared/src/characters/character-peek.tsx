@@ -8,6 +8,7 @@ import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { PeekFrame, PeekNotFound } from '../links/peek-frame';
 import { characterPath } from '../routing/app-path';
+import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import type { characterPeekQuery } from './__generated__/characterPeekQuery.graphql';
 import { CharacterFacts } from './character-facts';
@@ -38,6 +39,10 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
           rulePlugin {
             ...useRules_plugin
           }
+          currentCampaign {
+            campaignId
+            viewerCanOpen
+          }
           draft {
             state
           }
@@ -67,7 +72,17 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
             <RuleSystemChanged />
           ) : (
             <RulesBoundary plugin={character.rulePlugin}>
-              {(rules) => values && <CharacterSheet {...rules} character={values} headingLevel={3} />}
+              {(rules) =>
+                values && (
+                  <RuleEntriesProvider
+                    systemId={character.ruleSystem.id}
+                    campaignId={character.currentCampaign?.viewerCanOpen ? character.currentCampaign.campaignId : null}
+                    pack={rules.pack}
+                  >
+                    <CharacterSheet {...rules} character={values} headingLevel={3} />
+                  </RuleEntriesProvider>
+                )
+              }
             </RulesBoundary>
           )}
         </PeekCharacter>

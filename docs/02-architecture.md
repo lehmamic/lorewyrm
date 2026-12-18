@@ -231,8 +231,9 @@ flowchart LR
   LRU of prepared scripts, warm-up at start), the bundle reader and the Mongo repository. The server ships the bundles
   of `src/systems/*` in `rule-plugins/` and installs them at start through the same command an upload will use.
 - **Client.** `useCampaignRulePlugin` loads the campaign's plugin bundle from GraphQL into the `PluginHost`. The
-  worker keeps the plugin pack as a snapshot; other entries come lazily through an `EntryResolver` with at most three
-  rounds per call.
+  worker keeps the plugin pack as a snapshot; compendium entries come lazily through the `RuleEntrySource` passed with a call, with at most
+  eight rounds. `RuleEntriesProvider` holds them per system, campaign and locale
+  ([ADR-019](14-decision-log/adr-019-compendium-entries-in-rule-plugins.md)).
 - **Versions.** A campaign pins the plugin major; patch and minor apply automatically, a new major needs
   `confirmRuleSystemUpgrade`. The host runs several API majors side by side; minors are additive.
 - **Rules for plugin code.** Results contain only integers; no time, no network, no `Math.random` (use `host.dice`
@@ -330,7 +331,7 @@ article references its campaign and its world.
 
 ## Links between entries
 
-Decision and reasons: [ADR-019](14-decision-log/adr-019-links-between-entries.md).
+Decision and reasons: [ADR-021](14-decision-log/adr-021-links-between-entries.md).
 
 - **Index.** `Campaign.linkTargets` and `World.linkTargets` return the names and aliases of articles, characters and stat
   blocks the caller may open, `Campaign.compendiumLinkTargets(locale)` the names of the open compendium entries.

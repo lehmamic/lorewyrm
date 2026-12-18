@@ -28,7 +28,11 @@ public sealed class CharacterHandlerTests
     private const string WorkflowPack =
         """
         {
-          "entries": [],
+          "entries": [
+            { "id": "dnd-2024:class:fighter", "type": "class", "name": { "en": "Fighter" } },
+            { "id": "dnd-2024:item:robe", "type": "item", "name": { "en": "Robe" } },
+            { "id": "dnd-2024:feat:alert", "type": "feat", "name": { "en": "Alert" } }
+          ],
           "values": { "str": { "label": { "en": "Strength" }, "default": 10 }, "ac": { "label": { "en": "Armour" } } },
           "workflows": [
             { "id": "creation", "kind": "create", "label": { "en": "Create" }, "steps": [
@@ -119,6 +123,38 @@ public sealed class CharacterHandlerTests
         await Assert.ThrowsAsync<InvalidInputException>(() =>
             SaveAsync(character, "class", State(12).Replace("dnd-2024", "mausritter", StringComparison.Ordinal)));
         Assert.Equal("class", (await GetAsync(character)).Draft!.StepId);
+    }
+
+    [Fact]
+    public async Task RefusesALockedOptionAndKeepsTheStoredDraft()
+    {
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry("dnd-2024:feat:surveyor", name: CompendiumEntryFactory.Text("Surveyor")));
+        var character = await StartAsync();
+        await SaveAsync(character, "review", State(12));
+        var locked = State(14).Replace("[]", """[{"id":"dnd-2024:feat:surveyor"}]""", StringComparison.Ordinal);
+
+        var exception = await Assert.ThrowsAsync<CharacterOptionLockedException>(() => SaveAsync(character, "class", locked));
+
+        Assert.Equal(["Surveyor"], exception.Options);
+        Assert.Equal(("review", State(12)), ((await GetAsync(character)).Draft!.StepId, (await GetAsync(character)).Draft!.State));
+    }
+
+    [Fact]
+    public async Task RefusesToCompleteWithAnOptionThatWasLockedAfterSaving()
+    {
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry("dnd-2024:feat:surveyor", name: CompendiumEntryFactory.Text("Surveyor")));
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+        var character = await StartAsync();
+        await SaveAsync(
+            character,
+            "review",
+            State(14).Replace("[]", """[{"id":"dnd-2024:feat:surveyor"}]""", StringComparison.Ordinal));
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        await Assert.ThrowsAsync<CharacterOptionLockedException>(() => CompleteAsync(character));
+
+        Assert.Empty(ValidatedSteps("en"));
+        Assert.NotNull((await GetAsync(character)).Draft);
     }
 
     [Fact]
@@ -307,7 +343,7 @@ public sealed class CharacterHandlerTests
     private async Task<CharacterResponse> SaveAsync(
         CharacterResponse character, string step, string state, string? name = "Mira") =>
         await new SaveCharacterDraftCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new SaveCharacterDraftCommand(CharacterId.From(character.Id), step, state, name), Token);
 
     private async Task<CharacterResponse> StartWorkflowAsync(CharacterResponse character, string workflow) =>
@@ -317,7 +353,7 @@ public sealed class CharacterHandlerTests
 
     private async Task<CharacterResponse> CompleteAsync(CharacterResponse character, string locale = "en") =>
         await new CompleteCharacterWorkflowCommandHandler(
-                _context.Characters, _context.CharacterRules, _engine, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new CompleteCharacterWorkflowCommand(CharacterId.From(character.Id), locale), Token);
 
     private async Task<CharacterId> DeleteAsync(CharacterResponse character) =>

@@ -11,3 +11,14 @@ export const SaveText = styled.p<{ $hasFailed: boolean }>`
   color: ${({ $hasFailed }) => ($hasFailed ? 'var(--danger)' : 'var(--muted)')};
   font-size: var(--font-size-sm);
 `;
+
+export const RunnerLayout = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--space-12) * 14)) minmax(calc(var(--space-12) * 5), 1fr);
+  align-items: start;
+  gap: var(--space-5);
+
+  @media (max-width: 1180px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;

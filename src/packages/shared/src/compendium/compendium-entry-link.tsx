@@ -1,13 +1,10 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { compendiumEntryPath } from '../routing/app-path';
+import { isPlainClick } from '../routing/is-plain-click';
 import { EntryPeekButton } from './compendium-entry-link.styled';
 import { useCompendiumPeek } from './compendium-peek-context';
-
-function isPlainClick(event: MouseEvent): boolean {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-}
 
 export function CompendiumEntryLink({ entryId, children }: { entryId: string; children?: ReactNode }) {
   const peek = useCompendiumPeek();

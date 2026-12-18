@@ -260,11 +260,12 @@ Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md
   itself. `CharacterAccess` is the one place that decides who sees and changes a character: its owner and the game
   masters of its current campaign. `CharacterRules` picks the plugin version.
 - **Play values and stored calculation.** Decision and reasons:
-  [ADR-020](14-decision-log/adr-020-play-values-and-stored-calculation.md). `Character.play` (hit points, slots,
+  [ADR-022](14-decision-log/adr-022-play-values-and-stored-calculation.md). `Character.play` (hit points, slots,
   conditions, inventory, overrides, notes) changes with the merge patch of `changeCharacterPlay`;
   `Character.calculation` holds the last derived stats and rolls, `Character.lockedOptions(locale)` what is not open now.
   `refreshCharacterCalculation` and `discardCharacterWorkflow` complete it. `startNpcCharacter` creates the character of an
   NPC, which `NpcStatblock.characterId` refers to.
+- **Aliases.** `changeCharacterAliases` changes the other names of a character, by which texts link to it.
 - **Character pages.** `/characters` ("My characters") and `/campaigns/:campaignId/characters` share the cards, the
   sheet and the workflow. The rules come from `Character.rulePlugin`, so a character works without a campaign.
 
@@ -289,8 +290,8 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   locale)` and `searchBooks(campaignId, search, bookId, locale, first, after)`. Every use case that reads
   `IBookContentRepository` takes `ICompendiumSourceAccess` (architecture test), and a locked book answers like an unknown
   one. Reasons: [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
-- **UI.** `src/compendium` in `@dm-tool/shared` holds the entry views, rolls and the peek, `src/books` the reader. The
-  routes are below `/campaigns/:campaignId/compendium`. Markdown links `entry:<id>` open the peek everywhere. The
+- **UI.** `src/compendium` in `@dm-tool/shared` holds the entry views and rolls, `src/books` the reader. The
+  routes are below `/campaigns/:campaignId/compendium`. Markdown links `entry:<id>` open the side panel everywhere (see [Links between entries](#links-between-entries)). The
   commands `compendium.open` and `book.open` make entries and readable books findable in `⌘P` with `#`.
 - **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
   `CompendiumEntry.resolvedRolls(campaignId, character, slotLevel, locale)` and `characterRolls(campaignId, character)`,
@@ -325,6 +326,7 @@ article references its campaign and its world.
   the campaign. "Comes from" is derived from them, never stored. `setSceneTransitions` and `updateArticle` replace the
   list, `Campaign.sceneTransitions` returns all links of a campaign. Links to a deleted scene are hidden and come back
   with it. See [ADR-015](14-decision-log/adr-015-scene-transitions-on-the-source-scene.md).
+- Aliases: up to 20 other names, changed with `updateArticle` (leaving them out keeps them). Texts link by them.
 - Delete is soft with undo; children of a deleted article show at the top level until it is restored.
 - Frontend: routes `/worlds/:worldId/wiki[/:articleId]` and `/campaigns/:campaignId/articles[/:articleId]`, a sortable
   `Tree` (drag or Alt+↑/↓) and one `DocumentLayout` for reading and editing.
@@ -332,6 +334,19 @@ article references its campaign and its world.
   holds only top-level articles with a plot or a scene, and everything below them. A plot lists its scenes and side plots
   and shows the scene graph below the text (`@dm-tool/design-system/flow-graph`, loaded on demand: React Flow for the
   canvas, dagre for the layout). Everything the graph can edit is also in the scene editor.
+
+## Links between entries
+
+Decision and reasons: [ADR-021](14-decision-log/adr-021-links-between-entries.md).
+
+- **Index.** `Campaign.linkTargets` and `World.linkTargets` return the names and aliases of articles, characters and stat
+  blocks the caller may open, `Campaign.compendiumLinkTargets(locale)` the names of the open compendium entries.
+- **Client.** `src/links` in `@dm-tool/shared`: `LinkIndexProvider` in the app shell loads the index, `remarkAutoLink`
+  links the first mention of every name in `MarkdownText`, `canLink` decides what fits a text, and `LinkScope` tells a
+  text whether it belongs to a campaign or a world and to which entry. `EntryRefLink` shows the hover card and opens the
+  side panel of `EntryPeekProvider`; a modified click uses the real link.
+- **Editor.** Every `MarkdownInput` completes `@` and `[[` to `[Name](ref:<kind>:<id>)`. The completion itself is in the
+  design system and gets its options through props.
 
 ## Stat blocks
 
@@ -347,7 +362,25 @@ into data and describes data for display. See
 - Encounters: `EncounterOpponentInput` takes `entryId` or `statblockId`, also in the MCP tool `rate_encounter`. MCP has
   `list_`, `get_`, `create_`, `update_`, `delete_`, `restore_statblock` and `copy_monster_to_statblock`.
 - Frontend: route `/campaigns/:campaignId/statblocks[/:statblockId]`. `StatblockPicker` picks a monster or an own stat
-  block; NPCs use it, and it is meant for the encounter builder too.
+  block; NPCs use it, and the encounter builder too, where it also lists the NPCs of the campaign.
+
+## Encounters
+
+An `Encounter` is its own aggregate (collection `encounters`), scoped to a campaign. See
+[ADR-020](14-decision-log/adr-020-encounters.md).
+
+- Combatants: each row has exactly one source (compendium entry, own stat block or NPC), a side (enemy or ally), a
+  quantity and loot (an entry or a text, like the loot of an NPC; the rules are shared in `LootReferences`).
+- Participants: null means every active character of the campaign. The domain decides with `ParticipantsAmong` who counts
+  and with `Opponents` whom they fight.
+- Difficulty: `Encounter.rating` asks the rule plugin (`difficulty`) and is never stored. It returns the difficulty or an
+  `issue` with the names of the opponents it is about. `OpponentLoader` resolves the opponents, also for
+  `rateEncounter` and the MCP tool `rate_encounter`, and a data loader batches all encounters of a list.
+- Links: `linkEncounterToScene` and `linkEncounterToSession`; the scene and the session derive their list.
+- Authorization: `CampaignPermission.ViewSecrets`/`EditContent`; everyone else gets "not found" and an empty list.
+- Delete is soft with undo. MCP has no tools for stored encounters yet.
+- Frontend: route `/campaigns/:campaignId/encounters[/:encounterId]`. Every change is saved at once (`useQueuedValue`),
+  and every mutation returns the new rating. `LinkedEncounters` shows them on a scene and in a session.
 
 ## Members and invitations
 

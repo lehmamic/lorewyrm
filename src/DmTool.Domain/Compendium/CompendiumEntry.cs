@@ -84,19 +84,17 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
 
     public CompendiumText SelectText(SourceAccess access)
     {
-        var candidates = Sources.Select(source => (source.Source, source.Kind))
-            .Concat(Variants.Select(variant => (variant.Source, variant.Kind)))
-            .Distinct()
-            .Where(candidate => access.IsUnlocked(SystemId, candidate.Source, candidate.Kind))
-            .OrderByDescending(candidate => candidate.Kind == SourceKind.Book)
-            .ToArray();
+        var source = SourceSelection.Select(
+            SystemId,
+            Sources.Select(candidate => (candidate.Source, candidate.Kind))
+                .Concat(Variants.Select(candidate => (candidate.Source, candidate.Kind))),
+            access);
 
-        if (candidates.Length == 0)
+        if (source is null)
         {
             return new CompendiumText(null, Name, null);
         }
 
-        var source = candidates[0].Source;
         var variant = Variants.FirstOrDefault(candidate => candidate.Source == source);
 
         return variant is null

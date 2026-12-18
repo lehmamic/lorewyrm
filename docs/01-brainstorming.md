@@ -236,7 +236,7 @@
   - The game master can create characters for players and assign them; the player then sees and edits them themselves.
   - Important NPCs can have a full character sheet instead of a monster stat block (e.g. a rival who levels up with the group).
   - Creation workflow following the Player's Handbook 2024, guided in steps: class → origin (background with ability score increase and origin feat, species) → ability scores (standard array, point buy or rolling) → skills → equipment (A/B or gold) → spells → details (name, alignment, appearance, backstory) → overview. Each step explains the options with texts from the book (observe the licence) and calculates live (HP, AC, saving throws, skills, spell save DC).
-  - Character sheet as an editor: all values calculated, manually overridable; guided level-up (HP, new class features, subclass from level 3, ability score increase/feat, new spells); play values during play (current HP, temporary HP, hit dice, spell slots, conditions). Decision 2026-12-18: when a book is lost, the character stays playable with its last calculated values ([ADR-020](14-decision-log/adr-020-play-values-and-stored-calculation.md)).
+  - Character sheet as an editor: all values calculated, manually overridable; guided level-up (HP, new class features, subclass from level 3, ability score increase/feat, new spells); play values during play (current HP, temporary HP, hit dice, spell slots, conditions). Decision 2026-12-18: when a book is lost, the character stays playable with its last calculated values ([ADR-022](14-decision-log/adr-022-play-values-and-stored-calculation.md)).
   - The agent can also lead the workflow in conversation.
 - Two MCP servers with a clear separation:
   - **Data MCP** (exists in the prototype as `dmtool`): read and CRUD on worlds, campaigns, NPCs, sessions etc. Also works without a running app, e.g. from the terminal.
@@ -348,6 +348,7 @@
 
 - Scene graph: arrows and conditions are drawn along the points of the automatic layout, long conditions are shortened in the graph and complete in the panel and in the scene. This settles the question of overlapping conditions.
 - Plan mode: a tree of the storyline only (plots, scenes and what hangs below them). Arcs and phases are plots. The same articles stay reachable under Articles.
+- Encounters: one encounter belongs to at most one scene and one session. Without a choice, all active characters take part. Allies do not change the difficulty, because the DMG 2024 has no rule for them. The difficulty is calculated on every read and never stored ([ADR-020](14-decision-log/adr-020-encounters.md)).
 - Character creation D&D 2024: the rules live in the plugin, not in the domain. Origin is two steps, background and species. Options come from the compendium entries that are open in the character's current campaign; without a campaign only the free rules. The server refuses locked options when saving ([ADR-019](14-decision-log/adr-019-compendium-entries-in-rule-plugins.md)). Not part of it: level up, gold spent on extra equipment.
 - Transitions belong to the scene they start from ([ADR-014](14-decision-log/adr-014-scene-transitions-on-the-source-scene.md)).
 

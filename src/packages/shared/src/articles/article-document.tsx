@@ -5,6 +5,9 @@ import { useNavigate } from 'react-router';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { LinkScopeKind } from '../links/can-link';
+import { LinkKind } from '../links/link-kind';
+import { LinkScope } from '../links/link-scope';
 import type { articleDocument_article$key } from './__generated__/articleDocument_article.graphql';
 import type { ArticleCategory } from './article-category';
 import { ArticleEditor } from './article-editor';
@@ -56,6 +59,7 @@ export function ArticleDocument({
       fragment articleDocument_article on Article {
         id
         name
+        aliases
         category
         parentId
         status
@@ -100,6 +104,7 @@ export function ArticleDocument({
             name
           }
         }
+        ...articleReading_article
       }
     `,
     articleKey,
@@ -132,18 +137,23 @@ export function ArticleDocument({
 
   if (editing) {
     return (
-      <ArticleEditor
-        article={article}
-        scope={scope}
-        articles={articles}
-        candidates={candidates}
-        onCancel={() => setEditing(false)}
-        onSaved={() => {
-          setEditing(false);
-          onChanged();
-        }}
-        onCandidatesChanged={onChanged}
-      />
+      <LinkScope
+        scope={article.isCampaignArticle ? LinkScopeKind.Campaign : LinkScopeKind.World}
+        self={{ kind: LinkKind.Article, id: article.id }}
+      >
+        <ArticleEditor
+          article={article}
+          scope={scope}
+          articles={articles}
+          candidates={candidates}
+          onCancel={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false);
+            onChanged();
+          }}
+          onCandidatesChanged={onChanged}
+        />
+      </LinkScope>
     );
   }
 

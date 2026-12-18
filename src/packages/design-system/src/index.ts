@@ -132,6 +132,11 @@ export { Label, type LabelProps } from './components/forms/label';
 export { MarkdownEditor, type MarkdownEditorProps } from './components/forms/markdown-editor';
 export { MarkdownField, type MarkdownFieldProps } from './components/forms/markdown-field';
 export { MarkdownFieldMode } from './components/forms/markdown-field-mode';
+export {
+  type MarkdownReference,
+  markdownReferenceCompletion,
+  type MarkdownReferenceCompletionOptions,
+} from './components/forms/markdown-reference-completion';
 export { NumberInput, type NumberInputProps } from './components/forms/number-input';
 export {
   RadioGroup,
@@ -160,6 +165,7 @@ export {
   type SelectTriggerProps,
 } from './components/forms/select';
 export { Switch, type SwitchProps } from './components/forms/switch';
+export { TagInput, type TagInputProps } from './components/forms/tag-input';
 export { Textarea, type TextareaProps } from './components/forms/textarea';
 export {
   ToggleChip,

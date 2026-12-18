@@ -178,6 +178,7 @@ const character = {
   viewerIsOwner: true,
   viewerCanChangeOwner: false,
   name: 'Mira',
+  aliases: [] as string[],
   status: 'DRAFT',
   state: null,
   draft: {
@@ -248,6 +249,7 @@ const wikiArticle = {
   __typename: 'Article',
   id: 'smoke-article',
   name: 'Port Lantern',
+  aliases: [] as string[],
   category: 'SETTLEMENT',
   parentId: null as string | null,
   order: null as number | null,
@@ -266,6 +268,7 @@ const campaignArticle = {
   ...wikiArticle,
   id: 'smoke-campaign-article',
   name: 'Captain Vex',
+  content: 'She hides with Mira in Port Lantern. A Harbour Guard and a Bandit look for her.',
   category: 'PERSON',
   status: 'DRAFT',
   summary: 'Smuggler queen.',
@@ -355,6 +358,25 @@ const plot = {
 
 const campaignArticles = [campaignArticle, sheetNpc, plot, arrivalScene, harbourScene].map(summary);
 
+const linkTarget = (
+  kind: string,
+  targetId: string,
+  name: string,
+  category: string | null,
+  isCampaignArticle: boolean,
+) => ({
+  __typename: 'LinkTarget',
+  kind,
+  targetId,
+  name,
+  aliases: [],
+  category,
+  isCampaignArticle,
+});
+
+const articleTarget = ({ id, name, category, isCampaignArticle }: typeof wikiArticle) =>
+  linkTarget('ARTICLE', id, name, category, isCampaignArticle);
+
 const sceneTransitions = [
   {
     __typename: 'SceneLink',
@@ -395,6 +417,65 @@ const compendiumEntry = {
   rolls: null,
   facets: [{ __typename: 'EntryFacet', key: 'cr', label: 'Challenge rating', values: ['1/4'] }],
   resolvedRolls: [],
+};
+
+const encounter = {
+  __typename: 'Encounter',
+  id: 'smoke-encounter',
+  campaignId: campaign.id,
+  title: 'Ambush in the fog',
+  combatants: [
+    {
+      __typename: 'Combatant',
+      id: 'smoke-combatant-1',
+      name: compendiumEntry.name,
+      entryId: compendiumEntry.id,
+      statblockId: null,
+      npcId: null,
+      side: 'ENEMY',
+      quantity: 3,
+      loot: [{ __typename: 'LootItem', entryId: null, text: '2d6 gold' }],
+    },
+    {
+      __typename: 'Combatant',
+      id: 'smoke-combatant-2',
+      name: campaignArticle.name,
+      entryId: null,
+      statblockId: null,
+      npcId: campaignArticle.id,
+      side: 'ALLY',
+      quantity: 1,
+      loot: [],
+    },
+  ],
+  party: [
+    {
+      __typename: 'EncounterCharacter',
+      characterId: character.id,
+      name: character.name,
+      level: 1,
+      status: 'ACTIVE',
+      takesPart: true,
+    },
+  ],
+  usesActiveParty: true,
+  scene: { __typename: 'EncounterScene', articleId: arrivalScene.id, name: arrivalScene.name },
+  session: { __typename: 'EncounterSession', sessionId: session.id, title: session.title },
+  rating: {
+    __typename: 'EncounterRating',
+    issue: null,
+    opponents: [],
+    difficulty: {
+      __typename: 'EncounterDifficulty',
+      rating: 'extreme',
+      value: 150,
+      thresholds: [
+        { __typename: 'DifficultyThreshold', rating: 'low', value: 50 },
+        { __typename: 'DifficultyThreshold', rating: 'moderate', value: 75 },
+        { __typename: 'DifficultyThreshold', rating: 'high', value: 100 },
+      ],
+    },
+  },
 };
 
 export const smokeNames = {
@@ -440,6 +521,7 @@ export const smokeIds = {
   session: session.id,
   character: character.id,
   statblock: statblock.id,
+  encounter: encounter.id,
   wikiArticle: wikiArticle.id,
   campaignArticle: campaignArticle.id,
   sheetNpc: sheetNpc.id,
@@ -450,7 +532,7 @@ export const smokeIds = {
 
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
-  myCampaigns: [{ ...campaign, articles: campaignArticles, statblocks: [statblock] }],
+  myCampaigns: [{ ...campaign, articles: campaignArticles, statblocks: [statblock], encounters: [encounter] }],
   myWorlds: [{ ...world, articles: [summary(wikiArticle)] }],
   myCharacters: [character],
   mySessions: [session],
@@ -474,13 +556,33 @@ export const smokeGraphQLData = {
     freeSessionDates: ['2099-01-16T19:00:00'],
     characters: [character],
     statblocks: [statblock],
+    encounters: [encounter],
     articles: campaignArticles,
     sceneTransitions,
     worldArticles: [summary(wikiArticle)],
+    linkTargets: [
+      ...[wikiArticle, campaignArticle, plot, arrivalScene, harbourScene].map(articleTarget),
+      linkTarget('CHARACTER', character.id, character.name, null, false),
+      linkTarget('STATBLOCK', statblock.id, statblock.name, null, false),
+    ],
+    compendiumLinkTargets: [
+      {
+        __typename: 'CompendiumLinkTarget',
+        entryId: compendiumEntry.id,
+        type: compendiumEntry.type,
+        name: compendiumEntry.name,
+      },
+    ],
   },
   character,
   statblock,
-  world: { ...world, campaigns: [campaign], guestCampaigns: [], articles: [summary(wikiArticle)] },
+  world: {
+    ...world,
+    campaigns: [campaign],
+    guestCampaigns: [],
+    articles: [summary(wikiArticle)],
+    linkTargets: [articleTarget(wikiArticle)],
+  },
   node: wikiArticle,
   compendiumEntries: {
     __typename: 'CompendiumEntriesConnection',

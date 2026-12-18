@@ -1,3 +1,5 @@
+import { LinkKind } from '../links/link-kind';
+
 export const AppPath = {
   Dashboard: '/' as AppPath,
   Campaigns: '/campaigns' as AppPath,
@@ -83,6 +85,11 @@ export function campaignSessionsPath(campaignId: string, sessionId?: string): st
   return sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions;
 }
 
+export function campaignEncountersPath(campaignId: string, encounterId?: string): string {
+  const encounters = `${campaignPath(campaignId)}/encounters`;
+  return encounterId ? `${encounters}/${encodeURIComponent(encounterId)}` : encounters;
+}
+
 export function campaignPlanPath(campaignId: string, articleId?: string): string {
   const plan = `${campaignPath(campaignId)}/plan`;
   return articleId ? `${plan}/${encodeURIComponent(articleId)}` : plan;
@@ -107,4 +114,28 @@ export function characterWorkflowPath(campaignId: string | null, characterId: st
 export function campaignStatblocksPath(campaignId: string, statblockId?: string): string {
   const statblocks = `${campaignPath(campaignId)}/statblocks`;
   return statblockId ? `${statblocks}/${encodeURIComponent(statblockId)}` : statblocks;
+}
+
+export type EntryLocation = { campaignId: string | null; worldId: string | null };
+
+export function entryTargetPath(
+  { kind, id, isCampaignArticle }: { kind: LinkKind; id: string; isCampaignArticle: boolean },
+  { campaignId, worldId }: EntryLocation,
+): string | null {
+  if (kind === LinkKind.Article && !isCampaignArticle) {
+    return worldId && worldWikiPath(worldId, id);
+  }
+  if (!campaignId) {
+    return null;
+  }
+  switch (kind) {
+    case LinkKind.Character:
+      return characterPath(campaignId, id);
+    case LinkKind.Statblock:
+      return campaignStatblocksPath(campaignId, id);
+    case LinkKind.Compendium:
+      return compendiumEntryPath(campaignId, id);
+    default:
+      return campaignArticlesPath(campaignId, id);
+  }
 }

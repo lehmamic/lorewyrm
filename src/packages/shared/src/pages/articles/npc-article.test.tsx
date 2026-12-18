@@ -158,6 +158,19 @@ async function edit(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('an NPC for a game master', () => {
+  it('edits the aliases and says who sees them', async () => {
+    const { user, calls } = setUp(page, [npc({}, { aliases: ['The Captain'] })]);
+    const form = await edit(user);
+    const field = within(form).getByRole('textbox', { name: 'Aliases' });
+    expect(field).toHaveAccessibleDescription(/Players see them once the NPC is released/);
+
+    await user.type(field, 'Fog Queen{Enter}');
+    await user.click(within(form).getByRole('button', { name: 'Remove The Captain' }));
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls[0]?.variables).toMatchObject({ id: 'vex', aliases: ['Fog Queen'] }));
+  });
+
   it('shows the filled texts, the secret, the stat block and the loot', async () => {
     const { container } = setUp(page, [npc(fullDetails)]);
 

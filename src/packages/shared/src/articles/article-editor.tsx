@@ -15,6 +15,7 @@ import {
 } from '@dm-tool/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
+import { AliasInput } from '../links/alias-input';
 import { MarkdownInput } from '../markdown/markdown-input';
 import { isPerson, type NpcDraft, npcDraftOf, npcInputOf } from '../npcs/npc-draft';
 import { NpcFields } from '../npcs/npc-fields';
@@ -44,8 +45,11 @@ export type ArticleEditorProps = {
   onCandidatesChanged: () => void;
 };
 
+const nameMaximumLength = 200;
+
 type ArticleDraft = {
   name: string;
+  aliases: readonly string[];
   category: string;
   status: string;
   summary: string;
@@ -61,6 +65,7 @@ function draftOf(article: ArticleData, articles: readonly ArticleListItem[]): Ar
 
   return {
     name: article.name,
+    aliases: article.aliases,
     category: article.category,
     status: article.status,
     summary: article.summary ?? '',
@@ -139,6 +144,7 @@ export function ArticleEditor({
       await update.execute({
         id: article.id,
         name: draft.name,
+        aliases: draft.aliases,
         category: draft.category as never,
         status: draft.status as never,
         summary: draft.summary || null,
@@ -162,6 +168,16 @@ export function ArticleEditor({
         <DocumentMain>
           <Field label={t`Name`} required>
             <Input value={draft.name} onChange={(event) => set({ name: event.target.value })} required />
+          </Field>
+          <Field
+            label={t`Aliases`}
+            description={
+              isNpc
+                ? t`Other names. Texts link to the article by these names too. Players see them once the NPC is released.`
+                : t`Other names. Texts link to the article by these names too.`
+            }
+          >
+            <AliasInput value={draft.aliases} onChange={(aliases) => set({ aliases })} maxLength={nameMaximumLength} />
           </Field>
           <Field label={t`Short description`} description={t`One line, shown in lists and links.`}>
             <Input value={draft.summary} onChange={(event) => set({ summary: event.target.value })} />

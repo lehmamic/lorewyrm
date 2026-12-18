@@ -14,23 +14,19 @@ import {
   DocumentFooter,
   DocumentLayout,
   DocumentMain,
-  Heading,
-  HeadingSize,
-  Text,
-  TextColor,
 } from '@dm-tool/design-system';
 
-import { MarkdownText } from '../markdown/markdown-text';
+import { EncounterLinkKind } from '../encounters/encounter-link';
+import { LinkedEncounters } from '../encounters/linked-encounters';
 import { NpcRelease } from '../npcs/npc-release';
-import { hasNpcContent, NpcSections } from '../npcs/npc-sections';
 import { ArticleCategory } from './article-category';
-import { ArticleCategoryIcon } from './article-category-icon';
 import type { ArticleData } from './article-data';
 import type { ArticleLinkTarget, ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
-import { type ArticleScope } from './article-scope';
+import { ArticleReading } from './article-reading';
+import { type ArticleScope, ArticleScopeKind } from './article-scope';
 import { ArticleStatusDot } from './article-status-dot';
-import { ArticleActions, ArticleHeader, ArticleSummary, CategoryLine, MetaValue } from './article-view.styled';
+import { ArticleActions, ArticleEncounters, MetaValue } from './article-view.styled';
 import { PlotScenes } from './plot-scenes';
 import { referenceFieldsOf } from './reference-fields';
 import { SceneLinks } from './scene-links';
@@ -85,28 +81,11 @@ export function ArticleView({
   return (
     <DocumentLayout>
       <DocumentMain>
-        <ArticleHeader>
-          <CategoryLine>
-            <ArticleCategoryIcon category={article.category} />
-            {categoryLabel(article.category)}
-          </CategoryLine>
-          <Heading level={2} size={HeadingSize.ExtraLarge}>
-            {article.name}
-          </Heading>
-          {article.summary && <ArticleSummary>{article.summary}</ArticleSummary>}
-        </ArticleHeader>
-        {article.content && <MarkdownText>{article.content}</MarkdownText>}
-        {!article.content && !(npc && hasNpcContent(npc)) && (
-          <Text color={TextColor.Muted}>{t`This article has no content yet.`}</Text>
-        )}
-        {npc && (
-          <NpcSections
-            campaignId={scope.id}
-            articleId={article.id}
-            npc={npc}
-            canEdit={article.viewerCanEdit && article.isCampaignArticle}
-          />
-        )}
+        <ArticleReading
+          article={article}
+          campaignId={scope.kind === ArticleScopeKind.Campaign ? scope.id : null}
+          canEdit={article.viewerCanEdit && article.isCampaignArticle}
+        />
       </DocumentMain>
       <DocumentAside label={t`Details`}>
         {article.viewerCanEdit && (
@@ -184,6 +163,11 @@ export function ArticleView({
         </DescriptionList>
         {article.category === ArticleCategory.Scene && (
           <SceneLinks article={article} articles={articles} sceneLinks={sceneLinks} pathOf={pathOf} />
+        )}
+        {article.category === ArticleCategory.Scene && article.isCampaignArticle && article.viewerCanEdit && (
+          <ArticleEncounters>
+            <LinkedEncounters campaignId={scope.id} target={{ kind: EncounterLinkKind.Scene, id: article.id }} />
+          </ArticleEncounters>
         )}
       </DocumentAside>
       {article.category === ArticleCategory.Plot && article.isCampaignArticle && (

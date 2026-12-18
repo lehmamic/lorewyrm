@@ -47,7 +47,7 @@ on the server and in a web worker in the client, behind a versioned host API.
   `DC 15 DEX`, for GraphQL and MCP) and `difficulty` (encounter rating; the host passes the data of each opponent's
   compendium entry, so the plugin needs no compendium access). API 1.4 adds the optional hooks `readStatblock` and
   `describeStatblock` and the pack field `statblock` (ADR-014). API 1.5 adds the optional pack field `loot`, the
-  compendium types an NPC can carry (ADR-017). API 1.6 adds the entry filter `anyTags`, the text fields and the preview of a workflow (ADR-011) and the compendium entries of a character (ADR-019). API 1.7 adds the play values of a character, rests and the playable sheet (ADR-020).
+  compendium types an NPC can carry (ADR-017). API 1.6 adds the entry filter `anyTags`, the text fields and the preview of a workflow (ADR-011) and the compendium entries of a character (ADR-019). API 1.7 adds the play values of a character, rests and the playable sheet (ADR-022).
 - **Integer results.** A result may contain only integers. `__dispatch` checks every number and fails with
   `NON_INTEGER_RESULT: <path>`, so Jint and V8 never differ by float formatting. Plugins round themselves (Shadowrun
   essence is kept in hundredths).

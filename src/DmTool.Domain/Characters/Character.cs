@@ -33,7 +33,8 @@ public sealed class Character : Entity<CharacterId>
         long? version = null,
         string? play = null,
         CharacterCalculation? calculation = null,
-        ArticleId? npcArticleId = null)
+        ArticleId? npcArticleId = null,
+        IReadOnlyList<string>? aliases = null)
     {
         Id = id;
         OwnerId = ownerId;
@@ -52,6 +53,7 @@ public sealed class Character : Entity<CharacterId>
         Play = play;
         Calculation = calculation;
         NpcArticleId = npcArticleId;
+        Aliases = aliases ?? [];
     }
 
     public UserId? OwnerId { get; private set; }
@@ -59,6 +61,8 @@ public sealed class Character : Entity<CharacterId>
     public RuleSystemId RuleSystemId { get; }
 
     public string? Name { get; private set; }
+
+    public IReadOnlyList<string> Aliases { get; private set; }
 
     public CharacterStatus Status { get; private set; }
 
@@ -212,6 +216,14 @@ public sealed class Character : Entity<CharacterId>
         UpdatedAt = now;
     }
 
+    public void ChangeAliases(IEnumerable<string?> aliases, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Aliases = Domain.Aliases.Normalize(aliases, NameMaxLength, "alias of a character");
+        UpdatedAt = now;
+    }
+
     public void AssignTo(CampaignId campaignId, RuleSystemId ruleSystemId, Instant now)
     {
         EnsureNotDeleted();
@@ -294,7 +306,8 @@ public sealed class Character : Entity<CharacterId>
             updatedAt: null,
             deletedAt: null,
             play: Play,
-            calculation: Calculation);
+            calculation: Calculation,
+            aliases: Aliases);
     }
 
     public void Delete(Instant now)

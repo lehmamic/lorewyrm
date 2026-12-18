@@ -29,7 +29,8 @@ public sealed class Article : Entity<ArticleId>
         Instant? deletedAt,
         NpcDetails? npc = null,
         bool isReleased = false,
-        long? version = null)
+        long? version = null,
+        IReadOnlyList<string>? aliases = null)
     {
         Id = id;
         Scope = scope;
@@ -49,11 +50,14 @@ public sealed class Article : Entity<ArticleId>
         Npc = npc;
         IsReleased = isReleased;
         Version = version;
+        Aliases = aliases ?? [];
     }
 
     public ArticleScope Scope { get; }
 
     public string Name { get; private set; }
+
+    public IReadOnlyList<string> Aliases { get; private set; }
 
     public ArticleCategory Category { get; private set; }
 
@@ -137,6 +141,14 @@ public sealed class Article : Entity<ArticleId>
         References = [.. References.Where(reference => ArticleReferenceFields.Has(Category, reference.Field))];
         Transitions = Category == ArticleCategory.Scene ? Transitions : [];
         IsReleased = IsReleased && IsNpc;
+        UpdatedAt = now;
+    }
+
+    public void ChangeAliases(IEnumerable<string?> aliases, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Aliases = Domain.Aliases.Normalize(aliases, NameMaxLength, "alias of an article");
         UpdatedAt = now;
     }
 

@@ -8,6 +8,8 @@ import type { Statblock } from '@dm-tool/system-api';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
+import { LinkKind } from '../links/link-kind';
+import { LinkScope } from '../links/link-scope';
 import { campaignStatblocksPath } from '../routing/app-path';
 import type { statblockDocument_statblock$key } from './__generated__/statblockDocument_statblock.graphql';
 import { StatblockCard } from './statblock-card';
@@ -54,6 +56,7 @@ export function StatblockDocument({
           isBaseAvailable
           summary
         }
+        ...statblockReading_statblock
       }
     `,
     statblockKey,
@@ -83,16 +86,18 @@ export function StatblockDocument({
 
   if (isEditing) {
     return (
-      <StatblockEditor
-        statblock={statblock}
-        definition={definition}
-        pluginId={pluginId}
-        onCancel={() => setIsEditing(false)}
-        onSaved={() => {
-          setIsEditing(false);
-          onChanged();
-        }}
-      />
+      <LinkScope self={{ kind: LinkKind.Statblock, id: statblock.id }}>
+        <StatblockEditor
+          statblock={statblock}
+          definition={definition}
+          pluginId={pluginId}
+          onCancel={() => setIsEditing(false)}
+          onSaved={() => {
+            setIsEditing(false);
+            onChanged();
+          }}
+        />
+      </LinkScope>
     );
   }
 

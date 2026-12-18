@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookMarked, Check, Skull } from 'lucide-react';
-import { useState } from 'react';
+import { BookMarked, Check, Skull, UserRound } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 
 import {
   Command,
@@ -17,30 +17,50 @@ import { PickerFrame } from './statblock-picker.styled';
 import { type StatblockSource, StatblockSourceKind } from './statblock-source';
 import { type EntrySearchScope, useEntrySearch } from './use-entry-search';
 
+const icons: Record<StatblockSourceKind, ReactNode> = {
+  entry: <BookMarked aria-hidden />,
+  statblock: <Skull aria-hidden />,
+  character: <UserRound aria-hidden />,
+  npc: <UserRound aria-hidden />,
+};
+
+type NamedSource = { readonly id: string; readonly name: string };
+
 export type StatblockPickerProps = EntrySearchScope & {
   label: string;
-  statblocks?: ReadonlyArray<{ readonly id: string; readonly name: string }>;
+  statblocks?: readonly NamedSource[];
+  npcs?: readonly NamedSource[];
   value: StatblockSource | null;
+  status?: string;
   onChange: (source: StatblockSource) => void;
 };
 
-export function StatblockPicker({ label, statblocks = [], value, onChange, ...scope }: StatblockPickerProps) {
+export function StatblockPicker({
+  label,
+  statblocks = [],
+  npcs = [],
+  value,
+  status,
+  onChange,
+  ...scope
+}: StatblockPickerProps) {
   const { t } = useLingui();
   const [text, setText] = useState('');
   const { entries, isLoading, hasFailed } = useEntrySearch(scope, text);
-  const own = statblocks.filter(({ name }) => name.toLowerCase().includes(text.trim().toLowerCase()));
+  const matches = ({ name }: NamedSource) => name.toLowerCase().includes(text.trim().toLowerCase());
+  const own = statblocks.filter(matches);
+  const people = npcs.filter(matches);
   const selectedName = value?.name;
-  const isEmpty = !isLoading && !hasFailed && own.length === 0 && entries.length === 0;
+  const isEmpty = !isLoading && !hasFailed && own.length === 0 && people.length === 0 && entries.length === 0;
 
   const item = (source: StatblockSource, description: string | null) => {
     const isSelected = value?.kind === source.kind && value.id === source.id;
-    const icon = source.kind === StatblockSourceKind.Entry ? <BookMarked aria-hidden /> : <Skull aria-hidden />;
 
     return (
       <CommandItem
         key={source.id}
         value={`${source.kind}:${source.id}`}
-        icon={isSelected ? <Check aria-hidden /> : icon}
+        icon={isSelected ? <Check aria-hidden /> : icons[source.kind]}
         description={description}
         onSelect={() => onChange(source)}
       >
@@ -59,6 +79,11 @@ export function StatblockPicker({ label, statblocks = [], value, onChange, ...sc
               {own.map(({ id, name }) => item({ kind: StatblockSourceKind.Statblock, id, name }, null))}
             </CommandGroup>
           )}
+          {people.length > 0 && (
+            <CommandGroup heading={t`NPCs`}>
+              {people.map(({ id, name }) => item({ kind: StatblockSourceKind.Npc, id, name }, null))}
+            </CommandGroup>
+          )}
           {entries.length > 0 && (
             <CommandGroup heading={t`Compendium`}>
               {entries.map(({ id, name, source }) => item({ kind: StatblockSourceKind.Entry, id, name }, source))}
@@ -71,9 +96,7 @@ export function StatblockPicker({ label, statblocks = [], value, onChange, ...sc
           ? t`The compendium could not be searched.`
           : isEmpty
             ? t`Nothing found. Only books that are unlocked in this campaign are searched.`
-            : value
-              ? t`Selected: ${selectedName}`
-              : t`Nothing selected yet.`}
+            : (status ?? (value ? t`Selected: ${selectedName}` : t`Nothing selected yet.`))}
       </Text>
     </PickerFrame>
   );

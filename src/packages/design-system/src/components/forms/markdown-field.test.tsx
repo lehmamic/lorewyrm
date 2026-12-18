@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
 import { Field } from './field';
 import { MarkdownField } from './markdown-field';
 
-function Example({ initial = '' }: { initial?: string }) {
+function Example({ initial = '', renderPreview }: { initial?: string; renderPreview?: (value: string) => ReactNode }) {
   const [value, setValue] = useState(initial);
 
   return (
@@ -20,6 +20,7 @@ function Example({ initial = '' }: { initial?: string }) {
         modeLabel="Editor mode"
         emptyPreviewText="Nothing to preview"
         hint="Markdown supported"
+        renderPreview={renderPreview}
       />
     </Field>
   );
@@ -50,6 +51,18 @@ describe('MarkdownField', () => {
 
     await user.click(screen.getByRole('radio', { name: 'Preview' }));
 
+    expect(screen.getByText('Nothing to preview')).toBeInTheDocument();
+  });
+
+  it('lets the caller render the preview, but not an empty one', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Example initial="Text" renderPreview={(value) => <p>Own: {value}</p>} />);
+    await user.click(screen.getByRole('radio', { name: 'Preview' }));
+    expect(screen.getByText('Own: Text')).toBeInTheDocument();
+    unmount();
+
+    render(<Example renderPreview={() => <p>Own</p>} />);
+    await user.click(screen.getByRole('radio', { name: 'Preview' }));
     expect(screen.getByText('Nothing to preview')).toBeInTheDocument();
   });
 

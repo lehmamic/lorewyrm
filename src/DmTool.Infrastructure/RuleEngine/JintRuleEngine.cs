@@ -21,6 +21,7 @@ internal sealed class JintRuleEngine(RuleEngineOptions options) : IRuleEngine
     private static readonly (string Prefix, RuleEngineFailure Failure)[] ScriptFailures =
     [
         ("UNSUPPORTED_API", RuleEngineFailure.UnsupportedApi),
+        ("UNSUPPORTED_OPERATION", RuleEngineFailure.UnsupportedOperation),
         ("UNKNOWN_PLUGIN", RuleEngineFailure.UnknownPlugin),
         ("MISSING_ENTRY", RuleEngineFailure.MissingEntry),
     ];

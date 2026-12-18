@@ -1,12 +1,14 @@
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Encounters;
 using DmTool.Application.Invitations;
 using DmTool.Application.Sessions.Commands.ChangeSessionPrepTasks;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Encounters;
 using DmTool.Domain.Invitations;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
@@ -44,6 +46,8 @@ public static class GraphQLServiceCollectionExtensions
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<DateProposalId>(id => id.Value, DateProposalId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<PrepTaskId>(id => id.Value, PrepTaskId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<NotificationId>(id => id.Value, NotificationId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<EncounterId>(id => id.Value, EncounterId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<CombatantId>(id => id.Value, CombatantId.From))
             .AddInputObjectType<AppearanceData>(descriptor => descriptor.Name("AppearanceInput"))
             .AddInputObjectType<WorldDraft>(descriptor => descriptor.Name("WorldDraftInput"))
             .AddInputObjectType<PartyData>(descriptor => descriptor.Name("PartyInput"))
@@ -61,6 +65,13 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("NpcStatblockInput");
                 descriptor.Field(statblock => statblock.StatblockId).ID("Statblock");
                 descriptor.Field(statblock => statblock.CharacterId).ID("Character");
+            })
+            .AddInputObjectType<CombatantData>(descriptor =>
+            {
+                descriptor.Name("CombatantInput");
+                descriptor.Field(combatant => combatant.Id).ID("Combatant");
+                descriptor.Field(combatant => combatant.StatblockId).ID("Statblock");
+                descriptor.Field(combatant => combatant.NpcId).ID("Article");
             })
             .AddInputObjectType<PrepTaskData>(descriptor =>
             {

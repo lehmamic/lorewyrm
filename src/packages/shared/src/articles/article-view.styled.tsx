@@ -1,5 +1,10 @@
 import { styled } from 'next-yak';
 
+export const ArticleEncounters = styled.div`
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+`;
+
 export const ArticleHeader = styled.header`
   display: flex;
   flex-direction: column;
@@ -35,4 +40,11 @@ export const ArticleActions = styled.div`
 
 export const MetaValue = styled.span`
   color: var(--muted);
+`;
+
+export const PeekArticle = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
 `;

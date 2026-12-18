@@ -14,7 +14,7 @@ export type WikiSource = {
   warnings: string[];
 };
 
-const mappedFields = new Set(['title', 'description', 'category', 'status']);
+const mappedFields = new Set(['title', 'aliases', 'description', 'category', 'status']);
 const seatCategories = new Set(['ORGANISATION', 'MILITARY', 'FORMATION']);
 
 export function readWiki(folder: string): WikiSource {
@@ -69,6 +69,7 @@ export function readWiki(folder: string): WikiSource {
       key: keyOf(file),
       parentKey: parent && keyOf(parent),
       name,
+      ...('aliases' in fields && { aliases: texts(fields['aliases']) }),
       category,
       status,
       summary: normalizeText(text(fields['description'])),
@@ -117,6 +118,11 @@ function readArticleFile(
 
 function text(value: unknown): string | null {
   return typeof value === 'string' || typeof value === 'number' ? String(value).trim() || null : null;
+}
+
+function texts(value: unknown): string[] {
+  const values: unknown[] = Array.isArray(value) ? value : [value];
+  return [...new Set(values.flatMap((entry) => text(entry) ?? []))];
 }
 
 function keyOf(file: string): string {

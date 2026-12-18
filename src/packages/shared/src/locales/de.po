@@ -42,6 +42,10 @@ msgstr "{actor} schlägt {date} für {title} vor"
 msgid "{actor} started a date poll for {title}"
 msgstr "{actor} hat eine Terminumfrage für {title} gestartet"
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "{amount} XP"
+msgstr "{amount} EP"
+
 #: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
 msgid "{count, plural, one {# die} other {# dice}}"
 msgstr "{count, plural, one {# Würfel} other {# Würfel}}"
@@ -268,6 +272,10 @@ msgstr "Eine Zusammenfassung vor jeder Session."
 msgid "Abilities"
 msgstr "Attribute"
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "Above High"
+msgstr "Über Hoch"
+
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "Accept"
 msgstr "Annehmen"
@@ -325,6 +333,10 @@ msgstr "Cover-Bild hinzufügen"
 msgid "Add a date"
 msgstr "Termin hinzufügen"
 
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+msgid "Add an existing encounter"
+msgstr "Bestehende Begegnung hinzufügen"
+
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Add an expected scene"
 msgstr "Erwartete Szene hinzufügen"
@@ -341,6 +353,10 @@ msgstr "Weiteren Termin hinzufügen"
 msgid "Add date"
 msgstr "Termin hinzufügen"
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "Add enemies to see the difficulty."
+msgstr "Füge Gegner hinzu, um die Schwierigkeit zu sehen."
+
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "Add experience"
 msgstr "Erfahrung hinzufügen"
@@ -352,6 +368,10 @@ msgstr "Beute hinzufügen"
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Add next scene"
 msgstr "Folgeszene hinzufügen"
+
+#: src/packages/shared/src/encounters/add-combatant.tsx
+msgid "Add opponents and allies"
+msgstr "Gegner und Verbündete hinzufügen"
 
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Add task"
@@ -365,6 +385,10 @@ msgstr "Zu {label} hinzufügen"
 msgid "Add…"
 msgstr "Hinzufügen…"
 
+#: src/packages/shared/src/encounters/add-combatant.tsx
+msgid "Added {addedName}."
+msgstr "{addedName} hinzugefügt."
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Affiliation"
 msgstr "Zugehörigkeit"
@@ -372,6 +396,11 @@ msgstr "Zugehörigkeit"
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Agent"
 msgstr "Agent"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/characters/character-aliases.tsx
+msgid "Aliases"
+msgstr "Aliase"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
@@ -389,6 +418,10 @@ msgstr "Alle Kampagnen, die du leitest oder spielst, nach Welt gruppiert."
 msgid "All characters"
 msgstr "Alle Charaktere"
 
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+msgid "All encounters"
+msgstr "Alle Begegnungen"
+
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "All sessions"
 msgstr "Alle Sessions"
@@ -400,6 +433,10 @@ msgstr "Alle deine Charaktere, über Kampagnen und Regelsysteme hinweg."
 #: src/packages/shared/src/members/use-copy-invitation-link.ts
 msgid "Allow access to the clipboard and try again."
 msgstr "Erlaube den Zugriff auf die Zwischenablage und versuche es nochmals."
+
+#: src/packages/shared/src/encounters/combatant-item.tsx
+msgid "Ally"
+msgstr "Verbündet"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Amber"
@@ -506,6 +543,7 @@ msgid "Back to the books"
 msgstr "Zurück zu den Büchern"
 
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Back to the campaign"
 msgstr "Zurück zur Kampagne"
@@ -517,6 +555,7 @@ msgstr "Zurück zur Kampagne"
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Back to the campaigns"
@@ -747,6 +786,7 @@ msgstr "Geändert, Basis: {baseText}"
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+#: src/packages/shared/src/links/use-target-kind-label.ts
 msgid "Character"
 msgstr "Charakter"
 
@@ -769,11 +809,15 @@ msgstr "Charaktere"
 msgid "Characters and stat blocks need a rule system with a plugin."
 msgstr "Charaktere und Statblöcke brauchen ein Regelsystem mit Plugin."
 
+#: src/packages/shared/src/encounters/encounter-party.tsx
+msgid "Characters taking part"
+msgstr "Teilnehmende Charaktere"
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Check"
 msgstr "Probe"
 
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Check your connection and reload the page."
 msgstr "Prüfe deine Verbindung und lade die Seite neu."
@@ -828,6 +872,10 @@ msgstr "Wähle eine Welt oder fülle die neue aus."
 msgid "Choose an article in the tree to read or edit it."
 msgstr "Wähle einen Artikel im Baum, um ihn zu lesen oder zu bearbeiten."
 
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+msgid "Choose an encounter in the list to see who takes part and how hard it is."
+msgstr "Wähle links eine Begegnung, um zu sehen, wer dabei ist und wie schwierig sie ist."
+
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Choose an NPC in the list to read about them."
 msgstr "Wähle links einen NSC, um mehr zu lesen."
@@ -879,7 +927,7 @@ msgstr "Auswahl aufheben"
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/peek-frame.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -914,6 +962,7 @@ msgstr "Befehle"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+#: src/packages/shared/src/encounters/combatant-item.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
@@ -1197,6 +1246,7 @@ msgstr "Gottheit"
 msgid "Delete"
 msgstr "Löschen"
 
+#: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Delete {title}"
 msgstr "{title} löschen"
@@ -1223,6 +1273,7 @@ msgstr "Welt löschen"
 msgid "Deleted {name}"
 msgstr "{name} gelöscht"
 
+#: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/sessions/use-session-actions.ts
 msgid "Deleted {title}"
 msgstr "{title} gelöscht"
@@ -1258,6 +1309,18 @@ msgstr "Ges"
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Dice pool"
 msgstr "Würfelpool"
+
+#: src/packages/shared/src/encounters/encounter-difficulty.tsx
+msgid "Difficulty"
+msgstr "Schwierigkeit"
+
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "Difficulty {label}, {value}"
+msgstr "Schwierigkeit {label}, {value}"
+
+#: src/packages/shared/src/encounters/encounter-rating-dot.tsx
+msgid "Difficulty: {label}"
+msgstr "Schwierigkeit: {label}"
 
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Discard"
@@ -1372,15 +1435,39 @@ msgstr "Smaragd"
 msgid "Empty"
 msgstr "Leer"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Encounter"
+msgstr "Begegnung"
+
+#: src/packages/shared/src/encounters/use-create-encounter.ts
+msgid "Encounter {number}"
+msgstr "Begegnung {number}"
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
+msgid "Encounters"
+msgstr "Begegnungen"
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "Ends your session on this device."
 msgstr "Beendet deine Sitzung auf diesem Gerät."
+
+#: src/packages/shared/src/encounters/combatant-item.tsx
+msgid "Enemy"
+msgstr "Gegner"
 
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "Enough for the next level."
 msgstr "Genug für das nächste Level."
 
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/use-reference-completion.ts
+msgid "Entries"
+msgstr "Einträge"
+
+#: src/packages/shared/src/compendium/compendium-peek.tsx
+#: src/packages/shared/src/links/peek-frame.tsx
 msgid "Entry not found"
 msgstr "Eintrag nicht gefunden"
 
@@ -1413,6 +1500,10 @@ msgstr "jeden {day} um {time}"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "every {weeks} {day} of the month at {time}"
 msgstr "jeden {weeks} {day} im Monat um {time}"
+
+#: src/packages/shared/src/encounters/encounter-party.tsx
+msgid "Every active character takes part, also the ones that join later."
+msgstr "Alle aktiven Charaktere nehmen teil, auch solche, die später dazukommen."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
@@ -1612,6 +1703,10 @@ msgstr "Gehe zum Kompendium"
 msgid "Go to dashboard"
 msgstr "Gehe zum Dashboard"
 
+#: src/packages/shared/src/app-commands/commands/encounter-commands.tsx
+msgid "Go to encounters"
+msgstr "Zu den Begegnungen"
+
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to my characters"
 msgstr "Zu meinen Charakteren"
@@ -1667,6 +1762,10 @@ msgstr "Gast-Welt"
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 msgid "Heal"
 msgstr "Heilen"
+
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "High"
+msgstr "Hoch"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Higher level"
@@ -1791,6 +1890,10 @@ msgstr "Sie wurde bereits benutzt, zurückgezogen oder gilt für ein anderes Kon
 msgid "It was deleted or its book is locked. You see only the values that were changed here."
 msgstr "Sie wurde gelöscht oder ihr Buch ist gesperrt. Du siehst nur die Werte, die hier geändert wurden."
 
+#: src/packages/shared/src/links/peek-frame.tsx
+msgid "It was deleted, or you do not have access to it."
+msgstr "Er wurde gelöscht, oder du hast keinen Zugriff darauf."
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Item"
@@ -1847,9 +1950,10 @@ msgid "Less"
 msgstr "Weniger"
 
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
+#: src/packages/shared/src/encounters/encounter-party.tsx
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 msgid "Level {level}"
-msgstr "Level {level}"
+msgstr "Stufe {level}"
 
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "Light"
@@ -1864,7 +1968,9 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/links/entry-hover-card.tsx
+#: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Loading"
@@ -1900,6 +2006,7 @@ msgstr "Liegt in"
 msgid "Locked until what is missing is open again, replaced or removed"
 msgstr "Gesperrt, bis das Fehlende wieder frei, ersetzt oder entfernt ist"
 
+#: src/packages/shared/src/encounters/loot-popover.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/loot/loot-list.tsx
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
@@ -1907,9 +2014,21 @@ msgstr "Gesperrt, bis das Fehlende wieder frei, ersetzt oder entfernt ist"
 msgid "Loot"
 msgstr "Beute"
 
+#: src/packages/shared/src/encounters/loot-popover.tsx
+msgid "Loot ({count})"
+msgstr "Beute ({count})"
+
+#: src/packages/shared/src/encounters/loot-popover.tsx
+msgid "Loot of {owner}"
+msgstr "Beute von {owner}"
+
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
 msgstr "Lorewyrm Startseite"
+
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "Low"
+msgstr "Niedrig"
 
 #: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
 msgid "Lower {name}"
@@ -1988,6 +2107,10 @@ msgstr "Minuten"
 msgid "Missing translations fall back to English."
 msgstr "Fehlt eine Übersetzung, erscheint der englische Text."
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "Moderate"
+msgstr "Moderat"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Monday"
@@ -2042,6 +2165,10 @@ msgstr "Verschiebe oder lösche zuerst ihre Kampagnen."
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Move session"
 msgstr "Session verschieben"
+
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+msgid "Moved {title} here"
+msgstr "{title} hierher verschoben"
 
 #: src/packages/shared/src/pages/characters/character-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
@@ -2121,6 +2248,12 @@ msgstr "Neue Kampagne in dieser Welt"
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "New character"
 msgstr "Neuer Charakter"
+
+#: src/packages/shared/src/app-commands/commands/encounter-commands.tsx
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+msgid "New encounter"
+msgstr "Neue Begegnung"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "New NPC"
@@ -2235,6 +2368,10 @@ msgstr "Noch keine Kampagnen in dieser Welt"
 msgid "No campaigns yet"
 msgstr "Noch keine Kampagnen"
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "No character takes part, so there is no budget to compare with."
+msgstr "Es nimmt kein Charakter teil, darum fehlt das Budget zum Vergleich."
+
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 msgid "No characters yet"
@@ -2248,9 +2385,25 @@ msgstr "Kein Zustand gefunden"
 msgid "No email"
 msgstr "Keine E-Mail"
 
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+msgid "No encounter found"
+msgstr "Keine Begegnung gefunden"
+
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+msgid "No encounter here yet."
+msgstr "Hier ist noch keine Begegnung."
+
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+msgid "No encounters yet"
+msgstr "Noch keine Begegnungen"
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "No entries found"
 msgstr "Keine Einträge gefunden"
+
+#: src/packages/shared/src/encounters/encounter-party.tsx
+msgid "No finished character belongs to this campaign yet."
+msgstr "Zu dieser Kampagne gehört noch kein fertiger Charakter."
 
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "No longer in the compendium"
@@ -2300,6 +2453,11 @@ msgstr "Noch kein Spieler"
 msgid "No plots yet."
 msgstr "Noch keine Plots."
 
+#: src/packages/shared/src/encounters/encounter-builder.tsx
+msgid "No scene"
+msgstr "Keine Szene"
+
+#: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "No scene found"
 msgstr "Keine Szene gefunden"
@@ -2307,6 +2465,14 @@ msgstr "Keine Szene gefunden"
 #: src/packages/shared/src/articles/scene-links.tsx
 msgid "No scene leads here. A session can start with it."
 msgstr "Keine Szene führt hierher. Hier kann eine Session beginnen."
+
+#: src/packages/shared/src/encounters/encounter-builder.tsx
+msgid "No session"
+msgstr "Keine Session"
+
+#: src/packages/shared/src/encounters/encounter-builder.tsx
+msgid "No session found"
+msgstr "Keine Session gefunden"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "No sessions planned yet"
@@ -2319,6 +2485,10 @@ msgstr "Noch keine Sessions"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "No setting found"
 msgstr "Kein Setting gefunden"
+
+#: src/packages/shared/src/links/entry-summary.tsx
+msgid "No short version yet."
+msgstr "Noch keine Kurzversion."
 
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "No start scene"
@@ -2358,9 +2528,17 @@ msgstr "Noch keine Welt"
 msgid "No worlds yet"
 msgstr "Noch keine Welten"
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "No XP yet"
+msgstr "Noch keine EP"
+
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Nobody can vote yet"
 msgstr "Noch kann niemand abstimmen"
+
+#: src/packages/shared/src/encounters/encounter-combatants.tsx
+msgid "Nobody here yet. Add monsters, own stat blocks or NPCs."
+msgstr "Noch niemand da. Füge Monster, eigene Statblöcke oder NSC hinzu."
 
 #: src/packages/shared/src/characters/use-player-options.ts
 msgid "Nobody yet"
@@ -2378,6 +2556,10 @@ msgstr "Nicht zugeteilt"
 msgid "Not available"
 msgstr "Nicht verfügbar"
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "Not available any more, or in a locked book: {who}."
+msgstr "Nicht mehr verfügbar oder in einem gesperrten Buch: {who}."
+
 #: src/packages/shared/src/workflows/steps/text-step.tsx
 msgid "Not chosen"
 msgstr "Nicht gewählt"
@@ -2394,6 +2576,11 @@ msgstr "Noch nicht gespielt"
 msgid "Not provided"
 msgstr "Nicht angegeben"
 
+#: src/packages/shared/src/encounters/encounter-difficulty.tsx
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "Not rated"
+msgstr "Nicht bewertet"
+
 #: src/packages/shared/src/articles/article-view.tsx
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Not set"
@@ -2408,8 +2595,8 @@ msgstr "Nicht übersetzt"
 msgid "Note what you want to prepare before the session."
 msgstr "Notiere, was du vor der Session vorbereiten willst."
 
-#: src/packages/shared/src/statblocks/statblock-card.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-reading.tsx
 msgid "Notes"
 msgstr "Notizen"
 
@@ -2447,10 +2634,20 @@ msgstr "Benachrichtigungen"
 msgid "Notifications, {unread, plural, one {# unread} other {# unread}}"
 msgstr "Benachrichtigungen, {unread, plural, one {# ungelesen} other {# ungelesen}}"
 
+#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/links/use-target-kind-label.ts
+msgid "NPC"
+msgstr "NSC"
+
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "NPCs"
 msgstr "NSC"
+
+#: src/packages/shared/src/encounters/combatant-item.tsx
+msgid "Number of {name}"
+msgstr "Anzahl {name}"
 
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "Number of dates"
@@ -2470,9 +2667,17 @@ msgstr "{name}: eins weniger"
 msgid "One {name} more"
 msgstr "{name}: eins mehr"
 
+#: src/packages/shared/src/encounters/combatant-item.tsx
+msgid "One less"
+msgstr "Eins weniger"
+
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "One line, shown in lists and links."
 msgstr "Eine Zeile, erscheint in Listen und Links."
+
+#: src/packages/shared/src/encounters/combatant-item.tsx
+msgid "One more"
+msgstr "Eins mehr"
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 msgid "One-shot"
@@ -2494,9 +2699,17 @@ msgstr "Nur für dich, unter dem Statblock."
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
 
+#: src/packages/shared/src/encounters/encounter-party.tsx
+msgid "Only the chosen characters take part."
+msgstr "Nur die gewählten Charaktere nehmen teil."
+
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 msgid "Only the game masters plan the campaign"
 msgstr "Nur die Spielleitung plant die Kampagne"
+
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+msgid "Only the game masters see the encounters"
+msgstr "Nur die Spielleitung sieht die Begegnungen"
 
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Only the game masters see the stat blocks"
@@ -2511,7 +2724,7 @@ msgstr "Nur die Spielleitung sieht diesen Charakter, bis du ihn jemandem gibst."
 msgid "open"
 msgstr "offen"
 
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/links/peek-frame.tsx
 #: src/packages/shared/src/members/membership-badges.tsx
 msgid "Open"
 msgstr "Offen"
@@ -2523,6 +2736,8 @@ msgstr "Öffnen"
 
 #. placeholder {0}: guest.name
 #. placeholder {0}: names.get(value.startId) ?? ''
+#. placeholder {0}: scene.name
+#: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Open {0}"
@@ -2547,6 +2762,10 @@ msgstr "Charakter öffnen"
 #: src/packages/shared/src/app-commands/commands/use-compendium-commands.tsx
 msgid "Open compendium entry"
 msgstr "Kompendium-Eintrag öffnen"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Open encounter"
+msgstr "Begegnung öffnen"
 
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Open invitations"
@@ -2585,6 +2804,10 @@ msgstr "Welt öffnen"
 msgid "Open world article"
 msgstr "Welt-Artikel öffnen"
 
+#: src/packages/shared/src/encounters/encounter-combatants.tsx
+msgid "Opponents and allies"
+msgstr "Gegner und Verbündete"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Optional, e.g. the name your group gave itself."
 msgstr "Optional, z. B. der Name, den sich eure Gruppe gegeben hat."
@@ -2613,6 +2836,18 @@ msgstr "Organisation"
 msgid "Other"
 msgstr "Sonstiges"
 
+#: src/packages/shared/src/characters/character-aliases.tsx
+msgid "Other names of this character. Texts link to it by these names too. Changes are saved at once."
+msgstr "Weitere Namen dieses Charakters. Texte verlinken ihn auch unter diesen Namen. Änderungen werden sofort gespeichert."
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Other names. Texts link to the article by these names too."
+msgstr "Weitere Namen. Texte verlinken den Artikel auch unter diesen Namen."
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Other names. Texts link to the article by these names too. Players see them once the NPC is released."
+msgstr "Weitere Namen. Texte verlinken den Artikel auch unter diesen Namen. Spieler sehen sie, sobald der NSC freigegeben ist."
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Other plot: {plot}"
 msgstr "Anderer Plot: {plot}"
@@ -2625,6 +2860,10 @@ msgstr "Veraltet"
 #: src/packages/shared/src/shell/world-modes.tsx
 msgid "Overview"
 msgstr "Übersicht"
+
+#: src/packages/shared/src/encounters/combatant-item.tsx
+msgid "Own stat block"
+msgstr "Eigener Statblock"
 
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Own stat blocks"
@@ -2712,6 +2951,11 @@ msgstr "Wähle eine Welt oder ein offizielles Setting, benenne deine Kampagne un
 msgid "Pick an article"
 msgstr "Wähle einen Artikel"
 
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+msgid "Pick an encounter"
+msgstr "Wähle eine Begegnung"
+
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Pick an NPC"
 msgstr "Wähle einen NSC"
@@ -2719,6 +2963,10 @@ msgstr "Wähle einen NSC"
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Pick another world when the party travels. Only game masters see this."
 msgstr "Wähle eine andere Welt, wenn die Gruppe reist. Nur die Spielleitung sieht das."
+
+#: src/packages/shared/src/encounters/add-combatant.tsx
+msgid "Pick as many as you need."
+msgstr "Wähle so viele, wie du brauchst."
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Pitch"
@@ -2864,6 +3112,10 @@ msgstr "Vorgeschlagene Termine"
 msgid "Prose"
 msgstr "Prosa"
 
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+msgid "Put monsters, stat blocks and NPCs together and see how hard it is for your party."
+msgstr "Stelle Monster, Statblöcke und NSC zusammen und sieh, wie schwierig es für deine Gruppe wird."
+
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Quantity of {name}"
 msgstr "Menge von {name}"
@@ -2901,9 +3153,19 @@ msgstr "Lade die Seite neu. Es geht nichts verloren."
 msgid "Remove {0}"
 msgstr "{0} entfernen"
 
+#. placeholder {0}: encounter.title
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+msgid "Remove {0} from here"
+msgstr "{0} von hier entfernen"
+
+#: src/packages/shared/src/links/alias-input.tsx
+msgid "Remove {alias}"
+msgstr "{alias} entfernen"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+#: src/packages/shared/src/encounters/combatant-item.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
@@ -2946,7 +3208,9 @@ msgstr "Termin entfernen"
 msgid "Remove transition"
 msgstr "Übergang entfernen"
 
+#. placeholder {0}: removed.name
 #. placeholder {0}: task.text
+#: src/packages/shared/src/encounters/encounter-combatants.tsx
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Removed {0}"
 msgstr "{0} entfernt"
@@ -2962,6 +3226,10 @@ msgstr "{name} entfernt"
 msgid "Removed {text}"
 msgstr "{text} entfernt"
 
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+msgid "Removed {title} from here"
+msgstr "{title} von hier entfernt"
+
 #: src/packages/shared/src/sessions/use-session-actions.ts
 msgid "Removed the date of {title}"
 msgstr "Termin von {title} entfernt"
@@ -2974,7 +3242,7 @@ msgstr "Entfernt die Kampagne. Du kannst es direkt danach rückgängig machen."
 msgid "Removes the world. You can undo it right after."
 msgstr "Entfernt die Welt. Du kannst es direkt danach rückgängig machen."
 
-#: src/packages/shared/src/sessions/session-title.tsx
+#: src/packages/shared/src/titles/editable-title.tsx
 msgid "Rename {title}"
 msgstr "{title} umbenennen"
 
@@ -3176,6 +3444,7 @@ msgid "Saving…"
 msgstr "Wird gespeichert…"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/encounters/encounter-builder.tsx
 msgid "Scene"
 msgstr "Szene"
 
@@ -3233,6 +3502,10 @@ msgstr "Nach Namen suchen"
 msgid "Search conditions"
 msgstr "Zustände suchen"
 
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+msgid "Search encounters"
+msgstr "Begegnungen suchen"
+
 #: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Search in {label}"
 msgstr "In {label} suchen"
@@ -3244,6 +3517,10 @@ msgstr "In allen Büchern suchen"
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 msgid "Search in this book"
 msgstr "In diesem Buch suchen"
+
+#: src/packages/shared/src/encounters/add-combatant.tsx
+msgid "Search monsters, stat blocks and NPCs"
+msgstr "Monster, Statblöcke und NSC suchen"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search or type a command…"
@@ -3257,9 +3534,14 @@ msgstr "Personen suchen"
 msgid "Search results"
 msgstr "Suchergebnisse"
 
+#: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Search scenes"
 msgstr "Szenen suchen"
+
+#: src/packages/shared/src/encounters/encounter-builder.tsx
+msgid "Search sessions"
+msgstr "Sessions suchen"
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Search settings"
@@ -3315,6 +3597,7 @@ msgid "Selected: {selectedName}"
 msgstr "Ausgewählt: {selectedName}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/encounters/encounter-builder.tsx
 msgid "Session"
 msgstr "Session"
 
@@ -3396,6 +3679,10 @@ msgstr "Mehr anzeigen"
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Show the whole graph"
 msgstr "Ganzen Graph anzeigen"
+
+#: src/packages/shared/src/encounters/combatant-item.tsx
+msgid "Side of {name}"
+msgstr "Seite von {name}"
 
 #: src/packages/shared/src/articles/plot-scenes.tsx
 msgid "Side plots"
@@ -3516,6 +3803,7 @@ msgid "Start your first campaign"
 msgstr "Starte deine erste Kampagne"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/links/use-target-kind-label.ts
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 msgid "Stat block"
@@ -3644,7 +3932,7 @@ msgstr "Die Basis dieses Statblocks ist nicht verfügbar"
 msgid "The books could not be loaded. Reload the page to try again."
 msgstr "Die Bücher konnten nicht geladen werden. Lade die Seite neu, um es nochmals zu versuchen."
 
-#: src/packages/shared/src/pages/characters/rule-system-changed.tsx
+#: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
 msgstr "Die Kampagne hat ihr Regelsystem gewechselt. Der Charakter bleibt erhalten, kann hier aber nicht angezeigt oder bearbeitet werden."
 
@@ -3662,7 +3950,7 @@ msgid "The compendium could not be searched."
 msgstr "Das Kompendium konnte nicht durchsucht werden."
 
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/compendium/compendium-peek.tsx
 msgid "The compendium has no such entry."
 msgstr "Diesen Eintrag gibt es im Kompendium nicht."
 
@@ -3742,6 +4030,14 @@ msgstr "Das Regelsystem konnte diesen Charakter nicht berechnen"
 msgid "The rule system could not narrow down this step"
 msgstr "Das Regelsystem konnte diesen Schritt nicht eingrenzen"
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "The rule system could not rate this encounter."
+msgstr "Das Regelsystem konnte diese Begegnung nicht bewerten."
+
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "The rule system could not rate: {who}."
+msgstr "Das Regelsystem konnte nicht bewerten: {who}."
+
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "The rule system did not accept its values. They are still saved."
 msgstr "Das Regelsystem hat die Werte nicht angenommen. Sie sind weiterhin gespeichert."
@@ -3758,6 +4054,11 @@ msgstr "Das Regelsystem eines Charakters kann später nicht geändert werden."
 msgid "The rule system of this campaign cannot create characters yet."
 msgstr "Das Regelsystem dieser Kampagne kann noch keine Charaktere erstellen."
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "The rule system of this campaign does not rate encounters."
+msgstr "Das Regelsystem dieser Kampagne bewertet keine Begegnungen."
+
+#: src/packages/shared/src/encounters/encounter-combatants.tsx
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "The rule system of this campaign has no stat blocks yet"
@@ -3791,6 +4092,10 @@ msgstr "Die Werte erscheinen hier nach deiner ersten Auswahl."
 msgid "The values cannot be calculated yet."
 msgstr "Die Werte können noch nicht berechnet werden."
 
+#: src/packages/shared/src/encounters/encounter-difficulty.tsx
+msgid "The XP of all enemies compared with the budget of the characters taking part. Their number adds nothing on top, and allies do not change it."
+msgstr "Die EP aller Gegner im Vergleich mit dem Budget der teilnehmenden Charaktere. Die Anzahl der Gegner gibt keinen Aufschlag, und Verbündete ändern nichts."
+
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/shell/profile-menu.tsx
@@ -3821,10 +4126,18 @@ msgstr "Für dieses Regelsystem gibt es noch keine Inhalte."
 msgid "There is no other campaign with this rule system."
 msgstr "Es gibt keine andere Kampagne mit diesem Regelsystem."
 
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "There is no rating for this encounter."
+msgstr "Für diese Begegnung gibt es keine Bewertung."
+
 #: src/packages/shared/src/workflows/offer-state.tsx
 #: src/packages/shared/src/workflows/steps/choices-step.tsx
 msgid "There is nothing to choose here."
 msgstr "Hier gibt es nichts zu wählen."
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "There is room for at most {maxItems} items."
+msgstr "Es haben höchstens {maxItems} Einträge Platz."
 
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "These campaigns play single sessions in this world."
@@ -3842,7 +4155,7 @@ msgstr "Dinge und Regeln"
 msgid "third"
 msgstr "dritten"
 
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-reading.tsx
 msgid "This article has no content yet."
 msgstr "Dieser Artikel hat noch keinen Inhalt."
 
@@ -3859,7 +4172,7 @@ msgstr "Diese Kampagne hat keine Mitglieder."
 msgid "This campaign has no scenes yet."
 msgstr "Diese Kampagne hat noch keine Szenen."
 
-#: src/packages/shared/src/pages/characters/rule-system-changed.tsx
+#: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "This character belongs to another rule system"
 msgstr "Dieser Charakter gehört zu einem anderen Regelsystem"
 
@@ -3874,7 +4187,9 @@ msgstr "Diesen Charakterbogen gibt es nicht mehr"
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
-#: src/packages/shared/src/compendium/compendium-peek-provider.tsx
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/links/entry-hover-card.tsx
+#: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "This could not be loaded"
@@ -3888,17 +4203,21 @@ msgstr "Dieser Termin ist schon in der Liste."
 msgid "This does not exist or you have no access"
 msgstr "Das gibt es nicht, oder du hast keinen Zugriff"
 
+#: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+msgid "This encounter no longer exists"
+msgstr "Diese Begegnung gibt es nicht mehr"
+
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "This entry is locked"
 msgstr "Dieser Eintrag ist gesperrt"
 
+#: src/packages/shared/src/links/entry-summary.tsx
+msgid "This entry is not available."
+msgstr "Dieser Eintrag ist nicht verfügbar."
+
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 msgid "This invitation is no longer open"
 msgstr "Diese Einladung ist nicht mehr offen"
-
-#: src/packages/shared/src/loot/loot-editor.tsx
-msgid "This NPC carries the maximum of {maxItems} items."
-msgstr "Dieser NSC trägt schon das Maximum von {maxItems} Gegenständen."
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "This page does not exist"
@@ -3947,9 +4266,13 @@ msgid "Time"
 msgstr "Uhrzeit"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
-#: src/packages/shared/src/sessions/session-title.tsx
+#: src/packages/shared/src/titles/editable-title.tsx
 msgid "Title"
 msgstr "Titel"
+
+#: src/packages/shared/src/app-commands/commands/encounter-commands.tsx
+msgid "Title of the encounter"
+msgstr "Titel der Begegnung"
 
 #. placeholder {0}: campaignName(campaign.name)
 #: src/packages/shared/src/characters/use-character-actions.tsx
@@ -3996,6 +4319,10 @@ msgstr "Dienstag"
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 msgid "Type"
 msgstr "Art"
+
+#: src/packages/shared/src/links/alias-input.tsx
+msgid "Type a name and press Enter"
+msgstr "Namen eingeben und Enter drücken"
 
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Type a name or an email"
@@ -4155,6 +4482,10 @@ msgstr "Wer spielt mit? Einladungen folgen, sobald Mitglieder eingeladen werden 
 msgid "Whoever opens the invitation link can join. Send it only to the person you mean."
 msgstr "Wer den Einladungslink öffnet, kann beitreten. Schick ihn nur der Person, die du meinst."
 
+#: src/packages/shared/src/encounters/encounter-party.tsx
+msgid "Whole party"
+msgstr "Ganze Gruppe"
+
 #: src/packages/shared/src/pages/articles/world-wiki-page.tsx
 #: src/packages/shared/src/shell/world-modes.tsx
 msgid "Wiki"
@@ -4176,6 +4507,10 @@ msgstr "Einladung für {name} zurückgezogen"
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "Without a date"
 msgstr "Ohne Termin"
+
+#: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
+msgid "Without a stat block: {who}."
+msgstr "Ohne Statblock: {who}."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Work in progress, may still change."
@@ -4247,6 +4582,14 @@ msgstr "Schreibe eine in den Artikeln"
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 msgid "Write your own opponents, copy a monster or make a unique one out of it."
 msgstr "Schreib eigene Gegner, kopiere ein Monster oder mach daraus einen einzigartigen Gegner."
+
+#: src/packages/shared/src/encounters/encounter-difficulty.tsx
+msgid "XP budget of the party"
+msgstr "EP-Budget der Gruppe"
+
+#: src/packages/shared/src/encounters/encounter-difficulty.tsx
+msgid "XP of the enemies"
+msgstr "EP der Gegner"
 
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Yes"

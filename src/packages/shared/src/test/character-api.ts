@@ -21,6 +21,7 @@ type Input = {
   state?: string;
   name?: string;
   patch?: string;
+  aliases?: string[];
 };
 type MutationCall = { name: string; input: Input };
 
@@ -79,6 +80,8 @@ export function createCharacterMutations(
           viewerIsOwner: false,
           viewerCanChangeOwner: true,
         });
+      case 'changeCharacterAliases':
+        return changed({ aliases: input.aliases! });
       case 'changeCharacterStatus':
         return changed({ status: input.status! });
       case 'assignCharacter':

@@ -44,7 +44,7 @@ Accepted
   such a plugin.
 - Neutral design system tokens cannot change without the theme reference; a test compares both.
 - The state of a character is opaque JSON for the core. Only the plugin knows whether it is valid.
-- Current resource values (damage taken, slots used) are stored apart from the state ([ADR-020](adr-020-play-values-and-stored-calculation.md)).
+- Current resource values (damage taken, slots used) are stored apart from the state ([ADR-022](adr-022-play-values-and-stored-calculation.md)).
 - Creation offers the open compendium entries of the character's campaign, and the plugin pack only as a fallback
   ([ADR-019](adr-019-compendium-entries-in-rule-plugins.md)).
 - API 1.6 adds text fields of a step (`fields`, stored in `data.details.<id>`), the sheet sections shown next to every

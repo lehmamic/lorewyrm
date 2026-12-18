@@ -46,6 +46,25 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
+    public async Task StoresAliasesAndLoadsDocumentsWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = await CreateAsync(database);
+        var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()));
+        article.ChangeAliases(["Lantern Bay"], Later);
+        await repository.AddAsync(article, Token);
+
+        Assert.Equal(["Lantern Bay"], (await repository.FindByIdAsync(article.Id, Token))!.Aliases);
+
+        await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == article.Id,
+            Builders<ArticleDocument>.Update.Unset(document => document.Aliases),
+            cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(article.Id, Token))!.Aliases);
+    }
+
+    [Fact]
     public async Task ListsLiveArticlesOfExactlyOneScope()
     {
         var repository = await CreateAsync();

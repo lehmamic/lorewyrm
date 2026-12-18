@@ -156,7 +156,7 @@ export function LootEditor({ scope, items, onChange }: LootEditorProps) {
         <LootSearch scope={scope} onAdd={(item) => onChange([...items, item])} inputRef={inputRef} />
       ) : (
         <Text size={TextSize.Small} color={TextColor.Secondary}>
-          {t`This NPC carries the maximum of ${maxItems} items.`}
+          {t`There is room for at most ${maxItems} items.`}
         </Text>
       )}
     </LootEditorFrame>

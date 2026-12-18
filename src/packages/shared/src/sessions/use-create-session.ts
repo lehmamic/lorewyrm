@@ -6,9 +6,9 @@ import { useNavigate } from 'react-router';
 
 import { parseLocalDateTime, serializeLocalDateTime } from '../relay/scalars';
 import { campaignSessionsPath } from '../routing/app-path';
+import { nextTitleNumber } from '../titles/next-title-number';
 import type { useCreateSessionQuery } from './__generated__/useCreateSessionQuery.graphql';
 import { currentMinute } from './current-minute';
-import { nextSessionNumber } from './next-session-title';
 import { useCreateSessionMutation } from './use-create-session-mutation';
 
 const query = graphql`
@@ -60,7 +60,7 @@ export function useCreateSession(campaignId: string) {
       const response = await execute({
         input: {
           campaignId,
-          title: titleOf(nextSessionNumber(titles, titleOf)),
+          title: titleOf(nextTitleNumber(titles, titleOf)),
           date: date && serializeLocalDateTime(date),
         },
       });

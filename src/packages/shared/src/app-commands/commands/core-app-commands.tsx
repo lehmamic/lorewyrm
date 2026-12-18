@@ -3,6 +3,7 @@ import { QueryBoundary } from '../../relay/query-boundary';
 import { useActiveContext } from '../../routing/use-active-context';
 import { useRegisterAppCommands } from '../app-commands-context';
 import { ArticleCommands } from './article-commands';
+import { EncounterCommands } from './encounter-commands';
 import { SessionCommands } from './session-commands';
 import { StatblockCommands } from './statblock-commands';
 import { useAppearanceCommands } from './use-appearance-commands';
@@ -28,6 +29,7 @@ export function CoreAppCommands() {
       <QueryBoundary key={scopeId} fallback={null} errorFallback={null}>
         <ArticleCommands kind={campaignId ? ArticleScopeKind.Campaign : ArticleScopeKind.World} id={scopeId} />
         {campaignId && <SessionCommands campaignId={campaignId} />}
+        {campaignId && <EncounterCommands campaignId={campaignId} />}
         {campaignId && <StatblockCommands campaignId={campaignId} />}
       </QueryBoundary>
     )

@@ -65,7 +65,7 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "update_article")]
-    [Description("Replaces name, category, status, short description, content, parent and references of an article, and optionally the NPC details.")]
+    [Description("Replaces name, category, status, short description, content, parent and references of an article, and optionally the NPC details and aliases.")]
     public async Task<ArticleResponse> UpdateArticle(
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("The name of the article.")] string name,
@@ -77,6 +77,7 @@ public sealed class ArticleTools(IMediator mediator)
         [Description("References as field name and target article id, e.g. residence of a Person.")] IReadOnlyList<ArticleReferenceData>? references = null,
         [Description("The next scenes of a Scene; leave it out to keep them unchanged.")] IReadOnlyList<SceneTransitionData>? transitions = null,
         [Description("The details of an NPC (a Person of a campaign): Markdown texts, stat block and loot. Replaces all of them; leave it out to keep them.")] NpcDetailsData? npc = null,
+        [Description("Other names of the article; mentions of them are linked. Replaces all of them; leave it out to keep them.")] IReadOnlyList<string>? aliases = null,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new UpdateArticleCommand(
@@ -89,7 +90,8 @@ public sealed class ArticleTools(IMediator mediator)
                 parentId is { } parent ? ArticleId.From(parent) : null,
                 references ?? [],
                 transitions,
-                npc),
+                npc,
+                aliases),
             cancellationToken));
 
     [McpServerTool(Name = "release_article")]

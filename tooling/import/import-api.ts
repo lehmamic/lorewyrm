@@ -96,6 +96,7 @@ export type CompendiumEntry = { id: string; restricted: boolean };
 
 export type ArticleDetails = {
   id: string;
+  aliases: string[];
   content: string | null;
   references: { field: string; target: { articleId: string } }[];
   npc: NpcDetails | null;
@@ -115,6 +116,7 @@ export type ArticleCreation = {
 export type ArticleUpdate = {
   id: string;
   name: string;
+  aliases?: string[];
   category: ArticleCategory;
   status: ArticleStatus;
   summary: string | null;
@@ -213,6 +215,7 @@ export function createImportApi(client: GraphQLClient): ImportApi {
           nodes(ids: $ids) {
             ... on Article {
               id
+              aliases
               content
               references { field target { articleId } }
               npc {

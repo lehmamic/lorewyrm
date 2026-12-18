@@ -27,7 +27,7 @@ We will let a character belong to a user and a rule system. A campaign is an ass
 - **Rule plugin version.** In a live campaign of the same system the major of the campaign counts, otherwise the latest
   installed major of the system. The character stores no major.
 - **A character of an NPC** belongs to its article and stays in its campaign. It has no owner, is in no list and cannot be
-  assigned, given away or copied ([ADR-020](adr-020-play-values-and-stored-calculation.md)).
+  assigned, given away or copied ([ADR-022](adr-022-play-values-and-stored-calculation.md)).
 
 ## Status
 

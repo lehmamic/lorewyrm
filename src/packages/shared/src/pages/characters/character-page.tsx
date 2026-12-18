@@ -7,6 +7,7 @@ import { Alert, Button, ButtonVariant, Spinner, Tone } from '@dm-tool/design-sys
 import type { CharacterDraft, Workflow } from '@dm-tool/system-api';
 
 import { CharacterSheet } from '../../character-sheet/character-sheet';
+import { CharacterAliases } from '../../characters/character-aliases';
 import { CharacterFacts } from '../../characters/character-facts';
 import { CharacterFlows } from '../../characters/character-flows';
 import { CharacterHistory } from '../../characters/character-history';
@@ -15,12 +16,15 @@ import { CharacterPlaySheet } from '../../characters/character-play-sheet';
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { CharacterStatus, isFormerCharacter } from '../../characters/character-status';
 import { CharacterStatusBadge } from '../../characters/character-status-badge';
+import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { useCharacterActions } from '../../characters/use-character-actions';
 import { useCharacterLabels } from '../../characters/use-character-labels';
 import { useDiscardWorkflow } from '../../characters/use-discard-workflow';
 import { useStartCharacterWorkflowMutation } from '../../characters/use-start-character-workflow-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useLocale } from '../../i18n/locale-provider';
+import { LinkKind } from '../../links/link-kind';
+import { LinkScope } from '../../links/link-scope';
 import { campaignArticlesPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
@@ -29,7 +33,6 @@ import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { characterPageQuery, characterPageQuery$data } from './__generated__/characterPageQuery.graphql';
 import { AlertButtons, CharacterSummary } from './character-page.styled';
-import { RuleSystemChanged } from './rule-system-changed';
 
 type CharacterData = NonNullable<characterPageQuery$data['character']>;
 
@@ -142,25 +145,28 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                   campaign={character.currentCampaign}
                   pack={rules.pack}
                 >
-                  {character.state ? (
-                    <Suspense fallback={<Spinner label={t`Loading the character sheet`} />}>
-                      <CharacterPlaySheet
-                        {...rules}
-                        character={character}
-                        isPlayable={character.viewerCanEdit && !isFormer}
-                        onReplace={replacing && (() => void startFlow(replacing))}
-                        isProcessing={isProcessing}
-                      />
-                    </Suspense>
-                  ) : (
-                    <CharacterSheet {...rules} character={values} />
-                  )}
+                  <LinkScope self={{ kind: LinkKind.Character, id: character.id }}>
+                    {character.state ? (
+                      <Suspense fallback={<Spinner label={t`Loading the character sheet`} />}>
+                        <CharacterPlaySheet
+                          {...rules}
+                          character={character}
+                          isPlayable={character.viewerCanEdit && !isFormer}
+                          onReplace={replacing && (() => void startFlow(replacing))}
+                          isProcessing={isProcessing}
+                        />
+                      </Suspense>
+                    ) : (
+                      <CharacterSheet {...rules} character={values} />
+                    )}
+                  </LinkScope>
                 </CharacterRulesScope>
               )
             }
           </RulesBoundary>
         </>
       )}
+      <CharacterAliases character={character} />
       <CharacterHistory character={character} />
     </Page>
   );
@@ -201,6 +207,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
             stepId
             state
           }
+          ...characterAliases_character
           ...characterFacts_character
           ...characterFlows_character
           ...characterPlaySheet_character

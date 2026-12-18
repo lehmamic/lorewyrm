@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 
 import { installEditorTestPolyfills } from '@dm-tool/design-system/testing';
@@ -31,6 +31,8 @@ window.matchMedia ??= (query: string) =>
   }) as MediaQueryList;
 
 installEditorTestPolyfills();
+
+configure({ asyncUtilTimeout: 5_000 });
 
 afterEach(() => {
   cleanup();

@@ -8,6 +8,7 @@ namespace DmTool.Server.GraphQL.Articles;
 public sealed record ArticleModel(
     ArticleId Id,
     string Name,
+    [property: GraphQLDescription("Other names the article is known by; mentions of them are linked.")] IReadOnlyList<string> Aliases,
     ArticleCategory Category,
     [property: ID("Article")] ArticleId? ParentId,
     int? Order,
@@ -28,6 +29,7 @@ public sealed record ArticleModel(
         new(
             ArticleId.From(article.Id),
             article.Name,
+            article.Aliases,
             article.Category,
             article.ParentId is { } parentId ? ArticleId.From(parentId) : null,
             article.Order,

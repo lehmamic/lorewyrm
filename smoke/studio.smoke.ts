@@ -14,7 +14,15 @@ import {
 } from './character-flow';
 import { collectErrors, type ErrorCollector, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
-import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
+import { expectEntryLinks } from './entry-links';
+import {
+  buildEncounter,
+  createSession,
+  createWorldAndCampaign,
+  expectFlowMutations,
+  flowSeed,
+  rollFromCompendium,
+} from './flow';
 import { expectNpcPage } from './npc-page';
 import { studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
@@ -147,6 +155,14 @@ test('studio shows a plot with its scene graph in the plan mode', async () => {
   await expectNoErrors();
 });
 
+test('studio links entries in a text, shows their short version and opens them in the side panel', async () => {
+  await signIn();
+
+  await expectEntryLinks(window, openRoute);
+
+  await expectNoErrors();
+});
+
 test('studio finds an article and a compendium entry through the command bar', async () => {
   await signIn();
   await openRoute('/');
@@ -205,13 +221,14 @@ async function recordedCalls() {
   });
 }
 
-test('studio creates a world and a campaign and rolls from a compendium entry', async () => {
+test('studio creates a world and a campaign, builds an encounter and rolls from a compendium entry', async () => {
   await signIn();
   await installStore(flowSeed);
 
   await openRoute('/');
   await createWorldAndCampaign(window);
   await createSession(window);
+  await buildEncounter(window);
   await rollFromCompendium(window);
 
   const { mutations, unexpected } = await recordedCalls();

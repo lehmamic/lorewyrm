@@ -10,6 +10,7 @@ import {
   characterFixture,
   compendiumEntryFixture,
   createFixtureApi,
+  encounterFixture,
   type FixtureApiOptions,
   sessionFixture,
   statblockFixture,
@@ -145,6 +146,40 @@ describe('CommandBar', () => {
       'useCreateStatblockMutation',
       expect.objectContaining({ campaignId: 'campaign-1', name: 'Guard' }),
     );
+  });
+
+  it('finds and opens an encounter without asking for ratings', async () => {
+    const fetchGraphQL = createFixtureApi({ campaigns: [campaignFixture({ encounters: [encounterFixture()] })] });
+    const { user, router } = await openBar({ fetchGraphQL });
+
+    await user.keyboard('@ambush');
+    const found = await option(/Ambush at the docks/);
+    expect(fetchGraphQL.mock.calls.some(([{ query }]) => /\brating\b/.test(query))).toBe(false);
+    await user.click(found);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/encounters/encounter-1'));
+  });
+
+  it('creates an encounter in the active campaign', async () => {
+    const onMutation = vi.fn(() => ({
+      createEncounter: { encounter: encounterFixture({ id: 'encounter-9' }), errors: null },
+    }));
+    const { user, router } = await openBar({
+      path: '/campaigns/campaign-1',
+      fetchGraphQL: createFixtureApi({ ...content, onMutation }),
+    });
+
+    await user.keyboard('>new enc');
+    await option('New encounter…');
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('dialog', { name: 'New encounter' })).toBeInTheDocument();
+    await user.keyboard('Toad pond{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/encounters/encounter-9'));
+    expect(onMutation).toHaveBeenCalledWith('useCreateEncounterMutation', {
+      input: { campaignId: 'campaign-1', title: 'Toad pond', sceneId: null, sessionId: null },
+      locale: 'en',
+    });
   });
 
   it('loads the content once per opening and not before', async () => {
@@ -300,7 +335,7 @@ describe('CommandBar', () => {
     await screen.findByText('rough');
 
     expect(campaignsOf('query findCompendiumEntriesQuery')).toEqual([campaignId]);
-    expect(campaignsOf('query compendiumPeekProviderQuery')).toEqual([campaignId]);
+    expect(campaignsOf('query compendiumPeekQuery')).toEqual([campaignId]);
   });
 
   it('opens the compendium, the books and a found entry of the active campaign', async () => {

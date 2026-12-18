@@ -23,7 +23,7 @@ We will give the plugin the compendium entries that are open for the character, 
 - **License check on save.** `saveCharacterDraft` and `completeCharacterWorkflow` refuse every entry that is not open:
   owned entries with their children, picks and the owners of choice keys. While a draft is saved,
   entries already in the finished state are not checked again, so locked options can be replaced one after the other.
-  Completing a workflow checks all of them. A character with a locked option keeps its stored values ([ADR-020](adr-020-play-values-and-stored-calculation.md)).
+  Completing a workflow checks all of them. A character with a locked option keeps its stored values ([ADR-022](adr-022-play-values-and-stored-calculation.md)).
 - **Rules stay in the plugin.** The app knows entries, choices and grants. What a pick means, which options are left and
   whether a step is complete is decided by `options` and `validateStep`. `traceEntries` in `@dm-tool/system-api` tells
   where an entry of a character comes from.

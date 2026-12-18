@@ -37,6 +37,7 @@ renamed.
 - A changed article or stat block is overwritten. **Changes made in DM Tool to an imported one are lost** when they differ
   from the source; `--dry-run` lists them first.
 - An article that is missing in the source is reported and stays. A moved file counts as a new article.
+- Aliases are overwritten only when the source has the field `aliases`; an empty one clears them.
 - A seat that was set by hand is cleared when the source has none. A seat the source names but that is not found stays as
   it is, with a warning. Other references are kept.
 - An article deleted in DM Tool comes back as a new one. The deleted one cannot be
@@ -50,8 +51,8 @@ renamed.
 
 **Wiki.** Every `.md` file except `*.en.md` and files with a leading `_`. The parent is the `index.md` of the folder, or
 of the next folder above; first-level folders and files in the root are top level. `title`, `description`, `category`,
-`status` and `seat` are mapped, other fields are left out and named once in the report. An unknown category or status
-stops the import before anything is written.
+`status`, `seat` and `aliases` (a list or one name) are mapped, other fields are left out and named once in the report.
+An unknown category or status stops the import before anything is written.
 
 **Prototype.** The campaign with party, rhythm and colour, and its documents with the edits made in the prototype.
 Open points become a checklist under `## Offen` and replace an older section with them in the text. A child of a skipped

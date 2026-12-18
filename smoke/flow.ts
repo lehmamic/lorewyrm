@@ -11,6 +11,9 @@ export const flowCampaignName = 'The Sunken Crown';
 
 const flowRuleSystem = { id: 'mausritter', name: 'Smoke Rules' };
 const flowEntry = { name: 'Rope Climb', roll: 'Climb' };
+const flowOpponent = { id: 'mausritter:creature:barn-owl', name: 'Barn Owl' };
+const flowSceneName = 'The flooded cellar';
+const flowEncounterTitle = 'Encounter 1';
 const flowLockedEntry = { id: 'mausritter:rule:owl-secret', name: 'Owl Secret' };
 
 const flowPlugin = readBuiltPlugin(join(repositoryRoot, 'src/packages/system-api/fixtures/plugins/mausritter'));
@@ -39,6 +42,14 @@ export const flowSeed: SmokeGraphQLSeed = {
       rolls: [
         { label: flowEntry.roll, dice: '1d20', roll: { id: 'climb', type: 'roll-under', stat: 'dex', dice: '1d20' } },
       ],
+      isLocked: false,
+    },
+    {
+      ...flowOpponent,
+      systemId: flowRuleSystem.id,
+      type: 'creature',
+      description: 'It hunts by night.',
+      rolls: [],
       isLocked: false,
     },
     {
@@ -107,6 +118,56 @@ export async function createSession(page: Page) {
   await expect(upcoming.getByRole('link', { name: /Session 1/ })).toBeVisible();
 }
 
+export async function buildEncounter(page: Page) {
+  await page
+    .getByRole('region', { name: 'I lead' })
+    .getByRole('link', { name: /The Sunken Crown/ })
+    .click();
+  const modes = page.getByRole('navigation', { name: 'Campaign modes' });
+  await modes.getByRole('link', { name: 'Articles' }).click();
+  await page.getByRole('button', { name: 'New article' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'New article' });
+  await dialog.getByRole('textbox', { name: /^Name/ }).fill(flowSceneName);
+  await dialog.getByRole('combobox', { name: 'Category' }).click();
+  await page.getByRole('option', { name: 'Scene', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Create article' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: flowSceneName })).toBeVisible();
+
+  await modes.getByRole('link', { name: 'Encounters' }).click();
+  await page.getByRole('button', { name: 'New encounter' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: flowEncounterTitle })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mira · Level 3/ })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Add opponents and allies' }).click();
+  await page.getByRole('option', { name: new RegExp(flowOpponent.name) }).click();
+  const difficulty = page.getByRole('region', { name: 'Difficulty' });
+  await expect(difficulty.getByRole('status')).toHaveText('Low · 100 XP');
+  const opponent = page.getByRole('listitem', { name: flowOpponent.name });
+  await opponent.getByRole('button', { name: 'One more' }).click();
+  await expect(difficulty.getByRole('status')).toHaveText('Moderate · 200 XP');
+
+  await page.getByRole('button', { name: 'Scene', exact: true }).click();
+  await page.getByRole('option', { name: flowSceneName }).click();
+  await expect(page.getByRole('link', { name: `Open ${flowSceneName}` })).toBeVisible();
+  await page.getByRole('button', { name: 'Session', exact: true }).click();
+  await page.getByRole('option', { name: 'Session 1' }).click();
+  await expect(page.getByRole('link', { name: 'Open Session 1' })).toBeVisible();
+
+  for (const [target, heading] of [
+    [`Open ${flowSceneName}`, flowSceneName],
+    ['Open Session 1', 'Session 1'],
+  ] as const) {
+    await page.getByRole('link', { name: target }).click();
+    await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+    const linked = page.getByRole('region', { name: 'Encounters' });
+    await expect(linked.getByRole('button', { name: 'Difficulty: Moderate · 200 XP' })).toBeVisible();
+    await linked.getByRole('link', { name: flowEncounterTitle }).click();
+    await expect(page.getByRole('heading', { level: 2, name: flowEncounterTitle })).toBeVisible();
+  }
+
+  await openDashboard(page);
+}
+
 export async function rollFromCompendium(page: Page) {
   await page
     .getByRole('region', { name: 'I lead' })
@@ -137,9 +198,20 @@ export async function rollFromCompendium(page: Page) {
 
 export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpected: string[]) {
   expect(unexpected, 'unexpected GraphQL calls').toEqual([]);
-  expect(mutations.map((mutation) => mutation.name)).toEqual(['createWorld', 'createCampaign', 'createSession']);
+  expect(mutations.map((mutation) => mutation.name)).toEqual([
+    'createWorld',
+    'createCampaign',
+    'createSession',
+    'createArticle',
+    'createEncounter',
+    'changeEncounterCombatants',
+    'changeEncounterCombatants',
+    'linkEncounterToScene',
+    'linkEncounterToSession',
+  ]);
 
-  const [createWorld, createCampaign, createdSession] = mutations;
+  const [createWorld, createCampaign, createdSession, createdScene, , , changedCombatants, toScene, toSession] =
+    mutations;
   expect(createWorld.variables).toMatchObject({ world: { kind: 'OWN', name: flowWorldName } });
   expect(createCampaign.variables).toMatchObject({
     input: { worldId: 'smoke-world-1', newWorld: null, name: flowCampaignName, ruleSystemId: flowRuleSystem.id },
@@ -147,6 +219,12 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
   expect(createdSession.variables).toMatchObject({
     input: { campaignId: 'smoke-campaign-1', title: 'Session 1', date: null },
   });
+  expect(createdScene.variables).toMatchObject({ name: flowSceneName, category: 'SCENE' });
+  expect(changedCombatants.variables).toMatchObject({
+    input: { id: 'smoke-encounter-1', combatants: [{ entryId: flowOpponent.id, side: 'ENEMY', quantity: 2 }] },
+  });
+  expect(toScene.variables).toMatchObject({ input: { id: 'smoke-encounter-1', sceneId: 'smoke-article-1' } });
+  expect(toSession.variables).toMatchObject({ input: { id: 'smoke-encounter-1', sessionId: 'smoke-session-1' } });
 }
 
 async function openDashboard(page: Page) {

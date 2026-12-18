@@ -11,7 +11,15 @@ import {
 } from './character-flow';
 import { collectErrors, expectAppShell, expectSignInPage } from './collect-errors';
 import { findThroughCommandBar } from './command-bar';
-import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
+import { expectEntryLinks } from './entry-links';
+import {
+  buildEncounter,
+  createSession,
+  createWorldAndCampaign,
+  expectFlowMutations,
+  flowSeed,
+  rollFromCompendium,
+} from './flow';
 import { expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
 import { expectPlanMode } from './plan-mode';
@@ -65,6 +73,15 @@ test('web shows a plot with its scene graph in the plan mode', async ({ page }) 
   collector.expectNone();
 });
 
+test('web links entries in a text, shows their short version and opens them in the side panel', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+
+  await expectEntryLinks(page, (route) => page.goto(route));
+
+  collector.expectNone();
+});
+
 test('web finds an article and a compendium entry through the command bar', async ({ page }) => {
   const collector = collectErrors(page);
   await stubApi(page, collector, ApiSession.SignedIn);
@@ -75,7 +92,9 @@ test('web finds an article and a compendium entry through the command bar', asyn
   collector.expectNone();
 });
 
-test('web creates a world and a campaign with a rule system and rolls from a compendium entry', async ({ page }) => {
+test('web creates a world and a campaign with a rule system, builds an encounter and rolls from a compendium entry', async ({
+  page,
+}) => {
   const collector = collectErrors(page);
   const store = createSmokeGraphQLStore(flowSeed);
   await stubApi(page, collector, ApiSession.SignedIn, { store });
@@ -83,6 +102,7 @@ test('web creates a world and a campaign with a rule system and rolls from a com
   await page.goto('/');
   await createWorldAndCampaign(page);
   await createSession(page);
+  await buildEncounter(page);
   await rollFromCompendium(page);
 
   expectFlowMutations(store.mutations, store.unexpected);

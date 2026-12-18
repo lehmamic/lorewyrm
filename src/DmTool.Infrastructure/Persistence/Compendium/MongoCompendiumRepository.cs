@@ -76,6 +76,34 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
                 .ToDictionary(count => CompendiumEntryDocument.ToFacet(count.Key), count => count.Value));
     }
 
+    public async Task<IReadOnlyList<CompendiumEntryName>> ListNamesAsync(
+        RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken)
+    {
+        var entries = await _entries.Find(OpenIn(systemId, access))
+            .Project(entry => new
+            {
+                entry.Id,
+                entry.Name,
+                entry.OriginalLanguage,
+                entry.Sources,
+                Variants = entry.Variants.Select(variant => new { variant.Source, variant.Kind, variant.Name }),
+            })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. entries.Select(entry => new CompendiumEntryName(
+                CompendiumEntryId.From(entry.Id),
+                LocalizedTexts.FromDocument(entry.Name)!,
+                entry.OriginalLanguage,
+                [.. entry.Sources.Select(source => source.ToSource())],
+                [
+                    .. entry.Variants.Select(variant =>
+                        new VariantName(variant.Source, variant.Kind, LocalizedTexts.FromDocument(variant.Name))),
+                ])),
+        ];
+    }
+
     public async Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken)
     {

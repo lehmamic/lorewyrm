@@ -1,0 +1,86 @@
+using DmTool.Application.Encounters;
+using DmTool.Application.Encounters.Commands.ChangeEncounterCombatants;
+using DmTool.Application.Encounters.Commands.ChangeEncounterParticipants;
+using DmTool.Application.Encounters.Commands.CreateEncounter;
+using DmTool.Application.Encounters.Commands.DeleteEncounter;
+using DmTool.Application.Encounters.Commands.LinkEncounterToScene;
+using DmTool.Application.Encounters.Commands.LinkEncounterToSession;
+using DmTool.Application.Encounters.Commands.RenameEncounter;
+using DmTool.Application.Encounters.Commands.RestoreEncounter;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
+using DmTool.Server.GraphQL.Errors;
+using Mediator;
+
+namespace DmTool.Server.GraphQL.Encounters;
+
+[MutationType]
+internal static partial class EncounterMutations
+{
+    [Error<ValidationError>]
+    public static async Task<EncounterModel> CreateEncounterAsync(
+        [ID("Campaign")] CampaignId campaignId,
+        string title,
+        [ID("Article")] ArticleId? sceneId,
+        [ID("Session")] SessionId? sessionId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(await mediator.Send(new CreateEncounterCommand(campaignId, title, sceneId, sessionId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<EncounterModel> RenameEncounterAsync(
+        [ID("Encounter")] EncounterId id,
+        string title,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(await mediator.Send(new RenameEncounterCommand(id, title), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<EncounterModel> ChangeEncounterCombatantsAsync(
+        [ID("Encounter")] EncounterId id,
+        IReadOnlyList<CombatantData> combatants,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(await mediator.Send(new ChangeEncounterCombatantsCommand(id, combatants), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<EncounterModel> ChangeEncounterParticipantsAsync(
+        [ID("Encounter")] EncounterId id,
+        [GraphQLDescription("Null lets every active character take part.")]
+        [ID("Character")] IReadOnlyList<CharacterId>? participantIds,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(await mediator.Send(new ChangeEncounterParticipantsCommand(id, participantIds), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<EncounterModel> LinkEncounterToSceneAsync(
+        [ID("Encounter")] EncounterId id,
+        [ID("Article")] ArticleId? sceneId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(await mediator.Send(new LinkEncounterToSceneCommand(id, sceneId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<EncounterModel> LinkEncounterToSessionAsync(
+        [ID("Encounter")] EncounterId id,
+        [ID("Session")] SessionId? sessionId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(await mediator.Send(new LinkEncounterToSessionCommand(id, sessionId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<EncounterModel> RestoreEncounterAsync(
+        [ID("Encounter")] EncounterId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(await mediator.Send(new RestoreEncounterCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    [ID("Encounter")]
+    public static async Task<EncounterId> DeleteEncounterAsync(
+        [ID("Encounter")] EncounterId id, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        await mediator.Send(new DeleteEncounterCommand(id), cancellationToken);
+}

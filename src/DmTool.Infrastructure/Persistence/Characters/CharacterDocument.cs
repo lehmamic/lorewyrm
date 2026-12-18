@@ -24,7 +24,8 @@ internal sealed record CharacterDocument(
     CampaignId? CreatedForCampaignId = null,
     string? Play = null,
     CharacterCalculationDocument? Calculation = null,
-    ArticleId? NpcArticleId = null)
+    ArticleId? NpcArticleId = null,
+    IReadOnlyList<string>? Aliases = null)
 {
     public const string CollectionName = "characters";
 
@@ -49,7 +50,8 @@ internal sealed record CharacterDocument(
             character.CreatedForCampaignId,
             character.Play,
             character.Calculation is { } calculation ? CharacterCalculationDocument.From(calculation) : null,
-            character.NpcArticleId);
+            character.NpcArticleId,
+            character.Aliases);
 
     public Character ToCharacter() =>
         new(
@@ -69,7 +71,8 @@ internal sealed record CharacterDocument(
             Version,
             Play,
             Calculation?.ToCalculation(),
-            NpcArticleId);
+            NpcArticleId,
+            Aliases);
 
     private IEnumerable<CampaignAssignment> AssignmentsBeforeHistory() =>
         CampaignId is { } campaign ? [new CampaignAssignment(campaign, CreatedAt, EndedAt: null)] : [];

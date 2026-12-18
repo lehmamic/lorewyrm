@@ -46,6 +46,20 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
             open.Where(entry => entry.Type == facetType).SelectMany(entry => entry.Facets).CountBy(facet => facet).ToDictionary()));
     }
 
+    public Task<IReadOnlyList<CompendiumEntryName>> ListNamesAsync(
+        RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<CompendiumEntryName>>(
+        [
+            .. _entries.Values
+                .Where(entry => entry.SystemId == systemId && !entry.IsRemoved && !entry.IsLocked(access))
+                .Select(entry => new CompendiumEntryName(
+                    entry.Id,
+                    entry.Name,
+                    entry.OriginalLanguage,
+                    entry.Sources,
+                    [.. entry.Variants.Select(variant => new VariantName(variant.Source, variant.Kind, variant.Name))])),
+        ]);
+
     public Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. ids.Where(_entries.ContainsKey).Select(id => _entries[id])]);

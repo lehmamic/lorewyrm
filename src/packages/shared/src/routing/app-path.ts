@@ -83,6 +83,11 @@ export function campaignSessionsPath(campaignId: string, sessionId?: string): st
   return sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions;
 }
 
+export function campaignPlanPath(campaignId: string, articleId?: string): string {
+  const plan = `${campaignPath(campaignId)}/plan`;
+  return articleId ? `${plan}/${encodeURIComponent(articleId)}` : plan;
+}
+
 export function campaignCharactersPath(campaignId: string): string {
   return `${campaignPath(campaignId)}/characters`;
 }

@@ -11,6 +11,7 @@ import {
   DescriptionList,
   DescriptionTerm,
   DocumentAside,
+  DocumentFooter,
   DocumentLayout,
   DocumentMain,
   Heading,
@@ -20,22 +21,30 @@ import {
 } from '@dm-tool/design-system';
 
 import { MarkdownText } from '../markdown/markdown-text';
+import { ArticleCategory } from './article-category';
 import { ArticleCategoryIcon } from './article-category-icon';
 import type { ArticleData } from './article-data';
 import type { ArticleLinkTarget, ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
 import { ArticleStatusDot } from './article-status-dot';
 import { ArticleActions, ArticleHeader, ArticleSummary, CategoryLine, MetaValue } from './article-view.styled';
+import { PlotScenes } from './plot-scenes';
 import { referenceFieldsOf } from './reference-fields';
+import { SceneLinks } from './scene-links';
+import type { SceneLink } from './scene-transitions';
 import { useArticleLabels } from './use-article-labels';
+import type { ChangeTransitions, RestoreTransition } from './use-scene-links';
 
 export type ArticleViewProps = {
   article: ArticleData;
   articles: readonly ArticleListItem[];
+  sceneLinks: readonly SceneLink[];
+  onChangeTransitions: ChangeTransitions;
+  onRestoreTransition: RestoreTransition;
   pathOf: ArticlePathOf;
   onEdit: () => void;
   onDelete: () => void;
-  onCreateChild: () => void;
+  onCreateChild: (category?: ArticleCategory) => void;
   isDeleting: boolean;
 };
 
@@ -48,6 +57,9 @@ function ArticleLink({ target, name, pathOf }: { target: ArticleLinkTarget; name
 export function ArticleView({
   article,
   articles,
+  sceneLinks,
+  onChangeTransitions,
+  onRestoreTransition,
   pathOf,
   onEdit,
   onDelete,
@@ -89,7 +101,7 @@ export function ArticleView({
             >
               {t`Edit`}
             </Button>
-            <Button size={ControlSize.Small} iconStart={<FilePlus2 aria-hidden />} onClick={onCreateChild}>
+            <Button size={ControlSize.Small} iconStart={<FilePlus2 aria-hidden />} onClick={() => onCreateChild()}>
               {t`New sub-article`}
             </Button>
             <Button
@@ -145,7 +157,23 @@ export function ArticleView({
             );
           })}
         </DescriptionList>
+        {article.category === ArticleCategory.Scene && (
+          <SceneLinks article={article} articles={articles} sceneLinks={sceneLinks} pathOf={pathOf} />
+        )}
       </DocumentAside>
+      {article.category === ArticleCategory.Plot && article.isCampaignArticle && (
+        <DocumentFooter>
+          <PlotScenes
+            plot={article}
+            articles={articles}
+            sceneLinks={sceneLinks}
+            pathOf={pathOf}
+            onCreateScene={() => onCreateChild(ArticleCategory.Scene)}
+            onChangeTransitions={onChangeTransitions}
+            onRestoreTransition={onRestoreTransition}
+          />
+        </DocumentFooter>
+      )}
     </DocumentLayout>
   );
 }

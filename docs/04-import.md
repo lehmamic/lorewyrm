@@ -54,9 +54,15 @@ of the next folder above; first-level folders and files in the root are top leve
 stops the import before anything is written.
 
 **Prototype.** The campaign with party, rhythm and colour, and its documents with the edits made in the prototype.
-Open points become a checklist under `## Offen` and replace an older section with them in the text. Scenes and
-NPCs are skipped and counted; a child of a skipped document moves up to the next imported one. A campaign is
-skipped with a message while its rule system is not active (Mausritter).
+Open points become a checklist under `## Offen` and replace an older section with them in the text. NPCs are
+skipped and counted; a child of a skipped document moves up to the next imported one. A campaign is skipped with a
+message while its rule system is not active (Mausritter).
+
+**Scenes.** A scene becomes an article of the category scene, with its parent, its order and its transitions. Documents
+below a scene stay below it. Transitions are written after all articles exist. One to a missing document, to something
+that is not a scene or to the scene itself is left out, two to the same scene are merged and a condition over 300
+characters is cut, each with a warning. The source wins here too: **transitions changed in DM Tool on an imported scene
+are overwritten by the next run.**
 
 **Stat blocks.** The D&D stat blocks of the campaign with the prototype id as source key. German and English sizes and
 skills become the ids of the rule plugin, a missing challenge rating becomes 0. An unknown size, skill, value or field

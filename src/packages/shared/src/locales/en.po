@@ -140,6 +140,14 @@ msgstr "{shown} of {total} entries"
 msgid "{shown} of {total} users"
 msgstr "{shown} of {total} users"
 
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "{source} leads to {target}"
+msgstr "{source} leads to {target}"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "{source} leads to {target}: {condition}"
+msgstr "{source} leads to {target}: {condition}"
+
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "{source}, page {page}"
 msgstr "{source}, page {page}"
@@ -183,6 +191,10 @@ msgstr "A character plays in one campaign at a time."
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "A homebrew world you build yourself."
 msgstr "A homebrew world you build yourself."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "A plot holds scenes and side plots. Arcs and phases are plots too."
+msgstr "A plot holds scenes and side plots. Arcs and phases are plots too."
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "A published setting of a rule system, like Eberron."
@@ -251,6 +263,10 @@ msgstr "Add another time"
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Add date"
 msgstr "Add date"
+
+#: src/packages/shared/src/articles/scene-transitions-field.tsx
+msgid "Add next scene"
+msgstr "Add next scene"
 
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Add task"
@@ -344,7 +360,7 @@ msgstr "Armor class"
 msgid "Article"
 msgstr "Article"
 
-#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+#: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Articles"
@@ -390,12 +406,12 @@ msgstr "Back"
 msgid "Back to the books"
 msgstr "Back to the books"
 
-#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+#: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Back to the campaign"
 msgstr "Back to the campaign"
 
-#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+#: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-members-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
@@ -721,6 +737,10 @@ msgstr "Colour"
 msgid "Colour and cover image, changeable at any time."
 msgstr "Colour and cover image, changeable at any time."
 
+#: src/packages/shared/src/articles/scene-links.tsx
+msgid "Comes from"
+msgstr "Comes from"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "coming soon"
 msgstr "coming soon"
@@ -761,9 +781,14 @@ msgstr "Con"
 msgid "Concentration"
 msgstr "Concentration"
 
+#: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Condition"
 msgstr "Condition"
+
+#: src/packages/shared/src/articles/scene-transitions-field.tsx
+msgid "Condition for next scene {position}"
+msgstr "Condition for next scene {position}"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Confirm"
@@ -1083,6 +1108,7 @@ msgstr "Document"
 msgid "done"
 msgstr "done"
 
+#: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/sessions/session-date-picker.tsx
 msgid "Done"
 msgstr "Done"
@@ -1091,6 +1117,18 @@ msgstr "Done"
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Draft"
 msgstr "Draft"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Drag from the lower dot of a scene to the next one. Click an arrow to change its condition or to remove it."
+msgstr "Drag from the lower dot of a scene to the next one. Click an arrow to change its condition or to remove it."
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Drag to the next scene"
+msgstr "Drag to the next scene"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Drop here to lead to this scene"
+msgstr "Drop here to lead to this scene"
 
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Duality roll"
@@ -1120,6 +1158,10 @@ msgstr "Edit article"
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Edit stat block"
 msgstr "Edit stat block"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Edit transition"
+msgstr "Edit transition"
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Editor mode"
@@ -1278,6 +1320,10 @@ msgstr "fourth"
 msgid "Free dates and date polls follow this rhythm."
 msgstr "Free dates and date polls follow this rhythm."
 
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Free scene"
+msgstr "Free scene"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Friday"
@@ -1359,6 +1405,10 @@ msgstr "Go to dashboard"
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to my characters"
 msgstr "Go to my characters"
+
+#: src/packages/shared/src/app-commands/commands/article-commands.tsx
+msgid "Go to planning"
+msgstr "Go to planning"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to sessions"
@@ -1770,8 +1820,8 @@ msgid "New"
 msgstr "New"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
-#: src/packages/shared/src/articles/article-tree-panel.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "New article"
 msgstr "New article"
 
@@ -1792,6 +1842,16 @@ msgstr "New campaign in this world"
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "New character"
 msgstr "New character"
+
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "New plot"
+msgstr "New plot"
+
+#: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "New scene"
+msgstr "New scene"
 
 #: src/packages/shared/src/app-commands/commands/session-commands.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
@@ -1834,6 +1894,10 @@ msgstr "Next free dates"
 msgid "Next month"
 msgstr "Next month"
 
+#: src/packages/shared/src/articles/scene-transitions-field.tsx
+msgid "Next scene {position}"
+msgstr "Next scene {position}"
+
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Next session"
 msgstr "Next session"
@@ -1855,7 +1919,7 @@ msgstr "No"
 msgid "No article found"
 msgstr "No article found"
 
-#: src/packages/shared/src/articles/article-tree-panel.tsx
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "No articles yet."
 msgstr "No articles yet."
 
@@ -1913,6 +1977,10 @@ msgstr "No longer true, kept for reference."
 msgid "No more results"
 msgstr "No more results"
 
+#: src/packages/shared/src/articles/scene-links.tsx
+msgid "No next scene yet."
+msgstr "No next scene yet."
+
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "No open invitations"
 msgstr "No open invitations"
@@ -1925,9 +1993,17 @@ msgstr "No party name yet"
 msgid "No player yet"
 msgstr "No player yet"
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "No plots yet."
+msgstr "No plots yet."
+
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "No scene found"
 msgstr "No scene found"
+
+#: src/packages/shared/src/articles/scene-links.tsx
+msgid "No scene leads here. A session can start with it."
+msgstr "No scene leads here. A session can start with it."
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "No sessions planned yet"
@@ -2097,7 +2173,11 @@ msgstr "Only for you, below the stat block."
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Only settings of the chosen rule system are listed."
 
-#: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
+#: src/packages/shared/src/pages/articles/campaign-articles.tsx
+msgid "Only the game masters plan the campaign"
+msgstr "Only the game masters plan the campaign"
+
+#: src/packages/shared/src/pages/articles/campaign-articles.tsx
 msgid "Only the game masters see the campaign articles"
 msgstr "Only the game masters see the campaign articles"
 
@@ -2216,6 +2296,10 @@ msgstr "Organisation"
 msgid "Other"
 msgstr "Other"
 
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Other plot: {plot}"
+msgstr "Other plot: {plot}"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Outdated"
 msgstr "Outdated"
@@ -2323,6 +2407,11 @@ msgstr "Pitch"
 msgid "Places"
 msgstr "Places"
 
+#: src/packages/shared/src/pages/articles/campaign-articles.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
+msgid "Plan"
+msgstr "Plan"
+
 #: src/packages/shared/src/sessions/rhythm-panel.tsx
 msgid "Plan a session on {text}"
 msgstr "Plan a session on {text}"
@@ -2390,6 +2479,14 @@ msgstr "Preparation"
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Preparation tasks"
 msgstr "Preparation tasks"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Press Enter to edit the transition."
+msgstr "Press Enter to edit the transition."
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Press Enter to open the scene."
+msgstr "Press Enter to open the scene."
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Preview"
@@ -2492,9 +2589,17 @@ msgstr "Remove date {0}"
 msgid "Remove image"
 msgstr "Remove image"
 
+#: src/packages/shared/src/articles/scene-transitions-field.tsx
+msgid "Remove next scene {position}"
+msgstr "Remove next scene {position}"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Remove slot"
 msgstr "Remove slot"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Remove transition"
+msgstr "Remove transition"
 
 #. placeholder {0}: task.text
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
@@ -2697,6 +2802,15 @@ msgstr "Saving…"
 msgid "Scene"
 msgstr "Scene"
 
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "Scene graph"
+msgstr "Scene graph"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Scene graph of {plotName}"
+msgstr "Scene graph of {plotName}"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Scenes"
 msgstr "Scenes"
@@ -2870,6 +2984,14 @@ msgstr "Settlement"
 msgid "Short description"
 msgstr "Short description"
 
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Show the whole graph"
+msgstr "Show the whole graph"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "Side plots"
+msgstr "Side plots"
+
 #: src/packages/shared/src/pages/sign-in/sign-in-page.tsx
 msgid "Sign in"
 msgstr "Sign in"
@@ -2967,6 +3089,10 @@ msgstr "Start with"
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Start with a first article"
 msgstr "Start with a first article"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Start with a first plot"
+msgstr "Start with a first plot"
 
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 msgid "Start with a first stat block"
@@ -3314,6 +3440,10 @@ msgstr "This invitation is no longer open"
 msgid "This page does not exist"
 msgstr "This page does not exist"
 
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "This plot has no scenes of its own yet."
+msgstr "This plot has no scenes of its own yet."
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 msgid "This rule system has no character sheet yet"
 msgstr "This rule system has no character sheet yet"
@@ -3373,6 +3503,10 @@ msgstr "Transfer ownership"
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "Transfer the world to {name}?"
 msgstr "Transfer the world to {name}?"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Transition removed"
+msgstr "Transition removed"
 
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "Try another name or email. People appear here after they have signed in once."
@@ -3498,6 +3632,11 @@ msgstr "Weeks of the month"
 msgid "Welcome, {name}"
 msgstr "Welcome, {name}"
 
+#: src/packages/shared/src/articles/scene-links.tsx
+#: src/packages/shared/src/articles/scene-transitions-field.tsx
+msgid "What happens next?"
+msgstr "What happens next?"
+
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
 msgid "What you entered is kept."
 msgstr "What you entered is kept."
@@ -3509,6 +3648,11 @@ msgstr "WhatsApp group"
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "When does the group usually play?"
 msgstr "When does the group usually play?"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+#: src/packages/shared/src/articles/scene-transitions-field.tsx
+msgid "When? e.g. if they follow the messenger"
+msgstr "When? e.g. if they follow the messenger"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."
@@ -3659,3 +3803,11 @@ msgstr "Your own worlds and the official settings you play in."
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Your vote for {text}"
 msgstr "Your vote for {text}"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#: src/packages/shared/src/articles/scene-graph.tsx
+msgid "Zoom out"
+msgstr "Zoom out"

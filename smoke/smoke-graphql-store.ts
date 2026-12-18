@@ -227,6 +227,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       characters: [],
       sessions: [],
       freeSessionDates: [],
+      sceneTransitions: [],
       statblocks: [],
     };
     campaigns.push(campaign);

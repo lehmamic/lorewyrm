@@ -310,9 +310,17 @@ article references its campaign and its world.
   found", and `Campaign.articles` is empty for players.
 - Order: `reorderArticles` takes the complete ordered sibling list and writes `order = index` in one bulk write.
   Without `order`, siblings sort by category group, then name.
+- Scenes: a scene keeps its transitions (target scene plus an optional condition), in order and also into other plots of
+  the campaign. "Comes from" is derived from them, never stored. `setSceneTransitions` and `updateArticle` replace the
+  list, `Campaign.sceneTransitions` returns all links of a campaign. Links to a deleted scene are hidden and come back
+  with it. See [ADR-015](14-decision-log/adr-015-scene-transitions-on-the-source-scene.md).
 - Delete is soft with undo; children of a deleted article show at the top level until it is restored.
 - Frontend: routes `/worlds/:worldId/wiki[/:articleId]` and `/campaigns/:campaignId/articles[/:articleId]`, a sortable
   `Tree` (drag or Alt+↑/↓) and one `DocumentLayout` for reading and editing.
+- Plan mode: `/campaigns/:campaignId/plan[/:articleId]`, game masters only. It shows the same articles, but the tree
+  holds only top-level articles with a plot or a scene, and everything below them. A plot lists its scenes and side plots
+  and shows the scene graph below the text (`@dm-tool/design-system/flow-graph`, loaded on demand: React Flow for the
+  canvas, dagre for the layout). Everything the graph can edit is also in the scene editor.
 
 ## Stat blocks
 
@@ -347,8 +355,8 @@ open and the recently withdrawn invitations. See
   has the version that was loaded, otherwise it is refused with a `ValidationError` and nothing is written. Documents
   without a `version` count as never saved since the field exists.
 - Frontend: routes `/campaigns/:campaignId/members`, `/worlds/:worldId/members` and `/invitations/:token`. The context
-  bar shows the modes of a campaign (Overview, Sessions, Articles, Stat blocks, Members) and a world (Overview, Wiki,
-  Members).
+  bar shows the modes of a campaign (Overview, Sessions, Plan, Articles, Stat blocks, Members) and a world (Overview,
+  Wiki, Members).
 
 ## Sessions and notifications
 

@@ -146,6 +146,88 @@ public sealed class ArticleTests
     }
 
     [Fact]
+    public void ASceneLeadsToOtherScenesOnAConditionAndMayFormACycle()
+    {
+        var campaign = CampaignFactory.Start(World, Owner);
+        var (road, camp) = (Scene(campaign, "Road"), Scene(campaign, "Camp"));
+
+        road.ReplaceTransitions([(camp, "  if they rest ")], [], Later);
+        camp.ReplaceTransitions([(road, " ")], [], Later);
+
+        Assert.Equal([new SceneTransition(camp.Id, "if they rest")], road.Transitions);
+        Assert.Equal([new SceneTransition(road.Id, null)], camp.Transitions);
+        Assert.Equal(Later, road.UpdatedAt);
+    }
+
+    [Fact]
+    public void RejectsTransitionsThatAreNotBetweenLiveScenesOfOneCampaign()
+    {
+        var campaign = CampaignFactory.Start(World, Owner);
+        var road = Scene(campaign, "Road");
+        var camp = Scene(campaign, "Camp");
+        var plot = ArticleFactory.InCampaign(campaign);
+        var foreign = Scene(CampaignFactory.Start(World, Owner), "Elsewhere");
+        var deleted = Scene(campaign, "Deleted");
+        deleted.Delete(Later);
+
+        Assert.Throws<DomainException>(() => road.ReplaceTransitions([(road, null)], [], Later));
+        Assert.Throws<DomainException>(() => road.ReplaceTransitions([(plot, null)], [], Later));
+        Assert.Throws<DomainException>(() => road.ReplaceTransitions([(foreign, null)], [], Later));
+        Assert.Throws<DomainException>(() => road.ReplaceTransitions([(deleted, null)], [], Later));
+        Assert.Throws<DomainException>(() => road.ReplaceTransitions([(camp, "a"), (camp, "b")], [], Later));
+        Assert.Throws<DomainException>(() => plot.ReplaceTransitions([(road, null)], [], Later));
+        plot.ReplaceTransitions([], [], Later);
+        Assert.Empty(road.Transitions);
+    }
+
+    [Fact]
+    public void LimitsTheConditionAndTheNumberOfTransitions()
+    {
+        var campaign = CampaignFactory.Start(World, Owner);
+        var road = Scene(campaign, "Road");
+        var many = Enumerable.Range(0, Article.MaxTransitions + 1)
+            .Select(index => (Scene(campaign, $"Scene {index}"), (string?)null))
+            .ToList();
+
+        Assert.Throws<DomainException>(() => road.ReplaceTransitions(many, [], Later));
+        Assert.Throws<DomainException>(() => road.ReplaceTransitions(
+            [(many[0].Item1, new string('x', Article.TransitionConditionMaxLength + 1))], [], Later));
+        road.ReplaceTransitions(many[1..], [], Later);
+        Assert.Equal(Article.MaxTransitions, road.Transitions.Count);
+    }
+
+    [Fact]
+    public void KeepsTransitionsToHiddenTargetsAndDropsThoseThatNoLongerExist()
+    {
+        var campaign = CampaignFactory.Start(World, Owner);
+        var road = Scene(campaign, "Road");
+        var (camp, deleted, gone) = (Scene(campaign, "Camp"), Scene(campaign, "Deleted"), Scene(campaign, "Gone"));
+        road.ReplaceTransitions([(camp, null), (deleted, "at night"), (gone, null)], [], Later);
+        deleted.Delete(Later);
+
+        road.ReplaceTransitions([], [camp, deleted], Later);
+
+        Assert.Equal([new SceneTransition(deleted.Id, "at night")], road.Transitions);
+    }
+
+    [Fact]
+    public void LosesItsTransitionsWhenItIsNoSceneAnymore()
+    {
+        var campaign = CampaignFactory.Start(World, Owner);
+        var road = Scene(campaign, "Road");
+        road.ReplaceTransitions([(Scene(campaign, "Camp"), null)], [], Later);
+
+        road.Update("Road", ArticleCategory.Scene, ArticleStatus.Canon, null, null, Later);
+        Assert.Single(road.Transitions);
+
+        road.Update("Road", ArticleCategory.Plot, ArticleStatus.Canon, null, null, Later);
+        Assert.Empty(road.Transitions);
+    }
+
+    private static Article Scene(DmTool.Domain.Campaigns.Campaign campaign, string name) =>
+        ArticleFactory.InCampaign(campaign, name, ArticleCategory.Scene);
+
+    [Fact]
     public void RejectsATooLongSourceKey() =>
         Assert.Throws<DomainException>(() =>
             ArticleFactory.InWorld(World, sourceKey: new string('x', Article.SourceKeyMaxLength + 1)));

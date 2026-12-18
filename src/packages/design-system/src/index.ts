@@ -193,6 +193,8 @@ export {
 export {
   DocumentAside,
   type DocumentAsideProps,
+  DocumentFooter,
+  type DocumentFooterProps,
   DocumentLayout,
   type DocumentLayoutProps,
   DocumentMain,

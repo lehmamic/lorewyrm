@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./flow-graph": "./src/flow-graph.ts",
     "./tokens.css": "./src/tokens/index.css",
     "./testing": "./src/test/testing.ts"
   },
@@ -27,6 +28,7 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
+    "@dagrejs/dagre": "^3.1.5",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@js-joda/core": "^6.3.2",
@@ -35,6 +37,7 @@
     "@js-joda/locale_en-us": "^6.0.0",
     "@js-joda/timezone": "^3.2.1",
     "@lezer/highlight": "^1.2.5",
+    "@xyflow/react": "^13.1.0",
     "cmdk": "^1.1.1",
     "lucide-react": "^1.82.0",
     "radix-ui": "^1.8.1",

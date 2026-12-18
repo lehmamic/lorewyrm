@@ -59,6 +59,11 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("PrepTaskInput");
                 descriptor.Field(task => task.Id).ID("PrepTask");
             })
+            .AddInputObjectType<SceneTransitionData>(descriptor =>
+            {
+                descriptor.Name("SceneTransitionInput");
+                descriptor.Field(transition => transition.TargetId).ID("Article");
+            })
             .AddInputObjectType<InviteeData>(descriptor =>
             {
                 descriptor.Name("InviteeInput");

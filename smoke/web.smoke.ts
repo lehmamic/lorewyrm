@@ -7,6 +7,7 @@ import { collectErrors, expectAppShell, expectSignInPage } from './collect-error
 import { findThroughCommandBar } from './command-bar';
 import { createSession, createWorldAndCampaign, expectFlowMutations, flowSeed, rollFromCompendium } from './flow';
 import { webIndexPath } from './paths';
+import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { createSmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes } from './smoke-routes';
@@ -43,6 +44,15 @@ test('web shows the theme, the sheet and the creation flow of the rule plugin in
   await expectCampaignTheme(page, open);
   await expectCharacterPages(page, open);
   await expectStatblockPage(page, open);
+
+  collector.expectNone();
+});
+
+test('web shows a plot with its scene graph in the plan mode', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+
+  await expectPlanMode(page, (route) => page.goto(route));
 
   collector.expectNone();
 });

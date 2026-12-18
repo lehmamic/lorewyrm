@@ -1,4 +1,5 @@
 using DmTool.Application.Articles.Queries.ListCampaignArticles;
+using DmTool.Application.Articles.Queries.ListSceneTransitions;
 using DmTool.Application.Articles.Queries.ListWorldArticles;
 using DmTool.Application.Authorization;
 using DmTool.Server.GraphQL.Campaigns;
@@ -12,6 +13,10 @@ internal static partial class CampaignArticleExtensions
     public static async Task<IReadOnlyList<ArticleSummaryModel>> GetArticlesAsync(
         [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken) =>
         [.. (await mediator.Send(new ListCampaignArticlesQuery(campaign.Id), cancellationToken)).Select(ArticleSummaryModel.From)];
+
+    public static async Task<IReadOnlyList<SceneLinkModel>> GetSceneTransitionsAsync(
+        [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        [.. (await mediator.Send(new ListSceneTransitionsQuery(campaign.Id), cancellationToken)).Select(SceneLinkModel.From)];
 
     public static async Task<IReadOnlyList<ArticleSummaryModel>> GetWorldArticlesAsync(
         [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken)

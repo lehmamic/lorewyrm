@@ -24,7 +24,7 @@ export function CampaignRulesBoundary({ campaign, children }: CampaignRulesBound
       <Alert
         tone={Tone.Info}
         title={t`The rule system of this campaign has no plugin`}
-        description={t`Characters need a rule system with a plugin.`}
+        description={t`Characters and stat blocks need a rule system with a plugin.`}
       />
     );
   }
@@ -36,7 +36,7 @@ export function CampaignRulesBoundary({ campaign, children }: CampaignRulesBound
       <Alert
         tone={Tone.Danger}
         title={t`The rule system could not be loaded`}
-        description={t`Reload the page. The characters are safe.`}
+        description={t`Reload the page. Nothing is lost.`}
       />
     );
   }

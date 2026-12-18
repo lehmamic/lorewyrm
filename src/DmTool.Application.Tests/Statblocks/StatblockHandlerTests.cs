@@ -1,0 +1,371 @@
+using System.Text.Json;
+using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Authorization;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Exceptions;
+using DmTool.Application.RulePlugins.Queries.RateEncounter;
+using DmTool.Application.Statblocks;
+using DmTool.Application.Statblocks.Commands.CopyCompendiumEntry;
+using DmTool.Application.Statblocks.Commands.CreateStatblock;
+using DmTool.Application.Statblocks.Commands.DeleteStatblock;
+using DmTool.Application.Statblocks.Commands.RestoreStatblock;
+using DmTool.Application.Statblocks.Commands.UpdateStatblock;
+using DmTool.Application.Statblocks.Queries.DescribeStatblocks;
+using DmTool.Application.Statblocks.Queries.GetStatblock;
+using DmTool.Application.Statblocks.Queries.ListCampaignStatblocks;
+using DmTool.Domain;
+using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Statblocks;
+using DmTool.Domain.Users;
+using DmTool.Testing;
+using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
+
+namespace DmTool.Application.Tests.Statblocks;
+
+public sealed class StatblockHandlerTests : IAsyncLifetime
+{
+    private const string CaveToad = "dnd-2024:monster:cave-toad";
+
+    private const string StatblockPack =
+        """
+        {
+          "entries": [],
+          "statblock": {
+            "entryTypes": ["monster"],
+            "fields": [
+              { "id": "ac", "label": { "en": "AC" }, "widget": "number", "min": 0, "max": 50, "default": 10 },
+              { "id": "cr", "label": { "en": "CR" }, "widget": "select", "default": "1/4",
+                "options": [{ "id": "1/4", "label": { "en": "1/4" } }, { "id": "2", "label": { "en": "2" } }] },
+              { "id": "abilities", "label": { "en": "Abilities" }, "widget": "scores", "min": 1, "max": 30, "default": 10,
+                "options": [{ "id": "str", "label": { "en": "STR" } }], "marks": { "id": "saves", "label": { "en": "Save" } } },
+              { "id": "skills", "label": { "en": "Skills" }, "widget": "rows",
+                "options": [{ "id": "stealth", "label": { "en": "Stealth" } }] },
+              { "id": "traits", "label": { "en": "Traits" }, "widget": "markdown" }
+            ]
+          }
+        }
+        """;
+
+    private readonly HandlerContext _context = new();
+    private readonly FakeStatblockEngine _engine = new();
+    private readonly UserId _gameMaster = UserId.New();
+    private readonly UserId _player = UserId.New();
+    private readonly Campaign _campaign;
+
+    public StatblockHandlerTests()
+    {
+        var world = _context.Has(WorldFactory.Own(_gameMaster));
+        var members = CampaignMembers.StartedBy(_gameMaster).With(_player, CampaignRole.Player);
+        _campaign = _context.Has(CampaignFactory.With(CampaignFactory.Start(world, _gameMaster), members));
+        _context.Has(Plugin("1.0.0", pack: StatblockPack));
+        _context.SignedIn = _gameMaster;
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+    }
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private StatblockAccess Access => new(_context.Campaigns);
+
+    private StatblockRules Rules => new(_context.RulePlugins, _engine);
+
+    private StatblockResolver Resolver => new(_context.Statblocks, _context.Compendium, _context.SourceAccess);
+
+    private StatblockBases Bases => new(_context.Statblocks, Resolver);
+
+    public async ValueTask InitializeAsync()
+    {
+        var import = new ImportContentPackCommandHandler(
+            _context.Compendium, _context.BookContent, _context.ContentPacks, _context.Images, _context.Clock);
+        foreach (var name in new[] { SampleContentPack.Dnd, SampleContentPack.Mausritter })
+        {
+            var sample = SampleContentPack.Load(name);
+            await import.Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
+        }
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task StartsWithTheDefaultsOfTheRuleSystem()
+    {
+        var statblock = await CreateAsync();
+
+        Assert.Equal("""{"ac":10,"cr":"1/4","abilities":{"str":{"score":10}}}""", statblock.Data);
+    }
+
+    [Theory]
+    [InlineData("{")]
+    [InlineData("[]")]
+    [InlineData("""{"speed":"30 ft."}""")]
+    [InlineData("""{"ac":"ten"}""")]
+    [InlineData("""{"ac":51}""")]
+    [InlineData("""{"ac":10.5}""")]
+    [InlineData("""{"cr":"3"}""")]
+    [InlineData("""{"abilities":{"luck":{"score":10}}}""")]
+    [InlineData("""{"abilities":{"str":{"score":31}}}""")]
+    [InlineData("""{"abilities":["str"]}""")]
+    [InlineData("""{"saves":["luck"]}""")]
+    [InlineData("""{"skills":[{"id":"cooking","bonus":2}]}""")]
+    [InlineData("""{"skills":[{"id":"stealth","bonus":2},{"id":"stealth","bonus":3}]}""")]
+    [InlineData("""{"skills":["stealth"]}""")]
+    [InlineData("""{"traits":5}""")]
+    public async Task RefusesDataThatDoesNotFitTheFields(string data)
+    {
+        await Assert.ThrowsAsync<InvalidInputException>(() => CreateAsync(data: data));
+        Assert.Empty(_context.Statblocks.All);
+    }
+
+    [Fact]
+    public async Task ARuleSystemWithoutStatblocksRefusesThem()
+    {
+        _context.Has(Plugin("1.1.0"));
+
+        await Assert.ThrowsAsync<InvalidInputException>(() => CreateAsync());
+    }
+
+    [Fact]
+    public async Task CopiesAMonsterInTheRequestedLanguage()
+    {
+        var copy = await CopyAsync(CaveToad, "de");
+
+        Assert.Equal(("Höhlenkröte", CaveToad, null), (copy.Name, copy.CopiedFromEntryId, copy.BaseEntryId));
+        var data = ParseJson(copy.Data);
+        Assert.Equal(11, data.GetProperty("ac").GetInt32());
+        Assert.Equal("Eine bleiche Kröte der tiefen Höhlen.", data.GetProperty("traits").GetString());
+    }
+
+    [Theory]
+    [InlineData("dnd-2024:monster:unknown", typeof(ReferenceNotFoundException))]
+    [InlineData("toad", typeof(InvalidInputException))]
+    [InlineData("dnd-2024:spell:frost-veil", typeof(InvalidInputException))]
+    [InlineData("mausritter:item:twig-spear", typeof(InvalidInputException))]
+    public async Task CopiesOnlyMonstersOfTheOwnSystem(string entryId, Type exception)
+    {
+        await Assert.ThrowsAsync(exception, () => CopyAsync(entryId));
+        await Assert.ThrowsAsync(exception, () => CreateAsync(baseEntryId: entryId));
+    }
+
+    [Fact]
+    public async Task AMonsterOfALockedBookCannotBeCopiedOrUsedAsABase()
+    {
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => CopyAsync(CaveToad));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => CreateAsync(baseEntryId: CaveToad));
+        Assert.Empty(_engine.Calls);
+    }
+
+    [Fact]
+    public async Task OwnValuesWinOverTheBaseAndFollowItsChanges()
+    {
+        var guard = await CreateAsync("Guard", """{"ac":14,"cr":"1/4"}""");
+        var unique = await CreateAsync("One-Eye", """{"cr":"2"}""", baseStatblockId: guard.Id);
+
+        Assert.Equal("""{"ac":14,"cr":"2"}""", (await DescribeAsync(unique)).Data);
+
+        await UpdateAsync(guard, """{"ac":16,"cr":"1/4"}""");
+        var view = await DescribeAsync(unique);
+
+        Assert.Equal("""{"ac":16,"cr":"2"}""", view.Data);
+        Assert.Equal("""{"ac":16,"cr":"1/4"}""", view.BaseData);
+        Assert.Equal(("Guard", true, "CR 2 (en)"), (view.BaseName, view.IsBaseAvailable, view.Summary));
+        Assert.Equal("""{"cr":"2"}""", view.Statblock.Data);
+    }
+
+    [Fact]
+    public async Task ShowsTheOwnValuesWhenTheBaseIsGone()
+    {
+        var guard = await CreateAsync("Guard");
+        var own = await CreateAsync("One-Eye", """{"cr":"2"}""", baseStatblockId: guard.Id);
+        var toad = await CreateAsync("Old Toad", """{"cr":"2"}""", baseEntryId: CaveToad);
+        Assert.Equal(11, ParseJson((await DescribeAsync(toad)).Data).GetProperty("ac").GetInt32());
+
+        await DeleteAsync(guard);
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        foreach (var unique in new[] { own, toad })
+        {
+            var view = await DescribeAsync(unique);
+            Assert.Equal(("""{"cr":"2"}""", null, false), (view.Data, view.BaseData, view.IsBaseAvailable));
+            await UpdateAsync(unique, """{"cr":"2","ac":12}""");
+        }
+    }
+
+    [Fact]
+    public async Task ABaseHasNoBaseItself()
+    {
+        var guard = await CreateAsync("Guard");
+        var unique = await CreateAsync("One-Eye", baseStatblockId: guard.Id);
+
+        await Assert.ThrowsAsync<DomainException>(() => CreateAsync(baseStatblockId: unique.Id));
+        await Assert.ThrowsAsync<DomainException>(() => UpdateAsync(guard, "{}", CaveToad));
+        await Assert.ThrowsAsync<InvalidInputException>(() => CreateAsync(baseEntryId: CaveToad, baseStatblockId: guard.Id));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => CreateAsync(baseStatblockId: Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task PlayersAndStrangersSeeNothing()
+    {
+        var statblock = await CreateAsync();
+
+        _context.SignedIn = _player;
+        Assert.Empty(await ListAsync());
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(statblock));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => DescribeAsync(statblock));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => CreateAsync());
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => UpdateAsync(statblock, "{}"));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => DeleteAsync(statblock));
+
+        _context.SignedIn = UserId.New();
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => ListAsync());
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(statblock));
+    }
+
+    [Fact]
+    public async Task DeletesAndRestores()
+    {
+        var statblock = await CreateAsync();
+
+        await DeleteAsync(statblock);
+        Assert.Empty(await ListAsync());
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(statblock));
+
+        await RestoreAsync(statblock);
+        Assert.Equal(statblock.Id, Assert.Single(await ListAsync()).Id);
+    }
+
+    [Fact]
+    public async Task ASourceKeyIsUniqueAmongTheLiveStatblocks()
+    {
+        var first = await CreateAsync(sourceKey: "statblock:guard");
+        await Assert.ThrowsAsync<ConflictException>(() => CreateAsync(sourceKey: "statblock:guard"));
+
+        await DeleteAsync(first);
+        await CreateAsync(sourceKey: "statblock:guard");
+
+        await Assert.ThrowsAsync<ConflictException>(() => RestoreAsync(first));
+    }
+
+    [Fact]
+    public async Task RatesOwnUniqueAndCompendiumOpponentsTogether()
+    {
+        var guard = await CreateAsync("Guard", """{"cr":"2"}""");
+        var unique = await CreateAsync("Old Toad", """{"cr":"2"}""", baseEntryId: CaveToad);
+
+        await RateAsync(
+            new EncounterOpponent(CaveToad),
+            new EncounterOpponent(StatblockId: guard.Id, Quantity: 3),
+            new EncounterOpponent(StatblockId: unique.Id));
+
+        var opponents = _engine.Calls.Single(call => call.Operation == PluginOperation.Difficulty)
+            .Input.GetProperty("opponents").EnumerateArray().ToArray();
+        Assert.Equal(
+            [("1/4", 1), ("2", 3), ("2", 1)],
+            opponents.Select(opponent => (
+                opponent.GetProperty("data").GetProperty("cr").GetString(), opponent.GetProperty("quantity").GetInt32())));
+        Assert.Equal(11, opponents[2].GetProperty("data").GetProperty("ac").GetInt32());
+        Assert.False(opponents[1].TryGetProperty("entry", out _));
+    }
+
+    [Fact]
+    public async Task AnOpponentIsEitherAnEntryOrAStatblock()
+    {
+        var guard = await CreateAsync("Guard");
+
+        await Assert.ThrowsAsync<InvalidInputException>(() => RateAsync(new EncounterOpponent()));
+        await Assert.ThrowsAsync<InvalidInputException>(() => RateAsync(new EncounterOpponent(CaveToad, 1, guard.Id)));
+    }
+
+    [Fact]
+    public async Task RatesNoUnknownHiddenOrBaselessStatblock()
+    {
+        var guard = await CreateAsync("Guard");
+        var unique = await CreateAsync("One-Eye", baseStatblockId: guard.Id);
+        await DeleteAsync(guard);
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => RateAsync(new EncounterOpponent(StatblockId: guard.Id)));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => RateAsync(new EncounterOpponent(StatblockId: Guid.Empty)));
+        var baseless = await Assert.ThrowsAsync<ReferenceNotFoundException>(() =>
+            RateAsync(new EncounterOpponent(StatblockId: unique.Id)));
+        Assert.Contains("One-Eye", baseless.Message, StringComparison.Ordinal);
+
+        await RestoreAsync(guard);
+        _context.SignedIn = _player;
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => RateAsync(new EncounterOpponent(StatblockId: guard.Id)));
+    }
+
+    private Task<StatblockResponse> CreateAsync(
+        string name = "Guard",
+        string? data = null,
+        string? baseEntryId = null,
+        Guid? baseStatblockId = null,
+        string? sourceKey = null) =>
+        new CreateStatblockCommandHandler(_context.Statblocks, Access, Rules, Bases, _context.Policy, _context.Clock)
+            .Handle(
+                new CreateStatblockCommand(
+                    _campaign.Id,
+                    name,
+                    data,
+                    null,
+                    baseEntryId,
+                    baseStatblockId is { } id ? StatblockId.From(id) : null,
+                    sourceKey),
+                Token)
+            .AsTask();
+
+    private Task<StatblockResponse> CopyAsync(string entryId, string locale = "en") =>
+        new CopyCompendiumEntryCommandHandler(_context.Statblocks, Access, Rules, Resolver, _context.Policy, _context.Clock)
+            .Handle(new CopyCompendiumEntryCommand(_campaign.Id, entryId, null, locale), Token)
+            .AsTask();
+
+    private Task<StatblockResponse> UpdateAsync(StatblockResponse statblock, string data, string? baseEntryId = null) =>
+        new UpdateStatblockCommandHandler(_context.Statblocks, Access, Rules, Bases, _context.Policy, _context.Clock)
+            .Handle(
+                new UpdateStatblockCommand(
+                    StatblockId.From(statblock.Id),
+                    statblock.Name,
+                    data,
+                    statblock.Notes,
+                    baseEntryId ?? statblock.BaseEntryId,
+                    statblock.BaseStatblockId is { } id ? StatblockId.From(id) : null),
+                Token)
+            .AsTask();
+
+    private Task<StatblockId> DeleteAsync(StatblockResponse statblock) =>
+        new DeleteStatblockCommandHandler(_context.Statblocks, Access, _context.Policy, _context.Clock)
+            .Handle(new DeleteStatblockCommand(StatblockId.From(statblock.Id)), Token)
+            .AsTask();
+
+    private Task<StatblockResponse> RestoreAsync(StatblockResponse statblock) =>
+        new RestoreStatblockCommandHandler(_context.Statblocks, Access, _context.Policy, _context.Clock)
+            .Handle(new RestoreStatblockCommand(StatblockId.From(statblock.Id)), Token)
+            .AsTask();
+
+    private Task<StatblockResponse> GetAsync(StatblockResponse statblock) =>
+        new GetStatblockQueryHandler(_context.Statblocks, Access, _context.Policy)
+            .Handle(new GetStatblockQuery(StatblockId.From(statblock.Id)), Token)
+            .AsTask();
+
+    private Task<IReadOnlyList<StatblockResponse>> ListAsync() =>
+        new ListCampaignStatblocksQueryHandler(_context.Campaigns, _context.Statblocks, _context.Policy)
+            .Handle(new ListCampaignStatblocksQuery(_campaign.Id), Token)
+            .AsTask();
+
+    private async Task<StatblockViewResponse> DescribeAsync(StatblockResponse statblock) =>
+        Assert.Single(await new DescribeStatblocksQueryHandler(_context.Statblocks, Access, Rules, Resolver, _context.Policy)
+            .Handle(new DescribeStatblocksQuery([StatblockId.From(statblock.Id)]), Token));
+
+    private async Task RateAsync(params EncounterOpponent[] opponents) =>
+        await new RateEncounterQueryHandler(
+                _context.Campaigns,
+                _context.RulePlugins,
+                _context.Compendium,
+                _context.SourceAccess,
+                _context.Statblocks,
+                Rules,
+                Resolver,
+                _engine,
+                _context.Policy)
+            .Handle(new RateEncounterQuery(_campaign.Id, [1], opponents), Token);
+}

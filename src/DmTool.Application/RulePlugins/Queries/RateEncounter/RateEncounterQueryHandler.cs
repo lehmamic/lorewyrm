@@ -6,9 +6,11 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Exceptions;
+using DmTool.Application.Statblocks;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Statblocks;
 using Mediator;
 
 namespace DmTool.Application.RulePlugins.Queries.RateEncounter;
@@ -18,6 +20,9 @@ public sealed class RateEncounterQueryHandler(
     IRulePluginRepository plugins,
     ICompendiumRepository compendium,
     ICompendiumSourceAccess sourceAccess,
+    IStatblockRepository statblocks,
+    StatblockRules statblockRules,
+    StatblockResolver statblockResolver,
     IRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<RateEncounterQuery, EncounterDifficultyResponse>
@@ -28,15 +33,16 @@ public sealed class RateEncounterQueryHandler(
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
         Validate(query);
 
-        var ids = query.Opponents.Select(opponent => CompendiumEntryId.From(opponent.EntryId)).Distinct().ToArray();
+        var ids = query.Opponents.Select(opponent => opponent.EntryId).OfType<string>().Select(CompendiumEntryId.From).Distinct().ToArray();
         var entries = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
         EnsureKnown(campaign, ids, entries);
         EnsureUnlocked(entries.Values, await sourceAccess.GetForAsync(campaign, cancellationToken));
+        var own = await ResolveStatblocksAsync(campaign, query, cancellationToken);
 
         var request = new JsonObject
         {
             ["party"] = new JsonArray([.. query.PartyLevels.Select(level => (JsonNode)new JsonObject { ["level"] = level })]),
-            ["opponents"] = new JsonArray([.. query.Opponents.Select(opponent => (JsonNode)Opponent(opponent, entries))]),
+            ["opponents"] = new JsonArray([.. query.Opponents.Select(opponent => (JsonNode)Opponent(opponent, entries, own))]),
         };
 
         var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
@@ -65,7 +71,12 @@ public sealed class RateEncounterQueryHandler(
             throw new InvalidInputException($"Rate at most {RateEncounterQuery.MaxOpponents} kinds of opponents at once.");
         }
 
-        var invalid = query.Opponents.Where(opponent => !CompendiumEntryId.IsValid(opponent.EntryId)).Select(opponent => opponent.EntryId).ToArray();
+        if (query.Opponents.Any(opponent => opponent.EntryId is null == opponent.StatblockId is null))
+        {
+            throw new InvalidInputException("An opponent is either a compendium entry or a stat block of the campaign.");
+        }
+
+        var invalid = query.Opponents.Select(opponent => opponent.EntryId).OfType<string>().Where(id => !CompendiumEntryId.IsValid(id)).ToArray();
         if (invalid.Length > 0)
         {
             throw new InvalidInputException(
@@ -104,9 +115,46 @@ public sealed class RateEncounterQueryHandler(
         }
     }
 
-    private static JsonObject Opponent(EncounterOpponent opponent, Dictionary<CompendiumEntryId, CompendiumEntry> entries)
+    private async Task<Dictionary<Guid, string>> ResolveStatblocksAsync(
+        Campaign campaign, RateEncounterQuery query, CancellationToken cancellationToken)
     {
-        var entry = entries[CompendiumEntryId.From(opponent.EntryId)];
+        Guid[] ids = [.. query.Opponents.Select(opponent => opponent.StatblockId).OfType<Guid>().Distinct()];
+        if (ids.Length == 0)
+        {
+            return [];
+        }
+
+        var found = policy.Can(campaign.Members, CampaignPermission.ViewSecrets)
+            ? await statblocks.FindLiveInAsync(
+                campaign, [.. ids.Where(id => id != Guid.Empty).Select(StatblockId.From)], cancellationToken)
+            : [];
+        var unknown = ids.Except(found.Select(statblock => statblock.Id.Value)).ToArray();
+        if (unknown.Length > 0)
+        {
+            throw new ReferenceNotFoundException($"These stat blocks do not exist: {string.Join(", ", unknown)}.");
+        }
+
+        var rules = await statblockRules.FindAsync(campaign, cancellationToken);
+        var resolved = await statblockResolver.ResolveAsync(campaign, rules, found, query.Locale, cancellationToken);
+        var withoutBase = resolved.Where(entry => !entry.IsBaseAvailable).Select(entry => entry.Statblock.Name).ToArray();
+
+        return withoutBase.Length > 0
+            ? throw new ReferenceNotFoundException(
+                $"The base of these stat blocks is not available: {string.Join(", ", withoutBase)}.")
+            : resolved.ToDictionary(entry => entry.Statblock.Id.Value, entry => entry.Data);
+    }
+
+    private static JsonObject Opponent(
+        EncounterOpponent opponent,
+        Dictionary<CompendiumEntryId, CompendiumEntry> entries,
+        Dictionary<Guid, string> own)
+    {
+        if (opponent.StatblockId is { } statblockId)
+        {
+            return new JsonObject { ["data"] = JsonNode.Parse(own[statblockId]), ["quantity"] = opponent.Quantity };
+        }
+
+        var entry = entries[CompendiumEntryId.From(opponent.EntryId!)];
         var node = new JsonObject { ["entry"] = entry.Id.Value };
         if (entry.Rules.Data is { } data)
         {

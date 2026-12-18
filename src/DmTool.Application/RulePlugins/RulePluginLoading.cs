@@ -29,4 +29,7 @@ internal static class RulePluginLoading
 
         return (PluginUpdatePolicy.Resolve(installed, major), major);
     }
+
+    public static RulePlugin Require(this RulePlugin? plugin, Campaign campaign) =>
+        plugin ?? throw new RulePluginMissingException(campaign.RuleSystemId, campaign.RuleSystemMajor);
 }

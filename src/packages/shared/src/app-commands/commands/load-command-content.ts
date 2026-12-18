@@ -46,6 +46,10 @@ const contentQuery = graphql`
         summary
         isCampaignArticle
       }
+      statblocks {
+        id
+        name
+      }
     }
     myWorlds {
       id

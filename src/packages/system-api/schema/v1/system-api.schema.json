@@ -24,7 +24,11 @@
     "difficultyResult": { "$ref": "#/$defs/DifficultyResult" },
     "stepRequest": { "$ref": "#/$defs/StepRequest" },
     "stepOptions": { "$ref": "#/$defs/StepOptions" },
-    "stepIssues": { "$ref": "#/$defs/StepIssues" }
+    "stepIssues": { "$ref": "#/$defs/StepIssues" },
+    "statblockReadRequest": { "$ref": "#/$defs/StatblockReadRequest" },
+    "statblockData": { "$ref": "#/$defs/StatblockData" },
+    "statblockDescribeRequest": { "$ref": "#/$defs/StatblockDescribeRequest" },
+    "statblockView": { "$ref": "#/$defs/StatblockView" }
   },
   "$defs": {
     "Slug": {
@@ -115,7 +119,8 @@
         },
         "sheet": { "$ref": "#/$defs/Sheet" },
         "workflows": { "type": "array", "items": { "$ref": "#/$defs/Workflow" } },
-        "theme": { "$ref": "#/$defs/Theme" }
+        "theme": { "$ref": "#/$defs/Theme" },
+        "statblock": { "$ref": "#/$defs/Statblock" }
       }
     },
     "Entry": {
@@ -1189,6 +1194,186 @@
         "values": { "type": "array", "items": { "$ref": "#/$defs/ValueKey" } }
       }
     },
+    "StatblockFieldId": {
+      "description": "Key of a field in the data of a stat block.",
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "maxLength": 64
+    },
+    "StatblockOptionId": { "type": "string", "pattern": "^[a-z0-9]+([-/][a-z0-9]+)*$", "maxLength": 64 },
+    "Statblock": {
+      "description": "The fields of a game master's own stat blocks, rendered by the app as a form.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entryTypes", "fields"],
+      "properties": {
+        "entryTypes": {
+          "description": "Compendium entry types a stat block can be copied from or based on.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1
+        },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/StatblockField" }, "minItems": 1 }
+      }
+    },
+    "StatblockOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": { "id": { "$ref": "#/$defs/StatblockOptionId" }, "label": { "$ref": "#/$defs/LocalizedText" } }
+    },
+    "StatblockField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "widget"],
+      "properties": {
+        "id": { "$ref": "#/$defs/StatblockFieldId" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "widget": {
+          "description": "text and markdown store a text, number an integer, select an option id, scores { <option>: { score } }, rows [{ id, bonus }].",
+          "enum": ["text", "number", "select", "scores", "rows", "markdown"]
+        },
+        "placeholder": { "$ref": "#/$defs/LocalizedText" },
+        "min": { "type": "integer" },
+        "max": { "type": "integer" },
+        "default": {
+          "description": "Value of a new stat block: an option id of a select, the score of every option of scores.",
+          "type": ["string", "integer"]
+        },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/StatblockOption" }, "minItems": 1 },
+        "marks": {
+          "description": "A yes or no mark per option of scores, such as save proficiency. Stored as a list of option ids under this id.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "label"],
+          "properties": { "id": { "$ref": "#/$defs/StatblockFieldId" }, "label": { "$ref": "#/$defs/LocalizedText" } }
+        }
+      }
+    },
+    "StatblockScores": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/StatblockOptionId" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["score"],
+        "properties": { "score": { "type": "integer" } }
+      }
+    },
+    "StatblockRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "bonus"],
+      "properties": { "id": { "$ref": "#/$defs/StatblockOptionId" }, "bonus": { "type": "integer" } }
+    },
+    "StatblockRows": { "type": "array", "items": { "$ref": "#/$defs/StatblockRow" } },
+    "StatblockMarks": { "type": "array", "items": { "$ref": "#/$defs/StatblockOptionId" } },
+    "StatblockData": {
+      "description": "The values of a stat block by field id.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/StatblockFieldId" },
+      "additionalProperties": {
+        "anyOf": [
+          { "type": "string", "maxLength": 20000 },
+          { "type": "integer" },
+          { "$ref": "#/$defs/StatblockMarks" },
+          { "$ref": "#/$defs/StatblockRows" },
+          { "$ref": "#/$defs/StatblockScores" }
+        ]
+      }
+    },
+    "StatblockReadRequest": {
+      "description": "A compendium entry to read as stat block data. The host passes the description in the language of the user.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string" },
+        "data": { "$ref": "#/$defs/SystemData" }
+      }
+    },
+    "StatblockDescribeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data"],
+      "properties": { "data": { "$ref": "#/$defs/StatblockData" } }
+    },
+    "StatblockFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value"],
+      "properties": {
+        "label": { "type": "string", "maxLength": 100, "minLength": 1 },
+        "value": { "type": "string", "maxLength": 2000, "minLength": 1 }
+      }
+    },
+    "StatblockScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "score"],
+      "properties": {
+        "id": { "$ref": "#/$defs/StatblockOptionId" },
+        "label": { "type": "string", "maxLength": 50, "minLength": 1 },
+        "score": { "type": "integer" },
+        "modifier": { "type": "integer" },
+        "save": { "type": "integer" }
+      }
+    },
+    "StatblockSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/StatblockFieldId" },
+        "label": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "description": "Heading, left out when the text needs none."
+        },
+        "text": { "type": "string", "maxLength": 20000, "minLength": 1, "description": "Markdown." }
+      }
+    },
+    "StatblockSuggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proficient"],
+      "properties": { "proficient": { "type": "integer" }, "expert": { "type": "integer" } }
+    },
+    "StatblockView": {
+      "description": "A stat block ready to show. The plugin localizes every text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "facts", "scores", "sections", "values"],
+      "properties": {
+        "subtitle": { "type": "string", "maxLength": 500 },
+        "summary": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "One line for lists, such as CR 1/2 · 100 XP."
+        },
+        "facts": { "type": "array", "items": { "$ref": "#/$defs/StatblockFact" } },
+        "scores": { "type": "array", "items": { "$ref": "#/$defs/StatblockScore" } },
+        "sections": { "type": "array", "items": { "$ref": "#/$defs/StatblockSection" } },
+        "values": {
+          "description": "Derived values, such as xp and proficiencyBonus.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "type": "integer" }
+        },
+        "suggestions": {
+          "description": "Suggested bonus per option of a rows field, by field id.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/StatblockFieldId" },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": { "$ref": "#/$defs/StatblockOptionId" },
+            "additionalProperties": { "$ref": "#/$defs/StatblockSuggestion" }
+          }
+        }
+      }
+    },
     "Theme": {
       "description": "Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast.",
       "type": "object",
@@ -1234,7 +1419,9 @@
         "describeRolls",
         "difficulty",
         "options",
-        "validateStep"
+        "validateStep",
+        "readStatblock",
+        "describeStatblock"
       ]
     },
     "GoldenCase": {

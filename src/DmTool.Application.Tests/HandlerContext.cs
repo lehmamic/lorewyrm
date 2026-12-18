@@ -54,6 +54,8 @@ internal sealed class HandlerContext
 
     public InMemoryCharacterRepository Characters { get; } = new();
 
+    public InMemoryStatblockRepository Statblocks { get; } = new();
+
     public InMemoryCompendiumRepository Compendium { get; } = new();
 
     public InMemoryContentPackRepository ContentPacks { get; } = new();

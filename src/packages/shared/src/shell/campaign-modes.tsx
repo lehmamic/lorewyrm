@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, LayoutDashboard, LibraryBig, UserRound, Users } from 'lucide-react';
+import { BookOpen, LayoutDashboard, LibraryBig, Skull, UserRound, Users } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { NavLink } from 'react-router';
 
@@ -11,6 +11,7 @@ import {
   campaignCompendiumPath,
   campaignMembersPath,
   campaignPath,
+  campaignStatblocksPath,
 } from '../routing/app-path';
 import type { campaignModes_campaign$key } from './__generated__/campaignModes_campaign.graphql';
 
@@ -36,6 +37,11 @@ export function CampaignModes({ campaign: campaignRef }: { campaign: campaignMod
       {campaign.viewerCanEdit && (
         <ContextBarNavItem asChild icon={<BookOpen aria-hidden />}>
           <NavLink to={campaignArticlesPath(campaign.id)}>{t`Articles`}</NavLink>
+        </ContextBarNavItem>
+      )}
+      {campaign.viewerCanEdit && (
+        <ContextBarNavItem asChild icon={<Skull aria-hidden />}>
+          <NavLink to={campaignStatblocksPath(campaign.id)}>{t`Stat blocks`}</NavLink>
         </ContextBarNavItem>
       )}
       <ContextBarNavItem asChild icon={<LibraryBig aria-hidden />}>

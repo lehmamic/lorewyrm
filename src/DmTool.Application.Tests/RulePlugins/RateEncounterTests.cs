@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins.Queries.RateEncounter;
+using DmTool.Application.Statblocks;
 using DmTool.Domain.Campaigns;
 using DmTool.Testing;
 using NSubstitute;
@@ -99,5 +100,14 @@ public sealed class RateEncounterTests : IAsyncLifetime
     }
 
     private RateEncounterQueryHandler Handler() =>
-        new(_context.Campaigns, _context.RulePlugins, _context.Compendium, _context.SourceAccess, _engine, _context.Policy);
+        new(
+            _context.Campaigns,
+            _context.RulePlugins,
+            _context.Compendium,
+            _context.SourceAccess,
+            _context.Statblocks,
+            new StatblockRules(_context.RulePlugins, _engine),
+            new StatblockResolver(_context.Statblocks, _context.Compendium, _context.SourceAccess),
+            _engine,
+            _context.Policy);
 }

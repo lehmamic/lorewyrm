@@ -6,6 +6,7 @@ using DmTool.Application.Books;
 using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Invitations;
+using DmTool.Application.Statblocks;
 using DmTool.Application.Worlds;
 using Microsoft.Extensions.DependencyInjection;
 using NodaTime;
@@ -23,6 +24,10 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<WorldDrafts>();
         services.AddScoped<ArticleScopes>();
         services.AddScoped<CharacterAccess>();
+        services.AddScoped<StatblockAccess>();
+        services.AddScoped<StatblockRules>();
+        services.AddScoped<StatblockResolver>();
+        services.AddScoped<StatblockBases>();
         services.AddScoped<KnownPeople>();
         services.AddScoped<Invitees>();
         services.AddScoped<InvitationAccess>();

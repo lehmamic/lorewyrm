@@ -13,6 +13,10 @@ import type {
   RolledDie,
   RollRequest,
   RollResult,
+  StatblockData,
+  StatblockDescribeRequest,
+  StatblockReadRequest,
+  StatblockView,
   StepIssue,
   StepOptions,
   StepRequest,
@@ -51,13 +55,15 @@ export type PluginV1 = {
   difficulty?: (request: DifficultyRequest, host: HostApiV1) => DifficultyResult;
   options?: (request: StepRequest, host: HostApiV1) => StepOptions;
   validateStep?: (request: StepRequest, host: HostApiV1) => StepIssue[];
+  readStatblock?: (request: StatblockReadRequest, host: HostApiV1) => StatblockData;
+  describeStatblock?: (request: StatblockDescribeRequest, host: HostApiV1) => StatblockView;
 };
 
 export function definePlugin<T extends PluginV1>(plugin: T): T {
   return plugin;
 }
 
-export const supportedApiVersions = ['1.3'] as const;
+export const supportedApiVersions = ['1.4'] as const;
 
 export type PluginBundle = {
   manifest: PluginManifest;

@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Campaigns;
-using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.Characters;
 
@@ -65,9 +64,6 @@ internal static class CharacterState
         campaign.EnsureSameSystem(character);
         return character;
     }
-
-    public static RulePlugin Require(this RulePlugin? plugin, Campaign campaign) =>
-        plugin ?? throw new RulePluginMissingException(campaign.RuleSystemId, campaign.RuleSystemMajor);
 
     private static string[] ChoiceKeys(JsonObject choices, string workflowId) =>
     [

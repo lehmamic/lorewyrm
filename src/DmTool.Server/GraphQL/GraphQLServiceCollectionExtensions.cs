@@ -7,6 +7,7 @@ using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Invitations;
+using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Errors;
@@ -33,6 +34,7 @@ public static class GraphQLServiceCollectionExtensions
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<CampaignId>(id => id.Value, CampaignId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<ArticleId>(id => id.Value, ArticleId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<CharacterId>(id => id.Value, CharacterId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<StatblockId>(id => id.Value, StatblockId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<UserId>(id => id.Value, UserId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<InvitationId>(id => id.Value, InvitationId.From))
             .AddInputObjectType<AppearanceData>(descriptor => descriptor.Name("AppearanceInput"))

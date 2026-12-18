@@ -55,3 +55,14 @@ export async function expectCharacterPages(page: Page, open: OpenRoute) {
   await expect(page.getByRole('heading', { level: 2, name: 'Choices' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Ability Scores' })).toBeVisible();
 }
+
+export async function expectStatblockPage(page: Page, open: OpenRoute) {
+  await open(`${campaignRoute}/statblocks/${smokeIds.statblock}`);
+  await expect(page.getByRole('main')).toContainText('100 XP; PB +2');
+
+  await page.getByRole('button', { name: 'Edit' }).click();
+  const preview = page.getByRole('region', { name: 'Stat block preview' });
+  await expect(preview).toContainText('100 XP; PB +2');
+  await page.getByRole('textbox', { name: 'Name' }).fill('Harbour Captain');
+  await expect(preview.getByRole('heading', { name: 'Harbour Captain' })).toBeVisible();
+}

@@ -10,6 +10,8 @@ export const signedInRoutes = [
   `/campaigns/${smokeIds.campaign}/characters`,
   `/campaigns/${smokeIds.campaign}/characters/${smokeIds.character}`,
   `/campaigns/${smokeIds.campaign}/characters/${smokeIds.character}/workflow`,
+  `/campaigns/${smokeIds.campaign}/statblocks`,
+  `/campaigns/${smokeIds.campaign}/statblocks/${smokeIds.statblock}`,
   '/worlds',
   '/worlds/new',
   `/worlds/${smokeIds.world}`,

@@ -1,0 +1,14 @@
+import { type CharacterDraft, type EntryFilter, type FindEntry, matchesFilter } from '@dm-tool/system-api';
+
+function typeOf(entryId: string): string | undefined {
+  return entryId.split(':')[1];
+}
+
+export function ownedIdsOfStep(filter: EntryFilter | undefined, character: CharacterDraft, find: FindEntry): string[] {
+  return character.entries
+    .map((owned) => owned.id)
+    .filter((id) => {
+      const entry = find(id);
+      return entry ? matchesFilter(entry, filter) : (filter?.types?.includes(typeOf(id) ?? '') ?? false);
+    });
+}

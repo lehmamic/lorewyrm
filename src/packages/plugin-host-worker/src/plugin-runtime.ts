@@ -23,18 +23,14 @@ export function createPluginRuntime(scripts: HostScripts): PluginRuntime {
     if (!scope) {
       return null;
     }
-    const packed = scope.pack.get(id);
-    if (packed !== undefined) {
-      return packed;
-    }
-    if (id in scope.extra) {
+    if (Object.hasOwn(scope.extra, id)) {
       const extra = scope.extra[id];
       return extra ? JSON.stringify(extra) : null;
     }
     if (scope.strict) {
       scope.missing.add(id);
     }
-    return null;
+    return scope.pack.get(id) ?? null;
   });
 
   function within<T>(next: CallScope, action: () => T): T {

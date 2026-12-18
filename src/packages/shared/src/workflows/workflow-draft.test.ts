@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { type WorkflowDraftAction, workflowDraftReducer, type WorkflowDraftState } from './workflow-draft';
+import type { Entry } from '@dm-tool/system-api';
+
+import {
+  reduceWithEntries,
+  type WorkflowDraftAction,
+  workflowDraftReducer,
+  type WorkflowDraftState,
+} from './workflow-draft';
 
 const start: WorkflowDraftState = {
   stepId: 'class',
@@ -81,5 +88,84 @@ describe('workflowDraftReducer', () => {
 
     expect(character.values).toEqual({ str: 12 });
     expect(character.choices).toEqual({});
+  });
+
+  it('drops the named choices with the values they wrote', () => {
+    const { character } = run(
+      { type: 'choose', key: 'create#method', selection: { options: ['roll'] } },
+      {
+        type: 'choose',
+        key: 'create#rolls',
+        selection: { rolls: [5], assign: { edge: 5, luck: 5 } },
+        values: { edge: 5, luck: 5 },
+      },
+      { type: 'choose', key: 'create#method', selection: { options: ['array'] }, drops: ['create#rolls'] },
+    );
+
+    expect(character.choices).toEqual({ 'create#method': { options: ['array'] } });
+    expect(character.values).toEqual({ edge: 1 });
+  });
+
+  it('writes and clears a detail and keeps the other data', () => {
+    const state = { ...start, character: { ...start.character, data: { notes: 'kept' } } };
+    const written = workflowDraftReducer(state, { type: 'setDetail', field: 'appearance', text: 'Tall' });
+    expect(written.character.data).toEqual({ notes: 'kept', details: { appearance: 'Tall' } });
+
+    const cleared = workflowDraftReducer(written, { type: 'setDetail', field: 'appearance', text: '' });
+    expect(cleared.character.data).toEqual({ notes: 'kept', details: {} });
+  });
+});
+
+describe('reduceWithEntries', () => {
+  const entry = (id: string, rest: Partial<Entry> = {}): Entry => ({ id, type: 'feat', name: { en: id }, ...rest });
+  const entries = [
+    entry('demo:background:keeper', { grants: [{ type: 'entry', entry: 'demo:feat:lucky' }] }),
+    entry('demo:species:elf', {
+      choices: [{ id: 'talent', type: 'pick', count: 1, from: { types: ['feat'] } }],
+    }),
+    entry('demo:feat:lucky'),
+    entry('demo:feat:tough'),
+  ];
+  const find = (id: string) => entries.find((candidate) => candidate.id === id) ?? null;
+  const chosen: WorkflowDraftState = {
+    ...start,
+    character: {
+      ...start.character,
+      entries: [{ id: 'demo:background:keeper' }, { id: 'demo:species:elf' }],
+      choices: {
+        'demo:species:elf#talent': { entries: ['demo:feat:tough'] },
+        'demo:feat:lucky#charm': { options: ['coin'] },
+        'demo:feat:tough#armor': { options: ['leather'] },
+        'demo:feat:unknown#x': { options: ['kept'] },
+      },
+    },
+  };
+
+  it('drops the choices of entries that left with the replaced one', () => {
+    const { character } = reduceWithEntries(
+      chosen,
+      { type: 'selectEntry', entryId: 'demo:background:sailor', replaces: ['demo:background:keeper'] },
+      find,
+    );
+
+    expect(Object.keys(character.choices)).toEqual([
+      'demo:species:elf#talent',
+      'demo:feat:tough#armor',
+      'demo:feat:unknown#x',
+    ]);
+  });
+
+  it('drops the choices of a feat that is picked no more', () => {
+    const { character } = reduceWithEntries(
+      chosen,
+      { type: 'choose', key: 'demo:species:elf#talent', selection: { entries: ['demo:feat:lucky'] } },
+      find,
+    );
+
+    expect(Object.keys(character.choices).sort()).toEqual([
+      'demo:feat:lucky#charm',
+      'demo:feat:unknown#x',
+      'demo:species:elf#talent',
+    ]);
   });
 });

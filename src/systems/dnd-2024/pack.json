@@ -1172,6 +1172,7 @@
             "id": "weapon",
             "widget": "entries",
             "bind": "entries:weapon",
+            "exceptRoles": ["mastery"],
             "label": {
               "en": "Weapons",
               "de": "Waffen"
@@ -1548,7 +1549,7 @@
           "kind": "review"
         }
       ],
-      "preview": ["overview", "saving-throws", "skill-checks"]
+      "preview": ["overview", "spellcasting", "saving-throws", "skill-checks"]
     }
   ],
   "theme": {

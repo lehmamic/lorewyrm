@@ -1,4 +1,10 @@
-import type { CharacterDraft, CharacterEntry, ChoiceSelection } from '@dm-tool/system-api';
+import {
+  type CharacterDraft,
+  type CharacterEntry,
+  characterEntryIds,
+  type ChoiceSelection,
+  type FindEntry,
+} from '@dm-tool/system-api';
 
 export type StartValues = Record<string, number>;
 
@@ -18,7 +24,8 @@ export type WorkflowDraftAction =
   | { type: 'toggleEntry'; entryId: string }
   | { type: 'toggleEquipped'; entryId: string }
   | { type: 'setValues'; values: ValueChanges }
-  | { type: 'choose'; key: string; selection: ChoiceSelection | null; values?: ValueChanges };
+  | { type: 'choose'; key: string; selection: ChoiceSelection | null; values?: ValueChanges; drops?: readonly string[] }
+  | { type: 'setDetail'; field: string; text: string };
 
 export const equippedRole = 'equipped';
 
@@ -42,15 +49,16 @@ function resetOf(selections: (ChoiceSelection | undefined)[], startValues: Start
   return Object.fromEntries(selections.flatMap(writtenTargets).map((key) => [key, startValues[key] ?? null]));
 }
 
-function withoutEntries(state: WorkflowDraftState, ids: readonly string[]): CharacterDraft {
-  const { character, startValues } = state;
-  const belongs = (key: string) => ids.some((id) => key.startsWith(`${id}#`));
-  const removed = Object.entries(character.choices).filter(([key]) => belongs(key));
+function withoutChoices(
+  { character, startValues }: WorkflowDraftState,
+  isDropped: (key: string) => boolean,
+): CharacterDraft {
+  const choices = Object.entries(character.choices);
+  const removed = choices.filter(([key]) => isDropped(key));
 
   return {
     ...character,
-    entries: character.entries.filter((entry) => !ids.includes(entry.id)),
-    choices: Object.fromEntries(Object.entries(character.choices).filter(([key]) => !belongs(key))),
+    choices: Object.fromEntries(choices.filter(([key]) => !isDropped(key))),
     values: withValues(
       character.values,
       resetOf(
@@ -59,6 +67,20 @@ function withoutEntries(state: WorkflowDraftState, ids: readonly string[]): Char
       ),
     ),
   };
+}
+
+function belongsTo(ids: readonly string[]) {
+  return (key: string) => ids.some((id) => key.startsWith(`${id}#`));
+}
+
+function withoutEntries(state: WorkflowDraftState, ids: readonly string[]): CharacterDraft {
+  const character = withoutChoices(state, belongsTo(ids));
+  return { ...character, entries: character.entries.filter((entry) => !ids.includes(entry.id)) };
+}
+
+function withDetail(character: CharacterDraft, field: string, text: string): CharacterDraft {
+  const { [field]: _, ...others } = (character.data?.details ?? {}) as Record<string, unknown>;
+  return { ...character, data: { ...character.data, details: text === '' ? others : { ...others, [field]: text } } };
 }
 
 function withEntry(
@@ -117,7 +139,27 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
       };
     case 'setValues':
       return { ...state, character: { ...character, values: withValues(character.values, action.values) } };
-    case 'choose':
-      return { ...state, character: choose(state, action.key, action.selection, action.values) };
+    case 'choose': {
+      const { drops } = action;
+      const kept = drops ? { ...state, character: withoutChoices(state, (key) => drops.includes(key)) } : state;
+      return { ...state, character: choose(kept, action.key, action.selection, action.values) };
+    }
+    case 'setDetail':
+      return { ...state, character: withDetail(character, action.field, action.text) };
   }
+}
+
+export function reduceWithEntries(
+  state: WorkflowDraftState,
+  action: WorkflowDraftAction,
+  find: FindEntry,
+): WorkflowDraftState {
+  const next = workflowDraftReducer(state, action);
+  const { entries, choices } = state.character;
+  if (next.character.entries === entries && next.character.choices === choices) {
+    return next;
+  }
+  const left = new Set(characterEntryIds(next.character, find));
+  const gone = characterEntryIds(state.character, find).filter((id) => !left.has(id));
+  return gone.length > 0 ? { ...next, character: withoutChoices(next, belongsTo(gone)) } : next;
 }

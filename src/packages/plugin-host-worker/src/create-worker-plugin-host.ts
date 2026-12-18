@@ -3,12 +3,13 @@ import {
   type DerivedStats,
   type DifficultyResult,
   type Entry,
-  type EntryResolver,
+  type PluginCallOptions,
   PluginError,
   PluginErrorKind,
   type PluginHost,
   type RollDescription,
   type RollResult,
+  type RuleEntrySource,
   type StatblockData,
   type StatblockView,
   type StepIssue,
@@ -28,7 +29,6 @@ export type WorkerPluginHostOptions = {
   timeoutMs?: number;
   startTimeoutMs?: number;
   createWorker?: () => PluginWorker;
-  resolveEntry?: EntryResolver;
   maxEntryRounds?: number;
 };
 
@@ -36,7 +36,7 @@ export const defaultPluginTimeoutMs = 1000;
 
 export const defaultWorkerStartTimeoutMs = 10_000;
 
-export const defaultMaxEntryRounds = 3;
+export const defaultMaxEntryRounds = 8;
 
 type Job = {
   payload: RequestPayload;
@@ -58,10 +58,9 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
   const timeoutMs = options.timeoutMs ?? defaultPluginTimeoutMs;
   const startTimeoutMs = options.startTimeoutMs ?? defaultWorkerStartTimeoutMs;
   const createWorker = options.createWorker ?? createModuleWorker;
-  const resolveEntry = options.resolveEntry;
   const maxEntryRounds = options.maxEntryRounds ?? defaultMaxEntryRounds;
   const bundles = new Map<string, PluginBundle>();
-  const resolvedEntries = new Map<string, Map<string, Entry | null>>();
+  const resolvedEntries = new WeakMap<RuleEntrySource, Map<string, Entry | null>>();
   const queue: Job[] = [];
   let running: Running | null = null;
   let worker: PluginWorker | null = null;
@@ -197,21 +196,17 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
     });
   }
 
-  async function resolveMissing(pluginId: string, error: PluginError) {
-    const cache = resolvedEntries.get(pluginId) ?? new Map<string, Entry | null>();
-    resolvedEntries.set(pluginId, cache);
+  async function resolveMissing(source: RuleEntrySource, cache: Map<string, Entry | null>, error: PluginError) {
     try {
-      const resolved = await Promise.all(
-        error.missingEntries.map(async (id) => [id, await resolveEntry!(pluginId, id)] as const),
-      );
-      for (const [id, entry] of resolved) {
-        cache.set(id, entry);
+      const resolved = await source.resolve(error.missingEntries);
+      for (const id of error.missingEntries) {
+        cache.set(id, resolved[id] ?? null);
       }
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : String(cause);
       throw new PluginError(
         PluginErrorKind.MissingEntry,
-        pluginId,
+        error.pluginId,
         error.operation,
         `could not load the entries ${error.missingEntries.join(', ')} (${message}).`,
         error.missingEntries,
@@ -219,7 +214,20 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
     }
   }
 
-  async function call(pluginId: string, operation: PluginOperation, input: unknown, seed: number, locale = 'en') {
+  function cacheOf(source: RuleEntrySource): Map<string, Entry | null> {
+    const cache = resolvedEntries.get(source) ?? new Map<string, Entry | null>();
+    resolvedEntries.set(source, cache);
+    return cache;
+  }
+
+  async function call(
+    pluginId: string,
+    operation: PluginOperation,
+    input: unknown,
+    seed: number,
+    { locale = 'en', entries }: PluginCallOptions = {},
+  ) {
+    const cache = entries && cacheOf(entries);
     for (let round = 0; ; round++) {
       try {
         return await enqueue(
@@ -230,18 +238,18 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
             input,
             seed,
             locale,
-            entries: Object.fromEntries(resolvedEntries.get(pluginId) ?? []),
-            strictEntries: resolveEntry !== undefined,
+            entries: Object.fromEntries(cache ?? []),
+            strictEntries: entries !== undefined,
           },
           pluginId,
           operation,
         );
       } catch (error) {
-        const retry = error instanceof PluginError && error.kind === PluginErrorKind.MissingEntry && resolveEntry;
-        if (!retry || round >= maxEntryRounds) {
+        const isMissing = error instanceof PluginError && error.kind === PluginErrorKind.MissingEntry;
+        if (!isMissing || !entries || !cache || round >= maxEntryRounds) {
           throw error;
         }
-        await resolveMissing(pluginId, error);
+        await resolveMissing(entries, cache, error);
       }
     }
   }
@@ -253,23 +261,23 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       bundles.set(key, bundle);
     },
     deriveStats: async (pluginId, character, callOptions) =>
-      (await call(pluginId, 'deriveStats', character, 0, callOptions?.locale)) as DerivedStats,
+      (await call(pluginId, 'deriveStats', character, 0, callOptions)) as DerivedStats,
     resolveRoll: async (pluginId, request, seed, callOptions) =>
-      (await call(pluginId, 'resolveRoll', request, seed, callOptions?.locale)) as RollResult,
+      (await call(pluginId, 'resolveRoll', request, seed, callOptions)) as RollResult,
     validateChoices: async (pluginId, draft, callOptions) =>
-      (await call(pluginId, 'validateChoices', draft, 0, callOptions?.locale)) as ChoiceIssue[],
+      (await call(pluginId, 'validateChoices', draft, 0, callOptions)) as ChoiceIssue[],
     describeRolls: async (pluginId, request, callOptions) =>
-      (await call(pluginId, 'describeRolls', request, 0, callOptions?.locale)) as RollDescription[],
+      (await call(pluginId, 'describeRolls', request, 0, callOptions)) as RollDescription[],
     difficulty: async (pluginId, request, callOptions) =>
-      (await call(pluginId, 'difficulty', request, 0, callOptions?.locale)) as DifficultyResult,
+      (await call(pluginId, 'difficulty', request, 0, callOptions)) as DifficultyResult,
     options: async (pluginId, request, callOptions) =>
-      (await call(pluginId, 'options', request, 0, callOptions?.locale)) as StepOptions,
+      (await call(pluginId, 'options', request, 0, callOptions)) as StepOptions,
     validateStep: async (pluginId, request, callOptions) =>
-      (await call(pluginId, 'validateStep', request, 0, callOptions?.locale)) as StepIssue[],
+      (await call(pluginId, 'validateStep', request, 0, callOptions)) as StepIssue[],
     readStatblock: async (pluginId, request, callOptions) =>
-      (await call(pluginId, 'readStatblock', request, 0, callOptions?.locale)) as StatblockData,
+      (await call(pluginId, 'readStatblock', request, 0, callOptions)) as StatblockData,
     describeStatblock: async (pluginId, request, callOptions) =>
-      (await call(pluginId, 'describeStatblock', request, 0, callOptions?.locale)) as StatblockView,
+      (await call(pluginId, 'describeStatblock', request, 0, callOptions)) as StatblockView,
     dispose: () => {
       const detail = 'the plugin host was disposed.';
       const pending = queue.splice(0);

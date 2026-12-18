@@ -840,6 +840,12 @@ export interface SheetField {
    * Id of one of the character's own rolls.
    */
   roll?: string;
+  /**
+   * Widget entries: leaves out entries the character has only in these roles, such as a proficiency.
+   *
+   * @minItems 1
+   */
+  exceptRoles?: string[];
   action?: Roll;
 }
 /**

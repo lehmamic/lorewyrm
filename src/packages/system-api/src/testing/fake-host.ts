@@ -7,7 +7,7 @@ export type FakeHostOptions = {
   extraShims?: string[];
 };
 
-export type CallOptions = { seed?: number; locale?: string };
+export type CallOptions = { seed?: number; locale?: string; findEntry?: (id: string) => Entry | null };
 
 export type FakeHost = {
   load: (bundle: PluginBundle) => void;
@@ -22,9 +22,14 @@ export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
   const entriesByPlugin = new Map<string, Map<string, string>>();
   const shared = new Map((options.entries ?? []).map((entry) => [entry.id, JSON.stringify(entry)]));
   let current: string | null = null;
-  const host = createScriptHost(scriptsWith(options.extraShims), (id) =>
-    current === null ? null : (entriesByPlugin.get(current)?.get(id) ?? shared.get(id) ?? null),
-  );
+  let findEntry: CallOptions['findEntry'];
+  const host = createScriptHost(scriptsWith(options.extraShims), (id) => {
+    if (findEntry) {
+      const entry = findEntry(id);
+      return entry ? JSON.stringify(entry) : null;
+    }
+    return current === null ? null : (entriesByPlugin.get(current)?.get(id) ?? shared.get(id) ?? null);
+  });
 
   function as<T>(pluginId: string, action: () => T): T {
     current = pluginId;
@@ -43,12 +48,18 @@ export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
       );
       as(bundle.manifest.id, () => host.register(bundle.manifest, bundle.script));
     },
-    call: (pluginId, operation, input, callOptions = {}) =>
-      JSON.parse(
-        as(pluginId, () =>
-          host.dispatch(pluginId, operation, JSON.stringify(input), callOptions.seed ?? 0, callOptions.locale),
-        ),
-      ) as unknown,
+    call: (pluginId, operation, input, callOptions = {}) => {
+      findEntry = callOptions.findEntry;
+      try {
+        return JSON.parse(
+          as(pluginId, () =>
+            host.dispatch(pluginId, operation, JSON.stringify(input), callOptions.seed ?? 0, callOptions.locale),
+          ),
+        ) as unknown;
+      } finally {
+        findEntry = undefined;
+      }
+    },
   };
 }
 

@@ -18,7 +18,7 @@ export type CharacterSheetProps = {
 export function CharacterSheet({ pack, pluginId, character, headingLevel = 2 }: CharacterSheetProps) {
   const { t } = useLingui();
   const localize = useLocalize();
-  const data = useCharacterSheet(pluginId, character, needsRolls(pack));
+  const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? []));
 
   if (!pack.sheet) {
     return <Alert tone={Tone.Info} title={t`This rule system has no character sheet yet`} />;

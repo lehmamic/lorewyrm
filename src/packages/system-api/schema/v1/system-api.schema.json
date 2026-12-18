@@ -1155,6 +1155,12 @@
         "bind": { "$ref": "#/$defs/BindPath" },
         "max": { "$ref": "#/$defs/BindPath", "description": "Path of the maximum, such as resources.hitPoints." },
         "roll": { "$ref": "#/$defs/Slug", "description": "Id of one of the character's own rolls." },
+        "exceptRoles": {
+          "description": "Widget entries: leaves out entries the character has only in these roles, such as a proficiency.",
+          "type": "array",
+          "items": { "type": "string", "maxLength": 80 },
+          "minItems": 1
+        },
         "action": { "$ref": "#/$defs/Roll" }
       }
     },

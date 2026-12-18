@@ -1,5 +1,12 @@
 import { styled } from 'next-yak';
 
+export const EquipmentSection = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+`;
+
 export const EquipmentList = styled.ul`
   display: flex;
   flex-direction: column;

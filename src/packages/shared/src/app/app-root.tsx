@@ -54,9 +54,7 @@ function OptionalPluginHost({
   children: ReactNode;
 }) {
   return createPluginHost ? (
-    <PluginHostProvider createPluginHost={createPluginHost} context={{}}>
-      {children}
-    </PluginHostProvider>
+    <PluginHostProvider createPluginHost={createPluginHost}>{children}</PluginHostProvider>
   ) : (
     children
   );

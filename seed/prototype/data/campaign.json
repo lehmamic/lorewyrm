@@ -1,0 +1,15 @@
+{
+  "docs": [
+    { "id": "doc:kampagne", "kind": "doc", "type": "overview", "file": "kampagne.md", "name": { "de": "Overview" },
+      "md": { "de": "The lights of [Port Ember](../src/content/world/coast/port-ember.md) go out, one per night. It starts with [The first dark night](arc-01-fog/01-plot.md).\n\nSee also the [handout](print/handout.tex)." } },
+    { "id": "doc:arc-01-fog/01-plot", "kind": "doc", "type": "plot", "file": "arc-01-fog/01-plot.md", "name": { "de": "The first dark night" },
+      "md": { "de": "Somebody steals the wicks. See the [overview](../kampagne.md)." } },
+    { "id": "doc:arc-01-fog/phase-01/quest-wicks", "kind": "doc", "type": "quest", "file": "arc-01-fog/phase-01/quest-wicks.md", "name": { "de": "Missing wicks" },
+      "md": { "de": "This text is replaced by an override." } },
+    { "id": "doc:arc-01-fog/phase-01/place-cellar", "kind": "doc", "type": "place", "file": "arc-01-fog/phase-01/place-cellar.md", "name": { "de": "The wax cellar" },
+      "md": { "de": "Shelves of wax below the pier." } },
+    { "id": "doc:arc-01-fog/phase-01/note-old", "kind": "doc", "type": "note", "file": "arc-01-fog/phase-01/note-old.md", "name": { "de": "Deleted note" },
+      "md": { "de": "Deleted in the prototype." } }
+  ],
+  "npcs": [{ "id": "npc:tallow", "kind": "npc", "name": { "de": "Tallow" }, "md": { "de": "Not supported yet." } }]
+}

@@ -17,6 +17,7 @@ internal sealed record ArticleDocument(
     string? Summary,
     string? Content,
     IReadOnlyList<ArticleReferenceDocument> References,
+    string? SourceKey,
     Instant CreatedAt,
     Instant? UpdatedAt,
     Instant? DeletedAt)
@@ -36,6 +37,7 @@ internal sealed record ArticleDocument(
             article.Summary,
             article.Content,
             [.. article.References.Select(reference => new ArticleReferenceDocument(reference.Field, reference.Target))],
+            article.SourceKey,
             article.CreatedAt,
             article.UpdatedAt,
             article.DeletedAt);
@@ -52,6 +54,7 @@ internal sealed record ArticleDocument(
             Summary,
             Content,
             [.. (References ?? []).Select(reference => new ArticleReference(reference.Field, reference.Target))],
+            SourceKey,
             CreatedAt,
             UpdatedAt,
             DeletedAt);

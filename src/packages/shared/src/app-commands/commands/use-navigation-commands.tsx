@@ -1,0 +1,53 @@
+import { useLingui } from '@lingui/react/macro';
+import { BookOpen, Globe, LayoutDashboard, type LucideIcon, Map as MapIcon, Settings, Swords } from 'lucide-react';
+import { useMemo } from 'react';
+import { useNavigate } from 'react-router';
+
+import {
+  AppPath,
+  campaignArticlesPath,
+  campaignPath,
+  campaignSettingsPath,
+  worldPath,
+  worldSettingsPath,
+  worldWikiPath,
+} from '../../routing/app-path';
+import { useActiveContext } from '../../routing/use-active-context';
+import { type AppCommand, AppCommandSection, noParameters } from '../app-command';
+
+export function useNavigationCommands(): AppCommand[] {
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const { campaignId, worldId } = useActiveContext();
+
+  return useMemo(() => {
+    const goTo = (id: string, title: string, Icon: LucideIcon, path: string | null): AppCommand => ({
+      id,
+      title,
+      section: AppCommandSection.GoTo,
+      icon: <Icon aria-hidden />,
+      parameters: noParameters,
+      isAvailable: path !== null,
+      run: async () => {
+        if (path !== null) {
+          await navigate(path);
+        }
+      },
+    });
+    const inCampaign = (pathOf: (id: string) => string) => (campaignId ? pathOf(campaignId) : null);
+    const inWorld = (pathOf: (id: string) => string) => (worldId ? pathOf(worldId) : null);
+
+    return [
+      goTo('navigation.dashboard', t`Go to dashboard`, LayoutDashboard, AppPath.Dashboard),
+      goTo('navigation.campaigns', t`Go to campaigns`, Swords, AppPath.Campaigns),
+      goTo('navigation.worlds', t`Go to worldbuilding`, Globe, AppPath.Worlds),
+      goTo('navigation.settings', t`Go to settings`, Settings, AppPath.Settings),
+      goTo('campaign.overview', t`Go to campaign overview`, MapIcon, inCampaign(campaignPath)),
+      goTo('campaign.articles', t`Go to campaign articles`, BookOpen, inCampaign(campaignArticlesPath)),
+      goTo('campaign.settings', t`Go to campaign settings`, Settings, inCampaign(campaignSettingsPath)),
+      goTo('world.overview', t`Go to world overview`, MapIcon, inWorld(worldPath)),
+      goTo('world.wiki', t`Go to world wiki`, BookOpen, inWorld(worldWikiPath)),
+      goTo('world.settings', t`Go to world settings`, Settings, inWorld(worldSettingsPath)),
+    ];
+  }, [campaignId, navigate, t, worldId]);
+}

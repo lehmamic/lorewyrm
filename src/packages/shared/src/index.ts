@@ -1,5 +1,23 @@
 export type { AccountUser } from './account/account-user';
 export { AppRoot, type AppRootProps, type CreateRouter, themeStorageKey } from './app/app-root';
+export {
+  type AppCommand,
+  AppCommandError,
+  AppCommandErrorKind,
+  AppCommandGroup,
+  type AppCommandHit,
+  type AppCommandParameters,
+  type AppCommands,
+  type AppCommandSearch,
+  AppCommandSearchKind,
+  AppCommandSection,
+  AppCommandsProvider,
+  type AppCommandValues,
+  createAppCommands,
+  noParameters,
+  useAppCommands,
+  useRegisterAppCommands,
+} from './app-commands';
 export { showUndoToast, undoToastDuration, type UndoToastOptions } from './feedback/show-undo-toast';
 export { useUndoToast } from './feedback/use-undo-toast';
 export { createDateFormat, type DateFormat, useDateFormat } from './i18n/format-date';

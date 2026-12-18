@@ -7,10 +7,21 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
 
+#. placeholder {0}: items.length
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "{0, plural, one {# result} other {# results}}"
+msgstr "{0, plural, one {# Treffer} other {# Treffer}}"
+
 #. placeholder {0}: system.name
 #: src/packages/shared/src/rule-systems/rule-system-select.tsx
 msgid "{0} (planned)"
 msgstr "{0} (geplant)"
+
+#. placeholder {0}: modeCommand.title
+#. placeholder {1}: query.text
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "{0}: “{1}”"
+msgstr "{0}: «{1}»"
 
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{days} d"
@@ -31,6 +42,10 @@ msgstr "{name} gelöscht"
 #: src/packages/shared/src/articles/article-tree-panel.tsx
 msgid "{name} moved to position {position} of {count}"
 msgstr "{name} an Position {position} von {count} verschoben"
+
+#: src/packages/shared/src/compendium/compendium-entry-dialog.tsx
+msgid "{source}, page {page}"
+msgstr "{source}, Seite {page}"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "1st"
@@ -65,6 +80,7 @@ msgstr "Eine Zusammenfassung vor jeder Session."
 msgid "Account"
 msgstr "Konto"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Active"
@@ -86,6 +102,10 @@ msgstr "Weiteren Termin hinzufügen"
 msgid "Affiliation"
 msgstr "Zugehörigkeit"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Agent"
+msgstr "Agent"
+
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 msgid "All campaigns you lead or play in, grouped by world."
 msgstr "Alle Kampagnen, die du leitest oder spielst, nach Welt gruppiert."
@@ -98,6 +118,7 @@ msgstr "Bernstein"
 msgid "API version"
 msgstr "API-Version"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
@@ -108,6 +129,10 @@ msgstr "Darstellung"
 #: src/packages/shared/src/shell/area-navigation.tsx
 msgid "Areas"
 msgstr "Bereiche"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Article"
+msgstr "Artikel"
 
 #: src/packages/shared/src/pages/articles/campaign-articles-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
@@ -126,6 +151,7 @@ msgstr "Auf einen Blick"
 msgid "Avatar"
 msgstr "Avatar"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Back"
 msgstr "Zurück"
@@ -143,6 +169,10 @@ msgstr "Zurück zu den Kampagnen"
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Back to the dashboard"
 msgstr "Zurück zum Dashboard"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Back to the search"
+msgstr "Zurück zur Suche"
 
 #: src/packages/shared/src/pages/articles/world-wiki-page.tsx
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
@@ -178,11 +208,16 @@ msgstr "Gebäude"
 msgid "By arrangement"
 msgstr "Nach Absprache"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/articles/article-reference-field.tsx
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "Campaign"
 msgstr "Kampagne"
+
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Campaign content"
+msgstr "Kampagneninhalte"
 
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "Campaign context"
@@ -192,6 +227,7 @@ msgstr "Kampagnenkontext"
 msgid "Campaign settings"
 msgstr "Kampagnen-Einstellungen"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/shell/area-navigation.tsx
@@ -247,6 +283,8 @@ msgid "Choose image"
 msgstr "Bild wählen"
 
 #: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/compendium/compendium-entry-dialog.tsx
 msgid "Close"
 msgstr "Schliessen"
 
@@ -267,9 +305,32 @@ msgstr "folgt bald"
 msgid "Coming soon"
 msgstr "Folgt bald"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Command bar"
+msgstr "Befehlsleiste"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Commands"
+msgstr "Befehle"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Compendium"
+msgstr "Kompendium"
+
+#: src/packages/shared/src/app-commands/commands/compendium-commands.tsx
+#: src/packages/shared/src/compendium/compendium-entry-dialog.tsx
+msgid "Compendium entry"
+msgstr "Kompendium-Eintrag"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Condition"
 msgstr "Zustand"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Confirm"
+msgstr "Bestätigen"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Conflict"
@@ -502,6 +563,50 @@ msgstr "Gib der Kampagne einen Namen und eine Startstufe zwischen 1 und 20."
 msgid "GM"
 msgstr "SL"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Go to"
+msgstr "Gehe zu"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaign articles"
+msgstr "Gehe zu Kampagnen-Artikeln"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaign overview"
+msgstr "Gehe zur Kampagnenübersicht"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaign settings"
+msgstr "Gehe zu Kampagneneinstellungen"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to campaigns"
+msgstr "Gehe zu Kampagnen"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to dashboard"
+msgstr "Gehe zum Dashboard"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to settings"
+msgstr "Gehe zu Einstellungen"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to world overview"
+msgstr "Gehe zur Weltübersicht"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to world settings"
+msgstr "Gehe zu Welteinstellungen"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to world wiki"
+msgstr "Gehe zum Welt-Wiki"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to worldbuilding"
+msgstr "Gehe zu Worldbuilding"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Higher level"
 msgstr "Höhere Stufe"
@@ -550,10 +655,16 @@ msgstr "Art"
 msgid "Kind of world"
 msgstr "Art der Welt"
 
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Language"
 msgstr "Sprache"
+
+#. placeholder {0}: localeNames[locale]
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Language: {0}"
+msgstr "Sprache: {0}"
 
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "last"
@@ -568,6 +679,7 @@ msgid "Light"
 msgstr "Hell"
 
 #: src/packages/shared/src/app/app-root.tsx
+#: src/packages/shared/src/compendium/compendium-entry-dialog.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 msgid "Loading"
 msgstr "Wird geladen"
@@ -637,15 +749,29 @@ msgstr "Name"
 msgid "Name of a player"
 msgstr "Name einer Spielerin oder eines Spielers"
 
+#: src/packages/shared/src/app-commands/commands/create-article-command.tsx
+msgid "Name of the article"
+msgstr "Name des Artikels"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Natural law"
 msgstr "Naturgesetz"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Navigate"
+msgstr "Auswählen"
+
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "New"
+msgstr "Neu"
+
+#: src/packages/shared/src/app-commands/commands/create-article-command.tsx
 #: src/packages/shared/src/articles/article-tree-panel.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "New article"
 msgstr "Neuer Artikel"
 
+#: src/packages/shared/src/app-commands/commands/use-create-commands.tsx
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
@@ -661,6 +787,7 @@ msgstr "Neue Kampagne in dieser Welt"
 msgid "New sub-article"
 msgstr "Neuer Unterartikel"
 
+#: src/packages/shared/src/app-commands/commands/use-create-commands.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 #: src/packages/shared/src/pages/worlds/new-world-page.tsx
@@ -672,6 +799,10 @@ msgstr "Neue Welt"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Next"
 msgstr "Weiter"
+
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Next session"
+msgstr "Nächste Session"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Next steps"
@@ -744,6 +875,10 @@ msgstr "Nicht angegeben"
 msgid "Not set"
 msgstr "Nicht gesetzt"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Nothing found. Try another name."
+msgstr "Nichts gefunden. Versuche einen anderen Namen."
+
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Nothing to preview"
 msgstr "Nichts zur Vorschau"
@@ -784,9 +919,29 @@ msgstr "Nur die Spielleitung sieht die Kampagnen-Artikel"
 msgid "open"
 msgstr "offen"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Open"
+msgstr "Öffnen"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Open campaign article"
+msgstr "Kampagnen-Artikel öffnen"
+
+#: src/packages/shared/src/app-commands/commands/compendium-commands.tsx
+msgid "Open compendium entry"
+msgstr "Kompendium-Eintrag öffnen"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Open world"
+msgstr "Welt öffnen"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+msgid "Open world article"
+msgstr "Welt-Artikel öffnen"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Optional, e.g. the name your group gave itself."
@@ -917,6 +1072,10 @@ msgstr "Profil und Einstellungen"
 msgid "Prose"
 msgstr "Prosa"
 
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Recent"
+msgstr "Zuletzt"
+
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Red"
 msgstr "Rot"
@@ -952,6 +1111,10 @@ msgstr "Bild ersetzen"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Residence"
 msgstr "Wohnort"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Results"
+msgstr "Ergebnisse"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
@@ -1001,13 +1164,29 @@ msgstr "Rhythmus speichern"
 msgid "Scene"
 msgstr "Szene"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Search and commands"
+msgstr "Suche und Befehle"
+
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "Search articles"
 msgstr "Artikel suchen"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Search or type a command…"
+msgstr "Suchen oder Befehl eingeben…"
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Search settings"
 msgstr "Settings durchsuchen"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Search…"
+msgstr "Suchen…"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Searching…"
+msgstr "Sucht…"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Seat"
@@ -1020,6 +1199,11 @@ msgstr "zweiten"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Session report"
 msgstr "Sitzungsbericht"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "Sessions"
+msgstr "Sessions"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Sessions and date polls from your campaign rhythm will show up here."
@@ -1090,6 +1274,10 @@ msgstr "Schiefer"
 msgid "Slot {0}"
 msgstr "Termin {0}"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Some results could not be loaded."
+msgstr "Einige Ergebnisse konnten nicht geladen werden."
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Species"
 msgstr "Spezies"
@@ -1145,9 +1333,18 @@ msgstr "Platzhalter"
 msgid "Sunday"
 msgstr "Sonntag"
 
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Switch campaign"
 msgstr "Kampagne wechseln"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Switch language"
+msgstr "Sprache wechseln"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Switch theme"
+msgstr "Design wechseln"
 
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Switch world"
@@ -1169,6 +1366,10 @@ msgstr "Technologie"
 msgid "That did not work"
 msgstr "Das hat nicht geklappt"
 
+#: src/packages/shared/src/compendium/compendium-entry-dialog.tsx
+msgid "The entry could not be loaded."
+msgstr "Der Eintrag konnte nicht geladen werden."
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "The image could not be uploaded"
 msgstr "Das Bild konnte nicht hochgeladen werden"
@@ -1181,10 +1382,19 @@ msgstr "Der Link ist vielleicht veraltet oder falsch geschrieben."
 msgid "The pitch can have at most {pitchMaxLength} characters."
 msgstr "Der Pitch darf höchstens {pitchMaxLength} Zeichen lang sein."
 
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/shell/profile-menu.tsx
 msgid "Theme"
 msgstr "Design"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Theme: {label}"
+msgstr "Design: {label}"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "There are no sessions yet."
+msgstr "Es gibt noch keine Sessions."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Things and rules"
@@ -1209,6 +1419,14 @@ msgstr "Das konnte nicht geladen werden"
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "This does not exist or you have no access"
 msgstr "Das gibt es nicht, oder du hast keinen Zugriff"
+
+#: src/packages/shared/src/compendium/compendium-entry-dialog.tsx
+msgid "This entry has no description."
+msgstr "Dieser Eintrag hat keine Beschreibung."
+
+#: src/packages/shared/src/compendium/compendium-entry-dialog.tsx
+msgid "This entry is not available to you."
+msgstr "Dieser Eintrag ist für dich nicht verfügbar."
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "This page does not exist"
@@ -1239,6 +1457,14 @@ msgstr "Tradition"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Tuesday"
 msgstr "Dienstag"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Type a name to search, or > for commands."
+msgstr "Gib einen Namen ein, oder > für Befehle."
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Type at least {minQueryLength} letters to search."
+msgstr "Gib mindestens {minQueryLength} Buchstaben ein."
 
 #: src/packages/shared/src/feedback/use-undo-toast.ts
 msgid "Undo"
@@ -1298,7 +1524,6 @@ msgid "Who will play? Invitations follow once members can be invited. Up to {max
 msgstr "Wer spielt mit? Einladungen folgen, sobald Mitglieder eingeladen werden können. Bis zu {maxPlannedPlayers}."
 
 #: src/packages/shared/src/pages/articles/world-wiki-page.tsx
-#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "Wiki"
 msgstr "Wiki"
 
@@ -1306,11 +1531,21 @@ msgstr "Wiki"
 msgid "Work in progress, may still change."
 msgstr "In Arbeit, kann sich noch ändern."
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "Working…"
+msgstr "Wird ausgeführt…"
+
+#: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "World"
 msgstr "Welt"
+
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "World and campaign"
+msgstr "Welt und Kampagne"
 
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "World context"
@@ -1321,6 +1556,7 @@ msgid "World settings"
 msgstr "Welt-Einstellungen"
 
 #: src/packages/shared/src/articles/article-reference-field.tsx
+#: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "World wiki"
 msgstr "Welt-Wiki"
 

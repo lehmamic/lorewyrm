@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 
 import { CampaignArticlesPage } from '../pages/articles/campaign-articles-page';
@@ -20,15 +21,16 @@ import { type AppRouteHandle, ContextKind } from './context-kind';
 
 export type AppRoutesOptions = {
   settingsExtensions?: SettingsExtension[];
+  shellExtension?: ReactNode;
 };
 
 const campaignContext = { context: ContextKind.Campaign } satisfies AppRouteHandle;
 const worldContext = { context: ContextKind.World } satisfies AppRouteHandle;
 
-export function createAppRoutes({ settingsExtensions = [] }: AppRoutesOptions = {}): RouteObject[] {
+export function createAppRoutes({ settingsExtensions = [], shellExtension }: AppRoutesOptions = {}): RouteObject[] {
   return [
     {
-      element: <AppShellLayout />,
+      element: <AppShellLayout extension={shellExtension} />,
       children: [
         { index: true, element: <DashboardPage /> },
         {

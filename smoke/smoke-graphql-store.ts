@@ -148,6 +148,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           ruleSystems,
           world: world ? withCampaigns(world) : null,
           campaign: campaign ?? null,
+          node: world ?? campaign ?? null,
         },
       };
     }

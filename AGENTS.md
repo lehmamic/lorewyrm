@@ -122,6 +122,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   the `de.po` of its package (`npm run lingui:extract` shows no missing entries).
 - **MUST** define routes once in `@dm-tool/shared` (`createAppRoutes`). The apps only pick the router (browser in
   the web, hash in the Studio) and pass extras like the Studio settings section `agent`.
+- **MUST** register every new app-wide action and every entity that can be opened as a command with
+  `useRegisterAppCommands` (memoized list, `src/packages/shared/src/app-commands/`). The command bar ⌘P and later the
+  agent read only this registry; never add entities to the bar itself.
 - **NEVER** ask for confirmation before deleting: delete at once and offer undo with `useUndoToast` from
   `@dm-tool/shared`.
 - **MUST** wrap every mutation in a `use<Name>Mutation` hook returning `{ execute, isProcessing }`.

@@ -1,17 +1,19 @@
 import { Command as CommandPrimitive } from 'cmdk';
 import { Search } from 'lucide-react';
 import { Dialog as RadixDialog, VisuallyHidden } from 'radix-ui';
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode, useRef } from 'react';
 
 import {
   CommandDialogPanel,
   CommandEmptyState,
   CommandFooterBar,
   CommandGroupBox,
+  CommandHighlightMark,
   CommandHint,
   CommandInputField,
   CommandInputWrapper,
   CommandItemBox,
+  CommandItemDescription,
   CommandItemIcon,
   CommandItemLabel,
   CommandKey,
@@ -26,10 +28,14 @@ export function Command(props: ComponentProps<typeof CommandPrimitive>) {
   return <CommandRoot loop {...props} />;
 }
 
-export function CommandInput(props: ComponentProps<typeof CommandPrimitive.Input>) {
+type CommandInputProps = ComponentProps<typeof CommandPrimitive.Input> & {
+  start?: ReactNode;
+};
+
+export function CommandInput({ start, ...props }: CommandInputProps) {
   return (
     <CommandInputWrapper>
-      <Search aria-hidden />
+      {start ?? <Search aria-hidden />}
       <CommandInputField autoComplete="off" spellCheck={false} {...props} />
     </CommandInputWrapper>
   );
@@ -49,16 +55,47 @@ export function CommandGroup(props: ComponentProps<typeof CommandPrimitive.Group
 
 type CommandItemProps = ComponentProps<typeof CommandPrimitive.Item> & {
   icon?: ReactNode;
+  description?: ReactNode;
   shortcut?: string;
 };
 
-export function CommandItem({ icon, shortcut, children, ...props }: CommandItemProps) {
+export function CommandItem({ icon, description, shortcut, children, ...props }: CommandItemProps) {
   return (
     <CommandItemBox {...props}>
       {icon && <CommandItemIcon aria-hidden>{icon}</CommandItemIcon>}
       <CommandItemLabel>{children}</CommandItemLabel>
+      {description && (
+        <>
+          {' '}
+          <CommandItemDescription>{description}</CommandItemDescription>
+        </>
+      )}
       {shortcut && <CommandShortcut>{shortcut}</CommandShortcut>}
     </CommandItemBox>
+  );
+}
+
+function toSegments(text: string, positions: readonly number[]) {
+  const marked = new Set(positions);
+  const segments: { start: number; text: string; isMarked: boolean }[] = [];
+
+  for (let index = 0; index < text.length; index += 1) {
+    const isMarked = marked.has(index);
+    const last = segments.at(-1);
+
+    if (last?.isMarked === isMarked) {
+      last.text += text[index];
+    } else {
+      segments.push({ start: index, text: text[index], isMarked });
+    }
+  }
+
+  return segments;
+}
+
+export function CommandHighlight({ text, positions }: { text: string; positions: readonly number[] }) {
+  return toSegments(text, positions).map((segment) =>
+    segment.isMarked ? <CommandHighlightMark key={segment.start}>{segment.text}</CommandHighlightMark> : segment.text,
   );
 }
 
@@ -99,6 +136,7 @@ type CommandDialogProps = Omit<ComponentProps<typeof CommandPrimitive>, 'title'>
   title: string;
   description?: string;
   footer?: ReactNode;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
   children: ReactNode;
 };
 
@@ -109,14 +147,29 @@ export function CommandDialog({
   title,
   description,
   footer,
+  onEscapeKeyDown,
   children,
   ...props
 }: CommandDialogProps) {
+  const previousFocus = useRef<Element | null>(null);
+
   return (
     <RadixDialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
         <DialogOverlay>
-          <CommandDialogPanel {...(description ? {} : { 'aria-describedby': undefined })}>
+          <CommandDialogPanel
+            {...(description ? {} : { 'aria-describedby': undefined })}
+            onEscapeKeyDown={onEscapeKeyDown}
+            onOpenAutoFocus={() => {
+              previousFocus.current = document.activeElement;
+            }}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (previousFocus.current instanceof HTMLElement) {
+                previousFocus.current.focus({ preventScroll: true });
+              }
+            }}
+          >
             <VisuallyHidden.Root>
               <RadixDialog.Title>{title}</RadixDialog.Title>
               {description && <RadixDialog.Description>{description}</RadixDialog.Description>}

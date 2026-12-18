@@ -102,12 +102,29 @@ function articleSummary(article: ArticleFixture) {
   };
 }
 
+export type CompendiumEntryFixture = ReturnType<typeof compendiumEntryFixture>;
+
+export function compendiumEntryFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'CompendiumEntry',
+    id: 'monster:bandit',
+    name: 'Bandit',
+    type: 'monster',
+    description: 'A **rough** outlaw.' as string | null,
+    restricted: false,
+    removed: false,
+    sources: [{ __typename: 'CompendiumEntrySource', source: 'SRD 5.2', page: 344 as number | null }],
+    ...overrides,
+  };
+}
+
 type MutationHandler = (name: string, variables: Record<string, unknown>) => Record<string, unknown> | undefined;
 
 export type FixtureApiOptions = {
   worlds?: WorldFixture[];
   campaigns?: CampaignFixture[];
   articles?: ArticleFixture[];
+  compendium?: CompendiumEntryFixture[];
   onMutation?: MutationHandler;
 };
 
@@ -117,7 +134,13 @@ function operationName(query: string): { kind: string; name: string } {
   return { kind: match?.[1] ?? 'query', name: match?.[2] ?? '' };
 }
 
-export function createFixtureApi({ worlds = [], campaigns = [], articles = [], onMutation }: FixtureApiOptions = {}) {
+export function createFixtureApi({
+  worlds = [],
+  campaigns = [],
+  articles = [],
+  compendium = [],
+  onMutation,
+}: FixtureApiOptions = {}) {
   return vi.fn<FetchGraphQL>(async ({ query, variables }: GraphQLRequest): Promise<GraphQLResponse> => {
     const { kind, name } = operationName(query);
 
@@ -132,15 +155,22 @@ export function createFixtureApi({ worlds = [], campaigns = [], articles = [], o
     const wiki = articles.filter((article) => !article.isCampaignArticle).map(articleSummary);
     const secrets = articles.filter((article) => article.isCampaignArticle).map(articleSummary);
 
+    const findEntries = (search: unknown) =>
+      compendium.filter((entry) => entry.name.toLowerCase().includes(String(search).toLowerCase()));
+
     return {
       data: {
         apiVersion: '1.2.3',
-        myCampaigns: campaigns,
-        myWorlds: worlds,
+        myCampaigns: campaigns.map((candidate) => ({ ...candidate, articles: secrets })),
+        myWorlds: worlds.map((candidate) => ({ ...candidate, articles: wiki })),
         ruleSystems: ruleSystemsFixture,
         campaign: campaign ? { ...campaign, articles: secrets, worldArticles: wiki } : null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), articles: wiki } : null,
-        node: articles.find((article) => article.id === id) ?? null,
+        node: [...articles, ...campaigns, ...worlds].find((candidate) => candidate.id === id) ?? null,
+        compendiumEntries: { __typename: 'CompendiumEntriesConnection', nodes: findEntries(variables.search) },
+        compendiumEntriesByIds: compendium.filter((entry) =>
+          (variables.ids as string[] | undefined)?.includes(entry.id),
+        ),
       },
     } as GraphQLResponse;
   });

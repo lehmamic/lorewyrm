@@ -16,10 +16,26 @@ msgstr "Agent"
 msgid "Agent settings come with the local agent"
 msgstr "Agent settings come with the local agent"
 
+#: src/studio/src/renderer/src/commands/studio-commands.tsx
+msgid "Ask agent"
+msgstr "Ask agent"
+
+#: src/studio/src/renderer/src/commands/studio-commands.tsx
+msgid "Question or task for the agent"
+msgstr "Question or task for the agent"
+
 #: src/studio/src/renderer/src/settings/agent-settings.tsx
 msgid "Settings for the local agent on this computer."
 msgstr "Settings for the local agent on this computer."
 
+#: src/studio/src/renderer/src/commands/studio-commands.tsx
+msgid "The agent is not available yet"
+msgstr "The agent is not available yet"
+
 #: src/studio/src/renderer/src/settings/agent-settings.tsx
 msgid "You will choose the agent, the model and its tools here."
 msgstr "You will choose the agent, the model and its tools here."
+
+#: src/studio/src/renderer/src/commands/studio-commands.tsx
+msgid "Your question was not sent."
+msgstr "Your question was not sent."

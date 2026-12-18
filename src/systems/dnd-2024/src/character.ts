@@ -13,6 +13,8 @@ import {
   type ValueGrant,
 } from '@dm-tool/system-api';
 
+import { repeatedChoices } from './repeated-feats';
+
 export type ActiveEntry = {
   entry: Entry;
   sources: EntryOrigin[];
@@ -35,6 +37,7 @@ export type ActiveCharacter = {
   level: number;
   entries: ActiveEntry[];
   linkedKeys: Set<string>;
+  unknownIds: string[];
   find: FindEntry;
 };
 
@@ -69,7 +72,11 @@ function linkedChoices(entry: Entry): LinkedChoice[] {
   return (entry.data as { linkedChoices?: LinkedChoice[] } | undefined)?.linkedChoices ?? [];
 }
 
-export function activeCharacter(draft: CharacterDraft, host: HostApiV1): ActiveCharacter {
+export function activeCharacter(
+  draft: CharacterDraft,
+  host: HostApiV1,
+  { isTolerant = false }: { isTolerant?: boolean } = {},
+): ActiveCharacter {
   const find = cachedFind(host);
   const linkedKeys = new Set<string>();
   let character = draft;
@@ -101,27 +108,30 @@ export function activeCharacter(draft: CharacterDraft, host: HostApiV1): ActiveC
   }
 
   const owned = ownedEntries(draft.entries);
-  const unknown = traced.find(({ entry, sources }) => !entry && sources.some(({ from }) => from === ownedSource));
-  if (unknown) {
-    throw new Error(`Unknown entry ${unknown.id}`);
+  const unknownIds = traced
+    .filter(({ entry, sources }) => !entry && sources.some(({ from }) => from === ownedSource))
+    .map(({ id }) => id);
+  if (unknownIds.length > 0 && !isTolerant) {
+    throw new Error(`Unknown entry ${unknownIds[0]}`);
   }
   return {
     character,
     level: characterLevel(character),
-    entries: traced.flatMap(({ entry, sources, grants, choices }) =>
+    entries: traced.flatMap(({ entry, sources, grants, choices, ...rest }) =>
       entry
         ? [
             {
               entry,
               sources,
               grants,
-              choices,
+              choices: [...choices, ...repeatedChoices({ ...rest, entry, sources, grants, choices })],
               equipped: owned.some(({ id, as }) => id === entry.id && as === 'equipped'),
             },
           ]
         : [],
     ),
     linkedKeys,
+    unknownIds,
     find,
   };
 }

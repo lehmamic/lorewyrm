@@ -906,6 +906,20 @@ export interface SheetField {
   except?: ValueKey[];
   from?: EntryFilter;
   /**
+   * Leaves the field out while it has nothing to show.
+   */
+  hideEmpty?: boolean;
+  /**
+   * Widget value-list: the values are yes or no, so only the labels of those above 0 are shown.
+   */
+  flags?: boolean;
+  /**
+   * Widget conditions: the highest level of conditions that have levels.
+   */
+  levels?: {
+    [k: string]: number;
+  };
+  /**
    * How the value can be changed: as an override of the calculation, or as a value tracked while playing.
    */
   edit?: 'override' | 'play';

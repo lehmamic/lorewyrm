@@ -67,7 +67,7 @@ function applyOverrides(values: Record<string, number>, character: CharacterDraf
   }
 }
 
-function abilityScores(active: ActiveCharacter) {
+export function abilityScores(active: ActiveCharacter) {
   const scores: Record<string, number> = {};
   for (const key of abilityKeys) {
     scores[key] = baseScore(active.character, key);
@@ -80,15 +80,16 @@ function abilityScores(active: ActiveCharacter) {
   for (const grant of valueGrants(active.entries).filter((value) => isAbility(value.target))) {
     applyValue(scores, grant, 10);
   }
-  const overrides = overridesOf(active.character);
-  for (const key of abilityKeys) {
-    scores[key] = overrides[key] ?? scores[key]!;
-  }
   return scores;
 }
 
+function overriddenScores(active: ActiveCharacter) {
+  const overrides = Object.entries(overridesOf(active.character)).filter(([key]) => isAbility(key));
+  return { ...abilityScores(active), ...Object.fromEntries(overrides) };
+}
+
 export function prerequisiteValues(active: ActiveCharacter): Record<string, number> {
-  return { ...active.character.values, ...abilityScores(active), level: active.level };
+  return { ...active.character.values, ...overriddenScores(active), level: active.level };
 }
 
 function weaponProficiencies(active: ActiveCharacter): string[] {
@@ -168,7 +169,7 @@ export function buildSheet(character: CharacterDraft, host: HostApiV1): Characte
   const { level } = active;
   const { entries, inventory } = carryInventory(active);
   const data = classData(entries);
-  const scores = abilityScores(active);
+  const scores = overriddenScores(active);
   const bonus = proficiencyBonus(level);
 
   const values: Record<string, number> = {};

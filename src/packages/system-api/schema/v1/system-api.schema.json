@@ -1328,6 +1328,17 @@
           "minItems": 1
         },
         "from": { "$ref": "#/$defs/EntryFilter" },
+        "hideEmpty": { "description": "Leaves the field out while it has nothing to show.", "type": "boolean" },
+        "flags": {
+          "description": "Widget value-list: the values are yes or no, so only the labels of those above 0 are shown.",
+          "type": "boolean"
+        },
+        "levels": {
+          "description": "Widget conditions: the highest level of conditions that have levels.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/EntryId" },
+          "additionalProperties": { "type": "integer", "minimum": 2, "maximum": 20 }
+        },
         "edit": {
           "description": "How the value can be changed: as an override of the calculation, or as a value tracked while playing.",
           "enum": ["override", "play"]

@@ -101,12 +101,7 @@ export function ChoiceFields({
       <DialogBody>
         {options.length > 0 ? (
           <Field label={label} description={value ? hintOf?.(value) : undefined}>
-            <Select
-              options={options}
-              value={value || undefined}
-              onValueChange={setSelected}
-              placeholder={t`Please choose`}
-            />
+            <Select options={options} value={value} onValueChange={setSelected} placeholder={t`Please choose`} />
           </Field>
         ) : (
           <Alert tone={Tone.Info} title={emptyText} />

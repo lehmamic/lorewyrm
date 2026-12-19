@@ -206,7 +206,7 @@ public sealed class CharacterHandlerTests
 
         Assert.Equal(CharacterStatus.Active, completed.Status);
         Assert.Null(completed.Draft);
-        Assert.Equal<string?>(["class", "review"], ValidatedSteps("de"));
+        Assert.Equal(["class", "review"], ValidatedSteps("de"));
     }
 
     [Fact]
@@ -317,11 +317,11 @@ public sealed class CharacterHandlerTests
                 Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(ParseJson(result));
 
-    private string?[] ValidatedSteps(string locale) =>
+    private string[] ValidatedSteps(string locale) =>
     [
         .. _engine.ReceivedCalls()
             .Where(call => (string)call.GetArguments()[2]! == PluginOperation.ValidateStep && (string)call.GetArguments()[5]! == locale)
-            .Select(call => ((JsonElement)call.GetArguments()[3]!).GetProperty("step").GetString()),
+            .Select(call => ((JsonElement)call.GetArguments()[3]!).GetProperty("step").GetString()!),
     ];
 
     private async Task<CharacterResponse> ReadyAsync()

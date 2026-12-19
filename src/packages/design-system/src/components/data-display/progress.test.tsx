@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
 import { Tone } from '../core/tone';
@@ -19,6 +19,17 @@ describe('Progress', () => {
     render(<Progress value={150} max={100} label="Hit Points" tone={Tone.Success} />);
 
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  });
+
+  it('stays empty without a maximum', () => {
+    const logged = vi.spyOn(console, 'error');
+    render(<Progress value={0} max={0} label="Hit Points" valueLabel="0 of 0" />);
+
+    const bar = screen.getByRole('progressbar', { name: 'Hit Points' });
+    expect(bar).toHaveAttribute('aria-valuenow', '0');
+    expect(bar).toHaveAttribute('aria-valuetext', '0 of 0');
+    expect(logged).not.toHaveBeenCalled();
+    logged.mockRestore();
   });
 
   it('supports an indeterminate state', () => {

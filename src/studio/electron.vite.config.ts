@@ -1,6 +1,6 @@
 import { defineConfig } from 'electron-vite';
 
-import { appPlugins } from '../../tooling/vite-plugins';
+import { appPlugins } from '../../tooling/vite-plugins.ts';
 
 export default defineConfig({
   main: {},

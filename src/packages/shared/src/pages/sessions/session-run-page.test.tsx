@@ -167,6 +167,7 @@ const undo = async (title: string) => {
   return within(toast).getByRole('button', { name: 'Undo' });
 };
 const region = (name: string) => screen.getByRole('region', { name });
+const openInitiative = () => act(async () => screen.getByRole('tab', { name: 'Initiative' }).focus());
 
 describe('SessionRunPage, scene', () => {
   it('shows where the group came from, what happens now and where it can go', async () => {
@@ -312,7 +313,7 @@ describe('SessionRunPage, scene', () => {
     releaseSecond();
     await waitFor(() => expect(status).toHaveTextContent('Saved'));
 
-    await user.click(screen.getByRole('tab', { name: 'Initiative' }));
+    await openInitiative();
     await user.click(screen.getByRole('tab', { name: 'Scene' }));
     expect(await screen.findByRole('textbox', { name: 'Notes of this session' })).toHaveTextContent('betrayal');
     expect(calls.map(({ name }) => name)).toEqual(['changeSessionNotes', 'changeSessionNotes']);
@@ -320,7 +321,7 @@ describe('SessionRunPage, scene', () => {
   });
 
   it('keeps notes that could not be saved and sends them again', async () => {
-    const { user, calls, failures } = openRun();
+    const { calls, failures } = openRun();
     failures.set('changeSessionNotes', 'No connection');
     const notes = await screen.findByRole('textbox', { name: 'Notes of this session' });
 
@@ -331,7 +332,7 @@ describe('SessionRunPage, scene', () => {
     expect(notes).toHaveTextContent('A deal');
 
     failures.clear();
-    await user.click(screen.getByRole('tab', { name: 'Initiative' }));
+    await openInitiative();
     await waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[1]).toEqual(calls[0]);
   });

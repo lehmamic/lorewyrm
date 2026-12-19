@@ -113,7 +113,7 @@ describe('CampaignMembersPage', () => {
     });
     expect(await screen.findByText(/The link goes out by email/)).toBeInTheDocument();
 
-    await user.click(await screen.findByRole('button', { name: 'Copy the invitation link for cleo@example.com' }));
+    await user.click(await screen.findByRole('button', { name: 'Copy link for cleo@example.com' }));
     expect(platform.links.copy).toHaveBeenCalledWith('/invitations/token-1');
     expect(await screen.findByText('Invitation link copied')).toBeInTheDocument();
   });

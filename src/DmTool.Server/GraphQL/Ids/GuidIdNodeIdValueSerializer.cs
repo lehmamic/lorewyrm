@@ -1,4 +1,5 @@
 using System.Buffers.Text;
+using System.Diagnostics.CodeAnalysis;
 
 namespace DmTool.Server.GraphQL.Ids;
 
@@ -21,7 +22,7 @@ internal sealed class GuidIdNodeIdValueSerializer<TId>(Func<TId, Guid> toGuid, F
             : NodeIdFormatterResult.BufferTooSmall;
     }
 
-    public bool TryParse(ReadOnlySpan<byte> buffer, out object? value)
+    public bool TryParse(ReadOnlySpan<byte> buffer, [NotNullWhen(true)] out object? value)
     {
         if (Utf8Parser.TryParse(buffer, out Guid guid, out var consumed, 'N')
             && consumed == buffer.Length

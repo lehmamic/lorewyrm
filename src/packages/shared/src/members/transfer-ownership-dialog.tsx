@@ -32,7 +32,7 @@ export function TransferOwnershipDialog({ name, isProcessing, onConfirm }: Trans
           size={ControlSize.Small}
           variant={ButtonVariant.Ghost}
           iconStart={<Crown aria-hidden />}
-          aria-label={t`Make ${name} the owner`}
+          aria-label={t`Make owner: ${name}`}
           isLoading={isProcessing}
         >
           {t`Make owner`}

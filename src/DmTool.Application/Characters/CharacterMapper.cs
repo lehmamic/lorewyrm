@@ -18,6 +18,7 @@ internal static partial class CharacterMapper
     [MapperIgnoreSource(nameof(Character.CanChangeOwner))]
     [MapperIgnoreSource(nameof(Character.Assignments))]
     [MapperIgnoreSource(nameof(Character.Origin))]
+    [MapProperty(nameof(Character.RuleSystemId), nameof(CharacterResponse.RuleSystemId))]
     public static partial CharacterResponse ToResponse(
         this Character character,
         RuleSystemResponse ruleSystem,

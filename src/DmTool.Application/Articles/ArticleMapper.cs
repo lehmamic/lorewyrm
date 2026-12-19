@@ -8,6 +8,7 @@ namespace DmTool.Application.Articles;
 [Mapper]
 internal static partial class ArticleMapper
 {
+    [MapperIgnoreSource(nameof(Article.Version))]
     [MapperIgnoreSource(nameof(Article.References))]
     [MapperIgnoreSource(nameof(Article.Transitions))]
     [MapperIgnoreSource(nameof(Article.DeletedAt))]
@@ -23,6 +24,7 @@ internal static partial class ArticleMapper
         NpcDetailsResponse? npc,
         bool viewerCanEdit);
 
+    [MapperIgnoreSource(nameof(Article.Version))]
     [MapperIgnoreSource(nameof(Article.References))]
     [MapperIgnoreSource(nameof(Article.Transitions))]
     [MapperIgnoreSource(nameof(Article.Content))]

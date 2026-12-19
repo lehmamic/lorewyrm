@@ -28,7 +28,7 @@ export function Progress({
   return (
     <ProgressRoot
       value={indeterminate ? null : clamped}
-      max={max}
+      max={max > 0 ? max : 1}
       aria-label={label}
       aria-valuetext={valueLabel}
       getValueLabel={valueLabel ? () => valueLabel : undefined}

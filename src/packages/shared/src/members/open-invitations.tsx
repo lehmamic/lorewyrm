@@ -68,7 +68,7 @@ export function OpenInvitations({ invitations, onWithdraw }: OpenInvitationsProp
                       <Button
                         size={ControlSize.Small}
                         iconStart={<Link2 aria-hidden />}
-                        aria-label={t`Copy the invitation link for ${name}`}
+                        aria-label={t`Copy link for ${name}`}
                         onClick={() => void copyLink(invitation.token)}
                       >
                         {t`Copy link`}

@@ -22,6 +22,7 @@ export function createSessionMutations(campaign: CampaignFixture, sceneNames: Re
   const deleted = new Map<string, SessionFixture>();
 
   let stepCount = 0;
+  let taskCount = 0;
 
   const fightersOf = (encounterId: string) => {
     const { combatants, party } = campaign.encounters.find(({ id }) => id === encounterId)!;
@@ -123,9 +124,9 @@ export function createSessionMutations(campaign: CampaignFixture, sceneNames: Re
         return {
           plan: sessionPlanFixture({
             ...session.plan,
-            prepTasks: (input.tasks as PrepTaskInput[]).map((task, index) => ({
+            prepTasks: (input.tasks as PrepTaskInput[]).map((task) => ({
               __typename: 'PrepTask',
-              taskId: task.id ?? `task-${index + 1}`,
+              taskId: task.id ?? `new-task-${(taskCount += 1)}`,
               text: task.text,
               isDone: task.isDone,
             })),

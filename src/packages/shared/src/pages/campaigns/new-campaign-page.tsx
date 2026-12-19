@@ -173,7 +173,7 @@ function NewCampaignWizard() {
             {state.worldChoice === WorldChoice.Existing ? (
               <Field label={t`World`} required>
                 <Select
-                  value={state.worldId ?? undefined}
+                  value={state.worldId ?? ''}
                   placeholder={t`Choose a world`}
                   options={worlds.map((world) => ({ value: world.id, label: world.name }))}
                   onValueChange={(id) => {

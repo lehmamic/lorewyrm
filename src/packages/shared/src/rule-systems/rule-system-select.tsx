@@ -16,7 +16,7 @@ export function RuleSystemSelect({ systems, value, onValueChange, disabled }: Ru
 
   return (
     <Select
-      value={value || undefined}
+      value={value}
       onValueChange={onValueChange}
       disabled={disabled}
       placeholder={t`Choose a rule system`}

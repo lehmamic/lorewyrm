@@ -75,7 +75,7 @@ function setUp(
       rolls: '[]',
     };
   });
-  const { onMutation, calls, fail } = createCharacterMutations(characters, empty, rulePlugin);
+  const { onMutation, calls, fail } = createCharacterMutations(characters, empty, rulePlugin, ownCharacters);
   const campaigns = [
     campaignFixture({
       ruleSystem: { __typename: 'RuleSystem', id: bundle.manifest.id, name: 'Rules' },

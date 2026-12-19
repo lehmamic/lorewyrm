@@ -76,7 +76,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('studio:version', () => app.getVersion());
 
   const config = loadStudioConfig();
-  const session = new OidcSession(config);
+  const session = new OidcSession(config, () => void agents.endAll());
 
   const agents = new StudioAgents({
     folder: join(app.getPath('userData'), 'agents'),
@@ -84,7 +84,7 @@ void app.whenReady().then(() => {
     apiUrl: config.apiUrl,
     searchPath: app.isPackaged ? undefined : process.env.DM_STUDIO_AGENT_PATH,
     accessToken: () => session.accessToken(),
-    currentUser: async () => (await session.user())?.email ?? null,
+    currentUser: async () => (await session.savedUser())?.email ?? null,
     executeGraphQL: (request) => executeGraphQL(config, session, request),
     openExternally,
     emit: (event) => {
@@ -110,8 +110,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('studio:auth:user', () => session.user());
   ipcMain.handle('studio:auth:sign-in', () => session.signIn());
   ipcMain.handle('studio:auth:sign-out', async () => {
-    await agents.endAll();
-    await session.signOut();
+    await Promise.all([agents.endAll(), session.signOut()]);
   });
   ipcMain.handle('studio:graphql', (_event, request: GraphQLRequest) => executeGraphQL(config, session, request));
   handleImageProtocol({ apiUrl: config.apiUrl, accessToken: () => session.accessToken() });

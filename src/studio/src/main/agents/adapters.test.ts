@@ -163,6 +163,22 @@ describe('Antigravity', () => {
     expect(createAntigravityAdapter(on('win32'), antigravityHome()).supports(AgentAccess.ToolsOnly)).toBe(false);
   });
 
+  it('denies a game master the private files of the session, but not the drafts', async () => {
+    const request = await sessionRequest(root, { program });
+    await createAntigravityAdapter(dependencies, antigravityHome()).startSession(request);
+    const { root: folder, home, state, workspace } = request.folder;
+    const settings = JSON.parse(await readFile(join(folder, 'settings.json'), 'utf8')) as {
+      permissions: { deny: string[] };
+    };
+    const login = join(antigravityHome(), '.gemini', 'antigravity-cli', 'antigravity-oauth-token-unified');
+
+    expect(settings.permissions.deny).toEqual(
+      [join(folder, 'agent'), home, state, join(folder, 'settings.json'), login].map((path) => `read_file(${path})`),
+    );
+    expect(settings.permissions.deny).not.toContain(`read_file(${folder})`);
+    expect(settings.permissions.deny).not.toContain(`read_file(${workspace})`);
+  });
+
   it('reads the text of the last answer', () => {
     const step = (text: string) =>
       JSON.stringify({ step_update: { step_type: 'agent_response', step_index: 1, text_delta: text } });

@@ -59,6 +59,7 @@ export function createAntigravityAdapter(
     const plugin = join(configuration, '.agents', 'plugins', pluginName);
     const settings = join(folder.root, 'settings.json');
     const login = await linkLogin(loginHome, folder.home);
+    const privatePaths = [configuration, folder.home, folder.state, settings, login];
     await writePrivateFile(
       join(plugin, 'plugin.json'),
       JSON.stringify({ name: pluginName, version: '1.0.0', description: 'Lorewyrm Studio' }),
@@ -75,7 +76,7 @@ export function createAntigravityAdapter(
     await writePrivateFile(
       settings,
       JSON.stringify({
-        permissions: { allow: allowed, deny: [folder.root, login].map((path) => `read_file(${path})`) },
+        permissions: { allow: allowed, deny: privatePaths.map((path) => `read_file(${path})`) },
       }),
     );
     const all = [

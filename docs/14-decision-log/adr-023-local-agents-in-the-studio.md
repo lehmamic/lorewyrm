@@ -23,7 +23,9 @@ We will run the CLIs as terminals next to the page and give them the data MCP th
   replaces it with a fresh access token per request. It refuses a foreign `Host`, every `Origin` and every other path. For
   jobs it passes on only tools with `readOnlyHint`. The secret ends with the session, and signing out ends all sessions.
 - **File access follows the role.** `main` asks the API for the role in the campaign. Only the game master's session gets
-  file tools, inside its own folder. Every other case, also a failed request, runs without file access in an empty folder.
+  file tools, and works in its own folder. Only Claude Code also confines reading to that folder. Codex limits writing but
+  not reading, and Antigravity reads every path that is not denied. Every other case, also a failed request, runs without
+  file access in an empty folder.
 - **What keeps a player's agent away from files.** Claude Code: no built-in tools and `--restricted`. Codex and
   Antigravity have no switch that is reliable enough, so they run inside `sandbox-exec` on macOS and are refused on Windows,
   with the reason in the settings.
@@ -38,6 +40,7 @@ Accepted
 
 - Closing the Studio ends the terminals. A session is resumed from the history of its CLI, because every session has its
   own folder. tmux is not used, it does not exist on Windows.
+- In a game master's session, Codex and Antigravity can read other files of the game master on this computer.
 - On Windows, sessions as a player and all small jobs need Claude Code.
 - Each CLI asks once per session whether its folder is trusted. The Studio does not answer that for the person.
 - The sessions of Codex share one login folder, so a player's session could read the history of the same person's other

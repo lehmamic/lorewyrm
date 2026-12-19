@@ -60,13 +60,13 @@ describe('AgentStore', () => {
 
 describe('createOutputWriter', () => {
   it('writes every character once, whatever arrives before the stored output', () => {
-    const write = vi.fn();
-    const writer = createOutputWriter(write);
+    const parts: string[] = [];
+    const writer = createOutputWriter(0, ({ data }) => parts.push(data));
     writer.add({ data: 'cd', end: 4 });
     writer.add({ data: 'ef', end: 6 });
     writer.restore({ data: 'abcde', end: 5 });
     writer.add({ data: 'g', end: 7 });
 
-    expect(write.mock.calls.flat().join('')).toBe('abcdefg');
+    expect(parts.join('')).toBe('abcdefg');
   });
 });

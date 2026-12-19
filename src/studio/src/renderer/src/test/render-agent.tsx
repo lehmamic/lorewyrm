@@ -116,8 +116,10 @@ const paths = [
   '*',
 ];
 
-export function renderAgent(element: ReactNode, { api = fakeApi().api, path = '/campaigns/c1' } = {}) {
-  const store = new AgentStore(api, testStorage);
+export function renderAgent(
+  element: ReactNode,
+  { api = fakeApi().api, path = '/campaigns/c1', store = new AgentStore(api, testStorage) } = {},
+) {
   const router = createMemoryRouter(
     paths.map((route) => ({ path: route, element: <AppCommandsProvider>{element}</AppCommandsProvider> })),
     { initialEntries: [path] },

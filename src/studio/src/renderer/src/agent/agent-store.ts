@@ -30,6 +30,7 @@ export type AgentState = {
   focusRequests: number;
 };
 
+type AgentRun = Pick<AgentSession, 'id' | 'run'>;
 type OutputListener = (output: TerminalOutput) => void;
 
 const openKey = 'dm-tool-agent-panel-open';
@@ -50,6 +51,7 @@ const withoutControlCharacters = (text: string) => text.replace(/[\s\p{Cc}]+/gu,
 export class AgentStore {
   private state: AgentState;
   private readonly listeners = new Set<() => void>();
+  private readonly shownEnds = new Map<string, number>();
   private readonly outputListeners = new Map<string, Set<OutputListener>>();
 
   constructor(
@@ -91,6 +93,14 @@ export class AgentStore {
     const listeners = this.outputListeners.get(sessionId) ?? new Set();
     this.outputListeners.set(sessionId, listeners.add(listener));
     return () => listeners.delete(listener);
+  }
+
+  shownEnd({ id, run }: AgentRun): number {
+    return this.shownEnds.get(`${id}:${run}`) ?? 0;
+  }
+
+  markShown({ id, run }: AgentRun, end: number): void {
+    this.shownEnds.set(`${id}:${run}`, end);
   }
 
   setOpen(isOpen: boolean): void {

@@ -78,6 +78,7 @@ export class TerminalSessions {
   }
 
   async start({ context, locale, prompt, size }: StartSessionRequest): Promise<StartSessionResult> {
+    const { generation } = this;
     const role = await this.options.roleIn(context.campaignId);
     const selected = this.options.choose(role.access);
     if (typeof selected === 'string') {
@@ -91,7 +92,7 @@ export class TerminalSessions {
       access: role.access,
       title: context.title ?? role.campaignName ?? '',
     };
-    const result = await this.open(session, selected, role, { locale, prompt, size, isNew: true });
+    const result = await this.open(session, selected, role, { locale, prompt, size, generation, isNew: true });
     if (!result.failure) {
       this.sessions = [session, ...this.sessions];
       await this.save();
@@ -100,6 +101,7 @@ export class TerminalSessions {
   }
 
   async resume(id: string, size: TerminalSize, locale: string): Promise<StartSessionResult> {
+    const { generation } = this;
     const session = await this.find(id);
     if (this.options.host.isRunning(id) || this.starting.has(id)) {
       return { session: null, failure: AgentFailure.Busy };
@@ -113,7 +115,7 @@ export class TerminalSessions {
       return { session: null, failure: AgentFailure.NeedsMacOs };
     }
     session.access = role.access;
-    const result = await this.open(session, selected, role, { locale, size, isNew: false });
+    const result = await this.open(session, selected, role, { locale, size, generation, isNew: false });
     await this.save();
     return result;
   }
@@ -170,10 +172,15 @@ export class TerminalSessions {
     session: StoredSession,
     { adapter, program, settings }: SelectedAgent,
     role: CampaignRole,
-    { locale, prompt, size, isNew }: { locale: string; prompt?: string; size: TerminalSize; isNew: boolean },
+    {
+      locale,
+      prompt,
+      size,
+      generation,
+      isNew,
+    }: { locale: string; prompt?: string; size: TerminalSize; generation: number; isNew: boolean },
   ): Promise<StartSessionResult> {
     const { folders, proxy, host, platform } = this.options;
-    const { generation } = this;
     const { id, access, context } = session;
     const isPromptInInstructions = prompt !== undefined && isShim(platform, program);
     this.starting.add(id);
@@ -196,21 +203,27 @@ export class TerminalSessions {
         mcp: await proxy.open(id, { isReadOnly: false }),
       };
       const launch = await (isNew ? adapter.startSession(request) : adapter.resumeSession(request));
-      if (generation !== this.generation) {
-        throw new Error('The user signed out while the session was starting.');
-      }
+      this.ensureNotEnded(generation);
       await host.open(id, launch, size);
+      this.ensureNotEnded(generation);
       this.runs.set(id, (this.runs.get(id) ?? 0) + 1);
       return { session: this.toView(session), failure: null };
     } catch (error) {
       console.error(`The session of the agent ${adapter.id} did not start`, error);
       proxy.close(id);
+      await host.close(id);
       if (isNew) {
         await folders.remove(id).catch(() => undefined);
       }
       return { session: null, failure: AgentFailure.Failed };
     } finally {
       this.starting.delete(id);
+    }
+  }
+
+  private ensureNotEnded(generation: number): void {
+    if (generation !== this.generation) {
+      throw new Error('The user signed out while the session was starting.');
     }
   }
 

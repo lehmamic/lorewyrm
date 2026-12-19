@@ -25,7 +25,7 @@ function isForBrowser(event: KeyboardEvent, hasSelection: boolean): boolean {
   return !isMac && event.ctrlKey && !event.altKey && (event.key === 'v' || (event.key === 'c' && hasSelection));
 }
 
-export function TerminalView({ session: { id, isRunning }, label, onLeave }: TerminalViewProps) {
+export function TerminalView({ session: { id, run, isRunning }, label, onLeave }: TerminalViewProps) {
   const store = useAgentStore();
   const { focusRequests } = useAgentState();
   const { resolvedTheme } = useTheme();
@@ -67,11 +67,25 @@ export function TerminalView({ session: { id, isRunning }, label, onLeave }: Ter
     terminal.current = xterm;
 
     const ignore = () => undefined;
+    let isRepeating = false;
     const subscriptions = [
-      xterm.onData((data) => void store.api.sessions.write(id, data).catch(ignore)),
+      xterm.onData((data) => {
+        // xterm answers the queries in repeated output again, but the program already has those answers
+        if (!isRepeating) {
+          void store.api.sessions.write(id, data).catch(ignore);
+        }
+      }),
       xterm.onResize(({ cols, rows }) => void store.api.sessions.resize(id, { columns: cols, rows }).catch(ignore)),
     ];
-    const writer = createOutputWriter((data) => xterm.write(data));
+    const writer = createOutputWriter(store.shownEnd({ id, run }), ({ data, end, isRepeated }) => {
+      isRepeating ||= isRepeated;
+      xterm.write(data, () => {
+        if (terminal.current === xterm) {
+          isRepeating = false;
+          store.markShown({ id, run }, end);
+        }
+      });
+    });
     const unsubscribe = store.onOutput(id, writer.add);
     void store.api.sessions.output(id).then(writer.restore, ignore);
 
@@ -87,7 +101,7 @@ export function TerminalView({ session: { id, isRunning }, label, onLeave }: Ter
       xterm.dispose();
       terminal.current = null;
     };
-  }, [id, label, store]);
+  }, [id, run, label, store]);
 
   useEffect(() => {
     if (terminal.current) {

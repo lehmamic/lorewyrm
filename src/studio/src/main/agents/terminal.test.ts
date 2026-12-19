@@ -198,6 +198,42 @@ describe('TerminalSessions', () => {
     expect(request.instructions).toContain('50% & more');
   });
 
+  it.each(['start', 'resume'] as const)('does not %s when the user signs out during the role lookup', async (kind) => {
+    const { id } = await start();
+    await sessions.close(id);
+    vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementationOnce(() => undefined);
+    const open = vi.spyOn(options.host, 'open');
+    options.roleIn = async () => {
+      await sessions.closeAll();
+      return { access: role, campaignName: 'Ember Coast' };
+    };
+    const result = kind === 'start' ? sessions.start({ context, locale: 'en', size }) : sessions.resume(id, size, 'en');
+
+    await expect(result).resolves.toMatchObject({ session: null, failure: 'failed' });
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('ends a program that was spawned while the user signed out', async () => {
+    const { pty } = fakePty();
+    const host = new TerminalHost(
+      async () => {
+        await sessions.closeAll();
+        return pty;
+      },
+      { onOutput: vi.fn(), onExit: (id) => sessions.ended(id) },
+    );
+    options.host = host;
+    const closeProxy = vi.spyOn(options.proxy, 'close');
+    vi.spyOn(console, 'error').mockImplementationOnce(() => undefined);
+
+    await expect(sessions.start({ context, locale: 'en', size })).resolves.toMatchObject({ failure: 'failed' });
+    expect(pty.kill).toHaveBeenCalledOnce();
+    expect(host.hasRunning).toBe(false);
+    expect(closeProxy).toHaveBeenCalled();
+    await expect(sessions.list()).resolves.toEqual([]);
+  });
+
   it('reports why no session started', async () => {
     options.choose = () => AgentFailure.NeedsMacOs;
     await expect(sessions.start({ context, locale: 'en', size })).resolves.toMatchObject({ failure: 'needs-mac-os' });

@@ -7,35 +7,522 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: src/studio/src/renderer/src/settings/agent-test-row.tsx
+msgid "{program} answered after {seconds} seconds."
+msgstr "{program} answered after {seconds} seconds."
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "{program} does not start: {problem}"
+msgstr "{program} does not start: {problem}"
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "{program} gets its own login for the Studio, so your settings for other work stay out of it."
+msgstr "{program} gets its own login for the Studio, so your settings for other work stay out of it."
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "A session opens as a terminal. The agent knows this page and sees the same data as you."
+msgstr "A session opens as a terminal. The agent knows this page and sees the same data as you."
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
 #: src/studio/src/renderer/src/settings/agent-settings-extension.tsx
 #: src/studio/src/renderer/src/settings/agent-settings.tsx
 msgid "Agent"
 msgstr "Agent"
 
-#: src/studio/src/renderer/src/settings/agent-settings.tsx
-msgid "Agent settings come with the local agent"
-msgstr "Agent settings come with the local agent"
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Agent settings"
+msgstr "Agent settings"
+
+#: src/studio/src/renderer/src/settings/agent-list.tsx
+msgid "Agents in the order they are used"
+msgstr "Agents in the order they are used"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Article"
+msgstr "Article"
 
 #: src/studio/src/renderer/src/commands/studio-commands.tsx
 msgid "Ask agent"
 msgstr "Ask agent"
 
+#: src/studio/src/renderer/src/settings/agent-test-row.tsx
+msgid "Asks the model for a single word. Uses a little of your quota."
+msgstr "Asks the model for a single word. Uses a little of your quota."
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "Automatic"
+msgstr "Automatic"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Book"
+msgstr "Book"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Campaign"
+msgstr "Campaign"
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Cannot be checked"
+msgstr "Cannot be checked"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Character"
+msgstr "Character"
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Check again"
+msgstr "Check again"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Check style"
+msgstr "Check style"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Checking"
+msgstr "Checking"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+#: src/studio/src/renderer/src/agent/agent-toggle.tsx
+msgid "Close agent"
+msgstr "Close agent"
+
+#: src/studio/src/renderer/src/agent/agent-job-result.tsx
+msgid "Close result"
+msgstr "Close result"
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Code from the login page"
+msgstr "Code from the login page"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Compendium entry"
+msgstr "Compendium entry"
+
+#: src/studio/src/renderer/src/agent/agent-job-result.tsx
+msgid "Copied"
+msgstr "Copied"
+
+#: src/studio/src/renderer/src/agent/agent-job-result.tsx
+msgid "Copy"
+msgstr "Copy"
+
+#: src/studio/src/renderer/src/agent/agent-job-result.tsx
+msgid "Copying failed"
+msgstr "Copying failed"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "Counts from the next session on."
+msgstr "Counts from the next session on."
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Dismiss"
+msgstr "Dismiss"
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Download and install"
+msgstr "Download and install"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Draft session log"
+msgstr "Draft session log"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "Effort"
+msgstr "Effort"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Encounter"
+msgstr "Encounter"
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "End"
+msgstr "End"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Ended"
+msgstr "Ended"
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "F6 leaves the terminal."
+msgstr "F6 leaves the terminal."
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Found at {path}"
+msgstr "Found at {path}"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "High"
+msgstr "High"
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Homebrew installed this program. Update it in a terminal:"
+msgstr "Homebrew installed this program. Update it in a terminal:"
+
+#: src/studio/src/renderer/src/settings/agent-usage-row.tsx
+msgid "How much of your account is left."
+msgstr "How much of your account is left."
+
+#: src/studio/src/renderer/src/settings/agent-list.tsx
+msgid "In use"
+msgstr "In use"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Insert into the terminal"
+msgstr "Insert into the terminal"
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Install"
+msgstr "Install"
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Install {program}"
+msgstr "Install {program}"
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Install {program} now?"
+msgstr "Install {program} now?"
+
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "Installing {program}"
+msgstr "Installing {program}"
+
+#: src/studio/src/renderer/src/settings/agent-settings.tsx
+msgid "Loading"
+msgstr "Loading"
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Log in"
+msgstr "Log in"
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Log in on the page in your browser. The Studio notices when you are done."
+msgstr "Log in on the page in your browser. The Studio notices when you are done."
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Logged in"
+msgstr "Logged in"
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Login"
+msgstr "Login"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "Low"
+msgstr "Low"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "Model"
+msgstr "Model"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "More effort takes longer."
+msgstr "More effort takes longer."
+
+#: src/studio/src/renderer/src/settings/agent-list.tsx
+msgid "Move {label} down"
+msgstr "Move {label} down"
+
+#: src/studio/src/renderer/src/settings/agent-list.tsx
+msgid "Move {label} up"
+msgstr "Move {label} up"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "Name of the model"
+msgstr "Name of the model"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "No agent is ready"
+msgstr "No agent is ready"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "No agent is ready. Install one or log in under Settings > Agent."
+msgstr "No agent is ready. Install one or log in under Settings > Agent."
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "No campaign or world open"
+msgstr "No campaign or world open"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "Normal"
+msgstr "Normal"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Not installed"
+msgstr "Not installed"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Not logged in"
+msgstr "Not logged in"
+
+#: src/studio/src/renderer/src/settings/agent-details.tsx
+msgid "On this system nothing reliably keeps {program} away from your files. Sessions as a player and the small jobs need Claude here."
+msgstr "On this system nothing reliably keeps {program} away from your files. Sessions as a player and the small jobs need Claude here."
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "On this system only Claude can work without access to your files, and it is not ready."
+msgstr "On this system only Claude can work without access to your files, and it is not ready."
+
+#: src/studio/src/renderer/src/settings/agent-details.tsx
+msgid "Only for campaigns you lead"
+msgstr "Only for campaigns you lead"
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Only needed when the page shows one."
+msgstr "Only needed when the page shows one."
+
+#: src/studio/src/renderer/src/agent/agent-toggle.tsx
+#: src/studio/src/renderer/src/commands/studio-commands.tsx
+msgid "Open agent"
+msgstr "Open agent"
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Open the login page"
+msgstr "Open the login page"
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Or run this in a terminal:"
+msgstr "Or run this in a terminal:"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "Other model"
+msgstr "Other model"
+
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "Output"
+msgstr "Output"
+
 #: src/studio/src/renderer/src/commands/studio-commands.tsx
 msgid "Question or task for the agent"
 msgstr "Question or task for the agent"
 
+#: src/studio/src/renderer/src/settings/agent-usage-row.tsx
+msgid "Quota"
+msgstr "Quota"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Ready"
+msgstr "Ready"
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "Remove session"
+msgstr "Remove session"
+
+#: src/studio/src/renderer/src/agent/agent-job-result.tsx
+msgid "Result"
+msgstr "Result"
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "Resume"
+msgstr "Resume"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Running"
+msgstr "Running"
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "Send"
+msgstr "Send"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Session"
+msgstr "Session"
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "Session removed"
+msgstr "Session removed"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Sessions"
+msgstr "Sessions"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Set up an agent"
+msgstr "Set up an agent"
+
+#: src/studio/src/renderer/src/settings/agent-usage-row.tsx
+msgid "Show quota"
+msgstr "Show quota"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Start session"
+msgstr "Start session"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Stat block"
+msgstr "Stat block"
+
+#: src/studio/src/renderer/src/agent/agent-job-result.tsx
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "Stop"
+msgstr "Stop"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "Stopped."
+msgstr "Stopped."
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Summarise"
+msgstr "Summarise"
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "Terminal of the session {title}"
+msgstr "Terminal of the session {title}"
+
+#: src/studio/src/renderer/src/settings/agent-test-row.tsx
+msgid "Test"
+msgstr "Test"
+
+#: src/studio/src/renderer/src/settings/agent-test-row.tsx
+msgid "Test connection"
+msgstr "Test connection"
+
+#: src/studio/src/renderer/src/settings/use-agent-action.ts
+msgid "That did not work"
+msgstr "That did not work"
+
+#: src/studio/src/renderer/src/settings/agent-usage-row.tsx
+msgid "The account reports no quota."
+msgstr "The account reports no quota."
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "The agent has no access to your files. F6 leaves the terminal."
+msgstr "The agent has no access to your files. F6 leaves the terminal."
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "The agent is missing or too old. Look at it under Settings > Agent."
+msgstr "The agent is missing or too old. Look at it under Settings > Agent."
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "The agent is not logged in. Log in under Settings > Agent."
+msgstr "The agent is not logged in. Log in under Settings > Agent."
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "The agent is still busy with something else."
+msgstr "The agent is still busy with something else."
+
+#: src/studio/src/renderer/src/agent/agent-job-result.tsx
+msgid "The agent is working"
+msgstr "The agent is working"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "The agent stopped with an error."
+msgstr "The agent stopped with an error."
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "The agent took too long and was stopped."
+msgstr "The agent took too long and was stopped."
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "The folder belongs to this session alone, so you can trust it. F6 leaves the terminal."
+msgstr "The folder belongs to this session alone, so you can trust it. F6 leaves the terminal."
+
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "The installer is done, but {program} cannot be found or does not start."
+msgstr "The installer is done, but {program} cannot be found or does not start."
+
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "The installer stopped with an error. Its output is below."
+msgstr "The installer stopped with an error. Its output is below."
+
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "The login was not completed."
+msgstr "The login was not completed."
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "The quota of your account is used up. Try again later or switch to another agent."
+msgstr "The quota of your account is used up. Try again later or switch to another agent."
+
 #: src/studio/src/renderer/src/settings/agent-settings.tsx
-msgid "Settings for the local agent on this computer."
-msgstr "Settings for the local agent on this computer."
+msgid "The settings could not be saved"
+msgstr "The settings could not be saved"
 
-#: src/studio/src/renderer/src/commands/studio-commands.tsx
-msgid "The agent is not available yet"
-msgstr "The agent is not available yet"
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "The Studio downloads the official installer from {installSource} and runs it. It installs into your user folder and needs no administrator password."
+msgstr "The Studio downloads the official installer from {installSource} and runs it. It installs into your user folder and needs no administrator password."
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "The Studio needs version {minimumVersion} or newer. Installed is {installed}."
+msgstr "The Studio needs version {minimumVersion} or newer. Installed is {installed}."
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "The Studio uses the login of Claude Code on this computer."
+msgstr "The Studio uses the login of Claude Code on this computer."
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "The Studio works with Claude Code, Codex or Antigravity on this computer. Install one and log in with your own account."
+msgstr "The Studio works with Claude Code, Codex or Antigravity on this computer. Install one and log in with your own account."
 
 #: src/studio/src/renderer/src/settings/agent-settings.tsx
-msgid "You will choose the agent, the model and its tools here."
-msgstr "You will choose the agent, the model and its tools here."
+msgid "The Studio works with the agents on this computer and with your own accounts. The first one that is switched on and ready is used."
+msgstr "The Studio works with the agents on this computer and with your own accounts. The first one that is switched on and ready is used."
 
-#: src/studio/src/renderer/src/commands/studio-commands.tsx
-msgid "Your question was not sent."
-msgstr "Your question was not sent."
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "The update is done, but the version is still too old."
+msgstr "The update is done, but the version is still too old."
+
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "The update stopped with an error. Its output is below."
+msgstr "The update stopped with an error. Its output is below."
+
+#: src/studio/src/renderer/src/settings/agent-login-row.tsx
+msgid "This does not look like a login code."
+msgstr "This does not look like a login code."
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "This is not a model name."
+msgstr "This is not a model name."
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "This session has ended."
+msgstr "This session has ended."
+
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "This took too long and was stopped."
+msgstr "This took too long and was stopped."
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Update"
+msgstr "Update"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Update needed"
+msgstr "Update needed"
+
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "Updating {program}"
+msgstr "Updating {program}"
+
+#: src/studio/src/renderer/src/settings/agent-model-rows.tsx
+msgid "Use"
+msgstr "Use"
+
+#: src/studio/src/renderer/src/settings/agent-list.tsx
+msgid "Use {label}"
+msgstr "Use {label}"
+
+#: src/studio/src/renderer/src/settings/agent-program-row.tsx
+msgid "Version {version}"
+msgstr "Version {version}"
+
+#: src/studio/src/renderer/src/settings/agent-job-status.tsx
+msgid "Waiting for your login"
+msgstr "Waiting for your login"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Width of the agent panel"
+msgstr "Width of the agent panel"
+
+#: src/studio/src/renderer/src/agent/agent-panel.tsx
+msgid "Work on this page with the agent"
+msgstr "Work on this page with the agent"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "World"
+msgstr "World"

@@ -187,6 +187,7 @@ export {
   type AppShellNavProps,
   type AppShellProps,
 } from './components/layout/app-shell';
+export { AppShellAside, type AppShellAsideProps } from './components/layout/app-shell-aside';
 export {
   ContextBar,
   ContextBarActions,

@@ -47,6 +47,7 @@
   --layout-page-padding-x: 36px;
   --layout-header-height: 52px;
   --layout-context-bar-height: 46px;
+  --layout-shell-top-height: var(--layout-header-height);
   --layout-settings-nav-width: 200px;
   --layout-document-aside-width: 300px;
   --layout-tree-indent: 16px;

@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
+import type { AgentEvent } from './agent-api';
 import type { StudioApi } from './studio-api';
 
 const studio: StudioApi = {
@@ -15,6 +16,40 @@ const studio: StudioApi = {
   },
   notify: (notification) => ipcRenderer.invoke('studio:notify', notification),
   copyLink: (path) => ipcRenderer.invoke('studio:copy-link', path),
+  agents: {
+    view: () => ipcRenderer.invoke('studio:agents:view'),
+    check: () => ipcRenderer.invoke('studio:agents:check'),
+    install: (id) => ipcRenderer.invoke('studio:agents:install', id),
+    update: (id) => ipcRenderer.invoke('studio:agents:update', id),
+    login: (id) => ipcRenderer.invoke('studio:agents:login', id),
+    sendLoginCode: (code) => ipcRenderer.invoke('studio:agents:send-login-code', code),
+    openLoginPage: () => ipcRenderer.invoke('studio:agents:open-login-page'),
+    cancelSetup: () => ipcRenderer.invoke('studio:agents:cancel-setup'),
+    saveSettings: (settings) => ipcRenderer.invoke('studio:agents:save-settings', settings),
+    test: (id) => ipcRenderer.invoke('studio:agents:test', id),
+    usage: (id) => ipcRenderer.invoke('studio:agents:usage', id),
+    sessions: {
+      list: () => ipcRenderer.invoke('studio:agents:sessions:list'),
+      start: (request) => ipcRenderer.invoke('studio:agents:sessions:start', request),
+      resume: (id, size, locale) => ipcRenderer.invoke('studio:agents:sessions:resume', id, size, locale),
+      write: (id, data) => ipcRenderer.invoke('studio:agents:sessions:write', id, data),
+      insertContext: (id, context) => ipcRenderer.invoke('studio:agents:sessions:insert-context', id, context),
+      resize: (id, size) => ipcRenderer.invoke('studio:agents:sessions:resize', id, size),
+      close: (id) => ipcRenderer.invoke('studio:agents:sessions:close', id),
+      remove: (id) => ipcRenderer.invoke('studio:agents:sessions:remove', id),
+      restore: (id) => ipcRenderer.invoke('studio:agents:sessions:restore', id),
+      output: (id) => ipcRenderer.invoke('studio:agents:sessions:output', id),
+    },
+    jobs: {
+      run: (request) => ipcRenderer.invoke('studio:agents:jobs:run', request),
+      cancel: () => ipcRenderer.invoke('studio:agents:jobs:cancel'),
+    },
+    onEvent: (listener) => {
+      const forward = (_event: unknown, event: AgentEvent) => listener(event);
+      ipcRenderer.on('studio:agents:event', forward);
+      return () => ipcRenderer.removeListener('studio:agents:event', forward);
+    },
+  },
 };
 
 contextBridge.exposeInMainWorld('studio', studio);

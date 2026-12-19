@@ -8,6 +8,20 @@ export const AppShellRoot = styled.div`
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 100dvh;
+
+  &[data-context-bar] {
+    --layout-shell-top-height: calc(var(--layout-header-height) + var(--layout-context-bar-height));
+  }
+`;
+
+export const AppShellBody = styled.div`
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+
+  & > main {
+    flex: 1;
+  }
 `;
 
 export const AppShellTop = styled.div`

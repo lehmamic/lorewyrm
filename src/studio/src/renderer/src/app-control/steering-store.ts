@@ -6,13 +6,16 @@ export const takenOverMessage = 'The person took over. Do not retry, wait for th
 
 export type SteeringState = { sessionId: string | null; action: string | null };
 
-export type InputEvent = Pick<Event, 'isTrusted' | 'type' | 'target'> & Partial<Pick<KeyboardEvent, 'key' | 'ctrlKey'>>;
+export type InputEvent = Pick<Event, 'isTrusted' | 'type' | 'target'> &
+  Partial<Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'shiftKey' | 'altKey'>>;
 
 export type SteeringStart = { started: (sessionId: string | null) => void };
 
 const isHumanInput = ({ isTrusted, key }: InputEvent) => isTrusted && !modifierKeys.has(key ?? '');
 
 const interruptsAgent = ({ key, ctrlKey }: InputEvent) => key === 'Escape' || (ctrlKey === true && key === 'c');
+
+const sendsMessage = ({ key, shiftKey, altKey }: InputEvent) => key === 'Enter' && !shiftKey && !altKey;
 
 export class SteeringStore {
   private state: SteeringState = { sessionId: null, action: null };
@@ -51,8 +54,13 @@ export class SteeringStore {
   }
 
   inputInTerminal(sessionId: string, event: InputEvent): void {
-    if (isHumanInput(event) && !interruptsAgent(event)) {
+    if (!event.isTrusted) {
+      return;
+    }
+    if (sendsMessage(event)) {
       this.grant(sessionId);
+    } else if (interruptsAgent(event) && this.state.sessionId === sessionId) {
+      this.takeOver();
     }
   }
 

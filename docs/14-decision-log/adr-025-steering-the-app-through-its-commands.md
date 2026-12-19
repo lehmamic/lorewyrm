@@ -23,11 +23,12 @@ We will let agents steer the app only through the registry `AppCommands`, with a
   session. The proxy for the data stays a pass-through. Jobs without a person do not get it.
 - **Four fixed tools.** `current_view`, `list_commands`, `search_commands` and `run_command`, because the commands
   change with every page. The server is stateless JSON-RPC without an SDK, as the proxy already reads these messages.
-- **The person hands over and takes back the control.** Writing to a session gives that session the control. Any other click
-  or key press in the app takes it away, also from commands that still wait. Reading stays allowed. A pill names the
-  command that runs.
-- **Drafts are saved by the person.** `article.edit` opens the editor of the open article with a draft. While an editor has
-  unsaved changes, the agent can only run commands of the open page.
+- **The person hands over and takes back the control.** Sending a message to a session (Enter in its terminal, or a question
+  from the app) gives that session the control. Other keys in the terminal do not. A click or key press outside the agent
+  panel takes it away, and so do Escape and Ctrl+C in the terminal of that session, also from commands that still wait.
+  Reading stays allowed. A pill names the command that runs.
+- **Drafts are saved by the person.** `article.edit` opens the editor of the open article with a draft. While an editor or
+  a form that announces them has unsaved changes, the agent can only run commands of the open page.
 - **No question per command.** The CLIs run the tools of `lorewyrm-app` without approval.
 
 ## Status
@@ -41,6 +42,8 @@ Accepted
 - A command that writes data but declares `Show` opens a gap. The field is required and a test lists the core commands with
   their effect.
 - Taking over does not undo: a navigation that has started finishes.
-- Only the editors for articles and stat blocks announce unsaved changes. The agent could leave other forms.
+- The editors for articles and stat blocks, the notes of the character sheet, the form for a new world and the settings of
+  worlds and campaigns announce unsaved changes. Dialogs and the remaining forms, such as a new campaign or a new
+  character, do not, so the agent could leave them.
 - A new article cannot be drafted in the editor. The agent first creates it through the data MCP.
 - Commands of a page appear when its data is loaded, so the agent has to list again after a change of page.

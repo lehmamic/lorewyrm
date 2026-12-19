@@ -14,6 +14,7 @@ import {
   SettingsSectionTone,
 } from '@dm-tool/design-system';
 
+import { useAnnounceUnsavedDraft } from '../../app-steering/unsaved-input-context';
 import { appearanceDraftOf, toAppearanceInput } from '../../appearance/appearance-draft';
 import { AppearanceFields } from '../../appearance/appearance-fields';
 import { CampaignBooksSection } from '../../books/campaign-books-section';
@@ -62,6 +63,7 @@ function BasicsSection({
     startLevel: campaign.startLevel,
     appearance: appearanceDraftOf(campaign.appearance),
   }));
+  const markSaved = useAnnounceUnsavedDraft(basics);
   const isLocked = campaign.world.kind === WorldDraftKind.OfficialSetting;
   const worldName = campaign.world.name;
 
@@ -77,7 +79,10 @@ function BasicsSection({
           startLevel: basics.startLevel ?? 1,
         },
       })
-      .then(refreshLinks)
+      .then(() => {
+        markSaved();
+        refreshLinks();
+      })
       .catch(showError);
 
   return (
@@ -109,6 +114,7 @@ function PartySection({ campaign }: { campaign: CampaignData }) {
   const showError = useErrorToast();
   const change = useChangeCampaignPartyMutation();
   const [party, setParty] = useState(() => partyDraftOf(campaign.party));
+  const markSaved = useAnnounceUnsavedDraft(party);
 
   return (
     <SettingsSection title={t`Party`}>
@@ -119,7 +125,12 @@ function PartySection({ campaign }: { campaign: CampaignData }) {
         <Button
           variant={ButtonVariant.Primary}
           isLoading={change.isProcessing}
-          onClick={() => void change.execute({ id: campaign.id, party: toPartyInput(party) }).catch(showError)}
+          onClick={() =>
+            void change
+              .execute({ id: campaign.id, party: toPartyInput(party) })
+              .then(markSaved)
+              .catch(showError)
+          }
         >
           {t`Save party`}
         </Button>
@@ -133,6 +144,7 @@ function RhythmSection({ campaign }: { campaign: CampaignData }) {
   const showError = useErrorToast();
   const change = useChangeCampaignRhythmMutation();
   const [rhythm, setRhythm] = useState(() => rhythmDraftOf(campaign.rhythm));
+  const markSaved = useAnnounceUnsavedDraft(rhythm);
 
   return (
     <SettingsSection title={t`Rhythm`} description={t`When does the group usually play?`}>
@@ -144,7 +156,12 @@ function RhythmSection({ campaign }: { campaign: CampaignData }) {
           variant={ButtonVariant.Primary}
           disabled={!isRhythmValid(rhythm)}
           isLoading={change.isProcessing}
-          onClick={() => void change.execute({ id: campaign.id, rhythm: toRhythmInput(rhythm) }).catch(showError)}
+          onClick={() =>
+            void change
+              .execute({ id: campaign.id, rhythm: toRhythmInput(rhythm) })
+              .then(markSaved)
+              .catch(showError)
+          }
         >
           {t`Save rhythm`}
         </Button>
@@ -158,6 +175,7 @@ function AppearanceSection({ campaign }: { campaign: CampaignData }) {
   const showError = useErrorToast();
   const change = useChangeCampaignAppearanceMutation();
   const [appearance, setAppearance] = useState(() => appearanceDraftOf(campaign.appearance));
+  const markSaved = useAnnounceUnsavedDraft(appearance);
 
   return (
     <SettingsSection title={t`Appearance`} description={t`Colour and cover image, changeable at any time.`}>
@@ -169,7 +187,10 @@ function AppearanceSection({ campaign }: { campaign: CampaignData }) {
           variant={ButtonVariant.Primary}
           isLoading={change.isProcessing}
           onClick={() =>
-            void change.execute({ id: campaign.id, appearance: toAppearanceInput(appearance) }).catch(showError)
+            void change
+              .execute({ id: campaign.id, appearance: toAppearanceInput(appearance) })
+              .then(markSaved)
+              .catch(showError)
           }
         >
           {t`Save appearance`}

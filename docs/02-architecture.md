@@ -167,8 +167,8 @@ system keeps its own `ThemeProvider` storage key, because it must not depend on 
   token stays in `main`.
 - The same listener serves the App MCP at `/app` (`src/studio/src/main/app-control/`): `current_view`, `list_commands`,
   `search_commands` and `run_command`. `main` only asks the renderer over IPC (`studio:app:request`, `studio:app:answer`), which
-  answers through `createAppSteering`. The agent steers only while the person writes to its session; a click or key press
-  in the app ends it.
+  answers through `createAppSteering`. A message to a session (Enter in its terminal) gives it the control; a click or
+  key press in the app, or Escape or Ctrl+C in its terminal, ends it.
 - `renderer` is a React app with the same stack and the same pages as the web app, extended with the
   agent UI: a panel next to every page (`shellAside`) with terminals and small jobs, and the settings section `agent`.
 - `preload` gives the renderer only a narrow, typed IPC API (`contextIsolation` on, no

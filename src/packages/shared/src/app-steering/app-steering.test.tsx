@@ -178,6 +178,25 @@ describe('commands for the agent', () => {
     expect(view().hasUnsavedInput).toBe(false);
   });
 
+  it('cannot leave the campaign settings until the change is saved', async () => {
+    const { run, view, user, onMutation, router } = openApp('/campaigns/campaign-1/settings');
+    await user.type(await screen.findByRole('textbox', { name: /Party name/ }), 'The Drowned');
+    expect(view().hasUnsavedInput).toBe(true);
+    await expect(run('navigation.dashboard')).rejects.toMatchObject({ kind: 'unsaved-input' });
+
+    const error = { __typename: 'ValidationError', __isError: 'ValidationError', message: 'Not now' };
+    onMutation.mockReturnValueOnce({ changeCampaignParty: { campaign: null, errors: [error] } });
+    await user.click(screen.getByRole('button', { name: 'Save party' }));
+    expect(await screen.findByText('Not now')).toBeInTheDocument();
+    expect(view().hasUnsavedInput).toBe(true);
+
+    onMutation.mockReturnValueOnce({ changeCampaignParty: { campaign: campaignFixture(), errors: null } });
+    await user.click(screen.getByRole('button', { name: 'Save party' }));
+    await waitFor(() => expect(view().hasUnsavedInput).toBe(false));
+    await run('navigation.dashboard');
+    expect(router.state.location.pathname).toBe('/');
+  });
+
   it('highlights a section of the page and shows a message', async () => {
     const { run, waitForCommand } = openApp(articlePath);
     await waitForCommand('article.edit');

@@ -80,7 +80,8 @@ useRegisterAppCommands(commands);
   `Show` lets it write.
 - `run` gets the origin as second argument. For `AppCommandOrigin.Agent` a command must not take the focus.
 - `createAppSteering` (`src/app-steering/`) lists, searches and runs the commands for an assistant. An editor announces
-  unsaved changes with `useAnnounceUnsavedInput(isDirty)`, then the assistant cannot leave the page.
+  unsaved changes with `useAnnounceUnsavedInput(isDirty)`, then the assistant cannot leave the page. A form that stays open
+  after saving uses `useAnnounceUnsavedDraft(draft)` and calls the returned function when the save succeeded.
 - Commands of one app come in through `shellExtension` of `AppRoot`.
 
 ## Deleting

@@ -35,3 +35,11 @@ export function useAnnounceUnsavedInput(isDirty: boolean) {
 
   useEffect(() => (isDirty ? unsavedInput?.announce() : undefined), [isDirty, unsavedInput]);
 }
+
+export function useAnnounceUnsavedDraft(draft: unknown): () => void {
+  const current = JSON.stringify(draft);
+  const [saved, setSaved] = useState(current);
+  useAnnounceUnsavedInput(current !== saved);
+
+  return () => setSaved(current);
+}

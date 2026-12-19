@@ -28,18 +28,23 @@ describe('SteeringStore', () => {
 
   it('lets only the session steer that the person wrote to', async () => {
     expect(await steers()).toBe(false);
-    store.inputInTerminal('s1', input());
+    store.inputInTerminal('s1', input({ key: 'Enter' }));
     expect(await steers()).toBe(true);
     expect(await steers('s2')).toBe(false);
 
-    store.inputInTerminal('s2', input({ type: 'paste', key: undefined }));
+    store.inputInTerminal('s2', input({ key: 'Enter' }));
     expect(await steers()).toBe(false);
     expect(await steers('s2')).toBe(true);
   });
 
   it.each([
     ['a modifier alone', input({ key: 'Shift' })],
-    ['a made up event', input({ isTrusted: false })],
+    ['a made up event', input({ key: 'Enter', isTrusted: false })],
+    ['a letter', input()],
+    ['an arrow key', input({ key: 'ArrowUp' })],
+    ['Cmd C', input({ key: 'c', metaKey: true } as Partial<InputEvent>)],
+    ['a new line with Shift', input({ key: 'Enter', shiftKey: true })],
+    ['a new line with Alt', input({ key: 'Enter', altKey: true })],
     ['Escape', input({ key: 'Escape' })],
     ['Ctrl C', input({ key: 'c', ctrlKey: true })],
   ])('does not start to steer through %s in the terminal', async (_, event) => {
@@ -92,6 +97,34 @@ describe('SteeringStore', () => {
     await expect(first).resolves.toBe('done');
     await expect(second).rejects.toThrow(takenOverMessage);
     expect(order).toEqual(['first']);
+  });
+
+  it.each([
+    ['Escape', input({ key: 'Escape' })],
+    ['Ctrl C', input({ key: 'c', ctrlKey: true })],
+  ])('drops waiting commands after %s in the terminal of the steering session', async (_, event) => {
+    store.grant('s1');
+    let finish = () => {};
+    const first = store.run('s1', 'First', () => new Promise<void>((resolve) => (finish = resolve)));
+    const second = store.run('s1', 'Second', () => Promise.resolve());
+    await vi.waitFor(() => expect(store.snapshot().action).toBe('First'));
+
+    store.inputInTerminal('s2', event);
+    expect(store.snapshot().sessionId).toBe('s1');
+    store.inputInTerminal('s1', event);
+    finish();
+
+    await first;
+    await expect(second).rejects.toThrow(takenOverMessage);
+  });
+
+  it.each([
+    ['a letter', input()],
+    ['an interrupt made up by a script', input({ key: 'Escape', isTrusted: false })],
+  ])('keeps the control after %s in the terminal', async (_, event) => {
+    store.grant('s1');
+    store.inputInTerminal('s1', event);
+    expect(await steers()).toBe(true);
   });
 
   it('goes on after a command that failed', async () => {

@@ -67,17 +67,15 @@ export function TerminalView({ session: { id, run, isRunning }, label, onLeave }
     terminal.current = xterm;
 
     const listening = new AbortController();
-    for (const type of ['keydown', 'paste'] as const) {
-      element.addEventListener(
-        type,
-        (event) => {
-          if (!(event instanceof KeyboardEvent && event.key === leaveKey)) {
-            store.steering.inputInTerminal(id, event);
-          }
-        },
-        { capture: true, signal: listening.signal },
-      );
-    }
+    element.addEventListener(
+      'keydown',
+      (event) => {
+        if (!isForBrowser(event, xterm.hasSelection())) {
+          store.steering.inputInTerminal(id, event);
+        }
+      },
+      { capture: true, signal: listening.signal },
+    );
 
     const ignore = () => undefined;
     let isRepeating = false;

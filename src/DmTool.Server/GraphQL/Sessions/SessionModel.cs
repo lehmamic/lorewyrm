@@ -21,6 +21,8 @@ public sealed record SessionModel(
     bool ViewerCanVote,
     [property: GraphQLDescription("The preparation of the game master. Null for players.")]
     SessionPlanModel? Plan,
+    [property: GraphQLDescription("What happens while the session is run. Null for players.")]
+    SessionRunModel? Run,
     Instant CreatedAt,
     Instant? UpdatedAt)
 {
@@ -37,6 +39,7 @@ public sealed record SessionModel(
             session.ViewerCanEdit,
             session.ViewerCanVote,
             session.Plan is { } plan ? SessionPlanModel.From(plan) : null,
+            session.Run is { } run ? SessionRunModel.From(run) : null,
             session.CreatedAt,
             session.UpdatedAt);
 }

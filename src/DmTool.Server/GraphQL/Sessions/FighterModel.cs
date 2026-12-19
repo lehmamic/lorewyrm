@@ -1,0 +1,40 @@
+using DmTool.Application.Sessions;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
+
+namespace DmTool.Server.GraphQL.Sessions;
+
+[GraphQLName("Fighter")]
+public sealed record FighterModel(
+    [property: ID("Fighter")] FighterId FighterId,
+    [property: ID("Combatant")] CombatantId? CombatantId,
+    [property: ID("Character"), GraphQLDescription("The character sheet that keeps hit points and conditions.")]
+    CharacterId? CharacterId,
+    string Name,
+    int Number,
+    FighterSide Side,
+    [property: GraphQLDescription("Fighters with the same key share one initiative.")] string GroupKey,
+    int? Initiative,
+    int? InitiativeBonus,
+    int? MaximumHitPoints,
+    int Damage,
+    IReadOnlyList<FighterConditionModel> Conditions,
+    bool IsOut)
+{
+    public static FighterModel From(FighterResponse fighter) =>
+        new(
+            Domain.Sessions.FighterId.From(fighter.Id),
+            fighter.CombatantId is { } combatantId ? Domain.Encounters.CombatantId.From(combatantId) : null,
+            fighter.CharacterId is { } characterId ? Domain.Characters.CharacterId.From(characterId) : null,
+            fighter.Name,
+            fighter.Number,
+            fighter.Side,
+            fighter.GroupKey,
+            fighter.Initiative,
+            fighter.InitiativeBonus,
+            fighter.MaximumHitPoints,
+            fighter.Damage,
+            [.. fighter.Conditions.Select(condition => new FighterConditionModel(condition.EntryId, condition.Level))],
+            fighter.IsOut);
+}

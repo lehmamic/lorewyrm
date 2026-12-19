@@ -274,6 +274,18 @@ type Mutation {
     @cost(weight: "10")
   changeSessionGuestWorld(input: ChangeSessionGuestWorldInput!): ChangeSessionGuestWorldPayload!
     @cost(weight: "10")
+  changeSessionPath(input: ChangeSessionPathInput!): ChangeSessionPathPayload!
+    @cost(weight: "10")
+  changeSessionNotes(input: ChangeSessionNotesInput!): ChangeSessionNotesPayload!
+    @cost(weight: "10")
+  startSessionFight(input: StartSessionFightInput!): StartSessionFightPayload!
+    @cost(weight: "10")
+  changeSessionFight(input: ChangeSessionFightInput!): ChangeSessionFightPayload!
+    @cost(weight: "10")
+  endSessionFight(input: EndSessionFightInput!): EndSessionFightPayload!
+    @cost(weight: "10")
+  reopenSessionFight(input: ReopenSessionFightInput!): ReopenSessionFightPayload!
+    @cost(weight: "10")
   restoreSession(input: RestoreSessionInput!): RestoreSessionPayload!
     @cost(weight: "10")
   deleteSession(input: DeleteSessionInput!): DeleteSessionPayload!
@@ -583,9 +595,24 @@ type ChangeEncounterParticipantsPayload {
   errors: [ChangeEncounterParticipantsError!]
 }
 
+type ChangeSessionFightPayload {
+  session: Session
+  errors: [ChangeSessionFightError!]
+}
+
 type ChangeSessionGuestWorldPayload {
   session: Session
   errors: [ChangeSessionGuestWorldError!]
+}
+
+type ChangeSessionNotesPayload {
+  session: Session
+  errors: [ChangeSessionNotesError!]
+}
+
+type ChangeSessionPathPayload {
+  session: Session
+  errors: [ChangeSessionPathError!]
 }
 
 type ChangeSessionPrepTasksPayload {
@@ -931,10 +958,38 @@ type EncounterSession {
   title: String!
 }
 
+type EndSessionFightPayload {
+  session: Session
+  errors: [EndSessionFightError!]
+}
+
 type EntryFacet {
   key: String!
   label: String!
   values: [String!]!
+}
+
+type Fighter {
+  fighterId: ID!
+  combatantId: ID
+  "The character sheet that keeps hit points and conditions."
+  characterId: ID
+  name: String!
+  number: Int!
+  side: FighterSide!
+  "Fighters with the same key share one initiative."
+  groupKey: String!
+  initiative: Int
+  initiativeBonus: Int
+  maximumHitPoints: Int
+  damage: Int!
+  conditions: [FighterCondition!]!
+  isOut: Boolean!
+}
+
+type FighterCondition {
+  entryId: String!
+  level: Int!
 }
 
 type FixSessionDatePayload {
@@ -1168,6 +1223,11 @@ type ReopenPlayedSessionPayload {
   errors: [ReopenPlayedSessionError!]
 }
 
+type ReopenSessionFightPayload {
+  session: Session
+  errors: [ReopenSessionFightError!]
+}
+
 type ReorderArticlesPayload {
   articles: [ArticleSummary!]
   errors: [ReorderArticlesError!]
@@ -1347,6 +1407,8 @@ type Session implements Node {
   viewerCanVote: Boolean!
   "The preparation of the game master. Null for players."
   plan: SessionPlan
+  "What happens while the session is run. Null for players."
+  run: SessionRun
   createdAt: DateTime!
   updatedAt: DateTime
 }
@@ -1356,10 +1418,31 @@ type SessionCampaign {
   name: String!
 }
 
+type SessionFight {
+  encounterId: ID!
+  "0 while the fight is prepared."
+  round: Int!
+  activeFighterId: ID
+  "The order decides between equal initiatives."
+  fighters: [Fighter!]!
+  endedAt: DateTime
+}
+
 type SessionGuestWorld {
   worldId: ID!
   name: String!
   viewerCanView: Boolean!
+}
+
+"Either a scene or a note."
+type SessionPathStep {
+  stepId: ID!
+  sceneId: ID
+  sceneName: String
+  "False when the scene was deleted since."
+  isSceneAvailable: Boolean!
+  note: String
+  at: DateTime!
 }
 
 type SessionPlan {
@@ -1368,6 +1451,13 @@ type SessionPlan {
   prepTasks: [PrepTask!]!
   "The world the session plays in when it is not the world of the campaign."
   guestWorld: SessionGuestWorld
+}
+
+type SessionRun {
+  "The scenes the group played and the improvised notes, oldest first."
+  path: [SessionPathStep!]!
+  notes: String!
+  fights: [SessionFight!]!
 }
 
 type SessionScene {
@@ -1419,6 +1509,11 @@ type StartNpcCharacterPayload {
 type StartOwnCharacterPayload {
   character: Character
   errors: [StartOwnCharacterError!]
+}
+
+type StartSessionFightPayload {
+  session: Session
+  errors: [StartSessionFightError!]
 }
 
 type Statblock implements Node {
@@ -1618,7 +1713,13 @@ union ChangeEncounterCombatantsError = ValidationError
 
 union ChangeEncounterParticipantsError = ValidationError
 
+union ChangeSessionFightError = ValidationError
+
 union ChangeSessionGuestWorldError = ValidationError
+
+union ChangeSessionNotesError = ValidationError
+
+union ChangeSessionPathError = ValidationError
 
 union ChangeSessionPrepTasksError = ValidationError
 
@@ -1664,6 +1765,8 @@ union DeleteWorldError = ValidationError
 
 union DiscardCharacterWorkflowError = ValidationError
 
+union EndSessionFightError = ValidationError
+
 union FixSessionDateError = ValidationError
 
 union InviteToCampaignError = ValidationError
@@ -1701,6 +1804,8 @@ union RenameSessionError = ValidationError
 union ReopenDatePollError = ValidationError
 
 union ReopenPlayedSessionError = ValidationError
+
+union ReopenSessionFightError = ValidationError
 
 union ReorderArticlesError = ValidationError
 
@@ -1747,6 +1852,8 @@ union StartCharacterWorkflowError = ValidationError
 union StartNpcCharacterError = ValidationError
 
 union StartOwnCharacterError = ValidationError
+
+union StartSessionFightError = ValidationError
 
 union TransferCharacterError = ValidationError
 
@@ -1855,9 +1962,27 @@ input ChangeEncounterParticipantsInput {
   participantIds: [ID!]
 }
 
+input ChangeSessionFightInput {
+  id: ID!
+  encounterId: ID!
+  round: Int!
+  activeFighterId: ID
+  fighters: [FighterInput!]!
+}
+
 input ChangeSessionGuestWorldInput {
   id: ID!
   worldId: ID
+}
+
+input ChangeSessionNotesInput {
+  id: ID!
+  notes: String!
+}
+
+input ChangeSessionPathInput {
+  id: ID!
+  steps: [PathStepInput!]!
 }
 
 input ChangeSessionPrepTasksInput {
@@ -2005,6 +2130,25 @@ input EncounterOpponentInput {
   quantity: Int! = 1
 }
 
+input EndSessionFightInput {
+  id: ID!
+  encounterId: ID!
+}
+
+input FighterConditionInput {
+  entryId: String!
+  level: Int!
+}
+
+input FighterInput {
+  fighterId: ID!
+  initiative: Int
+  maximumHitPoints: Int
+  damage: Int!
+  conditions: [FighterConditionInput!]!
+  isOut: Boolean!
+}
+
 input FixSessionDateInput {
   id: ID!
   proposalId: ID!
@@ -2084,6 +2228,13 @@ input PartyInput {
   plannedPlayers: [String!]!
 }
 
+"A known step by its id, a new scene or a new note."
+input PathStepInput {
+  id: ID
+  sceneId: ID
+  note: String
+}
+
 input PrepTaskInput {
   id: ID
   text: String!
@@ -2134,6 +2285,11 @@ input ReopenDatePollInput {
 
 input ReopenPlayedSessionInput {
   id: ID!
+}
+
+input ReopenSessionFightInput {
+  id: ID!
+  encounterId: ID!
 }
 
 input ReorderArticlesInput {
@@ -2260,6 +2416,12 @@ input StartNpcCharacterInput {
 
 input StartOwnCharacterInput {
   ruleSystemId: String!
+}
+
+input StartSessionFightInput {
+  id: ID!
+  encounterId: ID!
+  locale: String! = "en"
 }
 
 input TransferCharacterInput {
@@ -2437,6 +2599,12 @@ enum EncounterRatingIssue {
   OPPONENT_WITHOUT_STATBLOCK
   NOT_SUPPORTED
   NOT_RATABLE
+}
+
+enum FighterSide {
+  PARTY
+  ALLY
+  ENEMY
 }
 
 enum InvitationKind {

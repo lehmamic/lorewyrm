@@ -33,13 +33,21 @@ public sealed class SessionResponses(
         var plans = sessions
             .Select(session => policy.Reveal(session.Plan, campaignsById[session.CampaignId].Members))
             .ToList();
+        var runs = sessions
+            .Select(session => policy.Reveal(session.Run, campaignsById[session.CampaignId].Members))
+            .ToList();
 
         UserId[] playerIds =
         [
             .. sessions.Select(session => session.CampaignId).Distinct()
                 .SelectMany(id => campaignsById[id].Members.Players).Distinct(),
         ];
-        ArticleId[] sceneIds = [.. plans.OfType<SessionPlan>().SelectMany(SceneIds).Distinct()];
+        ArticleId[] sceneIds =
+        [
+            .. plans.OfType<SessionPlan>().SelectMany(SceneIds)
+                .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Path).Select(step => step.SceneId).OfType<ArticleId>())
+                .Distinct(),
+        ];
         WorldId[] worldIds = [.. plans.Select(plan => plan?.GuestWorldId).OfType<WorldId>().Distinct()];
 
         var playersById = playerIds.Length == 0
@@ -57,7 +65,7 @@ public sealed class SessionResponses(
         return
         [
             .. sessions.Select((session, index) => Create(
-                session, campaignsById[session.CampaignId], plans[index], playersById, scenesById, worldsById)),
+                session, campaignsById[session.CampaignId], plans[index], runs[index], playersById, scenesById, worldsById)),
         ];
     }
 
@@ -68,6 +76,7 @@ public sealed class SessionResponses(
         Session session,
         Campaign campaign,
         SessionPlan? plan,
+        SessionRun? run,
         Dictionary<UserId, User> playersById,
         Dictionary<ArticleId, Article> scenesById,
         Dictionary<WorldId, World> worldsById)
@@ -98,7 +107,28 @@ public sealed class SessionResponses(
             voters,
             viewerCanEdit: policy.Can(campaign.Members, CampaignPermission.EditContent),
             viewerCanVote: policy.RoleIn(campaign.Members) == CampaignRole.Player,
-            plan is null ? null : ToResponse(plan, campaign, scenesById, worldsById));
+            plan is null ? null : ToResponse(plan, campaign, scenesById, worldsById),
+            run is null ? null : ToResponse(run, campaign, scenesById));
+    }
+
+    private static SessionRunResponse ToResponse(
+        SessionRun run, Campaign campaign, Dictionary<ArticleId, Article> scenesById)
+    {
+        return new SessionRunResponse(
+            [.. run.Path.Select(Step)], run.Notes, [.. run.Fights.Select(fight => fight.ToResponse())]);
+
+        SessionPathStepResponse Step(SessionPathStep step)
+        {
+            var scene = step.SceneId is { } id ? scenesById.GetValueOrDefault(id) : null;
+
+            return new SessionPathStepResponse(
+                step.Id.Value,
+                step.SceneId?.Value,
+                scene?.Name,
+                scene?.IsSceneOf(campaign.Id) ?? false,
+                step.Note,
+                step.At);
+        }
     }
 
     private SessionPlanResponse ToResponse(

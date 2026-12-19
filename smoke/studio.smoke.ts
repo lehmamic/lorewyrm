@@ -23,6 +23,7 @@ import {
   expectFlowMutations,
   flowSeed,
   rollFromCompendium,
+  runSession,
 } from './flow';
 import { expectNpcPage } from './npc-page';
 import { fakeAgentsPath, studioMainPath, studioRoot } from './paths';
@@ -212,7 +213,7 @@ async function recordedCalls() {
   });
 }
 
-test('studio creates a world and a campaign, builds an encounter and rolls from a compendium entry', async () => {
+test('studio creates a world and a campaign, builds an encounter, runs a session and rolls from a compendium entry', async () => {
   await signIn();
   await installStore(flowSeed);
 
@@ -220,6 +221,7 @@ test('studio creates a world and a campaign, builds an encounter and rolls from 
   await createWorldAndCampaign(window);
   await createSession(window);
   await buildEncounter(window);
+  await runSession(window);
   await rollFromCompendium(window);
 
   const { mutations, unexpected } = await recordedCalls();

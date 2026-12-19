@@ -41,12 +41,14 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<SessionNotifier>();
         services.AddScoped<SessionResponses>();
         services.AddScoped<SessionEditor>();
+        services.AddScoped<ContenderLoader>();
         services.AddScoped<NotificationResponses>();
         services.AddScoped<StatblockAccess>();
         services.AddScoped<StatblockRules>();
         services.AddScoped<StatblockResolver>();
         services.AddScoped<StatblockBases>();
         services.AddScoped<OpponentLoader>();
+        services.AddScoped<CombatantSourceLoader>();
         services.AddScoped<EncounterAccess>();
         services.AddScoped<EncounterReferences>();
         services.AddScoped<EncounterResponses>();

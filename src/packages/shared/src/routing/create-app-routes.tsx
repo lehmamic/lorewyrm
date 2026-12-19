@@ -23,6 +23,7 @@ import { CampaignEncountersPage } from '../pages/encounters/campaign-encounters-
 import { InvitationPage } from '../pages/invitations/invitation-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
 import { CampaignSessionsPage } from '../pages/sessions/campaign-sessions-page';
+import { SessionRunPage } from '../pages/sessions/session-run-page';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SettingsPage } from '../pages/settings/settings-page';
 import { SettingsSectionId } from '../pages/settings/settings-section-id';
@@ -68,6 +69,7 @@ export function createAppRoutes({
               children: [
                 { index: true, element: <CampaignOverviewPage /> },
                 { path: 'sessions/:sessionId?', element: <CampaignSessionsPage /> },
+                { path: 'sessions/:sessionId/run', element: <SessionRunPage /> },
                 { path: 'settings', element: <CampaignSettingsPage /> },
                 { path: 'members', element: <CampaignMembersPage /> },
                 { path: 'encounters/:encounterId?', element: <CampaignEncountersPage /> },

@@ -67,6 +67,7 @@ export default definePlugin({
         str: character.values.str ?? 0,
         dex: character.values.dex ?? 0,
         wil: character.values.wil ?? 0,
+        initiative: character.values.dex ?? 0,
         freeSlots: free,
       },
       resources: { hitProtection: { max: character.values.hp ?? 0 } },
@@ -132,7 +133,10 @@ export default definePlugin({
         return score === undefined ? [] : [{ id, label: id.toUpperCase(), score }];
       }),
       sections: text('traits') ? [{ id: 'traits', text: text('traits') }] : [],
-      values: {},
+      values: {
+        initiative: scores.dex?.score ?? 0,
+        ...(typeof data.hp === 'number' ? { hitProtection: data.hp } : {}),
+      },
     };
   },
 });

@@ -1,8 +1,14 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 type Task = () => Promise<unknown>;
 
-export function useMutationQueue() {
+export type MutationQueue = {
+  enqueue: (task: Task) => Promise<void>;
+  runWhenIdle: (task: Task) => Promise<void>;
+  isProcessing: boolean;
+};
+
+export function useMutationQueue(): MutationQueue {
   const [isProcessing, setIsProcessing] = useState(false);
   const pending = useRef(0);
   const last = useRef<Promise<unknown>>(Promise.resolve());
@@ -26,5 +32,5 @@ export function useMutationQueue() {
     [enqueue],
   );
 
-  return { enqueue, runWhenIdle, isProcessing };
+  return useMemo(() => ({ enqueue, runWhenIdle, isProcessing }), [enqueue, isProcessing, runWhenIdle]);
 }

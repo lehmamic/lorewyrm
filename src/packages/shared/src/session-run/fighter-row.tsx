@@ -1,0 +1,137 @@
+import { useLingui } from '@lingui/react/macro';
+import { LogOut, Undo2 } from 'lucide-react';
+
+import { Badge, ControlSize, IconButton, Spinner, Text, TextColor, TextSize, Tone } from '@dm-tool/design-system';
+
+import { ConditionList } from '../character-sheet/condition-list';
+import type { EntryRef } from '../links/entry-ref';
+import { EntryRefLink } from '../links/entry-ref-link';
+import { QueryBoundary } from '../relay/query-boundary';
+import { CharacterVitals } from './character-vitals';
+import {
+  FighterConditions,
+  FighterDetails,
+  FighterHeader,
+  FighterName,
+  FighterRoot,
+  FighterSpacer,
+} from './fight.styled';
+import { type Fighter, isDown } from './fight-order';
+import type { FightRules } from './fight-rules';
+import { FighterVitals } from './fighter-vitals';
+
+export type ChangeFighter = (id: string, change: (fighter: Fighter) => Fighter) => void;
+
+type FighterRowProps = {
+  fighter: Fighter;
+  label: string;
+  reference: EntryRef | null;
+  round: number;
+  rules: FightRules;
+  onChange: ChangeFighter;
+  onTakeOut: (fighter: Fighter, label: string) => void;
+};
+
+function withCondition(fighter: Fighter, entryId: string, level: number): Fighter {
+  const isKnown = fighter.conditions.some((condition) => condition.entryId === entryId);
+
+  return {
+    ...fighter,
+    conditions:
+      level <= 0
+        ? fighter.conditions.filter((condition) => condition.entryId !== entryId)
+        : isKnown
+          ? fighter.conditions.map((condition) => (condition.entryId === entryId ? { entryId, level } : condition))
+          : [...fighter.conditions, { entryId, level }],
+  };
+}
+
+export function FighterRow({ fighter, label, reference, round, rules, onChange, onTakeOut }: FighterRowProps) {
+  const { t } = useLingui();
+  const { id, characterId, maximumHitPoints, damage, isOut } = fighter;
+  const limitOf = (max: number | null) => max ?? Number.MAX_SAFE_INTEGER;
+
+  return (
+    <FighterRoot aria-label={label}>
+      <FighterHeader>
+        <FighterName $isMuted={isOut}>
+          {reference ? (
+            <EntryRefLink reference={reference} isQuiet>
+              {label}
+            </EntryRefLink>
+          ) : (
+            label
+          )}
+        </FighterName>
+        {isDown(fighter) && <Badge tone={Tone.Danger}>{t`Down`}</Badge>}
+        {isOut && <Badge>{t`Out of the fight`}</Badge>}
+        <FighterSpacer />
+        {isOut ? (
+          <IconButton
+            size={ControlSize.Small}
+            label={t`Bring ${label} back`}
+            icon={<Undo2 aria-hidden />}
+            onClick={() => onChange(id, (current) => ({ ...current, isOut: false }))}
+          />
+        ) : (
+          <IconButton
+            size={ControlSize.Small}
+            label={t`Take ${label} out of the fight`}
+            icon={<LogOut aria-hidden />}
+            onClick={() => onTakeOut(fighter, label)}
+          />
+        )}
+      </FighterHeader>
+      {!isOut &&
+        (characterId ? (
+          <QueryBoundary
+            fallback={<Spinner label={t`Loading`} />}
+            errorFallback={
+              <Text size={TextSize.Small} color={TextColor.Muted}>
+                {t`This could not be loaded`}
+              </Text>
+            }
+          >
+            <CharacterVitals characterId={characterId} name={label} round={round} rules={rules} />
+          </QueryBoundary>
+        ) : (
+          <FighterDetails>
+            <FighterVitals
+              name={label}
+              max={maximumHitPoints}
+              damage={damage}
+              onDamage={(points) =>
+                onChange(id, (current) => ({
+                  ...current,
+                  damage: Math.min(limitOf(current.maximumHitPoints), current.damage + points),
+                }))
+              }
+              onHeal={(points) =>
+                onChange(id, (current) => ({ ...current, damage: Math.max(0, current.damage - points) }))
+              }
+              onMaximumChange={(max) =>
+                onChange(id, (current) => ({
+                  ...current,
+                  maximumHitPoints: max,
+                  damage: Math.min(limitOf(max), current.damage),
+                }))
+              }
+            />
+            {rules.conditions && (
+              <FighterConditions>
+                <ConditionList
+                  isCompact
+                  label={t`Conditions of ${label}`}
+                  active={fighter.conditions}
+                  options={rules.conditions.options}
+                  levels={rules.conditions.levels}
+                  nameOf={rules.conditions.nameOf}
+                  onChange={(entryId, level) => onChange(id, (current) => withCondition(current, entryId, level))}
+                />
+              </FighterConditions>
+            )}
+          </FighterDetails>
+        ))}
+    </FighterRoot>
+  );
+}

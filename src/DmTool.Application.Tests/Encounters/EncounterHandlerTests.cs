@@ -396,10 +396,9 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         await new RateEncountersQueryHandler(
                 _encounters,
                 _context.Characters,
-                _context.Articles,
                 _context.RulePlugins,
                 Access,
-                _context.OpponentLoader(_engine),
+                new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
                 _engine,
                 _context.Policy,
                 NullLogger<RateEncountersQueryHandler>.Instance)

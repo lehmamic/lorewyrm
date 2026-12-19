@@ -431,6 +431,20 @@ edits. See [ADR-016](14-decision-log/adr-016-sessions-and-notifications.md).
 - Frontend: route `/campaigns/:campaignId/sessions[/:sessionId]`. The bell in the app header refreshes every 60 seconds
   while the tab is visible. It has its own `QueryBoundary`, so it cannot break the shell.
 
+## Running a session
+
+The run of a session (`Session.Run`) holds the path through the scenes, the live notes and the fights. See
+[ADR-023](14-decision-log/adr-023-running-a-session.md).
+
+- Commands: `changeSessionPath`, `changeSessionNotes`, `startSessionFight`, `changeSessionFight`, `endSessionFight` and
+  `reopenSessionFight`. All need `CampaignPermission.EditContent`; `Session.run` is null for players.
+- A fight is keyed by its encounter. `CombatantSourceLoader` reads the stat blocks for the rating and for the start of a
+  fight; the pack field `initiative` names the dice, the bonus and the hit points.
+- Frontend: route `/campaigns/:campaignId/sessions/:sessionId/run?tab=scene|initiative&encounter=<id>`, code in
+  `src/packages/shared/src/session-run/`. The rules of path, scene text, order and rolls are pure modules there. Keys:
+  `1` to `9` take a transition, `Backspace` steps back.
+- While this route is open, the commands that open an article, a stat block or a character use the side panel.
+
 ## Mail
 
 See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).

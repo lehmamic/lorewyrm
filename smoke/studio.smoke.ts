@@ -27,7 +27,7 @@ import {
   rollFromCompendium,
   runSession,
 } from './flow';
-import { expectNpcPage } from './npc-page';
+import { expectNavigationBesideAgent, expectNpcPage } from './npc-page';
 import { fakeAgentsPath, studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
@@ -93,6 +93,14 @@ async function stubQueries() {
     },
     { data: smokeGraphQLData, nodes: smokeNodes },
   );
+}
+
+async function resizeWindow(width: number, height: number) {
+  await app.evaluate(
+    ({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0]?.setContentSize(size.width, size.height),
+    { width, height },
+  );
+  await expect.poll(() => window.evaluate(() => innerWidth)).toBe(width);
 }
 
 async function expectNoErrors() {
@@ -301,6 +309,9 @@ test('studio works with an agent in a terminal, lets it steer the app, resumes i
   await expect(window.locator('.xterm-rows')).toContainText(/agent \d+ started/);
   const resumed = Number(/agent (\d+) started/.exec(await window.locator('.xterm-rows').innerText())?.[1]);
   expect(isRunning(resumed)).toBe(true);
+
+  await resizeWindow(800, 600);
+  await expectNavigationBesideAgent(window, openRoute);
   await expectNoErrors();
 
   await app.close();

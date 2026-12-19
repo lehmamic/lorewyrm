@@ -32,6 +32,33 @@ export const AppShellRoot = styled.div`
     & > main {
       flex: 1 0 auto;
     }
+
+    &:has([data-shell-aside]) {
+      --shell-context-row-height: var(--layout-context-bar-height);
+      --shell-sub-row-height: 0px;
+
+      & > [data-shell-top] {
+        display: block;
+      }
+    }
+
+    &:has([data-shell-aside]):has([data-context-row] [data-context-nav]) {
+      --shell-context-row-height: calc(
+        var(--control-height-sm) + var(--control-height-lg) + var(--space-1) * 2 + var(--space-1-5) * 2 +
+          var(--border-width)
+      );
+    }
+
+    &:has([data-shell-aside]):has([data-context-sub-bar]) {
+      --shell-sub-row-height: calc(var(--control-height-lg) + var(--space-1) * 2 + var(--border-width));
+    }
+
+    &[data-context-bar]:has([data-shell-aside]),
+    &[data-context-bar]:has([data-shell-aside]):has([data-context-sub-bar]) {
+      --layout-shell-top-height: calc(
+        var(--layout-header-height) + var(--shell-context-row-height) + var(--shell-sub-row-height)
+      );
+    }
   }
 `;
 

@@ -31,7 +31,7 @@ export type AppShellProps = ComponentProps<'div'> & {
 export function AppShell({ header, contextBar, aside, children, ...props }: AppShellProps) {
   return (
     <AppShellRoot data-context-bar={contextBar ? '' : undefined} {...props}>
-      <AppShellTop>
+      <AppShellTop data-shell-top="">
         {header}
         {contextBar}
       </AppShellTop>

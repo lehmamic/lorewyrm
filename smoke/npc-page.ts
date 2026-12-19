@@ -56,3 +56,36 @@ export async function expectNarrowNavigation(page: Page, open: (route: string) =
     .click();
   await expect(page.getByRole('heading', { level: 2, name: 'Captain Vex' })).toBeVisible();
 }
+
+export async function expectNavigationBesideAgent(page: Page, open: (route: string) => Promise<unknown>) {
+  const modes = page.getByRole('navigation', { name: 'Campaign modes' });
+  const planning = page.getByRole('navigation', { name: 'Planning' });
+  const panel = page.getByRole('complementary', { name: 'Agent' });
+  const panelTop = async () => (await panel.boundingBox())?.y;
+  const navigationBottom = async () => {
+    const box = await planning.locator('..').boundingBox();
+
+    return box ? box.y + box.height : undefined;
+  };
+
+  await open(`/campaigns/${smokeIds.campaign}/npcs/${smokeIds.campaignArticle}`);
+  await expect(page.getByRole('heading', { level: 2, name: 'Captain Vex' })).toBeVisible();
+  await expect(panel).toBeVisible();
+
+  for (const scrollTop of [0, 400]) {
+    await page.evaluate((top) => window.scrollTo(0, top), scrollTop);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollTop);
+
+    for (const link of [...(await modes.getByRole('link').all()), ...(await planning.getByRole('link').all())]) {
+      await link.click({ trial: true, timeout: 3_000 });
+    }
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollTop);
+    expect(Math.abs(((await panelTop()) ?? 0) - ((await navigationBottom()) ?? Infinity))).toBeLessThan(1);
+  }
+
+  await open(`/campaigns/${smokeIds.campaign}/sessions`);
+  await expect(planning).toBeHidden();
+  const modesBox = await modes.boundingBox();
+  expect((await panelTop()) ?? 0).toBeGreaterThanOrEqual((modesBox?.y ?? Infinity) + (modesBox?.height ?? 0));
+  await modes.getByRole('link', { name: 'Members' }).click({ trial: true, timeout: 3_000 });
+}

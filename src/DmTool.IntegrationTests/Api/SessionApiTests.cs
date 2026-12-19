@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DmTool.IntegrationTests.Compendium;
 using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Api;
@@ -10,6 +11,13 @@ public sealed class SessionApiTests(ApiFactory factory) : IClassFixture<ApiFacto
         id title status date canReopenPoll viewerCanEdit viewerCanVote
         proposals { proposalId date proposedBy { displayName } votes { userId vote } }
         plan { prepTasks { taskId text isDone } guestWorld { worldId name } }
+        run {
+          path { stepId sceneId sceneName isSceneAvailable note at } notes
+          fights {
+            encounterId round activeFighterId endedAt
+            fighters { fighterId name number side groupKey initiative damage conditions { entryId level } isOut }
+          }
+        }
         """;
 
     [Fact]
@@ -79,6 +87,61 @@ public sealed class SessionApiTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         Assert.Equal("SCHEDULED", (await MutateAsync(host, "restoreSession", new { id })).GetProperty("status").GetString());
     }
+
+    [Fact]
+    public async Task RunsASessionThatPlayersDoNotSee()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var campaignId = await factory.CreateCampaignWithBooksAsync(host, BookClient.SampleBook);
+        await JoinAsync(host, guest, campaignId);
+        var id = (await MutateAsync(host, "createSession", new { campaignId, title = "One" })).GetProperty("id").GetString()!;
+        var sceneId = (await host.GraphQLAsync(
+                "mutation($input: CreateArticleInput!) { createArticle(input: $input) { article { id } } }",
+                new { input = new { campaignId, name = "The bridge", category = "SCENE" } }))
+            .GetProperty("data").GetProperty("createArticle").GetProperty("article").GetProperty("id").GetString();
+        var encounterId = (await host.GraphQLAsync(
+                "mutation($input: CreateEncounterInput!) { createEncounter(input: $input) { encounter { id } } }",
+                new { input = new { campaignId, title = "Ambush" } }))
+            .GetProperty("data").GetProperty("createEncounter").GetProperty("encounter").GetProperty("id").GetString();
+        await host.GraphQLAsync(
+            "mutation($input: ChangeEncounterCombatantsInput!) { changeEncounterCombatants(input: $input) { encounter { id } } }",
+            new { input = new { id = encounterId, combatants = new[] { new { name = "Toad", entryId = "dnd-2024:monster:cave-toad", side = "ENEMY", quantity = 2 } } } });
+
+        var path = (await MutateAsync(host, "changeSessionPath", new { id, steps = new object[] { new { sceneId }, new { note = "A bribe" } } }))
+            .GetProperty("run").GetProperty("path");
+        Assert.Equal(
+            ("The bridge", "A bribe"), (path[0].GetProperty("sceneName").GetString(), path[1].GetProperty("note").GetString()));
+        await MutateAsync(host, "changeSessionNotes", new { id, notes = "The baron lies" });
+
+        var started = Fight(await MutateAsync(host, "startSessionFight", new { id, encounterId }));
+        Assert.Equal((0, 2), (started.GetProperty("round").GetInt32(), started.GetProperty("fighters").GetArrayLength()));
+        string?[] fighters = [.. started.GetProperty("fighters").EnumerateArray().Select(fighter => fighter.GetProperty("fighterId").GetString())];
+        var changed = Fight(await MutateAsync(host, "changeSessionFight", new
+        {
+            id,
+            encounterId,
+            round = 1,
+            activeFighterId = fighters[0],
+            fighters = fighters.Select(fighterId => new
+            {
+                fighterId, initiative = 14, damage = 3,
+                conditions = new[] { new { entryId = "dnd-2024:rule:prone", level = 1 } }, isOut = false,
+            }),
+        }));
+        Assert.Equal((1, fighters[0]), (changed.GetProperty("round").GetInt32(), changed.GetProperty("activeFighterId").GetString()));
+        Assert.Equal(3, changed.GetProperty("fighters")[1].GetProperty("damage").GetInt32());
+        Assert.NotEqual(
+            JsonValueKind.Null, Fight(await MutateAsync(host, "endSessionFight", new { id, encounterId })).GetProperty("endedAt").ValueKind);
+        var reopened = await MutateAsync(host, "reopenSessionFight", new { id, encounterId });
+        Assert.Equal(JsonValueKind.Null, Fight(reopened).GetProperty("endedAt").ValueKind);
+        Assert.Equal("The baron lies", reopened.GetProperty("run").GetProperty("notes").GetString());
+
+        var seen = await guest.GraphQLAsync("query($id: ID!) { node(id: $id) { ... on Session { title run { notes } } } }", new { id });
+        Assert.Equal(JsonValueKind.Null, seen.GetProperty("data").GetProperty("node").GetProperty("run").ValueKind);
+    }
+
+    private static JsonElement Fight(JsonElement session) => session.GetProperty("run").GetProperty("fights")[0];
 
     private static string? Kind(JsonElement notification) => notification.GetProperty("kind").GetString();
 

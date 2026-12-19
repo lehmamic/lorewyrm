@@ -13,6 +13,8 @@ const flowRuleSystem = { id: 'mausritter', name: 'Smoke Rules' };
 const flowEntry = { name: 'Rope Climb', roll: 'Climb' };
 const flowOpponent = { id: 'mausritter:creature:barn-owl', name: 'Barn Owl' };
 const flowSceneName = 'The flooded cellar';
+const flowNextSceneName = 'The old sluice';
+const flowCondition = 'if they follow the water';
 const flowEncounterTitle = 'Encounter 1';
 const flowLockedEntry = { id: 'mausritter:rule:owl-secret', name: 'Owl Secret' };
 
@@ -168,6 +170,77 @@ export async function buildEncounter(page: Page) {
   await openDashboard(page);
 }
 
+export async function runSession(page: Page) {
+  await page
+    .getByRole('region', { name: 'I lead' })
+    .getByRole('link', { name: /The Sunken Crown/ })
+    .click();
+  const modes = page.getByRole('navigation', { name: 'Campaign modes' });
+  await modes.getByRole('link', { name: 'Articles' }).click();
+  await page.getByRole('treeitem', { name: flowSceneName }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByRole('button', { name: 'Add next scene' }).click();
+  await page.getByRole('button', { name: 'Next scene 1', exact: true }).click();
+  await page.keyboard.type(flowNextSceneName);
+  await page.getByRole('option', { name: new RegExp(flowNextSceneName) }).click();
+  await expect(page.getByRole('button', { name: 'Next scene 1', exact: true })).toHaveText(flowNextSceneName);
+  await page.getByRole('textbox', { name: 'Condition for next scene 1' }).fill(flowCondition);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 2, name: flowSceneName })).toBeVisible();
+
+  await modes.getByRole('link', { name: 'Sessions' }).click();
+  await page
+    .getByRole('link', { name: /Session 1/ })
+    .first()
+    .click();
+  await page.getByRole('link', { name: 'Run session' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'No scene yet' })).toBeVisible();
+  await page.getByRole('button', { name: 'Other scene' }).click();
+  await page.getByRole('option', { name: flowSceneName }).click();
+  await expect(page.getByRole('heading', { level: 2, name: flowSceneName })).toBeVisible();
+  await page
+    .getByRole('region', { name: 'Where to' })
+    .getByRole('button', { name: new RegExp(`${flowNextSceneName}.*${flowCondition}`) })
+    .click();
+
+  const expectPath = async () => {
+    await expect(page.getByRole('heading', { level: 2, name: flowNextSceneName })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Scenes that lead here' })).toContainText('Came from here');
+    await expect(page.getByRole('list', { name: 'Path so far' }).getByRole('listitem')).toHaveText([
+      flowSceneName,
+      flowNextSceneName,
+    ]);
+  };
+  await expectPath();
+  await page.reload();
+  await expectPath();
+
+  await page.getByRole('button', { name: `Run initiative: ${flowEncounterTitle}` }).click();
+  await page.getByRole('button', { name: 'Start the fight' }).click();
+  await page.getByRole('button', { name: 'Roll initiative' }).click();
+  const initiative = page.getByRole('spinbutton', { name: `Initiative of ${flowOpponent.name}` });
+  await expect(initiative).toHaveValue(/^\d+$/);
+  await initiative.fill('30');
+  await initiative.press('Enter');
+  const partyInitiative = page.getByRole('spinbutton', { name: 'Initiative of Mira' });
+  await partyInitiative.fill('5');
+  await partyInitiative.press('Enter');
+
+  await page.getByRole('button', { name: 'Start round 1' }).click();
+  await expect(page.getByText(`Round 1 · ${flowOpponent.name}`)).toBeVisible();
+  const owl = page.getByRole('listitem', { name: `${flowOpponent.name} 1` });
+  await owl.getByRole('spinbutton', { name: /^Damage or healing/ }).fill('4');
+  await owl.getByRole('button', { name: /^Damage / }).click();
+  await expect(owl.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '6 of 10');
+  await page.getByRole('button', { name: 'Next turn' }).click();
+  await expect(page.getByText('Round 1 · Mira')).toBeVisible();
+  await page.getByRole('button', { name: 'Next turn' }).click();
+  await expect(page.getByText(`Round 2 · ${flowOpponent.name}`)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'End fight' })).toBeEnabled();
+
+  await openDashboard(page);
+}
+
 export async function rollFromCompendium(page: Page) {
   await page
     .getByRole('region', { name: 'I lead' })
@@ -198,7 +271,8 @@ export async function rollFromCompendium(page: Page) {
 
 export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpected: string[]) {
   expect(unexpected, 'unexpected GraphQL calls').toEqual([]);
-  expect(mutations.map((mutation) => mutation.name)).toEqual([
+  const names = mutations.map((mutation) => mutation.name);
+  expect(names.filter((name, index) => name !== 'changeSessionFight' || name !== names[index - 1])).toEqual([
     'createWorld',
     'createCampaign',
     'createSession',
@@ -208,6 +282,12 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
     'changeEncounterCombatants',
     'linkEncounterToScene',
     'linkEncounterToSession',
+    'createArticle',
+    'updateArticle',
+    'changeSessionPath',
+    'changeSessionPath',
+    'startSessionFight',
+    'changeSessionFight',
   ]);
 
   const [createWorld, createCampaign, createdSession, createdScene, , , changedCombatants, toScene, toSession] =
@@ -225,6 +305,17 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
   });
   expect(toScene.variables).toMatchObject({ input: { id: 'smoke-encounter-1', sceneId: 'smoke-article-1' } });
   expect(toSession.variables).toMatchObject({ input: { id: 'smoke-encounter-1', sessionId: 'smoke-session-1' } });
+
+  expect(mutations.filter(({ name }) => name === 'changeSessionPath').at(-1)?.variables).toMatchObject({
+    input: { id: 'smoke-session-1', steps: [{ sceneId: 'smoke-article-1' }, { sceneId: 'smoke-article-2' }] },
+  });
+  expect(mutations.at(-1)?.variables).toMatchObject({
+    input: {
+      encounterId: 'smoke-encounter-1',
+      round: 2,
+      fighters: [{ initiative: 30, damage: 4 }, { initiative: 30, damage: 0 }, { initiative: 5 }],
+    },
+  });
 }
 
 async function openDashboard(page: Page) {

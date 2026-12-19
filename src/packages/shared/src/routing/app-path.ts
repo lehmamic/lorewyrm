@@ -85,6 +85,19 @@ export function campaignSessionsPath(campaignId: string, sessionId?: string): st
   return sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions;
 }
 
+export const RunTab = {
+  Scene: 'scene' as RunTab,
+  Initiative: 'initiative' as RunTab,
+};
+export type RunTab = 'scene' | 'initiative';
+
+export const sessionPattern = `${AppPath.Campaigns}/:campaignId/sessions/:sessionId/*`;
+export const sessionRunPattern = `${AppPath.Campaigns}/:campaignId/sessions/:sessionId/run`;
+
+export function sessionRunPath(campaignId: string, sessionId: string): string {
+  return `${campaignSessionsPath(campaignId, sessionId)}/run`;
+}
+
 export function campaignEncountersPath(campaignId: string, encounterId?: string): string {
   const encounters = `${campaignPath(campaignId)}/encounters`;
   return encounterId ? `${encounters}/${encodeURIComponent(encounterId)}` : encounters;

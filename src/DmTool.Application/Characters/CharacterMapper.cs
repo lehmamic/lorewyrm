@@ -21,6 +21,7 @@ internal static partial class CharacterMapper
     public static partial CharacterResponse ToResponse(
         this Character character,
         RuleSystemResponse ruleSystem,
+        int level,
         string? ownerName,
         CharacterCampaignResponse? currentCampaign,
         IReadOnlyList<CampaignAssignmentResponse> assignments,

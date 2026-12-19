@@ -1,0 +1,221 @@
+using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
+using DmTool.Testing;
+using NodaTime;
+
+namespace DmTool.Domain.Tests.Sessions;
+
+public sealed class SessionRunTests
+{
+    private static readonly Instant Now = Instant.FromUtc(2026, 12, 4, 19, 0);
+    private static readonly CompendiumEntryId Goblin = CompendiumEntryId.From("dnd-2024:monster:goblin");
+    private static readonly CompendiumEntryId Prone = CompendiumEntryId.From("dnd-2024:rule:prone");
+    private static readonly FighterValues GoblinValues = new(2, 10);
+
+    private readonly Session _session = Session.Create(CampaignId.New(), "Session 1", null, Now);
+    private readonly EncounterId _encounter = EncounterId.New();
+
+    private SessionFight Fight => _session.Run.Value.FindFight(_encounter)!;
+
+    [Fact]
+    public void AStepIsEitherASceneOrANote()
+    {
+        Assert.Throws<DomainException>(() => new SessionPathStep(SessionPathStepId.New(), null, null, Now));
+        Assert.Throws<DomainException>(() => new SessionPathStep(SessionPathStepId.New(), ArticleId.New(), "note", Now));
+        Assert.Throws<DomainException>(() => Note("  "));
+        Assert.Throws<DomainException>(() => Note(new string('x', SessionPathStep.NoteMaxLength + 1)));
+        Assert.Equal("They bribed the guard", Note(" They bribed the guard ").Note);
+    }
+
+    [Fact]
+    public void KeepsAPathOfDifferentSteps()
+    {
+        var step = Note("one");
+        _session.ChangePath([step, Note("two")], Now);
+
+        Assert.Equal(["one", "two"], _session.Run.Value.Path.Select(entry => entry.Note));
+        Assert.Throws<DomainException>(() => _session.ChangePath([step, step], Now));
+        Assert.Throws<DomainException>(() =>
+            _session.ChangePath([.. Enumerable.Range(0, SessionRun.MaxSteps + 1).Select(index => Note($"{index}"))], Now));
+    }
+
+    [Fact]
+    public void LimitsTheNotes()
+    {
+        _session.ChangeNotes("Mira owes the innkeeper.", Now);
+        Assert.Equal("Mira owes the innkeeper.", _session.Run.Value.Notes);
+        Assert.Throws<DomainException>(() => _session.ChangeNotes(new string('x', SessionRun.NotesMaxLength + 1), Now));
+    }
+
+    [Fact]
+    public void ADeletedSessionIsNotRun()
+    {
+        _session.Delete(Now);
+
+        Assert.Throws<DomainException>(() => _session.ChangeNotes("x", Now));
+        Assert.Throws<DomainException>(() => Start(Monsters(1)));
+    }
+
+    [Fact]
+    public void EqualMonstersOfASideShareAGroupAndNpcsStandAlone()
+    {
+        Start(
+            Monsters(2),
+            Monsters(1),
+            Monsters(1, CombatantSide.Ally),
+            Npc("Vex"),
+            Npc("Ulm"),
+            Contender.Of(CharacterFactory.InCampaign(_session.CampaignId, "Mira"), new FighterValues(3, null)));
+
+        Assert.Equal([1, 2, 3, 1, 1, 1, 1], Fight.Fighters.Select(fighter => fighter.Number));
+        Assert.Equal([3, 1, 1, 1, 1], Fight.Fighters.GroupBy(fighter => fighter.GroupKey).Select(group => group.Count()));
+        Assert.Equal((2, 10), (Fight.Fighters[0].InitiativeBonus, Fight.Fighters[0].MaximumHitPoints));
+        Assert.Equal(FighterSide.Party, Fight.Fighters[^1].Side);
+        Assert.Equal((0, null), (Fight.Round, Fight.ActiveFighterId));
+    }
+
+    [Fact]
+    public void AGroupHasOneInitiative()
+    {
+        Start(Monsters(2));
+        var states = States();
+
+        Assert.Throws<DomainException>(() => Change(0, null, [states[0] with { Initiative = 12 }, states[1]]));
+        Change(0, null, [.. states.Select(state => state with { Initiative = 12 })]);
+
+        Assert.All(Fight.Fighters, fighter => Assert.Equal(12, fighter.Initiative));
+    }
+
+    [Fact]
+    public void ChecksTheStateOfAFighter()
+    {
+        Start(Monsters(1));
+        var state = States()[0];
+
+        Assert.Throws<DomainException>(() => Change(0, null, [state with { Damage = 11 }]));
+        Assert.Throws<DomainException>(() => Change(0, null, [state with { Damage = -1 }]));
+        Assert.Throws<DomainException>(() => Change(0, null, [state with { Conditions = [new(Prone, 0)] }]));
+        Assert.Throws<DomainException>(() => Change(0, null, [state with { Conditions = [new(Prone, 1), new(Prone, 2)] }]));
+        Assert.Throws<DomainException>(() => Change(0, null, [state with { FighterId = FighterId.New() }]));
+
+        Change(0, null, [state with { Damage = 10, Conditions = [new(Prone, 1)] }]);
+        Assert.Equal(10, Fight.Fighters[0].Damage);
+        Assert.Equal(Prone, Assert.Single(Fight.Fighters[0].Conditions).EntryId);
+    }
+
+    [Fact]
+    public void ACharacterKeepsItsHitPointsOnTheSheet()
+    {
+        Start(Contender.Of(CharacterFactory.InCampaign(_session.CampaignId, "Mira"), new FighterValues(3, 20)));
+
+        Assert.Null(Fight.Fighters[0].MaximumHitPoints);
+        Assert.Throws<DomainException>(() => Change(0, null, [States()[0] with { Damage = 1 }]));
+    }
+
+    [Fact]
+    public void SomebodyWhoTakesPartHasTheTurn()
+    {
+        Start(Npc("Vex"), Npc("Ulm"));
+        var states = States();
+
+        Assert.Throws<DomainException>(() => Change(0, states[0].FighterId, states));
+        Assert.Throws<DomainException>(() => Change(1, null, states));
+        Assert.Throws<DomainException>(() =>
+            Change(1, states[0].FighterId, [states[0] with { IsOut = true }, states[1]]));
+
+        Change(1, states[1].FighterId, states);
+        Assert.Equal((1, states[1].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
+        Change(1, null, [.. states.Select(state => state with { IsOut = true })]);
+        Assert.Null(Fight.ActiveFighterId);
+    }
+
+    [Fact]
+    public void TheOrderOfTheListIsKept()
+    {
+        Start(Npc("Vex"), Npc("Ulm"));
+
+        Change(0, null, [.. States().Reverse()]);
+        Assert.Equal(["Ulm", "Vex"], Fight.Fighters.Select(fighter => fighter.Name));
+
+        Change(0, null, [States()[1]]);
+        Assert.Equal(["Vex", "Ulm"], Fight.Fighters.Select(fighter => fighter.Name));
+    }
+
+    [Fact]
+    public void StartingAgainAddsWhoIsMissing()
+    {
+        var goblins = Goblins(1);
+        Start(Contender.Of(goblins, null, GoblinValues));
+        Change(1, States()[0].FighterId, [States()[0] with { Initiative = 14, Damage = 4 }]);
+
+        var more = new Combatant(goblins.Id, "Goblin", goblins.Source, goblins.Side, 2, []);
+        Start(Contender.Of(more, null, GoblinValues), Npc("Vex"));
+
+        Assert.Equal((1, 3), (Fight.Round, Fight.Fighters.Count));
+        Assert.Equal([(1, 14, 4), (2, 14, 0)], Fight.Fighters.Take(2).Select(fighter =>
+            (fighter.Number, fighter.Initiative!.Value, fighter.Damage)));
+        Assert.Null(Fight.Fighters[2].Initiative);
+    }
+
+    [Fact]
+    public void EndsReopensAndStartsAfresh()
+    {
+        Start(Monsters(1));
+        Change(0, null, [States()[0] with { Damage = 4 }]);
+
+        _session.EndFight(_encounter, Now);
+        Assert.Equal(Now, Fight.EndedAt);
+        Assert.Throws<DomainException>(() => Change(0, null, States()));
+
+        _session.ReopenFight(_encounter, Now);
+        Assert.Equal((null, 4), (Fight.EndedAt, Fight.Fighters[0].Damage));
+
+        _session.EndFight(_encounter, Now);
+        Start(Monsters(1));
+        Assert.Equal((null, 0), (Fight.EndedAt, Fight.Fighters[0].Damage));
+        Assert.Single(_session.Run.Value.Fights);
+    }
+
+    [Fact]
+    public void LimitsFightersAndFights()
+    {
+        Assert.Throws<DomainException>(() => Start(Monsters(50), Monsters(50), Monsters(50), Monsters(50), Monsters(1)));
+        Assert.Throws<DomainException>(() => _session.EndFight(_encounter, Now));
+
+        for (var index = 0; index < SessionRun.MaxFights; index++)
+        {
+            _session.StartFight(EncounterId.New(), [], Now);
+        }
+
+        Assert.Throws<DomainException>(() => Start(Monsters(1)));
+    }
+
+    private static SessionPathStep Note(string text) => new(SessionPathStepId.New(), null, text, Now);
+
+    private static Combatant Goblins(int quantity, CombatantSide side = CombatantSide.Enemy) =>
+        new(CombatantId.New(), "Goblin", CombatantSource.OfEntry(Goblin), side, quantity, []);
+
+    private static Contender Monsters(int quantity, CombatantSide side = CombatantSide.Enemy) =>
+        Contender.Of(Goblins(quantity, side), null, GoblinValues);
+
+    private static Contender Npc(string name) =>
+        Contender.Of(
+            new Combatant(CombatantId.New(), name, CombatantSource.OfNpc(ArticleId.New()), CombatantSide.Enemy, 1, []),
+            null,
+            FighterValues.Unknown);
+
+    private void Start(params Contender[] contenders) => _session.StartFight(_encounter, contenders, Now);
+
+    private void Change(int round, FighterId? active, IReadOnlyList<FighterState> states) =>
+        _session.ChangeFight(_encounter, round, active, states, Now);
+
+    private FighterState[] States() =>
+    [
+        .. Fight.Fighters.Select(fighter => new FighterState(
+            fighter.Id, fighter.Initiative, fighter.MaximumHitPoints, fighter.Damage, fighter.Conditions, fighter.IsOut)),
+    ];
+}

@@ -1,11 +1,15 @@
 using DmTool.Application.Sessions.Commands.AddDateProposal;
 using DmTool.Application.Sessions.Commands.CancelDatePoll;
+using DmTool.Application.Sessions.Commands.ChangeSessionFight;
 using DmTool.Application.Sessions.Commands.ChangeSessionGuestWorld;
+using DmTool.Application.Sessions.Commands.ChangeSessionNotes;
+using DmTool.Application.Sessions.Commands.ChangeSessionPath;
 using DmTool.Application.Sessions.Commands.ChangeSessionPrepTasks;
 using DmTool.Application.Sessions.Commands.ChangeSessionScenes;
 using DmTool.Application.Sessions.Commands.ClearSessionDate;
 using DmTool.Application.Sessions.Commands.CreateSession;
 using DmTool.Application.Sessions.Commands.DeleteSession;
+using DmTool.Application.Sessions.Commands.EndSessionFight;
 using DmTool.Application.Sessions.Commands.FixSessionDate;
 using DmTool.Application.Sessions.Commands.MarkSessionPlayed;
 using DmTool.Application.Sessions.Commands.OpenDatePoll;
@@ -14,12 +18,15 @@ using DmTool.Application.Sessions.Commands.RemoveDateProposal;
 using DmTool.Application.Sessions.Commands.RenameSession;
 using DmTool.Application.Sessions.Commands.ReopenDatePoll;
 using DmTool.Application.Sessions.Commands.ReopenPlayedSession;
+using DmTool.Application.Sessions.Commands.ReopenSessionFight;
 using DmTool.Application.Sessions.Commands.RestoreDateProposal;
 using DmTool.Application.Sessions.Commands.RestoreSession;
 using DmTool.Application.Sessions.Commands.ScheduleSession;
+using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Sessions.Commands.VoteOnDate;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Errors;
@@ -172,6 +179,59 @@ internal static partial class SessionMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         SessionModel.From(await mediator.Send(new ChangeSessionGuestWorldCommand(id, worldId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ChangeSessionPathAsync(
+        [ID("Session")] SessionId id,
+        IReadOnlyList<PathStepData> steps,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ChangeSessionPathCommand(id, steps), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ChangeSessionNotesAsync(
+        [ID("Session")] SessionId id,
+        string notes,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ChangeSessionNotesCommand(id, notes), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> StartSessionFightAsync(
+        [ID("Session")] SessionId id,
+        [ID("Encounter")] EncounterId encounterId,
+        [DefaultValue("en")] string locale,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new StartSessionFightCommand(id, encounterId, locale), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ChangeSessionFightAsync(
+        [ID("Session")] SessionId id,
+        [ID("Encounter")] EncounterId encounterId,
+        int round,
+        [ID("Fighter")] FighterId? activeFighterId,
+        IReadOnlyList<FighterData> fighters,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(
+            new ChangeSessionFightCommand(id, encounterId, round, activeFighterId, fighters), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> EndSessionFightAsync(
+        [ID("Session")] SessionId id,
+        [ID("Encounter")] EncounterId encounterId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new EndSessionFightCommand(id, encounterId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<SessionModel> ReopenSessionFightAsync(
+        [ID("Session")] SessionId id,
+        [ID("Encounter")] EncounterId encounterId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new ReopenSessionFightCommand(id, encounterId), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<SessionModel> RestoreSessionAsync(

@@ -15,5 +15,6 @@ public sealed record SessionResponse(
     bool ViewerCanEdit,
     bool ViewerCanVote,
     SessionPlanResponse? Plan,
+    SessionRunResponse? Run,
     Instant CreatedAt,
     Instant? UpdatedAt);

@@ -11,7 +11,7 @@ public sealed class CharacterOwnershipApiTests(ApiFactory factory) : IClassFixtu
         currentCampaign { campaignId name viewerCanOpen } assignments { campaign { campaignId } endedAt } origin { characterId campaign { campaignId } }
         """;
 
-    private const string State =
+    internal const string State =
         """
         {"systemId":"dnd-2024","level":1,"values":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12},
          "choices":{"dnd-2024:class:fighter#skills":{"entries":["dnd-2024:skill:history","dnd-2024:skill:perception"]},

@@ -17,6 +17,11 @@ msgstr "{0, plural, one {# chapter} other {# chapters}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
+#. placeholder {0}: scene.name
+#: src/packages/shared/src/session-run/where-from.tsx
+msgid "{0} (deleted)"
+msgstr "{0} (deleted)"
+
 #. placeholder {0}: system.name
 #: src/packages/shared/src/rule-systems/rule-system-select.tsx
 msgid "{0} (planned)"
@@ -63,12 +68,18 @@ msgid "{count} of {max} chosen"
 msgstr "{count} of {max} chosen"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "{current} of {max}"
 msgstr "{current} of {max}"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "{current} of {max}, {temporary} temporary"
 msgstr "{current} of {max}, {temporary} temporary"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "{damage} damage taken"
+msgstr "{damage} damage taken"
 
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{days} d"
@@ -81,6 +92,14 @@ msgstr "{diceLabel} to spend"
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "{expression}, average {average}"
 msgstr "{expression}, average {average}"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "{groupName} acts earlier"
+msgstr "{groupName} acts earlier"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "{groupName} acts later"
+msgstr "{groupName} acts later"
 
 #: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
 msgid "{hits, plural, one {# hit} other {# hits}}"
@@ -110,6 +129,10 @@ msgstr "{label} could not be rolled. Try again."
 msgid "{label} damage"
 msgstr "{label} damage"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "{label} is out of the fight"
+msgstr "{label} is out of the fight"
+
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "{label}: rolled"
 msgstr "{label}: rolled"
@@ -126,7 +149,7 @@ msgstr "{left} of {max} left"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+#: src/packages/shared/src/character-sheet/condition-list.tsx
 msgid "{name} {level}"
 msgstr "{name} {level}"
 
@@ -240,9 +263,22 @@ msgstr "{used} of {size}"
 msgid "{value} of {max}"
 msgstr "{value} of {max}"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "## Clues"
+msgstr "## Clues"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "## NPCs"
+msgstr "## NPCs"
+
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "+{temporary} temporary"
 msgstr "+{temporary} temporary"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "> The text you read aloud"
+msgstr "> The text you read aloud"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "1st"
@@ -333,7 +369,7 @@ msgstr "Add “{name}” as your own item"
 msgid "Add «{entered}» as free text"
 msgstr "Add «{entered}» as free text"
 
-#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+#: src/packages/shared/src/character-sheet/condition-list.tsx
 msgid "Add a condition"
 msgstr "Add a condition"
 
@@ -377,6 +413,10 @@ msgstr "Add experience"
 msgid "Add loot"
 msgstr "Add loot"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Add new combatants"
+msgstr "Add new combatants"
+
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Add next scene"
 msgstr "Add next scene"
@@ -392,6 +432,10 @@ msgstr "Add task"
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Add to {label}"
 msgstr "Add to {label}"
+
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "Add to the path"
+msgstr "Add to the path"
 
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Add…"
@@ -431,8 +475,13 @@ msgid "All characters"
 msgstr "All characters"
 
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+#: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "All encounters"
 msgstr "All encounters"
+
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "All scenes"
+msgstr "All scenes"
 
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "All sessions"
@@ -447,8 +496,13 @@ msgid "Allow access to the clipboard and try again."
 msgstr "Allow access to the clipboard and try again."
 
 #: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/session-run/fight-group.tsx
 msgid "Ally"
 msgstr "Ally"
+
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "Already played"
+msgstr "Already played"
 
 #: src/packages/shared/src/workflows/fixed-options.tsx
 msgid "Already yours"
@@ -599,6 +653,14 @@ msgstr "Back to the NPC"
 msgid "Back to the search"
 msgstr "Back to the search"
 
+#: src/packages/shared/src/session-run/session-runner.tsx
+msgid "Back to the session"
+msgstr "Back to the session"
+
+#: src/packages/shared/src/pages/sessions/session-run-page.tsx
+msgid "Back to the sessions"
+msgstr "Back to the sessions"
+
 #: src/packages/shared/src/pages/articles/world-wiki-page.tsx
 #: src/packages/shared/src/pages/worlds/world-members-page.tsx
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
@@ -663,6 +725,10 @@ msgstr "Books come from imported content packs. Upload a pack with a book first.
 msgid "Books with text appear here once a game master has unlocked them in the campaign settings."
 msgstr "Books with text appear here once a game master has unlocked them in the campaign settings."
 
+#: src/packages/shared/src/session-run/fighter-row.tsx
+msgid "Bring {label} back"
+msgstr "Bring {label} back"
+
 #: src/packages/shared/src/pages/worlds/new-world-page.tsx
 msgid "Build your own world or play in an official setting."
 msgstr "Build your own world or play in an official setting."
@@ -683,6 +749,10 @@ msgstr "Calculated values are missing until the character is complete."
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Calculating the values"
 msgstr "Calculating the values"
+
+#: src/packages/shared/src/session-run/where-from.tsx
+msgid "Came from here"
+msgstr "Came from here"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/articles/article-reference-field.tsx
@@ -774,6 +844,10 @@ msgstr "Change player…"
 #: src/packages/shared/src/sessions/rhythm-panel.tsx
 msgid "Change rhythm"
 msgstr "Change rhythm"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Change the maximum of {name}"
+msgstr "Change the maximum of {name}"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 msgid "Change the player of {name}"
@@ -917,6 +991,10 @@ msgstr "Choose image"
 msgid "Choose or type a person"
 msgstr "Choose or type a person"
 
+#: src/packages/shared/src/session-run/initiative-tab.tsx
+msgid "Choose who fights, then roll initiative."
+msgstr "Choose who fights, then roll initiative."
+
 #: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 msgid "Choose who plays the character. You can change this later."
 msgstr "Choose who plays the character. You can change this later."
@@ -954,6 +1032,10 @@ msgstr "Clear the selection"
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Close"
 msgstr "Close"
+
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "Clues"
+msgstr "Clues"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Colour"
@@ -1018,6 +1100,14 @@ msgstr "Condition"
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Condition for next scene {position}"
 msgstr "Condition for next scene {position}"
+
+#: src/packages/shared/src/session-run/fighter-row.tsx
+msgid "Conditions of {label}"
+msgstr "Conditions of {label}"
+
+#: src/packages/shared/src/session-run/character-vitals.tsx
+msgid "Conditions of {name}"
+msgstr "Conditions of {name}"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Confirm"
@@ -1183,8 +1273,17 @@ msgstr "Current characters"
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Damage"
 msgstr "Damage"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Damage {name}"
+msgstr "Damage {name}"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Damage or healing for {name}"
+msgstr "Damage or healing for {name}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
@@ -1378,6 +1477,10 @@ msgstr "done"
 msgid "Done"
 msgstr "Done"
 
+#: src/packages/shared/src/session-run/fighter-row.tsx
+msgid "Down"
+msgstr "Down"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Draft"
@@ -1457,6 +1560,7 @@ msgid "Empty"
 msgstr "Empty"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Encounter"
 msgstr "Encounter"
 
@@ -1467,15 +1571,26 @@ msgstr "Encounter {number}"
 #: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+#: src/packages/shared/src/session-run/scene-now.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Encounters"
 msgstr "Encounters"
+
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "End fight"
+msgstr "End fight"
+
+#. placeholder {0}: encounter.title
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Ended {0}"
+msgstr "Ended {0}"
 
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "Ends your session on this device."
 msgstr "Ends your session on this device."
 
 #: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/session-run/fight-group.tsx
 msgid "Enemy"
 msgstr "Enemy"
 
@@ -1542,6 +1657,10 @@ msgstr "Everything you entered is saved."
 msgid "Existing world"
 msgstr "Existing world"
 
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "Expected in this session"
+msgstr "Expected in this session"
+
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Expected scenes"
 msgstr "Expected scenes"
@@ -1581,6 +1700,10 @@ msgstr "Features"
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "Fewer dates"
 msgstr "Fewer dates"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "Fighters of {groupName}"
+msgstr "Fighters of {groupName}"
 
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Fill in every value yourself."
@@ -1761,6 +1884,10 @@ msgstr "Go to settings"
 msgid "Go to stat blocks"
 msgstr "Go to stat blocks"
 
+#: src/packages/shared/src/session-run/initiative-tab.tsx
+msgid "Go to the encounters"
+msgstr "Go to the encounters"
+
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to world members"
 msgstr "Go to world members"
@@ -1794,8 +1921,13 @@ msgid "half proficiency"
 msgstr "half proficiency"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Heal"
 msgstr "Heal"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Heal {name}"
+msgstr "Heal {name}"
 
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "High"
@@ -1808,6 +1940,14 @@ msgstr "Higher level"
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "Hit points"
 msgstr "Hit points"
+
+#: src/packages/shared/src/session-run/character-vitals.tsx
+msgid "Hit points are on the character sheet"
+msgstr "Hit points are on the character sheet"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Hit points of {name}"
+msgstr "Hit points of {name}"
 
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Home world"
@@ -1833,9 +1973,21 @@ msgstr "I lead"
 msgid "I play in"
 msgstr "I play in"
 
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "Improvised…"
+msgstr "Improvised…"
+
 #: src/packages/shared/src/characters/use-character-labels.ts
 msgid "In creation"
 msgstr "In creation"
+
+#: src/packages/shared/src/session-run/initiative-tab.tsx
+msgid "In this scene"
+msgstr "In this scene"
+
+#: src/packages/shared/src/session-run/initiative-tab.tsx
+msgid "In this session"
+msgstr "In this session"
 
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 #: src/packages/shared/src/workflows/choices/budget-choice.tsx
@@ -1853,8 +2005,13 @@ msgid "Indigo"
 msgstr "Indigo"
 
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Initiative"
 msgstr "Initiative"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "Initiative of {groupName}"
+msgstr "Initiative of {groupName}"
 
 #: src/packages/shared/src/compendium/monster-statblock.tsx
 msgid "Int"
@@ -1912,6 +2069,11 @@ msgstr "It comes from a book that is not unlocked in this campaign."
 msgid "It does not exist, or its book is not unlocked in this campaign."
 msgstr "It does not exist, or its book is not unlocked in this campaign."
 
+#. placeholder {0}: fight.round
+#: src/packages/shared/src/session-run/fight-tracker.tsx
+msgid "It ended in round {0}. Reopen it to go on, or start again with fresh values."
+msgstr "It ended in round {0}. Reopen it to go on, or start again with fresh values."
+
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "It may have been deleted, or you are not a member."
 msgstr "It may have been deleted, or you are not a member."
@@ -1940,6 +2102,14 @@ msgstr "Items"
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Its book is not unlocked for this character. Choose something else to go on."
 msgstr "Its book is not unlocked for this character. Choose something else to go on."
+
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "Jump to a scene"
+msgstr "Jump to a scene"
+
+#: src/packages/shared/src/session-run/where-from.tsx
+msgid "Jumped here"
+msgstr "Jumped here"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Kind"
@@ -1977,9 +2147,15 @@ msgstr "Leave it empty to keep the name of the monster."
 msgid "Leaves {0} and keeps it as history."
 msgstr "Leaves {0} and keeps it as history."
 
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "Left {name}"
+msgstr "Left {name}"
+
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
+#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Less"
 msgstr "Less"
 
@@ -1992,6 +2168,11 @@ msgstr "Level {level}"
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "Light"
 msgstr "Light"
+
+#: src/packages/shared/src/session-run/live-notes.tsx
+#: src/packages/shared/src/session-run/session-runner.tsx
+msgid "Live notes"
+msgstr "Live notes"
 
 #: src/packages/shared/src/books/book-owner-list.tsx
 #: src/packages/shared/src/books/book-search-results.tsx
@@ -2007,6 +2188,8 @@ msgstr "Load more"
 #: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
+#: src/packages/shared/src/session-run/fighter-row.tsx
+#: src/packages/shared/src/session-run/scene-now.tsx
 msgid "Loading"
 msgstr "Loading"
 
@@ -2021,6 +2204,7 @@ msgstr "Loading the options"
 
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
+#: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Loading the rule system"
 msgstr "Loading the rule system"
 
@@ -2064,7 +2248,7 @@ msgstr "Lorewyrm home"
 msgid "Low"
 msgstr "Low"
 
-#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+#: src/packages/shared/src/character-sheet/condition-list.tsx
 msgid "Lower {name}"
 msgstr "Lower {name}"
 
@@ -2111,6 +2295,14 @@ msgstr "Marked {title} as played"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Material"
 msgstr "Material"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Maximum"
+msgstr "Maximum"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Maximum hit points of {name}"
+msgstr "Maximum hit points of {name}"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 msgid "Maximum of {label}"
@@ -2169,12 +2361,18 @@ msgstr "Monthly"
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
+#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "More"
 msgstr "More"
 
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "More dates"
 msgstr "More dates"
+
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "More encounters of this session"
+msgstr "More encounters of this session"
 
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "More equipment"
@@ -2361,6 +2559,10 @@ msgstr "Next session"
 msgid "Next steps"
 msgstr "Next steps"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Next turn"
+msgstr "Next turn"
+
 #. placeholder {0}: next.title
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "Next: {0}"
@@ -2420,7 +2622,7 @@ msgstr "No character takes part, so there is no budget to compare with."
 msgid "No characters yet"
 msgstr "No characters yet"
 
-#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+#: src/packages/shared/src/character-sheet/condition-list.tsx
 msgid "No condition found"
 msgstr "No condition found"
 
@@ -2429,6 +2631,7 @@ msgid "No email"
 msgstr "No email"
 
 #: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "No encounter found"
 msgstr "No encounter found"
 
@@ -2437,6 +2640,7 @@ msgid "No encounter here yet."
 msgstr "No encounter here yet."
 
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+#: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "No encounters yet"
 msgstr "No encounters yet"
 
@@ -2463,6 +2667,10 @@ msgstr "No longer true, kept for reference."
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "No more results"
 msgstr "No more results"
+
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "No next scene is planned. Jump to any other scene."
+msgstr "No next scene is planned. Jump to any other scene."
 
 #: src/packages/shared/src/articles/scene-links.tsx
 msgid "No next scene yet."
@@ -2501,13 +2709,19 @@ msgid "No scene"
 msgstr "No scene"
 
 #: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/session-run/where-to.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "No scene found"
 msgstr "No scene found"
 
 #: src/packages/shared/src/articles/scene-links.tsx
+#: src/packages/shared/src/session-run/where-from.tsx
 msgid "No scene leads here. A session can start with it."
 msgstr "No scene leads here. A session can start with it."
+
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "No scene yet"
+msgstr "No scene yet"
 
 #: src/packages/shared/src/encounters/encounter-builder.tsx
 msgid "No session"
@@ -2583,6 +2797,10 @@ msgstr "Nobody can vote yet"
 msgid "Nobody here yet. Add monsters, own stat blocks or NPCs."
 msgstr "Nobody here yet. Add monsters, own stat blocks or NPCs."
 
+#: src/packages/shared/src/session-run/fight-tracker.tsx
+msgid "Nobody takes part in this encounter yet."
+msgstr "Nobody takes part in this encounter yet."
+
 #: src/packages/shared/src/characters/use-player-options.ts
 msgid "Nobody yet"
 msgstr "Nobody yet"
@@ -2628,10 +2846,18 @@ msgstr "Not provided"
 msgid "Not rated"
 msgstr "Not rated"
 
+#: src/packages/shared/src/session-run/live-notes.tsx
+msgid "Not saved"
+msgstr "Not saved"
+
 #: src/packages/shared/src/articles/article-view.tsx
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Not set"
 msgstr "Not set"
+
+#: src/packages/shared/src/session-run/where-from.tsx
+msgid "Not taken"
+msgstr "Not taken"
 
 #: src/packages/shared/src/books/book-section-view.tsx
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
@@ -2647,6 +2873,10 @@ msgstr "Note what you want to prepare before the session."
 #: src/packages/shared/src/statblocks/statblock-reading.tsx
 msgid "Notes"
 msgstr "Notes"
+
+#: src/packages/shared/src/session-run/live-notes.tsx
+msgid "Notes of this session"
+msgstr "Notes of this session"
 
 #: src/packages/shared/src/books/book-search-results.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
@@ -2682,12 +2912,17 @@ msgstr "Notifications"
 msgid "Notifications, {unread, plural, one {# unread} other {# unread}}"
 msgstr "Notifications, {unread, plural, one {# unread} other {# unread}}"
 
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "Now"
+msgstr "Now"
+
 #: src/packages/shared/src/encounters/combatant-item.tsx
 #: src/packages/shared/src/links/use-target-kind-label.ts
 msgid "NPC"
 msgstr "NPC"
 
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
+#: src/packages/shared/src/session-run/scene-now.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "NPCs"
@@ -2706,6 +2941,10 @@ msgstr "Number of dates"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Official setting"
 msgstr "Official setting"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "On turn"
+msgstr "On turn"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "One {name} less"
@@ -2880,6 +3119,10 @@ msgstr "Optional. What is this world about?"
 msgid "Or pick a result"
 msgstr "Or pick a result"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Order of initiative"
+msgstr "Order of initiative"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Organisation"
 msgstr "Organisation"
@@ -2903,6 +3146,14 @@ msgstr "Other names. Texts link to the article by these names too. Players see t
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Other plot: {plot}"
 msgstr "Other plot: {plot}"
+
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "Other scene"
+msgstr "Other scene"
+
+#: src/packages/shared/src/session-run/fighter-row.tsx
+msgid "Out of the fight"
+msgstr "Out of the fight"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Outdated"
@@ -2948,6 +3199,7 @@ msgstr "Page not found"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/session-run/fight-group.tsx
 msgid "Party"
 msgstr "Party"
 
@@ -2958,6 +3210,10 @@ msgstr "Party name"
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "Past"
 msgstr "Past"
+
+#: src/packages/shared/src/session-run/where-from.tsx
+msgid "Path so far"
+msgstr "Path so far"
 
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 msgid "Peek"
@@ -2987,6 +3243,10 @@ msgstr "Pick a result"
 msgid "Pick a scene"
 msgstr "Pick a scene"
 
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "Pick a scene under “Other scene”. You can also plan the start scene in the session."
+msgstr "Pick a scene under “Other scene”. You can also plan the start scene in the session."
+
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "Pick a session"
 msgstr "Pick a session"
@@ -3005,6 +3265,7 @@ msgstr "Pick an article"
 
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+#: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Pick an encounter"
 msgstr "Pick an encounter"
 
@@ -3097,6 +3358,7 @@ msgstr "PNG, JPEG or WebP. Large images are scaled down."
 msgid "Points spent: {cost}"
 msgstr "Points spent: {cost}"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Preparation"
 msgstr "Preparation"
@@ -3172,17 +3434,25 @@ msgstr "Prose"
 msgid "Put monsters, stat blocks and NPCs together and see how hard it is for your party."
 msgstr "Put monsters, stat blocks and NPCs together and see how hard it is for your party."
 
+#: src/packages/shared/src/session-run/initiative-tab.tsx
+msgid "Put monsters, stat blocks and NPCs together first."
+msgstr "Put monsters, stat blocks and NPCs together first."
+
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Quantity of {name}"
 msgstr "Quantity of {name}"
 
-#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+#: src/packages/shared/src/character-sheet/condition-list.tsx
 msgid "Raise {name}"
 msgstr "Raise {name}"
 
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "Range"
 msgstr "Range"
+
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "Read aloud"
+msgstr "Read aloud"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Recent"
@@ -3219,7 +3489,7 @@ msgid "Remove {alias}"
 msgstr "Remove {alias}"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
-#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+#: src/packages/shared/src/character-sheet/condition-list.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/encounters/combatant-item.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
@@ -3260,6 +3530,11 @@ msgstr "Remove next scene {position}"
 msgid "Remove slot"
 msgstr "Remove slot"
 
+#. placeholder {0}: note ?? ''
+#: src/packages/shared/src/session-run/where-from.tsx
+msgid "Remove the note “{0}”"
+msgstr "Remove the note “{0}”"
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Remove transition"
 msgstr "Remove transition"
@@ -3290,6 +3565,10 @@ msgstr "Removed {title} from here"
 msgid "Removed the date of {title}"
 msgstr "Removed the date of {title}"
 
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "Removed the note"
+msgstr "Removed the note"
+
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Removes the campaign. You can undo it right after."
 msgstr "Removes the campaign. You can undo it right after."
@@ -3301,6 +3580,10 @@ msgstr "Removes the world. You can undo it right after."
 #: src/packages/shared/src/titles/editable-title.tsx
 msgid "Rename {title}"
 msgstr "Rename {title}"
+
+#: src/packages/shared/src/session-run/fight-tracker.tsx
+msgid "Reopen"
+msgstr "Reopen"
 
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Reopen the last poll"
@@ -3396,9 +3679,21 @@ msgstr "Roll {label}: {expression}"
 msgid "Roll {label}: {text}"
 msgstr "Roll {label}: {text}"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Roll again"
+msgstr "Roll again"
+
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Roll and rest"
 msgstr "Roll and rest"
+
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Roll for characters too"
+msgstr "Roll for characters too"
+
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Roll initiative"
+msgstr "Roll initiative"
 
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Roll under"
@@ -3428,6 +3723,14 @@ msgstr "Rolls"
 msgid "Rose"
 msgstr "Rose"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Round {round}"
+msgstr "Round {round}"
+
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Round {round} · {activeName}"
+msgstr "Round {round} · {activeName}"
+
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Rule"
 msgstr "Rule"
@@ -3446,6 +3749,24 @@ msgstr "Rules"
 #: src/packages/shared/src/npcs/use-npc-labels.ts
 msgid "Rumours"
 msgstr "Rumours"
+
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "Run initiative"
+msgstr "Run initiative"
+
+#. placeholder {0}: encounter.title
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "Run initiative: {0}"
+msgstr "Run initiative: {0}"
+
+#: src/packages/shared/src/app-commands/commands/session-commands.tsx
+#: src/packages/shared/src/sessions/session-detail.tsx
+msgid "Run session"
+msgstr "Run session"
+
+#: src/packages/shared/src/session-run/session-runner.tsx
+msgid "Run the session"
+msgstr "Run the session"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
@@ -3487,6 +3808,7 @@ msgstr "Save rhythm"
 msgid "Save the article as a person first"
 msgstr "Save the article as a person first"
 
+#: src/packages/shared/src/session-run/live-notes.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Saved"
 msgstr "Saved"
@@ -3496,12 +3818,14 @@ msgstr "Saved"
 msgid "Saving throw"
 msgstr "Saving throw"
 
+#: src/packages/shared/src/session-run/live-notes.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Saving…"
 msgstr "Saving…"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Scene"
 msgstr "Scene"
 
@@ -3517,6 +3841,10 @@ msgstr "Scene graph of {plotName}"
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Scenes"
 msgstr "Scenes"
+
+#: src/packages/shared/src/session-run/where-from.tsx
+msgid "Scenes that lead here"
+msgstr "Scenes that lead here"
 
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Scheduled"
@@ -3559,11 +3887,12 @@ msgstr "Search articles"
 msgid "Search by name"
 msgstr "Search by name"
 
-#: src/packages/shared/src/character-sheet/widgets/conditions-widget.tsx
+#: src/packages/shared/src/character-sheet/condition-list.tsx
 msgid "Search conditions"
 msgstr "Search conditions"
 
 #: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Search encounters"
 msgstr "Search encounters"
 
@@ -3596,6 +3925,7 @@ msgid "Search results"
 msgstr "Search results"
 
 #: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/session-run/where-to.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Search scenes"
 msgstr "Search scenes"
@@ -3657,6 +3987,10 @@ msgstr "Sections"
 msgid "Selected: {selectedName}"
 msgstr "Selected: {selectedName}"
 
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "Sequence"
+msgstr "Sequence"
+
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/encounters/encounter-builder.tsx
 msgid "Session"
@@ -3682,6 +4016,10 @@ msgstr "Sessions"
 msgid "Sessions and date polls from your campaign rhythm will show up here."
 msgstr "Sessions and date polls from your campaign rhythm will show up here."
 
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Set"
+msgstr "Set"
+
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Set date"
 msgstr "Set date"
@@ -3689,6 +4027,10 @@ msgstr "Set date"
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 msgid "Set temporary"
 msgstr "Set temporary"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Set the maximum of {name}"
+msgstr "Set the maximum of {name}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Set the rhythm of your sessions"
@@ -3804,6 +4146,10 @@ msgstr "Somebody"
 msgid "Someone"
 msgstr "Someone"
 
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "Something that is in no scene. It becomes a note on the path."
+msgstr "Something that is in no scene. It becomes a note on the path."
+
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Something went wrong."
 msgstr "Something went wrong."
@@ -3830,14 +4176,26 @@ msgstr "Spells"
 msgid "Start a campaign or a one-shot in one of your worlds."
 msgstr "Start a campaign or a one-shot in one of your worlds."
 
+#: src/packages/shared/src/session-run/fight-tracker.tsx
+msgid "Start again"
+msgstr "Start again"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Start level"
 msgstr "Start level"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Start round 1"
+msgstr "Start round 1"
+
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Start scene"
 msgstr "Start scene"
+
+#: src/packages/shared/src/session-run/fight-tracker.tsx
+msgid "Start the fight"
+msgstr "Start the fight"
 
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "Start the poll"
@@ -3901,6 +4259,10 @@ msgstr "Status of {name}: {label}"
 #: src/packages/shared/src/sessions/session-status-badge.tsx
 msgid "Status: {label}"
 msgstr "Status: {label}"
+
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "Step back"
+msgstr "Step back"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
@@ -3968,6 +4330,10 @@ msgstr "Switch world"
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "System"
 msgstr "System"
+
+#: src/packages/shared/src/session-run/fighter-row.tsx
+msgid "Take {label} out of the fight"
+msgstr "Take {label} out of the fight"
 
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Take out of the campaign"
@@ -4208,6 +4574,10 @@ msgstr "There is room for at most {maxItems} items."
 msgid "These campaigns play single sessions in this world."
 msgstr "These campaigns play single sessions in this world."
 
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "They bribed the guard"
+msgstr "They bribed the guard"
+
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 msgid "They stay as they are when you save."
 msgstr "They stay as they are when you save."
@@ -4237,6 +4607,10 @@ msgstr "This campaign has no members."
 msgid "This campaign has no scenes yet."
 msgstr "This campaign has no scenes yet."
 
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "This campaign has no scenes yet. Write them in the articles or in the plan."
+msgstr "This campaign has no scenes yet. Write them in the articles or in the plan."
+
 #: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "This character belongs to another rule system"
 msgstr "This character belongs to another rule system"
@@ -4245,6 +4619,10 @@ msgstr "This character belongs to another rule system"
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "This character is not finished yet"
 msgstr "This character is not finished yet"
+
+#: src/packages/shared/src/session-run/character-vitals.tsx
+msgid "This character no longer exists"
+msgstr "This character no longer exists"
 
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 msgid "This character sheet no longer exists"
@@ -4261,6 +4639,8 @@ msgstr "This could not be finished"
 #: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
+#: src/packages/shared/src/session-run/fighter-row.tsx
+#: src/packages/shared/src/session-run/scene-now.tsx
 msgid "This could not be loaded"
 msgstr "This could not be loaded"
 
@@ -4284,6 +4664,10 @@ msgstr "This entry is locked"
 msgid "This entry is not available."
 msgstr "This entry is not available."
 
+#: src/packages/shared/src/session-run/fight-tracker.tsx
+msgid "This fight has ended"
+msgstr "This fight has ended"
+
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 msgid "This invitation is no longer open"
 msgstr "This invitation is no longer open"
@@ -4303,6 +4687,14 @@ msgstr "This rule system has no character sheet yet"
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "This rule system has no plugin"
 msgstr "This rule system has no plugin"
+
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "This scene has no text yet."
+msgstr "This scene has no text yet."
+
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "This scene was deleted. The path still shows its name."
+msgstr "This scene was deleted. The path still shows its name."
 
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "This section is not available"
@@ -4526,6 +4918,10 @@ msgstr "Welcome, {name}"
 msgid "What {name} brings"
 msgstr "What {name} brings"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "What happens in this scene"
+msgstr "What happens in this scene"
+
 #: src/packages/shared/src/articles/scene-links.tsx
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "What happens next?"
@@ -4551,6 +4947,18 @@ msgstr "When does the group usually play?"
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "When? e.g. if they follow the messenger"
 msgstr "When? e.g. if they follow the messenger"
+
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "Where does the session start?"
+msgstr "Where does the session start?"
+
+#: src/packages/shared/src/session-run/where-from.tsx
+msgid "Where from"
+msgstr "Where from"
+
+#: src/packages/shared/src/session-run/where-to.tsx
+msgid "Where to"
+msgstr "Where to"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."

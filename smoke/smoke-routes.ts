@@ -7,6 +7,8 @@ export const signedInRoutes = [
   `/campaigns/${smokeIds.campaign}`,
   `/campaigns/${smokeIds.campaign}/sessions`,
   `/campaigns/${smokeIds.campaign}/sessions/${smokeIds.session}`,
+  `/campaigns/${smokeIds.campaign}/sessions/${smokeIds.session}/run`,
+  `/campaigns/${smokeIds.campaign}/sessions/${smokeIds.session}/run?tab=initiative`,
   `/campaigns/${smokeIds.campaign}/encounters`,
   `/campaigns/${smokeIds.campaign}/encounters/${smokeIds.encounter}`,
   `/campaigns/${smokeIds.campaign}/settings`,

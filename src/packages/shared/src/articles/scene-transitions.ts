@@ -58,11 +58,11 @@ export function linkedScenes(
   return articles.filter((article) => linked.has(article.id) && !sceneIds.has(article.id));
 }
 
-export function incomingScenes(
-  articles: readonly ArticleListItem[],
+export function incomingScenes<T extends { readonly id: string }>(
+  articles: readonly T[],
   links: readonly SceneLink[],
   sceneId: string,
-): { scene: ArticleListItem; condition: string | null }[] {
+): { scene: T; condition: string | null }[] {
   const byId = new Map(articles.map((article) => [article.id, article]));
 
   return links.flatMap((link) => {

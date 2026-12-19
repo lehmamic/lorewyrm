@@ -352,6 +352,72 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
     }
 
     [Fact]
+    public async Task McpDeliversNothingOfALockedBookThroughStatblocksAndEncounters()
+    {
+        using var gameMaster = NewUser();
+        using var player = NewUser();
+        var globalId = await Api.CreateCampaignWithBooksAsync(gameMaster, FirstBook);
+        await Api.JoinAsync(globalId, player);
+        await player.CreateFinishedCharacterAsync(globalId);
+        var campaignId = BookClient.ToGuid(globalId);
+        async Task<Guid> Create(string tool, object arguments) =>
+            (await gameMaster.CallToolAsync(tool, arguments)).GetProperty("id").GetGuid();
+
+        var statblockId = await Create("create_statblock", new { campaignId, name = "Den mother", baseEntryId = InFirst });
+        var encounterId = await Create("create_encounter", new { campaignId, title = "The den" });
+        var emptyId = await Create("create_encounter", new { campaignId, title = "Another den" });
+        var toads = new[] { new { name = "Toad", entryId = InFirst, side = "Enemy", quantity = 1 } };
+        await gameMaster.CallToolAsync("change_encounter_combatants", new { encounterId, combatants = toads });
+
+        var open = await gameMaster.CallToolAsync("get_statblock", new { statblockId });
+        Assert.Contains("\"hp\"", open.GetProperty("data").GetString(), StringComparison.Ordinal);
+        var rated = (await gameMaster.CallToolAsync("rate_saved_encounters", new { encounterIds = new[] { encounterId } }))[0];
+        Assert.Equal(JsonValueKind.Object, rated.GetProperty("difficulty").ValueKind);
+        Assert.Contains("pale toad", (await Entries(gameMaster)).ToString(), StringComparison.Ordinal);
+
+        await gameMaster.SwitchCampaignBookAsync("lockCampaignBook", globalId, FirstBook);
+        await AssertLocked();
+        await gameMaster.SwitchCampaignBookAsync("unlockCampaignBook", globalId, FirstBook);
+        await Api.RevokeBookAsync(gameMaster, FirstBook);
+        await AssertLocked();
+
+        async Task<JsonElement> Entries(HttpClient client) =>
+            await client.CallToolAsync("get_compendium_entries", new { ids = new[] { InFirst }, campaignId });
+
+        async Task AssertLocked()
+        {
+            var view = await gameMaster.CallToolAsync("get_statblock", new { statblockId });
+            Assert.False(view.GetProperty("isBaseAvailable").GetBoolean());
+            Assert.DoesNotContain("\"hp\"", view.GetProperty("data").GetString(), StringComparison.Ordinal);
+            Assert.True(!view.TryGetProperty("baseData", out var baseData) || baseData.ValueKind == JsonValueKind.Null);
+
+            var rating = (await gameMaster.CallToolAsync("rate_saved_encounters", new { encounterIds = new[] { encounterId } }))[0];
+            Assert.Equal("OpponentNotAvailable", rating.GetProperty("issue").GetString());
+            Assert.True(!rating.TryGetProperty("difficulty", out var difficulty) || difficulty.ValueKind == JsonValueKind.Null);
+
+            foreach (var (tool, arguments) in new (string, object)[]
+                     {
+                         ("copy_monster_to_statblock", new { campaignId, entryId = InFirst }),
+                         ("create_statblock", new { campaignId, name = "Another", baseEntryId = InFirst }),
+                         ("change_encounter_combatants", new { encounterId = emptyId, combatants = toads }),
+                     })
+            {
+                var (isError, text) = await gameMaster.TryCallToolAsync(tool, arguments);
+                Assert.True(isError, $"{tool}: {text}");
+                Assert.DoesNotContain("pale toad", text, StringComparison.Ordinal);
+            }
+
+            foreach (var client in new[] { gameMaster, player })
+            {
+                AssertOnlyTheName((await Entries(client))[0], "Cave Toad");
+                Assert.Empty((await client.CallToolAsync("search_content", new { campaignId, query = "toad" })).EnumerateArray());
+                Assert.Equal(3, (await client.CallToolAsync("search_compendium", new { systemId = "dnd-2024", campaignId }))
+                    .GetProperty("totalCount").GetInt32());
+            }
+        }
+    }
+
+    [Fact]
     public async Task McpHidesTheCampaignFromStrangers()
     {
         using var gameMaster = NewUser();

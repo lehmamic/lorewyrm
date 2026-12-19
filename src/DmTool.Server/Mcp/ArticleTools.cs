@@ -45,7 +45,7 @@ public sealed class ArticleTools(IMediator mediator)
         await McpErrors.TranslateAsync(() => mediator.Send(new GetArticleQuery(ArticleId.From(articleId)), cancellationToken));
 
     [McpServerTool(Name = "create_article")]
-    [Description("Creates an article in a world wiki or a campaign. " + ScopeHint)]
+    [Description("Creates an article in a world wiki or a campaign. Content and the details of an NPC follow with update_article. " + ScopeHint)]
     public async Task<ArticleResponse> CreateArticle(
         [Description("The name of the article.")] string name,
         [Description("The category, e.g. Person, Settlement or Plot. Scene exists only in campaigns.")] ArticleCategory category,

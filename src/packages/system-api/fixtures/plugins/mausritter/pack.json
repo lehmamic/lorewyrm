@@ -264,6 +264,7 @@
       "min": 0,
       "default": 0
     },
+    "initiative": { "label": { "en": "Initiative", "de": "Initiative" } },
     "freeSlots": {
       "label": {
         "en": "Free slots",
@@ -475,6 +476,7 @@
       ]
     }
   ],
+  "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitProtection" },
   "statblock": {
     "entryTypes": ["creature"],
     "fields": [

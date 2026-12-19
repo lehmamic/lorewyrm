@@ -1,0 +1,226 @@
+import { useLingui } from '@lingui/react/macro';
+import { MapPinned } from 'lucide-react';
+import { useCallback, useMemo, useRef } from 'react';
+import { graphql, useFragment } from 'react-relay';
+
+import { EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
+
+import { ArticleCategory } from '../articles/article-category';
+import { transitionsOf } from '../articles/scene-transitions';
+import { useUndoToast } from '../feedback/use-undo-toast';
+import { EntryRefLink } from '../links/entry-ref-link';
+import { LinkKind } from '../links/link-kind';
+import type { sceneTab_campaign$key } from './__generated__/sceneTab_campaign.graphql';
+import type { sceneTab_session$key } from './__generated__/sceneTab_session.graphql';
+import { LiveNotes } from './live-notes';
+import { SceneNow } from './scene-now';
+import { ColumnHint, SceneColumn, SceneColumns, SceneTitle } from './scene-tab.styled';
+import {
+  addNote,
+  canStepBack,
+  currentScene,
+  insertStep,
+  lastSceneStep,
+  previousScene,
+  removeStep,
+  type SceneRef,
+  visit,
+  visitedSceneIds,
+} from './session-path';
+import { useSceneKeys } from './use-scene-keys';
+import type { SessionNotes } from './use-session-notes';
+import type { SessionPath } from './use-session-path';
+import { WhereFrom } from './where-from';
+import { WhereTo } from './where-to';
+
+type SceneTabProps = {
+  campaign: sceneTab_campaign$key;
+  session: sceneTab_session$key;
+  path: SessionPath;
+  notes: SessionNotes | null;
+  onRunEncounter: (encounterId: string) => void;
+};
+
+export function SceneTab({
+  campaign: campaignRef,
+  session: sessionRef,
+  path: { start, path, change },
+  notes,
+  onRunEncounter,
+}: SceneTabProps) {
+  const { t } = useLingui();
+  const showUndo = useUndoToast();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const campaign = useFragment(
+    graphql`
+      fragment sceneTab_campaign on Campaign {
+        articles {
+          articleId
+          name
+          category
+        }
+        sceneTransitions {
+          sourceId
+          targetId
+          condition
+        }
+        encounters {
+          id
+          scene {
+            articleId
+          }
+          session {
+            sessionId
+          }
+          ...sceneNow_encounter
+        }
+      }
+    `,
+    campaignRef,
+  );
+  const session = useFragment(
+    graphql`
+      fragment sceneTab_session on Session {
+        id
+        plan {
+          expectedScenes {
+            articleId
+          }
+        }
+      }
+    `,
+    sessionRef,
+  );
+  const { articles, sceneTransitions, encounters } = campaign;
+  const scenes = useMemo(
+    () =>
+      articles
+        .filter(({ category }) => category === ArticleCategory.Scene)
+        .map(({ articleId, name }): SceneRef => ({ id: articleId, name })),
+    [articles],
+  );
+  const links = useMemo(
+    () => sceneTransitions.map((link) => ({ ...link, condition: link.condition ?? null })),
+    [sceneTransitions],
+  );
+  const scene = currentScene(path, start);
+  const sceneId = scene?.id ?? null;
+  const visited = visitedSceneIds(path, start);
+  const transitions = useMemo(
+    () =>
+      sceneId === null
+        ? []
+        : transitionsOf(links, sceneId).flatMap(({ targetId, condition }) => {
+            const target = scenes.find(({ id }) => id === targetId);
+            return target ? [{ scene: target, condition }] : [];
+          }),
+    [links, sceneId, scenes],
+  );
+
+  const goTo = useCallback(
+    (target: SceneRef) => {
+      change((current) => visit(current, start, target));
+      headingRef.current?.focus();
+    },
+    [change, start],
+  );
+  const isStepBackPossible = canStepBack(path);
+  const stepBack = useCallback(() => {
+    const last = lastSceneStep(path);
+
+    if (last && isStepBackPossible) {
+      const { name } = last.step.scene;
+      change((current) => removeStep(current, last.index));
+      headingRef.current?.focus();
+      showUndo({
+        title: t`Left ${name}`,
+        onUndo: () => change((current) => insertStep(current, last.index, last.step)),
+      });
+    }
+  }, [change, isStepBackPossible, path, showUndo, t]);
+
+  useSceneKeys({
+    onTransition: useCallback(
+      (index: number) => {
+        const transition = transitions[index];
+        if (transition) {
+          goTo(transition.scene);
+        }
+      },
+      [goTo, transitions],
+    ),
+    onStepBack: stepBack,
+  });
+
+  const removeNote = (index: number) => {
+    const step = path[index]!;
+    change((current) => removeStep(current, index));
+    showUndo({
+      title: t`Removed the note`,
+      onUndo: () => change((current) => insertStep(current, index, step)),
+    });
+  };
+  const isOf = (encounter: (typeof encounters)[number]) => encounter.scene?.articleId === sceneId && sceneId !== null;
+
+  return (
+    <SceneColumns $hasNotes={notes !== null}>
+      <WhereFrom
+        scenes={scenes}
+        links={links}
+        path={path}
+        start={start}
+        current={scene}
+        previous={previousScene(path, start)}
+        onRemoveNote={removeNote}
+      />
+      <SceneColumn aria-labelledby="run-now-heading">
+        <SceneTitle>
+          <ColumnHint>{t`Now`}</ColumnHint>
+          <Heading ref={headingRef} level={2} size={HeadingSize.ExtraLarge} id="run-now-heading" tabIndex={-1}>
+            {scene ? (
+              <EntryRefLink reference={{ kind: LinkKind.Article, id: scene.id }} isQuiet>
+                {scene.name}
+              </EntryRefLink>
+            ) : (
+              t`No scene yet`
+            )}
+          </Heading>
+        </SceneTitle>
+        {!scene && (
+          <EmptyState
+            icon={<MapPinned />}
+            title={t`Where does the session start?`}
+            description={
+              scenes.length > 0
+                ? t`Pick a scene under “Other scene”. You can also plan the start scene in the session.`
+                : t`This campaign has no scenes yet. Write them in the articles or in the plan.`
+            }
+          />
+        )}
+        {(scene || encounters.some(({ session: place }) => place?.sessionId === session.id)) && (
+          <SceneNow
+            sceneId={scene?.isAvailable ? scene.id : null}
+            isDeleted={scene?.isAvailable === false}
+            sceneEncounters={encounters.filter(isOf)}
+            sessionEncounters={encounters.filter(
+              (encounter) => !isOf(encounter) && encounter.session?.sessionId === session.id,
+            )}
+            onRunEncounter={onRunEncounter}
+          />
+        )}
+      </SceneColumn>
+      <WhereTo
+        scenes={scenes.filter(({ id }) => id !== sceneId)}
+        expectedIds={session.plan?.expectedScenes.map(({ articleId }) => articleId) ?? []}
+        transitions={transitions}
+        visited={visited}
+        hasScene={scene !== null}
+        canStepBack={isStepBackPossible}
+        onGoTo={goTo}
+        onStepBack={stepBack}
+        onAddNote={(note) => change((current) => addNote(current, note))}
+      />
+      {notes && <LiveNotes notes={notes} />}
+    </SceneColumns>
+  );
+}

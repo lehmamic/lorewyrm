@@ -34,10 +34,10 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Core (`components/core`) | `Button` (primary, secondary, ghost, destructive, link; xs–lg; loading; `asChild`), `IconButton`, `Badge`, `Kbd`, `Separator`, `Avatar`, `AvatarGroup`, `Skeleton`, `Spinner`, `Heading`, `Text`, `VisuallyHidden`, `Logo` (full, mark, tile on `--surface`; simplified mark at `sm`), `IconTile`, `StatusDot`, `CountBadge` (unread count on an icon button), enums `ControlSize`, `Tone` |
 | Forms (`components/forms`) | `Label`, `Field` (+ `useFieldControl`), `Input`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select` (+ compound parts), `Combobox`, `SegmentedControl`, `ToggleChip`, `ToggleChipGroup`, `NumberInput`, `TagInput`, `MarkdownEditor` (CodeMirror 6, extra `extensions`), `markdownReferenceCompletion` (extension: `@` and `[[` open a list of references), `MarkdownField` (editor with write/preview toggle, own preview through `renderPreview`), enum `MarkdownFieldMode` |
 | Date & time (`components/date-time`) | `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, js-joda formatting helpers (`formatLocalDate`, `formatLocalDateTime`, …) |
-| Overlays (`components/overlays`) | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `DropdownMenu`, `HoverCard`, `Tooltip`, `Command`, `CommandDialog`, `CommandHighlight` |
+| Overlays (`components/overlays`) | `Dialog`, `AlertDialog`, `Sheet` (with `modal={false}` and `keepsFocus` on its content: opens next to the work, takes no focus and stays open), `Popover`, `DropdownMenu`, `HoverCard`, `Tooltip`, `Command`, `CommandDialog`, `CommandHighlight` |
 | Layout (`components/layout`) | `AppShell` (+ `AppShellHeader`, `AppShellBrand`, `AppShellNav`, `AppShellNavItem`, `AppShellActions`, `AppShellMain`, `AppShellAside`: resizable panel for the slot `aside`), `ContextBar` (+ `ContextBarLabel`, `ContextBarContent`, `ContextBarNav`, `ContextBarNavItem`, `ContextBarActions`), `DocumentLayout` (+ `DocumentMain`, `DocumentAside`, `DocumentFooter`), `Expandable`, `SettingsLayout`, `SettingsSection` (+ `SettingsSectionBody`, `SettingsSectionFooter`, `tone`: `SettingsSectionTone`), `SettingRow` |
 | Navigation (`components/navigation`) | `Tabs` (pill, underline), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
-| Feedback (`components/feedback`) | `Alert`, `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
+| Feedback (`components/feedback`) | `ActivityPill` (says what happens on its own right now, takes no clicks), `Alert`, `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
 | Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `MemberList` with `MemberRow`, `DescriptionList`, `Tag`, `Progress`, `Stat`, `ConditionMonitor`, `HitPointBar`, `Pips` (tick off uses), `SlotGrid`, `DicePool`, `MarkdownView` (`react-markdown` + GFM, no raw HTML, extra `remarkPlugins` and `components`); `FlowGraph` from the separate entry point `@dm-tool/design-system/flow-graph`, so its libraries load on demand |
 | Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme`, `ThemeScope`, `usePortalContainer`, enum `HeadingFont` |
 
@@ -45,6 +45,8 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 resolved tokens (`ThemeScopeTokens`), or `null` for the neutral look. Overlays render into the scope through
 `usePortalContainer()`, so a new overlay component **must** pass it to its Radix portal. The scope must not create a
 stacking context, otherwise dialogs slip under the app header. New titles use `--font-heading`.
+
+`highlightElement(element)` scrolls to an element and outlines it for a moment.
 
 Date and time values are js-joda types: `LocalDate`, `LocalTime` and `LocalDateTime` (`null` for none), formatted for
 display in English or German from the `locale` prop (see

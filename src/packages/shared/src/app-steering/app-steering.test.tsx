@@ -1,0 +1,225 @@
+import { act, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useEffect } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { type AppCommands, AppCommandSection, useAppCommands } from '../app-commands';
+import {
+  articleFixture,
+  campaignFixture,
+  createFixtureApi,
+  sessionFixture,
+  sessionRunFixture,
+  statblockFixture,
+} from '../test/api-fixtures';
+import { renderApp } from '../test/render-app';
+import { type AppSteering, createAppSteering } from './create-app-steering';
+import { useAppSteeringView } from './use-app-steering-view';
+
+const vexUuid = '11111111-2222-3333-4444-555555555555';
+const vexId = btoa(`Article:${vexUuid.replaceAll('-', '')}`);
+const vex = articleFixture({ id: vexId, name: 'Captain Vex', content: '## Plan\n\nFish.', isCampaignArticle: true });
+const articlePath = `/campaigns/campaign-1/articles/${vexId}`;
+
+function openApp(path: string) {
+  const onMutation = vi.fn();
+  let steering!: AppSteering;
+  let appCommands!: AppCommands;
+
+  function Probe() {
+    const commands = useAppCommands();
+    const view = useAppSteeringView();
+    useEffect(() => {
+      appCommands = commands;
+      steering = createAppSteering({ appCommands: commands, view, allows: () => true });
+    }, [commands, view]);
+    return null;
+  }
+
+  const app = renderApp({
+    path,
+    shellExtension: <Probe />,
+    fetchGraphQL: createFixtureApi({
+      campaigns: [
+        campaignFixture({
+          statblocks: [statblockFixture()],
+          sessions: [sessionFixture({ run: sessionRunFixture() })],
+          linkTargets: [
+            {
+              __typename: 'LinkTarget',
+              kind: 'STATBLOCK',
+              targetId: 'statblock-1',
+              name: 'Harbour Guard',
+              aliases: [],
+              category: null,
+              isCampaignArticle: false,
+            },
+          ],
+        }),
+      ],
+      articles: [vex],
+      onMutation,
+    }),
+  });
+  const run = (id: string, parameters?: Record<string, string>) => act(() => steering.run(id, parameters));
+  const waitForCommand = (id: string) =>
+    waitFor(() => expect(steering.list().map((command) => command.id)).toContain(id));
+
+  return {
+    ...app,
+    onMutation,
+    run,
+    waitForCommand,
+    user: userEvent.setup(),
+    view: () => steering.view(),
+    commands: () => appCommands.list(),
+  };
+}
+
+describe('commands for the agent', () => {
+  it('says for every core command what it does', async () => {
+    const { commands, waitForCommand } = openApp(articlePath);
+    await waitForCommand('article.edit');
+    await waitForCommand('statblock.create');
+
+    const idsOf = (effect: string) =>
+      commands()
+        .filter((command) => command.effect === effect)
+        .map(({ id }) => id)
+        .sort();
+    expect(idsOf('change')).toEqual([
+      'article.create',
+      'encounter.create',
+      'npc.create',
+      'session.create',
+      'statblock.create',
+    ]);
+    expect(idsOf('play')).toEqual([]);
+    expect(idsOf('show')).toMatchInlineSnapshot(`
+      [
+        "appearance.language",
+        "appearance.theme",
+        "article.edit",
+        "book.open",
+        "campaign.articles",
+        "campaign.books",
+        "campaign.characters",
+        "campaign.compendium",
+        "campaign.create",
+        "campaign.encounters",
+        "campaign.members",
+        "campaign.npcs",
+        "campaign.overview",
+        "campaign.plan",
+        "campaign.sessions",
+        "campaign.settings",
+        "campaign.statblocks",
+        "campaign.switch",
+        "campaignArticle.open",
+        "character.create",
+        "character.open",
+        "compendium.open",
+        "encounter.open",
+        "navigation.campaigns",
+        "navigation.characters",
+        "navigation.dashboard",
+        "navigation.settings",
+        "navigation.worlds",
+        "page.highlight",
+        "page.message",
+        "session.open",
+        "session.run",
+        "statblock.open",
+        "world.create",
+        "world.members",
+        "world.open",
+        "world.overview",
+        "world.settings",
+        "world.wiki",
+        "worldArticle.open",
+      ]
+    `);
+    expect(
+      commands()
+        .filter(({ section }) => section === AppCommandSection.Page)
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual(['article.edit', 'page.highlight', 'page.message']);
+  });
+
+  it.each([vexId, vexUuid])('opens the editor with a draft and leaves saving to the person (%s)', async (articleId) => {
+    const { run, waitForCommand, onMutation, view, user } = openApp(articlePath);
+    await waitForCommand('article.edit');
+
+    await run('article.edit', { articleId, name: 'Vexia', content: 'New text.' });
+
+    expect(await screen.findByRole('textbox', { name: 'Name' })).toHaveValue('Vexia');
+    expect(screen.getByRole('textbox', { name: 'Content' })).toHaveTextContent('New text.');
+    expect(onMutation).not.toHaveBeenCalled();
+    expect(view().hasUnsavedInput).toBe(true);
+    await expect(run('article.edit', { content: 'Other.' })).rejects.toMatchObject({ kind: 'unavailable' });
+    await expect(run('navigation.dashboard')).rejects.toMatchObject({ kind: 'unsaved-input' });
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(view().hasUnsavedInput).toBe(false);
+  });
+
+  it('refuses a draft for another article and opens the editor without one', async () => {
+    const { run, waitForCommand, view } = openApp(articlePath);
+    await waitForCommand('article.edit');
+
+    await expect(run('article.edit', { articleId: 'other', content: 'x' })).rejects.toMatchObject({
+      kind: 'invalid-parameters',
+    });
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument();
+
+    await run('article.edit');
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Captain Vex');
+    expect(view().hasUnsavedInput).toBe(false);
+  });
+
+  it('highlights a section of the page and shows a message', async () => {
+    const { run, waitForCommand } = openApp(articlePath);
+    await waitForCommand('article.edit');
+
+    await run('page.highlight', { section: 'Plan#1' });
+    expect(screen.getByRole('heading', { name: 'Plan' })).toHaveAttribute('data-spotlight');
+    await expect(run('page.highlight', { section: 'Gone#1' })).rejects.toMatchObject({ kind: 'invalid-parameters' });
+
+    await run('page.message', { text: '<b>Vex</b> waits' });
+    expect(await screen.findByText('<b>Vex</b> waits')).toBeInTheDocument();
+    expect(screen.getByText('Message of the agent')).toBeInTheDocument();
+    await expect(run('page.message', { text: 'x'.repeat(501) })).rejects.toThrow('too long');
+  });
+
+  it('opens the side panel beside the page without taking the focus', async () => {
+    const { run, waitForCommand, view, user } = openApp('/campaigns/campaign-1/sessions/session-1/run');
+    await waitForCommand('session.scene');
+    const page = await screen.findByRole('heading', { level: 1 });
+    const search = screen.getByRole('button', { name: 'Search and commands' });
+    act(() => search.focus());
+
+    await run('statblock.open', { campaignId: 'campaign-1', statblockId: 'statblock-1' });
+
+    expect(await screen.findByRole('dialog', { name: 'Harbour Guard' })).toBeInTheDocument();
+    expect(search).toHaveFocus();
+    expect(page.closest('[aria-hidden="true"]')).toBeNull();
+    expect(view().openEntry).toEqual({ kind: 'statblock', id: 'statblock-1', title: 'Harbour Guard' });
+    await user.click(page);
+    expect(screen.getByRole('dialog', { name: 'Harbour Guard' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(view().openEntry).toBeNull();
+  });
+
+  it('switches the tabs of a running session', async () => {
+    const { run, waitForCommand, router } = openApp('/campaigns/campaign-1/sessions/session-1/run');
+    await waitForCommand('session.initiative');
+
+    await run('session.initiative');
+    expect(router.state.location.search).toBe('?tab=initiative');
+    await run('session.scene');
+    expect(router.state.location.search).toBe('?tab=scene');
+  });
+});

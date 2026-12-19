@@ -14,6 +14,7 @@ import {
   Tone,
 } from '@dm-tool/design-system';
 
+import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { AliasInput } from '../links/alias-input';
 import { MarkdownInput } from '../markdown/markdown-input';
@@ -35,8 +36,11 @@ import { useCategoryOptions } from './use-category-options';
 import { useCreateArticleInScope } from './use-create-article-in-scope';
 import { useUpdateArticleMutation } from './use-update-article-mutation';
 
+export type ArticleTextDraft = { name?: string; summary?: string; content?: string };
+
 export type ArticleEditorProps = {
   article: ArticleData;
+  initialDraft?: ArticleTextDraft;
   scope: ArticleScope;
   articles: readonly ArticleListItem[];
   candidates: readonly ArticleListItem[];
@@ -45,7 +49,7 @@ export type ArticleEditorProps = {
   onCandidatesChanged: () => void;
 };
 
-const nameMaximumLength = 200;
+export const articleNameMaximumLength = 200;
 
 type ArticleDraft = {
   name: string;
@@ -81,6 +85,7 @@ function draftOf(article: ArticleData, articles: readonly ArticleListItem[]): Ar
 
 export function ArticleEditor({
   article,
+  initialDraft,
   scope,
   articles,
   candidates,
@@ -94,9 +99,12 @@ export function ArticleEditor({
   const categoryOptions = useCategoryOptions(scope);
   const update = useUpdateArticleMutation();
   const { create } = useCreateArticleInScope(scope);
-  const [draft, setDraft] = useState(() => draftOf(article, articles));
+  const [saved] = useState(() => draftOf(article, articles));
+  const [draft, setDraft] = useState<ArticleDraft>({ ...saved, ...initialDraft });
   const [created, setCreated] = useState<ArticleListItem[]>([]);
   const isCampaign = scope.kind === ArticleScopeKind.Campaign;
+
+  useAnnounceUnsavedInput(JSON.stringify(draft) !== JSON.stringify(saved));
 
   const known = useMemo(() => {
     const ids = new Set(candidates.map((candidate) => candidate.id));
@@ -180,7 +188,11 @@ export function ArticleEditor({
                 : t`Other names. Texts link to the article by these names too.`
             }
           >
-            <AliasInput value={draft.aliases} onChange={(aliases) => set({ aliases })} maxLength={nameMaximumLength} />
+            <AliasInput
+              value={draft.aliases}
+              onChange={(aliases) => set({ aliases })}
+              maxLength={articleNameMaximumLength}
+            />
           </Field>
           <Field label={t`Short description`} description={t`One line, shown in lists and links.`}>
             <Input value={draft.summary} onChange={(event) => set({ summary: event.target.value })} />

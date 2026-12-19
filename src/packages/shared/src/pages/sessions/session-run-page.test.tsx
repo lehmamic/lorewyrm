@@ -435,6 +435,22 @@ describe('SessionRunPage, initiative', () => {
     expect(await screen.findByText('Round 2 · Captain Vex')).toBeInTheDocument();
   });
 
+  it('goes to the next turn through the command bar and steps back with undo', async () => {
+    const { user } = await startFight();
+    await user.click(screen.getByRole('button', { name: 'Start round 1' }));
+    const turn = () => screen.getByText(/^Round \d/, { selector: '[role="status"]' }).textContent;
+    const first = turn();
+
+    await user.keyboard('{Control>}{Shift>}P{/Shift}{/Control}');
+    await screen.findByRole('dialog', { name: 'Command bar' });
+    await user.keyboard('next turn');
+    await user.click(await screen.findByRole('option', { name: 'Next turn' }));
+    await waitFor(() => expect(turn()).not.toBe(first));
+
+    await user.click(await undo(turn()!));
+    await waitFor(() => expect(turn()).toBe(first));
+  });
+
   it('keeps hit points and conditions of a monster in the fight', async () => {
     const { user, calls } = await startFight();
     const guard = within(await screen.findByRole('listitem', { name: 'Harbour Guard 1' }));

@@ -12,6 +12,7 @@ import { useCompendiumCommands } from './use-compendium-commands';
 import { useContentCommands } from './use-content-commands';
 import { useCreateCommands } from './use-create-commands';
 import { useNavigationCommands } from './use-navigation-commands';
+import { usePageCommands } from './use-page-commands';
 
 export function CoreAppCommands() {
   const { campaignId, worldId } = useActiveContext();
@@ -23,6 +24,7 @@ export function CoreAppCommands() {
   useRegisterAppCommands(useBookCommands());
   useRegisterAppCommands(useCreateCommands());
   useRegisterAppCommands(useAppearanceCommands());
+  useRegisterAppCommands(usePageCommands());
 
   return (
     scopeId && (

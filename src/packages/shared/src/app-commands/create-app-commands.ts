@@ -1,4 +1,4 @@
-import type { AppCommand, AppCommandValues } from './app-command';
+import { type AppCommand, AppCommandOrigin, type AppCommandValues } from './app-command';
 import { AppCommandError, AppCommandErrorKind } from './app-command-error';
 import { findParameterIssue } from './find-parameter-issue';
 
@@ -6,7 +6,7 @@ export type AppCommands = {
   register: (commands: readonly AppCommand[]) => () => void;
   list: () => readonly AppCommand[];
   subscribe: (listener: () => void) => () => void;
-  execute: (id: string, parameters?: AppCommandValues) => Promise<void>;
+  execute: (id: string, parameters?: AppCommandValues, origin?: AppCommandOrigin) => Promise<void>;
 };
 
 export function createAppCommands(): AppCommands {
@@ -52,7 +52,7 @@ export function createAppCommands(): AppCommands {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    execute: async (id, parameters = {}) => {
+    execute: async (id, parameters = {}, origin = AppCommandOrigin.Person) => {
       const command = registered.get(id);
       if (!command) {
         throw new AppCommandError(AppCommandErrorKind.Unknown, `There is no command ${id}.`);
@@ -69,7 +69,7 @@ export function createAppCommands(): AppCommands {
         );
       }
 
-      await command.run(parameters);
+      await command.run(parameters, origin);
     },
   };
 }

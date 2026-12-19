@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router';
 import { useCreateEncounterMutation } from '../../encounters/use-create-encounter-mutation';
 import { useLocale } from '../../i18n/locale-provider';
 import { campaignEncountersPath } from '../../routing/app-path';
-import { type AppCommand, AppCommandSection, noParameters } from '../app-command';
+import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
 import { useRegisterAppCommands } from '../app-commands-context';
 import type { encounterCommandsQuery } from './__generated__/encounterCommandsQuery.graphql';
 import { loadCommandContent } from './load-command-content';
@@ -37,6 +37,7 @@ export function EncounterCommands({ campaignId }: { campaignId: string }) {
         id: 'campaign.encounters',
         title: t`Go to encounters`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <Swords aria-hidden />,
         parameters: noParameters,
         isAvailable: canEdit,
@@ -46,6 +47,7 @@ export function EncounterCommands({ campaignId }: { campaignId: string }) {
         id: 'encounter.create',
         title: t`New encounter`,
         section: AppCommandSection.Create,
+        effect: AppCommandEffect.Change,
         icon: <Plus aria-hidden />,
         parameters: {
           type: 'object',

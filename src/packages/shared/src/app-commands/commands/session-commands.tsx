@@ -8,7 +8,7 @@ import { useMatch, useNavigate } from 'react-router';
 import { sessionPattern, sessionRunPath } from '../../routing/app-path';
 import { groupSessions } from '../../sessions/group-sessions';
 import { useCreateSession } from '../../sessions/use-create-session';
-import { type AppCommand, AppCommandSection, noParameters } from '../app-command';
+import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
 import { useRegisterAppCommands } from '../app-commands-context';
 import type { sessionCommandsQuery } from './__generated__/sessionCommandsQuery.graphql';
 
@@ -42,6 +42,7 @@ export function SessionCommands({ campaignId }: { campaignId: string }) {
         id: 'session.create',
         title: t`New session`,
         section: AppCommandSection.Create,
+        effect: AppCommandEffect.Change,
         icon: <CalendarPlus aria-hidden />,
         parameters: noParameters,
         isAvailable: canEdit,
@@ -51,6 +52,7 @@ export function SessionCommands({ campaignId }: { campaignId: string }) {
         id: 'session.run',
         title: t`Run session`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <Play aria-hidden />,
         parameters: noParameters,
         isAvailable: canEdit && (sessions?.length ?? 0) > 0,

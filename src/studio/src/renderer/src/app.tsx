@@ -7,6 +7,7 @@ import { AgentPanel } from './agent/agent-panel';
 import { AgentStore } from './agent/agent-store';
 import { AgentStoreContext } from './agent/agent-store-context';
 import { AgentToggle } from './agent/agent-toggle';
+import { AppControl } from './app-control/app-control';
 import { useStudioSession } from './auth/use-studio-session';
 import { StudioCommands } from './commands/studio-commands';
 import { loadStudioMessages } from './locales/load-studio-messages';
@@ -16,7 +17,12 @@ import { agentSettingsExtension } from './settings/agent-settings-extension';
 
 const settingsExtensions = [agentSettingsExtension];
 
-const shellExtension = <StudioCommands />;
+const shellExtension = (
+  <>
+    <StudioCommands />
+    <AppControl api={window.studio.appControl} />
+  </>
+);
 const shellActions = <AgentToggle />;
 const shellAside = <AgentPanel />;
 

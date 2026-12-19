@@ -8,6 +8,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, Notification, shell } f
 import { registerAgentIpc } from './agents/agent-ipc';
 import { StudioAgents } from './agents/studio-agents';
 import { executeGraphQL, type GraphQLRequest } from './api-client';
+import { AppBridge } from './app-control/app-bridge';
 import { OidcSession } from './auth/oidc-session';
 import { handleImageProtocol, registerImageScheme } from './image-protocol';
 import { isAppUrl, isExternalHttpUrl } from './navigation-policy';
@@ -28,7 +29,7 @@ function openExternally(url: string) {
   }
 }
 
-function createWindow() {
+function createWindow(appBridge: AppBridge) {
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -41,6 +42,9 @@ function createWindow() {
       sandbox: true,
     },
   });
+
+  window.on('closed', () => appBridge.windowClosed());
+  window.webContents.on('render-process-gone', () => appBridge.windowClosed());
 
   const rendererFile = join(import.meta.dirname, '../renderer/index.html');
   const appUrl = process.env.ELECTRON_RENDERER_URL ?? pathToFileURL(rendererFile).href;
@@ -78,6 +82,13 @@ void app.whenReady().then(() => {
   const config = loadStudioConfig();
   const session = new OidcSession(config, () => void agents.endAll());
 
+  const appBridge = new AppBridge((request) => {
+    const [window] = BrowserWindow.getAllWindows();
+    window?.webContents.send('studio:app:request', request);
+    return window !== undefined;
+  });
+  ipcMain.on('studio:app:answer', (_event, answer: unknown) => appBridge.answer(answer));
+
   const agents = new StudioAgents({
     folder: join(app.getPath('userData'), 'agents'),
     home: homedir(),
@@ -87,6 +98,7 @@ void app.whenReady().then(() => {
     currentUser: async () => (await session.savedUser())?.email ?? null,
     executeGraphQL: (request) => executeGraphQL(config, session, request),
     openExternally,
+    askApp: (sessionId, action) => appBridge.request(sessionId, action),
     emit: (event) => {
       for (const { webContents } of BrowserWindow.getAllWindows()) {
         webContents.send('studio:agents:event', event);
@@ -127,7 +139,7 @@ void app.whenReady().then(() => {
     copyLink(path, config.webUrl, (text) => clipboard.writeText(text)),
   );
 
-  createWindow();
+  createWindow(appBridge);
 });
 
 app.on('window-all-closed', () => {

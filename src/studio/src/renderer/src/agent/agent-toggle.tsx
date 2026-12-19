@@ -3,7 +3,7 @@ import { Bot } from 'lucide-react';
 
 import { IconButton } from '@dm-tool/design-system';
 
-import { agentPanelId } from './agent-panel';
+import { agentPanelId } from './agent-panel-id';
 import { useAgentState, useAgentStore } from './agent-store-context';
 
 export function AgentToggle() {

@@ -24,15 +24,27 @@ export const SheetClose = RadixDialog.Close;
 
 export type SheetContentProps = ComponentProps<typeof RadixDialog.Content> & {
   side?: SheetSide;
+  keepsFocus?: boolean;
   children: ReactNode;
 };
 
-export function SheetContent({ side = SheetSide.Right, children, ...props }: SheetContentProps) {
+const focusKeepers: Partial<SheetContentProps> = {
+  onOpenAutoFocus: (event) => event.preventDefault(),
+  onInteractOutside: (event) => event.preventDefault(),
+  onEscapeKeyDown: (event) => {
+    const { target } = event;
+    if (target instanceof Element && target !== document.body && !target.closest('[data-slot="sheet"]')) {
+      event.preventDefault();
+    }
+  },
+};
+
+export function SheetContent({ side = SheetSide.Right, keepsFocus = false, children, ...props }: SheetContentProps) {
   const container = usePortalContainer();
   return (
     <RadixDialog.Portal container={container}>
       <SheetOverlay />
-      <SheetPanel $side={side} {...props}>
+      <SheetPanel data-slot="sheet" $side={side} {...(keepsFocus ? focusKeepers : {})} {...props}>
         {children}
       </SheetPanel>
     </RadixDialog.Portal>

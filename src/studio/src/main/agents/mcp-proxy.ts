@@ -4,11 +4,13 @@ import type { AddressInfo } from 'node:net';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
+import type { AppMcpResponse } from '../app-control/app-mcp';
 import type { McpAccess } from './agent-adapter';
 import { type Fields, listOf, objectOf, textOf } from './json-fields';
 
 const host = '127.0.0.1';
 const path = '/mcp';
+const appPath = '/app';
 const maximumBodyLength = 10 * 1024 * 1024;
 const requestHeaders = ['content-type', 'accept', 'mcp-protocol-version', 'mcp-session-id', 'last-event-id'];
 const responseHeaders = ['content-type', 'mcp-session-id', 'cache-control'];
@@ -16,11 +18,12 @@ const methods = ['GET', 'POST', 'DELETE'];
 const harmlessMethods = /^(?:initialize|ping|notifications\/.+|tools\/list|tools\/call)$/;
 const refusedCode = -32_601;
 
-type ProxySession = { digest: Buffer; isReadOnly: boolean; readOnlyTools: Promise<Set<string>> | null };
+type ProxySession = { key: string; digest: Buffer; isReadOnly: boolean; readOnlyTools: Promise<Set<string>> | null };
 
 export type McpProxyOptions = {
   apiUrl: string;
   accessToken: () => Promise<string | null>;
+  app?: (sessionId: string, body: Buffer) => Promise<AppMcpResponse>;
   fetch?: typeof fetch;
 };
 
@@ -81,8 +84,10 @@ export class McpProxy {
     this.starting ??= this.listen();
     await this.starting;
     const secret = randomBytes(32).toString('base64url');
-    this.sessions.set(key, { digest: digestOf(secret), isReadOnly, readOnlyTools: null });
-    return { url: `http://${host}:${this.port}${path}`, secret };
+    this.sessions.set(key, { key, digest: digestOf(secret), isReadOnly, readOnlyTools: null });
+    const origin = `http://${host}:${this.port}`;
+    const hasApp = !isReadOnly && this.options.app !== undefined;
+    return { url: `${origin}${path}`, ...(hasApp ? { appUrl: `${origin}${appPath}` } : {}), secret };
   }
 
   close(key: string): void {
@@ -134,6 +139,10 @@ export class McpProxy {
       response.writeHead(401).end();
       return;
     }
+    if (request.url === appPath) {
+      await this.handleApp(session, request, response);
+      return;
+    }
     if (request.url !== path) {
       response.writeHead(404).end();
       return;
@@ -167,6 +176,30 @@ export class McpProxy {
       isList = messages.some(({ method }) => method === 'tools/list');
     }
     await this.forward(request, response, { body, token, isList });
+  }
+
+  private async handleApp(
+    { key, isReadOnly }: ProxySession,
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<void> {
+    const { app } = this.options;
+    if (isReadOnly || !app) {
+      response.writeHead(403).end();
+      return;
+    }
+    if (request.method !== 'POST') {
+      response.writeHead(405, { allow: 'POST' }).end();
+      return;
+    }
+    const body = await readBody(request);
+    if (!body) {
+      response.writeHead(413).end();
+      return;
+    }
+    const answer = await app(key, body);
+    response.writeHead(answer.status, answer.body === undefined ? {} : { 'content-type': 'application/json' });
+    response.end(answer.body === undefined ? undefined : JSON.stringify(answer.body));
   }
 
   private async isAllowed(session: ProxySession, messages: Fields[], token: string): Promise<boolean> {

@@ -144,12 +144,16 @@ the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `App
 | `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `describeRolls`, `options`, `validateStep` and the other hooks | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
 | `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy) | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address) |
 | Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
-| `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@dm-tool/shared` | the same, plus the `agent.*` commands through `shellExtension` |
+| `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@dm-tool/shared` | the same, plus the `agent.*` commands through `shellExtension`. The App MCP offers them to the agent |
 
 `AppCommands` points the other way than the other ports: the app registers commands, and adapters list and execute them.
 The command bar (⌘P) is the first adapter, the App MCP of the Studio is the next. `execute(id, parameters)` checks
 availability and parameters, so a caller needs no UI. A page or component with a new action or entity registers a
 command; the bar needs no change.
+
+`createAppSteering` in `src/packages/shared/src/app-steering/` is the part every assistant shares: it reports the view, lists and
+searches the commands an adapter allows, and runs them. Each command declares its `effect` (`Show`, `Play`, `Change`),
+and an adapter decides by it. See [ADR-025](14-decision-log/adr-025-steering-the-app-through-its-commands.md).
 
 Shared code that stores something (locale, notification preferences) goes through `usePlatform().storage`. The design
 system keeps its own `ThemeProvider` storage key, because it must not depend on `shared`.
@@ -161,6 +165,10 @@ system keeps its own `ThemeProvider` storage key, because it must not depend on 
   [ADR-024](14-decision-log/adr-024-local-agents-in-the-studio.md).
 - The CLIs reach the data MCP only through a proxy in `main` on `127.0.0.1`: each session has its own secret, the access
   token stays in `main`.
+- The same listener serves the App MCP at `/app` (`src/studio/src/main/app-control/`): `current_view`, `list_commands`,
+  `search_commands` and `run_command`. `main` only asks the renderer over IPC (`studio:app:request`, `studio:app:answer`), which
+  answers through `createAppSteering`. The agent steers only while the person writes to its session; a click or key press
+  in the app ends it.
 - `renderer` is a React app with the same stack and the same pages as the web app, extended with the
   agent UI: a panel next to every page (`shellAside`) with terminals and small jobs, and the settings section `agent`.
 - `preload` gives the renderer only a narrow, typed IPC API (`contextIsolation` on, no

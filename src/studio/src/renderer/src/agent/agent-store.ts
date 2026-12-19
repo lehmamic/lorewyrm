@@ -13,6 +13,7 @@ import {
   type TerminalOutput,
   type TerminalSize,
 } from '../../../preload/agent-api';
+import { SteeringStore } from '../app-control/steering-store';
 
 export const panelLimits = { min: 340, initial: 460, max: 900 };
 
@@ -49,6 +50,7 @@ export function readWidth(stored: string | null): number {
 const withoutControlCharacters = (text: string) => text.replace(/[\s\p{Cc}]+/gu, ' ').trim();
 
 export class AgentStore {
+  readonly steering = new SteeringStore();
   private state: AgentState;
   private readonly listeners = new Set<() => void>();
   private readonly shownEnds = new Map<string, number>();
@@ -85,6 +87,7 @@ export class AgentStore {
       .catch((error: unknown) => console.error('The agents could not be loaded', error));
     return () => {
       unsubscribe();
+      this.steering.takeOver();
       this.set({ sessions: [], selectedId: null, failure: null, job: null });
     };
   }
@@ -121,12 +124,14 @@ export class AgentStore {
     this.set({ failure: null });
   }
 
-  start(context: CurrentView, locale: string, prompt?: string): Promise<void> {
-    return this.open(() => this.api.sessions.start({ context, locale, prompt, size: initialSize }));
+  async start(context: CurrentView, locale: string, prompt?: string): Promise<void> {
+    const steering = prompt === undefined || this.state.isStarting ? null : this.steering.expectSession();
+    const sessionId = await this.open(() => this.api.sessions.start({ context, locale, prompt, size: initialSize }));
+    steering?.started(sessionId);
   }
 
-  resume(id: string, locale: string): Promise<void> {
-    return this.open(() => this.api.sessions.resume(id, initialSize, locale));
+  async resume(id: string, locale: string): Promise<void> {
+    await this.open(() => this.api.sessions.resume(id, initialSize, locale));
   }
 
   async ask(prompt: string, view: CurrentView, locale: string): Promise<void> {
@@ -139,6 +144,7 @@ export class AgentStore {
     }
     this.setOpen(true);
     this.select(target.id);
+    this.steering.grant(target.id);
     try {
       await this.send(target.id, prompt);
     } catch (error) {
@@ -187,9 +193,9 @@ export class AgentStore {
     await this.api.sessions.write(id, '\r');
   }
 
-  private async open(start: () => Promise<StartSessionResult>): Promise<void> {
+  private async open(start: () => Promise<StartSessionResult>): Promise<string | null> {
     if (this.state.isStarting) {
-      return;
+      return null;
     }
     this.setOpen(true);
     this.set({ isStarting: true, failure: null });
@@ -205,6 +211,7 @@ export class AgentStore {
       ...(session ? { selectedId: session.id } : {}),
       ...(session && !isKnown ? { sessions: [session, ...others] } : {}),
     });
+    return session?.id ?? null;
   }
 
   private handle(event: AgentEvent): void {

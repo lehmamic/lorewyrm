@@ -2,10 +2,12 @@ export type { AccountUser } from './account/account-user';
 export { AppRoot, type AppRootProps, type CreateRouter, themeStorageKey } from './app/app-root';
 export {
   type AppCommand,
+  AppCommandEffect,
   AppCommandError,
   AppCommandErrorKind,
   AppCommandGroup,
   type AppCommandHit,
+  AppCommandOrigin,
   type AppCommandParameters,
   type AppCommands,
   type AppCommandSearch,
@@ -18,6 +20,15 @@ export {
   useAppCommands,
   useRegisterAppCommands,
 } from './app-commands';
+export {
+  type AppSteering,
+  type AppSteeringCommand,
+  type AppSteeringHit,
+  type AppSteeringSearch,
+  type AppSteeringView,
+  createAppSteering,
+  useAppSteeringView,
+} from './app-steering';
 export { showUndoToast, undoToastDuration, type UndoToastOptions } from './feedback/show-undo-toast';
 export { useUndoToast } from './feedback/use-undo-toast';
 export { createDateFormat, type DateFormat, useDateFormat } from './i18n/format-date';

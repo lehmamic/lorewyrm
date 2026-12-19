@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { MapPinned, Swords } from 'lucide-react';
+import { useCallback } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link, useSearchParams } from 'react-router';
 
@@ -15,6 +16,7 @@ import { SceneTab } from './scene-tab';
 import { currentScene } from './session-path';
 import { RunnerControls, RunnerHeader, RunnerRoot, RunnerTitle } from './session-runner.styled';
 import { useNotesVisibility } from './use-notes-visibility';
+import { useRunTabCommands } from './use-run-tab-commands';
 import { useSessionFights } from './use-session-fights';
 import { useSessionNotes } from './use-session-notes';
 import { useSessionPath } from './use-session-path';
@@ -62,13 +64,18 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
   const tab = parameters.get(tabParameter) === RunTab.Initiative ? RunTab.Initiative : RunTab.Scene;
   const { title } = session;
 
-  const show = (next: RunTab, encounterId: string | null = parameters.get(encounterParameter)) => {
-    notes.flush();
-    setParameters(
-      { [tabParameter]: next, ...(encounterId ? { [encounterParameter]: encounterId } : {}) },
-      { replace: true },
-    );
-  };
+  const { flush } = notes;
+  const show = useCallback(
+    (next: RunTab, encounterId: string | null = parameters.get(encounterParameter)) => {
+      flush();
+      setParameters(
+        { [tabParameter]: next, ...(encounterId ? { [encounterParameter]: encounterId } : {}) },
+        { replace: true },
+      );
+    },
+    [flush, parameters, setParameters],
+  );
+  useRunTabCommands(show);
 
   return (
     <Tabs value={tab} onValueChange={(next) => show(next as RunTab)}>

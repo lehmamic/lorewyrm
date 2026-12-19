@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
 import type { AgentEvent } from './agent-api';
+import type { AppControlRequest } from './app-control-api';
 import type { StudioApi } from './studio-api';
 
 const studio: StudioApi = {
@@ -49,6 +50,14 @@ const studio: StudioApi = {
       ipcRenderer.on('studio:agents:event', forward);
       return () => ipcRenderer.removeListener('studio:agents:event', forward);
     },
+  },
+  appControl: {
+    onRequest: (listener) => {
+      const forward = (_event: unknown, request: AppControlRequest) => listener(request);
+      ipcRenderer.on('studio:app:request', forward);
+      return () => ipcRenderer.removeListener('studio:app:request', forward);
+    },
+    answer: (answer) => ipcRenderer.send('studio:app:answer', answer),
   },
 };
 

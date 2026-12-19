@@ -50,6 +50,16 @@ describe('the v1 schema', () => {
     },
   );
 
+  it('accepts words as values and refuses a print part of an unknown kind', () => {
+    const block = (kind: string) => ({ id: 'a', x: 0, y: 0, width: 1, height: 1, parts: [{ kind }] });
+    const print = (kind: string) => ({ pages: [{ width: 10, height: 10, blocks: [block(kind)] }] });
+
+    expect(schemaErrors('DerivedStats', { values: {}, texts: { size: { en: 'Small', de: 'Klein' } } })).toEqual([]);
+    expect(schemaErrors('DerivedStats', { values: {}, texts: { size: 'Small' } })).not.toEqual([]);
+    expect(schemaErrors('SheetPrint', print('entries'))).toEqual([]);
+    expect(schemaErrors('SheetPrint', print('picture'))).not.toEqual([]);
+  });
+
   it.each(
     plugins
       .filter((plugin) => plugin.bundle.manifest.api.startsWith('1.'))

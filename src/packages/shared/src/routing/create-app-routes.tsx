@@ -22,6 +22,9 @@ import { DashboardPage } from '../pages/dashboard/dashboard-page';
 import { CampaignEncountersPage } from '../pages/encounters/campaign-encounters-page';
 import { InvitationPage } from '../pages/invitations/invitation-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
+import { PrintCharacterPage, PrintCharacterSpellsPage } from '../pages/print/print-character-page';
+import { PrintCompendiumPage } from '../pages/print/print-compendium-page';
+import { PrintStatblockPage } from '../pages/print/print-statblock-page';
 import { CampaignSessionsPage } from '../pages/sessions/campaign-sessions-page';
 import { SessionRunPage } from '../pages/sessions/session-run-page';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
@@ -111,5 +114,11 @@ export function createAppRoutes({
         { path: '*', element: <NotFoundPage /> },
       ],
     },
+    { path: 'campaigns/:campaignId/characters/:characterId/print', element: <PrintCharacterPage /> },
+    { path: 'campaigns/:campaignId/characters/:characterId/print/spells', element: <PrintCharacterSpellsPage /> },
+    { path: 'characters/:characterId/print', element: <PrintCharacterPage /> },
+    { path: 'characters/:characterId/print/spells', element: <PrintCharacterSpellsPage /> },
+    { path: 'campaigns/:campaignId/compendium/print', element: <PrintCompendiumPage /> },
+    { path: 'campaigns/:campaignId/statblocks/:statblockId/print', element: <PrintStatblockPage /> },
   ];
 }

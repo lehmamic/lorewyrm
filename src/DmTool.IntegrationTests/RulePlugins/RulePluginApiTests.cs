@@ -21,7 +21,7 @@ public sealed class RulePluginApiTests(ApiFactory factory) : IClassFixture<ApiFa
 
         var plugin = result.GetProperty("data").GetProperty("rulePlugins").EnumerateArray()
             .Single(candidate => candidate.GetProperty("systemId").GetString() == "dnd-2024");
-        Assert.Equal("1.9", plugin.GetProperty("api").GetString());
+        Assert.Equal("1.10", plugin.GetProperty("api").GetString());
         Assert.Equal($"dnd-2024@{plugin.GetProperty("version").GetString()}", plugin.GetProperty("id").GetString());
         Assert.Equal(["en", "de"], plugin.GetProperty("languages").EnumerateArray().Select(language => language.GetString()));
     }

@@ -34,6 +34,14 @@ export function compendiumEntryPath(campaignId: string, entryId: string): string
   return `${campaignCompendiumPath(campaignId)}/entries/${encodeURIComponent(entryId)}`;
 }
 
+export function compendiumPrintPath(campaignId: string, search: string): string {
+  return `${campaignCompendiumPath(campaignId)}/print?${search}`;
+}
+
+export function compendiumEntryPrintPath(campaignId: string, entryId: string): string {
+  return compendiumPrintPath(campaignId, new URLSearchParams({ id: entryId }).toString());
+}
+
 export function campaignBooksPath(campaignId: string): string {
   return `${campaignCompendiumPath(campaignId)}/books`;
 }
@@ -120,6 +128,14 @@ export function characterPath(campaignId: string | null, characterId: string): s
   return `${charactersPath(campaignId)}/${encodeURIComponent(characterId)}`;
 }
 
+export function characterPrintPath(campaignId: string | null, characterId: string): string {
+  return `${characterPath(campaignId, characterId)}/print`;
+}
+
+export function characterSpellsPrintPath(campaignId: string | null, characterId: string): string {
+  return `${characterPrintPath(campaignId, characterId)}/spells`;
+}
+
 export function characterWorkflowPath(campaignId: string | null, characterId: string): string {
   return `${characterPath(campaignId, characterId)}/workflow`;
 }
@@ -127,6 +143,10 @@ export function characterWorkflowPath(campaignId: string | null, characterId: st
 export function campaignStatblocksPath(campaignId: string, statblockId?: string): string {
   const statblocks = `${campaignPath(campaignId)}/statblocks`;
   return statblockId ? `${statblocks}/${encodeURIComponent(statblockId)}` : statblocks;
+}
+
+export function statblockPrintPath(campaignId: string, statblockId: string): string {
+  return `${campaignStatblocksPath(campaignId, statblockId)}/print`;
 }
 
 export type EntryLocation = { campaignId: string | null; worldId: string | null };

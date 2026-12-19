@@ -25,6 +25,7 @@ import { expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
+import { expectCardPrints, expectCharacterPrints, expectTwoPages } from './print-views';
 import { createSmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes } from './smoke-routes';
 import {
@@ -67,6 +68,15 @@ test('web shows the theme, the sheet and the creation flow of the rule plugin in
   await expectCharacterPages(page, open);
   await expectStatblockPage(page, open);
   await expectNpcPage(page, open);
+
+  collector.expectNone();
+});
+
+test('web prints cards in both languages', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+
+  await expectCardPrints(page, (route) => page.goto(route));
 
   collector.expectNone();
 });
@@ -137,6 +147,7 @@ test('web creates a cleric and levels it up without a single book', async ({ pag
 
   await page.goto('/');
   await createSrdCleric(page);
+  await expectCharacterPrints(page, () => expectTwoPages(page));
   await readSheetAndLevelUp(page);
 
   expectSrdFlowMutations(store.mutations, store.unexpected);

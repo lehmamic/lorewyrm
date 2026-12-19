@@ -11,7 +11,12 @@ const source = {
     data: { notes: { origin: 'North' } },
     play: { values: { gold: 4 } },
   },
-  stats: { values: { str: 12 }, resources: { hitPoints: { max: 11 } }, tags: ['encumbered'] },
+  stats: {
+    values: { str: 12 },
+    resources: { hitPoints: { max: 11 } },
+    tags: ['encumbered'],
+    texts: { speed: { en: '30 ft.' } },
+  },
 };
 
 describe('bindValue', () => {
@@ -24,14 +29,27 @@ describe('bindValue', () => {
     ['entries:armor', { kind: 'entries', type: 'armor' }],
     ['tags', { kind: 'tags', tags: ['encumbered'] }],
     ['rolls', { kind: 'rolls' }],
+    ['texts.speed', { kind: 'text', text: { en: '30 ft.' } }],
   ])('reads %s', (path, expected) => {
     expect(bindValue(path, source)).toEqual(expected);
   });
 
-  it.each(['values.missing', 'resources.missing', 'data.notes', 'data.notes.constructor', 'unknown.path'])(
-    'finds nothing for %s',
-    (path) => {
-      expect(bindValue(path, source)).toBeNull();
-    },
-  );
+  it.each([
+    'values.missing',
+    'resources.missing',
+    'data.notes',
+    'data.notes.constructor',
+    'unknown.path',
+    'texts.missing',
+    'values.level',
+  ])('finds nothing for %s', (path) => {
+    expect(bindValue(path, source)).toBeNull();
+  });
+
+  it('reads the level of the character when the plugin does not derive one', () => {
+    expect(bindValue('values.level', { ...source, character: { ...source.character, level: 5 } })).toEqual({
+      kind: 'value',
+      value: 5,
+    });
+  });
 });

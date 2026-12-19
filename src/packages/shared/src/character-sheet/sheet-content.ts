@@ -9,6 +9,7 @@ import {
   traceEntries,
 } from '@dm-tool/system-api';
 
+import type { Localize } from '../rule-engine/use-localize';
 import { bindValue, boundKey } from './bind-value';
 import type { CharacterSheetData } from './use-character-sheet';
 
@@ -39,7 +40,9 @@ function activeEntries({ character, data, find }: SheetContent): ShownEntry[] {
   });
 }
 
-export function shownEntries(field: SheetField, content: SheetContent): ShownEntry[] {
+type EntriesField = Pick<SheetField, 'bind' | 'roles' | 'exceptRoles'>;
+
+export function shownEntries(field: EntriesField, content: SheetContent): ShownEntry[] {
   const bound = bindValue(field.bind, { character: content.character, stats: content.data.stats });
   if (bound?.kind !== 'entries') {
     return [];
@@ -88,6 +91,15 @@ export function inventoryOf(character: CharacterDraft, stats: DerivedStats): Rec
   return character.play?.inventory ?? stats.inventory ?? {};
 }
 
+export function usedEntries(character: CharacterDraft, data: CharacterSheetData | null): string[] {
+  const items = Object.values(inventoryOf(character, data?.stats ?? { values: {} }));
+  return [
+    ...(data?.stats.entries ?? []).map(({ id }) => id),
+    ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
+    ...Object.keys(character.play?.conditions ?? {}),
+  ];
+}
+
 export function shownItems({ character, data, find }: SheetContent): ShownItem[] {
   return Object.entries(inventoryOf(character, data.stats)).map(([id, item]) => {
     const derived = data.stats.inventory?.[id];
@@ -102,6 +114,13 @@ export function shownItems({ character, data, find }: SheetContent): ShownItem[]
       slot: derived && 'slot' in derived ? derived.slot : undefined,
     };
   });
+}
+
+export function itemName({ id, item, entry }: ShownItem, localize: Localize): string {
+  if ('name' in item) {
+    return item.name;
+  }
+  return entry ? localize(entry.name) : (item.entry ?? id);
 }
 
 export function hasContent(field: SheetField, content: SheetContent): boolean {

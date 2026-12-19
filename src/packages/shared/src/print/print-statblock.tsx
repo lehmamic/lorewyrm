@@ -1,0 +1,83 @@
+import { useLingui } from '@lingui/react/macro';
+import { Skull } from 'lucide-react';
+import { useMemo } from 'react';
+import { graphql, useFragment } from 'react-relay';
+
+import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@dm-tool/design-system';
+import type { LocalizedText } from '@dm-tool/system-api';
+
+import { BaseMissingAlert } from '../statblocks/base-missing-alert';
+import { parseStatblockData } from '../statblocks/statblock-data';
+import { abilitiesOf, useStatblockView } from '../statblocks/use-statblock-view';
+import type { printStatblock_statblock$key } from './__generated__/printStatblock_statblock.graphql';
+import { CardsAttribution } from './cards/cards-attribution';
+import { PrintCardsRoot } from './cards/print-card-content.styled';
+import { PrintMonsterCard } from './cards/print-monster-card';
+import { PrintReady } from './print-document-context';
+import { PrintNotices } from './print-layout.styled';
+import { PrintMessage } from './print-message';
+
+type PrintStatblockProps = {
+  statblock: printStatblock_statblock$key;
+  pluginId: string;
+  attribution: LocalizedText | undefined;
+};
+
+export function PrintStatblock({ statblock: statblockKey, pluginId, attribution }: PrintStatblockProps) {
+  const { t } = useLingui();
+  const { name, data, view } = useFragment(
+    graphql`
+      fragment printStatblock_statblock on Statblock {
+        name
+        data
+        view(locale: $locale) {
+          data
+          isBaseAvailable
+        }
+      }
+    `,
+    statblockKey,
+  );
+  const source = view?.data ?? data;
+  const state = useStatblockView(
+    pluginId,
+    useMemo(() => parseStatblockData(source), [source]),
+  );
+
+  if (state.hasFailed) {
+    return (
+      <PrintMessage
+        icon={<Skull />}
+        title={t`The stat block could not be shown`}
+        description={t`The rule system did not accept its values. They are still saved.`}
+      />
+    );
+  }
+  if (!state.view) {
+    return <Spinner label={t`Loading the stat block`} />;
+  }
+  return (
+    <>
+      {view?.isBaseAvailable === false && (
+        <PrintNotices>
+          <BaseMissingAlert />
+        </PrintNotices>
+      )}
+      <PrintPaper>
+        <PrintCardsRoot>
+          <PrintCardGrid size={PrintCardSize.Wide}>
+            <PrintMonsterCard
+              title={name}
+              subtitle={state.view.subtitle}
+              facts={state.view.facts}
+              abilities={abilitiesOf(state.view)}
+              sections={state.view.sections}
+            />
+          </PrintCardGrid>
+          <CardsAttribution text={attribution} />
+        </PrintCardsRoot>
+        <PrintReady title={name} />
+      </PrintPaper>
+    </>
+  );
+}

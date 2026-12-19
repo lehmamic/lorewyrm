@@ -6,7 +6,9 @@ import { VisuallyHidden } from '@dm-tool/design-system';
 
 import { CompendiumEntryView } from '../../compendium/compendium-entry-view';
 import { useLocale } from '../../i18n/locale-provider';
-import { campaignCompendiumPath } from '../../routing/app-path';
+import { isPrintableType } from '../../print/cards/printable-types';
+import { PrintLink } from '../../print/print-link';
+import { campaignCompendiumPath, compendiumEntryPrintPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -20,6 +22,8 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string; entryId: str
       query compendiumEntryPageQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
         compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
           name
+          type
+          restricted
           ...compendiumEntryView_entry
         }
       }
@@ -34,7 +38,20 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string; entryId: str
   }
 
   return (
-    <Page title={entry.name} description={<Link to={campaignCompendiumPath(campaignId)}>{t`Compendium`}</Link>}>
+    <Page
+      title={entry.name}
+      description={<Link to={campaignCompendiumPath(campaignId)}>{t`Compendium`}</Link>}
+      actions={
+        !entry.restricted &&
+        isPrintableType(entry.type) && (
+          <PrintLink
+            id="compendium.print.entry"
+            label={t`Print card`}
+            path={compendiumEntryPrintPath(campaignId, entryId)}
+          />
+        )
+      }
+    >
       <VisuallyHidden asChild>
         <h2>{t`Details`}</h2>
       </VisuallyHidden>

@@ -3,6 +3,8 @@ import { Pencil, Trash2 } from 'lucide-react';
 
 import { Button, ButtonVariant, Card, ControlSize, Heading, HeadingSize } from '@dm-tool/design-system';
 
+import { PrintLink } from '../print/print-link';
+import { statblockPrintPath } from '../routing/app-path';
 import type { statblockDocument_statblock$data } from './__generated__/statblockDocument_statblock.graphql';
 import { CardActions, CardHead, CardHeading } from './statblock-card.styled';
 import { StatblockOrigin } from './statblock-origin';
@@ -44,6 +46,12 @@ export function StatblockCard({ statblock, pluginId, isDeleting, onEdit, onDelet
           >
             {t`Edit`}
           </Button>
+          <PrintLink
+            id="statblock.print"
+            label={t`Print card`}
+            path={statblockPrintPath(statblock.campaignId, statblock.id)}
+            size={ControlSize.Small}
+          />
           <Button
             size={ControlSize.Small}
             variant={ButtonVariant.Ghost}

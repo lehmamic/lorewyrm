@@ -84,6 +84,11 @@ internal static class PluginPackReferences
             }
         }
 
+        if (sheet.TryGetProperty("print", out var print))
+        {
+            CheckPrint(Items(print, "pages"), errors);
+        }
+
         var rests = Items(sheet, "rests");
         RequireUnique("rest", rests, errors);
         foreach (var rest in rests)
@@ -97,6 +102,15 @@ internal static class PluginPackReferences
                 values,
                 errors);
         }
+    }
+
+    private static void CheckPrint(IReadOnlyList<JsonElement> pages, List<string> errors)
+    {
+        RequireUnique("print block", [.. pages.SelectMany(page => Items(page, "blocks"))], errors);
+        errors.AddRange(pages.SelectMany(page => Items(page, "blocks")
+            .Where(block => Number(block, "x") + Number(block, "width") > Number(page, "width")
+                            || Number(block, "y") + Number(block, "height") > Number(page, "height"))
+            .Select(block => $"print block '{Id(block)}' is outside its page")));
     }
 
     private static void CheckBinding(string what, JsonElement field, HashSet<string> values, List<string> errors)
@@ -148,6 +162,8 @@ internal static class PluginPackReferences
         element.TryGetProperty(property, out var items) ? [.. items.EnumerateArray()] : [];
 
     private static string Id(JsonElement element) => element.GetProperty("id").GetString()!;
+
+    private static int Number(JsonElement element, string property) => element.GetProperty(property).GetInt32();
 
     private static string? Text(JsonElement element, string property) =>
         element.TryGetProperty(property, out var value) ? value.GetString() : null;

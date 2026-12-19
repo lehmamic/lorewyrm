@@ -39,6 +39,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Navigation (`components/navigation`) | `Tabs` (pill, underline), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
 | Feedback (`components/feedback`) | `Alert`, `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
 | Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `MemberList` with `MemberRow`, `DescriptionList`, `Tag`, `Progress`, `Stat`, `ConditionMonitor`, `HitPointBar`, `Pips` (tick off uses), `ProficiencyMark` (none, half, proficient, expertise), `SlotGrid`, `DicePool`, `MarkdownView` (`react-markdown` + GFM, no raw HTML, extra `remarkPlugins` and `components`); `FlowGraph` from the separate entry point `@dm-tool/design-system/flow-graph`, so its libraries load on demand |
+| Print (`components/print`) | `PrintPaper` (black on white in both themes, around everything that is printed), `PrintPage` (a page in units of its own) with `PrintFrame` (panel, oval, shield, none), `PrintMark` (circle, diamond; empty, half, full, double), `PrintCardGrid` with `PrintCard` (small 63 × 88 mm, wide) |
 | Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme`, `ThemeScope`, `usePortalContainer`, enum `HeadingFont` |
 
 `ThemeScope` overrides colors and the heading font for a part of the page (a campaign of a rule system). It takes
@@ -86,6 +87,7 @@ All values live in `src/tokens/` as CSS custom properties, in three layers:
 | Primitives | `primitives.css` | `--ink-900`, `--slate-200`, `--blue-500`, `--violet-400`. Never use them in components. |
 | Semantic | `colors.css`, `elevation.css` | `--bg`, `--surface`, `--surface-2`, `--surface-3`, `--surface-overlay`, `--hover`, `--active`, `--border`, `--border-strong`, `--text`, `--text-2`, `--muted`, `--accent`, `--accent-text`, `--accent-soft`, `--brand`, `--grad-brand`, `--success`, `--warning`, `--danger`, `--info` (each with `-soft`), entity kinds `--spell`, `--monster`, `--item`, `--rule`, `--world`, `--npc`, `--doc`, `--dm`, shadows `--shadow-xs` … `--shadow-lg`, `--shadow-popover` |
 | Scales | `typography.css`, `spacing.css`, `motion.css`, `focus.css` | `--font-heading` (titles; a `ThemeScope` may set it to `--font-serif` or `--font-mono`), `--font-size-2xs` (11) … `--font-size-3xl` (32), `--font-weight-*`, `--line-height-*`, `--tracking-*`, `--space-1` (4px grid, `--space-N` = N × 4px, plus `-0-5`, `-1-5`, `-2-5`, `-3-5`), `--radius-xs` … `--radius-full`, `--control-height-xs` … `--control-height-lg`, `--icon-size-*`, `--layout-*`, `--z-*`, `--duration-*`, `--ease-*`, `--transition-colors`, `--focus-ring-*`, `--focus-halo` |
+| Print | `print.css` | `--print-paper`, `--print-ink`, `--print-line`, `--print-unit`, `--print-card-*`, `--print-font-size-xs` … `-lg`, the page margin. The same in both themes, only for `components/print` and printed views |
 
 Semantic colors and shadows are defined per theme (`:root[data-theme='dark' | 'light']`). Reduced motion sets all
 durations to 1ms.

@@ -10,7 +10,7 @@ export const locales: Locale[] = [Locale.English, Locale.German];
 
 export const localeStorageKey = 'dm-tool-locale';
 
-function isLocale(value: string | null): value is Locale {
+export function isLocale(value: string | null): value is Locale {
   return value === Locale.English || value === Locale.German;
 }
 

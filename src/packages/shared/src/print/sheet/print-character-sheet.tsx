@@ -1,0 +1,75 @@
+import { useLingui } from '@lingui/react/macro';
+import { CloudOff, ScrollText } from 'lucide-react';
+
+import { MarkdownView, PrintPaper, Spinner } from '@dm-tool/design-system';
+import type { CharacterDraft } from '@dm-tool/system-api';
+
+import { usedEntries } from '../../character-sheet/sheet-content';
+import { type CharacterSheetData, useCharacterSheet } from '../../character-sheet/use-character-sheet';
+import { LoadStatus } from '../../rule-engine/rule-entries/load-status';
+import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
+import type { LoadedRules } from '../../rule-engine/rules-boundary';
+import { useFindEntry } from '../../rule-engine/use-find-entry';
+import { useLocalize } from '../../rule-engine/use-localize';
+import { plainMarkdown } from '../print-markdown';
+import { PrintMessage } from '../print-message';
+import { useFontsReady } from '../use-fonts-ready';
+import { PrintSheet } from './print-sheet';
+import { PrintAttribution } from './print-sheet.styled';
+import { PrintSheetFallback } from './print-sheet-fallback';
+
+type PrintCharacterSheetProps = LoadedRules & {
+  name: string;
+  character: CharacterDraft;
+  stored: CharacterSheetData | null;
+};
+
+export function PrintCharacterSheet({ name, character, stored, pack, pluginId }: PrintCharacterSheetProps) {
+  const { t } = useLingui();
+  const localize = useLocalize();
+  const find = useFindEntry(pack);
+  const data = useCharacterSheet(pluginId, character, true, stored);
+  const status = useLoadRuleEntries(usedEntries(character, data));
+  const areFontsReady = useFontsReady();
+
+  if (!pack.sheet) {
+    return <PrintMessage icon={<ScrollText />} title={t`This rule system has no character sheet yet`} />;
+  }
+  if (status === LoadStatus.Failed) {
+    return (
+      <PrintMessage
+        icon={<CloudOff />}
+        title={t`This could not be loaded`}
+        description={t`Check your connection and reload the page.`}
+      />
+    );
+  }
+  if (data?.hasFailed) {
+    return (
+      <PrintMessage
+        icon={<ScrollText />}
+        title={t`The rule system could not calculate this character`}
+        description={t`Calculated values are missing until the character is complete.`}
+      />
+    );
+  }
+  if (!data || status === LoadStatus.Loading || !areFontsReady) {
+    return <Spinner label={t`Loading the character sheet`} />;
+  }
+
+  const content = { name, character, data, find, pack, localize };
+  return (
+    <PrintPaper>
+      {pack.sheet.print ? (
+        <PrintSheet print={pack.sheet.print} content={content} />
+      ) : (
+        <PrintSheetFallback sections={pack.sheet.sections} content={content} />
+      )}
+      {pack.attribution && (
+        <PrintAttribution>
+          <MarkdownView components={plainMarkdown}>{localize(pack.attribution)}</MarkdownView>
+        </PrintAttribution>
+      )}
+    </PrintPaper>
+  );
+}

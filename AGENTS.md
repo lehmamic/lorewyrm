@@ -76,7 +76,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   add a
   mutation a flow needs there. `smoke/character-flow.ts` builds a D&D character through every step, assigns it to a
   campaign, plays it and levels it up, with invented compendium entries in the same store.
-  `smoke/srd-character-flow.ts` builds a cleric with the free rules only. Once per Playwright
+  `smoke/srd-character-flow.ts` builds a cleric with the free rules only. Print routes have no app shell: check them in
+  `smoke/print-views.ts`, not in `signedInRoutes`. Once per Playwright
   version: `npx playwright install --only-shell chromium`. The preview port is derived from the
   worktree path, so parallel worktrees do not collide; `SMOKE_WEB_PORT` overrides it.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.

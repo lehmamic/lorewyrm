@@ -57,6 +57,19 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     }
   }
 
+  const pages = pack.sheet?.print?.pages ?? [];
+  requireUnique(
+    'print block',
+    pages.flatMap((page) => page.blocks),
+  );
+  errors.push(
+    ...pages.flatMap((page) =>
+      page.blocks
+        .filter(({ x, y, width, height }) => x + width > page.width || y + height > page.height)
+        .map(({ id }) => `print block '${id}' is outside its page`),
+    ),
+  );
+
   const rests = pack.sheet?.rests ?? [];
   requireUnique('rest', rests);
   for (const { id, clears = [], spend } of rests) {

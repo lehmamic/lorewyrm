@@ -141,6 +141,16 @@ export function categoryRank(category: string): number {
   return groupRank.get(category) ?? articleCategoryGroups.length;
 }
 
+export function isCampaignNpc({
+  category,
+  isCampaignArticle,
+}: {
+  category: string | null;
+  isCampaignArticle: boolean;
+}): boolean {
+  return isCampaignArticle && category === ArticleCategory.Person;
+}
+
 export function isCampaignOnlyCategory(category: string): boolean {
   return category === ArticleCategory.Scene;
 }

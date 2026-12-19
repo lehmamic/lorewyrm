@@ -96,7 +96,7 @@ describe('LinkedEncounters', () => {
   it('appears only for game masters and only on scenes', async () => {
     const { router } = open('articles/person-1', [encounterFixture()]);
     expect(await screen.findByRole('heading', { level: 2, name: 'Captain Vex' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/campaigns/campaign-1/articles/person-1');
+    expect(router.state.location.pathname).toBe('/campaigns/campaign-1/npcs/person-1');
     expect(screen.queryByRole('region', { name: 'Encounters' })).not.toBeInTheDocument();
   });
 });

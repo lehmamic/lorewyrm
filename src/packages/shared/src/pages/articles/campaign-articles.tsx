@@ -6,10 +6,20 @@ import { Link } from 'react-router';
 
 import { EmptyState } from '@dm-tool/design-system';
 
-import type { ArticlePathOf } from '../../articles/article-links';
+import { isCampaignNpc } from '../../articles/article-category';
+import type { ArticleListItem } from '../../articles/article-list-item';
 import { ArticleScopeKind } from '../../articles/article-scope';
+import { articlesWithoutNpcs } from '../../articles/articles-without-npcs';
 import { storylineArticles } from '../../articles/storyline-tree';
-import { AppPath, campaignArticlesPath, campaignPath, campaignPlanPath, worldWikiPath } from '../../routing/app-path';
+import { useCampaignArticlePath } from '../../articles/use-campaign-article-path';
+import {
+  AppPath,
+  campaignArticlesPath,
+  campaignNpcsPath,
+  campaignPath,
+  campaignPlanPath,
+} from '../../routing/app-path';
+import { Redirect } from '../../routing/redirect';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageRoot } from '../page.styled';
 import type { campaignArticlesQuery } from './__generated__/campaignArticlesQuery.graphql';
@@ -21,6 +31,8 @@ export type CampaignArticlesProps = {
   articleId: string | null;
   mode: CampaignArticlesMode;
 };
+
+const storylineWithoutNpcs = (articles: readonly ArticleListItem[]) => articlesWithoutNpcs(storylineArticles(articles));
 
 export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticlesProps) {
   const { t } = useLingui();
@@ -39,13 +51,16 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
             viewerCanView
           }
           articles {
-            ...articlesWorkspace_articles
+            articleId
+            category
+            isCampaignArticle
+            ...useArticleItems_articles
           }
           sceneTransitions {
             ...articlesWorkspace_sceneLinks
           }
           worldArticles {
-            ...articlesWorkspace_articles
+            ...useArticleItems_articles
           }
         }
       }
@@ -55,16 +70,8 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
   );
   const refresh = useCallback(() => setFetchKey((key) => key + 1), []);
   const scope = useMemo(() => ({ kind: ArticleScopeKind.Campaign, id: campaignId }), [campaignId]);
-  const world = data.campaign?.world;
-  const pathOf = useCallback<ArticlePathOf>(
-    (target) =>
-      target.isCampaignArticle
-        ? campaignArticlesPath(campaignId, target.id)
-        : world?.viewerCanView
-          ? worldWikiPath(world.worldId, target.id)
-          : null,
-    [campaignId, world],
-  );
+  const pathOf = useCampaignArticlePath(campaignId, data.campaign?.world);
+  const active = data.campaign?.articles.find((article) => article.articleId === articleId);
 
   if (!data.campaign) {
     return <ResourceNotFound backTo={AppPath.Campaigns} backLabel={t`Back to the campaigns`} />;
@@ -82,15 +89,20 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
     );
   }
 
+  if (!data.campaign.viewerCanEdit || (active && isCampaignNpc(active))) {
+    return <Redirect to={campaignNpcsPath(campaignId, articleId ?? undefined)} />;
+  }
+
   return (
     <ArticlesWorkspace
       key={campaignId}
       scope={scope}
-      title={isPlan ? t`Plan` : data.campaign.viewerCanEdit ? t`Articles` : t`NPCs`}
+      title={isPlan ? t`Plan` : t`Articles`}
       subtitle={<Link to={campaignPath(data.campaign.id)}>{data.campaign.name}</Link>}
       articles={data.campaign.articles}
       sceneLinks={data.campaign.sceneTransitions}
-      treeOf={isPlan ? storylineArticles : undefined}
+      treeOf={isPlan ? storylineWithoutNpcs : articlesWithoutNpcs}
+      isStoryline={isPlan}
       referenceArticles={data.campaign.worldArticles}
       canEdit={data.campaign.viewerCanEdit}
       activeArticleId={articleId}

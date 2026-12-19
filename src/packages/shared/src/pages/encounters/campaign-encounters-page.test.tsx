@@ -103,7 +103,9 @@ describe('CampaignEncountersPage', () => {
         .map((link) => link.textContent),
     ).toEqual(['Encounter 1Moderate · 250 XP', 'Encounter 2deadly · 1,200 XP', 'Encounter 10Above High · 900 XP']);
     const modes = screen.getByRole('navigation', { name: 'Campaign modes' });
-    expect(within(modes).getByRole('link', { name: 'Encounters' })).toHaveAttribute('aria-current', 'page');
+    expect(within(modes).getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'true');
+    const planning = await screen.findByRole('navigation', { name: 'Planning' });
+    expect(within(planning).getByRole('link', { name: 'Encounters' })).toHaveAttribute('aria-current', 'page');
     await expectNoAxeViolations(container);
   });
 
@@ -365,7 +367,9 @@ describe('CampaignEncountersPage', () => {
 
     expect(await screen.findByText('Only the game masters see the encounters')).toBeInTheDocument();
     const modes = screen.getByRole('navigation', { name: 'Campaign modes' });
-    expect(within(modes).queryByRole('link', { name: 'Encounters' })).not.toBeInTheDocument();
+    expect(within(modes).queryByRole('link', { name: 'Plan' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Planning' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Encounters' })).not.toBeInTheDocument();
   });
 
   it('says when an encounter no longer exists', async () => {

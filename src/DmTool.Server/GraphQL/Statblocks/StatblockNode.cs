@@ -1,6 +1,8 @@
 using DmTool.Application.Authorization;
 using DmTool.Application.Statblocks.Queries.GetStatblock;
+using DmTool.Application.Statblocks.Queries.ListStatblockNpcs;
 using DmTool.Domain.Statblocks;
+using DmTool.Server.GraphQL.Articles;
 using Mediator;
 
 namespace DmTool.Server.GraphQL.Statblocks;
@@ -22,6 +24,11 @@ internal static partial class StatblockNode
             return null;
         }
     }
+
+    [GraphQLDescription("The NPCs of the campaign that use the stat block.")]
+    public static async Task<IReadOnlyList<ArticleSummaryModel>> GetNpcsAsync(
+        [Parent] StatblockModel statblock, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        [.. (await mediator.Send(new ListStatblockNpcsQuery(statblock.Id), cancellationToken)).Select(ArticleSummaryModel.From)];
 
     public static async Task<StatblockViewModel?> GetViewAsync(
         [Parent] StatblockModel statblock,

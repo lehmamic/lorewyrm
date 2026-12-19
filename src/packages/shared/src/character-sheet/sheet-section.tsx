@@ -16,7 +16,7 @@ import { SheetField } from './sheet-field';
 import { FieldStack, SectionFields, SectionRoot } from './sheet-section.styled';
 import type { CharacterSheetData } from './use-character-sheet';
 
-export type SheetSectionLevel = 2 | 3 | 5;
+export type SheetSectionLevel = 2 | 3 | 4 | 5;
 
 type SheetSectionProps = {
   section: SheetSectionData;

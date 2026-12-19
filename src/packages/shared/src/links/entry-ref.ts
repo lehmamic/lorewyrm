@@ -4,7 +4,7 @@ import { LinkKind, linkKinds } from './link-kind';
 export type EntryRef = { kind: LinkKind; id: string };
 
 const refScheme = 'ref:';
-const articlePath = /^\/(?:campaigns\/[^/]+\/(?:articles|plan)|worlds\/[^/]+\/wiki)\/([^/?#]+)/;
+const articlePath = /^\/(?:campaigns\/[^/]+\/(?:articles|plan|npcs)|worlds\/[^/]+\/wiki)\/([^/?#]+)/;
 
 function decode(text: string): string | null {
   try {

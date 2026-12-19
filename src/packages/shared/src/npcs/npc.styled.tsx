@@ -52,3 +52,32 @@ export const NpcControl = styled.div`
 export const NpcControlWide = styled.div`
   width: 100%;
 `;
+
+export const NpcLinkList = styled.ul`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+`;
+
+export const NpcLinkItem = styled.li`
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--font-size-sm);
+
+  & > a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & > svg {
+    flex: none;
+    width: var(--icon-size-sm);
+    height: 1lh;
+    color: var(--muted);
+  }
+`;

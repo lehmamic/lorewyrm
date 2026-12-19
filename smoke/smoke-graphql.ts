@@ -261,6 +261,7 @@ const wikiArticle = {
   isCampaignArticle: false,
   isReleased: false,
   npc: null as unknown,
+  appearsIn: null as unknown,
   references: [] as unknown[],
   transitions: [] as unknown[],
 };
@@ -356,6 +357,18 @@ const plot = {
   summary: 'A light burns under water.',
   isCampaignArticle: true,
 };
+
+const npcSummaries = [campaignArticle, sheetNpc].map((article) => ({
+  __typename: 'NpcSummary',
+  articleId: article.id,
+  name: article.name,
+  summary: article.summary,
+  status: article.status,
+  isReleased: article.isReleased,
+  role: null,
+  affiliation: null,
+  residence: wikiArticle.name,
+}));
 
 const campaignArticles = [campaignArticle, sheetNpc, plot, arrivalScene, harbourScene].map(summary);
 
@@ -542,6 +555,12 @@ export const smokeIds = {
   invitation: invitation.token,
 };
 
+campaignArticle.appearsIn = {
+  __typename: 'NpcAppearances',
+  articles: [summary(arrivalScene)],
+  encounters: [{ __typename: 'NpcEncounter', encounterId: encounter.id, title: encounter.title }],
+};
+
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
   myCampaigns: [{ ...campaign, articles: campaignArticles, statblocks: [statblock], encounters: [encounter] }],
@@ -571,6 +590,7 @@ export const smokeGraphQLData = {
     statblocks: [statblock],
     encounters: [encounter],
     articles: campaignArticles,
+    npcs: npcSummaries,
     sceneTransitions,
     worldArticles: [summary(wikiArticle)],
     linkTargets: [
@@ -588,7 +608,7 @@ export const smokeGraphQLData = {
     ],
   },
   character,
-  statblock,
+  statblock: { ...statblock, npcs: [summary(campaignArticle)] },
   world: {
     ...world,
     campaigns: [campaign],

@@ -23,6 +23,7 @@ import {
   ContextBarLabel,
   ContextBarNav,
   ContextBarNavItem,
+  ContextBarSubNav,
 } from '../../src/components/layout/context-bar';
 import { DocumentAside, DocumentLayout, DocumentMain } from '../../src/components/layout/document-layout';
 import { Expandable } from '../../src/components/layout/expandable';
@@ -94,12 +95,20 @@ export function LayoutSection() {
                   <ContextBarNavItem href="#layout" icon={<BookOpen aria-hidden />}>
                     Articles
                   </ContextBarNavItem>
-                  <ContextBarNavItem href="#layout" icon={<Users aria-hidden />} active>
+                  <ContextBarNavItem href="#layout" icon={<Users aria-hidden />} aria-current="true">
                     Members
                   </ContextBarNavItem>
                 </ContextBarNav>
               </ContextBarContent>
             </ContextBar>
+          )}
+          {area === 'campaigns' && (
+            <ContextBarSubNav label="Members">
+              <ContextBarNavItem href="#layout" active>
+                Players
+              </ContextBarNavItem>
+              <ContextBarNavItem href="#layout">Invitations</ContextBarNavItem>
+            </ContextBarSubNav>
           )}
           <FrameBody>Page content</FrameBody>
         </Frame>
@@ -189,7 +198,7 @@ export function LayoutSection() {
                 <strong>Vesperhold</strong>
                 <span>A harbour town at the mouth of the Grey River, ruled by the Lantern council.</span>
               </DocumentMain>
-              <DocumentAside label="Details">
+              <DocumentAside label="Details" isSticky={false}>
                 <span>Category: Settlement</span>
                 <span>Belongs to: Sword Coast</span>
               </DocumentAside>

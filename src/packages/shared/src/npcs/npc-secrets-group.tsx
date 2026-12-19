@@ -1,22 +1,30 @@
 import { useLingui } from '@lingui/react/macro';
-import { EyeOff } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 
-import { Badge, Heading, HeadingSize } from '@dm-tool/design-system';
+import { Heading, HeadingSize } from '@dm-tool/design-system';
 
 import { NpcSecrets, NpcSecretsHeader } from './npc.styled';
+import { NpcGameMasterBadge } from './npc-game-master-badge';
 
-export function NpcSecretsGroup({ level, children }: { level: 2 | 3; children: ReactNode }) {
+export function NpcSecretsGroup({
+  level,
+  isCompact = false,
+  children,
+}: {
+  level: 2 | 3;
+  isCompact?: boolean;
+  children: ReactNode;
+}) {
   const { t } = useLingui();
   const headingId = useId();
 
   return (
     <NpcSecrets aria-labelledby={headingId}>
       <NpcSecretsHeader>
-        <Heading level={level} size={HeadingSize.Large} id={headingId}>
+        <Heading level={level} size={isCompact ? HeadingSize.Medium : HeadingSize.Large} id={headingId}>
           {t`Behind the screen`}
         </Heading>
-        <Badge icon={<EyeOff aria-hidden />}>{t`Game masters only`}</Badge>
+        <NpcGameMasterBadge />
       </NpcSecretsHeader>
       {children}
     </NpcSecrets>

@@ -14,6 +14,7 @@ import { findThroughCommandBar } from './command-bar';
 import { expectEntryLinks } from './entry-links';
 import {
   buildEncounter,
+  createNpc,
   createSession,
   createWorldAndCampaign,
   expectFlowMutations,
@@ -21,7 +22,7 @@ import {
   rollFromCompendium,
   runSession,
 } from './flow';
-import { expectNpcPage } from './npc-page';
+import { expectNarrowNavigation, expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
@@ -70,6 +71,19 @@ test('web shows the theme, the sheet and the creation flow of the rule plugin in
   await expectNpcPage(page, open);
 
   collector.expectNone();
+});
+
+test.describe('web on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('web keeps the campaign navigation usable on a phone', async ({ page }) => {
+    const collector = collectErrors(page);
+    await stubApi(page, collector, ApiSession.SignedIn);
+
+    await expectNarrowNavigation(page, (route) => page.goto(route));
+
+    collector.expectNone();
+  });
 });
 
 test('web prints cards in both languages', async ({ page }) => {
@@ -121,6 +135,7 @@ test('web creates a world and a campaign with a rule system, builds an encounter
   await createSession(page);
   await buildEncounter(page);
   await runSession(page);
+  await createNpc(page);
   await rollFromCompendium(page);
 
   expectFlowMutations(store.mutations, store.unexpected);

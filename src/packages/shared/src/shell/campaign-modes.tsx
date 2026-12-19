@@ -1,36 +1,25 @@
 import { useLingui } from '@lingui/react/macro';
-import {
-  BookOpen,
-  CalendarDays,
-  LayoutDashboard,
-  LibraryBig,
-  Skull,
-  Swords,
-  UserRound,
-  Users,
-  VenetianMask,
-  Waypoints,
-} from 'lucide-react';
+import { CalendarDays, LayoutDashboard, LibraryBig, UserRound, Users, VenetianMask, Waypoints } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 
 import { ContextBarNav, ContextBarNavItem } from '@dm-tool/design-system';
 
 import {
-  campaignArticlesPath,
   campaignCharactersPath,
-  campaignEncountersPath,
   campaignMembersPath,
+  campaignNpcsPath,
   campaignPath,
   campaignPlanPath,
   campaignSessionsPath,
-  campaignStatblocksPath,
   compendiumPath,
 } from '../routing/app-path';
 import type { campaignModes_campaign$key } from './__generated__/campaignModes_campaign.graphql';
+import { useIsPlanning } from './use-planning-area';
 
 export function CampaignModes({ campaign: campaignRef }: { campaign: campaignModes_campaign$key }) {
   const { t } = useLingui();
+  const isPlanning = useIsPlanning();
   const campaign = useFragment(
     graphql`
       fragment campaignModes_campaign on Campaign {
@@ -51,25 +40,15 @@ export function CampaignModes({ campaign: campaignRef }: { campaign: campaignMod
       <ContextBarNavItem asChild icon={<CalendarDays aria-hidden />}>
         <NavLink to={campaignSessionsPath(campaign.id)}>{t`Sessions`}</NavLink>
       </ContextBarNavItem>
-      {campaign.viewerCanEdit && (
+      {campaign.viewerCanEdit ? (
         <ContextBarNavItem asChild icon={<Waypoints aria-hidden />}>
-          <NavLink to={campaignPlanPath(campaign.id)}>{t`Plan`}</NavLink>
+          <Link to={campaignPlanPath(campaign.id)} aria-current={isPlanning ? 'true' : undefined}>
+            {t`Plan`}
+          </Link>
         </ContextBarNavItem>
-      )}
-      {campaign.viewerCanEdit && (
-        <ContextBarNavItem asChild icon={<Swords aria-hidden />}>
-          <NavLink to={campaignEncountersPath(campaign.id)}>{t`Encounters`}</NavLink>
-        </ContextBarNavItem>
-      )}
-      <ContextBarNavItem
-        asChild
-        icon={campaign.viewerCanEdit ? <BookOpen aria-hidden /> : <VenetianMask aria-hidden />}
-      >
-        <NavLink to={campaignArticlesPath(campaign.id)}>{campaign.viewerCanEdit ? t`Articles` : t`NPCs`}</NavLink>
-      </ContextBarNavItem>
-      {campaign.viewerCanEdit && (
-        <ContextBarNavItem asChild icon={<Skull aria-hidden />}>
-          <NavLink to={campaignStatblocksPath(campaign.id)}>{t`Stat blocks`}</NavLink>
+      ) : (
+        <ContextBarNavItem asChild icon={<VenetianMask aria-hidden />}>
+          <NavLink to={campaignNpcsPath(campaign.id)}>{t`NPCs`}</NavLink>
         </ContextBarNavItem>
       )}
       <ContextBarNavItem asChild icon={<LibraryBig aria-hidden />}>

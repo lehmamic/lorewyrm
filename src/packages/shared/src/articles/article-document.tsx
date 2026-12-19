@@ -15,20 +15,17 @@ import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
 import type { ArticleScope } from './article-scope';
 import { ArticleView } from './article-view';
-import type { SceneLink } from './scene-transitions';
 import { useArticleEditCommand } from './use-article-edit-command';
 import { useDeleteArticleMutation } from './use-delete-article-mutation';
 import { useRestoreArticleMutation } from './use-restore-article-mutation';
-import type { ChangeTransitions, RestoreTransition } from './use-scene-links';
+import type { SceneEditing } from './use-scene-links';
 
 export type ArticleDocumentProps = {
   article: articleDocument_article$key;
   scope: ArticleScope;
   articles: readonly ArticleListItem[];
   candidates: readonly ArticleListItem[];
-  sceneLinks: readonly SceneLink[];
-  onChangeTransitions: ChangeTransitions;
-  onRestoreTransition: RestoreTransition;
+  scenes?: SceneEditing;
   pathOf: ArticlePathOf;
   listPath: string;
   onChanged: () => void;
@@ -40,9 +37,7 @@ export function ArticleDocument({
   scope,
   articles,
   candidates,
-  sceneLinks,
-  onChangeTransitions,
-  onRestoreTransition,
+  scenes,
   pathOf,
   listPath,
   onChanged,
@@ -130,7 +125,7 @@ export function ArticleDocument({
             .execute({ id: article.id })
             .then(() => {
               onChanged();
-              const path = pathOf({ id: article.id, isCampaignArticle: article.isCampaignArticle });
+              const path = pathOf(article);
               if (path) {
                 void navigate(path);
               }
@@ -170,9 +165,7 @@ export function ArticleDocument({
       article={article}
       scope={scope}
       articles={articles}
-      sceneLinks={sceneLinks}
-      onChangeTransitions={onChangeTransitions}
-      onRestoreTransition={onRestoreTransition}
+      scenes={scenes}
       pathOf={pathOf}
       onEdit={() => setEditing({})}
       onDelete={() => void remove()}

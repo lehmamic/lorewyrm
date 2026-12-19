@@ -162,6 +162,9 @@ type Mutation {
   "Shows a person of a campaign to its players, or hides it again."
   setArticleRelease(input: SetArticleReleaseInput!): SetArticleReleasePayload!
     @cost(weight: "10")
+  "Gives an NPC a stat block, or takes it away without a value. Everything else stays as it is."
+  setNpcStatblock(input: SetNpcStatblockInput!): SetNpcStatblockPayload!
+    @cost(weight: "10")
   setSceneTransitions(input: SetSceneTransitionsInput!): SetSceneTransitionsPayload!
     @cost(weight: "10")
   reorderArticles(input: ReorderArticlesInput!): ReorderArticlesPayload!
@@ -363,6 +366,8 @@ type Appearance {
 
 type Article implements Node {
   id: ID!
+  "Where an NPC appears. Null for everyone but game masters and for everything but an NPC."
+  appearsIn: NpcAppearances @cost(weight: "10")
   name: String!
   "Other names the article is known by; mentions of them are linked."
   aliases: [String!]!
@@ -515,6 +520,8 @@ type Campaign implements Node {
   createdAt: DateTime!
   updatedAt: DateTime
   articles: [ArticleSummary!]! @cost(weight: "10")
+  "The NPCs of the campaign. Players get only the released ones."
+  npcs: [NpcSummary!]! @cost(weight: "10")
   sceneTransitions: [SceneLink!]! @cost(weight: "10")
   worldArticles: [ArticleSummary!]! @cost(weight: "10")
   "The books that are open in the campaign and, for a game master, the books to unlock: the own ones, for administrators every book of the rule system."
@@ -1132,6 +1139,12 @@ type NotificationSession {
   title: String!
 }
 
+type NpcAppearances {
+  "The plots and scenes that name the NPC, link to it, hold it or fight with it."
+  articles: [ArticleSummary!]!
+  encounters: [NpcEncounter!]!
+}
+
 type NpcDetails {
   appearance: String
   background: String
@@ -1146,6 +1159,11 @@ type NpcDetails {
   loot: [LootItem!]
 }
 
+type NpcEncounter {
+  encounterId: ID!
+  title: String!
+}
+
 "The stat block of an NPC: exactly one of entryId (compendium), statblockId (own stat block) and characterId (character sheet)."
 type NpcStatblock {
   entryId: String
@@ -1155,6 +1173,18 @@ type NpcStatblock {
   statblock: Statblock @cost(weight: "10")
   "The character sheet of the NPC, or null when it was deleted."
   character: Character @cost(weight: "10")
+}
+
+"An NPC in a list, with the names of the articles it refers to, as far as the viewer may open them."
+type NpcSummary {
+  articleId: ID!
+  name: String!
+  summary: String
+  status: ArticleStatus!
+  isReleased: Boolean!
+  role: String
+  affiliation: String
+  residence: String
 }
 
 type OpenDatePollPayload {
@@ -1519,6 +1549,11 @@ type SetArticleReleasePayload {
   errors: [SetArticleReleaseError!]
 }
 
+type SetNpcStatblockPayload {
+  article: Article
+  errors: [SetNpcStatblockError!]
+}
+
 type SetSceneTransitionsPayload {
   article: Article
   errors: [SetSceneTransitionsError!]
@@ -1556,6 +1591,8 @@ type StartSessionFightPayload {
 
 type Statblock implements Node {
   id: ID!
+  "The NPCs of the campaign that use the stat block."
+  npcs: [ArticleSummary!]! @cost(weight: "10")
   view(locale: String! = "en"): StatblockView @cost(weight: "10")
   campaignId: ID!
   name: String!
@@ -1878,6 +1915,8 @@ union SaveCharacterDraftError = ValidationError
 union ScheduleSessionError = ValidationError
 
 union SetArticleReleaseError = ValidationError
+
+union SetNpcStatblockError = ValidationError
 
 union SetSceneTransitionsError = ValidationError
 
@@ -2426,6 +2465,11 @@ input ScheduleSessionInput {
 input SetArticleReleaseInput {
   id: ID!
   isReleased: Boolean!
+}
+
+input SetNpcStatblockInput {
+  id: ID!
+  statblock: NpcStatblockInput
 }
 
 input SetSceneTransitionsInput {

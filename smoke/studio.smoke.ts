@@ -19,6 +19,7 @@ import { findThroughCommandBar } from './command-bar';
 import { expectEntryLinks } from './entry-links';
 import {
   buildEncounter,
+  createNpc,
   createSession,
   createWorldAndCampaign,
   expectFlowMutations,
@@ -242,6 +243,7 @@ test('studio creates a world and a campaign, builds an encounter, runs a session
   await createSession(window);
   await buildEncounter(window);
   await runSession(window);
+  await createNpc(window);
   await rollFromCompendium(window);
 
   const { mutations, unexpected } = await recordedCalls();

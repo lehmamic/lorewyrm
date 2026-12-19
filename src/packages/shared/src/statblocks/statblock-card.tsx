@@ -9,6 +9,7 @@ import type { statblockDocument_statblock$data } from './__generated__/statblock
 import { CardActions, CardHead, CardHeading } from './statblock-card.styled';
 import { StatblockOrigin } from './statblock-origin';
 import { StatblockReading } from './statblock-reading';
+import { StatblockUsage } from './statblock-usage';
 
 export type StatblockCardProps = {
   statblock: statblockDocument_statblock$data;
@@ -64,6 +65,7 @@ export function StatblockCard({ statblock, pluginId, isDeleting, onEdit, onDelet
         </CardActions>
       </CardHead>
       <StatblockReading statblock={statblock} pluginId={pluginId} />
+      <StatblockUsage campaignId={statblock.campaignId} statblockId={statblock.id} />
     </Card>
   );
 }

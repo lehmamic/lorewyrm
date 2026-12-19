@@ -1,0 +1,59 @@
+import { useLingui } from '@lingui/react/macro';
+import { useCallback, useState } from 'react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+import { useParams } from 'react-router';
+
+import { isCampaignNpc } from '../../articles/article-category';
+import { AppPath, campaignArticlesPath } from '../../routing/app-path';
+import { Redirect } from '../../routing/redirect';
+import { ResourceNotFound } from '../not-found/resource-not-found';
+import { PageQueryBoundary } from '../page-query-boundary';
+import type { campaignNpcsPageQuery } from './__generated__/campaignNpcsPageQuery.graphql';
+import { NpcsWorkspace } from './npcs-workspace';
+
+function CampaignNpcs({ campaignId, articleId }: { campaignId: string; articleId: string | null }) {
+  const { t } = useLingui();
+  const [fetchKey, setFetchKey] = useState(0);
+  const { campaign } = useLazyLoadQuery<campaignNpcsPageQuery>(
+    graphql`
+      query campaignNpcsPageQuery($id: ID!) {
+        campaign(id: $id) {
+          id
+          articles {
+            articleId
+            category
+            isCampaignArticle
+          }
+          ...npcsWorkspace_campaign
+        }
+      }
+    `,
+    { id: campaignId },
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
+  const refresh = useCallback(() => setFetchKey((key) => key + 1), []);
+
+  if (!campaign) {
+    return <ResourceNotFound backTo={AppPath.Campaigns} backLabel={t`Back to the campaigns`} />;
+  }
+
+  const active = campaign.articles.find((article) => article.articleId === articleId);
+
+  if (active && !isCampaignNpc(active)) {
+    return <Redirect to={campaignArticlesPath(campaignId, active.articleId)} />;
+  }
+
+  return (
+    <NpcsWorkspace key={campaignId} campaign={campaign} activeId={articleId} fetchKey={fetchKey} onChanged={refresh} />
+  );
+}
+
+export function CampaignNpcsPage() {
+  const { campaignId = '', articleId = null } = useParams();
+
+  return (
+    <PageQueryBoundary>
+      <CampaignNpcs campaignId={campaignId} articleId={articleId} />
+    </PageQueryBoundary>
+  );
+}

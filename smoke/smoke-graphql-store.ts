@@ -72,7 +72,7 @@ type ArticleChange = {
   name: string;
   transitions?: { targetId: string; condition?: string | null }[] | null;
 };
-type Article = Record<string, unknown> & { id: string; name: string };
+type Article = Record<string, unknown> & { id: string; name: string; category: string };
 type Transition = { condition: string | null; target: { articleId: string } };
 type PathStepInput = { id?: string | null; sceneId?: string | null; note?: string | null };
 type PathStep = { stepId: string };
@@ -493,7 +493,21 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       viewerCanEdit: true,
       isCampaignArticle: true,
       isReleased: false,
-      npc: null,
+      npc:
+        category === 'PERSON'
+          ? {
+              __typename: 'NpcDetails',
+              appearance: null,
+              background: null,
+              motivation: null,
+              relationships: null,
+              rumours: null,
+              secret: null,
+              statblock: null,
+              loot: [],
+            }
+          : null,
+      appearsIn: category === 'PERSON' ? { __typename: 'NpcAppearances', articles: [], encounters: [] } : null,
       references: [],
       transitions: [],
     };
@@ -513,6 +527,11 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
 
   const articleSummaries = (campaign: Campaign) =>
     campaign.articles.map(({ id, ...article }) => ({ ...article, __typename: 'ArticleSummary', articleId: id }));
+
+  const npcSummaries = (campaign: Campaign) =>
+    articleSummaries(campaign)
+      .filter(({ category }) => category === 'PERSON')
+      .map((article) => ({ ...article, __typename: 'NpcSummary', role: null, affiliation: null, residence: null }));
 
   const updateArticle = ({ id, name, transitions }: ArticleChange) => {
     const campaign = campaigns.find(({ articles }) => articles.some((article) => article.id === id));
@@ -784,6 +803,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
             ? {
                 ...campaign,
                 articles: articleSummaries(campaign),
+                npcs: npcSummaries(campaign),
                 sceneTransitions: sceneLinks(campaign),
                 worldArticles: [],
               }

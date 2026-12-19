@@ -44,6 +44,29 @@ internal static class ArticleResponses
         ];
     }
 
+    public static async Task<IReadOnlyDictionary<ArticleId, Article>> VisibleTargetsAsync(
+        this IArticleRepository articles,
+        IReadOnlyCollection<ArticleId> ids,
+        ArticleScope scope,
+        bool seesOnlyReleased,
+        ArticleScopes scopes,
+        IAuthorizationPolicy policy,
+        CancellationToken cancellationToken)
+    {
+        var targets = (await articles.ListByIdsAsync(ids, cancellationToken))
+            .Where(target => !target.IsDeleted && scope.CanReference(target.Scope))
+            .Where(target => !seesOnlyReleased || !target.Scope.IsCampaign || target.IsReleased)
+            .ToList();
+
+        var worldVisible = !scope.IsCampaign
+                           || targets.TrueForAll(target => target.Scope.IsCampaign)
+                           || await scopes.CanViewWorldAsync(scope.WorldId, policy, cancellationToken);
+
+        return targets
+            .Where(target => worldVisible || target.Scope.IsCampaign)
+            .ToDictionary(target => target.Id);
+    }
+
     private static async Task<(IReadOnlyList<ArticleReferenceResponse> References, IReadOnlyList<SceneTransitionResponse> Transitions)> VisibleLinksAsync(
         this Article article,
         ArticleScopeGrant grant,
@@ -60,18 +83,11 @@ internal static class ArticleResponses
         var ids = article.References.Select(reference => reference.Target)
             .Concat(article.Transitions.Select(transition => transition.Target))
             .ToHashSet();
-        var targets = (await articles.ListByIdsAsync(ids, cancellationToken))
-            .Where(target => !target.IsDeleted && article.Scope.CanReference(target.Scope))
-            .Where(target => !grant.SeesOnlyReleased || !target.Scope.IsCampaign || target.IsReleased)
-            .ToDictionary(target => target.Id);
-
-        var worldVisible = !article.Scope.IsCampaign
-                           || !targets.Values.Any(target => !target.Scope.IsCampaign)
-                           || await scopes.CanViewWorldAsync(article.Scope.WorldId, policy, cancellationToken);
+        var targets = await articles.VisibleTargetsAsync(
+            ids, article.Scope, grant.SeesOnlyReleased, scopes, policy, cancellationToken);
 
         var references = article.References
-            .Where(reference => targets.TryGetValue(reference.Target, out var target)
-                                && (worldVisible || target.Scope.IsCampaign))
+            .Where(reference => targets.ContainsKey(reference.Target))
             .Select(reference => new ArticleReferenceResponse(
                 reference.Field,
                 grant.SeesOnlyReleased

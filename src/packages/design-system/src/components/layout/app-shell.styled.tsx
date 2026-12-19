@@ -2,6 +2,7 @@ import { css, styled } from 'next-yak';
 import { Slot } from 'radix-ui';
 
 import { focusRing } from '../../styles/focus';
+import { scrollStrip } from '../../styles/scroll-strip';
 
 export const AppShellRoot = styled.div`
   display: grid;
@@ -11,6 +12,26 @@ export const AppShellRoot = styled.div`
 
   &[data-context-bar] {
     --layout-shell-top-height: calc(var(--layout-header-height) + var(--layout-context-bar-height));
+  }
+
+  &[data-context-bar]:has([data-context-sub-bar]) {
+    --layout-shell-top-height: calc(
+      var(--layout-header-height) + var(--layout-context-bar-height) + var(--layout-context-sub-bar-height)
+    );
+  }
+
+  @media (max-width: 820px) {
+    display: flex;
+    flex-direction: column;
+
+    &[data-context-bar],
+    &[data-context-bar]:has([data-context-sub-bar]) {
+      --layout-shell-top-height: var(--layout-header-height);
+    }
+
+    & > main {
+      flex: 1 0 auto;
+    }
   }
 `;
 
@@ -22,12 +43,20 @@ export const AppShellBody = styled.div`
   & > main {
     flex: 1;
   }
+
+  @media (max-width: 820px) {
+    flex: 1 0 auto;
+  }
 `;
 
 export const AppShellTop = styled.div`
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
+
+  @media (max-width: 820px) {
+    display: contents;
+  }
 `;
 
 export const AppShellHeaderRoot = styled.header`
@@ -39,6 +68,13 @@ export const AppShellHeaderRoot = styled.header`
   padding: 0 var(--space-3-5);
   border-bottom: var(--border-width) solid var(--border);
   background: var(--surface);
+
+  @media (max-width: 820px) {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    flex: none;
+  }
 `;
 
 export const AppShellBrandRoot = styled.div`
@@ -65,8 +101,8 @@ export const AppShellNavRoot = styled.nav`
   align-items: center;
   gap: var(--space-0-5);
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+
+  ${scrollStrip};
 `;
 
 const navItemStyles = css`

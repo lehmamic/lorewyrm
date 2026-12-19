@@ -18,6 +18,7 @@ export function ArticlePeek({ id, campaignId }: { id: string; campaignId: string
           ... on Article {
             id
             name
+            category
             isCampaignArticle
             ...articleReading_article @alias(as: "reading")
           }
@@ -36,7 +37,7 @@ export function ArticlePeek({ id, campaignId }: { id: string; campaignId: string
     <PeekFrame
       title={node.name}
       path={entryTargetPath(
-        { kind: LinkKind.Article, id, isCampaignArticle: node.isCampaignArticle },
+        { kind: LinkKind.Article, id, category: node.category, isCampaignArticle: node.isCampaignArticle },
         { campaignId, worldId },
       )}
     >

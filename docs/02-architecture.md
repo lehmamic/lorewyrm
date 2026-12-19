@@ -348,6 +348,13 @@ article references its campaign and its world.
   with it. See [ADR-015](14-decision-log/adr-015-scene-transitions-on-the-source-scene.md).
 - Aliases: up to 20 other names, changed with `updateArticle` (leaving them out keeps them). Texts link by them.
 - Delete is soft with undo; children of a deleted article show at the top level until it is restored.
+- NPC area: `/campaigns/:campaignId/npcs[/:articleId]` for every member. `Campaign.npcs` returns the list with the names of
+  role, faction and place, `Article.appearsIn` the plots, scenes and encounters that name an NPC (computed, game masters
+  only), `Statblock.npcs` the NPCs that use a stat block, and `setNpcStatblock` changes only the stat block. The trees of
+  Articles and Plan leave NPCs out, except one that holds another article. `/articles/:id` and `/plan/:id` of an NPC lead to
+  the NPC area, `/npcs/:id` of another article to `/articles/:id`.
+- Navigation: for game masters Plan is one item, with Plots & scenes, NPCs, Stat blocks, Articles and Encounters in a
+  second row (`CampaignPlanNavigation`). Players get NPCs in the first row.
 - Frontend: routes `/worlds/:worldId/wiki[/:articleId]` and `/campaigns/:campaignId/articles[/:articleId]`, a sortable
   `Tree` (drag or Alt+↑/↓) and one `DocumentLayout` for reading and editing.
 - Plan mode: `/campaigns/:campaignId/plan[/:articleId]`, game masters only. It shows the same articles, but the tree

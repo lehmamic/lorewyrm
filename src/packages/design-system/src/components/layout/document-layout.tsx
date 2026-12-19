@@ -32,13 +32,14 @@ export function DocumentMain({ children }: DocumentMainProps) {
 
 export type DocumentAsideProps = {
   label: string;
+  isSticky?: boolean;
   children: ReactNode;
 };
 
-export function DocumentAside({ label, children }: DocumentAsideProps) {
+export function DocumentAside({ label, isSticky = true, children }: DocumentAsideProps) {
   return (
     <StyledDocumentAside aria-label={label}>
-      <DocumentAsidePanel>{children}</DocumentAsidePanel>
+      <DocumentAsidePanel data-static={isSticky ? undefined : ''}>{children}</DocumentAsidePanel>
     </StyledDocumentAside>
   );
 }

@@ -9,7 +9,7 @@ import { CompendiumEntryHover } from '../compendium/compendium-entry-hover';
 import { useLocale } from '../i18n/locale-provider';
 import type { LootItem } from '../loot/loot-item';
 import { LootList } from '../loot/loot-list';
-import { campaignArticlesPath, campaignStatblocksPath } from '../routing/app-path';
+import { campaignNpcsPath, campaignStatblocksPath } from '../routing/app-path';
 import type { EntrySearchScope } from '../statblocks/use-entry-search';
 import {
   CombatantControls,
@@ -46,7 +46,7 @@ export function CombatantItem({ campaignId, row, lootScope, onChange, onRemove }
     }
     const path = statblockId
       ? campaignStatblocksPath(campaignId, statblockId)
-      : campaignArticlesPath(campaignId, npcId ?? undefined);
+      : campaignNpcsPath(campaignId, npcId ?? undefined);
     return <Link to={path}>{name}</Link>;
   };
 

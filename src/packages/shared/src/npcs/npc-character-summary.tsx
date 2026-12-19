@@ -13,14 +13,14 @@ import { characterPath, characterWorkflowPath } from '../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../rule-engine/rules-boundary';
 import type { npcCharacterSummaryQuery } from './__generated__/npcCharacterSummaryQuery.graphql';
 
-type KeyValuesProps = LoadedRules & { state: string; play: string | null | undefined; stats: string };
+type KeyValuesProps = LoadedRules & { level: 4 | 5; state: string; play: string | null | undefined; stats: string };
 
 function keySections(pack: PluginPack) {
   const previewed = new Set(pack.workflows?.flatMap(({ preview }) => preview ?? []));
   return (pack.sheet?.sections ?? []).filter(({ id, area }) => area === 'header' && previewed.has(id));
 }
 
-function KeyValues({ pack, pluginId, state, play, stats }: KeyValuesProps) {
+function KeyValues({ level, pack, pluginId, state, play, stats }: KeyValuesProps) {
   const character = useMemo(
     (): CharacterDraft => ({
       ...(JSON.parse(state) as CharacterDraft),
@@ -34,7 +34,7 @@ function KeyValues({ pack, pluginId, state, play, stats }: KeyValuesProps) {
     <SheetSection
       key={section.id}
       section={section}
-      level={5}
+      level={level}
       isDense
       pack={pack}
       pluginId={pluginId}
@@ -44,7 +44,9 @@ function KeyValues({ pack, pluginId, state, play, stats }: KeyValuesProps) {
   ));
 }
 
-export function NpcCharacterSummary({ campaignId, characterId }: { campaignId: string; characterId: string }) {
+export type NpcCharacterSummaryProps = { campaignId: string; characterId: string; sectionLevel: 4 | 5 };
+
+export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: NpcCharacterSummaryProps) {
   const { t } = useLingui();
   const { characterName } = useCharacterLabels();
   const { character } = useLazyLoadQuery<npcCharacterSummaryQuery>(
@@ -98,7 +100,7 @@ export function NpcCharacterSummary({ campaignId, characterId }: { campaignId: s
       )}
       {state && calculation && (
         <RulesBoundary plugin={character.rulePlugin}>
-          {(rules) => <KeyValues {...rules} state={state} play={play} stats={calculation.stats} />}
+          {(rules) => <KeyValues {...rules} level={sectionLevel} state={state} play={play} stats={calculation.stats} />}
         </RulesBoundary>
       )}
     </>

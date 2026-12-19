@@ -7,7 +7,14 @@ import { useNavigate } from 'react-router';
 import { ArticleCategory } from '../../articles/article-category';
 import { type ArticleScope, ArticleScopeKind } from '../../articles/article-scope';
 import { useCreateArticleInScope } from '../../articles/use-create-article-in-scope';
-import { campaignArticlesPath, campaignPlanPath, worldWikiPath } from '../../routing/app-path';
+import { loadCampaignNpcs } from '../../npcs/load-campaign-npcs';
+import {
+  campaignArticlePath,
+  campaignArticlesPath,
+  campaignNpcsPath,
+  campaignPlanPath,
+  worldWikiPath,
+} from '../../routing/app-path';
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
 import { useRegisterAppCommands } from '../app-commands-context';
 import type { articleCommandsQuery } from './__generated__/articleCommandsQuery.graphql';
@@ -43,7 +50,10 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
     const createNamed = async (name: string, category: ArticleCategory) => {
       const article = await create(name, category);
       loadCommandContent(environment).catch(() => undefined);
-      await navigate(isCampaign ? campaignArticlesPath(id, article.id) : worldWikiPath(id, article.id));
+      if (isCampaign && category === ArticleCategory.Person) {
+        loadCampaignNpcs(environment, id).catch(() => undefined);
+      }
+      await navigate(isCampaign ? campaignArticlePath(id, article) : worldWikiPath(id, article.id));
     };
 
     return [
@@ -78,9 +88,9 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
         effect: AppCommandEffect.Show,
         icon: <VenetianMask aria-hidden />,
         parameters: noParameters,
-        isAvailable: node != null && !canEdit && isCampaign,
+        isAvailable: node != null && isCampaign,
         run: async () => {
-          await navigate(campaignArticlesPath(id));
+          await navigate(campaignNpcsPath(id));
         },
       },
       {

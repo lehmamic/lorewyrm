@@ -109,12 +109,14 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
   );
 }
 
-export function NpcStatblockSection({ campaignId, choice }: { campaignId: string; choice: NpcStatblockChoice }) {
+export type NpcStatblockSectionProps = { campaignId: string; choice: NpcStatblockChoice; sectionLevel: 4 | 5 };
+
+export function NpcStatblockSection({ campaignId, choice, sectionLevel }: NpcStatblockSectionProps) {
   switch (choice.kind) {
     case StatblockSourceKind.Entry:
       return <EntryStatblock campaignId={campaignId} entryId={choice.id} />;
     case StatblockSourceKind.Character:
-      return <NpcCharacterSummary campaignId={campaignId} characterId={choice.id} />;
+      return <NpcCharacterSummary campaignId={campaignId} characterId={choice.id} sectionLevel={sectionLevel} />;
     default:
       return <OwnStatblock campaignId={campaignId} statblockId={choice.id} />;
   }

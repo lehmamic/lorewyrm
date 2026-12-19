@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 
 import { Button, ControlSize, IconButton } from '@dm-tool/design-system';
 
@@ -14,10 +14,20 @@ export type NpcStatblockFieldProps = {
   statblocks: ReadonlyArray<{ readonly id: string; readonly name: string }>;
   value: NpcStatblockChoice | null;
   name: string;
+  link?: ReactNode;
+  isDisabled?: boolean;
   onChange: (value: NpcStatblockChoice | null) => void;
 };
 
-export function NpcStatblockField({ scope, statblocks, value, name, onChange }: NpcStatblockFieldProps) {
+export function NpcStatblockField({
+  scope,
+  statblocks,
+  value,
+  name,
+  link,
+  isDisabled = false,
+  onChange,
+}: NpcStatblockFieldProps) {
   const { t } = useLingui();
   const [isPicking, setIsPicking] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -26,10 +36,11 @@ export function NpcStatblockField({ scope, statblocks, value, name, onChange }: 
     <NpcControl>
       {value && (
         <StatblockChoice>
-          <StatblockChoiceName>{name}</StatblockChoiceName>
+          <StatblockChoiceName>{link ?? name}</StatblockChoiceName>
           <IconButton
             label={t`Remove ${name}`}
             icon={<X aria-hidden />}
+            disabled={isDisabled}
             onClick={() => {
               onChange(null);
               toggleRef.current?.focus();
@@ -41,6 +52,7 @@ export function NpcStatblockField({ scope, statblocks, value, name, onChange }: 
         ref={toggleRef}
         size={ControlSize.Small}
         aria-expanded={isPicking}
+        disabled={isDisabled}
         onClick={() => setIsPicking((current) => !current)}
       >
         {value ? t`Change the stat block` : t`Choose a stat block`}

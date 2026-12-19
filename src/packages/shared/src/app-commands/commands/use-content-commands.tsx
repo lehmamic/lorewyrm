@@ -19,7 +19,7 @@ import { useLinkIndex } from '../../links/link-index-context';
 import { LinkKind } from '../../links/link-kind';
 import { parseLocalDateTime } from '../../relay/scalars';
 import {
-  campaignArticlesPath,
+  campaignArticlePath,
   campaignEncountersPath,
   campaignPath,
   campaignSessionsPath,
@@ -199,13 +199,16 @@ export function useContentCommands(): AppCommand[] {
         icon: <ScrollText aria-hidden />,
         parameters: idParameters({ campaignId: t`Campaign`, articleId: t`Article` }),
         isAvailable: true,
-        run: ({ campaignId, articleId }, origin) =>
-          open(
-            { kind: LinkKind.Article, id: articleId },
+        run: ({ campaignId, articleId }, origin) => {
+          const reference = { kind: LinkKind.Article, id: articleId };
+          const category = linkIndex?.find(reference)?.category ?? null;
+          return open(
+            reference,
             campaignId === activeCampaignId,
-            campaignArticlesPath(campaignId, articleId),
+            campaignArticlePath(campaignId, { id: articleId, category }),
             origin,
-          ),
+          );
+        },
         search: listOf(AppCommandGroup.CampaignContent, ({ campaigns }) =>
           campaigns.flatMap((campaign) =>
             campaign.articles.map((article) =>

@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 
 import { Heading, HeadingSize, Text, TextColor, TextSize } from '@dm-tool/design-system';
 
+import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';
 import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
@@ -41,7 +42,7 @@ function SceneLinkGroup({
       {scenes.length > 0 ? (
         <SceneLinkList>
           {scenes.map((scene) => {
-            const path = pathOf({ id: scene.id, isCampaignArticle: true });
+            const path = pathOf({ id: scene.id, category: ArticleCategory.Scene, isCampaignArticle: true });
 
             return (
               <SceneLinkItem key={scene.id}>

@@ -1,46 +1,28 @@
 import { useLingui } from '@lingui/react/macro';
-import { FilePlus2, Pencil, Trash2 } from 'lucide-react';
-import { Link } from 'react-router';
 
-import {
-  Button,
-  ButtonVariant,
-  ControlSize,
-  DescriptionDetails,
-  DescriptionItem,
-  DescriptionList,
-  DescriptionTerm,
-  DocumentAside,
-  DocumentFooter,
-  DocumentLayout,
-  DocumentMain,
-} from '@dm-tool/design-system';
+import { DocumentAside, DocumentFooter, DocumentLayout, DocumentMain } from '@dm-tool/design-system';
 
 import { EncounterLinkKind } from '../encounters/encounter-link';
 import { LinkedEncounters } from '../encounters/linked-encounters';
-import { NpcRelease } from '../npcs/npc-release';
+import { NpcView } from '../npcs/npc-view';
 import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';
-import type { ArticleLinkTarget, ArticlePathOf } from './article-links';
+import { ArticleFacts } from './article-facts';
+import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
 import { ArticleReading } from './article-reading';
 import { type ArticleScope, ArticleScopeKind } from './article-scope';
-import { ArticleStatusDot } from './article-status-dot';
-import { ArticleActions, ArticleEncounters, MetaValue } from './article-view.styled';
+import { ArticleToolbar } from './article-toolbar';
+import { ArticleEncounters } from './article-view.styled';
 import { PlotScenes } from './plot-scenes';
-import { referenceFieldsOf } from './reference-fields';
 import { SceneLinks } from './scene-links';
-import type { SceneLink } from './scene-transitions';
-import { useArticleLabels } from './use-article-labels';
-import type { ChangeTransitions, RestoreTransition } from './use-scene-links';
+import type { SceneEditing } from './use-scene-links';
 
 export type ArticleViewProps = {
   article: ArticleData;
   scope: ArticleScope;
   articles: readonly ArticleListItem[];
-  sceneLinks: readonly SceneLink[];
-  onChangeTransitions: ChangeTransitions;
-  onRestoreTransition: RestoreTransition;
+  scenes?: SceneEditing;
   pathOf: ArticlePathOf;
   onEdit: () => void;
   onDelete: () => void;
@@ -49,19 +31,11 @@ export type ArticleViewProps = {
   isDeleting: boolean;
 };
 
-function ArticleLink({ target, name, pathOf }: { target: ArticleLinkTarget; name: string; pathOf: ArticlePathOf }) {
-  const path = pathOf(target);
-
-  return path ? <Link to={path}>{name}</Link> : <>{name}</>;
-}
-
 export function ArticleView({
   article,
   scope,
   articles,
-  sceneLinks,
-  onChangeTransitions,
-  onRestoreTransition,
+  scenes,
   pathOf,
   onEdit,
   onDelete,
@@ -70,99 +44,35 @@ export function ArticleView({
   isDeleting,
 }: ArticleViewProps) {
   const { t } = useLingui();
-  const { categoryLabel, fieldLabel } = useArticleLabels();
-  const parent = article.parentId ? articles.find((candidate) => candidate.id === article.parentId) : undefined;
-  const isPlayerView = article.isCampaignArticle && !article.viewerCanEdit;
-  const fields = referenceFieldsOf(article.category).filter(
-    ({ name }) => !isPlayerView || article.references.some(({ field }) => field === name),
-  );
   const { npc } = article;
+  const facts = <ArticleFacts article={article} articles={articles} pathOf={pathOf} />;
+  const toolbar = article.viewerCanEdit && (
+    <ArticleToolbar isDeleting={isDeleting} onEdit={onEdit} onDelete={onDelete} onCreateChild={() => onCreateChild()} />
+  );
+
+  if (npc) {
+    return (
+      <NpcView
+        campaignId={scope.id}
+        article={article}
+        npc={npc}
+        toolbar={toolbar}
+        facts={facts}
+        onReleaseChanged={onReleaseChanged}
+      />
+    );
+  }
 
   return (
     <DocumentLayout>
       <DocumentMain>
-        <ArticleReading
-          article={article}
-          campaignId={scope.kind === ArticleScopeKind.Campaign ? scope.id : null}
-          canEdit={article.viewerCanEdit && article.isCampaignArticle}
-        />
+        <ArticleReading article={article} campaignId={scope.kind === ArticleScopeKind.Campaign ? scope.id : null} />
       </DocumentMain>
       <DocumentAside label={t`Details`}>
-        {article.viewerCanEdit && (
-          <ArticleActions>
-            <Button
-              size={ControlSize.Small}
-              variant={ButtonVariant.Primary}
-              iconStart={<Pencil aria-hidden />}
-              onClick={onEdit}
-            >
-              {t`Edit`}
-            </Button>
-            <Button size={ControlSize.Small} iconStart={<FilePlus2 aria-hidden />} onClick={() => onCreateChild()}>
-              {t`New sub-article`}
-            </Button>
-            <Button
-              size={ControlSize.Small}
-              variant={ButtonVariant.Ghost}
-              iconStart={<Trash2 aria-hidden />}
-              onClick={onDelete}
-              disabled={isDeleting}
-            >
-              {t`Delete`}
-            </Button>
-          </ArticleActions>
-        )}
-        {article.viewerCanEdit && npc && (
-          <NpcRelease articleId={article.id} isReleased={article.isReleased} onChanged={onReleaseChanged} />
-        )}
-        <DescriptionList>
-          <DescriptionItem>
-            <DescriptionTerm>{t`Category`}</DescriptionTerm>
-            <DescriptionDetails>{categoryLabel(article.category)}</DescriptionDetails>
-          </DescriptionItem>
-          {!isPlayerView && (
-            <DescriptionItem>
-              <DescriptionTerm>{t`Status`}</DescriptionTerm>
-              <DescriptionDetails>
-                <ArticleStatusDot status={article.status} showLabel />
-              </DescriptionDetails>
-            </DescriptionItem>
-          )}
-          {(parent || !isPlayerView) && (
-            <DescriptionItem>
-              <DescriptionTerm>{t`Belongs to`}</DescriptionTerm>
-              <DescriptionDetails>
-                {parent ? (
-                  <ArticleLink target={parent} name={parent.name} pathOf={pathOf} />
-                ) : (
-                  <MetaValue>{t`Top level`}</MetaValue>
-                )}
-              </DescriptionDetails>
-            </DescriptionItem>
-          )}
-          {fields.map((field) => {
-            const reference = article.references.find((candidate) => candidate.field === field.name);
-
-            return (
-              <DescriptionItem key={field.name}>
-                <DescriptionTerm>{fieldLabel(field.name)}</DescriptionTerm>
-                <DescriptionDetails>
-                  {reference ? (
-                    <ArticleLink
-                      target={{ id: reference.target.articleId, isCampaignArticle: reference.target.isCampaignArticle }}
-                      name={reference.target.name}
-                      pathOf={pathOf}
-                    />
-                  ) : (
-                    <MetaValue>{t`Not set`}</MetaValue>
-                  )}
-                </DescriptionDetails>
-              </DescriptionItem>
-            );
-          })}
-        </DescriptionList>
-        {article.category === ArticleCategory.Scene && (
-          <SceneLinks article={article} articles={articles} sceneLinks={sceneLinks} pathOf={pathOf} />
+        {toolbar}
+        {facts}
+        {scenes && article.category === ArticleCategory.Scene && (
+          <SceneLinks article={article} articles={articles} sceneLinks={scenes.links} pathOf={pathOf} />
         )}
         {article.category === ArticleCategory.Scene && article.isCampaignArticle && article.viewerCanEdit && (
           <ArticleEncounters>
@@ -170,16 +80,16 @@ export function ArticleView({
           </ArticleEncounters>
         )}
       </DocumentAside>
-      {article.category === ArticleCategory.Plot && article.isCampaignArticle && (
+      {scenes && article.category === ArticleCategory.Plot && article.isCampaignArticle && (
         <DocumentFooter>
           <PlotScenes
             plot={article}
             articles={articles}
-            sceneLinks={sceneLinks}
+            sceneLinks={scenes.links}
             pathOf={pathOf}
             onCreateScene={() => onCreateChild(ArticleCategory.Scene)}
-            onChangeTransitions={onChangeTransitions}
-            onRestoreTransition={onRestoreTransition}
+            onChangeTransitions={scenes.changeTransitions}
+            onRestoreTransition={scenes.restoreTransition}
           />
         </DocumentFooter>
       )}

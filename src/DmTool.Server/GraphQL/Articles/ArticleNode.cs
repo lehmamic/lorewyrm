@@ -1,6 +1,8 @@
 using DmTool.Application.Articles.Queries.GetArticle;
+using DmTool.Application.Articles.Queries.ListNpcAppearances;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Articles;
+using HotChocolate.Types.Relay;
 using Mediator;
 
 namespace DmTool.Server.GraphQL.Articles;
@@ -16,6 +18,30 @@ internal static partial class ArticleNode
         try
         {
             return ArticleModel.From(await mediator.Send(new GetArticleQuery(id), cancellationToken));
+        }
+        catch (ResourceNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    [GraphQLDescription("Where an NPC appears. Null for everyone but game masters and for everything but an NPC.")]
+    public static async Task<NpcAppearancesModel?> GetAppearsInAsync(
+        [Parent] ArticleModel article,
+        [Service] INodeIdSerializer ids,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken)
+    {
+        if (article.Npc is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return NpcAppearancesModel.From(
+                await mediator.Send(
+                    new ListNpcAppearancesQuery(article.Id, ids.Format("Article", article.Id)), cancellationToken));
         }
         catch (ResourceNotFoundException)
         {

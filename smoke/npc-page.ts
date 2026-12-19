@@ -3,12 +3,15 @@ import { expect, type Page } from '@playwright/test';
 import { smokeIds } from './smoke-graphql';
 
 export async function expectNpcPage(page: Page, open: (route: string) => Promise<unknown>) {
-  await open(`/campaigns/${smokeIds.campaign}/articles/${smokeIds.campaignArticle}`);
+  await open(`/campaigns/${smokeIds.campaign}/npcs/${smokeIds.campaignArticle}`);
 
   await expect(page.getByRole('heading', { name: 'Captain Vex' })).toBeVisible();
   const secrets = page.getByRole('region', { name: 'Behind the screen' });
   await expect(secrets.getByRole('link', { name: 'Harbour Guard' })).toBeVisible();
-  await expect(secrets.getByText('1/2 (100 XP; PB +2)')).toBeVisible();
+  const statblock = page.getByRole('region', { name: 'Stat block' });
+  await expect(statblock.getByText('1/2 (100 XP; PB +2)')).toBeVisible();
+  const appearances = secrets.getByRole('list', { name: 'Appears in' });
+  await expect(appearances.getByRole('link')).toHaveText(['Arrival by night', /.+/]);
 
   const loot = secrets.getByRole('list', { name: 'Loot' });
   await expect(loot.getByRole('link', { name: 'Bandit' })).toBeVisible();
@@ -16,7 +19,40 @@ export async function expectNpcPage(page: Page, open: (route: string) => Promise
   await expect(loot.getByRole('status')).toHaveText(/\d+$/);
 
   await open(`/campaigns/${smokeIds.campaign}/articles/${smokeIds.sheetNpc}`);
+  await expect(page).toHaveURL(new RegExp(`/npcs/${smokeIds.sheetNpc}$`));
   await expect(page.getByRole('heading', { name: 'Old Marrow' })).toBeVisible();
   await expect(secrets.getByRole('link', { name: 'Mira' })).toBeVisible();
-  await expect(secrets.getByText('This character is not finished yet')).toBeVisible();
+  await expect(statblock.getByText('This character is not finished yet')).toBeVisible();
+}
+
+export async function expectNarrowNavigation(page: Page, open: (route: string) => Promise<unknown>) {
+  const modes = page.getByRole('navigation', { name: 'Campaign modes' });
+  const planning = page.getByRole('navigation', { name: 'Planning' });
+
+  for (const [route, area] of [
+    ['npcs', 'NPCs'],
+    [`npcs/${smokeIds.campaignArticle}`, 'NPCs'],
+    ['encounters', 'Encounters'],
+  ]) {
+    await open(`/campaigns/${smokeIds.campaign}/${route}`);
+    await expect(page.getByRole('heading', { level: 1, name: area })).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Areas' }).getByRole('link', { name: 'Campaigns' }),
+    ).toBeInViewport({
+      ratio: 0.99,
+    });
+    await expect(modes.getByRole('link', { name: 'Plan' })).toBeInViewport({ ratio: 0.99 });
+    await expect(planning.getByRole('link', { name: area })).toBeInViewport({ ratio: 0.99 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      `${route} scrolls sideways`,
+    ).toBe(0);
+  }
+
+  await planning.getByRole('link', { name: 'NPCs' }).click();
+  await page
+    .getByRole('list', { name: 'NPCs' })
+    .getByRole('link', { name: /Captain Vex/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Captain Vex' })).toBeVisible();
 }

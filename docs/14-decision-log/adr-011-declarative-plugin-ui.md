@@ -55,5 +55,7 @@ Accepted
 - API 1.9 adds the hook `describeOptions` (subtitle, ability, bonus and group of an option), the sheet widget `ability`
   with its saving throw and skills, the area `start`, `facts`, `marks` and `hideEmpty` of a sheet field, proficiency and
   notes of a roll, and the `attribution` of a pack.
+- API 1.10 adds `sheet.print` (pages with blocks at fixed positions) and `DerivedStats.texts` (localized values such as speed
+  and size, bound with `texts.<key>`). See ADR-026.
 - "Next" in a workflow never blocks. A step with open points is marked, and only "Finish" needs all of them.
 - Theme errors are found at import, not by a player who cannot read a button.

@@ -27,3 +27,4 @@
 | [ADR-023](adr-023-running-a-session.md) | Running a session: path, notes and initiative | Accepted |
 | [ADR-024](adr-024-local-agents-in-the-studio.md) | Local agents in the Studio | Accepted |
 | [ADR-025](adr-025-steering-the-app-through-its-commands.md) | Steering the app through its commands | Accepted |
+| [ADR-026](adr-026-print-views.md) | Print views | Accepted |

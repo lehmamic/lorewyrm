@@ -1,0 +1,181 @@
+import { useLingui } from '@lingui/react/macro';
+
+import { MarkdownView } from '@dm-tool/design-system';
+import { type SheetField, type SheetSection, sum } from '@dm-tool/system-api';
+
+import { bindValue, boundKey, boundNumber } from '../../character-sheet/bind-value';
+import { shownFields, shownResources, shownValues } from '../../character-sheet/sheet-content';
+import { signed } from '../../character-sheet/signed';
+import { valueLabel } from '../../rule-engine/value-label';
+import { PrintReady } from '../print-document-context';
+import { plainMarkdown } from '../print-markdown';
+import { PrintAttacks } from './print-attacks';
+import { entryItems, fieldText, inventoryItems, printedAttacks, type PrintSheetContent } from './print-content';
+import { PrintListText } from './print-list';
+import {
+  PrintFallbackFact,
+  PrintFallbackFacts,
+  PrintFallbackList,
+  PrintFallbackRoot,
+  PrintFallbackSection,
+  PrintFallbackTitle,
+  PrintRestTitle,
+} from './print-sheet.styled';
+
+type Fact = { key: string; label: string; text: string };
+
+const trackedWidgets: readonly SheetField['widget'][] = ['conditions', 'experience', 'toggle'];
+const attackRowHeight = 18;
+
+function labelOf(field: SheetField, { pack, localize }: PrintSheetContent): string {
+  return field.label ? localize(field.label) : valueLabel(pack, boundKey(field.bind), localize);
+}
+
+function slotFacts(field: SheetField, content: PrintSheetContent): Fact[] {
+  const { character, find, localize } = content;
+  return entriesOfSlotGrid(field, content).flatMap((owned) => {
+    const entry = find(owned.id);
+    return (entry?.capacity?.slots ?? []).map((slot) => ({
+      key: `${owned.id}-${slot.id}`,
+      label: localize(slot.label ?? entry!.name),
+      text: [...character.entries, ...(owned.children ?? [])]
+        .filter((item) => item.slot === slot.id)
+        .map((item) => {
+          const name = localize(find(item.id)?.name ?? { en: item.id });
+          return (item.quantity ?? 1) > 1 ? `${name} ×${item.quantity}` : name;
+        })
+        .join(', '),
+    }));
+  });
+}
+
+function entriesOfSlotGrid(field: SheetField, { character, data, find }: PrintSheetContent) {
+  const bound = bindValue(field.bind, { character, stats: data.stats });
+  return bound?.kind === 'entries' ? character.entries.filter(({ id }) => find(id)?.type === bound.type) : [];
+}
+
+function factsOf(field: SheetField, content: PrintSheetContent): Fact[] {
+  const { character, data, pack, localize } = content;
+  const source = { character, stats: data.stats };
+  const label = labelOf(field, content);
+  const fact = (text: string | null): Fact[] => [{ key: field.id, label, text: text ?? '' }];
+
+  switch (field.widget) {
+    case 'resource-list':
+    case 'hit-points':
+      return shownResources(field, content).map(({ key, max }) => ({
+        key,
+        label: valueLabel(pack, key, localize),
+        text: String(max),
+      }));
+    case 'value-list':
+      return shownValues(field, content).map(({ key, value }) => ({
+        key,
+        label: valueLabel(pack, key, localize),
+        text: field.flags ? '' : String(value),
+      }));
+    case 'tags': {
+      const bound = bindValue(field.bind, source);
+      return fact(bound?.kind === 'tags' ? bound.tags.join(', ') : null);
+    }
+    case 'slot-grid':
+      return slotFacts(field, content);
+    case 'pool-roller': {
+      const { action } = field;
+      return action?.type === 'pool'
+        ? fact(String(sum(action.pool.map((key) => boundNumber(`values.${key}`, source) ?? 0)) + (action.bonus ?? 0)))
+        : [];
+    }
+    case 'roll':
+      return field.action ? [] : fact(fieldText(field, content));
+    case 'ability': {
+      const modifier = boundNumber(`${field.bind}Modifier`, source);
+      const rolls = (field.rolls ?? []).flatMap((id) => data.rolls.find((roll) => roll.id === id) ?? []);
+      const score = boundNumber(field.bind, source) ?? '';
+      return [
+        { key: field.id, label, text: modifier === null ? String(score) : `${signed(modifier)} (${score})` },
+        ...rolls.map((roll) => ({
+          key: roll.id,
+          label: roll.label ?? roll.id,
+          text: roll.modifier === undefined ? roll.text : signed(roll.modifier),
+        })),
+      ];
+    }
+    default:
+      return fact(fieldText(field, content));
+  }
+}
+
+function FallbackField({ field, content }: { field: SheetField; content: PrintSheetContent }) {
+  const label = labelOf(field, content);
+
+  if (field.widget === 'notes') {
+    return <MarkdownView components={plainMarkdown}>{content.character.play?.notes ?? ''}</MarkdownView>;
+  }
+  if (field.widget === 'attacks') {
+    return <PrintAttacks label={label} attacks={printedAttacks(content)} rowHeight={attackRowHeight} />;
+  }
+  if (field.widget === 'entries' || field.widget === 'inventory') {
+    const items =
+      field.widget === 'inventory'
+        ? inventoryItems(content)
+        : entryItems(
+            { kind: 'entries', bind: field.bind, roles: field.roles, exceptRoles: field.exceptRoles },
+            content,
+          );
+    return (
+      <PrintFallbackFact>
+        <dt>{label}</dt>
+        <dd>
+          <PrintFallbackList>
+            {items.map((item) => (
+              <li key={item.key}>
+                <PrintListText item={item} />
+              </li>
+            ))}
+          </PrintFallbackList>
+        </dd>
+      </PrintFallbackFact>
+    );
+  }
+  return factsOf(field, content).map((fact) => (
+    <PrintFallbackFact key={fact.key}>
+      <dt>{fact.label}</dt>
+      <dd>{fact.text}</dd>
+    </PrintFallbackFact>
+  ));
+}
+
+export function PrintSheetFallback({
+  sections,
+  content,
+}: {
+  sections: readonly SheetSection[];
+  content: PrintSheetContent;
+}) {
+  const { t } = useLingui();
+  const { localize, name } = content;
+  const shown = sections
+    .map((section) => ({
+      ...section,
+      fields: shownFields(section.fields, content).filter(({ widget }) => !trackedWidgets.includes(widget)),
+    }))
+    .filter(({ fields }) => fields.length > 0);
+
+  return (
+    <PrintFallbackRoot aria-label={t`Character sheet`}>
+      <PrintFallbackTitle>{name}</PrintFallbackTitle>
+      {shown.map((section) => {
+        const isList = section.fields.every(({ widget }) => widget !== 'notes' && widget !== 'attacks');
+        const fields = section.fields.map((field) => <FallbackField key={field.id} field={field} content={content} />);
+        return (
+          <PrintFallbackSection key={section.id}>
+            <PrintRestTitle>{localize(section.label)}</PrintRestTitle>
+            {isList ? <PrintFallbackFacts>{fields}</PrintFallbackFacts> : fields}
+          </PrintFallbackSection>
+        );
+      })}
+      <PrintReady title={name} />
+    </PrintFallbackRoot>
+  );
+}

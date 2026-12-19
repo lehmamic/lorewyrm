@@ -1,15 +1,17 @@
-import type { CharacterDraft, DerivedStats } from '@dm-tool/system-api';
+import type { CharacterDraft, DerivedStats, LocalizedText } from '@dm-tool/system-api';
 
 export const BoundKind = {
   Value: 'value' as BoundKind,
+  Text: 'text' as BoundKind,
   Tags: 'tags' as BoundKind,
   Entries: 'entries' as BoundKind,
   Rolls: 'rolls' as BoundKind,
 };
-export type BoundKind = 'value' | 'tags' | 'entries' | 'rolls';
+export type BoundKind = 'value' | 'text' | 'tags' | 'entries' | 'rolls';
 
 export type BoundValue =
   | { kind: 'value'; value: number | string }
+  | { kind: 'text'; text: LocalizedText }
   | { kind: 'tags'; tags: string[] }
   | { kind: 'entries'; type: string }
   | { kind: 'rolls' };
@@ -32,11 +34,21 @@ function dataAt(path: string, data: unknown): unknown {
     );
 }
 
-export function bindValue(path: string, { character, stats }: BindSource): BoundValue | null {
+function valueAt(key: string, { character, stats }: BindSource): number | undefined {
+  const value = character.play?.values?.[key] ?? stats.values[key] ?? character.values[key];
+  return value ?? (key === 'level' ? character.level : undefined);
+}
+
+export function bindValue(path: string, source: BindSource): BoundValue | null {
+  const { character, stats } = source;
   const [, scope = path, key = ''] = /^([a-zA-Z]+)[.:](.+)$/.exec(path) ?? [];
   switch (scope) {
     case 'values':
-      return valueOf(character.play?.values?.[key] ?? stats.values[key] ?? character.values[key]);
+      return valueOf(valueAt(key, source));
+    case 'texts': {
+      const text = stats.texts?.[key];
+      return text ? { kind: 'text', text } : null;
+    }
     case 'resources':
       return valueOf(stats.resources?.[key]?.max);
     case 'data':

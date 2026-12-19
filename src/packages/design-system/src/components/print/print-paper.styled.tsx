@@ -1,0 +1,22 @@
+import { styled } from 'next-yak';
+
+export const PrintPaperRoot = styled.div`
+  color-scheme: light;
+  print-color-adjust: exact;
+
+  --bg: var(--print-paper);
+  --surface: var(--print-paper);
+  --surface-2: var(--print-fill);
+  --surface-3: var(--print-fill);
+  --border: var(--print-line);
+  --border-strong: var(--print-line-strong);
+  --text: var(--print-ink);
+  --text-2: var(--print-ink);
+  --muted: var(--print-ink-muted);
+  --accent-text: var(--print-ink);
+
+  width: max-content;
+  margin: 0 auto;
+  color: var(--print-ink);
+  font-family: var(--font-sans);
+`;

@@ -30,6 +30,7 @@ import { expectNpcPage } from './npc-page';
 import { fakeAgentsPath, studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
+import { expectCardPrints, expectCharacterPrints } from './print-views';
 import { smokeGraphQLData, smokeNodes } from './smoke-graphql';
 import { createSmokeGraphQLStore, type SmokeGraphQLSeed, type SmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes, smokeUser } from './smoke-routes';
@@ -160,6 +161,14 @@ test('studio shows the theme, the sheet and the creation flow of the rule plugin
   await expectNoErrors();
 });
 
+test('studio prints cards in both languages', async () => {
+  await signIn();
+
+  await expectCardPrints(window, openRoute);
+
+  await expectNoErrors();
+});
+
 test('studio shows a plot with its scene graph in the plan mode', async () => {
   await signIn();
 
@@ -259,6 +268,7 @@ test('studio creates a cleric and levels it up without a single book', async () 
 
   await openRoute('/');
   await createSrdCleric(window);
+  await expectCharacterPrints(window);
   await readSheetAndLevelUp(window);
 
   const { mutations, unexpected } = await recordedCalls();

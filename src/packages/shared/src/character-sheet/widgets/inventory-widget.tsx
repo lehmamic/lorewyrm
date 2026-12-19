@@ -15,7 +15,7 @@ import type { InventoryItem } from '@dm-tool/system-api';
 
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import { EntryDetailsButton } from '../../workflows/entry-details-button';
-import { inventoryOf, type ShownItem, shownItems } from '../sheet-content';
+import { inventoryOf, itemName, type ShownItem, shownItems } from '../sheet-content';
 import { EntryList, FieldBlock } from '../sheet-field.styled';
 import { useSheetPlay } from '../sheet-play';
 import { ItemControls, ItemName, ItemRow } from './inventory-widget.styled';
@@ -58,8 +58,7 @@ export function InventoryWidget(props: WidgetProps) {
         };
   const change = (changes: Record<string, unknown>) => play?.change({ inventory: patchOf(changes) });
 
-  const nameOf = ({ id, item, entry }: ShownItem) =>
-    'name' in item ? item.name : entry ? localize(entry.name) : ((item as { entry?: string }).entry ?? id);
+  const nameOf = (item: ShownItem) => itemName(item, localize);
 
   const equip = ({ id, slot }: ShownItem, isEquipped: boolean) => {
     const replaced = items.filter((other) => isEquipped && slot && other.id !== id && other.slot === slot);

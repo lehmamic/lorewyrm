@@ -1,0 +1,128 @@
+import { useLingui } from '@lingui/react/macro';
+import { BookLock } from 'lucide-react';
+import { graphql, useFragment } from 'react-relay';
+
+import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@dm-tool/design-system';
+import type { Entry, LocalizedText } from '@dm-tool/system-api';
+
+import { EntryContentKind } from '../../compendium/entry-content-kind';
+import { useEntryContent } from '../../compendium/use-entry-content';
+import { useSourceText } from '../../compendium/use-source-text';
+import { useLocale } from '../../i18n/locale-provider';
+import { useLocalize } from '../../rule-engine/use-localize';
+import { PrintReady } from '../print-document-context';
+import { PrintMessage } from '../print-message';
+import { useFontsReady } from '../use-fonts-ready';
+import type { printEntryCards_entries$key } from './__generated__/printEntryCards_entries.graphql';
+import { CardsAttribution } from './cards-attribution';
+import { PrintCardsRoot } from './print-card-content.styled';
+import { PrintMonsterCard } from './print-monster-card';
+import { PrintSpellCard } from './print-spell-card';
+
+type PrintEntryCardsProps = {
+  entries: printEntryCards_entries$key;
+  title: string;
+  requestedCount: number;
+  packEntries?: readonly Entry[];
+  attribution: LocalizedText | null | undefined;
+};
+
+export function PrintEntryCards({
+  entries: entriesKey,
+  title,
+  requestedCount,
+  packEntries = [],
+  attribution,
+}: PrintEntryCardsProps) {
+  const { t } = useLingui();
+  const { locale } = useLocale();
+  const localize = useLocalize();
+  const contentOf = useEntryContent();
+  const sourceText = useSourceText();
+  const areFontsReady = useFontsReady();
+  const entries = useFragment(
+    graphql`
+      fragment printEntryCards_entries on CompendiumEntry @relay(plural: true) {
+        id
+        type
+        name
+        description
+        restricted
+        sources {
+          source
+          page
+        }
+        data
+        facets {
+          label
+          values
+        }
+      }
+    `,
+    entriesKey,
+  );
+  const known = new Set(entries.map(({ id }) => id));
+  const fromPack = packEntries
+    .filter(({ id }) => !known.has(id))
+    .map(({ id, type, name, description, data }) => ({
+      id,
+      type,
+      name: localize(name),
+      description: description ? localize(description) : null,
+      data: data ? JSON.stringify(data) : null,
+      facets: [],
+      sources: [],
+    }));
+  const open = [...entries.filter(({ restricted }) => !restricted), ...fromPack]
+    .map((entry) => ({ entry, content: contentOf(entry), source: sourceText(entry.sources) }))
+    .sort((left, right) => left.entry.name.localeCompare(right.entry.name, locale));
+
+  if (open.length === 0) {
+    return (
+      <PrintMessage
+        icon={<BookLock />}
+        title={requestedCount > 1 ? t`All these entries are locked` : t`This entry is locked`}
+        description={
+          requestedCount > 1
+            ? t`They come from books that are not unlocked for you here.`
+            : t`It comes from a book that is not unlocked in this campaign.`
+        }
+      />
+    );
+  }
+  if (!areFontsReady) {
+    return <Spinner label={t`Loading`} />;
+  }
+
+  const spells = open.flatMap(({ entry, content, source }) =>
+    content.kind === EntryContentKind.Spell
+      ? [<PrintSpellCard key={entry.id} title={entry.name} content={content} source={source} />]
+      : [],
+  );
+  const others = open.flatMap(({ entry, content, source }) =>
+    content.kind === EntryContentKind.Spell
+      ? []
+      : [
+          <PrintMonsterCard
+            key={entry.id}
+            title={entry.name}
+            subtitle={content.subtitle}
+            facts={content.facts}
+            abilities={content.kind === EntryContentKind.Monster ? content.abilities : []}
+            sections={[{ id: entry.id, text: content.body }]}
+            source={source}
+          />,
+        ],
+  );
+
+  return (
+    <PrintPaper>
+      <PrintCardsRoot>
+        {spells.length > 0 && <PrintCardGrid>{spells}</PrintCardGrid>}
+        {others.length > 0 && <PrintCardGrid size={PrintCardSize.Wide}>{others}</PrintCardGrid>}
+        <CardsAttribution text={attribution} />
+      </PrintCardsRoot>
+      <PrintReady title={title} lockedCount={requestedCount - open.length} />
+    </PrintPaper>
+  );
+}

@@ -51,6 +51,10 @@ msgstr "{actor} hat eine Terminumfrage für {title} gestartet"
 msgid "{amount} XP"
 msgstr "{amount} EP"
 
+#: src/packages/shared/src/print/cards/too-many-cards.tsx
+msgid "{count, plural, one {# card is too many to print at once} other {# cards are too many to print at once}}"
+msgstr "{count, plural, one {# Karte ist zu viel für einen Druck} other {# Karten sind zu viele für einen Druck}}"
+
 #: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
 msgid "{count, plural, one {# die} other {# dice}}"
 msgstr "{count, plural, one {# Würfel} other {# Würfel}}"
@@ -145,6 +149,10 @@ msgstr "{left} übrig, je W{sides}"
 msgid "{left} of {max} left"
 msgstr "{left} von {max} übrig"
 
+#: src/packages/shared/src/print/print-layout.tsx
+msgid "{lockedCount, plural, one {# locked entry is not printed} other {# locked entries are not printed}}"
+msgstr "{lockedCount, plural, one {# gesperrter Eintrag wird nicht gedruckt} other {# gesperrte Einträge werden nicht gedruckt}}"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
 msgstr "{minutes} Min."
@@ -207,9 +215,17 @@ msgstr "{name}: ausgerüstet"
 msgid "{name}: mark {position}"
 msgstr "{name}: {position} markieren"
 
+#: src/packages/shared/src/print/print-character-spells.tsx
+msgid "{name}: spells"
+msgstr "{name}: Zauber"
+
 #: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
 msgid "{name}: use {position}"
 msgstr "{name}: Anwendung {position}"
+
+#: src/packages/shared/src/print/cards/print-spell-card.tsx
+msgid "{number}/{total}"
+msgstr "{number}/{total}"
 
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "{reached} of {needed} XP"
@@ -239,7 +255,7 @@ msgstr "{source} führt zu {target}"
 msgid "{source} leads to {target}: {condition}"
 msgstr "{source} führt zu {target}: {condition}"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-source-text.ts
 msgid "{source}, page {page}"
 msgstr "{source}, Seite {page}"
 
@@ -317,6 +333,7 @@ msgid "A summary before every session."
 msgstr "Eine Zusammenfassung vor jeder Session."
 
 #: src/packages/shared/src/compendium/monster-statblock.tsx
+#: src/packages/shared/src/print/cards/print-monster-card.tsx
 msgid "Abilities"
 msgstr "Attribute"
 
@@ -487,6 +504,10 @@ msgstr "Alle Szenen"
 msgid "All sessions"
 msgstr "Alle Sessions"
 
+#: src/packages/shared/src/print/cards/print-entry-cards.tsx
+msgid "All these entries are locked"
+msgstr "Alle diese Einträge sind gesperrt"
+
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 msgid "All your characters, across campaigns and rule systems."
 msgstr "Alle deine Charaktere, über Kampagnen und Regelsysteme hinweg."
@@ -553,7 +574,7 @@ msgstr "Bereiche"
 msgid "Armor"
 msgstr "Rüstung"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-entry-content.ts
 msgid "Armor class"
 msgstr "Rüstungsklasse"
 
@@ -594,6 +615,10 @@ msgstr "Auf einen Blick"
 msgid "Attack"
 msgstr "Angriff"
 
+#: src/packages/shared/src/print/sheet/print-attacks.tsx
+msgid "Attack bonus / DC"
+msgstr "Angriffsbonus / SG"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Avatar"
 msgstr "Avatar"
@@ -604,6 +629,7 @@ msgstr "Im Schnitt {average}"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
+#: src/packages/shared/src/print/print-layout.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Back"
 msgstr "Zurück"
@@ -627,6 +653,8 @@ msgstr "Zurück zur Kampagne"
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+#: src/packages/shared/src/pages/print/print-compendium-page.tsx
+#: src/packages/shared/src/pages/print/print-statblock-page.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Back to the campaigns"
@@ -634,10 +662,12 @@ msgstr "Zurück zu den Kampagnen"
 
 #: src/packages/shared/src/pages/characters/character-page.tsx
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+#: src/packages/shared/src/pages/print/print-character-page.tsx
 msgid "Back to the characters"
 msgstr "Zurück zu den Charakteren"
 
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
+#: src/packages/shared/src/pages/print/print-compendium-page.tsx
 msgid "Back to the compendium"
 msgstr "Zurück zum Kompendium"
 
@@ -661,6 +691,10 @@ msgstr "Zurück zur Session"
 #: src/packages/shared/src/pages/sessions/session-run-page.tsx
 msgid "Back to the sessions"
 msgstr "Zurück zu den Sessions"
+
+#: src/packages/shared/src/pages/print/print-statblock-page.tsx
+msgid "Back to the stat blocks"
+msgstr "Zurück zu den Statblöcken"
 
 #: src/packages/shared/src/pages/articles/world-wiki-page.tsx
 #: src/packages/shared/src/pages/worlds/world-members-page.tsx
@@ -743,7 +777,13 @@ msgstr "Gebäude"
 msgid "By arrangement"
 msgstr "Nach Absprache"
 
+#: src/packages/shared/src/print/sheet/print-spells.tsx
+msgid "C"
+msgstr "K"
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/print/print-character-spells.tsx
+#: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 msgid "Calculated values are missing until the character is complete."
 msgstr "Berechnete Werte fehlen, bis der Charakter vollständig ist."
 
@@ -816,7 +856,8 @@ msgstr "Terminumfrage von {title} abgebrochen"
 msgid "Canon"
 msgstr "Kanon"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Casting time"
 msgstr "Zeitaufwand"
 
@@ -826,11 +867,11 @@ msgstr "Zeitaufwand"
 msgid "Category"
 msgstr "Kategorie"
 
-#: src/packages/shared/src/compendium/monster-statblock.tsx
+#: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Cha"
 msgstr "Cha"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-entry-content.ts
 msgid "Challenge rating"
 msgstr "Herausforderungsgrad"
 
@@ -888,6 +929,7 @@ msgstr "Name des Charakters"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
 msgid "Character sheet"
 msgstr "Charakterbogen"
 
@@ -911,6 +953,7 @@ msgstr "Probe"
 
 #: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
+#: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 msgid "Check your connection and reload the page."
 msgstr "Prüfe deine Verbindung und lade die Seite neu."
 
@@ -1081,17 +1124,23 @@ msgstr "Kompendium"
 msgid "Compendium entry"
 msgstr "Kompendium-Eintrag"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-entry-content.ts
 msgid "Components"
 msgstr "Komponenten"
 
-#: src/packages/shared/src/compendium/monster-statblock.tsx
+#: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Con"
 msgstr "Kon"
 
 #: src/packages/shared/src/compendium/spell-card.tsx
+#: src/packages/shared/src/print/cards/print-spell-card.tsx
+#: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Concentration"
 msgstr "Konzentration"
+
+#: src/packages/shared/src/print/sheet/print-spells.tsx
+msgid "Concentration, ritual & material"
+msgstr "Konzentration, Ritual & Material"
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/articles/use-article-labels.ts
@@ -1127,6 +1176,10 @@ msgstr "Inhalt"
 msgid "Contents"
 msgstr "Inhalt"
 
+#: src/packages/shared/src/print/sheet/print-rest.tsx
+msgid "Continuation"
+msgstr "Fortsetzung"
+
 #: src/packages/shared/src/characters/character-card.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Continue"
@@ -1135,6 +1188,10 @@ msgstr "Fortsetzen"
 #: src/packages/shared/src/characters/character-card.tsx
 msgid "Continue {name}"
 msgstr "{name} fortsetzen"
+
+#: src/packages/shared/src/print/sheet/print-list.tsx
+msgid "Continued on page {restPage}"
+msgstr "Weiter auf Seite {restPage}"
 
 #: src/packages/shared/src/worlds/use-world-role-label.ts
 #: src/packages/shared/src/worlds/world-card.tsx
@@ -1283,6 +1340,10 @@ msgstr "Schaden"
 msgid "Damage {name}"
 msgstr "{name} Schaden zufügen"
 
+#: src/packages/shared/src/print/sheet/print-attacks.tsx
+msgid "Damage & type"
+msgstr "Schaden & Art"
+
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Damage or healing for {name}"
 msgstr "Schaden oder Heilung für {name}"
@@ -1424,7 +1485,7 @@ msgstr "Details"
 msgid "Details of {name}"
 msgstr "Details zu {name}"
 
-#: src/packages/shared/src/compendium/monster-statblock.tsx
+#: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Dex"
 msgstr "Ges"
 
@@ -1504,7 +1565,7 @@ msgstr "Hier ablegen, um zu dieser Szene zu führen"
 msgid "Duality roll"
 msgstr "Dualitätswurf"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-entry-content.ts
 msgid "Duration"
 msgstr "Wirkungsdauer"
 
@@ -1622,6 +1683,10 @@ msgstr "{name} ausrüsten"
 msgid "Equip a weapon in the inventory to see its attacks here."
 msgstr "Rüste im Inventar eine Waffe aus, dann siehst du hier ihre Angriffe."
 
+#: src/packages/shared/src/print/sheet/print-list.tsx
+msgid "equipped"
+msgstr "ausgerüstet"
+
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
@@ -1668,7 +1733,7 @@ msgstr "In dieser Session erwartet"
 msgid "Expected scenes"
 msgstr "Erwartete Szenen"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-entry-content.ts
 msgid "Experience points"
 msgstr "Erfahrungspunkte"
 
@@ -1723,6 +1788,10 @@ msgstr "Statblöcke filtern"
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Finish"
 msgstr "Abschliessen"
+
+#: src/packages/shared/src/pages/print/print-character-page.tsx
+msgid "Finish it first, then you can print it."
+msgstr "Stelle ihn zuerst fertig, dann kannst du ihn drucken."
 
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "first"
@@ -1818,6 +1887,10 @@ msgstr "Gib dem Charakter einen Namen, um abzuschliessen."
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 msgid "GM"
 msgstr "SL"
+
+#: src/packages/shared/src/pages/print/print-compendium-page.tsx
+msgid "Go back and try another search or fewer filters."
+msgstr "Geh zurück und versuche eine andere Suche oder weniger Filter."
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Go to"
@@ -1952,7 +2025,7 @@ msgstr "Hoch"
 msgid "Higher level"
 msgstr "Höhere Stufe"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-entry-content.ts
 msgid "Hit points"
 msgstr "Trefferpunkte"
 
@@ -2019,7 +2092,7 @@ msgstr "{name} erhöhen"
 msgid "Indigo"
 msgstr "Indigo"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-entry-content.ts
 #: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Initiative"
 msgstr "Initiative"
@@ -2028,7 +2101,7 @@ msgstr "Initiative"
 msgid "Initiative of {groupName}"
 msgstr "Initiative von {groupName}"
 
-#: src/packages/shared/src/compendium/monster-statblock.tsx
+#: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Int"
 msgstr "Int"
 
@@ -2077,6 +2150,7 @@ msgid "Invited on {date}"
 msgstr "Eingeladen am {date}"
 
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "It comes from a book that is not unlocked in this campaign."
 msgstr "Er stammt aus einem Buch, das in dieser Kampagne nicht freigeschaltet ist."
 
@@ -2140,6 +2214,10 @@ msgstr "Art der Welt"
 msgid "Language"
 msgstr "Sprache"
 
+#: src/packages/shared/src/print/print-layout.tsx
+msgid "Language of the print"
+msgstr "Sprache des Drucks"
+
 #. placeholder {0}: localeNames[locale]
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 msgid "Language: {0}"
@@ -2174,6 +2252,10 @@ msgstr "{name} verlassen"
 msgid "Less"
 msgstr "Weniger"
 
+#: src/packages/shared/src/print/sheet/print-spells.tsx
+msgid "Level"
+msgstr "Grad"
+
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
@@ -2203,6 +2285,8 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
+#: src/packages/shared/src/print/cards/print-entry-cards.tsx
+#: src/packages/shared/src/print/print-layout.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "Loading"
@@ -2210,6 +2294,7 @@ msgstr "Wird geladen"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
+#: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 msgid "Loading the character sheet"
 msgstr "Der Charakterbogen wird geladen"
 
@@ -2218,12 +2303,18 @@ msgid "Loading the options"
 msgstr "Die Optionen werden geladen"
 
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/pages/print/print-compendium-page.tsx
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 #: src/packages/shared/src/rule-engine/rules-request-boundary.tsx
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Loading the rule system"
 msgstr "Das Regelsystem wird geladen"
 
+#: src/packages/shared/src/print/print-character-spells.tsx
+msgid "Loading the spells"
+msgstr "Zauber werden geladen"
+
+#: src/packages/shared/src/print/print-statblock.tsx
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "Loading the stat block"
 msgstr "Statblock wird geladen"
@@ -2272,6 +2363,10 @@ msgstr "{name} senken"
 msgid "Lower level"
 msgstr "Tiefere Stufe"
 
+#: src/packages/shared/src/print/sheet/print-spells.tsx
+msgid "M"
+msgstr "M"
+
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Magic item"
 msgstr "Magischer Gegenstand"
@@ -2311,6 +2406,10 @@ msgstr "{title} als gespielt markiert"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Material"
 msgstr "Material"
+
+#: src/packages/shared/src/print/sheet/print-spells.tsx
+msgid "Material component"
+msgstr "Materialkomponente"
 
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Maximum"
@@ -2361,6 +2460,7 @@ msgstr "Fehlt eine Übersetzung, erscheint der englische Text."
 msgid "Moderate"
 msgstr "Moderat"
 
+#: src/packages/shared/src/print/sheet/print-ability.tsx
 #: src/packages/shared/src/workflows/choices/score-cards.tsx
 msgid "Modifier"
 msgstr "Modifikator"
@@ -2448,6 +2548,8 @@ msgstr "Mythos"
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+#: src/packages/shared/src/print/sheet/print-attacks.tsx
+#: src/packages/shared/src/print/sheet/print-spells.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -2671,6 +2773,7 @@ msgid "No encounters yet"
 msgstr "Noch keine Begegnungen"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/pages/print/print-compendium-page.tsx
 msgid "No entries found"
 msgstr "Keine Einträge gefunden"
 
@@ -2895,6 +2998,8 @@ msgid "Note what you want to prepare before the session."
 msgstr "Notiere, was du vor der Session vorbereiten willst."
 
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
+#: src/packages/shared/src/print/sheet/print-attacks.tsx
+#: src/packages/shared/src/print/sheet/print-spells.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-reading.tsx
 msgid "Notes"
@@ -3029,6 +3134,7 @@ msgstr "Nur die Spielleitung plant die Kampagne"
 msgid "Only the game masters see the encounters"
 msgstr "Nur die Spielleitung sieht die Begegnungen"
 
+#: src/packages/shared/src/pages/print/print-statblock-page.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "Only the game masters see the stat blocks"
 msgstr "Nur die Spielleitung sieht die Statblöcke"
@@ -3218,6 +3324,10 @@ msgstr "Besitzer"
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "page {0}"
 msgstr "Seite {0}"
+
+#: src/packages/shared/src/print/sheet/print-sheet.tsx
+msgid "Page {number}"
+msgstr "Seite {number}"
 
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "page {page}"
@@ -3419,9 +3529,36 @@ msgstr "Voriger Monat"
 msgid "Previous: {0}"
 msgstr "Zurück: {0}"
 
+#: src/packages/shared/src/print/print-layout.tsx
+msgid "Print"
+msgstr "Drucken"
+
+#: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
+#: src/packages/shared/src/statblocks/statblock-card.tsx
+msgid "Print card"
+msgstr "Karte drucken"
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Print cards"
+msgstr "Karten drucken"
+
+#: src/packages/shared/src/characters/character-menu.tsx
+#: src/packages/shared/src/pages/characters/character-page.tsx
+msgid "Print character sheet"
+msgstr "Charakterbogen drucken"
+
+#: src/packages/shared/src/characters/character-menu.tsx
+#: src/packages/shared/src/pages/characters/character-page.tsx
+msgid "Print spell cards"
+msgstr "Zauberkarten drucken"
+
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Print the maps"
 msgstr "Karten ausdrucken"
+
+#: src/packages/shared/src/print/print-layout.tsx
+msgid "Print view"
+msgstr "Druckansicht"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Profession"
@@ -3473,11 +3610,16 @@ msgstr "Stelle zuerst Monster, Statblöcke und NSC zusammen."
 msgid "Quantity of {name}"
 msgstr "Menge von {name}"
 
+#: src/packages/shared/src/print/sheet/print-spells.tsx
+msgid "R"
+msgstr "R"
+
 #: src/packages/shared/src/character-sheet/condition-list.tsx
 msgid "Raise {name}"
 msgstr "{name} erhöhen"
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Range"
 msgstr "Reichweite"
 
@@ -3670,6 +3812,8 @@ msgid "Rhythm"
 msgstr "Rhythmus"
 
 #: src/packages/shared/src/compendium/spell-card.tsx
+#: src/packages/shared/src/print/cards/print-spell-card.tsx
+#: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Ritual"
 msgstr "Ritual"
 
@@ -3819,6 +3963,7 @@ msgid "Save"
 msgstr "Speichern"
 
 #: src/packages/shared/src/compendium/monster-statblock.tsx
+#: src/packages/shared/src/print/cards/print-monster-card.tsx
 msgid "Save {saveText}"
 msgstr "RW {saveText}"
 
@@ -3850,6 +3995,7 @@ msgstr "Gespeichert"
 
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
+#: src/packages/shared/src/print/sheet/print-ability.tsx
 msgid "Saving throw"
 msgstr "Rettungswurf"
 
@@ -3884,6 +4030,10 @@ msgstr "Szenen, die hierher führen"
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Scheduled"
 msgstr "Geplant"
+
+#: src/packages/shared/src/print/sheet/print-ability.tsx
+msgid "Score"
+msgstr "Wert"
 
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 msgid "Score {score}"
@@ -4198,7 +4348,7 @@ msgstr "Etwas, das in keiner Szene steht. Es wird eine Notiz auf dem Pfad."
 msgid "Something went wrong."
 msgstr "Etwas ist schiefgelaufen."
 
-#: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/compendium/use-source-text.ts
 msgid "Source: {sources}"
 msgstr "Quelle: {sources}"
 
@@ -4329,7 +4479,7 @@ msgstr "Auf diesem Gerät gespeichert."
 msgid "Story"
 msgstr "Geschichte"
 
-#: src/packages/shared/src/compendium/monster-statblock.tsx
+#: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Str"
 msgstr "Stä"
 
@@ -4499,6 +4649,8 @@ msgid "The rule system could not be loaded"
 msgstr "Das Regelsystem konnte nicht geladen werden"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/print/print-character-spells.tsx
+#: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 msgid "The rule system could not calculate this character"
 msgstr "Das Regelsystem konnte diesen Charakter nicht berechnen"
 
@@ -4514,6 +4666,7 @@ msgstr "Das Regelsystem konnte diese Begegnung nicht bewerten."
 msgid "The rule system could not rate: {who}."
 msgstr "Das Regelsystem konnte nicht bewerten: {who}."
 
+#: src/packages/shared/src/print/print-statblock.tsx
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "The rule system did not accept its values. They are still saved."
 msgstr "Das Regelsystem hat die Werte nicht angenommen. Sie sind weiterhin gespeichert."
@@ -4556,6 +4709,7 @@ msgstr "Die Session ist vorbei."
 msgid "The session plays in"
 msgstr "Die Session spielt in"
 
+#: src/packages/shared/src/print/print-statblock.tsx
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "The stat block could not be shown"
 msgstr "Der Statblock konnte nicht angezeigt werden"
@@ -4571,6 +4725,10 @@ msgstr "Die Werte können noch nicht berechnet werden."
 #: src/packages/shared/src/encounters/encounter-difficulty.tsx
 msgid "The XP of all enemies compared with the budget of the characters taking part. Their number adds nothing on top, and allies do not change it."
 msgstr "Die EP aller Gegner im Vergleich mit dem Budget der teilnehmenden Charaktere. Die Anzahl der Gegner gibt keinen Aufschlag, und Verbündete ändern nichts."
+
+#: src/packages/shared/src/print/print-layout.tsx
+msgid "Their books are not unlocked for you here."
+msgstr "Ihre Bücher sind hier nicht für dich freigeschaltet."
 
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
@@ -4623,6 +4781,10 @@ msgstr "Diese Kampagnen spielen einzelne Sessions in dieser Welt."
 msgid "They bribed the guard"
 msgstr "Sie haben die Wache bestochen"
 
+#: src/packages/shared/src/print/cards/print-entry-cards.tsx
+msgid "They come from books that are not unlocked for you here."
+msgstr "Sie stammen aus Büchern, die hier nicht für dich freigeschaltet sind."
+
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 msgid "They stay as they are when you save."
 msgstr "Beim Speichern bleiben sie, wie sie sind."
@@ -4660,8 +4822,13 @@ msgstr "Diese Kampagne hat noch keine Szenen. Schreibe sie in den Artikeln oder 
 msgid "This character belongs to another rule system"
 msgstr "Dieser Charakter gehört zu einem anderen Regelsystem"
 
+#: src/packages/shared/src/print/print-character-spells.tsx
+msgid "This character has no spells"
+msgstr "Dieser Charakter hat keine Zauber"
+
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
+#: src/packages/shared/src/pages/print/print-character-page.tsx
 msgid "This character is not finished yet"
 msgstr "Dieser Charakter ist noch nicht fertig"
 
@@ -4684,6 +4851,7 @@ msgstr "Das konnte nicht abgeschlossen werden"
 #: src/packages/shared/src/links/entry-peek-provider.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
+#: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "This could not be loaded"
@@ -4702,6 +4870,7 @@ msgid "This encounter no longer exists"
 msgstr "Diese Begegnung gibt es nicht mehr"
 
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
+#: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "This entry is locked"
 msgstr "Dieser Eintrag ist gesperrt"
 
@@ -4726,6 +4895,7 @@ msgid "This plot has no scenes of its own yet."
 msgstr "Dieser Plot hat noch keine eigenen Szenen."
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 msgid "This rule system has no character sheet yet"
 msgstr "Dieses Regelsystem hat noch keinen Charakterbogen"
 
@@ -4892,6 +5062,10 @@ msgstr "Person ohne Namen"
 msgid "unread"
 msgstr "ungelesen"
 
+#: src/packages/shared/src/print/cards/too-many-cards.tsx
+msgid "Up to {maximumCards} cards can be printed. Go back and use a narrower filter."
+msgstr "Es lassen sich höchstens {maximumCards} Karten drucken. Geh zurück und filtere enger."
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "upcoming"
@@ -5022,7 +5196,7 @@ msgstr "Ganze Gruppe"
 msgid "Wiki"
 msgstr "Wiki"
 
-#: src/packages/shared/src/compendium/monster-statblock.tsx
+#: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Wis"
 msgstr "Wei"
 

@@ -5,7 +5,7 @@ import { Alert, Heading, HeadingSize, Spinner, Tone } from '@dm-tool/design-syst
 import { MonsterStatblock } from '../compendium/monster-statblock';
 import { MarkdownText } from '../markdown/markdown-text';
 import { StatblockSection } from './statblock-body.styled';
-import type { StatblockViewState } from './use-statblock-view';
+import { abilitiesOf, type StatblockViewState } from './use-statblock-view';
 
 export function StatblockBody({ view, hasFailed }: StatblockViewState) {
   const { t } = useLingui();
@@ -24,17 +24,7 @@ export function StatblockBody({ view, hasFailed }: StatblockViewState) {
   }
 
   return (
-    <MonsterStatblock
-      subtitle={view.subtitle}
-      facts={view.facts}
-      abilities={view.scores.map(({ id, label, score, modifier, save }) => ({
-        key: id,
-        label,
-        score,
-        modifier: modifier ?? null,
-        save: save ?? null,
-      }))}
-    >
+    <MonsterStatblock subtitle={view.subtitle} facts={view.facts} abilities={abilitiesOf(view)}>
       {view.sections.map((section) => (
         <StatblockSection key={section.id}>
           {section.label && (

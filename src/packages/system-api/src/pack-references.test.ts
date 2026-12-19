@@ -40,6 +40,30 @@ describe('packReferenceErrors', () => {
     ]);
   });
 
+  it('names print blocks that are declared twice or stand outside their page', () => {
+    const block = { id: 'name', x: 0, y: 0, width: 50, height: 50, parts: [{ kind: 'text' as const }] };
+    const page = { width: 100, height: 100 };
+
+    expect(
+      packReferenceErrors({
+        entries: [],
+        sheet: {
+          sections: [section],
+          print: {
+            pages: [
+              { ...page, blocks: [block, { ...block, id: 'wide', x: 51 }] },
+              { ...page, blocks: [block, { ...block, id: 'deep', y: 51 }, { ...block, id: 'edge', x: 50, y: 50 }] },
+            ],
+          },
+        },
+      }),
+    ).toEqual([
+      "print block 'name' is declared twice",
+      "print block 'wide' is outside its page",
+      "print block 'deep' is outside its page",
+    ]);
+  });
+
   it('names duplicate workflows and steps and a second creation', () => {
     expect(
       packReferenceErrors({

@@ -2,6 +2,7 @@ import { Tag, Text } from '@dm-tool/design-system';
 
 import { MarkdownText } from '../../markdown/markdown-text';
 import { bindValue } from '../bind-value';
+import { detailText } from '../detail-text';
 import { TagRow } from '../sheet-field.styled';
 import { Labelled } from './labelled';
 import { missingValue, type WidgetProps } from './widget-props';
@@ -27,12 +28,7 @@ export function TagsWidget({ field, label, source }: WidgetProps) {
 
 function textOf({ field, source, pack, localize }: WidgetProps): string {
   const bound = bindValue(field.bind, source);
-  const text = bound?.kind === 'value' ? String(bound.value) : missingValue;
-  const detail = (pack.workflows ?? [])
-    .flatMap(({ steps }) => steps.flatMap((step) => step.fields ?? []))
-    .find(({ id }) => field.bind === `data.details.${id}`);
-  const option = detail?.options?.find(({ id }) => id === text);
-  return option ? localize(option.label) : text;
+  return bound?.kind === 'value' ? detailText(field.bind, String(bound.value), pack, localize) : missingValue;
 }
 
 export function TextWidget(props: WidgetProps) {

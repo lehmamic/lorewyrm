@@ -24,7 +24,7 @@ const query = graphql`
   }
 `;
 
-const parsePlay = (saved: string | null | undefined) => (saved ? (JSON.parse(saved) as CharacterPlay) : {});
+export const parsePlay = (saved: string | null | undefined) => (saved ? (JSON.parse(saved) as CharacterPlay) : {});
 
 export function useCharacterPlay(
   id: string,

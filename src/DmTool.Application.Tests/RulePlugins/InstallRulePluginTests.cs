@@ -48,7 +48,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.10", "host API 1.10 is not supported")]
+    [InlineData("1.11", "host API 1.11 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
@@ -161,6 +161,26 @@ public sealed class InstallRulePluginTests
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("sheet section 'main' is on the unknown tab 'lost'", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsPrintBlocksThatAreDeclaredTwiceOrOutsideTheirPage()
+    {
+        const string name = """{"id":"name","x":0,"y":0,"width":50,"height":50,"parts":[{"kind":"text"}]}""";
+        const string pack =
+            $$$$"""
+            {"entries":[],"sheet":{"sections":[{"id":"main","label":{"en":"Main"},"fields":[{"id":"str","widget":"stat","bind":"values.str"}]}],
+            "print":{"pages":[{"width":100,"height":100,"blocks":[{{{{name}}}},{{{{name}}}},
+            {"id":"wide","x":51,"y":0,"width":50,"height":50,"parts":[{"kind":"text"}]},
+            {"id":"edge","x":50,"y":50,"width":50,"height":50,"parts":[{"kind":"text"}]}]}]}}}
+            """;
+
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Contains("print block 'name' is declared twice", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("print block 'wide' is outside its page", exception.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("'edge'", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

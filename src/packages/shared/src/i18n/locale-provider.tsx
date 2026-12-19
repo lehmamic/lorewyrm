@@ -1,42 +1,18 @@
 import { type Messages, setupI18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { usePlatform } from '../platform/platform-context';
 import { type LoadMessages, loadSharedMessages } from './load-messages';
-import { initialLocale, Locale, storeLocale } from './locale';
-
-type LocaleContextValue = {
-  locale: Locale;
-  setLocale: (locale: Locale) => void;
-};
-
-const LocaleContext = createContext<LocaleContextValue | null>(null);
+import { loadWithFallback } from './load-with-fallback';
+import { initialLocale, type Locale, storeLocale } from './locale';
+import { LocaleContext, type LocaleContextValue } from './locale-context';
 
 type LocaleProviderProps = {
   children: ReactNode;
   initial?: Locale;
   loadMessages?: LoadMessages;
 };
-
-async function loadWithFallback(load: LoadMessages, locale: Locale): Promise<Messages> {
-  try {
-    return await load(locale);
-  } catch (error) {
-    console.error(`Could not load the messages for ${locale}`, error);
-  }
-
-  if (locale === Locale.English) {
-    return {};
-  }
-
-  try {
-    return await load(Locale.English);
-  } catch (error) {
-    console.error(`Could not load the messages for ${Locale.English}`, error);
-    return {};
-  }
-}
 
 export function LocaleProvider({ children, initial, loadMessages }: LocaleProviderProps) {
   const { storage } = usePlatform();

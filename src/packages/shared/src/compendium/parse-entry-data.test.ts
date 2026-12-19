@@ -59,6 +59,7 @@ describe('parseSpellData', () => {
       range: null,
       duration: null,
       components: 'V, M (a strip of cloth)',
+      hasMaterial: true,
       isConcentration: false,
       isRitual: true,
     });

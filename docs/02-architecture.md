@@ -454,6 +454,15 @@ The run of a session (`Session.Run`) holds the path through the scenes, the live
   `1` to `9` take a transition, `Backspace` steps back.
 - While this route is open, the commands that open an article, a stat block or a character use the side panel.
 
+## Print views
+
+See [ADR-026](14-decision-log/adr-026-print-views.md).
+
+- Routes next to the app shell, not inside it: `/campaigns/:campaignId/characters/:characterId/print[/spells]`, the same below
+  `/characters/:characterId`, `/campaigns/:campaignId/compendium/print` (`id`, or the filters of the list) and
+  `/campaigns/:campaignId/statblocks/:statblockId/print`. `lang` sets the language of the print.
+- Code in `src/packages/shared/src/print/`, paper components in `design-system/src/components/print/`.
+
 ## Mail
 
 See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).

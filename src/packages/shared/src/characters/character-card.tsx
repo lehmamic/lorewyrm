@@ -50,7 +50,7 @@ export function CharacterCard({ character: characterRef, campaignId, actions }: 
               <Link to={characterPath(campaignId, character.id)}>{name}</Link>
             </Heading>
           </CharacterName>
-          <CharacterMenu character={character} actions={actions} />
+          <CharacterMenu character={character} campaignId={campaignId} actions={actions} />
         </CharacterHeader>
         <CharacterFacts character={character} inCampaign={campaignId !== null} />
         <CharacterFooter>

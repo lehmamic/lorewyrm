@@ -7,6 +7,7 @@ import { FormsSection } from './sections/forms-section';
 import { LayoutSection } from './sections/layout-section';
 import { NavigationSection } from './sections/navigation-section';
 import { OverlaysSection } from './sections/overlays-section';
+import { PrintSection } from './sections/print-section';
 import { ThemeSection } from './sections/theme-section';
 import { TokensSection } from './sections/tokens-section';
 import { Header, Layout, Main, PageTitle, Sidebar, SidebarLink, SidebarTitle } from './showcase.styled';
@@ -22,6 +23,7 @@ const sections = [
   { id: 'navigation', title: 'Navigation' },
   { id: 'feedback', title: 'Feedback' },
   { id: 'data-display', title: 'Data Display' },
+  { id: 'print', title: 'Print' },
 ];
 
 export function App() {
@@ -51,6 +53,7 @@ export function App() {
           <NavigationSection />
           <FeedbackSection />
           <DataDisplaySection />
+          <PrintSection />
         </Main>
       </Layout>
     </ThemeProvider>

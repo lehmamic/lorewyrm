@@ -9,6 +9,7 @@ import { EntryFacts } from './entry-facts';
 import { formatModifier } from './format-modifier';
 import { AbilityDetail, AbilityItem, AbilityList, AbilityName, AbilityScore } from './monster-statblock.styled';
 import type { MonsterAbility } from './parse-monster-data';
+import { useAbilityNames } from './use-ability-names';
 
 export type MonsterStatblockProps = {
   subtitle?: string | null;
@@ -19,14 +20,7 @@ export type MonsterStatblockProps = {
 
 export function MonsterStatblock({ subtitle, facts, abilities, children }: MonsterStatblockProps) {
   const { t } = useLingui();
-  const names: Record<string, string> = {
-    str: t`Str`,
-    dex: t`Dex`,
-    con: t`Con`,
-    int: t`Int`,
-    wis: t`Wis`,
-    cha: t`Cha`,
-  };
+  const names = useAbilityNames();
 
   return (
     <EntryCard>

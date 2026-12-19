@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { CircleDot, Copy, DoorOpen, EllipsisVertical, Trash2, UserRoundCog } from 'lucide-react';
+import { CircleDot, Copy, DoorOpen, EllipsisVertical, Printer, Trash2, UserRoundCog } from 'lucide-react';
 import { useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
+import { Link } from 'react-router';
 
 import {
   DropdownMenu,
@@ -17,6 +18,7 @@ import {
   IconButton,
 } from '@dm-tool/design-system';
 
+import { characterPrintPath, characterSpellsPrintPath } from '../routing/app-path';
 import type { characterMenu_character$key } from './__generated__/characterMenu_character.graphql';
 import { ChangeOwnerDialog } from './change-owner-dialog';
 import { CharacterStatus, settableCharacterStatuses } from './character-status';
@@ -32,10 +34,11 @@ type MenuDialog = 'transfer' | 'owner';
 
 type CharacterMenuProps = {
   character: characterMenu_character$key;
+  campaignId: string | null;
   actions: CharacterActions;
 };
 
-export function CharacterMenu({ character: characterRef, actions }: CharacterMenuProps) {
+export function CharacterMenu({ character: characterRef, campaignId, actions }: CharacterMenuProps) {
   const { t } = useLingui();
   const { statusLabel, characterName } = useCharacterLabels();
   const [dialog, setDialog] = useState<MenuDialog | null>(null);
@@ -65,16 +68,16 @@ export function CharacterMenu({ character: characterRef, actions }: CharacterMen
     characterRef,
   );
 
-  if (!character.viewerCanEdit) {
-    return null;
-  }
-
-  const { id, currentCampaign: campaign, viewerIsOwner } = character;
+  const { id, currentCampaign: campaign, viewerCanEdit, viewerIsOwner } = character;
   const status = character.status as CharacterStatus;
   const name = characterName(character.name);
   const ownerId = character.owner?.userId ?? null;
   const isFinished = status !== CharacterStatus.Draft;
   const close = () => setDialog(null);
+
+  if (!viewerCanEdit && !isFinished) {
+    return null;
+  }
 
   return (
     <>
@@ -83,7 +86,7 @@ export function CharacterMenu({ character: characterRef, actions }: CharacterMen
           <IconButton label={t`Actions for ${name}`} icon={<EllipsisVertical aria-hidden />} tooltip={false} />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {isFinished && (
+          {isFinished && viewerCanEdit && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger icon={<CircleDot aria-hidden />}>{t`Status`}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
@@ -100,17 +103,17 @@ export function CharacterMenu({ character: characterRef, actions }: CharacterMen
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           )}
-          {character.viewerCanChangeOwner && (
+          {viewerCanEdit && character.viewerCanChangeOwner && (
             <DropdownMenuItem icon={<UserRoundCog aria-hidden />} onSelect={() => setDialog(MenuDialog.Owner)}>
               {t`Change player…`}
             </DropdownMenuItem>
           )}
-          {isFinished && campaign && !character.npcArticleId && (
+          {isFinished && viewerCanEdit && campaign && !character.npcArticleId && (
             <DropdownMenuItem icon={<Copy aria-hidden />} onSelect={() => setDialog(MenuDialog.Transfer)}>
               {t`Copy to another campaign…`}
             </DropdownMenuItem>
           )}
-          {campaign && ownerId && (
+          {viewerCanEdit && campaign && ownerId && (
             <DropdownMenuItem
               icon={<DoorOpen aria-hidden />}
               onSelect={() => void actions.leave(id, name, campaign, viewerIsOwner)}
@@ -118,10 +121,31 @@ export function CharacterMenu({ character: characterRef, actions }: CharacterMen
               {t`Take out of the campaign`}
             </DropdownMenuItem>
           )}
-          {(isFinished || (campaign && ownerId) || character.viewerCanChangeOwner) && <DropdownMenuSeparator />}
-          <DropdownMenuItem icon={<Trash2 aria-hidden />} destructive onSelect={() => void actions.remove(id, name)}>
-            {t`Delete`}
-          </DropdownMenuItem>
+          {isFinished && viewerCanEdit && <DropdownMenuSeparator />}
+          {isFinished && (
+            <>
+              <DropdownMenuItem asChild>
+                <Link to={characterPrintPath(campaignId, id)}>
+                  <Printer aria-hidden />
+                  {t`Print character sheet`}
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to={characterSpellsPrintPath(campaignId, id)}>
+                  <Printer aria-hidden />
+                  {t`Print spell cards`}
+                </Link>
+              </DropdownMenuItem>
+            </>
+          )}
+          {viewerCanEdit && (isFinished || (campaign && ownerId) || character.viewerCanChangeOwner) && (
+            <DropdownMenuSeparator />
+          )}
+          {viewerCanEdit && (
+            <DropdownMenuItem icon={<Trash2 aria-hidden />} destructive onSelect={() => void actions.remove(id, name)}>
+              {t`Delete`}
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       {dialog === MenuDialog.Transfer && campaign && (

@@ -936,6 +936,12 @@
             }
           }
         },
+        "texts": {
+          "description": "Values that are words, such as the size, for every language. They must not depend on the locale of the host, because the stats are stored once.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "$ref": "#/$defs/LocalizedText" }
+        },
         "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" } },
         "entries": {
           "description": "Entries the character has, so that the host can list them without the rules.",
@@ -1203,6 +1209,7 @@
       "properties": {
         "tabs": { "type": "array", "items": { "$ref": "#/$defs/SheetTab" }, "minItems": 1 },
         "sections": { "type": "array", "items": { "$ref": "#/$defs/SheetSection" }, "minItems": 1 },
+        "print": { "$ref": "#/$defs/SheetPrint" },
         "rests": {
           "type": "array",
           "items": { "$ref": "#/$defs/SheetRest" },
@@ -1371,6 +1378,143 @@
           "enum": ["override", "play"]
         },
         "action": { "$ref": "#/$defs/Roll" }
+      }
+    },
+    "SheetPrint": {
+      "description": "Layout of the printed character sheet. Without it the app prints the sections of the sheet one below the other.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pages"],
+      "properties": {
+        "pages": { "type": "array", "items": { "$ref": "#/$defs/PrintPage" }, "minItems": 1, "maxItems": 10 }
+      }
+    },
+    "PrintPage": {
+      "description": "A page in units of its own. The app scales it to the paper.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "blocks"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "blocks": { "type": "array", "items": { "$ref": "#/$defs/PrintBlock" }, "minItems": 1 }
+      }
+    },
+    "PrintBlock": {
+      "description": "A framed area of the page. Its parts stand below each other.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "x", "y", "width", "height", "parts"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "x": { "type": "integer", "minimum": 0, "maximum": 2000 },
+        "y": { "type": "integer", "minimum": 0, "maximum": 2000 },
+        "width": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "frame": { "description": "Shape of the frame. Default panel.", "enum": ["panel", "oval", "shield", "none"] },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/PrintPart" }, "minItems": 1 }
+      }
+    },
+    "PrintPart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": ["fields", "ability", "attacks", "entries", "checks", "slots", "spells", "inventory", "text"]
+        },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000,
+          "description": "Height in units. Parts without one share the rest of the block."
+        },
+        "bind": {
+          "$ref": "#/$defs/BindPath",
+          "description": "Kind ability: path of the score. Kind entries and spells: entries of a type, such as entries:feat."
+        },
+        "fields": {
+          "description": "Kinds fields, checks, slots and text: the values.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/PrintField" },
+          "minItems": 1
+        },
+        "rolls": {
+          "description": "Kind ability: ids of the character's own rolls that belong to the score.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1
+        },
+        "rows": {
+          "description": "Kinds attacks and spells: number of lines. More go to another page.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "columns": { "description": "Kind entries: number of columns.", "type": "integer", "minimum": 1, "maximum": 4 },
+        "roles": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 80 },
+          "minItems": 1,
+          "description": "Kind entries: only entries the character has in one of these roles."
+        },
+        "exceptRoles": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 80 },
+          "minItems": 1,
+          "description": "Kinds entries and spells: leaves out entries the character has only in these roles."
+        },
+        "tags": {
+          "description": "Kind entries: only entries with one of these tags.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1
+        },
+        "prefix": {
+          "$ref": "#/$defs/LocalizedText",
+          "description": "Kind entries: a first entry that every character has."
+        },
+        "traits": {
+          "description": "Kind entries: also lists the traits that the description of the entry names in bold italics.",
+          "type": "boolean"
+        },
+        "pool": {
+          "description": "Kind slots: a resource whose uses belong to the field with the number of a value, such as the slots of a warlock.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bind", "position"],
+          "properties": { "bind": { "$ref": "#/$defs/BindPath" }, "position": { "$ref": "#/$defs/BindPath" } }
+        }
+      }
+    },
+    "PrintField": {
+      "description": "A value with its label. Without a bind it is an empty line to write on. x and y count from the area below a one-line heading of the block.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "bind": {
+          "$ref": "#/$defs/BindPath",
+          "description": "Path of the value. name is the name of the character, entries:<type> the names of its entries."
+        },
+        "x": { "type": "integer", "minimum": 0, "maximum": 2000 },
+        "y": { "type": "integer", "minimum": 0, "maximum": 2000 },
+        "width": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "labelAt": { "description": "Where the label stands. Default below.", "enum": ["above", "below", "right"] },
+        "size": { "description": "Size of the value. Default medium.", "enum": ["small", "medium", "large"] },
+        "signed": { "description": "Writes the sign of the number.", "type": "boolean" },
+        "marks": {
+          "description": "Number of marks to tick off. With a bind, that many of them are filled.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "entry": { "$ref": "#/$defs/EntryId", "description": "The mark is filled when the character has this entry." },
+        "slot": { "$ref": "#/$defs/Slug", "description": "The mark is filled when an item is equipped in this slot." }
       }
     },
     "BindPath": {

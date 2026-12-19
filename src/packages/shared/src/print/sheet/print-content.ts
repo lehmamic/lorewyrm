@@ -1,0 +1,109 @@
+import type { PluginPack, PrintField, PrintPart } from '@dm-tool/system-api';
+
+import { bindValue } from '../../character-sheet/bind-value';
+import { detailText } from '../../character-sheet/detail-text';
+import {
+  itemName,
+  type SheetContent,
+  shownAttacks,
+  shownEntries,
+  shownItems,
+} from '../../character-sheet/sheet-content';
+import { signed } from '../../character-sheet/signed';
+import type { Localize } from '../../rule-engine/use-localize';
+
+export type PrintSheetContent = SheetContent & { name: string; pack: PluginPack; localize: Localize };
+
+export type PrintListItem = { key: string; text: string; isEquipped?: boolean };
+
+const traitPattern = /^\*{3}([^*\n]+?)[.:]?\*{3}/gm;
+const spellType = 'spell';
+
+export function traitNames(description: string): string[] {
+  return [...description.matchAll(traitPattern)].map((match) => match[1]!.trim());
+}
+
+function withoutRepeats(items: readonly PrintListItem[]): PrintListItem[] {
+  return items.filter(({ text }, index) => items.findIndex((other) => other.text === text) === index);
+}
+
+export function entryItems(part: PrintPart, content: PrintSheetContent): PrintListItem[] {
+  const { localize } = content;
+  const entries = part.bind ? shownEntries({ ...part, bind: part.bind }, content) : [];
+  const items = entries
+    .filter(({ entry }) => !part.tags || part.tags.some((tag) => entry?.tags?.includes(tag)))
+    .flatMap(({ id, entry }) => {
+      const name = entry ? localize(entry.name) : id;
+      const traits = part.traits && entry?.description ? traitNames(localize(entry.description)) : [];
+      return (traits.length > 0 ? traits : [name]).map((text, index) => ({ key: `${id}-${index}`, text }));
+    });
+  return withoutRepeats([...(part.prefix ? [{ key: 'prefix', text: localize(part.prefix) }] : []), ...items]);
+}
+
+export function inventoryItems(content: PrintSheetContent): PrintListItem[] {
+  return shownItems(content).map((item) => ({
+    key: item.id,
+    text: `${itemName(item, content.localize)}${item.quantity > 1 ? ` ×${item.quantity}` : ''}`,
+    isEquipped: item.isEquipped === true,
+  }));
+}
+
+export function fieldText(field: Pick<PrintField, 'bind' | 'signed'>, content: PrintSheetContent): string | null {
+  const { character, data, localize, name, pack } = content;
+  if (!field.bind) {
+    return null;
+  }
+  if (field.bind === 'name') {
+    return name;
+  }
+  const bound = bindValue(field.bind, { character, stats: data.stats });
+  switch (bound?.kind) {
+    case 'text':
+      return localize(bound.text);
+    case 'entries':
+      return entryItems({ kind: 'entries', bind: field.bind }, content)
+        .map(({ text }) => text)
+        .join(', ');
+    case 'value':
+      return typeof bound.value === 'number' && field.signed
+        ? signed(bound.value)
+        : detailText(field.bind, String(bound.value), pack, localize);
+    default:
+      return null;
+  }
+}
+
+export function textItems(part: PrintPart, content: PrintSheetContent): PrintListItem[] {
+  return (part.fields ?? []).flatMap((field) =>
+    (fieldText(field, content) ?? '')
+      .split('\n')
+      .map((text) => text.trim())
+      .filter((text) => text !== '')
+      .map((text, index) => ({ key: `${field.id}-${index}`, text })),
+  );
+}
+
+export function listItems(part: PrintPart, content: PrintSheetContent): PrintListItem[] | null {
+  switch (part.kind) {
+    case 'entries':
+      return entryItems(part, content);
+    case 'inventory':
+      return inventoryItems(content);
+    case 'text':
+      return textItems(part, content);
+    default:
+      return null;
+  }
+}
+
+export function printedAttacks(content: PrintSheetContent) {
+  const levels = new Map((content.data.stats.entries ?? []).map(({ id, level }) => [id, level]));
+  return shownAttacks(content).filter(
+    ({ entry }) => entry?.split(':')[1] !== spellType || (levels.get(entry) ?? 0) === 0,
+  );
+}
+
+export function printedSpells(part: PrintPart, content: PrintSheetContent) {
+  const entries = part.bind ? shownEntries({ ...part, bind: part.bind }, content) : [];
+  return [...entries].sort((left, right) => (left.level ?? 0) - (right.level ?? 0));
+}

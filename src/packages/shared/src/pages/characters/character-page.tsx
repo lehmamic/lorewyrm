@@ -6,6 +6,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Alert, Button, ButtonVariant, Spinner, Tone } from '@dm-tool/design-system';
 import type { CharacterDraft, Workflow } from '@dm-tool/system-api';
 
+import { AppCommandSection } from '../../app-commands/app-command';
 import { CharacterSheet } from '../../character-sheet/character-sheet';
 import { CharacterAliases } from '../../characters/character-aliases';
 import { CharacterFacts } from '../../characters/character-facts';
@@ -25,6 +26,8 @@ import { useErrorToast } from '../../feedback/use-error-toast';
 import { useLocale } from '../../i18n/locale-provider';
 import { LinkKind } from '../../links/link-kind';
 import { LinkScope } from '../../links/link-scope';
+import { usePrintCommand } from '../../print/use-print-command';
+import { characterPrintPath, characterSpellsPrintPath } from '../../routing/app-path';
 import { campaignArticlesPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
@@ -68,6 +71,19 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const canStart = character.viewerCanEdit && !isDraft && !isFormer && !character.draft && isSameSystem;
   const workflowPath = characterWorkflowPath(campaignId, character.id);
 
+  usePrintCommand({
+    id: 'character.print.sheet',
+    title: t`Print character sheet`,
+    path: isDraft || !isSameSystem ? null : characterPrintPath(campaignId, character.id),
+    section: AppCommandSection.Character,
+  });
+  usePrintCommand({
+    id: 'character.print.spells',
+    title: t`Print spell cards`,
+    path: isDraft || !isSameSystem ? null : characterSpellsPrintPath(campaignId, character.id),
+    section: AppCommandSection.Character,
+  });
+
   const startFlow = useCallback(
     async (workflow: Workflow) => {
       try {
@@ -100,7 +116,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
               />
             </Suspense>
           )}
-          <CharacterMenu character={character} actions={actions} />
+          <CharacterMenu character={character} campaignId={campaignId} actions={actions} />
         </>
       }
     >

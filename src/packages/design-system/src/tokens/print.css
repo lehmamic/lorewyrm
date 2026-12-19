@@ -1,0 +1,36 @@
+:root {
+  --print-paper: var(--white);
+  --print-ink: var(--slate-900);
+  --print-ink-muted: var(--slate-600);
+  --print-line: var(--slate-400);
+  --print-line-strong: var(--slate-600);
+  --print-fill: var(--slate-100);
+
+  --print-sheet-width: 194mm;
+  --print-unit: calc(var(--print-sheet-width) / 603);
+  --print-card-width: 63mm;
+  --print-card-height: 88mm;
+  --print-card-wide-width: 92mm;
+  --print-card-gap: 4mm;
+  --print-card-padding: 3mm;
+
+  --print-space-xs: 0.5mm;
+  --print-space-sm: 1mm;
+  --print-space-md: 2mm;
+
+  --print-font-size-xs: 5.5pt;
+  --print-font-size-sm: 6.5pt;
+  --print-font-size-md: 7.5pt;
+  --print-font-size-lg: 9.5pt;
+}
+
+@page {
+  margin: 7mm;
+}
+
+@media print {
+  html:has([data-print-paper]),
+  html:has([data-print-paper]) body {
+    background: var(--print-paper);
+  }
+}

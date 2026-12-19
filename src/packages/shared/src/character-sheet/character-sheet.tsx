@@ -30,7 +30,7 @@ import {
   TabsScroller,
 } from './character-sheet.styled';
 import { RestActions } from './rest-actions';
-import { inventoryOf, shownFields } from './sheet-content';
+import { shownFields, usedEntries } from './sheet-content';
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
 import { type CharacterSheetData, needsRolls, useCharacterSheet } from './use-character-sheet';
 
@@ -43,15 +43,6 @@ export type CharacterSheetProps = {
 };
 
 const noSections: SheetSectionData[] = [];
-
-function usedEntries(character: CharacterDraft, data: CharacterSheetData | null): string[] {
-  const items = Object.values(inventoryOf(character, data?.stats ?? { values: {} }));
-  return [
-    ...(data?.stats.entries ?? []).map(({ id }) => id),
-    ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
-    ...Object.keys(character.play?.conditions ?? {}),
-  ];
-}
 
 export function CharacterSheet({ pack, pluginId, character, stored, headingLevel = 2 }: CharacterSheetProps) {
   const { t } = useLingui();

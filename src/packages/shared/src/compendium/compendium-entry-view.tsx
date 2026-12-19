@@ -15,99 +15,40 @@ import type {
 } from './__generated__/compendiumEntryView_entry.graphql';
 import { EntryFigure, EntryImage, EntryImageCredit } from './compendium-entry-view.styled';
 import { EntryBadges, EntryCard } from './entry-card.styled';
-import type { EntryFact } from './entry-fact';
+import { EntryContentKind } from './entry-content-kind';
 import { EntryFacts } from './entry-facts';
 import { EntryRolls } from './entry-rolls';
-import { EntryType } from './entry-type';
 import { EntryTypeIcon } from './entry-type-icon';
-import { formatModifier } from './format-modifier';
 import { MonsterStatblock } from './monster-statblock';
-import { type MonsterData, parseMonsterData } from './parse-monster-data';
-import { parseSpellData, type SpellData } from './parse-spell-data';
 import { SpellCard } from './spell-card';
-import { splitDescription } from './split-description';
+import { useEntryContent } from './use-entry-content';
 import { useEntryTypeLabels } from './use-entry-type-labels';
+import { useSourceText } from './use-source-text';
 
 type EntryData = compendiumEntryView_entry$data;
-
-function facetFacts(entry: EntryData): EntryFact[] {
-  return entry.facets.map((facet) => ({ label: facet.label, value: facet.values.join(', ') }));
-}
-
-function useDataFacts() {
-  const { t } = useLingui();
-  const present = (facts: Array<[string, string | number | null]>): EntryFact[] =>
-    facts.flatMap(([label, value]) => (value === null ? [] : [{ label, value: String(value) }]));
-
-  return {
-    monsterFacts: (monster: MonsterData) =>
-      present([
-        [t`Armor class`, monster.armorClass],
-        [t`Initiative`, monster.initiative === null ? null : formatModifier(monster.initiative)],
-        [
-          t`Hit points`,
-          monster.hitPoints !== null && monster.hitDice
-            ? `${monster.hitPoints} (${monster.hitDice})`
-            : monster.hitPoints,
-        ],
-        [t`Challenge rating`, monster.challengeRating],
-        [t`Experience points`, monster.experience],
-      ]),
-    spellFacts: (spell: SpellData) =>
-      present([
-        [t`Casting time`, spell.castingTime],
-        [t`Range`, spell.range],
-        [t`Components`, spell.components],
-        [t`Duration`, spell.duration],
-      ]),
-  };
-}
 
 function EntryText({ children }: { children: string }) {
   return children === '' ? null : <MarkdownText>{children}</MarkdownText>;
 }
 
 function EntryBody({ entry }: { entry: EntryData }) {
-  const { monsterFacts, spellFacts } = useDataFacts();
-  const description = entry.description ?? '';
-  const monster = entry.type === EntryType.Monster ? parseMonsterData(entry.data) : null;
-  const spell = entry.type === EntryType.Spell ? parseSpellData(entry.data) : null;
+  const contentOf = useEntryContent();
+  const { body, ...content } = contentOf(entry);
+  const text = <EntryText>{body}</EntryText>;
 
-  if (monster) {
-    const { subtitle, facts, body } = splitDescription(description, { dropTables: monster.abilities.length > 0 });
-
-    return (
-      <MonsterStatblock
-        subtitle={subtitle}
-        facts={facts.length > 0 ? facts : monsterFacts(monster)}
-        abilities={monster.abilities}
-      >
-        <EntryText>{body}</EntryText>
-      </MonsterStatblock>
-    );
+  switch (content.kind) {
+    case EntryContentKind.Monster:
+      return <MonsterStatblock {...content}>{text}</MonsterStatblock>;
+    case EntryContentKind.Spell:
+      return <SpellCard {...content}>{text}</SpellCard>;
+    default:
+      return (
+        <EntryCard>
+          <EntryFacts facts={content.facts} />
+          {text}
+        </EntryCard>
+      );
   }
-
-  if (spell) {
-    const { subtitle, facts, body } = splitDescription(description, { dropTables: false });
-
-    return (
-      <SpellCard
-        subtitle={subtitle}
-        facts={facts.length > 0 ? facts : [...facetFacts(entry), ...spellFacts(spell)]}
-        isConcentration={spell.isConcentration}
-        isRitual={spell.isRitual}
-      >
-        <EntryText>{body}</EntryText>
-      </SpellCard>
-    );
-  }
-
-  return (
-    <EntryCard>
-      <EntryFacts facts={facetFacts(entry)} />
-      <EntryText>{description}</EntryText>
-    </EntryCard>
-  );
 }
 
 function EntryPicture({ entry }: { entry: EntryData }) {
@@ -135,6 +76,7 @@ export function CompendiumEntryView({ entry: entryKey, campaignId }: CompendiumE
   const { t } = useLingui();
   const { locale } = useLocale();
   const { typeLabel } = useEntryTypeLabels();
+  const sourceText = useSourceText();
   const entry = useFragment(
     graphql`
       fragment compendiumEntryView_entry on CompendiumEntry {
@@ -175,9 +117,7 @@ export function CompendiumEntryView({ entry: entryKey, campaignId }: CompendiumE
     );
   }
 
-  const sources = entry.sources
-    .map(({ source, page }) => (page ? t`${source}, page ${page}` : source))
-    .join(' \u00b7 ');
+  const source = sourceText(entry.sources);
 
   return (
     <LinkScope self={{ kind: LinkKind.Compendium, id: entry.id }}>
@@ -190,9 +130,9 @@ export function CompendiumEntryView({ entry: entryKey, campaignId }: CompendiumE
         <EntryPicture entry={entry} />
         <EntryBody entry={entry} />
         <EntryRolls key={entry.id} entryId={entry.id} rolls={entry.rolls} campaignId={campaignId} />
-        {sources && (
+        {source && (
           <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
-            {t`Source: ${sources}`}
+            {source}
           </Text>
         )}
       </EntryCard>

@@ -8,6 +8,7 @@ export type SpellData = {
   components: string | null;
   isConcentration: boolean;
   isRitual: boolean;
+  hasMaterial: boolean;
 };
 
 const componentLetters = [
@@ -31,8 +32,10 @@ function componentsOf(value: unknown): string | null {
 }
 
 export function parseSpellData(json: string | null | undefined): SpellData | null {
-  const data = parseJson(json);
+  return readSpellData(parseJson(json));
+}
 
+export function readSpellData(data: unknown): SpellData | null {
   if (!isJsonObject(data)) {
     return null;
   }
@@ -51,5 +54,6 @@ export function parseSpellData(json: string | null | undefined): SpellData | nul
     components: componentsOf(data.components),
     isConcentration: data.concentration === true,
     isRitual: data.ritual === true,
+    hasMaterial: isJsonObject(data.components) && data.components.material === true,
   };
 }

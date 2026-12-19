@@ -1,16 +1,14 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { graphql, useFragment } from 'react-relay';
-
-import type { CharacterDraft, DerivedStats, RollDescription } from '@dm-tool/system-api';
 
 import { CharacterSheet } from '../character-sheet/character-sheet';
 import { SheetPlayProvider } from '../character-sheet/sheet-play';
-import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 import { useLocale } from '../i18n/locale-provider';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
 import type { characterPlaySheet_character$key } from './__generated__/characterPlaySheet_character.graphql';
 import { LockedOptionsAlert } from './locked-options-alert';
 import { useCharacterPlay } from './use-character-play';
+import { useCharacterState, useStoredCalculation } from './use-character-state';
 import { useLockedOptions } from './use-locked-options';
 import { useRefreshCharacterCalculationMutation } from './use-refresh-character-calculation-mutation';
 
@@ -53,18 +51,8 @@ export function CharacterPlaySheet({
   const locked = useLockedOptions(id, character.currentCampaign?.campaignId ?? null);
   const isFrozen = locked.length > 0;
   const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
-  const draft = useMemo(
-    () => (state ? { ...(JSON.parse(state) as CharacterDraft), play: values } : null),
-    [state, values],
-  );
-  const { stats, rolls } = calculation ?? {};
-  const stored = useMemo(
-    (): CharacterSheetData | null =>
-      isFrozen && stats && rolls
-        ? { stats: JSON.parse(stats) as DerivedStats, rolls: JSON.parse(rolls) as RollDescription[], hasFailed: false }
-        : null,
-    [isFrozen, rolls, stats],
-  );
+  const draft = useCharacterState(state, values);
+  const stored = useStoredCalculation(calculation, isFrozen);
 
   const isOutdated = calculation?.pluginVersion !== pluginId.split('@')[1];
   const hasRefreshed = useRef(false);

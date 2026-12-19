@@ -2,11 +2,12 @@ import { Plural, useLingui } from '@lingui/react/macro';
 import { LibraryBig, SearchX } from 'lucide-react';
 import { useDeferredValue } from 'react';
 import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 
 import {
   Button,
   Combobox,
+  ControlSize,
   EmptyState,
   SearchInput,
   Tabs,
@@ -23,7 +24,9 @@ import { type CompendiumFilterState, useCompendiumFilters } from '../../compendi
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
 import { useSearchDraft } from '../../compendium/use-search-draft';
 import { useLocale } from '../../i18n/locale-provider';
-import { AppPath, campaignBooksPath, campaignPath } from '../../routing/app-path';
+import { isPrintableType } from '../../print/cards/printable-types';
+import { PrintLink } from '../../print/print-link';
+import { AppPath, campaignBooksPath, campaignPath, compendiumPrintPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -32,7 +35,7 @@ import type { compendiumPageCampaignQuery } from './__generated__/compendiumPage
 import type { compendiumPageFiltersQuery } from './__generated__/compendiumPageFiltersQuery.graphql';
 import type { compendiumPageListQuery } from './__generated__/compendiumPageListQuery.graphql';
 import type { compendiumPagePaginationQuery } from './__generated__/compendiumPagePaginationQuery.graphql';
-import { FacetField, FilterBar, ListFooter, ResultArea, SearchField } from './compendium-page.styled';
+import { FacetField, FilterBar, ListFooter, ListHeader, ResultArea, SearchField } from './compendium-page.styled';
 
 const pageSize = 50;
 const anyValue = '';
@@ -52,6 +55,7 @@ function EntryList({
   onReset: () => void;
 }) {
   const { t } = useLingui();
+  const [params] = useSearchParams();
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
     compendiumPagePaginationQuery,
     compendiumPage_query$key
@@ -98,9 +102,19 @@ function EntryList({
 
   return (
     <>
-      <Text color={TextColor.Muted} role="status">
-        <Plural value={total} one="# entry" other="# entries" />
-      </Text>
+      <ListHeader>
+        <Text color={TextColor.Muted} role="status">
+          <Plural value={total} one="# entry" other="# entries" />
+        </Text>
+        {shown > 0 && isPrintableType(filters.type) && (
+          <PrintLink
+            id="compendium.print.list"
+            label={t`Print cards`}
+            path={compendiumPrintPath(campaignId, params.toString())}
+            size={ControlSize.Small}
+          />
+        )}
+      </ListHeader>
       {shown === 0 ? (
         isFiltered ? (
           <EmptyState

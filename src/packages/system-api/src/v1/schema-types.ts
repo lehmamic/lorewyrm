@@ -488,7 +488,7 @@ export interface PluginPack {
   theme?: Theme;
   statblock?: Statblock;
   loot?: Loot;
-  attribution?: LocalizedText1;
+  attribution?: LocalizedText2;
   initiative?: Initiative;
 }
 /**
@@ -810,6 +810,7 @@ export interface Sheet {
    * @minItems 1
    */
   sections: SheetSection[];
+  print?: SheetPrint;
   /**
    * @minItems 1
    */
@@ -942,6 +943,168 @@ export interface SheetField {
    */
   edit?: 'override' | 'play';
   action?: Roll;
+}
+/**
+ * Layout of the printed character sheet. Without it the app prints the sections of the sheet one below the other.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SheetPrint".
+ */
+export interface SheetPrint {
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  pages: PrintPage[];
+}
+/**
+ * A page in units of its own. The app scales it to the paper.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PrintPage".
+ */
+export interface PrintPage {
+  width: number;
+  height: number;
+  /**
+   * @minItems 1
+   */
+  blocks: PrintBlock[];
+}
+/**
+ * A framed area of the page. Its parts stand below each other.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PrintBlock".
+ */
+export interface PrintBlock {
+  id: Slug;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  label?: LocalizedText;
+  /**
+   * Shape of the frame. Default panel.
+   */
+  frame?: 'panel' | 'oval' | 'shield' | 'none';
+  /**
+   * @minItems 1
+   */
+  parts: PrintPart[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PrintPart".
+ */
+export interface PrintPart {
+  kind: 'fields' | 'ability' | 'attacks' | 'entries' | 'checks' | 'slots' | 'spells' | 'inventory' | 'text';
+  label?: LocalizedText;
+  /**
+   * Height in units. Parts without one share the rest of the block.
+   */
+  height?: number;
+  /**
+   * Path into the character or the derived stats, such as values.str or entries:item.
+   */
+  bind?: string;
+  /**
+   * Kinds fields, checks, slots and text: the values.
+   *
+   * @minItems 1
+   */
+  fields?: PrintField[];
+  /**
+   * Kind ability: ids of the character's own rolls that belong to the score.
+   *
+   * @minItems 1
+   */
+  rolls?: Slug[];
+  /**
+   * Kinds attacks and spells: number of lines. More go to another page.
+   */
+  rows?: number;
+  /**
+   * Kind entries: number of columns.
+   */
+  columns?: number;
+  /**
+   * Kind entries: only entries the character has in one of these roles.
+   *
+   * @minItems 1
+   */
+  roles?: string[];
+  /**
+   * Kinds entries and spells: leaves out entries the character has only in these roles.
+   *
+   * @minItems 1
+   */
+  exceptRoles?: string[];
+  /**
+   * Kind entries: only entries with one of these tags.
+   *
+   * @minItems 1
+   */
+  tags?: Slug[];
+  prefix?: LocalizedText1;
+  /**
+   * Kind entries: also lists the traits that the description of the entry names in bold italics.
+   */
+  traits?: boolean;
+  /**
+   * Kind slots: a resource whose uses belong to the field with the number of a value, such as the slots of a warlock.
+   */
+  pool?: {
+    bind: BindPath;
+    position: BindPath;
+  };
+}
+/**
+ * A value with its label. Without a bind it is an empty line to write on. x and y count from the area below a one-line heading of the block.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PrintField".
+ */
+export interface PrintField {
+  id: Slug;
+  label?: LocalizedText;
+  /**
+   * Path into the character or the derived stats, such as values.str or entries:item.
+   */
+  bind?: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  /**
+   * Where the label stands. Default below.
+   */
+  labelAt?: 'above' | 'below' | 'right';
+  /**
+   * Size of the value. Default medium.
+   */
+  size?: 'small' | 'medium' | 'large';
+  /**
+   * Writes the sign of the number.
+   */
+  signed?: boolean;
+  /**
+   * Number of marks to tick off. With a bind, that many of them are filled.
+   */
+  marks?: number;
+  /**
+   * Id of an entry: <system id>:<entry type>:<slug>.
+   */
+  entry?: string;
+  /**
+   * The mark is filled when an item is equipped in this slot.
+   */
+  slot?: string;
+}
+/**
+ * Text per locale. English is required, it is the fallback.
+ */
+export interface LocalizedText1 {
+  [k: string]: string;
 }
 /**
  * A rest, applied by the app to the play values without the plugin.
@@ -1156,7 +1319,7 @@ export interface Loot {
 /**
  * Text per locale. English is required, it is the fallback.
  */
-export interface LocalizedText1 {
+export interface LocalizedText2 {
   [k: string]: string;
 }
 /**
@@ -1290,6 +1453,12 @@ export interface DerivedStats {
        */
       recharge?: string;
     };
+  };
+  /**
+   * Values that are words, such as the size, for every language. They must not depend on the locale of the host, because the stats are stored once.
+   */
+  texts?: {
+    [k: string]: LocalizedText;
   };
   tags?: Slug[];
   /**

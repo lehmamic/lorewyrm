@@ -22,7 +22,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | `src/packages/plugin-host-worker/` | `@dm-tool/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
 | `src/systems/<id>/` | Own rule system plugins (`@dm-tool/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json` |
 | `src/web/` | `@dm-tool/web`: Vite app, a thin shell around `@dm-tool/shared` |
-| `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows. Local agents in `src/main/agents/` (ADR-023) |
+| `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows. Local agents in `src/main/agents/` (ADR-024) |
 | `src/DmTool.Domain/` | Aggregates, Vogen ids, rules. Only NodaTime and Vogen |
 | `src/DmTool.Application/` | Use cases (Mediator), ports, Mapperly responses |
 | `src/DmTool.Infrastructure/` | MongoDB adapters, mail over SMTP |

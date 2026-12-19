@@ -1,4 +1,4 @@
-# ADR-023: Local agents in the Studio
+# ADR-024: Local agents in the Studio
 
 ## Context
 

@@ -158,7 +158,7 @@ system keeps its own `ThemeProvider` storage key, because it must not depend on 
 
 - Electron `main` finds, installs, updates, logs in and starts the local agent CLIs (Claude Code, Codex, Antigravity for
   Gemini) in `src/studio/src/main/agents/`, one folder with a setup and an adapter per CLI. See
-  [ADR-023](14-decision-log/adr-023-local-agents-in-the-studio.md).
+  [ADR-024](14-decision-log/adr-024-local-agents-in-the-studio.md).
 - The CLIs reach the data MCP only through a proxy in `main` on `127.0.0.1`: each session has its own secret, the access
   token stays in `main`.
 - `renderer` is a React app with the same stack and the same pages as the web app, extended with the

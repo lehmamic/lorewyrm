@@ -9,15 +9,16 @@ import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-pr
 type CharacterRulesScopeProps = {
   systemId: string;
   campaign: { readonly campaignId: string; readonly viewerCanOpen: boolean } | null | undefined;
+  viewerIsOwner: boolean;
   pack: PluginPack;
   children: ReactNode;
 };
 
-export function CharacterRulesScope({ systemId, campaign, pack, children }: CharacterRulesScopeProps) {
+export function CharacterRulesScope({ systemId, campaign, viewerIsOwner, pack, children }: CharacterRulesScopeProps) {
   const campaignId = campaign?.viewerCanOpen ? campaign.campaignId : null;
 
   return (
-    <RuleEntriesProvider systemId={systemId} campaignId={campaignId} pack={pack}>
+    <RuleEntriesProvider systemId={systemId} campaignId={campaignId} onlyAssigned={!viewerIsOwner} pack={pack}>
       <OwnBooksContext value={true}>
         <EntryPeekProvider campaignId={campaignId}>{children}</EntryPeekProvider>
       </OwnBooksContext>

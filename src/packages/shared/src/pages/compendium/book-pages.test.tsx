@@ -44,7 +44,7 @@ const linkTo = (index: number) => {
     : null;
 };
 
-function bookQueries(isOpen: boolean) {
+function bookQueries(isOpen: boolean, campaignId: string | null = 'campaign-1') {
   const compendium = compendiumQueries([emberDart]);
 
   return (name: string, variables: Record<string, unknown>) => {
@@ -65,8 +65,7 @@ function bookQueries(isOpen: boolean) {
               bookId: book.bookId,
               language: 'en',
               page: 12,
-              imageCampaignId: 'campaign-1',
-              images: [{ __typename: 'BookSectionImage', file: 'toad.png', imageId }],
+              images: [{ __typename: 'BookSectionImage', file: 'toad.png', imageId, campaignId }],
               previous: linkTo(index - 1),
               next: linkTo(index + 1),
             }
@@ -193,5 +192,49 @@ describe('BookReaderPage', () => {
     renderBooks(`${reader}/magic/nothing`);
 
     expect(await screen.findByText('This section is not available')).toBeInTheDocument();
+  });
+});
+
+describe('without a campaign', () => {
+  const fullShelf = '/compendium/books';
+  const fullReader = `${fullShelf}/dnd-2024%3Asample-book`;
+
+  function renderFull(path: string, hasBooks = true) {
+    return renderApp({
+      path,
+      fetchGraphQL: createFixtureApi({ isAdministrator: true, onQuery: bookQueries(hasBooks, null) }),
+    });
+  }
+
+  it('shows every book of the rule system and searches in them', async () => {
+    const user = userEvent.setup();
+    const { container, fetchGraphQL } = renderFull(fullShelf);
+
+    expect(await screen.findByRole('link', { name: /Sample Handbook/ })).toHaveAttribute('href', fullReader);
+    expect(screen.getByRole('link', { name: 'Compendium' })).toHaveAttribute('href', '/compendium?system=dnd-2024');
+    await expectNoAxeViolations(container);
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search in all books' }), 'glimmer');
+
+    expect(await screen.findByRole('link', { name: 'Caves' })).toHaveAttribute('href', `${fullReader}/deep/caves`);
+    expect(fetchGraphQL).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: expect.objectContaining({ campaignId: null, systemId: 'dnd-2024', search: 'glimmer' }) as unknown,
+      }),
+    );
+  });
+
+  it('reads a section with its images', async () => {
+    renderFull(`${fullReader}/magic/casting`);
+
+    expect(await screen.findByRole('img', { name: 'A toad' })).toHaveAttribute('src', `/images/${imageId}`);
+    expect(screen.getByRole('link', { name: 'All books' })).toHaveAttribute('href', `${fullShelf}?system=dnd-2024`);
+    expect(screen.getByRole('link', { name: 'Next: Schools' })).toHaveAttribute('href', `${fullReader}/magic/schools`);
+  });
+
+  it('says when no book with text is imported', async () => {
+    renderFull(fullShelf, false);
+
+    expect(await screen.findByText('No book with text imported')).toBeInTheDocument();
   });
 });

@@ -10,8 +10,11 @@ internal static partial class BookQueries
 {
     [GraphQLDescription("The books of all imported content packs. Only for administrators.")]
     public static async Task<IReadOnlyList<BookModel>> GetBooksAsync(
-        [Service] IMediator mediator, CancellationToken cancellationToken, string locale = "en") =>
-        [.. (await mediator.Send(new ListBooksQuery(locale), cancellationToken)).Select(BookModel.From)];
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        string locale = "en",
+        [GraphQLDescription("Also lists the open rules, such as the SRD.")] bool includeOpen = false) =>
+        [.. (await mediator.Send(new ListBooksQuery(locale, includeOpen), cancellationToken)).Select(BookModel.From)];
 
     [UsePaging(
         IncludeTotalCount = true,
@@ -21,6 +24,7 @@ internal static partial class BookQueries
     [GraphQLDescription("Users who signed in at least once, found by name or email, with their books. Only for administrators.")]
     public static async Task<Connection<BookOwnerModel>> GetBookOwnersAsync(
         string? search,
+        [GraphQLType<IdType>, GraphQLDescription("Only those who have this book.")] string? bookId,
         int? first,
         string? after,
         [Service] IMediator mediator,
@@ -28,7 +32,7 @@ internal static partial class BookQueries
     {
         var page = await mediator.Send(
             new SearchBookOwnersQuery(
-                search, OffsetCursor.StartAfter(after), first ?? SearchBookOwnersQuery.DefaultLimit),
+                search, OffsetCursor.StartAfter(after), first ?? SearchBookOwnersQuery.DefaultLimit, bookId),
             cancellationToken);
 
         return OffsetCursor.ToConnection(

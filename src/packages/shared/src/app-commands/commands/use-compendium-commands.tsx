@@ -3,6 +3,7 @@ import { BookMarked } from 'lucide-react';
 import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 
+import { useIsAdministrator } from '../../account/use-is-administrator';
 import { useCompendiumPeek } from '../../compendium/compendium-peek-context';
 import { EntryTypeIcon } from '../../compendium/entry-type-icon';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
@@ -20,6 +21,7 @@ import { findCompendiumEntries } from './find-compendium-entries';
 
 export function useCompendiumCommands(): AppCommand[] {
   const { t } = useLingui();
+  const isAdministrator = useIsAdministrator();
   const environment = useRelayEnvironment();
   const { locale } = useLocale();
   const { campaignId } = useActiveContext();
@@ -45,7 +47,7 @@ export function useCompendiumCommands(): AppCommand[] {
           kind: AppCommandSearchKind.Query,
           group: AppCommandGroup.Compendium,
           find: async (text) => {
-            const entries = await findCompendiumEntries(environment, { text, locale, campaignId });
+            const entries = await findCompendiumEntries(environment, { text, locale, campaignId, isAdministrator });
 
             return entries.map((entry) => ({
               key: entry.id,
@@ -58,6 +60,6 @@ export function useCompendiumCommands(): AppCommand[] {
         },
       },
     ],
-    [campaignId, environment, locale, openPeek, t, typeLabel],
+    [campaignId, environment, isAdministrator, locale, openPeek, t, typeLabel],
   );
 }

@@ -8,8 +8,26 @@ export const AppPath = {
   Worlds: '/worlds' as AppPath,
   NewWorld: '/worlds/new' as AppPath,
   Settings: '/settings' as AppPath,
+  Admin: '/admin' as AppPath,
+  Compendium: '/compendium' as AppPath,
 };
-export type AppPath = '/' | '/campaigns' | '/campaigns/new' | '/characters' | '/worlds' | '/worlds/new' | '/settings';
+export type AppPath =
+  | '/'
+  | '/campaigns'
+  | '/campaigns/new'
+  | '/characters'
+  | '/worlds'
+  | '/worlds/new'
+  | '/settings'
+  | '/admin'
+  | '/compendium';
+
+export const adminBooksPath = `${AppPath.Admin}/books`;
+export const adminUsersPath = `${AppPath.Admin}/users`;
+
+export function adminBookPath(bookId: string): string {
+  return `${adminBooksPath}/${encodeURIComponent(bookId)}`;
+}
 
 export const newCharacterParameter = 'new';
 export const newCharacterPath = `${AppPath.Characters}?${newCharacterParameter}=1`;
@@ -26,32 +44,41 @@ export function campaignSettingsPath(id: string): string {
   return `${campaignPath(id)}/settings`;
 }
 
-export function campaignCompendiumPath(campaignId: string, search?: string): string {
-  return `${campaignPath(campaignId)}/compendium${search ? `?${search}` : ''}`;
+function withSearch(path: string, search?: string): string {
+  return search ? `${path}?${search}` : path;
 }
 
-export function compendiumEntryPath(campaignId: string, entryId: string): string {
-  return `${campaignCompendiumPath(campaignId)}/entries/${encodeURIComponent(entryId)}`;
+export function compendiumPath(campaignId: string | null, search?: string): string {
+  return withSearch(campaignId ? `${campaignPath(campaignId)}/compendium` : AppPath.Compendium, search);
+}
+
+export function compendiumEntryPath(campaignId: string | null, entryId: string): string {
+  return `${compendiumPath(campaignId)}/entries/${encodeURIComponent(entryId)}`;
 }
 
 export function compendiumPrintPath(campaignId: string, search: string): string {
-  return `${campaignCompendiumPath(campaignId)}/print?${search}`;
+  return `${compendiumPath(campaignId)}/print?${search}`;
 }
 
 export function compendiumEntryPrintPath(campaignId: string, entryId: string): string {
   return compendiumPrintPath(campaignId, new URLSearchParams({ id: entryId }).toString());
 }
 
-export function campaignBooksPath(campaignId: string): string {
-  return `${campaignCompendiumPath(campaignId)}/books`;
+export function booksPath(campaignId: string | null, search?: string): string {
+  return withSearch(`${compendiumPath(campaignId)}/books`, search);
 }
 
-export function campaignBookPath(campaignId: string, bookId: string): string {
-  return `${campaignBooksPath(campaignId)}/${encodeURIComponent(bookId)}`;
+export function bookPath(campaignId: string | null, bookId: string): string {
+  return `${booksPath(campaignId)}/${encodeURIComponent(bookId)}`;
 }
 
-export function bookSectionPath(campaignId: string, bookId: string, chapterId: string, sectionId: string): string {
-  return `${campaignBookPath(campaignId, bookId)}/${encodeURIComponent(chapterId)}/${encodeURIComponent(sectionId)}`;
+export function bookSectionPath(
+  campaignId: string | null,
+  bookId: string,
+  chapterId: string,
+  sectionId: string,
+): string {
+  return `${bookPath(campaignId, bookId)}/${encodeURIComponent(chapterId)}/${encodeURIComponent(sectionId)}`;
 }
 
 export function campaignMembersPath(id: string): string {

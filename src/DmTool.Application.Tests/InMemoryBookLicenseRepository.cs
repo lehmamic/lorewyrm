@@ -14,6 +14,10 @@ internal sealed class InMemoryBookLicenseRepository : IBookLicenseRepository
         IReadOnlyCollection<UserId> userIds, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<BookLicense>>([.. _licenses.Values.Where(license => userIds.Contains(license.UserId))]);
 
+    public Task<IReadOnlyList<BookLicense>> ListByBooksAsync(
+        IReadOnlyCollection<BookId> bookIds, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<BookLicense>>([.. _licenses.Values.Where(license => bookIds.Contains(license.BookId))]);
+
     public Task AddAsync(BookLicense license, CancellationToken cancellationToken)
     {
         _licenses.TryAdd((license.UserId, license.BookId), license);

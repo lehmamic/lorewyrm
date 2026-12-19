@@ -9,6 +9,7 @@ import {
   type LucideIcon,
   Map as MapIcon,
   Settings,
+  ShieldUser,
   Swords,
   UserRound,
   Users,
@@ -16,15 +17,16 @@ import {
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
+import { useIsAdministrator } from '../../account/use-is-administrator';
 import {
   AppPath,
-  campaignBooksPath,
+  booksPath,
   campaignCharactersPath,
-  campaignCompendiumPath,
   campaignMembersPath,
   campaignPath,
   campaignSessionsPath,
   campaignSettingsPath,
+  compendiumPath,
   worldMembersPath,
   worldPath,
   worldSettingsPath,
@@ -36,6 +38,7 @@ import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } fr
 export function useNavigationCommands(): AppCommand[] {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const isAdministrator = useIsAdministrator();
   const { campaignId, worldId } = useActiveContext();
 
   return useMemo(() => {
@@ -62,10 +65,17 @@ export function useNavigationCommands(): AppCommand[] {
       goTo('navigation.characters', t`Go to my characters`, UserRound, AppPath.Characters),
       goTo('navigation.worlds', t`Go to worldbuilding`, Globe, AppPath.Worlds),
       goTo('navigation.settings', t`Go to settings`, Settings, AppPath.Settings),
+      goTo('navigation.admin', t`Go to administration`, ShieldUser, isAdministrator ? AppPath.Admin : null),
+      goTo(
+        'navigation.compendium',
+        t`Go to the full compendium`,
+        LibraryBig,
+        isAdministrator ? AppPath.Compendium : null,
+      ),
       goTo('campaign.overview', t`Go to campaign overview`, MapIcon, inCampaign(campaignPath)),
       goTo('campaign.sessions', t`Go to sessions`, CalendarDays, inCampaign(campaignSessionsPath)),
-      goTo('campaign.compendium', t`Go to compendium`, LibraryBig, inCampaign(campaignCompendiumPath)),
-      goTo('campaign.books', t`Go to books`, Library, inCampaign(campaignBooksPath)),
+      goTo('campaign.compendium', t`Go to compendium`, LibraryBig, inCampaign(compendiumPath)),
+      goTo('campaign.books', t`Go to books`, Library, inCampaign(booksPath)),
       goTo('campaign.characters', t`Go to campaign characters`, UserRound, inCampaign(campaignCharactersPath)),
       goTo('campaign.members', t`Go to campaign members`, Users, inCampaign(campaignMembersPath)),
       goTo('campaign.settings', t`Go to campaign settings`, Settings, inCampaign(campaignSettingsPath)),
@@ -74,5 +84,5 @@ export function useNavigationCommands(): AppCommand[] {
       goTo('world.members', t`Go to world members`, Users, inWorld(worldMembersPath)),
       goTo('world.settings', t`Go to world settings`, Settings, inWorld(worldSettingsPath)),
     ];
-  }, [campaignId, navigate, t, worldId]);
+  }, [campaignId, isAdministrator, navigate, t, worldId]);
 }

@@ -4,6 +4,7 @@ using DmTool.Application.Books.Queries.GetBookSection;
 using DmTool.Application.Books.Queries.ListReadableBooks;
 using DmTool.Application.Books.Queries.SearchBooks;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.RuleSystems;
 using DmTool.Testing;
@@ -107,21 +108,54 @@ public sealed class BookContentQueryTests : IAsyncLifetime
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => Search("glimmerpond"));
     }
 
+    [Fact]
+    public async Task WithoutACampaignTheRuleSystemDecidesWhatIsListed()
+    {
+        Unlock();
+        Assert.Equal([SampleSrd], (await Books(null, "dnd-2024")).Select(book => book.BookId));
+        Assert.Null(await Section(null));
+        Assert.Equal(0, (await Search("glimmerpond", null, "dnd-2024")).TotalCount);
+
+        _context.SourceAccess.ReadsEverything = true;
+
+        Assert.Equal([SampleBook, SampleSrd], (await Books(null, "dnd-2024")).Select(book => book.BookId));
+        Assert.Empty(await Books(null, "mausritter"));
+        Assert.Equal("schools", (await Section(null))!.Next!.SectionId);
+        Assert.Equal(1, (await Search("glimmerpond", null, "dnd-2024")).TotalCount);
+    }
+
+    [Fact]
+    public async Task WithoutACampaignTheRuleSystemIsRequired()
+    {
+        await Assert.ThrowsAsync<InvalidInputException>(() => Books(null, null));
+        await Assert.ThrowsAsync<InvalidInputException>(() => Search("glimmerpond", null, null));
+        await Assert.ThrowsAsync<InvalidInputException>(() => Books(null, "Not A System"));
+    }
+
     private void Unlock() => _context.SourceAccess.UnlockedBooks.Add("sample-book");
 
     private BookCatalog Catalog => new(_context.ContentPacks);
 
-    private async Task<IReadOnlyList<ReadableBookResponse>> Books(string locale = "en") =>
+    private Task<IReadOnlyList<ReadableBookResponse>> Books(string locale = "en") => Books(_campaign.Id, null, locale);
+
+    private async Task<IReadOnlyList<ReadableBookResponse>> Books(CampaignId? campaign, string? system, string locale = "en") =>
         await new ListReadableBooksQueryHandler(
                 _context.Campaigns, _context.BookContent, Catalog, _context.SourceAccess, _context.Policy)
-            .Handle(new ListReadableBooksQuery(_campaign.Id, locale), Token);
+            .Handle(new ListReadableBooksQuery(campaign, locale, system), Token);
 
-    private async Task<BookSectionResponse?> Section(string chapter, string section, string locale = "en") =>
+    private Task<BookSectionResponse?> Section(string chapter, string section, string locale = "en") =>
+        Section(_campaign.Id, chapter, section, locale);
+
+    private async Task<BookSectionResponse?> Section(
+        CampaignId? campaign, string chapter = "magic", string section = "casting", string locale = "en") =>
         await new GetBookSectionQueryHandler(_context.Campaigns, _context.BookContent, _context.SourceAccess, _context.Policy)
-            .Handle(new GetBookSectionQuery(_campaign.Id, SampleBook, chapter, section, locale), Token);
+            .Handle(new GetBookSectionQuery(campaign, SampleBook, chapter, section, locale), Token);
 
-    private async Task<BookSearchPageResponse> Search(string text, string? bookId = null) =>
+    private Task<BookSearchPageResponse> Search(string text, string? bookId = null) =>
+        Search(text, _campaign.Id, null, bookId);
+
+    private async Task<BookSearchPageResponse> Search(string text, CampaignId? campaign, string? system, string? bookId = null) =>
         await new SearchBooksQueryHandler(
                 _context.Campaigns, _context.BookContent, Catalog, _context.SourceAccess, _context.Policy)
-            .Handle(new SearchBooksQuery(_campaign.Id, text, bookId), Token);
+            .Handle(new SearchBooksQuery(campaign, text, bookId, SystemId: system), Token);
 }

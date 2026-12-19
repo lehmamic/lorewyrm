@@ -164,3 +164,55 @@ describe('CompendiumEntryPage', () => {
     expect(await screen.findByRole('link', { name: 'Back to the compendium' })).toBeInTheDocument();
   });
 });
+
+describe('CompendiumPage without a campaign', () => {
+  function renderFull(search = '') {
+    return renderApp({
+      path: `/compendium${search}`,
+      fetchGraphQL: createFixtureApi({
+        isAdministrator: true,
+        onQuery: compendiumQueries([caveToad, emberDart, frostVeil]),
+      }),
+    });
+  }
+
+  it('lists everything of the rule system and links to the entries', async () => {
+    const { container, fetchGraphQL } = renderFull();
+
+    expect(await screen.findByRole('link', { name: 'Cave Toad' })).toHaveAttribute(
+      'href',
+      '/compendium/entries/dnd-2024%3Amonster%3Acave-toad',
+    );
+    expect(screen.getByRole('combobox', { name: 'Rule system' })).toHaveTextContent('D&D 2024');
+    expect(screen.getByRole('link', { name: 'Books' })).toHaveAttribute('href', '/compendium/books?system=dnd-2024');
+    expect(fetchGraphQL).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: expect.objectContaining({ campaignId: null, systemId: 'dnd-2024' }) as unknown,
+      }),
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps the rule system when the search is reset', async () => {
+    const user = userEvent.setup();
+    const { router } = renderFull('?system=dnd-2024&type=spell&q=nothing');
+
+    await user.click(await screen.findByRole('button', { name: 'Reset the search' }));
+
+    expect(await screen.findByRole('link', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?system=dnd-2024&type=spell');
+  });
+
+  it('opens the page of an entry from the peek', async () => {
+    const user = userEvent.setup();
+    const { router } = renderFull();
+
+    await user.click(await screen.findByRole('button', { name: 'Peek at Frost Veil' }));
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'Frost Veil' })).getByRole('link', { name: 'Open' }),
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Frost Veil' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/compendium/entries/dnd-2024%3Aspell%3Afrost-veil');
+  });
+});

@@ -10,8 +10,9 @@ import { type BookPosition, useBookPosition } from '../../books/book-position';
 import { BookSearchResults, minimumBookSearchLength } from '../../books/book-search-results';
 import { BookSectionView } from '../../books/book-section-view';
 import { useDebouncedValue } from '../../books/use-debounced-value';
+import { systemIdOf, systemSearch } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
-import { bookSectionPath, campaignBooksPath } from '../../routing/app-path';
+import { bookSectionPath, booksPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
 import {
@@ -26,11 +27,13 @@ import { ReaderPanel } from './book-reader-page.styled';
 
 const searchDelay = 250;
 
-type ReaderProps = { campaignId: string; bookId: string; chapterId?: string; sectionId?: string };
+type ReaderProps = { campaignId: string | null; bookId: string; chapterId?: string; sectionId?: string };
 
 function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const systemId = campaignId ? null : systemIdOf(bookId);
+  const shelfPath = booksPath(campaignId, systemId ? systemSearch(systemId) : undefined);
   const { readPosition } = useBookPosition(campaignId, bookId);
   const [firstSection] = useState(`${chapterId}/${sectionId}`);
   const [hasMoved, setHasMoved] = useState(false);
@@ -38,8 +41,8 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   const search = useDeferredValue(useDebouncedValue(draft.trim(), searchDelay));
   const data = useLazyLoadQuery<bookReaderPageQuery>(
     graphql`
-      query bookReaderPageQuery($campaignId: ID!, $locale: String!) {
-        readableBooks(campaignId: $campaignId, locale: $locale) {
+      query bookReaderPageQuery($campaignId: ID, $systemId: String, $locale: String!) {
+        readableBooks(campaignId: $campaignId, systemId: $systemId, locale: $locale) {
           bookId
           name
           chapters {
@@ -52,7 +55,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
         }
       }
     `,
-    { campaignId, locale },
+    { campaignId, systemId, locale },
     { fetchPolicy: 'store-or-network' },
   );
   const book = data.readableBooks.find((candidate) => candidate.bookId === bookId);
@@ -62,7 +65,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   }
 
   if (!book) {
-    return <ResourceNotFound backTo={campaignBooksPath(campaignId)} backLabel={t`Back to the books`} />;
+    return <ResourceNotFound backTo={shelfPath} backLabel={t`Back to the books`} />;
   }
 
   if (!chapterId || !sectionId) {
@@ -77,7 +80,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
     return start ? (
       <Navigate to={bookSectionPath(campaignId, bookId, start.chapterId, start.sectionId)} replace />
     ) : (
-      <ResourceNotFound backTo={campaignBooksPath(campaignId)} backLabel={t`Back to the books`} />
+      <ResourceNotFound backTo={shelfPath} backLabel={t`Back to the books`} />
     );
   }
 
@@ -89,7 +92,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
             {book.name}
           </Heading>
           <WorkspaceSubtitle>
-            <Link to={campaignBooksPath(campaignId)}>{t`All books`}</Link>
+            <Link to={shelfPath}>{t`All books`}</Link>
           </WorkspaceSubtitle>
         </WorkspaceHeader>
         <SearchInput
@@ -102,7 +105,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
         <ReaderPanel>
           {search.length >= minimumBookSearchLength ? (
             <Suspense fallback={<Spinner label={t`Searching`} />}>
-              <BookSearchResults campaignId={campaignId} bookId={bookId} search={search} />
+              <BookSearchResults campaignId={campaignId} systemId={systemId} bookId={bookId} search={search} />
             </Suspense>
           ) : (
             <BookOutline book={book} campaignId={campaignId} chapterId={chapterId} />
@@ -125,7 +128,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
 }
 
 export function BookReaderPage() {
-  const { campaignId = '', bookId = '', chapterId, sectionId } = useParams();
+  const { campaignId = null, bookId = '', chapterId, sectionId } = useParams();
 
   return (
     <PageQueryBoundary key={`${campaignId}/${bookId}`}>

@@ -19,14 +19,17 @@ import {
   TextColor,
 } from '@dm-tool/design-system';
 
+import { useIsAdministrator } from '../../account/use-is-administrator';
 import { CompendiumEntryTable } from '../../compendium/compendium-entry-table';
 import { type CompendiumFilterState, useCompendiumFilters } from '../../compendium/use-compendium-filters';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
 import { useSearchDraft } from '../../compendium/use-search-draft';
+import { systemSearch, useSelectedSystem } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { isPrintableType } from '../../print/cards/printable-types';
 import { PrintLink } from '../../print/print-link';
-import { AppPath, campaignBooksPath, campaignPath, compendiumPrintPath } from '../../routing/app-path';
+import { AppPath, booksPath, campaignPath, compendiumPrintPath } from '../../routing/app-path';
+import { RuleSystemSelect } from '../../rule-systems/rule-system-select';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -35,13 +38,14 @@ import type { compendiumPageCampaignQuery } from './__generated__/compendiumPage
 import type { compendiumPageFiltersQuery } from './__generated__/compendiumPageFiltersQuery.graphql';
 import type { compendiumPageListQuery } from './__generated__/compendiumPageListQuery.graphql';
 import type { compendiumPagePaginationQuery } from './__generated__/compendiumPagePaginationQuery.graphql';
+import type { compendiumPageSystemsQuery } from './__generated__/compendiumPageSystemsQuery.graphql';
 import { FacetField, FilterBar, ListFooter, ListHeader, ResultArea, SearchField } from './compendium-page.styled';
 
 const pageSize = 50;
 const anyValue = '';
 const allTypes = 'all';
 
-type Scope = { campaignId: string; systemId: string };
+type Scope = { campaignId: string | null; systemId: string };
 
 function EntryList({
   query,
@@ -50,12 +54,13 @@ function EntryList({
   onReset,
 }: {
   query: compendiumPage_query$key;
-  campaignId: string;
+  campaignId: string | null;
   filters: CompendiumFilterState;
   onReset: () => void;
 }) {
   const { t } = useLingui();
   const [params] = useSearchParams();
+  const isAdministrator = useIsAdministrator();
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
     compendiumPagePaginationQuery,
     compendiumPage_query$key
@@ -64,7 +69,7 @@ function EntryList({
       fragment compendiumPage_query on Query
       @argumentDefinitions(
         systemId: { type: "String!" }
-        campaignId: { type: "ID!" }
+        campaignId: { type: "ID" }
         types: { type: "[String!]" }
         search: { type: "String" }
         facets: { type: "[CompendiumFacetInput!]" }
@@ -106,7 +111,7 @@ function EntryList({
         <Text color={TextColor.Muted} role="status">
           <Plural value={total} one="# entry" other="# entries" />
         </Text>
-        {shown > 0 && isPrintableType(filters.type) && (
+        {campaignId && shown > 0 && isPrintableType(filters.type) && (
           <PrintLink
             id="compendium.print.list"
             label={t`Print cards`}
@@ -120,7 +125,11 @@ function EntryList({
           <EmptyState
             icon={<SearchX />}
             title={t`No entries found`}
-            description={t`Try another search or fewer filters. Books that are not unlocked in this campaign are not searched.`}
+            description={
+              isAdministrator
+                ? t`Try another search or fewer filters.`
+                : t`Try another search or fewer filters. Books that are not unlocked in this campaign are not searched.`
+            }
             action={<Button onClick={onReset}>{t`Reset the search`}</Button>}
           />
         ) : (
@@ -159,7 +168,7 @@ function EntryResults({
     graphql`
       query compendiumPageListQuery(
         $systemId: String!
-        $campaignId: ID!
+        $campaignId: ID
         $types: [String!]
         $search: String
         $facets: [CompendiumFacetInput!]
@@ -198,7 +207,7 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
   const deferred = useDeferredValue(filters);
   const { compendiumFilters } = useLazyLoadQuery<compendiumPageFiltersQuery>(
     graphql`
-      query compendiumPageFiltersQuery($systemId: String!, $campaignId: ID!, $type: String, $locale: String!) {
+      query compendiumPageFiltersQuery($systemId: String!, $campaignId: ID, $type: String, $locale: String!) {
         compendiumFilters(systemId: $systemId, campaignId: $campaignId, type: $type, locale: $locale) {
           types {
             type
@@ -285,7 +294,7 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
   );
 }
 
-function Compendium({ campaignId }: { campaignId: string }) {
+function CampaignCompendium({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
   const data = useLazyLoadQuery<compendiumPageCampaignQuery>(
     graphql`
@@ -314,7 +323,7 @@ function Compendium({ campaignId }: { campaignId: string }) {
       description={<Link to={campaignPath(campaignId)}>{campaign.name}</Link>}
       actions={
         <Button asChild iconStart={<LibraryBig aria-hidden />}>
-          <Link to={campaignBooksPath(campaignId)}>{t`Books`}</Link>
+          <Link to={booksPath(campaignId)}>{t`Books`}</Link>
         </Button>
       }
     >
@@ -323,12 +332,53 @@ function Compendium({ campaignId }: { campaignId: string }) {
   );
 }
 
+function FullCompendium() {
+  const { t } = useLingui();
+  const { ruleSystems } = useLazyLoadQuery<compendiumPageSystemsQuery>(
+    graphql`
+      query compendiumPageSystemsQuery {
+        ruleSystems {
+          id
+          name
+          status
+          officialSettings
+        }
+      }
+    `,
+    {},
+    { fetchPolicy: 'store-or-network' },
+  );
+  const { systemId, selectSystem } = useSelectedSystem(ruleSystems);
+
+  return (
+    <Page
+      title={t`Compendium`}
+      description={t`Everything on the server. Players see only what is unlocked in their campaign.`}
+      actions={
+        <>
+          <RuleSystemSelect
+            aria-label={t`Rule system`}
+            systems={ruleSystems}
+            value={systemId}
+            onValueChange={selectSystem}
+          />
+          <Button asChild iconStart={<LibraryBig aria-hidden />}>
+            <Link to={booksPath(null, systemSearch(systemId))}>{t`Books`}</Link>
+          </Button>
+        </>
+      }
+    >
+      <CompendiumBrowser key={systemId} scope={{ campaignId: null, systemId }} />
+    </Page>
+  );
+}
+
 export function CompendiumPage() {
-  const { campaignId = '' } = useParams();
+  const { campaignId = null } = useParams();
 
   return (
     <PageQueryBoundary key={campaignId}>
-      <Compendium campaignId={campaignId} />
+      {campaignId ? <CampaignCompendium campaignId={campaignId} /> : <FullCompendium />}
     </PageQueryBoundary>
   );
 }

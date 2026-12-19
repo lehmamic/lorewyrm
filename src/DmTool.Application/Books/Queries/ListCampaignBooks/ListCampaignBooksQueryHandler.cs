@@ -26,8 +26,9 @@ public sealed class ListCampaignBooksQueryHandler(
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
         var viewer = currentUser.Id;
-        var open = (await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken)).OpenBooks;
-        var unlockable = policy.Can(campaign.Members, CampaignPermission.EditContent)
+        var open = (await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken)).OpenBooks;
+        var canUnlock = policy.Can(campaign.Members, CampaignPermission.EditContent);
+        var licensed = canUnlock
             ? (await licenses.ListByUsersAsync([viewer], cancellationToken)).Select(license => license.BookId).ToHashSet()
             : [];
         var own = (await unlocks.ListByCampaignAsync(campaign.Id, cancellationToken))
@@ -35,17 +36,19 @@ public sealed class ListCampaignBooksQueryHandler(
             .Select(unlock => unlock.BookId)
             .ToHashSet();
 
+        bool IsUnlockable(BookId book) => canUnlock && (policy.IsAdministrator || licensed.Contains(book));
+
         return
         [
             .. (await catalog.ListAsync(cancellationToken))
                 .Where(book => book.Id.SystemId == campaign.RuleSystemId)
-                .Where(book => open.Contains(book.Id) || unlockable.Contains(book.Id))
+                .Where(book => open.Contains(book.Id) || IsUnlockable(book.Id))
                 .Select(book => new CampaignBookResponse(
                     book.Id.Value,
                     book.NameIn(query.Locale),
                     open.Contains(book.Id),
-                    unlockable.Contains(book.Id) && own.Contains(book.Id),
-                    unlockable.Contains(book.Id))),
+                    licensed.Contains(book.Id) && own.Contains(book.Id),
+                    IsUnlockable(book.Id))),
         ];
     }
 }

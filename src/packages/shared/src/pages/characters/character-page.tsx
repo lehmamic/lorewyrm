@@ -159,6 +159,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                 <CharacterRulesScope
                   systemId={character.ruleSystem.id}
                   campaign={character.currentCampaign}
+                  viewerIsOwner={character.viewerIsOwner}
                   pack={rules.pack}
                 >
                   <LinkScope self={{ kind: LinkKind.Character, id: character.id }}>
@@ -201,6 +202,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           }
         }
         character(id: $characterId) {
+          viewerIsOwner
           id
           name
           status

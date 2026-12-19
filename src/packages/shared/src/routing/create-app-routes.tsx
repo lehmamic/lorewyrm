@@ -2,6 +2,11 @@ import type { ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 
 import { CampaignThemeScope } from '../campaign-theme/campaign-theme-scope';
+import { AdminBook } from '../pages/admin/admin-book';
+import { AdminBooks } from '../pages/admin/admin-books';
+import { AdminPage } from '../pages/admin/admin-page';
+import { AdminUsers } from '../pages/admin/admin-users';
+import { AdministratorArea } from '../pages/admin/administrator-area';
 import { CampaignArticlesPage } from '../pages/articles/campaign-articles-page';
 import { CampaignPlanPage } from '../pages/articles/campaign-plan-page';
 import { WorldWikiPage } from '../pages/articles/world-wiki-page';
@@ -37,6 +42,7 @@ import { WorldOverviewPage } from '../pages/worlds/world-overview-page';
 import { WorldSettingsPage } from '../pages/worlds/world-settings-page';
 import { WorldsPage } from '../pages/worlds/worlds-page';
 import { AppShellLayout } from '../shell/app-shell-layout';
+import { adminBooksPath, adminUsersPath } from './app-path';
 import { type AppRouteHandle, ContextKind } from './context-kind';
 
 export type AppRoutesOptions = {
@@ -109,6 +115,26 @@ export function createAppRoutes({
           ],
         },
         { path: 'invitations/:token', element: <InvitationPage /> },
+        {
+          element: <AdministratorArea />,
+          children: [
+            {
+              path: 'admin',
+              element: <AdminPage />,
+              children: [
+                { index: true, element: <Navigate to={adminBooksPath} replace /> },
+                { path: 'books', element: <AdminBooks /> },
+                { path: 'books/:bookId', element: <AdminBook /> },
+                { path: 'users', element: <AdminUsers /> },
+              ],
+            },
+            { path: 'compendium', element: <CompendiumPage /> },
+            { path: 'compendium/entries/:entryId', element: <CompendiumEntryPage /> },
+            { path: 'compendium/books', element: <BooksPage /> },
+            { path: 'compendium/books/:bookId/:chapterId?/:sectionId?', element: <BookReaderPage /> },
+          ],
+        },
+        { path: 'settings/books', element: <Navigate to={adminUsersPath} replace /> },
         { path: 'settings', element: <Navigate to={SettingsSectionId.Profile} replace /> },
         { path: 'settings/:section', element: <SettingsPage extensions={settingsExtensions} /> },
         { path: '*', element: <NotFoundPage /> },

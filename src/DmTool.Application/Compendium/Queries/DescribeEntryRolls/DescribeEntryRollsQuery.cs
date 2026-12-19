@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using System.Text.Json;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Campaigns;
@@ -12,5 +13,5 @@ public sealed record DescribeEntryRollsQuery(
     int? SlotLevel = null,
     string Locale = "en",
     bool AllowOtherSystem = false,
-    bool IncludeOwnBooks = false)
+    SourceScope Scope = SourceScope.Reader)
     : IQuery<IReadOnlyList<RollDescriptionResponse>>;

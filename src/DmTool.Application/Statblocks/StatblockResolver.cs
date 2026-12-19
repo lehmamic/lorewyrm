@@ -23,7 +23,7 @@ public sealed class StatblockResolver(
             ?? throw new ReferenceNotFoundException($"The compendium entry {entryId} does not exist.");
         rules.EnsureUsable(entry);
 
-        return entry.IsLocked(await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken))
+        return entry.IsLocked(await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken))
             ? throw new ReferenceNotFoundException($"The book of the compendium entry {entryId} is not unlocked.")
             : entry;
     }
@@ -35,7 +35,7 @@ public sealed class StatblockResolver(
         string locale,
         CancellationToken cancellationToken)
     {
-        var access = await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken);
+        var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
         var name = entry.SelectText(access).Name.Resolve(locale, entry.OriginalLanguage).Text;
 
         return (name, await rules.ReadAsync(entry, access, locale, cancellationToken));
@@ -99,7 +99,7 @@ public sealed class StatblockResolver(
             return read;
         }
 
-        var access = await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken);
+        var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
         foreach (var entry in await compendium.FindByIdsAsync(ids, cancellationToken))
         {
             var isReadable = rules is not null && entry.SystemId == campaign.RuleSystemId && !entry.IsLocked(access);

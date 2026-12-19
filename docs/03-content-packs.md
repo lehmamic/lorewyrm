@@ -80,11 +80,13 @@ after the other: a second one waits until the first is done.
 Uploading unlocks nothing: entries that are only in sources of the kind `book` do not appear in the search, and by id
 the API returns only their name. This applies locally too.
 
-1. As an administrator, open **Settings > Books**, find the user and switch on their books. Only people who have signed
+1. As an administrator, open **Administration > People**, find the user and switch on their books, or open a book
+   under **Administration > Books** and switch on its people. Only people who have signed
    in once are listed. Emails are not verified, so make sure you know who it is.
-2. As game master, open the settings of the campaign and switch on the books under **Books**.
+2. As game master, open the settings of the campaign and switch on the books under **Books**. An administrator can switch on every book
+   there without step 1.
 
-The content is then open for everyone in that campaign, and only there. Revoking a book locks it at once.
+The content is then open for everyone in that campaign, and only there. Administrators read every book without both steps. Revoking a book locks it at once.
 
 ## 7. Free rules in the D&D 2024 plugin
 

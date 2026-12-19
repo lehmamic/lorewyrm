@@ -14,7 +14,7 @@ public sealed class GetCompendiumFiltersQueryHandler(
         GetCompendiumFiltersQuery query, CancellationToken cancellationToken)
     {
         var systemId = CompendiumSystemIds.Parse(query.SystemId);
-        var access = await sourceAccess.GetAsync(query.CampaignId, includeOwnBooks: false, cancellationToken);
+        var access = await sourceAccess.GetAsync(query.CampaignId, SourceScope.Reader, cancellationToken);
         var counts = await compendium.CountAsync(systemId, access, query.Type, cancellationToken);
         var labels = await facetCatalog.LoadAsync(query.Locale, cancellationToken);
 

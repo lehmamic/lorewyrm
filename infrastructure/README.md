@@ -56,6 +56,7 @@ The server uses the same token and sender. `deploy.yml` builds its connection st
 Terraform creates the realm role `administrator` in both realms and assigns it to the local test user. In production
 assign it by hand, so that no user is named in this repository: Keycloak admin console, realm `lorewyrm`, *Users →
 (user) → Role mapping → Assign role → administrator*. It applies from the next sign-in.
+Without the role the app shows no **Administration** area, and nobody can assign books.
 
 ## Outputs
 

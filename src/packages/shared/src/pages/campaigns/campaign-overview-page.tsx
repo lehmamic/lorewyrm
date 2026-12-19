@@ -35,10 +35,10 @@ import { MarkdownText } from '../../markdown/markdown-text';
 import {
   AppPath,
   campaignArticlesPath,
-  campaignCompendiumPath,
   campaignMembersPath,
   campaignSessionsPath,
   campaignSettingsPath,
+  compendiumPath,
   worldPath,
 } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -171,7 +171,7 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
           <Link to={campaignSessionsPath(campaign.id)}>{t`Sessions`}</Link>
         </Button>
         <Button asChild iconStart={<LibraryBig aria-hidden />}>
-          <Link to={campaignCompendiumPath(campaign.id)}>{t`Compendium`}</Link>
+          <Link to={compendiumPath(campaign.id)}>{t`Compendium`}</Link>
         </Button>
         {campaign.viewerCanEdit && (
           <>

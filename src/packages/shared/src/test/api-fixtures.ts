@@ -124,6 +124,7 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     appearance: appearance('INDIGO'),
     membership: membershipFixture('Campaign'),
     books: [] as unknown[],
+    hasImportedBooks: true,
     rulePlugin: null as Record<string, unknown> | null,
     characters: [] as CharacterFixture[],
     sessions: [] as SessionFixture[],
@@ -364,10 +365,23 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
 
 export type BookOwnerFixture = ReturnType<typeof bookOwnerFixture>;
 
-export const booksFixture = [
-  { __typename: 'Book', id: 'dnd-2024:phb-2024', name: "Player's Handbook" },
-  { __typename: 'Book', id: 'dnd-2024:mm-2024', name: 'Monster Manual' },
-];
+export function bookFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'Book',
+    id: 'dnd-2024:phb-2024',
+    systemId: 'dnd-2024',
+    ruleSystemName: 'D&D 2024',
+    name: "Player's Handbook",
+    isLicensed: true,
+    version: '1.2.0',
+    entryCount: 1200,
+    ownerCount: 0,
+    ownerNames: [] as string[],
+    ...overrides,
+  };
+}
+
+export const booksFixture = [bookFixture(), bookFixture({ id: 'dnd-2024:mm-2024', name: 'Monster Manual' })];
 
 export function bookOwnerFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
@@ -475,6 +489,7 @@ export type FixtureApiOptions = {
   notifications?: NotificationFixture[];
   guestCampaigns?: CampaignFixture[];
   knownPeople?: { userId: string; displayName: string }[];
+  books?: ReturnType<typeof bookFixture>[];
   bookOwners?: BookOwnerFixture[];
   isAdministrator?: boolean;
   onMutation?: MutationHandler;
@@ -497,6 +512,7 @@ export function createFixtureApi({
   notifications = [],
   guestCampaigns = [],
   knownPeople = [],
+  books = booksFixture,
   bookOwners = [],
   isAdministrator = false,
   onMutation,
@@ -510,7 +526,9 @@ export function createFixtureApi({
     }
 
     const search = ((variables.search as string | null | undefined) ?? '').toLowerCase();
-    const owners = bookOwners.filter((owner) => `${owner.displayName} ${owner.email}`.toLowerCase().includes(search));
+    const owners = bookOwners
+      .filter((owner) => `${owner.displayName} ${owner.email}`.toLowerCase().includes(search))
+      .filter((owner) => !variables.bookId || owner.bookIds.includes(variables.bookId as string));
     const start = variables.cursor ? Number(variables.cursor) + 1 : 0;
     const end = start + ((variables.count as number | undefined) ?? 20);
     const id = variables.id as string | undefined;
@@ -585,7 +603,7 @@ export function createFixtureApi({
             .map(({ rulePlugin }) => rulePlugin)
             .find((plugin) => plugin?.systemId === variables.systemId && plugin?.version === variables.version) ?? null,
         viewer: { __typename: 'User', id: 'viewer-1', isAdministrator },
-        books: booksFixture,
+        books,
         bookOwners: {
           __typename: 'BookOwnersConnection',
           totalCount: owners.length,

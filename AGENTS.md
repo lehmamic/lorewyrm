@@ -46,7 +46,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   against the schema and the import rules. Test packs live in `src/packages/system-api/fixtures/content-packs/`.
   The server imports every pack folder under `Compendium:PackPath` at start; locally set it in the AppHost
   configuration (`dotnet user-secrets set "Compendium:PackPath" <dnd-books>/dist/compendium --project src/DmTool.AppHost`).
-  Book content never goes into this repository. Books are closed until an administrator assigns them (Settings > Books)
+  Book content never goes into this repository. Books are closed until an administrator assigns them (Administration > Books or People)
   and a game master unlocks them in a campaign, also locally.
 - `node tooling/extract-srd.ts --pack <folder> --names <file>`: writes the SRD 5.2.1 to `src/systems/dnd-2024/srd/`
   (generated, never edit by hand). `node tooling/check-character-options.ts <folder>`: plays every class and subclass of

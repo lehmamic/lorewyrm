@@ -16,7 +16,7 @@ public sealed class UsableEntries(ICompendiumRepository compendium, ICompendiumS
             return [];
         }
 
-        var access = await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken);
+        var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
         var entries = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
 
         return [.. ids.Select(id => Require(campaign, access, id, entries))];

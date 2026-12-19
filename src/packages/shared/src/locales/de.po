@@ -8,7 +8,7 @@ msgstr ""
 "Language: de\n"
 
 #. placeholder {0}: book.chapters.length
-#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/books/book-shelf.tsx
 msgid "{0, plural, one {# chapter} other {# chapters}}"
 msgstr "{0, plural, one {# Kapitel} other {# Kapitel}}"
 
@@ -222,6 +222,10 @@ msgstr "{name}: Zauber"
 #: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
 msgid "{name}: use {position}"
 msgstr "{name}: Anwendung {position}"
+
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "{names} and {others} more"
+msgstr "{names} und {others} weitere"
 
 #: src/packages/shared/src/print/cards/print-spell-card.tsx
 msgid "{number}/{total}"
@@ -462,6 +466,17 @@ msgstr "Hinzufügen…"
 msgid "Added {addedName}."
 msgstr "{addedName} hinzugefügt."
 
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+#: src/packages/shared/src/pages/admin/administrator-area.tsx
+#: src/packages/shared/src/shell/area-navigation.tsx
+#: src/packages/shared/src/shell/profile-menu.tsx
+msgid "Administration"
+msgstr "Verwaltung"
+
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "Administration sections"
+msgstr "Bereiche der Verwaltung"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Affiliation"
 msgstr "Zugehörigkeit"
@@ -479,6 +494,7 @@ msgstr "Aliase"
 msgid "All"
 msgstr "Alle"
 
+#: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 msgid "All books"
 msgstr "Alle Bücher"
@@ -537,10 +553,6 @@ msgstr "Bernstein"
 msgid "Amount"
 msgstr "Anzahl"
 
-#: src/packages/shared/src/books/campaign-books-section.tsx
-msgid "An administrator assigns books to you. Without them everyone in the campaign sees the open rules (SRD)."
-msgstr "Ein Administrator weist dir Bücher zu. Ohne sie sehen alle in der Kampagne nur die offenen Regeln (SRD)."
-
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Another date"
 msgstr "Weiterer Termin"
@@ -597,7 +609,7 @@ msgstr "In Artikeln stehen Orte, Personen, Plots und alles andere, was du festh�
 msgid "Assign character"
 msgstr "Charakter zuweisen"
 
-#: src/packages/shared/src/pages/settings/book-settings.tsx
+#: src/packages/shared/src/pages/admin/admin-users.tsx
 msgid "Assign licensed books to people, who then unlock them in their campaigns. Revoking a book locks its content at once."
 msgstr "Weise Personen lizenzierte Bücher zu, die sie dann in ihren Kampagnen freischalten. Entziehst du ein Buch, sind seine Inhalte sofort gesperrt."
 
@@ -605,6 +617,10 @@ msgstr "Weise Personen lizenzierte Bücher zu, die sie dann in ihren Kampagnen f
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 msgid "Assign my character"
 msgstr "Eigenen Charakter zuweisen"
+
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "Assigned to"
+msgstr "Zugewiesen an"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "At a glance"
@@ -635,6 +651,7 @@ msgid "Back"
 msgstr "Zurück"
 
 #: src/packages/shared/src/books/book-section-view.tsx
+#: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 msgid "Back to the books"
 msgstr "Zurück zu den Büchern"
@@ -671,6 +688,7 @@ msgstr "Zurück zu den Charakteren"
 msgid "Back to the compendium"
 msgstr "Zurück zum Kompendium"
 
+#: src/packages/shared/src/pages/admin/administrator-area.tsx
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Back to the dashboard"
@@ -745,16 +763,24 @@ msgid "Book not available"
 msgstr "Buch nicht verfügbar"
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
-#: src/packages/shared/src/pages/settings/book-settings.tsx
-#: src/packages/shared/src/pages/settings/settings-page.tsx
 msgid "Books"
 msgstr "Bücher"
 
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "Books appear here once a content pack with their text is imported for this rule system."
+msgstr "Bücher erscheinen hier, sobald für dieses Regelsystem ein Inhaltspaket mit ihrem Text importiert ist."
+
 #: src/packages/shared/src/books/book-owner-list.tsx
-msgid "Books come from imported content packs. Upload a pack with a book first."
-msgstr "Bücher kommen aus importierten Content-Packs. Lade zuerst ein Pack mit einem Buch hoch."
+msgid "Books come from content packs. Import one first, then assign it here."
+msgstr "Bücher kommen aus Inhaltspaketen. Importiere zuerst eines und weise es dann hier zu."
+
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "Books come from content packs. Upload one from a clone of the repository:"
+msgstr "Bücher kommen aus Inhaltspaketen. Lade eines aus einem Klon des Repositorys hoch:"
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Books with text appear here once a game master has unlocked them in the campaign settings."
@@ -1055,10 +1081,10 @@ msgstr "Klassen"
 msgid "Clear the filter"
 msgstr "Filter leeren"
 
+#: src/packages/shared/src/books/book-owner-search.tsx
+#: src/packages/shared/src/books/book-shelf.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
-#: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
-#: src/packages/shared/src/pages/settings/book-settings.tsx
 msgid "Clear the search"
 msgstr "Suche leeren"
 
@@ -1611,7 +1637,7 @@ msgstr "E-Mail"
 msgid "Email summary"
 msgstr "E-Mail-Zusammenfassung"
 
-#: src/packages/shared/src/pages/settings/book-settings.tsx
+#: src/packages/shared/src/books/book-owner-search.tsx
 msgid "Emails are not verified: make sure you know who it is before you assign a book. Only people who have signed in once are listed."
 msgstr "E-Mails sind nicht verifiziert: Prüfe, wer es ist, bevor du ein Buch zuweist. Aufgeführt sind nur Personen, die sich schon einmal angemeldet haben."
 
@@ -1663,6 +1689,8 @@ msgid "Enough for the next level."
 msgstr "Genug für das nächste Level."
 
 #: src/packages/shared/src/links/use-reference-completion.ts
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+#: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "Entries"
 msgstr "Einträge"
 
@@ -1709,13 +1737,30 @@ msgstr "jeden {weeks} {day} im Monat um {time}"
 msgid "Every active character takes part, also the ones that join later."
 msgstr "Alle aktiven Charaktere nehmen teil, auch solche, die später dazukommen."
 
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "Every book and open rule set on this server. Open a book to assign it to people."
+msgstr "Alle Bücher und offenen Regeln auf diesem Server. Öffne ein Buch, um es Personen zuzuweisen."
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
 msgstr "Jeder Termin braucht Tag und Uhrzeit, monatliche Termine mindestens eine Woche."
 
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "Everyone"
+msgstr "Alle"
+
 #: src/packages/shared/src/books/campaign-books-section.tsx
-msgid "Everyone in this campaign sees the content of the books you unlock here."
-msgstr "Alle in dieser Kampagne sehen die Inhalte der Bücher, die du hier freischaltest."
+msgid "Everyone in this campaign sees the content of the books you unlock here. As an administrator you can unlock every book; it is then assigned to you as well."
+msgstr "Alle in dieser Kampagne sehen den Inhalt der Bücher, die du hier freischaltest. Als Administrator kannst du jedes Buch freischalten; es wird dir dabei auch zugewiesen."
+
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "Everyone in this campaign sees the content of the books you unlock here. Only administrators assign books to people."
+msgstr "Alle in dieser Kampagne sehen den Inhalt der Bücher, die du hier freischaltest. Nur Administratoren weisen Personen Bücher zu."
+
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Everything on the server. Players see only what is unlocked in their campaign."
+msgstr "Alles auf dem Server. Spieler sehen nur, was in ihrer Kampagne freigeschaltet ist."
 
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Everything you entered is saved."
@@ -1897,6 +1942,10 @@ msgid "Go to"
 msgstr "Gehe zu"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to administration"
+msgstr "Zur Verwaltung"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to books"
 msgstr "Gehe zu den Büchern"
 
@@ -1968,6 +2017,10 @@ msgstr "Zu den Statblöcken"
 msgid "Go to the encounters"
 msgstr "Zu den Begegnungen"
 
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to the full compendium"
+msgstr "Zum ganzen Kompendium"
+
 #: src/packages/shared/src/session-run/use-run-tab-commands.tsx
 msgid "Go to the initiative"
 msgstr "Zur Initiative"
@@ -2007,6 +2060,10 @@ msgstr "Gast-Welt"
 #: src/packages/shared/src/character-sheet/use-proficiency-names.ts
 msgid "half proficiency"
 msgstr "halb geübt"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "Has this book"
+msgstr "Hat dieses Buch"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
@@ -2153,6 +2210,10 @@ msgstr "Eingeladen am {date}"
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "It comes from a book that is not unlocked in this campaign."
 msgstr "Er stammt aus einem Buch, das in dieser Kampagne nicht freigeschaltet ist."
+
+#: src/packages/shared/src/books/book-section-view.tsx
+msgid "It does not exist, or its book is no longer imported."
+msgstr "Er existiert nicht, oder sein Buch ist nicht mehr importiert."
 
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "It does not exist, or its book is not unlocked in this campaign."
@@ -2547,6 +2608,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
+#: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
@@ -2572,8 +2634,8 @@ msgstr "Name des NSC"
 msgid "Name of the stat block"
 msgstr "Name des Statblocks"
 
+#: src/packages/shared/src/books/book-owner-search.tsx
 #: src/packages/shared/src/members/invite-form.tsx
-#: src/packages/shared/src/pages/settings/book-settings.tsx
 msgid "Name or email"
 msgstr "Name oder E-Mail"
 
@@ -2712,17 +2774,26 @@ msgstr "Noch keine Artikel."
 msgid "No bonus"
 msgstr "Kein Bonus"
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "No book for this rule system"
+msgstr "Kein Buch für dieses Regelsystem"
+
+#: src/packages/shared/src/books/book-owner-list.tsx
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "No book imported"
+msgstr "Kein Buch importiert"
+
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "No book with text imported"
+msgstr "Kein Buch mit Text importiert"
+
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "No books assigned to you"
+msgstr "Dir sind keine Bücher zugewiesen"
+
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "No books to read"
 msgstr "Keine Bücher zum Lesen"
-
-#: src/packages/shared/src/books/campaign-books-section.tsx
-msgid "No books to unlock"
-msgstr "Keine Bücher zum Freischalten"
-
-#: src/packages/shared/src/books/book-owner-list.tsx
-msgid "No books yet"
-msgstr "Noch keine Bücher"
 
 #: src/packages/shared/src/characters/character-facts.tsx
 msgid "No campaign"
@@ -2753,6 +2824,10 @@ msgstr "Noch keine Charaktere"
 #: src/packages/shared/src/character-sheet/condition-list.tsx
 msgid "No condition found"
 msgstr "Kein Zustand gefunden"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "No content pack on this server has it."
+msgstr "Kein Inhaltspaket auf diesem Server enthält es."
 
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "No email"
@@ -2918,6 +2993,10 @@ msgstr "Noch keine Welten"
 msgid "No XP yet"
 msgstr "Noch keine EP"
 
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "Nobody"
+msgstr "Niemand"
+
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Nobody can vote yet"
 msgstr "Noch kann niemand abstimmen"
@@ -2941,6 +3020,10 @@ msgstr "Keiner"
 #: src/packages/shared/src/workflows/choices/number-targets.tsx
 msgid "Not assigned"
 msgstr "Nicht zugeteilt"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "Not assigned to anyone yet"
+msgstr "Noch niemandem zugewiesen"
 
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "Not available"
@@ -3110,6 +3193,14 @@ msgstr "One-Shot"
 msgid "Only a placeholder, the content is still missing."
 msgstr "Nur ein Platzhalter, der Inhalt fehlt noch."
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "Only administrators assign books. Ask one to assign a book to you, then unlock it here. Until then everyone in the campaign sees the open rules (SRD)."
+msgstr "Nur Administratoren weisen Bücher zu. Bitte jemanden von ihnen, dir ein Buch zuzuweisen, und schalte es dann hier frei. Bis dahin sehen alle in der Kampagne die offenen Regeln (SRD)."
+
+#: src/packages/shared/src/pages/admin/administrator-area.tsx
+msgid "Only administrators can open this area"
+msgstr "Nur Administratoren können diesen Bereich öffnen"
+
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "Only books that are unlocked in this campaign are searched."
 msgstr "Durchsucht werden nur Bücher, die in dieser Kampagne freigeschaltet sind."
@@ -3199,7 +3290,7 @@ msgstr "Offene Einladungen"
 msgid "open points"
 msgstr "offene Punkte"
 
-#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/books/book-shelf.tsx
 msgid "Open rules"
 msgstr "Offene Regeln"
 
@@ -3222,6 +3313,15 @@ msgstr "Statblock öffnen"
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Open the copy"
 msgstr "Kopie öffnen"
+
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "Open the full compendium"
+msgstr "Ganzes Kompendium öffnen"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "Open to everyone"
+msgstr "Für alle offen"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/members/invitation-card.tsx
@@ -3363,6 +3463,12 @@ msgstr "Vorschau"
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 msgid "Peek at {name}"
 msgstr "Vorschau von {name}"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+#: src/packages/shared/src/pages/admin/admin-users.tsx
+msgid "People"
+msgstr "Personen"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "People and groups"
@@ -3626,6 +3732,10 @@ msgstr "Reichweite"
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "Read aloud"
 msgstr "Vorlesen"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "Read the book"
+msgstr "Buch lesen"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Recent"
@@ -3916,7 +4026,11 @@ msgstr "Regel"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+#: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Rule system"
 msgstr "Regelsystem"
@@ -4085,7 +4199,7 @@ msgstr "Begegnungen suchen"
 msgid "Search in {label}"
 msgstr "In {label} suchen"
 
-#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/books/book-shelf.tsx
 msgid "Search in all books"
 msgstr "In allen Büchern suchen"
 
@@ -4101,7 +4215,7 @@ msgstr "Monster, Statblöcke und NSC suchen"
 msgid "Search or type a command…"
 msgstr "Suchen oder Befehl eingeben…"
 
-#: src/packages/shared/src/pages/settings/book-settings.tsx
+#: src/packages/shared/src/books/book-owner-search.tsx
 msgid "Search people"
 msgstr "Personen suchen"
 
@@ -4143,8 +4257,8 @@ msgstr "Suchen oder eigenen Namen eingeben"
 msgid "Search…"
 msgstr "Suchen…"
 
+#: src/packages/shared/src/books/book-shelf.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
-#: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Searching"
 msgstr "Suche läuft"
 
@@ -4260,6 +4374,18 @@ msgstr "Siedlung"
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Short description"
 msgstr "Kurzbeschreibung"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "Show"
+msgstr "Anzeigen"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "Show everyone"
+msgstr "Alle anzeigen"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "Show everyone to assign this book to a person."
+msgstr "Zeige alle an, um dieses Buch einer Person zuzuweisen."
 
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show less"
@@ -4557,6 +4683,10 @@ msgstr "Die Basis dieses Statblocks ist nicht verfügbar"
 msgid "The books could not be loaded. Reload the page to try again."
 msgstr "Die Bücher konnten nicht geladen werden. Lade die Seite neu, um es nochmals zu versuchen."
 
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "The books on this server and who may use them."
+msgstr "Die Bücher auf diesem Server und wer sie nutzen darf."
+
 #: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
 msgstr "Die Kampagne hat ihr Regelsystem gewechselt. Der Charakter bleibt erhalten, kann hier aber nicht angezeigt oder bearbeitet werden."
@@ -4611,7 +4741,7 @@ msgstr "Der Link geht per E-Mail raus. Du kannst ihn auch bei der Einladung kopi
 msgid "The link may be outdated or mistyped."
 msgstr "Der Link ist vielleicht veraltet oder falsch geschrieben."
 
-#: src/packages/shared/src/pages/settings/book-settings.tsx
+#: src/packages/shared/src/books/book-owner-search.tsx
 msgid "The list could not be loaded. Reload the page to try again."
 msgstr "Die Liste konnte nicht geladen werden. Lade die Seite neu, um es nochmals zu versuchen."
 
@@ -4642,6 +4772,10 @@ msgstr "Die Spieler stimmen über den Termin ab."
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "The players vote on these dates and can propose their own. You fix the date."
 msgstr "Die Spieler stimmen über diese Termine ab und können eigene vorschlagen. Du fixierst den Termin."
+
+#: src/packages/shared/src/pages/admin/administrator-area.tsx
+msgid "The role \"administrator\" is given in Keycloak, not here. It applies after you sign out and in again."
+msgstr "Die Rolle «administrator» wird in Keycloak vergeben, nicht hier. Sie gilt, nachdem du dich ab- und wieder angemeldet hast."
 
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
@@ -4696,6 +4830,10 @@ msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "The server did not accept your last choice"
 msgstr "Der Server hat deine letzte Auswahl nicht angenommen"
+
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "The server has no book for the rule system of this campaign. An administrator has to import one first. Until then everyone sees the open rules (SRD)."
+msgstr "Der Server hat kein Buch für das Regelsystem dieser Kampagne. Ein Administrator muss zuerst eines importieren. Bis dahin sehen alle die offenen Regeln (SRD)."
 
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "The session has no date yet."
@@ -4773,6 +4911,10 @@ msgstr "Hier gibt es nichts zu wählen."
 msgid "There is room for at most {maxItems} items."
 msgstr "Es haben höchstens {maxItems} Einträge Platz."
 
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "These are open rules. Nobody needs an assignment to read them."
+msgstr "Das sind offene Regeln. Niemand braucht eine Zuweisung, um sie zu lesen."
+
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "These campaigns play single sessions in this world."
 msgstr "Diese Kampagnen spielen einzelne Sessions in dieser Welt."
@@ -4804,6 +4946,10 @@ msgstr "Dieser Artikel hat noch keinen Inhalt."
 #: src/packages/shared/src/pages/articles/article-detail.tsx
 msgid "This article was not found"
 msgstr "Dieser Artikel wurde nicht gefunden"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "This book is not imported"
+msgstr "Dieses Buch ist nicht importiert"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
@@ -4989,8 +5135,16 @@ msgid "Try another name or email. People appear here after they have signed in o
 msgstr "Versuche einen anderen Namen oder eine andere E-Mail. Personen erscheinen hier, nachdem sie sich einmal angemeldet haben."
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Try another search or fewer filters."
+msgstr "Versuche eine andere Suche oder weniger Filter."
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Try another search or fewer filters. Books that are not unlocked in this campaign are not searched."
 msgstr "Versuche eine andere Suche oder weniger Filter. Bücher, die in dieser Kampagne nicht freigeschaltet sind, werden nicht durchsucht."
+
+#: src/packages/shared/src/books/book-search-results.tsx
+msgid "Try another word."
+msgstr "Versuche ein anderes Wort."
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
@@ -5099,6 +5253,11 @@ msgstr "Für Markierungen und als Banner, wenn kein Cover-Bild gesetzt ist."
 msgid "Vehicle"
 msgstr "Fahrzeug"
 
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "Version"
+msgstr "Version"
+
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Violet"
 msgstr "Violett"
@@ -5178,6 +5337,10 @@ msgstr "Woher"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Where to"
 msgstr "Wohin"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "Who may unlock this book in their campaigns. Revoking it locks its content at once."
+msgstr "Wer dieses Buch in eigenen Kampagnen freischalten darf. Beim Entziehen wird sein Inhalt sofort gesperrt."
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."

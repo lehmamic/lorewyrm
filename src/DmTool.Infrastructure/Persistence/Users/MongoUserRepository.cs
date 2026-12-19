@@ -33,7 +33,8 @@ internal sealed class MongoUserRepository(IMongoDatabase database) : IUserReposi
         return [.. documents.Select(document => document.ToUser())];
     }
 
-    public async Task<UserPage> SearchAsync(string? text, int skip, int take, CancellationToken cancellationToken)
+    public async Task<UserPage> SearchAsync(
+        string? text, IReadOnlyCollection<UserId>? among, int skip, int take, CancellationToken cancellationToken)
     {
         var filter = Builders<UserDocument>.Filter.Empty;
         if (text is not null)
@@ -41,6 +42,12 @@ internal sealed class MongoUserRepository(IMongoDatabase database) : IUserReposi
             var normalized = text.ToLowerInvariant();
             filter = Builders<UserDocument>.Filter.Where(user =>
                 user.DisplayName!.ToLower().Contains(normalized) || user.Email!.ToLower().Contains(normalized));
+        }
+
+        if (among is not null)
+        {
+            var ids = among.ToArray();
+            filter &= Builders<UserDocument>.Filter.Where(user => ids.Contains(user.Id));
         }
 
         var total = await _users.CountDocumentsAsync(filter, cancellationToken: cancellationToken);

@@ -5,6 +5,7 @@ using DmTool.Application.Books.Commands.AssignBook;
 using DmTool.Application.Books.Commands.LockCampaignBook;
 using DmTool.Application.Books.Commands.RevokeBook;
 using DmTool.Application.Books.Commands.UnlockCampaignBook;
+using DmTool.Application.Books.Queries.HasImportedBooks;
 using DmTool.Application.Books.Queries.ListBooks;
 using DmTool.Application.Books.Queries.ListCampaignBooks;
 using DmTool.Application.Books.Queries.SearchBookOwners;
@@ -15,6 +16,7 @@ using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Testing;
 using NSubstitute;
@@ -37,7 +39,7 @@ public sealed class BookHandlerTests : IAsyncLifetime
             _context.Compendium, _context.BookContent, _context.ContentPacks, _context.Images, _context.Clock)
             .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
         _context.Users.FindByIdAsync(_user.Id, Arg.Any<CancellationToken>()).Returns(_user);
-        _context.Users.SearchAsync(Arg.Any<string?>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+        _context.Users.SearchAsync(Arg.Any<string?>(), Arg.Any<IReadOnlyCollection<UserId>?>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns(new UserPage([_user], 3));
     }
 
@@ -51,7 +53,7 @@ public sealed class BookHandlerTests : IAsyncLifetime
         await Assert.ThrowsAsync<AccessDeniedException>(async () => await Assign(Book));
         await Assert.ThrowsAsync<AccessDeniedException>(async () => await Revoke(Book));
 
-        await _context.Users.DidNotReceiveWithAnyArgs().SearchAsync(default, default, default, Token);
+        await _context.Users.DidNotReceiveWithAnyArgs().SearchAsync(default, default, default, default, Token);
         Assert.Empty(_context.BookLicenses.All);
     }
 
@@ -60,7 +62,32 @@ public sealed class BookHandlerTests : IAsyncLifetime
     {
         Administrate();
 
-        Assert.Equal([new BookResponse(Book, "dnd-2024", "Beispiel-Handbuch")], await ListBooks("de"));
+        var book = Assert.Single(await ListBooks("de"));
+        Assert.Equal((Book, "dnd-2024", "Beispiel-Handbuch", true), (book.Id, book.SystemId, book.Name, book.IsLicensed));
+        Assert.Equal((0, 0), (book.EntryCount, book.OwnerCount));
+        Assert.Empty(book.OwnerNames);
+    }
+
+    [Fact]
+    public async Task ABookShowsItsPackItsEntriesAndWhoHasIt()
+    {
+        Administrate();
+        _context.ContentPacks.EntryCounts[BookId.From(Book)] = 12;
+        foreach (var name in new[] { "Dora", "Ada", "Carl", "Bea" })
+        {
+            var owner = new UserFaker().Generate();
+            owner.SyncFromIdentityProvider(name, owner.Email, WorldFactory.CreatedAt);
+            await License(_context.Has(owner).Id, Book);
+        }
+
+        var books = await ListBooks(includeOpen: true);
+
+        var book = books.Single(candidate => candidate.IsLicensed);
+        Assert.Equal((12, 4), (book.EntryCount, book.OwnerCount));
+        Assert.Equal(["Ada", "Bea", "Carl"], book.OwnerNames);
+        Assert.NotEmpty(book.Version);
+        Assert.Equal("D&D 5.5e (2024)", book.SystemName);
+        Assert.Equal(["dnd-2024:sample-srd"], books.Where(candidate => !candidate.IsLicensed).Select(candidate => candidate.Id));
     }
 
     [Fact]
@@ -114,11 +141,98 @@ public sealed class BookHandlerTests : IAsyncLifetime
 
         var page = await SearchOwners(new SearchBookOwnersQuery("  ada ", 1, 1));
 
-        await _context.Users.Received(1).SearchAsync("ada", 1, 1, Token);
+        await _context.Users.Received(1).SearchAsync("ada", null, 1, 1, Token);
         var owner = Assert.Single(page.Owners);
         Assert.Equal((_user.Id.Value, _user.DisplayName, _user.Email), (owner.UserId, owner.DisplayName, owner.Email));
         Assert.Equal([Book], owner.BookIds);
         Assert.Equal((3, true), (page.TotalCount, page.HasNextPage));
+    }
+
+    [Fact]
+    public async Task FindsOnlyThoseWhoHaveTheBook()
+    {
+        Administrate();
+        await License(_user.Id, Book);
+        await License(UserId.New(), "dnd-2024:other-book");
+
+        await SearchOwners(new SearchBookOwnersQuery(BookId: Book));
+
+        await _context.Users.Received(1).SearchAsync(
+            null, Arg.Is<IReadOnlyCollection<UserId>?>(ids => ids!.Single() == _user.Id), 0, SearchBookOwnersQuery.DefaultLimit, Token);
+        await Assert.ThrowsAsync<InvalidInputException>(async () => await SearchOwners(new SearchBookOwnersQuery(BookId: "no book")));
+    }
+
+    [Fact]
+    public async Task AnAdministratorUnlocksABookWithoutAnAssignmentAndGetsOneLicense()
+    {
+        Administrate();
+        var campaign = OwnCampaign();
+        Assert.Equal([new CampaignBookResponse(Book, "Sample Handbook", false, false, true)], await CampaignBooks(campaign));
+
+        await Unlock(campaign, Book);
+        await Unlock(campaign, Book);
+
+        var license = Assert.Single(_context.BookLicenses.All);
+        Assert.Equal((_context.SignedIn, _context.SignedIn, Book), (license.UserId, license.AssignedBy, license.BookId.Value));
+        Assert.Single(_context.BookUnlocks.All);
+        Assert.Equal([new CampaignBookResponse(Book, "Sample Handbook", true, true, true)], await CampaignBooks(campaign));
+    }
+
+    [Fact]
+    public async Task ARevokeTurnsTheSwitchOfAnAdministratorOffUntilTheyUnlockAgain()
+    {
+        Administrate();
+        var campaign = OwnCampaign();
+        await Unlock(campaign, Book);
+
+        await _context.BookLicenses.RemoveAsync(_context.SignedIn, BookId.From(Book), Token);
+        Assert.Equal([new CampaignBookResponse(Book, "Sample Handbook", false, false, true)], await CampaignBooks(campaign));
+
+        await Unlock(campaign, Book);
+        Assert.Equal([new CampaignBookResponse(Book, "Sample Handbook", true, true, true)], await CampaignBooks(campaign));
+    }
+
+    [Fact]
+    public async Task AnUnlockStaysWhenTheAdministratorLosesTheRole()
+    {
+        Administrate();
+        var campaign = OwnCampaign();
+        await Unlock(campaign, Book);
+
+        _context.CurrentUser.IsAdministrator.Returns(false);
+
+        Assert.Equal([new CampaignBookResponse(Book, "Sample Handbook", true, true, true)], await CampaignBooks(campaign));
+    }
+
+    [Fact]
+    public async Task ARefusedUnlockOfAnAdministratorWritesNothing()
+    {
+        Administrate();
+        var campaign = OwnCampaign();
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(async () => await Unlock(campaign, "dnd-2024:unknown-book"));
+        var mausritter = _context.Has(CampaignFactory.With(campaign, campaign.Members, RuleSystemId.From("mausritter")));
+        await Assert.ThrowsAsync<DomainException>(async () => await Unlock(mausritter, Book));
+
+        var player = UserId.New();
+        var asPlayer = OwnCampaign(player);
+        _context.SignedIn = player;
+        await Assert.ThrowsAsync<AccessDeniedException>(async () => await Unlock(asPlayer, Book));
+
+        Assert.Empty(_context.BookLicenses.All);
+        Assert.Empty(_context.BookUnlocks.All);
+    }
+
+    [Fact]
+    public async Task TheCampaignKnowsWhetherTheServerHasBooksForItsSystem()
+    {
+        var campaign = OwnCampaign();
+        Assert.True(await HasImportedBooks(campaign));
+
+        _context.Has(CampaignFactory.With(campaign, campaign.Members, RuleSystemId.From("mausritter")));
+        Assert.False(await HasImportedBooks(campaign));
+
+        _context.SignedIn = UserId.New();
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await HasImportedBooks(campaign));
     }
 
     [Fact]
@@ -211,8 +325,14 @@ public sealed class BookHandlerTests : IAsyncLifetime
         _context.BookLicenses.AddAsync(
             BookLicense.Assign(user, BookId.From(book), UserId.New(), WorldFactory.CreatedAt), Token);
 
-    private async Task<IReadOnlyList<BookResponse>> ListBooks(string locale = "en") =>
-        await new ListBooksQueryHandler(Catalog(), _context.Policy).Handle(new ListBooksQuery(locale), Token);
+    private async Task<IReadOnlyList<BookResponse>> ListBooks(string locale = "en", bool includeOpen = false) =>
+        await new ListBooksQueryHandler(
+                Catalog(), _context.ContentPacks, _context.BookLicenses, _context.Users, _context.Policy)
+            .Handle(new ListBooksQuery(locale, includeOpen), Token);
+
+    private async Task<bool> HasImportedBooks(Campaign campaign) =>
+        await new HasImportedBooksQueryHandler(_context.Campaigns, Catalog(), _context.Policy)
+            .Handle(new HasImportedBooksQuery(campaign.Id), Token);
 
     private async Task<BookOwnerPageResponse> SearchOwners(SearchBookOwnersQuery query) =>
         await new SearchBookOwnersQueryHandler(_context.Users, _context.BookLicenses, _context.Policy).Handle(query, Token);
@@ -226,8 +346,8 @@ public sealed class BookHandlerTests : IAsyncLifetime
 
     private async Task Unlock(Campaign campaign, string book) =>
         await new UnlockCampaignBookCommandHandler(
-                _context.Campaigns, _context.Worlds, _context.BookLicenses, _context.BookUnlocks, _context.Policy,
-                _context.CurrentUser, _context.Clock)
+                _context.Campaigns, _context.Worlds, _context.BookLicenses, _context.BookUnlocks, Catalog(),
+                _context.Policy, _context.CurrentUser, _context.Clock)
             .Handle(new UnlockCampaignBookCommand(campaign.Id, book), Token);
 
     private async Task Lock(Campaign campaign, string book) =>
@@ -238,7 +358,7 @@ public sealed class BookHandlerTests : IAsyncLifetime
     private async Task<IReadOnlyList<CampaignBookResponse>> CampaignBooks(Campaign campaign) =>
         await new ListCampaignBooksQueryHandler(
                 _context.Campaigns, _context.BookLicenses, _context.BookUnlocks, Catalog(),
-                new CompendiumSourceAccess(_context.Campaigns, _context.BookUnlocks, _context.BookLicenses, _context.Policy, _context.CurrentUser),
+                new CompendiumSourceAccess(_context.Campaigns, _context.BookUnlocks, _context.BookLicenses, Catalog(), _context.Policy, _context.CurrentUser),
                 _context.Policy, _context.CurrentUser)
             .Handle(new ListCampaignBooksQuery(campaign.Id), Token);
 

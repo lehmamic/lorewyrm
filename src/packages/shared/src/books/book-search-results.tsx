@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 
 import { Button, EmptyState, Text, TextColor } from '@dm-tool/design-system';
 
+import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
 import { bookSectionPath } from '../routing/app-path';
 import type { bookSearchResults_query$key } from './__generated__/bookSearchResults_query.graphql';
@@ -18,22 +19,30 @@ const pageSize = 20;
 export const minimumBookSearchLength = 2;
 
 export type BookSearchResultsProps = {
-  campaignId: string;
+  campaignId: string | null;
+  systemId: string | null;
   bookId: string | null;
   search: string;
 };
 
-export function BookSearchResults({ campaignId, bookId, search }: BookSearchResultsProps) {
+export function BookSearchResults({ campaignId, systemId, bookId, search }: BookSearchResultsProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const isAdministrator = useIsAdministrator();
   const query = useLazyLoadQuery<bookSearchResultsQuery>(
     graphql`
-      query bookSearchResultsQuery($campaignId: ID!, $bookId: String, $search: String!, $locale: String!) {
+      query bookSearchResultsQuery(
+        $campaignId: ID
+        $systemId: String
+        $bookId: String
+        $search: String!
+        $locale: String!
+      ) {
         ...bookSearchResults_query
-          @arguments(campaignId: $campaignId, bookId: $bookId, search: $search, locale: $locale)
+          @arguments(campaignId: $campaignId, systemId: $systemId, bookId: $bookId, search: $search, locale: $locale)
       }
     `,
-    { campaignId, bookId, search, locale },
+    { campaignId, systemId, bookId, search, locale },
     { fetchPolicy: 'store-or-network' },
   );
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
@@ -43,7 +52,8 @@ export function BookSearchResults({ campaignId, bookId, search }: BookSearchResu
     graphql`
       fragment bookSearchResults_query on Query
       @argumentDefinitions(
-        campaignId: { type: "ID!" }
+        campaignId: { type: "ID" }
+        systemId: { type: "String" }
         bookId: { type: "String" }
         search: { type: "String!" }
         locale: { type: "String!" }
@@ -53,6 +63,7 @@ export function BookSearchResults({ campaignId, bookId, search }: BookSearchResu
       @refetchable(queryName: "bookSearchResultsPaginationQuery") {
         searchBooks(
           campaignId: $campaignId
+          systemId: $systemId
           bookId: $bookId
           search: $search
           locale: $locale
@@ -83,7 +94,9 @@ export function BookSearchResults({ campaignId, bookId, search }: BookSearchResu
       <EmptyState
         icon={<SearchX />}
         title={t`Nothing found`}
-        description={t`Only books that are unlocked in this campaign are searched.`}
+        description={
+          isAdministrator ? t`Try another word.` : t`Only books that are unlocked in this campaign are searched.`
+        }
       />
     );
   }

@@ -1,24 +1,25 @@
 import { useLingui } from '@lingui/react/macro';
-import { useDeferredValue, useState } from 'react';
+import { type ReactNode, useDeferredValue, useState } from 'react';
 
-import { Field, SearchInput, SettingsSection, SettingsSectionBody, Skeleton } from '@dm-tool/design-system';
+import { Field, SearchInput, SettingsSectionBody, Skeleton } from '@dm-tool/design-system';
 
-import { BookOwnerList } from '../../books/book-owner-list';
-import { useDebouncedValue } from '../../books/use-debounced-value';
-import { QueryBoundary } from '../../relay/query-boundary';
+import { QueryBoundary } from '../relay/query-boundary';
+import { BookOwnerList, type BookOwnerListProps } from './book-owner-list';
+import { useDebouncedValue } from './use-debounced-value';
 
 const searchDelay = 250;
 
-export function BookSettings() {
+type BookOwnerSearchProps = Omit<BookOwnerListProps, 'search'> & {
+  filter?: ReactNode;
+};
+
+export function BookOwnerSearch({ filter, emptyState, ...list }: BookOwnerSearchProps) {
   const { t } = useLingui();
   const [search, setSearch] = useState('');
   const submitted = useDeferredValue(useDebouncedValue(search.trim(), searchDelay));
 
   return (
-    <SettingsSection
-      title={t`Books`}
-      description={t`Assign licensed books to people, who then unlock them in their campaigns. Revoking a book locks its content at once.`}
-    >
+    <>
       <SettingsSectionBody>
         <Field
           label={t`Search people`}
@@ -31,6 +32,7 @@ export function BookSettings() {
             clearLabel={t`Clear the search`}
           />
         </Field>
+        {filter}
       </SettingsSectionBody>
       <QueryBoundary
         fallback={
@@ -43,8 +45,8 @@ export function BookSettings() {
           <SettingsSectionBody>{t`The list could not be loaded. Reload the page to try again.`}</SettingsSectionBody>
         }
       >
-        <BookOwnerList search={submitted} />
+        <BookOwnerList {...list} search={submitted} emptyState={submitted ? null : emptyState} />
       </QueryBoundary>
-    </SettingsSection>
+    </>
   );
 }

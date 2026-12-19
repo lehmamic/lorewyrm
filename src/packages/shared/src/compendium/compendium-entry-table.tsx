@@ -24,7 +24,7 @@ import { useEntryTypeLabels } from './use-entry-type-labels';
 
 type RowProps = {
   entry: compendiumEntryTable_entry$key;
-  campaignId: string;
+  campaignId: string | null;
   showType: boolean;
 };
 
@@ -78,7 +78,7 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
 
 export type CompendiumEntryTableProps = {
   entries: ReadonlyArray<compendiumEntryTable_entry$key & { readonly id: string }>;
-  campaignId: string;
+  campaignId: string | null;
   showType: boolean;
 };
 

@@ -5,10 +5,9 @@ import type { ImageUrl } from '../images/image-url-context';
 import { bookSectionPath } from '../routing/app-path';
 
 export type BookLinkContext = {
-  campaignId: string;
+  campaignId: string | null;
   bookId: string;
-  images: ReadonlyArray<{ readonly file: string; readonly imageId: string }>;
-  imageCampaignId: string;
+  images: ReadonlyArray<{ readonly file: string; readonly imageId: string; readonly campaignId?: string | null }>;
   imageUrl: ImageUrl;
 };
 
@@ -26,7 +25,7 @@ export function transformBookUrl(url: string, context: BookLinkContext): string 
 
   if (file) {
     const image = context.images.find((candidate) => candidate.file === file || candidate.file === decodeURI(file));
-    return image ? context.imageUrl(image.imageId, context.imageCampaignId) : '';
+    return image ? context.imageUrl(image.imageId, image.campaignId) : '';
   }
 
   return entryIdOfHref(url) ? url : defaultMarkdownUrlTransform(url);

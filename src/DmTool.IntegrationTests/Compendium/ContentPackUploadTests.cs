@@ -108,9 +108,10 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
         await using var own = new ApiFactory { PackPath = string.Empty };
         await own.InitializeAsync();
         using var client = own.CreateAdministratorClient();
+        using var reader = own.CreateClientFor(Guid.NewGuid().ToString("N"));
 
         var (_, body) = await Upload(client, ContentPackArchive.Of(Sample(SampleContentPack.Dnd)));
-        var result = await client.GraphQLAsync(
+        var result = await reader.GraphQLAsync(
             """
             {
               compendiumEntriesByIds(ids: ["dnd-2024:monster:cave-toad", "dnd-2024:spell:frost-veil"], locale: "en") {

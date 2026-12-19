@@ -5,18 +5,20 @@ import { Link, useParams } from 'react-router';
 import { VisuallyHidden } from '@dm-tool/design-system';
 
 import { CompendiumEntryView } from '../../compendium/compendium-entry-view';
+import { systemIdOf, systemSearch } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { isPrintableType } from '../../print/cards/printable-types';
 import { PrintLink } from '../../print/print-link';
-import { campaignCompendiumPath, compendiumEntryPrintPath } from '../../routing/app-path';
+import { compendiumEntryPrintPath, compendiumPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { compendiumEntryPageQuery } from './__generated__/compendiumEntryPageQuery.graphql';
 
-function EntryDetail({ campaignId, entryId }: { campaignId: string; entryId: string }) {
+function EntryDetail({ campaignId, entryId }: { campaignId: string | null; entryId: string }) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const listPath = compendiumPath(campaignId, campaignId ? undefined : systemSearch(systemIdOf(entryId)));
   const data = useLazyLoadQuery<compendiumEntryPageQuery>(
     graphql`
       query compendiumEntryPageQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
@@ -34,14 +36,15 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string; entryId: str
   const entry = data.compendiumEntriesByIds[0];
 
   if (!entry) {
-    return <ResourceNotFound backTo={campaignCompendiumPath(campaignId)} backLabel={t`Back to the compendium`} />;
+    return <ResourceNotFound backTo={listPath} backLabel={t`Back to the compendium`} />;
   }
 
   return (
     <Page
       title={entry.name}
-      description={<Link to={campaignCompendiumPath(campaignId)}>{t`Compendium`}</Link>}
+      description={<Link to={listPath}>{t`Compendium`}</Link>}
       actions={
+        campaignId &&
         !entry.restricted &&
         isPrintableType(entry.type) && (
           <PrintLink
@@ -61,7 +64,7 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string; entryId: str
 }
 
 export function CompendiumEntryPage() {
-  const { campaignId = '', entryId = '' } = useParams();
+  const { campaignId = null, entryId = '' } = useParams();
 
   return (
     <PageQueryBoundary key={`${campaignId}/${entryId}`}>

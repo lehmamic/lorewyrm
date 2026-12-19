@@ -297,25 +297,30 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 - **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
   `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
   `search_compendium`, `get_compendium_entries` and `check_prerequisites`. Images of entries are served by
-  `/images/{id}?campaignId={guid}`. Without a campaign there is only the SRD.
-  `includeOwnBooks: true` also opens the books assigned to the caller; only characters ask for it (ADR-008).
+  `/images/{id}?campaignId={guid}`. Without a campaign there is only the SRD, for
+  administrators every book. `includeOwnBooks: true` also opens the books assigned to the caller; only characters ask for
+  it. `onlyUnlocked: true` leaves out what only the caller may read; pickers of campaign content send it.
+  `onlyAssigned: true` opens unlocked and assigned books only, also for administrators; the character of someone else sends
+  it (ADR-008).
 - **Books.** A pack can carry the text of its books (`BookSection`, collection `bookSections`) and the filters of its entry
-  types (facets). GraphQL `readableBooks(campaignId, locale)`, `bookSection(campaignId, bookId, chapterId, sectionId,
-  locale)` and `searchBooks(campaignId, search, bookId, locale, first, after)`. Every use case that reads
+  types (facets). GraphQL `readableBooks(campaignId, systemId, locale)`, `bookSection(campaignId, bookId, chapterId, sectionId,
+  locale)` and `searchBooks(campaignId, systemId, search, bookId, locale, first, after)`. `campaignId` is optional;
+  without it `readableBooks` and `searchBooks` need the `systemId`. Every use case that reads
   `IBookContentRepository` takes `ICompendiumSourceAccess` (architecture test), and a locked book answers like an unknown
   one. Reasons: [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
 - **UI.** `src/compendium` in `@dm-tool/shared` holds the entry views and rolls, `src/books` the reader. The
-  routes are below `/campaigns/:campaignId/compendium`. Markdown links `entry:<id>` open the side panel everywhere (see [Links between entries](#links-between-entries)). The
+  routes are below `/campaigns/:campaignId/compendium`, and for administrators also below `/compendium` without a campaign. Markdown links `entry:<id>` open the side panel everywhere (see [Links between entries](#links-between-entries)). The
   commands `compendium.open` and `book.open` make entries and readable books findable in `⌘P` with `#`.
 - **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
   `CompendiumEntry.resolvedRolls(campaignId, character, slotLevel, locale)` and `characterRolls(campaignId, character)`,
   MCP `describe_entry_rolls` and `describe_character_rolls`. Encounters are rated by `difficulty`: GraphQL
   `encounterDifficulty(campaignId, partyLevels, opponents)`, MCP `rate_encounter`.
 - **Unlocks.** An administrator assigns books to users (`BookLicense`), a game master unlocks their own books in a
-  campaign (`BookUnlock`). `ICompendiumSourceAccess` is the only place that decides which books are open in a campaign,
+  campaign (`BookUnlock`), an administrator any book, which assigns it to them. `ICompendiumSourceAccess` is the only place that decides which books are open in a campaign,
   for search, entries, images, rolls and encounters. Every use case that reads the compendium takes it (architecture
   test). GraphQL: `books`, `bookOwners`, `assignBook`, `revokeBook` for administrators; `Campaign.books`,
-  `unlockCampaignBook`, `lockCampaignBook` for game masters. Reasons:
+  `Campaign.hasImportedBooks`, `unlockCampaignBook`, `lockCampaignBook` for game masters. The admin area
+  (`/admin`, `src/pages/admin`) shows books and people and assigns from both sides. Reasons:
   [ADR-008](14-decision-log/adr-008-book-licenses-per-user-and-campaign.md).
 
 ## Articles
@@ -513,7 +518,7 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
     `http://127.0.0.1:47813/callback`). The client scope `lorewyrm-api` puts the audience `lorewyrm-api` into the access
     token, the API accepts nothing else.
   - Own theme (template `WorldBuilder.AppHost/Keycloak/`), texts EN/DE: still open.
-  - Realm role `administrator`: may act on the whole installation (upload content packs). Assigned by hand in
+  - Realm role `administrator`: may act on the whole installation (upload content packs, assign books, read every book). Assigned by hand in
     production. Use cases ask `IAuthorizationPolicy.EnsureAdministrator()`.
 - **API:** `/graphql`, `/mcp` and `/admin` accept a Bearer token (validated against JWKS) or the BFF cookie and never redirect to
   login (ADR-007). Only `/bff/login` starts the login.

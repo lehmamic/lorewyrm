@@ -23,6 +23,19 @@ internal sealed class MongoBookLicenseRepository(IMongoDatabase database) : IBoo
         return [.. documents.Select(document => document.ToLicense())];
     }
 
+    public async Task<IReadOnlyList<BookLicense>> ListByBooksAsync(
+        IReadOnlyCollection<BookId> bookIds, CancellationToken cancellationToken)
+    {
+        if (bookIds.Count == 0)
+        {
+            return [];
+        }
+
+        var books = bookIds.Select(book => book.Value).ToArray();
+        var documents = await _licenses.Find(license => books.Contains(license.BookId)).ToListAsync(cancellationToken);
+        return [.. documents.Select(document => document.ToLicense())];
+    }
+
     public async Task AddAsync(BookLicense license, CancellationToken cancellationToken)
     {
         try

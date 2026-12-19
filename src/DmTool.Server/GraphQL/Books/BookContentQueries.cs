@@ -10,20 +10,21 @@ namespace DmTool.Server.GraphQL.Books;
 [ExtendObjectType<Query>]
 internal static partial class BookContentQueries
 {
-    [GraphQLDescription("The books that are open in the campaign and have readable text, with their chapters and sections.")]
+    [GraphQLDescription("The books the viewer may read, in the campaign or, without one, of the rule system, with their chapters and sections. Without a campaign only the SRD, for administrators every book.")]
     public static async Task<IReadOnlyList<ReadableBookModel>> GetReadableBooksAsync(
-        [ID("Campaign")] CampaignId campaignId,
+        [ID("Campaign")] CampaignId? campaignId,
+        [GraphQLDescription("Required without a campaign.")] string? systemId,
         [Service] IMediator mediator,
         CancellationToken cancellationToken,
         string locale = "en") =>
         [
-            .. (await mediator.Send(new ListReadableBooksQuery(campaignId, locale), cancellationToken))
+            .. (await mediator.Send(new ListReadableBooksQuery(campaignId, locale, systemId), cancellationToken))
                 .Select(ReadableBookModel.From),
         ];
 
-    [GraphQLDescription("One section of a book. Null when it does not exist or its book is locked in the campaign.")]
+    [GraphQLDescription("One section of a book. Null when it does not exist or its book is locked for the viewer.")]
     public static async Task<BookSectionModel?> GetBookSectionAsync(
-        [ID("Campaign")] CampaignId campaignId,
+        [ID("Campaign")] CampaignId? campaignId,
         string bookId,
         string chapterId,
         string sectionId,
@@ -39,11 +40,12 @@ internal static partial class BookContentQueries
         AllowBackwardPagination = false,
         DefaultPageSize = SearchBooksQuery.DefaultLimit,
         MaxPageSize = SearchBooksQuery.MaxLimit)]
-    [GraphQLDescription("Full text search in the open books of the campaign. Needs at least two characters.")]
+    [GraphQLDescription("Full text search in the books the viewer may read. Without a campaign the rule system is required. Needs at least two characters.")]
     public static async Task<Connection<BookSearchHitModel>> SearchBooksAsync(
-        [ID("Campaign")] CampaignId campaignId,
+        [ID("Campaign")] CampaignId? campaignId,
         string search,
         string? bookId,
+        [GraphQLDescription("Required without a campaign.")] string? systemId,
         int? first,
         string? after,
         [Service] IMediator mediator,
@@ -57,7 +59,8 @@ internal static partial class BookContentQueries
                 bookId,
                 locale,
                 OffsetCursor.StartAfter(after),
-                first ?? SearchBooksQuery.DefaultLimit),
+                first ?? SearchBooksQuery.DefaultLimit,
+                systemId),
             cancellationToken);
 
         return OffsetCursor.ToConnection(

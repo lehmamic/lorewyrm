@@ -13,11 +13,14 @@ internal sealed class FixedSourceAccess : ICompendiumSourceAccess
 
     public bool OwnsBooks { get; set; }
 
+    public bool ReadsEverything { get; set; }
+
     private SourceAccess Open =>
         new(UnlockedBooks.Select(source => BookId.Of(RuleSystemCatalog.DnD2024, source)).ToHashSet());
 
-    public Task<SourceAccess> GetAsync(CampaignId? campaignId, bool includeOwnBooks, CancellationToken cancellationToken) =>
-        Task.FromResult(campaignId == CampaignWithBooks || (includeOwnBooks && OwnsBooks) ? Open : SourceAccess.OnlyOpen);
+    public Task<SourceAccess> GetAsync(CampaignId? campaignId, SourceScope scope, CancellationToken cancellationToken) =>
+        Task.FromResult(campaignId == CampaignWithBooks || (scope is SourceScope.Character or SourceScope.OthersCharacter && OwnsBooks)
+            || (scope is SourceScope.Reader or SourceScope.Character && ReadsEverything) ? Open : SourceAccess.OnlyOpen);
 
-    public Task<SourceAccess> GetForAsync(Campaign campaign, bool includeOwnBooks, CancellationToken cancellationToken) => Task.FromResult(Open);
+    public Task<SourceAccess> GetForAsync(Campaign campaign, SourceScope scope, CancellationToken cancellationToken) => Task.FromResult(Open);
 }

@@ -1,8 +1,6 @@
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
-using DmTool.Application.Campaigns;
-using DmTool.Domain.Authorization;
 using DmTool.Domain.Compendium;
 using Mediator;
 
@@ -19,11 +17,11 @@ public sealed class ListReadableBooksQueryHandler(
     public async ValueTask<IReadOnlyList<ReadableBookResponse>> Handle(
         ListReadableBooksQuery query, CancellationToken cancellationToken)
     {
-        var campaign = await campaigns.LoadLiveAsync(query.CampaignId, cancellationToken);
-        policy.EnsureCan(campaign.Members, CampaignPermission.View);
+        var campaign = await campaigns.LoadReadableAsync(query.CampaignId, policy, cancellationToken);
+        var systemId = BookReading.SystemOf(campaign, query.SystemId);
 
-        var access = await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken);
-        var sections = await books.ListOutlineAsync(campaign.RuleSystemId, access, cancellationToken);
+        var access = await sourceAccess.GetForReaderAsync(campaign, cancellationToken);
+        var sections = await books.ListOutlineAsync(systemId, access, cancellationToken);
         var names = (await catalog.ListWithOpenSourcesAsync(cancellationToken))
             .ToDictionary(book => book.Id, book => book.NameIn(query.Locale));
 

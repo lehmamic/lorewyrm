@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Compendium;
 using DmTool.Domain.Campaigns;
 using DmTool.Server.Images;
@@ -35,9 +36,9 @@ public sealed record CompendiumEntryModel(
     int SchemaVersion,
     IReadOnlyList<EntryFacetModel> Facets,
     [property: GraphQLIgnore] CampaignId? CampaignId,
-    [property: GraphQLIgnore] bool IncludesOwnBooks)
+    [property: GraphQLIgnore] SourceScope Scope)
 {
-    public static CompendiumEntryModel From(CompendiumEntryResponse entry, CampaignId? campaignId, bool includesOwnBooks = false) =>
+    public static CompendiumEntryModel From(CompendiumEntryResponse entry, CampaignId? campaignId, SourceScope scope = SourceScope.Reader) =>
         new(
             entry.Id,
             entry.SystemId,
@@ -68,5 +69,5 @@ public sealed record CompendiumEntryModel(
             entry.SchemaVersion,
             [.. entry.Facets.Select(EntryFacetModel.From)],
             campaignId,
-            includesOwnBooks);
+            scope);
 }

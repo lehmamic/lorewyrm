@@ -107,6 +107,21 @@ public sealed class CharacterOptionsTests
     }
 
     [Fact]
+    public async Task EveryBookOfAnAdministratorCountsOnlyForAnOwnCharacter()
+    {
+        _context.SourceAccess.ReadsEverything = true;
+
+        Assert.NotEmpty((await AccessAsync(Draft(), null)).OpenBooks);
+
+        _context.SignedIn = _gameMaster;
+        Assert.Empty((await AccessAsync(Draft(), null)).OpenBooks);
+        Assert.Empty((await AccessAsync(DraftWithoutOwner(), null)).OpenBooks);
+
+        _context.SourceAccess.OwnsBooks = true;
+        Assert.NotEmpty((await AccessAsync(Draft(), null)).OpenBooks);
+    }
+
+    [Fact]
     public async Task AnOwnerWhoLeftTheCampaignHasOnlyTheSrd() =>
         Assert.Empty((await AccessAsync(Draft(), CampaignOf(_gameMaster))).OpenBooks);
 
@@ -123,6 +138,10 @@ public sealed class CharacterOptionsTests
     private Character Draft(RuleSystemId? systemId = null) =>
         Character.Start(
             null, _player, systemId ?? RuleSystemCatalog.DnD2024, "create", "class", State("[]"), WorldFactory.CreatedAt);
+
+    private static Character DraftWithoutOwner() =>
+        Character.StartForCampaign(
+            CampaignId.New(), null, RuleSystemCatalog.DnD2024, "create", "class", State("[]"), WorldFactory.CreatedAt);
 
     private Character Finished(string state)
     {

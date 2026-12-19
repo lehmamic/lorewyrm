@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Domain.Campaigns;
 using Mediator;
 
@@ -14,7 +15,7 @@ public sealed record SearchCompendiumQuery(
     IReadOnlyList<SearchCompendiumFacet>? Facets = null,
     IReadOnlyList<string>? Tags = null,
     IReadOnlyList<string>? AnyTags = null,
-    bool IncludeOwnBooks = false)
+    SourceScope Scope = SourceScope.Reader)
     : IQuery<CompendiumPageResponse>
 {
     public const int DefaultLimit = 50;

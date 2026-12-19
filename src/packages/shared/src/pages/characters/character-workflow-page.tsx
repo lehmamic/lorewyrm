@@ -78,6 +78,7 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
             <CharacterRulesScope
               systemId={character.ruleSystem.id}
               campaign={character.currentCampaign}
+              viewerIsOwner={character.viewerIsOwner}
               pack={rules.pack}
             >
               <DraftRunner character={character} draft={draft} {...rules} />
@@ -103,6 +104,7 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
           }
         }
         character(id: $characterId) {
+          viewerIsOwner
           id
           ruleSystem {
             id

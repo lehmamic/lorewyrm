@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
+import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
 import { PeekFrame, PeekMessage } from '../links/peek-frame';
 import { MarkdownText } from '../markdown/markdown-text';
@@ -14,6 +15,7 @@ import { useIncludeOwnBooks } from './own-books-context';
 export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const isAdministrator = useIsAdministrator();
   const localize = useLocalize();
   const includeOwnBooks = useIncludeOwnBooks();
   const data = useLazyLoadQuery<compendiumPeekQuery>(
@@ -43,7 +45,7 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
   }
 
   return (
-    <PeekFrame title={entry.name} path={campaignId && compendiumEntryPath(campaignId, id)}>
+    <PeekFrame title={entry.name} path={campaignId || isAdministrator ? compendiumEntryPath(campaignId, id) : null}>
       <CompendiumEntryView entry={entry} campaignId={campaignId} />
     </PeekFrame>
   );

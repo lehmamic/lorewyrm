@@ -54,8 +54,10 @@ export function useCompendiumFilters() {
       }),
     setFacet: (key: string, value: string | null) => change((next) => set(next, `${facetPrefix}${key}`, value)),
     reset: () =>
-      setParams(filters.type ? { [typeParam]: filters.type } : {}, {
-        replace: true,
+      change((next) => {
+        for (const key of [...next.keys()].filter((name) => name === searchParam || name.startsWith(facetPrefix))) {
+          next.delete(key);
+        }
       }),
   };
 }

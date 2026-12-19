@@ -2,7 +2,7 @@ import type { GraphQLResponse } from 'relay-runtime';
 import { vi } from 'vitest';
 
 import type { FetchGraphQL, GraphQLRequest } from '../relay/create-relay-environment';
-import { type EntryFixture, entryFixture } from './compendium-fixtures';
+import { compendiumQueries, type EntryFixture, entryFixture } from './compendium-fixtures';
 
 const appearance = (color = 'INDIGO', coverImageId: string | null = null) => ({
   __typename: 'Appearance',
@@ -571,8 +571,11 @@ export function createFixtureApi({
         compendiumEntries: {
           __typename: 'CompendiumEntriesConnection',
           nodes: findEntries(),
+          totalCount: findEntries().length,
+          edges: findEntries().map((node, index) => ({ cursor: String(index), node })),
           pageInfo: { __typename: 'PageInfo', endCursor: null, hasNextPage: false },
         },
+        compendiumFilters: compendiumQueries(compendium)(name, variables).compendiumFilters,
         compendiumEntriesByIds: compendium.filter((entry) =>
           (variables.ids as string[] | undefined)?.includes(entry.id),
         ),

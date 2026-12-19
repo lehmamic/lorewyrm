@@ -15,7 +15,7 @@ public sealed record SampleContentPack(string Pack, IReadOnlyDictionary<string, 
         return new SampleContentPack(
             File.ReadAllText(Path.Combine(directory, "pack.json")),
             Directory.Exists(images)
-                ? Directory.EnumerateFiles(images).ToDictionary(Path.GetFileName, File.ReadAllBytes, StringComparer.Ordinal)!
+                ? Directory.EnumerateFiles(images).ToDictionary(file => Path.GetFileName(file), File.ReadAllBytes, StringComparer.Ordinal)
                 : new Dictionary<string, byte[]>(StringComparer.Ordinal));
     }
 }

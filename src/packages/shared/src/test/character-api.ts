@@ -29,14 +29,16 @@ export function createCharacterMutations(
   characters: CharacterFixture[],
   newState: CharacterDraft,
   newPlugin: Record<string, unknown> | null = null,
+  ownCharacters: CharacterFixture[] = [],
 ) {
   const calls: MutationCall[] = [];
   const fail = new Map<string, string>();
 
   const update = (id: string, change: (character: CharacterFixture) => CharacterFixture) => {
-    const index = characters.findIndex((character) => character.id === id);
-    characters[index] = change(characters[index]!);
-    return characters[index];
+    const list = [characters, ownCharacters].find((candidates) => candidates.some((character) => character.id === id))!;
+    const index = list.findIndex((character) => character.id === id);
+    list[index] = change(list[index]!);
+    return list[index];
   };
 
   const onMutation: FixtureApiOptions['onMutation'] = (operation, variables) => {

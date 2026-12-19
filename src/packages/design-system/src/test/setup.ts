@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+import { installCanvasTestPolyfill } from './canvas';
 import { installEditorTestPolyfills } from './markdown-editor';
 
 class ResizeObserverStub {
@@ -31,6 +32,7 @@ window.matchMedia ??= (query: string) =>
   }) as MediaQueryList;
 
 installEditorTestPolyfills();
+installCanvasTestPolyfill();
 
 afterEach(() => {
   cleanup();

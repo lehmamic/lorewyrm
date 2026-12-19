@@ -11,6 +11,7 @@ const eberron = {
   name: 'Eberron',
   kind: 'OFFICIAL_SETTING',
   appearance: { __typename: 'Appearance', color: 'AMBER', coverImageId: null },
+  viewerCanView: true,
 };
 
 const fetchGraphQL = () =>

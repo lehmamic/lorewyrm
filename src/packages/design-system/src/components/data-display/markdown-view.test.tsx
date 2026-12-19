@@ -62,6 +62,13 @@ describe('MarkdownView', () => {
     expect(screen.getByText('click')).not.toHaveAttribute('href', expect.stringContaining('javascript'));
   });
 
+  it('shows an image and keeps the alt text of one without a usable address', () => {
+    render(<MarkdownView>{'![Map](/images/map.png) ![Lost](javascript:alert(1))'}</MarkdownView>);
+
+    expect(screen.getByAltText('Map')).toHaveAttribute('src', '/images/map.png');
+    expect(screen.getByAltText('Lost')).not.toHaveAttribute('src');
+  });
+
   it('opens external links in a new tab and keeps internal links', () => {
     render(<MarkdownView>{'[Wiki](https://example.com) and [World](/worlds/1)'}</MarkdownView>);
 

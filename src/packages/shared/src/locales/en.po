@@ -1172,13 +1172,13 @@ msgstr "Copy character"
 msgid "Copy link"
 msgstr "Copy link"
 
+#: src/packages/shared/src/members/open-invitations.tsx
+msgid "Copy link for {name}"
+msgstr "Copy link for {name}"
+
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Copy of a monster"
 msgstr "Copy of a monster"
-
-#: src/packages/shared/src/members/open-invitations.tsx
-msgid "Copy the invitation link for {name}"
-msgstr "Copy the invitation link for {name}"
 
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Copy the link of the invitation and send it."
@@ -2281,12 +2281,12 @@ msgid "Magic items"
 msgstr "Magic items"
 
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
-msgid "Make {name} the owner"
-msgstr "Make {name} the owner"
-
-#: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "Make owner"
 msgstr "Make owner"
+
+#: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+msgid "Make owner: {name}"
+msgstr "Make owner: {name}"
 
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Managed in your Lorewyrm account."

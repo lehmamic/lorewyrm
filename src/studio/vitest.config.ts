@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-import { appPlugins } from '../../tooling/vite-plugins';
+import { appPlugins } from '../../tooling/vite-plugins.ts';
 
 export default defineConfig({
   test: {

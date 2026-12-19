@@ -90,7 +90,7 @@ function npcCharacter(overrides: Partial<Record<string, unknown>> = {}) {
     play: JSON.stringify({ used: { hitPoints: 4 } }),
     calculation: {
       __typename: 'CharacterCalculation',
-      pluginVersion: '1.0.0',
+      pluginVersion: testBundle('dnd-2024').manifest.version,
       stats: JSON.stringify({ values: { armorClass: 17 }, resources: { hitPoints: { max: 40 } } }),
       rolls: '[]',
     },

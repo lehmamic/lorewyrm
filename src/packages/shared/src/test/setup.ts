@@ -3,7 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 
-import { installEditorTestPolyfills } from '@dm-tool/design-system/testing';
+import { installCanvasTestPolyfill, installEditorTestPolyfills } from '@dm-tool/design-system/testing';
 
 class ResizeObserverStub {
   observe() {}
@@ -31,6 +31,7 @@ window.matchMedia ??= (query: string) =>
   }) as MediaQueryList;
 
 installEditorTestPolyfills();
+installCanvasTestPolyfill();
 
 configure({ asyncUtilTimeout: 5_000 });
 

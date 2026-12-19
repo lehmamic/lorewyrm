@@ -6,13 +6,14 @@ import { type ThemeMode } from '@dm-tool/system-api/theme';
 
 import type { FetchGraphQL } from '../relay/create-relay-environment';
 import { campaignFixture, createFixtureApi } from '../test/api-fixtures';
+import { rulePluginFixture } from '../test/compendium-fixtures';
 import { renderApp } from '../test/render-app';
 
 const theme = {
   tokens: { accent: { dark: '#d13438', light: '#b3261e' }, 'accent-text': { dark: '#ff9592', light: '#a31f18' } },
   headingFont: 'serif',
 };
-const rulePlugin = { __typename: 'RulePlugin', id: 'demo@1.0.0', theme: JSON.stringify(theme) };
+const rulePlugin = { ...rulePluginFixture, theme: JSON.stringify(theme) };
 const themed = campaignFixture({ rulePlugin });
 const neutral = campaignFixture({ id: 'campaign-2', name: 'Second Campaign' });
 

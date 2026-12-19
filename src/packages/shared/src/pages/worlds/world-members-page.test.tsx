@@ -94,7 +94,7 @@ describe('WorldMembersPage', () => {
     }));
     renderMembers(onMutation);
 
-    await user.click(await screen.findByRole('button', { name: 'Make Bram the owner' }));
+    await user.click(await screen.findByRole('button', { name: 'Make owner: Bram' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Transfer the world to Bram?' });
     expect(onMutation).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole('button', { name: 'Transfer ownership' }));

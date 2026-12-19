@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-import { appPlugins } from '../../tooling/vite-plugins';
+import { appPlugins } from '../../tooling/vite-plugins.ts';
 
 const apiUrl = process.env.services__server__http__0 ?? 'http://localhost:5280';
 

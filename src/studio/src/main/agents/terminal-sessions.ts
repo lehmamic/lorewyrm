@@ -63,6 +63,7 @@ export class TerminalSessions {
   private readonly runs = new Map<string, number>();
   private readonly starting = new Set<string>();
   private generation = 0;
+  private pendingStarts = 0;
 
   constructor(private readonly options: TerminalSessionsOptions) {}
 
@@ -77,7 +78,28 @@ export class TerminalSessions {
     return this.sessions.filter((session) => !session.isRemoved && session.user === user).map(this.toView);
   }
 
-  async start({ context, locale, prompt, size }: StartSessionRequest): Promise<StartSessionResult> {
+  get isBusy(): boolean {
+    return this.pendingStarts > 0 || this.options.host.hasRunning;
+  }
+
+  start(request: StartSessionRequest): Promise<StartSessionResult> {
+    return this.whileStarting(() => this.startNew(request));
+  }
+
+  resume(id: string, size: TerminalSize, locale: string): Promise<StartSessionResult> {
+    return this.whileStarting(() => this.resumeStored(id, size, locale));
+  }
+
+  private async whileStarting(start: () => Promise<StartSessionResult>): Promise<StartSessionResult> {
+    this.pendingStarts += 1;
+    try {
+      return await start();
+    } finally {
+      this.pendingStarts -= 1;
+    }
+  }
+
+  private async startNew({ context, locale, prompt, size }: StartSessionRequest): Promise<StartSessionResult> {
     const { generation } = this;
     const role = await this.options.roleIn(context.campaignId);
     const selected = this.options.choose(role.access);
@@ -100,7 +122,7 @@ export class TerminalSessions {
     return result;
   }
 
-  async resume(id: string, size: TerminalSize, locale: string): Promise<StartSessionResult> {
+  private async resumeStored(id: string, size: TerminalSize, locale: string): Promise<StartSessionResult> {
     const { generation } = this;
     const session = await this.find(id);
     if (this.options.host.isRunning(id) || this.starting.has(id)) {

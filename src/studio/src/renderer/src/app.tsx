@@ -14,16 +14,27 @@ import { loadStudioMessages } from './locales/load-studio-messages';
 import { createStudioPlatform } from './platform/create-studio-platform';
 import { fetchGraphQL } from './relay/fetch-graphql';
 import { agentSettingsExtension } from './settings/agent-settings-extension';
+import { UpdateCommands } from './updates/update-commands';
+import { UpdateNotice } from './updates/update-notice';
+import { updateSettingsExtension } from './updates/update-settings-extension';
+import { UpdateStore } from './updates/update-store';
+import { UpdateStoreContext } from './updates/update-store-context';
 
-const settingsExtensions = [agentSettingsExtension];
+const settingsExtensions = [agentSettingsExtension, updateSettingsExtension];
 
 const shellExtension = (
   <>
     <StudioCommands />
+    <UpdateCommands />
     <AppControl api={window.studio.appControl} />
   </>
 );
-const shellActions = <AgentToggle />;
+const shellActions = (
+  <>
+    <UpdateNotice />
+    <AgentToggle />
+  </>
+);
 const shellAside = <AgentPanel />;
 
 const imageUrl: ImageUrl = (imageId, campaignId) =>
@@ -31,26 +42,29 @@ const imageUrl: ImageUrl = (imageId, campaignId) =>
 
 const platform = createStudioPlatform(window.studio);
 const agentStore = new AgentStore(window.studio.agents, platform.storage);
+const updateStore = new UpdateStore(window.studio.updates);
 
 export function App() {
   const session = useStudioSession();
 
   return (
     <AgentStoreContext value={agentStore}>
-      <AppRoot
-        title="Lorewyrm Studio"
-        session={session}
-        fetchGraphQL={fetchGraphQL}
-        createRouter={(routes) => createHashRouter(routes)}
-        settingsExtensions={settingsExtensions}
-        shellExtension={shellExtension}
-        shellActions={shellActions}
-        shellAside={shellAside}
-        loadMessages={loadStudioMessages}
-        imageUrl={imageUrl}
-        createPluginHost={createWorkerPluginHost}
-        platform={platform}
-      />
+      <UpdateStoreContext value={updateStore}>
+        <AppRoot
+          title="Lorewyrm Studio"
+          session={session}
+          fetchGraphQL={fetchGraphQL}
+          createRouter={(routes) => createHashRouter(routes)}
+          settingsExtensions={settingsExtensions}
+          shellExtension={shellExtension}
+          shellActions={shellActions}
+          shellAside={shellAside}
+          loadMessages={loadStudioMessages}
+          imageUrl={imageUrl}
+          createPluginHost={createWorkerPluginHost}
+          platform={platform}
+        />
+      </UpdateStoreContext>
     </AgentStoreContext>
   );
 }

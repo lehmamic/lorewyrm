@@ -166,6 +166,19 @@ describe('TerminalSessions', () => {
     await expect(sessions.resume(id, size, 'de')).resolves.toMatchObject({ failure: AgentFailure.Busy });
   });
 
+  it('is busy from the request until the terminal has ended', async () => {
+    const starting = start();
+    expect(sessions.isBusy).toBe(true);
+    const { id } = await starting;
+    expect(sessions.isBusy).toBe(true);
+    await sessions.close(id);
+    expect(sessions.isBusy).toBe(false);
+
+    options.choose = () => AgentFailure.NoAgent;
+    await sessions.start({ context, locale: 'en', size });
+    expect(sessions.isBusy).toBe(false);
+  });
+
   it('shows and opens a session only for the user who started it', async () => {
     const { id } = await start();
     user = 'bram@example.com';

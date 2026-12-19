@@ -9,27 +9,22 @@
     "dev": "node ../../tooling/prepare-node-pty.ts && relay-compiler --project shared --project studio && electron-vite dev",
     "build": "node ../../tooling/prepare-node-pty.ts && relay-compiler --project shared --project studio && electron-vite build",
     "preview": "electron-vite preview",
-    "dist": "node ../../tooling/prepare-node-pty.ts && relay-compiler --project shared --project studio && electron-vite build && electron-builder",
+    "dist": "npm run build && electron-builder -c.mac.forceCodeSigning=true",
     "typecheck": "relay-compiler --project shared --project studio && node ../../node_modules/typescript-7/bin/tsc -p tsconfig.node.json && node ../../node_modules/typescript-7/bin/tsc -p tsconfig.web.json",
-    "test": "relay-compiler --project shared --project studio && vitest run"
+    "test": "relay-compiler --project shared --project studio && vitest run",
+    "pack:check": "npm run build && electron-builder --mac --universal --dir -c.mac.identity=- -c.mac.notarize=false --publish never"
   },
   "dependencies": {
+    "@js-joda/core": "^6.3.2",
+    "electron-updater": "^6.8.11",
+    "node-pty": "^1.1.0"
+  },
+  "devDependencies": {
     "@dm-tool/design-system": "*",
     "@dm-tool/plugin-host-worker": "*",
     "@dm-tool/shared": "*",
-    "@js-joda/core": "^6.3.2",
     "@lingui/core": "^6.12.0",
     "@lingui/react": "^6.12.0",
-    "lucide-react": "^1.89.0",
-    "next-yak": "^9.11.0",
-    "node-pty": "^1.1.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-relay": "^21.0.1",
-    "react-router": "^8.5.4",
-    "relay-runtime": "^21.0.1"
-  },
-  "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
@@ -38,10 +33,17 @@
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
     "axe-core": "^4.14.1",
-    "electron": "^45.5.0",
+    "electron": "45.5.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "jsdom": "^31.0.1",
+    "lucide-react": "^1.89.0",
+    "next-yak": "^9.11.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-relay": "^21.0.1",
+    "react-router": "^8.5.4",
+    "relay-runtime": "^21.0.1",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   }

@@ -29,6 +29,7 @@ export {
   createAppSteering,
   useAppSteeringView,
 } from './app-steering';
+export { UnsavedInputProvider, useUnsavedInput } from './app-steering/unsaved-input-context';
 export { showUndoToast, undoToastDuration, type UndoToastOptions } from './feedback/show-undo-toast';
 export { useUndoToast } from './feedback/use-undo-toast';
 export { createDateFormat, type DateFormat, useDateFormat } from './i18n/format-date';

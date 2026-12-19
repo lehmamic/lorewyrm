@@ -1,40 +1,32 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useEffect } from 'react';
 import { expect, it, vi } from 'vitest';
 
 import { replaceMarkdownEditorText } from '@dm-tool/design-system/testing';
 
-import { type UnsavedInput, UnsavedInputProvider, useUnsavedInput } from '../../app-steering/unsaved-input-context';
+import { UnsavedInputProvider } from '../../app-steering/unsaved-input-context';
 import { Providers } from '../../test/render-app';
+import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
 import { SheetPlayProvider } from '../sheet-play';
 import { NotesWidget } from './notes-widget';
 import type { WidgetProps } from './widget-props';
 
 function renderNotes() {
   const change = vi.fn();
-  let unsavedInput!: UnsavedInput | null;
-
-  function Probe() {
-    const current = useUnsavedInput();
-    useEffect(() => {
-      unsavedInput = current;
-    }, [current]);
-    return null;
-  }
+  const { probe, hasUnsavedInput } = createUnsavedInputProbe();
 
   const character = { systemId: 'x', values: {}, choices: {}, entries: [], play: { notes: 'Owes Vex' } };
   render(
     <Providers>
       <UnsavedInputProvider>
-        <Probe />
+        {probe}
         <SheetPlayProvider value={{ isFrozen: false, change, changeWithUndo: vi.fn() }}>
           <NotesWidget {...({ character, label: 'Notes' } as unknown as WidgetProps)} />
         </SheetPlayProvider>
       </UnsavedInputProvider>
     </Providers>,
   );
-  return { change, user: userEvent.setup(), hasUnsavedInput: () => unsavedInput?.exists() };
+  return { change, user: userEvent.setup(), hasUnsavedInput };
 }
 
 it.each(['Save', 'Cancel'])('announces changed notes until %s', async (button) => {

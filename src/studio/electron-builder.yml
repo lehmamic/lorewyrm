@@ -1,12 +1,33 @@
 appId: app.lorewyrm.studio
 productName: Lorewyrm Studio
+artifactName: Lorewyrm-Studio-${version}-${os}-${arch}.${ext}
 directories:
   output: release
 files:
   - out/**/*
 asarUnpack:
   - '**/node_modules/node-pty/**'
+# node-pty ships N-API prebuilds for both architectures
+npmRebuild: false
+# Test versions also publish latest-mac.yml, the channel in the app decides who takes them
+detectUpdateChannel: false
 mac:
-  target: dmg
+  target:
+    - target: dmg
+      arch: universal
+    - target: zip
+      arch: universal
+  category: public.app-category.role-playing-games
+  files:
+    - '!**/node_modules/node-pty/prebuilds/win32-*/**'
+  x64ArchFiles: '**/node_modules/node-pty/prebuilds/**'
+  hardenedRuntime: true
+  entitlements: signing/entitlements.mac.plist
+  entitlementsInherit: signing/entitlements.mac.plist
+  notarize: true
 win:
   target: nsis
+publish:
+  provider: github
+  owner: lehmamic
+  repo: lorewyrm

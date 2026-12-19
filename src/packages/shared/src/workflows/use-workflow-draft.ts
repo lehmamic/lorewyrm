@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
 import type { FindEntry } from '@dm-tool/system-api';
 
+import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useSaveCharacterDraftMutation } from '../characters/use-save-character-draft-mutation';
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import { MutationError } from '../relay/use-promise-mutation';
@@ -47,6 +48,9 @@ export function useWorkflowDraft(
   const { execute } = useSaveCharacterDraftMutation();
   const { enqueue } = useMutationQueue();
   const [status, setStatus] = useState<SaveStatus>(SaveStatus.Idle);
+  const [saved, setSaved] = useState<SavedDraft>(() => ({ ...toSavedDraft(initial), stepId: savedStepId }));
+  const isSaved = useMemo(() => isSame(toSavedDraft(state), saved), [saved, state]);
+  useAnnounceUnsavedInput(!isSaved);
   const [refusal, setRefusal] = useState<string | null>(null);
   const current = useRef(initial);
   const latest = useRef<SavedDraft>(toSavedDraft(initial));
@@ -61,6 +65,7 @@ export function useWorkflowDraft(
     }
     return enqueue(() => (isUnchanged ? Promise.resolve() : execute({ input: { id: characterId, ...draft } }))).then(
       () => {
+        setSaved(draft);
         if (sent.current === draft) {
           setStatus(SaveStatus.Saved);
           setRefusal(null);

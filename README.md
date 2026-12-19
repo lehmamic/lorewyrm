@@ -3,5 +3,6 @@
 Tool for game masters: a web app for the group and the Studio (Electron) for the game master, with a local agent.
 
 - Architecture: [`docs/02-architecture.md`](docs/02-architecture.md)
+- Release the Studio: [`docs/05-studio-release.md`](docs/05-studio-release.md)
 - Agent rules and commands: [`AGENTS.md`](AGENTS.md)
 - Prototype: [`prototype/`](prototype/)

@@ -6,6 +6,7 @@ import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
 import { campaignFixture, createFixtureApi, worldFixture } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
+import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
 
 describe('NewCampaignPage', () => {
   it('walks through world, basics, party and rhythm and creates the campaign', async () => {
@@ -71,6 +72,28 @@ describe('NewCampaignPage', () => {
     const user = userEvent.setup();
     await user.type(screen.getByRole('textbox', { name: /Name/ }), 'Aerthos');
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+  });
+
+  it('announces the draft on every step, but not a change of the step alone', async () => {
+    const user = userEvent.setup();
+    const { probe, hasUnsavedInput } = createUnsavedInputProbe();
+    renderApp({
+      path: '/campaigns/new?world=world-1',
+      shellExtension: probe,
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()] }),
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'World' })).toBeInTheDocument();
+    expect(hasUnsavedInput()).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.type(screen.getByRole('textbox', { name: /Name/ }), 'The Sunken Crown');
+    expect(hasUnsavedInput()).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Party' })).toBeInTheDocument();
+    expect(hasUnsavedInput()).toBe(true);
   });
 
   it('skips to the basics for a preselected world', async () => {

@@ -5,6 +5,7 @@ import { fetchQuery, graphql, useFragment, useRelayEnvironment } from 'react-rel
 
 import { Button, Checkbox, ControlSize, Heading, HeadingSize, IconButton, Input } from '@dm-tool/design-system';
 
+import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useQueuedValue } from '../relay/use-queued-value';
 import type { sessionPrepTasks_session$key } from './__generated__/sessionPrepTasks_session.graphql';
@@ -43,6 +44,7 @@ export function SessionPrepTasks({ session: sessionRef }: { session: sessionPrep
   const environment = useRelayEnvironment();
   const { execute } = useChangeSessionPrepTasksMutation();
   const [text, setText] = useState('');
+  useAnnounceUnsavedInput(text.trim() !== '');
   const { id, plan } = useFragment(
     graphql`
       fragment sessionPrepTasks_session on Session {

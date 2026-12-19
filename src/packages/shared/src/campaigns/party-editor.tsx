@@ -4,6 +4,7 @@ import { type FormEvent, useState } from 'react';
 
 import { Button, ControlSize, Field, Input, Tag } from '@dm-tool/design-system';
 
+import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { maxPlannedPlayers, type PartyDraft } from './party-draft';
 import { PartyEditorRoot, PlayerInputRow, PlayerList } from './party-editor.styled';
 
@@ -15,6 +16,7 @@ type PartyEditorProps = {
 export function PartyEditor({ value, onChange }: PartyEditorProps) {
   const { t } = useLingui();
   const [player, setPlayer] = useState('');
+  useAnnounceUnsavedInput(player.trim() !== '');
   const isFull = value.plannedPlayers.length >= maxPlannedPlayers;
 
   const addPlayer = (event: FormEvent) => {

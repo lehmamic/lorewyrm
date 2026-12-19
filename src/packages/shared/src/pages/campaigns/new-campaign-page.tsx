@@ -16,6 +16,7 @@ import {
   StepState,
 } from '@dm-tool/design-system';
 
+import { useAnnounceUnsavedDraft } from '../../app-steering/unsaved-input-context';
 import { toAppearanceInput } from '../../appearance/appearance-draft';
 import { CampaignBasicsFields } from '../../campaigns/campaign-basics-fields';
 import {
@@ -86,6 +87,8 @@ function NewCampaignWizard() {
       preselectedWorldId: searchParams.get('world'),
     }),
   );
+  const { step: _step, ...draft } = state;
+  useAnnounceUnsavedDraft(draft);
 
   const stepLabels: Record<NewCampaignStep, string> = {
     world: t`World`,

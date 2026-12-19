@@ -15,6 +15,7 @@ import {
   Kbd,
 } from '@dm-tool/design-system';
 
+import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import {
   ColumnHint,
   NoteForm,
@@ -54,6 +55,7 @@ export function WhereTo({
 }: WhereToProps) {
   const { t } = useLingui();
   const [note, setNote] = useState('');
+  useAnnounceUnsavedInput(note.trim() !== '');
   const expected = expectedIds.flatMap((id) => scenes.find((scene) => scene.id === id) ?? []);
   const others = scenes.filter(({ id }) => !expectedIds.includes(id));
   const optionOf = (scene: SceneRef, group: string) => ({

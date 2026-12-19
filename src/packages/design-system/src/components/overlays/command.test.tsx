@@ -1,6 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BookOpen, Skull } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
@@ -156,5 +158,47 @@ describe('CommandDialog', () => {
     rerender(dialog(false));
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus());
+  });
+});
+
+describe('focus after closing CommandDialog', () => {
+  function Example({ hasNewFocus }: { hasNewFocus: boolean }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const target = useRef<HTMLInputElement>(null);
+
+    return (
+      <>
+        <button type="button" onClick={() => setIsOpen(true)}>
+          Open
+        </button>
+        <input ref={target} aria-label="Target" />
+        <CommandDialog open={isOpen} onOpenChange={setIsOpen} title="Commands">
+          <button
+            type="button"
+            onClick={() => {
+              flushSync(() => setIsOpen(false));
+              if (hasNewFocus) {
+                target.current?.focus();
+              }
+            }}
+          >
+            Run
+          </button>
+        </CommandDialog>
+      </>
+    );
+  }
+
+  it.each([
+    [false, 'returns to where it was', () => screen.getByRole('button', { name: 'Open' })],
+    [true, 'stays where the command put it', () => screen.getByRole('textbox', { name: 'Target' })],
+  ])('%s: %s', async (hasNewFocus, _name, expected) => {
+    const user = userEvent.setup();
+    render(<Example hasNewFocus={hasNewFocus} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    await user.click(screen.getByRole('button', { name: 'Run' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(expected()).toHaveFocus());
   });
 });

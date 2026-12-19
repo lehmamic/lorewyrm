@@ -25,3 +25,4 @@
 | [ADR-021](adr-021-links-between-entries.md) | Links between entries | Accepted |
 | [ADR-022](adr-022-play-values-and-stored-calculation.md) | Play values and stored calculation of a character | Accepted |
 | [ADR-023](adr-023-running-a-session.md) | Running a session: path, notes and initiative | Accepted |
+| [ADR-024](adr-024-local-agents-in-the-studio.md) | Local agents in the Studio | Accepted |

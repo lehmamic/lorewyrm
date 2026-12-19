@@ -1,0 +1,47 @@
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach } from 'vitest';
+
+import { AgentAccess } from '../../preload/agent-api';
+import type { SessionRequest } from './agent-adapter';
+import type { Programs, RunResult } from './programs';
+import { SessionFolders } from './session-folders';
+
+export const sessionId = '0b0f7c1e-6d2a-4b7e-9f60-2f3a4c5d6e7f';
+
+export async function temporaryFolder(): Promise<string> {
+  const folder = await realpath(await mkdtemp(join(tmpdir(), 'studio-agents-')));
+  afterEach(() => rm(folder, { recursive: true, force: true }));
+  return folder;
+}
+
+export const answer = (out: string, code: number | null = 0): RunResult => ({ code, out, error: '' });
+
+export function fakePrograms(
+  answers: Record<string, RunResult>,
+  {
+    path = '/opt/tools/agent',
+    platform = 'darwin' as NodeJS.Platform,
+  }: { path?: string | null; platform?: NodeJS.Platform } = {},
+): Programs {
+  return {
+    platform,
+    which: () => path ?? undefined,
+    environment: () => ({ PATH: '/opt/tools' }),
+    run: (_file, args) => Promise.resolve(answers[args.join(' ')] ?? answer('', 1)),
+  };
+}
+
+export async function sessionRequest(root: string, changes: Partial<SessionRequest> = {}): Promise<SessionRequest> {
+  return {
+    sessionId,
+    program: '/opt/tools/agent',
+    folder: await new SessionFolders(join(root, 'sessions')).open(sessionId),
+    access: AgentAccess.Files,
+    instructions: 'Write like an author.',
+    mcp: { url: 'http://127.0.0.1:5000/mcp', secret: 'top-secret' },
+    ...changes,
+  };
+}

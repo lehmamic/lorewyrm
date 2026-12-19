@@ -1,0 +1,11 @@
+#!/bin/sh
+case "$1" in
+  --version) echo '2.1.353 (Claude Code)' ;;
+  auth) echo '{"loggedIn":true,"email":"mira@example.com"}' ;;
+  --print) echo '{"type":"result","is_error":false,"result":"OK"}' ;;
+  *)
+    for last in "$@"; do :; done
+    echo "agent $$ started with: $last"
+    while read -r line; do echo "heard: $line"; done
+    ;;
+esac

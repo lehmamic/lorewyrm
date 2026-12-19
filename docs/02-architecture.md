@@ -25,7 +25,7 @@ flowchart LR
     end
     subgraph Desktop["Desktop (macOS, Windows)"]
         Studio[Studio]
-        Agent["Agent CLI<br/>Claude Code, Codex, Gemini"]
+        Agent["Agent CLI<br/>Claude Code, Codex, Antigravity"]
     end
     API["API<br/>/graphql · /mcp · /bff"]
     Mongo[(MongoDB)]
@@ -35,7 +35,8 @@ flowchart LR
     Web -- "GraphQL, Cookie" --> API
     Studio -- "GraphQL, Bearer" --> API
     Studio -- starts --> Agent
-    Agent -- "MCP, Bearer" --> API
+    Agent -- "MCP, secret per session" --> Studio
+    Studio -- "MCP, Bearer" --> API
     API --> Mongo
     API -- "OIDC (BFF), JWKS" --> KC
     Studio -- "OIDC + PKCE" --> KC
@@ -143,7 +144,7 @@ the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `App
 | `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `describeRolls`, `options`, `validateStep` and the other hooks | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
 | `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy) | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address) |
 | Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
-| `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@dm-tool/shared` | the same, plus `agent.ask` through `shellExtension` |
+| `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@dm-tool/shared` | the same, plus the `agent.*` commands through `shellExtension` |
 
 `AppCommands` points the other way than the other ports: the app registers commands, and adapters list and execute them.
 The command bar (⌘P) is the first adapter, the App MCP of the Studio is the next. `execute(id, parameters)` checks
@@ -155,14 +156,18 @@ system keeps its own `ThemeProvider` storage key, because it must not depend on 
 
 ### Studio
 
-- Electron `main` starts and manages the local agent CLIs (Claude Code, Codex, Gemini), templates
-  `Dg.AgentWorkspace` and Magpie.
+- Electron `main` finds, installs, updates, logs in and starts the local agent CLIs (Claude Code, Codex, Antigravity for
+  Gemini) in `src/studio/src/main/agents/`, one folder with a setup and an adapter per CLI. See
+  [ADR-024](14-decision-log/adr-024-local-agents-in-the-studio.md).
+- The CLIs reach the data MCP only through a proxy in `main` on `127.0.0.1`: each session has its own secret, the access
+  token stays in `main`.
 - `renderer` is a React app with the same stack and the same pages as the web app, extended with the
-  agent UI (chat, sessions, approvals).
+  agent UI: a panel next to every page (`shellAside`) with terminals and small jobs, and the settings section `agent`.
 - `preload` gives the renderer only a narrow, typed IPC API (`contextIsolation` on, no
   `nodeIntegration`).
 - Runs on macOS and Windows. Build and signing with `electron-builder`. Paths, shell calls and processes
-  of the agent CLIs are platform-neutral (`node-pty` for the terminals). CI builds and tests both platforms.
+  of the agent CLIs are platform-neutral (`node-pty` for the terminals). CI tests only on Linux so far; the
+  Windows paths are covered by unit tests with an injected platform.
 - Local cache (option, not in the initial scope): Studio persists the Relay store locally (e.g. SQLite),
   so that the campaign and references can be read at the game table even without a network. Writing stays online for now.
   The architecture keeps this open, because all data goes through Relay.

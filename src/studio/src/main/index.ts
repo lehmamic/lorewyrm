@@ -1,9 +1,12 @@
 import { writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Notification, shell } from 'electron';
 
+import { registerAgentIpc } from './agents/agent-ipc';
+import { StudioAgents } from './agents/studio-agents';
 import { executeGraphQL, type GraphQLRequest } from './api-client';
 import { OidcSession } from './auth/oidc-session';
 import { handleImageProtocol, registerImageScheme } from './image-protocol';
@@ -73,11 +76,42 @@ void app.whenReady().then(() => {
   ipcMain.handle('studio:version', () => app.getVersion());
 
   const config = loadStudioConfig();
-  const session = new OidcSession(config);
+  const session = new OidcSession(config, () => void agents.endAll());
+
+  const agents = new StudioAgents({
+    folder: join(app.getPath('userData'), 'agents'),
+    home: homedir(),
+    apiUrl: config.apiUrl,
+    searchPath: app.isPackaged ? undefined : process.env.DM_STUDIO_AGENT_PATH,
+    accessToken: () => session.accessToken(),
+    currentUser: async () => (await session.savedUser())?.email ?? null,
+    executeGraphQL: (request) => executeGraphQL(config, session, request),
+    openExternally,
+    emit: (event) => {
+      for (const { webContents } of BrowserWindow.getAllWindows()) {
+        webContents.send('studio:agents:event', event);
+      }
+    },
+  });
+  registerAgentIpc((channel, handler) => ipcMain.handle(channel, (_event, ...args) => handler(...args)), agents);
+
+  let isStopped = false;
+  app.on('before-quit', (event) => {
+    if (isStopped) {
+      return;
+    }
+    event.preventDefault();
+    void agents.stop().finally(() => {
+      isStopped = true;
+      app.quit();
+    });
+  });
 
   ipcMain.handle('studio:auth:user', () => session.user());
   ipcMain.handle('studio:auth:sign-in', () => session.signIn());
-  ipcMain.handle('studio:auth:sign-out', () => session.signOut());
+  ipcMain.handle('studio:auth:sign-out', async () => {
+    await Promise.all([agents.endAll(), session.signOut()]);
+  });
   ipcMain.handle('studio:graphql', (_event, request: GraphQLRequest) => executeGraphQL(config, session, request));
   handleImageProtocol({ apiUrl: config.apiUrl, accessToken: () => session.accessToken() });
   ipcMain.handle('studio:files:save', (event, request: unknown) =>

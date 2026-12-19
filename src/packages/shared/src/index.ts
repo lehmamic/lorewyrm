@@ -25,6 +25,7 @@ export type { LoadMessages } from './i18n/load-messages';
 export { detectLocale, Locale, locales, localeStorageKey } from './i18n/locale';
 export { LocaleProvider, useLocale } from './i18n/locale-provider';
 export { defaultImageUrl, type ImageUrl, ImageUrlProvider, useImageUrl } from './images/image-url-context';
+export { MarkdownText, type MarkdownTextProps } from './markdown/markdown-text';
 export type { SettingsExtension } from './pages/settings/settings-extension';
 export { SettingsSectionId } from './pages/settings/settings-section-id';
 export {
@@ -71,6 +72,8 @@ export {
 } from './routing/app-path';
 export { ContextKind } from './routing/context-kind';
 export { type AppRoutesOptions, createAppRoutes } from './routing/create-app-routes';
+export { type CurrentView, useCurrentView } from './routing/use-current-view';
+export { ViewKind } from './routing/view-kind';
 export {
   type CharacterDraft,
   type ChoiceIssue,

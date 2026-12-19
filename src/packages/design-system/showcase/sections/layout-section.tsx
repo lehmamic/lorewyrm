@@ -16,6 +16,7 @@ import {
   AppShellNav,
   AppShellNavItem,
 } from '../../src/components/layout/app-shell';
+import { AppShellAside } from '../../src/components/layout/app-shell-aside';
 import {
   ContextBar,
   ContextBarContent,
@@ -35,7 +36,7 @@ import {
 } from '../../src/components/layout/settings-layout';
 import { NavItem, NavList } from '../../src/components/navigation/sidebar-nav';
 import { Example, ExampleTitle, Section, SectionTitle } from '../showcase.styled';
-import { Frame, FrameBody, SettingsFrameBody } from './layout-section.styled';
+import { AsideFrame, Frame, FrameBody, SettingsFrameBody } from './layout-section.styled';
 
 const areas = [
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard aria-hidden /> },
@@ -48,6 +49,7 @@ const chronicle = [1203, 1217, 1231, 1240, 1258, 1266];
 export function LayoutSection() {
   const [area, setArea] = useState('campaigns');
   const [reminder, setReminder] = useState(true);
+  const [asideWidth, setAsideWidth] = useState(360);
 
   return (
     <Section id="layout">
@@ -101,6 +103,23 @@ export function LayoutSection() {
           )}
           <FrameBody>Page content</FrameBody>
         </Frame>
+      </Example>
+
+      <Example>
+        <ExampleTitle>App Shell · Aside</ExampleTitle>
+        <AsideFrame>
+          <FrameBody>Page content</FrameBody>
+          <AppShellAside
+            label="Example panel"
+            resizeLabel="Width of the example panel"
+            width={asideWidth}
+            minWidth={280}
+            maxWidth={480}
+            onWidthChange={setAsideWidth}
+          >
+            <FrameBody>Drag the left edge or use the arrow keys.</FrameBody>
+          </AppShellAside>
+        </AsideFrame>
       </Example>
 
       <Example>

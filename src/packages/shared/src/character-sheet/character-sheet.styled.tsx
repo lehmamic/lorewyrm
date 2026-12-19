@@ -20,7 +20,7 @@ export const TabsScroller = styled.div`
   overflow-x: auto;
 
   position: sticky;
-  top: var(--layout-sticky-top, 0);
+  top: var(--layout-shell-top-height, var(--layout-header-height, 0px));
   z-index: 1;
   background: var(--sheet-surface, var(--bg));
 `;

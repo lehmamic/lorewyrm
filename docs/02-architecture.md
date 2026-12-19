@@ -153,7 +153,7 @@ command; the bar needs no change.
 
 `createAppSteering` in `src/packages/shared/src/app-steering/` is the part every assistant shares: it reports the view, lists and
 searches the commands an adapter allows, and runs them. Each command declares its `effect` (`Show`, `Play`, `Change`),
-and an adapter decides by it. See [ADR-026](14-decision-log/adr-025-steering-the-app-through-its-commands.md).
+and an adapter decides by it. See [ADR-025](14-decision-log/adr-025-steering-the-app-through-its-commands.md).
 
 Shared code that stores something (locale, notification preferences) goes through `usePlatform().storage`. The design
 system keeps its own `ThemeProvider` storage key, because it must not depend on `shared`.

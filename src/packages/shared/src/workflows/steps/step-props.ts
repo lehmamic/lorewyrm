@@ -1,7 +1,8 @@
-import type { Dispatch } from 'react';
+import type { Dispatch, Ref } from 'react';
 
 import type { PluginPack, StepIssue, StepOptions, Workflow, WorkflowStep } from '@dm-tool/system-api';
 
+import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import type { WorkflowDraftAction, WorkflowDraftState } from '../workflow-draft';
 
 export type StepProps = {
@@ -13,5 +14,7 @@ export type StepProps = {
   issues: readonly StepIssue[];
   pack: PluginPack;
   pluginId: string;
+  sheet: CharacterSheetData | null;
+  nameInputRef?: Ref<HTMLInputElement>;
   dispatch: Dispatch<WorkflowDraftAction>;
 };

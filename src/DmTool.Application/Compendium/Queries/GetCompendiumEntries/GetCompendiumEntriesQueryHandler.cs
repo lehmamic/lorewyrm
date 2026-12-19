@@ -13,7 +13,7 @@ public sealed class GetCompendiumEntriesQueryHandler(
     public async ValueTask<IReadOnlyList<CompendiumEntryResponse>> Handle(
         GetCompendiumEntriesQuery query, CancellationToken cancellationToken)
     {
-        var access = await sourceAccess.GetAsync(query.CampaignId, cancellationToken);
+        var access = await sourceAccess.GetAsync(query.CampaignId, includeOwnBooks: query.IncludeOwnBooks, cancellationToken);
         var ids = CompendiumEntryIds.Parse(query.Ids, GetCompendiumEntriesQuery.MaxIds);
         if (ids.Count == 0)
         {

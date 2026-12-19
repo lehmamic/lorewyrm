@@ -11,5 +11,6 @@ public sealed record DescribeEntryRollsQuery(
     CampaignId? CampaignId = null,
     int? SlotLevel = null,
     string Locale = "en",
-    bool AllowOtherSystem = false)
+    bool AllowOtherSystem = false,
+    bool IncludeOwnBooks = false)
     : IQuery<IReadOnlyList<RollDescriptionResponse>>;

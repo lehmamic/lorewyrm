@@ -8,8 +8,17 @@ import { valueLabel } from '../../rule-engine/value-label';
 import { baseValue, type BudgetItem, highestValue, pointsFor, remainingPoints } from '../budget';
 import { ChoiceColumns, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
+import { hasScoreCards, ScoreCards } from './score-cards';
 
-export function BudgetChoice({ choice, choiceKey, selection, character, pack, dispatch }: ChoiceProps<'budget'>) {
+export function BudgetChoice({
+  choice,
+  choiceKey,
+  selection,
+  character,
+  pack,
+  sheet,
+  dispatch,
+}: ChoiceProps<'budget'>) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const localize = useLocalize();
@@ -45,28 +54,50 @@ export function BudgetChoice({ choice, choiceKey, selection, character, pack, di
     });
   };
 
+  const input = (target: string) => {
+    const { item, value, min, max } = rows.find((row) => row.item.target === target)!;
+    const label = valueLabel(pack, target, localize);
+    return (
+      <NumberInput
+        value={value}
+        min={min}
+        max={max}
+        locale={locale}
+        decrementLabel={t`Decrease ${label}`}
+        incrementLabel={t`Increase ${label}`}
+        onValueChange={(next) => next !== null && change(item, next)}
+      />
+    );
+  };
+  const costOf = (target: string) => {
+    const cost = spend[target] ?? 0;
+    return t`Points spent: ${cost}`;
+  };
+  const targets = rows.map(({ item }) => item.target);
+
   return (
     <>
       <ChoiceHint aria-live="polite">{t`${remaining} of ${budget} points left`}</ChoiceHint>
-      <ChoiceColumns>
-        {rows.map(({ item, value, min, max }) => {
-          const label = valueLabel(pack, item.target, localize);
-          const cost = spend[item.target] ?? 0;
-          return (
-            <Field key={item.target} label={label} description={t`Points spent: ${cost}`}>
-              <NumberInput
-                value={value}
-                min={min}
-                max={max}
-                locale={locale}
-                decrementLabel={t`Decrease ${label}`}
-                incrementLabel={t`Increase ${label}`}
-                onValueChange={(next) => next !== null && change(item, next)}
-              />
+      {hasScoreCards(pack, targets) ? (
+        <ScoreCards
+          targets={targets}
+          character={character}
+          pack={pack}
+          sheet={sheet}
+          isAssigned={() => true}
+          hintOf={costOf}
+        >
+          {input}
+        </ScoreCards>
+      ) : (
+        <ChoiceColumns>
+          {targets.map((target) => (
+            <Field key={target} label={valueLabel(pack, target, localize)} description={costOf(target)}>
+              {input(target)}
             </Field>
-          );
-        })}
-      </ChoiceColumns>
+          ))}
+        </ChoiceColumns>
+      )}
     </>
   );
 }

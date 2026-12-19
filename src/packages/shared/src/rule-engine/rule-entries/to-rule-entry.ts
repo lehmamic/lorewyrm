@@ -37,6 +37,10 @@ export function toRuleEntry(key: toRuleEntry_entry$key, locale: Locale): RuleEnt
         prerequisites
         params
         capacity
+        imageId
+        imageCampaignId
+        imageUrl
+        imageAlt
       }
     `,
     key,
@@ -60,5 +64,15 @@ export function toRuleEntry(key: toRuleEntry_entry$key, locale: Locale): RuleEnt
     } as Entry,
     isOpen: !node.restricted && !node.removed,
     isInCompendium: true,
+    ...(node.imageId || node.imageUrl
+      ? {
+          image: {
+            id: node.imageId ?? null,
+            campaignId: node.imageCampaignId ?? null,
+            url: node.imageUrl ?? null,
+            alt: node.imageAlt ?? '',
+          },
+        }
+      : {}),
   };
 }

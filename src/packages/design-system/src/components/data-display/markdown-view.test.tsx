@@ -39,6 +39,13 @@ describe('MarkdownView', () => {
     expect(screen.getByText('A quote').closest('blockquote')).toBeInTheDocument();
   });
 
+  it('gives no empty header to a table column without one', async () => {
+    const { container } = render(<MarkdownView>{'| Name | |\n|---|---|\n| Aria | Bard |'}</MarkdownView>);
+
+    expect(screen.getAllByRole('columnheader')).toHaveLength(1);
+    await expectNoAxeViolations(container);
+  });
+
   it('does not render raw HTML', () => {
     const { container } = render(
       <MarkdownView>{'Hello <script>alert(1)</script> <img src="x" onerror="alert(1)"> <b>bold</b>'}</MarkdownView>,

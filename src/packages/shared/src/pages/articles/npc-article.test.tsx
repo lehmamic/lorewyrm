@@ -115,7 +115,13 @@ function setUp(
     campaign = {},
     locale,
     message,
-  }: { campaign?: Partial<Record<string, unknown>>; locale?: Locale; message?: string } = {},
+    packFailures = 0,
+  }: {
+    campaign?: Partial<Record<string, unknown>>;
+    locale?: Locale;
+    message?: string;
+    packFailures?: number;
+  } = {},
 ) {
   const calls: { name: string; variables: Record<string, unknown> }[] = [];
   const onMutation: FixtureApiOptions['onMutation'] = (name, variables) => {
@@ -135,6 +141,7 @@ function setUp(
     }
     return { [field]: { article: articles[index], errors: null } };
   };
+  const failures = { left: packFailures };
   const app = renderApp({
     path,
     locale,
@@ -144,6 +151,12 @@ function setUp(
       compendium: [caveToad, dagger, lockedEntry],
       articles,
       onMutation,
+      onQuery: (name) => {
+        if (name === 'usePluginSourceQuery' && failures.left-- > 0) {
+          throw new Error('offline');
+        }
+        return {};
+      },
     }),
   });
 
@@ -407,6 +420,15 @@ describe('an NPC with a character sheet', () => {
       expect(router.state.location.pathname).toContain('/campaigns/campaign-1/characters/character-npc'),
     );
     expect(calls).toEqual([{ name: 'startNpcCharacter', variables: { input: { articleId: 'vex' } } }]);
+  });
+
+  it('offers a new try when the rules fail to load', async () => {
+    const { user } = setUp(page, [npc()], { packFailures: 1 });
+
+    expect(await screen.findByText('The rule system could not be loaded')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('button', { name: 'Create character sheet' })).toBeInTheDocument();
   });
 
   it('shows the key values with a link to the sheet, which leads back', async () => {

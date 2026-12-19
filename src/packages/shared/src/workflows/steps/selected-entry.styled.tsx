@@ -9,3 +9,11 @@ export const SelectedEntryRoot = styled.section`
   border-radius: var(--radius-md);
   background: var(--surface-2);
 `;
+
+export const SelectedEntryImage = styled.img`
+  align-self: flex-start;
+  max-width: 100%;
+  max-height: calc(var(--space-12) * 5);
+  border-radius: var(--radius-md);
+  object-fit: contain;
+`;

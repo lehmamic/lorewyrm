@@ -3,15 +3,20 @@ import { useState } from 'react';
 
 import { SegmentedControl } from '@dm-tool/design-system';
 
+import { signed } from '../../character-sheet/signed';
 import { patternOf } from '../assign-numbers';
 import type { ChoiceProps } from './choice-props';
 import { NumberTargets } from './number-targets';
 
-function signed(value: number): string {
-  return value < 0 ? `−${Math.abs(value)}` : `+${value}`;
-}
-
-export function AssignChoice({ choice, choiceKey, selection, pack, dispatch }: ChoiceProps<'assign'>) {
+export function AssignChoice({
+  choice,
+  choiceKey,
+  selection,
+  character,
+  pack,
+  sheet,
+  dispatch,
+}: ChoiceProps<'assign'>) {
   const { t } = useLingui();
   const assign = selection?.assign ?? {};
   const [pattern, setPattern] = useState(() => patternOf(choice.patterns, assign));
@@ -44,7 +49,10 @@ export function AssignChoice({ choice, choiceKey, selection, pack, dispatch }: C
         targets={choice.targets}
         numbers={choice.patterns[pattern] ?? []}
         assign={assign}
+        character={character}
         pack={pack}
+        sheet={sheet}
+        isScore={choice.mode === 'set'}
         format={format}
         onChange={change}
       />

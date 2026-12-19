@@ -36,6 +36,7 @@ function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
             id
           }
           rulePlugin {
+            ...rulesBoundary_plugin
             ...useRules_plugin
           }
           statblocks {

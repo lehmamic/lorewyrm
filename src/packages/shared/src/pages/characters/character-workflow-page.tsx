@@ -68,6 +68,7 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
 
   return (
     <Page
+      isWide
       title={workflow ? localize(workflow.label) : (character.name ?? t`Unnamed character`)}
       description={<Link to={characterPath(campaignId, character.id)}>{character.name ?? t`Unnamed character`}</Link>}
     >
@@ -108,7 +109,7 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
           }
           rulePlugin {
             ...useRulePack_plugin
-            ...useRules_plugin
+            ...rulesBoundary_plugin
           }
           currentCampaign {
             campaignId

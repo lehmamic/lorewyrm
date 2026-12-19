@@ -3,7 +3,8 @@
 ## Context
 
 A rule plugin calculated only with the entries of its own pack, a small set of classes, backgrounds and items. The
-compendium has far more and richer options, but which of them are open depends on the campaign (ADR-008). A character must
+compendium has far more and richer options, but which of them are open depends on the campaign and the user (ADR-008).
+Every player must have the whole free rules without any content pack, and the full content of the assigned books on top. A character must
 be built from open options only, the values must follow the rules of those options in the browser and on the server, and
 locked text must never reach a client.
 
@@ -12,9 +13,16 @@ locked text must never reach a client.
 We will give the plugin the compendium entries that are open for the character, and check the license on every save.
 
 - **Lookup order.** The open compendium entry first, then the plugin pack. An entry the compendium knows but that is
-  locked is never offered from the pack. The pack is the fallback for systems and servers without a content pack.
-- **Which campaign counts.** The current campaign of the character, never the one of the route. Without a campaign, or
-  when the user cannot open it, only the freely licensed entries are open.
+  locked is never offered from the pack. An option that is in both appears once, with the content of the book.
+- **The pack holds the whole SRD.** The D&D 2024 plugin ships every class, subclass, species, background, feat, spell,
+  item, magic item and beast of the SRD 5.2.1 in English and German, with the attribution CC BY 4.0 asks for.
+  `tooling/extract-srd.ts` writes them from the content pack to `src/systems/dnd-2024/srd/`. It takes only entries marked
+  as SRD and only their SRD text. Texts without a German SRD version stay English and are listed in `untranslated.json`.
+- **Which books count.** The books unlocked in the current campaign of the character (never the one of the route), plus
+  the books assigned to the user who asks, also without a campaign (`includeOwnBooks`). Another person's character shows
+  a game master only what is open for the game master.
+- **Delivery of the pack.** The pack is too large for every page query. Clients load it with one query of its own per
+  plugin version and keep it; `/graphql` answers are compressed. The server keeps the parsed pack in memory.
 - **Rounds.** A plugin reads entries synchronously. Both hosts record the ids it asked for and did not get, load them in
   one query and call again, at most eight times. A plugin should ask for all ids it knows before it gives up on one.
 - **Scope in the browser.** `RuleEntriesProvider` keeps the loaded entries per system, campaign, locale and pack, and
@@ -34,6 +42,9 @@ Accepted
 
 ## Consequences
 
+- A character can be made and played to level 20 without a content pack. Tests compare the pack with the SRD list and play
+  every class and subclass; `tooling/check-character-options.ts` does the same with a real content pack.
+- A change of the SRD data starts in `dnd-books` and needs a new run of `extract-srd.ts` and a new plugin version.
 - The same plugin code runs with the pack, with the free rules and with licensed books, in both hosts.
 - `validateChoices` and `validateStep` check rules, not licenses. The license has one place, `ICompendiumSourceAccess`.
 - The first calculation of a character needs several requests. Later ones are answered from the loaded entries.

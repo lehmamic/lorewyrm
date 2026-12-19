@@ -7,6 +7,7 @@ import { useLocalize } from '../rule-engine/use-localize';
 import { valueLabel } from '../rule-engine/value-label';
 import { boundKey } from './bind-value';
 import type { CharacterSheetData } from './use-character-sheet';
+import { AbilityWidget } from './widgets/ability-widget';
 import { AttacksWidget } from './widgets/attacks-widget';
 import { ConditionsWidget } from './widgets/conditions-widget';
 import { EntriesWidget } from './widgets/entries-widget';
@@ -55,6 +56,7 @@ const widgets: Partial<Record<string, (props: WidgetProps) => ReactNode>> = {
   attacks: AttacksWidget,
   inventory: InventoryWidget,
   notes: NotesWidget,
+  ability: AbilityWidget,
 } satisfies Record<SheetFieldData['widget'], (props: WidgetProps) => ReactNode>;
 
 export function SheetField(props: SheetFieldProps) {

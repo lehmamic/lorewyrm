@@ -16,6 +16,7 @@ import type { entryRollsPluginQuery } from './__generated__/entryRollsPluginQuer
 import type { entryRollsQuery } from './__generated__/entryRollsQuery.graphql';
 import { RollExpressions, RollLabel, RollList, RollRow, RollSection, RollTotal } from './entry-rolls.styled';
 import { type EntryRoll, parseRolls, rawEntryRolls, resolvedEntryRolls } from './entry-rolls-data';
+import { useIncludeOwnBooks } from './own-books-context';
 import { randomSeed } from './random-seed';
 import { useRollLabels } from './use-roll-labels';
 
@@ -173,10 +174,11 @@ type EntryRollsProps = {
 
 function ResolvedRolls({ entryId, rolls, campaignId }: EntryRollsProps) {
   const { locale } = useLocale();
+  const includeOwnBooks = useIncludeOwnBooks();
   const data = useLazyLoadQuery<entryRollsQuery>(
     graphql`
-      query entryRollsQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
-        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
+      query entryRollsQuery($ids: [String!]!, $campaignId: ID, $includeOwnBooks: Boolean!, $locale: String!) {
+        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: $includeOwnBooks, locale: $locale) {
           resolvedRolls(locale: $locale) {
             type
             label
@@ -192,7 +194,7 @@ function ResolvedRolls({ entryId, rolls, campaignId }: EntryRollsProps) {
         }
       }
     `,
-    { ids: [entryId], campaignId, locale },
+    { ids: [entryId], campaignId, includeOwnBooks, locale },
     { fetchPolicy: 'store-or-network' },
   );
   const resolved = data.compendiumEntriesByIds[0]?.resolvedRolls;

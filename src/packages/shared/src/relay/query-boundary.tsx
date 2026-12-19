@@ -2,7 +2,7 @@ import { Component, type ReactNode, Suspense } from 'react';
 
 type QueryBoundaryProps = {
   fallback: ReactNode;
-  errorFallback: ReactNode;
+  errorFallback: ReactNode | ((retry: () => void) => ReactNode);
   children: ReactNode;
 };
 
@@ -10,7 +10,10 @@ type ErrorBoundaryState = {
   hasError: boolean;
 };
 
-class ErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, ErrorBoundaryState> {
+class ErrorBoundary extends Component<
+  { fallback: QueryBoundaryProps['errorFallback']; children: ReactNode },
+  ErrorBoundaryState
+> {
   state: ErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): ErrorBoundaryState {
@@ -18,7 +21,11 @@ class ErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   }
 
   render() {
-    return this.state.hasError ? this.props.fallback : this.props.children;
+    const { fallback, children } = this.props;
+    if (!this.state.hasError) {
+      return children;
+    }
+    return typeof fallback === 'function' ? fallback(() => this.setState({ hasError: false })) : fallback;
   }
 }
 

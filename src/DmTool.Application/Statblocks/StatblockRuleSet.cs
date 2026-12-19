@@ -12,7 +12,7 @@ namespace DmTool.Application.Statblocks;
 internal sealed class StatblockRuleSet(
     IRuleEngine engine, Campaign campaign, RulePlugin plugin, StatblockDefinition definition)
 {
-    private readonly PluginPackEntrySource _entries = PluginPackEntrySource.Parse(plugin.Pack);
+    private readonly PluginPackEntrySource _entries = PluginPackEntrySource.Of(plugin);
 
     public string DefaultData() => definition.DefaultData();
 

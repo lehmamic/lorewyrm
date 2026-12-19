@@ -20,8 +20,8 @@ public sealed class CharacterOptions(
         campaign is { IsDeleted: false }
         && campaign.RuleSystemId == character.RuleSystemId
         && policy.Can(campaign.Members, CampaignPermission.View)
-            ? await sourceAccess.GetForAsync(campaign, cancellationToken)
-            : SourceAccess.OnlyOpen;
+            ? await sourceAccess.GetForAsync(campaign, includeOwnBooks: true, cancellationToken)
+            : await sourceAccess.GetAsync(null, includeOwnBooks: true, cancellationToken);
 
     public async Task EnsureOpenAsync(
         Character character, JsonElement state, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)
@@ -114,7 +114,7 @@ public sealed class CharacterOptions(
                 [.. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)], cancellationToken))
             .Where(entry => entry.SystemId == systemId)
             .ToDictionary(entry => entry.Id.Value, StringComparer.Ordinal);
-        var pack = plugin is null ? null : PluginPackEntrySource.Parse(plugin.Pack);
+        var pack = plugin is null ? null : PluginPackEntrySource.Of(plugin);
 
         return
         [

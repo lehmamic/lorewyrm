@@ -8,7 +8,9 @@ import { Button, Combobox, EmptyState, Field, Spinner } from '@dm-tool/design-sy
 import type { PluginPack } from '@dm-tool/system-api';
 
 import { campaignEncountersPath } from '../routing/app-path';
+import type { useRules_plugin$key } from '../rule-engine/__generated__/useRules_plugin.graphql';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
+import { RulesRequestBoundary } from '../rule-engine/rules-request-boundary';
 import { RulePluginStatus } from '../rule-engine/use-rule-plugin-bundle';
 import { useRules } from '../rule-engine/use-rules';
 import type { initiativeTab_campaign$key } from './__generated__/initiativeTab_campaign.graphql';
@@ -31,6 +33,18 @@ function WithFightRules({ pack, children }: { pack: PluginPack; children: (rules
   return children(useFightRules(pack));
 }
 
+type WithRulePackProps = {
+  plugin: useRules_plugin$key | null | undefined;
+  children: (pack: PluginPack | null) => ReactNode;
+};
+
+function WithRulePack({ plugin, children }: WithRulePackProps) {
+  const { t } = useLingui();
+  const { status, pack } = useRules(plugin);
+
+  return status === RulePluginStatus.Loading ? <Spinner label={t`Loading the rule system`} /> : children(pack);
+}
+
 export function InitiativeTab({
   campaign: campaignRef,
   session: sessionRef,
@@ -48,6 +62,8 @@ export function InitiativeTab({
           id
         }
         rulePlugin {
+          systemId
+          version
           ...useRules_plugin
         }
         characters {
@@ -86,7 +102,6 @@ export function InitiativeTab({
   );
   const { encounters, characters } = campaign;
   const fights = run?.fights ?? [];
-  const { status, pack } = useRules(campaign.rulePlugin);
   const npcCharacterIds = useMemo(
     () => new Set(characters.flatMap(({ id, npcArticleId }) => (npcArticleId ? [id] : []))),
     [characters],
@@ -105,9 +120,6 @@ export function InitiativeTab({
         }
       />
     );
-  }
-  if (status === RulePluginStatus.Loading) {
-    return <Spinner label={t`Loading the rule system`} />;
   }
 
   const ofScene = encounters.filter(({ scene }) => scene !== null && scene?.articleId === sceneId);
@@ -166,13 +178,19 @@ export function InitiativeTab({
           />
         </Field>
       </FightPicker>
-      {pack ? (
-        <RuleEntriesProvider systemId={campaign.ruleSystem.id} campaignId={campaign.id} pack={pack}>
-          <WithFightRules pack={pack}>{tracker}</WithFightRules>
-        </RuleEntriesProvider>
-      ) : (
-        tracker(noFightRules)
-      )}
+      <RulesRequestBoundary plugin={campaign.rulePlugin}>
+        <WithRulePack plugin={campaign.rulePlugin}>
+          {(pack) =>
+            pack ? (
+              <RuleEntriesProvider systemId={campaign.ruleSystem.id} campaignId={campaign.id} pack={pack}>
+                <WithFightRules pack={pack}>{tracker}</WithFightRules>
+              </RuleEntriesProvider>
+            ) : (
+              tracker(noFightRules)
+            )
+          }
+        </WithRulePack>
+      </RulesRequestBoundary>
     </FightRoot>
   );
 }

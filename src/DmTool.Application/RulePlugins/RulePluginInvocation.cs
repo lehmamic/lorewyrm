@@ -43,7 +43,7 @@ internal static class RulePluginInvocation
             ? throw new RulePluginMissingException(system.SystemId, system.Major)
             : engine.InvokeAsync(
                 plugin,
-                PluginPackEntrySource.Parse(plugin.Pack),
+                PluginPackEntrySource.Of(plugin),
                 operation,
                 input,
                 outputDefinition,

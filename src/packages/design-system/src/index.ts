@@ -62,6 +62,8 @@ export {
 } from './components/data-display/markdown-view';
 export { MemberList, type MemberListProps, MemberRow, type MemberRowProps } from './components/data-display/member-row';
 export { Pips, type PipsProps } from './components/data-display/pips';
+export { ProficiencyLevel } from './components/data-display/proficiency-level';
+export { ProficiencyMark, type ProficiencyMarkProps } from './components/data-display/proficiency-mark';
 export { Progress, type ProgressProps } from './components/data-display/progress';
 export { ProgressSize } from './components/data-display/progress-size';
 export {

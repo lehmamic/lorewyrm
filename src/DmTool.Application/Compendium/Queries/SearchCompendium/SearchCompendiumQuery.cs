@@ -13,7 +13,8 @@ public sealed record SearchCompendiumQuery(
     CampaignId? CampaignId = null,
     IReadOnlyList<SearchCompendiumFacet>? Facets = null,
     IReadOnlyList<string>? Tags = null,
-    IReadOnlyList<string>? AnyTags = null)
+    IReadOnlyList<string>? AnyTags = null,
+    bool IncludeOwnBooks = false)
     : IQuery<CompendiumPageResponse>
 {
     public const int DefaultLimit = 50;

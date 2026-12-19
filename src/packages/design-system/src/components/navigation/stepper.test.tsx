@@ -33,6 +33,19 @@ describe('Stepper', () => {
     expect(onStepClick).toHaveBeenCalledWith('system');
   });
 
+  it('lets a step with open points be clicked and names its state', async () => {
+    const onStepClick = vi.fn();
+    const incomplete = { id: 'system', label: 'System', state: StepState.Incomplete, stateLabel: 'open points' };
+    const { container } = render(
+      <Stepper label="Create campaign" steps={[incomplete, ...steps.slice(1)]} onStepClick={onStepClick} />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /System.*open points/ }));
+
+    expect(onStepClick).toHaveBeenCalledWith('system');
+    await expectNoAxeViolations(container);
+  });
+
   it('has no buttons without onStepClick', () => {
     render(<Stepper label="Create campaign" steps={steps} />);
 

@@ -89,6 +89,7 @@ export function createTestPluginHost(
     validateStep: (id, request, options) => call(id, 'validateStep', request, options),
     readStatblock: (id, request, options) => call(id, 'readStatblock', request, options),
     describeStatblock: (id, request, options) => call(id, 'describeStatblock', request, options),
+    describeOptions: (id, request, options) => call(id, 'describeOptions', request, options),
     dispose: () => undefined,
     ...overrides,
   };

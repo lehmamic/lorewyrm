@@ -24,7 +24,7 @@ public sealed class OpponentLoader(
 
         var found = await compendium.FindByIdsAsync(ids, cancellationToken);
         var own = found.Where(entry => entry.SystemId == campaign.RuleSystemId).ToArray();
-        var access = await sourceAccess.GetForAsync(campaign, cancellationToken);
+        var access = await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken);
 
         return new OpponentEntries(
             own.Where(entry => !entry.IsLocked(access)).ToDictionary(entry => entry.Id),

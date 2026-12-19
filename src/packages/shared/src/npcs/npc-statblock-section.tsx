@@ -74,7 +74,7 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
         campaign(id: $campaignId) {
           id
           rulePlugin {
-            ...useRules_plugin
+            ...rulesBoundary_plugin
           }
         }
         statblock(id: $id) {

@@ -753,7 +753,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     return { errors: [{ message }] };
   };
 
-  const resolve = (request: SmokeGraphQLRequest): SmokeGraphQLResponse => {
+  const answer = (request: SmokeGraphQLRequest): SmokeGraphQLResponse => {
     const query = request.query ?? '';
     const variables = request.variables ?? {};
     const operation = /(query|mutation|subscription)\s+(\w+)/.exec(query);
@@ -788,6 +788,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
                 worldArticles: [],
               }
             : null,
+          rulePlugin: rulePluginOf(variables.systemId as string),
           ...compendiumData(variables),
           node:
             world ??
@@ -876,6 +877,13 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     }
 
     return fail(`Unexpected GraphQL call: ${operation?.[2] ?? 'anonymous'}`);
+  };
+
+  const resolve = (request: SmokeGraphQLRequest): SmokeGraphQLResponse => {
+    const unasked = ['pack', 'script'].filter((field) => !new RegExp(`\\b${field}\\b`).test(request.query ?? ''));
+    return JSON.parse(
+      JSON.stringify(answer(request), (key, value: unknown) => (unasked.includes(key) ? undefined : value)),
+    ) as SmokeGraphQLResponse;
   };
 
   return { resolve, mutations, unexpected };

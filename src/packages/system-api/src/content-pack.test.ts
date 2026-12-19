@@ -36,6 +36,10 @@ describe('content packs', () => {
     expect(contentPackProblems(join(samples, name))).toEqual([]);
   });
 
+  it('accepts the invented classes for characters', () => {
+    expect(contentPackProblems(join(samples, '../character-packs/dnd-2024-classes'))).toEqual([]);
+  });
+
   it('rejects an entry without German name unless it is marked as untranslated', () => {
     const missing = copyOf('dnd-2024-sample', (pack) => {
       delete (pack.entries[0]!['name'] as Record<string, string>)['de'];

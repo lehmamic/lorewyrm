@@ -54,7 +54,7 @@ public sealed class GetImageQueryHandler(
             return new ImageContentResponse(image.ContentType, image.Data);
         }
 
-        var access = await sourceAccess.GetAsync(campaignId, cancellationToken);
+        var access = await sourceAccess.GetAsync(campaignId, includeOwnBooks: true, cancellationToken);
 
         return IsShown(access)
             ? new ImageContentResponse(image.ContentType, image.Data, NeedsLicense: true)

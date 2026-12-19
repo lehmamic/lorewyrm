@@ -55,6 +55,10 @@ msgstr "{amount} EP"
 msgid "{count, plural, one {# die} other {# dice}}"
 msgstr "{count, plural, one {# Würfel} other {# Würfel}}"
 
+#: src/packages/shared/src/workflows/option-groups.tsx
+msgid "{count} chosen"
+msgstr "{count} gewählt"
+
 #: src/packages/shared/src/workflows/choices/pick-choice.tsx
 msgid "{count} chosen, {min} to {max} possible"
 msgstr "{count} gewählt, {min} bis {max} möglich"
@@ -200,6 +204,10 @@ msgid "{name}: equipped"
 msgstr "{name}: ausgerüstet"
 
 #: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+msgid "{name}: mark {position}"
+msgstr "{name}: {position} markieren"
+
+#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
 msgid "{name}: use {position}"
 msgstr "{name}: Anwendung {position}"
 
@@ -242,6 +250,10 @@ msgstr "{title} findet am {date} statt"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# Eintrag} other {# Einträge}}"
+
+#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+msgid "{used} of {max}"
+msgstr "{used} von {max}"
 
 #: src/packages/shared/src/character-sheet/widgets/slot-grid-widget.tsx
 msgid "{used} of {size}"
@@ -491,6 +503,10 @@ msgstr "Verbündet"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Already played"
 msgstr "Schon gespielt"
+
+#: src/packages/shared/src/workflows/fixed-options.tsx
+msgid "Already yours"
+msgstr "Hast du schon"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Amber"
@@ -846,6 +862,7 @@ msgstr "Statblock ändern"
 msgid "Changed"
 msgstr "Geändert"
 
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/stat-widget.tsx
 msgid "Changed by hand"
 msgstr "Von Hand geändert"
@@ -901,6 +918,10 @@ msgstr "Prüfe deine Verbindung und lade die Seite neu."
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "Check your connection and try again."
 msgstr "Prüfe deine Verbindung und versuche es noch einmal."
+
+#: src/packages/shared/src/rule-engine/rules-load-error.tsx
+msgid "Check your connection. Nothing is lost."
+msgstr "Prüfe deine Verbindung. Es geht nichts verloren."
 
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Choose a campaign"
@@ -1651,6 +1672,10 @@ msgstr "Erwartete Szenen"
 msgid "Experience points"
 msgstr "Erfahrungspunkte"
 
+#: src/packages/shared/src/character-sheet/use-proficiency-names.ts
+msgid "expertise"
+msgstr "Expertise"
+
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Expertise"
 msgstr "Expertise"
@@ -1747,6 +1772,11 @@ msgstr "Freie Szene"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Friday"
 msgstr "Freitag"
+
+#: src/packages/shared/src/workflows/choices/choice-field.tsx
+#: src/packages/shared/src/workflows/fixed-options.tsx
+msgid "From {origin}"
+msgstr "Von {origin}"
 
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Game master"
@@ -1900,6 +1930,10 @@ msgstr "Gast-Kampagnen"
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Guest world"
 msgstr "Gast-Welt"
+
+#: src/packages/shared/src/character-sheet/use-proficiency-names.ts
+msgid "half proficiency"
+msgstr "halb geübt"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
@@ -2185,6 +2219,7 @@ msgstr "Die Optionen werden geladen"
 
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
+#: src/packages/shared/src/rule-engine/rules-request-boundary.tsx
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Loading the rule system"
 msgstr "Das Regelsystem wird geladen"
@@ -2326,6 +2361,10 @@ msgstr "Fehlt eine Übersetzung, erscheint der englische Text."
 msgid "Moderate"
 msgstr "Moderat"
 
+#: src/packages/shared/src/workflows/choices/score-cards.tsx
+msgid "Modifier"
+msgstr "Modifikator"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Monday"
@@ -2406,6 +2445,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -2565,6 +2605,10 @@ msgstr "Kein Artikel gefunden"
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "No articles yet."
 msgstr "Noch keine Artikel."
+
+#: src/packages/shared/src/workflows/choices/score-cards.tsx
+msgid "No bonus"
+msgstr "Kein Bonus"
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "No books to read"
@@ -2815,6 +2859,10 @@ msgstr "Nicht gefunden"
 msgid "Not played yet"
 msgstr "Noch nicht gespielt"
 
+#: src/packages/shared/src/character-sheet/use-proficiency-names.ts
+msgid "not proficient"
+msgstr "nicht geübt"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Not provided"
 msgstr "Nicht angegeben"
@@ -2846,6 +2894,7 @@ msgstr "Nicht übersetzt"
 msgid "Note what you want to prepare before the session."
 msgstr "Notiere, was du vor der Session vorbereiten willst."
 
+#: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-reading.tsx
 msgid "Notes"
@@ -3039,6 +3088,10 @@ msgstr "Begegnung öffnen"
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Open invitations"
 msgstr "Offene Einladungen"
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "open points"
+msgstr "offene Punkte"
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Open rules"
@@ -3373,6 +3426,10 @@ msgstr "Karten ausdrucken"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Profession"
 msgstr "Beruf"
+
+#: src/packages/shared/src/character-sheet/use-proficiency-names.ts
+msgid "proficient"
+msgstr "geübt"
 
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Proficient"
@@ -3791,6 +3848,7 @@ msgstr "Speichere den Artikel zuerst als Person"
 msgid "Saved"
 msgstr "Gespeichert"
 
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Saving throw"
 msgstr "Rettungswurf"
@@ -3826,6 +3884,10 @@ msgstr "Szenen, die hierher führen"
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Scheduled"
 msgstr "Geplant"
+
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "Score {score}"
+msgstr "Wert {score}"
 
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/searchable-list.tsx
@@ -4251,6 +4313,10 @@ msgstr "Schritt zurück"
 msgid "Steps"
 msgstr "Schritte"
 
+#: src/packages/shared/src/workflows/open-points.tsx
+msgid "Still open before you can finish"
+msgstr "Noch offen, bevor du abschließen kannst"
+
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "Stored on this device until notifications are sent by the server."
 msgstr "Auf diesem Gerät gespeichert, bis der Server Benachrichtigungen verschickt."
@@ -4428,6 +4494,7 @@ msgid "The players vote on these dates and can propose their own. You fix the da
 msgstr "Die Spieler stimmen über diese Termine ab und können eigene vorschlagen. Du fixierst den Termin."
 
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
+#: src/packages/shared/src/rule-engine/rules-load-error.tsx
 msgid "The rule system could not be loaded"
 msgstr "Das Regelsystem konnte nicht geladen werden"
 
@@ -4606,6 +4673,10 @@ msgstr "Diesen Charakter gibt es nicht mehr"
 msgid "This character sheet no longer exists"
 msgstr "Diesen Charakterbogen gibt es nicht mehr"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "This could not be finished"
+msgstr "Das konnte nicht abgeschlossen werden"
+
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
@@ -4718,6 +4789,10 @@ msgstr "{name} aus {0} genommen"
 msgid "Top level"
 msgstr "Oberste Ebene"
 
+#: src/packages/shared/src/workflows/choices/score-cards.tsx
+msgid "Total"
+msgstr "Gesamt"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Tradition"
 msgstr "Tradition"
@@ -4734,6 +4809,7 @@ msgstr "Die Welt an {name} übertragen?"
 msgid "Transition removed"
 msgstr "Übergang entfernt"
 
+#: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "Try again"
 msgstr "Erneut versuchen"
@@ -4882,6 +4958,10 @@ msgstr "Wochen im Monat"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Welcome, {name}"
 msgstr "Willkommen, {name}"
+
+#: src/packages/shared/src/workflows/steps/selected-entry.tsx
+msgid "What {name} brings"
+msgstr "Was {name} mitbringt"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "What happens in this scene"

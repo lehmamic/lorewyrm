@@ -375,7 +375,8 @@ export type PluginOperation =
   | 'options'
   | 'validateStep'
   | 'readStatblock'
-  | 'describeStatblock';
+  | 'describeStatblock'
+  | 'describeOptions';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -487,6 +488,7 @@ export interface PluginPack {
   theme?: Theme;
   statblock?: Statblock;
   loot?: Loot;
+  attribution?: LocalizedText1;
   initiative?: Initiative;
 }
 /**
@@ -836,7 +838,7 @@ export interface SheetSection {
   /**
    * Where a section without a tab is shown. Default main.
    */
-  area?: 'header' | 'side' | 'main';
+  area?: 'header' | 'start' | 'side' | 'main';
   layout?: 'grid' | 'list' | 'columns';
   /**
    * @minItems 1
@@ -871,7 +873,8 @@ export interface SheetField {
     | 'conditions'
     | 'attacks'
     | 'inventory'
-    | 'notes';
+    | 'notes'
+    | 'ability';
   bind: BindPath;
   /**
    * Path into the character or the derived stats, such as values.str or entries:item.
@@ -881,6 +884,20 @@ export interface SheetField {
    * Id of one of the character's own rolls.
    */
   roll?: string;
+  /**
+   * Widget ability: ids of the character's own rolls that belong to the bound value.
+   *
+   * @minItems 1
+   */
+  rolls?: Slug[];
+  /**
+   * Widget entries: how many facts of the description, such as casting time and range, are shown with each entry.
+   */
+  facts?: number;
+  /**
+   * Widget resource-list: the uses are collected, such as failed saving throws, so the used ones are counted instead of what is left.
+   */
+  marks?: boolean;
   /**
    * Widget entries: leaves out entries the character has only in these roles, such as a proficiency.
    *
@@ -995,6 +1012,10 @@ export interface WorkflowStep {
   label: LocalizedText;
   description?: LocalizedText;
   kind: 'select-entry' | 'choices' | 'values' | 'equipment' | 'review' | 'text';
+  /**
+   * Leaves the step out while the plugin offers no choice in it.
+   */
+  hideEmpty?: boolean;
   when?: Prerequisite;
   entries?: EntryFilter;
   /**
@@ -1131,6 +1152,12 @@ export interface Loot {
    * @minItems 1
    */
   entryTypes: Slug[];
+}
+/**
+ * Text per locale. English is required, it is the fallback.
+ */
+export interface LocalizedText1 {
+  [k: string]: string;
 }
 /**
  * How a fight starts. Without it a game master types the values in.
@@ -1519,6 +1546,14 @@ export interface RollDescription {
    */
   stat?: string;
   /**
+   * How much of the proficiency bonus the roll contains.
+   */
+  proficiency?: 'none' | 'half' | 'proficient' | 'expertise';
+  /**
+   * Localized remarks, such as weapon properties.
+   */
+  notes?: string;
+  /**
    * The localized damage type.
    */
   damageType?: string;
@@ -1722,4 +1757,63 @@ export interface StatblockSection {
 export interface StatblockSuggestion {
   proficient: number;
   expert?: number;
+}
+/**
+ * The entries a player can choose from.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OptionDescriptionRequest".
+ */
+export interface OptionDescriptionRequest {
+  entries: EntryId[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OptionFact".
+ */
+export interface OptionFact {
+  label: string;
+  text: string;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OptionGroup".
+ */
+export interface OptionGroup {
+  order: number;
+  label: string;
+}
+/**
+ * What a player sees of an entry before choosing it. The plugin localizes every text.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OptionDescription".
+ */
+export interface OptionDescription {
+  subtitle?: string;
+  group?: OptionGroup1;
+  /**
+   * @minItems 1
+   */
+  facts?: OptionFact[];
+  /**
+   * Entries the option brings right away, to read before choosing.
+   *
+   * @minItems 1
+   */
+  features?: EntryId[];
+}
+/**
+ * Heading the option is listed under, such as a spell level.
+ */
+export interface OptionGroup1 {
+  order: number;
+  label: string;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OptionDescriptions".
+ */
+export interface OptionDescriptions {
+  [k: string]: OptionDescription;
 }

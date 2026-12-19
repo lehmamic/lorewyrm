@@ -1,18 +1,32 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Alert, Spinner, Tabs, TabsContent, TabsList, TabsTrigger, TabsVariant, Tone } from '@dm-tool/design-system';
+import {
+  Alert,
+  MarkdownView,
+  Spinner,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  TabsVariant,
+  Tone,
+} from '@dm-tool/design-system';
 import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@dm-tool/system-api';
 
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import {
+  SheetAttribution,
+  SheetBelow,
   SheetBody,
+  SheetColumns,
   SheetHeader,
   SheetMain,
   SheetPanel,
   SheetRoot,
   SheetSide,
+  SheetStart,
   TabsScroller,
 } from './character-sheet.styled';
 import { RestActions } from './rest-actions';
@@ -60,6 +74,7 @@ export function CharacterSheet({ pack, pluginId, character, stored, headingLevel
   const inArea = (area: NonNullable<SheetSectionData['area']>) =>
     sections.filter((section) => !section.tab && (section.area ?? 'main') === area);
   const header = inArea('header');
+  const start = inArea('start');
   const side = inArea('side');
   const render = (shown: readonly SheetSectionData[]) =>
     shown.map((section) => (
@@ -74,6 +89,30 @@ export function CharacterSheet({ pack, pluginId, character, stored, headingLevel
       />
     ));
 
+  const main = (
+    <SheetMain $isBesideStart={start.length > 0}>
+      {render(inArea('main'))}
+      {tabs.length > 0 && (
+        <Tabs variant={TabsVariant.Underline} defaultValue={tabs[0]!.id}>
+          <TabsScroller>
+            <TabsList aria-label={t`Character sheet`}>
+              {tabs.map((tab) => (
+                <TabsTrigger key={tab.id} value={tab.id}>
+                  {localize(tab.label)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </TabsScroller>
+          {tabs.map((tab) => (
+            <TabsContent key={tab.id} value={tab.id}>
+              <SheetPanel>{render(sections.filter((section) => section.tab === tab.id))}</SheetPanel>
+            </TabsContent>
+          ))}
+        </Tabs>
+      )}
+    </SheetMain>
+  );
+
   return (
     <SheetRoot>
       {data.hasFailed && (
@@ -85,30 +124,23 @@ export function CharacterSheet({ pack, pluginId, character, stored, headingLevel
       )}
       <RestActions pack={pack} character={character} stats={data.stats} />
       {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
-      <SheetBody $hasSide={side.length > 0}>
-        <SheetMain>
-          {render(inArea('main'))}
-          {tabs.length > 0 && (
-            <Tabs variant={TabsVariant.Underline} defaultValue={tabs[0]!.id}>
-              <TabsScroller>
-                <TabsList aria-label={t`Character sheet`}>
-                  {tabs.map((tab) => (
-                    <TabsTrigger key={tab.id} value={tab.id}>
-                      {localize(tab.label)}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </TabsScroller>
-              {tabs.map((tab) => (
-                <TabsContent key={tab.id} value={tab.id}>
-                  <SheetPanel>{render(sections.filter((section) => section.tab === tab.id))}</SheetPanel>
-                </TabsContent>
-              ))}
-            </Tabs>
-          )}
-        </SheetMain>
-        {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
-      </SheetBody>
+      {start.length > 0 ? (
+        <SheetColumns>
+          <SheetStart>{render(start)}</SheetStart>
+          {main}
+          {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
+        </SheetColumns>
+      ) : (
+        <SheetBody $hasSide={side.length > 0}>
+          {main}
+          {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
+        </SheetBody>
+      )}
+      {pack.attribution && (
+        <SheetAttribution>
+          <MarkdownView>{localize(pack.attribution)}</MarkdownView>
+        </SheetAttribution>
+      )}
     </SheetRoot>
   );
 }

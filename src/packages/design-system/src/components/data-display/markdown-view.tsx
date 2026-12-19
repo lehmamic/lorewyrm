@@ -15,7 +15,7 @@ export type MarkdownViewProps = {
 
 export const defaultMarkdownUrlTransform = defaultUrlTransform;
 
-type ElementProps<Tag extends 'a' | 'li'> = ComponentProps<Tag> & { node?: unknown };
+type ElementProps<Tag extends 'a' | 'li' | 'th'> = ComponentProps<Tag> & { node?: unknown };
 
 const externalLink = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
@@ -58,7 +58,11 @@ function MarkdownListItem({ node: _node, className, children, ...props }: Elemen
   );
 }
 
-const defaultComponents: Components = { a: MarkdownLink, li: MarkdownListItem };
+function MarkdownHeaderCell({ node: _node, children, ...props }: ElementProps<'th'>) {
+  return Children.count(children) === 0 ? <td {...props} /> : <th {...props}>{children}</th>;
+}
+
+const defaultComponents: Components = { a: MarkdownLink, li: MarkdownListItem, th: MarkdownHeaderCell };
 
 export function MarkdownView({ children, remarkPlugins, components, urlTransform, className, id }: MarkdownViewProps) {
   return (

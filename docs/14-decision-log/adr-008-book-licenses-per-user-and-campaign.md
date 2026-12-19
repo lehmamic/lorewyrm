@@ -23,12 +23,16 @@ one place in the application layer which books are open for a request.
 - **Central check.** `ICompendiumSourceAccess` takes the campaign of the request and returns the open books. An unlock
   counts while the game master who made it still is one, still holds the license, and the book belongs to the rule system
   of the campaign. With several game masters one valid unlock is enough, and each switches only their own. Without a
-  campaign only the SRD is open, also for administrators. Nothing is cached, so a revoke works with the next request.
+  campaign only the SRD is open. Nothing is cached, so a revoke works with the next request.
+- **Own books for characters.** A request for a character also opens the books assigned to the caller, with and without a
+  campaign. The caller asks for it with `includeOwnBooks`, and every use case decides. NPCs, encounters, links and the
+  compendium of a campaign use the unlocks only, so a game master cannot place content the players cannot open. The
+  licenses of the caller count, never those of the owner of a character, and being an administrator opens nothing.
 - **Revoking keeps the unlocks.** They do not count without the license, and assigning the book again restores the
   campaigns.
 - **Search** filters in the database by the open books, so locked entries are neither found nor counted. By id a locked
   entry returns its name and sources only.
-- **Images** of books need the campaign in the URL. They are sent with `private, no-cache` and an ETag, and the check runs
+- **Images** of books need the campaign in the URL, or a license of the caller. They are sent with `private, no-cache` and an ETag, and the check runs
   before a 304. Covers and SRD images keep the immutable cache of ADR-004.
 
 ## Status

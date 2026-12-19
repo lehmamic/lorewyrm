@@ -51,10 +51,10 @@ export const RollText = styled.span`
   white-space: nowrap;
 `;
 
-export const EntryList = styled.ul`
+export const EntryList = styled.ul<{ $isCompact?: boolean }>`
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  flex-flow: ${({ $isCompact }) => ($isCompact ? 'row wrap' : 'column')};
+  gap: ${({ $isCompact }) => ($isCompact ? 'var(--space-1) var(--space-4)' : 'var(--space-2)')};
   margin: 0;
   padding: 0;
   list-style: none;
@@ -67,6 +67,13 @@ export const EntryRow = styled.li`
   gap: var(--space-2);
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
+`;
+
+export const EntryName = styled.span`
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 `;
 
 export const TagRow = styled.div`

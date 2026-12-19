@@ -10,7 +10,7 @@ import { ChoiceActions, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 import { NumberTargets } from './number-targets';
 
-export function RollChoice({ choice, choiceKey, selection, pack, dispatch }: ChoiceProps<'roll'>) {
+export function RollChoice({ choice, choiceKey, selection, character, pack, sheet, dispatch }: ChoiceProps<'roll'>) {
   const { t } = useLingui();
   const localize = useLocalize();
   const { dice, targets } = choice;
@@ -46,7 +46,10 @@ export function RollChoice({ choice, choiceKey, selection, pack, dispatch }: Cho
             targets={targets}
             numbers={rolls}
             assign={assign}
+            character={character}
             pack={pack}
+            sheet={sheet}
+            isScore
             onChange={(next) => save(rolls, next)}
           />
         ) : (

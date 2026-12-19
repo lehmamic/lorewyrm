@@ -69,8 +69,15 @@ export function NavigationSection() {
   const steps: StepperStep[] = stepIds.map((id, index) => ({
     id,
     label: stepLabels[index],
-    state: index < current ? StepState.Done : index === current ? StepState.Current : StepState.Upcoming,
-    stateLabel: index < current ? 'completed' : undefined,
+    state:
+      index < current
+        ? index === 0
+          ? StepState.Incomplete
+          : StepState.Done
+        : index === current
+          ? StepState.Current
+          : StepState.Upcoming,
+    stateLabel: index < current ? (index === 0 ? 'open points' : 'completed') : undefined,
   }));
 
   return (

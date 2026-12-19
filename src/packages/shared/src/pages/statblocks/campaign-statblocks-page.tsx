@@ -26,7 +26,7 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
           id
           viewerCanEdit
           rulePlugin {
-            ...useRules_plugin
+            ...rulesBoundary_plugin
           }
           ...statblocksWorkspace_campaign
         }

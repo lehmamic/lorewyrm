@@ -1,5 +1,14 @@
 import { styled } from 'next-yak';
 
+import { WizardCard } from '../pages/campaigns/new-campaign-page.styled';
+
+export const RunnerCard = styled(WizardCard)`
+  --sheet-surface: var(--surface);
+
+  min-width: 0;
+  max-width: none;
+`;
+
 export const IssueList = styled.ul`
   margin: 0;
   padding-left: var(--space-5);
@@ -14,7 +23,7 @@ export const SaveText = styled.p<{ $hasFailed: boolean }>`
 
 export const RunnerLayout = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, calc(var(--space-12) * 14)) minmax(calc(var(--space-12) * 5), 1fr);
+  grid-template-columns: minmax(0, 1fr) calc(var(--space-12) * 7);
   align-items: start;
   gap: var(--space-5);
 

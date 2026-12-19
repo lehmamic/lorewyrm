@@ -163,9 +163,16 @@ function spellcastingValues(values: Record<string, number>, ability: Ability) {
 }
 
 export function sheetForSpell(sheet: CharacterSheet, { sources }: ActiveEntry): CharacterSheet | undefined {
-  const ability = sources
-    .map(({ from }) => pickedSpellcastingAbility(sheet.active, from.split('#')[0]))
-    .find((found) => found !== undefined);
+  const ofClass = classData(sheet.entries).spellcastingAbility;
+  const picked = sources.map(({ from }) => pickedSpellcastingAbility(sheet.active, from.split('#')[0]));
+  const ability = picked
+    .map((found) => found ?? ofClass)
+    .filter((found) => found !== undefined)
+    .filter(isAbility)
+    .reduce<Ability | undefined>((best, found) => {
+      const isBetter = !best || sheet.values[`${found}Modifier`]! > sheet.values[`${best}Modifier`]!;
+      return isBetter ? found : best;
+    }, undefined);
   if (ability && sheet.spellcastingAbility !== ability) {
     return {
       ...sheet,

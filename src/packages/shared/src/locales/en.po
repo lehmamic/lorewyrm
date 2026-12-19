@@ -918,7 +918,7 @@ msgstr "Check your connection and reload the page."
 msgid "Check your connection and try again."
 msgstr "Check your connection and try again."
 
-#: src/packages/shared/src/rule-engine/rules-boundary.tsx
+#: src/packages/shared/src/rule-engine/rules-load-error.tsx
 msgid "Check your connection. Nothing is lost."
 msgstr "Check your connection. Nothing is lost."
 
@@ -2204,6 +2204,7 @@ msgstr "Loading the options"
 
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
+#: src/packages/shared/src/rule-engine/rules-request-boundary.tsx
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Loading the rule system"
 msgstr "Loading the rule system"
@@ -4450,6 +4451,7 @@ msgid "The players vote on these dates and can propose their own. You fix the da
 msgstr "The players vote on these dates and can propose their own. You fix the date."
 
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
+#: src/packages/shared/src/rule-engine/rules-load-error.tsx
 msgid "The rule system could not be loaded"
 msgstr "The rule system could not be loaded"
 
@@ -4764,7 +4766,7 @@ msgstr "Transfer the world to {name}?"
 msgid "Transition removed"
 msgstr "Transition removed"
 
-#: src/packages/shared/src/rule-engine/rules-boundary.tsx
+#: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "Try again"
 msgstr "Try again"

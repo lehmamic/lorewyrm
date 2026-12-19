@@ -9,7 +9,7 @@ import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { useQueuedValue } from '../relay/use-queued-value';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
-import { useRules } from '../rule-engine/use-rules';
+import { useRulePack } from '../rule-engine/use-rule-pack';
 import type { encounterCombatants_campaign$key } from './__generated__/encounterCombatants_campaign.graphql';
 import type { encounterCombatants_encounter$key } from './__generated__/encounterCombatants_encounter.graphql';
 import type { encounterCombatantsQuery } from './__generated__/encounterCombatantsQuery.graphql';
@@ -89,7 +89,7 @@ export function EncounterCombatants({
         }
         rulePlugin {
           ...rulesBoundary_plugin
-          ...useRules_plugin
+          ...useRulePack_plugin
         }
         statblocks {
           id
@@ -99,7 +99,7 @@ export function EncounterCombatants({
     `,
     campaignRef,
   );
-  const { pack } = useRules(campaign.rulePlugin);
+  const pack = useRulePack(campaign.rulePlugin);
   const scope = { campaignId: campaign.id, systemId: campaign.ruleSystem.id };
   const lootScope = { ...scope, types: pack?.loot?.entryTypes ?? everyType };
 

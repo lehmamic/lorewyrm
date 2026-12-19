@@ -4,7 +4,7 @@ import { useReducer } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
-import type { CharacterDraft, Choice, OptionDescriptions, PluginPack } from '@dm-tool/system-api';
+import type { CharacterDraft, Choice, Entry, OptionDescriptions, PluginPack } from '@dm-tool/system-api';
 
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';
@@ -29,12 +29,14 @@ function Harness({
   initial,
   error,
   nested,
+  extraEntries = [],
   onState,
 }: {
   choice: Choice;
   initial?: Partial<CharacterDraft>;
   error?: string;
   nested?: Choice;
+  extraEntries?: Entry[];
   onState: (character: CharacterDraft) => void;
 }) {
   const [state, dispatch] = useReducer(workflowDraftReducer, {
@@ -45,7 +47,13 @@ function Harness({
   });
   onState(state.character);
 
-  const shared = { character: state.character, pack, pluginId: 'demo@1.0.0', sheet: null, dispatch };
+  const shared = {
+    character: state.character,
+    pack: { ...pack, entries: [...pack.entries, ...extraEntries] },
+    pluginId: 'demo@1.0.0',
+    sheet: null,
+    dispatch,
+  };
   return (
     <>
       <ChoiceField open={{ key: 'create#test', choice }} error={error} {...shared} />
@@ -61,7 +69,13 @@ async function renderChoice(
   {
     descriptions = {},
     ...options
-  }: { initial?: Partial<CharacterDraft>; error?: string; nested?: Choice; descriptions?: OptionDescriptions } = {},
+  }: {
+    initial?: Partial<CharacterDraft>;
+    error?: string;
+    nested?: Choice;
+    extraEntries?: Entry[];
+    descriptions?: OptionDescriptions;
+  } = {},
 ) {
   let character!: CharacterDraft;
   const { container } = render(
@@ -135,6 +149,33 @@ describe('ChoiceField', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Insight' }));
 
     expect(selection()).toBeUndefined();
+  });
+
+  it('lets a pick go that something else grants too', async () => {
+    const acolyte: Entry = {
+      id: 'demo:background:acolyte',
+      type: 'background',
+      name: { en: 'Acolyte' },
+      grants: [{ type: 'entry', entry: 'demo:skill:insight', as: 'proficiency' }],
+    };
+    const { user, selection } = await renderChoice(
+      { id: 'skills', type: 'pick', count: 2, from: { types: ['skill'] }, grantAs: 'proficiency' },
+      {
+        extraEntries: [acolyte],
+        initial: {
+          entries: [{ id: acolyte.id }],
+          choices: { 'create#test': { entries: ['demo:skill:arcana', 'demo:skill:insight'] } },
+        },
+      },
+    );
+    expect(screen.getByRole('checkbox', { name: 'History' })).toBeDisabled();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Insight' }));
+    expect(screen.queryByRole('checkbox', { name: 'Insight' })).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Insight From Acolyte' })).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: 'History' }));
+
+    expect(selection()).toEqual({ entries: ['demo:skill:arcana', 'demo:skill:history'] });
   });
 
   it('picks one option and shows why a step was refused', async () => {

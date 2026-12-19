@@ -14,6 +14,7 @@ export type PluginVersion = { systemId: string; version: string };
 type Loads = {
   requests: Map<string, Promise<RulePluginSource | null>>;
   sources: Map<string, RulePluginSource | null>;
+  failures: Set<string>;
   listeners: Set<() => void>;
 };
 
@@ -24,6 +25,7 @@ function loadsOf(environment: IEnvironment): Loads {
   const loads: Loads = loadsByEnvironment.get(environment) ?? {
     requests: new Map(),
     sources: new Map(),
+    failures: new Set(),
     listeners: new Set(),
   };
   loadsByEnvironment.set(environment, loads);
@@ -32,12 +34,21 @@ function loadsOf(environment: IEnvironment): Loads {
 
 const keyOf = ({ systemId, version }: PluginVersion) => pluginKey({ id: systemId, version });
 
+function notify({ listeners }: Loads) {
+  listeners.forEach((listener) => listener());
+}
+
 export function loadPluginSource(environment: IEnvironment, plugin: PluginVersion): Promise<RulePluginSource | null> {
-  const { requests, sources, listeners } = loadsOf(environment);
+  const loads = loadsOf(environment);
+  const { requests, sources, failures } = loads;
   const key = keyOf(plugin);
   const known = requests.get(key);
   if (known) {
     return known;
+  }
+  if (failures.delete(key)) {
+    // Why: a load can start while React renders, when other components must not be updated.
+    queueMicrotask(() => notify(loads));
   }
   const { systemId, version } = plugin;
   const load = fetchQuery<usePluginSourceQuery>(
@@ -59,17 +70,28 @@ export function loadPluginSource(environment: IEnvironment, plugin: PluginVersio
     .then((data) => {
       const source = data?.rulePlugin ?? null;
       sources.set(key, source);
-      listeners.forEach((listener) => listener());
+      failures.delete(key);
+      notify(loads);
       return source;
     });
   requests.set(key, load);
   // Why: React reads the failed promise again before it shows the error, so it must not vanish at once.
-  load.catch(() => setTimeout(() => requests.get(key) === load && requests.delete(key), failureLifetime));
+  load.catch(() => {
+    if (requests.get(key) === load) {
+      failures.add(key);
+      notify(loads);
+      setTimeout(() => requests.get(key) === load && requests.delete(key), failureLifetime);
+    }
+  });
   return load;
 }
 
 export function forgetPluginSource(environment: IEnvironment, plugin: PluginVersion) {
-  loadsOf(environment).requests.delete(keyOf(plugin));
+  const loads = loadsOf(environment);
+  loads.requests.delete(keyOf(plugin));
+  if (loads.failures.delete(keyOf(plugin))) {
+    notify(loads);
+  }
 }
 
 export function usePluginSource(plugin: PluginVersion | null | undefined): RulePluginSource | null {
@@ -77,17 +99,39 @@ export function usePluginSource(plugin: PluginVersion | null | undefined): RuleP
   return use(plugin ? loadPluginSource(environment, plugin) : nothing);
 }
 
+function useLoads(environment: IEnvironment) {
+  const loads = loadsOf(environment);
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      loads.listeners.add(listener);
+      return () => loads.listeners.delete(listener);
+    },
+    [loads],
+  );
+  return { loads, subscribe };
+}
+
+export type PluginSourceFailure = { hasFailed: boolean; retry: () => void };
+
+export function usePluginSourceFailure(plugin: PluginVersion | null | undefined): PluginSourceFailure {
+  const environment = useRelayEnvironment();
+  const { loads, subscribe } = useLoads(environment);
+
+  return {
+    hasFailed: useSyncExternalStore(subscribe, () => !!plugin && loads.failures.has(keyOf(plugin))),
+    retry: () => {
+      if (plugin) {
+        forgetPluginSource(environment, plugin);
+        loadPluginSource(environment, plugin).catch(() => undefined);
+      }
+    },
+  };
+}
+
 export function useQuietPluginSource(plugin: PluginVersion | null | undefined): RulePluginSource | null | undefined {
   const environment = useRelayEnvironment();
   const { systemId, version } = plugin ?? {};
-  const { sources, listeners } = loadsOf(environment);
-  const subscribe = useCallback(
-    (listener: () => void) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    [listeners],
-  );
+  const { loads, subscribe } = useLoads(environment);
 
   useEffect(() => {
     if (systemId !== undefined && version !== undefined) {
@@ -95,5 +139,5 @@ export function useQuietPluginSource(plugin: PluginVersion | null | undefined): 
     }
   }, [environment, systemId, version]);
 
-  return useSyncExternalStore(subscribe, () => (plugin ? sources.get(keyOf(plugin)) : null));
+  return useSyncExternalStore(subscribe, () => (plugin ? loads.sources.get(keyOf(plugin)) : null));
 }

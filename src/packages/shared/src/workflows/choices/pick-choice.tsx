@@ -109,6 +109,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
   const fixed = useFixedOptions(props);
   const { min, max } = countRange(choice.count);
   const count = picked.length;
+  const listed = options.filter(({ id }) => picked.includes(id) || !fixed.some((option) => option.id === id));
 
   const select = (ids: string[]) =>
     dispatch({
@@ -143,7 +144,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
       </ChoiceHint>
       <FixedOptions options={fixed} />
       <OfferState status={status} isEmpty={options.length === 0} onRetry={retry}>
-        <SearchableList items={options.filter(({ id }) => !fixed.some((option) => option.id === id))} label={label}>
+        <SearchableList items={listed} label={label}>
           {(found) => (
             <OptionGroups options={found} label={label} picked={picked}>
               {(option) => {

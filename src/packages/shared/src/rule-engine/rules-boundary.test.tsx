@@ -79,4 +79,18 @@ describe('RulesBoundary', () => {
     expect(packRequests()).toBe(2);
     silence.mockRestore();
   });
+
+  it('offers a new try where characters are created', async () => {
+    const { container, user, packRequests } = setUp(list, 1);
+
+    expect(await screen.findByText('The rule system could not be loaded')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Aria' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Create character' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('button', { name: 'Create character' })).toBeInTheDocument();
+    expect(screen.queryByText('The rule system could not be loaded')).not.toBeInTheDocument();
+    expect(packRequests()).toBe(2);
+  });
 });

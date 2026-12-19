@@ -24,6 +24,11 @@ they have met, but never what the game master keeps for later. Until now every c
   belongs to the article ([ADR-022](adr-022-play-values-and-stored-calculation.md)). Removing it from the article keeps the character, so undo works.
 - **Only a new choice is checked.** A stat block or an entry that was already there stays when its book is locked again
   or it was deleted, so the NPC can still be saved. The page shows a notice instead.
+- **An area of its own.** Game masters looked for NPCs in the navigation and did not find them below the articles. The
+  data model stays, but NPCs have their own list, page and route; texts, secret, stat block and loot are in the sidebar,
+  the description and the full stat block in the middle.
+- **"Appears in" is computed.** A plot or scene counts when its text links the NPC or contains its name or an alias of at
+  least four letters as a whole word, an encounter when the NPC takes part. Nothing has to be maintained by hand.
 
 ## Status
 
@@ -36,4 +41,6 @@ Accepted
 - Only NPCs can be released. A faction or place that is a campaign article stays hidden from players, also as a
   reference of a released NPC.
 - A change of the category keeps the details but hides them and clears the release. After a change back they return.
+- "Appears in" can show a text that means another person with the same name, and misses one that uses only a first name or
+  a short name. An alias or a link fixes the second case.
 - An older server that saves an NPC drops the new fields, because it replaces the whole document.

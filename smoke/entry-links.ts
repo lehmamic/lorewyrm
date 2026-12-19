@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import { smokeIds } from './smoke-graphql';
 
 export async function expectEntryLinks(page: Page, open: (route: string) => Promise<unknown>) {
-  await open(`/campaigns/${smokeIds.campaign}/articles/${smokeIds.campaignArticle}`);
+  await open(`/campaigns/${smokeIds.campaign}/npcs/${smokeIds.campaignArticle}`);
 
   const links = page.locator('a[data-quiet]');
   await expect(links).toHaveText(['Mira', 'Port Lantern', 'Harbour Guard', 'Bandit']);

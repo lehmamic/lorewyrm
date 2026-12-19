@@ -27,6 +27,7 @@ import { DashboardPage } from '../pages/dashboard/dashboard-page';
 import { CampaignEncountersPage } from '../pages/encounters/campaign-encounters-page';
 import { InvitationPage } from '../pages/invitations/invitation-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
+import { CampaignNpcsPage } from '../pages/npcs/campaign-npcs-page';
 import { PrintCharacterPage, PrintCharacterSpellsPage } from '../pages/print/print-character-page';
 import { PrintCompendiumPage } from '../pages/print/print-compendium-page';
 import { PrintStatblockPage } from '../pages/print/print-statblock-page';
@@ -83,6 +84,7 @@ export function createAppRoutes({
                 { path: 'members', element: <CampaignMembersPage /> },
                 { path: 'encounters/:encounterId?', element: <CampaignEncountersPage /> },
                 { path: 'plan/:articleId?', element: <CampaignPlanPage /> },
+                { path: 'npcs/:articleId?', element: <CampaignNpcsPage /> },
                 { path: 'articles', element: <CampaignArticlesPage /> },
                 { path: 'articles/:articleId', element: <CampaignArticlesPage /> },
                 { path: 'compendium', element: <CompendiumPage /> },

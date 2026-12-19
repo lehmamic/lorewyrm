@@ -9,13 +9,14 @@ import { LootEditor } from '../loot/loot-editor';
 import { QueryBoundary } from '../relay/query-boundary';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { useRules } from '../rule-engine/use-rules';
-import { StatblockSourceKind } from '../statblocks/statblock-source';
 import type { npcRulesFieldsQuery } from './__generated__/npcRulesFieldsQuery.graphql';
 import { NpcSection } from './npc.styled';
 import { entryIdsOf, type NpcDraft } from './npc-draft';
 import { NpcStatblockField } from './npc-statblock-field';
+import { useNpcStatblockName } from './use-npc-statblock-name';
 
 const everyType: readonly string[] = [];
+const noStatblocks: readonly { id: string; name: string }[] = [];
 
 export type NpcRulesFieldsProps = {
   campaignId: string;
@@ -50,6 +51,7 @@ function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
     { fetchPolicy: 'store-and-network' },
   );
   const { pack } = useRules(campaign?.rulePlugin);
+  const statblockName = useNpcStatblockName(draft.statblock, campaign?.statblocks ?? noStatblocks, names);
   const systemId = campaign?.ruleSystem.id ?? '';
   const lootScope = useMemo(
     () => ({ campaignId, systemId, types: pack?.loot?.entryTypes ?? everyType }),
@@ -65,19 +67,6 @@ function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
   }
 
   const { statblock, loot } = draft;
-  const nameOf = () => {
-    if (!statblock) {
-      return '';
-    }
-    if (statblock.kind === StatblockSourceKind.Character) {
-      return statblock.name ?? t`Character sheet`;
-    }
-    const known =
-      statblock.kind === StatblockSourceKind.Statblock
-        ? campaign.statblocks.find(({ id }) => id === statblock.id)?.name
-        : names.get(statblock.id);
-    return statblock.name ?? known ?? t`Stat block that no longer exists`;
-  };
 
   return (
     <>
@@ -92,7 +81,7 @@ function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
                 scope={statblockScope}
                 statblocks={campaign.statblocks}
                 value={statblock}
-                name={nameOf()}
+                name={statblockName}
                 onChange={(next) => onChange({ statblock: next })}
               />
             ) : (

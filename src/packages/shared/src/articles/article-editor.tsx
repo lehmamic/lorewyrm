@@ -205,7 +205,6 @@ export function ArticleEditor({
               placeholder={isScene ? scenePlaceholder : undefined}
             />
           </Field>
-          {isNpc && draft.npc && <NpcFields campaignId={scope.id} draft={draft.npc} onChange={setNpc} />}
           {isNpc && !draft.npc && (
             <Alert
               tone={Tone.Info}
@@ -214,7 +213,7 @@ export function ArticleEditor({
             />
           )}
         </DocumentMain>
-        <DocumentAside label={t`Details`}>
+        <DocumentAside label={t`Details`} isSticky={!isNpc}>
           <MetaFields>
             <Field label={t`Category`}>
               <Select
@@ -265,8 +264,9 @@ export function ArticleEditor({
                 onCreate={(name, assign) => void createFrom(name, ArticleCategory.Scene, assign, draft.parentId)}
               />
             )}
+            {isNpc && draft.npc && <NpcFields campaignId={scope.id} draft={draft.npc} onChange={setNpc} />}
           </MetaFields>
-          <EditorActions>
+          <EditorActions data-pinned={isNpc || undefined}>
             <Button type="submit" variant={ButtonVariant.Primary} disabled={update.isProcessing}>
               {t`Save`}
             </Button>

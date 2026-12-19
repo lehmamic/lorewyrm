@@ -2,6 +2,7 @@ import { css, styled } from 'next-yak';
 import { Slot } from 'radix-ui';
 
 import { focusRing } from '../../styles/focus';
+import { scrollStrip } from '../../styles/scroll-strip';
 
 export const AppShellRoot = styled.div`
   display: grid;
@@ -11,6 +12,53 @@ export const AppShellRoot = styled.div`
 
   &[data-context-bar] {
     --layout-shell-top-height: calc(var(--layout-header-height) + var(--layout-context-bar-height));
+  }
+
+  &[data-context-bar]:has([data-context-sub-bar]) {
+    --layout-shell-top-height: calc(
+      var(--layout-header-height) + var(--layout-context-bar-height) + var(--layout-context-sub-bar-height)
+    );
+  }
+
+  @media (max-width: 820px) {
+    display: flex;
+    flex-direction: column;
+
+    &[data-context-bar],
+    &[data-context-bar]:has([data-context-sub-bar]) {
+      --layout-shell-top-height: var(--layout-header-height);
+    }
+
+    & > main {
+      flex: 1 0 auto;
+    }
+
+    &:has([data-shell-aside]) {
+      --shell-context-row-height: var(--layout-context-bar-height);
+      --shell-sub-row-height: 0px;
+
+      & > [data-shell-top] {
+        display: block;
+      }
+    }
+
+    &:has([data-shell-aside]):has([data-context-row] [data-context-nav]) {
+      --shell-context-row-height: calc(
+        var(--control-height-sm) + var(--control-height-lg) + var(--space-1) * 2 + var(--space-1-5) * 2 +
+          var(--border-width)
+      );
+    }
+
+    &:has([data-shell-aside]):has([data-context-sub-bar]) {
+      --shell-sub-row-height: calc(var(--control-height-lg) + var(--space-1) * 2 + var(--border-width));
+    }
+
+    &[data-context-bar]:has([data-shell-aside]),
+    &[data-context-bar]:has([data-shell-aside]):has([data-context-sub-bar]) {
+      --layout-shell-top-height: calc(
+        var(--layout-header-height) + var(--shell-context-row-height) + var(--shell-sub-row-height)
+      );
+    }
   }
 `;
 
@@ -22,12 +70,20 @@ export const AppShellBody = styled.div`
   & > main {
     flex: 1;
   }
+
+  @media (max-width: 820px) {
+    flex: 1 0 auto;
+  }
 `;
 
 export const AppShellTop = styled.div`
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
+
+  @media (max-width: 820px) {
+    display: contents;
+  }
 `;
 
 export const AppShellHeaderRoot = styled.header`
@@ -39,6 +95,13 @@ export const AppShellHeaderRoot = styled.header`
   padding: 0 var(--space-3-5);
   border-bottom: var(--border-width) solid var(--border);
   background: var(--surface);
+
+  @media (max-width: 820px) {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    flex: none;
+  }
 `;
 
 export const AppShellBrandRoot = styled.div`
@@ -65,8 +128,8 @@ export const AppShellNavRoot = styled.nav`
   align-items: center;
   gap: var(--space-0-5);
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+
+  ${scrollStrip};
 `;
 
 const navItemStyles = css`

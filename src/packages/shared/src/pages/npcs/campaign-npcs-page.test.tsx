@@ -1,0 +1,344 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+
+import { Locale } from '../../i18n/locale';
+import {
+  type ArticleFixture,
+  articleFixture,
+  campaignFixture,
+  createFixtureApi,
+  statblockFixture,
+} from '../../test/api-fixtures';
+import { renderApp } from '../../test/render-app';
+import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+
+const campaign = '/campaigns/campaign-1';
+const player = { viewerRole: 'PLAYER', viewerCanEdit: false };
+
+const reference = (field: string, name: string) => ({
+  __typename: 'ArticleReference',
+  field,
+  target: {
+    __typename: 'ArticleSummary',
+    articleId: `${field}-1`,
+    name,
+    category: 'GENERAL',
+    isCampaignArticle: true,
+  },
+});
+
+const emptyNpc = {
+  __typename: 'NpcDetails',
+  appearance: null,
+  background: null,
+  motivation: null,
+  relationships: null,
+  rumours: null,
+  secret: null,
+  statblock: null as Record<string, unknown> | null,
+  loot: [],
+};
+
+const statblockChoice = (statblockId: string) => ({
+  __typename: 'NpcStatblock',
+  entryId: null,
+  statblockId,
+  characterId: null,
+  character: null,
+});
+
+const article = (id: string, name: string, category: string, overrides: Partial<ArticleFixture> = {}) =>
+  articleFixture({ id, name, category, isCampaignArticle: true, ...overrides });
+
+const person = (id: string, name: string, overrides: Partial<ArticleFixture> = {}) =>
+  article(id, name, 'PERSON', { npc: emptyNpc, ...overrides });
+
+const vex = () =>
+  person('vex', 'Captain Vex', {
+    references: [
+      reference('role', 'Smuggler'),
+      reference('affiliation', 'Fog Guild'),
+      reference('residence', 'Port Lantern'),
+    ],
+  });
+
+type SetUpOptions = { overrides?: Partial<Record<string, unknown>>; locale?: Locale; message?: string };
+
+function setUp(path: string, articles: ArticleFixture[], { overrides = {}, locale, message }: SetUpOptions = {}) {
+  const calls: { name: string; variables: Record<string, unknown> }[] = [];
+  const app = renderApp({
+    path: `${campaign}${path}`,
+    locale,
+    createPluginHost: () => createTestPluginHost([]),
+    fetchGraphQL: createFixtureApi({
+      campaigns: [campaignFixture({ rulePlugin: rulePluginFixture(testBundle('dnd-2024')), ...overrides })],
+      articles,
+      onMutation: (name, variables) => {
+        calls.push({ name, variables });
+        if (name === 'useCreateArticleMutation') {
+          const created = person('new-npc', variables.name as string, { category: variables.category as string });
+          articles.push(created);
+          return { createArticle: { article: created, errors: null } };
+        }
+        if (message) {
+          return {
+            setNpcStatblock: {
+              article: null,
+              errors: [{ __typename: 'ValidationError', __isError: 'ValidationError', message }],
+            },
+          };
+        }
+        const index = articles.findIndex(({ id }) => id === variables.id);
+        const choice = variables.statblock as { statblockId: string } | null;
+        articles[index] = {
+          ...articles[index]!,
+          npc: { ...emptyNpc, statblock: choice && statblockChoice(choice.statblockId) },
+        };
+        return { setNpcStatblock: { article: articles[index], errors: null } };
+      },
+    }),
+  });
+
+  return { ...app, user: userEvent.setup(), calls };
+}
+
+const npcItems = async () => within(await screen.findByRole('list', { name: 'NPCs' })).getAllByRole('link');
+
+describe('the NPC list', () => {
+  it('shows only NPCs with role, faction and place, below the planning of the campaign', async () => {
+    const { container } = setUp('/npcs', [
+      vex(),
+      person('mate', 'Old Marrow'),
+      article('town', 'Port Lantern', 'SETTLEMENT'),
+    ]);
+
+    const items = await npcItems();
+    expect(items.map(({ textContent }) => textContent)).toEqual([
+      expect.stringMatching(/^Captain Vex.*Smuggler \u00b7 Fog Guild \u00b7 Port Lantern$/),
+      expect.stringMatching(/^Old Marrow/),
+    ]);
+    expect(items[0]).toHaveAttribute('href', `${campaign}/npcs/vex`);
+    const modes = screen.getByRole('navigation', { name: 'Campaign modes' });
+    expect(within(modes).getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'true');
+    const planning = await screen.findByRole('navigation', { name: 'Planning' });
+    expect(
+      within(planning)
+        .getAllByRole('link')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Plots & scenes', 'NPCs', 'Stat blocks', 'Articles', 'Encounters']);
+    expect(within(planning).getByRole('link', { name: 'NPCs' })).toHaveAttribute('aria-current', 'page');
+    await expectNoAxeViolations(container);
+  });
+
+  it.each(['vex', 'smuggler', 'fog guild', 'lantern'])('finds an NPC by %s', async (text) => {
+    const { user } = setUp('/npcs', [vex(), person('mate', 'Old Marrow')]);
+
+    await user.type(await screen.findByRole('searchbox', { name: 'Search NPCs' }), text);
+
+    expect(await npcItems()).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /Captain Vex/ })).toBeInTheDocument();
+  });
+
+  it('leads back to all NPCs when nothing matches', async () => {
+    const { user } = setUp('/npcs', [vex()]);
+
+    await user.type(await screen.findByRole('searchbox', { name: 'Search NPCs' }), 'dragon');
+    expect(screen.getByText('No NPC matches.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show all NPCs' }));
+
+    expect(await npcItems()).toHaveLength(1);
+  });
+
+  it('creates an NPC right there and opens it', async () => {
+    const { user, calls, router } = setUp('/npcs', []);
+    expect(await screen.findByText('Start with a first NPC')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'New NPC' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New NPC' });
+    await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Mother Fog');
+    await user.click(within(dialog).getByRole('button', { name: 'Create NPC' }));
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Mother Fog' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`${campaign}/npcs/new-npc`);
+    expect(calls[0]!.variables).toMatchObject({ campaignId: 'campaign-1', name: 'Mother Fog', category: 'PERSON' });
+    await waitFor(async () => expect(await npcItems()).toHaveLength(1));
+  });
+
+  it('speaks German', async () => {
+    setUp('/npcs', [vex()], { locale: Locale.German });
+
+    expect(await screen.findByRole('searchbox', { name: 'NSCs suchen' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Neuer NSC' })).toBeInTheDocument();
+  });
+});
+
+describe('links to an NPC', () => {
+  it.each(['articles', 'plan'])('leads the old address under /%s to the NPC area', async (area) => {
+    const { router } = setUp(`/${area}/vex?from=mail#secret`, [vex()]);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'NPCs' })).toBeInTheDocument();
+    expect(router.state.location).toMatchObject({
+      pathname: `${campaign}/npcs/vex`,
+      search: '?from=mail',
+      hash: '#secret',
+    });
+  });
+
+  it('leads other articles out of the NPC area', async () => {
+    const { router } = setUp('/npcs/town', [article('town', 'Port Lantern', 'SETTLEMENT')]);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Articles' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`${campaign}/articles/town`);
+  });
+
+  it('leads a player from the articles to the NPCs', async () => {
+    const { router } = setUp('/articles', [], { overrides: player });
+
+    expect(await screen.findByText('No NPCs have been revealed yet')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`${campaign}/npcs`);
+    expect(screen.queryByRole('navigation', { name: 'Planning' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'New NPC' })).not.toBeInTheDocument();
+  });
+
+  it('keeps NPCs out of the article tree', async () => {
+    setUp('/articles', [vex(), article('town', 'Port Lantern', 'SETTLEMENT')]);
+
+    const tree = await screen.findByRole('tree');
+    expect(within(tree).getByRole('treeitem', { name: /Port Lantern/ })).toBeInTheDocument();
+    expect(within(tree).queryByRole('treeitem', { name: /Captain Vex/ })).not.toBeInTheDocument();
+  });
+
+  it('opens an NPC that holds an article from the tree in the NPC area', async () => {
+    const { user, router } = setUp('/articles', [
+      vex(),
+      article('ship', 'The Grey Gull', 'VEHICLE', { parentId: 'vex' }),
+    ]);
+
+    await user.click(within(await screen.findByRole('tree')).getByText('Captain Vex'));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${campaign}/npcs/vex`));
+  });
+});
+
+describe('the sidebar of an NPC', () => {
+  const statblocks = [
+    statblockFixture({ id: 'guard', name: 'Harbour Guard' }),
+    statblockFixture({ id: 'toad', name: 'Old Toad' }),
+  ];
+
+  it('shows where the NPC appears', async () => {
+    setUp('/npcs/vex', [
+      {
+        ...vex(),
+        appearsIn: {
+          __typename: 'NpcAppearances',
+          articles: [
+            { __typename: 'ArticleSummary', articleId: 'arrival', name: 'Arrival by night', category: 'SCENE' },
+          ],
+          encounters: [{ __typename: 'NpcEncounter', encounterId: 'ambush', title: 'Ambush at the docks' }],
+        },
+      },
+    ]);
+
+    const appearances = await screen.findByRole('list', { name: 'Appears in' });
+    expect(within(appearances).getByRole('link', { name: 'Arrival by night' })).toHaveAttribute(
+      'href',
+      `${campaign}/plan/arrival`,
+    );
+    expect(within(appearances).getByRole('link', { name: 'Ambush at the docks' })).toHaveAttribute(
+      'href',
+      `${campaign}/encounters/ambush`,
+    );
+  });
+
+  it('assigns a stat block, opens it and takes the change back', async () => {
+    const { user, calls } = setUp('/npcs/vex', [vex()], { overrides: { statblocks } });
+    const details = await screen.findByRole('complementary', { name: 'Details' });
+
+    await user.click(await within(details).findByRole('button', { name: 'Choose a stat block' }));
+    await user.click(await within(details).findByRole('option', { name: /Harbour Guard/ }));
+
+    expect(await within(details).findByRole('link', { name: 'Harbour Guard' })).toHaveAttribute(
+      'href',
+      `${campaign}/statblocks/guard`,
+    );
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() => expect(within(details).queryByRole('link', { name: 'Harbour Guard' })).not.toBeInTheDocument());
+    expect(calls.map(({ variables }) => variables)).toEqual([
+      { id: 'vex', statblock: { entryId: null, statblockId: 'guard', characterId: null } },
+      { id: 'vex', statblock: null },
+    ]);
+  });
+
+  it('removes a stat block at once and offers undo', async () => {
+    const { user, calls } = setUp(
+      '/npcs/vex',
+      [person('vex', 'Captain Vex', { npc: { ...emptyNpc, statblock: statblockChoice('guard') } })],
+      { overrides: { statblocks } },
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Harbour Guard' }));
+
+    expect(await screen.findByText('Stat block removed')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByRole('button', { name: 'Remove Harbour Guard' })).toBeInTheDocument();
+    expect(calls).toHaveLength(2);
+  });
+
+  it('keeps the old stat block when the change is refused', async () => {
+    const { user } = setUp('/npcs/vex', [vex()], {
+      overrides: { statblocks },
+      message: 'The stat block does not exist in this campaign.',
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Choose a stat block' }));
+    await user.click(await screen.findByRole('option', { name: /Harbour Guard/ }));
+
+    expect(await screen.findByText('The stat block does not exist in this campaign.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Choose a stat block' })).toBeInTheDocument();
+  });
+
+  it('shows a player neither stat block nor appearances', async () => {
+    setUp('/npcs/vex', [{ ...vex(), isReleased: true, viewerCanEdit: false }], { overrides: player });
+
+    expect(await screen.findByRole('complementary', { name: 'Details' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Appears in' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Stat block' })).not.toBeInTheDocument();
+  });
+
+  it('is listed on the stat block that the NPC uses', async () => {
+    setUp(
+      '/statblocks/guard',
+      [person('vex', 'Captain Vex', { npc: { ...emptyNpc, statblock: statblockChoice('guard') } })],
+      { overrides: { statblocks } },
+    );
+
+    const usage = await screen.findByRole('region', { name: 'Used by' });
+    expect(await within(usage).findByRole('link', { name: 'Captain Vex' })).toHaveAttribute(
+      'href',
+      `${campaign}/npcs/vex`,
+    );
+  });
+});
+
+describe('NPC commands', () => {
+  it('opens the area and creates an NPC in it', async () => {
+    const { user, router } = setUp('/npcs', [vex()]);
+    await npcItems();
+
+    await user.keyboard('{Control>}{Shift>}P{/Shift}{/Control}');
+    const bar = await screen.findByRole('dialog', { name: 'Command bar' });
+    await user.keyboard('npc');
+    expect(await within(bar).findByRole('option', { name: /Go to NPCs/ })).toBeInTheDocument();
+    await user.click(within(bar).getByRole('option', { name: /New NPC/ }));
+    await user.keyboard('Mother Fog{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${campaign}/npcs/new-npc`));
+    await waitFor(async () => expect(await npcItems()).toHaveLength(2));
+  });
+});

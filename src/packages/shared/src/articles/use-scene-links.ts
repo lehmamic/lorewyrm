@@ -15,10 +15,13 @@ export type RestoreTransition = (sourceId: string, transition: SceneTransition, 
 const changeLinks = (links: readonly SceneLink[], sourceId: string, change: TransitionChange) =>
   replaceTransitions(links, sourceId, change(transitionsOf(links, sourceId)));
 
-export function useSceneLinks(
-  campaignId: string,
-  base: readonly SceneLink[],
-): { links: readonly SceneLink[]; changeTransitions: ChangeTransitions; restoreTransition: RestoreTransition } {
+export type SceneEditing = {
+  links: readonly SceneLink[];
+  changeTransitions: ChangeTransitions;
+  restoreTransition: RestoreTransition;
+};
+
+export function useSceneLinks(campaignId: string, base: readonly SceneLink[]): SceneEditing {
   const showError = useErrorToast();
   const environment = useRelayEnvironment();
   const { execute } = useSetSceneTransitionsMutation();

@@ -1,0 +1,52 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Authorization;
+using DmTool.Application.Campaigns;
+using DmTool.Domain.Articles;
+using DmTool.Domain.Authorization;
+using Mediator;
+
+namespace DmTool.Application.Articles.Queries.ListCampaignNpcs;
+
+public sealed class ListCampaignNpcsQueryHandler(
+    IArticleRepository articles,
+    ICampaignRepository campaigns,
+    ArticleScopes scopes,
+    IAuthorizationPolicy policy)
+    : IQueryHandler<ListCampaignNpcsQuery, IReadOnlyList<NpcSummaryResponse>>
+{
+    public async ValueTask<IReadOnlyList<NpcSummaryResponse>> Handle(
+        ListCampaignNpcsQuery query, CancellationToken cancellationToken)
+    {
+        var campaign = await campaigns.LoadLiveAsync(query.CampaignId, cancellationToken);
+        policy.EnsureCan(campaign.Members, CampaignPermission.View);
+
+        var seesOnlyReleased = !policy.Can(campaign.Members, CampaignPermission.ViewSecrets);
+        var scope = ArticleScope.OfCampaign(campaign.WorldId, campaign.Id);
+        var npcs = (await articles.ListByScopeAsync(scope, cancellationToken))
+            .Where(article => article.IsNpc && (!seesOnlyReleased || article.IsReleased))
+            .OrderBy(article => article.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        var ids = npcs.SelectMany(npc => npc.References).Select(reference => reference.Target).ToHashSet();
+        var targets = await articles.VisibleTargetsAsync(
+            ids, scope, seesOnlyReleased, scopes, policy, cancellationToken);
+
+        return
+        [
+            .. npcs.Select(npc => new NpcSummaryResponse(
+                npc.Id.Value,
+                npc.Name,
+                npc.Summary,
+                npc.Status,
+                npc.IsReleased,
+                NameOf(npc, ArticleReferenceFields.Role, targets),
+                NameOf(npc, ArticleReferenceFields.Affiliation, targets),
+                NameOf(npc, ArticleReferenceFields.Residence, targets))),
+        ];
+    }
+
+    private static string? NameOf(Article npc, string field, IReadOnlyDictionary<ArticleId, Article> targets) =>
+        npc.References.FirstOrDefault(reference => reference.Field == field) is { } reference
+            ? targets.GetValueOrDefault(reference.Target)?.Name
+            : null;
+}

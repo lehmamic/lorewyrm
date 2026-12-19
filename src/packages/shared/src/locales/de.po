@@ -289,7 +289,7 @@ msgstr "## Hinweise"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "## NPCs"
-msgstr "## NSC"
+msgstr "## NSCs"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
@@ -553,6 +553,10 @@ msgstr "Bernstein"
 msgid "Amount"
 msgstr "Anzahl"
 
+#: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
+msgid "An NPC has a description, a role, a faction, a secret and loot, and can have a stat block."
+msgstr "Ein NSC hat eine Beschreibung, eine Rolle, eine Fraktion, ein Geheimnis und Beute und kann einen Statblock haben."
+
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Another date"
 msgstr "Weiterer Termin"
@@ -578,6 +582,11 @@ msgctxt "Looks of a person"
 msgid "Appearance"
 msgstr "Aussehen"
 
+#: src/packages/shared/src/npcs/npc-appearances.tsx
+#: src/packages/shared/src/npcs/npc-view.tsx
+msgid "Appears in"
+msgstr "Kommt vor in"
+
 #: src/packages/shared/src/shell/area-navigation.tsx
 msgid "Areas"
 msgstr "Bereiche"
@@ -597,7 +606,7 @@ msgstr "Artikel"
 
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
-#: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 msgid "Articles"
 msgstr "Artikel"
 
@@ -670,6 +679,7 @@ msgstr "Zurück zur Kampagne"
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+#: src/packages/shared/src/pages/npcs/campaign-npcs-page.tsx
 #: src/packages/shared/src/pages/print/print-compendium-page.tsx
 #: src/packages/shared/src/pages/print/print-statblock-page.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
@@ -749,7 +759,7 @@ msgid "Beliefs and lore"
 msgstr "Glaube und Überlieferung"
 
 #: src/packages/shared/src/articles/article-editor.tsx
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-facts.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "Belongs to"
 msgstr "Gehört zu"
@@ -863,6 +873,7 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+#: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -888,7 +899,7 @@ msgid "Casting time"
 msgstr "Zeitaufwand"
 
 #: src/packages/shared/src/articles/article-editor.tsx
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-facts.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "Category"
 msgstr "Kategorie"
@@ -954,7 +965,7 @@ msgid "Character name"
 msgstr "Name des Charakters"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
-#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/npcs/use-npc-statblock-name.ts
 #: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
 msgid "Character sheet"
 msgstr "Charakterbogen"
@@ -1016,14 +1027,6 @@ msgstr "Statblock wählen"
 msgid "Choose a stat block in the list to read or edit it."
 msgstr "Wähle einen Statblock in der Liste, um ihn zu lesen oder zu bearbeiten."
 
-#: src/packages/shared/src/npcs/npc-character-start.tsx
-msgid "Choose a stat block when you edit the article, or build a full character."
-msgstr "Wähle beim Bearbeiten des Artikels einen Statblock, oder baue einen ganzen Charakter."
-
-#: src/packages/shared/src/npcs/npc-character-start.tsx
-msgid "Choose a stat block when you edit the article."
-msgstr "Wähle beim Bearbeiten des Artikels einen Statblock."
-
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Choose a world"
@@ -1041,7 +1044,7 @@ msgstr "Wähle einen Artikel im Baum, um ihn zu lesen oder zu bearbeiten."
 msgid "Choose an encounter in the list to see who takes part and how hard it is."
 msgstr "Wähle links eine Begegnung, um zu sehen, wer dabei ist und wie schwierig sie ist."
 
-#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+#: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 msgid "Choose an NPC in the list to read about them."
 msgstr "Wähle links einen NSC, um mehr zu lesen."
 
@@ -1083,6 +1086,7 @@ msgstr "Filter leeren"
 
 #: src/packages/shared/src/books/book-owner-search.tsx
 #: src/packages/shared/src/books/book-shelf.tsx
+#: src/packages/shared/src/npcs/npc-list.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Clear the search"
@@ -1097,6 +1101,7 @@ msgstr "Auswahl aufheben"
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/links/peek-frame.tsx
+#: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -1314,6 +1319,10 @@ msgstr "Charakter erstellen"
 msgid "Create character sheet"
 msgstr "Charakterbogen erstellen"
 
+#: src/packages/shared/src/npcs/new-npc-dialog.tsx
+msgid "Create NPC"
+msgstr "NSC anlegen"
+
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Create stat block"
 msgstr "Statblock erstellen"
@@ -1449,7 +1458,7 @@ msgstr "{name} verringern"
 msgid "Deity"
 msgstr "Gottheit"
 
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-toolbar.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
 #: src/packages/shared/src/statblocks/statblock-card.tsx
 msgid "Delete"
@@ -1503,6 +1512,7 @@ msgstr "Von der Basis lösen"
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-view.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
+#: src/packages/shared/src/npcs/npc-view.tsx
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
 msgid "Details"
 msgstr "Details"
@@ -1603,7 +1613,7 @@ msgstr "z. B. Aerthos"
 msgid "e.g. The Sunken Crown"
 msgstr "z. B. Die versunkene Krone"
 
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-toolbar.tsx
 #: src/packages/shared/src/statblocks/statblock-card.tsx
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -1662,7 +1672,7 @@ msgstr "Begegnung {number}"
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
-#: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 msgid "Encounters"
 msgstr "Begegnungen"
 
@@ -1896,7 +1906,7 @@ msgstr "Von {origin}"
 msgid "Game master"
 msgstr "Spielleitung"
 
-#: src/packages/shared/src/npcs/npc-secrets-group.tsx
+#: src/packages/shared/src/npcs/npc-game-master-badge.tsx
 msgid "Game masters only"
 msgstr "Nur für die Spielleitung"
 
@@ -1991,7 +2001,7 @@ msgstr "Zu meinen Charakteren"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "Go to NPCs"
-msgstr "Zu den NSC"
+msgstr "Zu den NSCs"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
 msgid "Go to planning"
@@ -2344,7 +2354,7 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
 #: src/packages/shared/src/links/entry-peek-provider.tsx
-#: src/packages/shared/src/npcs/npc-sections.tsx
+#: src/packages/shared/src/npcs/npc-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 #: src/packages/shared/src/print/print-layout.tsx
@@ -2395,8 +2405,8 @@ msgstr "Gesperrt, bis das Fehlende wieder frei, ersetzt oder entfernt ist"
 #: src/packages/shared/src/encounters/loot-popover.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/loot/loot-list.tsx
+#: src/packages/shared/src/npcs/npc-loot-section.tsx
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
-#: src/packages/shared/src/npcs/npc-sections.tsx
 msgid "Loot"
 msgstr "Beute"
 
@@ -2608,6 +2618,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
+#: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
@@ -2638,6 +2649,10 @@ msgstr "Name des Statblocks"
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Name or email"
 msgstr "Name oder E-Mail"
+
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "Name, role, faction or place"
+msgstr "Name, Rolle, Fraktion oder Ort"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Natural law"
@@ -2682,6 +2697,8 @@ msgid "New encounter"
 msgstr "Neue Begegnung"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
+#: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/npcs/npc-list.tsx
 msgid "New NPC"
 msgstr "Neuer NSC"
 
@@ -2706,7 +2723,7 @@ msgstr "Neue Session"
 msgid "New stat block"
 msgstr "Neuer Statblock"
 
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-toolbar.tsx
 msgid "New sub-article"
 msgstr "Neuer Unterartikel"
 
@@ -2884,13 +2901,21 @@ msgstr "Noch keine Folgeszene."
 msgid "No notes yet."
 msgstr "Noch keine Notizen."
 
-#: src/packages/shared/src/pages/articles/articles-workspace.tsx
-msgid "No NPCs have been revealed yet"
-msgstr "Noch keine NSC bekannt"
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "No NPC matches."
+msgstr "Kein NSC passt."
 
-#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+#: src/packages/shared/src/statblocks/statblock-usage.tsx
+msgid "No NPC uses this stat block yet."
+msgstr "Noch kein NSC verwendet diesen Statblock."
+
+#: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
+msgid "No NPCs have been revealed yet"
+msgstr "Noch keine NSCs bekannt"
+
+#: src/packages/shared/src/npcs/npc-list.tsx
 msgid "No NPCs yet."
-msgstr "Noch keine NSC."
+msgstr "Noch keine NSCs."
 
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "No open invitations"
@@ -2903,6 +2928,10 @@ msgstr "Noch kein Gruppenname"
 #: src/packages/shared/src/characters/character-facts.tsx
 msgid "No player yet"
 msgstr "Noch kein Spieler"
+
+#: src/packages/shared/src/npcs/npc-appearances.tsx
+msgid "No plot, scene or encounter names this NPC yet."
+msgstr "Noch kein Plot, keine Szene und keine Begegnung nennt diesen NSC."
 
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "No plots yet."
@@ -3003,7 +3032,7 @@ msgstr "Noch kann niemand abstimmen"
 
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
 msgid "Nobody here yet. Add monsters, own stat blocks or NPCs."
-msgstr "Noch niemand da. Füge Monster, eigene Statblöcke oder NSC hinzu."
+msgstr "Noch niemand da. Füge Monster, eigene Statblöcke oder NSCs hinzu."
 
 #: src/packages/shared/src/session-run/fight-tracker.tsx
 msgid "Nobody takes part in this encounter yet."
@@ -3062,7 +3091,7 @@ msgstr "Nicht bewertet"
 msgid "Not saved"
 msgstr "Nicht gespeichert"
 
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-facts.tsx
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Not set"
 msgstr "Nicht gesetzt"
@@ -3135,12 +3164,15 @@ msgstr "Jetzt"
 msgid "NPC"
 msgstr "NSC"
 
-#: src/packages/shared/src/pages/articles/campaign-articles.tsx
+#: src/packages/shared/src/npcs/npc-list.tsx
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "NPCs"
-msgstr "NSC"
+msgstr "NSCs"
 
 #: src/packages/shared/src/encounters/combatant-item.tsx
 msgid "Number of {name}"
@@ -3516,7 +3548,7 @@ msgstr "Wähle einen Artikel"
 msgid "Pick an encounter"
 msgstr "Wähle eine Begegnung"
 
-#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+#: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 msgid "Pick an NPC"
 msgstr "Wähle einen NSC"
 
@@ -3561,6 +3593,10 @@ msgstr "Erste Session planen"
 msgid "Planned players"
 msgstr "Geplante Spieler"
 
+#: src/packages/shared/src/shell/campaign-plan-navigation.tsx
+msgid "Planning"
+msgstr "Planung"
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Play in one of your worlds."
 msgstr "Spiele in einer deiner Welten."
@@ -3596,6 +3632,10 @@ msgstr "Bitte versuche es nochmals."
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Plot"
 msgstr "Plot"
+
+#: src/packages/shared/src/shell/campaign-plan-navigation.tsx
+msgid "Plots & scenes"
+msgstr "Plots & Szenen"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "PNG, JPEG or WebP. Large images are scaled down."
@@ -3706,11 +3746,11 @@ msgstr "Prosa"
 
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 msgid "Put monsters, stat blocks and NPCs together and see how hard it is for your party."
-msgstr "Stelle Monster, Statblöcke und NSC zusammen und sieh, wie schwierig es für deine Gruppe wird."
+msgstr "Stelle Monster, Statblöcke und NSCs zusammen und sieh, wie schwierig es für deine Gruppe wird."
 
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Put monsters, stat blocks and NPCs together first."
-msgstr "Stelle zuerst Monster, Statblöcke und NSC zusammen."
+msgstr "Stelle zuerst Monster, Statblöcke und NSCs zusammen."
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Quantity of {name}"
@@ -4209,7 +4249,11 @@ msgstr "In diesem Buch suchen"
 
 #: src/packages/shared/src/encounters/add-combatant.tsx
 msgid "Search monsters, stat blocks and NPCs"
-msgstr "Monster, Statblöcke und NSC suchen"
+msgstr "Monster, Statblöcke und NSCs suchen"
+
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "Search NPCs"
+msgstr "NSCs suchen"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search or type a command…"
@@ -4379,6 +4423,10 @@ msgstr "Kurzbeschreibung"
 msgid "Show"
 msgstr "Anzeigen"
 
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "Show all NPCs"
+msgstr "Alle NSCs anzeigen"
+
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Show everyone"
 msgstr "Alle anzeigen"
@@ -4529,6 +4577,10 @@ msgstr "Beginnen mit"
 msgid "Start with a first article"
 msgstr "Beginne mit einem ersten Artikel"
 
+#: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
+msgid "Start with a first NPC"
+msgstr "Beginne mit einem ersten NSC"
+
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Start with a first plot"
 msgstr "Beginne mit einem ersten Plot"
@@ -4545,6 +4597,7 @@ msgstr "Starte deine erste Kampagne"
 #: src/packages/shared/src/links/use-target-kind-label.ts
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
+#: src/packages/shared/src/npcs/npc-view.tsx
 msgid "Stat block"
 msgstr "Statblock"
 
@@ -4552,22 +4605,30 @@ msgstr "Statblock"
 msgid "Stat block and loot could not be loaded"
 msgstr "Statblock und Beute konnten nicht geladen werden"
 
+#: src/packages/shared/src/npcs/npc-statblock-control.tsx
+msgid "Stat block changed"
+msgstr "Statblock geändert"
+
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Stat block preview"
 msgstr "Vorschau des Statblocks"
 
-#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/npcs/npc-statblock-control.tsx
+msgid "Stat block removed"
+msgstr "Statblock entfernt"
+
+#: src/packages/shared/src/npcs/use-npc-statblock-name.ts
 msgid "Stat block that no longer exists"
 msgstr "Statblock, den es nicht mehr gibt"
 
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
-#: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "Stat blocks"
 msgstr "Statblöcke"
 
 #: src/packages/shared/src/articles/article-editor.tsx
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-facts.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Status"
 msgstr "Status"
@@ -4823,6 +4884,7 @@ msgstr "Das Regelsystem dieser Kampagne bewertet keine Begegnungen."
 
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/npcs/npc-statblock-control.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
@@ -4995,7 +5057,7 @@ msgstr "Das konnte nicht abgeschlossen werden"
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
 #: src/packages/shared/src/links/entry-peek-provider.tsx
-#: src/packages/shared/src/npcs/npc-sections.tsx
+#: src/packages/shared/src/npcs/npc-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
@@ -5101,7 +5163,7 @@ msgstr "Titel der Begegnung"
 msgid "Took {name} out of {0}"
 msgstr "{name} aus {0} genommen"
 
-#: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/articles/article-facts.tsx
 msgid "Top level"
 msgstr "Oberste Ebene"
 
@@ -5244,6 +5306,10 @@ msgstr "Eine verbrauchen"
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
 msgid "Use the calculated value"
 msgstr "Berechneten Wert verwenden"
+
+#: src/packages/shared/src/statblocks/statblock-usage.tsx
+msgid "Used by"
+msgstr "Verwendet von"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Used for markers and as the banner when there is no cover image."
@@ -5513,9 +5579,9 @@ msgstr "Deine Kampagnen, Welten und nächsten Sessions auf einen Blick."
 msgid "Your character"
 msgstr "Dein Charakter"
 
-#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+#: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 msgid "Your game master decides which NPCs show up here."
-msgstr "Deine Spielleitung entscheidet, welche NSC hier erscheinen."
+msgstr "Deine Spielleitung entscheidet, welche NSCs hier erscheinen."
 
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "Your game master has not planned a session yet."

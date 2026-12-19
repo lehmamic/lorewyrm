@@ -105,7 +105,7 @@ describe('links between entries', () => {
     setUp(everything);
 
     const hrefs = [
-      ['The Captain', '/campaigns/campaign-1/articles/vex'],
+      ['The Captain', '/campaigns/campaign-1/npcs/vex'],
       ['Port Lantern', '/worlds/world-1/wiki/port'],
       ['Brakka', '/campaigns/campaign-1/characters/brakka'],
       ['Harbour Guard', '/campaigns/campaign-1/statblocks/guard'],
@@ -157,7 +157,7 @@ describe('links between entries', () => {
   });
 
   it.each([
-    ['The Captain', 'Vexia Thorn', '/campaigns/campaign-1/articles/vex'],
+    ['The Captain', 'Vexia Thorn', '/campaigns/campaign-1/npcs/vex'],
     ['Port Lantern', 'Port Lantern', '/worlds/world-1/wiki/port'],
     ['Brakka', 'Brakka', '/campaigns/campaign-1/characters/brakka'],
     ['Harbour Guard', 'Harbour Guard', '/campaigns/campaign-1/statblocks/guard'],
@@ -363,9 +363,6 @@ describe('links between entries', () => {
     expect(editor).toHaveTextContent('Meet [Vexia Thorn](ref:article:vex)');
 
     await user.click(screen.getAllByRole('radio', { name: 'Preview' })[0]!);
-    expect(screen.getByRole('link', { name: 'Vexia Thorn' })).toHaveAttribute(
-      'href',
-      '/campaigns/campaign-1/articles/vex',
-    );
+    expect(screen.getByRole('link', { name: 'Vexia Thorn' })).toHaveAttribute('href', '/campaigns/campaign-1/npcs/vex');
   });
 });

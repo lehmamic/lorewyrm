@@ -39,19 +39,24 @@ export function npcDraftOf(npc: NpcData): NpcDraft {
   return { ...(texts as Record<NpcTextField, string>), statblock: statblockChoiceOf(npc), loot: lootOf(npc) };
 }
 
+export function statblockInputOf(statblock: NpcStatblockChoice | null) {
+  return (
+    statblock && {
+      entryId: statblock.kind === StatblockSourceKind.Entry ? statblock.id : null,
+      statblockId: statblock.kind === StatblockSourceKind.Statblock ? statblock.id : null,
+      characterId: statblock.kind === StatblockSourceKind.Character ? statblock.id : null,
+    }
+  );
+}
+
 export function npcInputOf(draft: NpcDraft) {
-  const { statblock } = draft;
   const texts = Object.fromEntries(
     [...npcTextFields, npcSecretField].map((field) => [field, draft[field].trim() || null]),
   ) as Record<NpcTextField, string | null>;
 
   return {
     ...texts,
-    statblock: statblock && {
-      entryId: statblock.kind === StatblockSourceKind.Entry ? statblock.id : null,
-      statblockId: statblock.kind === StatblockSourceKind.Statblock ? statblock.id : null,
-      characterId: statblock.kind === StatblockSourceKind.Character ? statblock.id : null,
-    },
+    statblock: statblockInputOf(draft.statblock),
     loot: draft.loot.map(({ entryId, text }) => ({ entryId, text })),
   };
 }

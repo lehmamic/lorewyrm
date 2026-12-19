@@ -38,6 +38,8 @@ export const signedInRoutes = [
   `/compendium/books/${encodeURIComponent(smokeIds.book)}/basics/legal`,
   `/campaigns/${smokeIds.campaign}/articles`,
   `/campaigns/${smokeIds.campaign}/articles/${smokeIds.campaignArticle}`,
+  `/campaigns/${smokeIds.campaign}/npcs`,
+  `/campaigns/${smokeIds.campaign}/npcs/${smokeIds.campaignArticle}`,
   `/campaigns/${smokeIds.campaign}/plan`,
   `/campaigns/${smokeIds.campaign}/plan/${smokeIds.plot}`,
   `/campaigns/${smokeIds.campaign}/plan/${smokeIds.arrivalScene}`,

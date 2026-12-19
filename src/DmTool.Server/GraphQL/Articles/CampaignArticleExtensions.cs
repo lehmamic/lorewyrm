@@ -1,4 +1,5 @@
 using DmTool.Application.Articles.Queries.ListCampaignArticles;
+using DmTool.Application.Articles.Queries.ListCampaignNpcs;
 using DmTool.Application.Articles.Queries.ListSceneTransitions;
 using DmTool.Application.Articles.Queries.ListWorldArticles;
 using DmTool.Application.Authorization;
@@ -13,6 +14,11 @@ internal static partial class CampaignArticleExtensions
     public static async Task<IReadOnlyList<ArticleSummaryModel>> GetArticlesAsync(
         [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken) =>
         [.. (await mediator.Send(new ListCampaignArticlesQuery(campaign.Id), cancellationToken)).Select(ArticleSummaryModel.From)];
+
+    [GraphQLDescription("The NPCs of the campaign. Players get only the released ones.")]
+    public static async Task<IReadOnlyList<NpcSummaryModel>> GetNpcsAsync(
+        [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        [.. (await mediator.Send(new ListCampaignNpcsQuery(campaign.Id), cancellationToken)).Select(NpcSummaryModel.From)];
 
     public static async Task<IReadOnlyList<SceneLinkModel>> GetSceneTransitionsAsync(
         [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken) =>

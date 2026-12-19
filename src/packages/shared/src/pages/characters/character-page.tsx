@@ -28,7 +28,7 @@ import { LinkKind } from '../../links/link-kind';
 import { LinkScope } from '../../links/link-scope';
 import { usePrintCommand } from '../../print/use-print-command';
 import { characterPrintPath, characterSpellsPrintPath } from '../../routing/app-path';
-import { campaignArticlesPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
+import { campaignNpcsPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -56,8 +56,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const { characterName } = useCharacterLabels();
   const { execute: startWorkflow, isProcessing } = useStartCharacterWorkflowMutation();
   const discard = useDiscardWorkflow();
-  const npcPath =
-    campaignId && character.npcArticleId ? campaignArticlesPath(campaignId, character.npcArticleId) : null;
+  const npcPath = campaignId && character.npcArticleId ? campaignNpcsPath(campaignId, character.npcArticleId) : null;
   const listPath = npcPath ?? charactersPath(campaignId);
   const actions = useCharacterActions({
     onGone: () => void navigate(listPath),

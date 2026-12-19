@@ -36,4 +36,5 @@ Accepted
 - Misspelled names are not found. An alias helps.
 - The index of a campaign is loaded with the app shell. It is small (names only), but grows with the unlocked books.
 - The names of articles are loaded again on navigation, so a new article of another game master appears a little later.
-- Session notes, log texts and backlinks are not covered yet.
+- Session notes and log texts are not covered yet. Backlinks exist only for NPCs ("Appears in",
+  [ADR-017](adr-017-npcs-are-articles.md)).

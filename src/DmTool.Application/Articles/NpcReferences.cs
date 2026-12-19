@@ -27,7 +27,7 @@ public sealed class NpcReferences(
             await loot.ResolveAsync(
                 campaign, article.Npc?.Loot.Value ?? [], data.Loot ?? [], (NpcDetails.LootMaxCount, "An NPC"), cancellationToken));
 
-    private async Task<NpcStatblock?> ResolveStatblockAsync(
+    internal async Task<NpcStatblock?> ResolveStatblockAsync(
         Campaign campaign, Article article, NpcStatblockData? sent, CancellationToken cancellationToken)
     {
         var current = article.Npc?.Statblock?.Value;

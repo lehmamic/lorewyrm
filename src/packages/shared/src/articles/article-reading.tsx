@@ -17,14 +17,14 @@ export type ArticleReadingProps = {
   article: articleReading_article$key;
   campaignId: string | null;
   showName?: boolean;
-  canEdit?: boolean;
+  showNpcDetails?: boolean;
 };
 
 export function ArticleReading({
   article: articleKey,
   campaignId,
   showName = true,
-  canEdit = false,
+  showNpcDetails = true,
 }: ArticleReadingProps) {
   const { t } = useLingui();
   const { categoryLabel } = useArticleLabels();
@@ -83,7 +83,7 @@ export function ArticleReading({
       {!content && !(npc && hasNpcContent(npc)) && (
         <Text color={TextColor.Muted}>{t`This article has no content yet.`}</Text>
       )}
-      {npc && campaignId && <NpcSections campaignId={campaignId} articleId={id} npc={npc} canEdit={canEdit} />}
+      {npc && campaignId && showNpcDetails && <NpcSections campaignId={campaignId} npc={npc} />}
     </LinkScope>
   );
 }

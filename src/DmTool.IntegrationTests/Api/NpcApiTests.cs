@@ -126,6 +126,60 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(JsonValueKind.Null, statblock.GetProperty("statblock").ValueKind);
     }
 
+    [Fact]
+    public async Task TheNpcAreaKeepsHiddenNamesAndAppearancesFromPlayers()
+    {
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var campaignId = await gameMaster.CreateCampaignAsync();
+        await JoinAsync(gameMaster, player, campaignId);
+        var faction = await CreateArticleAsync(gameMaster, new { campaignId, name = "Hidden guild", category = "ORGANISATION" });
+        var vex = await CreateArticleAsync(gameMaster, new { campaignId, name = "Captain Vex", category = "PERSON" });
+        await CreateArticleAsync(gameMaster, new { campaignId, name = "Hidden abel", category = "PERSON" });
+        var scene = await CreateArticleAsync(gameMaster, new { campaignId, name = "Hidden pier", category = "SCENE" });
+        await UpdateAsync(gameMaster, vex, "Captain Vex", "PERSON", null, [new { field = "affiliation", targetId = faction }]);
+        await UpdateAsync(gameMaster, scene, "Hidden pier", "SCENE", $"A [friend](ref:article:{Uri.EscapeDataString(vex)}).", []);
+        var created = await MutateAsync(
+            gameMaster, "createStatblock", "statblock { id }", new { campaignId, name = "Guard", data = "{}" });
+        var statblockId = created.GetProperty("statblock").GetProperty("id").GetString();
+        var assigned = await MutateAsync(
+            gameMaster,
+            "setNpcStatblock",
+            "article { npc { statblock { statblockId statblock { npcs { name } } } } }",
+            new { id = vex, statblock = new { statblockId } });
+        await MutateAsync(gameMaster, "setArticleRelease", "article { isReleased }", new { id = vex, isReleased = true });
+        Assert.Equal(
+            "Captain Vex",
+            Statblock(assigned.GetProperty("article")).GetProperty("statblock").GetProperty("npcs")[0].GetProperty("name").GetString());
+
+        const string query =
+            "query($campaign: ID!, $npc: ID!) { campaign(id: $campaign) { npcs { name affiliation isReleased } } "
+            + "node(id: $npc) { ... on Article { appearsIn { articles { name } encounters { title } } } } }";
+        var variables = new { campaign = campaignId, npc = vex };
+        var known = (await gameMaster.GraphQLAsync(query, variables)).GetProperty("data");
+        Assert.Equal(2, known.GetProperty("campaign").GetProperty("npcs").GetArrayLength());
+        Assert.Equal(
+            "Hidden pier",
+            known.GetProperty("node").GetProperty("appearsIn").GetProperty("articles")[0].GetProperty("name").GetString());
+
+        var seen = (await player.GraphQLAsync(query, variables)).GetProperty("data");
+        var npc = Assert.Single(seen.GetProperty("campaign").GetProperty("npcs").EnumerateArray());
+        Assert.Equal("Captain Vex", npc.GetProperty("name").GetString());
+        Assert.Equal(JsonValueKind.Null, seen.GetProperty("node").GetProperty("appearsIn").ValueKind);
+        Assert.DoesNotContain("hidden", seen.ToString(), StringComparison.OrdinalIgnoreCase);
+
+        var refused = await player.GraphQLAsync(
+            "mutation($input: SetNpcStatblockInput!) { setNpcStatblock(input: $input) { article { id } } }",
+            new { input = new { id = vex, statblock = (object?)null } },
+            allowErrors: true);
+        Assert.True(refused.TryGetProperty("errors", out _), refused.ToString());
+    }
+
+    private static async Task UpdateAsync(
+        HttpClient client, string id, string name, string category, string? content, object[] references) =>
+        await MutateAsync(
+            client, "updateArticle", "article { id }", new { id, name, category, status = "DRAFT", content, references });
+
     private static JsonElement Statblock(JsonElement article) => article.GetProperty("npc").GetProperty("statblock");
 
     private static async Task JoinAsync(HttpClient gameMaster, HttpClient player, string campaignId)

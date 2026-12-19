@@ -18,7 +18,7 @@ import { caveToad, entryFixture, lockedEntry } from '../../test/compendium-fixtu
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
 
-const list = '/campaigns/campaign-1/articles';
+const list = '/campaigns/campaign-1/npcs';
 const page = `${list}/vex`;
 const dagger = entryFixture({
   id: 'dnd-2024:weapon:dagger',
@@ -266,7 +266,7 @@ describe('an NPC for a game master', () => {
     expect(screen.queryAllByText('This article has no content yet.')).toHaveLength(isEmpty ? 1 : 0);
   });
 
-  it('releases the NPC and marks it in the tree', async () => {
+  it('releases the NPC and marks it in the list', async () => {
     const { user, calls } = setUp(page, [npc()]);
     const release = await screen.findByRole('switch', { name: 'Visible to players' });
     expect(release).not.toBeChecked();
@@ -278,7 +278,9 @@ describe('an NPC for a game master', () => {
 
     await waitFor(() => expect(release).toBeChecked());
     expect(calls).toEqual([{ name: 'setArticleRelease', variables: { id: 'vex', isReleased: true } }]);
-    expect(await within(screen.getByRole('tree')).findByText('Visible to players')).toBeInTheDocument();
+    expect(
+      await within(screen.getByRole('list', { name: 'NPCs' })).findByText('Visible to players'),
+    ).toBeInTheDocument();
   });
 
   it('offers no release for other articles', async () => {
@@ -406,7 +408,8 @@ describe('an NPC for a player', () => {
     setUp(list, [], { campaign: player });
 
     expect(await screen.findByText('No NPCs have been revealed yet')).toBeInTheDocument();
-    expect(screen.queryByRole('tree')).not.toBeInTheDocument();
+    expect(screen.getByText('No NPCs yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
 });
 
@@ -438,13 +441,14 @@ describe('an NPC with a character sheet', () => {
 
     const secrets = await screen.findByRole('region', { name: 'Behind the screen' });
     const link = await within(secrets).findByRole('link', { name: 'Vex' });
-    expect(secrets).toHaveTextContent('Level 5');
-    expect(await within(secrets).findByRole('progressbar', { name: 'Hit Points' })).toHaveAttribute(
+    const sheet = screen.getByRole('region', { name: 'Stat block' });
+    expect(await within(sheet).findByRole('progressbar', { name: 'Hit Points' })).toHaveAttribute(
       'aria-valuetext',
       '36 of 40',
     );
-    expect(secrets).toHaveTextContent(/Armor Class\D*17/);
-    expect(within(secrets).queryByRole('button', { name: 'Damage' })).not.toBeInTheDocument();
+    expect(sheet).toHaveTextContent('Level 5');
+    expect(sheet).toHaveTextContent(/Armor Class\D*17/);
+    expect(within(sheet).queryByRole('button', { name: 'Damage' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await user.click(link);

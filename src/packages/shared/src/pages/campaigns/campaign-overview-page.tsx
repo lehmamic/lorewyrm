@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, CalendarDays, LibraryBig, Settings } from 'lucide-react';
+import { BookOpen, CalendarDays, LibraryBig, Settings, VenetianMask } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
@@ -36,6 +36,7 @@ import {
   AppPath,
   campaignArticlesPath,
   campaignMembersPath,
+  campaignNpcsPath,
   campaignSessionsPath,
   campaignSettingsPath,
   compendiumPath,
@@ -175,6 +176,9 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
         </Button>
         {campaign.viewerCanEdit && (
           <>
+            <Button asChild iconStart={<VenetianMask aria-hidden />}>
+              <Link to={campaignNpcsPath(campaign.id)}>{t`NPCs`}</Link>
+            </Button>
             <Button asChild iconStart={<BookOpen aria-hidden />}>
               <Link to={campaignArticlesPath(campaign.id)}>{t`Articles`}</Link>
             </Button>

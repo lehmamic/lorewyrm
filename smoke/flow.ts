@@ -15,6 +15,7 @@ const flowOpponent = { id: 'mausritter:creature:barn-owl', name: 'Barn Owl' };
 const flowSceneName = 'The flooded cellar';
 const flowNextSceneName = 'The old sluice';
 const flowCondition = 'if they follow the water';
+const flowNpcName = 'Mother Fog';
 const flowEncounterTitle = 'Encounter 1';
 const flowLockedEntry = { id: 'mausritter:rule:owl-secret', name: 'Owl Secret' };
 
@@ -125,8 +126,7 @@ export async function buildEncounter(page: Page) {
     .getByRole('region', { name: 'I lead' })
     .getByRole('link', { name: /The Sunken Crown/ })
     .click();
-  const modes = page.getByRole('navigation', { name: 'Campaign modes' });
-  await modes.getByRole('link', { name: 'Articles' }).click();
+  await openPlanning(page, 'Articles');
   await page.getByRole('button', { name: 'New article' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'New article' });
   await dialog.getByRole('textbox', { name: /^Name/ }).fill(flowSceneName);
@@ -135,7 +135,7 @@ export async function buildEncounter(page: Page) {
   await dialog.getByRole('button', { name: 'Create article' }).click();
   await expect(page.getByRole('heading', { level: 2, name: flowSceneName })).toBeVisible();
 
-  await modes.getByRole('link', { name: 'Encounters' }).click();
+  await openPlanning(page, 'Encounters');
   await page.getByRole('button', { name: 'New encounter' }).click();
   await expect(page.getByRole('heading', { level: 2, name: flowEncounterTitle })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Mira · Level 3/ })).toHaveAttribute('aria-pressed', 'true');
@@ -176,7 +176,7 @@ export async function runSession(page: Page) {
     .getByRole('link', { name: /The Sunken Crown/ })
     .click();
   const modes = page.getByRole('navigation', { name: 'Campaign modes' });
-  await modes.getByRole('link', { name: 'Articles' }).click();
+  await openPlanning(page, 'Articles');
   await page.getByRole('treeitem', { name: flowSceneName }).click();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByRole('button', { name: 'Add next scene' }).click();
@@ -241,6 +241,23 @@ export async function runSession(page: Page) {
   await openDashboard(page);
 }
 
+export async function createNpc(page: Page) {
+  await page
+    .getByRole('region', { name: 'I lead' })
+    .getByRole('link', { name: /The Sunken Crown/ })
+    .click();
+  await openPlanning(page, 'NPCs');
+  await page.getByRole('button', { name: 'New NPC' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New NPC' });
+  await dialog.getByRole('textbox', { name: /^Name/ }).fill(flowNpcName);
+  await dialog.getByRole('button', { name: 'Create NPC' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: flowNpcName })).toBeVisible();
+  const list = page.getByRole('list', { name: 'NPCs' });
+  await expect(list.getByRole('link')).toHaveText([new RegExp(flowNpcName)]);
+
+  await openDashboard(page);
+}
+
 export async function rollFromCompendium(page: Page) {
   await page
     .getByRole('region', { name: 'I lead' })
@@ -290,6 +307,7 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
     'changeSessionPath',
     'startSessionFight',
     'changeSessionFight',
+    'createArticle',
   ]);
 
   const [createWorld, createCampaign, createdSession, createdScene, , , changedCombatants, toScene, toSession] =
@@ -311,13 +329,20 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
   expect(mutations.filter(({ name }) => name === 'changeSessionPath').at(-1)?.variables).toMatchObject({
     input: { id: 'smoke-session-1', steps: [{ sceneId: 'smoke-article-1' }, { sceneId: 'smoke-article-2' }] },
   });
-  expect(mutations.at(-1)?.variables).toMatchObject({
+  expect(mutations.at(-1)?.variables).toMatchObject({ name: flowNpcName, category: 'PERSON' });
+  expect(mutations.filter(({ name }) => name === 'changeSessionFight').at(-1)?.variables).toMatchObject({
     input: {
       encounterId: 'smoke-encounter-1',
       round: 2,
       fighters: [{ initiative: 30, damage: 4 }, { initiative: 30, damage: 0 }, { initiative: 5 }],
     },
   });
+}
+
+async function openPlanning(page: Page, area: string) {
+  await page.getByRole('navigation', { name: 'Campaign modes' }).getByRole('link', { name: 'Plan' }).click();
+  await page.getByRole('navigation', { name: 'Planning' }).getByRole('link', { name: area }).click();
+  await expect(page.getByRole('heading', { level: 1, name: area })).toBeVisible();
 }
 
 async function openDashboard(page: Page) {

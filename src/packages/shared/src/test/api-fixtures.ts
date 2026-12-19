@@ -427,6 +427,7 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     npc: null as Record<string, unknown> | null,
     references: [] as unknown[],
     transitions: [] as TransitionFixture[],
+    appearsIn: null as Record<string, unknown> | null,
     ...overrides,
   };
 }
@@ -460,6 +461,24 @@ function articleSummary(article: ArticleFixture) {
     summary: article.summary,
     isCampaignArticle: article.isCampaignArticle,
     isReleased: article.isReleased,
+  };
+}
+
+function npcSummary(article: ArticleFixture) {
+  const nameOf = (field: string) =>
+    (article.references as { field: string; target: { name: string } }[]).find((reference) => reference.field === field)
+      ?.target.name ?? null;
+
+  return {
+    __typename: 'NpcSummary',
+    articleId: article.id,
+    name: article.name,
+    summary: article.summary,
+    status: article.status,
+    isReleased: article.isReleased,
+    role: nameOf('role'),
+    affiliation: nameOf('affiliation'),
+    residence: nameOf('residence'),
   };
 }
 
@@ -540,6 +559,11 @@ export function createFixtureApi({
     const wiki = articles.filter((article) => !article.isCampaignArticle).map(articleSummary);
     const secrets = articles.filter((article) => article.isCampaignArticle).map(articleSummary);
 
+    const npcs = articles.filter((article) => article.isCampaignArticle && article.category === 'PERSON');
+    const statblock = campaigns.flatMap(({ statblocks }) => statblocks).find((candidate) => candidate.id === id);
+    const usersOf = (statblockId: string) =>
+      npcs.filter(({ npc }) => (npc?.statblock as { statblockId?: string } | null)?.statblockId === statblockId);
+
     const findEntries = () => {
       const { types, tags, anyTags } = variables as Partial<Record<'types' | 'tags' | 'anyTags', string[] | null>>;
       return compendium.filter(
@@ -570,6 +594,7 @@ export function createFixtureApi({
                 (candidate) => candidate.currentCampaign?.campaignId === campaign.id,
               ),
               articles: secrets,
+              npcs: npcs.map(npcSummary),
               worldArticles: wiki,
               sceneTransitions: sceneLinksOf(articles),
             }
@@ -577,8 +602,7 @@ export function createFixtureApi({
         character: character ?? null,
         encounter:
           campaigns.flatMap((candidate) => candidate.encounters).find((candidate) => candidate.id === id) ?? null,
-        statblock:
-          campaigns.flatMap((candidate) => candidate.statblocks).find((candidate) => candidate.id === id) ?? null,
+        statblock: statblock ? { ...statblock, npcs: usersOf(statblock.id).map(articleSummary) } : null,
         world: world ? { ...world, campaigns: campaignsOf(world.id), guestCampaigns, articles: wiki } : null,
         node:
           name === 'loadSceneLinksQuery' && campaign

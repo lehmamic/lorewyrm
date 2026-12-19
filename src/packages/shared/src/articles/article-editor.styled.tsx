@@ -14,4 +14,13 @@ export const EditorActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+
+  &[data-pinned] {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-raised);
+    padding: var(--space-3) 0;
+    border-top: var(--border-width) solid var(--border);
+    background: var(--surface);
+  }
 `;

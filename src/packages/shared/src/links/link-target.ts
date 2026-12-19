@@ -1,4 +1,4 @@
-import { ArticleCategory } from '../articles/article-category';
+import { isCampaignNpc } from '../articles/article-category';
 import type { EntryRef } from './entry-ref';
 import { LinkKind } from './link-kind';
 
@@ -11,8 +11,8 @@ export type LinkTarget = EntryRef & {
 
 export type CompendiumTypeOrder = { loot: readonly string[]; statblock: readonly string[] };
 
-export function isNpc({ kind, category, isCampaignArticle }: LinkTarget): boolean {
-  return kind === LinkKind.Article && isCampaignArticle && category === ArticleCategory.Person;
+export function isNpc(target: LinkTarget): boolean {
+  return target.kind === LinkKind.Article && isCampaignNpc(target);
 }
 
 function rankOf(target: LinkTarget, types: CompendiumTypeOrder): number {

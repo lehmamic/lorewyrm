@@ -22,7 +22,7 @@ function WorldWiki({ worldId, articleId }: { worldId: string; articleId: string 
           name
           viewerCanEdit
           articles {
-            ...articlesWorkspace_articles
+            ...useArticleItems_articles
           }
         }
       }

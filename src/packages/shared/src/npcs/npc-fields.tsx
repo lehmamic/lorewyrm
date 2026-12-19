@@ -24,7 +24,7 @@ export function NpcFields({ campaignId, draft, onChange }: NpcFieldsProps) {
   return (
     <>
       {npcTextFields.map(textField)}
-      <NpcSecretsGroup level={2}>
+      <NpcSecretsGroup level={2} isCompact>
         {textField(npcSecretField)}
         <NpcRulesFields campaignId={campaignId} draft={draft} onChange={onChange} />
       </NpcSecretsGroup>

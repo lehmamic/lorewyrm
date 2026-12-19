@@ -1,3 +1,4 @@
+import { isCampaignNpc } from '../articles/article-category';
 import { LinkKind } from '../links/link-kind';
 
 export const AppPath = {
@@ -115,6 +116,17 @@ export function campaignArticlesPath(campaignId: string, articleId?: string): st
   return articleId ? `${articles}/${encodeURIComponent(articleId)}` : articles;
 }
 
+export function campaignNpcsPath(campaignId: string, articleId?: string): string {
+  const npcs = `${campaignPath(campaignId)}/npcs`;
+  return articleId ? `${npcs}/${encodeURIComponent(articleId)}` : npcs;
+}
+
+export function campaignArticlePath(campaignId: string, article: { id: string; category: string | null }): string {
+  return isCampaignNpc({ category: article.category, isCampaignArticle: true })
+    ? campaignNpcsPath(campaignId, article.id)
+    : campaignArticlesPath(campaignId, article.id);
+}
+
 export function campaignSessionsPath(campaignId: string, sessionId?: string): string {
   const sessions = `${campaignPath(campaignId)}/sessions`;
   return sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions;
@@ -179,7 +191,12 @@ export function statblockPrintPath(campaignId: string, statblockId: string): str
 export type EntryLocation = { campaignId: string | null; worldId: string | null };
 
 export function entryTargetPath(
-  { kind, id, isCampaignArticle }: { kind: LinkKind; id: string; isCampaignArticle: boolean },
+  {
+    kind,
+    id,
+    category,
+    isCampaignArticle,
+  }: { kind: LinkKind; id: string; category: string | null; isCampaignArticle: boolean },
   { campaignId, worldId }: EntryLocation,
 ): string | null {
   if (kind === LinkKind.Article && !isCampaignArticle) {
@@ -196,6 +213,6 @@ export function entryTargetPath(
     case LinkKind.Compendium:
       return compendiumEntryPath(campaignId, id);
     default:
-      return campaignArticlesPath(campaignId, id);
+      return campaignArticlePath(campaignId, { id, category });
   }
 }

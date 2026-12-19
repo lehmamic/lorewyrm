@@ -16,14 +16,16 @@ import {
   ContextBarNavRoot,
   ContextBarNavSlot,
   ContextBarRoot,
+  ContextBarSubRoot,
 } from './context-bar.styled';
+import { useScrollStrip } from './use-scroll-strip';
 
 export type ContextBarProps = ComponentProps<'div'> & {
   label: string;
 };
 
 export function ContextBar({ label, ...props }: ContextBarProps) {
-  return <ContextBarRoot role="region" aria-label={label} {...props} />;
+  return <ContextBarRoot data-context-row="" role="region" aria-label={label} {...props} />;
 }
 
 export function ContextBarLabel(props: ComponentProps<'span'>) {
@@ -39,7 +41,17 @@ export type ContextBarNavProps = ComponentProps<'nav'> & {
 };
 
 export function ContextBarNav({ label, ...props }: ContextBarNavProps) {
-  return <ContextBarNavRoot aria-label={label} {...props} />;
+  const ref = useScrollStrip<HTMLElement>();
+
+  return <ContextBarNavRoot data-context-nav="" ref={ref} aria-label={label} {...props} />;
+}
+
+export function ContextBarSubNav(props: ContextBarNavProps) {
+  return (
+    <ContextBarSubRoot data-context-sub-bar="">
+      <ContextBarNav {...props} />
+    </ContextBarSubRoot>
+  );
 }
 
 export type ContextBarNavItemProps = AnchorHTMLAttributes<HTMLAnchorElement> & {

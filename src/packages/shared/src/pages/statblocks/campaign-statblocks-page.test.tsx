@@ -121,8 +121,13 @@ describe('CampaignStatblocksPage', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Actions' })).toBeInTheDocument();
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Notes' })).not.toBeInTheDocument();
+    expect(
+      await within(screen.getByRole('region', { name: 'Used by' })).findByText('No NPC uses this stat block yet.'),
+    ).toBeInTheDocument();
     const modes = screen.getByRole('navigation', { name: 'Campaign modes' });
-    expect(within(modes).getByRole('link', { name: 'Stat blocks' })).toHaveAttribute('aria-current', 'page');
+    expect(within(modes).getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'true');
+    const planning = await screen.findByRole('navigation', { name: 'Planning' });
+    expect(within(planning).getByRole('link', { name: 'Stat blocks' })).toHaveAttribute('aria-current', 'page');
     await expectNoAxeViolations(container);
   });
 

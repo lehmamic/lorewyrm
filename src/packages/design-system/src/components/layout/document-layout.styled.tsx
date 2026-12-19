@@ -41,6 +41,10 @@ export const DocumentAsidePanel = styled.div`
   border-radius: var(--radius-lg);
   background: var(--surface);
 
+  &[data-static] {
+    position: static;
+  }
+
   @container (max-width: 760px) {
     position: static;
   }

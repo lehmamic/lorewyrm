@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { Button, ControlSize, Heading, HeadingSize, Skeleton, Text, TextColor } from '@dm-tool/design-system';
 
+import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';
 import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
@@ -64,7 +65,7 @@ export function PlotScenes({
   const { scenes, sidePlots, allScenes } = useMemo(() => plotScenes(articles, plot.id), [articles, plot.id]);
 
   const open = (id: string) => {
-    const path = pathOf({ id, isCampaignArticle: true });
+    const path = pathOf({ id, category: ArticleCategory.Scene, isCampaignArticle: true });
     if (path) {
       void navigate(path);
     }

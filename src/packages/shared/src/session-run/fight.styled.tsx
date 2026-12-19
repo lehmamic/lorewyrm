@@ -1,7 +1,7 @@
 import { css, styled } from 'next-yak';
 
 export const FightRoot = styled.div`
-  --shell-height: calc(var(--layout-header-height) + var(--layout-context-bar-height));
+  --shell-height: var(--layout-shell-top-height);
 
   display: flex;
   flex-direction: column;

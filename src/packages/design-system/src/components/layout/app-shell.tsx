@@ -20,6 +20,7 @@ import {
   AppShellRoot,
   AppShellTop,
 } from './app-shell.styled';
+import { useScrollStrip } from './use-scroll-strip';
 
 export type AppShellProps = ComponentProps<'div'> & {
   header: ReactNode;
@@ -30,7 +31,7 @@ export type AppShellProps = ComponentProps<'div'> & {
 export function AppShell({ header, contextBar, aside, children, ...props }: AppShellProps) {
   return (
     <AppShellRoot data-context-bar={contextBar ? '' : undefined} {...props}>
-      <AppShellTop>
+      <AppShellTop data-shell-top="">
         {header}
         {contextBar}
       </AppShellTop>
@@ -59,7 +60,9 @@ export type AppShellNavProps = ComponentProps<'nav'> & {
 };
 
 export function AppShellNav({ label, ...props }: AppShellNavProps) {
-  return <AppShellNavRoot aria-label={label} {...props} />;
+  const ref = useScrollStrip<HTMLElement>();
+
+  return <AppShellNavRoot ref={ref} aria-label={label} {...props} />;
 }
 
 export type AppShellNavItemProps = AnchorHTMLAttributes<HTMLAnchorElement> & {

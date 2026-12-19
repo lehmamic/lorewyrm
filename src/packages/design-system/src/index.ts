@@ -201,6 +201,7 @@ export {
   type ContextBarNavItemProps,
   type ContextBarNavProps,
   type ContextBarProps,
+  ContextBarSubNav,
 } from './components/layout/context-bar';
 export {
   DocumentAside,

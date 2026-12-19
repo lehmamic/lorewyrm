@@ -51,7 +51,7 @@ export function AppShellAside({
   }
 
   return (
-    <AppShellAsideRoot id={id} aria-label={label} $width={width}>
+    <AppShellAsideRoot data-shell-aside="" id={id} aria-label={label} $width={width}>
       <AppShellAsideHandle
         role="separator"
         aria-orientation="vertical"

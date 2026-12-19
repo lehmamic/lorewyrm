@@ -1,5 +1,6 @@
 export type ArticleLinkTarget = {
   id: string;
+  category: string;
   isCampaignArticle: boolean;
 };
 

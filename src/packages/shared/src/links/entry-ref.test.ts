@@ -31,6 +31,7 @@ describe('entry references', () => {
   it.each([
     ['/campaigns/c1/articles/QQ%3D%3D', 'QQ=='],
     ['/campaigns/c1/plan/a1?x=1', 'a1'],
+    ['/campaigns/c1/npcs/a1', 'a1'],
     ['/worlds/w1/wiki/a1#top', 'a1'],
   ])('sees the article behind the path %s', (href, id) => {
     expect(mentionedEntry(href)).toEqual({ kind: LinkKind.Article, id });

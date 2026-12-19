@@ -4,6 +4,7 @@ using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
 using DmTool.Application.Articles.Commands.SetArticleRelease;
+using DmTool.Application.Articles.Commands.SetNpcStatblock;
 using DmTool.Application.Articles.Commands.SetSceneTransitions;
 using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Domain.Articles;
@@ -64,6 +65,15 @@ internal static partial class ArticleMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(await mediator.Send(new SetArticleReleaseCommand(id, isReleased), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Gives an NPC a stat block, or takes it away without a value. Everything else stays as it is.")]
+    public static async Task<ArticleModel> SetNpcStatblockAsync(
+        [ID("Article")] ArticleId id,
+        NpcStatblockData? statblock,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        ArticleModel.From(await mediator.Send(new SetNpcStatblockCommand(id, statblock), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<ArticleModel> SetSceneTransitionsAsync(

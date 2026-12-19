@@ -2,6 +2,7 @@ import { css, styled } from 'next-yak';
 import { Slot } from 'radix-ui';
 
 import { focusRing } from '../../styles/focus';
+import { scrollStrip } from '../../styles/scroll-strip';
 
 export const ContextBarRoot = styled.div`
   display: flex;
@@ -14,6 +15,21 @@ export const ContextBarRoot = styled.div`
   background: linear-gradient(90deg, var(--brand-soft), transparent 60%), var(--bg);
 `;
 
+export const ContextBarSubRoot = styled.div`
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--layout-context-sub-bar-height);
+  padding: 0 var(--space-3-5) 0 var(--space-1-5);
+  border-bottom: var(--border-width) solid var(--border);
+  background: var(--surface);
+
+  @media (max-width: 820px) {
+    height: auto;
+    padding: 0 var(--space-3-5);
+  }
+`;
+
 export const ContextBarLabelRoot = styled.span`
   flex: none;
   color: var(--muted);
@@ -21,6 +37,10 @@ export const ContextBarLabelRoot = styled.span`
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
+
+  @media (max-width: 820px) {
+    display: none;
+  }
 `;
 
 export const ContextBarContentRoot = styled.div`
@@ -31,6 +51,11 @@ export const ContextBarContentRoot = styled.div`
   min-width: 0;
   color: var(--text-2);
   font-size: var(--font-size-sm);
+
+  @media (max-width: 820px) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
 `;
 
 export const ContextBarNavRoot = styled.nav`
@@ -40,8 +65,11 @@ export const ContextBarNavRoot = styled.nav`
   gap: var(--space-0-5);
   min-width: calc(var(--space-12) * 2);
   padding: var(--space-1) 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+  ${scrollStrip};
+
+  @media (max-width: 820px) {
+    flex-basis: 100%;
+  }
 `;
 
 const navItemStyles = css`
@@ -66,10 +94,15 @@ const navItemStyles = css`
     color: var(--text);
   }
 
-  &[aria-current='page'] {
+  &[aria-current='page'],
+  &[aria-current='true'] {
     background: var(--surface-3);
     color: var(--text);
     font-weight: var(--font-weight-semibold);
+  }
+
+  @media (max-width: 820px) {
+    height: var(--control-height-lg);
   }
 
   & > svg {

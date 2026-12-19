@@ -8,12 +8,17 @@ internal sealed class BookLicenseIndexes : ICollectionIndexes
     {
         var licenses = database.GetCollection<BookLicenseDocument>(BookLicenseDocument.CollectionName);
 
-        await licenses.Indexes.CreateOneAsync(
-            new CreateIndexModel<BookLicenseDocument>(
-                Builders<BookLicenseDocument>.IndexKeys
-                    .Ascending(license => license.UserId)
-                    .Ascending(license => license.BookId),
-                new CreateIndexOptions { Name = "user_book_unique", Unique = true }),
-            cancellationToken: cancellationToken);
+        await licenses.Indexes.CreateManyAsync(
+            [
+                new CreateIndexModel<BookLicenseDocument>(
+                    Builders<BookLicenseDocument>.IndexKeys
+                        .Ascending(license => license.UserId)
+                        .Ascending(license => license.BookId),
+                    new CreateIndexOptions { Name = "user_book_unique", Unique = true }),
+                new CreateIndexModel<BookLicenseDocument>(
+                    Builders<BookLicenseDocument>.IndexKeys.Ascending(license => license.BookId),
+                    new CreateIndexOptions { Name = "book" }),
+            ],
+            cancellationToken);
     }
 }

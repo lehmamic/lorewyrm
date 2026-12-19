@@ -19,13 +19,13 @@ import { ContextBarNav, ContextBarNavItem } from '@dm-tool/design-system';
 import {
   campaignArticlesPath,
   campaignCharactersPath,
-  campaignCompendiumPath,
   campaignEncountersPath,
   campaignMembersPath,
   campaignPath,
   campaignPlanPath,
   campaignSessionsPath,
   campaignStatblocksPath,
+  compendiumPath,
 } from '../routing/app-path';
 import type { campaignModes_campaign$key } from './__generated__/campaignModes_campaign.graphql';
 
@@ -73,7 +73,7 @@ export function CampaignModes({ campaign: campaignRef }: { campaign: campaignMod
         </ContextBarNavItem>
       )}
       <ContextBarNavItem asChild icon={<LibraryBig aria-hidden />}>
-        <NavLink to={campaignCompendiumPath(campaign.id)}>{t`Compendium`}</NavLink>
+        <NavLink to={compendiumPath(campaign.id)}>{t`Compendium`}</NavLink>
       </ContextBarNavItem>
       <ContextBarNavItem asChild icon={<UserRound aria-hidden />}>
         <NavLink to={campaignCharactersPath(campaign.id)}>{t`Characters`}</NavLink>

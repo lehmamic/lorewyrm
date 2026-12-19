@@ -1,38 +1,35 @@
-import { Plural, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { BookOpen, LibraryBig } from 'lucide-react';
-import { Suspense, useDeferredValue } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardDescription,
-  CardVariant,
-  EmptyState,
-  Heading,
-  HeadingSize,
-  SearchInput,
-  Spinner,
-} from '@dm-tool/design-system';
+import { Button, EmptyState } from '@dm-tool/design-system';
 
-import { BookSearchResults, minimumBookSearchLength } from '../../books/book-search-results';
-import { useCompendiumFilters } from '../../compendium/use-compendium-filters';
-import { useSearchDraft } from '../../compendium/use-search-draft';
+import { BookShelf } from '../../books/book-shelf';
+import { systemSearch, useSelectedSystem } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
-import { AppPath, campaignBookPath, campaignCompendiumPath, campaignPath } from '../../routing/app-path';
+import { AppPath, campaignPath, compendiumPath } from '../../routing/app-path';
+import { RuleSystemSelect } from '../../rule-systems/rule-system-select';
 import { ResourceNotFound } from '../not-found/resource-not-found';
-import { CardGrid, Page } from '../page';
+import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
+import type { booksPageFullQuery } from './__generated__/booksPageFullQuery.graphql';
 import type { booksPageQuery } from './__generated__/booksPageQuery.graphql';
+import type { booksPageSystemsQuery } from './__generated__/booksPageSystemsQuery.graphql';
 
-function Books({ campaignId }: { campaignId: string }) {
+function CompendiumLink({ to }: { to: string }) {
+  const { t } = useLingui();
+
+  return (
+    <Button asChild iconStart={<LibraryBig aria-hidden />}>
+      <Link to={to}>{t`Compendium`}</Link>
+    </Button>
+  );
+}
+
+function CampaignBooks({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { filters, setSearch } = useCompendiumFilters();
-  const [draft, setDraft] = useSearchDraft(filters.search, setSearch);
-  const search = useDeferredValue(filters.search);
   const data = useLazyLoadQuery<booksPageQuery>(
     graphql`
       query booksPageQuery($id: ID!, $locale: String!) {
@@ -41,12 +38,7 @@ function Books({ campaignId }: { campaignId: string }) {
           name
         }
         readableBooks(campaignId: $id, locale: $locale) {
-          bookId
-          name
-          isLicensed
-          chapters {
-            chapterId
-          }
+          ...bookShelf_books
         }
       }
     `,
@@ -58,70 +50,98 @@ function Books({ campaignId }: { campaignId: string }) {
     return <ResourceNotFound backTo={AppPath.Campaigns} backLabel={t`Back to the campaigns`} />;
   }
 
-  const books = data.readableBooks;
-
   return (
     <Page
       title={t`Books`}
       description={<Link to={campaignPath(campaignId)}>{data.campaign.name}</Link>}
-      actions={
-        <Button asChild iconStart={<LibraryBig aria-hidden />}>
-          <Link to={campaignCompendiumPath(campaignId)}>{t`Compendium`}</Link>
-        </Button>
-      }
+      actions={<CompendiumLink to={compendiumPath(campaignId)} />}
     >
-      {books.length === 0 ? (
+      {data.readableBooks.length === 0 ? (
         <EmptyState
           icon={<BookOpen />}
           title={t`No books to read`}
           description={t`Books with text appear here once a game master has unlocked them in the campaign settings.`}
         />
       ) : (
-        <>
-          <SearchInput
-            value={draft}
-            onValueChange={setDraft}
-            placeholder={t`Search in all books`}
-            aria-label={t`Search in all books`}
-            clearLabel={t`Clear the search`}
-          />
-          {search.length >= minimumBookSearchLength ? (
-            <Suspense fallback={<Spinner label={t`Searching`} />}>
-              <BookSearchResults campaignId={campaignId} bookId={null} search={search} />
-            </Suspense>
-          ) : (
-            <CardGrid>
-              {books.map((book) => (
-                <Card key={book.bookId} asChild variant={CardVariant.Interactive}>
-                  <Link to={campaignBookPath(campaignId, book.bookId)}>
-                    <Heading level={2} size={HeadingSize.Medium}>
-                      {book.name}
-                    </Heading>
-                    <CardDescription>
-                      <Plural value={book.chapters.length} one="# chapter" other="# chapters" />
-                    </CardDescription>
-                    {!book.isLicensed && (
-                      <span>
-                        <Badge>{t`Open rules`}</Badge>
-                      </span>
-                    )}
-                  </Link>
-                </Card>
-              ))}
-            </CardGrid>
-          )}
-        </>
+        <BookShelf books={data.readableBooks} campaignId={campaignId} systemId={null} />
       )}
     </Page>
   );
 }
 
+function SystemBooks({ systemId }: { systemId: string }) {
+  const { t } = useLingui();
+  const { locale } = useLocale();
+  const { readableBooks } = useLazyLoadQuery<booksPageFullQuery>(
+    graphql`
+      query booksPageFullQuery($systemId: String!, $locale: String!) {
+        readableBooks(systemId: $systemId, locale: $locale) {
+          ...bookShelf_books
+        }
+      }
+    `,
+    { systemId, locale },
+    { fetchPolicy: 'store-or-network' },
+  );
+
+  return readableBooks.length === 0 ? (
+    <EmptyState
+      icon={<BookOpen />}
+      title={t`No book with text imported`}
+      description={t`Books appear here once a content pack with their text is imported for this rule system.`}
+    />
+  ) : (
+    <BookShelf books={readableBooks} campaignId={null} systemId={systemId} />
+  );
+}
+
+function AllBooks() {
+  const { t } = useLingui();
+  const { ruleSystems } = useLazyLoadQuery<booksPageSystemsQuery>(
+    graphql`
+      query booksPageSystemsQuery {
+        ruleSystems {
+          id
+          name
+          status
+          officialSettings
+        }
+      }
+    `,
+    {},
+    { fetchPolicy: 'store-or-network' },
+  );
+  const { systemId, selectSystem } = useSelectedSystem(ruleSystems);
+
+  return (
+    <Page
+      title={t`Books`}
+      description={t`Everything on the server. Players see only what is unlocked in their campaign.`}
+      actions={
+        <>
+          <RuleSystemSelect
+            aria-label={t`Rule system`}
+            systems={ruleSystems}
+            value={systemId}
+            onValueChange={selectSystem}
+          />
+          <CompendiumLink to={compendiumPath(null, systemSearch(systemId))} />
+        </>
+      }
+    >
+      <PageQueryBoundary key={systemId}>
+        <SystemBooks systemId={systemId} />
+      </PageQueryBoundary>
+    </Page>
+  );
+}
+
 export function BooksPage() {
-  const { campaignId = '' } = useParams();
+  const { campaignId = null } = useParams();
 
   return (
     <PageQueryBoundary key={campaignId}>
-      <Books campaignId={campaignId} />
+      {campaignId ? <CampaignBooks campaignId={campaignId} /> : <AllBooks />}
     </PageQueryBoundary>
   );
 }

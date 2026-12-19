@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { LogOut, Settings } from 'lucide-react';
+import { LogOut, Settings, ShieldUser } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
 import {
@@ -17,6 +17,7 @@ import {
   useTheme,
 } from '@dm-tool/design-system';
 
+import { useIsAdministrator } from '../account/use-is-administrator';
 import { AppPath } from '../routing/app-path';
 import { useSession } from '../session/session-context';
 import { ProfileEmail, ProfileIdentity, ProfileName } from './profile-menu.styled';
@@ -28,6 +29,7 @@ export function ProfileMenu() {
   const { theme, setTheme } = useTheme();
   const themeOptions = useThemeOptions();
   const navigate = useNavigate();
+  const isAdministrator = useIsAdministrator();
 
   return (
     <DropdownMenu>
@@ -45,6 +47,11 @@ export function ProfileMenu() {
         <DropdownMenuItem icon={<Settings aria-hidden />} onSelect={() => navigate(AppPath.Settings)}>
           {t`Settings`}
         </DropdownMenuItem>
+        {isAdministrator && (
+          <DropdownMenuItem icon={<ShieldUser aria-hidden />} onSelect={() => navigate(AppPath.Admin)}>
+            {t`Administration`}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t`Theme`}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(value as Theme)}>

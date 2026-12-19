@@ -13,15 +13,22 @@ using DmTool.Domain.RuleSystems;
 namespace DmTool.Application.Characters;
 
 public sealed class CharacterOptions(
-    ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess, IAuthorizationPolicy policy)
+    ICompendiumRepository compendium,
+    ICompendiumSourceAccess sourceAccess,
+    CharacterAccess characterAccess,
+    IAuthorizationPolicy policy)
 {
     public async Task<SourceAccess> AccessAsync(
-        Character character, Campaign? campaign, CancellationToken cancellationToken) =>
-        campaign is { IsDeleted: false }
-        && campaign.RuleSystemId == character.RuleSystemId
-        && policy.Can(campaign.Members, CampaignPermission.View)
-            ? await sourceAccess.GetForAsync(campaign, includeOwnBooks: true, cancellationToken)
-            : await sourceAccess.GetAsync(null, includeOwnBooks: true, cancellationToken);
+        Character character, Campaign? campaign, CancellationToken cancellationToken)
+    {
+        var scope = characterAccess.IsOwner(character) ? SourceScope.Character : SourceScope.OthersCharacter;
+
+        return campaign is { IsDeleted: false }
+               && campaign.RuleSystemId == character.RuleSystemId
+               && policy.Can(campaign.Members, CampaignPermission.View)
+            ? await sourceAccess.GetForAsync(campaign, scope, cancellationToken)
+            : await sourceAccess.GetAsync(null, scope, cancellationToken);
+    }
 
     public async Task EnsureOpenAsync(
         Character character, JsonElement state, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)

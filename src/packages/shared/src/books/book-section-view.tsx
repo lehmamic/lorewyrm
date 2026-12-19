@@ -6,17 +6,19 @@ import { Link } from 'react-router';
 
 import { Badge, Button, EmptyState, Heading } from '@dm-tool/design-system';
 
+import { useIsAdministrator } from '../account/use-is-administrator';
+import { systemIdOf, systemSearch } from '../compendium/use-selected-system';
 import { useLocale } from '../i18n/locale-provider';
 import { useImageUrl } from '../images/image-url-context';
 import { MarkdownText } from '../markdown/markdown-text';
-import { bookSectionPath, campaignBooksPath } from '../routing/app-path';
+import { bookSectionPath, booksPath } from '../routing/app-path';
 import type { bookSectionViewQuery } from './__generated__/bookSectionViewQuery.graphql';
 import { transformBookUrl } from './book-link';
 import { useBookPosition } from './book-position';
 import { SectionArticle, SectionHeader, SectionMeta, SectionNavigation } from './book-section-view.styled';
 
 export type BookSectionViewProps = {
-  campaignId: string;
+  campaignId: string | null;
   bookId: string;
   chapterId: string;
   sectionId: string;
@@ -27,12 +29,13 @@ export function BookSectionView({ campaignId, bookId, chapterId, sectionId, move
   const { t } = useLingui();
   const { locale } = useLocale();
   const imageUrl = useImageUrl();
+  const isAdministrator = useIsAdministrator();
   const { savePosition } = useBookPosition(campaignId, bookId);
   const title = useRef<HTMLHeadingElement>(null);
   const { bookSection: section } = useLazyLoadQuery<bookSectionViewQuery>(
     graphql`
       query bookSectionViewQuery(
-        $campaignId: ID!
+        $campaignId: ID
         $bookId: String!
         $chapterId: String!
         $sectionId: String!
@@ -50,10 +53,10 @@ export function BookSectionView({ campaignId, bookId, chapterId, sectionId, move
           text
           language
           page
-          imageCampaignId
           images {
             file
             imageId
+            campaignId
           }
           previous {
             chapterId
@@ -91,10 +94,16 @@ export function BookSectionView({ campaignId, bookId, chapterId, sectionId, move
       <EmptyState
         icon={<BookLock />}
         title={t`This section is not available`}
-        description={t`It does not exist, or its book is not unlocked in this campaign.`}
+        description={
+          isAdministrator
+            ? t`It does not exist, or its book is no longer imported.`
+            : t`It does not exist, or its book is not unlocked in this campaign.`
+        }
         action={
           <Button asChild>
-            <Link to={campaignBooksPath(campaignId)}>{t`Back to the books`}</Link>
+            <Link
+              to={booksPath(campaignId, campaignId ? undefined : systemSearch(systemIdOf(bookId)))}
+            >{t`Back to the books`}</Link>
           </Button>
         }
       />
@@ -105,7 +114,6 @@ export function BookSectionView({ campaignId, bookId, chapterId, sectionId, move
     campaignId,
     bookId,
     images: section.images,
-    imageCampaignId: section.imageCampaignId,
     imageUrl,
   };
   const { previous, next, page } = section;

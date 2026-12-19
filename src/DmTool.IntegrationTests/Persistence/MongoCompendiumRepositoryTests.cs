@@ -100,6 +100,33 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task CountsEveryEntryOncePerSourceWithoutRemovedOnes()
+    {
+        var database = mongo.NewDatabase();
+        var entries = new MongoCompendiumRepository(database);
+        await entries.SaveAsync(
+            [
+                Entry("dnd-2024:spell:a", sources: [Source(Book), Source(Book), Source("second-book")]),
+                Entry("dnd-2024:spell:b", sources: [Source(Book)], variants: [new EntryVariant(Srd, SourceKind.Srd, null, Text("Open."))]),
+                Entry("dnd-2024:spell:c", sources: [Source(Book)], removedAt: WorldFactory.CreatedAt),
+                Entry("mausritter:item:d", pack: "mausritter-sample", sources: [Source(Book)]),
+            ],
+            Token);
+
+        var counts = await new MongoContentPackRepository(database).CountEntriesBySourceAsync(Token);
+
+        Assert.Equal(
+            new Dictionary<string, int>
+            {
+                [$"dnd-2024:{Book}"] = 2,
+                ["dnd-2024:second-book"] = 1,
+                [$"dnd-2024:{Srd}"] = 1,
+                [$"mausritter:{Book}"] = 1,
+            },
+            counts.ToDictionary(count => count.Key.Value, count => count.Value));
+    }
+
+    [Fact]
     public async Task ListsTheNamesOfOpenEntriesWithTheNameOfTheirVariant()
     {
         var (repository, _) = await CreateAsync();

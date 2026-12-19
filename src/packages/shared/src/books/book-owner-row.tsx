@@ -17,7 +17,13 @@ export type BookOption = {
   readonly name: string;
 };
 
-export function BookOwnerRow({ owner, books }: { owner: bookOwnerRow_owner$key; books: readonly BookOption[] }) {
+type BookOwnerRowProps = {
+  owner: bookOwnerRow_owner$key;
+  books: readonly BookOption[];
+  onlyBook: BookOption | null;
+};
+
+export function BookOwnerRow({ owner, books, onlyBook }: BookOwnerRowProps) {
   const { t } = useLingui();
   const nameId = useId();
   const showError = useErrorToast();
@@ -38,7 +44,7 @@ export function BookOwnerRow({ owner, books }: { owner: bookOwnerRow_owner$key; 
   );
   const name = data.displayName ?? data.email ?? t`Unnamed user`;
   const withoutPack = data.bookIds.filter((id) => books.every((book) => book.id !== id));
-  const options = [...books, ...withoutPack.map((id) => ({ id, name: id }))];
+  const options = onlyBook ? [onlyBook] : [...books, ...withoutPack.map((id) => ({ id, name: id }))];
 
   const change = (book: BookOption, checked: boolean) => {
     const variables = { userId: data.id, bookId: book.id };

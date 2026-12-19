@@ -33,6 +33,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
           id
           name
           status
+          viewerIsOwner
           state
           ruleSystem {
             id
@@ -78,6 +79,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
                   <RuleEntriesProvider
                     systemId={character.ruleSystem.id}
                     campaignId={character.currentCampaign?.viewerCanOpen ? character.currentCampaign.campaignId : null}
+                    onlyAssigned={!character.viewerIsOwner}
                     pack={rules.pack}
                   >
                     <OwnBooksContext value={true}>

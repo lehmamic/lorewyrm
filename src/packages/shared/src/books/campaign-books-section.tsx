@@ -4,6 +4,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { EmptyState, SettingsSection, SettingsSectionBody, Skeleton } from '@dm-tool/design-system';
 
+import { useIsAdministrator } from '../account/use-is-administrator';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { QueryBoundary } from '../relay/query-boundary';
@@ -25,6 +26,7 @@ function CampaignBooks({ campaignId }: { campaignId: string }) {
       query campaignBooksSectionQuery($id: ID!, $locale: String!) {
         campaign(id: $id) {
           id
+          hasImportedBooks
           books(locale: $locale) {
             id
             ...campaignBookRow_book
@@ -48,8 +50,12 @@ function CampaignBooks({ campaignId }: { campaignId: string }) {
       <SettingsSectionBody>
         <EmptyState
           icon={<BookLock />}
-          title={t`No books to unlock`}
-          description={t`An administrator assigns books to you. Without them everyone in the campaign sees the open rules (SRD).`}
+          title={data.campaign?.hasImportedBooks ? t`No books assigned to you` : t`No book for this rule system`}
+          description={
+            data.campaign?.hasImportedBooks
+              ? t`Only administrators assign books. Ask one to assign a book to you, then unlock it here. Until then everyone in the campaign sees the open rules (SRD).`
+              : t`The server has no book for the rule system of this campaign. An administrator has to import one first. Until then everyone sees the open rules (SRD).`
+          }
         />
       </SettingsSectionBody>
     );
@@ -62,11 +68,16 @@ function CampaignBooks({ campaignId }: { campaignId: string }) {
 
 export function CampaignBooksSection({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
+  const isAdministrator = useIsAdministrator();
 
   return (
     <SettingsSection
       title={t`Books`}
-      description={t`Everyone in this campaign sees the content of the books you unlock here.`}
+      description={
+        isAdministrator
+          ? t`Everyone in this campaign sees the content of the books you unlock here. As an administrator you can unlock every book; it is then assigned to you as well.`
+          : t`Everyone in this campaign sees the content of the books you unlock here. Only administrators assign books to people.`
+      }
     >
       <QueryBoundary
         fallback={

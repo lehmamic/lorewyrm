@@ -10,22 +10,28 @@ type Query {
   nodes("The list of node IDs." ids: [ID!]!): [Node]! @cost(weight: "10")
   apiVersion: String!
   viewer: User! @cost(weight: "10")
-  "The books that are open in the campaign and have readable text, with their chapters and sections."
-  readableBooks(campaignId: ID!, locale: String! = "en"): [ReadableBook!]!
-    @cost(weight: "10")
-  "One section of a book. Null when it does not exist or its book is locked in the campaign."
+  "The books the viewer may read, in the campaign or, without one, of the rule system, with their chapters and sections. Without a campaign only the SRD, for administrators every book."
+  readableBooks(
+    campaignId: ID
+    "Required without a campaign."
+    systemId: String
+    locale: String! = "en"
+  ): [ReadableBook!]! @cost(weight: "10")
+  "One section of a book. Null when it does not exist or its book is locked for the viewer."
   bookSection(
-    campaignId: ID!
+    campaignId: ID
     bookId: String!
     chapterId: String!
     sectionId: String!
     locale: String! = "en"
   ): BookSection @cost(weight: "10")
-  "Full text search in the open books of the campaign. Needs at least two characters."
+  "Full text search in the books the viewer may read. Without a campaign the rule system is required. Needs at least two characters."
   searchBooks(
-    campaignId: ID!
+    campaignId: ID
     search: String!
     bookId: String
+    "Required without a campaign."
+    systemId: String
     "Returns the first _n_ elements from the list."
     first: Int
     "Returns the elements in the list that come after the specified cursor."
@@ -41,10 +47,16 @@ type Query {
     )
     @cost(weight: "10")
   "The books of all imported content packs. Only for administrators."
-  books(locale: String! = "en"): [Book!]! @cost(weight: "10")
+  books(
+    locale: String! = "en"
+    "Also lists the open rules, such as the SRD."
+    includeOpen: Boolean! = false
+  ): [Book!]! @cost(weight: "10")
   "Users who signed in at least once, found by name or email, with their books. Only for administrators."
   bookOwners(
     search: String
+    "Only those who have this book."
+    bookId: ID
     "Returns the first _n_ elements from the list."
     first: Int
     "Returns the elements in the list that come after the specified cursor."
@@ -63,7 +75,7 @@ type Query {
   character(id: ID!): Character @cost(weight: "10")
   "The characters of the viewer, across all rule systems and campaigns."
   myCharacters: [Character!]! @cost(weight: "10")
-  "Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD."
+  "Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD. Administrators find every book."
   compendiumEntries(
     systemId: String!
     types: [String!]
@@ -81,6 +93,10 @@ type Query {
     locale: String! = "en"
     "Includes the books assigned to the viewer, as for an own character."
     includeOwnBooks: Boolean! = false
+    "Only what is open to everyone in the campaign, such as when picking an opponent. Leaves out what only the viewer may read; includeOwnBooks then has no effect."
+    onlyUnlocked: Boolean! = false
+    "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. Without it administrators get every book. onlyUnlocked wins over it."
+    onlyAssigned: Boolean! = false
   ): CompendiumEntriesConnection
     @listSize(
       assumedSize: 200
@@ -97,13 +113,15 @@ type Query {
     campaignId: ID
     locale: String! = "en"
   ): CompendiumFilters! @cost(weight: "10")
-  "Returns entries by id. An entry of a book that is not unlocked in the campaign shows only its name."
+  "Returns entries by id. An entry of a book that is closed to the viewer shows only its name."
   compendiumEntriesByIds(
     ids: [String!]!
     campaignId: ID
     locale: String! = "en"
     "Includes the books assigned to the viewer, as for an own character."
     includeOwnBooks: Boolean! = false
+    "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. Without it administrators get every book."
+    onlyAssigned: Boolean! = false
   ): [CompendiumEntry!]! @cost(weight: "10")
   "Checks the prerequisites of compendium entries against a character draft given as JSON."
   checkPrerequisites(entryIds: [String!]!, character: String!, campaignId: ID): [PrerequisiteCheck!]!
@@ -398,7 +416,16 @@ type AssignCharacterPayload {
 type Book {
   id: ID!
   systemId: String!
+  ruleSystemName: String!
   name: String!
+  "False for open rules, which everyone may read without an assignment."
+  isLicensed: Boolean!
+  "The version of the content pack."
+  version: String!
+  entryCount: Int!
+  ownerCount: Int!
+  "The first names of those who have the book, in alphabetical order."
+  ownerNames: [String!]!
 }
 
 type BookOwner {
@@ -448,8 +475,8 @@ type BookSection {
   text: String!
   language: String!
   page: Int
-  "The campaign to pass to /images/{id} with the image ids."
-  imageCampaignId: UUID!
+  "The campaign to pass to /images/{id} with the image ids. The empty id without a campaign."
+  imageCampaignId: UUID! @deprecated(reason: "Use campaignId of the image.")
   images: [BookSectionImage!]!
   previous: BookSectionLink
   next: BookSectionLink
@@ -459,6 +486,8 @@ type BookSectionImage {
   "The file name the text uses, as in images/<file>."
   file: String!
   imageId: UUID!
+  "The campaign to pass to /images/{id}. Null when the section was read without one."
+  campaignId: UUID
 }
 
 type BookSectionLink {
@@ -488,8 +517,10 @@ type Campaign implements Node {
   articles: [ArticleSummary!]! @cost(weight: "10")
   sceneTransitions: [SceneLink!]! @cost(weight: "10")
   worldArticles: [ArticleSummary!]! @cost(weight: "10")
-  "The books that are open in the campaign and, for a game master, the own books to unlock."
+  "The books that are open in the campaign and, for a game master, the books to unlock: the own ones, for administrators every book of the rule system."
   books(locale: String! = "en"): [CampaignBook!]! @cost(weight: "10")
+  "Whether the server has any licensed book for the rule system of the campaign."
+  hasImportedBooks: Boolean! @cost(weight: "10")
   "The characters the viewer may see: their own, or all of them for a game master."
   characters: [Character!]! @cost(weight: "10")
   "The encounters of the campaign. Empty for players."

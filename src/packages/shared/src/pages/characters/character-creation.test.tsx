@@ -58,7 +58,7 @@ function setUp(
     }),
   ];
   const { onMutation, calls, fail } = createCharacterMutations(characters, empty, rulePlugin);
-  const asked: { name: string; campaignId: unknown }[] = [];
+  const asked: { name: string; campaignId: unknown; onlyAssigned: unknown }[] = [];
   const compendium = characterOptions().map((entry) =>
     image && entry.id === reedGuardId
       ? { ...entry, imageId: image, imageCampaignId: 'campaign-1', imageAlt: 'A guard in the reeds' }
@@ -74,7 +74,7 @@ function setUp(
       onMutation,
       onQuery: (name, variables) => {
         if (name.startsWith('loadRuleEntries')) {
-          asked.push({ name, campaignId: variables.campaignId });
+          asked.push({ name, campaignId: variables.campaignId, onlyAssigned: variables.onlyAssigned });
         }
         const ids = variables.ids as string[] | undefined;
         return {
@@ -139,6 +139,17 @@ describe('Creating a character with compendium entries', () => {
     expect(await screen.findByRole('radio', { name: 'Reed Guard' })).toBeInTheDocument();
     expect(asked.every(({ campaignId }) => campaignId === 'campaign-1')).toBe(true);
   });
+
+  it.each([true, false])(
+    'limits the options to assigned books unless the viewer owns it: %s',
+    async (viewerIsOwner) => {
+      const { asked } = setUp('class', empty, { character: { viewerIsOwner } });
+
+      expect(await screen.findByRole('radio', { name: 'Reed Guard' })).toBeInTheDocument();
+      expect(asked.length).toBeGreaterThan(0);
+      expect(asked.every(({ onlyAssigned }) => onlyAssigned === !viewerIsOwner)).toBe(true);
+    },
+  );
 
   it('opens the details of an option without choosing it', async () => {
     const { user } = setUp('class', empty, { path: anywhere, character: { currentCampaign: null } });

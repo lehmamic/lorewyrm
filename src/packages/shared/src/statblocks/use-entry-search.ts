@@ -14,6 +14,7 @@ const searchQuery = graphql`
       search: $search
       locale: $locale
       campaignId: $campaignId
+      onlyUnlocked: true
       first: 50
     ) {
       nodes {

@@ -116,7 +116,7 @@ internal sealed class HandlerContext
 
     public CharacterResponses CharacterResponses { get; }
 
-    public CharacterOptions CharacterOptions => new(Compendium, SourceAccess, Policy);
+    public CharacterOptions CharacterOptions => new(Compendium, SourceAccess, CharacterAccess, Policy);
 
     public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, Compendium, SourceAccess);
 

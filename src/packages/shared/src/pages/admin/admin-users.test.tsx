@@ -13,12 +13,12 @@ const bob = bookOwnerFixture({ id: 'owner-2', displayName: 'Bob', email: 'bob@ex
 
 function renderBooks(options: FixtureApiOptions = {}) {
   return renderApp({
-    path: '/settings/books',
+    path: '/admin/users',
     fetchGraphQL: createFixtureApi({ isAdministrator: true, bookOwners: [ada, bob], ...options }),
   });
 }
 
-describe('BookSettings', () => {
+describe('AdminUsers', () => {
   it('lists people with their books', async () => {
     const { container } = renderBooks();
 
@@ -26,24 +26,8 @@ describe('BookSettings', () => {
     expect(row).toHaveTextContent('ada@example.com');
     expect(within(row).getByRole('switch', { name: "Player's Handbook" })).toBeChecked();
     expect(within(row).getByRole('switch', { name: 'Monster Manual' })).not.toBeChecked();
-    expect(screen.getByRole('link', { name: 'Books' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'People' })).toHaveAttribute('aria-current', 'page');
     await expectNoAxeViolations(container);
-  });
-
-  it('is hidden from others and redirects them to the profile', async () => {
-    const { router } = renderBooks({ isAdministrator: false });
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/profile'));
-    expect(await screen.findByRole('heading', { name: 'Profile' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Books' })).not.toBeInTheDocument();
-  });
-
-  it('keeps the other settings when the role cannot be loaded', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    renderApp({ path: '/settings/profile', fetchGraphQL: () => Promise.reject(new Error('offline')) });
-
-    expect(await screen.findByRole('heading', { name: 'Profile' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Books' })).not.toBeInTheDocument();
   });
 
   it('searches by name or email', async () => {
@@ -57,6 +41,21 @@ describe('BookSettings', () => {
 
     await user.type(screen.getByRole('searchbox', { name: 'Search people' }), 'nobody');
     expect(await screen.findByText('No user found')).toBeInTheDocument();
+  });
+
+  it('loads the books once, not with every search', async () => {
+    const user = userEvent.setup();
+    const onQuery = vi.fn(() => ({}));
+    renderBooks({ onQuery });
+    await screen.findByRole('group', { name: 'Ada' });
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search people' }), 'bob@');
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Ada' })).not.toBeInTheDocument());
+
+    expect(onQuery).toHaveBeenCalledWith('bookOwnerListQuery', expect.objectContaining({ search: 'bob@' }));
+    expect(onQuery).toHaveBeenCalledWith('bookOwnerListBooksQuery', { locale: 'en' });
+    const names = (onQuery.mock.calls as unknown as [string][]).map(([name]) => name);
+    expect(names.filter((name) => name === 'bookOwnerListBooksQuery')).toHaveLength(1);
   });
 
   it('assigns a book', async () => {
@@ -153,6 +152,23 @@ describe('BookSettings', () => {
     renderBooks({ bookOwners: [bookOwnerFixture({ bookIds: ['dnd-2024:gone'] })] });
 
     expect(await screen.findByRole('switch', { name: 'dnd-2024:gone' })).toBeChecked();
+  });
+
+  it('says when no book is imported', async () => {
+    renderBooks({ books: [] });
+
+    expect(await screen.findByText('No book imported')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Ada' })).toBeInTheDocument();
+  });
+
+  it('opens from the former place in the settings', async () => {
+    const { router } = renderApp({
+      path: '/settings/books',
+      fetchGraphQL: createFixtureApi({ isAdministrator: true, bookOwners: [ada] }),
+    });
+
+    expect(await screen.findByRole('group', { name: 'Ada' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/admin/users');
   });
 
   it('loads more people', async () => {

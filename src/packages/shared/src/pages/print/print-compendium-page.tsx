@@ -15,7 +15,7 @@ import { isPrintableType } from '../../print/cards/printable-types';
 import { maximumCards, TooManyCards } from '../../print/cards/too-many-cards';
 import { PrintLayout, printLocaleParameter } from '../../print/print-layout';
 import { PrintMessage } from '../../print/print-message';
-import { AppPath, campaignCompendiumPath, compendiumEntryPath } from '../../routing/app-path';
+import { AppPath, compendiumEntryPath, compendiumPath } from '../../routing/app-path';
 import { RulesLoadError } from '../../rule-engine/rules-load-error';
 import { useRulePack, useRulePackFailure } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -58,7 +58,7 @@ function Cards({ campaignId, ids, title }: CardsProps) {
   const [first] = compendiumEntriesByIds;
 
   if (!first) {
-    return <ResourceNotFound backTo={campaignCompendiumPath(campaignId)} backLabel={t`Back to the compendium`} />;
+    return <ResourceNotFound backTo={compendiumPath(campaignId)} backLabel={t`Back to the compendium`} />;
   }
   if (hasFailed || (campaign?.rulePlugin && pack === null)) {
     return (
@@ -171,7 +171,7 @@ function CompendiumPrint({ campaignId, listLocale }: { campaignId: string; listL
     return <Cards campaignId={campaignId} ids={ids} title={null} />;
   }
   if (!isPrintableType(filters.type)) {
-    return <ResourceNotFound backTo={campaignCompendiumPath(campaignId)} backLabel={t`Back to the compendium`} />;
+    return <ResourceNotFound backTo={compendiumPath(campaignId)} backLabel={t`Back to the compendium`} />;
   }
   return (
     <FilteredCards
@@ -193,9 +193,7 @@ export function PrintCompendiumPage() {
 
   return (
     <PrintLayout
-      backTo={
-        entryId ? compendiumEntryPath(campaignId, entryId) : campaignCompendiumPath(campaignId, listParams.toString())
-      }
+      backTo={entryId ? compendiumEntryPath(campaignId, entryId) : compendiumPath(campaignId, listParams.toString())}
     >
       <CompendiumPrint campaignId={campaignId} listLocale={locale} />
     </PrintLayout>

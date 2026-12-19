@@ -13,12 +13,12 @@ public sealed record BookSectionModel(
     string Text,
     string Language,
     int? Page,
-    [property: GraphQLDescription("The campaign to pass to /images/{id} with the image ids.")] Guid ImageCampaignId,
+    [property: GraphQLDeprecated("Use campaignId of the image."), GraphQLDescription("The campaign to pass to /images/{id} with the image ids. The empty id without a campaign.")] Guid ImageCampaignId,
     IReadOnlyList<BookSectionImageModel> Images,
     BookSectionLinkModel? Previous,
     BookSectionLinkModel? Next)
 {
-    public static BookSectionModel From(BookSectionResponse section, CampaignId campaignId) =>
+    public static BookSectionModel From(BookSectionResponse section, CampaignId? campaignId) =>
         new(
             section.BookId,
             section.ChapterId,
@@ -28,8 +28,8 @@ public sealed record BookSectionModel(
             section.Text,
             section.Language,
             section.Page,
-            campaignId.Value,
-            [.. section.Images.Select(BookSectionImageModel.From)],
+            campaignId?.Value ?? Guid.Empty,
+            [.. section.Images.Select(image => BookSectionImageModel.From(image, campaignId))],
             section.Previous is null ? null : BookSectionLinkModel.From(section.Previous),
             section.Next is null ? null : BookSectionLinkModel.From(section.Next));
 }

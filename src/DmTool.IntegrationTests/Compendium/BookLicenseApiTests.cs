@@ -12,13 +12,18 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
 {
     private static readonly string[] SrdEntries = [SrdRule, SrdAndFirst, SrdVariant];
 
+    private static readonly string[] AllEntries =
+        [.. SrdEntries.Concat([InFirst, InSecond, InBoth]).Order(StringComparer.Ordinal)];
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private ApiFactory Api => fixture.Api;
 
     [Theory]
     [InlineData("{ books { id } }")]
+    [InlineData("{ books(includeOpen: true) { version entryCount ownerCount ownerNames } }")]
     [InlineData("{ bookOwners { nodes { email } } }")]
+    [InlineData("""{ bookOwners(bookId: "dnd-2024:sample-book") { totalCount nodes { displayName } } }""")]
     [InlineData("""mutation { assignBook(input: { userId: "Qm9va093bmVyOjAxOTNkMGM4ZjRhMDdkM2U4ZjFhMmIzYzRkNWU2Zjcw", bookId: "dnd-2024:sample-book" }) { bookOwner { email } } }""")]
     [InlineData("""mutation { revokeBook(input: { userId: "Qm9va093bmVyOjAxOTNkMGM4ZjRhMDdkM2U4ZjFhMmIzYzRkNWU2Zjcw", bookId: "dnd-2024:sample-book" }) { bookOwner { email } } }""")]
     public async Task OthersThanAdministratorsAreRefused(string operation)
@@ -80,17 +85,148 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
     }
 
     [Fact]
-    public async Task WithoutACampaignTheCompendiumShowsOnlyTheSrdEvenToOwnersAndAdministrators()
+    public async Task WithoutACampaignTheCompendiumShowsOnlyTheSrdEvenToOwners()
     {
         using var owner = NewUser();
-        using var administrator = Api.CreateAdministratorClient();
         await Api.CreateCampaignWithBooksAsync(owner, FirstBook, SecondBook);
 
-        foreach (var client in new[] { owner, administrator })
+        Assert.Equal(SrdEntries, await Search(owner, null));
+        AssertOnlyTheName(await ById(owner, null, InFirst), "Cave Toad");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnAdministratorReadsEveryEntryWithoutAnAssignmentAndWithoutACampaign(bool includeOwnBooks)
+    {
+        using var administrator = Api.CreateAdministratorClient();
+
+        Assert.Equal(AllEntries, await Search(administrator, null, includeOwnBooks: includeOwnBooks));
+        foreach (var id in new[] { InFirst, InSecond })
         {
-            Assert.Equal(SrdEntries, await Search(client, null));
-            AssertOnlyTheName(await ById(client, null, InFirst), "Cave Toad");
+            Assert.False((await ById(administrator, null, id, includeOwnBooks)).GetProperty("restricted").GetBoolean());
         }
+
+        var url = (await ById(administrator, null, InFirst, includeOwnBooks)).GetProperty("imageUrl").GetString()!;
+        Assert.Equal(HttpStatusCode.OK, await StatusOf(administrator, url));
+        using var other = NewUser();
+        Assert.Equal(HttpStatusCode.NotFound, await StatusOf(other, url));
+    }
+
+    [Fact]
+    public async Task AnAdministratorReadsAllInTheirCampaignButPicksOnlyWhatIsUnlocked()
+    {
+        using var administrator = Api.CreateAdministratorClient();
+        using var player = NewUser();
+        var campaignId = await administrator.CreateCampaignAsync();
+        await Api.JoinAsync(campaignId, player);
+
+        Assert.Equal(AllEntries, await Search(administrator, campaignId));
+        Assert.Equal(SrdEntries, await SearchUnlocked(administrator, campaignId));
+        Assert.Equal(SrdEntries, await Search(player, campaignId));
+        Assert.Equal(SrdEntries, await SearchUnlocked(administrator, null));
+
+        var refused = await administrator.TryCallToolAsync(
+            "create_statblock", new { campaignId = BookClient.ToGuid(campaignId), name = "Den mother", baseEntryId = InFirst });
+        Assert.True(refused.IsError);
+    }
+
+    [Fact]
+    public async Task ForTheCharacterOfSomeoneElseAnAdministratorGetsOnlyUnlockedAndAssignedBooks()
+    {
+        using var administrator = Api.CreateAdministratorClient(Guid.NewGuid().ToString("N"));
+
+        var (found, byId) = await ForOthersCharacter(administrator);
+        Assert.Equal(SrdEntries, found);
+        Assert.True(byId);
+
+        await Api.AssignBookAsync(administrator, FirstBook);
+
+        (found, byId) = await ForOthersCharacter(administrator);
+        Assert.Equal([.. SrdEntries.Append(InFirst).Append(InBoth).Order(StringComparer.Ordinal)], found);
+        Assert.False(byId);
+    }
+
+    [Fact]
+    public async Task AnAdministratorUnlocksWithoutAnAssignmentAndThePlayersReadItEvenAfterTheRoleIsGone()
+    {
+        var subject = Guid.NewGuid().ToString("N");
+        using var administrator = Api.CreateAdministratorClient(subject);
+        using var player = NewUser();
+        var campaignId = await administrator.CreateCampaignAsync();
+        await Api.JoinAsync(campaignId, player);
+
+        var books = (await administrator.SwitchCampaignBookAsync("unlockCampaignBook", campaignId, FirstBook)).EnumerateArray().ToArray();
+
+        Assert.Equal(
+            [(FirstBook, true, true, true), (SecondBook, false, false, true)],
+            books.Select(book => (
+                book.GetProperty("bookId").GetString()!, book.GetProperty("isOpen").GetBoolean(),
+                book.GetProperty("unlockedByViewer").GetBoolean(), book.GetProperty("viewerCanUnlock").GetBoolean())));
+        var open = SrdEntries.Append(InFirst).Append(InBoth).Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(open, await Search(player, campaignId));
+        AssertOnlyTheName(await ById(player, campaignId, InSecond));
+
+        using var former = Api.CreateClientFor(subject);
+        Assert.Equal(open, await Search(former, campaignId));
+        Assert.Equal(open, await Search(player, campaignId));
+        Assert.Equal(SrdEntries, await Search(former, null));
+        Assert.Equal(open, await Search(former, null, includeOwnBooks: true));
+
+        await Api.RevokeBookAsync(former, FirstBook);
+        Assert.Equal(SrdEntries, await Search(player, campaignId));
+    }
+
+    [Fact]
+    public async Task TheAdministratorRoleOpensNoForeignCampaign()
+    {
+        using var gameMaster = NewUser();
+        using var administrator = Api.CreateAdministratorClient();
+        var campaignId = await Api.CreateCampaignWithBooksAsync(gameMaster, FirstBook);
+
+        var refused = await administrator.GraphQLAsync(
+            """query($campaignId: ID) { compendiumEntries(systemId: "dnd-2024", campaignId: $campaignId) { totalCount } }""",
+            new { campaignId },
+            allowErrors: true);
+
+        Assert.Equal("NOT_FOUND", refused.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task AnAdministratorSeesTheSourcesWithTheirPackAndWhoHasThem()
+    {
+        var name = $"Aaa {Guid.NewGuid():N}";
+        using var owner = Api.CreateClientFor(Guid.NewGuid().ToString("N"), name);
+        using var administrator = Api.CreateAdministratorClient();
+        await Api.AssignBookAsync(owner, SecondBook);
+
+        var data = (await administrator.GraphQLAsync(
+            """
+            query($bookId: ID, $search: String) {
+              books(includeOpen: true) { id ruleSystemName isLicensed version entryCount ownerCount ownerNames }
+              bookOwners(bookId: $bookId, search: $search) { totalCount nodes { displayName bookIds } }
+            }
+            """,
+            new { bookId = SecondBook, search = name })).GetProperty("data");
+
+        var books = data.GetProperty("books").EnumerateArray().ToDictionary(book => book.GetProperty("id").GetString()!);
+        Assert.Equal(3, books.Count);
+        Assert.False(books["dnd-2024:sample-srd"].GetProperty("isLicensed").GetBoolean());
+        var second = books[SecondBook];
+        Assert.Equal(("D&D 5.5e (2024)", true, 2), (
+            second.GetProperty("ruleSystemName").GetString(), second.GetProperty("isLicensed").GetBoolean(),
+            second.GetProperty("entryCount").GetInt32()));
+        Assert.NotEqual(string.Empty, second.GetProperty("version").GetString());
+        Assert.True(second.GetProperty("ownerCount").GetInt32() >= 1);
+        Assert.InRange(second.GetProperty("ownerNames").GetArrayLength(), 1, 3);
+        Assert.Equal(name, Assert.Single(data.GetProperty("bookOwners").GetProperty("nodes").EnumerateArray())
+            .GetProperty("displayName").GetString());
+
+        await Api.RevokeBookAsync(owner, SecondBook);
+        var after = await administrator.GraphQLAsync(
+            "query($bookId: ID, $search: String) { bookOwners(bookId: $bookId, search: $search) { totalCount } }",
+            new { bookId = SecondBook, search = name });
+        Assert.Equal(0, after.GetProperty("data").GetProperty("bookOwners").GetProperty("totalCount").GetInt32());
     }
 
     [Fact]
@@ -98,7 +234,6 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
     {
         using var owner = NewUser();
         using var stranger = NewUser();
-        using var administrator = Api.CreateAdministratorClient();
         await Api.AssignBookAsync(owner, FirstBook);
 
         Assert.Equal(
@@ -106,11 +241,8 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
             await Search(owner, null, includeOwnBooks: true));
         Assert.False((await ById(owner, null, InFirst, includeOwnBooks: true)).GetProperty("restricted").GetBoolean());
 
-        foreach (var client in new[] { stranger, administrator })
-        {
-            Assert.Equal(SrdEntries, await Search(client, null, includeOwnBooks: true));
-            AssertOnlyTheName(await ById(client, null, InFirst, includeOwnBooks: true), "Cave Toad");
-        }
+        Assert.Equal(SrdEntries, await Search(stranger, null, includeOwnBooks: true));
+        AssertOnlyTheName(await ById(stranger, null, InFirst, includeOwnBooks: true), "Cave Toad");
 
         await Api.RevokeBookAsync(owner, FirstBook);
         Assert.Equal(SrdEntries, await Search(owner, null, includeOwnBooks: true));
@@ -429,6 +561,40 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
     }
 
     private HttpClient NewUser() => Api.CreateClientFor(Guid.NewGuid().ToString("N"));
+
+    private static async Task<string[]> SearchUnlocked(HttpClient client, string? campaignId) =>
+        [
+            .. (await client.GraphQLAsync(
+                    """
+                    query($campaignId: ID) {
+                      compendiumEntries(systemId: "dnd-2024", campaignId: $campaignId, includeOwnBooks: true, onlyUnlocked: true) { nodes { id } }
+                    }
+                    """,
+                    new { campaignId }))
+                .GetProperty("data").GetProperty("compendiumEntries").GetProperty("nodes").EnumerateArray()
+                .Select(node => node.GetProperty("id").GetString()!)
+                .Order(StringComparer.Ordinal),
+        ];
+
+    private static async Task<(string[] Found, bool IsFirstRestricted)> ForOthersCharacter(HttpClient client)
+    {
+        var data = (await client.GraphQLAsync(
+            """
+            query($ids: [String!]!) {
+              compendiumEntries(systemId: "dnd-2024", includeOwnBooks: true, onlyAssigned: true) { nodes { id } }
+              compendiumEntriesByIds(ids: $ids, includeOwnBooks: true, onlyAssigned: true) { restricted }
+            }
+            """,
+            new { ids = new[] { InFirst } })).GetProperty("data");
+
+        return (
+            [
+                .. data.GetProperty("compendiumEntries").GetProperty("nodes").EnumerateArray()
+                    .Select(node => node.GetProperty("id").GetString()!)
+                    .Order(StringComparer.Ordinal),
+            ],
+            data.GetProperty("compendiumEntriesByIds")[0].GetProperty("restricted").GetBoolean());
+    }
 
     private static async Task<JsonElement> LinkTargets(HttpClient client, string campaignId) =>
         (await client.GraphQLAsync(

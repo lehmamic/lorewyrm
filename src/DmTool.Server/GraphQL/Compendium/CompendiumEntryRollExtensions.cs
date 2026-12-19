@@ -28,7 +28,7 @@ internal static partial class CompendiumEntryRollExtensions
                         slotLevel,
                         locale,
                         AllowOtherSystem: campaignId is null,
-                        IncludeOwnBooks: entry.IncludesOwnBooks),
+                        Scope: entry.Scope),
                     cancellationToken))
                 .Select(ResolvedRollModel.From),
         ];

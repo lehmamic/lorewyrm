@@ -34,6 +34,11 @@ public sealed class MongoBookRepositoryTests(MongoFixture mongo) : IClassFixture
             (stored.Id, stored.UserId, stored.BookId, stored.AssignedBy, stored.AssignedAt));
         Assert.Equal(2, (await licenses.ListByUsersAsync([user, other], Token)).Count);
         Assert.Empty(await licenses.ListByUsersAsync([], Token));
+        Assert.Equal(
+            new[] { user, other }.Order(),
+            (await licenses.ListByBooksAsync([Phb, Mm], Token)).Select(license => license.UserId).Order());
+        Assert.Empty(await licenses.ListByBooksAsync([Mm], Token));
+        Assert.Empty(await licenses.ListByBooksAsync([], Token));
     }
 
     [Fact]

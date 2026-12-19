@@ -42,11 +42,15 @@ export type CompendiumSearch = {
   text: string;
   locale: Locale;
   campaignId: string | null;
+  isAdministrator: boolean;
 };
 
 type SearchScope = { systemId: string; campaignId: string | null };
 
-async function loadScopes(environment: IEnvironment, campaignId: string | null): Promise<SearchScope[]> {
+async function loadScopes(
+  environment: IEnvironment,
+  { campaignId, isAdministrator }: Pick<CompendiumSearch, 'campaignId' | 'isAdministrator'>,
+): Promise<SearchScope[]> {
   const data = await fetchQuery<findCompendiumEntriesSystemsQuery>(
     environment,
     systemsQuery,
@@ -61,13 +65,14 @@ async function loadScopes(environment: IEnvironment, campaignId: string | null):
   }
 
   const activeSystems = (data?.ruleSystems ?? []).filter(({ status }) => status === RuleSystemStatus.Active);
-  const systems = campaigns.length > 0 ? campaigns.map(({ ruleSystem }) => ruleSystem) : activeSystems;
+  const systems =
+    campaigns.length > 0 && !isAdministrator ? campaigns.map(({ ruleSystem }) => ruleSystem) : activeSystems;
 
   return [...new Set(systems.map(({ id }) => id))].map((systemId) => ({ systemId, campaignId: null }));
 }
 
-export async function findCompendiumEntries(environment: IEnvironment, { text, locale, campaignId }: CompendiumSearch) {
-  const scopes = await loadScopes(environment, campaignId);
+export async function findCompendiumEntries(environment: IEnvironment, { text, locale, ...context }: CompendiumSearch) {
+  const scopes = await loadScopes(environment, context);
   const responses = await Promise.all(
     scopes.map((scope) =>
       fetchQuery<findCompendiumEntriesQuery>(environment, entriesQuery, { ...scope, search: text, locale }).toPromise(),

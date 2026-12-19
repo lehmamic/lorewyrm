@@ -30,7 +30,8 @@ public sealed class BookCatalog(IContentPackRepository packs)
             .OrderBy(pack => pack.Id.Value, StringComparer.Ordinal)
             .SelectMany(pack => pack.Sources
                 .Where(isListed)
-                .Select(source => new CatalogBook(BookId.Of(pack.SystemId, source.Id), source.Name, pack.OriginalLanguage)))
+                .Select(source => new CatalogBook(
+                    BookId.Of(pack.SystemId, source.Id), source.Kind, source.Name, pack.OriginalLanguage, pack.Version)))
             .DistinctBy(book => book.Id),
     ];
 }

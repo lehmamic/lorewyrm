@@ -10,10 +10,18 @@ import { renderApp } from '../test/render-app';
 
 type Book = ReturnType<typeof campaignBookFixture>;
 
-function renderSettings(books: Book[], onMutation?: FixtureApiOptions['onMutation']) {
+function renderSettings(
+  books: Book[],
+  onMutation?: FixtureApiOptions['onMutation'],
+  { hasImportedBooks = true, isAdministrator = false } = {},
+) {
   renderApp({
     path: '/campaigns/campaign-1/settings',
-    fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture({ books })], onMutation }),
+    fetchGraphQL: createFixtureApi({
+      campaigns: [campaignFixture({ books, hasImportedBooks })],
+      onMutation,
+      isAdministrator,
+    }),
   });
 
   return screen.findByRole('region', { name: 'Books' });
@@ -79,9 +87,22 @@ describe('CampaignBooksSection', () => {
     expect(within(section).queryByRole('switch')).not.toBeInTheDocument();
   });
 
-  it('explains where books come from', async () => {
+  it('says that only administrators assign books', async () => {
     const section = await renderSettings([]);
 
-    expect(await within(section).findByText('No books to unlock')).toBeInTheDocument();
+    expect(await within(section).findByText('No books assigned to you')).toBeInTheDocument();
+    expect(within(section).getAllByText(/Only administrators assign books/)).not.toHaveLength(0);
+  });
+
+  it('says when the server has no book for the rule system', async () => {
+    const section = await renderSettings([], undefined, { hasImportedBooks: false });
+
+    expect(await within(section).findByText('No book for this rule system')).toBeInTheDocument();
+  });
+
+  it('tells an administrator that every book can be unlocked', async () => {
+    const section = await renderSettings([campaignBookFixture()], undefined, { isAdministrator: true });
+
+    expect(await within(section).findByText(/you can unlock every book/)).toBeInTheDocument();
   });
 });

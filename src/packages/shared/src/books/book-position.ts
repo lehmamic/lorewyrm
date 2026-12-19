@@ -4,11 +4,11 @@ import { usePlatform } from '../platform/platform-context';
 
 export type BookPosition = { chapterId: string; sectionId: string };
 
-function positionKey(campaignId: string, bookId: string): string {
-  return `dm-tool-book-position:${campaignId}:${bookId}`;
+function positionKey(campaignId: string | null, bookId: string): string {
+  return `dm-tool-book-position:${campaignId ?? 'all'}:${bookId}`;
 }
 
-export function useBookPosition(campaignId: string, bookId: string) {
+export function useBookPosition(campaignId: string | null, bookId: string) {
   const { storage } = usePlatform();
   const key = positionKey(campaignId, bookId);
 

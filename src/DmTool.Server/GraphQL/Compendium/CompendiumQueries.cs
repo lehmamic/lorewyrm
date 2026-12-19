@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Compendium.Queries.CheckPrerequisites;
 using DmTool.Application.Compendium.Queries.GetCompendiumEntries;
 using DmTool.Application.Compendium.Queries.GetCompendiumFilters;
@@ -16,7 +17,7 @@ internal static partial class CompendiumQueries
         AllowBackwardPagination = false,
         DefaultPageSize = SearchCompendiumQuery.DefaultLimit,
         MaxPageSize = SearchCompendiumQuery.MaxLimit)]
-    [GraphQLDescription("Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD.")]
+    [GraphQLDescription("Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD. Administrators find every book.")]
     public static async Task<Connection<CompendiumEntryModel>> GetCompendiumEntriesAsync(
         string systemId,
         IReadOnlyList<string>? types,
@@ -30,8 +31,17 @@ internal static partial class CompendiumQueries
         [Service] IMediator mediator,
         CancellationToken cancellationToken,
         string locale = "en",
-        [GraphQLDescription("Includes the books assigned to the viewer, as for an own character.")] bool includeOwnBooks = false)
+        [GraphQLDescription("Includes the books assigned to the viewer, as for an own character.")] bool includeOwnBooks = false,
+        [GraphQLDescription(
+            "Only what is open to everyone in the campaign, such as when picking an opponent. "
+            + "Leaves out what only the viewer may read; includeOwnBooks then has no effect.")]
+        bool onlyUnlocked = false,
+        [GraphQLDescription(
+            "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. "
+            + "Without it administrators get every book. onlyUnlocked wins over it.")]
+        bool onlyAssigned = false)
     {
+        var scope = onlyUnlocked ? SourceScope.Campaign : ScopeOf(includeOwnBooks, onlyAssigned);
         var page = await mediator.Send(
             new SearchCompendiumQuery(
                 systemId,
@@ -44,11 +54,11 @@ internal static partial class CompendiumQueries
                 [.. (facets ?? []).Select(facet => new SearchCompendiumFacet(facet.Key, facet.Values))],
                 tags,
                 anyTags,
-                includeOwnBooks),
+                scope),
             cancellationToken);
 
         return OffsetCursor.ToConnection(
-            page.Entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, includeOwnBooks)),
+            page.Entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, scope)),
             page.Offset,
             page.HasNextPage,
             page.TotalCount);
@@ -65,18 +75,24 @@ internal static partial class CompendiumQueries
         CompendiumFiltersModel.From(
             await mediator.Send(new GetCompendiumFiltersQuery(systemId, type, locale, campaignId), cancellationToken));
 
-    [GraphQLDescription("Returns entries by id. An entry of a book that is not unlocked in the campaign shows only its name.")]
+    [GraphQLDescription("Returns entries by id. An entry of a book that is closed to the viewer shows only its name.")]
     public static async Task<IReadOnlyList<CompendiumEntryModel>> GetCompendiumEntriesByIdsAsync(
         IReadOnlyList<string> ids,
         [ID("Campaign")] CampaignId? campaignId,
         [Service] IMediator mediator,
         CancellationToken cancellationToken,
         string locale = "en",
-        [GraphQLDescription("Includes the books assigned to the viewer, as for an own character.")] bool includeOwnBooks = false) =>
-        [
-            .. (await mediator.Send(new GetCompendiumEntriesQuery(ids, locale, campaignId, includeOwnBooks), cancellationToken))
-                .Select(entry => CompendiumEntryModel.From(entry, campaignId, includeOwnBooks)),
-        ];
+        [GraphQLDescription("Includes the books assigned to the viewer, as for an own character.")] bool includeOwnBooks = false,
+        [GraphQLDescription(
+            "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. "
+            + "Without it administrators get every book.")]
+        bool onlyAssigned = false)
+    {
+        var scope = ScopeOf(includeOwnBooks, onlyAssigned);
+        var entries = await mediator.Send(new GetCompendiumEntriesQuery(ids, locale, campaignId, scope), cancellationToken);
+
+        return [.. entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, scope))];
+    }
 
     [GraphQLDescription("Checks the prerequisites of compendium entries against a character draft given as JSON.")]
     public static async Task<IReadOnlyList<PrerequisiteCheckModel>> CheckPrerequisitesAsync(
@@ -91,4 +107,12 @@ internal static partial class CompendiumQueries
                     cancellationToken))
                 .Select(PrerequisiteCheckModel.From),
         ];
+
+    private static SourceScope ScopeOf(bool includeOwnBooks, bool onlyAssigned) =>
+        (includeOwnBooks, onlyAssigned) switch
+        {
+            (_, true) => SourceScope.OthersCharacter,
+            (true, false) => SourceScope.Character,
+            _ => SourceScope.Reader,
+        };
 }

@@ -17,7 +17,7 @@ public sealed class SearchCompendiumQueryHandler(
         var offset = Math.Max(query.Offset, 0);
         var text = string.IsNullOrWhiteSpace(query.Text) ? null : query.Text.Trim();
 
-        var access = await sourceAccess.GetAsync(query.CampaignId, includeOwnBooks: query.IncludeOwnBooks, cancellationToken);
+        var access = await sourceAccess.GetAsync(query.CampaignId, query.Scope, cancellationToken);
         var page = await compendium.SearchAsync(
             new CompendiumSearch(
                 systemId,

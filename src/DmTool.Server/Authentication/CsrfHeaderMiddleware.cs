@@ -7,8 +7,6 @@ internal sealed class CsrfHeaderMiddleware(RequestDelegate next)
 {
     public const string HeaderName = "X-CSRF";
 
-    private static readonly PathString[] ProtectedPaths = ["/graphql", ContentPackEndpoints.Prefix];
-
     public async Task InvokeAsync(HttpContext context)
     {
         if (IsCookieRequestToProtectedPath(context) && !context.Request.Headers.ContainsKey(HeaderName))
@@ -22,7 +20,14 @@ internal sealed class CsrfHeaderMiddleware(RequestDelegate next)
     }
 
     private static bool IsCookieRequestToProtectedPath(HttpContext context) =>
-        ProtectedPaths.Any(path => context.Request.Path.StartsWithSegments(path))
+        IsProtectedPath(context.Request)
         && !context.Request.Headers.ContainsKey(HeaderNames.Authorization)
         && context.Request.Cookies.ContainsKey(ApiAuthenticationExtensions.SessionCookieName);
+
+    private static bool IsProtectedPath(HttpRequest request) =>
+        request.Path.StartsWithSegments("/graphql")
+        || (request.Path.StartsWithSegments(ContentPackEndpoints.Prefix) && !IsPageRequest(request));
+
+    private static bool IsPageRequest(HttpRequest request) =>
+        HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method);
 }

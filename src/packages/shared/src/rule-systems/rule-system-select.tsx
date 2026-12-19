@@ -9,9 +9,10 @@ type RuleSystemSelectProps = {
   value: string;
   onValueChange: (value: string) => void;
   disabled?: boolean;
+  'aria-label'?: string;
 };
 
-export function RuleSystemSelect({ systems, value, onValueChange, disabled }: RuleSystemSelectProps) {
+export function RuleSystemSelect({ systems, value, onValueChange, disabled, ...label }: RuleSystemSelectProps) {
   const { t } = useLingui();
 
   return (
@@ -19,6 +20,7 @@ export function RuleSystemSelect({ systems, value, onValueChange, disabled }: Ru
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
+      {...label}
       placeholder={t`Choose a rule system`}
       options={systems.map((system) => ({
         value: system.id,

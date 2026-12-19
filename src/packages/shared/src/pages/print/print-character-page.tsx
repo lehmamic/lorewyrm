@@ -38,6 +38,7 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
         character(id: $characterId) {
           id
           name
+          viewerIsOwner
           state
           play
           ruleSystem {
@@ -93,7 +94,12 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
   return (
     <RulesBoundary plugin={character.rulePlugin}>
       {(rules) => (
-        <RuleEntriesProvider systemId={character.ruleSystem.id} campaignId={openCampaignId} pack={rules.pack}>
+        <RuleEntriesProvider
+          systemId={character.ruleSystem.id}
+          campaignId={openCampaignId}
+          onlyAssigned={!character.viewerIsOwner}
+          pack={rules.pack}
+        >
           {isOfSpells ? (
             <PrintCharacterSpells {...rules} {...printed} campaignId={openCampaignId} />
           ) : (

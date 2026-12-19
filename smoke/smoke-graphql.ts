@@ -487,7 +487,18 @@ export const smokeNames = {
   harbourScene: harbourScene.name,
 };
 
-const book = { __typename: 'Book', id: 'dnd-2024:smoke-book', systemId: 'dnd-2024', name: 'Smoke Handbook' };
+const book = {
+  __typename: 'Book',
+  id: 'dnd-2024:smoke-book',
+  systemId: 'dnd-2024',
+  ruleSystemName: 'D&D 2024',
+  name: 'Smoke Handbook',
+  isLicensed: true,
+  version: '1.0.0',
+  entryCount: 12,
+  ownerCount: 1,
+  ownerNames: ['Smoke Test'],
+};
 
 const campaignBook = {
   __typename: 'CampaignBook',
@@ -553,6 +564,7 @@ export const smokeGraphQLData = {
   campaign: {
     ...campaign,
     books: [campaignBook],
+    hasImportedBooks: true,
     sessions: [session],
     freeSessionDates: ['2099-01-16T19:00:00'],
     characters: [character],
@@ -628,7 +640,6 @@ export const smokeGraphQLData = {
     text: 'See the [bandit](entry:dnd-2024:monster:smoke-bandit) and [dice](section:basics/rolling).',
     language: 'en',
     page: 2,
-    imageCampaignId: campaign.id,
     images: [],
     previous: sectionLink,
     next: null,

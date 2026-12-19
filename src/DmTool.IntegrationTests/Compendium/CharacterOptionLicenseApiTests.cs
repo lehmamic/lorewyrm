@@ -14,6 +14,9 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
          "create#ability-method":{"options":["standard-array"]},"create#standard-array":{"assign":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12}},"create#languages":{"entries":["dnd-2024:language:elvish","dnd-2024:language:giant"]}}
         """;
 
+    private const string WearsBookArmor =
+        $$$$"""{"inventory":{"mail":{"entry":"{{{{BookArmor}}}}","quantity":1,"equipped":true}}}""";
+
     private static readonly string WithBookBackground = WithBackground(BookBackground);
 
     private static readonly string WithOpenBackground = WithBackground(OpenBackground);
@@ -212,8 +215,7 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
         using var gameMaster = NewUser();
         using var player = NewUser();
         var (id, campaignId) = await FinishedAsync(gameMaster, player, WithOpenBackground);
-        Assert.Null(await PatchAsync(
-            player, id, $$$$"""{"inventory":{"mail":{"entry":"{{{{BookArmor}}}}","quantity":1,"equipped":true}}}"""));
+        Assert.Null(await PatchAsync(player, id, WearsBookArmor));
         Assert.Equal(17, await StoredValueAsync(player, id, "armorClass"));
         await gameMaster.SwitchCampaignBookAsync("lockCampaignBook", campaignId, BookClient.SampleBook);
 
@@ -251,6 +253,49 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
         Assert.Empty(await LockedAsync(player, id));
         Assert.Null(ErrorOf(await MutateAsync(player, "refreshCharacterCalculation", new { id })));
         Assert.DoesNotContain(RetiredFeat, await StoredStatsAsync(player, id), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnAdministratorPutsOnlyUnlockedContentIntoTheCharacterOfAPlayer()
+    {
+        using var administrator = Api.CreateAdministratorClient();
+        using var player = NewUser();
+        var campaignId = await administrator.CreateCampaignAsync();
+        await Api.JoinAsync(campaignId, player);
+        var own = await FinishedInAsync(administrator, campaignId);
+        var ofPlayer = await FinishedInAsync(player, campaignId);
+
+        Assert.Null(await PatchAsync(administrator, own, WearsBookArmor));
+        Assert.Empty(await LockedAsync(administrator, own));
+        AssertRefused(await PatchAsync(administrator, ofPlayer, WearsBookArmor), "Reed Mail");
+
+        await administrator.SwitchCampaignBookAsync("unlockCampaignBook", campaignId, BookClient.SampleBook);
+
+        Assert.Null(await PatchAsync(administrator, ofPlayer, WearsBookArmor));
+        Assert.Empty(await LockedAsync(player, ofPlayer));
+    }
+
+    [Fact]
+    public async Task AGameMasterUsesAnAssignedBookInTheCharacterOfAPlayer()
+    {
+        using var gameMaster = NewUser();
+        using var player = NewUser();
+        var campaignId = await gameMaster.CreateCampaignAsync();
+        await Api.JoinAsync(campaignId, player);
+        var id = await FinishedInAsync(player, campaignId);
+        AssertRefused(await PatchAsync(gameMaster, id, WearsBookArmor), "Reed Mail");
+
+        await Api.AssignBookAsync(gameMaster, BookClient.SampleBook);
+
+        Assert.Null(await PatchAsync(gameMaster, id, WearsBookArmor));
+    }
+
+    private static async Task<string> FinishedInAsync(HttpClient client, string campaignId)
+    {
+        var id = await StartInAsync(client, campaignId);
+        Assert.Null(await SaveAsync(client, id, WithOpenBackground));
+        Assert.Null(await CompleteAsync(client, id));
+        return id;
     }
 
     private async Task<(string Id, string CampaignId)> FinishedAsync(

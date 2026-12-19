@@ -12,6 +12,7 @@ import {
   createFixtureApi,
   encounterFixture,
   type FixtureApiOptions,
+  ruleSystemsFixture,
   sessionFixture,
   statblockFixture,
   worldFixture,
@@ -376,6 +377,38 @@ describe('CommandBar', () => {
     );
   });
 
+  it('opens a book and the admin area for administrators without a campaign', async () => {
+    const book = { __typename: 'ReadableBook', bookId: 'dnd-2024:tides', name: 'Tome of Tides' };
+    const fetchGraphQL = createFixtureApi({
+      ...content,
+      isAdministrator: true,
+      onQuery: (name) => (name === 'loadReadableBooksQuery' ? { readableBooks: [book] } : {}),
+    });
+    const { user, router } = await openBar({ fetchGraphQL });
+
+    await user.keyboard('#tides');
+    await user.click(await option(/^Tome of Tides/));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/compendium/books/dnd-2024%3Atides'));
+
+    await user.keyboard('{Control>}p{/Control}>go to the full');
+    await option('Go to the full compendium');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/compendium'));
+
+    await user.keyboard('{Control>}p{/Control}>go to administration');
+    await option('Go to administration');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/books'));
+  });
+
+  it('offers no administration to others', async () => {
+    const { user } = await openBar();
+
+    await user.keyboard('>go to administration');
+
+    expect(screen.queryByRole('option', { name: 'Go to administration' })).not.toBeInTheDocument();
+  });
+
   it('finds nothing of a locked entry', async () => {
     const { user } = await openBar({ path: '/campaigns/campaign-1' });
 
@@ -392,6 +425,32 @@ describe('CommandBar', () => {
 
     expect(await screen.findAllByRole('option', { name: /^Bandit/ })).toHaveLength(1);
   });
+
+  it.each([
+    { isAdministrator: true, expected: ['dnd-2024', 'mausritter'] },
+    { isAdministrator: false, expected: ['dnd-2024'] },
+  ])(
+    'searches $expected outside a campaign when isAdministrator is $isAdministrator',
+    async ({ isAdministrator, expected }) => {
+      const searched = new Set<unknown>();
+      const fetchGraphQL = createFixtureApi({
+        ...content,
+        isAdministrator,
+        onQuery: (name, { systemId }) => {
+          if (name === 'findCompendiumEntriesQuery') {
+            searched.add(systemId);
+          }
+          return { ruleSystems: ruleSystemsFixture.map((system) => ({ ...system, status: 'ACTIVE' })) };
+        },
+      });
+      const { user } = await openBar({ fetchGraphQL });
+
+      await user.keyboard('#bandit');
+      await screen.findAllByRole('option', { name: /^Bandit/ });
+
+      await waitFor(() => expect([...searched]).toEqual(expected));
+    },
+  );
 
   it('closes the compendium entry when the bar opens another page', async () => {
     const { user, router } = await openBar();

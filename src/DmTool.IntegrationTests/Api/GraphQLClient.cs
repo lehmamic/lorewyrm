@@ -13,9 +13,9 @@ internal static class GraphQLClient
         return client;
     }
 
-    public static HttpClient CreateAdministratorClient(this ApiFactory factory)
+    public static HttpClient CreateAdministratorClient(this ApiFactory factory, string? subject = null)
     {
-        var client = factory.CreateClientFor(Guid.NewGuid().ToString(), "Admin");
+        var client = factory.CreateClientFor(subject ?? Guid.NewGuid().ToString(), "Admin");
         client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RealmRoleHeader, "administrator");
         return client;
     }

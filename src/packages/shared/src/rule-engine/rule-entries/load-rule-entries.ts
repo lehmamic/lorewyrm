@@ -9,7 +9,7 @@ import type { loadRuleEntriesQuery } from './__generated__/loadRuleEntriesQuery.
 import type { RuleEntry } from './rule-entry';
 import { toRuleEntry } from './to-rule-entry';
 
-export type RuleEntryScope = { systemId: string; campaignId: string | null; locale: Locale };
+export type RuleEntryScope = { systemId: string; campaignId: string | null; onlyAssigned: boolean; locale: Locale };
 
 const pageSize = 200;
 
@@ -17,6 +17,7 @@ const byFilterQuery = graphql`
   query loadRuleEntriesQuery(
     $systemId: String!
     $campaignId: ID
+    $onlyAssigned: Boolean!
     $types: [String!]
     $tags: [String!]
     $anyTags: [String!]
@@ -28,6 +29,7 @@ const byFilterQuery = graphql`
       systemId: $systemId
       campaignId: $campaignId
       includeOwnBooks: true
+      onlyAssigned: $onlyAssigned
       types: $types
       tags: $tags
       anyTags: $anyTags
@@ -47,8 +49,14 @@ const byFilterQuery = graphql`
 `;
 
 const byIdsQuery = graphql`
-  query loadRuleEntriesByIdsQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
-    compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: true, locale: $locale) {
+  query loadRuleEntriesByIdsQuery($ids: [String!]!, $campaignId: ID, $onlyAssigned: Boolean!, $locale: String!) {
+    compendiumEntriesByIds(
+      ids: $ids
+      campaignId: $campaignId
+      includeOwnBooks: true
+      onlyAssigned: $onlyAssigned
+      locale: $locale
+    ) {
       ...toRuleEntry_entry
     }
   }
@@ -56,7 +64,7 @@ const byIdsQuery = graphql`
 
 export async function loadRuleEntries(
   environment: Environment,
-  { systemId, campaignId, locale }: RuleEntryScope,
+  { systemId, campaignId, onlyAssigned, locale }: RuleEntryScope,
   { types, tags, anyTags }: EntryFilter,
 ): Promise<RuleEntry[]> {
   const found: RuleEntry[] = [];
@@ -65,7 +73,7 @@ export async function loadRuleEntries(
     const page: loadRuleEntriesQuery['response'] | undefined = await fetchQuery<loadRuleEntriesQuery>(
       environment,
       byFilterQuery,
-      { systemId, campaignId, types, tags, anyTags, count: pageSize, cursor, locale },
+      { systemId, campaignId, onlyAssigned, types, tags, anyTags, count: pageSize, cursor, locale },
     ).toPromise();
     const entries: loadRuleEntriesQuery['response']['compendiumEntries'] = page?.compendiumEntries;
     found.push(...(entries?.nodes ?? []).map((node) => toRuleEntry(node, locale)));
@@ -76,7 +84,7 @@ export async function loadRuleEntries(
 
 export async function loadRuleEntriesByIds(
   environment: Environment,
-  { campaignId, locale }: RuleEntryScope,
+  { campaignId, onlyAssigned, locale }: RuleEntryScope,
   ids: readonly string[],
 ): Promise<RuleEntry[]> {
   const batches = Array.from({ length: Math.ceil(ids.length / pageSize) }, (_, index) =>
@@ -84,7 +92,12 @@ export async function loadRuleEntriesByIds(
   );
   const pages = await Promise.all(
     batches.map((batch) =>
-      fetchQuery<loadRuleEntriesByIdsQuery>(environment, byIdsQuery, { ids: batch, campaignId, locale }).toPromise(),
+      fetchQuery<loadRuleEntriesByIdsQuery>(environment, byIdsQuery, {
+        ids: batch,
+        campaignId,
+        onlyAssigned,
+        locale,
+      }).toPromise(),
     ),
   );
   return pages.flatMap((page) => (page?.compendiumEntriesByIds ?? []).map((node) => toRuleEntry(node, locale)));

@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Books;
 using DmTool.Application.Campaigns;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -13,32 +14,51 @@ internal sealed class CompendiumSourceAccess(
     ICampaignRepository campaigns,
     IBookUnlockRepository unlocks,
     IBookLicenseRepository licenses,
+    BookCatalog catalog,
     IAuthorizationPolicy policy,
     ICurrentUser currentUser)
     : ICompendiumSourceAccess
 {
     public async Task<SourceAccess> GetAsync(
-        CampaignId? campaignId, bool includeOwnBooks, CancellationToken cancellationToken)
+        CampaignId? campaignId, SourceScope scope, CancellationToken cancellationToken)
     {
         if (campaignId is { } id)
         {
-            return await GetForAsync(await campaigns.LoadLiveAsync(id, cancellationToken), includeOwnBooks, cancellationToken);
+            return await GetForAsync(await campaigns.LoadLiveAsync(id, cancellationToken), scope, cancellationToken);
         }
 
-        return AccessTo(includeOwnBooks ? await ListOwnAsync(cancellationToken) : []);
+        return AccessTo(await ListForCallerAsync(scope, cancellationToken));
     }
 
     public async Task<SourceAccess> GetForAsync(
-        Campaign campaign, bool includeOwnBooks, CancellationToken cancellationToken)
+        Campaign campaign, SourceScope scope, CancellationToken cancellationToken)
     {
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
-        var unlocked = await ListUnlockedAsync(campaign, cancellationToken);
-        return AccessTo(includeOwnBooks ? [.. unlocked, .. await ListOwnAsync(cancellationToken)] : unlocked);
+        return AccessTo(
+        [
+            .. await ListUnlockedAsync(campaign, cancellationToken),
+            .. await ListForCallerAsync(scope, cancellationToken),
+        ]);
     }
 
     private static SourceAccess AccessTo(IReadOnlyCollection<BookId> books) =>
         books.Count == 0 ? SourceAccess.OnlyOpen : new SourceAccess(books.ToHashSet());
+
+    private async Task<BookId[]> ListForCallerAsync(SourceScope scope, CancellationToken cancellationToken)
+    {
+        if (scope is SourceScope.Campaign)
+        {
+            return [];
+        }
+
+        if (policy.IsAdministrator && scope is not SourceScope.OthersCharacter)
+        {
+            return [.. (await catalog.ListAsync(cancellationToken)).Select(book => book.Id)];
+        }
+
+        return scope is SourceScope.Character or SourceScope.OthersCharacter ? await ListOwnAsync(cancellationToken) : [];
+    }
 
     private async Task<BookId[]> ListOwnAsync(CancellationToken cancellationToken) =>
         [.. (await licenses.ListByUsersAsync([currentUser.Id], cancellationToken)).Select(license => license.BookId)];

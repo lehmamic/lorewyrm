@@ -100,7 +100,7 @@ public sealed class MongoUserRepositoryTests(MongoFixture mongo) : IClassFixture
         }
 
         async Task<string[]> Emails(string? text, int skip = 0, int take = 10) =>
-            [.. (await repository.SearchAsync(text, skip, take, Token)).Users.Select(user => user.Email!)];
+            [.. (await repository.SearchAsync(text, null, skip, take, Token)).Users.Select(user => user.Email!)];
 
         Assert.Equal(["nameless@example.com", "a.mueller@example.com", "bob+dm@example.com", "zoe@example.com"], await Emails(null));
         Assert.Equal(["a.mueller@example.com"], await Emails("MÜLLER"));
@@ -108,7 +108,12 @@ public sealed class MongoUserRepositoryTests(MongoFixture mongo) : IClassFixture
         Assert.Equal(["bob+dm@example.com"], await Emails("b+dm"));
         Assert.Empty(await Emails(".*"));
         Assert.Equal(["bob+dm@example.com"], await Emails(null, 2, 1));
-        Assert.Equal(4, (await repository.SearchAsync("example.com", 0, 1, Token)).TotalCount);
+        Assert.Equal(4, (await repository.SearchAsync("example.com", null, 0, 1, Token)).TotalCount);
+
+        var bob = Assert.Single((await repository.SearchAsync("bob", null, 0, 1, Token)).Users);
+        Assert.Equal(bob.Id, Assert.Single((await repository.SearchAsync(null, [bob.Id], 0, 10, Token)).Users).Id);
+        Assert.Equal(0, (await repository.SearchAsync("zoe", [bob.Id], 0, 10, Token)).TotalCount);
+        Assert.Equal(0, (await repository.SearchAsync(null, [], 0, 10, Token)).TotalCount);
     }
 
     private async Task<(MongoUserRepository Repository, IMongoDatabase Database)> CreateAsync()

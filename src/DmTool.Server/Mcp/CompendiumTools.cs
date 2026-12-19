@@ -16,7 +16,7 @@ public sealed class CompendiumTools(IMediator mediator)
     [McpServerTool(Name = "search_compendium", ReadOnly = true)]
     [Description(
         "Searches the compendium of one rule system (spells, monsters, magic items, rules and more). "
-        + "Without a campaign only the SRD; with a campaign also the books unlocked in it.")]
+        + "Without a campaign only the SRD; with a campaign also the books unlocked in it. Administrators find every book.")]
     public async Task<CompendiumPageResponse> SearchCompendium(
         [Description("The rule system id, e.g. dnd-2024.")] string systemId,
         [Description("Text to look for in the names, in any language.")] string? search = null,
@@ -32,7 +32,7 @@ public sealed class CompendiumTools(IMediator mediator)
     [McpServerTool(Name = "get_compendium_entries", ReadOnly = true)]
     [Description(
         "Returns compendium entries by their ids (<system>:<type>:<slug>), across rule systems. Unknown ids are left out. "
-        + "An entry of a book that is not unlocked in the campaign is restricted: only its name, which is only in the book.")]
+        + "An entry of a book that is closed to the caller is restricted: only its name, which is only in the book.")]
     public async Task<IReadOnlyList<CompendiumEntryResponse>> GetCompendiumEntries(
         [Description("The entry ids, e.g. dnd-2024:spell:fire-bolt.")] string[] ids,
         [Description("Language of the texts, en or de.")] string locale = "en",

@@ -17,7 +17,7 @@ public sealed class CharacterRuleEngine(
         Open(
             (campaign.RuleSystemId, campaign.RuleSystemMajor),
             plugin,
-            await sourceAccess.GetForAsync(campaign, includeOwnBooks: true, cancellationToken));
+            await sourceAccess.GetForAsync(campaign, SourceScope.Character, cancellationToken));
 
     public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
         new(

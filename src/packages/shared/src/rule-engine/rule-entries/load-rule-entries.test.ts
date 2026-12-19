@@ -6,7 +6,12 @@ import { createRelayEnvironment, type GraphQLRequest } from '../../relay/create-
 import { entryFixture } from '../../test/compendium-fixtures';
 import { loadRuleEntries, loadRuleEntriesByIds, type RuleEntryScope } from './load-rule-entries';
 
-const scope: RuleEntryScope = { systemId: 'demo', campaignId: 'campaign-1', locale: Locale.German };
+const scope: RuleEntryScope = {
+  systemId: 'demo',
+  campaignId: 'campaign-1',
+  onlyAssigned: false,
+  locale: Locale.German,
+};
 
 function environmentOf(answer: (variables: GraphQLRequest['variables']) => Record<string, unknown>) {
   const requests: GraphQLRequest['variables'][] = [];
@@ -58,11 +63,29 @@ describe('loadRuleEntries', () => {
     expect(requests[0]).toMatchObject({
       systemId: 'demo',
       campaignId: 'campaign-1',
+      onlyAssigned: false,
       types: ['class'],
       anyTags: ['martial', 'arcane'],
       locale: 'de',
     });
     expect(requests[1]).toMatchObject({ cursor: 'next' });
+  });
+
+  it('asks for the character of someone else without the books only an administrator reads', async () => {
+    const { environment, requests } = environmentOf(() => ({
+      compendiumEntries: {
+        __typename: 'CompendiumEntriesConnection',
+        nodes: [],
+        pageInfo: { __typename: 'PageInfo', endCursor: null, hasNextPage: false },
+      },
+      compendiumEntriesByIds: [],
+    }));
+    const ofSomeoneElse = { ...scope, onlyAssigned: true };
+
+    await loadRuleEntries(environment, ofSomeoneElse, { types: ['class'] });
+    await loadRuleEntriesByIds(environment, ofSomeoneElse, ['demo:spell:0']);
+
+    expect(requests.map(({ onlyAssigned }) => onlyAssigned)).toEqual([true, true]);
   });
 
   it('reads ids in batches and marks locked and removed entries', async () => {

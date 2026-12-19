@@ -9,7 +9,7 @@ import type { bookOutline_book$key } from './__generated__/bookOutline_book.grap
 
 export type BookOutlineProps = {
   book: bookOutline_book$key;
-  campaignId: string;
+  campaignId: string | null;
   chapterId: string;
 };
 

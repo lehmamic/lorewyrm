@@ -1,8 +1,6 @@
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
-using DmTool.Application.Campaigns;
-using DmTool.Domain.Authorization;
 using DmTool.Domain.Compendium;
 using Mediator;
 
@@ -17,23 +15,22 @@ public sealed class GetBookSectionQueryHandler(
 {
     public async ValueTask<BookSectionResponse?> Handle(GetBookSectionQuery query, CancellationToken cancellationToken)
     {
-        var campaign = await campaigns.LoadLiveAsync(query.CampaignId, cancellationToken);
-        policy.EnsureCan(campaign.Members, CampaignPermission.View);
+        var campaign = await campaigns.LoadReadableAsync(query.CampaignId, policy, cancellationToken);
 
         if (!BookSectionId.TryFrom($"{query.BookId}:{query.ChapterId}:{query.SectionId}", out var id)
-            || id.BookId.SystemId != campaign.RuleSystemId)
+            || (campaign is not null && id.BookId.SystemId != campaign.RuleSystemId))
         {
             return null;
         }
 
-        var access = await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken);
+        var access = await sourceAccess.GetForReaderAsync(campaign, cancellationToken);
         var section = await books.FindAsync(id, cancellationToken);
         if (section?.IsOpen(access) != true)
         {
             return null;
         }
 
-        var outline = (await books.ListOutlineAsync(campaign.RuleSystemId, access, cancellationToken))
+        var outline = (await books.ListOutlineAsync(id.BookId.SystemId, access, cancellationToken))
             .Where(candidate => candidate.Id.BookId == id.BookId)
             .OrderBy(candidate => candidate.Position)
             .ToArray();

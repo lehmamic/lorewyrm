@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 import type { PluginBundle } from '@dm-tool/system-api';
@@ -270,7 +270,7 @@ describe('CampaignStatblocksPage', () => {
   });
 
   it('copies a monster in the current language', async () => {
-    const { user, calls } = setUp(list, [guard()], { locale: Locale.German });
+    const { user, calls, fetchGraphQL } = setUp(list, [guard()], { locale: Locale.German });
 
     await user.click(await screen.findByRole('button', { name: 'Neuer Statblock' }));
     const dialog = await screen.findByRole('dialog', { name: 'Neuer Statblock' });
@@ -279,6 +279,11 @@ describe('CampaignStatblocksPage', () => {
     expect(within(dialog).queryByRole('option', { name: 'Harbour Guard' })).not.toBeInTheDocument();
     await user.click(await within(dialog).findByRole('option', { name: /Cave Toad/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Statblock erstellen' }));
+    const searches = vi
+      .mocked(fetchGraphQL)
+      .mock.calls.filter(([{ query }]) => query.includes('query useEntrySearchQuery'));
+    expect(searches).not.toHaveLength(0);
+    expect(searches.every(([{ query }]) => query.includes('onlyUnlocked: true'))).toBe(true);
 
     await waitFor(() =>
       expect(calls).toEqual([

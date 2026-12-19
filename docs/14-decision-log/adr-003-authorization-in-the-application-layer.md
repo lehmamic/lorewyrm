@@ -30,7 +30,7 @@ architecture tests.
 - One role is global: the Keycloak realm role `administrator`, for actions on the whole installation such as uploading
   content packs and assigning books (ADR-008). The server reads it from the token (`ICurrentUser.IsAdministrator`), a handler asks
   `IAuthorizationPolicy.EnsureAdministrator()`; `IsAdministrator` only tells the viewer what to show. The role gives no
-  access to campaigns, worlds or books.
+  access to campaigns or worlds. It opens all books for reading, decided only in `ICompendiumSourceAccess` (ADR-008).
 - A secret field is a `GameMasterSecret<T>`. It reaches a response only through `IAuthorizationPolicy.Reveal`, which
   returns `null` for everyone but game masters.
 - Every handler takes `IAuthorizationPolicy` or is marked with `[AllowWithoutResourceAuthorization(reason)]` when it

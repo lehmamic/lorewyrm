@@ -75,6 +75,41 @@ public sealed class BookContentApiTests(LicensedBooksFixture fixture) : IClassFi
         }
     }
 
+    [Fact]
+    public async Task WithoutACampaignOnlyAnAdministratorReadsTheBooks()
+    {
+        const string query =
+            """
+            {
+              readableBooks(systemId: "dnd-2024") { bookId }
+              bookSection(bookId: "dnd-2024:sample-book", chapterId: "creatures", sectionId: "deep-caves") {
+                text images { imageId campaignId }
+              }
+              searchBooks(systemId: "dnd-2024", search: "glimmerpond") { totalCount }
+            }
+            """;
+        using var administrator = Api.CreateAdministratorClient();
+        using var owner = NewUser();
+        await Api.CreateCampaignWithBooksAsync(owner, LicensedBooksFixture.FirstBook);
+
+        var all = (await administrator.GraphQLAsync(query)).GetProperty("data");
+        Assert.Equal(2, all.GetProperty("readableBooks").GetArrayLength());
+        Assert.Equal(1, all.GetProperty("searchBooks").GetProperty("totalCount").GetInt32());
+        var image = all.GetProperty("bookSection").GetProperty("images")[0];
+        Assert.Equal(JsonValueKind.Null, image.GetProperty("campaignId").ValueKind);
+        var url = $"/images/{image.GetProperty("imageId").GetString()}";
+        Assert.Equal(HttpStatusCode.OK, await StatusOf(administrator, url));
+
+        var open = (await owner.GraphQLAsync(query)).GetProperty("data");
+        Assert.Equal(
+            "dnd-2024:sample-srd", Assert.Single(open.GetProperty("readableBooks").EnumerateArray()).GetProperty("bookId").GetString());
+        Assert.Equal(JsonValueKind.Null, open.GetProperty("bookSection").ValueKind);
+        Assert.Equal(0, open.GetProperty("searchBooks").GetProperty("totalCount").GetInt32());
+
+        var refused = await administrator.GraphQLAsync("{ readableBooks { bookId } }", allowErrors: true);
+        Assert.Equal(1, refused.GetProperty("errors").GetArrayLength());
+    }
+
     private static void AssertLocked(JsonElement data)
     {
         Assert.Equal(["rule", "spell"], data.GetProperty("compendiumFilters").GetProperty("types").EnumerateArray()

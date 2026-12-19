@@ -8,5 +8,7 @@ public interface IContentPackRepository
 
     Task<IReadOnlyList<ContentPack>> ListAsync(CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<BookId, int>> CountEntriesBySourceAsync(CancellationToken cancellationToken);
+
     Task SaveAsync(ContentPack pack, CancellationToken cancellationToken);
 }

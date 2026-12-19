@@ -33,7 +33,7 @@ public sealed class SessionTools(IMediator mediator)
             new ListCampaignSessionsQuery(CampaignId.From(campaignId)), cancellationToken));
 
     [McpServerTool(Name = "get_session", ReadOnly = true)]
-    [Description("Returns one session with status, date and date poll; for game masters also the plan.")]
+    [Description("Returns one session with status, date and date poll; for game masters also the plan and the run (path of played scenes, live notes, fights).")]
     public async Task<SessionResponse> GetSession(
         [Description("The id of the session (a UUID).")] Guid sessionId,
         CancellationToken cancellationToken) =>

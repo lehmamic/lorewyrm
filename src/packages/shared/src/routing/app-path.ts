@@ -132,6 +132,12 @@ export function campaignSessionsPath(campaignId: string, sessionId?: string): st
   return sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions;
 }
 
+export const newLogParameter = 'writeLog';
+
+export function newSessionLogPath(campaignId: string, sessionId: string): string {
+  return `${campaignSessionsPath(campaignId, sessionId)}?${newLogParameter}=1`;
+}
+
 export const RunTab = {
   Scene: 'scene' as RunTab,
   Initiative: 'initiative' as RunTab,

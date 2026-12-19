@@ -10,6 +10,7 @@ using DmTool.Application.Invitations;
 using DmTool.Application.Notifications;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.Sessions;
+using DmTool.Application.Sessions.Logs;
 using DmTool.Application.Statblocks;
 using DmTool.Application.Worlds;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,6 +41,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<SessionNotifier>();
         services.AddScoped<SessionResponses>();
         services.AddScoped<SessionEditor>();
+        services.AddScoped<SessionLogAccess>();
+        services.AddScoped<SessionLogResponses>();
+        services.AddScoped<SessionLogEditor>();
         services.AddScoped<ContenderLoader>();
         services.AddScoped<NotificationResponses>();
         services.AddScoped<StatblockAccess>();

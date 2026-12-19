@@ -1,0 +1,43 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Sessions;
+using MongoDB.Driver;
+
+namespace DmTool.Infrastructure.Persistence.Sessions;
+
+internal sealed class MongoSessionLogRepository(IMongoDatabase database) : ISessionLogRepository
+{
+    private readonly IMongoCollection<SessionLogDocument> _logs =
+        database.GetCollection<SessionLogDocument>(SessionLogDocument.CollectionName);
+
+    public async Task<SessionLog?> FindByIdAsync(SessionLogId id, CancellationToken cancellationToken)
+    {
+        var document = await _logs.Find(log => log.Id == id).FirstOrDefaultAsync(cancellationToken);
+        return document?.ToSessionLog();
+    }
+
+    public async Task<IReadOnlyList<SessionLog>> ListBySessionAsync(
+        SessionId sessionId, CancellationToken cancellationToken)
+    {
+        var documents = await _logs
+            .Find(log => log.DeletedAt == null && log.SessionId == sessionId)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToSessionLog())];
+    }
+
+    public Task AddAsync(SessionLog log, CancellationToken cancellationToken) =>
+        _logs.InsertOneAsync(SessionLogDocument.From(log), cancellationToken: cancellationToken);
+
+    public async Task UpdateAsync(SessionLog log, CancellationToken cancellationToken)
+    {
+        var loaded = log.Version;
+        var next = (loaded ?? 0) + 1;
+        var result = await _logs.ReplaceOneAsync(
+            document => document.Id == log.Id && document.Version == loaded,
+            SessionLogDocument.From(log) with { Version = next },
+            cancellationToken: cancellationToken);
+
+        ConcurrentChange.ThrowIfNotMatched(result);
+        log.MarkSaved(next);
+    }
+}

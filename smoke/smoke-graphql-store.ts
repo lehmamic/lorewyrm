@@ -79,7 +79,13 @@ type PathStep = { stepId: string };
 type Fighter = Record<string, unknown> & { fighterId: string };
 type Fight = Record<string, unknown> & { encounterId: string; fighters: Fighter[] };
 type SessionRun = { __typename: string; path: PathStep[]; notes: string; fights: Fight[] };
-type Session = Record<string, unknown> & { id: string; title: string; run: SessionRun };
+type Session = Record<string, unknown> & {
+  id: string;
+  title: string;
+  run: SessionRun;
+  logs: Record<string, unknown>[];
+};
+type SessionLogInput = { sessionId: string; kind: string; text?: string | null; secret?: string | null };
 type Encounter = Record<string, unknown> & {
   id: string;
   combatants: (CombatantInput & { id: string })[];
@@ -467,6 +473,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       viewerCanVote: false,
       plan: { __typename: 'SessionPlan', startScene: null, expectedScenes: [], prepTasks: [], guestWorld: null },
       run: { __typename: 'SessionRun', path: [], notes: '', fights: [] },
+      logs: [],
     };
     campaign.sessions.push(session);
     return session;
@@ -761,6 +768,30 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     return `unknown session ${String(input.id)}`;
   };
 
+  const addSessionLog = ({ sessionId, kind, text, secret }: SessionLogInput) => {
+    const session = campaigns.flatMap(({ sessions }) => sessions).find(({ id }) => id === sessionId);
+
+    if (!session) {
+      return `unknown session ${sessionId}`;
+    }
+
+    const log = {
+      __typename: 'SessionLog',
+      id: `smoke-log-${session.logs.length + 1}`,
+      kind,
+      text: text ?? '',
+      secret: secret || null,
+      isReleased: false,
+      isSecretReleased: secret ? false : null,
+      viewerCanEdit: true,
+      createdAt: '2026-12-04T23:00:00Z',
+      author: { __typename: 'SessionLogAuthor', displayName: 'Smoke Test', isViewer: true },
+      character: null,
+    };
+    session.logs.push(log);
+    return log;
+  };
+
   const withCampaigns = (world: World) => ({
     ...world,
     campaigns: campaigns.filter((campaign) => campaign.world.worldId === world.id),
@@ -855,6 +886,15 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         return fail(`createSession failed: ${session}`);
       }
       return { data: { createSession: { __typename: 'CreateSessionPayload', session, errors: null } } };
+    }
+
+    if (operation?.[1] === 'mutation' && /\baddSessionLog\s*\(/.test(query)) {
+      mutations.push({ name: 'addSessionLog', variables });
+      const sessionLog = addSessionLog(variables.input as SessionLogInput);
+      if (typeof sessionLog === 'string') {
+        return fail(`addSessionLog failed: ${sessionLog}`);
+      }
+      return { data: { addSessionLog: { __typename: 'AddSessionLogPayload', sessionLog, errors: null } } };
     }
 
     if (operation?.[1] === 'mutation' && /\bcreateArticle\s*\(/.test(query)) {

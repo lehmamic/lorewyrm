@@ -160,6 +160,44 @@ public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFa
     }
 
     [Fact]
+    public async Task LogsFollowTheirAuthorAndTheSession()
+    {
+        var session = await CreateAsync("create_session", new { campaignId = _campaignId, title = "Logs", date = Date });
+        var log = await CreateAsync(
+            "add_session_log", new { sessionId = session, kind = "GameMaster", text = "The bridge fell", secret = "The baron did it" });
+        Assert.Empty(Ids(await _player.CallToolAsync("list_session_logs", new { sessionId = session })));
+
+        var diary = (await _player.CallToolAsync(
+            "add_session_log", new { sessionId = session, kind = "Diary", text = "Dear diary", characterId = _ownCharacter })).GetProperty("id").GetGuid();
+        Assert.Equal([log], Ids(await _gameMaster.CallToolAsync("list_session_logs", new { sessionId = session })));
+        await AssertRefusedAsync(_gameMaster, "Not found:", [
+            ("update_session_log", new { logId = diary, text = "Mine" }),
+            ("release_session_log", new { logId = diary }),
+            ("delete_session_log", new { logId = diary }),
+        ]);
+        await AssertRefusedAsync(_player, "Not found:", [
+            ("update_session_log", new { logId = log, text = "Mine" }),
+            ("release_session_log_secret", new { logId = log }),
+        ]);
+        await AssertRefusedAsync(_player, "Not allowed:", [("add_session_log", new { sessionId = session, kind = "GameMaster", text = "Mine" })]);
+        await AssertRefusedAsync(_stranger, "Not found:", [
+            ("list_session_logs", new { sessionId = session }),
+            ("add_session_log", new { sessionId = session, kind = "Notes", text = "Mine" }),
+            ("restore_session_log", new { logId = log }),
+        ]);
+
+        var changed = await _gameMaster.CallToolAsync("update_session_log", new { logId = log, text = "The old bridge fell" });
+        Assert.Equal("The baron did it", changed.GetProperty("secret").GetString());
+        Assert.True((await _gameMaster.CallToolAsync("release_session_log_secret", new { logId = log })).GetProperty("isSecretReleased").GetBoolean());
+        await _player.CallToolAsync("release_session_log", new { logId = diary });
+        Assert.Equal([log, diary], Ids(await _gameMaster.CallToolAsync("list_session_logs", new { sessionId = session })));
+        await _player.CallToolAsync("delete_session_log", new { logId = diary });
+        Assert.Equal([log], Ids(await _gameMaster.CallToolAsync("list_session_logs", new { sessionId = session })));
+        await _player.CallToolAsync("restore_session_log", new { logId = diary });
+        Assert.Equal([diary], Ids(await _player.CallToolAsync("list_session_logs", new { sessionId = session })));
+    }
+
+    [Fact]
     public async Task AStrangerFindsNothing() =>
         await AssertRefusedAsync(_stranger, "Not found:", [
             ("get_campaign", new { campaignId = _campaignId }),

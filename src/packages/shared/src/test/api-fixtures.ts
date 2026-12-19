@@ -175,6 +175,23 @@ export function sessionRunFixture(overrides: Partial<Record<string, unknown>> = 
   };
 }
 
+export function sessionLogFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'SessionLog',
+    id: 'log-1',
+    kind: 'GAME_MASTER',
+    text: 'The bridge fell.',
+    secret: null as string | null,
+    isReleased: false,
+    isSecretReleased: null as boolean | null,
+    viewerCanEdit: true,
+    createdAt: '2026-12-05T08:00:00Z',
+    author: { __typename: 'SessionLogAuthor', displayName: 'Hanna', isViewer: true },
+    character: null as { __typename: string; characterId: string; name: string } | null,
+    ...overrides,
+  };
+}
+
 export function sessionFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Session',
@@ -190,6 +207,7 @@ export function sessionFixture(overrides: Partial<Record<string, unknown>> = {})
     viewerCanVote: false,
     plan: sessionPlanFixture() as ReturnType<typeof sessionPlanFixture> | null,
     run: sessionRunFixture() as ReturnType<typeof sessionRunFixture> | null,
+    logs: [] as ReturnType<typeof sessionLogFixture>[],
     ...overrides,
   };
 }

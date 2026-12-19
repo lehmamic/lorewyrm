@@ -351,6 +351,7 @@
 - Encounters: one encounter belongs to at most one scene and one session. Without a choice, all active characters take part. Allies do not change the difficulty, because the DMG 2024 has no rule for them. The difficulty is calculated on every read and never stored ([ADR-020](14-decision-log/adr-020-encounters.md)).
 - Character creation D&D 2024: the rules live in the plugin, not in the domain. Origin is two steps, background and species. Options come from the compendium entries that are open in the character's current campaign; without a campaign only the free rules. The server refuses locked options when saving ([ADR-019](14-decision-log/adr-019-compendium-entries-in-rule-plugins.md)). Not part of it: level up, gold spent on extra equipment.
 - Transitions belong to the scene they start from ([ADR-014](14-decision-log/adr-014-scene-transitions-on-the-source-scene.md)).
+- Session logs (2026-12-19): player entries are private until their author releases them one by one, also for the game master. Players read the game master log once the session is marked as played; its secret part stays hidden until the author releases it explicitly. Everybody can write several entries per session and changes only their own, co-DMs included ([ADR-027](14-decision-log/adr-027-session-logs.md)).
 
 ## Open questions
 
@@ -365,8 +366,8 @@
 - Which questions may the WebApp assistant answer, and who bears the costs?
 - History and undo: is Git history enough (with files as the source), or is a version view in the interface needed?
 - Contributors: may they publish directly (`canon`), or is approval by the owner needed (review like a pull request)?
-- Player logs: visible to the whole group, or private with optional release? May the game master comment on player logs or mark them as "canonical"?
-- Co-DM: do two game masters share one campaign with all its secrets?
+- Player logs: may the game master comment on player logs or mark them as "canonical"? Their visibility was decided on 2026-12-19, see "Session logs" under "Decisions".
+- Co-DM: do two game masters share one campaign with all its secrets? **Answered 2026-12-19 for session logs ([ADR-027](14-decision-log/adr-027-session-logs.md)):** yes, they read each other's logs with the secret part, but each changes only their own.
 - Which official settings belong in the starting list for D&D 5.5e, and which are meant by "the new settings" (e.g. those newly republished in 2024/2025)?
 - Images: are AI-generated images allowed?
 - Characters: may a character play in several campaigns at the same time (e.g. a one-shot alongside the main campaign)? Is "assign" enough for continuing to play, or should it be the same character with a shared history across several campaigns? And what if the new campaign has a different system (conversion)? Who may kill a character or send it into retirement (player, game master, both)? Multiclassing from the start? **Answered 2026-12 ([ADR-013](14-decision-log/adr-013-characters-belong-to-users.md)):** one campaign at a time, the earlier ones stay as history. Continuing to play is an assignment; a copy that remembers its origin is for a second campaign. Only campaigns of the same system. The player and the game masters of the current campaign change the status. Still open: conversion between systems and multiclassing.

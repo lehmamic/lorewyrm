@@ -45,6 +45,7 @@ public static class GraphQLServiceCollectionExtensions
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<UserId>(id => id.Value, UserId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<InvitationId>(id => id.Value, InvitationId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<SessionId>(id => id.Value, SessionId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<SessionLogId>(id => id.Value, SessionLogId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<DateProposalId>(id => id.Value, DateProposalId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<PrepTaskId>(id => id.Value, PrepTaskId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<NotificationId>(id => id.Value, NotificationId.From))

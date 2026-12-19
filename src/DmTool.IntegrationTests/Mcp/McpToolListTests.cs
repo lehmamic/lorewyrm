@@ -11,18 +11,18 @@ public sealed class McpToolListTests(ApiFactory factory) : IClassFixture<ApiFact
         "check_prerequisites", "describe_character_rolls", "describe_entry_rolls", "get_article", "get_campaign", "get_campaign_overview",
         "get_character", "get_compendium_entries", "get_encounter", "get_session", "get_statblock", "get_viewer", "get_world",
         "list_articles", "list_campaign_characters", "list_campaign_members", "list_campaigns", "list_encounters", "list_free_session_dates",
-        "list_known_people", "list_my_characters", "list_rule_systems", "list_scene_transitions", "list_sessions", "list_statblocks",
+        "list_known_people", "list_my_characters", "list_rule_systems", "list_scene_transitions", "list_session_logs", "list_sessions", "list_statblocks",
         "list_world_members", "list_worlds", "rate_encounter", "rate_saved_encounters", "search_compendium", "search_content",
     ];
 
     private static readonly string[] WriteTools =
     [
-        "add_date_proposal", "change_encounter_combatants", "change_encounter_participants", "change_session_prep_tasks", "change_session_scenes",
+        "add_date_proposal", "add_session_log", "change_encounter_combatants", "change_encounter_participants", "change_session_prep_tasks", "change_session_scenes",
         "copy_monster_to_statblock", "create_article", "create_campaign", "create_encounter", "create_session", "create_statblock",
-        "create_world", "delete_article", "delete_encounter", "delete_statblock", "fix_session_date", "invite_to_campaign", "invite_to_world",
-        "link_encounter_to_scene", "link_encounter_to_session", "open_date_poll", "propose_session_date", "release_article", "rename_encounter",
-        "reorder_articles", "restore_article", "restore_encounter", "restore_statblock", "schedule_session", "set_scene_transitions",
-        "update_article", "update_statblock", "vote_on_session_date",
+        "create_world", "delete_article", "delete_encounter", "delete_session_log", "delete_statblock", "fix_session_date", "invite_to_campaign", "invite_to_world",
+        "link_encounter_to_scene", "link_encounter_to_session", "open_date_poll", "propose_session_date", "release_article", "release_session_log", "release_session_log_secret", "rename_encounter",
+        "reorder_articles", "restore_article", "restore_encounter", "restore_session_log", "restore_statblock", "schedule_session", "set_scene_transitions",
+        "update_article", "update_session_log", "update_statblock", "vote_on_session_date",
     ];
 
     [Fact]

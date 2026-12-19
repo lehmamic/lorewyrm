@@ -17,6 +17,13 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
         return document?.ToCharacter();
     }
 
+    public async Task<IReadOnlyList<Character>> FindByIdsAsync(
+        IReadOnlyCollection<CharacterId> ids, CancellationToken cancellationToken)
+    {
+        var documents = await _characters.Find(character => ids.Contains(character.Id)).ToListAsync(cancellationToken);
+        return [.. documents.Select(document => document.ToCharacter())];
+    }
+
     public async Task<IReadOnlyList<Character>> ListByCampaignAsync(
         CampaignId campaignId, CancellationToken cancellationToken)
     {

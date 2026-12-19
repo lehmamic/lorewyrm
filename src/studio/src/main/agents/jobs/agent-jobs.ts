@@ -32,6 +32,10 @@ export class AgentJobs {
     private readonly start: StartProcess = startProcess,
   ) {}
 
+  get isRunning(): boolean {
+    return this.isBusy;
+  }
+
   cancel(): void {
     this.stop?.(AgentFailure.Cancelled);
   }

@@ -23,6 +23,7 @@ import {
 } from '../../test/character-options';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
 import { autosaveDelay } from '../../workflows/use-workflow-draft';
 
 const empty: CharacterDraft = {
@@ -64,7 +65,9 @@ function setUp(
       ? { ...entry, imageId: image, imageCampaignId: 'campaign-1', imageAlt: 'A guard in the reeds' }
       : entry,
   );
+  const { probe, hasUnsavedInput } = createUnsavedInputProbe();
   const app = renderApp({
+    shellExtension: probe,
     path,
     createPluginHost: () => createTestPluginHost([]),
     fetchGraphQL: createFixtureApi({
@@ -93,7 +96,7 @@ function setUp(
     return saves.length > 0 ? (JSON.parse(saves.at(-1)!.input.state!) as CharacterDraft) : null;
   };
 
-  return { ...app, user: userEvent.setup(), asked, fail, lastState };
+  return { ...app, user: userEvent.setup(), asked, fail, lastState, hasUnsavedInput };
 }
 
 const preview = () => screen.getByRole('complementary', { name: 'Your character' });
@@ -250,17 +253,19 @@ describe('Creating a character with compendium entries', () => {
   });
 
   it('shows why the server refuses to save', async () => {
-    const { user, fail } = setUp('class', empty);
+    const { user, fail, hasUnsavedInput } = setUp('class', empty);
     fail.set('saveCharacterDraft', 'Reed Guard is not open for this character.');
 
     await user.click(await screen.findByRole('radio', { name: 'Reed Guard' }));
 
     expect(await screen.findByText('Reed Guard is not open for this character.', undefined, slow)).toBeInTheDocument();
     expect(screen.getByText('Could not save.')).toBeInTheDocument();
+    expect(hasUnsavedInput()).toBe(true);
 
     fail.clear();
     await user.click(screen.getByRole('radio', { name: 'Reed Seer' }));
     expect(await screen.findByText('Saved', undefined, slow)).toBeInTheDocument();
+    expect(hasUnsavedInput()).toBe(false);
     expect(screen.queryByText('Reed Guard is not open for this character.')).not.toBeInTheDocument();
   });
 

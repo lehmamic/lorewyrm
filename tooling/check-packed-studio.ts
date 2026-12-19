@@ -1,0 +1,79 @@
+import { spawnSync } from 'node:child_process';
+import { accessSync, constants, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const architectures = ['arm64', 'x64'];
+const answer = 'terminal works';
+const terminalTimeoutMs = 15_000;
+const processTimeoutMs = 60_000;
+
+const startTerminal = `
+const { spawn } = require(process.env.NODE_PTY_FOLDER);
+const pty = spawn('/bin/echo', [${JSON.stringify(answer)}], { name: 'xterm-256color', cols: 80, rows: 24 });
+let output = '';
+pty.onData((data) => { output += data; });
+pty.onExit(({ exitCode }) => {
+  console.log(output);
+  process.exit(exitCode);
+});
+setTimeout(() => {
+  console.error('The terminal did not answer in time.');
+  process.exit(1);
+}, ${terminalTimeoutMs});
+`;
+
+function fileProblems(prebuilds: string): string[] {
+  return architectures.flatMap((architecture) => {
+    const folder = join(prebuilds, `darwin-${architecture}`);
+    const problems: string[] = [];
+    if (!existsSync(join(folder, 'pty.node'))) {
+      problems.push(`pty.node for ${architecture} is missing.`);
+    }
+    try {
+      accessSync(join(folder, 'spawn-helper'), constants.X_OK);
+    } catch {
+      problems.push(`spawn-helper for ${architecture} is missing or not executable.`);
+    }
+    return problems;
+  });
+}
+
+function terminalProblems(app: string, architecture: string): string[] {
+  const { status, stdout, stderr, error } = spawnSync(
+    '/usr/bin/arch',
+    [`-${architecture}`, join(app, 'Contents/MacOS/Lorewyrm Studio'), '-e', startTerminal],
+    {
+      encoding: 'utf8',
+      timeout: processTimeoutMs,
+      env: {
+        ...process.env,
+        ELECTRON_RUN_AS_NODE: '1',
+        NODE_PTY_FOLDER: join(app, 'Contents/Resources/app.asar/node_modules/node-pty'),
+      },
+    },
+  );
+  const reason = error?.message ?? `exit code ${status}`;
+  return status === 0 && stdout.includes(answer)
+    ? []
+    : [`The packed node-pty starts no terminal on ${architecture} (${reason}).\n${stdout}${stderr}`];
+}
+
+const canRun = (architecture: string) => spawnSync('/usr/bin/arch', [`-${architecture}`, '/usr/bin/true']).status === 0;
+
+const [folder] = process.argv.slice(2);
+if (!folder) {
+  console.error('Usage: node tooling/check-packed-studio.ts <path to Lorewyrm Studio.app>');
+  process.exit(1);
+}
+
+const app = resolve(folder);
+const problems = fileProblems(join(app, 'Contents/Resources/app.asar.unpacked/node_modules/node-pty/prebuilds'));
+const runnable = ['arm64', 'x86_64'].filter(canRun);
+if (problems.length === 0) {
+  problems.push(...runnable.flatMap((architecture) => terminalProblems(app, architecture)));
+}
+if (problems.length > 0) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+console.log(`packed studio ok, terminal started on ${runnable.join(' and ')}`);

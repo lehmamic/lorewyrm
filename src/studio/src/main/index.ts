@@ -5,7 +5,8 @@ import { pathToFileURL } from 'node:url';
 
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Notification, shell } from 'electron';
 
-import { registerAgentIpc } from './agents/agent-ipc';
+import { UpdateBlocker } from '../preload/update-api';
+import { type HandleIpc, registerAgentIpc } from './agents/agent-ipc';
 import { StudioAgents } from './agents/studio-agents';
 import { executeGraphQL, type GraphQLRequest } from './api-client';
 import { AppBridge } from './app-control/app-bridge';
@@ -14,6 +15,13 @@ import { handleImageProtocol, registerImageScheme } from './image-protocol';
 import { isAppUrl, isExternalHttpUrl } from './navigation-policy';
 import { copyLink, saveFile, showNotification } from './platform-ipc';
 import { loadStudioConfig } from './studio-config';
+import { createFakeUpdateEngine } from './updates/fake-update-engine';
+import { isMutation } from './updates/is-mutation';
+import { PendingCalls } from './updates/pending-calls';
+import { StudioUpdater } from './updates/studio-updater';
+import { createUpdateEngine, type UpdateEngine } from './updates/update-engine';
+import { registerUpdateIpc } from './updates/update-ipc';
+import { UpdateSettingsStore } from './updates/update-settings-store';
 
 function logLoadError(error: unknown) {
   if ((error as { code?: string }).code !== 'ERR_ABORTED') {
@@ -21,12 +29,22 @@ function logLoadError(error: unknown) {
   }
 }
 
+const pendingCallsTimeoutMs = 5_000;
+
 const hidden = process.env.DM_STUDIO_HIDDEN === '1';
 
 function openExternally(url: string) {
   if (isExternalHttpUrl(url)) {
     void shell.openExternal(url);
   }
+}
+
+function chooseUpdateEngine(): UpdateEngine | null {
+  if (app.isPackaged) {
+    return process.platform === 'darwin' ? createUpdateEngine() : null;
+  }
+  const answer = process.env.DM_STUDIO_UPDATE_FAKE;
+  return answer ? createFakeUpdateEngine(answer) : null;
 }
 
 function createWindow(appBridge: AppBridge) {
@@ -105,7 +123,8 @@ void app.whenReady().then(() => {
       }
     },
   });
-  registerAgentIpc((channel, handler) => ipcMain.handle(channel, (_event, ...args) => handler(...args)), agents);
+  const handleIpc: HandleIpc = (channel, handler) => ipcMain.handle(channel, (_event, ...args) => handler(...args));
+  registerAgentIpc(handleIpc, agents);
 
   let isStopped = false;
   app.on('before-quit', (event) => {
@@ -119,12 +138,39 @@ void app.whenReady().then(() => {
     });
   });
 
+  const saves = new PendingCalls();
+  const updater = new StudioUpdater({
+    engine: chooseUpdateEngine(),
+    version: app.getVersion(),
+    store: new UpdateSettingsStore(join(app.getPath('userData'), 'updates.json'), app.getVersion()),
+    onChange: (view) => {
+      for (const { webContents } of BrowserWindow.getAllWindows()) {
+        webContents.send('studio:updates:change', view);
+      }
+    },
+    blocker: () => (agents.isBusy ? UpdateBlocker.AgentBusy : null),
+    isSaving: () => saves.isRunning,
+    finishPendingWork: () => saves.settled(pendingCallsTimeoutMs),
+    prepareQuit: async () => {
+      await agents.stop();
+      isStopped = true;
+    },
+    cancelQuit: () => {
+      isStopped = false;
+    },
+  });
+  registerUpdateIpc(handleIpc, updater);
+  void updater.start();
+
   ipcMain.handle('studio:auth:user', () => session.user());
   ipcMain.handle('studio:auth:sign-in', () => session.signIn());
   ipcMain.handle('studio:auth:sign-out', async () => {
     await Promise.all([agents.endAll(), session.signOut()]);
   });
-  ipcMain.handle('studio:graphql', (_event, request: GraphQLRequest) => executeGraphQL(config, session, request));
+  ipcMain.handle('studio:graphql', (_event, request: GraphQLRequest) => {
+    const call = executeGraphQL(config, session, request);
+    return isMutation(request) ? saves.track(call) : call;
+  });
   handleImageProtocol({ apiUrl: config.apiUrl, accessToken: () => session.accessToken() });
   ipcMain.handle('studio:files:save', (event, request: unknown) =>
     saveFile(BrowserWindow.fromWebContents(event.sender), request, { dialog, writeFile }),

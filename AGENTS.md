@@ -64,7 +64,12 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run typecheck` runs TypeScript 7 (package `typescript-7`). The package `typescript` is 6.0, only for
   typescript-eslint and the editor. Never call a bare `tsc` in a script: both packages ship one.
 - CI: `.github/workflows/build.yml` runs `typecheck`, `lint`, `deps`, `format:check` and `test` on every pull
-  request, and in a second job `build:systems` and `dotnet test src/DmTool.slnx`.
+  request, in a second job `build:systems` and `dotnet test src/DmTool.slnx`, and on macOS `pack:check` with the check below.
+- Release of the Studio: workflow `.github/workflows/release.yml`, started by hand with the version of
+  `src/studio/package.json`. Needs `docs/releases/<version>.md`. See `docs/05-studio-release.md`.
+- `npm run pack:check --workspace=@dm-tool/studio` packs the Studio for macOS without a certificate,
+  `node tooling/check-packed-studio.ts <path to the .app>` starts a terminal through its packed `node-pty` (no window).
+  `DM_STUDIO_UPDATE_FAKE=<version>|none|error` fakes the update server in an app that is not packed.
 - `npm run smoke`: starts the **built** web app (`vite preview`, headless Chromium) and the **built** Studio
   (`src/studio/out`, Playwright `_electron`, temporary user data, `DM_STUDIO_HIDDEN=1`: no window, no Dock icon, never
   takes the focus) without a backend, and fails on an empty `#root`,
@@ -140,6 +145,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   only `Show` and `Play`. See `docs/14-decision-log/adr-025-steering-the-app-through-its-commands.md`.
 - **NEVER** ask for confirmation before deleting: delete at once and offer undo with `useUndoToast` from
   `@dm-tool/shared`.
+- **MUST** announce unsaved input of every editor outside a dialog with `useAnnounceUnsavedInput`, also when it saves by
+  itself with a delay. The update of the Studio and the agent wait for it.
+- **MUST** list a library of the Studio under `dependencies` only when `main` loads it at runtime. What Vite bundles is a
+  `devDependency`. See `docs/14-decision-log/adr-028-studio-releases-and-updates.md`.
 - **MUST** wrap every mutation in a `use<Name>Mutation` hook returning `{ execute, isProcessing }`.
 - **ALWAYS** build string enums with this pattern and compare against the constants:
 

@@ -19,6 +19,10 @@ msgstr "{program} startet nicht: {problem}"
 msgid "{program} gets its own login for the Studio, so your settings for other work stay out of it."
 msgstr "{program} bekommt für das Studio eine eigene Anmeldung. Deine Einstellungen für andere Arbeiten bleiben so aussen vor."
 
+#: src/studio/src/renderer/src/updates/use-install-update.ts
+msgid "A change is still being saved. Try again in a moment."
+msgstr "Eine Änderung wird noch gespeichert. Versuche es gleich noch einmal."
+
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 msgid "A session opens as a terminal. The agent knows this page and sees the same data as you."
 msgstr "Eine Sitzung öffnet sich als Terminal. Der Agent kennt diese Seite und sieht dieselben Daten wie du."
@@ -41,6 +45,10 @@ msgstr "Agent: {action}"
 msgid "Agents in the order they are used"
 msgstr "Agents in der Reihenfolge, in der sie verwendet werden"
 
+#: src/studio/src/renderer/src/updates/use-install-update.ts
+msgid "An agent is still working. End its session or wait until it is done."
+msgstr "Ein Agent arbeitet noch. Beende seine Sitzung oder warte, bis er fertig ist."
+
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Article"
 msgstr "Artikel"
@@ -56,6 +64,10 @@ msgstr "Fragt das Modell nach einem einzigen Wort. Das braucht ein wenig von dei
 #: src/studio/src/renderer/src/settings/agent-model-rows.tsx
 msgid "Automatic"
 msgstr "Automatisch"
+
+#: src/studio/src/renderer/src/updates/update-settings.tsx
+msgid "Automatic updates"
+msgstr "Automatische Updates"
 
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Book"
@@ -73,6 +85,10 @@ msgstr "Abbrechen"
 msgid "Cannot be checked"
 msgstr "Lässt sich nicht prüfen"
 
+#: src/studio/src/renderer/src/updates/update-settings.tsx
+msgid "Channel"
+msgstr "Kanal"
+
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Character"
 msgstr "Charakter"
@@ -80,6 +96,11 @@ msgstr "Charakter"
 #: src/studio/src/renderer/src/settings/agent-program-row.tsx
 msgid "Check again"
 msgstr "Erneut prüfen"
+
+#: src/studio/src/renderer/src/updates/update-commands.tsx
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "Check for updates"
+msgstr "Nach Updates suchen"
 
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Check style"
@@ -130,9 +151,17 @@ msgstr "Gilt ab der nächsten Sitzung."
 msgid "Dismiss"
 msgstr "Schliessen"
 
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "Download"
+msgstr "Herunterladen"
+
 #: src/studio/src/renderer/src/settings/agent-program-row.tsx
 msgid "Download and install"
 msgstr "Laden und installieren"
+
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "Download of the update"
+msgstr "Download des Updates"
 
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Draft session log"
@@ -198,7 +227,12 @@ msgstr "{program} jetzt installieren?"
 msgid "Installing {program}"
 msgstr "{program} wird installiert"
 
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "Last check: {checkedAt}"
+msgstr "Letzte Suche: {checkedAt}"
+
 #: src/studio/src/renderer/src/settings/agent-settings.tsx
+#: src/studio/src/renderer/src/updates/update-settings.tsx
 msgid "Loading"
 msgstr "Wird geladen"
 
@@ -217,6 +251,14 @@ msgstr "Angemeldet"
 #: src/studio/src/renderer/src/settings/agent-login-row.tsx
 msgid "Login"
 msgstr "Anmeldung"
+
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "Looking for updates…"
+msgstr "Sucht nach Updates…"
+
+#: src/studio/src/renderer/src/updates/update-settings.tsx
+msgid "Looks for a new version every few hours and downloads it in the background."
+msgstr "Sucht alle paar Stunden nach einer neuen Version und lädt sie im Hintergrund herunter."
 
 #: src/studio/src/renderer/src/settings/agent-model-rows.tsx
 msgid "Low"
@@ -283,6 +325,10 @@ msgstr "Nur für Kampagnen, die du leitest"
 msgid "Only needed when the page shows one."
 msgstr "Nur nötig, wenn die Seite einen zeigt."
 
+#: src/studio/src/renderer/src/updates/update-settings.tsx
+msgid "Only the installed app for macOS updates itself."
+msgstr "Nur die installierte App für macOS aktualisiert sich selbst."
+
 #: src/studio/src/renderer/src/agent/agent-toggle.tsx
 #: src/studio/src/renderer/src/commands/studio-commands.tsx
 msgid "Open agent"
@@ -319,6 +365,11 @@ msgstr "Bereit"
 #: src/studio/src/renderer/src/agent/agent-session-view.tsx
 msgid "Remove session"
 msgstr "Sitzung entfernen"
+
+#: src/studio/src/renderer/src/updates/install-update-button.tsx
+#: src/studio/src/renderer/src/updates/update-commands.tsx
+msgid "Restart and update"
+msgstr "Neu starten und aktualisieren"
 
 #: src/studio/src/renderer/src/agent/agent-job-result.tsx
 msgid "Result"
@@ -357,6 +408,10 @@ msgstr "Agent einrichten"
 msgid "Show quota"
 msgstr "Kontingent anzeigen"
 
+#: src/studio/src/renderer/src/updates/update-settings.tsx
+msgid "Stable versions"
+msgstr "Stabile Versionen"
+
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 msgid "Start session"
 msgstr "Sitzung starten"
@@ -391,7 +446,16 @@ msgstr "Testen"
 msgid "Test connection"
 msgstr "Verbindung testen"
 
+#: src/studio/src/renderer/src/updates/update-settings.tsx
+msgid "Test versions"
+msgstr "Testversionen"
+
+#: src/studio/src/renderer/src/updates/update-settings.tsx
+msgid "Test versions come earlier and can have bugs."
+msgstr "Testversionen kommen früher und können Fehler haben."
+
 #: src/studio/src/renderer/src/settings/use-agent-action.ts
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
 msgid "That did not work"
 msgstr "Das hat nicht geklappt"
 
@@ -427,6 +491,10 @@ msgstr "Der Agent hat mit einem Fehler aufgehört."
 msgid "The agent took too long and was stopped."
 msgstr "Der Agent hat zu lange gebraucht und wurde gestoppt."
 
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "The download did not work. Try again later."
+msgstr "Der Download hat nicht geklappt. Versuch es später nochmals."
+
 #: src/studio/src/renderer/src/agent/agent-session-view.tsx
 msgid "The folder belongs to this session alone, so you can trust it. F6 leaves the terminal."
 msgstr "Der Ordner gehört nur zu dieser Sitzung, du kannst ihm also vertrauen. F6 verlässt das Terminal."
@@ -447,9 +515,18 @@ msgstr "Die Anmeldung wurde nicht abgeschlossen."
 msgid "The quota of your account is used up. Try again later or switch to another agent."
 msgstr "Das Kontingent deines Kontos ist aufgebraucht. Versuch es später nochmals oder wechsle den Agent."
 
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "The search for updates did not work. Check your connection and try again."
+msgstr "Die Suche nach Updates hat nicht geklappt. Prüfe deine Verbindung und versuch es nochmals."
+
 #: src/studio/src/renderer/src/settings/agent-settings.tsx
+#: src/studio/src/renderer/src/updates/update-settings.tsx
 msgid "The settings could not be saved"
 msgstr "Die Einstellungen liessen sich nicht speichern"
+
+#: src/studio/src/renderer/src/updates/update-notice.tsx
+msgid "The Studio closes and opens again with the new version. Or just go on: the update is also installed when you quit."
+msgstr "Das Studio schliesst sich und öffnet sich mit der neuen Version wieder. Oder mach einfach weiter: Das Update wird auch beim Beenden installiert."
 
 #: src/studio/src/renderer/src/settings/agent-program-row.tsx
 msgid "The Studio downloads the official installer from {installSource} and runs it. It installs into your user folder and needs no administrator password."
@@ -471,6 +548,11 @@ msgstr "Das Studio arbeitet mit Claude Code, Codex oder Antigravity auf diesem C
 msgid "The Studio works with the agents on this computer and with your own accounts. The first one that is switched on and ready is used."
 msgstr "Das Studio arbeitet mit den Agents auf diesem Computer und mit deinen eigenen Konten. Verwendet wird der erste, der eingeschaltet und bereit ist."
 
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+#: src/studio/src/renderer/src/updates/use-install-update.ts
+msgid "The update could not be installed. Try again later."
+msgstr "Das Update konnte nicht installiert werden. Versuch es später nochmals."
+
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "The update is done, but the version is still too old."
 msgstr "Die Aktualisierung ist fertig, aber die Version ist immer noch zu alt."
@@ -478,6 +560,10 @@ msgstr "Die Aktualisierung ist fertig, aber die Version ist immer noch zu alt."
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "The update stopped with an error. Its output is below."
 msgstr "Die Aktualisierung hat mit einem Fehler aufgehört. Ihre Ausgabe steht unten."
+
+#: src/studio/src/renderer/src/updates/use-install-update.ts
+msgid "There are unsaved changes. Save or discard them first."
+msgstr "Es gibt ungespeicherte Änderungen. Speichere oder verwirf sie zuerst."
 
 #: src/studio/src/renderer/src/settings/agent-login-row.tsx
 msgid "This does not look like a login code."
@@ -496,12 +582,18 @@ msgid "This took too long and was stopped."
 msgstr "Das hat zu lange gedauert und wurde gestoppt."
 
 #: src/studio/src/renderer/src/settings/agent-program-row.tsx
+#: src/studio/src/renderer/src/updates/update-notice.tsx
 msgid "Update"
 msgstr "Aktualisieren"
 
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Update needed"
 msgstr "Aktualisierung nötig"
+
+#: src/studio/src/renderer/src/updates/update-settings-extension.tsx
+#: src/studio/src/renderer/src/updates/update-settings.tsx
+msgid "Updates"
+msgstr "Updates"
 
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "Updating {program}"
@@ -516,8 +608,27 @@ msgid "Use {label}"
 msgstr "{label} verwenden"
 
 #: src/studio/src/renderer/src/settings/agent-program-row.tsx
+#: src/studio/src/renderer/src/updates/update-settings.tsx
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
 msgid "Version {version}"
 msgstr "Version {version}"
+
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "Version {version} is available."
+msgstr "Version {version} ist verfügbar."
+
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "Version {version} is being downloaded."
+msgstr "Version {version} wird heruntergeladen."
+
+#: src/studio/src/renderer/src/updates/update-notice.tsx
+msgid "Version {version} is ready"
+msgstr "Version {version} ist bereit"
+
+#: src/studio/src/renderer/src/updates/update-notice.tsx
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "Version {version} is ready to install."
+msgstr "Version {version} ist bereit zur Installation."
 
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "Waiting for your login"
@@ -534,3 +645,7 @@ msgstr "Arbeite mit dem Agent an dieser Seite"
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "World"
 msgstr "Welt"
+
+#: src/studio/src/renderer/src/updates/update-status-row.tsx
+msgid "You have the newest version."
+msgstr "Du hast die neuste Version."

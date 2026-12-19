@@ -42,6 +42,12 @@ import {
   readSheetAndLevelUp,
   srdCharacterFlowSeed,
 } from './srd-character-flow';
+import {
+  downloadUpdate,
+  expectRestartRefusedByAgent,
+  fakeUpdateVersion,
+  switchOffAutomaticUpdates,
+} from './studio-updates';
 
 const electronPath = createRequire(join(studioRoot, 'package.json'))('electron') as string;
 
@@ -56,11 +62,18 @@ const mainConsoleErrors: string[] = [];
 
 test.beforeAll(async () => {
   userDataDir = await realpath(await mkdtemp(join(tmpdir(), 'dm-tool-studio-smoke-')));
+  await switchOffAutomaticUpdates(userDataDir);
   app = await electron.launch({
     executablePath: electronPath,
     args: [studioMainPath, `--user-data-dir=${userDataDir}`, '--lang=en-US'],
     cwd: studioRoot,
-    env: { ...process.env, ELECTRON_RENDERER_URL: '', DM_STUDIO_HIDDEN: '1', DM_STUDIO_AGENT_PATH: fakeAgentsPath },
+    env: {
+      ...process.env,
+      ELECTRON_RENDERER_URL: '',
+      DM_STUDIO_HIDDEN: '1',
+      DM_STUDIO_AGENT_PATH: fakeAgentsPath,
+      DM_STUDIO_UPDATE_FAKE: fakeUpdateVersion,
+    },
     timeout: 30_000,
   });
   app.process().stderr?.on('data', (chunk: Buffer) => mainOutput.push(chunk.toString()));
@@ -298,6 +311,16 @@ test('studio shows the agents of this computer in the settings and tests the con
   await expectNoErrors();
 });
 
+test('studio finds an update, downloads it and shows the notice', async () => {
+  await signIn();
+  await stubQueries();
+  await openRoute('/settings/updates');
+
+  await downloadUpdate(window);
+
+  await expectNoErrors();
+});
+
 test('studio works with an agent in a terminal, lets it steer the app, resumes it and leaves no process behind', async () => {
   await signIn();
   await stubQueries();
@@ -311,6 +334,7 @@ test('studio works with an agent in a terminal, lets it steer the app, resumes i
   await expect(window.locator('.xterm-rows')).toContainText(/agent \d+ started/);
   const resumed = Number(/agent (\d+) started/.exec(await window.locator('.xterm-rows').innerText())?.[1]);
   expect(isRunning(resumed)).toBe(true);
+  await expectRestartRefusedByAgent(window);
 
   await resizeWindow(800, 600);
   await expectNavigationBesideAgent(window, openRoute);

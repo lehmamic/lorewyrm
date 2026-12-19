@@ -25,6 +25,7 @@ import { createCharacterMutations } from '../../test/character-api';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
 import * as dice from '../../workflows/roll-dice';
 
 const path = '/campaigns/campaign-1/sessions/session-1/run';
@@ -118,7 +119,9 @@ function openRun(
     failing.add(name);
     return () => void failing.delete(name);
   };
+  const { probe, hasUnsavedInput } = createUnsavedInputProbe();
   const app = renderApp({
+    shellExtension: probe,
     path: `${path}${search}`,
     createPluginHost: () => createTestPluginHost([]),
     fetchGraphQL: createFixtureApi({
@@ -144,6 +147,7 @@ function openRun(
   return {
     ...app,
     ...sessions,
+    hasUnsavedInput,
     characterCalls: play$.calls,
     characterFailures: play$.fail,
     characters,
@@ -318,6 +322,32 @@ describe('SessionRunPage, scene', () => {
     expect(await screen.findByRole('textbox', { name: 'Notes of this session' })).toHaveTextContent('betrayal');
     expect(calls.map(({ name }) => name)).toEqual(['changeSessionNotes', 'changeSessionNotes']);
     expect(String(lastInput(calls, 'changeSessionNotes')?.notes)).toContain('betrayal');
+  });
+
+  it('announces notes and an improvised note as unsaved input until they are saved', async () => {
+    const { user, failures, hasUnsavedInput } = openRun();
+    const notes = await screen.findByRole('textbox', { name: 'Notes of this session' });
+    expect(hasUnsavedInput()).toBe(false);
+
+    typeInMarkdownEditor(notes, 'A deal');
+    expect(hasUnsavedInput()).toBe(true);
+    fireEvent.blur(notes);
+    await waitFor(() => expect(hasUnsavedInput()).toBe(false));
+
+    failures.set('changeSessionNotes', 'No connection');
+    typeInMarkdownEditor(notes, ' and a betrayal');
+    fireEvent.blur(notes);
+    await waitFor(() => expect(within(region('Live notes')).getByRole('status')).toHaveTextContent('Not saved'));
+    expect(hasUnsavedInput()).toBe(true);
+    failures.clear();
+    typeInMarkdownEditor(notes, '!');
+    fireEvent.blur(notes);
+    await waitFor(() => expect(hasUnsavedInput()).toBe(false));
+
+    await user.type(screen.getByRole('textbox', { name: 'Improvised…' }), 'A bribe');
+    expect(hasUnsavedInput()).toBe(true);
+    await user.keyboard('{Enter}');
+    expect(hasUnsavedInput()).toBe(false);
   });
 
   it('keeps notes that could not be saved and sends them again', async () => {

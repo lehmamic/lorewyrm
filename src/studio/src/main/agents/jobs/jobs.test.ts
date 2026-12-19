@@ -55,10 +55,12 @@ describe('AgentJobs', () => {
     const result = jobs.run(order);
     await expect(jobs.run(order)).resolves.toMatchObject({ failure: AgentFailure.Busy });
     await started();
+    expect(jobs.isRunning).toBe(true);
     process.onOutput('Draft');
     process.onExit(0);
 
     await expect(result).resolves.toEqual({ text: 'Draft', failure: null });
+    expect(jobs.isRunning).toBe(false);
   });
 
   it('can be cancelled, also before the program runs', async () => {

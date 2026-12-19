@@ -173,7 +173,12 @@ system keeps its own `ThemeProvider` storage key, because it must not depend on 
   agent UI: a panel next to every page (`shellAside`) with terminals and small jobs, and the settings section `agent`.
 - `preload` gives the renderer only a narrow, typed IPC API (`contextIsolation` on, no
   `nodeIntegration`).
-- Runs on macOS and Windows. Build and signing with `electron-builder`. Paths, shell calls and processes
+- `main` looks for updates, downloads and installs them (`src/studio/src/main/updates/`, `electron-updater`), only in the
+  packed app for macOS. The header shows a notice, the settings section `updates` the status and the channel. A restart is
+  refused while an agent works or an editor has unsaved input. See
+  [ADR-028](14-decision-log/adr-028-studio-releases-and-updates.md).
+- Runs on macOS and Windows. Build with `electron-builder`; releases for macOS are signed and notarized by the workflow
+  `release.yml`, see [05-studio-release.md](05-studio-release.md). Paths, shell calls and processes
   of the agent CLIs are platform-neutral (`node-pty` for the terminals). CI tests only on Linux so far; the
   Windows paths are covered by unit tests with an injected platform.
 - Local cache (option, not in the initial scope): Studio persists the Relay store locally (e.g. SQLite),

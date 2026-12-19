@@ -3,6 +3,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { AgentEvent } from './agent-api';
 import type { AppControlRequest } from './app-control-api';
 import type { StudioApi } from './studio-api';
+import type { UpdateView } from './update-api';
 
 const studio: StudioApi = {
   version: () => ipcRenderer.invoke('studio:version'),
@@ -58,6 +59,20 @@ const studio: StudioApi = {
       return () => ipcRenderer.removeListener('studio:app:request', forward);
     },
     answer: (answer) => ipcRenderer.send('studio:app:answer', answer),
+  },
+  updates: {
+    view: () => ipcRenderer.invoke('studio:updates:view'),
+    check: () => ipcRenderer.invoke('studio:updates:check'),
+    download: () => ipcRenderer.invoke('studio:updates:download'),
+    prepareInstall: () => ipcRenderer.invoke('studio:updates:prepare-install'),
+    install: () => ipcRenderer.invoke('studio:updates:install'),
+    setAutomatic: (isAutomatic) => ipcRenderer.invoke('studio:updates:set-automatic', isAutomatic),
+    setChannel: (channel) => ipcRenderer.invoke('studio:updates:set-channel', channel),
+    onChange: (listener) => {
+      const forward = (_event: unknown, view: UpdateView) => listener(view);
+      ipcRenderer.on('studio:updates:change', forward);
+      return () => ipcRenderer.removeListener('studio:updates:change', forward);
+    },
   },
 };
 

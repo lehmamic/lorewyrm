@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
+import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import type { useSessionNotes_session$key } from './__generated__/useSessionNotes_session.graphql';
@@ -39,6 +40,7 @@ export function useSessionNotes(sessionRef: useSessionNotes_session$key): Sessio
   );
   const [draft, setDraft] = useState<string | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
+  useAnnounceUnsavedInput(draft !== null);
   const unsaved = useRef<string | null>(null);
   const newestFlush = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

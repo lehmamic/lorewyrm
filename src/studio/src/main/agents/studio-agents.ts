@@ -188,8 +188,8 @@ export class StudioAgents {
     await this.proxy.stop();
   }
 
-  get hasRunningTerminals(): boolean {
-    return this.host.hasRunning;
+  get isBusy(): boolean {
+    return this.sessions.isBusy || this.jobs.isRunning || (this.setups.job?.isRunning ?? false);
   }
 
   private async emitSessions(): Promise<void> {

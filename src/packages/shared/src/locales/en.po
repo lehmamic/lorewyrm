@@ -579,6 +579,7 @@ msgid "Armor class"
 msgstr "Armor class"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Article"
 msgstr "Article"
 
@@ -1167,6 +1168,7 @@ msgid "Conflict"
 msgstr "Conflict"
 
 #: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Content"
 msgstr "Content"
 
@@ -1581,6 +1583,7 @@ msgid "Edit"
 msgstr "Edit"
 
 #: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Edit article"
 msgstr "Edit article"
 
@@ -1945,6 +1948,10 @@ msgstr "Go to NPCs"
 msgid "Go to planning"
 msgstr "Go to planning"
 
+#: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
+msgid "Go to section"
+msgstr "Go to section"
+
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to sessions"
 msgstr "Go to sessions"
@@ -1960,6 +1967,14 @@ msgstr "Go to stat blocks"
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Go to the encounters"
 msgstr "Go to the encounters"
+
+#: src/packages/shared/src/session-run/use-run-tab-commands.tsx
+msgid "Go to the initiative"
+msgstr "Go to the initiative"
+
+#: src/packages/shared/src/session-run/use-run-tab-commands.tsx
+msgid "Go to the scene"
+msgstr "Go to the scene"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to world members"
@@ -2421,6 +2436,14 @@ msgstr "Maybe"
 msgid "Members"
 msgstr "Members"
 
+#: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
+msgid "Message"
+msgstr "Message"
+
+#: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
+msgid "Message of the agent"
+msgstr "Message of the agent"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Military"
 msgstr "Military"
@@ -2519,6 +2542,7 @@ msgstr "Myth"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/articles/use-article-edit-command.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
@@ -2663,6 +2687,7 @@ msgid "Next steps"
 msgstr "Next steps"
 
 #: src/packages/shared/src/session-run/running-fight.tsx
+#: src/packages/shared/src/session-run/use-next-turn-command.tsx
 msgid "Next turn"
 msgstr "Next turn"
 
@@ -3047,6 +3072,11 @@ msgstr "Number of dates"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Official setting"
 msgstr "Official setting"
+
+#: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "On this page"
+msgstr "On this page"
 
 #: src/packages/shared/src/session-run/fight-group.tsx
 msgid "On turn"
@@ -3876,6 +3906,10 @@ msgstr "Round {round}"
 msgid "Round {round} · {activeName}"
 msgstr "Round {round} · {activeName}"
 
+#: src/packages/shared/src/session-run/use-next-turn-command.tsx
+msgid "Round {round} · {name}"
+msgstr "Round {round} · {name}"
+
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Rule"
 msgstr "Rule"
@@ -4130,6 +4164,10 @@ msgstr "second"
 msgid "Secret"
 msgstr "Secret"
 
+#: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
+msgid "Section"
+msgstr "Section"
+
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "Sections"
 msgstr "Sections"
@@ -4219,12 +4257,17 @@ msgid "Settlement"
 msgstr "Settlement"
 
 #: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Short description"
 msgstr "Short description"
 
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show less"
 msgstr "Show less"
+
+#: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
+msgid "Show message"
+msgstr "Show message"
 
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show more"

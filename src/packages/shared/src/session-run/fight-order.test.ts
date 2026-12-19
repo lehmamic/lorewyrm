@@ -13,6 +13,7 @@ import {
   takeOut,
   turnOrder,
   undoTakeOut,
+  undoTurn,
   withInitiatives,
 } from './fight-order';
 
@@ -138,5 +139,15 @@ describe('fight order', () => {
     expect(moveGroup(fight, 'mira', -1)).toBe(fight);
     expect(keys(moveGroup(fight, 'vex', -1))).toEqual(['owl', 'vex', 'mira']);
     expect(keys(moveGroup(fight, 'mira', 1))).toEqual(['owl', 'vex', 'mira']);
+  });
+
+  it('steps back one turn, but not after a further one', () => {
+    const before = fightOf([...owls, mira], 1, 'mira');
+    const after = nextTurn(before);
+    expect(after).toMatchObject({ round: 2, activeFighterId: 'owl-1' });
+
+    expect(undoTurn(after, before, after)).toMatchObject({ round: 1, activeFighterId: 'mira' });
+    const later = nextTurn(after);
+    expect(undoTurn(later, before, after)).toBe(later);
   });
 });

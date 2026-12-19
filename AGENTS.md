@@ -134,8 +134,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **MUST** define routes once in `@dm-tool/shared` (`createAppRoutes`). The apps only pick the router (browser in
   the web, hash in the Studio) and pass extras like the Studio settings section `agent`.
 - **MUST** register every new app-wide action and every entity that can be opened as a command with
-  `useRegisterAppCommands` (memoized list, `src/packages/shared/src/app-commands/`). The command bar ⌘P and later the
+  `useRegisterAppCommands` (memoized list, `src/packages/shared/src/app-commands/`). The command bar ⌘P and the
   agent read only this registry; never add entities to the bar itself.
+- **MUST** declare the `effect` of every app command truthfully: `Change` for everything that writes data. The agent gets
+  only `Show` and `Play`. See `docs/14-decision-log/adr-025-steering-the-app-through-its-commands.md`.
 - **NEVER** ask for confirmation before deleting: delete at once and offer undo with `useUndoToast` from
   `@dm-tool/shared`.
 - **MUST** wrap every mutation in a `use<Name>Mutation` hook returning `{ execute, isProcessing }`.

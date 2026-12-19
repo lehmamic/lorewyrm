@@ -14,6 +14,7 @@ import {
 
 import { AppCommandsProvider } from '../app-commands';
 import { CoreAppCommands } from '../app-commands/commands/core-app-commands';
+import { UnsavedInputProvider } from '../app-steering/unsaved-input-context';
 import { CommandBar } from '../command-bar/command-bar';
 import { EntryPeekProvider } from '../links/entry-peek-provider';
 import { LinkIndexProvider } from '../links/link-index-provider';
@@ -42,36 +43,38 @@ export function AppShellLayout({ extension, actions, aside }: AppShellLayoutProp
 
   return (
     <AppCommandsProvider>
-      <LinkIndexProvider campaignId={campaignId} worldId={worldId}>
-        <EntryPeekProvider campaignId={campaignId}>
-          <CoreAppCommands />
-          {extension}
-          <AppShell
-            header={
-              <AppShellHeader>
-                <AppShellBrand>
-                  <Link to={AppPath.Dashboard} aria-label={t`Lorewyrm home`}>
-                    <Logo size={LogoSize.Small} />
-                  </Link>
-                </AppShellBrand>
-                <AreaNavigation />
-                <AppShellActions>
-                  <CommandBar />
-                  {actions}
-                  <NotificationBell />
-                  <ProfileMenu />
-                </AppShellActions>
-              </AppShellHeader>
-            }
-            contextBar={context && <ShellContextBar kind={context} />}
-            aside={aside}
-          >
-            <AppShellMain>
-              <Outlet />
-            </AppShellMain>
-          </AppShell>
-        </EntryPeekProvider>
-      </LinkIndexProvider>
+      <UnsavedInputProvider>
+        <LinkIndexProvider campaignId={campaignId} worldId={worldId}>
+          <EntryPeekProvider campaignId={campaignId}>
+            <CoreAppCommands />
+            {extension}
+            <AppShell
+              header={
+                <AppShellHeader>
+                  <AppShellBrand>
+                    <Link to={AppPath.Dashboard} aria-label={t`Lorewyrm home`}>
+                      <Logo size={LogoSize.Small} />
+                    </Link>
+                  </AppShellBrand>
+                  <AreaNavigation />
+                  <AppShellActions>
+                    <CommandBar />
+                    {actions}
+                    <NotificationBell />
+                    <ProfileMenu />
+                  </AppShellActions>
+                </AppShellHeader>
+              }
+              contextBar={context && <ShellContextBar kind={context} />}
+              aside={aside}
+            >
+              <AppShellMain>
+                <Outlet />
+              </AppShellMain>
+            </AppShell>
+          </EntryPeekProvider>
+        </LinkIndexProvider>
+      </UnsavedInputProvider>
     </AppCommandsProvider>
   );
 }

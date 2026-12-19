@@ -103,6 +103,7 @@ export { DatePicker, type DatePickerProps } from './components/date-time/date-pi
 export { DateTimePicker, type DateTimePickerProps } from './components/date-time/date-time-picker';
 export { normalizeTimeInput, type WeekStartsOn } from './components/date-time/date-utils';
 export { TimePicker, type TimePickerProps } from './components/date-time/time-picker';
+export { ActivityPill, type ActivityPillProps } from './components/feedback/activity-pill';
 export { Alert } from './components/feedback/alert';
 export {
   dismissToast,
@@ -322,6 +323,7 @@ export { PrintMarkFill } from './components/print/print-mark-fill';
 export { PrintMarkShape } from './components/print/print-mark-shape';
 export { PrintPage, type PrintPageProps } from './components/print/print-page';
 export { PrintPaper, type PrintPaperProps } from './components/print/print-paper';
+export { highlightElement } from './highlight-element';
 export { HeadingFont } from './theme/heading-font';
 export { usePortalContainer } from './theme/portal-container';
 export { Theme } from './theme/theme';

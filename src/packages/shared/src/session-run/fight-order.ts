@@ -65,6 +65,13 @@ export function nextTurn(fight: Fight): Fight {
   return fight;
 }
 
+export function undoTurn(fight: Fight, before: Fight, after: Fight): Fight {
+  const isSameTurn = fight.round === after.round && fight.activeFighterId === after.activeFighterId;
+  return isSameTurn
+    ? withValidTurn({ ...fight, round: before.round, activeFighterId: before.activeFighterId }, fight)
+    : fight;
+}
+
 function withValidTurn(fight: Fight, before: Fight): Fight {
   const isActing = (id: string | null) => fight.fighters.some((fighter) => fighter.id === id && !fighter.isOut);
 

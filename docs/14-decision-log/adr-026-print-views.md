@@ -1,4 +1,4 @@
-# ADR-025: Print views
+# ADR-026: Print views
 
 ## Context
 

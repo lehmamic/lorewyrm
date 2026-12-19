@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
 
 import { endAndResumeAgentSession, expectAgentSettings, isRunning, workInAgentSession } from './agent-panel';
+import { steerAppAsAgent } from './app-control';
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import {
   characterFlowSeed,
@@ -67,6 +68,14 @@ test.beforeAll(async () => {
     }
   });
 
+  await stubQueries();
+
+  window = await app.firstWindow({ timeout: 30_000 });
+  collector = collectErrors(window);
+  await window.reload();
+});
+
+async function stubQueries() {
   await app.evaluate(
     ({ ipcMain }, { data, nodes }) => {
       const calls: string[] = [];
@@ -83,11 +92,7 @@ test.beforeAll(async () => {
     },
     { data: smokeGraphQLData, nodes: smokeNodes },
   );
-
-  window = await app.firstWindow({ timeout: 30_000 });
-  collector = collectErrors(window);
-  await window.reload();
-});
+}
 
 async function expectNoErrors() {
   const graphQLCalls = await app.evaluate(
@@ -280,11 +285,13 @@ test('studio shows the agents of this computer in the settings and tests the con
   await expectNoErrors();
 });
 
-test('studio works with an agent in a terminal, resumes it and leaves no process behind', async () => {
+test('studio works with an agent in a terminal, lets it steer the app, resumes it and leaves no process behind', async () => {
   await signIn();
+  await stubQueries();
   await openRoute('/');
 
   const ended = await workInAgentSession(window);
+  await steerAppAsAgent(window, userDataDir);
   await endAndResumeAgentSession(window);
   await expect.poll(() => isRunning(ended)).toBe(false);
 

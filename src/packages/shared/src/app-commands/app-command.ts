@@ -6,8 +6,22 @@ export const AppCommandSection = {
   Character: 'character' as AppCommandSection,
   Appearance: 'appearance' as AppCommandSection,
   Agent: 'agent' as AppCommandSection,
+  Page: 'page' as AppCommandSection,
 };
-export type AppCommandSection = 'go-to' | 'create' | 'character' | 'appearance' | 'agent';
+export type AppCommandSection = 'go-to' | 'create' | 'character' | 'appearance' | 'agent' | 'page';
+
+export const AppCommandEffect = {
+  Show: 'show' as AppCommandEffect,
+  Play: 'play' as AppCommandEffect,
+  Change: 'change' as AppCommandEffect,
+};
+export type AppCommandEffect = 'show' | 'play' | 'change';
+
+export const AppCommandOrigin = {
+  Person: 'person' as AppCommandOrigin,
+  Agent: 'agent' as AppCommandOrigin,
+};
+export type AppCommandOrigin = 'person' | 'agent';
 
 export const AppCommandGroup = {
   Commands: 'commands' as AppCommandGroup,
@@ -17,9 +31,10 @@ export const AppCommandGroup = {
   Characters: 'characters' as AppCommandGroup,
   Compendium: 'compendium' as AppCommandGroup,
   Campaigns: 'campaigns' as AppCommandGroup,
+  Page: 'page' as AppCommandGroup,
 };
 export type AppCommandGroup =
-  'commands' | 'sessions' | 'world' | 'campaign-content' | 'characters' | 'compendium' | 'campaigns';
+  'commands' | 'sessions' | 'world' | 'campaign-content' | 'characters' | 'compendium' | 'campaigns' | 'page';
 
 export const AppCommandSearchKind = {
   List: 'list' as const,
@@ -34,6 +49,7 @@ export type AppCommandProperty = {
   title: string;
   enum?: readonly string[];
   minLength?: number;
+  maxLength?: number;
 };
 
 export type AppCommandParameters = {
@@ -69,10 +85,11 @@ export type AppCommand = {
   id: string;
   title: string;
   section: AppCommandSection;
+  effect: AppCommandEffect;
   icon?: ReactNode;
   parameters: AppCommandParameters;
   isAvailable: boolean;
-  run: (parameters: AppCommandValues) => void | Promise<void>;
+  run: (parameters: AppCommandValues, origin: AppCommandOrigin) => void | Promise<void>;
   search?: AppCommandSearch;
 };
 

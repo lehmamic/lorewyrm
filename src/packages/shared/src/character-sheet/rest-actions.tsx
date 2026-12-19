@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@dm-tool/design-system';
 import type { CharacterDraft, DerivedStats, PluginPack, SheetRest } from '@dm-tool/system-api';
 
-import { type AppCommand, AppCommandSection, noParameters } from '../app-commands/app-command';
+import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
 import { useLocalize } from '../rule-engine/use-localize';
 import { valueLabel } from '../rule-engine/value-label';
@@ -45,6 +45,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
         id: `character.rest.${rest.id}`,
         title: localize(rest.label),
         section: AppCommandSection.Character,
+        effect: AppCommandEffect.Change,
         icon: rest.spend ? <Coffee aria-hidden /> : <BedDouble aria-hidden />,
         parameters: noParameters,
         isAvailable: true,

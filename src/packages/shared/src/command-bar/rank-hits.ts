@@ -19,7 +19,7 @@ export type RankedGroup<TGroup extends string, TCandidate> = {
 
 const minDescriptionQuery = 3;
 
-function matchCandidate(text: string, candidate: RankCandidate<string>) {
+export function matchCandidate(text: string, candidate: RankCandidate<string>) {
   const match = fuzzyMatch(text, candidate.title);
   if (match) {
     return match;

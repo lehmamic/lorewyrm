@@ -19,9 +19,16 @@ let received: Received[];
 let proxy: McpProxy;
 let hasEventStream: boolean;
 const accessToken = vi.fn<() => Promise<string | null>>();
+const app = vi.fn((sessionId: string, body: Buffer) =>
+  Promise.resolve({
+    status: 200,
+    body: { sessionId, method: (JSON.parse(body.toString()) as { method: string }).method },
+  }),
+);
 
 beforeEach(async () => {
   received = [];
+  app.mockClear();
   hasEventStream = true;
   accessToken.mockReset().mockResolvedValueOnce('token-1').mockResolvedValue('token-2');
   api = createServer((request, response) => {
@@ -41,7 +48,7 @@ beforeEach(async () => {
     });
   });
   await new Promise<void>((resolve) => api.listen(0, '127.0.0.1', resolve));
-  proxy = new McpProxy({ apiUrl: `http://127.0.0.1:${(api.address() as AddressInfo).port}`, accessToken });
+  proxy = new McpProxy({ apiUrl: `http://127.0.0.1:${(api.address() as AddressInfo).port}`, accessToken, app });
 });
 
 afterEach(async () => {
@@ -123,5 +130,35 @@ describe('McpProxy', () => {
     await expect(allowed.text()).resolves.toContain('"ok":"tools/call"');
     await expect(refused.json()).resolves.toMatchObject({ id: 7, error: { code: -32_601 } });
     expect(received.filter(({ body }) => body.includes('create_article'))).toEqual([]);
+  });
+
+  it('answers for the app itself, without the API and an access token', async () => {
+    const access = await open();
+    const response = await send({ ...access, url: access.appUrl! }, 'ping');
+
+    await expect(response.json()).resolves.toEqual({ sessionId: 'session', method: 'ping' });
+    expect(accessToken).not.toHaveBeenCalled();
+    expect(received).toEqual([]);
+  });
+
+  it('protects the app like the data', async () => {
+    const access = await open();
+    const atApp = { ...access, url: access.appUrl! };
+
+    expect((await send({ ...atApp, secret: 'wrong' }, 'ping')).status).toBe(401);
+    expect((await send(atApp, 'ping', { headers: { origin: 'https://evil.example' } })).status).toBe(403);
+    const get = await fetch(atApp.url, { headers: { authorization: `Bearer ${access.secret}` } });
+    expect(get.status).toBe(405);
+    proxy.close('session');
+    expect((await send(atApp, 'ping')).status).toBe(401);
+    expect(app).not.toHaveBeenCalled();
+  });
+
+  it('keeps the app from a job', async () => {
+    const access = await open(true);
+    expect(access.appUrl).toBeUndefined();
+
+    expect((await send({ ...access, url: access.url.replace('/mcp', '/app') }, 'ping')).status).toBe(403);
+    expect(app).not.toHaveBeenCalled();
   });
 });

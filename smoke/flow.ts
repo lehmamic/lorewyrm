@@ -257,7 +257,9 @@ export async function rollFromCompendium(page: Page) {
   await page.getByRole('link', { name: flowEntry.name }).click();
   await expect(page.getByRole('heading', { level: 1, name: flowEntry.name })).toBeVisible();
   await page.getByRole('button', { name: `Roll ${flowEntry.roll}: 1d20` }).click();
-  await expect(page.getByRole('status')).toHaveText(/^Climb 1d20: ([1-9]|1\d|20) \u00b7 \1 \u00b7 Failure$/);
+  await expect(page.getByRole('main').getByRole('status')).toHaveText(
+    /^Climb 1d20: ([1-9]|1\d|20) \u00b7 \1 \u00b7 Failure$/,
+  );
 
   await page.keyboard.press('ControlOrMeta+p');
   const commands = page.getByRole('dialog', { name: 'Command bar' });

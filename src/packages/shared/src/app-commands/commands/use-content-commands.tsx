@@ -34,8 +34,10 @@ import { groupSessions } from '../../sessions/group-sessions';
 import { useSessionLabels } from '../../sessions/use-session-labels';
 import {
   type AppCommand,
+  AppCommandEffect,
   AppCommandGroup,
   type AppCommandHit,
+  AppCommandOrigin,
   type AppCommandParameters,
   AppCommandSearchKind,
   AppCommandSection,
@@ -67,8 +69,10 @@ export function useContentCommands(): AppCommand[] {
   const linkIndex = useLinkIndex();
 
   return useMemo(() => {
-    const open = (reference: EntryRef, isInScope: boolean, path: string) =>
-      isRunningSession && isInScope && peek ? peek.open(reference) : navigate(path);
+    const open = (reference: EntryRef, isInScope: boolean, path: string, origin: AppCommandOrigin) =>
+      isRunningSession && isInScope && peek
+        ? peek.open(reference, { keepsFocus: origin === AppCommandOrigin.Agent })
+        : navigate(path);
     const listOf = (group: AppCommandGroup, hitsOf: (content: CommandContent) => AppCommandHit[]) => ({
       kind: AppCommandSearchKind.List,
       group,
@@ -104,6 +108,7 @@ export function useContentCommands(): AppCommand[] {
         id: 'session.open',
         title: t`Open session`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <CalendarDays aria-hidden />,
         parameters: idParameters({ campaignId: t`Campaign`, sessionId: t`Session` }),
         isAvailable: true,
@@ -123,6 +128,7 @@ export function useContentCommands(): AppCommand[] {
         id: 'campaign.switch',
         title: t`Switch campaign`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <ArrowRightLeft aria-hidden />,
         parameters: idParameters({ campaignId: t`Campaign` }),
         isAvailable: true,
@@ -147,6 +153,7 @@ export function useContentCommands(): AppCommand[] {
         id: 'world.open',
         title: t`Open world`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <Globe aria-hidden />,
         parameters: idParameters({ worldId: t`World` }),
         isAvailable: true,
@@ -165,14 +172,16 @@ export function useContentCommands(): AppCommand[] {
         id: 'worldArticle.open',
         title: t`Open world article`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <FileText aria-hidden />,
         parameters: idParameters({ worldId: t`World`, articleId: t`Article` }),
         isAvailable: true,
-        run: ({ worldId, articleId }) =>
+        run: ({ worldId, articleId }, origin) =>
           open(
             { kind: LinkKind.Article, id: articleId },
             worldId === linkIndex?.worldId,
             worldWikiPath(worldId, articleId),
+            origin,
           ),
         search: listOf(AppCommandGroup.World, ({ worlds }) =>
           worlds.flatMap((world) =>
@@ -186,14 +195,16 @@ export function useContentCommands(): AppCommand[] {
         id: 'campaignArticle.open',
         title: t`Open campaign article`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <ScrollText aria-hidden />,
         parameters: idParameters({ campaignId: t`Campaign`, articleId: t`Article` }),
         isAvailable: true,
-        run: ({ campaignId, articleId }) =>
+        run: ({ campaignId, articleId }, origin) =>
           open(
             { kind: LinkKind.Article, id: articleId },
             campaignId === activeCampaignId,
             campaignArticlesPath(campaignId, articleId),
+            origin,
           ),
         search: listOf(AppCommandGroup.CampaignContent, ({ campaigns }) =>
           campaigns.flatMap((campaign) =>
@@ -207,14 +218,16 @@ export function useContentCommands(): AppCommand[] {
         id: 'statblock.open',
         title: t`Open stat block`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <Skull aria-hidden />,
         parameters: idParameters({ campaignId: t`Campaign`, statblockId: t`Stat block` }),
         isAvailable: true,
-        run: ({ campaignId, statblockId }) =>
+        run: ({ campaignId, statblockId }, origin) =>
           open(
             { kind: LinkKind.Statblock, id: statblockId },
             campaignId === activeCampaignId,
             campaignStatblocksPath(campaignId, statblockId),
+            origin,
           ),
         search: listOf(AppCommandGroup.CampaignContent, ({ campaigns }) =>
           campaigns.flatMap((campaign) =>
@@ -232,6 +245,7 @@ export function useContentCommands(): AppCommand[] {
         id: 'encounter.open',
         title: t`Open encounter`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <Swords aria-hidden />,
         parameters: idParameters({ campaignId: t`Campaign`, encounterId: t`Encounter` }),
         isAvailable: true,
@@ -252,12 +266,13 @@ export function useContentCommands(): AppCommand[] {
         id: 'character.open',
         title: t`Open character`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <UserRound aria-hidden />,
         parameters: idParameters({ characterId: t`Character` }),
         isAvailable: true,
-        run: ({ characterId }) => {
+        run: ({ characterId }, origin) => {
           const reference = { kind: LinkKind.Character, id: characterId };
-          return open(reference, Boolean(linkIndex?.find(reference)), characterPath(null, characterId));
+          return open(reference, Boolean(linkIndex?.find(reference)), characterPath(null, characterId), origin);
         },
         search: listOf(AppCommandGroup.Characters, ({ characters }) =>
           characters.map((character) => ({

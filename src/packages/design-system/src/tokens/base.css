@@ -59,6 +59,24 @@ p {
   outline-offset: var(--focus-ring-offset);
 }
 
+[data-spotlight] {
+  border-radius: var(--radius-sm);
+  outline: var(--focus-ring-width) solid var(--accent);
+  outline-offset: var(--space-1);
+  scroll-margin-block: calc(var(--layout-shell-top-height) + var(--space-6)) var(--space-6);
+  animation: spotlight var(--duration-pulse) var(--ease-in-out);
+}
+
+@keyframes spotlight {
+  0%,
+  100% {
+    box-shadow: none;
+  }
+  40% {
+    box-shadow: 0 0 0 var(--space-2) var(--accent-soft);
+  }
+}
+
 ::selection {
   background: var(--accent-soft);
   color: var(--text);

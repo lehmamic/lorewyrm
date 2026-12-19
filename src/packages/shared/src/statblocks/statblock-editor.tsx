@@ -5,6 +5,7 @@ import { type FormEvent, useMemo, useState } from 'react';
 import { Button, ButtonVariant, Card, ControlSize, Field, Heading, HeadingSize, Input } from '@dm-tool/design-system';
 import type { Statblock } from '@dm-tool/system-api';
 
+import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { MarkdownInput } from '../markdown/markdown-input';
@@ -52,10 +53,18 @@ export function StatblockEditor({ statblock, definition, pluginId, onCancel, onS
   const update = useUpdateStatblockMutation();
   const [name, setName] = useState(statblock.name);
   const [notes, setNotes] = useState(statblock.notes ?? '');
-  const [draft, setDraft] = useState(() => draftOf(statblock));
-  const [hasBase, setHasBase] = useState(Boolean(statblock.baseEntryId ?? statblock.baseStatblockId));
+  const [initial] = useState(() => ({
+    name: statblock.name,
+    notes: statblock.notes ?? '',
+    draft: draftOf(statblock),
+    hasBase: Boolean(statblock.baseEntryId ?? statblock.baseStatblockId),
+  }));
+  const [draft, setDraft] = useState(initial.draft);
+  const [hasBase, setHasBase] = useState(initial.hasBase);
   const data = useMemo(() => resolveDraft(draft), [draft]);
   const state = useStatblockView(pluginId, data);
+
+  useAnnounceUnsavedInput(JSON.stringify({ name, notes, draft, hasBase }) !== JSON.stringify(initial));
 
   const detach = () => {
     setDraft({ own: data, base: null });

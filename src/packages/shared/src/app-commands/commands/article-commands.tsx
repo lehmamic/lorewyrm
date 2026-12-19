@@ -8,7 +8,7 @@ import { ArticleCategory } from '../../articles/article-category';
 import { type ArticleScope, ArticleScopeKind } from '../../articles/article-scope';
 import { useCreateArticleInScope } from '../../articles/use-create-article-in-scope';
 import { campaignArticlesPath, campaignPlanPath, worldWikiPath } from '../../routing/app-path';
-import { type AppCommand, AppCommandSection, noParameters } from '../app-command';
+import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
 import { useRegisterAppCommands } from '../app-commands-context';
 import type { articleCommandsQuery } from './__generated__/articleCommandsQuery.graphql';
 import { loadCommandContent } from './load-command-content';
@@ -51,6 +51,7 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
         id: 'campaign.plan',
         title: t`Go to planning`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <Waypoints aria-hidden />,
         parameters: noParameters,
         isAvailable: canEdit && isCampaign,
@@ -62,6 +63,7 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
         id: 'campaign.articles',
         title: t`Go to campaign articles`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <BookOpen aria-hidden />,
         parameters: noParameters,
         isAvailable: canEdit && isCampaign,
@@ -73,6 +75,7 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
         id: 'campaign.npcs',
         title: t`Go to NPCs`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <VenetianMask aria-hidden />,
         parameters: noParameters,
         isAvailable: node != null && !canEdit && isCampaign,
@@ -84,6 +87,7 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
         id: 'article.create',
         title: t`New article`,
         section: AppCommandSection.Create,
+        effect: AppCommandEffect.Change,
         icon: <FilePlus aria-hidden />,
         parameters: {
           type: 'object',
@@ -97,6 +101,7 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
         id: 'npc.create',
         title: t`New NPC`,
         section: AppCommandSection.Create,
+        effect: AppCommandEffect.Change,
         icon: <UserRoundPlus aria-hidden />,
         parameters: {
           type: 'object',

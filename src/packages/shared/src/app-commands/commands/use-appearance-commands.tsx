@@ -7,7 +7,13 @@ import { Theme, useTheme } from '@dm-tool/design-system';
 import { Locale, locales } from '../../i18n/locale';
 import { useLocale } from '../../i18n/locale-provider';
 import { useThemeOptions } from '../../shell/use-theme-options';
-import { type AppCommand, AppCommandGroup, AppCommandSearchKind, AppCommandSection } from '../app-command';
+import {
+  type AppCommand,
+  AppCommandEffect,
+  AppCommandGroup,
+  AppCommandSearchKind,
+  AppCommandSection,
+} from '../app-command';
 
 const localeNames: Record<Locale, string> = { en: 'English', de: 'Deutsch' };
 
@@ -23,6 +29,7 @@ export function useAppearanceCommands(): AppCommand[] {
         id: 'appearance.theme',
         title: t`Switch theme`,
         section: AppCommandSection.Appearance,
+        effect: AppCommandEffect.Show,
         icon: <SunMoon aria-hidden />,
         parameters: {
           type: 'object',
@@ -49,6 +56,7 @@ export function useAppearanceCommands(): AppCommand[] {
         id: 'appearance.language',
         title: t`Switch language`,
         section: AppCommandSection.Appearance,
+        effect: AppCommandEffect.Show,
         icon: <Languages aria-hidden />,
         parameters: {
           type: 'object',

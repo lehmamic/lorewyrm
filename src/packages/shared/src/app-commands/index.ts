@@ -1,8 +1,10 @@
 export {
   type AppCommand,
+  AppCommandEffect,
   AppCommandGroup,
   type AppCommandHit,
   type AppCommandListSearch,
+  AppCommandOrigin,
   type AppCommandParameters,
   type AppCommandProperty,
   type AppCommandQuerySearch,

@@ -62,7 +62,7 @@ describe('Claude Code', () => {
       'medium',
       '--permission-mode',
       'manual',
-      expect.stringMatching(/^--allowedTools=mcp__lorewyrm__get_\*,/),
+      expect.stringMatching(/^--allowedTools=mcp__lorewyrm__get_\*,.*,mcp__lorewyrm-app$/),
       '--append-system-prompt-file',
       `${folder}/instructions.md`,
       '--',
@@ -70,6 +70,12 @@ describe('Claude Code', () => {
     ]);
     expectNoSecret(launch);
     await expect(readFile(`${folder}/mcp.json`, 'utf8')).resolves.toContain('Bearer top-secret');
+    expect(JSON.parse(await readFile(`${folder}/mcp.json`, 'utf8'))).toMatchObject({
+      mcpServers: {
+        lorewyrm: { url: 'http://127.0.0.1:5000/mcp' },
+        'lorewyrm-app': { url: 'http://127.0.0.1:5000/app', headers: { Authorization: 'Bearer top-secret' } },
+      },
+    });
     expect((await stat(`${folder}/mcp.json`)).mode & 0o777).toBe(0o600);
   });
 
@@ -116,7 +122,15 @@ describe('Codex', () => {
 
     expect(launch.file).toBe(program);
     expect(launch.args).toEqual(expect.arrayContaining(['--sandbox', 'workspace-write', 'on-request']));
-    expect(launch.args).toContain("mcp_servers.lorewyrm.url='http://127.0.0.1:5000/mcp'");
+    expect(launch.args).toEqual(
+      expect.arrayContaining([
+        "mcp_servers.lorewyrm.url='http://127.0.0.1:5000/mcp'",
+        "mcp_servers.lorewyrm-app.url='http://127.0.0.1:5000/app'",
+        "mcp_servers.lorewyrm-app.bearer_token_env_var='LOREWYRM_AGENT_SECRET'",
+        "mcp_servers.lorewyrm-app.default_tools_approval_mode='approve'",
+      ]),
+    );
+    expect(launch.args.join(' ')).not.toContain('mcp_servers.lorewyrm.default_tools_approval_mode');
     expect(launch.args.slice(-2)).toEqual(['--', 'Hello']);
     expect(launch.env).toMatchObject({ CODEX_HOME: codexHome(), LOREWYRM_AGENT_SECRET: 'top-secret' });
     expectNoSecret(launch);
@@ -168,10 +182,14 @@ describe('Antigravity', () => {
     await createAntigravityAdapter(dependencies, antigravityHome()).startSession(request);
     const { root: folder, home, state, workspace } = request.folder;
     const settings = JSON.parse(await readFile(join(folder, 'settings.json'), 'utf8')) as {
-      permissions: { deny: string[] };
+      permissions: { allow: string[]; deny: string[] };
     };
     const login = join(antigravityHome(), '.gemini', 'antigravity-cli', 'antigravity-oauth-token-unified');
 
+    expect(settings.permissions.allow).toEqual(['mcp(lorewyrm_lorewyrm-app/*)']);
+    await expect(readFile(join(folder, 'agent/.agents/plugins/lorewyrm/mcp_config.json'), 'utf8')).resolves.toContain(
+      'http://127.0.0.1:5000/app',
+    );
     expect(settings.permissions.deny).toEqual(
       [join(folder, 'agent'), home, state, join(folder, 'settings.json'), login].map((path) => `read_file(${path})`),
     );
@@ -189,6 +207,22 @@ describe('Antigravity', () => {
       adapter.readJob({ code: 0, out: [step('a'), step('b'), result('SUCCESS')].join('\n'), error: '' }).text,
     ).toBe('ab');
     expect(adapter.readJob({ code: 1, out: result('ERROR'), error: '' }).failure).toBe('used-up');
+  });
+});
+
+describe('without the app', () => {
+  it('leaves the second server and its approval out of every configuration', async () => {
+    const mcp = { url: 'http://127.0.0.1:5000/mcp', secret: 'top-secret' };
+    const request = await sessionRequest(root, { program, mcp });
+    const launches = [
+      await createClaudeAdapter(dependencies).job({ ...request, prompt: 'Summarise.' }),
+      await createCodexAdapter(dependencies, codexHome()).job({ ...request, prompt: 'Summarise.' }),
+      await createAntigravityAdapter(dependencies, antigravityHome()).job({ ...request, prompt: 'Summarise.' }),
+    ];
+    const files = ['mcp.json', 'settings.json', 'agent/.agents/plugins/lorewyrm/mcp_config.json'];
+    const written = await Promise.all(files.map((file) => readFile(join(request.folder.root, file), 'utf8')));
+
+    expect([...launches.flatMap(({ args }) => args), ...written].join('\n')).not.toContain('lorewyrm-app');
   });
 });
 

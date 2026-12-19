@@ -2,7 +2,7 @@ import type { AgentAccess, AgentEffort, AgentFailure, AgentId } from '../../prel
 import type { Command } from './platform-command';
 import type { SessionFolder } from './session-folders';
 
-export type McpAccess = { url: string; secret: string };
+export type McpAccess = { url: string; appUrl?: string; secret: string };
 
 export type AgentLaunch = Command & { cwd: string; env: NodeJS.ProcessEnv; stdin?: string };
 
@@ -43,3 +43,12 @@ export type AdapterDependencies = {
 };
 
 export const mcpServerName = 'lorewyrm';
+export const appServerName = 'lorewyrm-app';
+
+export const mcpServersOf = (mcp: McpAccess | undefined): { name: string; url: string; secret: string }[] =>
+  mcp
+    ? [
+        { name: mcpServerName, url: mcp.url, secret: mcp.secret },
+        ...(mcp.appUrl ? [{ name: appServerName, url: mcp.appUrl, secret: mcp.secret }] : []),
+      ]
+    : [];

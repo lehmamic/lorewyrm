@@ -38,6 +38,21 @@ describe('AgentStore', () => {
     );
   });
 
+  it('lets the session steer the app that got the question, until the sign-out', async () => {
+    const { store, disconnect } = await connected();
+    await store.ask('What next?', view, 'en');
+    expect(store.steering.snapshot().sessionId).toBe('s1');
+
+    store.steering.takeOver();
+    await store.start(view, 'en');
+    expect(store.steering.snapshot().sessionId).toBeNull();
+    await store.start(view, 'en', 'Show the gate');
+    expect(store.steering.snapshot().sessionId).toBe('s1');
+
+    disconnect();
+    expect(store.steering.snapshot().sessionId).toBeNull();
+  });
+
   it('remembers the panel and forgets the sessions after the sign-out', async () => {
     const { store, disconnect } = await connected();
     store.setOpen(true);

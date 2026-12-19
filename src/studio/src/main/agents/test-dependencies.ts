@@ -41,7 +41,7 @@ export async function sessionRequest(root: string, changes: Partial<SessionReque
     folder: await new SessionFolders(join(root, 'sessions')).open(sessionId),
     access: AgentAccess.Files,
     instructions: 'Write like an author.',
-    mcp: { url: 'http://127.0.0.1:5000/mcp', secret: 'top-secret' },
+    mcp: { url: 'http://127.0.0.1:5000/mcp', appUrl: 'http://127.0.0.1:5000/app', secret: 'top-secret' },
     ...changes,
   };
 }

@@ -66,6 +66,17 @@ export function TerminalView({ session: { id, run, isRunning }, label, onLeave }
     });
     terminal.current = xterm;
 
+    const listening = new AbortController();
+    element.addEventListener(
+      'keydown',
+      (event) => {
+        if (!isForBrowser(event, xterm.hasSelection())) {
+          store.steering.inputInTerminal(id, event);
+        }
+      },
+      { capture: true, signal: listening.signal },
+    );
+
     const ignore = () => undefined;
     let isRepeating = false;
     const subscriptions = [
@@ -95,6 +106,7 @@ export function TerminalView({ session: { id, run, isRunning }, label, onLeave }
     void store.api.sessions.resize(id, { columns: xterm.cols, rows: xterm.rows }).catch(ignore);
 
     return () => {
+      listening.abort();
       observer.disconnect();
       unsubscribe();
       subscriptions.forEach((subscription) => subscription.dispose());

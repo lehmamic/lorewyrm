@@ -26,6 +26,7 @@ import {
 import type { FightRules } from './fight-rules';
 import { groupsToRoll, rollInitiative } from './roll-initiative';
 import { useEndSessionFightMutation } from './use-end-session-fight-mutation';
+import { useNextTurnCommand } from './use-next-turn-command';
 import { useReopenSessionFightMutation } from './use-reopen-session-fight-mutation';
 import type { FightState } from './use-session-fights';
 
@@ -56,6 +57,7 @@ export function RunningFight({
   const [withCharacters, setWithCharacters] = useState(false);
   const end = useEndSessionFightMutation();
   const reopen = useReopenSessionFightMutation();
+  useNextTurnCommand({ fight, change });
   const { round, fighters } = fight;
   const groups = turnOrder(fighters);
   const active = round > 0 ? activeGroupKey(fight) : null;

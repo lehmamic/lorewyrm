@@ -10,3 +10,6 @@ dist-showcase/
 src/studio/build/
 # Why: GraphQLSchemaTests compares the file byte by byte with the schema the server writes.
 src/schema.graphql
+# Why: generated, one entry per line.
+src/systems/*/srd/*.json
+src/systems/*/src/test/*.snap.json

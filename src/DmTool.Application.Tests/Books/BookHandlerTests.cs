@@ -238,7 +238,7 @@ public sealed class BookHandlerTests : IAsyncLifetime
     private async Task<IReadOnlyList<CampaignBookResponse>> CampaignBooks(Campaign campaign) =>
         await new ListCampaignBooksQueryHandler(
                 _context.Campaigns, _context.BookLicenses, _context.BookUnlocks, Catalog(),
-                new CompendiumSourceAccess(_context.Campaigns, _context.BookUnlocks, _context.BookLicenses, _context.Policy),
+                new CompendiumSourceAccess(_context.Campaigns, _context.BookUnlocks, _context.BookLicenses, _context.Policy, _context.CurrentUser),
                 _context.Policy, _context.CurrentUser)
             .Handle(new ListCampaignBooksQuery(campaign.Id), Token);
 

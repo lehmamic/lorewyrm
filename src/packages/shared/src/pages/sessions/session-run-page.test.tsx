@@ -114,7 +114,10 @@ function openRun(
   };
   const play$ = createCharacterMutations(characters, JSON.parse('{}') as never, rulePlugin);
   const failing = new Set<string>();
-  const failQuery = (name: string) => void failing.add(name);
+  const failQuery = (name: string) => {
+    failing.add(name);
+    return () => void failing.delete(name);
+  };
   const app = renderApp({
     path: `${path}${search}`,
     createPluginHost: () => createTestPluginHost([]),
@@ -394,6 +397,30 @@ describe('SessionRunPage, initiative', () => {
 
     return app;
   }
+
+  it('keeps the session when the rules fail to load and tries again in the tab', async () => {
+    const silence = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { user, failQuery, container } = openRun();
+    const recover = failQuery('usePluginSourceQuery');
+
+    await user.click(await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' }));
+    expect(await screen.findByText('The rule system could not be loaded')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Scene' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    recover();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('button', { name: 'Start the fight' })).toBeInTheDocument();
+    silence.mockRestore();
+  });
+
+  it('runs a fight without a rule system plugin', async () => {
+    const { user } = openRun({ rulePlugin: null });
+
+    await user.click(await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' }));
+
+    expect(await screen.findByRole('button', { name: 'Start the fight' })).toBeInTheDocument();
+  });
 
   it('rolls once for equal monsters, runs turns and rounds and ends the fight with undo', async () => {
     const roll = vi.spyOn(dice, 'rollDice').mockReturnValueOnce(10).mockReturnValueOnce(15);

@@ -2,6 +2,7 @@ import type { Dispatch } from 'react';
 
 import type { CharacterDraft, OpenChoice, PluginPack, StepIssue } from '@dm-tool/system-api';
 
+import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 import { ChoiceField } from './choices/choice-field';
 import { choiceError } from './issues';
 import type { WorkflowDraftAction } from './workflow-draft';
@@ -11,6 +12,8 @@ type ChoiceListProps = {
   issues: readonly StepIssue[];
   character: CharacterDraft;
   pack: PluginPack;
+  pluginId: string;
+  sheet: CharacterSheetData | null;
   dispatch: Dispatch<WorkflowDraftAction>;
 };
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { CharacterDraft, DerivedStats, RollDescription, SheetSection } from '@dm-tool/system-api';
+import type { CharacterDraft, DerivedStats, RollDescription, SheetField, SheetSection } from '@dm-tool/system-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
@@ -14,10 +14,10 @@ export type CharacterSheetData = {
 
 const emptyStats: DerivedStats = { values: {} };
 
+const widgetsWithRolls: readonly SheetField['widget'][] = ['roll', 'attacks', 'ability'];
+
 export function needsRolls(sections: readonly SheetSection[]): boolean {
-  return sections.some((section) =>
-    section.fields.some((field) => field.widget === 'roll' || field.widget === 'attacks'),
-  );
+  return sections.some((section) => section.fields.some(({ widget }) => widgetsWithRolls.includes(widget)));
 }
 
 export function useCharacterSheet(

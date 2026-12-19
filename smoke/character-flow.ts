@@ -112,16 +112,16 @@ export const characterFlowSeed: SmokeGraphQLSeed = {
   ],
 };
 
-async function expectStep(page: Page, name: string) {
+export async function expectStep(page: Page, name: string) {
   await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
 }
 
-async function next(page: Page, step: string) {
+export async function next(page: Page, step: string) {
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expectStep(page, step);
 }
 
-async function assign(page: Page, choice: string, numbers: Record<string, string>) {
+export async function assign(page: Page, choice: string, numbers: Record<string, string>) {
   const group = page.getByRole('group', { name: choice });
   for (const [ability, number] of Object.entries(numbers)) {
     await group.getByRole('combobox', { name: ability }).click();
@@ -167,11 +167,13 @@ export async function createAndAssignCharacter(page: Page) {
 
   await next(page, 'Skills');
   for (const name of ['Arcana', 'History', 'Dwarvish', 'Elvish']) {
-    await page.getByRole('checkbox', { name, exact: true }).click();
+    await page.getByRole('checkbox', { name: new RegExp(`^${name}`) }).click();
   }
 
   await next(page, 'Equipment');
-  await page.getByRole('radio', { name: /Package A.*Dagger ×2, 8 GP/ }).click();
+  const packageA = page.getByRole('radio', { name: 'Package A' });
+  await expect(packageA).toContainText(/Dagger ×2, 8 GP/);
+  await packageA.click();
   await expect(values).toContainText(/Armor Class\s*13/);
 
   await next(page, 'Spells');
@@ -222,7 +224,6 @@ export async function playAndLevelUp(page: Page) {
   await expectStep(page, 'Hit Points');
   await page.getByRole('radio', { name: /Average/ }).click();
   await next(page, 'Features');
-  await next(page, 'Spells');
   await next(page, 'Review');
   await page.getByRole('button', { name: 'Finish' }).click();
 

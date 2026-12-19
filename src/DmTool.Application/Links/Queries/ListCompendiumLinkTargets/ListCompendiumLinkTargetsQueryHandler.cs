@@ -19,7 +19,7 @@ public sealed class ListCompendiumLinkTargetsQueryHandler(
     {
         var campaign = await campaigns.LoadLiveAsync(query.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
-        var access = await sourceAccess.GetForAsync(campaign, cancellationToken);
+        var access = await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken);
 
         return
         [

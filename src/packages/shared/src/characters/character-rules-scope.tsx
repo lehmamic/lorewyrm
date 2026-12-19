@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { PluginPack } from '@dm-tool/system-api';
 
+import { OwnBooksContext } from '../compendium/own-books-context';
 import { EntryPeekProvider } from '../links/entry-peek-provider';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 
@@ -17,7 +18,9 @@ export function CharacterRulesScope({ systemId, campaign, pack, children }: Char
 
   return (
     <RuleEntriesProvider systemId={systemId} campaignId={campaignId} pack={pack}>
-      <EntryPeekProvider campaignId={campaignId}>{children}</EntryPeekProvider>
+      <OwnBooksContext value={true}>
+        <EntryPeekProvider campaignId={campaignId}>{children}</EntryPeekProvider>
+      </OwnBooksContext>
     </RuleEntriesProvider>
   );
 }

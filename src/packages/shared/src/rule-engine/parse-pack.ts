@@ -1,9 +1,26 @@
 import type { PluginPack } from '@dm-tool/system-api';
 
-export function parsePack(pack: string | undefined): PluginPack | null {
+import type { RulePluginSource } from './use-rule-plugin-bundle';
+
+const packs = new WeakMap<RulePluginSource, PluginPack | null>();
+
+function parsePack(pack: string): PluginPack | null {
   try {
-    return pack === undefined ? null : (JSON.parse(pack) as PluginPack);
+    return JSON.parse(pack) as PluginPack;
   } catch {
     return null;
   }
+}
+
+export function packOf(source: RulePluginSource | null | undefined): PluginPack | null {
+  if (!source) {
+    return null;
+  }
+  const known = packs.get(source);
+  if (known !== undefined) {
+    return known;
+  }
+  const pack = parsePack(source.pack);
+  packs.set(source, pack);
+  return pack;
 }

@@ -14,7 +14,8 @@ import { useStartCampaignCharacterMutation } from '../../characters/use-start-ca
 import { useStartCharacterMutation } from '../../characters/use-start-character-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { AppPath, characterWorkflowPath } from '../../routing/app-path';
-import { useRulePack } from '../../rule-engine/use-rule-pack';
+import { RulesLoadError } from '../../rule-engine/rules-load-error';
+import { useRulePack, useRulePackFailure } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { CardGrid, Page } from '../page';
 import { PageActions } from '../page.styled';
@@ -40,6 +41,7 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
   const startForPlayer = useStartCampaignCharacterMutation();
   const actions = useCharacterActions({ onChanged });
   const pack = useRulePack(campaign.rulePlugin);
+  const { hasFailed, retry } = useRulePackFailure(campaign.rulePlugin);
   const [dialog, setDialog] = useState<PageDialog | null>(null);
   const createFlow = pack?.workflows?.find((workflow) => workflow.kind === 'create');
   const characters = campaign.characters.filter((character) => !actions.deletedIds.includes(character.id));
@@ -89,6 +91,7 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
 
   return (
     <Page title={t`Characters`} description={campaign.name} actions={characters.length > 0 ? buttons : undefined}>
+      {hasFailed && <RulesLoadError onRetry={retry} />}
       {characters.length > 0 ? (
         <CardGrid role="list" aria-label={t`Characters`}>
           {characters.map((character) => (
@@ -102,7 +105,9 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
           description={
             createFlow
               ? t`Create the first character. You can stop at any step and continue later.`
-              : t`The rule system of this campaign cannot create characters yet.`
+              : pack === undefined
+                ? undefined
+                : t`The rule system of this campaign cannot create characters yet.`
           }
           action={<PageActions>{buttons}</PageActions>}
         />

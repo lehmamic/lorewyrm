@@ -25,7 +25,44 @@ public sealed class CompendiumSourceAccessTests
     {
         await CampaignWith(Phb);
 
-        Assert.Empty((await Access().GetAsync(null, Token)).OpenBooks);
+        Assert.Empty((await Access().GetAsync(null, includeOwnBooks: false, Token)).OpenBooks);
+    }
+
+    [Fact]
+    public async Task TheOwnBooksAreOpenOnRequestAlsoWithoutACampaign()
+    {
+        var campaign = await CampaignWith(Phb);
+        await License(_player, Mm);
+        _context.SignedIn = _player;
+
+        Assert.Equal([Mm], (await Access().GetAsync(null, includeOwnBooks: true, Token)).OpenBooks);
+        Assert.Equal([Mm, Phb], Sorted(await Access().GetAsync(campaign.Id, includeOwnBooks: true, Token)));
+        Assert.Equal([Mm, Phb], Sorted(await Access().GetForAsync(campaign, includeOwnBooks: true, Token)));
+        Assert.Equal([Phb], (await Access().GetAsync(campaign.Id, includeOwnBooks: false, Token)).OpenBooks);
+    }
+
+    [Fact]
+    public async Task TheBooksOfAnotherMemberStayClosed()
+    {
+        var campaign = await CampaignWith(Phb);
+        await License(_player, Mm);
+        _context.SignedIn = _gameMaster;
+
+        Assert.Equal([Phb], (await Access().GetAsync(campaign.Id, includeOwnBooks: true, Token)).OpenBooks);
+
+        _context.SignedIn = UserId.New();
+        Assert.Empty((await Access().GetAsync(null, includeOwnBooks: true, Token)).OpenBooks);
+    }
+
+    [Fact]
+    public async Task ARevokedOwnBookIsClosedAtOnce()
+    {
+        await License(_player, Mm);
+        _context.SignedIn = _player;
+
+        await _context.BookLicenses.RemoveAsync(_player, Mm, Token);
+
+        Assert.Empty((await Access().GetAsync(null, includeOwnBooks: true, Token)).OpenBooks);
     }
 
     [Fact]
@@ -36,7 +73,7 @@ public sealed class CompendiumSourceAccessTests
         foreach (var member in new[] { _gameMaster, _player })
         {
             _context.SignedIn = member;
-            Assert.Equal([Phb], (await Access().GetAsync(campaign.Id, Token)).OpenBooks);
+            Assert.Equal([Phb], (await Access().GetAsync(campaign.Id, includeOwnBooks: false, Token)).OpenBooks);
         }
     }
 
@@ -47,7 +84,7 @@ public sealed class CompendiumSourceAccessTests
         await License(_gameMaster, Mm);
         _context.SignedIn = _player;
 
-        Assert.DoesNotContain(Mm, (await Access().GetAsync(campaign.Id, Token)).OpenBooks);
+        Assert.DoesNotContain(Mm, (await Access().GetAsync(campaign.Id, includeOwnBooks: false, Token)).OpenBooks);
     }
 
     [Fact]
@@ -55,8 +92,8 @@ public sealed class CompendiumSourceAccessTests
     {
         var campaign = await CampaignWith(Phb);
 
-        await Assert.ThrowsAsync<ResourceNotFoundException>(() => Access().GetAsync(campaign.Id, Token));
-        await Assert.ThrowsAsync<ResourceNotFoundException>(() => Access().GetForAsync(campaign, Token));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => Access().GetAsync(campaign.Id, includeOwnBooks: false, Token));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => Access().GetForAsync(campaign, includeOwnBooks: false, Token));
     }
 
     [Fact]
@@ -66,7 +103,7 @@ public sealed class CompendiumSourceAccessTests
         _context.SignedIn = _player;
         campaign.Delete(WorldFactory.CreatedAt);
 
-        await Assert.ThrowsAsync<ResourceNotFoundException>(() => Access().GetAsync(campaign.Id, Token));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => Access().GetAsync(campaign.Id, includeOwnBooks: false, Token));
     }
 
     [Fact]
@@ -76,10 +113,10 @@ public sealed class CompendiumSourceAccessTests
         _context.SignedIn = _player;
 
         await _context.BookLicenses.RemoveAsync(_gameMaster, Phb, Token);
-        Assert.Empty((await Access().GetAsync(campaign.Id, Token)).OpenBooks);
+        Assert.Empty((await Access().GetAsync(campaign.Id, includeOwnBooks: false, Token)).OpenBooks);
 
         await License(_gameMaster, Phb);
-        Assert.Equal([Phb], (await Access().GetAsync(campaign.Id, Token)).OpenBooks);
+        Assert.Equal([Phb], (await Access().GetAsync(campaign.Id, includeOwnBooks: false, Token)).OpenBooks);
     }
 
     [Fact]
@@ -89,7 +126,7 @@ public sealed class CompendiumSourceAccessTests
         var successor = Copy(campaign, campaign.Members.With(_player, CampaignRole.GameMaster).With(_gameMaster, CampaignRole.Player));
         _context.SignedIn = _player;
 
-        Assert.Empty((await Access().GetForAsync(successor, Token)).OpenBooks);
+        Assert.Empty((await Access().GetForAsync(successor, includeOwnBooks: false, Token)).OpenBooks);
     }
 
     [Fact]
@@ -104,7 +141,7 @@ public sealed class CompendiumSourceAccessTests
 
         await _context.BookLicenses.RemoveAsync(_gameMaster, Phb, Token);
 
-        Assert.Equal([Phb], (await Access().GetForAsync(campaign, Token)).OpenBooks);
+        Assert.Equal([Phb], (await Access().GetForAsync(campaign, includeOwnBooks: false, Token)).OpenBooks);
     }
 
     [Fact]
@@ -115,11 +152,14 @@ public sealed class CompendiumSourceAccessTests
 
         var changed = Copy(campaign, campaign.Members, RuleSystemId.From("mausritter"));
 
-        Assert.Empty((await Access().GetForAsync(changed, Token)).OpenBooks);
+        Assert.Empty((await Access().GetForAsync(changed, includeOwnBooks: false, Token)).OpenBooks);
     }
 
+    private static IEnumerable<BookId> Sorted(SourceAccess access) =>
+        access.OpenBooks.OrderBy(book => book.Value, StringComparer.Ordinal);
+
     private CompendiumSourceAccess Access() =>
-        new(_context.Campaigns, _context.BookUnlocks, _context.BookLicenses, _context.Policy);
+        new(_context.Campaigns, _context.BookUnlocks, _context.BookLicenses, _context.Policy, _context.CurrentUser);
 
     private Task License(UserId user, BookId book) => _context.BookLicenses.AddAsync(Assigned(user, book), Token);
 

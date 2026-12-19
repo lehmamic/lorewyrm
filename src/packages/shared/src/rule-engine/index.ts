@@ -8,6 +8,8 @@ export type {
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  OptionDescriptionRequest,
+  OptionDescriptions,
   PluginBundle,
   PluginCallOptions,
   PluginHost,

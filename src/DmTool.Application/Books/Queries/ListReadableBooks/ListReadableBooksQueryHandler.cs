@@ -22,7 +22,7 @@ public sealed class ListReadableBooksQueryHandler(
         var campaign = await campaigns.LoadLiveAsync(query.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
-        var access = await sourceAccess.GetForAsync(campaign, cancellationToken);
+        var access = await sourceAccess.GetForAsync(campaign, includeOwnBooks: false, cancellationToken);
         var sections = await books.ListOutlineAsync(campaign.RuleSystemId, access, cancellationToken);
         var names = (await catalog.ListWithOpenSourcesAsync(cancellationToken))
             .ToDictionary(book => book.Id, book => book.NameIn(query.Locale));

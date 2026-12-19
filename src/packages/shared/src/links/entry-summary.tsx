@@ -6,6 +6,7 @@ import { Text, TextColor, TextSize } from '@dm-tool/design-system';
 import { CharacterFacts } from '../characters/character-facts';
 import { CharacterStatusBadge } from '../characters/character-status-badge';
 import { EntryFacts } from '../compendium/entry-facts';
+import { useIncludeOwnBooks } from '../compendium/own-books-context';
 import { splitDescription } from '../compendium/split-description';
 import { useLocale } from '../i18n/locale-provider';
 import type { entrySummaryArticleQuery } from './__generated__/entrySummaryArticleQuery.graphql';
@@ -107,10 +108,16 @@ function StatblockSummaryBody({ id }: SummaryProps) {
 
 function CompendiumSummaryBody({ id, campaignId }: SummaryProps) {
   const { locale } = useLocale();
+  const includeOwnBooks = useIncludeOwnBooks();
   const { compendiumEntriesByIds } = useLazyLoadQuery<entrySummaryCompendiumQuery>(
     graphql`
-      query entrySummaryCompendiumQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
-        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
+      query entrySummaryCompendiumQuery(
+        $ids: [String!]!
+        $campaignId: ID
+        $includeOwnBooks: Boolean!
+        $locale: String!
+      ) {
+        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: $includeOwnBooks, locale: $locale) {
           restricted
           description
           facets {
@@ -120,7 +127,7 @@ function CompendiumSummaryBody({ id, campaignId }: SummaryProps) {
         }
       }
     `,
-    { ids: [id], campaignId, locale },
+    { ids: [id], campaignId, includeOwnBooks, locale },
     { fetchPolicy: 'store-or-network' },
   );
   const entry = compendiumEntriesByIds[0];

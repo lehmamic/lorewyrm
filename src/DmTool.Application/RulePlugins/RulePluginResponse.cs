@@ -13,5 +13,6 @@ public sealed record RulePluginResponse(
     string Manifest,
     string Script,
     string Pack,
+    string? Theme,
     string ContentHash,
     Instant InstalledAt);

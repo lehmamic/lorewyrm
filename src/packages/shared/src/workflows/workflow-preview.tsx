@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useSyncExternalStore } from 'react';
 
 import {
   Accordion,
@@ -13,7 +14,7 @@ import {
 import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@dm-tool/system-api';
 
 import { SheetSection } from '../character-sheet/sheet-section';
-import { needsRolls, useCharacterSheet } from '../character-sheet/use-character-sheet';
+import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 import { PreviewRoot, PreviewSections } from './workflow-preview.styled';
 
 type WorkflowPreviewProps = {
@@ -21,11 +22,11 @@ type WorkflowPreviewProps = {
   pack: PluginPack;
   pluginId: string;
   character: CharacterDraft;
+  sheet: CharacterSheetData | null;
 };
 
-function PreviewValues({ sections, pack, pluginId, character }: WorkflowPreviewProps) {
+function PreviewValues({ sections, pack, pluginId, character, sheet: data }: WorkflowPreviewProps) {
   const { t } = useLingui();
-  const data = useCharacterSheet(pluginId, character, needsRolls(sections));
 
   if (character.entries.length === 0 || data?.hasFailed) {
     return (
@@ -58,13 +59,21 @@ function PreviewValues({ sections, pack, pluginId, character }: WorkflowPreviewP
 }
 
 const valuesItem = 'values';
+const narrowLayout = '(max-width: 1180px)';
+
+function subscribeToLayout(onChange: () => void) {
+  const query = window.matchMedia(narrowLayout);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
 
 export function WorkflowPreview(props: WorkflowPreviewProps) {
   const { t } = useLingui();
+  const isNarrow = useSyncExternalStore(subscribeToLayout, () => window.matchMedia(narrowLayout).matches);
 
   return (
     <PreviewRoot aria-label={t`Your character`}>
-      <Accordion type="single" collapsible defaultValue={valuesItem}>
+      <Accordion key={String(isNarrow)} type="single" collapsible defaultValue={isNarrow ? '' : valuesItem}>
         <AccordionItem value={valuesItem}>
           <AccordionTrigger>{t`Your character`}</AccordionTrigger>
           <AccordionContent>

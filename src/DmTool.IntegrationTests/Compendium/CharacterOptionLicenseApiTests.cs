@@ -10,6 +10,7 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
     private const string Skills =
         """
         {"dnd-2024:class:fighter#skills":{"entries":["dnd-2024:skill:history","dnd-2024:skill:perception"]},
+         "dnd-2024:class:fighter#weapon-mastery-1":{"entries":["dnd-2024:weapon:flail","dnd-2024:weapon:greatsword","dnd-2024:weapon:javelin"]},"dnd-2024:class:fighter#equipment":{"options":["b"]},"dnd-2024:feature:fighter-fighting-style#fighting-style":{"entries":["dnd-2024:feat:archery"]},
          "create#ability-method":{"options":["standard-array"]},"create#standard-array":{"assign":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12}},"create#languages":{"entries":["dnd-2024:language:elvish","dnd-2024:language:giant"]}}
         """;
 
@@ -23,23 +24,56 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
     private ApiFactory Api => fixture.Api;
 
     [Fact]
-    public async Task WithoutACampaignABookOptionIsRefusedAndTheDraftStaysAsItWas()
+    public async Task WithoutTheBookAndWithoutACampaignItsOptionIsRefusedAndTheDraftStaysAsItWas()
+    {
+        using var player = NewUser();
+        var id = await StartOwnAsync(player);
+        Assert.Null(await SaveAsync(player, id, OnlyOpen));
+
+        AssertRefused(await SaveAsync(player, id, WithBookBackground), "Reed Cutter");
+
+        Assert.Equal(OnlyOpen, await StoredDraftAsync(player, id));
+    }
+
+    [Fact]
+    public async Task TheOwnerOfABookUsesItWithoutACampaignUntilItIsRevoked()
     {
         using var owner = NewUser();
-        await Api.CreateCampaignWithBooksAsync(owner, BookClient.SampleBook);
+        await Api.AssignBookAsync(owner, BookClient.SampleBook);
         var id = await StartOwnAsync(owner);
-        Assert.Null(await SaveAsync(owner, id, OnlyOpen));
 
-        AssertRefused(await SaveAsync(owner, id, WithBookBackground), "Reed Cutter");
+        Assert.Null(await SaveAsync(owner, id, WithBookBackground));
+        Assert.Null(await CompleteAsync(owner, id));
+        Assert.Equal(9, await StoredValueAsync(owner, id, "initiative"));
 
-        Assert.Equal(OnlyOpen, await StoredDraftAsync(owner, id));
+        await Api.RevokeBookAsync(owner, BookClient.SampleBook);
+
+        Assert.Equal([("Reed Cutter", "Sample Handbook", true)], await LockedAsync(owner, id));
+        AssertRefused(await StartWorkflowAsync(owner, id, "level-up"), "Reed Cutter");
+    }
+
+    [Fact]
+    public async Task AGameMasterWithoutTheBookOfAPlayerSeesTheOptionLockedAndTheStoredValues()
+    {
+        using var gameMaster = NewUser();
+        using var player = NewUser();
+        var campaignId = await gameMaster.CreateCampaignAsync();
+        await Api.JoinAsync(campaignId, player);
+        await Api.AssignBookAsync(player, BookClient.SampleBook);
+        var id = await StartInAsync(player, campaignId);
+
+        Assert.Null(await SaveAsync(player, id, WithBookBackground));
+        Assert.Null(await CompleteAsync(player, id));
+
+        Assert.Empty(await LockedAsync(player, id));
+        Assert.Equal([("Reed Cutter", "Sample Handbook", true)], await LockedAsync(gameMaster, id));
+        Assert.Equal(9, await StoredValueAsync(gameMaster, id, "initiative"));
     }
 
     [Fact]
     public async Task InACampaignWithoutTheBookTheOptionIsRefused()
     {
         using var gameMaster = NewUser();
-        await Api.AssignBookAsync(gameMaster, BookClient.SampleBook);
         var id = await StartInAsync(gameMaster, await gameMaster.CreateCampaignAsync());
 
         AssertRefused(await SaveAsync(gameMaster, id, WithBookBackground), "Reed Cutter");
@@ -144,82 +178,89 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
     public async Task ReplacingTheLockedOptionOpensTheLevelUp()
     {
         using var gameMaster = NewUser();
-        var (id, campaignId) = await FinishedAsync(gameMaster, WithBookBackground);
+        using var player = NewUser();
+        var (id, campaignId) = await FinishedAsync(gameMaster, player, WithBookBackground);
         await gameMaster.SwitchCampaignBookAsync("lockCampaignBook", campaignId, BookClient.SampleBook);
 
-        Assert.Null(await StartWorkflowAsync(gameMaster, id, "change-choices"));
-        Assert.Null(await SaveAsync(gameMaster, id, WithOpenBackground));
-        Assert.Null(await CompleteAsync(gameMaster, id));
+        Assert.Null(await StartWorkflowAsync(player, id, "change-choices"));
+        Assert.Null(await SaveAsync(player, id, WithOpenBackground));
+        Assert.Null(await CompleteAsync(player, id));
 
-        Assert.Empty(await LockedAsync(gameMaster, id));
-        Assert.Equal(2, await StoredValueAsync(gameMaster, id, "initiative"));
-        Assert.Null(await StartWorkflowAsync(gameMaster, id, "level-up"));
+        Assert.Empty(await LockedAsync(player, id));
+        Assert.Equal(2, await StoredValueAsync(player, id, "initiative"));
+        Assert.Null(await StartWorkflowAsync(player, id, "level-up"));
     }
 
     [Fact]
     public async Task ChangingTheChoicesIsRefusedWhileTheLockedOptionStaysOrNothingReplacesIt()
     {
         using var gameMaster = NewUser();
-        var (id, campaignId) = await FinishedAsync(gameMaster, WithBookBackground);
+        using var player = NewUser();
+        var (id, campaignId) = await FinishedAsync(gameMaster, player, WithBookBackground);
         await gameMaster.SwitchCampaignBookAsync("lockCampaignBook", campaignId, BookClient.SampleBook);
 
-        Assert.Null(await StartWorkflowAsync(gameMaster, id, "change-choices"));
-        AssertRefused(await CompleteAsync(gameMaster, id), "Reed Cutter");
-        Assert.Null(await SaveAsync(gameMaster, id, OnlyOpen));
-        Assert.Contains("background", await CompleteAsync(gameMaster, id), StringComparison.OrdinalIgnoreCase);
-        Assert.Equal([("Reed Cutter", "Sample Handbook", true)], await LockedAsync(gameMaster, id));
+        Assert.Null(await StartWorkflowAsync(player, id, "change-choices"));
+        AssertRefused(await CompleteAsync(player, id), "Reed Cutter");
+        Assert.Null(await SaveAsync(player, id, OnlyOpen));
+        Assert.Contains("background", await CompleteAsync(player, id), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal([("Reed Cutter", "Sample Handbook", true)], await LockedAsync(player, id));
     }
 
     [Fact]
     public async Task LockedArmorKeepsItsArmorClassAndLocksTheLevelUpUntilItIsRemoved()
     {
         using var gameMaster = NewUser();
-        var (id, campaignId) = await FinishedAsync(gameMaster, WithOpenBackground);
+        using var player = NewUser();
+        var (id, campaignId) = await FinishedAsync(gameMaster, player, WithOpenBackground);
         Assert.Null(await PatchAsync(
-            gameMaster, id, $$$$"""{"inventory":{"mail":{"entry":"{{{{BookArmor}}}}","quantity":1,"equipped":true}}}"""));
-        Assert.Equal(17, await StoredValueAsync(gameMaster, id, "armorClass"));
+            player, id, $$$$"""{"inventory":{"mail":{"entry":"{{{{BookArmor}}}}","quantity":1,"equipped":true}}}"""));
+        Assert.Equal(17, await StoredValueAsync(player, id, "armorClass"));
         await gameMaster.SwitchCampaignBookAsync("lockCampaignBook", campaignId, BookClient.SampleBook);
 
-        Assert.Equal([("Reed Mail", "Sample Handbook", false)], await LockedAsync(gameMaster, id));
-        AssertRefused(await StartWorkflowAsync(gameMaster, id, "level-up"), "Reed Mail");
-        Assert.Equal(17, await StoredValueAsync(gameMaster, id, "armorClass"));
+        Assert.Equal([("Reed Mail", "Sample Handbook", false)], await LockedAsync(player, id));
+        AssertRefused(await StartWorkflowAsync(player, id, "level-up"), "Reed Mail");
+        Assert.Equal(17, await StoredValueAsync(player, id, "armorClass"));
 
-        Assert.Null(await PatchAsync(gameMaster, id, """{"inventory":{"mail":null}}"""));
-        Assert.Equal(12, await StoredValueAsync(gameMaster, id, "armorClass"));
-        Assert.Null(await StartWorkflowAsync(gameMaster, id, "level-up"));
+        Assert.Null(await PatchAsync(player, id, """{"inventory":{"mail":null}}"""));
+        Assert.Equal(12, await StoredValueAsync(player, id, "armorClass"));
+        Assert.Null(await StartWorkflowAsync(player, id, "level-up"));
     }
 
     [Fact]
     public async Task ALockedGrantedEntryDoesNotBlockTheLevelUp()
     {
         using var gameMaster = NewUser();
-        var (id, campaignId) = await FinishedAsync(gameMaster, WithBackground(OpenBackgroundWithBookFeat));
+        using var player = NewUser();
+        var (id, campaignId) = await FinishedAsync(gameMaster, player, WithBackground(OpenBackgroundWithBookFeat));
         await gameMaster.SwitchCampaignBookAsync("lockCampaignBook", campaignId, BookClient.SampleBook);
 
-        Assert.Equal([("Marsh Sense", "Sample Handbook", false)], await LockedAsync(gameMaster, id));
-        Assert.Null(await StartWorkflowAsync(gameMaster, id, "level-up"));
+        Assert.Equal([("Marsh Sense", "Sample Handbook", false)], await LockedAsync(player, id));
+        Assert.Null(await StartWorkflowAsync(player, id, "level-up"));
     }
 
     [Fact]
     public async Task AGrantedEntryAPackUpdateRemovesFreezesNothing()
     {
         using var gameMaster = NewUser();
-        var (id, _) = await FinishedAsync(gameMaster, WithBackground(OpenBackgroundWithRetiredFeat));
-        Assert.Contains(RetiredFeat, await StoredStatsAsync(gameMaster, id), StringComparison.Ordinal);
+        using var player = NewUser();
+        var (id, _) = await FinishedAsync(gameMaster, player, WithBackground(OpenBackgroundWithRetiredFeat));
+        Assert.Contains(RetiredFeat, await StoredStatsAsync(player, id), StringComparison.Ordinal);
 
         await fixture.RetireFeatAsync();
 
-        Assert.Empty(await LockedAsync(gameMaster, id));
-        Assert.Null(ErrorOf(await MutateAsync(gameMaster, "refreshCharacterCalculation", new { id })));
-        Assert.DoesNotContain(RetiredFeat, await StoredStatsAsync(gameMaster, id), StringComparison.Ordinal);
+        Assert.Empty(await LockedAsync(player, id));
+        Assert.Null(ErrorOf(await MutateAsync(player, "refreshCharacterCalculation", new { id })));
+        Assert.DoesNotContain(RetiredFeat, await StoredStatsAsync(player, id), StringComparison.Ordinal);
     }
 
-    private async Task<(string Id, string CampaignId)> FinishedAsync(HttpClient gameMaster, string state)
+    private async Task<(string Id, string CampaignId)> FinishedAsync(
+        HttpClient gameMaster, HttpClient player, string state)
     {
         var campaignId = await Api.CreateCampaignWithBooksAsync(gameMaster, BookClient.SampleBook);
-        var id = await StartInAsync(gameMaster, campaignId);
-        Assert.Null(await SaveAsync(gameMaster, id, state));
-        Assert.Null(await CompleteAsync(gameMaster, id));
+        await Api.JoinAsync(campaignId, player);
+        var id = await StartInAsync(player, campaignId);
+        Assert.Null(await SaveAsync(player, id, state));
+        Assert.Null(await CompleteAsync(player, id));
         return (id, campaignId);
     }
 

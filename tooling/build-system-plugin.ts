@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 import { packReferenceErrors } from '../src/packages/system-api/src/pack-references.ts';
 import { themeContrastErrors } from '../src/packages/system-api/src/theme/index.ts';
-import type { PluginPack } from '../src/packages/system-api/src/v1/schema-types.ts';
+import { readPluginPack } from './read-plugin-pack.ts';
 import { type SchemaDefinition, schemaErrors } from './system-api-schema.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
@@ -55,11 +55,10 @@ export async function buildSystemPlugin(directory: string): Promise<void> {
     }
   }
 
-  const packPath = join(directory, 'pack.json');
-  const pack = existsSync(packPath) ? readJson(packPath) : { entries: [] };
+  const pack = readPluginPack(directory);
   requireValid('PluginPack', pack, `${name}/pack.json`);
-  const { entries, theme } = pack as PluginPack;
-  const problems = [...packReferenceErrors(pack as PluginPack), ...themeContrastErrors(theme ?? {})];
+  const { entries, theme } = pack;
+  const problems = [...packReferenceErrors(pack), ...themeContrastErrors(theme ?? {})];
   if (problems.length > 0) {
     throw new Error(`${name}/pack.json:\n  ${problems.join('\n  ')}`);
   }
@@ -68,7 +67,8 @@ export async function buildSystemPlugin(directory: string): Promise<void> {
   if (foreign.length > 0) {
     throw new Error(`${name}: entry ids must start with ${manifest.id}: (${foreign.join(', ')}).`);
   }
-  const duplicates = entryIds.filter((id, index) => entryIds.indexOf(id) !== index);
+  const seen = new Set<string>();
+  const duplicates = entryIds.filter((id) => seen.size === seen.add(id).size);
   if (duplicates.length > 0) {
     throw new Error(`${name}: duplicate entry ids (${duplicates.join(', ')}).`);
   }

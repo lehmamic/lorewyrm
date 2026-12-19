@@ -79,6 +79,8 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
     locale: String! = "en"
+    "Includes the books assigned to the viewer, as for an own character."
+    includeOwnBooks: Boolean! = false
   ): CompendiumEntriesConnection
     @listSize(
       assumedSize: 200
@@ -100,6 +102,8 @@ type Query {
     ids: [String!]!
     campaignId: ID
     locale: String! = "en"
+    "Includes the books assigned to the viewer, as for an own character."
+    includeOwnBooks: Boolean! = false
   ): [CompendiumEntry!]! @cost(weight: "10")
   "Checks the prerequisites of compendium entries against a character draft given as JSON."
   checkPrerequisites(entryIds: [String!]!, character: String!, campaignId: ID): [PrerequisiteCheck!]!
@@ -111,6 +115,9 @@ type Query {
   "The newest notifications of the viewer, newest first."
   myNotifications: [Notification!]! @cost(weight: "10")
   rulePlugins: [RulePlugin!]! @cost(weight: "10")
+  "One version of a rule plugin. A version never changes, so clients can keep it."
+  rulePlugin(systemId: String!, version: String!): RulePlugin
+    @cost(weight: "10")
   "Returns the rolls of a character draft (given as JSON) as resolved expressions, by the rule plugin of the campaign."
   characterRolls(campaignId: ID!, character: String!, locale: String! = "en"): [ResolvedRoll!]!
     @cost(weight: "10")
@@ -1325,8 +1332,6 @@ type RhythmSlot {
 }
 
 type RulePlugin {
-  "The theme of the plugin as JSON, or null when it has none."
-  theme: String
   id: ID!
   systemId: String!
   version: String!
@@ -1336,6 +1341,8 @@ type RulePlugin {
   manifest: String!
   script: String!
   pack: String!
+  "The theme of the plugin as JSON, or null when it has none."
+  theme: String
 }
 
 type RuleSystem {

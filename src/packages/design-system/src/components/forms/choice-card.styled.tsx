@@ -55,6 +55,32 @@ export const ChoiceCardIcon = styled.span`
   }
 `;
 
+export const ChoiceCardImage = styled.img`
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  object-position: top;
+`;
+
+export const ChoiceCardIndicator = styled(RadioGroup.Indicator)`
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-height-xs);
+  height: var(--control-height-xs);
+  margin-left: auto;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--on-accent);
+
+  & svg {
+    width: var(--icon-size-xs);
+    height: var(--icon-size-xs);
+  }
+`;
+
 export const ChoiceCardText = styled.span`
   display: flex;
   flex-direction: column;

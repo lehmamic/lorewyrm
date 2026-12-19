@@ -10,4 +10,34 @@ export const OptionRow = styled.div`
     flex: 1;
     min-width: 0;
   }
+
+  & > [role='radio'] {
+    align-self: stretch;
+  }
+`;
+
+export const OptionBonusRoot = styled.span`
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+`;
+
+export const OptionGroupRoot = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+`;
+
+export const OptionGroupHeader = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-1);
+  border-bottom: var(--border-width) solid var(--border);
 `;

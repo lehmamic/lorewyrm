@@ -15,6 +15,7 @@ internal static partial class RulePluginMapper
     [MapProperty([nameof(RulePlugin.Manifest), nameof(PluginManifest.Languages)], nameof(RulePluginResponse.Languages))]
     [MapProperty([nameof(RulePlugin.Manifest), nameof(PluginManifest.License)], nameof(RulePluginResponse.License))]
     [MapProperty(nameof(RulePlugin.ManifestJson), nameof(RulePluginResponse.Manifest))]
+    [MapPropertyFromSource(nameof(RulePluginResponse.Theme), Use = nameof(ThemeOf))]
     public static partial RulePluginResponse ToResponse(this RulePlugin plugin);
 
     public static RulePluginScript ToScript(this RulePlugin plugin) =>
@@ -32,6 +33,8 @@ internal static partial class RulePluginMapper
                     current?.Manifest.Version.Value,
                     pending.Manifest.Version.Value,
                     pending.Manifest.Version.MajorLine));
+
+    private static string? ThemeOf(RulePlugin plugin) => PluginPackEntrySource.Of(plugin).Theme;
 
     private static string MapId(RulePluginId id) => id.Value;
 

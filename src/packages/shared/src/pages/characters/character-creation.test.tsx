@@ -40,10 +40,15 @@ const slow = { timeout: autosaveDelay * 4 };
 type Options = {
   path?: string;
   character?: Partial<CharacterFixture>;
+  image?: string;
   onQuery?: (name: string, variables: Record<string, unknown>) => Record<string, unknown>;
 };
 
-function setUp(stepId: string, state: CharacterDraft, { path = inCampaign, character = {}, onQuery }: Options = {}) {
+function setUp(
+  stepId: string,
+  state: CharacterDraft,
+  { path = inCampaign, character = {}, image, onQuery }: Options = {},
+) {
   const rulePlugin = rulePluginFixture(testBundle('dnd-2024'));
   const characters = [
     characterFixture({
@@ -54,7 +59,11 @@ function setUp(stepId: string, state: CharacterDraft, { path = inCampaign, chara
   ];
   const { onMutation, calls, fail } = createCharacterMutations(characters, empty, rulePlugin);
   const asked: { name: string; campaignId: unknown }[] = [];
-  const compendium = characterOptions();
+  const compendium = characterOptions().map((entry) =>
+    image && entry.id === reedGuardId
+      ? { ...entry, imageId: image, imageCampaignId: 'campaign-1', imageAlt: 'A guard in the reeds' }
+      : entry,
+  );
   const app = renderApp({
     path,
     createPluginHost: () => createTestPluginHost([]),
@@ -260,5 +269,86 @@ describe('Creating a character with compendium entries', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('radio', { name: 'Reed Guard' })).toBeInTheDocument();
+  });
+
+  it('describes a class without a book: facts, features of the first level and no empty image', async () => {
+    const { container, user } = setUp('class', empty);
+
+    const cleric = await screen.findByRole('radio', { name: 'Cleric' });
+    await waitFor(() => expect(cleric).toHaveAccessibleDescription('D8 · Wisdom · Spells'));
+    expect(cleric.querySelector('img')).toBeNull();
+    await user.click(cleric);
+
+    const chosen = within(screen.getByRole('region', { name: 'Cleric' }));
+    expect((await chosen.findByText(/^saving throws$/i)).nextElementSibling).toHaveTextContent('Wisdom, Charisma');
+    await user.click(await chosen.findByRole('button', { name: 'Spellcasting' }));
+    expect(await chosen.findByText(/You have learned to cast spells/)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows the image of an option from a book', async () => {
+    const { user } = setUp('class', empty, { image: 'image-1' });
+
+    const guard = await screen.findByRole('radio', { name: 'Reed Guard' });
+    const url = '/images/image-1?campaignId=campaign-1';
+    expect(guard.querySelector('img')).toHaveAttribute('src', url);
+    await user.click(guard);
+    expect(
+      within(screen.getByRole('region', { name: 'Reed Guard' })).getByRole('img', { name: 'A guard in the reeds' }),
+    ).toHaveAttribute('src', url);
+  });
+
+  it('opens the details of an option that exists only in the rule system', async () => {
+    const { user } = setUp('spells', { ...empty, entries: [{ id: 'dnd-2024:class:cleric' }] });
+
+    await user.click(await screen.findByRole('button', { name: 'Details of Guidance' }));
+
+    const details = await screen.findByRole('dialog', { name: 'Guidance' });
+    expect(await within(details).findByText(/You touch a willing creature/)).toBeInTheDocument();
+    expect(screen.queryByText('Entry not found')).not.toBeInTheDocument();
+  });
+
+  it('shows six scores with the bonus of the background, the total and the modifier', async () => {
+    const { container, user } = setUp('abilities', {
+      ...empty,
+      entries: [{ id: 'dnd-2024:class:cleric' }, { id: 'dnd-2024:background:acolyte' }],
+      choices: {
+        'create#ability-method': { options: ['standard-array'] },
+        'dnd-2024:background:acolyte#ability-scores': { assign: { wis: 2, cha: 1 } },
+      },
+    });
+
+    const scores = within(await screen.findByRole('group', { name: 'Standard array' }));
+    expect(scores.getAllByRole('combobox')).toHaveLength(6);
+    expect(scores.getByText('+2 Acolyte')).toBeInTheDocument();
+    expect(scores.getAllByText('No bonus')).toHaveLength(4);
+
+    await user.click(scores.getByRole('combobox', { name: 'Wisdom' }));
+    await user.click(await screen.findByRole('option', { name: '15' }));
+    expect(await scores.findByText('17')).toHaveTextContent('Total 17');
+    expect(scores.getByText('+3')).toHaveTextContent('Modifier +3');
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows the skills with ability and bonus, and those of the background as fixed', async () => {
+    const { container, user } = setUp('skills', {
+      ...empty,
+      values: { ...empty.values, wis: 16 },
+      entries: [{ id: 'dnd-2024:class:cleric' }, { id: 'dnd-2024:background:acolyte' }],
+    });
+
+    const fixed = within((await screen.findAllByRole('group', { name: 'Already yours' }))[0]!);
+    const insight = fixed.getByRole('checkbox', { name: /Insight/ });
+    expect(insight).toBeChecked();
+    expect(insight).toBeDisabled();
+    expect(fixed.getAllByText('From Acolyte')).toHaveLength(2);
+
+    const medicine = await screen.findByRole('checkbox', { name: /Medicine/ });
+    const row = within(medicine.closest('div')!.parentElement!);
+    expect(await row.findByText('+3')).toBeInTheDocument();
+    await user.click(medicine);
+    expect(await row.findByText('+5')).toBeInTheDocument();
+    expect(row.getByText('proficient')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 });

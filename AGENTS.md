@@ -48,6 +48,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   configuration (`dotnet user-secrets set "Compendium:PackPath" <dnd-books>/dist/compendium --project src/DmTool.AppHost`).
   Book content never goes into this repository. Books are closed until an administrator assigns them (Settings > Books)
   and a game master unlocks them in a campaign, also locally.
+- `node tooling/extract-srd.ts --pack <folder> --names <file>`: writes the SRD 5.2.1 to `src/systems/dnd-2024/srd/`
+  (generated, never edit by hand). `node tooling/check-character-options.ts <folder>`: plays every class and subclass of
+  a content pack to level 20. See `docs/03-content-packs.md`, step 7.
 - `npm run packs:upload -- <folder> --target local|production`: checks a content pack and uploads it to a running server.
   Signs in through the browser, needs the realm role `administrator`. See `docs/03-content-packs.md`.
 - `npm run import -- --target local|production --wiki <folder> --prototype <folder> [--dry-run]`: imports a Markdown wiki
@@ -72,7 +75,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `smoke/smoke-graphql-store.ts`; keep that file free of imports, since the Studio injects its source into `main`, and
   add a
   mutation a flow needs there. `smoke/character-flow.ts` builds a D&D character through every step, assigns it to a
-  campaign, plays it and levels it up, with invented compendium entries in the same store. Once per Playwright
+  campaign, plays it and levels it up, with invented compendium entries in the same store.
+  `smoke/srd-character-flow.ts` builds a cleric with the free rules only. Once per Playwright
   version: `npx playwright install --only-shell chromium`. The preview port is derived from the
   worktree path, so parallel worktrees do not collide; `SMOKE_WEB_PORT` overrides it.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.

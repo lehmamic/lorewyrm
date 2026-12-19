@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
@@ -26,7 +26,12 @@ const page = `${list}/encounter-1`;
 
 function openEncounters(
   encounters: ReturnType<typeof encounterFixture>[],
-  { path = page, locale, campaign: overrides = {} }: { path?: string; locale?: Locale; campaign?: object } = {},
+  {
+    path = page,
+    locale,
+    campaign: overrides = {},
+    packFailures = 0,
+  }: { path?: string; locale?: Locale; campaign?: object; packFailures?: number } = {},
 ) {
   const campaign = campaignFixture({
     rulePlugin: rulePluginFixture(testBundle('dnd-2024')),
@@ -36,6 +41,7 @@ function openEncounters(
     ...overrides,
   });
   const api = createEncounterMutations(campaign, { 'scene-1': 'The gate' });
+  const failures = { left: packFailures };
   const app = renderApp({
     path,
     locale,
@@ -48,6 +54,12 @@ function openEncounters(
         articleFixture({ id: 'person-1', name: 'Captain Vex', category: 'PERSON', isCampaignArticle: true }),
       ],
       onMutation: api.onMutation,
+      onQuery: (name) => {
+        if (name === 'usePluginSourceQuery' && failures.left-- > 0) {
+          throw new Error('offline');
+        }
+        return {};
+      },
     }),
   });
 
@@ -157,6 +169,21 @@ describe('CampaignEncountersPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('keeps the encounter when the rules fail to load and tries again', async () => {
+    const silence = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { user, container } = openEncounters([encounterFixture({ combatants: [combatantFixture()] })], {
+      packFailures: 1,
+    });
+
+    expect(await screen.findByText('The rule system could not be loaded')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Opponents and allies' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('button', { name: 'Add opponents and allies' })).toBeInTheDocument();
+    silence.mockRestore();
+  });
+
   it('changes the side of a combatant', async () => {
     const { user, calls } = openEncounters([encounterFixture({ combatants: [combatantFixture()] })]);
 
@@ -178,7 +205,8 @@ describe('CampaignEncountersPage', () => {
       }),
     ]);
 
-    await user.click(await screen.findByRole('button', { name: 'Remove Harbour Guard' }));
+    await screen.findByRole('button', { name: 'Add opponents and allies' });
+    await user.click(screen.getByRole('button', { name: 'Remove Harbour Guard' }));
     expect(await screen.findByText('Removed Harbour Guard')).toBeInTheDocument();
     expect(screen.queryByRole('listitem', { name: 'Harbour Guard' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add opponents and allies' })).toHaveFocus();

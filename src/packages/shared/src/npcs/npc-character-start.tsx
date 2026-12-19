@@ -8,7 +8,8 @@ import { Button, ControlSize, Text, TextColor } from '@dm-tool/design-system';
 import { useStartNpcCharacterMutation } from '../characters/use-start-npc-character-mutation';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { characterWorkflowPath } from '../routing/app-path';
-import { useRulePack } from '../rule-engine/use-rule-pack';
+import { RulesLoadError } from '../rule-engine/rules-load-error';
+import { useRulePack, useRulePackFailure } from '../rule-engine/use-rule-pack';
 import type { npcCharacterStartQuery } from './__generated__/npcCharacterStartQuery.graphql';
 import { NpcControl } from './npc.styled';
 
@@ -32,6 +33,7 @@ export function NpcCharacterStart({ campaignId, articleId }: { campaignId: strin
     { fetchPolicy: 'store-or-network' },
   );
   const pack = useRulePack(campaign?.rulePlugin);
+  const { hasFailed, retry } = useRulePackFailure(campaign?.rulePlugin);
   const canCreate = pack?.workflows?.some(({ kind }) => kind === 'create') ?? false;
 
   const start = async () => {
@@ -52,6 +54,7 @@ export function NpcCharacterStart({ campaignId, articleId }: { campaignId: strin
           ? t`Choose a stat block when you edit the article, or build a full character.`
           : t`Choose a stat block when you edit the article.`}
       </Text>
+      {hasFailed && <RulesLoadError onRetry={retry} />}
       {canCreate && (
         <Button
           size={ControlSize.Small}

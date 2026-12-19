@@ -4,6 +4,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { CharacterDraft } from '@dm-tool/system-api';
 
 import { CharacterSheet } from '../character-sheet/character-sheet';
+import { OwnBooksContext } from '../compendium/own-books-context';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { PeekFrame, PeekNotFound } from '../links/peek-frame';
@@ -37,7 +38,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
             id
           }
           rulePlugin {
-            ...useRules_plugin
+            ...rulesBoundary_plugin
           }
           currentCampaign {
             campaignId
@@ -79,7 +80,9 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
                     campaignId={character.currentCampaign?.viewerCanOpen ? character.currentCampaign.campaignId : null}
                     pack={rules.pack}
                   >
-                    <CharacterSheet {...rules} character={values} headingLevel={3} />
+                    <OwnBooksContext value={true}>
+                      <CharacterSheet {...rules} character={values} headingLevel={3} />
+                    </OwnBooksContext>
                   </RuleEntriesProvider>
                 )
               }

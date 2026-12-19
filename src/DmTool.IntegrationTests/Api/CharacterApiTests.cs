@@ -11,6 +11,8 @@ public sealed class CharacterApiTests(ApiFactory factory) : IClassFixture<ApiFac
     private const string Choices =
         """
         {"dnd-2024:class:fighter#skills":{"entries":["dnd-2024:skill:history","dnd-2024:skill:perception"]},
+         "dnd-2024:class:fighter#weapon-mastery-1":{"entries":["dnd-2024:weapon:flail","dnd-2024:weapon:greatsword","dnd-2024:weapon:javelin"]},"dnd-2024:class:fighter#equipment":{"options":["b"]},"dnd-2024:feature:fighter-fighting-style#fighting-style":{"entries":["dnd-2024:feat:defense"]},
+         "dnd-2024:background:soldier#tool":{"entries":["dnd-2024:tool:dice"]},"dnd-2024:background:soldier#equipment":{"options":["b"]},
          "create#ability-method":{"options":["standard-array"]},"create#standard-array":{"assign":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12}},"create#languages":{"entries":["dnd-2024:language:elvish","dnd-2024:language:giant"]},
          "dnd-2024:background:soldier#ability-scores":{"assign":{"str":2,"con":1}}}
         """;

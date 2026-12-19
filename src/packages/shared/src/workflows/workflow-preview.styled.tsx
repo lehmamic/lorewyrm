@@ -14,6 +14,15 @@ export const PreviewRoot = styled.aside`
     max-height: calc(100dvh - var(--preview-top) - var(--space-4));
     overflow-y: auto;
   }
+
+  @media (max-width: 1180px) {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    max-height: 60dvh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
 `;
 
 export const PreviewSections = styled.div`

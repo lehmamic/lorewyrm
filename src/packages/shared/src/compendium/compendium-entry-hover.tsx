@@ -12,19 +12,21 @@ import type { compendiumEntryHoverQuery } from './__generated__/compendiumEntryH
 import { CompendiumEntryLink } from './compendium-entry-link';
 import { CompendiumEntryView } from './compendium-entry-view';
 import { useCompendiumPeek } from './compendium-peek-context';
+import { useIncludeOwnBooks } from './own-books-context';
 
 function HoveredEntry({ entryId, campaignId }: { entryId: string; campaignId: string | null }) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const includeOwnBooks = useIncludeOwnBooks();
   const data = useLazyLoadQuery<compendiumEntryHoverQuery>(
     graphql`
-      query compendiumEntryHoverQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
-        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
+      query compendiumEntryHoverQuery($ids: [String!]!, $campaignId: ID, $includeOwnBooks: Boolean!, $locale: String!) {
+        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: $includeOwnBooks, locale: $locale) {
           ...compendiumEntryView_entry
         }
       }
     `,
-    { ids: [entryId], campaignId, locale },
+    { ids: [entryId], campaignId, includeOwnBooks, locale },
     { fetchPolicy: 'store-or-network' },
   );
   const entry = data.compendiumEntriesByIds[0];

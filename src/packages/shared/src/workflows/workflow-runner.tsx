@@ -14,17 +14,18 @@ import {
   TextColor,
   Tone,
 } from '@dm-tool/design-system';
-import type { CharacterDraft, PluginPack, StepIssue, Workflow, WorkflowStep } from '@dm-tool/system-api';
+import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@dm-tool/system-api';
 
+import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { useCompleteCharacterWorkflowMutation } from '../characters/use-complete-character-workflow-mutation';
 import { useLocale } from '../i18n/locale-provider';
-import { WizardCard, WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
-import { usePluginHost } from '../rule-engine/plugin-host-context';
-import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
+import { WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { GainsList } from './gains-list';
 import { missingNameCode } from './issues';
+import { type OpenPoint, OpenPoints } from './open-points';
+import { originOfChoice } from './origin-of-choice';
 import { ChoicesStep } from './steps/choices-step';
 import { EquipmentStep } from './steps/equipment-step';
 import { ReviewStep } from './steps/review-step';
@@ -32,11 +33,12 @@ import { SelectEntryStep } from './steps/select-entry-step';
 import type { StepProps } from './steps/step-props';
 import { TextStep } from './steps/text-step';
 import { ValuesStep } from './steps/values-step';
+import { useEmptySteps, useStepIssues } from './use-step-checks';
 import { useStepOptions } from './use-step-options';
 import { SaveStatus, useWorkflowDraft } from './use-workflow-draft';
 import { currentStep, visibleSteps } from './visible-steps';
 import { WorkflowPreview } from './workflow-preview';
-import { IssueList, RunnerLayout, SaveText } from './workflow-runner.styled';
+import { IssueList, RunnerCard, RunnerLayout, SaveText } from './workflow-runner.styled';
 
 const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>> = {
   'select-entry': SelectEntryStep,
@@ -46,8 +48,6 @@ const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>
   text: TextStep,
   review: ReviewStep,
 };
-
-type StepIssues = { stepId: string; issues: StepIssue[] };
 
 export type WorkflowRunnerProps = {
   characterId: string;
@@ -81,8 +81,6 @@ export function WorkflowRunner({
   const { t } = useLingui();
   const { locale } = useLocale();
   const localize = useLocalize();
-  const host = usePluginHost();
-  const entries = useRuleEntries() ?? undefined;
   const complete = useCompleteCharacterWorkflowMutation();
   const find = useFindEntry(pack);
   const { state, dispatch, goTo, flush, status, refusal } = useWorkflowDraft(
@@ -96,30 +94,65 @@ export function WorkflowRunner({
     savedStepId,
     find,
   );
-  const [checked, setChecked] = useState<StepIssues | null>(null);
-  const [isChecking, setIsChecking] = useState(false);
-  const alertRef = useRef<HTMLDivElement>(null);
+  const positionOf = (stepId: string) => workflow.steps.findIndex(({ id }) => id === stepId);
+  const [furthest, setFurthest] = useState(() => positionOf(state.stepId));
+  const [finishAttempt, setFinishAttempt] = useState(0);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [isFinishing, setIsFinishing] = useState(false);
+  const problemRef = useRef<HTMLDivElement>(null);
+  const openPointsRef = useRef<HTMLDivElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const hasMoved = useRef(false);
 
-  const steps = visibleSteps(workflow, state.character);
+  const emptyStepIds = useEmptySteps(pluginId, workflow, state.character, pack);
+  const steps = visibleSteps(
+    workflow,
+    state.character,
+    emptyStepIds.filter((id) => id !== state.stepId),
+  );
   const step = currentStep(steps, state.stepId);
   const index = steps.indexOf(step);
   const isLast = index === steps.length - 1;
-  const issues = checked?.stepId === step.id ? checked.issues : [];
+  const isReview = step.kind === 'review';
   const label = localize(step.label);
   const options = useStepOptions(pluginId, workflow.id, step.id, state.character);
+  const sheet = useCharacterSheet(pluginId, state.character, true);
   const StepInput = stepInputs[step.kind];
-  const previewed =
-    step.kind === 'review'
-      ? []
-      : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
+  const previewed = isReview
+    ? []
+    : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
+
+  const isSeen = ({ id }: WorkflowStep) => positionOf(id) <= furthest;
+  const isPassed = (candidate: WorkflowStep) =>
+    candidate === step ? positionOf(candidate.id) < furthest || finishAttempt > 0 : isSeen(candidate);
+  const { issues, check } = useStepIssues(
+    pluginId,
+    workflow,
+    steps.filter((candidate) => isPassed(candidate)),
+    state.character,
+  );
+  const missingName = state.name.trim()
+    ? []
+    : [{ code: missingNameCode, message: t`Give the character a name to finish.` }];
+  const nameStep = steps.find(({ kind }) => kind === 'text') ?? steps.at(-1)!;
+  const issuesOf = (candidate: WorkflowStep) =>
+    isPassed(candidate)
+      ? [...(issues[candidate.id] ?? []), ...(candidate === nameStep && !isReview ? missingName : [])]
+      : [];
+  const stepIssues = isReview && finishAttempt > 0 ? missingName : issuesOf(step);
 
   useEffect(() => {
-    if (checked && checked.issues.length > 0) {
-      alertRef.current?.focus();
+    if (problem) {
+      problemRef.current?.focus();
     }
-  }, [checked]);
+  }, [problem]);
+
+  useEffect(() => {
+    if (finishAttempt > 0) {
+      openPointsRef.current?.focus();
+    }
+  }, [finishAttempt]);
 
   useEffect(() => {
     if (hasMoved.current) {
@@ -129,35 +162,42 @@ export function WorkflowRunner({
 
   const moveTo = (stepId: string) => {
     hasMoved.current = true;
-    setChecked(null);
+    setProblem(null);
+    setFinishAttempt(0);
+    setFurthest((known) => Math.max(known, positionOf(stepId)));
     goTo(stepId);
   };
 
-  const showProblem = (error: unknown) =>
-    setChecked({
-      stepId: step.id,
-      issues: [{ code: 'failed', message: error instanceof Error ? error.message : t`Something went wrong.` }],
-    });
+  const withOrigin = (message: string, choice: string) => {
+    const origin = originOfChoice(choice, find);
+    return origin ? `${message} (${localize(origin.name)})` : message;
+  };
 
-  const next = async () => {
-    setIsChecking(true);
+  const openPoints: OpenPoint[] = [
+    ...steps.flatMap((candidate) =>
+      (issues[candidate.id] ?? []).map(({ message, choice }, position, all) => ({
+        id: `${candidate.id}-${position}`,
+        stepLabel: localize(candidate.label),
+        message:
+          choice && all.filter((other) => other.message === message).length > 1 ? withOrigin(message, choice) : message,
+        open: () => (candidate === step ? headingRef.current?.focus() : moveTo(candidate.id)),
+      })),
+    ),
+    ...missingName.map(({ message }) => ({
+      id: missingNameCode,
+      stepLabel: localize(isReview ? step.label : nameStep.label),
+      message,
+      open: () => (isReview ? nameInputRef.current?.focus() : moveTo(nameStep.id)),
+    })),
+  ];
+
+  const finish = async () => {
+    setIsFinishing(true);
+    setProblem(null);
     try {
-      const found = await host.validateStep(
-        pluginId,
-        { workflow: workflow.id, step: step.id, character: state.character },
-        { locale, entries },
-      );
-      const missing =
-        isLast && !state.name.trim()
-          ? [{ code: missingNameCode, message: t`Give the character a name to finish.` }]
-          : [];
-      const all = [...found, ...missing];
-      if (all.length > 0) {
-        setChecked({ stepId: step.id, issues: all });
-        return;
-      }
-      if (!isLast) {
-        moveTo(steps[index + 1]!.id);
+      const found = await check(steps.map(({ id }) => id));
+      if (missingName.length > 0 || Object.values(found).some((open) => open.length > 0)) {
+        setFinishAttempt((count) => count + 1);
         return;
       }
       if (!(await flush())) {
@@ -165,10 +205,26 @@ export function WorkflowRunner({
       }
       await complete.execute({ input: { id: characterId, locale } });
     } catch (error) {
-      showProblem(error);
+      setProblem(error instanceof Error ? error.message : t`Something went wrong.`);
     } finally {
-      setIsChecking(false);
+      setIsFinishing(false);
     }
+  };
+
+  const stateOf = (candidate: WorkflowStep) => {
+    if (candidate === step) {
+      return StepState.Current;
+    }
+    if (!isSeen(candidate)) {
+      return StepState.Upcoming;
+    }
+    return issuesOf(candidate).length > 0 ? StepState.Incomplete : StepState.Done;
+  };
+  const stateLabels: Record<StepState, string> = {
+    upcoming: t`upcoming`,
+    current: t`current`,
+    done: t`done`,
+    incomplete: t`open points`,
   };
 
   const saveTexts: Record<SaveStatus, string> = {
@@ -182,29 +238,43 @@ export function WorkflowRunner({
     <>
       <Stepper
         label={t`Steps`}
-        steps={steps.map((candidate, position) => ({
+        steps={steps.map((candidate) => ({
           id: candidate.id,
           label: localize(candidate.label),
-          state: position < index ? StepState.Done : position === index ? StepState.Current : StepState.Upcoming,
-          stateLabel: position < index ? t`done` : position === index ? t`current` : t`upcoming`,
+          state: stateOf(candidate),
+          stateLabel: stateLabels[stateOf(candidate)],
         }))}
         onStepClick={moveTo}
       />
 
       <RunnerLayout>
-        <WizardCard>
+        <RunnerCard>
           <Heading level={2} ref={headingRef} tabIndex={-1}>
             {label}
           </Heading>
           {step.description && <Text color={TextColor.Secondary}>{localize(step.description)}</Text>}
-          {issues.length > 0 && (
-            <Alert ref={alertRef} tabIndex={-1} tone={Tone.Danger} title={t`This step is not complete yet`}>
-              <IssueList>
-                {issues.map((issue, position) => (
-                  <li key={`${issue.code}-${position}`}>{issue.message}</li>
-                ))}
-              </IssueList>
-            </Alert>
+          {problem && (
+            <Alert
+              ref={problemRef}
+              tabIndex={-1}
+              tone={Tone.Danger}
+              title={t`This could not be finished`}
+              description={problem}
+            />
+          )}
+          {(isReview || finishAttempt > 0) && openPoints.length > 0 ? (
+            <OpenPoints points={openPoints} ref={openPointsRef} />
+          ) : (
+            !isReview &&
+            stepIssues.length > 0 && (
+              <Alert tone={Tone.Warning} role="status" title={t`This step is not complete yet`}>
+                <IssueList>
+                  {stepIssues.map((issue, position) => (
+                    <li key={`${issue.code}-${position}`}>{issue.message}</li>
+                  ))}
+                </IssueList>
+              </Alert>
+            )
           )}
           {status === SaveStatus.Failed && refusal && (
             <Alert tone={Tone.Danger} title={t`The server did not accept your last choice`} description={refusal} />
@@ -217,7 +287,7 @@ export function WorkflowRunner({
             />
           )}
           {options?.options.gains && options.options.gains.length > 0 && (
-            <GainsList entryIds={options.options.gains} pack={pack} />
+            <GainsList entryIds={options.options.gains} pack={pack} pluginId={pluginId} />
           )}
           {StepInput &&
             (options ? (
@@ -228,9 +298,11 @@ export function WorkflowRunner({
                 label={label}
                 state={state}
                 options={options.options}
-                issues={issues}
+                issues={stepIssues}
                 pack={pack}
                 pluginId={pluginId}
+                sheet={sheet}
+                nameInputRef={nameInputRef}
                 dispatch={dispatch}
               />
             ) : (
@@ -257,16 +329,22 @@ export function WorkflowRunner({
                 variant={ButtonVariant.Primary}
                 iconStart={isLast ? <Check aria-hidden /> : undefined}
                 iconEnd={isLast ? undefined : <ArrowRight aria-hidden />}
-                isLoading={isChecking}
-                onClick={() => void next()}
+                isLoading={isFinishing}
+                onClick={() => (isLast ? void finish() : moveTo(steps[index + 1]!.id))}
               >
                 {isLast ? t`Finish` : t`Next`}
               </Button>
             </WizardFooterEnd>
           </WizardFooter>
-        </WizardCard>
+        </RunnerCard>
         {previewed.length > 0 && (
-          <WorkflowPreview sections={previewed} pack={pack} pluginId={pluginId} character={state.character} />
+          <WorkflowPreview
+            sections={previewed}
+            pack={pack}
+            pluginId={pluginId}
+            character={state.character}
+            sheet={sheet}
+          />
         )}
       </RunnerLayout>
     </>

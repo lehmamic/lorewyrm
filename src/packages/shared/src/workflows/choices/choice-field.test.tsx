@@ -4,9 +4,11 @@ import { useReducer } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
-import type { CharacterDraft, Choice, PluginPack } from '@dm-tool/system-api';
+import type { CharacterDraft, Choice, Entry, OptionDescriptions, PluginPack } from '@dm-tool/system-api';
 
+import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';
+import { createTestPluginHost } from '../../test/test-plugin-host';
 import { workflowDraftReducer } from '../workflow-draft';
 import { ChoiceField } from './choice-field';
 
@@ -27,12 +29,14 @@ function Harness({
   initial,
   error,
   nested,
+  extraEntries = [],
   onState,
 }: {
   choice: Choice;
   initial?: Partial<CharacterDraft>;
   error?: string;
   nested?: Choice;
+  extraEntries?: Entry[];
   onState: (character: CharacterDraft) => void;
 }) {
   const [state, dispatch] = useReducer(workflowDraftReducer, {
@@ -43,7 +47,13 @@ function Harness({
   });
   onState(state.character);
 
-  const shared = { character: state.character, pack, dispatch };
+  const shared = {
+    character: state.character,
+    pack: { ...pack, entries: [...pack.entries, ...extraEntries] },
+    pluginId: 'demo@1.0.0',
+    sheet: null,
+    dispatch,
+  };
   return (
     <>
       <ChoiceField open={{ key: 'create#test', choice }} error={error} {...shared} />
@@ -56,12 +66,25 @@ function Harness({
 
 async function renderChoice(
   choice: Choice,
-  options: { initial?: Partial<CharacterDraft>; error?: string; nested?: Choice } = {},
+  {
+    descriptions = {},
+    ...options
+  }: {
+    initial?: Partial<CharacterDraft>;
+    error?: string;
+    nested?: Choice;
+    extraEntries?: Entry[];
+    descriptions?: OptionDescriptions;
+  } = {},
 ) {
   let character!: CharacterDraft;
   const { container } = render(
     <Providers>
-      <Harness choice={choice} {...options} onState={(next) => (character = next)} />
+      <PluginHostProvider
+        createPluginHost={() => createTestPluginHost({ describeOptions: () => Promise.resolve(descriptions) })}
+      >
+        <Harness choice={choice} {...options} onState={(next) => (character = next)} />
+      </PluginHostProvider>
     </Providers>,
   );
   await screen.findByRole('group', { name: choice.label?.en ?? choice.id });
@@ -75,6 +98,31 @@ async function renderChoice(
 }
 
 describe('ChoiceField', () => {
+  it('lists the options under their headings with a counter each', async () => {
+    const { user } = await renderChoice(
+      { id: 'skills', type: 'pick', label: { en: 'Skills' }, count: 2, from: { types: ['skill'] } },
+      {
+        descriptions: {
+          'demo:skill:insight': { subtitle: 'Wisdom', group: { order: 0, label: 'Cantrips' } },
+          'demo:skill:history': { group: { order: 2, label: 'Level 2' } },
+          'demo:skill:arcana': { group: { order: 1, label: 'Level 1' } },
+        },
+      },
+    );
+
+    const groups = await screen.findAllByRole('region', { name: /^Skills: / });
+    expect(groups.map((group) => within(group).getByRole('heading').textContent)).toEqual([
+      'Cantrips',
+      'Level 1',
+      'Level 2',
+    ]);
+    expect(within(groups[0]!).getByText('Wisdom')).toBeInTheDocument();
+    await user.click(within(groups[1]!).getByRole('checkbox', { name: 'Arcana' }));
+    expect(within(groups[1]!).getByText('1 chosen')).toBeInTheDocument();
+    expect(within(groups[2]!).getByText('0 chosen')).toBeInTheDocument();
+    expect(screen.getByText('1 of 2 chosen')).toBeInTheDocument();
+  });
+
   it('picks several entries up to the limit', async () => {
     const { user, selection } = await renderChoice({
       id: 'skills',
@@ -101,6 +149,33 @@ describe('ChoiceField', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Insight' }));
 
     expect(selection()).toBeUndefined();
+  });
+
+  it('lets a pick go that something else grants too', async () => {
+    const acolyte: Entry = {
+      id: 'demo:background:acolyte',
+      type: 'background',
+      name: { en: 'Acolyte' },
+      grants: [{ type: 'entry', entry: 'demo:skill:insight', as: 'proficiency' }],
+    };
+    const { user, selection } = await renderChoice(
+      { id: 'skills', type: 'pick', count: 2, from: { types: ['skill'] }, grantAs: 'proficiency' },
+      {
+        extraEntries: [acolyte],
+        initial: {
+          entries: [{ id: acolyte.id }],
+          choices: { 'create#test': { entries: ['demo:skill:arcana', 'demo:skill:insight'] } },
+        },
+      },
+    );
+    expect(screen.getByRole('checkbox', { name: 'History' })).toBeDisabled();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Insight' }));
+    expect(screen.queryByRole('checkbox', { name: 'Insight' })).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Insight From Acolyte' })).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: 'History' }));
+
+    expect(selection()).toEqual({ entries: ['demo:skill:arcana', 'demo:skill:history'] });
   });
 
   it('picks one option and shows why a step was refused', async () => {
@@ -284,5 +359,35 @@ describe('ChoiceField', () => {
     expect(selection('create#points')).toEqual({ spend: { str: 5, dex: 4 } });
     expect(values()).toEqual({ str: 3, dex: 2 });
     expect(screen.getByText('0 of 9 points left')).toBeInTheDocument();
+  });
+
+  it('names the entry a choice comes from', async () => {
+    const choice: Choice = {
+      id: 'languages',
+      label: { en: 'Languages' },
+      type: 'pick',
+      count: 1,
+      from: { types: ['skill'] },
+    };
+    const character: CharacterDraft = { systemId: 'demo', values: {}, choices: {}, entries: [] };
+    render(
+      <Providers>
+        <PluginHostProvider createPluginHost={() => createTestPluginHost()}>
+          <ChoiceField
+            open={{ key: 'demo:skill:arcana#languages', choice }}
+            error={undefined}
+            character={character}
+            pack={pack}
+            pluginId="demo@1.0.0"
+            sheet={null}
+            dispatch={() => undefined}
+          />
+        </PluginHostProvider>
+      </Providers>,
+    );
+
+    expect(
+      within(await screen.findByRole('group', { name: 'Languages' })).getByText('From Arcana'),
+    ).toBeInTheDocument();
   });
 });

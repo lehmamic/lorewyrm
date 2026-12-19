@@ -1,13 +1,23 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.RulePlugins;
 
 public sealed class PluginPackEntrySource : IRuleEntrySource
 {
+    private static readonly ConcurrentDictionary<string, PluginPackEntrySource> Parsed = new(StringComparer.Ordinal);
+
     private readonly Dictionary<string, JsonElement> _entries;
 
-    private PluginPackEntrySource(Dictionary<string, JsonElement> entries) => _entries = entries;
+    private PluginPackEntrySource(Dictionary<string, JsonElement> entries, string? theme) =>
+        (_entries, Theme) = (entries, theme);
+
+    public string? Theme { get; }
+
+    public static PluginPackEntrySource Of(RulePlugin plugin) =>
+        Parsed.GetOrAdd(plugin.ContentHash, _ => Parse(plugin.Pack));
 
     public static PluginPackEntrySource Parse(string pack)
     {
@@ -25,7 +35,9 @@ public sealed class PluginPackEntrySource : IRuleEntrySource
             }
         }
 
-        return new PluginPackEntrySource(entries);
+        return new PluginPackEntrySource(
+            entries,
+            document.RootElement.TryGetProperty("theme", out var theme) ? theme.GetRawText() : null);
     }
 
     public IReadOnlyCollection<string> Ids => _entries.Keys;

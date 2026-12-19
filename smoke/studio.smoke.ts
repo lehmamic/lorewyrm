@@ -32,6 +32,12 @@ import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { smokeGraphQLData, smokeNodes } from './smoke-graphql';
 import { createSmokeGraphQLStore, type SmokeGraphQLSeed, type SmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes, smokeUser } from './smoke-routes';
+import {
+  createSrdCleric,
+  expectSrdFlowMutations,
+  readSheetAndLevelUp,
+  srdCharacterFlowSeed,
+} from './srd-character-flow';
 
 const electronPath = createRequire(join(studioRoot, 'package.json'))('electron') as string;
 
@@ -239,6 +245,19 @@ test('studio creates a D&D character through every step, assigns it to a campaig
 
   const { mutations, unexpected } = await recordedCalls();
   expectCharacterFlowMutations(mutations, unexpected);
+  await expectNoErrors();
+});
+
+test('studio creates a cleric and levels it up without a single book', async () => {
+  await signIn();
+  await installStore(srdCharacterFlowSeed);
+
+  await openRoute('/');
+  await createSrdCleric(window);
+  await readSheetAndLevelUp(window);
+
+  const { mutations, unexpected } = await recordedCalls();
+  expectSrdFlowMutations(mutations, unexpected);
   await expectNoErrors();
 });
 

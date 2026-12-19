@@ -75,7 +75,13 @@ export function shownValues(field: SheetField, { data }: SheetContent): { key: s
 }
 
 export function shownAttacks({ data }: SheetContent): RollDescription[] {
-  return data.rolls.filter(({ entry, type, damage }) => entry && (type === 'attack' || (damage?.length ?? 0) > 0));
+  return data.rolls.flatMap((roll) => {
+    if (!roll.entry || (roll.type !== 'attack' && roll.type !== 'save')) {
+      return [];
+    }
+    const damage = roll.damage ?? data.rolls.filter(({ entry, type }) => entry === roll.entry && type === 'damage');
+    return roll.type === 'attack' || damage.length > 0 ? [{ ...roll, damage }] : [];
+  });
 }
 
 export function inventoryOf(character: CharacterDraft, stats: DerivedStats): Record<string, InventoryItem> {

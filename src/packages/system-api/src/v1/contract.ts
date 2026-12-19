@@ -6,6 +6,8 @@ import type {
   DifficultyRequest,
   DifficultyResult,
   LocalizedText,
+  OptionDescriptionRequest,
+  OptionDescriptions,
   PluginManifest,
   PluginPack,
   RollDescription,
@@ -57,13 +59,14 @@ export type PluginV1 = {
   validateStep?: (request: StepRequest, host: HostApiV1) => StepIssue[];
   readStatblock?: (request: StatblockReadRequest, host: HostApiV1) => StatblockData;
   describeStatblock?: (request: StatblockDescribeRequest, host: HostApiV1) => StatblockView;
+  describeOptions?: (request: OptionDescriptionRequest, host: HostApiV1) => OptionDescriptions;
 };
 
 export function definePlugin<T extends PluginV1>(plugin: T): T {
   return plugin;
 }
 
-export const supportedApiVersions = ['1.8'] as const;
+export const supportedApiVersions = ['1.9'] as const;
 
 export type PluginBundle = {
   manifest: PluginManifest;

@@ -83,7 +83,7 @@ public sealed class MongoRulePluginRepositoryTests(MongoFixture mongo) : IClassF
     {
         var database = mongo.NewDatabase();
         await new RulePluginIndexes().CreateAsync(database, Token);
-        return (new MongoRulePluginRepository(database), database);
+        return (new MongoRulePluginRepository(database, new RulePluginCache()), database);
     }
 
     private static RulePlugin Plugin(string version) =>

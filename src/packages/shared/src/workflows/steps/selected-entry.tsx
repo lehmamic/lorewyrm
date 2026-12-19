@@ -1,21 +1,68 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import { Alert, Expandable, Heading, HeadingSize, Tone } from '@dm-tool/design-system';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Alert,
+  Expandable,
+  Heading,
+  HeadingSize,
+  Tone,
+} from '@dm-tool/design-system';
 import type { PluginPack } from '@dm-tool/system-api';
 
+import { EntryFacts } from '../../compendium/entry-facts';
 import { MarkdownText } from '../../markdown/markdown-text';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
+import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
+import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry-image';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
-import { SelectedEntryRoot } from './selected-entry.styled';
+import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
+import { SelectedEntryImage, SelectedEntryRoot } from './selected-entry.styled';
 
-export function SelectedEntry({ entryId, pack }: { entryId: string; pack: PluginPack }) {
+type EntryFeaturesProps = { entryIds: readonly string[]; label: string; pack: PluginPack };
+
+function EntryFeatures({ entryIds, label, pack }: EntryFeaturesProps) {
+  const localize = useLocalize();
+  const find = useFindEntry(pack);
+  useLoadRuleEntries(entryIds);
+  const features = entryIds.flatMap((id) => {
+    const entry = find(id);
+    return entry?.description ? [{ id, name: localize(entry.name), text: localize(entry.description) }] : [];
+  });
+
+  if (features.length === 0) {
+    return null;
+  }
+  return (
+    <Accordion type="multiple" aria-label={label}>
+      {features.map(({ id, name, text }) => (
+        <AccordionItem key={id} value={id}>
+          <AccordionTrigger>{name}</AccordionTrigger>
+          <AccordionContent role="group">
+            <MarkdownText>{text}</MarkdownText>
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  );
+}
+
+type SelectedEntryProps = { entryId: string; pack: PluginPack; pluginId: string };
+
+export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const headingId = useId();
   const entry = useFindEntry(pack)(entryId);
-  const isOpen = useRuleEntries()?.find(entryId)?.isOpen ?? true;
+  const found = useRuleEntries()?.find(entryId);
+  const isOpen = found?.isOpen ?? true;
+  const image = useRuleEntryImage()(isOpen ? found?.image : undefined);
+  const described = useOptionDescriptions(pluginId, isOpen ? [entryId] : [])(entryId);
   const name = entry ? localize(entry.name) : entryId;
   const description = entry?.description && localize(entry.description);
 
@@ -30,6 +77,13 @@ export function SelectedEntry({ entryId, pack }: { entryId: string; pack: Plugin
           title={t`${name} is no longer open here`}
           description={t`Its book is not unlocked for this character. Choose something else to go on.`}
         />
+      )}
+      {image && <SelectedEntryImage src={image} alt={found?.image?.alt ?? ''} loading="lazy" />}
+      {isOpen && described?.facts && (
+        <EntryFacts facts={described.facts.map(({ label, text }) => ({ label, value: text }))} />
+      )}
+      {isOpen && described?.features && (
+        <EntryFeatures entryIds={described.features} label={t`What ${name} brings`} pack={pack} />
       )}
       {isOpen && description && (
         <Expandable key={entryId} moreLabel={t`Show more`} lessLabel={t`Show less`}>

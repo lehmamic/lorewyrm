@@ -85,3 +85,21 @@ the API returns only their name. This applies locally too.
 2. As game master, open the settings of the campaign and switch on the books under **Books**.
 
 The content is then open for everyone in that campaign, and only there. Revoking a book locks it at once.
+
+## 7. Free rules in the D&D 2024 plugin
+
+The plugin `src/systems/dnd-2024` ships the whole SRD 5.2.1, so characters work without a content pack
+([ADR-019](14-decision-log/adr-019-compendium-entries-in-rule-plugins.md)). The files in `src/systems/dnd-2024/srd/` are
+generated from the pack of step 2. Never edit them by hand:
+
+```bash
+node tooling/extract-srd.ts --pack <folder> --names <dnd-books>/content/compendium/srd-5.2.1-names.yaml
+npm run build:systems
+```
+
+Raise the version in `manifest.json` afterwards. Check that every option of a content pack can be chosen and every class
+and subclass played to level 20:
+
+```bash
+node tooling/check-character-options.ts <folder>
+```

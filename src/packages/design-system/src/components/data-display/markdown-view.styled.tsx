@@ -135,6 +135,10 @@ export const MarkdownViewRoot = styled.div`
     border-top: var(--border-width) solid var(--border);
   }
 
+  & thead:not(:has(th)) {
+    display: none;
+  }
+
   & table {
     display: block;
     overflow-x: auto;

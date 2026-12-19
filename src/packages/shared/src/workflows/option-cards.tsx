@@ -19,7 +19,12 @@ export function OptionCards({ label, options, value, onSelect }: OptionCardsProp
         <ChoiceCardGroup aria-label={label} value={value ?? ''} onValueChange={onSelect}>
           {found.map((option) => (
             <OptionRow key={option.id}>
-              <ChoiceCard value={option.id} title={option.label} description={option.description} />
+              <ChoiceCard
+                value={option.id}
+                title={option.label}
+                description={option.description}
+                image={option.image}
+              />
               {option.hasDetails && <EntryDetailsButton entryId={option.id} name={option.label} />}
             </OptionRow>
           ))}

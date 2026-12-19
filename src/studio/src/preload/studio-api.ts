@@ -1,4 +1,5 @@
 import type { StudioAgentsApi } from './agent-api';
+import type { StudioAppControlApi } from './app-control-api';
 
 export type StudioUser = {
   displayName: string;
@@ -34,4 +35,5 @@ export type StudioApi = {
   notify: (notification: StudioNotification) => Promise<void>;
   copyLink: (path: string) => Promise<void>;
   agents: StudioAgentsApi;
+  appControl: StudioAppControlApi;
 };

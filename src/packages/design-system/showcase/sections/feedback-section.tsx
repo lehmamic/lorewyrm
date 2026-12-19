@@ -1,13 +1,19 @@
+import { useState } from 'react';
+
 import { Button } from '../../src/components/core/button';
 import { ButtonVariant } from '../../src/components/core/button-variant';
 import { ControlSize } from '../../src/components/core/control-size';
 import { Tone } from '../../src/components/core/tone';
+import { ActivityPill } from '../../src/components/feedback/activity-pill';
 import { Alert } from '../../src/components/feedback/alert';
 import { toast } from '../../src/components/feedback/toast-store';
 import { Toaster } from '../../src/components/feedback/toaster';
+import { highlightElement } from '../../src/highlight-element';
 import { Example, ExampleTitle, Row, Section, SectionTitle, Stack } from '../showcase.styled';
 
 export function FeedbackSection() {
+  const [isActive, setIsActive] = useState(false);
+
   return (
     <Section id="feedback">
       <SectionTitle>Feedback</SectionTitle>
@@ -68,6 +74,15 @@ export function FeedbackSection() {
           </Button>
         </Row>
         <Toaster closeLabel="Dismiss" regionLabel="Notifications" />
+      </Example>
+
+      <Example>
+        <ExampleTitle>Activity Pill & Highlight</ExampleTitle>
+        <Row>
+          <Button onClick={() => setIsActive((current) => !current)}>Toggle Pill</Button>
+          <Button onClick={(event) => highlightElement(event.currentTarget)}>Highlight</Button>
+        </Row>
+        <ActivityPill label={isActive ? 'Agent: Open stat block' : null} hint="Click or type to stop" />
       </Example>
     </Section>
   );

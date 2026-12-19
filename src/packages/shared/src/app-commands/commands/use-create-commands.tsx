@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 
 import { AppPath, newCampaignPath, newCharacterPath } from '../../routing/app-path';
 import { useActiveContext } from '../../routing/use-active-context';
-import { type AppCommand, AppCommandSection, noParameters } from '../app-command';
+import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
 
 export function useCreateCommands(): AppCommand[] {
   const { t } = useLingui();
@@ -17,6 +17,7 @@ export function useCreateCommands(): AppCommand[] {
       id,
       title,
       section: AppCommandSection.Create,
+      effect: AppCommandEffect.Show,
       icon: <Plus aria-hidden />,
       parameters: noParameters,
       isAvailable: true,

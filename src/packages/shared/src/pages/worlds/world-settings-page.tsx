@@ -16,6 +16,7 @@ import {
   SettingsSectionTone,
 } from '@dm-tool/design-system';
 
+import { useAnnounceUnsavedDraft } from '../../app-steering/unsaved-input-context';
 import { appearanceDraftOf, toAppearanceInput } from '../../appearance/appearance-draft';
 import { AppearanceFields } from '../../appearance/appearance-fields';
 import { useErrorToast } from '../../feedback/use-error-toast';
@@ -41,6 +42,7 @@ function GeneralSection({ world }: { world: WorldData }) {
   const [name, setName] = useState(world.name);
   const [description, setDescription] = useState(world.description ?? '');
   const [settingNotes, setSettingNotes] = useState(world.settingNotes ?? '');
+  const markSaved = useAnnounceUnsavedDraft({ name, description, settingNotes });
   const isSetting = world.kind === WorldDraftKind.OfficialSetting;
 
   const save = () =>
@@ -51,6 +53,7 @@ function GeneralSection({ world }: { world: WorldData }) {
         description: description.trim() || null,
         settingNotes: isSetting ? settingNotes.trim() || null : null,
       })
+      .then(markSaved)
       .catch(showError);
 
   return (
@@ -87,6 +90,7 @@ function AppearanceSection({ world }: { world: WorldData }) {
   const showError = useErrorToast();
   const change = useChangeWorldAppearanceMutation();
   const [appearance, setAppearance] = useState(() => appearanceDraftOf(world.appearance));
+  const markSaved = useAnnounceUnsavedDraft(appearance);
 
   return (
     <SettingsSection title={t`Appearance`} description={t`Colour and cover image, changeable at any time.`}>
@@ -98,7 +102,10 @@ function AppearanceSection({ world }: { world: WorldData }) {
           variant={ButtonVariant.Primary}
           isLoading={change.isProcessing}
           onClick={() =>
-            void change.execute({ id: world.id, appearance: toAppearanceInput(appearance) }).catch(showError)
+            void change
+              .execute({ id: world.id, appearance: toAppearanceInput(appearance) })
+              .then(markSaved)
+              .catch(showError)
           }
         >
           {t`Save appearance`}

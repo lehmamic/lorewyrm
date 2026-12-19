@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 
 import { Button, ButtonVariant } from '@dm-tool/design-system';
 
+import { useAnnounceUnsavedDraft } from '../../app-steering/unsaved-input-context';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { worldPath } from '../../routing/app-path';
 import { firstActiveRuleSystem } from '../../rule-systems/rule-system-option';
@@ -35,6 +36,7 @@ function NewWorldForm() {
     {},
   );
   const [draft, setDraft] = useState(() => emptyWorldDraft(firstActiveRuleSystem(data.ruleSystems)));
+  useAnnounceUnsavedDraft(draft);
 
   const submit = async () => {
     try {

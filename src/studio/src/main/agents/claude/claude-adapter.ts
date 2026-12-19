@@ -5,9 +5,11 @@ import { AgentAccess, AgentEffort, AgentFailure, AgentId } from '../../../preloa
 import {
   type AdapterDependencies,
   type AgentAdapter,
+  appServerName,
   type JobRequest,
   type McpAccess,
   mcpServerName,
+  mcpServersOf,
   type SessionRequest,
 } from '../agent-adapter';
 import { failedReply } from '../job-failure';
@@ -28,9 +30,12 @@ const failurePatterns = {
 
 const mcpConfiguration = (mcp: McpAccess | undefined) =>
   JSON.stringify({
-    mcpServers: mcp
-      ? { [mcpServerName]: { type: 'http', url: mcp.url, headers: { Authorization: `Bearer ${mcp.secret}` } } }
-      : {},
+    mcpServers: Object.fromEntries(
+      mcpServersOf(mcp).map(({ name, url, secret }) => [
+        name,
+        { type: 'http', url, headers: { Authorization: `Bearer ${secret}` } },
+      ]),
+    ),
   });
 
 async function commonArguments(request: SessionRequest | JobRequest, tools: string): Promise<string[]> {
@@ -72,7 +77,7 @@ export function createClaudeAdapter({ environment, home }: AdapterDependencies):
       ...(await commonArguments(request, request.access === AgentAccess.Files ? fileTools : '')),
       '--permission-mode',
       'manual',
-      `--allowedTools=${readTools}`,
+      `--allowedTools=${readTools}${request.mcp.appUrl ? `,mcp__${appServerName}` : ''}`,
       '--append-system-prompt-file',
       join(request.folder.root, 'instructions.md'),
       ...(request.prompt ? ['--', request.prompt] : []),

@@ -221,6 +221,20 @@ export function OverlaysSection() {
               </SheetBody>
             </SheetContent>
           </Sheet>
+
+          <Sheet modal={false}>
+            <SheetTrigger asChild>
+              <Button variant={ButtonVariant.Ghost}>Open Beside the Page</Button>
+            </SheetTrigger>
+            <SheetContent side={SheetSide.Left} keepsFocus>
+              <SheetHeader closeLabel="Close Panel">
+                <SheetTitle>Beside the Page</SheetTitle>
+              </SheetHeader>
+              <SheetBody>
+                <SheetText>The page stays usable and keeps the focus.</SheetText>
+              </SheetBody>
+            </SheetContent>
+          </Sheet>
         </Row>
       </Example>
 

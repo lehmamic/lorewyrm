@@ -10,12 +10,13 @@ import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import type { articleDocument_article$key } from './__generated__/articleDocument_article.graphql';
 import type { ArticleCategory } from './article-category';
-import { ArticleEditor } from './article-editor';
+import { ArticleEditor, type ArticleTextDraft } from './article-editor';
 import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
 import type { ArticleScope } from './article-scope';
 import { ArticleView } from './article-view';
 import type { SceneLink } from './scene-transitions';
+import { useArticleEditCommand } from './use-article-edit-command';
 import { useDeleteArticleMutation } from './use-delete-article-mutation';
 import { useRestoreArticleMutation } from './use-restore-article-mutation';
 import type { ChangeTransitions, RestoreTransition } from './use-scene-links';
@@ -51,7 +52,7 @@ export function ArticleDocument({
   const navigate = useNavigate();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<ArticleTextDraft | null>(null);
   const deleteArticle = useDeleteArticleMutation();
   const restoreArticle = useRestoreArticleMutation();
   const article = useFragment(
@@ -110,6 +111,12 @@ export function ArticleDocument({
     articleKey,
   );
 
+  useArticleEditCommand({
+    articleId: article.id,
+    isAvailable: article.viewerCanEdit && editing === null,
+    onEdit: setEditing,
+  });
+
   const remove = async () => {
     try {
       await deleteArticle.execute({ id: article.id });
@@ -143,12 +150,13 @@ export function ArticleDocument({
       >
         <ArticleEditor
           article={article}
+          initialDraft={editing}
           scope={scope}
           articles={articles}
           candidates={candidates}
-          onCancel={() => setEditing(false)}
+          onCancel={() => setEditing(null)}
           onSaved={() => {
-            setEditing(false);
+            setEditing(null);
             onChanged();
           }}
           onCandidatesChanged={onChanged}
@@ -166,7 +174,7 @@ export function ArticleDocument({
       onChangeTransitions={onChangeTransitions}
       onRestoreTransition={onRestoreTransition}
       pathOf={pathOf}
-      onEdit={() => setEditing(true)}
+      onEdit={() => setEditing({})}
       onDelete={() => void remove()}
       onReleaseChanged={onChanged}
       onCreateChild={(category) => onCreateChild(article.id, category)}

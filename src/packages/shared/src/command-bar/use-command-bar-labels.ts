@@ -19,6 +19,7 @@ export function useCommandBarLabels() {
     create: t`New`,
     appearance: t`Appearance`,
     agent: t`Agent`,
+    page: t`On this page`,
   };
 
   return { groupLabel: (group: BarGroup) => groups[group] };

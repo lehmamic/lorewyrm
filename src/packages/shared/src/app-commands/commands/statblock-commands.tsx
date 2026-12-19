@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router';
 
 import { campaignStatblocksPath } from '../../routing/app-path';
 import { useCreateStatblockMutation } from '../../statblocks/use-create-statblock-mutation';
-import { type AppCommand, AppCommandSection, noParameters } from '../app-command';
+import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
 import { useRegisterAppCommands } from '../app-commands-context';
 import type { statblockCommandsQuery } from './__generated__/statblockCommandsQuery.graphql';
 import { loadCommandContent } from './load-command-content';
@@ -35,6 +35,7 @@ export function StatblockCommands({ campaignId }: { campaignId: string }) {
         id: 'campaign.statblocks',
         title: t`Go to stat blocks`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <Skull aria-hidden />,
         parameters: noParameters,
         isAvailable: canEdit,
@@ -44,6 +45,7 @@ export function StatblockCommands({ campaignId }: { campaignId: string }) {
         id: 'statblock.create',
         title: t`New stat block`,
         section: AppCommandSection.Create,
+        effect: AppCommandEffect.Change,
         icon: <FilePlus aria-hidden />,
         parameters: {
           type: 'object',

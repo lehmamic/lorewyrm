@@ -31,7 +31,7 @@ import {
   worldWikiPath,
 } from '../../routing/app-path';
 import { useActiveContext } from '../../routing/use-active-context';
-import { type AppCommand, AppCommandSection, noParameters } from '../app-command';
+import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
 
 export function useNavigationCommands(): AppCommand[] {
   const { t } = useLingui();
@@ -43,6 +43,7 @@ export function useNavigationCommands(): AppCommand[] {
       id,
       title,
       section: AppCommandSection.GoTo,
+      effect: AppCommandEffect.Show,
       icon: <Icon aria-hidden />,
       parameters: noParameters,
       isAvailable: path !== null,

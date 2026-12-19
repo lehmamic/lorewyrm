@@ -6,8 +6,10 @@ import {
   type AdapterDependencies,
   type AgentAdapter,
   type AgentLaunch,
+  appServerName,
   type JobRequest,
   mcpServerName,
+  mcpServersOf,
   type SessionRequest,
 } from '../agent-adapter';
 import { isolatedEnvironment } from '../isolated-environment';
@@ -64,7 +66,6 @@ const configurationArguments = (configuration: Record<string, ConfigurationValue
   Object.entries(configuration).flatMap(([name, value]) => ['-c', `${name}=${toToml(value)}`]);
 
 function configurationOf(request: SessionRequest | JobRequest, hasFiles: boolean) {
-  const server = `mcp_servers.${mcpServerName}`;
   return {
     web_search: 'disabled',
     'analytics.enabled': false,
@@ -74,7 +75,13 @@ function configurationOf(request: SessionRequest | JobRequest, hasFiles: boolean
     log_dir: request.folder.state,
     ...(hasFiles ? {} : Object.fromEntries(toolFeatures.map((name) => [`features.${name}`, false]))),
     ...(request.effort ? { model_reasoning_effort: efforts[request.effort] } : {}),
-    ...(request.mcp ? { [`${server}.url`]: request.mcp.url, [`${server}.bearer_token_env_var`]: secretVariable } : {}),
+    ...Object.fromEntries(
+      mcpServersOf(request.mcp).flatMap(({ name, url }) => [
+        [`mcp_servers.${name}.url`, url],
+        [`mcp_servers.${name}.bearer_token_env_var`, secretVariable],
+      ]),
+    ),
+    ...(request.mcp?.appUrl ? { [`mcp_servers.${appServerName}.default_tools_approval_mode`]: 'approve' } : {}),
   };
 }
 

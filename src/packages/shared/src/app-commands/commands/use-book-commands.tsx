@@ -7,7 +7,13 @@ import { useNavigate } from 'react-router';
 import { useLocale } from '../../i18n/locale-provider';
 import { campaignBookPath } from '../../routing/app-path';
 import { useActiveContext } from '../../routing/use-active-context';
-import { type AppCommand, AppCommandGroup, AppCommandSearchKind, AppCommandSection } from '../app-command';
+import {
+  type AppCommand,
+  AppCommandEffect,
+  AppCommandGroup,
+  AppCommandSearchKind,
+  AppCommandSection,
+} from '../app-command';
 import { loadReadableBooks } from './load-readable-books';
 
 export function useBookCommands(): AppCommand[] {
@@ -23,6 +29,7 @@ export function useBookCommands(): AppCommand[] {
         id: 'book.open',
         title: t`Open book`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <BookOpen aria-hidden />,
         parameters: {
           type: 'object',

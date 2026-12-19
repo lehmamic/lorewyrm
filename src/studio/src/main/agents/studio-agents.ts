@@ -12,6 +12,7 @@ import {
   type AgentsView,
   type AgentTestResult,
 } from '../../preload/agent-api';
+import { type AskApp, createAppMcp } from '../app-control/app-mcp';
 import type { AdapterDependencies, AgentAdapter } from './agent-adapter';
 import { type ExecuteGraphQL, lookUpRole } from './agent-context';
 import { jobInstructions } from './agent-instructions';
@@ -43,6 +44,7 @@ export type StudioAgentsOptions = {
   currentUser: () => Promise<string | null>;
   executeGraphQL: ExecuteGraphQL;
   openExternally: (url: string) => void;
+  askApp: AskApp;
   emit: (event: AgentEvent) => void;
 };
 
@@ -84,7 +86,11 @@ export class StudioAgents {
       options.openExternally,
       emitAgents,
     );
-    this.proxy = new McpProxy({ apiUrl: options.apiUrl, accessToken: options.accessToken });
+    this.proxy = new McpProxy({
+      apiUrl: options.apiUrl,
+      accessToken: options.accessToken,
+      app: createAppMcp(options.askApp),
+    });
     const folders = new SessionFolders(join(folder, 'sessions'));
     this.host = new TerminalHost(createSpawnPty(platform), {
       onOutput: (sessionId, output) => emit({ type: 'output', sessionId, output }),

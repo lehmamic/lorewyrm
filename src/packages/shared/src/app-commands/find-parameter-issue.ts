@@ -24,6 +24,9 @@ export function findParameterIssue(
     if (value.length < (property.minLength ?? 0)) {
       return `"${name}" is too short`;
     }
+    if (value.length > (property.maxLength ?? Infinity)) {
+      return `"${name}" is too long`;
+    }
   }
 
   return null;

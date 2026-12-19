@@ -33,6 +33,10 @@ msgstr "Agent"
 msgid "Agent settings"
 msgstr "Agent-Einstellungen"
 
+#: src/studio/src/renderer/src/app-control/app-control.tsx
+msgid "Agent: {action}"
+msgstr "Agent: {action}"
+
 #: src/studio/src/renderer/src/settings/agent-list.tsx
 msgid "Agents in the order they are used"
 msgstr "Agents in der Reihenfolge, in der sie verwendet werden"
@@ -84,6 +88,10 @@ msgstr "Stil prüfen"
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Checking"
 msgstr "Wird geprüft"
+
+#: src/studio/src/renderer/src/app-control/app-control.tsx
+msgid "Click or type to stop"
+msgstr "Klicken oder tippen stoppt ihn"
 
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 #: src/studio/src/renderer/src/agent/agent-toggle.tsx

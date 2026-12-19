@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button, ButtonVariant, Field, Text, TextColor } from '@dm-tool/design-system';
 
+import { useAnnounceUnsavedInput } from '../../app-steering/unsaved-input-context';
 import { MarkdownInput } from '../../markdown/markdown-input';
 import { MarkdownText } from '../../markdown/markdown-text';
 import { useSheetPlay } from '../sheet-play';
@@ -14,6 +15,7 @@ export function NotesWidget({ character, label }: WidgetProps) {
   const play = useSheetPlay();
   const notes = character.play?.notes ?? '';
   const [draft, setDraft] = useState<string | null>(null);
+  useAnnounceUnsavedInput(draft !== null && draft !== notes);
 
   if (draft !== null && play) {
     return (

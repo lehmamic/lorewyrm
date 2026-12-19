@@ -33,12 +33,11 @@ import {
   SessionContent,
   SessionTabs,
 } from './agent-panel.styled';
+import { agentPanelId } from './agent-panel-id';
 import { AgentSessionView } from './agent-session-view';
 import { isSessionOf, panelLimits } from './agent-store';
 import { useAgentState, useAgentStore } from './agent-store-context';
 import { jobsFor, useFailureText, useJobText, useViewText } from './use-agent-texts';
-
-export const agentPanelId = 'agent-panel';
 
 function OpenAgentPanel() {
   const { t } = useLingui();

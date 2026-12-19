@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 
 import {
   type AppCommand,
+  AppCommandEffect,
   AppCommandSection,
   noParameters,
   useCurrentView,
@@ -32,6 +33,7 @@ export function StudioCommands() {
         id: 'agent.ask',
         title: t`Ask agent`,
         section: AppCommandSection.Agent,
+        effect: AppCommandEffect.Show,
         icon: <Bot aria-hidden />,
         parameters: {
           type: 'object',
@@ -45,6 +47,7 @@ export function StudioCommands() {
         id: 'agent.open',
         title: t`Open agent`,
         section: AppCommandSection.Agent,
+        effect: AppCommandEffect.Show,
         icon: <Bot aria-hidden />,
         parameters: noParameters,
         isAvailable: true,
@@ -54,6 +57,7 @@ export function StudioCommands() {
         id: `agent.${kind}`,
         title: titles[position] ?? kind,
         section: AppCommandSection.Agent,
+        effect: AppCommandEffect.Show,
         icon: <FileText aria-hidden />,
         parameters: noParameters,
         isAvailable: jobsFor(view).includes(kind),

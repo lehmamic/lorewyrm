@@ -8,7 +8,14 @@ import { EntryTypeIcon } from '../../compendium/entry-type-icon';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
 import { useLocale } from '../../i18n/locale-provider';
 import { useActiveContext } from '../../routing/use-active-context';
-import { type AppCommand, AppCommandGroup, AppCommandSearchKind, AppCommandSection } from '../app-command';
+import {
+  type AppCommand,
+  AppCommandEffect,
+  AppCommandGroup,
+  AppCommandOrigin,
+  AppCommandSearchKind,
+  AppCommandSection,
+} from '../app-command';
 import { findCompendiumEntries } from './find-compendium-entries';
 
 export function useCompendiumCommands(): AppCommand[] {
@@ -25,6 +32,7 @@ export function useCompendiumCommands(): AppCommand[] {
         id: 'compendium.open',
         title: t`Open compendium entry`,
         section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
         icon: <BookMarked aria-hidden />,
         parameters: {
           type: 'object',
@@ -32,7 +40,7 @@ export function useCompendiumCommands(): AppCommand[] {
           required: ['entryId'],
         },
         isAvailable: openPeek !== undefined,
-        run: ({ entryId }) => openPeek?.(entryId),
+        run: ({ entryId }, origin) => openPeek?.(entryId, { keepsFocus: origin === AppCommandOrigin.Agent }),
         search: {
           kind: AppCommandSearchKind.Query,
           group: AppCommandGroup.Compendium,

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { type AppCommand, AppCommandSection, noParameters } from './app-command';
+import { type AppCommand, AppCommandEffect, AppCommandOrigin, AppCommandSection, noParameters } from './app-command';
 import { AppCommandErrorKind } from './app-command-error';
 import { createAppCommands } from './create-app-commands';
 
@@ -9,6 +9,7 @@ function command(overrides: Partial<AppCommand> = {}): AppCommand {
     id: 'test.run',
     title: 'Run',
     section: AppCommandSection.GoTo,
+    effect: AppCommandEffect.Show,
     parameters: noParameters,
     isAvailable: true,
     run: vi.fn(),
@@ -62,7 +63,10 @@ describe('createAppCommands', () => {
 
     await commands.execute('test.run', { name: 'Harbour' });
 
-    expect(run).toHaveBeenCalledWith({ name: 'Harbour' });
+    expect(run).toHaveBeenCalledWith({ name: 'Harbour' }, AppCommandOrigin.Person);
+
+    await commands.execute('test.run', { name: 'Harbour' }, AppCommandOrigin.Agent);
+    expect(run).toHaveBeenLastCalledWith({ name: 'Harbour' }, AppCommandOrigin.Agent);
   });
 
   it('rejects unknown and unavailable commands', async () => {
@@ -77,6 +81,7 @@ describe('createAppCommands', () => {
     [{}, 'required'],
     [{ theme: 'pink' }, 'one of'],
     [{ theme: 'dark', name: '' }, 'too short'],
+    [{ theme: 'dark', name: 'Harbours' }, 'too long'],
     [{ theme: 'dark', extra: 'x' }, 'not a parameter'],
     [{ theme: 'dark', toString: 'x' }, 'not a parameter'],
     [{ theme: 1 }, 'a string'],
@@ -90,7 +95,7 @@ describe('createAppCommands', () => {
           type: 'object',
           properties: {
             theme: { type: 'string', title: 'Theme', enum: ['dark', 'light'] },
-            name: { type: 'string', title: 'Name', minLength: 1 },
+            name: { type: 'string', title: 'Name', minLength: 1, maxLength: 7 },
           },
           required: ['theme'],
         },

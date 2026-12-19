@@ -5,8 +5,10 @@ import {
   type AdapterDependencies,
   type AgentAdapter,
   type AgentLaunch,
+  appServerName,
   type JobRequest,
   mcpServerName,
+  mcpServersOf,
   type SessionRequest,
 } from '../agent-adapter';
 import { isolatedEnvironment } from '../isolated-environment';
@@ -67,9 +69,12 @@ export function createAntigravityAdapter(
     await writePrivateFile(
       join(plugin, 'mcp_config.json'),
       JSON.stringify({
-        mcpServers: mcp
-          ? { [mcpServerName]: { url: mcp.url, headers: { Authorization: `Bearer ${mcp.secret}` } } }
-          : {},
+        mcpServers: Object.fromEntries(
+          mcpServersOf(mcp).map(({ name, url, secret }) => [
+            name,
+            { url, headers: { Authorization: `Bearer ${secret}` } },
+          ]),
+        ),
       }),
     );
     await writePrivateFile(join(plugin, 'agents', `${agentName}.md`), agentFile(instructions, hasFiles));
@@ -117,7 +122,7 @@ export function createAntigravityAdapter(
     return launch(request, {
       instructions: request.instructions,
       hasFiles,
-      allowed: [],
+      allowed: request.mcp.appUrl ? [`mcp(${pluginName}_${appServerName}/*)`] : [],
       args: [...(hasFiles ? ['--sandbox'] : []), ...conversation],
     });
   }

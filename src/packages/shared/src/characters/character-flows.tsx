@@ -13,7 +13,7 @@ import {
   type Workflow,
 } from '@dm-tool/system-api';
 
-import { type AppCommand, AppCommandSection, noParameters } from '../app-commands/app-command';
+import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
 import { boundNumber } from '../character-sheet/bind-value';
 import { useLocalize } from '../rule-engine/use-localize';
@@ -84,6 +84,7 @@ export function CharacterFlows({ character: characterRef, pack, isProcessing, on
         id: `character.workflow.${workflow.id}`,
         title: localize(workflow.label),
         section: AppCommandSection.Character,
+        effect: AppCommandEffect.Change,
         icon: workflow.kind === 'advance' ? <ArrowUpRight aria-hidden /> : <ListChecks aria-hidden />,
         parameters: noParameters,
         isAvailable: !(isLocked && workflow.kind === 'advance'),

@@ -56,6 +56,7 @@ const commands = useMemo(
       id: 'session.open',
       title: t`Open session`,
       section: AppCommandSection.GoTo,
+      effect: AppCommandEffect.Show,
       parameters: {
         type: 'object',
         properties: { sessionId: { type: 'string', title: t`Session` } },
@@ -74,6 +75,13 @@ useRegisterAppCommands(commands);
 - No required parameter: the bar runs the command. With `search`: the bar shows its hits and offers it as a list to pick
   from. One required text parameter without `search`: the bar asks for the text.
 - `List` loads all hits when the bar opens and the bar filters them; `Query` asks the source for every text.
+- `effect` says what the command does: `Show` changes only the interface (a form that opens counts as `Show`), `Play` moves
+  the position in a running session, `Change` writes data. The agent of the Studio gets no `Change` command, so a wrong
+  `Show` lets it write.
+- `run` gets the origin as second argument. For `AppCommandOrigin.Agent` a command must not take the focus.
+- `createAppSteering` (`src/app-steering/`) lists, searches and runs the commands for an assistant. An editor announces
+  unsaved changes with `useAnnounceUnsavedInput(isDirty)`, then the assistant cannot leave the page. A form that stays open
+  after saving uses `useAnnounceUnsavedDraft(draft)` and calls the returned function when the save succeeded.
 - Commands of one app come in through `shellExtension` of `AppRoot`.
 
 ## Deleting

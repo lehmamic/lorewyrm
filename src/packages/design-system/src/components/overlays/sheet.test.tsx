@@ -64,4 +64,51 @@ describe('Sheet', () => {
 
     await expectNoAxeViolations(document.body);
   });
+
+  it('beside the page it leaves the focus where it is and stays open while the person works', async () => {
+    const user = userEvent.setup();
+    const page = (isOpen: boolean) => (
+      <>
+        <input aria-label="Notes" />
+        <Sheet open={isOpen} modal={false}>
+          <SheetContent keepsFocus aria-describedby={undefined}>
+            <SheetTitle>Bandit</SheetTitle>
+            <button type="button">Roll</button>
+          </SheetContent>
+        </Sheet>
+      </>
+    );
+    const { rerender } = render(page(false));
+    const notes = screen.getByRole('textbox', { name: 'Notes' });
+    await user.click(notes);
+
+    rerender(page(true));
+    await screen.findByRole('dialog', { name: 'Bandit' });
+    expect(notes).toHaveFocus();
+    await user.keyboard('abc');
+    expect(notes).toHaveValue('abc');
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('beside the page only Escape inside the panel closes it', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <input aria-label="Notes" />
+        <Sheet defaultOpen modal={false}>
+          <SheetContent keepsFocus aria-describedby={undefined}>
+            <SheetTitle>Bandit</SheetTitle>
+            <button type="button">Roll</button>
+          </SheetContent>
+        </Sheet>
+      </>,
+    );
+    await user.click(screen.getByRole('textbox', { name: 'Notes' }));
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'Bandit' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Roll' }));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
 });

@@ -4,8 +4,9 @@ import { join, resolve } from 'node:path';
 
 const architectures = ['arm64', 'x64'];
 const answer = 'terminal works';
-const terminalTimeoutMs = 15_000;
-const processTimeoutMs = 60_000;
+const terminalTimeoutMs = 60_000;
+// Rosetta translates the x86_64 app on its first start, on a CI runner that alone takes about a minute
+const processTimeoutMs = 300_000;
 
 const startTerminal = `
 const { spawn } = require(process.env.NODE_PTY_FOLDER);
@@ -39,6 +40,7 @@ function fileProblems(prebuilds: string): string[] {
 }
 
 function terminalProblems(app: string, architecture: string): string[] {
+  const start = performance.now();
   const { status, stdout, stderr, error } = spawnSync(
     '/usr/bin/arch',
     [`-${architecture}`, join(app, 'Contents/MacOS/Lorewyrm Studio'), '-e', startTerminal],
@@ -52,6 +54,7 @@ function terminalProblems(app: string, architecture: string): string[] {
       },
     },
   );
+  console.log(`${architecture}: ${Math.round((performance.now() - start) / 1000)} s`);
   const reason = error?.message ?? `exit code ${status}`;
   return status === 0 && stdout.includes(answer)
     ? []

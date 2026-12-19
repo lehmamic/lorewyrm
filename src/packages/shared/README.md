@@ -23,8 +23,8 @@ environment, the session (`useSession`) and the router with the app shell.
 `/settings/:section` and a not-found page. A route sets the context bar through its `handle`
 (`{ context: ContextKind.Campaign }`). Paths live in `AppPath`.
 
-Every route below `/campaigns/:campaignId` renders inside `CampaignThemeScope`, which applies the theme of the
-campaign's rule plugin to the page. Header, context bar, the campaign list and everything else stay neutral.
+Every route below `/campaigns/:campaignId` renders inside `CampaignThemeScope`, which applies the accent and heading font
+of the campaign's rule plugin to the page. Background and surfaces are the same as everywhere else. Header, context bar, the campaign list and everything else stay neutral.
 
 ## Rule system UI
 

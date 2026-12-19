@@ -94,6 +94,7 @@ export const StepNumber = styled.span<StepProps>`
   height: var(--control-height-xs);
   border-radius: var(--radius-full);
   background: var(--surface-3);
+  color: var(--text-2);
   font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
 

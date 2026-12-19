@@ -6,6 +6,8 @@ import { repositoryRoot } from './paths';
 type ThemeColor = { dark: string; light: string };
 type Pack = { theme: { tokens: { accent: ThemeColor } } };
 
+const ignoredTint: ThemeColor = { dark: '#7f1010', light: '#d9a441' };
+
 function readBundleFile(file: string): string {
   return readFileSync(join(repositoryRoot, 'src/systems/dnd-2024/dist', file), 'utf8');
 }
@@ -25,5 +27,5 @@ export const smokeRulePlugin = {
   manifest,
   script: readBundleFile('system.js'),
   pack,
-  theme: JSON.stringify(theme),
+  theme: JSON.stringify({ ...theme, tokens: { ...theme.tokens, 'surface-tint': ignoredTint } }),
 };

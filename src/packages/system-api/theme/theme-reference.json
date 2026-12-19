@@ -44,22 +44,7 @@
     }
   },
   "accentContrast": "#ffffff",
-  "tinted": [
-    "bg",
-    "surface",
-    "surface-2",
-    "surface-3",
-    "surface-overlay",
-    "hover",
-    "active",
-    "border",
-    "border-strong"
-  ],
-  "status": ["success", "warning", "danger", "info"],
   "mix": {
-    "tint": 30,
-    "muted": 30,
-    "status": 15,
     "accentHover": 25,
     "accentFilledHover": 12,
     "soft": {
@@ -68,18 +53,6 @@
     }
   },
   "pairs": [
-    {
-      "foregrounds": ["text", "text-2", "muted"],
-      "backgrounds": ["bg", "surface", "surface-2", "surface-3"],
-      "minimum": 4.5,
-      "onlyWith": "surface-tint"
-    },
-    {
-      "foregrounds": ["success", "warning", "danger", "info"],
-      "backgrounds": ["bg", "surface", "surface-2"],
-      "minimum": 4.5,
-      "onlyWith": "surface-tint"
-    },
     {
       "foregrounds": ["accent-contrast"],
       "backgrounds": ["accent", "accent-filled-hover"],

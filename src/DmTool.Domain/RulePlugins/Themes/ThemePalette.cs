@@ -14,20 +14,6 @@ public sealed class ThemePalette
         var colors = new Dictionary<string, HexColor>(reference.Neutral[mode], StringComparer.Ordinal);
         HexColor? Own(string token) => theme.Find(mode, token);
 
-        if (Own(ThemeToken.SurfaceTint) is { } tint)
-        {
-            foreach (var token in reference.Tinted)
-            {
-                colors[token] = colors[token].Mix(tint, mix.Tint);
-            }
-
-            colors[ThemeToken.Muted] = colors[ThemeToken.Muted].Mix(colors[ThemeToken.Text], mix.Muted);
-            foreach (var token in reference.Status)
-            {
-                colors[token] = colors[token].Mix(colors[ThemeToken.Text], mix.Status);
-            }
-        }
-
         var soft = mix.Soft[mode];
         var surface = colors[ThemeToken.Surface];
         var accent = Own(ThemeToken.Accent) ?? colors[ThemeToken.Accent];

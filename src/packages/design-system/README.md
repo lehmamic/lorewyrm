@@ -42,8 +42,9 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Print (`components/print`) | `PrintPaper` (black on white in both themes, around everything that is printed), `PrintPage` (a page in units of its own) with `PrintFrame` (panel, oval, shield, none), `PrintMark` (circle, diamond; empty, half, full, double), `PrintCardGrid` with `PrintCard` (small 63 × 88 mm, wide) |
 | Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme`, `ThemeScope`, `usePortalContainer`, enum `HeadingFont` |
 
-`ThemeScope` overrides colors and the heading font for a part of the page (a campaign of a rule system). It takes
-resolved tokens (`ThemeScopeTokens`), or `null` for the neutral look. Overlays render into the scope through
+`ThemeScope` overrides the accent colors and the heading font for a part of the page (a campaign of a rule system). It takes
+resolved tokens (`ThemeScopeTokens`), or `null` for the neutral look. Surfaces, text and status colors are
+inherited, and the scope paints no background. Overlays render into the scope through
 `usePortalContainer()`, so a new overlay component **must** pass it to its Radix portal. The scope must not create a
 stacking context, otherwise dialogs slip under the app header. New titles use `--font-heading`.
 

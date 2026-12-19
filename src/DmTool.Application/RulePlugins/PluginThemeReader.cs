@@ -47,12 +47,7 @@ internal static class PluginThemeReader
         return new ThemeReference(
             PerMode(root.GetProperty("neutral"), Colors),
             Color(root.GetProperty("accentContrast")),
-            Strings(root.GetProperty("tinted")),
-            Strings(root.GetProperty("status")),
             new ThemeMix(
-                mix.GetProperty("tint").GetInt32(),
-                mix.GetProperty("muted").GetInt32(),
-                mix.GetProperty("status").GetInt32(),
                 mix.GetProperty("accentHover").GetInt32(),
                 mix.GetProperty("accentFilledHover").GetInt32(),
                 PerMode(mix.GetProperty("soft"), value => value.GetInt32())),

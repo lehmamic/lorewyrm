@@ -45,17 +45,14 @@ public sealed class ThemeContrastTests
     {
         var neutral = new[]
             {
-                ThemeToken.Surface, ThemeToken.Text, ThemeToken.Muted, ThemeToken.Accent, ThemeToken.AccentText,
-                ThemeToken.Brand,
+                ThemeToken.Surface, ThemeToken.Text, ThemeToken.Accent, ThemeToken.AccentText, ThemeToken.Brand,
             }
             .ToDictionary(token => token, _ => HexColor.Parse("#3b82f6"));
 
         return new ThemeReference(
             PerMode(neutral, neutral),
             White,
-            [ThemeToken.Surface],
-            [],
-            new ThemeMix(30, 30, 15, 25, 12, new Dictionary<ThemeMode, int> { [ThemeMode.Dark] = 14, [ThemeMode.Light] = 8 }),
+            new ThemeMix(25, 12, new Dictionary<ThemeMode, int> { [ThemeMode.Dark] = 14, [ThemeMode.Light] = 8 }),
             [new ContrastPair([ThemeToken.AccentContrast], [ThemeToken.Accent], 4.5, ThemeToken.Accent)]);
     }
 

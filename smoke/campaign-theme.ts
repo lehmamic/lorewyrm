@@ -8,12 +8,37 @@ type OpenRoute = (route: string) => Promise<unknown>;
 const themeKey = 'dm-tool-theme';
 const campaignRoute = `/campaigns/${smokeIds.campaign}`;
 const characterRoute = `${campaignRoute}/characters/${smokeIds.character}`;
+const appTokens = [
+  '--bg',
+  '--surface',
+  '--surface-2',
+  '--surface-3',
+  '--surface-overlay',
+  '--hover',
+  '--active',
+  '--border',
+  '--border-strong',
+  '--text',
+  '--text-2',
+  '--muted',
+  '--success',
+  '--warning',
+  '--danger',
+  '--info',
+];
 
 async function accentOf(page: Page, selector: string): Promise<string> {
   return page
     .locator(selector)
     .first()
     .evaluate((element) => getComputedStyle(element).getPropertyValue('--accent').trim().toLowerCase());
+}
+
+async function appTokensOf(page: Page, selector: string): Promise<string[]> {
+  return page.locator(selector).evaluate((element, tokens) => {
+    const style = getComputedStyle(element);
+    return tokens.map((token) => `${token}: ${style.getPropertyValue(token).trim()}`);
+  }, appTokens);
 }
 
 async function headingFont(page: Page): Promise<string> {
@@ -37,6 +62,9 @@ export async function expectCampaignTheme(page: Page, open: OpenRoute) {
     await expect(page.locator('[data-theme-scope] h1')).toBeVisible();
     expect(await accentOf(page, '[data-theme-scope]'), `${mode} accent`).toBe(smokeAccent[mode].toLowerCase());
     expect(await headingFont(page), `${mode} heading font`).toContain('Source Serif');
+    expect(await appTokensOf(page, '[data-theme-scope]'), `${mode} surfaces`).toEqual(await appTokensOf(page, 'html'));
+    await expect(page.locator('[data-theme-scope]')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('[data-theme-scope]')).toHaveCSS('background-image', 'none');
     expect(neutralAccent).not.toBe(smokeAccent[mode].toLowerCase());
     expect(await accentOf(page, 'header'), `${mode} header accent`).toBe(neutralAccent);
   }

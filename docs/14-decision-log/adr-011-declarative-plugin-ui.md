@@ -17,12 +17,18 @@ A plugin ships no markup, no styles and no images.
 - **Workflows.** A flow is a list of steps of a fixed kind (`select-entry`, `choices`, `values`, `equipment`, `text`,
   `review`), each with an optional condition. The hooks `options` (what a step offers) and `validateStep` (why it is not
   complete) are optional. The same runner shows creation, level up and rest.
-- **Theme.** Accent, a surface tint and a heading font from a list, per mode. The other tokens are mixed from the neutral
-  ones with integers, described in `theme/theme-reference.json`, which TypeScript and C# both read.
+- **Theme.** Accent colors per mode and a heading font from a list, nothing else: background, surfaces, borders, text and
+  status colors always come from the app, so a campaign does not look like a foreign body next to the other pages. Missing
+  accent tokens are mixed from the neutral ones with integers, described in `theme/theme-reference.json`, which TypeScript and C# both read.
 - **Contrast.** The import calculates every text and background pair of both modes and refuses the plugin when one is
   below WCAG AA (4.5:1 for text, 3:1 for the accent as a shape). The message names mode, pair and ratio.
+- **No surface tint.** A first version let a plugin tint the surfaces with `surface-tint`. The token stays valid in API v1
+  but has no effect on the look or on the contrast check. A plugin that sets it installs as long as its accent colors pass
+  the contrast check on the app's own surfaces. One whose accent was readable only on its own tint is refused on a new
+  install. A plugin version that is already stored stays usable: the server checks its bundle at every start, but a failure
+  is only logged.
 - **Scope of the theme.** `ThemeScope` sets the tokens on an element around the campaign page, and dialogs and menus open
-  inside it. Header, context bar and every page outside a campaign stay neutral.
+  inside it. It paints no background, so the page background of the app shows through. Header, context bar and every page outside a campaign stay neutral.
 - **Character.** An aggregate with the finished `state` and at most one open `draft` (flow, step, state). The client saves
   the draft while the player types. Finishing a flow runs `validateStep` for every step on the server. A repeated flow
   starts without its last choices. What happens to them depends on its kind:
@@ -42,6 +48,7 @@ Accepted
 
 - A new look or a new kind of step needs a minor version of the plugin API (this is 1.3). An app with an older API refuses
   such a plugin.
+- A rule system is recognized by its accent and heading font only.
 - Neutral design system tokens cannot change without the theme reference; a test compares both.
 - The state of a character is opaque JSON for the core. Only the plugin knows whether it is valid.
 - Current resource values (damage taken, slots used) are stored apart from the state ([ADR-022](adr-022-play-values-and-stored-calculation.md)).

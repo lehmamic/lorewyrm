@@ -21,22 +21,6 @@ export const ThemeScopeRoot = styled.div<ThemeScopeRootProps>`
   ${({ $tokens }) =>
     $tokens &&
     css<ThemeScopeRootProps>`
-      --bg: ${({ $tokens }) => $tokens?.bg};
-      --surface: ${({ $tokens }) => $tokens?.surface};
-      --surface-2: ${({ $tokens }) => $tokens?.surface2};
-      --surface-3: ${({ $tokens }) => $tokens?.surface3};
-      --surface-overlay: ${({ $tokens }) => $tokens?.surfaceOverlay};
-      --hover: ${({ $tokens }) => $tokens?.hover};
-      --active: ${({ $tokens }) => $tokens?.active};
-      --border: ${({ $tokens }) => $tokens?.border};
-      --border-strong: ${({ $tokens }) => $tokens?.borderStrong};
-      --text: ${({ $tokens }) => $tokens?.text};
-      --text-2: ${({ $tokens }) => $tokens?.text2};
-      --muted: ${({ $tokens }) => $tokens?.muted};
-      --success: ${({ $tokens }) => $tokens?.success};
-      --warning: ${({ $tokens }) => $tokens?.warning};
-      --danger: ${({ $tokens }) => $tokens?.danger};
-      --info: ${({ $tokens }) => $tokens?.info};
       --accent: ${({ $tokens }) => $tokens?.accent};
       --accent-hover: ${({ $tokens }) => $tokens?.accentHover};
       --accent-soft: ${({ $tokens }) => $tokens?.accentSoft};
@@ -48,8 +32,6 @@ export const ThemeScopeRoot = styled.div<ThemeScopeRootProps>`
       --shadow-popover: var(--shadow-md), 0 0 0 1px var(--accent-soft);
       --shadow-popover-accent: var(--shadow-popover);
       --font-heading: ${({ $headingFont }) => fontFamilies[$headingFont]};
-      background: var(--bg);
-      color: var(--text);
     `}
 
   ${({ $fill }) =>

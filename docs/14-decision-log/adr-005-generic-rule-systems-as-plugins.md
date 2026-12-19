@@ -27,7 +27,8 @@ on the server and in a web worker in the client, behind a versioned host API.
 
 - **Plugin.** `manifest.json` (system id = `RuleSystemId`, plugin version as semver, host `api` version
   `major.minor`, languages with at least `en` and `de`, license, localized name), `pack.json` (entries plus the
-  declarative sheet, workflows and theme) and `system.js`. One JSON Schema,
+  declarative sheet, workflows and theme) and `system.js`. A theme sets only accent colors and the heading font
+  ([ADR-011](adr-011-declarative-plugin-ui.md)). One JSON Schema,
   `src/packages/system-api/schema/v1/system-api.schema.json`, defines all of it. The TypeScript types are generated
   from it (`npm run schema:types`, a test fails when they are stale) and the server validates with the same file.
 - **Vocabulary.** Entries carry `choices` (`pick`, `assign`, `roll`, `table`, `budget`), `grants` (`entry`, `value`,

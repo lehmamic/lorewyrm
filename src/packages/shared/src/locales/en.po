@@ -137,6 +137,11 @@ msgstr "{label} damage"
 msgid "{label} is out of the fight"
 msgstr "{label} is out of the fight"
 
+#. placeholder {0}: character.name
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
+msgid "{label} of {0}"
+msgstr "{label} of {0}"
+
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "{label}: rolled"
 msgstr "{label}: rolled"
@@ -874,6 +879,8 @@ msgstr "Campaigns"
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/session-logs/new-session-log.tsx
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -957,6 +964,7 @@ msgstr "Changed, base: {baseText}"
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/links/use-target-kind-label.ts
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Character"
 msgstr "Character"
 
@@ -995,6 +1003,7 @@ msgid "Check your connection and reload the page."
 msgstr "Check your connection and reload the page."
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "Check your connection and try again."
 msgstr "Check your connection and try again."
@@ -1464,6 +1473,10 @@ msgstr "Deity"
 msgid "Delete"
 msgstr "Delete"
 
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
+msgid "Delete {label}"
+msgstr "Delete {label}"
+
 #: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Delete {title}"
@@ -1484,6 +1497,10 @@ msgstr "Delete this world"
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Delete world"
 msgstr "Delete world"
+
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
+msgid "Deleted {label}"
+msgstr "Deleted {label}"
 
 #: src/packages/shared/src/characters/use-character-actions.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
@@ -1524,6 +1541,10 @@ msgstr "Details of {name}"
 #: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Dex"
 msgstr "Dex"
+
+#: src/packages/shared/src/session-logs/use-session-log-labels.ts
+msgid "Diary"
+msgstr "Diary"
 
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Dice pool"
@@ -1617,6 +1638,10 @@ msgstr "e.g. The Sunken Crown"
 #: src/packages/shared/src/statblocks/statblock-card.tsx
 msgid "Edit"
 msgstr "Edit"
+
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
+msgid "Edit {label}"
+msgstr "Edit {label}"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
@@ -1906,6 +1931,10 @@ msgstr "From {origin}"
 msgid "Game master"
 msgstr "Game master"
 
+#: src/packages/shared/src/session-logs/use-session-log-labels.ts
+msgid "Game master log"
+msgstr "Game master log"
+
 #: src/packages/shared/src/npcs/npc-game-master-badge.tsx
 msgid "Game masters only"
 msgstr "Game masters only"
@@ -2083,6 +2112,10 @@ msgstr "Heal"
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Heal {name}"
 msgstr "Heal {name}"
+
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+msgid "Hidden from players until you release it. Other game masters read it."
+msgstr "Hidden from players until you release it. Other game masters read it."
 
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "High"
@@ -2272,6 +2305,7 @@ msgid "Jumped here"
 msgstr "Jumped here"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Kind"
 msgstr "Kind"
 
@@ -2337,6 +2371,7 @@ msgstr "Level {level}"
 msgid "Light"
 msgstr "Light"
 
+#: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-run/live-notes.tsx
 #: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Live notes"
@@ -2358,6 +2393,9 @@ msgstr "Load more"
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 #: src/packages/shared/src/print/print-layout.tsx
+#: src/packages/shared/src/session-logs/new-session-log.tsx
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+#: src/packages/shared/src/session-logs/session-logs.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "Loading"
@@ -2401,6 +2439,10 @@ msgstr "Located in"
 #: src/packages/shared/src/characters/character-flows.tsx
 msgid "Locked until what is missing is open again, replaced or removed"
 msgstr "Locked until what is missing is open again, replaced or removed"
+
+#: src/packages/shared/src/session-logs/session-logs.tsx
+msgid "Log entries"
+msgstr "Log entries"
 
 #: src/packages/shared/src/encounters/loot-popover.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
@@ -2696,6 +2738,14 @@ msgstr "New character"
 msgid "New encounter"
 msgstr "New encounter"
 
+#: src/packages/shared/src/session-logs/new-session-log.tsx
+msgid "New entry"
+msgstr "New entry"
+
+#: src/packages/shared/src/session-logs/new-session-log.tsx
+msgid "New game master log"
+msgstr "New game master log"
+
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/npcs/npc-list.tsx
@@ -2829,6 +2879,10 @@ msgstr "No campaigns in this world yet"
 msgid "No campaigns yet"
 msgstr "No campaigns yet"
 
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+msgid "No character"
+msgstr "No character"
+
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "No character takes part, so there is no budget to compare with."
 msgstr "No character takes part, so there is no budget to compare with."
@@ -2872,6 +2926,10 @@ msgstr "No entries found"
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "No finished character belongs to this campaign yet."
 msgstr "No finished character belongs to this campaign yet."
+
+#: src/packages/shared/src/session-logs/session-logs.tsx
+msgid "No log entry here yet."
+msgstr "No log entry here yet."
 
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "No longer in the compendium"
@@ -3030,6 +3088,10 @@ msgstr "Nobody"
 msgid "Nobody can vote yet"
 msgstr "Nobody can vote yet"
 
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+msgid "Nobody else reads an entry until you show it to the group."
+msgstr "Nobody else reads an entry until you show it to the group."
+
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
 msgid "Nobody here yet. Add monsters, own stat blocks or NPCs."
 msgstr "Nobody here yet. Add monsters, own stat blocks or NPCs."
@@ -3112,6 +3174,7 @@ msgstr "Note what you want to prepare before the session."
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
+#: src/packages/shared/src/session-logs/use-session-log-labels.ts
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-reading.tsx
 msgid "Notes"
@@ -3120,6 +3183,10 @@ msgstr "Notes"
 #: src/packages/shared/src/session-run/live-notes.tsx
 msgid "Notes of this session"
 msgstr "Notes of this session"
+
+#: src/packages/shared/src/session-logs/new-session-log.tsx
+msgid "Notes on the way"
+msgstr "Notes on the way"
 
 #: src/packages/shared/src/books/book-search-results.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
@@ -3241,6 +3308,11 @@ msgstr "Only books that are unlocked in this campaign are searched."
 msgid "Only for you, below the stat block."
 msgstr "Only for you, below the stat block."
 
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
+#: src/packages/shared/src/session-logs/use-session-log-labels.ts
+msgid "Only game masters"
+msgstr "Only game masters"
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Only settings of the chosen rule system are listed."
@@ -3266,6 +3338,10 @@ msgstr "Only the game masters see the stat blocks"
 #: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 msgid "Only the game masters see this character until you give it to a player."
 msgstr "Only the game masters see this character until you give it to a player."
+
+#: src/packages/shared/src/session-logs/use-session-log-labels.ts
+msgid "Only you"
+msgstr "Only you"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "open"
@@ -3616,6 +3692,18 @@ msgstr "Played by {0}"
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Player"
 msgstr "Player"
+
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
+msgid "Players may read the secret part after the session"
+msgstr "Players may read the secret part after the session"
+
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+msgid "Players read this as soon as you save."
+msgstr "Players read this as soon as you save."
+
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+msgid "Players read this once the session is marked as played."
+msgstr "Players read this once the session is marked as played."
 
 #: src/packages/shared/src/npcs/npc-release.tsx
 msgid "Players see everything except the secret, the stat block and the loot."
@@ -4111,6 +4199,7 @@ msgstr "Saturday"
 #: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Save"
@@ -4173,6 +4262,7 @@ msgid "Scene graph of {plotName}"
 msgstr "Scene graph of {plotName}"
 
 #: src/packages/shared/src/articles/plot-scenes.tsx
+#: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Scenes"
 msgstr "Scenes"
@@ -4322,6 +4412,11 @@ msgstr "second"
 msgid "Secret"
 msgstr "Secret"
 
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
+msgid "Secret part"
+msgstr "Secret part"
+
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 msgid "Section"
 msgstr "Section"
@@ -4346,6 +4441,10 @@ msgstr "Session"
 #: src/packages/shared/src/sessions/use-create-session.ts
 msgid "Session {number}"
 msgstr "Session {number}"
+
+#: src/packages/shared/src/session-logs/session-logs.tsx
+msgid "Session log"
+msgstr "Session log"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Session report"
@@ -4450,6 +4549,10 @@ msgstr "Show more"
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Show the whole graph"
 msgstr "Show the whole graph"
+
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
+msgid "Show to the group"
+msgstr "Show to the group"
 
 #: src/packages/shared/src/encounters/combatant-item.tsx
 msgid "Side of {name}"
@@ -4686,6 +4789,10 @@ msgstr "Subclasses"
 msgid "Success"
 msgstr "Success"
 
+#: src/packages/shared/src/session-logs/use-session-log-labels.ts
+msgid "Summary"
+msgstr "Summary"
+
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Sunday"
@@ -4732,6 +4839,10 @@ msgstr "Teal"
 msgid "Technology"
 msgstr "Technology"
 
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+msgid "Text"
+msgstr "Text"
+
 #: src/packages/shared/src/feedback/use-error-toast.ts
 msgid "That did not work"
 msgstr "That did not work"
@@ -4777,6 +4888,14 @@ msgstr "The compendium is empty"
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "The date is fixed."
 msgstr "The date is fixed."
+
+#: src/packages/shared/src/session-logs/new-session-log.tsx
+msgid "The draft could not be loaded"
+msgstr "The draft could not be loaded"
+
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+msgid "The group reads your changes as soon as you save."
+msgstr "The group reads your changes as soon as you save."
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "The image could not be uploaded"
@@ -5060,6 +5179,7 @@ msgstr "This could not be finished"
 #: src/packages/shared/src/npcs/npc-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
+#: src/packages/shared/src/session-logs/session-logs.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "This could not be loaded"
@@ -5188,6 +5308,7 @@ msgid "Transition removed"
 msgstr "Transition removed"
 
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
+#: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "Try again"
 msgstr "Try again"
@@ -5328,10 +5449,18 @@ msgstr "Version"
 msgid "Violet"
 msgstr "Violet"
 
+#: src/packages/shared/src/session-logs/use-session-log-labels.ts
+msgid "Visible after the session"
+msgstr "Visible after the session"
+
 #: src/packages/shared/src/articles/released-marker.tsx
 #: src/packages/shared/src/npcs/npc-release.tsx
 msgid "Visible to players"
 msgstr "Visible to players"
+
+#: src/packages/shared/src/session-logs/use-session-log-labels.ts
+msgid "Visible to the group"
+msgstr "Visible to the group"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Weapon"
@@ -5505,6 +5634,10 @@ msgstr "Write"
 msgid "Write a pitch"
 msgstr "Write a pitch"
 
+#: src/packages/shared/src/session-logs/session-logs.tsx
+msgid "Write log"
+msgstr "Write log"
+
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 msgid "Write notes"
 msgstr "Write notes"
@@ -5512,6 +5645,10 @@ msgstr "Write notes"
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Write one in the articles"
 msgstr "Write one in the articles"
+
+#: src/packages/shared/src/app-commands/commands/session-commands.tsx
+msgid "Write session log"
+msgstr "Write session log"
 
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 msgid "Write your own opponents, copy a monster or make a unique one out of it."
@@ -5530,6 +5667,7 @@ msgid "Yes"
 msgstr "Yes"
 
 #: src/packages/shared/src/members/membership-badges.tsx
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "You"
 msgstr "You"
@@ -5562,6 +5700,10 @@ msgstr "You have no other active character with this rule system."
 msgid "You have no world yet."
 msgstr "You have no world yet."
 
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+msgid "You have released this part. Players read your changes too."
+msgstr "You have released this part. Players read your changes too."
+
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "You see everything it offers in general."
 msgstr "You see everything it offers in general."
@@ -5578,6 +5720,10 @@ msgstr "Your campaigns, worlds and next sessions at a glance."
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Your character"
 msgstr "Your character"
+
+#: src/packages/shared/src/session-logs/session-log-editor.tsx
+msgid "Your characters could not be loaded. You can still save the entry."
+msgstr "Your characters could not be loaded. You can still save the entry."
 
 #: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 msgid "Your game master decides which NPCs show up here."

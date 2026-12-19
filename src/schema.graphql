@@ -268,6 +268,21 @@ type Mutation {
     @cost(weight: "10")
   confirmRuleSystemUpgrade(input: ConfirmRuleSystemUpgradeInput!): ConfirmRuleSystemUpgradePayload!
     @cost(weight: "10")
+  addSessionLog(input: AddSessionLogInput!): AddSessionLogPayload!
+    @cost(weight: "10")
+  "Replaces text and character of an own entry. Kind and secret stay when they are null."
+  updateSessionLog(input: UpdateSessionLogInput!): UpdateSessionLogPayload!
+    @cost(weight: "10")
+  "Shows an own entry of a player to the group, or hides it again."
+  setSessionLogRelease(input: SetSessionLogReleaseInput!): SetSessionLogReleasePayload!
+    @cost(weight: "10")
+  "Lets players read the secret part of an own game master log once the session has been played, or hides it again."
+  setSessionLogSecretRelease(input: SetSessionLogSecretReleaseInput!): SetSessionLogSecretReleasePayload!
+    @cost(weight: "10")
+  deleteSessionLog(input: DeleteSessionLogInput!): DeleteSessionLogPayload!
+    @cost(weight: "10")
+  restoreSessionLog(input: RestoreSessionLogInput!): RestoreSessionLogPayload!
+    @cost(weight: "10")
   createSession(input: CreateSessionInput!): CreateSessionPayload!
     @cost(weight: "10")
   renameSession(input: RenameSessionInput!): RenameSessionPayload!
@@ -357,6 +372,11 @@ type AcceptInvitationPayload {
 type AddDateProposalPayload {
   session: Session
   errors: [AddDateProposalError!]
+}
+
+type AddSessionLogPayload {
+  sessionLog: SessionLog
+  errors: [AddSessionLogError!]
 }
 
 type Appearance {
@@ -928,6 +948,11 @@ type DeleteEncounterPayload {
   errors: [DeleteEncounterError!]
 }
 
+type DeleteSessionLogPayload {
+  id: ID
+  errors: [DeleteSessionLogError!]
+}
+
 type DeleteSessionPayload {
   id: ID
   errors: [DeleteSessionError!]
@@ -1351,6 +1376,11 @@ type RestoreEncounterPayload {
   errors: [RestoreEncounterError!]
 }
 
+type RestoreSessionLogPayload {
+  sessionLog: SessionLog
+  errors: [RestoreSessionLogError!]
+}
+
 type RestoreSessionPayload {
   session: Session
   errors: [RestoreSessionError!]
@@ -1479,6 +1509,8 @@ type Session implements Node {
   run: SessionRun
   createdAt: DateTime!
   updatedAt: DateTime
+  "The log entries the viewer may read, oldest first."
+  logs: [SessionLog!]! @cost(weight: "10")
 }
 
 type SessionCampaign {
@@ -1500,6 +1532,35 @@ type SessionGuestWorld {
   worldId: ID!
   name: String!
   viewerCanView: Boolean!
+}
+
+type SessionLog {
+  id: ID!
+  author: SessionLogAuthor!
+  kind: SessionLogKind!
+  "The character that keeps the diary."
+  character: SessionLogCharacter
+  text: String!
+  "The secret part of the game master log. Null when there is none or the viewer may not read it."
+  secret: String
+  "Whether the author released the entry of a player to the group."
+  isReleased: Boolean!
+  "Whether players read the secret part once the session has been played. Null without a visible secret part."
+  isSecretReleased: Boolean
+  viewerCanEdit: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime
+}
+
+type SessionLogAuthor {
+  userId: ID!
+  displayName: String
+  isViewer: Boolean!
+}
+
+type SessionLogCharacter {
+  characterId: ID!
+  name: String!
 }
 
 "Either a scene or a note."
@@ -1557,6 +1618,16 @@ type SetNpcStatblockPayload {
 type SetSceneTransitionsPayload {
   article: Article
   errors: [SetSceneTransitionsError!]
+}
+
+type SetSessionLogReleasePayload {
+  sessionLog: SessionLog
+  errors: [SetSessionLogReleaseError!]
+}
+
+type SetSessionLogSecretReleasePayload {
+  sessionLog: SessionLog
+  errors: [SetSessionLogSecretReleaseError!]
 }
 
 type StartCampaignCharacterPayload {
@@ -1646,6 +1717,11 @@ type UpdateArticlePayload {
 type UpdateCampaignBasicsPayload {
   campaign: Campaign
   errors: [UpdateCampaignBasicsError!]
+}
+
+type UpdateSessionLogPayload {
+  sessionLog: SessionLog
+  errors: [UpdateSessionLogError!]
 }
 
 type UpdateStatblockPayload {
@@ -1762,6 +1838,8 @@ union AcceptInvitationError = ValidationError
 
 union AddDateProposalError = ValidationError
 
+union AddSessionLogError = ValidationError
+
 union AssignBookError = ValidationError
 
 union AssignCharacterError = ValidationError
@@ -1834,6 +1912,8 @@ union DeleteEncounterError = ValidationError
 
 union DeleteSessionError = ValidationError
 
+union DeleteSessionLogError = ValidationError
+
 union DeleteStatblockError = ValidationError
 
 union DeleteWorldError = ValidationError
@@ -1900,6 +1980,8 @@ union RestoreEncounterError = ValidationError
 
 union RestoreSessionError = ValidationError
 
+union RestoreSessionLogError = ValidationError
+
 union RestoreStatblockError = ValidationError
 
 union RestoreWorldContributorError = ValidationError
@@ -1919,6 +2001,10 @@ union SetArticleReleaseError = ValidationError
 union SetNpcStatblockError = ValidationError
 
 union SetSceneTransitionsError = ValidationError
+
+union SetSessionLogReleaseError = ValidationError
+
+union SetSessionLogSecretReleaseError = ValidationError
 
 union StartCampaignCharacterError = ValidationError
 
@@ -1942,6 +2028,8 @@ union UpdateArticleError = ValidationError
 
 union UpdateCampaignBasicsError = ValidationError
 
+union UpdateSessionLogError = ValidationError
+
 union UpdateStatblockError = ValidationError
 
 union UpdateWorldError = ValidationError
@@ -1961,6 +2049,14 @@ input AcceptInvitationInput {
 input AddDateProposalInput {
   id: ID!
   date: LocalDateTime!
+}
+
+input AddSessionLogInput {
+  sessionId: ID!
+  kind: SessionLogKind!
+  text: String
+  secret: String
+  characterId: ID
 }
 
 input AppearanceInput {
@@ -2188,6 +2284,10 @@ input DeleteSessionInput {
   id: ID!
 }
 
+input DeleteSessionLogInput {
+  id: ID!
+}
+
 input DeleteStatblockInput {
   id: ID!
 }
@@ -2411,6 +2511,10 @@ input RestoreSessionInput {
   id: ID!
 }
 
+input RestoreSessionLogInput {
+  id: ID!
+}
+
 input RestoreStatblockInput {
   id: ID!
 }
@@ -2475,6 +2579,16 @@ input SetNpcStatblockInput {
 input SetSceneTransitionsInput {
   id: ID!
   transitions: [SceneTransitionInput!]!
+}
+
+input SetSessionLogReleaseInput {
+  id: ID!
+  isReleased: Boolean!
+}
+
+input SetSessionLogSecretReleaseInput {
+  id: ID!
+  isReleased: Boolean!
 }
 
 input StartCampaignCharacterInput {
@@ -2544,6 +2658,14 @@ input UpdateCampaignBasicsInput {
   pitch: String
   ruleSystemId: String!
   startLevel: Int!
+}
+
+input UpdateSessionLogInput {
+  id: ID!
+  kind: SessionLogKind
+  text: String
+  secret: String
+  characterId: ID
 }
 
 input UpdateStatblockInput {
@@ -2734,6 +2856,13 @@ enum RhythmKind {
 enum RuleSystemStatus {
   ACTIVE
   PLANNED
+}
+
+enum SessionLogKind {
+  GAME_MASTER
+  DIARY
+  SUMMARY
+  NOTES
 }
 
 enum SessionStatus {

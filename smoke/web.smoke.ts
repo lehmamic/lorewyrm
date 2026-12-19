@@ -21,6 +21,7 @@ import {
   flowSeed,
   rollFromCompendium,
   runSession,
+  writeSessionLog,
 } from './flow';
 import { expectNarrowNavigation, expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
@@ -135,6 +136,7 @@ test('web creates a world and a campaign with a rule system, builds an encounter
   await createSession(page);
   await buildEncounter(page);
   await runSession(page);
+  await writeSessionLog(page);
   await createNpc(page);
   await rollFromCompendium(page);
 

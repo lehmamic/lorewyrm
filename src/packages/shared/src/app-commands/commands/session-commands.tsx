@@ -1,11 +1,11 @@
 import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
-import { CalendarPlus, Play } from 'lucide-react';
+import { CalendarPlus, NotebookPen, Play } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useMatch, useNavigate } from 'react-router';
 
-import { sessionPattern, sessionRunPath } from '../../routing/app-path';
+import { newSessionLogPath, sessionPattern, sessionRunPath } from '../../routing/app-path';
 import { groupSessions } from '../../sessions/group-sessions';
 import { useCreateSession } from '../../sessions/use-create-session';
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
@@ -61,6 +61,21 @@ export function SessionCommands({ campaignId }: { campaignId: string }) {
           const session = sessions?.find(({ id }) => id === openSessionId) ?? upcoming[0] ?? past[0];
 
           return session && navigate(sessionRunPath(campaignId, session.id));
+        },
+      },
+      {
+        id: 'session.writeLog',
+        title: t`Write session log`,
+        section: AppCommandSection.GoTo,
+        effect: AppCommandEffect.Show,
+        icon: <NotebookPen aria-hidden />,
+        parameters: noParameters,
+        isAvailable: (sessions?.length ?? 0) > 0,
+        run: () => {
+          const { upcoming, past } = groupSessions(sessions ?? [], LocalDateTime.now());
+          const session = sessions?.find(({ id }) => id === openSessionId) ?? past[0] ?? upcoming[0];
+
+          return session && navigate(newSessionLogPath(campaignId, session.id));
         },
       },
     ],

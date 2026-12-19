@@ -131,6 +131,7 @@ describe('commands for the agent', () => {
         "page.message",
         "session.open",
         "session.run",
+        "session.writeLog",
         "statblock.open",
         "world.create",
         "world.members",

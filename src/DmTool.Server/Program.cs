@@ -28,6 +28,7 @@ builder.Services
     .WithTools<StatblockTools>(McpJson.Options)
     .WithTools<EncounterTools>(McpJson.Options)
     .WithTools<SessionTools>(McpJson.Options)
+    .WithTools<SessionLogTools>(McpJson.Options)
     .WithTools<CharacterTools>(McpJson.Options)
     .WithTools<MemberTools>(McpJson.Options)
     .WithTools<ContentTools>(McpJson.Options);

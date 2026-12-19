@@ -4,6 +4,7 @@ import {
   proposalFixture,
   type SessionFixture,
   sessionFixture,
+  sessionLogFixture,
   sessionPlanFixture,
   sessionRunFixture,
 } from './api-fixtures';
@@ -14,12 +15,18 @@ type PrepTaskInput = { id: string | null; text: string; isDone: boolean };
 type PathStepInput = { id: string | null; sceneId?: string | null; note: string | null };
 type FighterInput = { fighterId: string } & Record<string, unknown>;
 
+type SessionLog = ReturnType<typeof sessionLogFixture>;
+
 const viewerId = 'user-1';
+const sessionLogMutation = /^(add|update|delete|restore|set)SessionLog/;
 
 export function createSessionMutations(campaign: CampaignFixture, sceneNames: Record<string, string> = {}) {
   const calls: { name: string; input: Input }[] = [];
   const failures = new Map<string, string>();
   const deleted = new Map<string, SessionFixture>();
+  const deletedLogs = new Map<string, { sessionId: string; log: SessionLog }>();
+
+  let logCount = 0;
 
   let stepCount = 0;
   let taskCount = 0;
@@ -68,6 +75,62 @@ export function createSessionMutations(campaign: CampaignFixture, sceneNames: Re
       fights: session.run!.fights.map((fight) => (fight.encounterId === encounterId ? { ...fight, ...change } : fight)),
     }),
   });
+
+  const changeLogs = (sessionId: unknown, change: (logs: SessionLog[]) => SessionLog[]) => {
+    campaign.sessions = campaign.sessions.map((session) =>
+      session.id === sessionId ? { ...session, logs: change(session.logs) } : session,
+    );
+  };
+
+  const characterOf = (id: unknown) => {
+    const name = campaign.characters.find((character) => character.id === id)?.name;
+    return name ? { __typename: 'SessionLogCharacter', characterId: id as string, name } : null;
+  };
+
+  const applyLog = (name: string, input: Input) => {
+    const payload = (sessionLog: SessionLog | undefined) => ({ [name]: { sessionLog, errors: null } });
+
+    if (name === 'addSessionLog') {
+      const secret = (input.secret as string | null) || null;
+      const log = sessionLogFixture({
+        id: `new-log-${++logCount}`,
+        kind: input.kind,
+        text: input.text,
+        secret,
+        isSecretReleased: secret ? false : null,
+        createdAt: `2026-12-06T08:00:0${logCount}Z`,
+        character: characterOf(input.characterId),
+      });
+      changeLogs(input.sessionId, (logs) => [...logs, log]);
+      return payload(log);
+    }
+    if (name === 'restoreSessionLog') {
+      const { sessionId, log } = deletedLogs.get(input.id)!;
+      changeLogs(sessionId, (logs) => [...logs, log]);
+      return payload(log);
+    }
+    const session = campaign.sessions.find(({ logs }) => logs.some(({ id }) => id === input.id))!;
+    const log = session.logs.find(({ id }) => id === input.id)!;
+
+    if (name === 'deleteSessionLog') {
+      deletedLogs.set(input.id, { sessionId: session.id, log });
+      changeLogs(session.id, (logs) => logs.filter(({ id }) => id !== input.id));
+      return { [name]: { errors: null } };
+    }
+    const changed: SessionLog = {
+      ...log,
+      ...(name === 'setSessionLogRelease' && { isReleased: input.isReleased as boolean }),
+      ...(name === 'setSessionLogSecretRelease' && { isSecretReleased: input.isReleased as boolean }),
+      ...(name === 'updateSessionLog' && {
+        kind: input.kind as string,
+        text: input.text as string,
+        secret: input.secret as string | null,
+        character: characterOf(input.characterId),
+      }),
+    };
+    changeLogs(session.id, (logs) => logs.map((other) => (other.id === input.id ? changed : other)));
+    return payload(changed);
+  };
 
   const apply = (name: string, input: Input, session: SessionFixture): Partial<SessionFixture> => {
     switch (name) {
@@ -223,6 +286,9 @@ export function createSessionMutations(campaign: CampaignFixture, sceneNames: Re
 
     if (message) {
       return { [field]: { session: null, errors: [{ __typename: 'DomainError', __isError: 'DomainError', message }] } };
+    }
+    if (sessionLogMutation.test(field)) {
+      return applyLog(field, input);
     }
     if (field === 'createSession') {
       const session = sessionFixture({

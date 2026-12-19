@@ -467,6 +467,18 @@ The run of a session (`Session.Run`) holds the path through the scenes, the live
   `1` to `9` take a transition, `Backspace` steps back.
 - While this route is open, the commands that open an article, a stat block or a character use the side panel.
 
+## Session logs
+
+Every member writes log entries (`SessionLog`, collection `sessionLogs`). See
+[ADR-027](14-decision-log/adr-027-session-logs.md).
+
+- `Session.logs` is a resolver and holds only the entries the viewer may read. `SessionLog.IsVisibleTo` decides: own entries
+  always, player entries after their release, the game master log for players once the session is `Played`.
+- Commands: `addSessionLog`, `updateSessionLog`, `deleteSessionLog`, `restoreSessionLog`, `setSessionLogRelease` (player
+  entries) and `setSessionLogSecretRelease` (secret part of a game master log). Only the author may send them.
+- Frontend: section "Session log" of the session page, code in `src/packages/shared/src/session-logs/`. `?writeLog=1` opens
+  the editor; `session-log-draft.ts` fills it from the path and the live notes.
+
 ## Print views
 
 See [ADR-026](14-decision-log/adr-026-print-views.md).
@@ -503,6 +515,7 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
 | Characters | `list_my_characters`, `list_campaign_characters`, `get_character` |
 | Encounters | `list_`, `get_`, `create_`, `rename_`, `delete_`, `restore_encounter`, combatants, participants, links, `rate_saved_encounters` |
 | Sessions | `list_sessions`, `get_session`, `list_free_session_dates`, `create_session`, `schedule_session`, the date poll, prep tasks, scenes |
+| Session logs | `list_session_logs`, `add_`, `update_`, `delete_`, `restore_session_log`, `release_session_log`, `release_session_log_secret` |
 | Compendium, rules | `search_compendium`, `get_compendium_entries`, `check_prerequisites`, rolls, `rate_encounter` |
 
 - A tool sends existing commands and queries and maps the result. Rights and book licenses are checked only in the handlers, so
@@ -513,7 +526,7 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
 - Dates are texts in the local time of the group (`2026-12-04T19:00`).
 - Tools that notify or mail others say in their description that they need the user's consent.
 - Left out: the book reader and the rest of the lifecycle (rename, delete or play a session, cancel a poll, character
-  workflows). The log of a session (`add_session_log`) follows when session logs exist.
+  workflows).
 
 ## Authentication (Keycloak)
 

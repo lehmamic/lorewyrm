@@ -12,6 +12,7 @@ import { LinkedEncounters } from '../encounters/linked-encounters';
 import { useDateFormat } from '../i18n/format-date';
 import { parseLocalDateTime } from '../relay/scalars';
 import { sessionRunPath } from '../routing/app-path';
+import { SessionLogs } from '../session-logs/session-logs';
 import type { sessionDetail_session$key } from './__generated__/sessionDetail_session.graphql';
 import { DatePoll } from './date-poll';
 import { GuestWorldField, type WorldOption } from './guest-world-field';
@@ -145,6 +146,13 @@ export function SessionDetail({
           <GuestWorldField session={session} homeWorldName={homeWorldName} worlds={worlds} />
         </>
       )}
+
+      <SessionLogs
+        campaignId={session.campaign.campaignId}
+        sessionId={id}
+        sessionStatus={status}
+        isGameMaster={viewerCanEdit}
+      />
 
       {isSettingUpPoll && (
         <PollSetup

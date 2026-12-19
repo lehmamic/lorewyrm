@@ -139,6 +139,21 @@ const session = {
     guestWorld: null,
   },
   run: { __typename: 'SessionRun', path: [], notes: 'The harbour master lied.', fights: [] },
+  logs: [
+    {
+      __typename: 'SessionLog',
+      id: 'smoke-log',
+      kind: 'GAME_MASTER',
+      text: 'The ferry sank.',
+      secret: 'Aria cut the rope.',
+      isReleased: false,
+      isSecretReleased: false,
+      viewerCanEdit: true,
+      createdAt: '2026-12-01T09:00:00Z',
+      author: { __typename: 'SessionLogAuthor', displayName: 'Smoke Test', isViewer: true },
+      character: null,
+    },
+  ],
 };
 
 const notification = {

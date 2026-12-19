@@ -15,6 +15,7 @@ const flowOpponent = { id: 'mausritter:creature:barn-owl', name: 'Barn Owl' };
 const flowSceneName = 'The flooded cellar';
 const flowNextSceneName = 'The old sluice';
 const flowCondition = 'if they follow the water';
+const flowLiveNote = 'The miller lied about the keys';
 const flowNpcName = 'Mother Fog';
 const flowEncounterTitle = 'Encounter 1';
 const flowLockedEntry = { id: 'mausritter:rule:owl-secret', name: 'Owl Secret' };
@@ -212,6 +213,10 @@ export async function runSession(page: Page) {
     ]);
   };
   await expectPath();
+  const notes = page.getByRole('region', { name: 'Live notes' });
+  await notes.getByRole('textbox', { name: 'Notes of this session' }).fill(flowLiveNote);
+  await expect(notes.getByRole('status')).toHaveText('Saving…');
+  await expect(notes.getByRole('status')).toHaveText('Saved');
   await page.reload();
   await expectPath();
 
@@ -237,6 +242,34 @@ export async function runSession(page: Page) {
   await page.getByRole('button', { name: 'Next turn' }).click();
   await expect(page.getByText(`Round 2 · ${flowOpponent.name}`)).toBeVisible();
   await expect(page.getByRole('button', { name: 'End fight' })).toBeEnabled();
+
+  await openDashboard(page);
+}
+
+export async function writeSessionLog(page: Page) {
+  await page
+    .getByRole('region', { name: 'I lead' })
+    .getByRole('link', { name: /The Sunken Crown/ })
+    .click();
+  await page.getByRole('navigation', { name: 'Campaign modes' }).getByRole('link', { name: 'Sessions' }).click();
+  await page
+    .getByRole('link', { name: /Session 1/ })
+    .first()
+    .click();
+  const logs = page.getByRole('region', { name: 'Session log' });
+  await logs.getByRole('button', { name: 'Write log' }).click();
+
+  const editor = logs.getByRole('form', { name: 'New game master log' });
+  const text = editor.getByRole('textbox', { name: 'Text' });
+  await expect(text).toContainText(flowSceneName);
+  await expect(text).toContainText(flowNextSceneName);
+  await expect(text).not.toContainText(flowLiveNote);
+  await expect(editor.getByRole('textbox', { name: 'Secret part' })).toContainText(flowLiveNote);
+  await editor.getByRole('button', { name: 'Save' }).click();
+
+  const entry = logs.getByRole('article', { name: 'Game master log' });
+  await expect(entry).toContainText('Visible after the session');
+  await expect(entry.getByRole('region', { name: 'Secret part' })).toContainText(flowLiveNote);
 
   await openDashboard(page);
 }
@@ -305,8 +338,10 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
     'updateArticle',
     'changeSessionPath',
     'changeSessionPath',
+    'changeSessionNotes',
     'startSessionFight',
     'changeSessionFight',
+    'addSessionLog',
     'createArticle',
   ]);
 
@@ -328,6 +363,17 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
 
   expect(mutations.filter(({ name }) => name === 'changeSessionPath').at(-1)?.variables).toMatchObject({
     input: { id: 'smoke-session-1', steps: [{ sceneId: 'smoke-article-1' }, { sceneId: 'smoke-article-2' }] },
+  });
+  expect(mutations.find(({ name }) => name === 'changeSessionNotes')?.variables).toMatchObject({
+    input: { id: 'smoke-session-1', notes: flowLiveNote },
+  });
+  expect(mutations.find(({ name }) => name === 'addSessionLog')?.variables).toMatchObject({
+    input: {
+      sessionId: 'smoke-session-1',
+      kind: 'GAME_MASTER',
+      text: `## Scenes\n\n- ${flowSceneName}\n- ${flowNextSceneName}`,
+      secret: `## Live notes\n\n${flowLiveNote}`,
+    },
   });
   expect(mutations.at(-1)?.variables).toMatchObject({ name: flowNpcName, category: 'PERSON' });
   expect(mutations.filter(({ name }) => name === 'changeSessionFight').at(-1)?.variables).toMatchObject({

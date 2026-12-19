@@ -54,6 +54,8 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, CharacterIndexes>();
         builder.Services.AddScoped<ISessionRepository, MongoSessionRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, SessionIndexes>();
+        builder.Services.AddScoped<ISessionLogRepository, MongoSessionLogRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, SessionLogIndexes>();
         builder.Services.AddScoped<INotificationRepository, MongoNotificationRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, NotificationIndexes>();
         builder.Services.AddScoped<IStatblockRepository, MongoStatblockRepository>();

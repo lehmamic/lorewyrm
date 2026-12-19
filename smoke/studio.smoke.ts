@@ -26,6 +26,7 @@ import {
   flowSeed,
   rollFromCompendium,
   runSession,
+  writeSessionLog,
 } from './flow';
 import { expectNavigationBesideAgent, expectNpcPage } from './npc-page';
 import { fakeAgentsPath, studioMainPath, studioRoot } from './paths';
@@ -251,6 +252,7 @@ test('studio creates a world and a campaign, builds an encounter, runs a session
   await createSession(window);
   await buildEncounter(window);
   await runSession(window);
+  await writeSessionLog(window);
   await createNpc(window);
   await rollFromCompendium(window);
 

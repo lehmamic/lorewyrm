@@ -11,22 +11,6 @@ import type { ThemeScopeTokens } from './theme-scope-tokens';
 
 const red = 'rgb(209 52 56)';
 const tokens: ThemeScopeTokens = {
-  bg: red,
-  surface: red,
-  surface2: red,
-  surface3: red,
-  surfaceOverlay: red,
-  hover: red,
-  active: red,
-  border: red,
-  borderStrong: red,
-  text: red,
-  text2: red,
-  muted: red,
-  success: red,
-  warning: red,
-  danger: red,
-  info: red,
   accent: red,
   accentHover: red,
   accentSoft: red,
@@ -78,10 +62,24 @@ describe('ThemeScope', () => {
     const scope = scopeOf(container)!;
 
     expect(resolved(scope, '--accent')).toBe(red);
-    expect(resolved(scope, '--surface-2')).toBe(red);
     expect(resolved(scope, '--on-accent')).toBe(red);
     expect(resolved(scope, '--font-heading')).toBe('Georgia');
     await expectNoAxeViolations(container);
+  });
+
+  it('leaves surfaces, text and the background to the app', () => {
+    const { container } = render(
+      <ThemeScope tokens={tokens} headingFont={HeadingFont.Serif}>
+        <Content />
+      </ThemeScope>,
+    );
+    const style = getComputedStyle(scopeOf(container)!);
+
+    for (const token of ['--bg', '--surface', '--border', '--text', '--muted', '--danger']) {
+      expect(style.getPropertyValue(token), token).toBe('');
+    }
+    expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(style.backgroundImage).toBe('none');
   });
 
   it('declares nothing without tokens', () => {

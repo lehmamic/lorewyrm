@@ -33,21 +33,9 @@ export function mixColors(from: string, to: string, percent: number): string {
 }
 
 export function resolveColors(theme: Theme, mode: ThemeMode): Record<ThemeToken, string> {
-  const { mix, tinted, status } = reference;
+  const { mix } = reference;
   const own = (name: ThemeTokenName) => theme.tokens?.[name]?.[mode].toLowerCase();
-  const neutral: Record<NeutralToken, string> = { ...reference.neutral[mode] };
-  const tint = own('surface-tint');
-
-  if (tint) {
-    for (const token of tinted as NeutralToken[]) {
-      neutral[token] = mixColors(neutral[token], tint, mix.tint);
-    }
-    neutral.muted = mixColors(neutral.muted, neutral.text, mix.muted);
-    for (const token of status as NeutralToken[]) {
-      neutral[token] = mixColors(neutral[token], neutral.text, mix.status);
-    }
-  }
-
+  const neutral = reference.neutral[mode];
   const accent = own('accent') ?? neutral.accent;
   const accentText = own('accent-text') ?? own('accent') ?? neutral['accent-text'];
   const brand = own('brand') ?? own('accent') ?? neutral.brand;

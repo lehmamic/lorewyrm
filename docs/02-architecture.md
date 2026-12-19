@@ -260,7 +260,8 @@ Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md
   `options` and `validateStep` are optional.
 - **Rendering.** `CharacterSheet` and `WorkflowRunner` in `@dm-tool/shared` know widgets, step kinds and choice types, but
   no rule system. Widgets such as `ConditionMonitor`, `SlotGrid` and `DicePool` live in the design system.
-- **Theme.** `@dm-tool/system-api/theme` resolves a theme to tokens for dark and light; `CampaignThemeScope` applies them to
+- **Theme.** A plugin sets accent colors and the heading font. Background, surfaces, borders, text and status colors always
+  come from the app; `surface-tint` is accepted and ignored. `@dm-tool/system-api/theme` resolves a theme to tokens for dark and light; `CampaignThemeScope` applies them to
   the routes below `/campaigns/:campaignId`. `PluginThemeReader` and Domain `RulePlugins.Themes` repeat the calculation at
   import and refuse a pair below WCAG AA. Both read `theme/theme-reference.json` and share their test vectors.
 - **Characters.** Decision and reasons: [ADR-013](14-decision-log/adr-013-characters-belong-to-users.md). Domain

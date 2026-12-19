@@ -1220,7 +1220,7 @@ export interface WorkflowFieldOption {
   label: LocalizedText;
 }
 /**
- * Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast.
+ * Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast. surface-tint is deprecated: it is accepted and ignored.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Theme".

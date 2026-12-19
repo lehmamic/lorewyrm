@@ -1811,7 +1811,7 @@
       }
     },
     "Theme": {
-      "description": "Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast.",
+      "description": "Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast. surface-tint is deprecated: it is accepted and ignored.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

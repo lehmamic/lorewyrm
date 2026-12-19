@@ -33,6 +33,24 @@ describe('CampaignThemeScope', () => {
     expect(accent()).toBe(color);
   });
 
+  it.each<ThemeMode>(['dark', 'light'])(
+    'keeps the surfaces of the app when a plugin sets a tint in %s mode',
+    async (mode) => {
+      window.localStorage.setItem('dm-tool-theme', mode);
+      const tint = { dark: '#3a0f0f', light: '#efe0c2' };
+      const tinted = { ...theme, tokens: { ...theme.tokens, 'surface-tint': tint } };
+      const campaign = campaignFixture({ rulePlugin: { ...rulePlugin, theme: JSON.stringify(tinted) } });
+      renderApp({ path: '/campaigns/campaign-1', fetchGraphQL: createFixtureApi({ campaigns: [campaign] }) });
+
+      await waitFor(() => expect(scope()).toBeInTheDocument());
+      expect(accent()).toBe(theme.tokens.accent[mode]);
+      for (const token of ['--bg', '--surface', '--border', '--text']) {
+        const value = (element: Element) => getComputedStyle(element).getPropertyValue(token);
+        expect(value(scope()!), token).toBe(value(document.documentElement));
+      }
+    },
+  );
+
   it('leaves the header and the context bar outside', async () => {
     renderApp({ path: '/campaigns/campaign-1', fetchGraphQL: createFixtureApi({ campaigns: [themed] }) });
 

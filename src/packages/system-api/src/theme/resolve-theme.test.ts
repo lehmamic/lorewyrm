@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import reference from '../../theme/theme-reference.json' with { type: 'json' };
-import { resolveTheme } from './resolve-theme';
+import { resolveTheme, themeModes } from './resolve-theme';
 
 const red = { dark: '#D13438', light: '#b3261e' };
 
 describe('resolveTheme', () => {
-  it('keeps the neutral colors without a tint', () => {
+  it('keeps the neutral colors without tokens', () => {
     const { tokens, hasAccent, headingFont } = resolveTheme({}, 'light');
 
     expect(tokens).toMatchObject(reference.neutral.light);
@@ -28,14 +28,17 @@ describe('resolveTheme', () => {
     expect(hasAccent).toBe(true);
   });
 
-  it('tints surfaces, borders and muted text and keeps own soft colors', () => {
-    const soft = { dark: '#201010', light: '#fff0f0' };
-    const { tokens } = resolveTheme({ tokens: { 'surface-tint': red, 'accent-soft': soft } }, 'light');
+  it.each(themeModes)('ignores a surface tint in %s mode', (mode) => {
+    const tint = { dark: '#808080', light: '#808080' };
 
-    expect(tokens.surface).not.toBe(reference.neutral.light.surface);
-    expect(tokens.border).not.toBe(reference.neutral.light.border);
-    expect(tokens.muted).not.toBe(reference.neutral.light.muted);
-    expect(tokens.text).toBe(reference.neutral.light.text);
-    expect(tokens['accent-soft']).toBe('#fff0f0');
+    expect(resolveTheme({ tokens: { accent: red, 'surface-tint': tint } }, mode)).toEqual(
+      resolveTheme({ tokens: { accent: red } }, mode),
+    );
+  });
+
+  it('keeps own soft colors', () => {
+    const soft = { dark: '#201010', light: '#fff0f0' };
+
+    expect(resolveTheme({ tokens: { 'accent-soft': soft } }, 'light').tokens['accent-soft']).toBe('#fff0f0');
   });
 });

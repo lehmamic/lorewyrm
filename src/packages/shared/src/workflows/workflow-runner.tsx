@@ -102,6 +102,7 @@ export function WorkflowRunner({
   const problemRef = useRef<HTMLDivElement>(null);
   const openPointsRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const finishButtonRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const hasMoved = useRef(false);
 
@@ -149,7 +150,9 @@ export function WorkflowRunner({
   }, [problem]);
 
   useEffect(() => {
-    if (finishAttempt > 0) {
+    const hasFocusElsewhere =
+      document.activeElement !== document.body && document.activeElement !== finishButtonRef.current;
+    if (finishAttempt > 0 && !hasFocusElsewhere) {
       openPointsRef.current?.focus();
     }
   }, [finishAttempt]);
@@ -326,6 +329,7 @@ export function WorkflowRunner({
                 {saveTexts[status]}
               </SaveText>
               <Button
+                ref={finishButtonRef}
                 variant={ButtonVariant.Primary}
                 iconStart={isLast ? <Check aria-hidden /> : undefined}
                 iconEnd={isLast ? undefined : <ArrowRight aria-hidden />}

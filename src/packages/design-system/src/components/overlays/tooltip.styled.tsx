@@ -26,5 +26,5 @@ export const TooltipContent = styled(Tooltip.Content)`
 
 export const TooltipShortcut = styled.span`
   margin-left: var(--space-2);
-  color: var(--muted);
+  color: var(--text-2);
 `;

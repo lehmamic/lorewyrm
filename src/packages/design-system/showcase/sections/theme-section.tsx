@@ -30,7 +30,7 @@ export function ThemeSection() {
     <Section id="theme">
       <SectionTitle>Theme Scope</SectionTitle>
       <Example>
-        <ExampleTitle>A campaign with its own accent, tint and serif headings</ExampleTitle>
+        <ExampleTitle>A campaign with its own accent and serif headings</ExampleTitle>
         <ThemeScope tokens={campaignTokens[resolvedTheme]} headingFont={HeadingFont.Serif}>
           <ScopeFrame>
             <Stack>
@@ -59,7 +59,7 @@ export function ThemeSection() {
                   </DialogTrigger>
                   <DialogContent closeLabel="Close">
                     <DialogHeader>
-                      <DialogTitle>In the colors of the campaign</DialogTitle>
+                      <DialogTitle>With the accent of the campaign</DialogTitle>
                       <DialogDescription>Overlays render inside the scope.</DialogDescription>
                     </DialogHeader>
                   </DialogContent>

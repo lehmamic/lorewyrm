@@ -278,6 +278,7 @@ test('studio creates a cleric and levels it up without a single book', async () 
 
 test('studio shows the agents of this computer in the settings and tests the connection', async () => {
   await signIn();
+  await stubQueries();
   await openRoute('/settings/agent');
 
   await expectAgentSettings(window);

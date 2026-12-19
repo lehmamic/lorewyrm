@@ -719,6 +719,29 @@ describe('CharacterWorkflowPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('keeps the focus in the name field that was opened while the check was still running', async () => {
+    let finishCheck: (issues: []) => void = () => undefined;
+    const checked = new Promise<[]>((resolve) => {
+      finishCheck = resolve;
+    });
+    const { user } = setUp(workflow, [characterFixture({ draft: draftAt('review', fighter) })], {
+      host: { validateStep: () => checked },
+    });
+
+    const name = await screen.findByRole('textbox', { name: 'Character name' });
+    const finish = screen.getByRole('button', { name: 'Finish' });
+    await user.click(finish);
+    await waitFor(() => expect(finish).toBeDisabled());
+    await user.click(screen.getByRole('button', { name: /Give the character a name to finish\./ }));
+    expect(name).toHaveFocus();
+
+    finishCheck([]);
+    await waitFor(() => expect(finish).toBeEnabled());
+    expect(name).toHaveFocus();
+    await user.keyboard('Aria');
+    expect(name).toHaveValue('Aria');
+  });
+
   it('gives a value back as it was before the flow when its roll is cleared', async () => {
     const roll: Choice = { id: 'strength', type: 'roll', dice: '1d1+1', targets: ['str'], arrange: 'free' };
     const bundle: PluginBundle = {

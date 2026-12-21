@@ -2085,8 +2085,8 @@ msgid "Go to world wiki"
 msgstr "Gehe zum Welt-Wiki"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
-msgid "Go to worldbuilding"
-msgstr "Gehe zu Worldbuilding"
+msgid "Go to worlds"
+msgstr "Gehe zu Welten"
 
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "Guest campaigns"
@@ -5617,12 +5617,9 @@ msgstr "Welt-Wiki"
 msgid "World, basics, party and rhythm. You can change everything later."
 msgstr "Welt, Grunddaten, Gruppe und Rhythmus. Alles lässt sich später ändern."
 
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 #: src/packages/shared/src/pages/worlds/worlds-page.tsx
 #: src/packages/shared/src/shell/area-navigation.tsx
-msgid "Worldbuilding"
-msgstr "Worldbuilding"
-
-#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Worlds"
 msgstr "Welten"
 
@@ -5712,10 +5709,6 @@ msgstr "Du siehst alles, was es grundsätzlich anbietet."
 msgid "You sign in with your Lorewyrm account."
 msgstr "Du meldest dich mit deinem Lorewyrm-Konto an."
 
-#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
-msgid "Your campaigns, worlds and next sessions at a glance."
-msgstr "Deine Kampagnen, Welten und nächsten Sessions auf einen Blick."
-
 #: src/packages/shared/src/characters/character-facts.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Your character"
@@ -5744,6 +5737,10 @@ msgstr "Deine eigenen Welten und die offiziellen Settings, in denen du spielst."
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Your vote for {text}"
 msgstr "Deine Stimme für {text}"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Your worlds, campaigns and next sessions at a glance."
+msgstr "Deine Welten, Kampagnen und nächsten Sessions auf einen Blick."
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Zoom in"

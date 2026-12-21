@@ -10,7 +10,7 @@ describe('createAppRoutes', () => {
     ['/characters', 'My characters'],
     ['/characters/unknown', 'Not found'],
     ['/characters/unknown/workflow', 'Not found'],
-    ['/worlds', 'Worldbuilding'],
+    ['/worlds', 'Worlds'],
     ['/campaigns/new', 'New campaign'],
     ['/worlds/new', 'New world'],
     ['/campaigns/unknown', 'Not found'],

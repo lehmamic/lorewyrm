@@ -90,6 +90,25 @@ describe('CommandBar', () => {
     await waitFor(() => expect(name).toHaveFocus());
   });
 
+  it('lists the areas and the new entries in the order of the navigation', async () => {
+    const { user } = await openBar();
+
+    await user.keyboard('>');
+    await option('Go to dashboard');
+    const optionsOf = (group: string) =>
+      within(screen.getByRole('group', { name: group }))
+        .getAllByRole('option')
+        .map((entry) => entry.textContent);
+
+    expect(optionsOf('Go to').slice(0, 4)).toEqual([
+      'Go to dashboard',
+      'Go to worlds',
+      'Go to campaigns',
+      'Go to my characters',
+    ]);
+    expect(optionsOf('New').slice(0, 3)).toEqual(['New world', 'New campaign', 'New character']);
+  });
+
   it('finds and opens a world article', async () => {
     const { user, router } = await openBar();
 

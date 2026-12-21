@@ -104,6 +104,19 @@ function DashboardContent() {
         </Card>
       </PageSection>
 
+      <PageSection aria-labelledby="dashboard-worlds">
+        <Heading level={2} id="dashboard-worlds">{t`Worlds`}</Heading>
+        {data.myWorlds.length > 0 ? (
+          <CardGrid>
+            {data.myWorlds.map((world) => (
+              <WorldCard key={world.id} world={world} />
+            ))}
+          </CardGrid>
+        ) : (
+          <EmptyState icon={<Globe />} title={t`No worlds yet`} />
+        )}
+      </PageSection>
+
       {leading.length > 0 && (
         <PageSection aria-labelledby="dashboard-leading">
           <Heading level={2} id="dashboard-leading">{t`I lead`}</Heading>
@@ -125,19 +138,6 @@ function DashboardContent() {
           </CardGrid>
         </PageSection>
       )}
-
-      <PageSection aria-labelledby="dashboard-worlds">
-        <Heading level={2} id="dashboard-worlds">{t`Worlds`}</Heading>
-        {data.myWorlds.length > 0 ? (
-          <CardGrid>
-            {data.myWorlds.map((world) => (
-              <WorldCard key={world.id} world={world} />
-            ))}
-          </CardGrid>
-        ) : (
-          <EmptyState icon={<Globe />} title={t`No worlds yet`} />
-        )}
-      </PageSection>
     </>
   );
 }
@@ -150,7 +150,7 @@ export function DashboardPage() {
   return (
     <Page
       title={t`Welcome, ${name}`}
-      description={t`Your campaigns, worlds and next sessions at a glance.`}
+      description={t`Your worlds, campaigns and next sessions at a glance.`}
       actions={
         <>
           <Button asChild iconStart={<Globe aria-hidden />}>

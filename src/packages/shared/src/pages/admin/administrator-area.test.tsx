@@ -29,6 +29,7 @@ describe('AdministratorArea', () => {
 
     const areas = await screen.findByRole('navigation', { name: 'Areas' });
     expect(await within(areas).findByRole('link', { name: 'Administration' })).toHaveAttribute('href', '/admin');
+    expect(within(areas).getAllByRole('link').at(-1)).toHaveTextContent('Administration');
 
     await user.click(screen.getByRole('button', { name: 'Profile and settings' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Administration' }));

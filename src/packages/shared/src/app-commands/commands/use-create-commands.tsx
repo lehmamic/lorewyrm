@@ -25,9 +25,9 @@ export function useCreateCommands(): AppCommand[] {
     });
 
     return [
+      create('world.create', t`New world`, AppPath.NewWorld),
       create('campaign.create', t`New campaign`, newCampaignPath(worldId ?? undefined)),
       create('character.create', t`New character`, newCharacterPath),
-      create('world.create', t`New world`, AppPath.NewWorld),
     ];
   }, [navigate, t, worldId]);
 }

@@ -4,9 +4,24 @@ import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
+import { Locale } from '../i18n/locale';
 import { renderApp } from '../test/render-app';
 
+const areaNames = async (navigation: string) =>
+  within(await screen.findByRole('navigation', { name: navigation }))
+    .getAllByRole('link')
+    .map((link) => link.textContent);
+
 describe('AppShellLayout', () => {
+  it.each([
+    [Locale.English, 'Areas', ['Dashboard', 'Worlds', 'Campaigns', 'My characters']],
+    [Locale.German, 'Bereiche', ['Dashboard', 'Welten', 'Kampagnen', 'Meine Charaktere']],
+  ])('lists the areas in the order of the workflow in %s', async (locale, navigation, names) => {
+    renderApp({ locale });
+
+    expect(await areaNames(navigation)).toEqual(names);
+  });
+
   it('marks the active area', async () => {
     renderApp({ path: '/campaigns' });
 
@@ -20,9 +35,9 @@ describe('AppShellLayout', () => {
     const user = userEvent.setup();
     const { router } = renderApp({ path: '/' });
 
-    await user.click(await screen.findByRole('link', { name: 'Worldbuilding' }));
+    await user.click(await screen.findByRole('link', { name: 'Worlds' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Worldbuilding' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Worlds' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/worlds');
   });
 

@@ -18,14 +18,14 @@ export function AreaNavigation() {
           {t`Dashboard`}
         </NavLink>
       </AppShellNavItem>
+      <AppShellNavItem asChild icon={<Globe aria-hidden />}>
+        <NavLink to={AppPath.Worlds}>{t`Worlds`}</NavLink>
+      </AppShellNavItem>
       <AppShellNavItem asChild icon={<Swords aria-hidden />}>
         <NavLink to={AppPath.Campaigns}>{t`Campaigns`}</NavLink>
       </AppShellNavItem>
       <AppShellNavItem asChild icon={<UserRound aria-hidden />}>
         <NavLink to={AppPath.Characters}>{t`My characters`}</NavLink>
-      </AppShellNavItem>
-      <AppShellNavItem asChild icon={<Globe aria-hidden />}>
-        <NavLink to={AppPath.Worlds}>{t`Worldbuilding`}</NavLink>
       </AppShellNavItem>
       {isAdministrator && (
         <AppShellNavItem asChild icon={<ShieldUser aria-hidden />}>

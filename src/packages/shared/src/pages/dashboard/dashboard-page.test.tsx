@@ -40,6 +40,12 @@ describe('DashboardPage', () => {
     expect(within(screen.getByRole('region', { name: 'I play in' })).getByText('Shadows of Sharn')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Worlds' })).getByText('Aerthos')).toBeInTheDocument();
     expect(screen.getByText('No sessions planned yet')).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'Upcoming sessions',
+      'Worlds',
+      'I lead',
+      'I play in',
+    ]);
 
     await expectNoAxeViolations(container);
   });

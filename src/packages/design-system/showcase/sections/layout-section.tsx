@@ -41,8 +41,8 @@ import { AsideFrame, Frame, FrameBody, SettingsFrameBody } from './layout-sectio
 
 const areas = [
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard aria-hidden /> },
+  { id: 'worlds', label: 'Worlds', icon: <Globe aria-hidden /> },
   { id: 'campaigns', label: 'Campaigns', icon: <Swords aria-hidden /> },
-  { id: 'worlds', label: 'Worldbuilding', icon: <Globe aria-hidden /> },
 ];
 
 const chronicle = [1203, 1217, 1231, 1240, 1258, 1266];

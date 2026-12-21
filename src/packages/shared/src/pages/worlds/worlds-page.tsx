@@ -55,7 +55,7 @@ export function WorldsPage() {
 
   return (
     <Page
-      title={t`Worldbuilding`}
+      title={t`Worlds`}
       description={t`Your own worlds and the official settings you play in.`}
       actions={
         <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>

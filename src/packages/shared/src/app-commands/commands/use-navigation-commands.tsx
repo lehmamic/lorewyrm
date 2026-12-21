@@ -61,9 +61,9 @@ export function useNavigationCommands(): AppCommand[] {
 
     return [
       goTo('navigation.dashboard', t`Go to dashboard`, LayoutDashboard, AppPath.Dashboard),
+      goTo('navigation.worlds', t`Go to worlds`, Globe, AppPath.Worlds),
       goTo('navigation.campaigns', t`Go to campaigns`, Swords, AppPath.Campaigns),
       goTo('navigation.characters', t`Go to my characters`, UserRound, AppPath.Characters),
-      goTo('navigation.worlds', t`Go to worldbuilding`, Globe, AppPath.Worlds),
       goTo('navigation.settings', t`Go to settings`, Settings, AppPath.Settings),
       goTo('navigation.admin', t`Go to administration`, ShieldUser, isAdministrator ? AppPath.Admin : null),
       goTo(

@@ -1,4 +1,5 @@
 using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -22,7 +23,8 @@ internal sealed record WorldDocument(
     Instant? DeletedAt,
     IReadOnlyList<WorldInvitationDocument>? Invitations = null,
     IReadOnlyList<RemovedContributorDocument>? RemovedContributors = null,
-    long? Version = null)
+    long? Version = null,
+    IReadOnlyList<UserId>? Readers = null)
 {
     public const string CollectionName = "worlds";
 
@@ -41,10 +43,11 @@ internal sealed record WorldDocument(
             world.UpdatedAt,
             world.DeletedAt,
             WorldInvitationDocument.FromBook(world.Invitations),
-            [.. world.RemovedContributors.Select(contributor => new RemovedContributorDocument(contributor.UserId, contributor.RemovedAt))],
-            world.Version);
+            [.. world.RemovedContributors.Select(contributor => new RemovedContributorDocument(contributor.UserId, contributor.RemovedAt, contributor.Role))],
+            world.Version,
+            [.. world.Members.Readers]);
 
-    public World ToWorld() =>
+    public World ToWorld(IEnumerable<KeyValuePair<UserId, CampaignId>> campaignMembers) =>
         new(
             Id,
             Name,
@@ -53,11 +56,12 @@ internal sealed record WorldDocument(
             Description,
             SettingNotes,
             Appearance.ToAppearance(),
-            WorldMembers.Restore(Owner, Contributors),
+            WorldMembers.Restore(Owner, Contributors, Readers, campaignMembers),
             CreatedAt,
             UpdatedAt,
             DeletedAt,
             WorldInvitationDocument.ToBook(Invitations ?? []),
-            RemovedContributors?.Select(contributor => new RemovedContributor(contributor.UserId, contributor.RemovedAt)),
+            RemovedContributors?.Select(contributor => new RemovedContributor(
+                contributor.UserId, contributor.RemovedAt, contributor.Role ?? WorldRole.Contributor)),
             Version);
 }

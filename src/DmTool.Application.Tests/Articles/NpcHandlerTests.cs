@@ -163,7 +163,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
             _world.Description,
             _world.SettingNotes,
             _world.Appearance,
-            _world.Members.WithContributor(_player),
+            _world.Members.With(_player, WorldRole.Contributor),
             _world.CreatedAt,
             _world.UpdatedAt,
             _world.DeletedAt));

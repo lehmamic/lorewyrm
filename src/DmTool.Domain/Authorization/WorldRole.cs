@@ -4,4 +4,5 @@ public enum WorldRole
 {
     Owner,
     Contributor,
+    Reader,
 }

@@ -73,6 +73,34 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(JsonValueKind.Null, (await ReadAsync(player, vex)).ValueKind);
     }
 
+    [Theory]
+    [InlineData("PLAYER", false)]
+    [InlineData("GAME_MASTER", true)]
+    public async Task InheritedMembersOfTheWorldSeeSecretsOnlyAsGameMastersOfTheCampaign(string role, bool seesSecrets)
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var campaignId = await host.CreateCampaignAsync();
+        await JoinAsync(host, guest, campaignId, role);
+        var vex = await CreateArticleAsync(host, new { campaignId, name = "Vex", category = "PERSON" });
+        await MutateAsync(host, "updateArticle", "article { id }", new
+        {
+            id = vex,
+            name = "Vex",
+            category = "PERSON",
+            status = "CANON",
+            references = Array.Empty<object>(),
+            npc = new { secret = "Crown spy", loot = new object[] { new { text = "2W6 pearls" } } },
+        });
+        await MutateAsync(host, "setArticleRelease", "article { isReleased }", new { id = vex, isReleased = true });
+
+        var worlds = await guest.GraphQLAsync("{ myWorlds { viewerRole } }");
+        Assert.Equal("READER", worlds.GetProperty("data").GetProperty("myWorlds")[0].GetProperty("viewerRole").GetString());
+        var npc = (await ReadAsync(guest, vex)).GetProperty("npc");
+        Assert.Equal(seesSecrets ? "Crown spy" : null, npc.GetProperty("secret").GetString());
+        Assert.Equal(seesSecrets ? JsonValueKind.Array : JsonValueKind.Null, npc.GetProperty("loot").ValueKind);
+    }
+
     [Fact]
     public async Task OnlyGameMastersSeeTheCharacterOfAnNpc()
     {
@@ -182,13 +210,14 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     private static JsonElement Statblock(JsonElement article) => article.GetProperty("npc").GetProperty("statblock");
 
-    private static async Task JoinAsync(HttpClient gameMaster, HttpClient player, string campaignId)
+    private static async Task JoinAsync(
+        HttpClient gameMaster, HttpClient player, string campaignId, string role = "PLAYER")
     {
         var invited = await MutateAsync(
             gameMaster,
             "inviteToCampaign",
             "campaign { membership { invitations { token } } }",
-            new { id = campaignId, invitee = new { name = "Gus" }, role = "PLAYER" });
+            new { id = campaignId, invitee = new { name = "Gus" }, role });
         var token = invited.GetProperty("campaign").GetProperty("membership").GetProperty("invitations")[0]
             .GetProperty("token").GetString();
         await MutateAsync(player, "acceptInvitation", "invitation { campaignId }", new { token });

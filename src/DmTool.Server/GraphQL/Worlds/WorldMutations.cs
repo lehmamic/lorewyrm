@@ -2,6 +2,7 @@ using DmTool.Application.Appearances;
 using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
 using DmTool.Application.Worlds.Commands.ChangeWorldAppearance;
+using DmTool.Application.Worlds.Commands.ChangeWorldMemberRole;
 using DmTool.Application.Worlds.Commands.CreateWorld;
 using DmTool.Application.Worlds.Commands.DeleteWorld;
 using DmTool.Application.Worlds.Commands.InviteToWorld;
@@ -12,6 +13,7 @@ using DmTool.Application.Worlds.Commands.RestoreWorldInvitation;
 using DmTool.Application.Worlds.Commands.TransferWorldOwnership;
 using DmTool.Application.Worlds.Commands.UpdateWorld;
 using DmTool.Application.Worlds.Commands.WithdrawWorldInvitation;
+using DmTool.Domain.Authorization;
 using DmTool.Domain.Invitations;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -79,6 +81,15 @@ internal static partial class WorldMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         WorldModel.From(await mediator.Send(new RestoreWorldInvitationCommand(id, invitationId), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<WorldModel> ChangeWorldMemberRoleAsync(
+        [ID("World")] WorldId id,
+        [ID("User")] UserId userId,
+        WorldRole role,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        WorldModel.From(await mediator.Send(new ChangeWorldMemberRoleCommand(id, userId, role), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<WorldModel> RemoveWorldContributorAsync(

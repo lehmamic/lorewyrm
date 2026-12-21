@@ -1,6 +1,7 @@
 using DmTool.Application.Authorization;
 using DmTool.Application.Invitations;
 using DmTool.Application.Worlds;
+using DmTool.Application.Worlds.Commands.ChangeWorldMemberRole;
 using DmTool.Application.Worlds.Commands.InviteToWorld;
 using DmTool.Application.Worlds.Commands.RemoveWorldContributor;
 using DmTool.Application.Worlds.Commands.RestoreWorldContributor;
@@ -8,6 +9,7 @@ using DmTool.Application.Worlds.Commands.RestoreWorldInvitation;
 using DmTool.Application.Worlds.Commands.TransferWorldOwnership;
 using DmTool.Application.Worlds.Commands.WithdrawWorldInvitation;
 using DmTool.Application.Worlds.Queries.GetWorldMembership;
+using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Invitations;
 using DmTool.Domain.Users;
@@ -39,7 +41,7 @@ public sealed class WorldMembershipCommandTests
         _context.SignedIn = _owner.Id;
     }
 
-    public static TheoryData<string> Actions => ["invite", "withdraw", "restoreInvitation", "remove", "restoreContributor", "transfer"];
+    public static TheoryData<string> Actions => ["invite", "withdraw", "restoreInvitation", "remove", "restoreContributor", "transfer", "changeRole"];
 
     [Theory]
     [MemberData(nameof(Actions))]
@@ -139,8 +141,70 @@ public sealed class WorldMembershipCommandTests
         Assert.Empty(asContributor.Invitations);
     }
 
+    [Fact]
+    public async Task TheOwnerSeesInheritedMembersWithTheirCampaigns()
+    {
+        var player = _context.Has(new UserFaker().Generate());
+        InheritFrom(("Shadows of Sharn", [_owner.Id, player.Id]), ("Ashes", [_owner.Id, player.Id, _contributor.Id]));
+
+        var members = (await MembershipAsync()).Members;
+
+        Assert.Equal([_owner.Id.Value, _contributor.Id.Value, player.Id.Value], members.Select(member => member.UserId));
+        Assert.Equal([false, false, true], members.Select(member => member.IsInherited));
+        Assert.Equal(WorldRole.Reader, members[2].Role);
+        Assert.Equal(["Ashes", "Shadows of Sharn"], members[2].Campaigns.Select(campaign => campaign.Name));
+        Assert.Empty(members[1].Campaigns);
+    }
+
+    [Fact]
+    public async Task OthersSeeOnlyTheNamesOfTheirOwnCampaigns()
+    {
+        var (player, other) = (_context.Has(new UserFaker().Generate()), _context.Has(new UserFaker().Generate()));
+        InheritFrom(("Shadows of Sharn", [_owner.Id, player.Id]), ("Ashes", [_owner.Id, player.Id, other.Id]));
+        _context.SignedIn = other.Id;
+
+        var members = (await MembershipAsync()).Members;
+
+        Assert.Equal(["Ashes"], members.Single(member => member.UserId == player.Id.Value).Campaigns.Select(campaign => campaign.Name));
+        _context.SignedIn = _contributor.Id;
+        var seen = (await MembershipAsync()).Members.Single(member => member.UserId == player.Id.Value);
+        Assert.True(seen.IsInherited);
+        Assert.Empty(seen.Campaigns);
+    }
+
+    [Fact]
+    public async Task OnlyTheOwnerMakesAnInheritedMemberDirect()
+    {
+        var player = _context.Has(new UserFaker().Generate());
+        var world = InheritFrom(("Ashes", [_owner.Id, player.Id]));
+        _context.SignedIn = player.Id;
+        await Assert.ThrowsAsync<AccessDeniedException>(() => ChangeRoleAsync(player.Id, WorldRole.Contributor));
+
+        _context.SignedIn = _owner.Id;
+        await ChangeRoleAsync(player.Id, WorldRole.Reader);
+
+        Assert.True(world.Members.IsDirectMember(player.Id));
+        await _context.Worlds.Received(1).UpdateAsync(world, Token);
+        await Assert.ThrowsAsync<DomainException>(() => ChangeRoleAsync(player.Id, WorldRole.Owner));
+    }
+
+    private World InheritFrom(params (string Name, UserId[] Members)[] parties)
+    {
+        var campaigns = parties
+            .Select(party => _context.Has(CampaignFactory.With(
+                CampaignFactory.Start(_world, party.Members[0], party.Name),
+                CampaignMembers.Restore(party.Members.Select((user, index) =>
+                    KeyValuePair.Create(user, index == 0 ? CampaignRole.GameMaster : CampaignRole.Player))))))
+            .ToArray();
+        return _context.Has(WorldFactory.InheritingFrom(_world, campaigns));
+    }
+
+    private Task<WorldResponse> ChangeRoleAsync(UserId user, WorldRole role) =>
+        new ChangeWorldMemberRoleCommandHandler(_context.Worlds, _context.Users, _context.Policy, _context.Clock)
+            .Handle(new ChangeWorldMemberRoleCommand(_world.Id, user, role), Token).AsTask();
+
     private Task<WorldMembershipResponse> MembershipAsync() =>
-        new GetWorldMembershipQueryHandler(_context.Worlds, _context.Users, _context.CurrentUser, _context.Policy)
+        new GetWorldMembershipQueryHandler(_context.Worlds, _context.Campaigns, _context.Users, _context.CurrentUser, _context.Policy)
             .Handle(new GetWorldMembershipQuery(_world.Id), Token).AsTask();
 
     private Task<WorldResponse> InviteAsync(InviteeData invitee, string? locale = null) =>
@@ -165,6 +229,7 @@ public sealed class WorldMembershipCommandTests
                 .Handle(new RemoveWorldContributorCommand(_world.Id, _contributor.Id), Token).AsTask(),
             "restoreContributor" => new RestoreWorldContributorCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
                 .Handle(new RestoreWorldContributorCommand(_world.Id, _contributor.Id), Token).AsTask(),
+            "changeRole" => ChangeRoleAsync(_contributor.Id, WorldRole.Reader),
             "transfer" => new TransferWorldOwnershipCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
                 .Handle(new TransferWorldOwnershipCommand(_world.Id, _contributor.Id), Token).AsTask(),
             _ => throw new ArgumentOutOfRangeException(nameof(action)),

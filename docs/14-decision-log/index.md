@@ -30,3 +30,4 @@
 | [ADR-026](adr-026-print-views.md) | Print views | Accepted |
 | [ADR-027](adr-027-session-logs.md) | Session logs with several authors | Accepted |
 | [ADR-028](adr-028-studio-releases-and-updates.md) | Releases and updates of the Studio | Accepted |
+| [ADR-029](adr-029-inherited-world-members.md) | Inherited world members | Accepted |

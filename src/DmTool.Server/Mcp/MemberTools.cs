@@ -31,7 +31,7 @@ public sealed class MemberTools(IMediator mediator)
             new GetCampaignMembershipQuery(CampaignId.From(campaignId)), cancellationToken));
 
     [McpServerTool(Name = "list_world_members", ReadOnly = true)]
-    [Description("Lists the owner and contributors of a world; for the owner also emails and open invitations with their token. The link of an invitation is /invitations/<token>.")]
+    [Description("Lists the members of a world: the owner, contributors who edit and readers who only view. Inherited members are readers through a campaign of the world, listed with those campaigns the user may see. For the owner also emails and open invitations with their token. The link of an invitation is /invitations/<token>.")]
     public async Task<WorldMembershipResponse> ListWorldMembers(
         [Description("The id of the world (a UUID).")] Guid worldId,
         CancellationToken cancellationToken) =>

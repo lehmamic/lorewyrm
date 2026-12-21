@@ -45,6 +45,17 @@ describe('WorldOverviewPage', () => {
     expect(within(guests).getByRole('link', { name: /Shadows of Sharn/ })).toBeInTheDocument();
   });
 
+  it('offers a new campaign only to those who may edit the world', async () => {
+    renderApp({
+      path: '/worlds/world-1',
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture({ viewerRole: 'READER', viewerCanEdit: false })] }),
+    });
+
+    expect(await screen.findByRole('link', { name: 'World wiki' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'New campaign in this world' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'World settings' })).not.toBeInTheDocument();
+  });
+
   it('shows no setting notes section without notes', async () => {
     renderApp({ path: '/worlds/world-1', fetchGraphQL: createFixtureApi({ worlds: [worldFixture()] }) });
 

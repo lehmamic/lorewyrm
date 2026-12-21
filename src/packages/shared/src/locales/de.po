@@ -183,6 +183,10 @@ msgstr "{name} aus {list}"
 msgid "{name} is no longer open here"
 msgstr "{name} ist hier nicht mehr freigeschaltet"
 
+#: src/packages/shared/src/members/world-members.tsx
+msgid "{name} is now a contributor"
+msgstr "{name} wirkt jetzt mit"
+
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "{name} is now a game master"
 msgstr "{name} gehört jetzt zur Spielleitung"
@@ -190,6 +194,10 @@ msgstr "{name} gehört jetzt zur Spielleitung"
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "{name} is now a player"
 msgstr "{name} spielt jetzt mit"
+
+#: src/packages/shared/src/members/world-members.tsx
+msgid "{name} is now a reader"
+msgstr "{name} liest jetzt nur noch mit"
 
 #: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
 msgid "{name} left"
@@ -1234,13 +1242,12 @@ msgid "Continued on page {restPage}"
 msgstr "Weiter auf Seite {restPage}"
 
 #: src/packages/shared/src/worlds/use-world-role-label.ts
-#: src/packages/shared/src/worlds/world-card.tsx
 msgid "Contributor"
 msgstr "Mitwirkend"
 
 #: src/packages/shared/src/members/world-members.tsx
-msgid "Contributors read and write the world wiki. Secrets of a campaign stay with its game masters."
-msgstr "Mitwirkende lesen und schreiben das Welt-Wiki. Geheimnisse einer Kampagne bleiben bei deren Spielleitung."
+msgid "Contributors read and write the world wiki. Members of a campaign in this world read it without an invitation. Secrets of a campaign stay with its game masters."
+msgstr "Mitwirkende lesen und schreiben das Welt-Wiki. Mitglieder einer Kampagne in dieser Welt lesen es ohne Einladung mit. Geheimnisse einer Kampagne bleiben bei deren Spielleitung."
 
 #. placeholder {0}: campaign.name
 #: src/packages/shared/src/characters/use-character-actions.tsx
@@ -1561,6 +1568,10 @@ msgstr "Schwierigkeit {label}, {value}"
 #: src/packages/shared/src/encounters/encounter-rating-dot.tsx
 msgid "Difficulty: {label}"
 msgstr "Schwierigkeit: {label}"
+
+#: src/packages/shared/src/members/membership-badges.tsx
+msgid "Direct"
+msgstr "Direkt"
 
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Discard"
@@ -2192,6 +2203,10 @@ msgstr "{name} erhöhen"
 msgid "Indigo"
 msgstr "Indigo"
 
+#: src/packages/shared/src/members/membership-badges.tsx
+msgid "Inherited"
+msgstr "Geerbt"
+
 #: src/packages/shared/src/compendium/use-entry-content.ts
 #: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Initiative"
@@ -2303,6 +2318,10 @@ msgstr "Zu einer Szene springen"
 #: src/packages/shared/src/session-run/where-from.tsx
 msgid "Jumped here"
 msgstr "Hierher gesprungen"
+
+#: src/packages/shared/src/members/world-members.tsx
+msgid "Keep {name} as a direct member"
+msgstr "{name} als direktes Mitglied behalten"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
@@ -3865,6 +3884,10 @@ msgstr "Vorlesen"
 msgid "Read the book"
 msgstr "Buch lesen"
 
+#: src/packages/shared/src/worlds/use-world-role-label.ts
+msgid "Reader"
+msgstr "Leser"
+
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Recent"
 msgstr "Zuletzt"
@@ -4061,6 +4084,7 @@ msgid "Role"
 msgstr "Rolle"
 
 #: src/packages/shared/src/members/campaign-members.tsx
+#: src/packages/shared/src/members/world-members.tsx
 msgid "Role of {name}"
 msgstr "Rolle von {name}"
 
@@ -5258,6 +5282,10 @@ msgstr "Dieser Statblock wurde nicht gefunden"
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "This step is not complete yet"
 msgstr "Dieser Schritt ist noch nicht vollständig"
+
+#: src/packages/shared/src/members/world-members.tsx
+msgid "Through {campaigns}"
+msgstr "Über {campaigns}"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts

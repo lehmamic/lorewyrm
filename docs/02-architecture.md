@@ -338,7 +338,8 @@ Markdown content and generic references (`field` plus target article). The field
 `ArticleReferenceFields` (mirrored in `@dm-tool/shared`). A world article references only world articles; a campaign
 article references its campaign and its world.
 
-- Authorization: world articles need `WorldPermission.View`/`EditContent` (owner and contributors write the wiki).
+- Authorization: world articles need `WorldPermission.View`/`EditContent` (owner and contributors write the wiki,
+  readers only read it).
   Campaign articles are game master only (`CampaignPermission.ViewSecrets`/`EditContent`); everyone else gets "not
   found". The one exception are released NPCs, which players read; `Campaign.articles` lists only those for them.
 - NPCs: a campaign article of the category `Person` has `Article.npc` (appearance, background, motivation,
@@ -420,8 +421,12 @@ Members and open invitations belong to the `Campaign` and `World` aggregates. Bo
 open and the recently withdrawn invitations. See
 [ADR-009](14-decision-log/adr-009-invitations-by-link-and-verified-email.md).
 
-- Roles: a campaign has game masters (at least one) and players, a world has one owner and contributors. Transferring
-  the ownership makes the previous owner a contributor.
+- Roles: a campaign has game masters (at least one) and players, a world has one owner, contributors and
+  readers. Transferring the ownership makes the previous owner a contributor.
+- Inherited members: every member of a live campaign is a reader of its world. `MongoWorldRepository` derives this from the
+  campaigns on every read, nothing is stored on the world. When the owner sets a role (`changeWorldMemberRole`), the
+  person becomes a direct member and stays without a campaign. Starting a campaign in a world needs `EditContent`. See
+  [ADR-029](14-decision-log/adr-029-inherited-world-members.md).
 - Authorization: `ManageMembers` (game masters, world owner) for every change, and to see emails and invitations.
   Other members see names and roles, everyone else gets "not found".
 - Accept and decline: from the dashboard (`myInvitations`) or the link `/invitations/:token`. The web login returns to

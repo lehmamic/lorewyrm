@@ -235,6 +235,8 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         email: 'smoke@example.com',
         role,
         isViewer: true,
+        isInherited: false,
+        campaigns: [],
       },
     ],
     invitations: [],

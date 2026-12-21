@@ -9,10 +9,12 @@ import { CardBody, CardMeta, CardTitleText } from '../campaigns/campaign-card.st
 import { useCoverUrl } from '../images/image-url-context';
 import { worldPath } from '../routing/app-path';
 import type { worldCard_world$key } from './__generated__/worldCard_world.graphql';
+import { useWorldRoleLabel, WorldRole } from './use-world-role-label';
 import { WorldDraftKind } from './world-draft';
 
 export function WorldCard({ world }: { world: worldCard_world$key }) {
   const { t } = useLingui();
+  const roleLabel = useWorldRoleLabel();
   const data = useFragment(
     graphql`
       fragment worldCard_world on World {
@@ -43,7 +45,7 @@ export function WorldCard({ world }: { world: worldCard_world$key }) {
           <CardMeta>
             <Badge>{isSetting ? t`Official setting` : t`Own world`}</Badge>
             {data.ruleSystem && <span>{data.ruleSystem.name}</span>}
-            {data.viewerRole === 'CONTRIBUTOR' && <Badge>{t`Contributor`}</Badge>}
+            {data.viewerRole && data.viewerRole !== WorldRole.Owner && <Badge>{roleLabel(data.viewerRole)}</Badge>}
           </CardMeta>
         </CardBody>
       </Link>

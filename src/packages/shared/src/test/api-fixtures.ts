@@ -28,6 +28,8 @@ export function memberFixture(overrides: Partial<Record<string, unknown>> = {}) 
     email: 'mira@example.com' as string | null,
     role: 'GAME_MASTER',
     isViewer: true,
+    isInherited: false,
+    campaigns: [] as { campaignId: string; name: string }[],
     ...overrides,
   };
 }

@@ -277,7 +277,7 @@ public sealed class ArticleCommandTests
             world.Description,
             world.SettingNotes,
             world.Appearance,
-            world.Members.WithContributor(contributor),
+            world.Members.With(contributor, WorldRole.Contributor),
             world.CreatedAt,
             world.UpdatedAt,
             world.DeletedAt);

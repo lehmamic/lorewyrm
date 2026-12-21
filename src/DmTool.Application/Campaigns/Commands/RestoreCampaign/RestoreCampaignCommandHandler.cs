@@ -23,6 +23,6 @@ public sealed class RestoreCampaignCommandHandler(
         campaign.Restore(world, clock.GetCurrentInstant());
         await campaigns.UpdateAsync(campaign, cancellationToken);
 
-        return campaign.ToResponse(world, policy);
+        return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);
     }
 }

@@ -73,6 +73,19 @@ public sealed class CampaignCommandTests
     }
 
     [Fact]
+    public async Task AReaderCannotStartACampaignInTheWorld()
+    {
+        var world = WorldFactory.Own(UserId.New());
+        var started = CampaignFactory.Start(world, world.Members.Owner);
+        var campaign = CampaignFactory.With(started, started.Members.With(_context.SignedIn, CampaignRole.GameMaster));
+        _context.Has(WorldFactory.InheritingFrom(world, campaign));
+
+        await Assert.ThrowsAsync<AccessDeniedException>(async () =>
+            await CreateHandler().Handle(Create(world.Id, null), Token));
+        await _context.Campaigns.DidNotReceiveWithAnyArgs().AddAsync(null!, Token);
+    }
+
+    [Fact]
     public async Task PlayersMayViewButNotEditOrDelete()
     {
         var gameMaster = UserId.New();

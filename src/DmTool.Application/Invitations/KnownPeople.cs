@@ -18,8 +18,7 @@ public sealed class KnownPeople(ICampaignRepository campaigns, IWorldRepository 
 
         foreach (var world in await worlds.ListForMemberAsync(caller, cancellationToken))
         {
-            people.Add(world.Members.Owner);
-            people.UnionWith(world.Members.Contributors);
+            people.UnionWith(world.Members.DirectMembers);
         }
 
         people.Remove(caller);

@@ -17,6 +17,8 @@ internal sealed class WorldIndexes : ICollectionIndexes
                 new CreateIndexModel<WorldDocument>(
                     keys.Ascending(world => world.Contributors), new CreateIndexOptions { Name = "contributors" }),
                 new CreateIndexModel<WorldDocument>(
+                    keys.Ascending(world => world.Readers), new CreateIndexOptions { Name = "readers", Sparse = true }),
+                new CreateIndexModel<WorldDocument>(
                     keys.Ascending(world => world.Appearance.CoverImageId),
                     new CreateIndexOptions { Name = "cover_image", Sparse = true }),
                 new CreateIndexModel<WorldDocument>(

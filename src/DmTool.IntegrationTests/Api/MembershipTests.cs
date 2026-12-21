@@ -122,6 +122,75 @@ public sealed class MembershipTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.False(world.GetProperty("membership").GetProperty("viewerCanManage").GetBoolean());
     }
 
+    [Theory]
+    [InlineData("PLAYER")]
+    [InlineData("GAME_MASTER")]
+    public async Task ACampaignMemberReadsTheWorldUntilTheLastCampaignEnds(string role)
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var (first, worldId) = await CreateCampaignAsync(host);
+        var second = await CreateCampaignInAsync(host, worldId, "Ashes");
+        var article = await MutateAsync(
+            host, "createArticle", "CreateArticleInput", "article { id }", new { worldId, name = "Port Lantern", category = "SETTLEMENT" });
+        var articleId = article.GetProperty("article").GetProperty("id").GetString();
+        Assert.Equal(JsonValueKind.Null, (await WorldAsync(guest, worldId)).ValueKind);
+
+        await JoinAsync(host, guest, first, role);
+        await JoinAsync(host, guest, second, role);
+
+        var world = await WorldAsync(guest, worldId);
+        Assert.Equal("READER", world.GetProperty("viewerRole").GetString());
+        Assert.False(world.GetProperty("viewerCanEdit").GetBoolean());
+        Assert.Equal("Port Lantern", Assert.Single(world.GetProperty("articles").EnumerateArray()).GetProperty("name").GetString());
+        var mine = await guest.GraphQLAsync("{ myWorlds { id } }");
+        Assert.Single(mine.GetProperty("data").GetProperty("myWorlds").EnumerateArray());
+        await ForbiddenAsync(guest, "deleteArticle", "DeleteArticleInput", new { id = articleId });
+        await ForbiddenAsync(guest, "updateWorld", "UpdateWorldInput", new { id = worldId, name = "Mine" });
+        await ForbiddenAsync(guest, "createCampaign", "CreateCampaignInput", NewCampaign("Forever", worldId));
+
+        var member = await InheritedAsync(host, worldId);
+        Assert.Equal(["Ashes", "The Sunken Crown"], member.GetProperty("campaigns").EnumerateArray().Select(entry => entry.GetProperty("name").GetString()));
+        var userId = member.GetProperty("userId").GetString();
+        await ForbiddenAsync(guest, "changeWorldMemberRole", "ChangeWorldMemberRoleInput", new { id = worldId, userId, role = "CONTRIBUTOR" });
+
+        await MutateAsync(host, "removeCampaignMember", "RemoveCampaignMemberInput", "campaign { id }", new { id = first, userId });
+        Assert.Equal("READER", (await WorldAsync(guest, worldId)).GetProperty("viewerRole").GetString());
+        await MutateAsync(host, "removeCampaignMember", "RemoveCampaignMemberInput", "campaign { id }", new { id = second, userId });
+        Assert.Equal(JsonValueKind.Null, (await WorldAsync(guest, worldId)).ValueKind);
+        await MutateAsync(host, "restoreCampaignMember", "RestoreCampaignMemberInput", "campaign { id }", new { id = second, userId });
+        Assert.Equal("READER", (await WorldAsync(guest, worldId)).GetProperty("viewerRole").GetString());
+
+        await MutateAsync(host, "deleteCampaign", "DeleteCampaignInput", "id", new { id = second });
+        Assert.Equal(JsonValueKind.Null, (await WorldAsync(guest, worldId)).ValueKind);
+        if (role == "GAME_MASTER")
+        {
+            var restored = await MutateAsync(
+                guest, "restoreCampaign", "RestoreCampaignInput", "campaign { world { viewerCanView } }", new { id = second });
+            Assert.True(restored.GetProperty("campaign").GetProperty("world").GetProperty("viewerCanView").GetBoolean());
+        }
+    }
+
+    [Fact]
+    public async Task AMemberWithAnOwnRoleStaysWithoutACampaign()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var (campaignId, worldId) = await CreateCampaignAsync(host);
+        await JoinAsync(host, guest, campaignId, "PLAYER");
+        var userId = (await InheritedAsync(host, worldId)).GetProperty("userId").GetString();
+
+        await MutateAsync(
+            host, "changeWorldMemberRole", "ChangeWorldMemberRoleInput", "world { id }", new { id = worldId, userId, role = "READER" });
+        await MutateAsync(
+            host, "removeCampaignMember", "RemoveCampaignMemberInput", "campaign { id }", new { id = campaignId, userId });
+
+        Assert.Equal("READER", (await WorldAsync(guest, worldId)).GetProperty("viewerRole").GetString());
+        await MutateAsync(
+            host, "removeWorldContributor", "RemoveWorldContributorInput", "world { id }", new { id = worldId, userId });
+        Assert.Equal(JsonValueKind.Null, (await WorldAsync(guest, worldId)).ValueKind);
+    }
+
     [Fact]
     public async Task DecliningReturnsTheTokenAndAnUnknownTokenIsNull()
     {
@@ -197,6 +266,63 @@ public sealed class MembershipTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.True(payload.GetProperty("errors").ValueKind == JsonValueKind.Null, payload.ToString());
         return payload;
     }
+
+    private static async Task JoinAsync(HttpClient host, HttpClient guest, string campaignId, string role)
+    {
+        var invited = await MutateAsync(
+            host,
+            "inviteToCampaign",
+            "InviteToCampaignInput",
+            $"campaign {{ {Membership} }}",
+            new { id = campaignId, invitee = new { name = "Gus" }, role });
+        var token = invited.GetProperty("campaign").GetProperty("membership").GetProperty("invitations")[0]
+            .GetProperty("token").GetString();
+        await MutateAsync(guest, "acceptInvitation", "AcceptInvitationInput", "invitation { campaignId }", new { token });
+    }
+
+    private static async Task<JsonElement> WorldAsync(HttpClient client, string id)
+    {
+        var result = await client.GraphQLAsync(
+            "query($id: ID!) { world(id: $id) { viewerRole viewerCanEdit articles { name } } }", new { id });
+        return result.GetProperty("data").GetProperty("world");
+    }
+
+    private static async Task<JsonElement> InheritedAsync(HttpClient client, string worldId)
+    {
+        var result = await client.GraphQLAsync(
+            "query($id: ID!) { world(id: $id) { membership { members { userId isInherited campaigns { campaignId name } } } } }",
+            new { id = worldId });
+        return Assert.Single(
+            result.GetProperty("data").GetProperty("world").GetProperty("membership").GetProperty("members").EnumerateArray(),
+            member => member.GetProperty("isInherited").GetBoolean());
+    }
+
+    private static async Task ForbiddenAsync(HttpClient client, string mutation, string inputType, object input)
+    {
+        var result = await client.GraphQLAsync(
+            $"mutation($input: {inputType}!) {{ {mutation}(input: $input) {{ __typename }} }}", new { input }, allowErrors: true);
+        Assert.Equal("FORBIDDEN", result.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString());
+    }
+
+    private static async Task<string> CreateCampaignInAsync(HttpClient client, string worldId, string name)
+    {
+        var payload = await MutateAsync(
+            client, "createCampaign", "CreateCampaignInput", "campaign { id }", NewCampaign(name, worldId));
+        return payload.GetProperty("campaign").GetProperty("id").GetString()!;
+    }
+
+    private static object NewCampaign(string name, string worldId) =>
+        new
+        {
+            worldId,
+            kind = "CAMPAIGN",
+            name,
+            ruleSystemId = "dnd-2024",
+            startLevel = 1,
+            party = new { name = "Lanterns", plannedPlayers = Array.Empty<string>() },
+            rhythm = new { kind = "BY_ARRANGEMENT", slots = Array.Empty<object>() },
+            appearance = new { color = "AMBER" },
+        };
 
     private static async Task<(string CampaignId, string WorldId)> CreateCampaignAsync(HttpClient client)
     {

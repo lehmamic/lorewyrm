@@ -1,20 +1,33 @@
 import { useLingui } from '@lingui/react/macro';
-import { Trash2 } from 'lucide-react';
+import { Trash2, UserRoundCheck } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Badge, Card, Heading, IconButton, MemberList, MemberRow, toast, Tone } from '@dm-tool/design-system';
+import {
+  Badge,
+  Card,
+  ControlSize,
+  Heading,
+  IconButton,
+  MemberList,
+  MemberRow,
+  Select,
+  toast,
+  Tone,
+} from '@dm-tool/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { PageSection } from '../pages/page';
-import { useWorldRoleLabel } from '../worlds/use-world-role-label';
+import { useWorldRoleLabel, WorldRole } from '../worlds/use-world-role-label';
 import type { inviteForm_query$key } from './__generated__/inviteForm_query.graphql';
 import type { worldMembers_world$data, worldMembers_world$key } from './__generated__/worldMembers_world.graphql';
+import { MemberRoleSelect } from './campaign-members.styled';
 import { InviteForm } from './invite-form';
-import { AcceptedBadge, YouBadge } from './membership-badges';
+import { AcceptedBadge, OriginBadge, YouBadge } from './membership-badges';
 import { type OpenInvitation, OpenInvitations } from './open-invitations';
 import { TransferOwnershipDialog } from './transfer-ownership-dialog';
+import { useChangeWorldMemberRoleMutation } from './use-change-world-member-role-mutation';
 import { useInviteToWorldMutation } from './use-invite-to-world-mutation';
 import { usePersonName } from './use-person-name';
 import { useRemoveWorldContributorMutation } from './use-remove-world-contributor-mutation';
@@ -38,6 +51,7 @@ export function WorldMembers({ world: worldRef, query }: WorldMembersProps) {
   const showError = useErrorToast();
   const showUndo = useUndoToast();
   const invite = useInviteToWorldMutation();
+  const changeRole = useChangeWorldMemberRoleMutation();
   const removeContributor = useRemoveWorldContributorMutation();
   const restoreContributor = useRestoreWorldContributorMutation();
   const withdraw = useWithdrawWorldInvitationMutation();
@@ -55,6 +69,11 @@ export function WorldMembers({ world: worldRef, query }: WorldMembersProps) {
             email
             role
             isViewer
+            isInherited
+            campaigns {
+              campaignId
+              name
+            }
           }
           invitations {
             invitationId
@@ -69,6 +88,34 @@ export function WorldMembers({ world: worldRef, query }: WorldMembersProps) {
     worldRef,
   );
   const canManage = membership.viewerCanManage;
+  const roleOptions = [WorldRole.Contributor, WorldRole.Reader].map((role) => ({
+    value: role,
+    label: roleLabel(role),
+  }));
+
+  const detailOf = (member: Member) => {
+    const campaigns = member.campaigns.map((campaign) => campaign.name).join(', ');
+
+    return [member.email, campaigns && t`Through ${campaigns}`].filter(Boolean).join(' · ');
+  };
+
+  const change = async (member: Member, role: WorldRole) => {
+    const name = personName(member);
+    const { userId, isInherited } = member;
+    const previous = member.role as WorldRole;
+    const undo = () =>
+      isInherited ? removeContributor.execute({ id, userId }) : changeRole.execute({ id, userId, role: previous });
+
+    try {
+      await changeRole.execute({ id, userId, role });
+      showUndo({
+        title: role === WorldRole.Contributor ? t`${name} is now a contributor` : t`${name} is now a reader`,
+        onUndo: () => void undo().catch(showError),
+      });
+    } catch (error) {
+      showError(error);
+    }
+  };
 
   const remove = async (member: Member) => {
     const name = personName(member);
@@ -116,7 +163,7 @@ export function WorldMembers({ world: worldRef, query }: WorldMembersProps) {
         <InviteForm
           query={query}
           memberIds={membership.members.map((member) => member.userId)}
-          description={t`Contributors read and write the world wiki. Secrets of a campaign stay with its game masters.`}
+          description={t`Contributors read and write the world wiki. Members of a campaign in this world read it without an invitation. Secrets of a campaign stay with its game masters.`}
           isProcessing={invite.isProcessing}
           onInvite={(invitee) => invite.execute({ id, invitee, locale })}
         />
@@ -128,36 +175,59 @@ export function WorldMembers({ world: worldRef, query }: WorldMembersProps) {
           <MemberList aria-label={t`Members`}>
             {membership.members.map((member) => {
               const name = personName(member);
+              const canChange = canManage && !member.isViewer;
 
               return (
                 <MemberRow
                   key={member.userId}
                   name={name}
-                  detail={member.email}
+                  detail={detailOf(member)}
                   badges={
                     <>
                       {member.isViewer && <YouBadge />}
+                      {member.role !== WorldRole.Owner && <OriginBadge isInherited={member.isInherited} />}
                       {canManage && <AcceptedBadge />}
                     </>
                   }
                   controls={
-                    <>
-                      <Badge>{roleLabel(member.role)}</Badge>
-                      {canManage && !member.isViewer && (
-                        <>
-                          <TransferOwnershipDialog
-                            name={name}
-                            isProcessing={transfer.isProcessing}
-                            onConfirm={() => void transferTo(member)}
+                    canChange ? (
+                      <>
+                        <MemberRoleSelect>
+                          <Select
+                            size={ControlSize.Small}
+                            aria-label={t`Role of ${name}`}
+                            options={roleOptions}
+                            value={member.role}
+                            disabled={changeRole.isProcessing}
+                            onValueChange={(role) => void change(member, role as WorldRole)}
                           />
+                        </MemberRoleSelect>
+                        {member.isInherited && (
                           <IconButton
-                            label={t`Remove ${name}`}
-                            icon={<Trash2 aria-hidden />}
-                            onClick={() => void remove(member)}
+                            label={t`Keep ${name} as a direct member`}
+                            icon={<UserRoundCheck aria-hidden />}
+                            disabled={changeRole.isProcessing}
+                            onClick={() => void change(member, WorldRole.Reader)}
                           />
-                        </>
-                      )}
-                    </>
+                        )}
+                        {!member.isInherited && (
+                          <>
+                            <TransferOwnershipDialog
+                              name={name}
+                              isProcessing={transfer.isProcessing}
+                              onConfirm={() => void transferTo(member)}
+                            />
+                            <IconButton
+                              label={t`Remove ${name}`}
+                              icon={<Trash2 aria-hidden />}
+                              onClick={() => void remove(member)}
+                            />
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      <Badge>{roleLabel(member.role)}</Badge>
+                    )
                   }
                 />
               );

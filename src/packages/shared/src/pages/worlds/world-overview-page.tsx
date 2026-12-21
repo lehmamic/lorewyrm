@@ -83,9 +83,11 @@ function WorldOverview({ worldId }: { worldId: string }) {
       </Cover>
 
       <OverviewActions>
-        <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>
-          <Link to={newCampaignPath(world.id)}>{t`New campaign in this world`}</Link>
-        </Button>
+        {world.viewerCanEdit && (
+          <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>
+            <Link to={newCampaignPath(world.id)}>{t`New campaign in this world`}</Link>
+          </Button>
+        )}
         <Button asChild iconStart={<BookOpen aria-hidden />}>
           <Link to={worldWikiPath(world.id)}>{t`World wiki`}</Link>
         </Button>

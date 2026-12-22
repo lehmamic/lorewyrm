@@ -5,8 +5,8 @@ import { useSearchDraft } from './use-search-draft';
 
 function renderDraft(initial = '') {
   const onSubmit = vi.fn<(value: string) => void>();
-  const { result, rerender } = renderHook(({ value }) => useSearchDraft(value, onSubmit), {
-    initialProps: { value: initial },
+  const { result, rerender } = renderHook(({ value, key }) => useSearchDraft(value, onSubmit, key), {
+    initialProps: { value: initial, key: 'first' },
   });
 
   return {
@@ -22,7 +22,7 @@ function renderDraft(initial = '') {
         vi.advanceTimersByTime(250);
       });
     },
-    commit: (value: string) => rerender({ value }),
+    commit: (value: string, key = 'first') => rerender({ value, key }),
   };
 }
 
@@ -70,5 +70,39 @@ describe('useSearchDraft', () => {
     expect(search.draft()).toBe('gob');
     search.wait();
     expect(search.onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops a submitted search that a navigation replaced before it was rendered', () => {
+    const search = renderDraft();
+
+    search.type('gob');
+    search.wait();
+    search.commit('', 'back');
+
+    expect(search.draft()).toBe('');
+    search.wait();
+    expect(search.onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps letters that are not submitted yet when a navigation keeps the search', () => {
+    const search = renderDraft();
+
+    search.type('gob');
+    search.commit('', 'other');
+
+    expect(search.draft()).toBe('gob');
+    search.wait();
+    expect(search.onSubmit).toHaveBeenCalledExactlyOnceWith('gob');
+  });
+
+  it('shows a submitted search again when an earlier navigation is rendered first', () => {
+    const search = renderDraft();
+
+    search.type('gob');
+    search.wait();
+    search.commit('', 'earlier');
+    search.commit('gob', 'submitted');
+
+    expect(search.draft()).toBe('gob');
   });
 });

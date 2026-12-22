@@ -10,7 +10,7 @@ import type {
   StatblockEntry,
   WorldDraft,
   WorldEntry,
-} from '../../../../../tooling/import/import-api.ts';
+} from './import-api.ts';
 
 export type StoredArticle = ArticleEntry &
   Pick<ArticleDetails, 'aliases' | 'content' | 'role' | 'references' | 'transitions' | 'npc'> & {

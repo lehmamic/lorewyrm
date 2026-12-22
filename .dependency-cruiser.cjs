@@ -1,15 +1,23 @@
 const reactAndRelay = '(^|/)node_modules/(react|react-dom|react-relay|relay-runtime|react-router|next-yak|@lingui)/';
 
+const graphqlOrRelay = String.raw`(^|/)(graphql|@graphql-[^/]+/.+|relay-[^/]+|react-relay)(/|$)`;
+const networkModule =
+  '(^|/)(node:)?(http|https|http2|net|tls|dgram|undici|ws|axios)$|(^|/)node_modules/(undici|ws|axios)/';
+
 module.exports = {
   forbidden: [
     {
       name: 'system-api-and-plugins-stay-pure',
-      comment: 'The plugin API and the plugins run in Jint and in a web worker: no UI, no Relay, no app code.',
+      comment:
+        'The plugin API and the plugins run in Jint and in a web worker: no UI, GraphQL, Relay, network, tools or app code.',
       severity: 'error',
       from: { path: '^src/(packages/system-api|systems)/' },
       to: {
         path: [
           reactAndRelay,
+          graphqlOrRelay,
+          networkModule,
+          '^tooling/',
           '(^|/)node_modules/electron/',
           '^src/packages/(design-system|shared|plugin-host-worker)/',
           '^src/(web|studio)/',

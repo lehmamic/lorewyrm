@@ -69,8 +69,8 @@ on the server and in a web worker in the client, behind a versioned host API.
   The prepared scripts are cached in a bounded LRU (64 plugin versions) and warmed up at start, which takes the cold
   start out of the first request. We revisit pooling only if bulk derivation of more than about 1000 characters per
   request becomes a use case.
-- **Client worker.** `@dm-tool/plugin-host-worker` runs the plugins in a module web worker that removes network and
-  storage access, and stops a hanging plugin by terminating the worker. Entries of the plugin pack are a
+- **Client worker.** `@dm-tool/plugin-host-worker` runs the plugins in a module web worker that removes every global
+  except the ECMAScript built-ins (see "What a plugin can reach"), and stops a hanging plugin by terminating the worker. Entries of the plugin pack are a
   snapshot in the worker. Entries outside the pack (the compendium of task 10b) are loaded lazily: in strict mode the
   worker records every unknown id, the adapter asks the `RuleEntrySource` of the call on the main thread and retries, at
   most eight rounds (see [ADR-019](adr-019-compendium-entries-in-rule-plugins.md)). A synchronous lookup across threads would need `SharedArrayBuffer` and cross-origin isolation, which the
@@ -82,7 +82,7 @@ on the server and in a web worker in the client, behind a versioned host API.
 - **Frontend ports.** `@dm-tool/shared` defines the ports `PluginHost` and `Platform` (storage, files,
   notifications; the token stays in the BFF cookie and the Studio `main` process behind `FetchGraphQL`). The
   composition roots (`src/web`, `src/studio/src/renderer`) pass the adapters to `AppRoot`. dependency-cruiser checks
-  the rules in CI (`npm run deps`): `system-api` and plugins without React, Relay or app code; `shared` without
+  the rules in CI (`npm run deps`): `system-api` and plugins without React, GraphQL, Relay, network modules, `tooling/` or app code; `shared` without
   Electron or host implementations; design system without Relay; only the composition roots import the worker
   adapter; nobody imports a plugin.
 - **Contract tests.** Every plugin has a golden suite (`golden.json`); CI runs every bundle against every host build:
@@ -90,6 +90,28 @@ on the server and in a web worker in the client, behind a versioned host API.
   `@dm-tool/system-api/testing` gives plugin authors the same suite, a fake host with seed and an in-memory pack.
 - **Architecture rules.** Jint only in `DmTool.Infrastructure.RuleEngine`; the plugin model, versions, compatibility
   and use cases live in Domain and Application; no code branches on a system id.
+
+### What a plugin can reach
+
+Checked on 2026-12-22, because of the suspicion that plugins know the GraphQL schema and call the backend.
+
+- **GraphQL types: none.** The plugin types come from the JSON Schema. `system-api` and `src/systems/*` import no GraphQL
+  and no Relay; `npm run deps` keeps it so.
+- **Web worker: no network, after a fix.** The old block list only shadowed names on `globalThis`. A plugin could still
+  call `WorkerGlobalScope.prototype.fetch` or `import()`, and newer APIs such as `WebTransport` were not on the list. No
+  plugin of ours did. `lock-worker-scope.ts` now walks the whole prototype chain and removes every global that is not an
+  ECMAScript built-in, so a new browser API is blocked without a change here. `Function`, `eval` and the function
+  constructors throw, and the script host refuses a script with `import()`. The worker does not start when a known
+  network API is still reachable.
+- **Jint: no network.** The engine has no CLR access, no web APIs and no module loading. The only host function is the
+  entry lookup by id.
+- **The way that stays, on purpose.** `host.entries.get(id)` can make the client load a compendium entry through the
+  `RuleEntrySource` on the main thread. The plugin picks only the id, never the query, URL or headers.
+- **Limits.** Plugins share one worker and could disturb each other. The check for `import()` works on the text, so a
+  string such as `"import ("` is refused too. A worker per plugin, a CSP and QuickJS-WASM belong to the task "Plugin SDK,
+  CLI and community install".
+- **Tests.** The hostile plugin `fixtures/hostile/network-access.js` runs in the built worker (CI and smoke) and in Jint;
+  `tooling/plugin-sandbox.test.ts` scans the sources for network APIs.
 
 ## Status
 
@@ -108,5 +130,5 @@ Accepted
 - A plugin document holds its pack; MongoDB's 16 MB limit is fine for rules, the compendium gets its own collection in
   task 10b.
 - Without per-plugin isolation, a plugin could still use the full JavaScript language inside the worker and inside
-  Jint; time, memory and recursion are limited, network and clock are not reachable. Foreign plugins wait for
+  Jint; time, memory and recursion are limited, the network is not reachable (see "What a plugin can reach"). Foreign plugins wait for
   QuickJS-WASM.

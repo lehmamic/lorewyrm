@@ -1,5 +1,5 @@
 {
-  "name": "@dm-tool/web",
+  "name": "@lorewyrm/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,9 +11,9 @@
     "test": "relay-compiler --project shared --project web && vitest run"
   },
   "dependencies": {
-    "@dm-tool/design-system": "*",
-    "@dm-tool/plugin-host-worker": "*",
-    "@dm-tool/shared": "*",
+    "@lorewyrm/design-system": "*",
+    "@lorewyrm/plugin-host-worker": "*",
+    "@lorewyrm/shared": "*",
     "@lingui/core": "^6.12.0",
     "@lingui/react": "^6.12.0",
     "next-yak": "^9.11.0",

@@ -3,7 +3,7 @@ import { BookOpen, LibraryBig } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
-import { Button, EmptyState } from '@dm-tool/design-system';
+import { Button, EmptyState } from '@lorewyrm/design-system';
 
 import { BookShelf } from '../../books/book-shelf';
 import { useSelectedSystem } from '../../compendium/use-selected-system';

@@ -1,4 +1,4 @@
-import type { RollDescription } from '@dm-tool/system-api';
+import type { RollDescription } from '@lorewyrm/plugin-api';
 
 export type StepOption = {
   id: string;

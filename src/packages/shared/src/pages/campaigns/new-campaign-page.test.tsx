@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import { campaignFixture, createFixtureApi, worldFixture } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';

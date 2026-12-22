@@ -2,7 +2,7 @@ import { act, createEvent, fireEvent, screen, waitFor } from '@testing-library/r
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import { Locale } from '../i18n/locale';
 import { createFixtureApi, worldFixture } from '../test/api-fixtures';

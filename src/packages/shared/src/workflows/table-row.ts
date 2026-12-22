@@ -1,4 +1,4 @@
-import type { Choice } from '@dm-tool/system-api';
+import type { Choice } from '@lorewyrm/plugin-api';
 
 export type TableChoice = Extract<Choice, { type: 'table' }>;
 export type TableRow = TableChoice['rows'][number];

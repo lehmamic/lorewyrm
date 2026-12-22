@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { Copy, X } from 'lucide-react';
 
-import { Alert, Button, ControlSize, IconButton, Spinner, toast, Tone } from '@dm-tool/design-system';
-import { MarkdownText } from '@dm-tool/shared';
+import { Alert, Button, ControlSize, IconButton, Spinner, toast, Tone } from '@lorewyrm/design-system';
+import { MarkdownText } from '@lorewyrm/shared';
 
 import { JobBody, JobHeader, JobRoot, JobTitle } from './agent-panel.styled';
 import type { AgentJobState } from './agent-store';

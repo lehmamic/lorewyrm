@@ -3,7 +3,7 @@ import { SearchX } from 'lucide-react';
 import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, EmptyState, Text, TextColor } from '@dm-tool/design-system';
+import { Button, EmptyState, Text, TextColor } from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';

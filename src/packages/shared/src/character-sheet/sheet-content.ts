@@ -7,7 +7,7 @@ import {
   type RollDescription,
   type SheetField,
   traceEntries,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import type { Localize } from '../rule-engine/use-localize';
 import { bindValue, boundKey } from './bind-value';

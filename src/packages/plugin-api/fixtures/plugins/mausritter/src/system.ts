@@ -8,7 +8,7 @@ import {
   type StatblockData,
   type StatblockScores,
   type StepIssue,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 function entryOf(owned: CharacterEntry, host: HostApiV1) {
   const entry = host.entries.get<Entry>(owned.id);

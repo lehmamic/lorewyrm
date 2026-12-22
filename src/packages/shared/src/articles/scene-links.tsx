@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { Heading, HeadingSize, Text, TextColor, TextSize } from '@dm-tool/design-system';
+import { Heading, HeadingSize, Text, TextColor, TextSize } from '@lorewyrm/design-system';
 
 import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';

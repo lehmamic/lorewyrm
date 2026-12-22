@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Field, Input, NumberInput, SegmentedControl } from '@dm-tool/design-system';
+import { Field, Input, NumberInput, SegmentedControl } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 import { MarkdownInput } from '../markdown/markdown-input';

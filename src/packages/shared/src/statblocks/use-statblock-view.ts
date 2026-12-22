@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { StatblockData, StatblockView } from '@dm-tool/system-api';
+import type { StatblockData, StatblockView } from '@lorewyrm/plugin-api';
 
 import type { MonsterAbility } from '../compendium/parse-monster-data';
 import { useLocale } from '../i18n/locale-provider';

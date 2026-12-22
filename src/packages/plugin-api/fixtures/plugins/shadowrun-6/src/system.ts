@@ -1,4 +1,4 @@
-import { type CharacterEntry, definePlugin, type Entry, type HostApiV1 } from '@dm-tool/system-api';
+import { type CharacterEntry, definePlugin, type Entry, type HostApiV1 } from '@lorewyrm/plugin-api';
 
 const fullEssence = 600;
 

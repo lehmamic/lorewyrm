@@ -1,5 +1,5 @@
-import { PrintMark, PrintMarkFill, PrintMarkShape } from '@dm-tool/design-system';
-import type { PrintField, PrintPart } from '@dm-tool/system-api';
+import { PrintMark, PrintMarkFill, PrintMarkShape } from '@lorewyrm/design-system';
+import type { PrintField, PrintPart } from '@lorewyrm/plugin-api';
 
 import { boundNumber } from '../../character-sheet/bind-value';
 import { shownItems } from '../../character-sheet/sheet-content';

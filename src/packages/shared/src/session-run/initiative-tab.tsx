@@ -4,8 +4,8 @@ import { type ReactNode, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, Combobox, EmptyState, Field, Spinner } from '@dm-tool/design-system';
-import type { PluginPack } from '@dm-tool/system-api';
+import { Button, Combobox, EmptyState, Field, Spinner } from '@lorewyrm/design-system';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { campaignEncountersPath } from '../routing/app-path';
 import type { useRules_plugin$key } from '../rule-engine/__generated__/useRules_plugin.graphql';

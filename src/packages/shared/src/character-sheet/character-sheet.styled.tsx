@@ -1,6 +1,6 @@
 import { css, styled } from 'next-yak';
 
-import { mainArea } from '@dm-tool/design-system';
+import { mainArea } from '@lorewyrm/design-system';
 
 export const SheetRoot = styled.div`
   display: flex;

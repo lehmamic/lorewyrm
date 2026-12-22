@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Field, Input, Select, Textarea } from '@dm-tool/design-system';
-import type { WorkflowField } from '@dm-tool/system-api';
+import { Field, Input, Select, Textarea } from '@lorewyrm/design-system';
+import type { WorkflowField } from '@lorewyrm/plugin-api';
 
 import { useLocalize } from '../../rule-engine/use-localize';
 import { NameField } from './name-field';

@@ -12,7 +12,7 @@ import {
   HeadingSize,
   SearchInput,
   Spinner,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { CardGrid } from '../pages/page';
 import { bookPath } from '../routing/app-path';

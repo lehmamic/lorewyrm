@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import type { LocalizedText } from '@dm-tool/system-api';
+import type { LocalizedText } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 

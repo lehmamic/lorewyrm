@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { CharacterDraft, PluginPack, StepIssue, Workflow, WorkflowStep } from '@dm-tool/system-api';
+import type { CharacterDraft, PluginPack, StepIssue, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';

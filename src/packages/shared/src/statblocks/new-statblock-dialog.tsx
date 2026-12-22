@@ -15,7 +15,7 @@ import {
   DialogTitle,
   Field,
   Input,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';

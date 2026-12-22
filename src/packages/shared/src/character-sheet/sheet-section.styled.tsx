@@ -1,6 +1,6 @@
 import { css, styled } from 'next-yak';
 
-import type { SheetSection } from '@dm-tool/system-api';
+import type { SheetSection } from '@lorewyrm/plugin-api';
 
 type SheetLayout = NonNullable<SheetSection['layout']> | 'stacks';
 

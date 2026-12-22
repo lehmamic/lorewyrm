@@ -3,7 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { useNavigate } from 'react-router';
 
-import { ControlSize, IconButton, Switch } from '@dm-tool/design-system';
+import { ControlSize, IconButton, Switch } from '@lorewyrm/design-system';
 
 import { ArticleCategory } from '../articles/article-category';
 import { useErrorToast } from '../feedback/use-error-toast';

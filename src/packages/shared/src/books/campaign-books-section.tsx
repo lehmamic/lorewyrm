@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { BookLock } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { EmptyState, SettingsSection, SettingsSectionBody, Skeleton } from '@dm-tool/design-system';
+import { EmptyState, SettingsSection, SettingsSectionBody, Skeleton } from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useErrorToast } from '../feedback/use-error-toast';

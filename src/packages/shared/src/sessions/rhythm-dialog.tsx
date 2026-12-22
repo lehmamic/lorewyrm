@@ -11,7 +11,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { isRhythmValid, type RhythmDraft, toRhythmInput } from '../campaigns/rhythm-draft';
 import { RhythmEditor } from '../campaigns/rhythm-editor';

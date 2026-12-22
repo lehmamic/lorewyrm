@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { type ProficiencyLevel, ProficiencyMark } from '@dm-tool/design-system';
-import type { RollDescription } from '@dm-tool/system-api';
+import { type ProficiencyLevel, ProficiencyMark } from '@lorewyrm/design-system';
+import type { RollDescription } from '@lorewyrm/plugin-api';
 
 import { boundKey, boundNumber } from '../bind-value';
 import { RollText } from '../sheet-field.styled';

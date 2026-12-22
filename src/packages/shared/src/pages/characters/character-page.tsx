@@ -3,8 +3,8 @@ import { Suspense, useCallback, useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
-import { Alert, Button, ButtonVariant, Spinner, Tone } from '@dm-tool/design-system';
-import type { CharacterDraft, Workflow } from '@dm-tool/system-api';
+import { Alert, Button, ButtonVariant, Spinner, Tone } from '@lorewyrm/design-system';
+import type { CharacterDraft, Workflow } from '@lorewyrm/plugin-api';
 
 import { AppCommandSection } from '../../app-commands/app-command';
 import { CharacterSheet } from '../../character-sheet/character-sheet';

@@ -1,4 +1,4 @@
-import { Tag, Text } from '@dm-tool/design-system';
+import { Tag, Text } from '@lorewyrm/design-system';
 
 import { MarkdownText } from '../../markdown/markdown-text';
 import { bindValue } from '../bind-value';

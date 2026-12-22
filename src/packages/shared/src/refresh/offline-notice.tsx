@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { ActivityPill, ActivityPillPlacement, Tone } from '@dm-tool/design-system';
+import { ActivityPill, ActivityPillPlacement, Tone } from '@lorewyrm/design-system';
 
 import { useRefresh } from './refresh-context';
 

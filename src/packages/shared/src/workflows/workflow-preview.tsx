@@ -11,8 +11,8 @@ import {
   Text,
   TextColor,
   TextSize,
-} from '@dm-tool/design-system';
-import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@dm-tool/system-api';
+} from '@lorewyrm/design-system';
+import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
 
 import { SheetSection } from '../character-sheet/sheet-section';
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';

@@ -19,7 +19,7 @@ import type {
   StepIssue,
   StepOptions,
   StepRequest,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 export type {
   CharacterDraft,

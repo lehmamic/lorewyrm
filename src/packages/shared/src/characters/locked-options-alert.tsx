@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Alert, Button, Tone } from '@dm-tool/design-system';
+import { Alert, Button, Tone } from '@lorewyrm/design-system';
 
 import { LockedList } from './locked-options-alert.styled';
 import type { LockedOption } from './use-locked-options';

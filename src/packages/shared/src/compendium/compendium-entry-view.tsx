@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { BookLock } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Badge, EmptyState, Text, TextColor, TextSize } from '@dm-tool/design-system';
+import { Badge, EmptyState, Text, TextColor, TextSize } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 import { useImageUrl } from '../images/image-url-context';

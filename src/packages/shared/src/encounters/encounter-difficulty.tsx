@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useFragment } from 'react-relay';
 
-import { Alert, Heading, HeadingSize, Progress, StatusDot, Tone } from '@dm-tool/design-system';
+import { Alert, Heading, HeadingSize, Progress, StatusDot, Tone } from '@lorewyrm/design-system';
 
 import type { encounterDifficulty_encounter$key } from './__generated__/encounterDifficulty_encounter.graphql';
 import { EncounterHint, EncounterSection } from './encounter-builder.styled';

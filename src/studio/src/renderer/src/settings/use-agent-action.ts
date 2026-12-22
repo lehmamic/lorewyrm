@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
-import { toast, Tone } from '@dm-tool/design-system';
+import { toast, Tone } from '@lorewyrm/design-system';
 
 export function useAgentAction<T = void>() {
   const { t } = useLingui();

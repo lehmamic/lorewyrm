@@ -1,6 +1,6 @@
 import { styled } from 'next-yak';
 
-import { mainArea } from '@dm-tool/design-system';
+import { mainArea } from '@lorewyrm/design-system';
 
 import type { EntryViewArea } from './entry-view-area';
 

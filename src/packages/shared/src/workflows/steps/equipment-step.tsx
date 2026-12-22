@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import { Checkbox, Heading, HeadingSize } from '@dm-tool/design-system';
+import { Checkbox, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import { useFindEntry } from '../../rule-engine/use-find-entry';

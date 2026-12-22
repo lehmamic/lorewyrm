@@ -1,7 +1,7 @@
 import { createHashRouter } from 'react-router';
 
-import { createWorkerPluginHost } from '@dm-tool/plugin-host-worker';
-import { AppRoot, type ImageUrl } from '@dm-tool/shared';
+import { createWorkerPluginHost } from '@lorewyrm/plugin-host-worker';
+import { AppRoot, type ImageUrl } from '@lorewyrm/shared';
 
 import { AgentPanel } from './agent/agent-panel';
 import { AgentStore } from './agent/agent-store';

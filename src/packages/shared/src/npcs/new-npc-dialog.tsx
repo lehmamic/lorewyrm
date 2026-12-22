@@ -12,7 +12,7 @@ import {
   DialogTitle,
   Field,
   Input,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { ArticleCategory } from '../articles/article-category';
 import { articleNameMaximumLength } from '../articles/article-editor';

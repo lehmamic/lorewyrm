@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import { SettingsSection, SettingsSectionBody, Spinner, toast, Tone } from '@dm-tool/design-system';
-import { optionalParameter, UrlHistory, type UrlSchema, useUrlState } from '@dm-tool/shared';
+import { SettingsSection, SettingsSectionBody, Spinner, toast, Tone } from '@lorewyrm/design-system';
+import { optionalParameter, UrlHistory, type UrlSchema, useUrlState } from '@lorewyrm/shared';
 
 import type { AgentSettings as SavedAgent } from '../../../preload/agent-api';
 import { useAgentState, useAgentStore } from '../agent/agent-store-context';

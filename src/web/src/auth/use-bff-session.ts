@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { AccountUser, AppSession } from '@dm-tool/shared';
+import type { AccountUser, AppSession } from '@lorewyrm/shared';
 
 import { loginUrl } from './login-url';
 

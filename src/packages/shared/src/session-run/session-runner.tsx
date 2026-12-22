@@ -13,7 +13,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import { campaignSessionsPath, RunTab } from '../routing/app-path';

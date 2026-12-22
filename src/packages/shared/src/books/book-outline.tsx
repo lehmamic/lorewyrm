@@ -2,7 +2,14 @@ import { useLingui } from '@lingui/react/macro';
 import { graphql, useFragment } from 'react-relay';
 import { NavLink } from 'react-router';
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, NavItem, NavList } from '@dm-tool/design-system';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  NavItem,
+  NavList,
+} from '@lorewyrm/design-system';
 
 import { bookSectionPath } from '../routing/app-path';
 import type { bookOutline_book$key } from './__generated__/bookOutline_book.graphql';

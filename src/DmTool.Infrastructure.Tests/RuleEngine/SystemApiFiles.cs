@@ -9,7 +9,7 @@ internal static class SystemApiFiles
 {
     public const string MissingBundles = "no plugin bundles found, run npm run build:systems";
 
-    private static readonly string[] PluginRoots = ["src/systems", "src/packages/system-api/fixtures/plugins"];
+    private static readonly string[] PluginRoots = ["src/systems", "src/packages/plugin-api/fixtures/plugins"];
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -25,7 +25,7 @@ internal static class SystemApiFiles
 
     public static IRuleEntrySource NoEntries { get; } = new DictionaryRuleEntrySource(new Dictionary<string, JsonElement>());
 
-    public static string ShimV2 => Read("src/packages/system-api/fixtures/shims/shim-v2.js");
+    public static string ShimV2 => Read("src/packages/plugin-api/fixtures/shims/shim-v2.js");
 
     public static RuleEngineOptions WithTestShims(RuleEngineOptions options) =>
         new()
@@ -42,7 +42,7 @@ internal static class SystemApiFiles
         Bundles.TryGetValue(id, out var bundle) ? bundle : throw new InvalidOperationException($"{MissingBundles} ({id}).");
 
     public static RulePluginScript Hostile(string name) =>
-        new($"hostile-{name}", "0.0.0", "1.0", Read($"src/packages/system-api/fixtures/hostile/{name}.js"));
+        new($"hostile-{name}", "0.0.0", "1.0", Read($"src/packages/plugin-api/fixtures/hostile/{name}.js"));
 
     public static string Read(string relativePath) => File.ReadAllText(Path.Combine(RepositoryRoot, relativePath));
 

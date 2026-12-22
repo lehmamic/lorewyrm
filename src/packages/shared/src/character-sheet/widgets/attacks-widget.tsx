@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Text } from '@dm-tool/design-system';
+import { Text } from '@lorewyrm/design-system';
 
 import { shownAttacks } from '../sheet-content';
 import { RollText } from '../sheet-field.styled';

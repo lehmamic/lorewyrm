@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { NumberInput, Pips, Text } from '@dm-tool/design-system';
+import { NumberInput, Pips, Text } from '@lorewyrm/design-system';
 
 import { valueLabel } from '../../rule-engine/value-label';
 import { shownResources } from '../sheet-content';

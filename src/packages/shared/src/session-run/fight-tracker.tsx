@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Flag, Swords } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Button, ButtonVariant, EmptyState } from '@dm-tool/design-system';
+import { Button, ButtonVariant, EmptyState } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Info } from 'lucide-react';
 
-import { IconButton } from '@dm-tool/design-system';
+import { IconButton } from '@lorewyrm/design-system';
 
 import { useCompendiumPeek } from '../compendium/compendium-peek-context';
 

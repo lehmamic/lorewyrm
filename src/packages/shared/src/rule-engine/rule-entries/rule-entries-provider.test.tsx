@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { describe, expect, it } from 'vitest';
 
-import type { PluginPack } from '@dm-tool/system-api';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { createRelayEnvironment } from '../../relay/create-relay-environment';
 import { createFixtureApi } from '../../test/api-fixtures';

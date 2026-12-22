@@ -1,7 +1,7 @@
 import { Trans } from '@lingui/react/macro';
 import { Bot } from 'lucide-react';
 
-import type { SettingsExtension } from '@dm-tool/shared';
+import type { SettingsExtension } from '@lorewyrm/shared';
 
 import { AgentSettings } from './agent-settings';
 import { agentSettingsId } from './agent-settings-id';

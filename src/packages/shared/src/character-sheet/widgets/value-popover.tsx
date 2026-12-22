@@ -12,7 +12,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { PopoverForm, PopoverFormActions } from './value-popover.styled';
 

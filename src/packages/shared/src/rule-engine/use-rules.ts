@@ -1,6 +1,6 @@
 import { graphql, useFragment } from 'react-relay';
 
-import type { PluginPack } from '@dm-tool/system-api';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import type { useRules_plugin$key } from './__generated__/useRules_plugin.graphql';
 import { packOf } from './parse-pack';

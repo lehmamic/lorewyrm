@@ -1,4 +1,4 @@
-import type { StepIssue } from '@dm-tool/system-api';
+import type { StepIssue } from '@lorewyrm/plugin-api';
 
 export const missingNameCode = 'missing-name';
 

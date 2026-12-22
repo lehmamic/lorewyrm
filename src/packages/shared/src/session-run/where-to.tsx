@@ -13,7 +13,7 @@ import {
   HeadingSize,
   Input,
   Kbd,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import {

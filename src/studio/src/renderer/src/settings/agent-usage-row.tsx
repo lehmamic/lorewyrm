@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Gauge } from 'lucide-react';
 
-import { Alert, Button, SettingRow, Tone } from '@dm-tool/design-system';
+import { Alert, Button, SettingRow, Tone } from '@lorewyrm/design-system';
 
 import type { AgentQuota } from '../../../preload/agent-api';
 import { useAgentStore } from '../agent/agent-store-context';

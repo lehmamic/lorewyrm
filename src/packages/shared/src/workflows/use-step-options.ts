@@ -9,7 +9,7 @@ import {
   type StepOptions,
   type Workflow,
   type WorkflowStep,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';

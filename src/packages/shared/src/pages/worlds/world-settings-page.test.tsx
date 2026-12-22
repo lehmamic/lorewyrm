@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { replaceMarkdownEditorText } from '@dm-tool/design-system/testing';
+import { replaceMarkdownEditorText } from '@lorewyrm/design-system/testing';
 
 import { campaignFixture, createFixtureApi, worldFixture } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';

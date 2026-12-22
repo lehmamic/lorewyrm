@@ -10,8 +10,8 @@ import {
   Text,
   TextColor,
   TextSize,
-} from '@dm-tool/design-system';
-import { type InventoryItem, rarityOf } from '@dm-tool/system-api';
+} from '@lorewyrm/design-system';
+import { type InventoryItem, rarityOf } from '@lorewyrm/plugin-api';
 
 import { EntryRarityBadge, EntryRarityName } from '../../compendium/entry-rarity';
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';

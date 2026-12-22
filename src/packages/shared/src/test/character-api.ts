@@ -1,4 +1,4 @@
-import type { CharacterDraft, CharacterPlay } from '@dm-tool/system-api';
+import type { CharacterDraft, CharacterPlay } from '@lorewyrm/plugin-api';
 
 import { mergePatch, type PlayPatch } from '../character-sheet/merge-patch';
 import {

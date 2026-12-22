@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { ControlSize, IconButton, NumberInput, SegmentedControl } from '@dm-tool/design-system';
+import { ControlSize, IconButton, NumberInput, SegmentedControl } from '@lorewyrm/design-system';
 
 import { CompendiumEntryHover } from '../compendium/compendium-entry-hover';
 import { useLocale } from '../i18n/locale-provider';

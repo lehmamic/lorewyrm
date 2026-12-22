@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Button, ButtonVariant, ControlSize, Logo, LogoSize, VisuallyHidden } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ControlSize, Logo, LogoSize, VisuallyHidden } from '@lorewyrm/design-system';
 
 import { SignInCard, SignInRoot, SignInText, SignInTitle } from './sign-in-page.styled';
 

@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { Trash2 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { Button, ControlSize, IconButton, Input, Text, TextColor, TextSize } from '@dm-tool/design-system';
-import { FlowGraph, FlowGraphNodeTone } from '@dm-tool/design-system/flow-graph';
+import { Button, ControlSize, IconButton, Input, Text, TextColor, TextSize } from '@lorewyrm/design-system';
+import { FlowGraph, FlowGraphNodeTone } from '@lorewyrm/design-system/flow-graph';
 
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { optionalParameter, UrlHistory, type UrlSchema, useUrlState } from '../routing/url-state';

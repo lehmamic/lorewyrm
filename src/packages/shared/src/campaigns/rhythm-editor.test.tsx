@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import { Providers } from '../test/render-app';
 import { byArrangement, type RhythmDraft, RhythmKind, toRhythmInput } from './rhythm-draft';

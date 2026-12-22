@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { LogOut, Undo2 } from 'lucide-react';
 
-import { Badge, ControlSize, IconButton, Spinner, Text, TextColor, TextSize, Tone } from '@dm-tool/design-system';
+import { Badge, ControlSize, IconButton, Spinner, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
 
 import { ConditionList } from '../character-sheet/condition-list';
 import type { EntryRef } from '../links/entry-ref';

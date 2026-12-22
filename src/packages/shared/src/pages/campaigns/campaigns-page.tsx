@@ -3,7 +3,7 @@ import { Plus, Swords } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, ButtonVariant, Cover, CoverSize, EmptyState, Heading } from '@dm-tool/design-system';
+import { Button, ButtonVariant, Cover, CoverSize, EmptyState, Heading } from '@lorewyrm/design-system';
 
 import { toCoverColor } from '../../appearance/appearance-color';
 import { CampaignCard } from '../../campaigns/campaign-card';

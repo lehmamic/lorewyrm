@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import type { RollDescription } from '@dm-tool/system-api';
+import type { RollDescription } from '@lorewyrm/plugin-api';
 
 import { signed } from '../../character-sheet/signed';
 import { PrintTable } from './print-table';

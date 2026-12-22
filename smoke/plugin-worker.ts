@@ -27,7 +27,7 @@ type WorkerReport = {
   results: Record<string, { ok: boolean; result?: unknown; detail?: string; kind?: string }>;
 };
 
-const pluginRoots = ['src/systems', 'src/packages/system-api/fixtures/plugins'];
+const pluginRoots = ['src/systems', 'src/packages/plugin-api/fixtures/plugins'];
 
 function pluginKey(manifest: Bundle['manifest']): string {
   return `${manifest.id}@${manifest.version}`;
@@ -40,7 +40,7 @@ function readJson<T>(path: string): T {
 function hostile(id: string, file: string): Bundle {
   return {
     manifest: { id, version: '0.0.0', api: '1.0' },
-    script: readFileSync(join(repositoryRoot, 'src/packages/system-api/fixtures/hostile', file), 'utf8'),
+    script: readFileSync(join(repositoryRoot, 'src/packages/plugin-api/fixtures/hostile', file), 'utf8'),
     pack: { entries: [] },
   };
 }

@@ -14,23 +14,23 @@
       "customScalarTypes": {
         "DateTime": {
           "name": "DateTimeWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "Duration": {
           "name": "DurationWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "LocalDate": {
           "name": "LocalDateWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "LocalDateTime": {
           "name": "LocalDateTimeWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "LocalTime": {
           "name": "LocalTimeWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "UUID": "string",
         "Base64String": "string"
@@ -45,23 +45,23 @@
       "customScalarTypes": {
         "DateTime": {
           "name": "DateTimeWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "Duration": {
           "name": "DurationWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "LocalDate": {
           "name": "LocalDateWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "LocalDateTime": {
           "name": "LocalDateTimeWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "LocalTime": {
           "name": "LocalTimeWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "UUID": "string",
         "Base64String": "string"
@@ -76,23 +76,23 @@
       "customScalarTypes": {
         "DateTime": {
           "name": "DateTimeWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "Duration": {
           "name": "DurationWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "LocalDate": {
           "name": "LocalDateWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "LocalDateTime": {
           "name": "LocalDateTimeWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "LocalTime": {
           "name": "LocalTimeWire",
-          "path": "@dm-tool/shared"
+          "path": "@lorewyrm/shared"
         },
         "UUID": "string",
         "Base64String": "string"

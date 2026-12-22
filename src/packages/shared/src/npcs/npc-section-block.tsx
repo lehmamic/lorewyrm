@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Heading, HeadingSize } from '@dm-tool/design-system';
+import { Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { NpcSection } from './npc.styled';
 

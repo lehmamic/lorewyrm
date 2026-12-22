@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSubscribeToInvalidationState } from 'react-relay';
 
-import { type PluginBundle, pluginKey } from '@dm-tool/system-api';
+import { type PluginBundle, pluginKey } from '@lorewyrm/plugin-api';
 
 import type { PluginHost } from './plugin-host';
 import { usePluginHost } from './plugin-host-context';

@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { NavLink } from 'react-router';
 
-import { Button, ButtonVariant, ControlSize, SearchInput, Select, Text, TextColor } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ControlSize, SearchInput, Select, Text, TextColor } from '@lorewyrm/design-system';
 
 import { ArticleStatusDot } from '../articles/article-status-dot';
 import { useLocale } from '../i18n/locale-provider';

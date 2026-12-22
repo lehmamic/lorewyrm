@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Link, LocateFixed, MessageSquare } from 'lucide-react';
 import { useMemo } from 'react';
 
-import { highlightElement, toast } from '@dm-tool/design-system';
+import { highlightElement, toast } from '@lorewyrm/design-system';
 
 import { findPageSections } from '../../app-steering/find-page-sections';
 import { useCopyPageLink } from '../../routing/use-copy-page-link';

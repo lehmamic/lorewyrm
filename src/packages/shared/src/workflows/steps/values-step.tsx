@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Field, NumberInput } from '@dm-tool/design-system';
+import { Field, NumberInput } from '@lorewyrm/design-system';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { useLocalize } from '../../rule-engine/use-localize';

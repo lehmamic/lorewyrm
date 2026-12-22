@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router';
 
-import { isExternalHref, MarkdownLink, type MarkdownLinkProps } from '@dm-tool/design-system';
+import { isExternalHref, MarkdownLink, type MarkdownLinkProps } from '@lorewyrm/design-system';
 
 import { entryIdOfHref } from '../compendium/entry-link';
 import { isEntryRefHref, parseEntryRef } from '../links/entry-ref';

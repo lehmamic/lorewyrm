@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { MarkdownView } from '@dm-tool/design-system';
+import { MarkdownView } from '@lorewyrm/design-system';
 
 import { articleTarget, compendiumTarget, npcTarget } from '../test/link-fixtures';
 import { type LinkRules, LinkScopeKind } from './can-link';

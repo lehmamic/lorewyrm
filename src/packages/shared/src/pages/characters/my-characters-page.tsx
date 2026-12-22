@@ -3,7 +3,7 @@ import { Plus, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Button, ButtonVariant, EmptyState, Heading } from '@dm-tool/design-system';
+import { Button, ButtonVariant, EmptyState, Heading } from '@lorewyrm/design-system';
 
 import { CharacterCard } from '../../characters/character-card';
 import { isFormerCharacter } from '../../characters/character-status';

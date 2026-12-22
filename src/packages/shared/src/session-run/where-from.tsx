@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { CornerDownRight, MapPin, Route, StickyNote, X } from 'lucide-react';
 
-import { ControlSize, Heading, HeadingSize, IconButton } from '@dm-tool/design-system';
+import { ControlSize, Heading, HeadingSize, IconButton } from '@lorewyrm/design-system';
 
 import type { SceneLink } from '../articles/scene-transitions';
 import { EntryRefLink } from '../links/entry-ref-link';

@@ -10,7 +10,7 @@ import {
   SheetSide,
   SheetTitle,
   ToolPanel,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { usePlatform } from '../platform/platform-context';
 import { useActiveContext } from '../routing/use-active-context';

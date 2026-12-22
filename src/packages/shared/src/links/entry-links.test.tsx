@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { expectNoAxeViolations, typeInMarkdownEditor } from '@dm-tool/design-system/testing';
+import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
 
 import {
   type ArticleFixture,

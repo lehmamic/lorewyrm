@@ -1,4 +1,4 @@
-import { StatusDot, Tooltip } from '@dm-tool/design-system';
+import { StatusDot, Tooltip } from '@lorewyrm/design-system';
 
 import { statusTone } from './article-status';
 import { StatusTrigger } from './article-status-dot.styled';

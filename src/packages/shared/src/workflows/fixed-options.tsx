@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Checkbox } from '@dm-tool/design-system';
+import { Checkbox } from '@lorewyrm/design-system';
 
 import { ChoiceColumns } from './choices/choice-field.styled';
 import { OptionBonus } from './option-bonus';

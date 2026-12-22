@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Bot } from 'lucide-react';
 
-import { IconButton } from '@dm-tool/design-system';
+import { IconButton } from '@lorewyrm/design-system';
 
 import { agentPanelId } from './agent-panel-id';
 import { useAgentState, useAgentStore } from './agent-store-context';

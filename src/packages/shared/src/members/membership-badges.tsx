@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Badge, BadgeVariant, Tone } from '@dm-tool/design-system';
+import { Badge, BadgeVariant, Tone } from '@lorewyrm/design-system';
 
 export function YouBadge() {
   const { t } = useLingui();

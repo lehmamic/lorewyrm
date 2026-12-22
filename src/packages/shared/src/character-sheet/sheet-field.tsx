@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { CharacterDraft, PluginPack, SheetField as SheetFieldData } from '@dm-tool/system-api';
+import type { CharacterDraft, PluginPack, SheetField as SheetFieldData } from '@lorewyrm/plugin-api';
 
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';

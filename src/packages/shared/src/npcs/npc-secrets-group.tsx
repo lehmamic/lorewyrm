@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useId } from 'react';
 
-import { Heading, HeadingSize } from '@dm-tool/design-system';
+import { Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { NpcSecrets, NpcSecretsHeader } from './npc.styled';
 import { NpcGameMasterBadge } from './npc-game-master-badge';

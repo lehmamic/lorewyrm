@@ -11,8 +11,8 @@ import {
   NumberInput,
   Select,
   Tone,
-} from '@dm-tool/design-system';
-import type { StatblockData, StatblockField as FieldDefinition, StatblockSuggestion } from '@dm-tool/system-api';
+} from '@lorewyrm/design-system';
+import type { StatblockData, StatblockField as FieldDefinition, StatblockSuggestion } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { MarkdownInput } from '../markdown/markdown-input';

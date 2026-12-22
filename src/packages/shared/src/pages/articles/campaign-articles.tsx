@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { ContentArea, EmptyState } from '@dm-tool/design-system';
+import { ContentArea, EmptyState } from '@lorewyrm/design-system';
 
 import { isCampaignNpc } from '../../articles/article-category';
 import type { ArticleListItem } from '../../articles/article-list-item';

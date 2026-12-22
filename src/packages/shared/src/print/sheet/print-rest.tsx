@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import type { PrintBlock, PrintPart, SheetPrint } from '@dm-tool/system-api';
+import type { PrintBlock, PrintPart, SheetPrint } from '@lorewyrm/plugin-api';
 
 import { PrintAttacks } from './print-attacks';
 import { listItems, printedAttacks, printedSpells, type PrintSheetContent } from './print-content';

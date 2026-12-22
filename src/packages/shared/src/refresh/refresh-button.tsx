@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { RefreshCw } from 'lucide-react';
 
-import { IconButton } from '@dm-tool/design-system';
+import { IconButton } from '@lorewyrm/design-system';
 
 import { isApplePlatform } from '../platform/is-apple-platform';
 import { useRefresh } from './refresh-context';

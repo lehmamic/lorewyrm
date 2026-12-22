@@ -13,8 +13,8 @@ import {
   Text,
   TextColor,
   Tone,
-} from '@dm-tool/design-system';
-import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@dm-tool/system-api';
+} from '@lorewyrm/design-system';
+import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { useCompleteCharacterWorkflowMutation } from '../characters/use-complete-character-workflow-mutation';

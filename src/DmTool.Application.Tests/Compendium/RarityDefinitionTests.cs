@@ -9,7 +9,7 @@ public sealed class RarityDefinitionTests
     private static readonly JsonElement[] Cases =
     [
         .. JsonDocument.Parse(File.ReadAllText(
-            Path.Combine(Repository.Root, "src/packages/system-api/fixtures/rarity-cases.json"))).RootElement.EnumerateArray(),
+            Path.Combine(Repository.Root, "src/packages/plugin-api/fixtures/rarity-cases.json"))).RootElement.EnumerateArray(),
     ];
 
     public static TheoryData<string> Names => [.. Cases.Select(rarityCase => rarityCase.GetProperty("name").GetString()!)];

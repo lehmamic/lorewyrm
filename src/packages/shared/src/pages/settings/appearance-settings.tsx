@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import { SegmentedControl, Select, SettingRow, SettingsSection, type Theme } from '@dm-tool/design-system';
+import { SegmentedControl, Select, SettingRow, SettingsSection, type Theme } from '@lorewyrm/design-system';
 
 import { type Locale, localeNames, locales } from '../../i18n/locale';
 import { useUserPreferences } from '../../preferences/user-preferences-context';

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
-import type { FindEntry } from '@dm-tool/system-api';
+import type { FindEntry } from '@lorewyrm/plugin-api';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useSaveCharacterDraftMutation } from '../characters/use-save-character-draft-mutation';

@@ -1,7 +1,7 @@
 import { fetchQuery, graphql } from 'react-relay';
 import type { Environment } from 'relay-runtime';
 
-import type { EntryFilter } from '@dm-tool/system-api';
+import type { EntryFilter } from '@lorewyrm/plugin-api';
 
 import type { Locale } from '../../i18n/locale';
 import type { loadRuleEntriesByIdsQuery } from './__generated__/loadRuleEntriesByIdsQuery.graphql';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterPlay } from '@dm-tool/system-api';
+import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
 import { inversePatch, mergePatch, type PlayPatch } from './merge-patch';
 

@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { fetchQuery, graphql, useFragment, useRelayEnvironment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Combobox, ControlSize, Field, Heading, HeadingSize, IconButton } from '@dm-tool/design-system';
+import { Combobox, ControlSize, Field, Heading, HeadingSize, IconButton } from '@lorewyrm/design-system';
 
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useQueuedValue } from '../relay/use-queued-value';

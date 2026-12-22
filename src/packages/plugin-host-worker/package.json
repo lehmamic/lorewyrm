@@ -1,5 +1,5 @@
 {
-  "name": "@dm-tool/plugin-host-worker",
+  "name": "@lorewyrm/plugin-host-worker",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "test": "node ../../../tooling/build-system-plugin.ts && vitest run"
   },
   "dependencies": {
-    "@dm-tool/shared": "*",
-    "@dm-tool/system-api": "*"
+    "@lorewyrm/plugin-api": "*",
+    "@lorewyrm/shared": "*"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

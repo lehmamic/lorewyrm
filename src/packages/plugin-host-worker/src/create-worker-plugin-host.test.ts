@@ -1,21 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  type CharacterDraft,
-  type Entry,
-  PluginError,
-  PluginErrorKind,
-  type RuleEntrySource,
-} from '@dm-tool/shared/rule-engine';
-import {
   type DifficultyRequest,
   type OptionDescriptionRequest,
   type PluginBundle,
   pluginKey,
   type RollDescriptionRequest,
   type RollRequest,
-} from '@dm-tool/system-api';
-import { findPluginDirectories, hostileBundles, scriptBundle } from '@dm-tool/system-api/testing';
+} from '@lorewyrm/plugin-api';
+import { findPluginDirectories, hostileBundles, scriptBundle } from '@lorewyrm/plugin-api/testing';
+import {
+  type CharacterDraft,
+  type Entry,
+  PluginError,
+  PluginErrorKind,
+  type RuleEntrySource,
+} from '@lorewyrm/shared/rule-engine';
 
 import { createWorkerPluginHost, type PluginWorker, type WorkerPluginHostOptions } from './create-worker-plugin-host';
 import { toPluginError } from './plugin-runtime';

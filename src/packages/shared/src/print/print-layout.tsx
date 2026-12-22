@@ -3,7 +3,7 @@ import { ArrowLeft, Printer } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import { Alert, Button, ButtonVariant, SegmentedControl, Spinner, Tone, VisuallyHidden } from '@dm-tool/design-system';
+import { Alert, Button, ButtonVariant, SegmentedControl, Spinner, Tone, VisuallyHidden } from '@lorewyrm/design-system';
 
 import { isLocale, Locale } from '../i18n/locale';
 import { useLocale } from '../i18n/locale-provider';

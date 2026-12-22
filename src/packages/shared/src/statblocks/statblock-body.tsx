@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Alert, Heading, HeadingSize, Spinner, Tone } from '@dm-tool/design-system';
+import { Alert, Heading, HeadingSize, Spinner, Tone } from '@lorewyrm/design-system';
 
 import { MonsterStatblock } from '../compendium/monster-statblock';
 import { MarkdownText } from '../markdown/markdown-text';

@@ -357,6 +357,32 @@
 - Print views (2026-12-19): character sheet, spell cards and monster cards are web pages with print CSS and `window.print()`, no PDF library. The rule plugin declares the layout of the sheet, the print language is independent of the app language, and of a locked book entry at most the name is printed. The layout follows the official sheet, without artwork of Wizards of the Coast ([ADR-026](14-decision-log/adr-026-print-views.md)).
 - Session logs (2026-12-19): player entries are private until their author releases them one by one, also for the game master. Players read the game master log once the session is marked as played; its secret part stays hidden until the author releases it explicitly. Everybody can write several entries per session and changes only their own, co-DMs included ([ADR-027](14-decision-log/adr-027-session-logs.md)).
 
+2026-12-21 (analysis of plugins and compendium):
+
+- Plugins: one repository per system, starting with `lorewyrm.plugins.dnd2024`. It is public, with code and SRD (CC BY 4.0 with attribution) and never book text; a check in its CI guards that ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- Upload: one endpoint `POST /admin/packages` for plugins and content packs, recognized by the content. A plugin package may bring its own compendium packs ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- SRD: it lives in the plugin repository as a maintained source. The plugin brings the rules, the SRD entries and later the SRD as a readable book ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Books: they lie as layers over the SRD, which is always the fallback. One content pack per book, also because of the upload limit; `dnd-2024-core` is retired ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- SRD layer: it comes from the highest installed release version of the plugin, starting with the first one that contains it ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Books that contradict each other: the newest source (`published`) wins, the game master orders the books per campaign, and a warning appears on import and unlock when rule data differs. No choice per entry ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Plugin API: a version of its own (major.minor is the API version) and its own npm release from the app repository, for now without a repository of its own ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- Studio and new API minors: the server picks the plugin version the client can run (header `X-Plugin-Api`). No forced update of the Studio ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- Migration and cleanup: existing content must be migratable with every plugin version (`stateVersion`, `migrate`, `replaces`). An administrator can clean up obsolete entries, packs, plugin versions and images, never automatically ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
+- Package names: `@lorewyrm/*` for all packages; the internal `@dm-tool/*` are renamed too ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+
+2026-12-22 (these win where the analysis says something else):
+
+- Superseded minor and patch versions of a plugin are replaced by the server on upload. "Never automatic" still holds for entries, images and old majors ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- The same version with other content is refused, for plugins and for content packs. The exception are `-dev` versions ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- The stored calculation of a character names the versions of the content packs it used, next to the plugin version ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- A new pack version or another order of the books leads to a new calculation when the sheet is opened. With locked options the old one stays ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- `@lorewyrm/plugin-api` and `@lorewyrm/cli` are under the MIT license ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- `@lorewyrm/plugin-api` and `@lorewyrm/cli` are published automatically after every successful deploy when their version is not on npm yet; the workflow sets the tag ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- Plugins and book packs are released automatically after the merge, without an approval per release. Every check before the upload has to be green ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- Backups of a migration run are deleted automatically after 30 days. Only an administrator takes a run back ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
+- The book packs live in the private repository `lorewyrm.packs.dnd2024` ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- The SRD as a readable book comes after version 1.0.0 of the plugin ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+
 ## Open questions
 
 - May a world have several rule systems (Elarion with D&D and Mausritter)? Campaigns already pick their own system; the question is about world content such as stat blocks.

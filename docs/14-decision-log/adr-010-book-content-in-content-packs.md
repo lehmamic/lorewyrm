@@ -10,16 +10,22 @@ spell level or challenge rating, but the app must not know what a level is: ever
 
 We will deliver the text of books and the definition of filters in the content pack, next to the entries.
 
-- **Books.** `pack.books[]` holds chapters and sections. A section is localized GitHub Markdown without HTML, at most
+- **Books.** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: chapters belong to a pack, and `srd`
+  sources with chapters can be read by everyone.*
+  `pack.books[]` holds chapters and sections. A section is localized GitHub Markdown without HTML, at most
   300,000 characters per language. `entries` may be empty, so every book can be a pack of its own.
 - **Links in the text.** `images/<file>`, `entry:<entry id>` and `section:<chapter>/<section>`. The import rejects a
   broken image or section link. An entry link may point to another pack, so only its form is checked.
-- **Facets.** `manifest.facets[]` names the `data` keys of a type that can be filtered, with labels. The server stores
+- **Facets.** *Superseded by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: the plugin defines the facets, a
+  content pack only adds labels.*
+  `manifest.facets[]` names the `data` keys of a type that can be filtered, with labels. The server stores
   the values with the entry and counts them. No code knows a key.
 - **Access.** `IBookContentRepository` is read only together with `ICompendiumSourceAccess` (architecture test). A locked
   book answers like an unknown one in the shelf, the reader, the search and for images.
 - **Search** is a substring search in plain text per language, without markup and link targets.
-- **Derivation version.** A constant goes into the hashes of pack, entry and section. Raising it lets the next import of
+- **Derivation version.** *Changed by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md), once built: the check for
+  "same version, other content" compares the content without this constant.*
+  A constant goes into the hashes of pack, entry and section. Raising it lets the next import of
   an unchanged pack fill new derived fields.
 - **Relay store.** `CompendiumEntry` gets no global id in the client, so its records belong to the query that loaded
   them. Locking or unlocking a book makes the whole store stale.
@@ -33,7 +39,9 @@ Accepted
 
 ## Consequences
 
-- The shelf stays empty until `dnd-books` writes `books` and `facets` into its packs.
+- *Changed by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md), once built: the packs come from
+  `lorewyrm.packs.dnd2024`, the facets from the plugin.*
+  The shelf stays empty until `dnd-books` writes `books` and `facets` into its packs.
 - After the deploy the existing pack needs one upload, which fills the sort names. Until then entries sort by id.
 - The book search scans the text. With many more books it needs a text index.
 - A lock by another person reaches an open client with the next request that is not answered from its store, at the

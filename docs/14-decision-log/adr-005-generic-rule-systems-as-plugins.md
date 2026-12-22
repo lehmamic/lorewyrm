@@ -37,7 +37,9 @@ on the server and in a web worker in the client, behind a versioned host API.
   filter). A choice is always structured data, never a text such as "choose A or B"; character creation like D&D
   Beyond works on it. Everything system specific lives in `data`, which only the plugin script reads. Fixtures for
   Daggerheart, Mausritter and Shadowrun 6 validate against the core schema without any field of their own.
-- **Host API v1.** The plugin calls `definePlugin({ deriveStats, resolveRoll, validateChoices?, advanceCost?,
+- **Host API v1.** *Changed by [ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md), once built: the major.minor
+  of the npm package `@lorewyrm/plugin-api` is the API version.*
+  The plugin calls `definePlugin({ deriveStats, resolveRoll, validateChoices?, advanceCost?,
   migrate? })`; every hook gets the input and a `host` with `entries.get`, `dice.roll`, `random.int`, `localize`,
   `locale` and `apiVersion`. No time, no network, no `Math.random`. The host API is a JavaScript shim
   (`host/shim-v1.js`) over internal primitives (`host/primitives.js`: seeded random number generator, dice, entry
@@ -52,12 +54,19 @@ on the server and in a web worker in the client, behind a versioned host API.
 - **Integer results.** A result may contain only integers. `__dispatch` checks every number and fails with
   `NON_INTEGER_RESULT: <path>`, so Jint and V8 never differ by float formatting. Plugins round themselves (Shadowrun
   essence is kept in hundredths).
-- **Bundles.** Our own plugins are workspace packages `src/systems/<id>` (`@dm-tool/system-<id>`), written in
+- **Bundles.** *Superseded by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md), once built: production
+  plugins live in one repository per system and no longer in `src/systems`, and get the contract
+  `@lorewyrm/plugin-api` from npm.*
+  Our own plugins are workspace packages `src/systems/<id>` (`@dm-tool/system-<id>`), written in
   TypeScript against `@dm-tool/system-api` and built with esbuild into a classic script (`npm run build:systems`,
   `tooling/build-system-plugin.ts`, which also validates manifest, pack and golden cases). No package depends on a
   plugin package. Server and client load only built bundles from the registry, our own plugins included, so they go
   the same way community plugins will.
-- **Registry and updates.** The server installs bundles into the collection `rulePlugins` (one document per
+- **Registry and updates.** *Changed once built: plugins arrive through `POST /admin/packages`, which checks a role
+  ([ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md)); the version also depends on the client, and
+  replaced versions are deleted ([ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md)); an update migrates
+  the characters ([ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md)).*
+  The server installs bundles into the collection `rulePlugins` (one document per
   `<systemId>@<version>`) through `InstallRulePluginCommand`; at start it installs the bundles it ships, the same
   command a later upload sends. A campaign pins the plugin major of its system. Patch and minor updates are picked up
   automatically (highest installed version within the major); a new major needs `confirmRuleSystemUpgrade` per
@@ -119,7 +128,9 @@ Accepted
 
 ## Consequences
 
-- A new system is a package under `src/systems` with data, a small script and golden cases; no page and no handler
+- *Superseded by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md), once built: a new system is a
+  repository of its own and needs no app release.*
+  A new system is a package under `src/systems` with data, a small script and golden cases; no page and no handler
   changes. The prototype's system branches are not carried over.
 - The schema is the contract: a change to the core vocabulary is a minor (additive) or a new major. The `data` field
   keeps system details out of the core.

@@ -63,6 +63,7 @@ describe('sessionInstructions', () => {
     sessionInstructions({ context, campaignName: null, access, locale: 'en' });
 
   it('say what the session may do', () => {
+    expect(instructions(noAccess)).toContain('Skills are for the work on the campaign');
     expect(instructions(noAccess)).toContain('You have no access to files');
     expect(instructions(noAccess)).not.toContain('pages from the web');
     expect(instructions({ files: 'read', hasWeb: false })).toContain('but not write any');
@@ -142,6 +143,7 @@ describe('TerminalSessions', () => {
       folders: sessionFolders(root),
       proxy: new McpProxy({ apiUrl: 'http://127.0.0.1:9', accessToken: () => Promise.resolve(null) }),
       host,
+      provideSkills: vi.fn(() => Promise.resolve()),
       choose: () => selected,
       select: () => selected,
       campaignName: () => Promise.resolve('Ember Coast'),
@@ -154,6 +156,16 @@ describe('TerminalSessions', () => {
   });
 
   const start = async () => (await sessions.start({ context, locale: 'de', prompt: 'Hello', size })).session!;
+
+  it('provides the skills before the agent starts and resumes', async () => {
+    const provided = vi.mocked(options.provideSkills).mock.invocationCallOrder;
+    const { id } = await start();
+    expect(provided[0]).toBeLessThan(vi.mocked(adapter.startSession).mock.invocationCallOrder[0]!);
+    await sessions.close(id);
+    await sessions.resume(id, size, 'de');
+    expect(provided).toHaveLength(2);
+    expect(provided[1]).toBeLessThan(vi.mocked(adapter.resumeSession).mock.invocationCallOrder[0]!);
+  });
 
   it('starts in the shared folder and resumes with the settings of now', async () => {
     const { id } = await start();

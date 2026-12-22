@@ -17,6 +17,7 @@ import { noAccess } from '../agent-settings';
 import { failedReply } from '../job-failure';
 import { firstObjectIn, textOf } from '../json-fields';
 import { writePrivateFile } from '../json-file';
+import type { ClaudeSkillPlugin, SkillPlugin } from './claude-skill-plugin';
 
 const fileTools: Record<AgentFileAccess, string[]> = {
   off: [],
@@ -50,14 +51,19 @@ const rulePath = (path: string) =>
 
 const denied = (tool: string, path: string) => [`${tool}(${rulePath(path)})`, `${tool}(${rulePath(path)}/**)`];
 
-const settingsOf = ({ folder }: SessionRequest | JobRequest) => ({
+const settingsOf = ({ folder }: SessionRequest | JobRequest, skills: SkillPlugin | null) => ({
   disableAllHooks: true,
+  disableBundledSkills: true,
+  disableSkillShellExecution: true,
   autoMemoryEnabled: false,
   disableClaudeAiConnectors: true,
   permissions: {
+    allow: (skills?.readablePaths ?? []).map((path) => `Read(${rulePath(path)}/**)`),
     deny: [
       ...folder.privatePaths.flatMap((path) => [...denied('Read', path), ...denied('Edit', path)]),
-      ...instructionEntries.flatMap((name) => denied('Edit', join(folder.workspace, name))),
+      ...[...folder.readOnlyPaths, ...instructionEntries.map((name) => join(folder.workspace, name))].flatMap((path) =>
+        denied('Edit', path),
+      ),
     ],
   },
 });
@@ -65,16 +71,18 @@ const settingsOf = ({ folder }: SessionRequest | JobRequest) => ({
 async function commonArguments(
   request: SessionRequest | JobRequest,
   { files, hasWeb }: AgentAccess,
+  skills: SkillPlugin | null = null,
 ): Promise<string[]> {
   const mcpFile = join(request.folder.root, 'mcp.json');
   const settingsFile = join(request.folder.root, 'settings.json');
   await writePrivateFile(mcpFile, mcpConfiguration(request.mcp));
-  await writePrivateFile(settingsFile, JSON.stringify(settingsOf(request)));
+  await writePrivateFile(settingsFile, JSON.stringify(settingsOf(request, skills)));
   await writePrivateFile(join(request.folder.root, 'instructions.md'), request.instructions);
   return [
     // It would confine the file tools to the working folder
     ...(files === AgentFileAccess.Off ? ['--restricted'] : []),
-    `--tools=${[...fileTools[files], ...(hasWeb ? webTools : [])].join(',')}`,
+    `--tools=${[...fileTools[files], ...(hasWeb ? webTools : []), ...(skills ? ['Skill'] : [])].join(',')}`,
+    ...(skills ? ['--plugin-dir', skills.folder] : []),
     '--setting-sources=',
     `--settings=${settingsFile}`,
     '--strict-mcp-config',
@@ -98,13 +106,16 @@ async function hasConversation(configuration: string, sessionId: string): Promis
   return found.includes(true);
 }
 
-export function createClaudeAdapter({ environment, home }: AdapterDependencies): AgentAdapter {
+export function createClaudeAdapter(
+  { environment, home }: AdapterDependencies,
+  skillPlugin: ClaudeSkillPlugin,
+): AgentAdapter {
   const isolated = () => ({ ...environment(), CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1' });
 
   async function session(request: SessionRequest, conversation: string[]) {
     const args = [
       ...conversation,
-      ...(await commonArguments(request, request.access)),
+      ...(await commonArguments(request, request.access, await skillPlugin.prepare())),
       '--permission-mode',
       'manual',
       `--allowedTools=${readTools}${request.mcp.appUrl ? `,mcp__${appServerName}` : ''}`,

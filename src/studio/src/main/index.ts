@@ -111,6 +111,9 @@ void app.whenReady().then(() => {
     folder: join(app.getPath('userData'), 'agents'),
     home: homedir(),
     workspace: (app.isPackaged ? undefined : process.env.DM_STUDIO_AGENT_WORKSPACE) ?? join(homedir(), '.lorewyrm'),
+    skills: app.isPackaged
+      ? join(process.resourcesPath, 'skills')
+      : join(import.meta.dirname, '../../skills/.agents/skills'),
     apiUrl: config.apiUrl,
     searchPath: app.isPackaged ? undefined : process.env.DM_STUDIO_AGENT_PATH,
     accessToken: () => session.accessToken(),

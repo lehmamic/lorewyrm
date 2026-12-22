@@ -17,10 +17,12 @@ import { isolatedEnvironment } from '../isolated-environment';
 import { failedReply } from '../job-failure';
 import { objectOf, parseObject, textOf } from '../json-fields';
 import { writePrivateFile } from '../json-file';
-import { confinedProgram, inSandbox, listedWorkspace } from '../sandbox';
+import { linkFolder } from '../link-folder';
+import { confinedProgram, inSandbox, listedWorkspace, readableSkills, type SandboxPlace } from '../sandbox';
 import { isSessionId } from '../session-folders';
 import { findConversation, sessionMark } from './codex-conversations';
 import { nativeCodex } from './native-codex';
+import { findPersonalSkills } from './personal-skills';
 
 const secretVariable = 'LOREWYRM_AGENT_SECRET';
 const toolHost = 'codex-code-mode-host';
@@ -84,6 +86,8 @@ function toToml(value: ConfigurationValue): string {
 // JSON leaves the delete character as it is, TOML refuses it
 const toBasicString = (text: string) => JSON.stringify(text).replaceAll('\u007f', '\\u007f');
 
+const hiddenSkill = (file: string) => `[[skills.config]]\npath = ${toBasicString(file)}\nenabled = false\n`;
+
 const configurationArguments = (configuration: Record<string, ConfigurationValue>): string[] =>
   Object.entries(configuration).flatMap(([name, value]) => ['-c', `${name}=${toToml(value)}`]);
 
@@ -115,7 +119,11 @@ export function createCodexAdapter(
   { platform, home, environment }: AdapterDependencies,
   loginHome: string,
 ): AgentAdapter {
-  async function confined(request: SessionRequest | JobRequest, args: string[]): Promise<AgentLaunch> {
+  async function confined(
+    request: SessionRequest | JobRequest,
+    args: string[],
+    places: readonly SandboxPlace[] = [],
+  ): Promise<AgentLaunch> {
     if (platform !== 'darwin') {
       throw new Error('Codex works without files only in the macOS sandbox.');
     }
@@ -129,6 +137,7 @@ export function createCodexAdapter(
         listedWorkspace(folder.workspace),
         { name: 'LOGIN', path: login, kind: 'folder', isWritable: true },
         { name: 'TOOL_HOST', path: join(dirname(program.file), toolHost), kind: 'file', isProgram: true },
+        ...places,
       ],
       args,
     );
@@ -150,9 +159,12 @@ export function createCodexAdapter(
   async function session(request: SessionRequest, conversation: string[], prompt?: string): Promise<AgentLaunch> {
     const { access, sessionId, instructions } = request;
     const profile = `${instructions}\n\n${sessionMark(sessionId)}`;
+    const isConfined = access.files === AgentFileAccess.Off;
+    // In the sandbox the session has a home of its own, without skills of the person
+    const personalSkills = isConfined ? [] : await findPersonalSkills(home, request.folder.workspace);
     await writePrivateFile(
       join(loginHome, `${sessionId}${profileSuffix}`),
-      `developer_instructions = ${toBasicString(profile)}\n`,
+      [`developer_instructions = ${toBasicString(profile)}\n`, ...personalSkills.map(hiddenSkill)].join('\n'),
     );
     const args = [
       ...conversation,
@@ -169,12 +181,15 @@ export function createCodexAdapter(
         'sandbox_workspace_write.network_access': false,
         project_doc_max_bytes: 0,
         project_root_markers: [],
-        'skills.include_instructions': false,
+        'skills.bundled.enabled': false,
       }),
       ...(prompt ? ['--', prompt] : []),
     ];
-    if (access.files === AgentFileAccess.Off) {
-      return confined(request, args);
+    if (isConfined) {
+      const skills = readableSkills(request.folder.workspace);
+      // Without an execution environment Codex looks for skills only in the home folder, not in the working folder
+      await linkFolder(join(request.folder.home, '.agents', 'skills'), skills.path);
+      return confined(request, args, [skills]);
     }
     return {
       file: request.program,

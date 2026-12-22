@@ -10,10 +10,14 @@ export type SessionFolder = {
   state: string;
   temporary: string;
   privatePaths: string[];
+  readOnlyPaths: string[];
 };
 
 const privateEntries = ['agent', 'home', 'state', 'settings.json', 'mcp.json', 'instructions.md'];
 const privateNeighbours = ['codex', 'antigravity', 'settings.json', 'sessions.json'];
+
+// Next to the folder of the agents and not in it, because Claude Code may read nothing in there
+export const skillPluginFolder = (agentsFolder: string) => join(dirname(agentsFolder), 'agent-plugin');
 
 const isFolder = (path: string) =>
   stat(path).then(
@@ -83,6 +87,7 @@ export class SessionFolders {
             ...otherSessions.map((name) => join(sessionsFolder, name)),
           ]
         : [agentsFolder],
+      readOnlyPaths: [skillPluginFolder(agentsFolder)],
     };
     for (const path of [folder.workspace, folder.home, folder.state, folder.temporary]) {
       await mkdir(path, { recursive: true, mode: ownerOnlyFolder });

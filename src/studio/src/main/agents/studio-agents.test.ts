@@ -12,6 +12,7 @@ async function createAgents() {
     folder: join(root, 'agents'),
     home: root,
     workspace: join(root, 'workspace'),
+    skills: join(root, 'skills'),
     apiUrl: 'http://127.0.0.1:9',
     searchPath: root,
     accessToken: () => Promise.resolve(null),

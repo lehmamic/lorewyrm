@@ -44,6 +44,9 @@ const fileRules: Record<AgentFileAccess, string> = {
   write: `You may read and write files of this person when their request needs it. ${sharedFolderRule}`,
 };
 
+const skillRule =
+  'Skills are for the work on the campaign. Some come from software development: leave out their steps about code, repositories, commits, a browser companion or other skills you do not have. Put results where the person wants them and your access allows it.';
+
 const appRule = [
   `The tools of the MCP server "${appServerName}" steer the app next to you. Show instead of describing: when the person wants to see an entry, a page or the next turn, open it there and keep your answer to one line.`,
   'Look with current_view, find the target with search_commands and pass its command and parameters unchanged to run_command. The commands depend on the page, so list them again after a change of page.',
@@ -69,6 +72,7 @@ export function sessionInstructions({
     `The tools of the MCP server "${mcpServerName}" read and change worlds, campaigns, sessions, characters and the rule books. They act with the rights of this person: what they do not show, this person may not see, so say so instead of guessing. Change something only when the person asked for it.`,
     appRule,
     fileRules[access.files],
+    skillRule,
     access.hasWeb ? `${dataRule} ${webRule}` : dataRule,
     `# What is open in the app\n\n${describeContext(context, campaignName)}`,
     styleRules,

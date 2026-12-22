@@ -20,7 +20,8 @@ campaign, and could not prepare something in the world without showing it.
   article (ADR-031).
 - **Publishing is an explicit action** (`setArticleStatus`, `set_article_status`). A save without a status keeps it, and a
   save that sends `PUBLISHED` for an article that is not published keeps the stored one. The import publishes nothing either.
-- **`GameMasterSecret` stays.** Secret, stat block and loot of a published NPC are still `null` for players.
+- **`GameMasterSecret` stays.** Motivation, relationships, rumours, secret, stat block and loot of a published NPC are
+  `null` for players.
 - **The migration publishes nothing.** `Canon` becomes `Draft` and the old release is dropped, because many campaign articles
   were canon and must not appear. `ArticleStatusMigration` can run again without changing anything.
 - **The API changes only additively.** `CANON` stays as a deprecated input and means Draft. `isReleased`,

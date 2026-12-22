@@ -14,7 +14,7 @@ import { NpcBoundary } from './npc-boundary';
 import { type NpcData, statblockChoiceOf } from './npc-draft';
 import { NpcGameMasterBadge } from './npc-game-master-badge';
 import { NpcLootSection } from './npc-loot-section';
-import { NpcSecret } from './npc-secret';
+import { NpcSecretTexts } from './npc-secret-texts';
 import { NpcSecretsGroup } from './npc-secrets-group';
 import { NpcSectionBlock } from './npc-section-block';
 import { NpcStatblockControl } from './npc-statblock-control';
@@ -60,7 +60,7 @@ export function NpcView({ campaignId, article, npc, toolbar, facts }: NpcViewPro
           <NpcTexts npc={npc} isCompact />
           {canEdit && (
             <NpcSecretsGroup level={3} isCompact>
-              <NpcSecret npc={npc} />
+              <NpcSecretTexts npc={npc} />
               <NpcSectionBlock title={t`Stat block`} level={4}>
                 <NpcBoundary>
                   <NpcStatblockControl campaignId={campaignId} articleId={article.id} value={statblock} />

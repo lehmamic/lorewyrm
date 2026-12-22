@@ -3830,8 +3830,8 @@ msgid "Players do not see this article. Once published, they see all of it."
 msgstr "Players do not see this article. Once published, they see all of it."
 
 #: src/packages/shared/src/articles/article-status-control.tsx
-msgid "Players do not see this NPC. Once published, they see everything except the secret, the stat block and the loot."
-msgstr "Players do not see this NPC. Once published, they see everything except the secret, the stat block and the loot."
+msgid "Players do not see this NPC. Once published, they see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot."
+msgstr "Players do not see this NPC. Once published, they see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot."
 
 #: src/packages/shared/src/session-logs/session-log-entry.tsx
 msgid "Players may read the secret part after the session"
@@ -3846,8 +3846,8 @@ msgid "Players read this once the session is marked as played."
 msgstr "Players read this once the session is marked as played."
 
 #: src/packages/shared/src/articles/article-status-control.tsx
-msgid "Players see everything except the secret, the stat block and the loot."
-msgstr "Players see everything except the secret, the stat block and the loot."
+msgid "Players see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot."
+msgstr "Players see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot."
 
 #: src/packages/shared/src/articles/article-status-control.tsx
 msgid "Players see the whole article."

@@ -12,7 +12,7 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     private const string NpcFields =
         "id name isReleased sourceKey parentId content viewerCanEdit references { field target { name } } "
-        + "npc { appearance relationships rumours secret statblock { entryId statblockId statblock { name } } loot { entryId text } }";
+        + "npc { appearance background motivation relationships rumours secret statblock { entryId statblockId statblock { name } } loot { entryId text } }";
 
     [Fact]
     public async Task PlayersReadAPublishedNpcWithoutItsSecrets()
@@ -38,13 +38,19 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
             npc = new
             {
                 appearance = "A scar",
-                relationships = "Trusts nobody",
+                background = "Navy",
+                motivation = "Hidden greed",
+                relationships = "Hidden feud with Mira",
+                rumours = "Hidden ghost",
                 secret = "Hidden crown spy",
                 statblock = new { entryId = CaveToad },
                 loot = new object[] { new { entryId = CaveToad }, new { text = "2W6 hidden pearls" } },
             },
         });
         var npc = saved.GetProperty("article").GetProperty("npc");
+        Assert.Equal("Hidden greed", npc.GetProperty("motivation").GetString());
+        Assert.Equal("Hidden feud with Mira", npc.GetProperty("relationships").GetString());
+        Assert.Equal("Hidden ghost", npc.GetProperty("rumours").GetString());
         Assert.Equal("Hidden crown spy", npc.GetProperty("secret").GetString());
         Assert.Equal(CaveToad, npc.GetProperty("statblock").GetProperty("entryId").GetString());
         Assert.Equal(2, npc.GetProperty("loot").GetArrayLength());
@@ -56,9 +62,9 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var seen = await ReadAsync(player, vex);
         Assert.Equal("A scar", seen.GetProperty("npc").GetProperty("appearance").GetString());
-        Assert.Equal("Trusts nobody", seen.GetProperty("npc").GetProperty("relationships").GetString());
+        Assert.Equal("Navy", seen.GetProperty("npc").GetProperty("background").GetString());
         Assert.False(seen.GetProperty("viewerCanEdit").GetBoolean());
-        foreach (var secret in new[] { "secret", "statblock", "loot" })
+        foreach (var secret in new[] { "motivation", "relationships", "rumours", "secret", "statblock", "loot" })
         {
             Assert.Equal(JsonValueKind.Null, seen.GetProperty("npc").GetProperty(secret).ValueKind);
         }
@@ -92,13 +98,14 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
             category = "PERSON",
             status = "CANON",
             references = Array.Empty<object>(),
-            npc = new { secret = "Crown spy", loot = new object[] { new { text = "2W6 pearls" } } },
+            npc = new { motivation = "Greed", secret = "Crown spy", loot = new object[] { new { text = "2W6 pearls" } } },
         });
         await MutateAsync(host, "setArticleRelease", "article { isReleased }", new { id = vex, isReleased = true });
 
         var worlds = await guest.GraphQLAsync("{ myWorlds { viewerRole } }");
         Assert.Equal("READER", worlds.GetProperty("data").GetProperty("myWorlds")[0].GetProperty("viewerRole").GetString());
         var npc = (await ReadAsync(guest, vex)).GetProperty("npc");
+        Assert.Equal(seesSecrets ? "Greed" : null, npc.GetProperty("motivation").GetString());
         Assert.Equal(seesSecrets ? "Crown spy" : null, npc.GetProperty("secret").GetString());
         Assert.Equal(seesSecrets ? JsonValueKind.Array : JsonValueKind.Null, npc.GetProperty("loot").ValueKind);
     }

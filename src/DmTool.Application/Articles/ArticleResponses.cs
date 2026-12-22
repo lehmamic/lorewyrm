@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Articles;
+using DmTool.Domain.Authorization;
 
 namespace DmTool.Application.Articles;
 
@@ -117,12 +118,15 @@ internal static class ArticleResponses
         return new NpcDetailsResponse(
             npc.Appearance,
             npc.Background,
-            npc.Motivation,
-            npc.Relationships,
-            npc.Rumours,
-            npc.Secret is { } secret ? policy.Reveal(secret, campaign.Members) : null,
+            RevealText(npc.Motivation),
+            RevealText(npc.Relationships),
+            RevealText(npc.Rumours),
+            RevealText(npc.Secret),
             npc.Statblock is { } statblock ? policy.Reveal(statblock, campaign.Members)?.ToResponse() : null,
             policy.Reveal(npc.Loot, campaign.Members)?.Select(item => item.ToResponse()).ToList());
+
+        string? RevealText(GameMasterSecret<string>? text) =>
+            text is { } secret ? policy.Reveal(secret, campaign.Members) : null;
     }
 
     private static async Task<Guid?> PublishedParentIdAsync(

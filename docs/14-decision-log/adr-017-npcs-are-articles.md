@@ -14,9 +14,10 @@ they have met, but never what the game master keeps for later. Until now every c
   `Published` replaces the release.* `Article.IsReleased` is separate from the status: "Canon" means settled, not visible. Only
   `SetArticleRelease` changes it, so neither a save nor the import can publish something. A save
   based on an older version of the article is refused, so it cannot undo a withdrawal either.
-- **Secrets stay on the server.** Secret, stat block and loot are `GameMasterSecret<T>` and are `null` for players.
-  References to articles a player may not open, an unreleased parent and the source key are left out, because names give
-  secrets away too. Relationships are visible after the release; the UI says so next to the switch.
+- **Secrets stay on the server.** Motivation, relationships, rumours, secret, stat block and loot are `GameMasterSecret<T>` and
+  are `null` for players. References to articles a player may not open, an unreleased parent and the source key are left
+  out, because names give secrets away too. Motivation, relationships and rumours are preparation of the game master and give away plots, so they
+  are hidden like the secret. Appearance and background stay visible; the UI says so next to the status.
 - **Loot is a compendium entry or a text.** Dice in a text (`2W6`, `2d6`) are recognised when it is shown. Rolls are not
   stored.
 - **The rule system names the loot types** in the optional pack field `loot` (host API 1.5). Without it the search
@@ -28,7 +29,7 @@ they have met, but never what the game master keeps for later. Until now every c
 - **Only a new choice is checked.** A stat block or an entry that was already there stays when its book is locked again
   or it was deleted, so the NPC can still be saved. The page shows a notice instead.
 - **An area of its own.** Game masters looked for NPCs in the navigation and did not find them below the articles. The
-  data model stays, but NPCs have their own list, page and route; texts, secret, stat block and loot are in the sidebar,
+  data model stays, but NPCs have their own list, page and route; texts, secrets, stat block and loot are in the sidebar,
   the description and the full stat block in the middle.
 - **"Appears in" is computed.** A plot or scene counts when its text links the NPC or contains its name or an alias of at
   least four letters as a whole word, an encounter when the NPC takes part. Nothing has to be maintained by hand.

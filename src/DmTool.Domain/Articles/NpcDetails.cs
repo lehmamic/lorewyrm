@@ -24,12 +24,10 @@ public sealed record NpcDetails
 
         Appearance = Text.Optional(appearance, TextMaxLength, "appearance of an NPC");
         Background = Text.Optional(background, TextMaxLength, "background of an NPC");
-        Motivation = Text.Optional(motivation, TextMaxLength, "motivation of an NPC");
-        Relationships = Text.Optional(relationships, TextMaxLength, "relationships of an NPC");
-        Rumours = Text.Optional(rumours, TextMaxLength, "rumours about an NPC");
-        Secret = Text.Optional(secret, TextMaxLength, "secret of an NPC") is { } text
-            ? new GameMasterSecret<string>(text)
-            : null;
+        Motivation = OptionalSecret(motivation, "motivation of an NPC");
+        Relationships = OptionalSecret(relationships, "relationships of an NPC");
+        Rumours = OptionalSecret(rumours, "rumours about an NPC");
+        Secret = OptionalSecret(secret, "secret of an NPC");
         Statblock = statblock is null ? null : new GameMasterSecret<NpcStatblock>(statblock);
         Loot = new GameMasterSecret<IReadOnlyList<LootItem>>(loot);
     }
@@ -37,21 +35,32 @@ public sealed record NpcDetails
     public static NpcDetails Empty { get; } = new(null, null, null, null, null, null, null, []);
 
     public NpcDetails WithStatblock(NpcStatblock? statblock) =>
-        new(Appearance, Background, Motivation, Relationships, Rumours, Secret?.Value, statblock, Loot.Value);
+        new(
+            Appearance,
+            Background,
+            Motivation?.Value,
+            Relationships?.Value,
+            Rumours?.Value,
+            Secret?.Value,
+            statblock,
+            Loot.Value);
 
     public string? Appearance { get; }
 
     public string? Background { get; }
 
-    public string? Motivation { get; }
+    public GameMasterSecret<string>? Motivation { get; }
 
-    public string? Relationships { get; }
+    public GameMasterSecret<string>? Relationships { get; }
 
-    public string? Rumours { get; }
+    public GameMasterSecret<string>? Rumours { get; }
 
     public GameMasterSecret<string>? Secret { get; }
 
     public GameMasterSecret<NpcStatblock>? Statblock { get; }
 
     public GameMasterSecret<IReadOnlyList<LootItem>> Loot { get; }
+
+    private static GameMasterSecret<string>? OptionalSecret(string? value, string name) =>
+        Text.Optional(value, TextMaxLength, name) is { } text ? new GameMasterSecret<string>(text) : null;
 }

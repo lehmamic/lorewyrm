@@ -1,4 +1,5 @@
 using DmTool.Domain.Articles;
+using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Statblocks;
@@ -35,6 +36,36 @@ public sealed class NpcTests
         Assert.Throws<DomainException>(() => LootItem.OfText(new string('a', LootItem.TextMaxLength + 1)));
         Assert.Throws<DomainException>(() =>
             Details(loot: [.. Enumerable.Repeat(LootItem.OfText("Coin"), NpcDetails.LootMaxCount + 1)]));
+    }
+
+    [Fact]
+    public void KeepsMotivationRelationshipsAndRumoursAsSecrets()
+    {
+        var npc = new NpcDetails(null, null, " Gold ", " Hates Mira ", " A ghost ", null, null, []);
+
+        foreach (var details in new[] { npc, npc.WithStatblock(NpcStatblock.OfStatblock(StatblockId.New())) })
+        {
+            Assert.Equal(
+                ("Gold", "Hates Mira", "A ghost"),
+                (details.Motivation?.Value, details.Relationships?.Value, details.Rumours?.Value));
+            Assert.Null(details.Motivation?.RevealTo(CampaignRole.Player));
+            Assert.Null(details.Relationships?.RevealTo(CampaignRole.Player));
+            Assert.Null(details.Rumours?.RevealTo(CampaignRole.Player));
+        }
+    }
+
+    [Fact]
+    public void LimitsMotivationRelationshipsAndRumoursAndLeavesOutEmptyOnes()
+    {
+        var tooLong = new string('a', NpcDetails.TextMaxLength + 1);
+        var empty = new NpcDetails(null, null, " ", "", " ", null, null, []);
+
+        Assert.Null(empty.Motivation);
+        Assert.Null(empty.Relationships);
+        Assert.Null(empty.Rumours);
+        Assert.Throws<DomainException>(() => new NpcDetails(null, null, tooLong, null, null, null, null, []));
+        Assert.Throws<DomainException>(() => new NpcDetails(null, null, null, tooLong, null, null, null, []));
+        Assert.Throws<DomainException>(() => new NpcDetails(null, null, null, null, tooLong, null, null, []));
     }
 
     [Fact]

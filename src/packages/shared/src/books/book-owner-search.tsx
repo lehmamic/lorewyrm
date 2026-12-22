@@ -1,22 +1,21 @@
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode, useDeferredValue, useState } from 'react';
+import { type ReactNode, useDeferredValue } from 'react';
 
 import { Field, SearchInput, SettingsSectionBody, Skeleton } from '@dm-tool/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
+import { pagedSearchSchema, UrlHistory, useSearchField, useUrlState } from '../routing/url-state';
 import { BookOwnerList, type BookOwnerListProps } from './book-owner-list';
-import { useDebouncedValue } from './use-debounced-value';
 
-const searchDelay = 250;
-
-type BookOwnerSearchProps = Omit<BookOwnerListProps, 'search'> & {
+type BookOwnerSearchProps = Omit<BookOwnerListProps, 'search' | 'page' | 'onPageChange'> & {
   filter?: ReactNode;
 };
 
 export function BookOwnerSearch({ filter, emptyState, ...list }: BookOwnerSearchProps) {
   const { t } = useLingui();
-  const [search, setSearch] = useState('');
-  const submitted = useDeferredValue(useDebouncedValue(search.trim(), searchDelay));
+  const [state, change] = useUrlState(pagedSearchSchema);
+  const [draft, setDraft] = useSearchField(state.search, change);
+  const { search, page } = useDeferredValue(state);
 
   return (
     <>
@@ -26,8 +25,8 @@ export function BookOwnerSearch({ filter, emptyState, ...list }: BookOwnerSearch
           description={t`Emails are not verified: make sure you know who it is before you assign a book. Only people who have signed in once are listed.`}
         >
           <SearchInput
-            value={search}
-            onValueChange={setSearch}
+            value={draft}
+            onValueChange={setDraft}
             placeholder={t`Name or email`}
             clearLabel={t`Clear the search`}
           />
@@ -45,7 +44,13 @@ export function BookOwnerSearch({ filter, emptyState, ...list }: BookOwnerSearch
           <SettingsSectionBody>{t`The list could not be loaded. Reload the page to try again.`}</SettingsSectionBody>
         }
       >
-        <BookOwnerList {...list} search={submitted} emptyState={submitted ? null : emptyState} />
+        <BookOwnerList
+          {...list}
+          search={search}
+          page={page}
+          onPageChange={(next) => change({ page: next }, { history: UrlHistory.Replace })}
+          emptyState={search ? null : emptyState}
+        />
       </QueryBoundary>
     </>
   );

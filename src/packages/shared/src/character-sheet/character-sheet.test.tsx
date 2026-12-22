@@ -70,12 +70,12 @@ describe('CharacterSheet', () => {
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('tab', { name: 'Actions' }));
-    await user.keyboard('{ArrowRight}');
+    await user.keyboard('{ArrowRight}{Enter}');
     expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('list', { name: 'Items' })).toHaveTextContent('Chain Mail · Equipped');
     expect(screen.getByRole('region', { name: 'Coins' })).toHaveTextContent(/Platinum.*Gold.*Electrum.*Silver.*Copper/);
 
-    await user.keyboard('{End}');
+    await user.keyboard('{End}{Enter}');
     expect(screen.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
   });
 

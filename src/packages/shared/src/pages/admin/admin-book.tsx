@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookOpen, LockOpen, UserPlus } from 'lucide-react';
-import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
@@ -22,6 +21,7 @@ import { BookOwnerSearch } from '../../books/book-owner-search';
 import { systemIdOf } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { adminBooksPath, bookPath } from '../../routing/app-path';
+import { choiceParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { adminBookQuery } from './__generated__/adminBookQuery.graphql';
 
@@ -31,9 +31,13 @@ const PeopleFilter = {
 };
 type PeopleFilter = 'owners' | 'everyone';
 
+const peopleSchema: UrlSchema<{ people: PeopleFilter }> = {
+  people: choiceParameter('people', Object.values(PeopleFilter), PeopleFilter.Owners),
+};
+
 function BookPeople({ book }: { book: BookOption }) {
   const { t } = useLingui();
-  const [filter, setFilter] = useState<PeopleFilter>(PeopleFilter.Owners);
+  const [{ people: filter }, change] = useUrlState(peopleSchema);
 
   return (
     <SettingsSection
@@ -47,7 +51,7 @@ function BookPeople({ book }: { book: BookOption }) {
           <Field label={t`Show`}>
             <SegmentedControl
               value={filter}
-              onValueChange={(value) => setFilter(value as PeopleFilter)}
+              onValueChange={(value) => change({ people: value as PeopleFilter })}
               options={[
                 { value: PeopleFilter.Owners, label: t`Has this book` },
                 { value: PeopleFilter.Everyone, label: t`Everyone` },
@@ -61,7 +65,7 @@ function BookPeople({ book }: { book: BookOption }) {
               icon={<UserPlus />}
               title={t`Not assigned to anyone yet`}
               description={t`Show everyone to assign this book to a person.`}
-              action={<Button onClick={() => setFilter(PeopleFilter.Everyone)}>{t`Show everyone`}</Button>}
+              action={<Button onClick={() => change({ people: PeopleFilter.Everyone })}>{t`Show everyone`}</Button>}
             />
           ) : null
         }

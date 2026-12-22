@@ -1,10 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
-import { LocateFixed, MessageSquare } from 'lucide-react';
+import { Link, LocateFixed, MessageSquare } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { highlightElement, toast } from '@dm-tool/design-system';
 
 import { findPageSections } from '../../app-steering/find-page-sections';
+import { useCopyPageLink } from '../../routing/use-copy-page-link';
 import {
   type AppCommand,
   AppCommandEffect,
@@ -12,6 +13,7 @@ import {
   AppCommandOrigin,
   AppCommandSearchKind,
   AppCommandSection,
+  noParameters,
 } from '../app-command';
 import { AppCommandError, AppCommandErrorKind } from '../app-command-error';
 
@@ -20,6 +22,7 @@ const messageDuration = 10_000;
 
 export function usePageCommands(): AppCommand[] {
   const { t } = useLingui();
+  const copyPageLink = useCopyPageLink();
 
   return useMemo(
     (): AppCommand[] => [
@@ -79,7 +82,17 @@ export function usePageCommands(): AppCommand[] {
           });
         },
       },
+      {
+        id: 'page.copyLink',
+        title: t`Copy link`,
+        section: AppCommandSection.Page,
+        effect: AppCommandEffect.Show,
+        icon: <Link aria-hidden />,
+        parameters: noParameters,
+        isAvailable: true,
+        run: copyPageLink,
+      },
     ],
-    [t],
+    [copyPageLink, t],
   );
 }

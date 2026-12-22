@@ -56,6 +56,14 @@ describe('Printing compendium cards', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('ignores unknown filters and restores the language', async () => {
+    renderCards(`${print}?type=spell&f.school=Nothing&f.unknown=1&lang=de`);
+
+    expect(await screen.findByRole('article', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Frost Veil' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Deutsch' })).toBeChecked();
+  });
+
   it('prints a monster with its values and without links', async () => {
     const { container } = renderCards(`${print}?id=${caveToad.id}`);
 

@@ -1,11 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
 import { NavLink } from 'react-router';
 
 import { Button, ButtonVariant, ControlSize, SearchInput, Text, TextColor } from '@dm-tool/design-system';
 
 import { campaignStatblocksPath } from '../routing/app-path';
+import { listSearchSchema, urlSearchOf, useSearchField, useUrlState } from '../routing/url-state';
 import { StatblockItem, StatblockItemDetail, StatblockItems } from './statblock-list.styled';
 
 export type StatblockListItem = { id: string; name: string; summary: string | null; baseName: string | null };
@@ -18,7 +18,9 @@ export type StatblockListProps = {
 
 export function StatblockList({ campaignId, statblocks, onNew }: StatblockListProps) {
   const { t } = useLingui();
-  const [filter, setFilter] = useState('');
+  const [state, change] = useUrlState(listSearchSchema);
+  const [filter, setFilter] = useSearchField(state.search, change);
+  const linkSearch = urlSearchOf(listSearchSchema, { search: filter });
   const text = filter.trim().toLowerCase();
   const visible = statblocks.filter(({ name }) => name.toLowerCase().includes(text));
 
@@ -43,7 +45,7 @@ export function StatblockList({ campaignId, statblocks, onNew }: StatblockListPr
 
             return (
               <StatblockItem key={id}>
-                <NavLink to={campaignStatblocksPath(campaignId, id)}>
+                <NavLink to={campaignStatblocksPath(campaignId, id, linkSearch)}>
                   <span>{name}</span>
                   {detail && <StatblockItemDetail>{detail}</StatblockItemDetail>}
                 </NavLink>

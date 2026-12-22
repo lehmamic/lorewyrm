@@ -7,6 +7,7 @@ import { bookSectionPath } from '../routing/app-path';
 export type BookLinkContext = {
   campaignId: string | null;
   bookId: string;
+  linkSearch?: string;
   images: ReadonlyArray<{ readonly file: string; readonly imageId: string; readonly campaignId?: string | null }>;
   imageUrl: ImageUrl;
 };
@@ -18,7 +19,7 @@ export function transformBookUrl(url: string, context: BookLinkContext): string 
   const section = sectionLink.exec(url);
 
   if (section) {
-    return bookSectionPath(context.campaignId, context.bookId, section[1]!, section[2]!);
+    return bookSectionPath(context.campaignId, context.bookId, section[1]!, section[2]!, context.linkSearch);
   }
 
   const file = imageLink.exec(url)?.[1];

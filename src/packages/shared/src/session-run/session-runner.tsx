@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { MapPinned, Swords } from 'lucide-react';
 import { useCallback } from 'react';
 import { graphql, useFragment } from 'react-relay';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 
 import {
   ContentArea,
@@ -17,6 +17,7 @@ import {
 
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import { campaignSessionsPath, RunTab } from '../routing/app-path';
+import { choiceParameter, optionalParameter, type UrlSchema, useUrlState } from '../routing/url-state';
 import type { sessionRunner_campaign$key } from './__generated__/sessionRunner_campaign.graphql';
 import type { sessionRunner_session$key } from './__generated__/sessionRunner_session.graphql';
 import { CharacterQueueProvider } from './character-queue';
@@ -30,8 +31,10 @@ import { useSessionFights } from './use-session-fights';
 import { useSessionNotes } from './use-session-notes';
 import { useSessionPath } from './use-session-path';
 
-const tabParameter = 'tab';
-const encounterParameter = 'encounter';
+const runSchema: UrlSchema<{ tab: RunTab; encounter: string | null }> = {
+  tab: choiceParameter('tab', Object.values(RunTab), RunTab.Scene),
+  encounter: optionalParameter('encounter'),
+};
 
 type SessionRunnerProps = {
   campaign: sessionRunner_campaign$key;
@@ -40,7 +43,7 @@ type SessionRunnerProps = {
 
 export function SessionRunner({ campaign: campaignRef, session: sessionRef }: SessionRunnerProps) {
   const { t } = useLingui();
-  const [parameters, setParameters] = useSearchParams();
+  const [{ tab, encounter }, change] = useUrlState(runSchema);
   const [areNotesVisible, setAreNotesVisible] = useNotesVisibility();
   const campaign = useFragment(
     graphql`
@@ -70,24 +73,20 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
   const notes = useSessionNotes(session);
   const fights = useSessionFights(session);
   const characterQueue = useMutationQueue();
-  const tab = parameters.get(tabParameter) === RunTab.Initiative ? RunTab.Initiative : RunTab.Scene;
   const { title } = session;
 
   const { flush } = notes;
   const show = useCallback(
-    (next: RunTab, encounterId: string | null = parameters.get(encounterParameter)) => {
+    (next: RunTab, encounterId?: string) => {
       flush();
-      setParameters(
-        { [tabParameter]: next, ...(encounterId ? { [encounterParameter]: encounterId } : {}) },
-        { replace: true },
-      );
+      change(encounterId ? { tab: next, encounter: encounterId } : { tab: next });
     },
-    [flush, parameters, setParameters],
+    [change, flush],
   );
   useRunTabCommands(show);
 
   return (
-    <Tabs value={tab} onValueChange={(next) => show(next as RunTab)}>
+    <Tabs activationMode="manual" value={tab} onValueChange={(next) => show(next as RunTab)}>
       <ContentArea>
         <RunnerHeader>
           <RunnerTitle>
@@ -126,7 +125,7 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
               session={session}
               fights={fights}
               sceneId={currentScene(path.path, path.start)?.id ?? null}
-              encounterId={parameters.get(encounterParameter)}
+              encounterId={encounter}
               onPickEncounter={(encounterId) => show(RunTab.Initiative, encounterId)}
             />
           </CharacterQueueProvider>

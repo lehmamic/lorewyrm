@@ -1,7 +1,7 @@
 import { Plural, useLingui } from '@lingui/react/macro';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 
 import { Alert, Button, ButtonVariant, SegmentedControl, Spinner, Tone, VisuallyHidden } from '@dm-tool/design-system';
 
@@ -9,10 +9,11 @@ import { isLocale, Locale } from '../i18n/locale';
 import { useLocale } from '../i18n/locale-provider';
 import { LocaleScope } from '../i18n/locale-scope';
 import { PageQueryBoundary } from '../pages/page-query-boundary';
+import { optionalParameter, type UrlSchema, useUrlState } from '../routing/url-state';
 import { type PrintDocument, PrintDocumentContext } from './print-document-context';
 import { PrintContent, PrintLayoutRoot, PrintNotices, PrintToolbar, PrintToolbarEnd } from './print-layout.styled';
 
-export const printLocaleParameter = 'lang';
+const printSchema: UrlSchema<{ locale: string | null }> = { locale: optionalParameter('lang') };
 
 type PrintLayoutProps = {
   backTo: string;
@@ -22,9 +23,8 @@ type PrintLayoutProps = {
 export function PrintLayout({ backTo, children }: PrintLayoutProps) {
   const { t } = useLingui();
   const { locale: appLocale } = useLocale();
-  const [params, setParams] = useSearchParams();
+  const [{ locale: requested }, change] = useUrlState(printSchema);
   const [printed, setPrinted] = useState<PrintDocument | null>(null);
-  const requested = params.get(printLocaleParameter);
   const locale = isLocale(requested) ? requested : appLocale;
   const title = printed?.title;
   const lockedCount = printed?.lockedCount ?? 0;
@@ -40,15 +40,7 @@ export function PrintLayout({ backTo, children }: PrintLayoutProps) {
     };
   }, [title]);
 
-  const changeLocale = (next: string) =>
-    setParams(
-      (current) => {
-        const changed = new URLSearchParams(current);
-        changed.set(printLocaleParameter, next);
-        return changed;
-      },
-      { replace: true },
-    );
+  const changeLocale = (next: string) => change({ locale: next === appLocale ? null : next });
 
   return (
     <PrintLayoutRoot>

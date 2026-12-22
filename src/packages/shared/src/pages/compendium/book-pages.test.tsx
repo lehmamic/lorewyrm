@@ -124,6 +124,13 @@ describe('BooksPage', () => {
     expect(router.state.location.search).toBe('?q=glimmer');
   });
 
+  it('restores the search from the URL', async () => {
+    renderBooks(`${shelf}?q=glimmer`);
+
+    expect(await screen.findByRole('link', { name: 'Caves' })).toHaveAttribute('href', `${reader}/deep/caves`);
+    expect(screen.getByRole('searchbox', { name: 'Search in all books' })).toHaveValue('glimmer');
+  });
+
   it('shows an empty shelf without open books', async () => {
     renderBooks(shelf, false);
 
@@ -132,6 +139,24 @@ describe('BooksPage', () => {
 });
 
 describe('BookReaderPage', () => {
+  it('restores the search from the URL and keeps it from section to section', async () => {
+    const user = userEvent.setup();
+    const { router } = renderBooks(`${reader}?q=glimmer`);
+
+    expect(await screen.findByRole('link', { name: 'Caves' })).toHaveAttribute(
+      'href',
+      `${reader}/deep/caves?q=glimmer`,
+    );
+    expect(router.state.location).toMatchObject({ pathname: `${reader}/magic/casting`, search: '?q=glimmer' });
+
+    await user.click(await screen.findByRole('link', { name: 'the schools' }));
+    await user.click(await screen.findByRole('link', { name: 'Next: Caves' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Caves' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?q=glimmer');
+    expect(screen.getByRole('searchbox')).toHaveValue('glimmer');
+  });
+
   it('opens a book at the first section and later at the last read one', async () => {
     const user = userEvent.setup();
     const { router, unmount } = renderBooks(reader);
@@ -237,7 +262,7 @@ describe('without a campaign', () => {
     const { container, fetchGraphQL } = renderFull(fullShelf);
 
     expect(await screen.findByRole('link', { name: /Sample Handbook/ })).toHaveAttribute('href', fullReader);
-    expect(screen.getByRole('link', { name: 'Compendium' })).toHaveAttribute('href', '/compendium?system=dnd-2024');
+    expect(screen.getByRole('link', { name: 'Compendium' })).toHaveAttribute('href', '/compendium');
     await expectNoAxeViolations(container);
 
     await user.type(screen.getByRole('searchbox', { name: 'Search in all books' }), 'glimmer');

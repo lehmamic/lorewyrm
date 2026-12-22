@@ -33,4 +33,5 @@
 | [ADR-029](adr-029-inherited-world-members.md) | Inherited world members | Accepted |
 | [ADR-030](adr-030-layout-breakpoints-and-container-queries.md) | Layout, breakpoints and container queries | Accepted |
 | [ADR-031](adr-031-fields-of-a-person.md) | Fields of a person and data migrations | Accepted |
+| [ADR-032](adr-032-view-state-in-the-url.md) | View state in the URL | Accepted |
 | [ADR-033](adr-033-user-preferences.md) | Theme and language are preferences of the user | Accepted |

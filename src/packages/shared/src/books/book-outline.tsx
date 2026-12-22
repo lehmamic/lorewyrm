@@ -11,9 +11,10 @@ export type BookOutlineProps = {
   book: bookOutline_book$key;
   campaignId: string | null;
   chapterId: string;
+  linkSearch?: string;
 };
 
-export function BookOutline({ book: bookKey, campaignId, chapterId }: BookOutlineProps) {
+export function BookOutline({ book: bookKey, campaignId, chapterId, linkSearch }: BookOutlineProps) {
   const { t } = useLingui();
   const book = useFragment(
     graphql`
@@ -41,7 +42,9 @@ export function BookOutline({ book: bookKey, campaignId, chapterId }: BookOutlin
             <AccordionContent>
               {chapter.sections.map((section) => (
                 <NavItem key={section.sectionId} asChild>
-                  <NavLink to={bookSectionPath(campaignId, book.bookId, chapter.chapterId, section.sectionId)}>
+                  <NavLink
+                    to={bookSectionPath(campaignId, book.bookId, chapter.chapterId, section.sectionId, linkSearch)}
+                  >
                     {section.title}
                   </NavLink>
                 </NavItem>

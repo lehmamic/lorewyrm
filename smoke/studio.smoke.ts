@@ -236,6 +236,24 @@ test('studio finds an article and a compendium entry through the command bar', a
   await expectNoErrors();
 });
 
+test('studio copies the link of the open view without the hash of its router', async () => {
+  await signIn();
+  await app.evaluate(({ ipcMain }) => {
+    const copied: unknown[] = [];
+    (globalThis as { smokeCopiedLinks?: unknown[] }).smokeCopiedLinks = copied;
+    ipcMain.removeHandler('studio:copy-link');
+    ipcMain.handle('studio:copy-link', (_event, path: unknown) => void copied.push(path));
+  });
+  await openRoute('/compendium?type=spell&q=e');
+
+  await window.getByRole('button', { name: 'Copy link' }).click();
+
+  await expect(window.getByText('Link copied')).toBeVisible();
+  const copied = await app.evaluate(() => (globalThis as { smokeCopiedLinks?: unknown[] }).smokeCopiedLinks);
+  expect(copied).toEqual(['/compendium?type=spell&q=e']);
+  await expectNoErrors();
+});
+
 test('studio runs every rule plugin in the built plugin worker under its CSP', async () => {
   const asset = pluginWorkerAsset(join(studioRoot, 'out/renderer/assets'));
 

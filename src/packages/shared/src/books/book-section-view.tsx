@@ -32,9 +32,17 @@ export type BookSectionViewProps = {
   chapterId: string;
   sectionId: string;
   moveFocus: boolean;
+  linkSearch?: string;
 };
 
-export function BookSectionView({ campaignId, bookId, chapterId, sectionId, moveFocus }: BookSectionViewProps) {
+export function BookSectionView({
+  campaignId,
+  bookId,
+  chapterId,
+  sectionId,
+  moveFocus,
+  linkSearch,
+}: BookSectionViewProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const imageUrl = useImageUrl();
@@ -128,6 +136,7 @@ export function BookSectionView({ campaignId, bookId, chapterId, sectionId, move
   const context = {
     campaignId,
     bookId,
+    linkSearch,
     images: section.images,
     imageUrl,
   };
@@ -153,7 +162,7 @@ export function BookSectionView({ campaignId, bookId, chapterId, sectionId, move
           {previous && (
             <Button asChild iconStart={<ArrowLeft aria-hidden />}>
               <Link
-                to={bookSectionPath(campaignId, bookId, previous.chapterId, previous.sectionId)}
+                to={bookSectionPath(campaignId, bookId, previous.chapterId, previous.sectionId, linkSearch)}
                 aria-label={t`Previous: ${previous.title}`}
               >
                 {previous.title}
@@ -163,7 +172,7 @@ export function BookSectionView({ campaignId, bookId, chapterId, sectionId, move
           {next && (
             <Button asChild iconEnd={<ArrowRight aria-hidden />}>
               <Link
-                to={bookSectionPath(campaignId, bookId, next.chapterId, next.sectionId)}
+                to={bookSectionPath(campaignId, bookId, next.chapterId, next.sectionId, linkSearch)}
                 aria-label={t`Next: ${next.title}`}
               >
                 {next.title}

@@ -39,7 +39,7 @@ function RuleSystemChoice({ onClose }: { onClose: () => void }) {
     try {
       const { startOwnCharacter } = await start.execute({ input: { ruleSystemId } });
       if (startOwnCharacter.character) {
-        void navigate(characterWorkflowPath(null, startOwnCharacter.character.id), { replace: true });
+        void navigate(characterWorkflowPath(null, startOwnCharacter.character.id));
       }
     } catch (error) {
       showError(error);

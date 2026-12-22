@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -80,6 +80,13 @@ function setUp(path: string, articles: ArticleFixture[], { overrides = {}, local
           articles.push(created);
           return { createArticle: { article: created, errors: null } };
         }
+        if (name === 'useDeleteArticleMutation') {
+          articles.splice(
+            articles.findIndex(({ id }) => id === variables.id),
+            1,
+          );
+          return { deleteArticle: { id: variables.id, errors: null } };
+        }
         if (message) {
           return {
             setNpcStatblock: {
@@ -128,6 +135,48 @@ describe('the NPC list', () => {
     ).toEqual(['Plots & scenes', 'NPCs', 'Stat blocks', 'Articles', 'Encounters']);
     expect(within(planning).getByRole('link', { name: 'NPCs' })).toHaveAttribute('aria-current', 'page');
     await expectNoAxeViolations(container);
+  });
+
+  it('restores the search from the URL and keeps it when an NPC is opened', async () => {
+    const { user, router } = setUp('/npcs?q=fog', [vex(), person('mate', 'Old Marrow')]);
+
+    expect(await screen.findByRole('searchbox', { name: 'Search NPCs' })).toHaveValue('fog');
+    const [item, ...others] = await npcItems();
+    expect(others).toHaveLength(0);
+    await user.click(item!);
+
+    expect(router.state.location).toMatchObject({ pathname: `${campaign}/npcs/vex`, search: '?q=fog' });
+    expect(await npcItems()).toHaveLength(1);
+  });
+
+  it('keeps the search after a delete', async () => {
+    const { user, router } = setUp('/npcs/vex?q=fog', [
+      vex(),
+      person('mate', 'Old Marrow', { references: [reference('faction', 'Fog Guild')] }),
+      person('cook', 'Bram'),
+    ]);
+
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+
+    await waitFor(() =>
+      expect(router.state.location).toMatchObject({ pathname: `${campaign}/npcs`, search: '?q=fog' }),
+    );
+    await waitFor(async () => expect(await npcItems()).toHaveLength(1));
+    expect(screen.getByRole('link', { name: /Old Marrow/ })).toBeInTheDocument();
+    await waitFor(() => user.click(screen.getByRole('button', { name: 'Dismiss' })));
+  });
+
+  it('adds no history entry while typing', async () => {
+    const { user, router } = setUp('/npcs', [vex(), person('mate', 'Old Marrow')]);
+    const search = await screen.findByRole('searchbox', { name: 'Search NPCs' });
+    await act(() => router.navigate(`${campaign}/npcs/mate`));
+
+    await user.type(search, 'vex');
+    await waitFor(() => expect(router.state.location.search).toBe('?q=vex'));
+    await act(() => router.navigate(-1));
+
+    expect(router.state.location).toMatchObject({ pathname: `${campaign}/npcs`, search: '' });
+    expect(search).toHaveValue('');
   });
 
   it.each(['vex', 'smuggler', 'fog guild', 'lantern'])('finds an NPC by %s', async (text) => {

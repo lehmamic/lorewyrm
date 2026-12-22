@@ -61,13 +61,26 @@ describe('copyLink', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith('https://lorewyrm.example/invitations/abc_-1');
   });
 
+  it('copies the link of a view with its search', () => {
+    const writeText = vi.fn();
+
+    void copyLink('/compendium/entries/dnd%3Atoad?q=a+b&f.level=1#top', 'https://lorewyrm.example', writeText);
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      'https://lorewyrm.example/compendium/entries/dnd%3Atoad?q=a+b&f.level=1#top',
+    );
+  });
+
   it.each([
     'https://evil.example',
     '//evil.example/invitations/abc',
-    '/settings',
-    '/invitations/',
-    '/invitations/../settings',
-    '/invitations/abc?x=1',
+    '/\\evil.example',
+    '/\t/evil.example',
+    '//',
+    'settings',
+    '',
+    'javascript:alert(1)',
+    `/${'x'.repeat(4096)}`,
     7,
     null,
   ])('rejects %s', (path) => {

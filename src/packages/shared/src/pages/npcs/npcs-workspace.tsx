@@ -23,6 +23,7 @@ import { useRefreshLinks } from '../../links/link-index-context';
 import { NewNpcDialog } from '../../npcs/new-npc-dialog';
 import { NpcList } from '../../npcs/npc-list';
 import { campaignNpcsPath, campaignPath } from '../../routing/app-path';
+import { listSearchSchema, urlSearchOf, useUrlState } from '../../routing/url-state';
 import { ArticleDetail } from '../articles/article-detail';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { npcsWorkspace_campaign$key } from './__generated__/npcsWorkspace_campaign.graphql';
@@ -44,6 +45,7 @@ export function NpcsWorkspace({
   const navigate = useNavigate();
   const refreshLinks = useRefreshLinks();
   const [isCreating, setIsCreating] = useState(false);
+  const [listSearch] = useUrlState(listSearchSchema);
   const [childOf, setChildOf] = useState<string | null>(null);
   const campaign = useFragment(
     graphql`
@@ -104,7 +106,7 @@ export function NpcsWorkspace({
               articles={articles}
               candidates={candidates}
               pathOf={pathOf}
-              listPath={campaignNpcsPath(campaign.id)}
+              listPath={campaignNpcsPath(campaign.id, undefined, urlSearchOf(listSearchSchema, listSearch))}
               onChanged={onChanged}
               onCreateChild={setChildOf}
             />

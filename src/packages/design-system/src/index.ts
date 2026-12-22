@@ -196,6 +196,7 @@ export {
   type AppShellProps,
 } from './components/layout/app-shell';
 export { AppShellAside, type AppShellAsideProps } from './components/layout/app-shell-aside';
+export { AppShellAsideKind } from './components/layout/app-shell-aside-kind';
 export { ContentArea, type ContentAreaProps } from './components/layout/content-area';
 export { ContentWidth } from './components/layout/content-width';
 export {
@@ -234,6 +235,14 @@ export {
   type SettingsSectionProps,
   SettingsSectionTone,
 } from './components/layout/settings-layout';
+export {
+  ToolPanel,
+  ToolPanelBody,
+  ToolPanelHeader,
+  type ToolPanelHeaderProps,
+  ToolPanelTitle,
+} from './components/layout/tool-panel';
+export { ToolRail, ToolRailButton, type ToolRailButtonProps, type ToolRailProps } from './components/layout/tool-rail';
 export {
   WorkspaceContent,
   WorkspaceHeader,
@@ -352,3 +361,4 @@ export { ThemeProvider, useTheme } from './theme/theme-provider';
 export { ThemeScope, type ThemeScopeProps } from './theme/theme-scope';
 export type { ThemeScopeFill, ThemeScopeTokens } from './theme/theme-scope-tokens';
 export { ThemeToggle } from './theme/theme-toggle';
+export { useMediaQuery } from './use-media-query';

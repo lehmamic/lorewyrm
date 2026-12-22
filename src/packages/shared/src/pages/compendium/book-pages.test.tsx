@@ -6,6 +6,7 @@ import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
 import { campaignFixture, createFixtureApi } from '../../test/api-fixtures';
 import { compendiumQueries, emberDart } from '../../test/compendium-fixtures';
+import { findDetails, queryDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 
 const imageId = '0f0e0d0c-0000-4000-8000-000000000001';
@@ -188,9 +189,9 @@ describe('BookReaderPage', () => {
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('link', { name: 'Ember Dart' }));
-    const peek = within(await screen.findByRole('dialog', { name: 'Ember Dart' }));
+    const peek = within(await findDetails('Ember Dart'));
     await user.click(peek.getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(queryDetails()).not.toBeInTheDocument());
     await user.click(screen.getByRole('link', { name: 'the schools' }));
 
     expect(await screen.findByText('Eight schools.')).toBeInTheDocument();

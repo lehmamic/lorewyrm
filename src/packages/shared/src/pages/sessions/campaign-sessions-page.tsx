@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { CalendarDays, Plus } from 'lucide-react';
 import { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import {
   Button,
@@ -28,6 +28,7 @@ import { RhythmPanel } from '../../sessions/rhythm-panel';
 import { SessionDetail } from '../../sessions/session-detail';
 import { SessionList } from '../../sessions/session-list';
 import { useCreateSession } from '../../sessions/use-create-session';
+import { useVisitKey } from '../../side-tools/use-visit-key';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { campaignSessionsPageQuery } from './__generated__/campaignSessionsPageQuery.graphql';
@@ -43,7 +44,7 @@ type CampaignSessionsProps = {
 function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: CampaignSessionsProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const { key: locationKey } = useLocation();
+  const visitKey = useVisitKey();
   const showError = useErrorToast();
   const creation = useCreateSession(campaignId);
   const [fetchKey, setFetchKey] = useState(0);
@@ -81,7 +82,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
       }
     `,
     { id: campaignId, after: serializeLocalDateTime(now) },
-    { fetchPolicy: 'store-and-network', fetchKey: `${fetchKey}:${locationKey}` },
+    { fetchPolicy: 'store-and-network', fetchKey: `${fetchKey}:${visitKey}` },
   );
   const { campaign } = data;
   const freeDates = useMemo(() => campaign?.freeSessionDates.map(parseLocalDateTime) ?? [], [campaign]);

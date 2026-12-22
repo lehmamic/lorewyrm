@@ -17,6 +17,7 @@ import {
   statblockFixture,
   worldFixture,
 } from '../test/api-fixtures';
+import { findDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
 import { createSessionMutations } from '../test/session-api';
 
@@ -333,7 +334,7 @@ describe('CommandBar', () => {
     expect(screen.queryByRole('option', { name: /Bandit Lord/ })).not.toBeInTheDocument();
     await user.keyboard('{Enter}');
 
-    const entry = await screen.findByRole('dialog', { name: 'Bandit' });
+    const entry = await findDetails('Bandit');
     expect(entry).toHaveTextContent('Source: SRD 5.2, page 344');
     expect(within(entry).getByText('rough')).toBeInTheDocument();
     await expectNoAxeViolations(entry);
@@ -373,7 +374,7 @@ describe('CommandBar', () => {
 
     await user.keyboard('{Control>}p{/Control}#bandit');
     await user.click(await option(/^Bandit/));
-    const entry = await screen.findByRole('dialog', { name: 'Bandit' });
+    const entry = await findDetails('Bandit');
     await user.click(within(entry).getByRole('link', { name: 'Open' }));
     await waitFor(() =>
       expect(router.state.location.pathname).toBe('/campaigns/campaign-1/compendium/entries/monster%3Abandit'),
@@ -471,19 +472,19 @@ describe('CommandBar', () => {
     },
   );
 
-  it('closes the compendium entry when the bar opens another page', async () => {
+  it('keeps the compendium entry beside the page that the bar opens', async () => {
     const { user, router } = await openBar();
     await user.keyboard('#bandit');
     await option(/^Bandit/);
     await user.keyboard('{Enter}');
-    await screen.findByRole('dialog', { name: 'Bandit' });
+    await findDetails('Bandit');
 
     await user.keyboard('{Control>}p{/Control}port');
     await option(/Port Lantern/);
     await user.keyboard('{Enter}');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/worlds/world-1/wiki/article-1'));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await screen.findByRole('complementary', { name: 'Tool: Details' })).toBeInTheDocument();
   });
 
   it('opens the articles and the members of the active campaign', async () => {

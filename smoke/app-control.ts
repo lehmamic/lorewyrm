@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
 import { smokeIds } from './smoke-graphql';
+import { expectDetails } from './tool-panel';
 
 type McpConfiguration = { mcpServers: Record<string, { url: string; headers: Record<string, string> }> };
 type ToolResult = { content: { text: string }[]; isError: boolean };
@@ -48,8 +49,7 @@ export async function steerAppAsAgent(page: Page, userDataDir: string) {
 
   await terminal.focus();
   expect((await run(await find('Bandit', 'compendium.open'))).isError).toBe(false);
-  const panel = page.getByRole('dialog', { name: 'Bandit' });
-  await expect(panel).toBeVisible();
+  const panel = await expectDetails(page, 'Bandit');
   await expect(terminal).toBeFocused();
   expect(JSON.parse((await call('current_view')).text)).toMatchObject({ openEntry: { kind: 'compendium' } });
 

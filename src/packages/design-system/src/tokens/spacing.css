@@ -41,6 +41,8 @@
 
   --layout-sidebar-width: 232px;
   --layout-side-panel-width: 460px;
+  --layout-tool-rail-width: 48px;
+  --layout-tool-rail-inset: 0px;
   --layout-list-width: 272px;
   --layout-main-min-width: 480px;
   --layout-content-max: 900px;

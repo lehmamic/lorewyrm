@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { Link, Outlet, useMatches } from 'react-router';
 
 import {
@@ -10,13 +10,15 @@ import {
   AppShellMain,
   Logo,
   LogoSize,
+  LogoVariant,
+  useMediaQuery,
+  viewport,
 } from '@dm-tool/design-system';
 
 import { AppCommandsProvider } from '../app-commands';
 import { CoreAppCommands } from '../app-commands/commands/core-app-commands';
 import { UnsavedInputProvider } from '../app-steering/unsaved-input-context';
 import { CommandBar } from '../command-bar/command-bar';
-import { EntryPeekProvider } from '../links/entry-peek-provider';
 import { LinkIndexProvider } from '../links/link-index-provider';
 import { NotificationBell } from '../notifications/notification-bell';
 import { OfflineNotice } from '../refresh/offline-notice';
@@ -24,6 +26,12 @@ import { RefreshButton } from '../refresh/refresh-button';
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
 import { useActiveContext } from '../routing/use-active-context';
+import { coreSideTools } from '../side-tools/core-side-tools';
+import type { SideTool } from '../side-tools/side-tool';
+import { SideToolPanel } from '../side-tools/side-tool-panel';
+import { SideToolRail } from '../side-tools/side-tool-rail';
+import { SideToolsProvider } from '../side-tools/side-tools-provider';
+import { ToolsButton } from '../side-tools/tools-button';
 import { AreaNavigation } from './area-navigation';
 import { ProfileMenu } from './profile-menu';
 import { ShellContextBar } from './shell-context-bar';
@@ -32,12 +40,17 @@ export type AppShellLayoutProps = {
   extension?: ReactNode;
   actions?: ReactNode;
   aside?: ReactNode;
+  sideTools?: readonly SideTool[];
 };
 
-export function AppShellLayout({ extension, actions, aside }: AppShellLayoutProps) {
+const noTools: readonly SideTool[] = [];
+
+export function AppShellLayout({ extension, actions, aside, sideTools = noTools }: AppShellLayoutProps) {
   const { t } = useLingui();
   const matches = useMatches();
+  const isPhone = useMediaQuery(viewport.phone);
   const { campaignId, worldId } = useActiveContext();
+  const tools = useMemo(() => [...coreSideTools, ...sideTools], [sideTools]);
   const context = matches
     .map((match) => (match.handle as AppRouteHandle | undefined)?.context)
     .filter((kind) => kind !== undefined)
@@ -47,7 +60,7 @@ export function AppShellLayout({ extension, actions, aside }: AppShellLayoutProp
     <AppCommandsProvider>
       <UnsavedInputProvider>
         <LinkIndexProvider campaignId={campaignId} worldId={worldId}>
-          <EntryPeekProvider campaignId={campaignId}>
+          <SideToolsProvider tools={tools}>
             <CoreAppCommands />
             {extension}
             <AppShell
@@ -55,12 +68,13 @@ export function AppShellLayout({ extension, actions, aside }: AppShellLayoutProp
                 <AppShellHeader>
                   <AppShellBrand>
                     <Link to={AppPath.Dashboard} aria-label={t`Lorewyrm home`}>
-                      <Logo size={LogoSize.Small} />
+                      <Logo size={LogoSize.Small} variant={isPhone ? LogoVariant.Mark : LogoVariant.Full} />
                     </Link>
                   </AppShellBrand>
                   <AreaNavigation />
                   <AppShellActions>
                     <CommandBar />
+                    <ToolsButton />
                     <RefreshButton />
                     {actions}
                     <NotificationBell />
@@ -70,13 +84,15 @@ export function AppShellLayout({ extension, actions, aside }: AppShellLayoutProp
               }
               contextBar={context && <ShellContextBar kind={context} />}
               aside={aside}
+              toolPanel={<SideToolPanel />}
+              toolRail={<SideToolRail />}
             >
               <AppShellMain>
                 <Outlet />
               </AppShellMain>
             </AppShell>
             <OfflineNotice />
-          </EntryPeekProvider>
+          </SideToolsProvider>
         </LinkIndexProvider>
       </UnsavedInputProvider>
     </AppCommandsProvider>

@@ -26,19 +26,23 @@ export type AppShellProps = ComponentProps<'div'> & {
   header: ReactNode;
   contextBar?: ReactNode;
   aside?: ReactNode;
+  toolPanel?: ReactNode;
+  toolRail?: ReactNode;
 };
 
-export function AppShell({ header, contextBar, aside, children, ...props }: AppShellProps) {
+export function AppShell({ header, contextBar, aside, toolPanel, toolRail, children, ...props }: AppShellProps) {
   return (
     <AppShellRoot data-context-bar={contextBar ? '' : undefined} {...props}>
       <AppShellTop data-shell-top="">
         {header}
         {contextBar}
       </AppShellTop>
-      {aside ? (
-        <AppShellBody>
+      {aside || toolPanel || toolRail ? (
+        <AppShellBody data-shell-body="">
           {children}
+          {toolPanel}
           {aside}
+          {toolRail}
         </AppShellBody>
       ) : (
         children

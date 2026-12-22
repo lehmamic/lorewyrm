@@ -16,6 +16,7 @@ import {
   rulePluginFixture,
   tideRing,
 } from '../test/compendium-fixtures';
+import { findDetails, queryDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
 import { createTestPluginHost } from '../test/test-plugin-host';
 
@@ -31,7 +32,7 @@ async function openPeek(entry: EntryFixture, options: { pluginHost?: PluginHost;
     fetchGraphQL: createFixtureApi({ campaigns: [campaign], onQuery: compendiumQueries([entry, emberDart]) }),
   });
   await user.click(await screen.findByRole('link', { name: 'this entry' }));
-  const peek = within(await screen.findByRole('dialog', { name: entry.name }));
+  const peek = within(await findDetails(entry.name));
 
   return { ...app, user, peek };
 }
@@ -47,7 +48,7 @@ describe('compendium peek', () => {
     expect(peek.getByRole('list', { name: 'Abilities' })).toHaveTextContent('12 (+1)');
     expect(peek.queryByRole('table')).not.toBeInTheDocument();
     expect(peek.getByRole('heading', { name: 'Actions' })).toBeInTheDocument();
-    await expectNoAxeViolations(screen.getByRole('dialog'));
+    await expectNoAxeViolations(queryDetails()!);
   });
 
   it('names the rarity of an entry that has one', async () => {
@@ -61,7 +62,7 @@ describe('compendium peek', () => {
 
     await user.click(peek.getByRole('link', { name: 'Ember Dart' }));
 
-    const next = within(await screen.findByRole('dialog', { name: 'Ember Dart' }));
+    const next = within(await findDetails('Ember Dart'));
     expect(next.getByRole('link', { name: 'Open' })).toHaveAttribute(
       'href',
       '/campaigns/campaign-1/compendium/entries/dnd-2024%3Aspell%3Aember-dart',

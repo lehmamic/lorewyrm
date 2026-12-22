@@ -228,6 +228,20 @@ export function OverlaysSection() {
             </SheetContent>
           </Sheet>
 
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant={ButtonVariant.Ghost}>Open from Below</Button>
+            </SheetTrigger>
+            <SheetContent side={SheetSide.Bottom} aria-describedby={undefined}>
+              <SheetHeader closeLabel="Close Panel">
+                <SheetTitle>Tools</SheetTitle>
+              </SheetHeader>
+              <SheetBody>
+                <SheetText>The side for phones.</SheetText>
+              </SheetBody>
+            </SheetContent>
+          </Sheet>
+
           <Sheet modal={false}>
             <SheetTrigger asChild>
               <Button variant={ButtonVariant.Ghost}>Open Beside the Page</Button>

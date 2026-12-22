@@ -42,6 +42,7 @@ import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { switchThemeAndLanguage } from './preferences';
 import { expectCardPrints, expectCharacterPrints } from './print-views';
 import { expectOfflineNotice, expectRefresh } from './refresh';
+import { expectDockedTools, expectToolsBesideAgent, sideToolRoutes } from './side-tools';
 import { smokeGraphQLData, smokeNodes, smokePreferencesAnswer } from './smoke-graphql';
 import { createSmokeGraphQLStore, type SmokeGraphQLSeed, type SmokeGraphQLStore } from './smoke-graphql-store';
 import { besideAgentRoutes, signedInRoutes, smokeUser } from './smoke-routes';
@@ -185,7 +186,7 @@ test('studio renders the app shell on every route when signed in and does not sc
   const { width, height } = await window.evaluate(() => ({ width: innerWidth, height: innerHeight }));
   await resizeWindow(1024, 768);
 
-  for (const route of signedInRoutes) {
+  for (const route of [...signedInRoutes, ...sideToolRoutes]) {
     await openRoute(route);
     await expectAppShell(window);
     await expectNoSidewaysScroll(window, route);
@@ -274,6 +275,17 @@ test('studio links entries in a text, shows their short version and opens them i
 
   await expectEntryLinks(window, openRoute);
 
+  await expectNoErrors();
+});
+
+test('studio docks the tools beside the page and keeps the width', async () => {
+  await signIn();
+  const { width, height } = await window.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  await resizeWindow(1440, 900);
+
+  await expectDockedTools(window, openRoute);
+
+  await resizeWindow(width, height);
   await expectNoErrors();
 });
 
@@ -430,6 +442,8 @@ test('studio works with an agent in a terminal, lets it steer the app, resumes i
     await expectAppShell(window);
     await expectNoSidewaysScroll(window, `${route} beside the agent`);
   }
+
+  await expectToolsBesideAgent(window, openRoute);
 
   await resizeWindow(800, 600);
   await expectNavigationBesideAgent(window, openRoute);

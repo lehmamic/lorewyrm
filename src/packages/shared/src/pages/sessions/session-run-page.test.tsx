@@ -22,6 +22,7 @@ import {
   worldFixture,
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
+import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
@@ -411,6 +412,18 @@ describe('SessionRunPage, scene', () => {
     expect(await screen.findByRole('switch', { name: 'Live notes' })).not.toBeChecked();
   });
 
+  it('does not hear the keys of the tool panel', async () => {
+    const { user, calls } = openRun();
+    await current('The gate');
+
+    await user.click(screen.getByRole('button', { name: 'Details' }));
+    await screen.findByText('Nothing chosen yet');
+    await user.keyboard('2{Backspace}');
+
+    await current('The gate');
+    expect(calls).toEqual([]);
+  });
+
   it('opens an article, a stat block and a character from the command bar in the side panel', async () => {
     const { user, router } = openRun();
     await current('The gate');
@@ -422,7 +435,7 @@ describe('SessionRunPage, scene', () => {
       await user.type(await screen.findByRole('combobox'), name);
       await user.click(await screen.findByRole('option', { name: new RegExp(name) }));
 
-      const panel = await screen.findByRole('dialog', { name });
+      const panel = await findDetails(name);
       expect(router.state.location.pathname).toBe(path);
       await user.keyboard('{Escape}');
       await waitFor(() => expect(panel).not.toBeInTheDocument());

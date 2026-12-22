@@ -65,6 +65,24 @@ describe('AppShellAside', () => {
     expect(handle()).toHaveAttribute('aria-valuenow', '350');
   });
 
+  it('puts the tool panel before the aside and the rail at the edge', () => {
+    render(
+      <AppShell
+        header={<header>Lorewyrm</header>}
+        aside={<aside aria-label="Agent" />}
+        toolPanel={<aside aria-label="Details" />}
+        toolRail={<nav aria-label="Tools" />}
+      >
+        <AppShellMain>Content</AppShellMain>
+      </AppShell>,
+    );
+    const order = [...screen.getByRole('main').parentElement!.children].map((element) =>
+      element.getAttribute('aria-label'),
+    );
+
+    expect(order).toEqual([null, 'Details', 'Agent', 'Tools']);
+  });
+
   it('has no axe violations', async () => {
     const { container } = render(<Example />);
 

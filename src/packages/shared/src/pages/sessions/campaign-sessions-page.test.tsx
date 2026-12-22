@@ -51,6 +51,9 @@ function openSessions(overrides: Parameters<typeof campaignFixture>[0] = {}, pat
 const inputsOf = (calls: { name: string; input: unknown }[], name: string) =>
   calls.filter((call) => call.name === name).map(({ input }) => input);
 
+const pageLoads = (fetchGraphQL: ReturnType<typeof openSessions>['fetchGraphQL']) =>
+  vi.mocked(fetchGraphQL).mock.calls.filter(([{ query }]) => query.includes('query campaignSessionsPageQuery')).length;
+
 const setTime = (local: string) => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(local);
@@ -81,6 +84,35 @@ describe('CampaignSessionsPage', () => {
       within(screen.getByRole('list', { name: 'Past' })).getByRole('link', { name: /The prologue/ }),
     ).toBeVisible();
     await expectNoAxeViolations(container);
+  });
+
+  it('does not load again when a tool opens or closes beside it', async () => {
+    const { user, fetchGraphQL } = openSessions({ sessions: [sessionFixture()] });
+    await screen.findByRole('list', { name: 'Upcoming' });
+    const before = pageLoads(fetchGraphQL);
+
+    await user.click(screen.getByRole('button', { name: 'Details' }));
+    await screen.findByText('Nothing chosen yet');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByText('Nothing chosen yet')).not.toBeInTheDocument());
+
+    expect(pageLoads(fetchGraphQL)).toBe(before);
+    expect(before).toBeGreaterThan(0);
+  });
+
+  it('loads once more when a link leads to the open page while a tool is open', async () => {
+    const { user, fetchGraphQL, router, campaign } = openSessions({ sessions: [sessionFixture()] });
+    await screen.findByRole('list', { name: 'Upcoming' });
+    await user.click(screen.getByRole('button', { name: 'Details' }));
+    await screen.findByText('Nothing chosen yet');
+    const before = pageLoads(fetchGraphQL);
+
+    campaign.sessions = [sessionFixture({ title: 'The heist' })];
+    await act(() => router.navigate('/campaigns/campaign-1/sessions/session-1'));
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'The heist' })).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.search).toBe('?tool=details'));
+    expect(pageLoads(fetchGraphQL)).toBe(before + 1);
   });
 
   it('explains the status in a tooltip that opens with the keyboard', async () => {

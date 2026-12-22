@@ -18,6 +18,16 @@ export const AsideFrame = styled(Frame)`
   }
 `;
 
+export const ToolFrame = styled.div`
+  display: flex;
+  height: 100%;
+
+  & > nav {
+    top: 0;
+    height: 100%;
+  }
+`;
+
 export const FrameBody = styled.div`
   padding: var(--space-6);
   color: var(--muted);

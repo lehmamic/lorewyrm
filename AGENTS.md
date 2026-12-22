@@ -152,8 +152,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **MUST** define routes once in `@dm-tool/shared` (`createAppRoutes`). The apps only pick the router (browser in
   the web, hash in the Studio) and pass extras like the Studio settings section `agent`.
 - **MUST** keep tab, search, filter, loaded pages and a selected detail in the URL with `useUrlState` from
-  `routing/url-state` in `@dm-tool/shared`, never in component state. Open dialogs, menus and input stay out of it. See
-  `docs/14-decision-log/adr-032-view-state-in-the-url.md`.
+  `routing/url-state` in `@dm-tool/shared`, never in component state. Open dialogs, menus and input stay out of it, and so do
+  search and filters inside a side tool. See `docs/14-decision-log/adr-032-view-state-in-the-url.md`.
+- **MUST** add a new tool of the side panel as one `SideTool` in the registry (`src/packages/shared/src/side-tools/core-side-tools.tsx`),
+  never in the shell. See `docs/14-decision-log/adr-038-tool-panel.md`.
 - **MUST** register every new app-wide action and every entity that can be opened as a command with
   `useRegisterAppCommands` (memoized list, `src/packages/shared/src/app-commands/`). The command bar ⌘P and the
   agent read only this registry; never add entities to the bar itself.

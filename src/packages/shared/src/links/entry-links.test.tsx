@@ -15,6 +15,7 @@ import {
   worldFixture,
 } from '../test/api-fixtures';
 import { compendiumQueries, emberDart, rulePluginFixture } from '../test/compendium-fixtures';
+import { findDetails, queryDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
 
 const port = articleFixture({ id: 'port', name: 'Port Lantern', summary: 'A harbour in the fog.', content: 'Fish.' });
@@ -166,7 +167,7 @@ describe('links between entries', () => {
 
     await user.click(await screen.findByRole('link', { name: link }));
 
-    const panel = await screen.findByRole('dialog', { name: title });
+    const panel = await findDetails(title);
     expect(within(panel).getByRole('link', { name: 'Open' })).toHaveAttribute('href', href);
     expect(router.state.location.pathname).toBe('/campaigns/campaign-1');
     await expectNoAxeViolations(panel);
@@ -175,12 +176,12 @@ describe('links between entries', () => {
   it('opens a link of the panel in the panel and never links the entry to itself', async () => {
     const { user } = setUp('Meet The Captain.');
     await user.click(await screen.findByRole('link', { name: 'The Captain' }));
-    const panel = within(await screen.findByRole('dialog', { name: 'Vexia Thorn' }));
+    const panel = within(await findDetails('Vexia Thorn'));
     expect(panel.queryByRole('link', { name: 'Vexia' })).not.toBeInTheDocument();
 
     await user.click(panel.getByRole('link', { name: 'Ember Dart' }));
 
-    expect(await screen.findByRole('dialog', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(await findDetails('Ember Dart')).toBeInTheDocument();
   });
 
   it('leaves a modified click to the browser', async () => {
@@ -192,7 +193,7 @@ describe('links between entries', () => {
     await user.click(link);
     await user.keyboard('{/Control}');
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(queryDetails()).not.toBeInTheDocument();
   });
 
   it('closes the panel with "Open", also when its page is already open', async () => {
@@ -201,21 +202,21 @@ describe('links between entries', () => {
     const path = '/worlds/world-1/wiki/tower';
     const { user, router } = setUp('', { path, worldArticles: [harbour, tower] });
     await user.click(await screen.findByRole('link', { name: 'Port Lantern' }));
-    const first = within(await screen.findByRole('dialog', { name: 'Port Lantern' }));
+    const first = within(await findDetails('Port Lantern'));
     await user.click(await first.findByRole('link', { name: 'Fog Tower' }));
-    const open = within(await screen.findByRole('dialog', { name: 'Fog Tower' })).getByRole('link', { name: 'Open' });
+    const open = within(await findDetails('Fog Tower')).getByRole('link', { name: 'Open' });
     const preventNavigation = (event: Event) => event.preventDefault();
     open.addEventListener('click', preventNavigation);
 
     await user.keyboard('{Control>}');
     await user.click(open);
     await user.keyboard('{/Control}');
-    expect(screen.getByRole('dialog', { name: 'Fog Tower' })).toBeInTheDocument();
+    expect(await findDetails('Fog Tower')).toBeInTheDocument();
     open.removeEventListener('click', preventNavigation);
 
     await user.click(open);
 
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(queryDetails()).not.toBeInTheDocument());
     expect(router.state.location.pathname).toBe(path);
   });
 
@@ -224,7 +225,7 @@ describe('links between entries', () => {
     const { user } = setUp('Look at Fog Tower.', { worldArticles: [port, tower] });
     await user.click(await screen.findByRole('link', { name: 'Fog Tower' }));
 
-    const panel = within(await screen.findByRole('dialog', { name: 'Fog Tower' }));
+    const panel = within(await findDetails('Fog Tower'));
     expect(await panel.findByRole('link', { name: 'Port Lantern' })).toBeInTheDocument();
     expect(panel.queryByRole('link', { name: 'The Captain' })).not.toBeInTheDocument();
   });

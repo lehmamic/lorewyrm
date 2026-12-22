@@ -3,32 +3,31 @@ import { SearchX } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { Button, ControlSize, EmptyState, SheetBody, SheetHeader, SheetTitle, Spinner } from '@dm-tool/design-system';
+import { Button, ControlSize, EmptyState, Spinner, ToolPanelBody } from '@dm-tool/design-system';
 
 import { isPlainClick } from '../routing/is-plain-click';
-import { useEntryPeek } from './entry-peek-context';
+import { useSideToolFrame } from '../side-tools/side-tool-frame';
+import { SideToolHeader } from '../side-tools/side-tool-header';
 
 export function PeekFrame({ title, path, children }: { title: ReactNode; path: string | null; children: ReactNode }) {
   const { t } = useLingui();
-  const peek = useEntryPeek();
+  const { onLeave } = useSideToolFrame();
 
   return (
     <>
-      <SheetHeader
-        closeLabel={t`Close`}
+      <SideToolHeader
+        title={title}
         actions={
           path && (
             <Button asChild size={ControlSize.Small}>
-              <Link to={path} onClick={(event) => isPlainClick(event) && peek?.close()}>
+              <Link to={path} onClick={(event) => isPlainClick(event) && onLeave?.()}>
                 {t`Open`}
               </Link>
             </Button>
           )
         }
-      >
-        <SheetTitle>{title}</SheetTitle>
-      </SheetHeader>
-      <SheetBody>{children}</SheetBody>
+      />
+      <ToolPanelBody>{children}</ToolPanelBody>
     </>
   );
 }

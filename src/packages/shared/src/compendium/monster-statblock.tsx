@@ -7,7 +7,14 @@ import { EntryCard } from './entry-card.styled';
 import type { EntryFact } from './entry-fact';
 import { EntryFacts } from './entry-facts';
 import { formatModifier } from './format-modifier';
-import { AbilityDetail, AbilityItem, AbilityList, AbilityName, AbilityScore } from './monster-statblock.styled';
+import {
+  AbilityArea,
+  AbilityDetail,
+  AbilityItem,
+  AbilityList,
+  AbilityName,
+  AbilityScore,
+} from './monster-statblock.styled';
 import type { MonsterAbility } from './parse-monster-data';
 import { useAbilityNames } from './use-ability-names';
 
@@ -27,22 +34,24 @@ export function MonsterStatblock({ subtitle, facts, abilities, children }: Monst
       {subtitle && <Text color={TextColor.Secondary}>{subtitle}</Text>}
       <EntryFacts facts={facts} />
       {abilities.length > 0 && (
-        <AbilityList aria-label={t`Abilities`}>
-          {abilities.map(({ key, label, score, modifier, save }) => {
-            const saveText = save === null ? null : formatModifier(save);
+        <AbilityArea>
+          <AbilityList aria-label={t`Abilities`}>
+            {abilities.map(({ key, label, score, modifier, save }) => {
+              const saveText = save === null ? null : formatModifier(save);
 
-            return (
-              <AbilityItem key={key}>
-                <AbilityName>{label ?? names[key] ?? key}</AbilityName>
-                <AbilityScore>
-                  {score}
-                  {modifier !== null && ` (${formatModifier(modifier)})`}
-                </AbilityScore>
-                {saveText && <AbilityDetail>{t`Save ${saveText}`}</AbilityDetail>}
-              </AbilityItem>
-            );
-          })}
-        </AbilityList>
+              return (
+                <AbilityItem key={key}>
+                  <AbilityName>{label ?? names[key] ?? key}</AbilityName>
+                  <AbilityScore>
+                    {score}
+                    {modifier !== null && ` (${formatModifier(modifier)})`}
+                  </AbilityScore>
+                  {saveText && <AbilityDetail>{t`Save ${saveText}`}</AbilityDetail>}
+                </AbilityItem>
+              );
+            })}
+          </AbilityList>
+        </AbilityArea>
       )}
       {children}
     </EntryCard>

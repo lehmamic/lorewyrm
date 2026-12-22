@@ -285,6 +285,7 @@ msgid "{title} takes place on {date}"
 msgstr "{title} findet am {date} statt"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# Eintrag} other {# Einträge}}"
 
@@ -543,6 +544,10 @@ msgstr "Alle Sessions"
 msgid "All these entries are locked"
 msgstr "Alle diese Einträge sind gesperrt"
 
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
+msgid "All types"
+msgstr "Alle Typen"
+
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 msgid "All your characters, across campaigns and rule systems."
 msgstr "Alle deine Charaktere, über Kampagnen und Regelsysteme hinweg."
@@ -679,6 +684,7 @@ msgstr "Im Schnitt {average}"
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/print/print-layout.tsx
+#: src/packages/shared/src/side-tools/side-tool-header.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Back"
 msgstr "Zurück"
@@ -1031,9 +1037,10 @@ msgstr "Teilnehmende Charaktere"
 msgid "Check"
 msgstr "Probe"
 
-#: src/packages/shared/src/links/entry-peek-provider.tsx
+#: src/packages/shared/src/links/peek-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
 msgid "Check your connection and reload the page."
 msgstr "Prüfe deine Verbindung und lade die Seite neu."
 
@@ -1137,6 +1144,7 @@ msgstr "Filter leeren"
 #: src/packages/shared/src/npcs/npc-list.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "Clear the search"
 msgstr "Suche leeren"
 
@@ -1144,18 +1152,27 @@ msgstr "Suche leeren"
 msgid "Clear the selection"
 msgstr "Auswahl aufheben"
 
+#: src/packages/shared/src/side-tools/details/details-tool.tsx
+msgid "Click a linked name in a text to see it here."
+msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
+
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
-#: src/packages/shared/src/links/peek-frame.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
+#: src/packages/shared/src/side-tools/side-tool-header.tsx
+#: src/packages/shared/src/side-tools/side-tool-panel.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/studio-download/studio-download-banner.tsx
 msgid "Close"
 msgstr "Schliessen"
+
+#: src/packages/shared/src/app-commands/commands/use-side-tool-commands.tsx
+msgid "Close the tool panel"
+msgstr "Werkzeugleiste schliessen"
 
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "Clues"
@@ -1196,9 +1213,15 @@ msgstr "Befehle"
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
+#: src/packages/shared/src/side-tools/core-side-tools.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Compendium"
 msgstr "Kompendium"
+
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
+msgid "Compendium entries"
+msgstr "Einträge im Kompendium"
 
 #: src/packages/shared/src/app-commands/commands/use-compendium-commands.tsx
 msgid "Compendium entry"
@@ -1571,6 +1594,8 @@ msgstr "Von der Basis lösen"
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/npcs/npc-view.tsx
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
+#: src/packages/shared/src/side-tools/core-side-tools.tsx
+#: src/packages/shared/src/side-tools/details/details-tool.tsx
 msgid "Details"
 msgstr "Details"
 
@@ -1787,6 +1812,10 @@ msgstr "Einträge"
 msgid "Entry not found"
 msgstr "Eintrag nicht gefunden"
 
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
+msgid "Entry type"
+msgstr "Art des Eintrags"
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Entry types"
 msgstr "Arten von Einträgen"
@@ -1973,6 +2002,10 @@ msgstr "Verband"
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 msgid "Former characters"
 msgstr "Frühere Charaktere"
+
+#: src/packages/shared/src/side-tools/side-tool-header.tsx
+msgid "Forward"
+msgstr "Vorwärts"
 
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "fourth"
@@ -2479,6 +2512,7 @@ msgstr "Live-Notizen"
 #: src/packages/shared/src/books/book-owner-list.tsx
 #: src/packages/shared/src/books/book-search-results.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
 msgid "Load more"
 msgstr "Mehr laden"
 
@@ -2487,7 +2521,7 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
-#: src/packages/shared/src/links/entry-peek-provider.tsx
+#: src/packages/shared/src/links/peek-boundary.tsx
 #: src/packages/shared/src/npcs/npc-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
@@ -2497,6 +2531,7 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/session-logs/session-logs.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
 msgid "Loading"
 msgstr "Wird geladen"
 
@@ -3035,6 +3070,7 @@ msgstr "Noch keine Begegnungen"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/pages/print/print-compendium-page.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
 msgid "No entries found"
 msgstr "Keine Einträge gefunden"
 
@@ -3312,6 +3348,10 @@ msgstr "Notizen dieser Session"
 msgid "Notes on the way"
 msgstr "Notizen unterwegs"
 
+#: src/packages/shared/src/side-tools/details/details-tool.tsx
+msgid "Nothing chosen yet"
+msgstr "Noch nichts ausgewählt"
+
 #: src/packages/shared/src/books/book-search-results.tsx
 #: src/packages/shared/src/lists/list-target-filter.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
@@ -3560,6 +3600,10 @@ msgstr "Ganzes Kompendium öffnen"
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "Open to everyone"
 msgstr "Für alle offen"
+
+#: src/packages/shared/src/app-commands/commands/use-side-tool-commands.tsx
+msgid "Open tool: {name}"
+msgstr "Werkzeug öffnen: {name}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/members/invitation-card.tsx
@@ -4322,6 +4366,7 @@ msgstr "Regel"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Rule system"
 msgstr "Regelsystem"
@@ -4486,6 +4531,7 @@ msgid "Search articles"
 msgstr "Artikel suchen"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "Search by name"
 msgstr "Nach Namen suchen"
 
@@ -4551,6 +4597,7 @@ msgid "Search the base"
 msgstr "Basis suchen"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "Search the compendium"
 msgstr "Kompendium durchsuchen"
 
@@ -5065,6 +5112,7 @@ msgid "The compendium has no such entry."
 msgstr "Diesen Eintrag gibt es im Kompendium nicht."
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "The compendium is empty"
 msgstr "Das Kompendium ist leer"
 
@@ -5259,6 +5307,7 @@ msgid "There are no sessions yet."
 msgstr "Es gibt noch keine Sessions."
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "There is no content for this rule system yet."
 msgstr "Für dieses Regelsystem gibt es noch keine Inhalte."
 
@@ -5362,13 +5411,14 @@ msgstr "Das konnte nicht abgeschlossen werden"
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
-#: src/packages/shared/src/links/entry-peek-provider.tsx
+#: src/packages/shared/src/links/peek-boundary.tsx
 #: src/packages/shared/src/npcs/npc-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 #: src/packages/shared/src/session-logs/session-logs.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
 msgid "This could not be loaded"
 msgstr "Das konnte nicht geladen werden"
 
@@ -5474,6 +5524,15 @@ msgstr "Titel der Begegnung"
 msgid "Took {name} out of {0}"
 msgstr "{name} aus {0} genommen"
 
+#: src/packages/shared/src/side-tools/side-tool-panel.tsx
+msgid "Tool: {title}"
+msgstr "Werkzeug: {title}"
+
+#: src/packages/shared/src/side-tools/side-tool-rail.tsx
+#: src/packages/shared/src/side-tools/tools-button.tsx
+msgid "Tools"
+msgstr "Werkzeuge"
+
 #: src/packages/shared/src/articles/article-facts.tsx
 msgid "Top level"
 msgstr "Oberste Ebene"
@@ -5515,6 +5574,10 @@ msgstr "Versuche eine andere Suche oder weniger Filter."
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Try another search or fewer filters. Books that are not unlocked in this campaign are not searched."
 msgstr "Versuche eine andere Suche oder weniger Filter. Bücher, die in dieser Kampagne nicht freigeschaltet sind, werden nicht durchsucht."
+
+#: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
+msgid "Try another search or type."
+msgstr "Versuche eine andere Suche oder einen anderen Typ."
 
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "Try another word."
@@ -5746,6 +5809,10 @@ msgstr "Wer den Einladungslink öffnet, kann beitreten. Schick ihn nur der Perso
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "Whole party"
 msgstr "Ganze Gruppe"
+
+#: src/packages/shared/src/side-tools/side-tool-panel.tsx
+msgid "Width of the tool panel"
+msgstr "Breite der Werkzeugleiste"
 
 #: src/packages/shared/src/pages/articles/world-wiki-page.tsx
 #: src/packages/shared/src/shell/world-modes.tsx

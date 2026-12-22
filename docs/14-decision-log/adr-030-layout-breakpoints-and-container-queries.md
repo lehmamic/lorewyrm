@@ -19,7 +19,7 @@ The design system owns the layout: `AppShell`, `ContentArea`, `WorkspaceLayout`,
 - **Reading text keeps its measure.** `--measure-prose` is `50ch`, which is about 80 characters per line: `ch` is the
   width of a zero, and that is much wider than the average letter of the font. Large screens get a second column instead of longer lines.
 - **Components may have their own threshold.** An unnamed container query on the component's own container describes the
-  component, not the screen. `WorkspaceLayout` and `DocumentLayout` stack at 760 px, so a list stays beside its detail
+  component, not the screen. `WorkspaceLayout` stacks below 720 px and `DocumentLayout` at 760 px, so a list stays beside its detail
   in a Studio window with the agent panel open.
 
 ## Status

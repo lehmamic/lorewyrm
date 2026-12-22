@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { smokeNames } from './smoke-graphql';
+import { closeDetails, expectDetails } from './tool-panel';
 
 export async function findThroughCommandBar(page: Page) {
   const bar = page.getByRole('dialog', { name: 'Command bar' });
@@ -22,11 +23,9 @@ export async function findThroughCommandBar(page: Page) {
   await page.keyboard.type('#band');
   await expect(bar.getByRole('option', { name: new RegExp(`^${smokeNames.compendiumEntry}`) })).toBeVisible();
   await page.keyboard.press('Enter');
-  const entry = page.getByRole('dialog', { name: smokeNames.compendiumEntry });
-  await expect(entry).toBeVisible();
+  const entry = await expectDetails(page, smokeNames.compendiumEntry);
   await expect(entry).toContainText('SRD 5.2');
-  await page.keyboard.press('Escape');
-  await expect(entry).toBeHidden();
+  await closeDetails(page);
 
   await page.keyboard.press('ControlOrMeta+Shift+P');
   await expect(bar.getByRole('combobox')).toHaveValue('>');

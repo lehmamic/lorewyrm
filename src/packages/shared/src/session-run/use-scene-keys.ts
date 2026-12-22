@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { isInSideTools } from '../side-tools/side-tool-elements';
+
 const typingSelector = [
   'input',
   'textarea',
@@ -24,6 +26,7 @@ export function useSceneKeys({ onTransition, onStepBack }: SceneKeys) {
         event.repeat ||
         hasModifier ||
         isTyping ||
+        isInSideTools(event.target) ||
         document.querySelector(dialogSelector) !== null
       ) {
         return;

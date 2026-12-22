@@ -111,3 +111,4 @@ export {
 } from './rule-engine/use-rule-plugin-bundle';
 export type { AppSession } from './session/app-session';
 export { type SignedInSession, useSession } from './session/session-context';
+export type { SideTool, SideToolContentProps } from './side-tools/side-tool';

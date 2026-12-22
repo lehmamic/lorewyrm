@@ -12,6 +12,7 @@ import {
   sessionRunFixture,
   statblockFixture,
 } from '../test/api-fixtures';
+import { findDetails, queryDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
 import { createTestPlatform, testStudioDownloadUrl } from '../test/test-platform';
 import { type AppSteering, createAppSteering } from './create-app-steering';
@@ -166,6 +167,9 @@ describe('commands for the agent', () => {
         "session.open",
         "session.run",
         "session.writeLog",
+        "sideTool.close",
+        "sideTool.compendium",
+        "sideTool.details",
         "statblock.open",
         "world.create",
         "world.members",
@@ -280,15 +284,15 @@ describe('commands for the agent', () => {
 
     await run('statblock.open', { campaignId: 'campaign-1', statblockId: 'statblock-1' });
 
-    expect(await screen.findByRole('dialog', { name: 'Harbour Guard' })).toBeInTheDocument();
+    expect(await findDetails('Harbour Guard')).toBeInTheDocument();
     expect(search).toHaveFocus();
     expect(page.closest('[aria-hidden="true"]')).toBeNull();
     expect(view().openEntry).toEqual({ kind: 'statblock', id: 'statblock-1', title: 'Harbour Guard' });
     await user.click(page);
-    expect(screen.getByRole('dialog', { name: 'Harbour Guard' })).toBeInTheDocument();
+    expect(await findDetails('Harbour Guard')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(queryDetails()).not.toBeInTheDocument());
     expect(view().openEntry).toBeNull();
   });
 

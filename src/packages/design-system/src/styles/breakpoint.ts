@@ -7,6 +7,7 @@ export const Breakpoint = {
 export const viewport = {
   phone: '(max-width: 639.98px)',
   belowLaptop: '(max-width: 1023.98px)',
+  belowLarge: '(max-width: 1439.98px)',
   fromTablet: '(min-width: 640px)',
   fromLaptop: '(min-width: 1024px)',
   large: '(min-width: 1440px)',

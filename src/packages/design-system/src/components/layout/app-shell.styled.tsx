@@ -72,8 +72,20 @@ export const AppShellBody = styled.div`
     flex: 1;
   }
 
+  @media ${viewport.fromTablet} {
+    &:has(> [data-tool-rail]) {
+      --layout-tool-rail-inset: var(--layout-tool-rail-width);
+    }
+  }
+
   @media ${viewport.belowLaptop} {
     flex: 1 0 auto;
+  }
+
+  @media ${viewport.fromLaptop} {
+    & > main {
+      min-width: var(--layout-main-min-width);
+    }
   }
 `;
 

@@ -23,7 +23,7 @@ We will link mentions while rendering, from an index of names that the server ha
   on the stop list, longest name first, with an optional ending `s`, `es`, `e`, `en` or `n`. NPCs and characters are also
   found by their first name. Only the first mention in a text is linked, never in headings, code, links or images.
 - **Aliases** belong to articles and characters, at most 20 each. They cover the names the rules miss.
-- **Short version on demand.** The index holds names only. The hover card and the side panel load their entry with a
+- **Short version on demand.** The index holds names only. The hover card and the tool Details ([ADR-038](adr-038-tool-panel.md)) load their entry with a
   Relay query when they open. The card also opens on keyboard focus.
 
 ## Status

@@ -1,6 +1,8 @@
 import { styled } from 'next-yak';
 
-import { viewport } from '@dm-tool/design-system';
+export const AbilityArea = styled.div`
+  container: abilities / inline-size;
+`;
 
 export const AbilityList = styled.ul`
   display: grid;
@@ -10,7 +12,7 @@ export const AbilityList = styled.ul`
   padding: 0;
   list-style: none;
 
-  @media ${viewport.phone} {
+  @container abilities (max-width: 340px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 `;

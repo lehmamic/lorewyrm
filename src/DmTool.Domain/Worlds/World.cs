@@ -167,7 +167,7 @@ public sealed class World : Entity<WorldId>
     {
         EnsureNotDeleted();
 
-        Invitations.PutBack(id, Members.IsMember, now);
+        Invitations.PutBack(id, Members.IsDirectMember, now);
         ChangeMembership(now);
     }
 
@@ -175,9 +175,9 @@ public sealed class World : Entity<WorldId>
     {
         EnsureNotDeleted();
 
-        Invitations.Take(token, user, Members.IsMember(user), now);
+        Invitations.Take(token, user, Members.IsDirectMember(user), now);
         Invitations.DropAllFor(user, verifiedEmail);
-        Members = Members.WithContributor(user);
+        Members = Members.With(user, WorldRole.Contributor);
         _removedContributors.RemoveAll(removed => removed.UserId == user);
         ChangeMembership(now);
     }
@@ -186,7 +186,22 @@ public sealed class World : Entity<WorldId>
     {
         EnsureNotDeleted();
 
-        Invitations.Take(token, user, Members.IsMember(user), now);
+        Invitations.Take(token, user, Members.IsDirectMember(user), now);
+        ChangeMembership(now);
+    }
+
+    public void ChangeMemberRole(UserId user, WorldRole role, string? email, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (!Members.IsMember(user))
+        {
+            throw new DomainException("This person is not a member of the world.");
+        }
+
+        Members = Members.With(user, role);
+        Invitations.DropAllFor(user, email);
+        _removedContributors.RemoveAll(removed => removed.UserId == user);
         ChangeMembership(now);
     }
 
@@ -194,11 +209,12 @@ public sealed class World : Entity<WorldId>
     {
         EnsureNotDeleted();
 
-        var remaining = Members.WithoutContributor(user);
-        RequireContributor(user);
+        var remaining = Members.Without(user);
+        var role = RequireDirectRole(user);
         Members = remaining;
         Invitations.DropAllFor(user, email);
-        _removedContributors.Add(new RemovedContributor(user, now));
+        _removedContributors.RemoveAll(removed => removed.UserId == user);
+        _removedContributors.Add(new RemovedContributor(user, now, role));
         ChangeMembership(now);
     }
 
@@ -210,7 +226,7 @@ public sealed class World : Entity<WorldId>
                           contributor.UserId == user && MembershipLimits.CanUndo(contributor.RemovedAt, now))
                       ?? throw new DomainException("This contributor can no longer be restored.");
 
-        Members = Members.WithContributor(user);
+        Members = Members.With(user, removed.Role);
         _removedContributors.Remove(removed);
         ChangeMembership(now);
     }
@@ -218,7 +234,7 @@ public sealed class World : Entity<WorldId>
     public void TransferOwnership(UserId newOwner, Instant now)
     {
         EnsureNotDeleted();
-        RequireContributor(newOwner);
+        RequireDirectRole(newOwner);
 
         Members = Members.TransferOwnership(newOwner);
         ChangeMembership(now);
@@ -255,13 +271,10 @@ public sealed class World : Entity<WorldId>
         && setting.RuleSystemId == ruleSystemId
         && string.Equals(setting.Name, settingName.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    private void RequireContributor(UserId user)
-    {
-        if (!Members.Contributors.Contains(user))
-        {
-            throw new DomainException("This person is not a contributor of the world.");
-        }
-    }
+    private WorldRole RequireDirectRole(UserId user) =>
+        Members.IsDirectMember(user) && Members.RoleOf(user) is { } role and not WorldRole.Owner
+            ? role
+            : throw new DomainException("This person is not a direct member of the world.");
 
     private void ChangeMembership(Instant now)
     {

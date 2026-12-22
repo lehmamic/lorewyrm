@@ -16,6 +16,35 @@ const contributor = memberFixture({
   isViewer: false,
 });
 
+const inherited = memberFixture({
+  userId: 'user-3',
+  displayName: 'Cleo',
+  email: 'cleo@example.com',
+  role: 'READER',
+  isViewer: false,
+  isInherited: true,
+  campaigns: [
+    { __typename: 'WorldMemberCampaign', campaignId: 'campaign-1', name: 'Shadows of Sharn' },
+    { __typename: 'WorldMemberCampaign', campaignId: 'campaign-2', name: 'The Sunken Crown' },
+  ],
+});
+
+function renderInherited(onMutation: (name: string) => Record<string, unknown> = () => ({}), viewerCanManage = true) {
+  const world = worldFixture({
+    membership: membershipFixture('World', { members: [owner, contributor, inherited], viewerCanManage }),
+  });
+
+  return renderApp({
+    path: '/worlds/world-1/members',
+    fetchGraphQL: createFixtureApi({ worlds: [world], onMutation }),
+  });
+}
+
+const answerWith = (...members: (typeof owner)[]) => ({
+  world: worldFixture({ membership: membershipFixture('World', { members }) }),
+  errors: null,
+});
+
 function renderMembers(onMutation: (name: string) => Record<string, unknown> = () => ({}), viewerCanManage = true) {
   const world = worldFixture({
     membership: membershipFixture('World', { members: [owner, contributor], viewerCanManage }),
@@ -51,6 +80,105 @@ describe('WorldMembersPage', () => {
     const members = await screen.findByRole('list', { name: 'Members' });
     expect(within(members).queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Invite' })).not.toBeInTheDocument();
+  });
+
+  it('says who is inherited and through which campaigns', async () => {
+    const { container } = renderInherited();
+
+    const members = await screen.findByRole('list', { name: 'Members' });
+    const [own, direct, through] = within(members).getAllByRole('listitem');
+    expect(own).not.toHaveTextContent('Inherited');
+    expect(direct).toHaveTextContent('Direct');
+    expect(through).toHaveTextContent('Inherited');
+    expect(through).toHaveTextContent('cleo@example.com · Through Shadows of Sharn, The Sunken Crown');
+    expect(within(through).getByRole('combobox', { name: 'Role of Cleo' })).toHaveTextContent('Reader');
+    expect(within(through).queryByRole('button', { name: 'Remove Cleo' })).not.toBeInTheDocument();
+    expect(within(through).queryByRole('button', { name: 'Make owner: Cleo' })).not.toBeInTheDocument();
+
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows the role of an inherited member without a select to those who do not manage', async () => {
+    renderInherited(undefined, false);
+
+    const members = await screen.findByRole('list', { name: 'Members' });
+    expect(within(members).getAllByRole('listitem')[2]).toHaveTextContent('Reader');
+    expect(within(members).queryByRole('combobox')).not.toBeInTheDocument();
+  });
+
+  it('makes an inherited member direct and undoes it by removing the direct membership', async () => {
+    const user = userEvent.setup();
+    const promoted = { ...inherited, role: 'CONTRIBUTOR', isInherited: false, campaigns: [] };
+    const onMutation = vi.fn((name: string) =>
+      name === 'useChangeWorldMemberRoleMutation'
+        ? { changeWorldMemberRole: answerWith(owner, promoted) }
+        : { removeWorldContributor: answerWith(owner, inherited) },
+    );
+    renderInherited(onMutation);
+
+    await user.click(await screen.findByRole('combobox', { name: 'Role of Cleo' }));
+    await user.click(await screen.findByRole('option', { name: 'Contributor' }));
+
+    expect(onMutation).toHaveBeenLastCalledWith('useChangeWorldMemberRoleMutation', {
+      id: 'world-1',
+      userId: 'user-3',
+      role: 'CONTRIBUTOR',
+    });
+    expect(await screen.findByRole('button', { name: 'Remove Cleo' })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+
+    expect(await screen.findByText('Inherited')).toBeInTheDocument();
+    expect(onMutation).toHaveBeenLastCalledWith('useRemoveWorldContributorMutation', {
+      id: 'world-1',
+      userId: 'user-3',
+    });
+  });
+
+  it('keeps an inherited member as a direct reader in one step', async () => {
+    const user = userEvent.setup();
+    const onMutation = vi.fn((name: string) =>
+      name === 'useChangeWorldMemberRoleMutation'
+        ? { changeWorldMemberRole: answerWith(owner, { ...inherited, isInherited: false, campaigns: [] }) }
+        : { removeWorldContributor: answerWith(owner, inherited) },
+    );
+    renderInherited(onMutation);
+
+    const keep = await screen.findByRole('button', { name: 'Keep Cleo as a direct member' });
+    expect(screen.queryByRole('button', { name: 'Keep Bram as a direct member' })).not.toBeInTheDocument();
+    await user.click(keep);
+
+    expect(onMutation).toHaveBeenCalledExactlyOnceWith('useChangeWorldMemberRoleMutation', {
+      id: 'world-1',
+      userId: 'user-3',
+      role: 'READER',
+    });
+    expect(await screen.findByRole('button', { name: 'Remove Cleo' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Keep Cleo as a direct member' })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+
+    expect(await screen.findByText('Inherited')).toBeInTheDocument();
+    expect(onMutation).toHaveBeenLastCalledWith('useRemoveWorldContributorMutation', {
+      id: 'world-1',
+      userId: 'user-3',
+    });
+  });
+
+  it('gives a direct member the previous role back on undo', async () => {
+    const user = userEvent.setup();
+    const onMutation = vi.fn(() => ({
+      changeWorldMemberRole: answerWith(owner, { ...contributor, role: 'READER' }),
+    }));
+    renderInherited(onMutation);
+
+    await user.click(await screen.findByRole('combobox', { name: 'Role of Bram' }));
+    await user.click(await screen.findByRole('option', { name: 'Reader' }));
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+
+    expect(onMutation).toHaveBeenLastCalledWith('useChangeWorldMemberRoleMutation', {
+      id: 'world-1',
+      userId: 'user-2',
+      role: 'CONTRIBUTOR',
+    });
   });
 
   it.each([

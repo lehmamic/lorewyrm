@@ -18,6 +18,8 @@ const members = (kind: 'Campaign' | 'World', viewerRole: string, otherRole: stri
     email: 'smoke@example.com',
     role: viewerRole,
     isViewer: true,
+    isInherited: false,
+    campaigns: [],
   },
   {
     __typename: `${kind}Member`,
@@ -26,6 +28,8 @@ const members = (kind: 'Campaign' | 'World', viewerRole: string, otherRole: stri
     email: 'aria@example.com',
     role: otherRole,
     isViewer: false,
+    isInherited: kind === 'World',
+    campaigns: kind === 'World' ? [{ __typename: 'WorldMemberCampaign', campaignId: 'smoke-id', name: 'Aerthos' }] : [],
   },
 ];
 
@@ -40,7 +44,7 @@ const openInvitation = {
 const worldMembership = {
   __typename: 'WorldMembership',
   viewerCanManage: true,
-  members: members('World', 'OWNER', 'CONTRIBUTOR'),
+  members: members('World', 'OWNER', 'READER'),
   invitations: [{ __typename: 'WorldInvitation', ...openInvitation }],
 };
 

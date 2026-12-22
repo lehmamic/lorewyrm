@@ -151,6 +151,69 @@ public sealed class WorldMembershipTests
         Assert.Equal(others, _world.Invitations.Open);
     }
 
+    [Theory]
+    [InlineData(WorldRole.Reader)]
+    [InlineData(WorldRole.Contributor)]
+    public void ChangingTheRoleOfAnInheritedMemberMakesThemDirect(WorldRole role)
+    {
+        var world = WithInherited(Ada);
+        world.Invite(Invitee.ForEmail("ada@example.com"), Owner, Now);
+
+        world.ChangeMemberRole(Ada, role, "Ada@example.com", Now);
+
+        Assert.Equal(role, world.Members.RoleOf(Ada));
+        Assert.True(world.Members.IsDirectMember(Ada));
+        Assert.DoesNotContain(Ada, world.Members.InheritedMembers);
+        Assert.Empty(world.Invitations.Open);
+
+        world.RemoveContributor(Ada, null, Now);
+        Assert.Equal(WorldRole.Reader, world.Members.RoleOf(Ada));
+        Assert.False(world.Members.IsDirectMember(Ada));
+    }
+
+    [Fact]
+    public void OnlyMembersOtherThanTheOwnerGetAnotherRole()
+    {
+        Join(Ada);
+
+        Assert.Throws<DomainException>(() => _world.ChangeMemberRole(UserId.New(), WorldRole.Reader, null, Now));
+        Assert.Throws<DomainException>(() => _world.ChangeMemberRole(Owner, WorldRole.Reader, null, Now));
+        Assert.Throws<DomainException>(() => _world.ChangeMemberRole(Ada, WorldRole.Owner, null, Now));
+    }
+
+    [Fact]
+    public void ARemovedReaderComesBackAsReader()
+    {
+        Join(Ada);
+        _world.ChangeMemberRole(Ada, WorldRole.Reader, null, Now);
+
+        _world.RemoveContributor(Ada, null, Now);
+        _world.RestoreContributor(Ada, Now);
+
+        Assert.Equal(WorldRole.Reader, _world.Members.RoleOf(Ada));
+    }
+
+    [Fact]
+    public void AnInheritedMemberCanAcceptButNeitherBeRemovedNorOwnTheWorld()
+    {
+        var invitation = Invite(Invitee.ForUser(Ada));
+        var world = WithInherited(Ada);
+
+        Assert.Throws<DomainException>(() => world.RemoveContributor(Ada, null, Now));
+        Assert.Throws<DomainException>(() => world.TransferOwnership(Ada, Now));
+        Assert.Throws<DomainException>(() => world.Invite(Invitee.ForUser(Ada), Owner, Now));
+        world.AcceptInvitation(invitation.Token, Ada, null, Now);
+
+        Assert.Equal(WorldRole.Contributor, world.Members.RoleOf(Ada));
+    }
+
+    private World WithInherited(UserId user)
+    {
+        var campaign = CampaignFactory.Start(_world, Owner);
+        return WorldFactory.InheritingFrom(
+            _world, CampaignFactory.With(campaign, campaign.Members.With(user, CampaignRole.Player)));
+    }
+
     private WorldInvitation[] InviteOthers() =>
         [Invite(Invitee.ForUser(UserId.New())), Invite(Invitee.ForEmail("ben@example.com")), Invite(Invitee.ForName("Ada"))];
 

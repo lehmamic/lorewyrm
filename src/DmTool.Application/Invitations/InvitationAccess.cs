@@ -50,7 +50,7 @@ public sealed class InvitationAccess(
                 .Where(invitation => invitation.Invitee.IsAddressedTo(user, email))
                 .Select(invitation => (Invitation: (Invitation)invitation, Response: ToResponse(campaign, invitation))));
         var fromWorlds = (await worlds.ListByInviteeAsync(user, email, cancellationToken))
-            .Where(world => !world.Members.IsMember(user))
+            .Where(world => !world.Members.IsDirectMember(user))
             .SelectMany(world => world.Invitations.Open
                 .Where(invitation => invitation.Invitee.IsAddressedTo(user, email))
                 .Select(invitation => (Invitation: (Invitation)invitation, Response: ToResponse(world, invitation))));
@@ -98,7 +98,7 @@ public sealed class InvitationAccess(
             world.Name,
             Role: null,
             InvitedBy: null,
-            world.Members.IsMember(currentUser.Id));
+            world.Members.IsDirectMember(currentUser.Id));
 
     private async Task<Dictionary<UserId, string?>> NamesAsync(
         IReadOnlyCollection<UserId> ids, CancellationToken cancellationToken) =>

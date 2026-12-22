@@ -126,7 +126,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `src/packages/design-system/src/tokens/`. Dark mode first.
 - **MUST** build pages on `Page` or `WorkspaceLayout` and take every breakpoint from the design system: `mainArea` inside a page,
   `viewport` in the shell and in portals. **NEVER** hide sideways overflow, fix the element that is too wide. See
-  `docs/14-decision-log/adr-029-layout-breakpoints-and-container-queries.md`.
+  `docs/14-decision-log/adr-030-layout-breakpoints-and-container-queries.md`.
 - **MUST** build UI from `@dm-tool/design-system` (see its `README.md`) before writing own styled elements. Its
   components follow shadcn/ui on Radix primitives. **NEVER** use native `<select>` or date/time inputs: use
   `Select`, `Combobox`, `DatePicker`, `TimePicker`, `DateTimePicker`.

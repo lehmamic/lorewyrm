@@ -356,6 +356,8 @@ type Mutation {
     @cost(weight: "10")
   restoreWorldInvitation(input: RestoreWorldInvitationInput!): RestoreWorldInvitationPayload!
     @cost(weight: "10")
+  changeWorldMemberRole(input: ChangeWorldMemberRoleInput!): ChangeWorldMemberRolePayload!
+    @cost(weight: "10")
   removeWorldContributor(input: RemoveWorldContributorInput!): RemoveWorldContributorPayload!
     @cost(weight: "10")
   restoreWorldContributor(input: RestoreWorldContributorInput!): RestoreWorldContributorPayload!
@@ -693,6 +695,11 @@ type ChangeSessionScenesPayload {
 type ChangeWorldAppearancePayload {
   world: World
   errors: [ChangeWorldAppearanceError!]
+}
+
+type ChangeWorldMemberRolePayload {
+  world: World
+  errors: [ChangeWorldMemberRoleError!]
 }
 
 type Character implements Node {
@@ -1809,6 +1816,13 @@ type WorldMember {
   email: String
   role: WorldRole!
   isViewer: Boolean!
+  isInherited: Boolean!
+  campaigns: [WorldMemberCampaign!]!
+}
+
+type WorldMemberCampaign {
+  campaignId: ID!
+  name: String!
 }
 
 type WorldMembership {
@@ -1879,6 +1893,8 @@ union ChangeSessionPrepTasksError = ValidationError
 union ChangeSessionScenesError = ValidationError
 
 union ChangeWorldAppearanceError = ValidationError
+
+union ChangeWorldMemberRoleError = ValidationError
 
 union ClearSessionDateError = ValidationError
 
@@ -2172,6 +2188,12 @@ input ChangeSessionScenesInput {
 input ChangeWorldAppearanceInput {
   id: ID!
   appearance: AppearanceInput!
+}
+
+input ChangeWorldMemberRoleInput {
+  id: ID!
+  userId: ID!
+  role: WorldRole!
 }
 
 input ClearSessionDateInput {
@@ -2880,6 +2902,7 @@ enum WorldKind {
 enum WorldRole {
   OWNER
   CONTRIBUTOR
+  READER
 }
 
 "The `Base64String` scalar type represents an array of bytes encoded as a Base64 string."

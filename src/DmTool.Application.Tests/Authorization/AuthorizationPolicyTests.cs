@@ -15,7 +15,7 @@ public sealed class AuthorizationPolicyTests
     private static readonly CampaignMembers Campaign =
         CampaignMembers.StartedBy(GameMaster).With(Player, CampaignRole.Player);
 
-    private static readonly WorldMembers World = WorldMembers.OwnedBy(GameMaster).WithContributor(Player);
+    private static readonly WorldMembers World = WorldMembers.OwnedBy(GameMaster).With(Player, WorldRole.Contributor);
 
     private static readonly GameMasterSecret<string> Secret = new("The innkeeper is a dragon.");
 

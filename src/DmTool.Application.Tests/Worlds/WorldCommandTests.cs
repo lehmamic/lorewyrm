@@ -86,7 +86,7 @@ public sealed class WorldCommandTests
         var shared = _context.Has(
             new World(
                 world.Id, world.Name, world.Kind, world.Setting, world.Description, world.SettingNotes, world.Appearance,
-                world.Members.WithContributor(_context.SignedIn), world.CreatedAt, null, null));
+                world.Members.With(_context.SignedIn, WorldRole.Contributor), world.CreatedAt, null, null));
 
         var updated = await new UpdateWorldCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
             .Handle(new UpdateWorldCommand(shared.Id, "Renamed", null, null), Token);

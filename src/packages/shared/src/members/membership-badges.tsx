@@ -14,6 +14,12 @@ export function AcceptedBadge() {
   return <Badge tone={Tone.Success}>{t`Accepted`}</Badge>;
 }
 
+export function OriginBadge({ isInherited }: { isInherited: boolean }) {
+  const { t } = useLingui();
+
+  return <Badge variant={BadgeVariant.Outline}>{isInherited ? t`Inherited` : t`Direct`}</Badge>;
+}
+
 export function OpenBadge() {
   const { t } = useLingui();
 

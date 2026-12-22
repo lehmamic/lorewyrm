@@ -93,6 +93,20 @@ public sealed class InvitationTests
         await _context.Worlds.Received(1).UpdateAsync(_world, Token);
     }
 
+    [Fact]
+    public async Task AnInheritedMemberStillSeesAndAcceptsAWorldInvitation()
+    {
+        _world.Invite(Invitee.ForUser(_guest.Id), _host.Id, _context.Clock.Now);
+        var campaign = CampaignFactory.With(_campaign, _campaign.Members.With(_guest.Id, CampaignRole.Player));
+        var world = _context.Has(WorldFactory.InheritingFrom(_world, campaign));
+
+        var invitation = Assert.Single(await ListMineAsync());
+        Assert.False(invitation.ViewerIsMember);
+        await AcceptAsync(invitation.Token);
+
+        Assert.Equal(WorldRole.Contributor, world.Members.RoleOf(_guest.Id));
+    }
+
     [Theory]
     [InlineData(true, 0)]
     [InlineData(false, 1)]

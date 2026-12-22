@@ -3,7 +3,7 @@
 ## Context
 
 Roles in the DM Tool belong to a context, not to an account: in a campaign a user is a game master (a campaign can
-have several) or a player, in a world the owner or a contributor. The same person can lead one campaign and play in
+have several) or a player, in a world the owner, a contributor or a reader (ADR-029). The same person can lead one campaign and play in
 another. GraphQL for the web app and the Studio and MCP for agents reach the same use cases, so a check that lives in
 a resolver or an endpoint would have to be repeated for every entry point, and one missing check leaks a campaign.
 Game masters keep secrets (NPC secrets, plot, DM notes) that players must never receive, not even in a field the UI

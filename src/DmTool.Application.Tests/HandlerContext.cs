@@ -42,6 +42,7 @@ internal sealed class HandlerContext
         CharacterResponses = new CharacterResponses(Campaigns, Users, CharacterAccess, Policy);
         Campaigns.FindByIdsAsync(Arg.Any<IReadOnlyCollection<CampaignId>>(), Arg.Any<CancellationToken>())
             .Returns(call => [.. _campaigns.Where(campaign => call.Arg<IReadOnlyCollection<CampaignId>>().Contains(campaign.Id))]);
+        Campaigns.ListByWorldAsync(WorldId.New(), CancellationToken.None).ReturnsForAnyArgs([]);
         KnownPeople = new KnownPeople(Campaigns, Worlds, CurrentUser);
         Invitees = new Invitees(Users, KnownPeople);
         InvitationMailer = new InvitationMailer(
@@ -173,6 +174,8 @@ internal sealed class HandlerContext
             .ReturnsForAnyArgs(call => campaign.Invitations.FindOpen(call.Arg<InvitationToken>()) is null ? null : campaign);
         Campaigns.ListByInviteeAsync(SignedIn, null, CancellationToken.None).ReturnsForAnyArgs([campaign]);
         Campaigns.FindByIdAsync(campaign.Id, Arg.Any<CancellationToken>()).Returns(campaign);
+        Campaigns.ListByWorldAsync(campaign.WorldId, Arg.Any<CancellationToken>())
+            .Returns(_ => [.. _campaigns.Where(known => known.WorldId == campaign.WorldId && !known.IsDeleted)]);
         return campaign;
     }
 }

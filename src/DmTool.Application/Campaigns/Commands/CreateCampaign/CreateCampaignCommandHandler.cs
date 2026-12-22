@@ -69,7 +69,7 @@ public sealed class CreateCampaignCommandHandler(
         {
             case { WorldId: { } worldId, NewWorld: null }:
                 var world = await worlds.LoadLiveAsync(worldId, cancellationToken);
-                policy.EnsureCan(world.Members, WorldPermission.View);
+                policy.EnsureCan(world.Members, WorldPermission.EditContent);
                 return (world, false);
             case { WorldId: null, NewWorld: { } draft }:
                 return await drafts.CreateAsync(draft, cancellationToken);

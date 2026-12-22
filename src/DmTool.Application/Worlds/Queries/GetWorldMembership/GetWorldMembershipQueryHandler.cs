@@ -9,6 +9,7 @@ namespace DmTool.Application.Worlds.Queries.GetWorldMembership;
 
 public sealed class GetWorldMembershipQueryHandler(
     IWorldRepository worlds,
+    ICampaignRepository campaigns,
     IUserRepository users,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy)
@@ -22,7 +23,11 @@ public sealed class GetWorldMembershipQueryHandler(
 
         var canManage = policy.Can(world.Members, WorldPermission.ManageMembers);
         var invitations = canManage ? world.Invitations.Open : [];
-        UserId[] members = [world.Members.Owner, .. world.Members.Contributors];
+        UserId[] members = [.. world.Members.DirectMembers, .. world.Members.InheritedMembers];
+        var visibleCampaigns = (await campaigns.ListByWorldAsync(world.Id, cancellationToken))
+            .Where(campaign => canManage || policy.Can(campaign.Members, CampaignPermission.View))
+            .OrderBy(campaign => campaign.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
         var people = (await users.FindByIdsAsync(
                 [.. members.Concat(invitations.Select(invitation => invitation.Invitee.UserId).OfType<UserId>()).Distinct()],
                 cancellationToken))
@@ -35,8 +40,10 @@ public sealed class GetWorldMembershipQueryHandler(
                         id.Value,
                         people.GetValueOrDefault(id)?.DisplayName,
                         canManage ? people.GetValueOrDefault(id)?.Email : null,
-                        id == world.Members.Owner ? WorldRole.Owner : WorldRole.Contributor,
-                        id == currentUser.Id))
+                        world.Members.RoleOf(id)!.Value,
+                        id == currentUser.Id,
+                        !world.Members.IsDirectMember(id),
+                        world.Members.IsDirectMember(id) ? [] : CampaignsOf(id)))
                     .OrderBy(member => member.Role)
                     .ThenBy(member => member.DisplayName, StringComparer.CurrentCultureIgnoreCase),
             ],
@@ -53,5 +60,12 @@ public sealed class GetWorldMembershipQueryHandler(
                         invitation.InvitedAt)),
             ],
             canManage);
+
+        IReadOnlyList<WorldMemberCampaignResponse> CampaignsOf(UserId member) =>
+        [
+            .. visibleCampaigns
+                .Where(campaign => world.Members.CampaignsOf(member).Contains(campaign.Id))
+                .Select(campaign => new WorldMemberCampaignResponse(campaign.Id.Value, campaign.Name)),
+        ];
     }
 }

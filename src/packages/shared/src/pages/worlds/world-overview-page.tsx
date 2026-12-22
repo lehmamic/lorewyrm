@@ -7,6 +7,7 @@ import {
   Badge,
   Button,
   ButtonVariant,
+  ContentArea,
   Cover,
   CoverSize,
   EmptyState,
@@ -23,7 +24,6 @@ import { AppPath, newCampaignPath, worldSettingsPath, worldWikiPath } from '../.
 import { WorldDraftKind } from '../../worlds/world-draft';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { CardGrid, PageSection } from '../page';
-import { PageRoot } from '../page.styled';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { worldOverviewPageQuery } from './__generated__/worldOverviewPageQuery.graphql';
 import { BannerMeta, BannerTitle, OverviewActions } from './world-overview-page.styled';
@@ -71,7 +71,7 @@ function WorldOverview({ worldId }: { worldId: string }) {
   const world = data.world;
 
   return (
-    <PageRoot>
+    <ContentArea>
       <Cover color={toCoverColor(world.appearance.color)} imageUrl={coverUrl} size={CoverSize.Banner}>
         <BannerTitle>
           <Heading level={1}>{world.name}</Heading>
@@ -129,7 +129,7 @@ function WorldOverview({ worldId }: { worldId: string }) {
           </CardGrid>
         </PageSection>
       )}
-    </PageRoot>
+    </ContentArea>
   );
 }
 

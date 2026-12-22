@@ -1,11 +1,13 @@
 import { styled } from 'next-yak';
 
+import { viewport } from '../src/styles/breakpoint';
+
 export const Layout = styled.div`
   display: grid;
   grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
@@ -22,7 +24,7 @@ export const Sidebar = styled.nav`
   border-right: var(--border-width) solid var(--border);
   background: var(--surface);
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     display: none;
   }
 `;
@@ -48,13 +50,14 @@ export const SidebarLink = styled.a`
 `;
 
 export const Main = styled.main`
+  container: main / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
   max-width: 1100px;
   padding: var(--layout-page-padding-y) var(--layout-page-padding-x) var(--space-16);
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     padding: var(--space-5) var(--space-4) var(--space-12);
   }
 `;

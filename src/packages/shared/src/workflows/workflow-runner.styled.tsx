@@ -1,5 +1,7 @@
 import { styled } from 'next-yak';
 
+import { mainArea } from '@dm-tool/design-system';
+
 import { WizardCard } from '../pages/campaigns/new-campaign-page.styled';
 
 export const RunnerCard = styled(WizardCard)`
@@ -27,7 +29,7 @@ export const RunnerLayout = styled.div`
   align-items: start;
   gap: var(--space-5);
 
-  @media (max-width: 1180px) {
+  @container ${mainArea.belowLaptop} {
     grid-template-columns: minmax(0, 1fr);
   }
 `;

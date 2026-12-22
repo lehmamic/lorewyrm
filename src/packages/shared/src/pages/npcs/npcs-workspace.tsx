@@ -4,7 +4,16 @@ import { useCallback, useMemo, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link, useNavigate } from 'react-router';
 
-import { EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
+import {
+  EmptyState,
+  Heading,
+  HeadingSize,
+  WorkspaceContent,
+  WorkspaceHeader,
+  WorkspaceLayout,
+  WorkspaceSidebar,
+  WorkspaceSubtitle,
+} from '@dm-tool/design-system';
 
 import { ArticleScopeKind } from '../../articles/article-scope';
 import { NewArticleDialog } from '../../articles/new-article-dialog';
@@ -16,13 +25,6 @@ import { NpcList } from '../../npcs/npc-list';
 import { campaignNpcsPath, campaignPath } from '../../routing/app-path';
 import { ArticleDetail } from '../articles/article-detail';
 import { PageQueryBoundary } from '../page-query-boundary';
-import {
-  WorkspaceContent,
-  WorkspaceHeader,
-  WorkspaceRoot,
-  WorkspaceSidebar,
-  WorkspaceSubtitle,
-} from '../workspace.styled';
 import type { npcsWorkspace_campaign$key } from './__generated__/npcsWorkspace_campaign.graphql';
 
 export type NpcsWorkspaceProps = {
@@ -80,7 +82,7 @@ export function NpcsWorkspace({
   const hasNpcs = campaign.npcs.length > 0;
 
   return (
-    <WorkspaceRoot>
+    <WorkspaceLayout>
       <WorkspaceSidebar aria-labelledby="npcs-heading">
         <WorkspaceHeader>
           <Heading level={1} size={HeadingSize.Medium} id="npcs-heading">
@@ -145,6 +147,6 @@ export function NpcsWorkspace({
           }}
         />
       )}
-    </WorkspaceRoot>
+    </WorkspaceLayout>
   );
 }

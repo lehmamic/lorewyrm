@@ -4,7 +4,16 @@ import { useMemo, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link, useNavigate } from 'react-router';
 
-import { EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
+import {
+  EmptyState,
+  Heading,
+  HeadingSize,
+  WorkspaceContent,
+  WorkspaceHeader,
+  WorkspaceLayout,
+  WorkspaceSidebar,
+  WorkspaceSubtitle,
+} from '@dm-tool/design-system';
 import type { Statblock } from '@dm-tool/system-api';
 
 import { useRefreshLinks } from '../../links/link-index-context';
@@ -12,13 +21,6 @@ import { campaignPath, campaignStatblocksPath } from '../../routing/app-path';
 import { NewStatblockDialog } from '../../statblocks/new-statblock-dialog';
 import { StatblockList } from '../../statblocks/statblock-list';
 import { PageQueryBoundary } from '../page-query-boundary';
-import {
-  WorkspaceContent,
-  WorkspaceHeader,
-  WorkspaceRoot,
-  WorkspaceSidebar,
-  WorkspaceSubtitle,
-} from '../workspace.styled';
 import type { statblocksWorkspace_campaign$key } from './__generated__/statblocksWorkspace_campaign.graphql';
 import { StatblockDetail } from './statblock-detail';
 
@@ -91,7 +93,7 @@ export function StatblocksWorkspace({
   );
 
   return (
-    <WorkspaceRoot>
+    <WorkspaceLayout>
       <WorkspaceSidebar aria-labelledby="statblocks-heading">
         <WorkspaceHeader>
           <Heading level={1} size={HeadingSize.Medium} id="statblocks-heading">
@@ -139,6 +141,6 @@ export function StatblocksWorkspace({
           }}
         />
       )}
-    </WorkspaceRoot>
+    </WorkspaceLayout>
   );
 }

@@ -23,6 +23,13 @@ import {
   runSession,
   writeSessionLog,
 } from './flow';
+import {
+  expectBookColumns,
+  expectEntryTypesReachable,
+  expectFullWidthTable,
+  expectNoSidewaysScroll,
+  layoutWidths,
+} from './layout';
 import { expectNarrowNavigation, expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
 import { expectPlanMode } from './plan-mode';
@@ -55,6 +62,10 @@ for (const route of signedInRoutes) {
 
     await page.goto(route);
     await expectAppShell(page);
+    for (const width of layoutWidths) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoSidewaysScroll(page, `${route} at ${width} px`);
+    }
 
     collector.expectNone();
   });
@@ -85,6 +96,29 @@ test.describe('web on a phone', () => {
 
     collector.expectNone();
   });
+});
+
+test('web reaches every entry type of the compendium in every width', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+
+  for (const width of layoutWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectEntryTypesReachable(page, (route) => page.goto(route), width);
+  }
+
+  collector.expectNone();
+});
+
+test('web uses a large screen for lists and keeps the text of a book readable', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+
+  await expectFullWidthTable(page, (route) => page.goto(route));
+  await expectBookColumns(page, (route) => page.goto(route));
+
+  collector.expectNone();
 });
 
 test('web prints cards in both languages', async ({ page }) => {

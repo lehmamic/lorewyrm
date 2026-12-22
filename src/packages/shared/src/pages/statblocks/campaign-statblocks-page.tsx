@@ -4,13 +4,12 @@ import { useCallback, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
-import { EmptyState } from '@dm-tool/design-system';
+import { ContentArea, EmptyState } from '@dm-tool/design-system';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { AppPath, campaignPath } from '../../routing/app-path';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { ResourceNotFound } from '../not-found/resource-not-found';
-import { PageRoot } from '../page.styled';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { campaignStatblocksPageQuery } from './__generated__/campaignStatblocksPageQuery.graphql';
 import { StatblocksWorkspace } from './statblocks-workspace';
@@ -45,9 +44,9 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
 
   if (!campaign.viewerCanEdit) {
     return (
-      <PageRoot>
+      <ContentArea>
         <EmptyState icon={<Lock />} title={t`Only the game masters see the stat blocks`} action={backToCampaign} />
-      </PageRoot>
+      </ContentArea>
     );
   }
 
@@ -64,13 +63,13 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
             onChanged={refresh}
           />
         ) : (
-          <PageRoot>
+          <ContentArea>
             <EmptyState
               icon={<Skull />}
               title={t`The rule system of this campaign has no stat blocks yet`}
               action={backToCampaign}
             />
-          </PageRoot>
+          </ContentArea>
         )
       }
     </RulesBoundary>

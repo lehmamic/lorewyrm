@@ -1,5 +1,7 @@
 import { styled } from 'next-yak';
 
+import { viewport } from '@dm-tool/design-system';
+
 export const AbilityList = styled.ul`
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -8,7 +10,7 @@ export const AbilityList = styled.ul`
   padding: 0;
   list-style: none;
 
-  @media (max-width: 480px) {
+  @media ${viewport.phone} {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 `;

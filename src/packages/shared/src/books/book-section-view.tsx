@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, ArrowRight, BookLock } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
@@ -15,7 +15,16 @@ import { bookSectionPath, booksPath } from '../routing/app-path';
 import type { bookSectionViewQuery } from './__generated__/bookSectionViewQuery.graphql';
 import { transformBookUrl } from './book-link';
 import { useBookPosition } from './book-position';
-import { SectionArticle, SectionHeader, SectionMeta, SectionNavigation } from './book-section-view.styled';
+import {
+  SectionArticle,
+  SectionHeader,
+  SectionLayout,
+  SectionMeta,
+  SectionNavigation,
+  SectionText,
+} from './book-section-view.styled';
+import { SectionContents } from './section-contents';
+import { headingElements, jumpToHeading, readHeadings, type SectionHeading } from './section-headings';
 
 export type BookSectionViewProps = {
   campaignId: string | null;
@@ -32,6 +41,12 @@ export function BookSectionView({ campaignId, bookId, chapterId, sectionId, move
   const isAdministrator = useIsAdministrator();
   const { savePosition } = useBookPosition(campaignId, bookId);
   const title = useRef<HTMLHeadingElement>(null);
+  const text = useRef<HTMLDivElement>(null);
+  const [headings, setHeadings] = useState<readonly SectionHeading[]>([]);
+  const readText = useCallback((node: HTMLDivElement | null) => {
+    text.current = node;
+    setHeadings(node ? readHeadings(node) : []);
+  }, []);
   const { bookSection: section } = useLazyLoadQuery<bookSectionViewQuery>(
     graphql`
       query bookSectionViewQuery(
@@ -119,40 +134,53 @@ export function BookSectionView({ campaignId, bookId, chapterId, sectionId, move
   const { previous, next, page } = section;
 
   return (
-    <SectionArticle>
-      <SectionHeader>
-        <SectionMeta>
-          {section.chapterTitle}
-          {page && ` \u00b7 ${t`page ${page}`}`}
-          {section.language !== locale && <Badge>{t`Not translated`}</Badge>}
-        </SectionMeta>
-        <Heading level={1} ref={title} tabIndex={-1}>
-          {section.title}
-        </Heading>
-      </SectionHeader>
-      <MarkdownText urlTransform={(url) => transformBookUrl(url, context)}>{section.text}</MarkdownText>
-      <SectionNavigation aria-label={t`Sections`}>
-        {previous && (
-          <Button asChild iconStart={<ArrowLeft aria-hidden />}>
-            <Link
-              to={bookSectionPath(campaignId, bookId, previous.chapterId, previous.sectionId)}
-              aria-label={t`Previous: ${previous.title}`}
-            >
-              {previous.title}
-            </Link>
-          </Button>
-        )}
-        {next && (
-          <Button asChild iconEnd={<ArrowRight aria-hidden />}>
-            <Link
-              to={bookSectionPath(campaignId, bookId, next.chapterId, next.sectionId)}
-              aria-label={t`Next: ${next.title}`}
-            >
-              {next.title}
-            </Link>
-          </Button>
-        )}
-      </SectionNavigation>
-    </SectionArticle>
+    <SectionLayout>
+      <SectionArticle>
+        <SectionHeader>
+          <SectionMeta>
+            {section.chapterTitle}
+            {page && ` \u00b7 ${t`page ${page}`}`}
+            {section.language !== locale && <Badge>{t`Not translated`}</Badge>}
+          </SectionMeta>
+          <Heading level={1} ref={title} tabIndex={-1}>
+            {section.title}
+          </Heading>
+        </SectionHeader>
+        <SectionText key={section.language} ref={readText}>
+          <MarkdownText urlTransform={(url) => transformBookUrl(url, context)}>{section.text}</MarkdownText>
+        </SectionText>
+        <SectionNavigation aria-label={t`Sections`}>
+          {previous && (
+            <Button asChild iconStart={<ArrowLeft aria-hidden />}>
+              <Link
+                to={bookSectionPath(campaignId, bookId, previous.chapterId, previous.sectionId)}
+                aria-label={t`Previous: ${previous.title}`}
+              >
+                {previous.title}
+              </Link>
+            </Button>
+          )}
+          {next && (
+            <Button asChild iconEnd={<ArrowRight aria-hidden />}>
+              <Link
+                to={bookSectionPath(campaignId, bookId, next.chapterId, next.sectionId)}
+                aria-label={t`Next: ${next.title}`}
+              >
+                {next.title}
+              </Link>
+            </Button>
+          )}
+        </SectionNavigation>
+      </SectionArticle>
+      <SectionContents
+        headings={headings}
+        onSelect={({ index }) => {
+          const heading = text.current && headingElements(text.current)[index];
+          if (heading) {
+            jumpToHeading(heading);
+          }
+        }}
+      />
+    </SectionLayout>
   );
 }

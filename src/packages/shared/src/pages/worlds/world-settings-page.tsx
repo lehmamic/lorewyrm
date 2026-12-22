@@ -7,6 +7,7 @@ import { useNavigate, useParams } from 'react-router';
 import {
   Button,
   ButtonVariant,
+  ContentWidth,
   Field,
   Input,
   SettingRow,
@@ -199,7 +200,7 @@ function WorldSettings({ worldId }: { worldId: string }) {
   const name = world.name;
 
   return (
-    <Page title={t`Settings of ${name}`}>
+    <Page width={ContentWidth.Form} title={t`Settings of ${name}`}>
       <GeneralSection world={world} />
       <AppearanceSection world={world} />
       {world.viewerCanDelete && <DangerSection world={world} />}

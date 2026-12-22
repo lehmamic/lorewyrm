@@ -10,14 +10,15 @@ import {
 } from './document-layout.styled';
 
 export type DocumentLayoutProps = {
+  isReading?: boolean;
   children: ReactNode;
   className?: string;
 };
 
-export function DocumentLayout({ children, className }: DocumentLayoutProps) {
+export function DocumentLayout({ isReading = false, children, className }: DocumentLayoutProps) {
   return (
     <DocumentLayoutRoot className={className}>
-      <DocumentLayoutGrid>{children}</DocumentLayoutGrid>
+      <DocumentLayoutGrid data-reading={isReading ? '' : undefined}>{children}</DocumentLayoutGrid>
     </DocumentLayoutRoot>
   );
 }

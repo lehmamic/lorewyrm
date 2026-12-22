@@ -1,5 +1,7 @@
 import { css, styled } from 'next-yak';
 
+import { mainArea } from '@dm-tool/design-system';
+
 export const SceneColumns = styled.div<{ $hasNotes: boolean }>`
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1.1fr);
@@ -9,12 +11,12 @@ export const SceneColumns = styled.div<{ $hasNotes: boolean }>`
   ${({ $hasNotes }) =>
     $hasNotes &&
     css`
-      @media (min-width: 1500px) {
+      @container ${mainArea.large} {
         grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 1.4fr);
       }
     `}
 
-  @media (max-width: 980px) {
+  @container ${mainArea.belowLaptop} {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
@@ -30,10 +32,11 @@ export const NotesColumn = styled.section`
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  grid-column: 1 / -1;
   min-width: 0;
 
-  @media (min-width: 981px) and (max-width: 1499px) {
-    grid-column: 1 / -1;
+  @container ${mainArea.large} {
+    grid-column: auto;
   }
 `;
 

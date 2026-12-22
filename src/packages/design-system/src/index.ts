@@ -191,6 +191,8 @@ export {
   type AppShellProps,
 } from './components/layout/app-shell';
 export { AppShellAside, type AppShellAsideProps } from './components/layout/app-shell-aside';
+export { ContentArea, type ContentAreaProps } from './components/layout/content-area';
+export { ContentWidth } from './components/layout/content-width';
 export {
   ContextBar,
   ContextBarActions,
@@ -227,6 +229,13 @@ export {
   type SettingsSectionProps,
   SettingsSectionTone,
 } from './components/layout/settings-layout';
+export {
+  WorkspaceContent,
+  WorkspaceHeader,
+  WorkspaceLayout,
+  WorkspaceSidebar,
+  WorkspaceSubtitle,
+} from './components/layout/workspace-layout';
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './components/navigation/accordion';
 export {
   Breadcrumb,
@@ -325,6 +334,7 @@ export { PrintMarkShape } from './components/print/print-mark-shape';
 export { PrintPage, type PrintPageProps } from './components/print/print-page';
 export { PrintPaper, type PrintPaperProps } from './components/print/print-paper';
 export { highlightElement } from './highlight-element';
+export { Breakpoint, mainArea, viewport } from './styles/breakpoint';
 export { HeadingFont } from './theme/heading-font';
 export { usePortalContainer } from './theme/portal-container';
 export { Theme } from './theme/theme';

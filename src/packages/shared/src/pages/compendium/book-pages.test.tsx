@@ -18,7 +18,13 @@ const sections = [
     title: 'Casting spells',
     text: 'Cast [Ember Dart](entry:dnd-2024:spell:ember-dart), then read [the schools](section:magic/schools).\n\n![A toad](images/toad.png)\n\n![Gone](images/missing.png)',
   },
-  { chapterId: 'magic', chapterTitle: 'Magic', sectionId: 'schools', title: 'Schools', text: 'Eight schools.' },
+  {
+    chapterId: 'magic',
+    chapterTitle: 'Magic',
+    sectionId: 'schools',
+    title: 'Schools',
+    text: '## Fire\n\nEight schools.\n\n### Embers\n\nWarm.\n\n## Mist\n\nCold.',
+  },
   { chapterId: 'deep', chapterTitle: 'The deep', sectionId: 'caves', title: 'Caves', text: 'The glimmerpond.' },
 ];
 
@@ -163,6 +169,26 @@ describe('BookReaderPage', () => {
     await user.click(screen.getByRole('link', { name: 'the schools' }));
 
     expect(await screen.findByText('Eight schools.')).toBeInTheDocument();
+  });
+
+  it('lists the headings of a section and jumps to them', async () => {
+    const user = userEvent.setup();
+    const { container } = renderBooks(`${reader}/magic/schools`);
+
+    const headings = within(await screen.findByRole('navigation', { name: 'On this page' }));
+    expect(headings.getAllByRole('button').map((button) => button.textContent)).toEqual(['Fire', 'Embers', 'Mist']);
+    await expectNoAxeViolations(container);
+
+    await user.click(headings.getByRole('button', { name: 'Mist' }));
+
+    expect(screen.getByRole('heading', { name: 'Mist' })).toHaveFocus();
+  });
+
+  it('lists no headings for a section without them', async () => {
+    renderBooks(`${reader}/deep/caves`);
+
+    expect(await screen.findByText('The glimmerpond.')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'On this page' })).not.toBeInTheDocument();
   });
 
   it('marks the open section in the outline and searches in the book', async () => {

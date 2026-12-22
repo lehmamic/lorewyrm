@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
 const tolerance = 1;
+const currentItem = "[aria-current], [aria-selected='true']";
 
 function markEdges(strip: HTMLElement) {
   const hidden = strip.scrollWidth - strip.clientWidth;
@@ -10,7 +11,7 @@ function markEdges(strip: HTMLElement) {
 }
 
 function showCurrent(strip: HTMLElement) {
-  const current = strip.querySelector<HTMLElement>('[aria-current]');
+  const current = strip.querySelector<HTMLElement>(currentItem);
 
   if (current) {
     const frame = strip.getBoundingClientRect();
@@ -38,7 +39,7 @@ export function useScrollStrip<TElement extends HTMLElement>(): RefObject<TEleme
     onChange();
     strip.addEventListener('scroll', onScroll, { passive: true });
     sizes.observe(strip);
-    items.observe(strip, { attributeFilter: ['aria-current'], childList: true, subtree: true });
+    items.observe(strip, { attributeFilter: ['aria-current', 'aria-selected'], childList: true, subtree: true });
 
     return () => {
       strip.removeEventListener('scroll', onScroll);

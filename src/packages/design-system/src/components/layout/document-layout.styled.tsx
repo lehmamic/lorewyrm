@@ -11,6 +11,14 @@ export const DocumentLayoutGrid = styled.div`
   align-items: start;
   gap: var(--space-8);
 
+  @container (min-width: 1040px) {
+    &[data-reading] {
+      grid-template-columns:
+        minmax(0, var(--measure-prose)) minmax(var(--layout-document-aside-width), var(--layout-side-panel-width))
+        minmax(0, 1fr);
+    }
+  }
+
   @container (max-width: 760px) {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
@@ -31,7 +39,7 @@ export const StyledDocumentAside = styled.aside`
 
 export const DocumentAsidePanel = styled.div`
   position: sticky;
-  top: var(--space-4);
+  top: calc(var(--layout-shell-top-height) + var(--space-4));
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

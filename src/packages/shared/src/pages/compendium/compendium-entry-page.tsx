@@ -58,7 +58,7 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string | null; entry
       <VisuallyHidden asChild>
         <h2>{t`Details`}</h2>
       </VisuallyHidden>
-      <CompendiumEntryView entry={entry} campaignId={campaignId} />
+      <CompendiumEntryView entry={entry} campaignId={campaignId} hasSideColumn />
     </Page>
   );
 }

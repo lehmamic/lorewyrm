@@ -1,10 +1,29 @@
 import { styled } from 'next-yak';
 
+import { mainArea } from '@dm-tool/design-system';
+
 export const EncounterRoot = styled.article`
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  max-width: var(--layout-content-max);
+  min-width: 0;
+`;
+
+export const EncounterColumns = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6) var(--space-8);
+
+  @container ${mainArea.large} {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+`;
+
+export const EncounterColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   min-width: 0;
 `;
 

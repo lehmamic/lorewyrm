@@ -13,15 +13,23 @@ import type {
   compendiumEntryView_entry$data,
   compendiumEntryView_entry$key,
 } from './__generated__/compendiumEntryView_entry.graphql';
-import { EntryFigure, EntryImage, EntryImageCredit } from './compendium-entry-view.styled';
+import {
+  EntryFigure,
+  EntryImage,
+  EntryImageCredit,
+  EntryViewGrid,
+  EntryViewPart,
+} from './compendium-entry-view.styled';
 import { EntryBadges, EntryCard } from './entry-card.styled';
 import { EntryContentKind } from './entry-content-kind';
 import { EntryFacts } from './entry-facts';
 import { EntryRolls } from './entry-rolls';
+import { parseRolls } from './entry-rolls-data';
 import { EntryTypeIcon } from './entry-type-icon';
+import { EntryViewArea } from './entry-view-area';
 import { MonsterStatblock } from './monster-statblock';
 import { SpellCard } from './spell-card';
-import { useEntryContent } from './use-entry-content';
+import { type EntryContent, useEntryContent } from './use-entry-content';
 import { useEntryTypeLabels } from './use-entry-type-labels';
 import { useSourceText } from './use-source-text';
 
@@ -31,9 +39,7 @@ function EntryText({ children }: { children: string }) {
   return children === '' ? null : <MarkdownText>{children}</MarkdownText>;
 }
 
-function EntryBody({ entry }: { entry: EntryData }) {
-  const contentOf = useEntryContent();
-  const { body, ...content } = contentOf(entry);
+function EntryBody({ content: { body, ...content } }: { content: EntryContent }) {
   const text = <EntryText>{body}</EntryText>;
 
   switch (content.kind) {
@@ -51,14 +57,7 @@ function EntryBody({ entry }: { entry: EntryData }) {
   }
 }
 
-function EntryPicture({ entry }: { entry: EntryData }) {
-  const imageUrl = useImageUrl();
-  const source = entry.imageId ? imageUrl(entry.imageId, entry.imageCampaignId) : entry.imageUrl;
-
-  if (!source) {
-    return null;
-  }
-
+function EntryPicture({ entry, source }: { entry: EntryData; source: string }) {
   return (
     <EntryFigure>
       <EntryImage src={source} alt={entry.imageAlt ?? ''} loading="lazy" />
@@ -70,13 +69,16 @@ function EntryPicture({ entry }: { entry: EntryData }) {
 export type CompendiumEntryViewProps = {
   entry: compendiumEntryView_entry$key;
   campaignId: string | null;
+  hasSideColumn?: boolean;
 };
 
-export function CompendiumEntryView({ entry: entryKey, campaignId }: CompendiumEntryViewProps) {
+export function CompendiumEntryView({ entry: entryKey, campaignId, hasSideColumn = false }: CompendiumEntryViewProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const { typeLabel } = useEntryTypeLabels();
   const sourceText = useSourceText();
+  const imageUrl = useImageUrl();
+  const contentOf = useEntryContent();
   const entry = useFragment(
     graphql`
       fragment compendiumEntryView_entry on CompendiumEntry {
@@ -118,24 +120,56 @@ export function CompendiumEntryView({ entry: entryKey, campaignId }: CompendiumE
   }
 
   const source = sourceText(entry.sources);
+  const picture = entry.imageId ? imageUrl(entry.imageId, entry.imageCampaignId) : entry.imageUrl;
+  const hasRolls = parseRolls(entry.rolls).length > 0;
+  const content = contentOf(entry);
+  const canMoveFacts = content.facts.length > 0 && content.body !== '';
+  const preferredSide = picture
+    ? EntryViewArea.Picture
+    : hasRolls
+      ? EntryViewArea.Rolls
+      : canMoveFacts
+        ? EntryViewArea.Facts
+        : undefined;
+  const side = hasSideColumn ? preferredSide : undefined;
+  const hasFactsBeside = side === EntryViewArea.Facts;
 
   return (
     <LinkScope self={{ kind: LinkKind.Compendium, id: entry.id }}>
-      <EntryCard>
-        <EntryBadges>
-          <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
-          {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
-          {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
-        </EntryBadges>
-        <EntryPicture entry={entry} />
-        <EntryBody entry={entry} />
-        <EntryRolls key={entry.id} entryId={entry.id} rolls={entry.rolls} campaignId={campaignId} />
-        {source && (
-          <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
-            {source}
-          </Text>
+      <EntryViewGrid data-side={side}>
+        <EntryViewPart $area={EntryViewArea.Badges}>
+          <EntryBadges>
+            <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
+            {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
+            {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
+          </EntryBadges>
+        </EntryViewPart>
+        {picture && (
+          <EntryViewPart $area={EntryViewArea.Picture}>
+            <EntryPicture entry={entry} source={picture} />
+          </EntryViewPart>
         )}
-      </EntryCard>
+        {hasFactsBeside && (
+          <EntryViewPart $area={EntryViewArea.Facts}>
+            <EntryFacts facts={content.facts} />
+          </EntryViewPart>
+        )}
+        <EntryViewPart $area={EntryViewArea.Body}>
+          <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} />
+        </EntryViewPart>
+        {hasRolls && (
+          <EntryViewPart $area={EntryViewArea.Rolls}>
+            <EntryRolls key={entry.id} entryId={entry.id} rolls={entry.rolls} campaignId={campaignId} />
+          </EntryViewPart>
+        )}
+        {source && (
+          <EntryViewPart $area={EntryViewArea.Source}>
+            <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
+              {source}
+            </Text>
+          </EntryViewPart>
+        )}
+      </EntryViewGrid>
     </LinkScope>
   );
 }

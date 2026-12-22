@@ -1,16 +1,15 @@
 import { styled } from 'next-yak';
 
+import { mainArea } from '../../styles/breakpoint';
+
 export const SettingsLayoutRoot = styled.div`
   display: grid;
   grid-template-columns: var(--layout-settings-nav-width) minmax(0, 1fr);
   gap: var(--space-8);
-  max-width: var(--layout-content-max);
-  padding: var(--layout-page-padding-y) var(--layout-page-padding-x);
 
-  @media (max-width: 820px) {
+  @container ${mainArea.belowLaptop} {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
-    padding: var(--space-5) var(--space-4);
   }
 `;
 
@@ -54,6 +53,7 @@ export const SettingsSectionDescription = styled.p`
 `;
 
 export const SettingsSectionCard = styled.div`
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   border: var(--border-width) solid var(--border);
@@ -76,7 +76,7 @@ export const SettingsSectionBodyRoot = styled.div`
   min-width: 0;
   padding: var(--space-5);
 
-  @media (max-width: 560px) {
+  @container (max-width: 560px) {
     padding: var(--space-4);
   }
 `;
@@ -91,7 +91,7 @@ export const SettingsSectionFooterRoot = styled.div`
   border-radius: 0 0 calc(var(--radius-lg) - var(--border-width)) calc(var(--radius-lg) - var(--border-width));
   background: var(--surface-2);
 
-  @media (max-width: 560px) {
+  @container (max-width: 560px) {
     flex-direction: column;
     align-items: stretch;
     padding: var(--space-3) var(--space-4);
@@ -113,7 +113,7 @@ export const SettingsSectionFooterActions = styled.div`
   gap: var(--space-2);
   margin-left: auto;
 
-  @media (max-width: 560px) {
+  @container (max-width: 560px) {
     margin-left: 0;
   }
 `;
@@ -130,7 +130,7 @@ export const SettingRowRoot = styled.div`
     padding-inline: var(--space-5);
   }
 
-  @media (max-width: 560px) {
+  @container (max-width: 560px) {
     flex-direction: column;
     align-items: stretch;
 

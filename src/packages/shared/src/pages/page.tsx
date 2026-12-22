@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { Heading } from '@dm-tool/design-system';
+import { ContentArea, type ContentWidth, Heading } from '@dm-tool/design-system';
 
-import { PageActions, PageDescription, PageHeader, PageHeading, PageRoot } from './page.styled';
+import { PageActions, PageDescription, PageHeader, PageHeading } from './page.styled';
 
 export { CardGrid, PageSection } from './page.styled';
 
@@ -10,13 +10,13 @@ type PageProps = {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
-  isWide?: boolean;
+  width?: ContentWidth;
   children?: ReactNode;
 };
 
-export function Page({ title, description, actions, isWide = false, children }: PageProps) {
+export function Page({ title, description, actions, width, children }: PageProps) {
   return (
-    <PageRoot $isWide={isWide}>
+    <ContentArea width={width}>
       <PageHeader>
         <PageHeading>
           <Heading level={1}>{title}</Heading>
@@ -25,6 +25,6 @@ export function Page({ title, description, actions, isWide = false, children }: 
         {actions && <PageActions>{actions}</PageActions>}
       </PageHeader>
       {children}
-    </PageRoot>
+    </ContentArea>
   );
 }

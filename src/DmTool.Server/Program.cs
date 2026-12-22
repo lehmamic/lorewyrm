@@ -63,7 +63,7 @@ app.MapBff();
 
 app.MapGraphQL().RequireAuthorization();
 
-app.MapMcp("/mcp").RequireAuthorization();
+app.MapMcpEndpoints();
 
 app.MapImages();
 

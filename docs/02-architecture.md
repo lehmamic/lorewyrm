@@ -27,6 +27,7 @@ flowchart LR
         Studio[Studio]
         Agent["Agent CLI<br/>Claude Code, Codex, Antigravity"]
     end
+    OwnAgent["Any other agent<br/>terminal, editor, web"]
     API["API<br/>/graphql · /mcp · /bff"]
     Mongo[(MongoDB)]
     KC[Keycloak]
@@ -37,9 +38,11 @@ flowchart LR
     Studio -- starts --> Agent
     Agent -- "MCP, secret per session" --> Studio
     Studio -- "MCP, Bearer" --> API
+    OwnAgent -- "MCP, Bearer" --> API
     API --> Mongo
     API -- "OIDC (BFF), JWKS" --> KC
     Studio -- "OIDC + PKCE" --> KC
+    OwnAgent -- "OAuth + PKCE" --> KC
     KC --> KCDB
 ```
 
@@ -544,6 +547,8 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
 - `search_content` searches names and aliases (the link targets), not the text of articles.
 - Dates are texts in the local time of the group (`2026-12-04T19:00`).
 - Tools that notify or mail others say in their description that they need the user's consent.
+- Agents outside the Studio connect directly: [`06-connect-agents.md`](06-connect-agents.md). `/mcp` is stateless and serves
+  only POST; GET and DELETE get a 405.
 - Left out: the book reader and the rest of the lifecycle (rename, delete or play a session, cancel a poll, character
   workflows).
 
@@ -557,6 +562,10 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
   - Clients `lorewyrm-web` (confidential, the API's BFF) and `lorewyrm-studio` (public, PKCE, redirect
     `http://127.0.0.1:47813/callback`). The client scope `lorewyrm-api` puts the audience `lorewyrm-api` into the access
     token, the API accepts nothing else.
+  - Agents outside the Studio use the public client `lorewyrm-mcp` (PKCE, consent page) or identify themselves with a Client ID
+    Metadata Document (`infrastructure/keycloak-cimd.tf`, needs the Keycloak feature `cimd`). Clients from such documents get
+    the default scopes of the realm, so `lorewyrm-api` and `lorewyrm-administrator` (carries the role `administrator`) are among
+    them ([ADR-034](14-decision-log/adr-034-agents-outside-the-studio.md)).
   - Own theme (template `WorldBuilder.AppHost/Keycloak/`), texts EN/DE: still open.
   - Realm role `administrator`: may act on the whole installation (upload content packs, assign books, read every book). Assigned by hand in
     production. Use cases ask `IAuthorizationPolicy.EnsureAdministrator()`.
@@ -612,7 +621,7 @@ sequenceDiagram
     A-->>M: Data
 ```
 
-- **Agent:** talks to `/mcp` through the Studio, using the user's token. It may do exactly what the user may do in the
+- **Agent:** talks to `/mcp` through the Studio with the user's token, or directly with its own. It may do exactly what the user may do in the
   campaign.
 - The profile belongs to the application, linked via `sub` (ADR-009). Permissions (role in the campaign, unlocking
   licensed books) are decided by the domain, and the API exposes them as `viewerCan…`. Every use case checks them

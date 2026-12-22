@@ -16,6 +16,14 @@ locals {
 
   # Studio signs in through the system browser with a loopback redirect (RFC 8252)
   studio_redirect_uris = ["http://127.0.0.1:47813/callback"]
+
+  # Agents on the user's computer listen on any port and path, agents in the web have one fixed address
+  agent_redirect_uris = [
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://claude.ai/api/mcp/auth_callback",
+    "https://chatgpt.com/connector_platform_oauth_redirect",
+  ]
 }
 
 resource "keycloak_realm" "realm" {
@@ -74,6 +82,7 @@ resource "keycloak_openid_client_scope" "api" {
   realm_id               = keycloak_realm.realm[each.key].id
   name                   = "lorewyrm-api"
   description            = "Access to the DM Tool API (GraphQL and MCP)"
+  consent_screen_text    = "Read and change everything in Lorewyrm that you can read and change yourself"
   include_in_token_scope = true
 }
 
@@ -109,6 +118,26 @@ resource "keycloak_openid_user_realm_role_protocol_mapper" "api" {
   add_to_id_token     = true
   add_to_access_token = false
   add_to_userinfo     = false
+}
+
+# Brings the role into the tokens of clients without full scope (all CIMD clients). Not part of lorewyrm-api:
+# Keycloak drops a scope with role mappings for every user without the role, and the audience with it.
+resource "keycloak_openid_client_scope" "administrator" {
+  for_each = local.realms
+
+  realm_id                  = keycloak_realm.realm[each.key].id
+  name                      = "lorewyrm-administrator"
+  description               = "Carries the realm role administrator, for users who have it"
+  include_in_token_scope    = false
+  display_on_consent_screen = false
+}
+
+resource "keycloak_generic_role_mapper" "administrator" {
+  for_each = local.realms
+
+  realm_id        = keycloak_realm.realm[each.key].id
+  client_scope_id = keycloak_openid_client_scope.administrator[each.key].id
+  role_id         = keycloak_role.administrator[each.key].id
 }
 
 resource "random_password" "web_client_secret" {
@@ -159,11 +188,36 @@ resource "keycloak_openid_client" "studio" {
   valid_post_logout_redirect_uris = local.studio_redirect_uris
 }
 
+# Agents outside the Studio that cannot identify themselves with a metadata document (keycloak-cimd.tf): the user
+# enters this client ID. Any program can use it, so the consent page has to stay.
+resource "keycloak_openid_client" "mcp" {
+  for_each = local.realms
+
+  realm_id    = keycloak_realm.realm[each.key].id
+  client_id   = "lorewyrm-mcp"
+  name        = "Lorewyrm for agents"
+  enabled     = true
+  access_type = "PUBLIC"
+
+  standard_flow_enabled        = true
+  direct_access_grants_enabled = false
+  implicit_flow_enabled        = false
+  pkce_code_challenge_method   = "S256"
+  consent_required             = true
+  display_on_consent_screen    = true
+
+  valid_redirect_uris = local.agent_redirect_uris
+}
+
 resource "keycloak_client_scope_assignments" "clients" {
   for_each = {
-    for pair in setproduct(keys(local.realms), ["web", "studio"]) : "${pair[0]}-${pair[1]}" => {
-      realm  = pair[0]
-      client = pair[1] == "web" ? keycloak_openid_client.web[pair[0]].id : keycloak_openid_client.studio[pair[0]].id
+    for pair in setproduct(keys(local.realms), ["web", "studio", "mcp"]) : "${pair[0]}-${pair[1]}" => {
+      realm = pair[0]
+      client = {
+        web    = keycloak_openid_client.web[pair[0]].id
+        studio = keycloak_openid_client.studio[pair[0]].id
+        mcp    = keycloak_openid_client.mcp[pair[0]].id
+      }[pair[1]]
     }
   }
 

@@ -58,6 +58,18 @@ assign it by hand, so that no user is named in this repository: Keycloak admin c
 (user) → Role mapping → Assign role → administrator*. It applies from the next sign-in.
 Without the role the app shows no **Administration** area, and nobody can assign books.
 
+## Agents
+
+Agents outside the Studio sign in with the client `lorewyrm-mcp` or with a Client ID Metadata Document (`keycloak-cimd.tf`).
+Trusting another vendor, and what users see: [`docs/06-connect-agents.md`](../docs/06-connect-agents.md).
+
+- The client policies need the experimental Keycloak feature `cimd`, set in `infrastructure-as-code` (`platform/keycloak.tf`)
+  together with the pinned image tag. After a Keycloak upgrade, sign in once with a metadata document.
+- `keycloak_client_scope_assignments.realm` lists **all** default scopes of the realm. After a Keycloak upgrade that adds one,
+  the plan wants to remove it: add it to the list instead.
+- On an empty Keycloak the `import` block fails, because the realms do not exist yet: apply
+  `-target=keycloak_realm.realm` first.
+
 ## Outputs
 
 - `terraform output issuers`

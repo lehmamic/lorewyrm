@@ -1,7 +1,7 @@
-import { realpath } from 'node:fs/promises';
+import { readdir, realpath, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { AgentAccess, AgentEffort, AgentFailure, AgentId } from '../../../preload/agent-api';
+import { type AgentAccess, AgentEffort, AgentFailure, AgentFileAccess, AgentId } from '../../../preload/agent-api';
 import {
   type AdapterDependencies,
   type AgentAdapter,
@@ -12,11 +12,14 @@ import {
   mcpServersOf,
   type SessionRequest,
 } from '../agent-adapter';
+import { noAccess } from '../agent-settings';
 import { isolatedEnvironment } from '../isolated-environment';
 import { failedReply } from '../job-failure';
 import { objectOf, parseObject, textOf } from '../json-fields';
 import { writePrivateFile } from '../json-file';
-import { confinedProgram, inSandbox } from '../sandbox';
+import { confinedProgram, inSandbox, listedWorkspace } from '../sandbox';
+import { isSessionId } from '../session-folders';
+import { findConversation, sessionMark } from './codex-conversations';
 import { nativeCodex } from './native-codex';
 
 const secretVariable = 'LOREWYRM_AGENT_SECRET';
@@ -28,19 +31,32 @@ const toolFeatures = [
   'view_image',
   'image_generation',
   'multi_agent',
+  'goals',
+  'js_repl',
+  'code_mode',
+];
+
+const foreignFeatures = [
   'apps',
   'plugins',
   'remote_plugin',
   'hooks',
   'memories',
-  'goals',
   'tool_suggest',
   'browser_use',
   'computer_use',
   'in_app_browser',
-  'js_repl',
-  'code_mode',
 ];
+
+const readOnlyApprovals = {
+  'approval_policy.granular.sandbox_approval': false,
+  'approval_policy.granular.rules': false,
+  'approval_policy.granular.request_permissions': false,
+  'approval_policy.granular.skill_approval': false,
+  'approval_policy.granular.mcp_elicitations': true,
+};
+
+const profileSuffix = '.config.toml';
 
 const efforts: Record<AgentEffort, string> = { low: 'low', normal: 'medium', high: 'high' };
 
@@ -49,10 +65,13 @@ const failurePatterns = {
   usedUp: /usage limit|spend limit/i,
 };
 
-type ConfigurationValue = string | number | boolean;
+type ConfigurationValue = string | number | boolean | readonly string[];
 
 // Literal TOML strings need no double quotes, which a Windows command file would not survive
 function toToml(value: ConfigurationValue): string {
+  if (typeof value === 'object') {
+    return `[${value.map(toToml).join(',')}]`;
+  }
   if (typeof value !== 'string') {
     return String(value);
   }
@@ -62,18 +81,25 @@ function toToml(value: ConfigurationValue): string {
   return `'${value}'`;
 }
 
+// JSON leaves the delete character as it is, TOML refuses it
+const toBasicString = (text: string) => JSON.stringify(text).replaceAll('\u007f', '\\u007f');
+
 const configurationArguments = (configuration: Record<string, ConfigurationValue>): string[] =>
   Object.entries(configuration).flatMap(([name, value]) => ['-c', `${name}=${toToml(value)}`]);
 
-function configurationOf(request: SessionRequest | JobRequest, hasFiles: boolean) {
+const switchedOff = (features: readonly string[]) =>
+  Object.fromEntries(features.map((name) => [`features.${name}`, false]));
+
+function configurationOf(request: SessionRequest | JobRequest, { files, hasWeb }: AgentAccess) {
   return {
-    web_search: 'disabled',
+    web_search: hasWeb ? 'live' : 'disabled',
     'analytics.enabled': false,
     check_for_update_on_startup: false,
     cli_auth_credentials_store: 'file',
     sqlite_home: request.folder.state,
     log_dir: request.folder.state,
-    ...(hasFiles ? {} : Object.fromEntries(toolFeatures.map((name) => [`features.${name}`, false]))),
+    ...switchedOff(foreignFeatures),
+    ...(files === AgentFileAccess.Off ? switchedOff(toolFeatures) : {}),
     ...(request.effort ? { model_reasoning_effort: efforts[request.effort] } : {}),
     ...Object.fromEntries(
       mcpServersOf(request.mcp).flatMap(({ name, url }) => [
@@ -100,6 +126,7 @@ export function createCodexAdapter(
       program,
       [
         { name: 'SESSION', path: folder.root, kind: 'folder', isWritable: true },
+        listedWorkspace(folder.workspace),
         { name: 'LOGIN', path: login, kind: 'folder', isWritable: true },
         { name: 'TOOL_HOST', path: join(dirname(program.file), toolHost), kind: 'file', isProgram: true },
       ],
@@ -121,19 +148,32 @@ export function createCodexAdapter(
   }
 
   async function session(request: SessionRequest, conversation: string[], prompt?: string): Promise<AgentLaunch> {
-    const hasFiles = request.access === AgentAccess.Files;
-    await writePrivateFile(join(request.folder.workspace, 'AGENTS.md'), request.instructions);
+    const { access, sessionId, instructions } = request;
+    const profile = `${instructions}\n\n${sessionMark(sessionId)}`;
+    await writePrivateFile(
+      join(loginHome, `${sessionId}${profileSuffix}`),
+      `developer_instructions = ${toBasicString(profile)}\n`,
+    );
     const args = [
       ...conversation,
       '--no-daemon',
+      '--profile',
+      sessionId,
       '--sandbox',
-      hasFiles ? 'workspace-write' : 'read-only',
-      ...(hasFiles ? ['--ask-for-approval', 'on-request'] : []),
+      access.files === AgentFileAccess.Write ? 'workspace-write' : 'read-only',
+      ...(access.files === AgentFileAccess.Write ? ['--ask-for-approval', 'on-request'] : []),
       ...(request.model ? ['--model', request.model] : []),
-      ...configurationArguments(configurationOf(request, hasFiles)),
+      ...configurationArguments({
+        ...configurationOf(request, access),
+        ...(access.files === AgentFileAccess.Read ? readOnlyApprovals : {}),
+        'sandbox_workspace_write.network_access': false,
+        project_doc_max_bytes: 0,
+        project_root_markers: [],
+        'skills.include_instructions': false,
+      }),
       ...(prompt ? ['--', prompt] : []),
     ];
-    if (!hasFiles) {
+    if (access.files === AgentFileAccess.Off) {
       return confined(request, args);
     }
     return {
@@ -146,9 +186,24 @@ export function createCodexAdapter(
 
   return {
     id: AgentId.Codex,
-    supports: (access) => access === AgentAccess.Files || platform === 'darwin',
+    supports: ({ files }) => files !== AgentFileAccess.Off || platform === 'darwin',
     startSession: (request) => session(request, [], request.prompt),
-    resumeSession: (request) => session(request, ['resume', '--last']),
+    async resumeSession(request) {
+      if (request.folder.workspace.startsWith(request.folder.root)) {
+        return session(request, ['resume', '--last']);
+      }
+      // Never --last here: in the shared workspace it would open the conversation of another session
+      const conversation = await findConversation(loginHome, request.sessionId);
+      return session(request, conversation ? ['resume', conversation] : []);
+    },
+    async keepOnly(ids) {
+      const files = await readdir(loginHome).catch(() => []);
+      const isStale = (file: string) => {
+        const id = file.slice(0, -profileSuffix.length);
+        return file.endsWith(profileSuffix) && isSessionId(id) && !ids.includes(id);
+      };
+      await Promise.all(files.filter(isStale).map((file) => rm(join(loginHome, file), { force: true })));
+    },
     async job(request) {
       await writePrivateFile(join(request.folder.workspace, 'AGENTS.md'), request.instructions);
       const launch = await confined(request, [
@@ -161,7 +216,7 @@ export function createCodexAdapter(
         'read-only',
         ...(request.model ? ['--model', request.model] : []),
         ...configurationArguments({
-          ...configurationOf(request, false),
+          ...configurationOf(request, noAccess),
           ...(request.mcp ? { [`mcp_servers.${mcpServerName}.default_tools_approval_mode`]: 'approve' } : {}),
         }),
         '-',

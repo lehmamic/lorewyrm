@@ -110,6 +110,7 @@ void app.whenReady().then(() => {
   const agents = new StudioAgents({
     folder: join(app.getPath('userData'), 'agents'),
     home: homedir(),
+    workspace: (app.isPackaged ? undefined : process.env.DM_STUDIO_AGENT_WORKSPACE) ?? join(homedir(), '.lorewyrm'),
     apiUrl: config.apiUrl,
     searchPath: app.isPackaged ? undefined : process.env.DM_STUDIO_AGENT_PATH,
     accessToken: () => session.accessToken(),

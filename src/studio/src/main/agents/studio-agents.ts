@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
 import {
-  AgentAccess,
+  type AgentAccess,
   type AgentEvent,
   AgentFailure,
   AgentId,
@@ -14,9 +14,9 @@ import {
 } from '../../preload/agent-api';
 import { type AskApp, createAppMcp } from '../app-control/app-mcp';
 import type { AdapterDependencies, AgentAdapter } from './agent-adapter';
-import { type ExecuteGraphQL, lookUpRole } from './agent-context';
+import { type ExecuteGraphQL, lookUpCampaignName } from './agent-context';
 import { jobInstructions } from './agent-instructions';
-import { chooseAgent } from './agent-settings';
+import { chooseAgent, noAccess } from './agent-settings';
 import { AgentSettingsStore } from './agent-settings-store';
 import { createAntigravityAdapter } from './antigravity/antigravity-adapter';
 import { createAntigravitySetup } from './antigravity/antigravity-setup';
@@ -38,6 +38,7 @@ import { type SelectedAgent, TerminalSessions } from './terminal-sessions';
 export type StudioAgentsOptions = {
   folder: string;
   home: string;
+  workspace: string;
   apiUrl: string;
   searchPath?: string;
   accessToken: () => Promise<string | null>;
@@ -91,7 +92,7 @@ export class StudioAgents {
       accessToken: options.accessToken,
       app: createAppMcp(options.askApp),
     });
-    const folders = new SessionFolders(join(folder, 'sessions'));
+    const folders = new SessionFolders(join(folder, 'sessions'), options.workspace);
     this.host = new TerminalHost(createSpawnPty(platform), {
       onOutput: (sessionId, output) => emit({ type: 'output', sessionId, output }),
       onExit: (id) => this.sessions.ended(id),
@@ -102,9 +103,12 @@ export class StudioAgents {
       folders,
       proxy: this.proxy,
       host: this.host,
-      choose: (access) => this.choose(access),
+      choose: () => this.choose(),
       select: (id) => this.select(id),
-      roleIn: (campaignId) => lookUpRole(options.executeGraphQL, campaignId),
+      campaignName: (campaignId) => lookUpCampaignName(options.executeGraphQL, campaignId),
+      keepOnly: async (ids) => {
+        await Promise.all(this.adapters.map((adapter) => adapter.keepOnly?.(ids)));
+      },
       currentUser: options.currentUser,
       onChange: () => void this.emitSessions(),
     });
@@ -122,10 +126,10 @@ export class StudioAgents {
   view(): AgentsView {
     const agents = this.settings.current().map((settings) => ({
       ...this.setups.view(settings.id),
-      canWorkWithoutFiles: this.adapterOf(settings.id).supports(AgentAccess.ToolsOnly),
+      canWorkWithoutFiles: this.adapterOf(settings.id).supports(noAccess),
       settings,
     }));
-    const defaultId = chooseAgent(this.settings.current(), (id) => this.setups.stateOf(id));
+    const defaultId = this.suitableAgent() ?? this.readyAgent();
     return { agents, defaultId, job: this.setups.job };
   }
 
@@ -152,7 +156,7 @@ export class StudioAgents {
     if (typeof selected === 'string') {
       return finish(selected);
     }
-    if (!selected.adapter.supports(AgentAccess.ToolsOnly)) {
+    if (!selected.adapter.supports(noAccess)) {
       return finish(AgentFailure.NeedsMacOs);
     }
     const reply = await this.jobs.run({
@@ -166,7 +170,7 @@ export class StudioAgents {
 
   async runJob(request: AgentJobRequest): Promise<AgentJobResult> {
     const prompt = jobPrompt(request);
-    const selected = this.choose(AgentAccess.ToolsOnly);
+    const selected = this.choose(noAccess);
     if (typeof selected === 'string' || !prompt) {
       return { text: null, failure: typeof selected === 'string' ? selected : AgentFailure.Failed };
     }
@@ -204,13 +208,23 @@ export class StudioAgents {
     return adapter;
   }
 
-  private choose(access: AgentAccess): SelectedAgent | AgentFailure {
-    const stateOf = (id: AgentId) => this.setups.stateOf(id);
-    const id = chooseAgent(this.settings.current(), stateOf, (candidate) => this.adapterOf(candidate).supports(access));
+  private readyAgent(isSuitable?: (id: AgentId) => boolean): AgentId | null {
+    return chooseAgent(this.settings.current(), (id) => this.setups.stateOf(id), isSuitable);
+  }
+
+  private suitableAgent(access?: AgentAccess): AgentId | null {
+    return this.readyAgent((id) => {
+      const settings = this.settings.current().find((candidate) => candidate.id === id);
+      return this.adapterOf(id).supports(access ?? settings ?? noAccess);
+    });
+  }
+
+  private choose(access?: AgentAccess): SelectedAgent | AgentFailure {
+    const id = this.suitableAgent(access);
     if (id) {
       return this.select(id);
     }
-    return chooseAgent(this.settings.current(), stateOf) ? AgentFailure.NeedsMacOs : AgentFailure.NoAgent;
+    return this.readyAgent() ? AgentFailure.NeedsMacOs : AgentFailure.NoAgent;
   }
 
   private select(id: AgentId): SelectedAgent | AgentFailure {

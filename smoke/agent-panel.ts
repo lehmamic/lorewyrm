@@ -19,6 +19,8 @@ export async function workInAgentSession(page: Page): Promise<number> {
 
   await askAgent(page, 'Plan the next session');
   await expect(terminal).toContainText('started with: Plan the next session');
+  await expect(terminal).toContainText('folder: shared-workspace');
+  await expect(panel.getByRole('status').filter({ hasText: 'No web, no files' })).toBeVisible();
   const processId = Number(/agent (\d+) started/.exec(await terminal.innerText())?.[1]);
   expect(processId).toBeGreaterThan(0);
 
@@ -38,13 +40,15 @@ export async function endAndResumeAgentSession(page: Page) {
   await panel.getByRole('button', { name: 'End', exact: true }).click();
   await expect(panel.getByText('This session has ended.')).toBeVisible();
   await panel.getByRole('button', { name: 'Resume' }).click();
-  await expect(panel.locator('.xterm-rows')).toContainText('agent');
+  await expect(panel.locator('.xterm-rows')).toContainText('folder: shared-workspace');
   await expect(panel.getByRole('button', { name: 'End', exact: true })).toBeVisible();
 }
 
 export async function expectAgentSettings(page: Page) {
   await expect(page.getByRole('button', { name: /^Claude.*In use/ })).toBeVisible();
   await expect(page.getByText('mira@example.com').first()).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Access to files' })).toHaveText('Off');
+  await expect(page.getByRole('switch', { name: 'Web', exact: true })).not.toBeChecked();
   await page.getByRole('button', { name: 'Test', exact: true }).click();
   await expect(page.getByText(/Claude Code answered after/)).toBeVisible();
   await page.getByRole('button', { name: /^Codex/ }).click();

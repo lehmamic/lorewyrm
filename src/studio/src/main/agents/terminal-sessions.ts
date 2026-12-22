@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import {
-  AgentAccess,
+  type AgentAccess,
   AgentFailure,
   type AgentId,
   type AgentSession,
@@ -12,9 +12,9 @@ import {
   type TerminalSize,
 } from '../../preload/agent-api';
 import type { AgentAdapter } from './agent-adapter';
-import { type CampaignRole, isViewContext } from './agent-context';
+import { isViewContext } from './agent-context';
 import { contextLine, sessionInstructions } from './agent-instructions';
-import { isAgentId } from './agent-settings';
+import { cleanAccess, isAgentId } from './agent-settings';
 import { readJsonFile, writePrivateFile } from './json-file';
 import type { McpProxy } from './mcp-proxy';
 import { isShim } from './platform-command';
@@ -39,9 +39,10 @@ export type TerminalSessionsOptions = {
   folders: SessionFolders;
   proxy: McpProxy;
   host: TerminalHost;
-  choose: (access: AgentAccess) => SelectedAgent | AgentFailure;
+  choose: () => SelectedAgent | AgentFailure;
   select: (id: AgentId) => SelectedAgent | AgentFailure;
-  roleIn: (campaignId: string | null) => Promise<CampaignRole>;
+  campaignName: (campaignId: string | null) => Promise<string | null>;
+  keepOnly: (sessionIds: readonly string[]) => Promise<void>;
   currentUser: () => Promise<string | null>;
   onChange: () => void;
 };
@@ -69,8 +70,13 @@ export class TerminalSessions {
 
   async load(): Promise<void> {
     const stored = await readJsonFile(this.options.file);
-    this.sessions = (Array.isArray(stored) ? stored : []).filter(isStored).filter(({ isRemoved }) => !isRemoved);
-    await this.options.folders.keepOnly(this.sessions.map(({ id }) => id));
+    this.sessions = (Array.isArray(stored) ? stored : [])
+      .filter(isStored)
+      .filter(({ isRemoved }) => !isRemoved)
+      .map((session) => ({ ...session, access: cleanAccess(session.access) }));
+    const ids = this.sessions.map(({ id }) => id);
+    await this.options.folders.keepOnly(ids);
+    await this.options.keepOnly(ids);
   }
 
   async list(): Promise<AgentSession[]> {
@@ -101,8 +107,8 @@ export class TerminalSessions {
 
   private async startNew({ context, locale, prompt, size }: StartSessionRequest): Promise<StartSessionResult> {
     const { generation } = this;
-    const role = await this.options.roleIn(context.campaignId);
-    const selected = this.options.choose(role.access);
+    const campaignName = await this.options.campaignName(context.campaignId);
+    const selected = this.options.choose();
     if (typeof selected === 'string') {
       return { session: null, failure: selected };
     }
@@ -111,10 +117,10 @@ export class TerminalSessions {
       agentId: selected.adapter.id,
       user: await this.options.currentUser(),
       context,
-      access: role.access,
-      title: context.title ?? role.campaignName ?? '',
+      access: cleanAccess(selected.settings),
+      title: context.title ?? campaignName ?? '',
     };
-    const result = await this.open(session, selected, role, { locale, prompt, size, generation, isNew: true });
+    const result = await this.open(session, selected, campaignName, { locale, prompt, size, generation, isNew: true });
     if (!result.failure) {
       this.sessions = [session, ...this.sessions];
       await this.save();
@@ -128,16 +134,17 @@ export class TerminalSessions {
     if (this.options.host.isRunning(id) || this.starting.has(id)) {
       return { session: null, failure: AgentFailure.Busy };
     }
-    const role = await this.options.roleIn(session.context.campaignId);
+    const campaignName = await this.options.campaignName(session.context.campaignId);
     const selected = this.options.select(session.agentId);
     if (typeof selected === 'string') {
       return { session: null, failure: selected };
     }
-    if (!selected.adapter.supports(role.access)) {
+    const access = cleanAccess(selected.settings);
+    if (!selected.adapter.supports(access)) {
       return { session: null, failure: AgentFailure.NeedsMacOs };
     }
-    session.access = role.access;
-    const result = await this.open(session, selected, role, { locale, size, generation, isNew: false });
+    session.access = access;
+    const result = await this.open(session, selected, campaignName, { locale, size, generation, isNew: false });
     await this.save();
     return result;
   }
@@ -193,7 +200,7 @@ export class TerminalSessions {
   private async open(
     session: StoredSession,
     { adapter, program, settings }: SelectedAgent,
-    role: CampaignRole,
+    campaignName: string | null,
     {
       locale,
       prompt,
@@ -214,7 +221,7 @@ export class TerminalSessions {
         folder: await folders.open(id),
         instructions: sessionInstructions({
           context,
-          campaignName: role.campaignName,
+          campaignName,
           access,
           locale,
           request: isPromptInInstructions ? prompt : undefined,

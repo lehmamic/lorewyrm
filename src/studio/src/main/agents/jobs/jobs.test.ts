@@ -4,10 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AgentFailure, AgentId, AgentJobKind } from '../../../preload/agent-api';
 import type { AgentAdapter } from '../agent-adapter';
+import { noAccess } from '../agent-settings';
 import { McpProxy } from '../mcp-proxy';
-import { SessionFolders } from '../session-folders';
 import type { ProcessListener } from '../setup/start-process';
-import { temporaryFolder } from '../test-dependencies';
+import { sessionFolders, temporaryFolder } from '../test-dependencies';
 import { AgentJobs, type JobOrder, jobTimeoutMs } from './agent-jobs';
 import { jobPrompt } from './job-prompts';
 
@@ -34,7 +34,7 @@ describe('AgentJobs', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     const proxy = new McpProxy({ apiUrl: 'http://127.0.0.1:9', accessToken: () => Promise.resolve(null) });
-    const folders = new SessionFolders(join(await temporaryFolder(), 'sessions'));
+    const folders = sessionFolders(await temporaryFolder());
     jobs = new AgentJobs(folders, proxy, { platform: 'darwin' }, (_command, _options, listener) => {
       process = listener;
       return child;
@@ -44,7 +44,7 @@ describe('AgentJobs', () => {
       job: vi.fn(() => Promise.resolve({ file: 'x', args: [], cwd: '/', env: {}, stdin: 'prompt' })),
       readJob: ({ out }: { out: string }) => ({ text: out, failure: null }),
     } as unknown as AgentAdapter;
-    const settings = { id: AgentId.Claude, isEnabled: true };
+    const settings = { id: AgentId.Claude, isEnabled: true, ...noAccess };
     order = { adapter, program: 'x', settings, instructions: 'i', prompt: 'p', hasTools: true };
     return () => proxy.stop();
   });
@@ -55,6 +55,8 @@ describe('AgentJobs', () => {
     const result = jobs.run(order);
     await expect(jobs.run(order)).resolves.toMatchObject({ failure: AgentFailure.Busy });
     await started();
+    const { folder } = vi.mocked(order.adapter.job).mock.calls[0]![0];
+    expect(folder.workspace).toBe(join(folder.root, 'workspace'));
     expect(jobs.isRunning).toBe(true);
     process.onOutput('Draft');
     process.onExit(0);

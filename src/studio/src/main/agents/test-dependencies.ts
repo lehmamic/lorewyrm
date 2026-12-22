@@ -4,10 +4,12 @@ import { join } from 'node:path';
 
 import { afterEach } from 'vitest';
 
-import { AgentAccess } from '../../preload/agent-api';
+import type { AgentAccess } from '../../preload/agent-api';
 import type { SessionRequest } from './agent-adapter';
 import type { Programs, RunResult } from './programs';
 import { SessionFolders } from './session-folders';
+
+export const fullAccess: AgentAccess = { files: 'write', hasWeb: false };
 
 export const sessionId = '0b0f7c1e-6d2a-4b7e-9f60-2f3a4c5d6e7f';
 
@@ -34,12 +36,15 @@ export function fakePrograms(
   };
 }
 
+export const sessionFolders = (root: string) =>
+  new SessionFolders(join(root, 'agents', 'sessions'), join(root, 'workspace'));
+
 export async function sessionRequest(root: string, changes: Partial<SessionRequest> = {}): Promise<SessionRequest> {
   return {
     sessionId,
     program: '/opt/tools/agent',
-    folder: await new SessionFolders(join(root, 'sessions')).open(sessionId),
-    access: AgentAccess.Files,
+    folder: await sessionFolders(root).open(sessionId),
+    access: fullAccess,
     instructions: 'Write like an author.',
     mcp: { url: 'http://127.0.0.1:5000/mcp', appUrl: 'http://127.0.0.1:5000/app', secret: 'top-secret' },
     ...changes,

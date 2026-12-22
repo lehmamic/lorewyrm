@@ -11,6 +11,9 @@ export type SandboxPlace = {
   isProgram?: boolean;
 };
 
+// The agents do not start in a folder they cannot list. The files in it stay closed.
+export const listedWorkspace = (path: string): SandboxPlace => ({ name: 'WORKSPACE', path, kind: 'file' });
+
 export type ConfinedProgram = { file: string; folder: string };
 
 const sandboxProgram = '/usr/bin/sandbox-exec';

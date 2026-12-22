@@ -23,6 +23,8 @@ async function renderSettings(changes: Partial<AgentsView> = {}, path?: string) 
   return { ...result, api, user: userEvent.setup() };
 }
 
+const off = { files: 'off', hasWeb: false } as const;
+
 const job = (changes: Partial<SetupJob>): SetupJob => ({
   kind: 'install',
   agentId: 'codex',
@@ -86,13 +88,15 @@ describe('AgentSettings', () => {
     const { api, user } = await renderSettings();
     await user.click(screen.getByRole('button', { name: 'Move Codex up' }));
     expect(api.saveSettings).toHaveBeenLastCalledWith([
-      { id: 'codex', isEnabled: true },
-      { id: 'claude', isEnabled: true },
-      { id: 'antigravity', isEnabled: true },
+      { id: 'codex', isEnabled: true, ...off },
+      { id: 'claude', isEnabled: true, ...off },
+      { id: 'antigravity', isEnabled: true, ...off },
     ]);
 
     await user.click(screen.getByRole('switch', { name: 'Use Claude' }));
-    expect(api.saveSettings).toHaveBeenLastCalledWith(expect.arrayContaining([{ id: 'claude', isEnabled: false }]));
+    expect(api.saveSettings).toHaveBeenLastCalledWith(
+      expect.arrayContaining([{ id: 'claude', isEnabled: false, ...off }]),
+    );
 
     await user.click(screen.getByRole('combobox', { name: 'Model' }));
     await user.click(await screen.findByRole('option', { name: 'Other model' }));
@@ -103,8 +107,43 @@ describe('AgentSettings', () => {
     await user.type(screen.getByRole('textbox', { name: 'Name of the model' }), 'opus-5');
     await user.click(screen.getByRole('button', { name: 'Use' }));
     expect(api.saveSettings).toHaveBeenLastCalledWith(
-      expect.arrayContaining([{ id: 'claude', isEnabled: true, model: 'opus-5' }]),
+      expect.arrayContaining([{ id: 'claude', isEnabled: true, model: 'opus-5', ...off }]),
     );
+  });
+
+  it('saves access to files and web for the agent, both off at first', async () => {
+    const { api, user } = await renderSettings();
+    expect(screen.getByRole('combobox', { name: 'Access to files' })).toHaveTextContent('Off');
+    expect(screen.getByRole('switch', { name: 'Web' })).not.toBeChecked();
+    expect(screen.getAllByText('No web, no files')).toHaveLength(3);
+
+    await user.click(screen.getByRole('switch', { name: 'Web' }));
+    expect(api.saveSettings).toHaveBeenLastCalledWith(
+      expect.arrayContaining([{ id: 'claude', isEnabled: true, files: 'off', hasWeb: true }]),
+    );
+    await user.click(screen.getByRole('combobox', { name: 'Access to files' }));
+    await user.click(await screen.findByRole('option', { name: 'Read and write' }));
+    expect(api.saveSettings).toHaveBeenLastCalledWith(
+      expect.arrayContaining([{ id: 'claude', isEnabled: true, files: 'write', hasWeb: false }]),
+    );
+  });
+
+  it.each([
+    ['read', 'It cannot be limited to single folders. It cannot change any files.'],
+    ['write', /A command you approve can also use the network/],
+  ] as const)('names what Codex does not limit with files %s', async (files, text) => {
+    const settings = { id: 'codex', isEnabled: true, files, hasWeb: true } as const;
+    const { container } = await renderSettings({ agents: [agentView('codex', { settings })], defaultId: 'codex' });
+
+    expect(screen.getByText('Codex reads every file without asking')).toBeInTheDocument();
+    expect(screen.getByText(text)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('names no limit of Codex without files', async () => {
+    await renderSettings({ agents: [agentView('codex')], defaultId: 'codex' });
+
+    expect(screen.queryByText('Codex reads every file without asking')).not.toBeInTheDocument();
   });
 
   it('tests the connection and measures it', async () => {
@@ -146,7 +185,7 @@ describe('AgentSettings', () => {
   it('names the limit of an agent that cannot be kept away from files', async () => {
     await renderSettings({ agents: [{ ...readyClaude, canWorkWithoutFiles: false }] });
 
-    expect(screen.getByText('Only for campaigns you lead')).toBeInTheDocument();
+    expect(screen.getByText('Needs access to files on this system')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Test' })).not.toBeInTheDocument();
   });
 

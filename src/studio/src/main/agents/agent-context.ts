@@ -1,27 +1,20 @@
-import { AgentAccess, type AgentViewContext } from '../../preload/agent-api';
+import type { AgentViewContext } from '../../preload/agent-api';
 import type { GraphQLRequest } from '../api-client';
 import { objectOf, textOf } from './json-fields';
 
-export type CampaignRole = { access: AgentAccess; campaignName: string | null };
-
 export type ExecuteGraphQL = (request: GraphQLRequest) => Promise<unknown>;
 
-const query = 'query AgentCampaignRole($id: ID!) { campaign(id: $id) { name viewerRole } }';
+const query = 'query AgentCampaignName($id: ID!) { campaign(id: $id) { name } }';
 
-export async function lookUpRole(execute: ExecuteGraphQL, campaignId: string | null): Promise<CampaignRole> {
-  const unknown = { access: AgentAccess.ToolsOnly, campaignName: null };
+export async function lookUpCampaignName(execute: ExecuteGraphQL, campaignId: string | null): Promise<string | null> {
   if (!campaignId) {
-    return unknown;
+    return null;
   }
   try {
     const answer = objectOf(await execute({ query, variables: { id: campaignId } }));
-    const campaign = objectOf(objectOf(answer.data).campaign);
-    return {
-      access: campaign.viewerRole === 'GAME_MASTER' ? AgentAccess.Files : AgentAccess.ToolsOnly,
-      campaignName: textOf(campaign.name) || null,
-    };
+    return textOf(objectOf(objectOf(answer.data).campaign).name) || null;
   } catch {
-    return unknown;
+    return null;
   }
 }
 

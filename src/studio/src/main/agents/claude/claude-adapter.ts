@@ -1,22 +1,29 @@
 import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { AgentAccess, AgentEffort, AgentFailure, AgentId } from '../../../preload/agent-api';
+import { type AgentAccess, AgentEffort, AgentFailure, AgentFileAccess, AgentId } from '../../../preload/agent-api';
 import {
   type AdapterDependencies,
   type AgentAdapter,
   appServerName,
+  instructionEntries,
   type JobRequest,
   type McpAccess,
   mcpServerName,
   mcpServersOf,
   type SessionRequest,
 } from '../agent-adapter';
+import { noAccess } from '../agent-settings';
 import { failedReply } from '../job-failure';
 import { firstObjectIn, textOf } from '../json-fields';
 import { writePrivateFile } from '../json-file';
 
-const fileTools = 'Read,Write,Edit,Glob,Grep';
+const fileTools: Record<AgentFileAccess, string[]> = {
+  off: [],
+  read: ['Read', 'Glob', 'Grep'],
+  write: ['Read', 'Glob', 'Grep', 'Write', 'Edit'],
+};
+const webTools = ['WebSearch', 'WebFetch'];
 const readTools = ['get', 'list', 'search', 'describe', 'rate', 'check']
   .map((verb) => `mcp__${mcpServerName}__${verb}_*`)
   .join(',');
@@ -38,16 +45,37 @@ const mcpConfiguration = (mcp: McpAccess | undefined) =>
     ),
   });
 
-async function commonArguments(request: SessionRequest | JobRequest, tools: string): Promise<string[]> {
+const rulePath = (path: string) =>
+  `/${path.replace(/^([a-z]):/i, (_, drive: string) => `/${drive.toLowerCase()}`).replaceAll('\\', '/')}`;
+
+const denied = (tool: string, path: string) => [`${tool}(${rulePath(path)})`, `${tool}(${rulePath(path)}/**)`];
+
+const settingsOf = ({ folder }: SessionRequest | JobRequest) => ({
+  disableAllHooks: true,
+  autoMemoryEnabled: false,
+  disableClaudeAiConnectors: true,
+  permissions: {
+    deny: [
+      ...folder.privatePaths.flatMap((path) => [...denied('Read', path), ...denied('Edit', path)]),
+      ...instructionEntries.flatMap((name) => denied('Edit', join(folder.workspace, name))),
+    ],
+  },
+});
+
+async function commonArguments(
+  request: SessionRequest | JobRequest,
+  { files, hasWeb }: AgentAccess,
+): Promise<string[]> {
   const mcpFile = join(request.folder.root, 'mcp.json');
   const settingsFile = join(request.folder.root, 'settings.json');
   await writePrivateFile(mcpFile, mcpConfiguration(request.mcp));
-  await writePrivateFile(settingsFile, JSON.stringify({ disableAllHooks: true }));
+  await writePrivateFile(settingsFile, JSON.stringify(settingsOf(request)));
   await writePrivateFile(join(request.folder.root, 'instructions.md'), request.instructions);
   return [
-    '--restricted',
-    `--tools=${tools}`,
-    '--setting-sources=project',
+    // It would confine the file tools to the working folder
+    ...(files === AgentFileAccess.Off ? ['--restricted'] : []),
+    `--tools=${[...fileTools[files], ...(hasWeb ? webTools : [])].join(',')}`,
+    '--setting-sources=',
     `--settings=${settingsFile}`,
     '--strict-mcp-config',
     `--mcp-config=${mcpFile}`,
@@ -71,10 +99,12 @@ async function hasConversation(configuration: string, sessionId: string): Promis
 }
 
 export function createClaudeAdapter({ environment, home }: AdapterDependencies): AgentAdapter {
+  const isolated = () => ({ ...environment(), CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1' });
+
   async function session(request: SessionRequest, conversation: string[]) {
     const args = [
       ...conversation,
-      ...(await commonArguments(request, request.access === AgentAccess.Files ? fileTools : '')),
+      ...(await commonArguments(request, request.access)),
       '--permission-mode',
       'manual',
       `--allowedTools=${readTools}${request.mcp.appUrl ? `,mcp__${appServerName}` : ''}`,
@@ -82,7 +112,7 @@ export function createClaudeAdapter({ environment, home }: AdapterDependencies):
       join(request.folder.root, 'instructions.md'),
       ...(request.prompt ? ['--', request.prompt] : []),
     ];
-    return { file: request.program, args, cwd: request.folder.workspace, env: environment() };
+    return { file: request.program, args, cwd: request.folder.workspace, env: isolated() };
   }
 
   return {
@@ -100,7 +130,7 @@ export function createClaudeAdapter({ environment, home }: AdapterDependencies):
         '--output-format',
         'json',
         '--no-session-persistence',
-        ...(await commonArguments(request, '')),
+        ...(await commonArguments(request, noAccess)),
         ...(request.mcp ? [`--allowedTools=mcp__${mcpServerName}`] : []),
         '--system-prompt-file',
         join(request.folder.root, 'instructions.md'),
@@ -109,7 +139,7 @@ export function createClaudeAdapter({ environment, home }: AdapterDependencies):
         file: request.program,
         args,
         cwd: request.folder.workspace,
-        env: environment(),
+        env: isolated(),
         stdin: request.prompt,
       };
     },

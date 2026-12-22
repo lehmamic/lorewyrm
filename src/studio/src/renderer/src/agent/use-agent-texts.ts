@@ -3,7 +3,13 @@ import { useLingui } from '@lingui/react/macro';
 import { Tone } from '@dm-tool/design-system';
 import { type CurrentView, ViewKind } from '@dm-tool/shared';
 
-import { AgentFailure, AgentJobKind, AgentState } from '../../../preload/agent-api';
+import {
+  type AgentAccess,
+  AgentFailure,
+  type AgentFileAccess,
+  AgentJobKind,
+  AgentState,
+} from '../../../preload/agent-api';
 
 export function useStateText(): (state: AgentState) => { text: string; tone: Tone } {
   const { t } = useLingui();
@@ -17,13 +23,28 @@ export function useStateText(): (state: AgentState) => { text: string; tone: Ton
   return (state) => texts[state];
 }
 
+export function useAccessText(): (access: AgentAccess) => string {
+  const { t } = useLingui();
+  const withoutWeb: Record<AgentFileAccess, string> = {
+    off: t`No web, no files`,
+    read: t`No web, reads files`,
+    write: t`No web, reads and writes files`,
+  };
+  const withWeb: Record<AgentFileAccess, string> = {
+    off: t`Web, no files`,
+    read: t`Web, reads files`,
+    write: t`Web, reads and writes files`,
+  };
+  return ({ files, hasWeb }) => (hasWeb ? withWeb : withoutWeb)[files];
+}
+
 export function useFailureText(): (failure: AgentFailure) => string {
   const { t } = useLingui();
   const texts: Record<AgentFailure, string> = {
     'no-agent': t`No agent is ready. Install one or log in under Settings > Agent.`,
     'not-found': t`The agent is missing or too old. Look at it under Settings > Agent.`,
     'logged-out': t`The agent is not logged in. Log in under Settings > Agent.`,
-    'needs-mac-os': t`On this system only Claude can work without access to your files, and it is not ready.`,
+    'needs-mac-os': t`On this system only Claude can work without access to your files. Set up Claude, or give the agent access to files under Settings > Agent.`,
     busy: t`The agent is still busy with something else.`,
     timeout: t`The agent took too long and was stopped.`,
     cancelled: t`Stopped.`,

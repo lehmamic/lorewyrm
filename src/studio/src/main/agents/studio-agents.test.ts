@@ -11,6 +11,7 @@ async function createAgents() {
   const agents = new StudioAgents({
     folder: join(root, 'agents'),
     home: root,
+    workspace: join(root, 'workspace'),
     apiUrl: 'http://127.0.0.1:9',
     searchPath: root,
     accessToken: () => Promise.resolve(null),

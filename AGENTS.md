@@ -168,9 +168,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 - **NEVER** abbreviate names in styled components (`IconButton`, not `IconBtn`).
 - **ALWAYS** use kebab-case file names.
-- **MUST** keep every flag and path of an agent CLI in its folder `src/studio/src/main/agents/<id>/`, decide the file access
-  in `main` (`agent-context.ts`) and send the CLI only the secret of the MCP proxy, never the access token. The smoke
-  tests use the fake CLI in `smoke/fake-agents/` (`DM_STUDIO_AGENT_PATH`), never a real one.
+- **MUST** keep every flag and path of an agent CLI in its folder `src/studio/src/main/agents/<id>/`, take the access to
+  files and web only from the settings of the agent (`cleanAccess` in `agent-settings.ts`, decided in `main`) and send the
+  CLI only the secret of the MCP proxy, never the access token. The smoke tests use the fake CLI in `smoke/fake-agents/`
+  (`DM_STUDIO_AGENT_PATH`) and a workspace of their own (`DM_STUDIO_AGENT_WORKSPACE`), never a real CLI or `~/.lorewyrm`.
 - **MUST** keep `contextIsolation` on and `nodeIntegration` off in the Studio. The renderer talks to `main` only
   through the typed API in `src/studio/src/preload/`. Tokens stay in the `main` process.
 - **MUST** design every UI change (new or changed component, page, layout or styling, in the design system,

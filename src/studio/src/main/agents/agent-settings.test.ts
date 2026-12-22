@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { AgentId, AgentState } from '../../preload/agent-api';
-import { chooseAgent, cleanAgentSettings, isModelName } from './agent-settings';
+import { chooseAgent, cleanAgentSettings, isModelName, noAccess } from './agent-settings';
 import { AgentSettingsStore } from './agent-settings-store';
 import { isOlderThan } from './agent-version';
 import { temporaryFolder } from './test-dependencies';
@@ -20,10 +20,20 @@ describe('cleanAgentSettings', () => {
     ]);
 
     expect(settings).toEqual([
-      { id: 'codex', isEnabled: false, effort: 'high' },
-      { id: 'claude', isEnabled: true, model: 'sonnet[1m]' },
-      { id: 'antigravity', isEnabled: true },
+      { id: 'codex', isEnabled: false, effort: 'high', ...noAccess },
+      { id: 'claude', isEnabled: true, model: 'sonnet[1m]', ...noAccess },
+      { id: 'antigravity', isEnabled: true, ...noAccess },
     ]);
+  });
+
+  it('keeps valid access and switches everything else off', () => {
+    const [claude, codex] = cleanAgentSettings([
+      { id: 'claude', files: 'read', hasWeb: true },
+      { id: 'codex', files: 'everything', hasWeb: 'yes' },
+    ]);
+
+    expect(claude).toMatchObject({ files: 'read', hasWeb: true });
+    expect(codex).toMatchObject(noAccess);
   });
 
   it.each(['--help', 'a b', '', 'x'.repeat(61), 7])('refuses the model name %s', (name) => {

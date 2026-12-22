@@ -243,6 +243,20 @@ describe('CampaignStatblocksPage', () => {
     expect(calls[0]!.variables).toMatchObject({ baseStatblockId: null, baseEntryId: null });
   });
 
+  it('saves the base the draft was built on when someone else changes it in between', async () => {
+    const statblocks = [uniqueFixture()];
+    const { user, calls } = setUp(page, statblocks);
+    const form = await edit(user);
+    statblocks[0] = { ...statblocks[0]!, name: 'Two-Eyes', baseStatblockId: 'statblock-3' };
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByRole('link', { name: /Two-Eyes/ })).toBeInTheDocument();
+
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await screen.findByRole('button', { name: 'Edit' });
+
+    expect(calls[0]!.variables).toMatchObject({ name: 'One-Eye', baseStatblockId: 'statblock-2', baseEntryId: null });
+  });
+
   it('explains a missing base', async () => {
     const unique = uniqueFixture();
     setUp(page, [

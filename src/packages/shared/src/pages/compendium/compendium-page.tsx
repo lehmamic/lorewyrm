@@ -31,6 +31,7 @@ import { useSelectedSystem } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { isPrintableType } from '../../print/cards/printable-types';
 import { PrintLink } from '../../print/print-link';
+import { useRefreshLoadedPages } from '../../relay/use-refresh-loaded-pages';
 import { AppPath, booksPath, campaignPath, compendiumPrintPath } from '../../routing/app-path';
 import { useLoadedPages } from '../../routing/url-state';
 import { RuleSystemSelect } from '../../rule-systems/rule-system-select';
@@ -52,6 +53,40 @@ const allTypes = 'all';
 
 type Scope = { campaignId: string | null; systemId: string };
 
+const entryListFragment = graphql`
+  fragment compendiumPage_query on Query
+  @argumentDefinitions(
+    systemId: { type: "String!" }
+    campaignId: { type: "ID" }
+    types: { type: "[String!]" }
+    search: { type: "String" }
+    facets: { type: "[CompendiumFacetInput!]" }
+    locale: { type: "String!" }
+    count: { type: "Int", defaultValue: 50 }
+    cursor: { type: "String" }
+  )
+  @refetchable(queryName: "compendiumPagePaginationQuery") {
+    compendiumEntries(
+      systemId: $systemId
+      campaignId: $campaignId
+      types: $types
+      search: $search
+      facets: $facets
+      locale: $locale
+      first: $count
+      after: $cursor
+    ) @connection(key: "compendiumPage_compendiumEntries") {
+      totalCount
+      edges {
+        node {
+          id
+          ...compendiumEntryTable_entry
+        }
+      }
+    }
+  }
+`;
+
 function EntryList({
   query,
   campaignId,
@@ -70,42 +105,7 @@ function EntryList({
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
     compendiumPagePaginationQuery,
     compendiumPage_query$key
-  >(
-    graphql`
-      fragment compendiumPage_query on Query
-      @argumentDefinitions(
-        systemId: { type: "String!" }
-        campaignId: { type: "ID" }
-        types: { type: "[String!]" }
-        search: { type: "String" }
-        facets: { type: "[CompendiumFacetInput!]" }
-        locale: { type: "String!" }
-        count: { type: "Int", defaultValue: 50 }
-        cursor: { type: "String" }
-      )
-      @refetchable(queryName: "compendiumPagePaginationQuery") {
-        compendiumEntries(
-          systemId: $systemId
-          campaignId: $campaignId
-          types: $types
-          search: $search
-          facets: $facets
-          locale: $locale
-          first: $count
-          after: $cursor
-        ) @connection(key: "compendiumPage_compendiumEntries") {
-          totalCount
-          edges {
-            node {
-              id
-              ...compendiumEntryTable_entry
-            }
-          }
-        }
-      }
-    `,
-    query,
-  );
+  >(entryListFragment, query);
   const entries = data.compendiumEntries?.edges?.map((edge) => edge.node) ?? [];
   const shown = entries.length;
   const total = data.compendiumEntries?.totalCount ?? shown;
@@ -121,6 +121,7 @@ function EntryList({
     pageSize,
     maximumRequest,
   });
+  useRefreshLoadedPages({ fragment: entryListFragment, query, loaded: shown, pageSize, maximumRequest });
   const isFiltered = filters.search !== '' || filters.facets.length > 0;
 
   return (

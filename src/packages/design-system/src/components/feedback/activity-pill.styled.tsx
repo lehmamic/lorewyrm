@@ -1,15 +1,28 @@
-import { styled } from 'next-yak';
+import { css, styled } from 'next-yak';
 
 import { slideInUp } from '../../styles/motion';
+import { ActivityPillPlacement } from './activity-pill-placement';
 
-export const ActivityPillRoot = styled.div`
+export const ActivityPillRoot = styled.div<{ $placement: ActivityPillPlacement }>`
   position: fixed;
-  top: calc(var(--layout-shell-top-height) + var(--space-3) + env(safe-area-inset-top));
-  left: 50%;
   z-index: var(--z-toast);
   max-width: calc(100vw - var(--space-8));
   pointer-events: none;
-  transform: translateX(-50%);
+
+  ${({ $placement }) =>
+    $placement === ActivityPillPlacement.Top &&
+    css`
+      top: calc(var(--layout-shell-top-height) + var(--space-3) + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+    `}
+
+  ${({ $placement }) =>
+    $placement === ActivityPillPlacement.Bottom &&
+    css`
+      bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+      left: calc(var(--space-4) + env(safe-area-inset-left));
+    `}
 `;
 
 export const ActivityPillBody = styled.div`

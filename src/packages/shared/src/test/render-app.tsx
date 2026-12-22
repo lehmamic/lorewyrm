@@ -14,6 +14,7 @@ import type { Platform } from '../platform/platform';
 import { PlatformProvider } from '../platform/platform-context';
 import { SyncUserPreferences } from '../preferences/sync-user-preferences';
 import { UserPreferencesProvider } from '../preferences/user-preferences-provider';
+import { RefreshProvider } from '../refresh/refresh-provider';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
 import { type AppRoutesOptions, createAppRoutes } from '../routing/create-app-routes';
 import type { CreatePluginHost, PluginHost } from '../rule-engine/plugin-host';
@@ -60,7 +61,9 @@ export function renderApp({
           <SessionProvider session={{ user: testUser, signOut }}>
             <ImageUrlProvider imageUrl={defaultImageUrl}>
               <PluginHostProvider createPluginHost={createPluginHost ?? (() => pluginHost)}>
-                <RouterProvider router={router} />
+                <RefreshProvider environment={environment}>
+                  <RouterProvider router={router} />
+                </RefreshProvider>
               </PluginHostProvider>
             </ImageUrlProvider>
           </SessionProvider>

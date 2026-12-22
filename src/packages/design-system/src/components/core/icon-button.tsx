@@ -4,6 +4,7 @@ import { Tooltip } from '../overlays/tooltip';
 import { StyledButton } from './button.styled';
 import { ButtonVariant } from './button-variant';
 import { ControlSize } from './control-size';
+import { BusyIcon } from './icon-button.styled';
 
 export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> & {
   label: string;
@@ -12,6 +13,7 @@ export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'chi
   size?: ControlSize;
   tooltip?: boolean;
   shortcut?: string;
+  isBusy?: boolean;
   tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
   ref?: Ref<HTMLButtonElement>;
 };
@@ -23,6 +25,7 @@ export function IconButton({
   size = ControlSize.Medium,
   tooltip = true,
   shortcut,
+  isBusy,
   tooltipSide,
   type = 'button',
   ...props
@@ -34,10 +37,11 @@ export function IconButton({
       $iconOnly
       type={type}
       aria-label={label}
+      aria-busy={isBusy || undefined}
       {...props}
       aria-describedby={props['aria-describedby']}
     >
-      {icon}
+      {isBusy ? <BusyIcon>{icon}</BusyIcon> : icon}
     </StyledButton>
   );
 

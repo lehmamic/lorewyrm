@@ -1,5 +1,5 @@
-import { act, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, createEvent, fireEvent, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { agentSession, fakeApi, renderAgent } from '../test/render-agent';
 import { TerminalView } from './terminal-view';
@@ -35,5 +35,20 @@ describe('TerminalView', () => {
     store.markShown({ id: 's1', run: 1 }, 4);
 
     await waitFor(() => expect(api.sessions.write).toHaveBeenCalledOnce());
+  });
+
+  it('keeps Ctrl+R for the history search of the shell', async () => {
+    const { api } = fakeApi();
+    renderAgent(view(), { api });
+    const onWindowKeyDown = vi.fn();
+    window.addEventListener('keydown', onWindowKeyDown);
+    const input = await screen.findByRole('textbox', { name: 'Terminal' });
+    const event = createEvent.keyDown(input, { key: 'r', code: 'KeyR', keyCode: 82, ctrlKey: true });
+
+    fireEvent(input, event);
+    window.removeEventListener('keydown', onWindowKeyDown);
+
+    await waitFor(() => expect(api.sessions.write).toHaveBeenCalledWith('s1', '\u0012'));
+    expect(onWindowKeyDown).not.toHaveBeenCalled();
   });
 });

@@ -6,6 +6,7 @@ import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
 import { Button, EmptyState, SettingsSectionBody, SettingsSectionFooter } from '@dm-tool/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
+import { useRefreshLoadedPages } from '../relay/use-refresh-loaded-pages';
 import { useLoadedPages } from '../routing/url-state';
 import type { bookOwnerList_query$key } from './__generated__/bookOwnerList_query.graphql';
 import type { bookOwnerListBooksQuery } from './__generated__/bookOwnerListBooksQuery.graphql';
@@ -15,6 +16,28 @@ import { type BookOption, BookOwnerRow } from './book-owner-row';
 
 const pageSize = 20;
 const maximumRequest = 100;
+
+const bookOwnersFragment = graphql`
+  fragment bookOwnerList_query on Query
+  @argumentDefinitions(
+    search: { type: "String" }
+    bookId: { type: "ID" }
+    count: { type: "Int", defaultValue: 20 }
+    cursor: { type: "String" }
+  )
+  @refetchable(queryName: "bookOwnerListPaginationQuery") {
+    bookOwners(search: $search, bookId: $bookId, first: $count, after: $cursor)
+      @connection(key: "bookOwnerList_bookOwners", filters: ["search", "bookId"]) {
+      totalCount
+      edges {
+        node {
+          id
+          ...bookOwnerRow_owner
+        }
+      }
+    }
+  }
+`;
 
 type BookOwnersProps = {
   query: bookOwnerList_query$key;
@@ -31,30 +54,7 @@ function BookOwners({ query, books, onlyBook, emptyState, listKey, page, onPageC
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
     bookOwnerListPaginationQuery,
     bookOwnerList_query$key
-  >(
-    graphql`
-      fragment bookOwnerList_query on Query
-      @argumentDefinitions(
-        search: { type: "String" }
-        bookId: { type: "ID" }
-        count: { type: "Int", defaultValue: 20 }
-        cursor: { type: "String" }
-      )
-      @refetchable(queryName: "bookOwnerListPaginationQuery") {
-        bookOwners(search: $search, bookId: $bookId, first: $count, after: $cursor)
-          @connection(key: "bookOwnerList_bookOwners", filters: ["search", "bookId"]) {
-          totalCount
-          edges {
-            node {
-              id
-              ...bookOwnerRow_owner
-            }
-          }
-        }
-      }
-    `,
-    query,
-  );
+  >(bookOwnersFragment, query);
   const owners = data.bookOwners?.edges?.map((edge) => edge.node) ?? [];
   const shown = owners.length;
   const total = data.bookOwners?.totalCount ?? shown;
@@ -69,6 +69,7 @@ function BookOwners({ query, books, onlyBook, emptyState, listKey, page, onPageC
     pageSize,
     maximumRequest,
   });
+  useRefreshLoadedPages({ fragment: bookOwnersFragment, query, loaded: shown, pageSize, maximumRequest });
 
   if (shown === 0) {
     return (

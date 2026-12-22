@@ -81,7 +81,7 @@ describe('CommandBar', () => {
     await user.keyboard('{Control>}{Shift>}P{/Shift}{/Control}');
 
     expect(await screen.findByRole('combobox')).toHaveValue('>');
-    expect(groupNames()).toEqual(['Go to', 'New', 'Appearance', 'On this page']);
+    expect(groupNames()).toEqual(['Go to', 'New', 'Appearance', 'On this page', 'App']);
     for (const group of screen.getAllByRole('group')) {
       expect(within(group).getAllByRole('option').length).toBeLessThanOrEqual(5);
     }

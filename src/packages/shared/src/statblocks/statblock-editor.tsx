@@ -53,11 +53,12 @@ export function StatblockEditor({ statblock, definition, pluginId, onCancel, onS
   const update = useUpdateStatblockMutation();
   const [name, setName] = useState(statblock.name);
   const [notes, setNotes] = useState(statblock.notes ?? '');
+  const [base] = useState({ entryId: statblock.baseEntryId, statblockId: statblock.baseStatblockId });
   const [initial] = useState(() => ({
     name: statblock.name,
     notes: statblock.notes ?? '',
     draft: draftOf(statblock),
-    hasBase: Boolean(statblock.baseEntryId ?? statblock.baseStatblockId),
+    hasBase: Boolean(base.entryId ?? base.statblockId),
   }));
   const [draft, setDraft] = useState(initial.draft);
   const [hasBase, setHasBase] = useState(initial.hasBase);
@@ -80,8 +81,8 @@ export function StatblockEditor({ statblock, definition, pluginId, onCancel, onS
         name,
         data: JSON.stringify(draft.own),
         notes: notes || null,
-        baseEntryId: hasBase ? statblock.baseEntryId : null,
-        baseStatblockId: hasBase ? statblock.baseStatblockId : null,
+        baseEntryId: hasBase ? base.entryId : null,
+        baseStatblockId: hasBase ? base.statblockId : null,
         locale,
       });
       onSaved();

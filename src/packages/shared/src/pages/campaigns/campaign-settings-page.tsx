@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
@@ -15,7 +14,7 @@ import {
   SettingsSectionTone,
 } from '@dm-tool/design-system';
 
-import { useAnnounceUnsavedDraft } from '../../app-steering/unsaved-input-context';
+import { useSavedDraft } from '../../app-steering/use-saved-draft';
 import { appearanceDraftOf, toAppearanceInput } from '../../appearance/appearance-draft';
 import { AppearanceFields } from '../../appearance/appearance-fields';
 import { CampaignBooksSection } from '../../books/campaign-books-section';
@@ -56,15 +55,14 @@ function BasicsSection({
   const showError = useErrorToast();
   const refreshLinks = useRefreshLinks();
   const update = useUpdateCampaignBasicsMutation();
-  const [basics, setBasics] = useState<CampaignBasicsDraft>(() => ({
+  const [draft, setDraft, markSaved] = useSavedDraft<Omit<CampaignBasicsDraft, 'appearance'>>({
     kind: campaign.kind as CampaignKind,
     name: campaign.name,
     pitch: campaign.pitch ?? '',
     ruleSystemId: campaign.ruleSystem.id,
     startLevel: campaign.startLevel,
-    appearance: appearanceDraftOf(campaign.appearance),
-  }));
-  const markSaved = useAnnounceUnsavedDraft(basics);
+  });
+  const basics: CampaignBasicsDraft = { ...draft, appearance: appearanceDraftOf(campaign.appearance) };
   const isLocked = campaign.world.kind === WorldDraftKind.OfficialSetting;
   const worldName = campaign.world.name;
 
@@ -91,7 +89,7 @@ function BasicsSection({
       <SettingsSectionBody>
         <CampaignBasicsFields
           value={basics}
-          onChange={setBasics}
+          onChange={({ appearance: _, ...changed }) => setDraft(changed)}
           ruleSystems={ruleSystems}
           lockedRuleSystemHint={isLocked ? t`Fixed by the official setting ${worldName}.` : null}
         />
@@ -114,8 +112,7 @@ function PartySection({ campaign }: { campaign: CampaignData }) {
   const { t } = useLingui();
   const showError = useErrorToast();
   const change = useChangeCampaignPartyMutation();
-  const [party, setParty] = useState(() => partyDraftOf(campaign.party));
-  const markSaved = useAnnounceUnsavedDraft(party);
+  const [party, setParty, markSaved] = useSavedDraft(partyDraftOf(campaign.party));
 
   return (
     <SettingsSection title={t`Party`}>
@@ -144,8 +141,7 @@ function RhythmSection({ campaign }: { campaign: CampaignData }) {
   const { t } = useLingui();
   const showError = useErrorToast();
   const change = useChangeCampaignRhythmMutation();
-  const [rhythm, setRhythm] = useState(() => rhythmDraftOf(campaign.rhythm));
-  const markSaved = useAnnounceUnsavedDraft(rhythm);
+  const [rhythm, setRhythm, markSaved] = useSavedDraft(rhythmDraftOf(campaign.rhythm));
 
   return (
     <SettingsSection title={t`Rhythm`} description={t`When does the group usually play?`}>
@@ -175,8 +171,7 @@ function AppearanceSection({ campaign }: { campaign: CampaignData }) {
   const { t } = useLingui();
   const showError = useErrorToast();
   const change = useChangeCampaignAppearanceMutation();
-  const [appearance, setAppearance] = useState(() => appearanceDraftOf(campaign.appearance));
-  const markSaved = useAnnounceUnsavedDraft(appearance);
+  const [appearance, setAppearance, markSaved] = useSavedDraft(appearanceDraftOf(campaign.appearance));
 
   return (
     <SettingsSection title={t`Appearance`} description={t`Colour and cover image, changeable at any time.`}>

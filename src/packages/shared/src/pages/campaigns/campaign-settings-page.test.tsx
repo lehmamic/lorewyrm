@@ -112,4 +112,20 @@ describe('CampaignSettingsPage', () => {
       }),
     );
   });
+
+  it('keeps a changed section in a refresh and updates the others', async () => {
+    const user = userEvent.setup();
+    const campaign = campaignFixture();
+    renderApp({ path: '/campaigns/campaign-1/settings', fetchGraphQL: createFixtureApi({ campaigns: [campaign] }) });
+    const partyName = await screen.findByRole('textbox', { name: /^Party name/ });
+    await user.clear(partyName);
+    await user.type(partyName, 'My party');
+    campaign.name = 'Changed by someone else';
+    campaign.party = { ...campaign.party, name: 'Their party' };
+
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+
+    await waitFor(() => expect(screen.getByDisplayValue('Changed by someone else')).toBeInTheDocument());
+    expect(partyName).toHaveValue('My party');
+  });
 });

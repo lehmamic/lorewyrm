@@ -3,13 +3,14 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Notification, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, Notification, shell } from 'electron';
 
 import { UpdateBlocker } from '../preload/update-api';
 import { type HandleIpc, registerAgentIpc } from './agents/agent-ipc';
 import { StudioAgents } from './agents/studio-agents';
 import { executeGraphQL, type GraphQLRequest } from './api-client';
 import { AppBridge } from './app-control/app-bridge';
+import { appMenuTemplate } from './app-menu';
 import { OidcSession } from './auth/oidc-session';
 import { handleImageProtocol, registerImageScheme } from './image-protocol';
 import { isAppUrl, isExternalHttpUrl } from './navigation-policy';
@@ -189,6 +190,7 @@ void app.whenReady().then(() => {
     copyLink(path, config.webUrl, (text) => clipboard.writeText(text)),
   );
 
+  Menu.setApplicationMenu(Menu.buildFromTemplate(appMenuTemplate(process.platform)));
   createWindow(appBridge);
 });
 

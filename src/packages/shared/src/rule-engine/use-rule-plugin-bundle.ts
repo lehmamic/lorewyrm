@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSubscribeToInvalidationState } from 'react-relay';
 
 import { type PluginBundle, pluginKey } from '@dm-tool/system-api';
 
@@ -60,6 +61,9 @@ export function useRulePluginBundle(source: RulePluginSource | null | undefined)
   const { systemId, version, manifest, script, pack } = source ?? {};
   const key = source ? pluginKey({ id: source.systemId, version: source.version }) : null;
   const [result, setResult] = useState<LoadResult | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useSubscribeToInvalidationState([], () => setAttempt((current) => current + 1));
 
   useEffect(() => {
     if (
@@ -81,7 +85,7 @@ export function useRulePluginBundle(source: RulePluginSource | null | undefined)
     return () => {
       active = false;
     };
-  }, [host, systemId, version, manifest, script, pack]);
+  }, [host, systemId, version, manifest, script, pack, attempt]);
 
   if (!source) {
     return { status: RulePluginStatus.None, pluginId: null, error: null };

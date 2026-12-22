@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
@@ -17,7 +16,7 @@ import {
   SettingsSectionTone,
 } from '@dm-tool/design-system';
 
-import { useAnnounceUnsavedDraft } from '../../app-steering/unsaved-input-context';
+import { useSavedDraft } from '../../app-steering/use-saved-draft';
 import { appearanceDraftOf, toAppearanceInput } from '../../appearance/appearance-draft';
 import { AppearanceFields } from '../../appearance/appearance-fields';
 import { useErrorToast } from '../../feedback/use-error-toast';
@@ -40,10 +39,11 @@ function GeneralSection({ world }: { world: WorldData }) {
   const { t } = useLingui();
   const showError = useErrorToast();
   const update = useUpdateWorldMutation();
-  const [name, setName] = useState(world.name);
-  const [description, setDescription] = useState(world.description ?? '');
-  const [settingNotes, setSettingNotes] = useState(world.settingNotes ?? '');
-  const markSaved = useAnnounceUnsavedDraft({ name, description, settingNotes });
+  const [{ name, description, settingNotes }, setDraft, markSaved] = useSavedDraft({
+    name: world.name,
+    description: world.description ?? '',
+    settingNotes: world.settingNotes ?? '',
+  });
   const isSetting = world.kind === WorldDraftKind.OfficialSetting;
 
   const save = () =>
@@ -61,14 +61,26 @@ function GeneralSection({ world }: { world: WorldData }) {
     <SettingsSection title={t`General`}>
       <SettingsSectionBody>
         <Field label={t`Name`} required>
-          <Input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
+          <Input
+            value={name}
+            maxLength={120}
+            onChange={({ target }) => setDraft((draft) => ({ ...draft, name: target.value }))}
+          />
         </Field>
         <Field label={t`Description`}>
-          <MarkdownInput value={description} minRows={3} onChange={setDescription} />
+          <MarkdownInput
+            value={description}
+            minRows={3}
+            onChange={(next) => setDraft((draft) => ({ ...draft, description: next }))}
+          />
         </Field>
         {isSetting && (
           <Field label={t`Setting notes`} description={t`How you play this setting: changes, house rules, focus.`}>
-            <MarkdownInput value={settingNotes} minRows={3} onChange={setSettingNotes} />
+            <MarkdownInput
+              value={settingNotes}
+              minRows={3}
+              onChange={(next) => setDraft((draft) => ({ ...draft, settingNotes: next }))}
+            />
           </Field>
         )}
       </SettingsSectionBody>
@@ -90,8 +102,7 @@ function AppearanceSection({ world }: { world: WorldData }) {
   const { t } = useLingui();
   const showError = useErrorToast();
   const change = useChangeWorldAppearanceMutation();
-  const [appearance, setAppearance] = useState(() => appearanceDraftOf(world.appearance));
-  const markSaved = useAnnounceUnsavedDraft(appearance);
+  const [appearance, setAppearance, markSaved] = useSavedDraft(appearanceDraftOf(world.appearance));
 
   return (
     <SettingsSection title={t`Appearance`} description={t`Colour and cover image, changeable at any time.`}>

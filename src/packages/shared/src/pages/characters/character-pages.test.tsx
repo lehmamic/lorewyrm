@@ -446,6 +446,14 @@ describe('CharacterPage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-1'));
   });
 
+  it('keeps the tab of the sheet on the way out of the campaign', async () => {
+    const { router } = setUp(`${page}?tab=notes`, [characterFixture({ ...active, currentCampaign: null })]);
+
+    await waitFor(() =>
+      expect(router.state.location).toMatchObject({ pathname: '/characters/character-1', search: '?tab=notes' }),
+    );
+  });
+
   it('returns a game master to the list after the character left the campaign', async () => {
     const { user, router, calls } = setUp(page, [
       characterFixture({ ...active, owner: ownerFixture('user-2', 'Ada'), viewerIsOwner: false }),

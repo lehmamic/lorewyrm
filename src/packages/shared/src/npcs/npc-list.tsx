@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { NavLink } from 'react-router';
 
@@ -10,6 +9,7 @@ import { ArticleStatusDot } from '../articles/article-status-dot';
 import { ReleasedMarker } from '../articles/released-marker';
 import { TreeMarkers } from '../articles/released-marker.styled';
 import { campaignNpcsPath } from '../routing/app-path';
+import { listSearchSchema, urlSearchOf, useSearchField, useUrlState } from '../routing/url-state';
 import type { npcList_npcs$key } from './__generated__/npcList_npcs.graphql';
 import { NpcItem, NpcItemDetail, NpcItemName, NpcItems, NpcNoMatch } from './npc-list.styled';
 
@@ -22,7 +22,9 @@ export type NpcListProps = {
 
 export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListProps) {
   const { t } = useLingui();
-  const [search, setSearch] = useState('');
+  const [state, change] = useUrlState(listSearchSchema);
+  const [search, setSearch] = useSearchField(state.search, change);
+  const linkSearch = urlSearchOf(listSearchSchema, { search });
   const npcs = useFragment(
     graphql`
       fragment npcList_npcs on NpcSummary @relay(plural: true) {
@@ -76,7 +78,7 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
         <NpcItems aria-label={t`NPCs`}>
           {visible.map(({ articleId, name, status, isReleased, details }) => (
             <NpcItem key={articleId}>
-              <NavLink to={campaignNpcsPath(campaignId, articleId)}>
+              <NavLink to={campaignNpcsPath(campaignId, articleId, linkSearch)}>
                 <NpcItemName>
                   {name}
                   {canEdit && (

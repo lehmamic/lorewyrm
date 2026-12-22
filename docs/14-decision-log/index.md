@@ -32,3 +32,4 @@
 | [ADR-028](adr-028-studio-releases-and-updates.md) | Releases and updates of the Studio | Accepted |
 | [ADR-029](adr-029-inherited-world-members.md) | Inherited world members | Accepted |
 | [ADR-030](adr-030-layout-breakpoints-and-container-queries.md) | Layout, breakpoints and container queries | Accepted |
+| [ADR-031](adr-031-view-state-in-the-url.md) | View state in the URL | Accepted |

@@ -78,8 +78,12 @@ export function bookSectionPath(
   bookId: string,
   chapterId: string,
   sectionId: string,
+  search?: string,
 ): string {
-  return `${bookPath(campaignId, bookId)}/${encodeURIComponent(chapterId)}/${encodeURIComponent(sectionId)}`;
+  return withSearch(
+    `${bookPath(campaignId, bookId)}/${encodeURIComponent(chapterId)}/${encodeURIComponent(sectionId)}`,
+    search,
+  );
 }
 
 export function campaignMembersPath(id: string): string {
@@ -116,9 +120,9 @@ export function campaignArticlesPath(campaignId: string, articleId?: string): st
   return articleId ? `${articles}/${encodeURIComponent(articleId)}` : articles;
 }
 
-export function campaignNpcsPath(campaignId: string, articleId?: string): string {
+export function campaignNpcsPath(campaignId: string, articleId?: string, search?: string): string {
   const npcs = `${campaignPath(campaignId)}/npcs`;
-  return articleId ? `${npcs}/${encodeURIComponent(articleId)}` : npcs;
+  return withSearch(articleId ? `${npcs}/${encodeURIComponent(articleId)}` : npcs, search);
 }
 
 export function campaignArticlePath(campaignId: string, article: { id: string; category: string | null }): string {
@@ -169,8 +173,8 @@ export function charactersPath(campaignId: string | null): string {
   return campaignId ? campaignCharactersPath(campaignId) : AppPath.Characters;
 }
 
-export function characterPath(campaignId: string | null, characterId: string): string {
-  return `${charactersPath(campaignId)}/${encodeURIComponent(characterId)}`;
+export function characterPath(campaignId: string | null, characterId: string, search?: string): string {
+  return withSearch(`${charactersPath(campaignId)}/${encodeURIComponent(characterId)}`, search);
 }
 
 export function characterPrintPath(campaignId: string | null, characterId: string): string {
@@ -185,9 +189,9 @@ export function characterWorkflowPath(campaignId: string | null, characterId: st
   return `${characterPath(campaignId, characterId)}/workflow`;
 }
 
-export function campaignStatblocksPath(campaignId: string, statblockId?: string): string {
+export function campaignStatblocksPath(campaignId: string, statblockId?: string, search?: string): string {
   const statblocks = `${campaignPath(campaignId)}/statblocks`;
-  return statblockId ? `${statblocks}/${encodeURIComponent(statblockId)}` : statblocks;
+  return withSearch(statblockId ? `${statblocks}/${encodeURIComponent(statblockId)}` : statblocks, search);
 }
 
 export function statblockPrintPath(campaignId: string, statblockId: string): string {

@@ -173,6 +173,28 @@ const undo = async (title: string) => {
 const region = (name: string) => screen.getByRole('region', { name });
 const openInitiative = () => act(async () => screen.getByRole('tab', { name: 'Initiative' }).focus());
 
+describe('SessionRunPage, view in the URL', () => {
+  it('restores the tab and the encounter and goes back to the tab before', async () => {
+    const encounters = ['encounter-1', 'encounter-2'].map((id) => encounterFixture({ id, title: `Fight ${id}` }));
+    const { user, router } = openRun({ encounters }, {}, { search: '?tab=initiative&encounter=encounter-2' });
+
+    expect(await screen.findByRole('tab', { name: 'Initiative' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('button', { name: 'Encounter' })).toHaveTextContent('Fight encounter-2');
+
+    await user.click(screen.getByRole('tab', { name: 'Scene' }));
+    expect(router.state.location.search).toBe('?encounter=encounter-2');
+    await act(() => router.navigate(-1));
+
+    expect(screen.getByRole('tab', { name: 'Initiative' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the scene for an unknown tab', async () => {
+    openRun({}, {}, { search: '?tab=nothing&encounter=nothing' });
+
+    expect(await screen.findByRole('tab', { name: 'Scene' })).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
 describe('SessionRunPage, scene', () => {
   it('shows where the group came from, what happens now and where it can go', async () => {
     const { container } = openRun();

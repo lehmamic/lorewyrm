@@ -139,6 +139,10 @@ msgstr "Copied"
 msgid "Copy"
 msgstr "Copy"
 
+#: src/studio/src/renderer/src/commands/copy-link-button.tsx
+msgid "Copy link"
+msgstr "Copy link"
+
 #: src/studio/src/renderer/src/agent/agent-job-result.tsx
 msgid "Copying failed"
 msgstr "Copying failed"

@@ -1,63 +1,71 @@
-import { useCallback, useMemo } from 'react';
-import { useSearchParams } from 'react-router';
+import { useDeferredValue } from 'react';
+
+import {
+  type Facets,
+  facetsParameter,
+  optionalParameter,
+  pagedSearchSchema,
+  UrlHistory,
+  type UrlSchema,
+  urlSearchOf,
+  useSearchField,
+  useUrlState,
+} from '../routing/url-state';
 
 export type CompendiumFilterState = {
   type: string | null;
   search: string;
-  facets: ReadonlyArray<{ key: string; values: string[] }>;
+  facets: Facets;
 };
 
-const typeParam = 'type';
-const searchParam = 'q';
-const facetPrefix = 'f.';
+export type CompendiumUrlState = CompendiumFilterState & { page: number };
 
-export function readCompendiumFilters(params: URLSearchParams): CompendiumFilterState {
-  const type = params.get(typeParam);
-  const facets = type
-    ? [...new Set(params.keys())]
-        .filter((key) => key.startsWith(facetPrefix) && params.get(key))
-        .map((key) => ({ key: key.slice(facetPrefix.length), values: params.getAll(key).filter(Boolean) }))
-    : [];
+type KnownFilters = {
+  readonly types: ReadonlyArray<{ readonly type: string }>;
+  readonly facets: ReadonlyArray<{
+    readonly key: string;
+    readonly values: ReadonlyArray<{ readonly value: string }>;
+  }>;
+};
 
-  return { type, search: params.get(searchParam) ?? '', facets };
+export const compendiumFilterSchema: UrlSchema<CompendiumUrlState> = {
+  ...pagedSearchSchema,
+  type: optionalParameter('type'),
+  facets: facetsParameter('f.'),
+};
+
+export function knownCompendiumFilters<T extends CompendiumFilterState>(filters: T, known: KnownFilters): T {
+  const type = known.types.some((candidate) => candidate.type === filters.type) ? filters.type : null;
+  const facets = filters.facets
+    .map(({ key, values }) => {
+      const options = known.facets.find((facet) => facet.key === key)?.values ?? [];
+      return { key, values: values.filter((value) => options.some((option) => option.value === value)) };
+    })
+    .filter(({ values }) => type !== null && values.length > 0);
+
+  return { ...filters, type, facets };
+}
+
+export function compendiumFilterSearch({ type, search, facets }: CompendiumFilterState): string {
+  return urlSearchOf(compendiumFilterSchema, { type, search, facets });
 }
 
 export function useCompendiumFilters() {
-  const [params, setParams] = useSearchParams();
-  const filters = useMemo(() => readCompendiumFilters(params), [params]);
-
-  const change = useCallback(
-    (update: (next: URLSearchParams) => void) =>
-      setParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          update(next);
-          return next;
-        },
-        { replace: true },
-      ),
-    [setParams],
-  );
-
-  const set = (next: URLSearchParams, key: string, value: string | null) =>
-    value ? next.set(key, value) : next.delete(key);
+  const [filters, change] = useUrlState(compendiumFilterSchema);
+  const [draft, setDraft] = useSearchField(filters.search, change);
+  const deferred = useDeferredValue(filters);
 
   return {
     filters,
-    setSearch: useCallback((search: string) => change((next) => set(next, searchParam, search)), [change]),
-    setType: (type: string | null) =>
-      change((next) => {
-        for (const key of [...next.keys()].filter((name) => name.startsWith(facetPrefix))) {
-          next.delete(key);
-        }
-        set(next, typeParam, type);
+    deferred,
+    draft,
+    setDraft,
+    setType: (type: string | null) => change({ type, facets: [] }),
+    setFacet: (key: string, value: string | null) =>
+      change({
+        facets: [...filters.facets.filter((facet) => facet.key !== key), ...(value ? [{ key, values: [value] }] : [])],
       }),
-    setFacet: (key: string, value: string | null) => change((next) => set(next, `${facetPrefix}${key}`, value)),
-    reset: () =>
-      change((next) => {
-        for (const key of [...next.keys()].filter((name) => name === searchParam || name.startsWith(facetPrefix))) {
-          next.delete(key);
-        }
-      }),
+    setPage: (page: number) => change({ page }, { history: UrlHistory.Replace }),
+    reset: () => change({ search: '', facets: [] }),
   };
 }

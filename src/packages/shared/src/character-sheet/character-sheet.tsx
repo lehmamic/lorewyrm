@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 
 import {
   Alert,
@@ -40,12 +41,23 @@ export type CharacterSheetProps = {
   character: CharacterDraft;
   stored?: CharacterSheetData | null;
   headingLevel?: SheetSectionLevel;
+  activeTab?: string | null;
+  onTabChange?: (tab: string | null) => void;
 };
 
 const noSections: SheetSectionData[] = [];
 
-export function CharacterSheet({ pack, pluginId, character, stored, headingLevel = 2 }: CharacterSheetProps) {
+export function CharacterSheet({
+  pack,
+  pluginId,
+  character,
+  stored,
+  headingLevel = 2,
+  activeTab,
+  onTabChange,
+}: CharacterSheetProps) {
   const { t } = useLingui();
+  const [ownTab, setOwnTab] = useState<string | null>(null);
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? noSections), stored);
@@ -62,6 +74,10 @@ export function CharacterSheet({ pack, pluginId, character, stored, headingLevel
     (section) => shownFields(section.fields, { character, data, find }).length > 0,
   );
   const tabs = (pack.sheet.tabs ?? []).filter((tab) => sections.some((section) => section.tab === tab.id));
+  const firstTab = tabs[0]?.id;
+  const requestedTab = onTabChange ? activeTab : ownTab;
+  const shownTab = tabs.find((tab) => tab.id === requestedTab)?.id ?? firstTab;
+  const changeTab = onTabChange ?? setOwnTab;
   const inArea = (area: NonNullable<SheetSectionData['area']>) =>
     sections.filter((section) => !section.tab && (section.area ?? 'main') === area);
   const header = inArea('header');
@@ -84,7 +100,11 @@ export function CharacterSheet({ pack, pluginId, character, stored, headingLevel
     <SheetMain $isBesideStart={start.length > 0}>
       {render(inArea('main'))}
       {tabs.length > 0 && (
-        <Tabs variant={TabsVariant.Underline} defaultValue={tabs[0]!.id}>
+        <Tabs
+          variant={TabsVariant.Underline}
+          value={shownTab}
+          onValueChange={(tab) => changeTab(tab === firstTab ? null : tab)}
+        >
           <TabsScroller>
             <TabsList aria-label={t`Character sheet`}>
               {tabs.map((tab) => (

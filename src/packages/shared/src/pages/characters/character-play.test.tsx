@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -75,6 +75,7 @@ function setUp(
     deriveStats: vi.fn(() => Promise.resolve(stats)),
     describeRolls: vi.fn(() => Promise.resolve(rolls)),
   },
+  search = '',
 ) {
   const rulePlugin = rulePluginFixture(dnd);
   const characters = [
@@ -96,7 +97,7 @@ function setUp(
   ];
   const { onMutation, calls, fail } = createCharacterMutations(characters, hero, rulePlugin);
   const app = renderApp({
-    path,
+    path: `${path}${search}`,
     createPluginHost: () => createTestPluginHost([], host),
     fetchGraphQL: createFixtureApi({
       campaigns: [
@@ -124,6 +125,24 @@ async function enter(user: User, amount: string, button: string) {
 }
 
 describe('Playing a character', () => {
+  it('restores the tab of the sheet from the URL and goes back to the tab before', async () => {
+    const { user, router } = setUp({}, {}, undefined, '?tab=inventory');
+    expect(await screen.findByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(screen.getByRole('tab', { name: 'Actions' }));
+    expect(screen.getByRole('tab', { name: 'Actions' })).toHaveAttribute('aria-selected', 'true');
+    expect(router.state.location.search).toBe('');
+
+    await act(() => router.navigate(-1));
+    expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the first tab for an unknown one', async () => {
+    setUp({}, {}, undefined, '?tab=nothing');
+
+    expect(await screen.findByRole('tab', { name: 'Actions' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('takes damage from temporary hit points first and heals up to the maximum', async () => {
     const { container, user, patches } = setUp({}, { values: { 'hitPoints.temp': 5 } });
     const bar = await screen.findByRole('progressbar', { name: 'Hit Points' });

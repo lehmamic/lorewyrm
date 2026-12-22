@@ -95,6 +95,19 @@ export default defineConfig(
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          name: 'react-router',
+          importNames: ['useSearchParams'],
+          message: 'Use useUrlState, see docs/14-decision-log/adr-031-view-state-in-the-url.md.',
+        },
+      ],
+    },
+  },
+  {
     files: [
       'src/studio/src/main/**',
       'src/studio/src/preload/**',

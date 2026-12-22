@@ -118,14 +118,19 @@ const paths = [
 
 export function renderAgent(
   element: ReactNode,
-  { api = fakeApi().api, path = '/campaigns/c1', store = new AgentStore(api, testStorage) } = {},
+  {
+    api = fakeApi().api,
+    path = '/campaigns/c1',
+    store = new AgentStore(api, testStorage),
+    platform = testPlatform,
+  } = {},
 ) {
   const router = createMemoryRouter(
     paths.map((route) => ({ path: route, element: <AppCommandsProvider>{element}</AppCommandsProvider> })),
     { initialEntries: [path] },
   );
   const result = render(
-    <PlatformProvider platform={testPlatform}>
+    <PlatformProvider platform={platform}>
       <ThemeProvider>
         <LocaleProvider initial={Locale.English}>
           <AgentStoreContext value={store}>

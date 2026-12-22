@@ -6,6 +6,7 @@ import { Button, ControlSize, IconButton, Input, Text, TextColor, TextSize } fro
 import { FlowGraph, FlowGraphNodeTone } from '@dm-tool/design-system/flow-graph';
 
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { optionalParameter, UrlHistory, type UrlSchema, useUrlState } from '../routing/url-state';
 import type { ArticleListItem } from './article-list-item';
 import { GraphFooter, GraphRoot, TransitionName, TransitionPanel } from './scene-graph.styled';
 import {
@@ -28,6 +29,8 @@ export type SceneGraphProps = {
   onChangeTransitions: ChangeTransitions;
   onRestoreTransition: RestoreTransition;
 };
+
+const transitionSchema: UrlSchema<{ transition: string | null }> = { transition: optionalParameter('transition') };
 
 const linkId = ({ sourceId, targetId }: Pick<SceneLink, 'sourceId' | 'targetId'>) => `${sourceId}>${targetId}`;
 
@@ -102,7 +105,7 @@ export function SceneGraph({
 }: SceneGraphProps) {
   const { t } = useLingui();
   const showUndo = useUndoToast();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [{ transition }, change] = useUrlState(transitionSchema);
   const trigger = useRef<Element | null>(null);
 
   const { nodes, links, names } = useMemo(() => {
@@ -145,15 +148,18 @@ export function SceneGraph({
     [links, names, t],
   );
 
-  const select = useCallback((id: string | null) => {
-    if (id !== null) {
-      trigger.current = document.activeElement;
-    }
-    setSelectedId(id);
-  }, []);
+  const select = useCallback(
+    (id: string | null) => {
+      if (id !== null) {
+        trigger.current = document.activeElement;
+      }
+      change({ transition: id });
+    },
+    [change],
+  );
 
   const close = () => {
-    setSelectedId(null);
+    change({ transition: null });
     if (trigger.current instanceof HTMLElement || trigger.current instanceof SVGElement) {
       trigger.current.focus();
     }
@@ -169,7 +175,7 @@ export function SceneGraph({
     const position = transitionsOf(sceneLinks, sourceId).findIndex((transition) => transition.targetId === targetId);
     let removed = { targetId, condition: link.condition };
 
-    setSelectedId(null);
+    change({ transition: null }, { history: UrlHistory.Replace });
     onChangeTransitions(sourceId, (current) => {
       removed = { ...removed, ...current.find((transition) => transition.targetId === targetId) };
       return current.filter((transition) => transition.targetId !== targetId);
@@ -180,7 +186,7 @@ export function SceneGraph({
     });
   };
 
-  const selected = canEdit ? links.find((link) => linkId(link) === selectedId) : undefined;
+  const selected = canEdit ? links.find((link) => linkId(link) === transition) : undefined;
 
   return (
     <GraphRoot>
@@ -189,7 +195,7 @@ export function SceneGraph({
         nodes={nodes}
         edges={edges}
         onOpenNode={onOpen}
-        selectedEdgeId={selectedId}
+        selectedEdgeId={selected ? transition : null}
         onSelectEdge={canEdit ? select : undefined}
         onConnect={canEdit ? connect : undefined}
         texts={{

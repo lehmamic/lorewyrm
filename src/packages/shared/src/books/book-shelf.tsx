@@ -14,10 +14,9 @@ import {
   Spinner,
 } from '@dm-tool/design-system';
 
-import { useCompendiumFilters } from '../compendium/use-compendium-filters';
-import { useSearchDraft } from '../compendium/use-search-draft';
 import { CardGrid } from '../pages/page';
 import { bookPath } from '../routing/app-path';
+import { pagedSearchSchema, UrlHistory, useSearchField, useUrlState } from '../routing/url-state';
 import type { bookShelf_books$key } from './__generated__/bookShelf_books.graphql';
 import { BookSearchResults, minimumBookSearchLength } from './book-search-results';
 
@@ -29,9 +28,9 @@ export type BookShelfProps = {
 
 export function BookShelf({ books: booksKey, campaignId, systemId }: BookShelfProps) {
   const { t } = useLingui();
-  const { filters, setSearch } = useCompendiumFilters();
-  const [draft, setDraft] = useSearchDraft(filters.search, setSearch);
-  const search = useDeferredValue(filters.search);
+  const [state, change] = useUrlState(pagedSearchSchema);
+  const [draft, setDraft] = useSearchField(state.search, change);
+  const { search, page } = useDeferredValue(state);
   const books = useFragment(
     graphql`
       fragment bookShelf_books on ReadableBook @relay(plural: true) {
@@ -57,7 +56,14 @@ export function BookShelf({ books: booksKey, campaignId, systemId }: BookShelfPr
       />
       {search.length >= minimumBookSearchLength ? (
         <Suspense fallback={<Spinner label={t`Searching`} />}>
-          <BookSearchResults campaignId={campaignId} systemId={systemId} bookId={null} search={search} />
+          <BookSearchResults
+            campaignId={campaignId}
+            systemId={systemId}
+            bookId={null}
+            search={search}
+            page={page}
+            onPageChange={(next) => change({ page: next }, { history: UrlHistory.Replace })}
+          />
         </Suspense>
       ) : (
         <CardGrid>

@@ -94,6 +94,7 @@ describe('SessionLogs', () => {
     );
     expect(within(form).getByText('Players read this once the session is marked as played.')).toBeInTheDocument();
     expect(calls).toEqual([]);
+    expect(router.state.location.search).toBe('');
     await expectNoAxeViolations(container);
 
     await user.click(within(form).getByRole('button', { name: 'Save' }));

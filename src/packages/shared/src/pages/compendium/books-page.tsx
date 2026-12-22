@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router';
 import { Button, EmptyState } from '@dm-tool/design-system';
 
 import { BookShelf } from '../../books/book-shelf';
-import { systemSearch, useSelectedSystem } from '../../compendium/use-selected-system';
+import { useSelectedSystem } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { AppPath, campaignPath, compendiumPath } from '../../routing/app-path';
 import { RuleSystemSelect } from '../../rule-systems/rule-system-select';
@@ -111,7 +111,7 @@ function AllBooks() {
     {},
     { fetchPolicy: 'store-or-network' },
   );
-  const { systemId, selectSystem } = useSelectedSystem(ruleSystems);
+  const { systemId, selectSystem, linkSearch } = useSelectedSystem(ruleSystems);
 
   return (
     <Page
@@ -125,7 +125,7 @@ function AllBooks() {
             value={systemId}
             onValueChange={selectSystem}
           />
-          <CompendiumLink to={compendiumPath(null, systemSearch(systemId))} />
+          <CompendiumLink to={compendiumPath(null, linkSearch)} />
         </>
       }
     >

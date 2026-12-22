@@ -185,6 +185,40 @@ describe('CampaignPlanPage', () => {
     expect(screen.getByText('No next scene yet.')).toBeInTheDocument();
   });
 
+  it('restores the selected transition from the URL', async () => {
+    renderPlan(`/act-one?transition=${encodeURIComponent('road>camp')}`);
+
+    expect(await screen.findByRole('textbox', { name: 'Condition' })).toHaveValue('if they rest');
+  });
+
+  it('selects a transition in the URL and goes back', async () => {
+    const { router } = renderPlan('/act-one');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Road leads to Camp: if they rest' }));
+    expect(screen.getByRole('textbox', { name: 'Condition' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?transition=road%3Ecamp');
+
+    await act(() => router.navigate(-1));
+    expect(screen.queryByRole('textbox', { name: 'Condition' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['an unknown transition', 'road>nowhere', {}],
+    ['a player', 'road>camp', { viewerCanEdit: false }],
+  ])('ignores the transition for %s', async (_case, transition, overrides) => {
+    const plot = { ...actOne, ...overrides };
+    renderApp({
+      path: `/campaigns/campaign-1/plan/act-one?transition=${encodeURIComponent(transition)}`,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        articles: articles.map((article) => (article.id === plot.id ? plot : article)),
+      }),
+    });
+
+    expect(await screen.findByRole('button', { name: 'Dream, Free scene' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Condition' })).not.toBeInTheDocument();
+  });
+
   it('changes a condition in the graph once', async () => {
     const { onMutation } = renderPlan('/act-one', savedTransitions);
 

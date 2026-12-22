@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -124,5 +124,28 @@ describe('AdminBook', () => {
     renderAdmin('/admin/books/dnd-2024%3Agone');
 
     expect(await screen.findByText('This book is not imported')).toBeInTheDocument();
+  });
+
+  it('restores who is shown and the search from the URL', async () => {
+    renderAdmin(`${handbookPath}?people=everyone&q=bob`);
+
+    expect(await screen.findByRole('group', { name: 'Bob' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Ada' })).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Everyone' })).toBeChecked();
+    expect(screen.getByRole('searchbox', { name: 'Search people' })).toHaveValue('bob');
+  });
+
+  it('ignores an unknown value and goes back to the filter before', async () => {
+    const user = userEvent.setup();
+    const { router } = renderAdmin(`${handbookPath}?people=nobody`);
+    await screen.findByRole('group', { name: 'Ada' });
+    expect(screen.getByRole('radio', { name: 'Has this book' })).toBeChecked();
+
+    await user.click(screen.getByRole('radio', { name: 'Everyone' }));
+    expect(await screen.findByRole('group', { name: 'Bob' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?people=everyone');
+
+    await act(() => router.navigate(-1));
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Bob' })).not.toBeInTheDocument());
   });
 });

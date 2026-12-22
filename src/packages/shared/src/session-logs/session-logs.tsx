@@ -2,13 +2,13 @@ import { useLingui } from '@lingui/react/macro';
 import { NotebookPen } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { useSearchParams } from 'react-router';
 
 import { Button, ControlSize, Heading, HeadingSize, Spinner, Text, TextColor } from '@dm-tool/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { parseInstant } from '../relay/scalars';
 import { newLogParameter } from '../routing/app-path';
+import { useUrlAction } from '../routing/url-state';
 import type { sessionLogsQuery } from './__generated__/sessionLogsQuery.graphql';
 import { NewSessionLog } from './new-session-log';
 import { SessionLogEntry } from './session-log-entry';
@@ -65,22 +65,7 @@ function LoadedLogs({ campaignId, sessionId, sessionStatus, isWriting }: Session
 
 export function SessionLogs(props: SessionLogsProps) {
   const { t } = useLingui();
-  const [parameters, setParameters] = useSearchParams();
-  const isWriting = parameters.has(newLogParameter);
-
-  const setIsWriting = (isOpen: boolean) =>
-    setParameters(
-      (current) => {
-        const next = new URLSearchParams(current);
-        if (isOpen) {
-          next.set(newLogParameter, '1');
-        } else {
-          next.delete(newLogParameter);
-        }
-        return next;
-      },
-      { replace: true },
-    );
+  const [isWriting, setIsWriting] = useUrlAction(newLogParameter);
 
   return (
     <LogsRoot aria-labelledby="session-logs-heading">

@@ -19,16 +19,14 @@ import { BookOutline } from '../../books/book-outline';
 import { type BookPosition, useBookPosition } from '../../books/book-position';
 import { BookSearchResults, minimumBookSearchLength } from '../../books/book-search-results';
 import { BookSectionView } from '../../books/book-section-view';
-import { useDebouncedValue } from '../../books/use-debounced-value';
 import { systemIdOf, systemSearch } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { bookSectionPath, booksPath } from '../../routing/app-path';
+import { pagedSearchSchema, UrlHistory, urlSearchOf, useSearchField, useUrlState } from '../../routing/url-state';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { bookReaderPageQuery } from './__generated__/bookReaderPageQuery.graphql';
 import { ReaderPanel } from './book-reader-page.styled';
-
-const searchDelay = 250;
 
 type ReaderProps = { campaignId: string | null; bookId: string; chapterId?: string; sectionId?: string };
 
@@ -40,8 +38,10 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   const { readPosition } = useBookPosition(campaignId, bookId);
   const [firstSection] = useState(`${chapterId}/${sectionId}`);
   const [hasMoved, setHasMoved] = useState(false);
-  const [draft, setDraft] = useState('');
-  const search = useDeferredValue(useDebouncedValue(draft.trim(), searchDelay));
+  const [state, change] = useUrlState(pagedSearchSchema);
+  const [draft, setDraft] = useSearchField(state.search, change);
+  const { search, page } = useDeferredValue(state);
+  const linkSearch = urlSearchOf(pagedSearchSchema, state);
   const data = useLazyLoadQuery<bookReaderPageQuery>(
     graphql`
       query bookReaderPageQuery($campaignId: ID, $systemId: String, $locale: String!) {
@@ -81,7 +81,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
       sections[0];
 
     return start ? (
-      <Navigate to={bookSectionPath(campaignId, bookId, start.chapterId, start.sectionId)} replace />
+      <Navigate to={bookSectionPath(campaignId, bookId, start.chapterId, start.sectionId, linkSearch)} replace />
     ) : (
       <ResourceNotFound backTo={shelfPath} backLabel={t`Back to the books`} />
     );
@@ -108,10 +108,18 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
         <ReaderPanel>
           {search.length >= minimumBookSearchLength ? (
             <Suspense fallback={<Spinner label={t`Searching`} />}>
-              <BookSearchResults campaignId={campaignId} systemId={systemId} bookId={bookId} search={search} />
+              <BookSearchResults
+                campaignId={campaignId}
+                systemId={systemId}
+                bookId={bookId}
+                search={search}
+                linkSearch={linkSearch}
+                page={page}
+                onPageChange={(next) => change({ page: next }, { history: UrlHistory.Replace })}
+              />
             </Suspense>
           ) : (
-            <BookOutline book={book} campaignId={campaignId} chapterId={chapterId} />
+            <BookOutline book={book} campaignId={campaignId} chapterId={chapterId} linkSearch={linkSearch} />
           )}
         </ReaderPanel>
       </WorkspaceSidebar>
@@ -123,6 +131,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
             chapterId={chapterId}
             sectionId={sectionId}
             moveFocus={hasMoved}
+            linkSearch={linkSearch}
           />
         </PageQueryBoundary>
       </WorkspaceContent>

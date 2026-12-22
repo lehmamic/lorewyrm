@@ -1,6 +1,7 @@
 import { css, styled } from 'next-yak';
 import { Slot } from 'radix-ui';
 
+import { viewport } from '../../styles/breakpoint';
 import { focusRing } from '../../styles/focus';
 import { scrollStrip } from '../../styles/scroll-strip';
 
@@ -24,7 +25,7 @@ export const ContextBarSubRoot = styled.div`
   border-bottom: var(--border-width) solid var(--border);
   background: var(--surface);
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     height: auto;
     padding: 0 var(--space-3-5);
   }
@@ -38,7 +39,7 @@ export const ContextBarLabelRoot = styled.span`
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     display: none;
   }
 `;
@@ -52,7 +53,7 @@ export const ContextBarContentRoot = styled.div`
   color: var(--text-2);
   font-size: var(--font-size-sm);
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     flex-wrap: wrap;
     row-gap: 0;
   }
@@ -67,7 +68,7 @@ export const ContextBarNavRoot = styled.nav`
   padding: var(--space-1) 0;
   ${scrollStrip};
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     flex-basis: 100%;
   }
 `;
@@ -101,7 +102,7 @@ const navItemStyles = css`
     font-weight: var(--font-weight-semibold);
   }
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     height: var(--control-height-lg);
   }
 

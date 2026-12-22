@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Compass } from 'lucide-react';
 import { Link } from 'react-router';
 
-import { Button, ButtonVariant, EmptyState } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ContentWidth, EmptyState } from '@dm-tool/design-system';
 
 import { Page } from '../page';
 
@@ -10,7 +10,7 @@ export function ResourceNotFound({ backTo, backLabel }: { backTo: string; backLa
   const { t } = useLingui();
 
   return (
-    <Page title={t`Not found`}>
+    <Page width={ContentWidth.Form} title={t`Not found`}>
       <EmptyState
         icon={<Compass />}
         title={t`This does not exist or you have no access`}

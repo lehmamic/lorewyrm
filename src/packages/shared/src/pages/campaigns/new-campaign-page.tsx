@@ -9,6 +9,7 @@ import {
   ButtonVariant,
   ChoiceCard,
   ChoiceCardGroup,
+  ContentWidth,
   Field,
   Heading,
   Select,
@@ -262,7 +263,11 @@ export function NewCampaignPage() {
   const { t } = useLingui();
 
   return (
-    <Page title={t`New campaign`} description={t`World, basics, party and rhythm. You can change everything later.`}>
+    <Page
+      width={ContentWidth.Form}
+      title={t`New campaign`}
+      description={t`World, basics, party and rhythm. You can change everything later.`}
+    >
       <PageQueryBoundary>
         <NewCampaignWizard />
       </PageQueryBoundary>

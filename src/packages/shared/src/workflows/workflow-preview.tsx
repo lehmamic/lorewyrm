@@ -1,11 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  Breakpoint,
   Spinner,
   Text,
   TextColor,
@@ -59,20 +60,31 @@ function PreviewValues({ sections, pack, pluginId, character, sheet: data }: Wor
 }
 
 const valuesItem = 'values';
-const narrowLayout = '(max-width: 1180px)';
 
-function subscribeToLayout(onChange: () => void) {
-  const query = window.matchMedia(narrowLayout);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
+function useIsMainAreaNarrow() {
+  const ref = useRef<HTMLElement>(null);
+  const [isNarrow, setIsNarrow] = useState(false);
+
+  useEffect(() => {
+    const main = ref.current?.closest('main');
+    if (!main) {
+      return;
+    }
+
+    const observer = new ResizeObserver(([entry]) => setIsNarrow(entry.contentRect.width < Breakpoint.Laptop));
+    observer.observe(main);
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, isNarrow };
 }
 
 export function WorkflowPreview(props: WorkflowPreviewProps) {
   const { t } = useLingui();
-  const isNarrow = useSyncExternalStore(subscribeToLayout, () => window.matchMedia(narrowLayout).matches);
+  const { ref, isNarrow } = useIsMainAreaNarrow();
 
   return (
-    <PreviewRoot aria-label={t`Your character`}>
+    <PreviewRoot ref={ref} aria-label={t`Your character`}>
       <Accordion key={String(isNarrow)} type="single" collapsible defaultValue={isNarrow ? '' : valuesItem}>
         <AccordionItem value={valuesItem}>
           <AccordionTrigger>{t`Your character`}</AccordionTrigger>

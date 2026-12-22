@@ -5,11 +5,11 @@ export const ReaderPanel = styled.div`
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-  max-height: calc(100dvh - var(--space-16) * 4);
+  max-height: calc(100dvh - var(--layout-shell-top-height) - var(--space-16) * 3);
   overflow-y: auto;
   overscroll-behavior: contain;
 
-  @media (max-width: 820px) {
+  @container (max-width: 760px) {
     max-height: var(--popover-max-height);
   }
 `;

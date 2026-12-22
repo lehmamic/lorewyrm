@@ -3,7 +3,19 @@ import { Lock, Plus, Swords } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
-import { Button, ButtonVariant, EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
+import {
+  Button,
+  ButtonVariant,
+  ContentArea,
+  EmptyState,
+  Heading,
+  HeadingSize,
+  WorkspaceContent,
+  WorkspaceHeader,
+  WorkspaceLayout,
+  WorkspaceSidebar,
+  WorkspaceSubtitle,
+} from '@dm-tool/design-system';
 
 import { EncounterBuilder } from '../../encounters/encounter-builder';
 import { EncounterList } from '../../encounters/encounter-list';
@@ -12,15 +24,7 @@ import { useErrorToast } from '../../feedback/use-error-toast';
 import { useLocale } from '../../i18n/locale-provider';
 import { AppPath, campaignEncountersPath, campaignPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
-import { PageRoot } from '../page.styled';
 import { PageQueryBoundary } from '../page-query-boundary';
-import {
-  WorkspaceContent,
-  WorkspaceHeader,
-  WorkspaceRoot,
-  WorkspaceSidebar,
-  WorkspaceSubtitle,
-} from '../workspace.styled';
 import type { campaignEncountersPageQuery } from './__generated__/campaignEncountersPageQuery.graphql';
 
 function CampaignEncounters({ campaignId, encounterId }: { campaignId: string; encounterId: string | null }) {
@@ -55,13 +59,13 @@ function CampaignEncounters({ campaignId, encounterId }: { campaignId: string; e
 
   if (!campaign.viewerCanEdit) {
     return (
-      <PageRoot>
+      <ContentArea>
         <EmptyState
           icon={<Lock />}
           title={t`Only the game masters see the encounters`}
           action={<Link to={campaignPath(campaign.id)}>{t`Back to the campaign`}</Link>}
         />
-      </PageRoot>
+      </ContentArea>
     );
   }
 
@@ -70,7 +74,7 @@ function CampaignEncounters({ campaignId, encounterId }: { campaignId: string; e
   const hasEncounters = encounters.length > 0;
 
   return (
-    <WorkspaceRoot>
+    <WorkspaceLayout>
       <WorkspaceSidebar aria-labelledby="encounters-heading">
         <WorkspaceHeader>
           <Heading level={1} size={HeadingSize.Medium} id="encounters-heading">
@@ -111,7 +115,7 @@ function CampaignEncounters({ campaignId, encounterId }: { campaignId: string; e
           />
         )}
       </WorkspaceContent>
-    </WorkspaceRoot>
+    </WorkspaceLayout>
   );
 }
 

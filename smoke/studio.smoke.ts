@@ -28,6 +28,7 @@ import {
   runSession,
   writeSessionLog,
 } from './flow';
+import { expectNoSidewaysScroll } from './layout';
 import { expectNavigationBesideAgent, expectNpcPage } from './npc-page';
 import { fakeAgentsPath, studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
@@ -35,7 +36,7 @@ import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { expectCardPrints, expectCharacterPrints } from './print-views';
 import { smokeGraphQLData, smokeNodes } from './smoke-graphql';
 import { createSmokeGraphQLStore, type SmokeGraphQLSeed, type SmokeGraphQLStore } from './smoke-graphql-store';
-import { signedInRoutes, smokeUser } from './smoke-routes';
+import { besideAgentRoutes, signedInRoutes, smokeUser } from './smoke-routes';
 import {
   createSrdCleric,
   expectSrdFlowMutations,
@@ -161,13 +162,18 @@ async function openRoute(route: string) {
   await window.reload();
 }
 
-test('studio renders the app shell on every route when signed in', async () => {
+test('studio renders the app shell on every route when signed in and does not scroll sideways at 1024 px', async () => {
   await signIn();
+  const { width, height } = await window.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  await resizeWindow(1024, 768);
 
   for (const route of signedInRoutes) {
     await openRoute(route);
     await expectAppShell(window);
+    await expectNoSidewaysScroll(window, route);
   }
+
+  await resizeWindow(width, height);
 
   await expectNoErrors();
 });
@@ -335,6 +341,13 @@ test('studio works with an agent in a terminal, lets it steer the app, resumes i
   const resumed = Number(/agent (\d+) started/.exec(await window.locator('.xterm-rows').innerText())?.[1]);
   expect(isRunning(resumed)).toBe(true);
   await expectRestartRefusedByAgent(window);
+
+  await resizeWindow(1024, 768);
+  for (const route of besideAgentRoutes) {
+    await openRoute(route);
+    await expectAppShell(window);
+    await expectNoSidewaysScroll(window, `${route} beside the agent`);
+  }
 
   await resizeWindow(800, 600);
   await expectNavigationBesideAgent(window, openRoute);

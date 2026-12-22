@@ -12,6 +12,7 @@ import {
   CardHeader,
   Checklist,
   ChecklistItemState,
+  ContentArea,
   ControlSize,
   Cover,
   CoverSize,
@@ -43,7 +44,6 @@ import {
   worldPath,
 } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
-import { PageRoot } from '../page.styled';
 import { PageQueryBoundary } from '../page-query-boundary';
 import { BannerMeta, BannerTitle, OverviewActions } from '../worlds/world-overview-page.styled';
 import type { campaignOverviewPageQuery } from './__generated__/campaignOverviewPageQuery.graphql';
@@ -154,7 +154,7 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
   }));
 
   return (
-    <PageRoot>
+    <ContentArea>
       <Cover color={toCoverColor(campaign.appearance.color)} imageUrl={coverUrl} size={CoverSize.Banner}>
         <BannerTitle>
           <Heading level={1}>{campaign.name}</Heading>
@@ -246,7 +246,7 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
           </CardContent>
         </Card>
       </OverviewGrid>
-    </PageRoot>
+    </ContentArea>
   );
 }
 

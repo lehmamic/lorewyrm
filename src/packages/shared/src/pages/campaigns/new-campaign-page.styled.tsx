@@ -1,5 +1,7 @@
 import { styled } from 'next-yak';
 
+import { mainArea } from '@dm-tool/design-system';
+
 export const WizardCard = styled.div`
   display: flex;
   flex-direction: column;
@@ -10,7 +12,7 @@ export const WizardCard = styled.div`
   border-radius: var(--radius-lg);
   background: var(--surface);
 
-  @media (max-width: 820px) {
+  @container ${mainArea.belowLaptop} {
     padding: var(--space-4);
   }
 `;

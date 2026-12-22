@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { EmptyState } from '@dm-tool/design-system';
+import { ContentArea, EmptyState } from '@dm-tool/design-system';
 
 import { isCampaignNpc } from '../../articles/article-category';
 import type { ArticleListItem } from '../../articles/article-list-item';
@@ -21,7 +21,6 @@ import {
 } from '../../routing/app-path';
 import { Redirect } from '../../routing/redirect';
 import { ResourceNotFound } from '../not-found/resource-not-found';
-import { PageRoot } from '../page.styled';
 import type { campaignArticlesQuery } from './__generated__/campaignArticlesQuery.graphql';
 import { ArticlesWorkspace } from './articles-workspace';
 import { CampaignArticlesMode } from './campaign-articles-mode';
@@ -79,13 +78,13 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
 
   if (isPlan && !data.campaign.viewerCanEdit) {
     return (
-      <PageRoot>
+      <ContentArea>
         <EmptyState
           icon={<Lock />}
           title={t`Only the game masters plan the campaign`}
           action={<Link to={campaignPath(data.campaign.id)}>{t`Back to the campaign`}</Link>}
         />
-      </PageRoot>
+      </ContentArea>
     );
   }
 

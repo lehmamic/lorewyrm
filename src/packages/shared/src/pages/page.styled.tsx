@@ -1,17 +1,5 @@
 import { styled } from 'next-yak';
 
-export const PageRoot = styled.div<{ $isWide?: boolean }>`
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  max-width: ${({ $isWide }) => ($isWide ? 'calc(var(--space-12) * 26)' : 'var(--layout-content-max)')};
-  padding: var(--layout-page-padding-y) var(--layout-page-padding-x);
-
-  @media (max-width: 820px) {
-    padding: var(--space-5) var(--space-4);
-  }
-`;
-
 export const PageHeader = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -55,6 +43,6 @@ export const PageSection = styled.section`
 
 export const CardGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-12) * 5), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-12) * 5)), 1fr));
   gap: var(--space-4);
 `;

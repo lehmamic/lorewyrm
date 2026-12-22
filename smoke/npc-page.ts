@@ -72,6 +72,12 @@ export async function expectNavigationBesideAgent(page: Page, open: (route: stri
   await expect(page.getByRole('heading', { level: 2, name: 'Captain Vex' })).toBeVisible();
   await expect(panel).toBeVisible();
 
+  const list = await page.getByRole('list', { name: 'NPCs' }).boundingBox();
+  const detail = await page.getByRole('heading', { level: 2, name: 'Captain Vex' }).boundingBox();
+  expect(detail?.x ?? 0, 'the detail stands beside the list').toBeGreaterThan(
+    (list?.x ?? Infinity) + (list?.width ?? 0),
+  );
+
   for (const scrollTop of [0, 400]) {
     await page.evaluate((top) => window.scrollTo(0, top), scrollTop);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollTop);

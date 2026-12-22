@@ -1,6 +1,7 @@
 import { css, styled } from 'next-yak';
 import { Slot } from 'radix-ui';
 
+import { viewport } from '../../styles/breakpoint';
 import { focusRing } from '../../styles/focus';
 import { scrollStrip } from '../../styles/scroll-strip';
 
@@ -20,7 +21,7 @@ export const AppShellRoot = styled.div`
     );
   }
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     display: flex;
     flex-direction: column;
 
@@ -71,7 +72,7 @@ export const AppShellBody = styled.div`
     flex: 1;
   }
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     flex: 1 0 auto;
   }
 `;
@@ -81,7 +82,7 @@ export const AppShellTop = styled.div`
   top: 0;
   z-index: var(--z-sticky);
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     display: contents;
   }
 `;
@@ -96,7 +97,7 @@ export const AppShellHeaderRoot = styled.header`
   border-bottom: var(--border-width) solid var(--border);
   background: var(--surface);
 
-  @media (max-width: 820px) {
+  @media ${viewport.belowLaptop} {
     position: sticky;
     top: 0;
     z-index: var(--z-sticky);
@@ -184,6 +185,7 @@ export const AppShellActionsRoot = styled.div`
 `;
 
 export const AppShellMainRoot = styled.main`
+  container: main / inline-size;
   min-width: 0;
   min-height: 0;
 `;

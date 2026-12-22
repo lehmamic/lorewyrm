@@ -35,8 +35,8 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Forms (`components/forms`) | `Label`, `Field` (+ `useFieldControl`), `Input`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select` (+ compound parts), `Combobox`, `SegmentedControl`, `ToggleChip`, `ToggleChipGroup`, `NumberInput`, `TagInput`, `MarkdownEditor` (CodeMirror 6, extra `extensions`), `markdownReferenceCompletion` (extension: `@` and `[[` open a list of references), `MarkdownField` (editor with write/preview toggle, own preview through `renderPreview`), enum `MarkdownFieldMode` |
 | Date & time (`components/date-time`) | `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, js-joda formatting helpers (`formatLocalDate`, `formatLocalDateTime`, …) |
 | Overlays (`components/overlays`) | `Dialog`, `AlertDialog`, `Sheet` (with `modal={false}` and `keepsFocus` on its content: opens next to the work, takes no focus and stays open), `Popover`, `DropdownMenu`, `HoverCard`, `Tooltip`, `Command`, `CommandDialog`, `CommandHighlight` |
-| Layout (`components/layout`) | `AppShell` (+ `AppShellHeader`, `AppShellBrand`, `AppShellNav`, `AppShellNavItem`, `AppShellActions`, `AppShellMain`, `AppShellAside`: resizable panel for the slot `aside`), `ContextBar` (+ `ContextBarLabel`, `ContextBarContent`, `ContextBarNav`, `ContextBarNavItem`, `ContextBarActions`), `DocumentLayout` (+ `DocumentMain`, `DocumentAside`, `DocumentFooter`), `Expandable`, `SettingsLayout`, `SettingsSection` (+ `SettingsSectionBody`, `SettingsSectionFooter`, `tone`: `SettingsSectionTone`), `SettingRow` |
-| Navigation (`components/navigation`) | `Tabs` (pill, underline), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
+| Layout (`components/layout`) | `AppShell` (+ `AppShellHeader`, `AppShellBrand`, `AppShellNav`, `AppShellNavItem`, `AppShellActions`, `AppShellMain`, `AppShellAside`: resizable panel for the slot `aside`), `ContentArea` (padding and width of a page, enum `ContentWidth`), `WorkspaceLayout` (+ `WorkspaceSidebar`, `WorkspaceHeader`, `WorkspaceSubtitle`, `WorkspaceContent`: a list beside its detail), `ContextBar` (+ `ContextBarLabel`, `ContextBarContent`, `ContextBarNav`, `ContextBarNavItem`, `ContextBarActions`), `DocumentLayout` (+ `DocumentMain`, `DocumentAside`, `DocumentFooter`; `isReading` keeps the text at reading width with the aside next to it), `Expandable`, `SettingsLayout`, `SettingsSection` (+ `SettingsSectionBody`, `SettingsSectionFooter`, `tone`: `SettingsSectionTone`), `SettingRow` |
+| Navigation (`components/navigation`) | `Tabs` (pill, underline; the list scrolls with a faded edge, with `isWrapping` it wraps from tablet width), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
 | Feedback (`components/feedback`) | `ActivityPill` (says what happens on its own right now, takes no clicks), `Alert`, `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
 | Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `MemberList` with `MemberRow`, `DescriptionList`, `Tag`, `Progress`, `Stat`, `ConditionMonitor`, `HitPointBar`, `Pips` (tick off uses), `ProficiencyMark` (none, half, proficient, expertise), `SlotGrid`, `DicePool`, `MarkdownView` (`react-markdown` + GFM, no raw HTML, extra `remarkPlugins` and `components`); `FlowGraph` from the separate entry point `@dm-tool/design-system/flow-graph`, so its libraries load on demand |
 | Print (`components/print`) | `PrintPaper` (black on white in both themes, around everything that is printed), `PrintPage` (a page in units of its own) with `PrintFrame` (panel, oval, shield, none), `PrintMark` (circle, diamond; empty, half, full, double), `PrintCardGrid` with `PrintCard` (small 63 × 88 mm, wide) |
@@ -101,8 +101,34 @@ Rules:
   themes, do not inline it.
 - Tones (`Tone` enum: neutral, accent, brand, success, warning, danger, info and the entity kinds) map to colors
   through `src/styles/tone.ts`.
-- Shared CSS lives in `src/styles/`: `focus.ts` (focus ring), `field.ts` (inputs and field triggers), `surface.ts`
+- Shared CSS lives in `src/styles/`: `breakpoint.ts` (see below), `focus.ts` (focus ring), `field.ts` (inputs and field triggers), `surface.ts`
   (popover surface, list items, group labels), `motion.ts` (keyframes), `tone.ts`.
+
+## Breakpoints
+
+| Range | Width |
+|---|---|
+| Phone | below 640 px |
+| Tablet | 640 to 1023 px |
+| Laptop | 1024 to 1439 px |
+| Large | from 1440 px |
+
+```ts
+import { mainArea, viewport } from '@dm-tool/design-system';
+
+styled.div`
+  @container ${mainArea.belowLaptop} {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+```
+
+- `mainArea` measures the main area of the `AppShell`. Use it for everything inside a page, so that it fits beside the
+  agent panel. It never matches outside of `main`.
+- `viewport` (with `@media`) measures the window. Use it for the shell and for content of dialogs, sheets and hover cards.
+- A threshold of a single component is an unnamed container query on its own container.
+- `src/styles/breakpoint.test.ts` rejects every other width, also in `@dm-tool/shared`, the web app and the Studio. Reasons:
+  [ADR-030](../../../docs/14-decision-log/adr-030-layout-breakpoints-and-container-queries.md).
 
 ## Conventions
 

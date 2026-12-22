@@ -4,7 +4,16 @@ import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useNavigate } from 'react-router';
 
-import { EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
+import {
+  EmptyState,
+  Heading,
+  HeadingSize,
+  WorkspaceContent,
+  WorkspaceHeader,
+  WorkspaceLayout,
+  WorkspaceSidebar,
+  WorkspaceSubtitle,
+} from '@dm-tool/design-system';
 
 import type { useArticleItems_articles$key } from '../../articles/__generated__/useArticleItems_articles.graphql';
 import { ArticleCategory, isCampaignNpc } from '../../articles/article-category';
@@ -20,13 +29,6 @@ import { useSceneLinks } from '../../articles/use-scene-links';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useRefreshLinks } from '../../links/link-index-context';
 import { PageQueryBoundary } from '../page-query-boundary';
-import {
-  WorkspaceContent,
-  WorkspaceHeader,
-  WorkspaceRoot,
-  WorkspaceSidebar,
-  WorkspaceSubtitle,
-} from '../workspace.styled';
 import type { articlesWorkspace_sceneLinks$key } from './__generated__/articlesWorkspace_sceneLinks.graphql';
 import { ArticleDetail } from './article-detail';
 
@@ -127,7 +129,7 @@ export function ArticlesWorkspace({
   );
 
   return (
-    <WorkspaceRoot>
+    <WorkspaceLayout>
       <WorkspaceSidebar aria-labelledby="articles-heading">
         <WorkspaceHeader>
           <Heading level={1} size={HeadingSize.Medium} id="articles-heading">
@@ -201,6 +203,6 @@ export function ArticlesWorkspace({
           }}
         />
       )}
-    </WorkspaceRoot>
+    </WorkspaceLayout>
   );
 }

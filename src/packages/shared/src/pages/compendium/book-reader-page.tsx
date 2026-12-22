@@ -3,7 +3,17 @@ import { Suspense, useDeferredValue, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, Navigate, useParams } from 'react-router';
 
-import { Heading, HeadingSize, SearchInput, Spinner } from '@dm-tool/design-system';
+import {
+  Heading,
+  HeadingSize,
+  SearchInput,
+  Spinner,
+  WorkspaceContent,
+  WorkspaceHeader,
+  WorkspaceLayout,
+  WorkspaceSidebar,
+  WorkspaceSubtitle,
+} from '@dm-tool/design-system';
 
 import { BookOutline } from '../../books/book-outline';
 import { type BookPosition, useBookPosition } from '../../books/book-position';
@@ -15,13 +25,6 @@ import { useLocale } from '../../i18n/locale-provider';
 import { bookSectionPath, booksPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
-import {
-  WorkspaceContent,
-  WorkspaceHeader,
-  WorkspaceRoot,
-  WorkspaceSidebar,
-  WorkspaceSubtitle,
-} from '../workspace.styled';
 import type { bookReaderPageQuery } from './__generated__/bookReaderPageQuery.graphql';
 import { ReaderPanel } from './book-reader-page.styled';
 
@@ -85,7 +88,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   }
 
   return (
-    <WorkspaceRoot>
+    <WorkspaceLayout>
       <WorkspaceSidebar>
         <WorkspaceHeader>
           <Heading level={2} size={HeadingSize.Medium}>
@@ -123,7 +126,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
           />
         </PageQueryBoundary>
       </WorkspaceContent>
-    </WorkspaceRoot>
+    </WorkspaceLayout>
   );
 }
 

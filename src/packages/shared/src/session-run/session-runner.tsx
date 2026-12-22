@@ -4,7 +4,16 @@ import { useCallback } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link, useSearchParams } from 'react-router';
 
-import { Heading, HeadingSize, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from '@dm-tool/design-system';
+import {
+  ContentArea,
+  Heading,
+  HeadingSize,
+  Switch,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@dm-tool/design-system';
 
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import { campaignSessionsPath, RunTab } from '../routing/app-path';
@@ -14,7 +23,7 @@ import { CharacterQueueProvider } from './character-queue';
 import { InitiativeTab } from './initiative-tab';
 import { SceneTab } from './scene-tab';
 import { currentScene } from './session-path';
-import { RunnerControls, RunnerHeader, RunnerRoot, RunnerTitle } from './session-runner.styled';
+import { RunnerControls, RunnerHeader, RunnerTitle } from './session-runner.styled';
 import { useNotesVisibility } from './use-notes-visibility';
 import { useRunTabCommands } from './use-run-tab-commands';
 import { useSessionFights } from './use-session-fights';
@@ -79,7 +88,7 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
 
   return (
     <Tabs value={tab} onValueChange={(next) => show(next as RunTab)}>
-      <RunnerRoot>
+      <ContentArea>
         <RunnerHeader>
           <RunnerTitle>
             <Link to={campaignSessionsPath(campaign.id, session.id)}>{t`Back to the session`}</Link>
@@ -122,7 +131,7 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
             />
           </CharacterQueueProvider>
         </TabsContent>
-      </RunnerRoot>
+      </ContentArea>
     </Tabs>
   );
 }

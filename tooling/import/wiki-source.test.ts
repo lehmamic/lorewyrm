@@ -4,9 +4,9 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { readWiki } from '../../../../../tooling/import/wiki-source.ts';
+import { readWiki } from './wiki-source.ts';
 
-const seed = join(import.meta.dirname, '../../../../../seed/wiki');
+const seed = join(import.meta.dirname, '../../seed/wiki');
 let folder: string;
 
 function write(file: string, fields: string, content = 'Text') {

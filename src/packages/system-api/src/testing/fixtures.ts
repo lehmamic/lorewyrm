@@ -1,6 +1,7 @@
 import deepRecursion from '../../fixtures/hostile/deep-recursion.js?raw';
 import infiniteLoop from '../../fixtures/hostile/infinite-loop.js?raw';
 import memoryBomb from '../../fixtures/hostile/memory-bomb.js?raw';
+import networkAccess from '../../fixtures/hostile/network-access.js?raw';
 import shimV2 from '../../fixtures/shims/shim-v2.js?raw';
 import type { PluginBundle } from '../v1/contract';
 
@@ -18,4 +19,5 @@ export const hostileBundles = {
   infiniteLoop: scriptBundle('hostile-infinite-loop', infiniteLoop),
   memoryBomb: scriptBundle('hostile-memory-bomb', memoryBomb),
   deepRecursion: scriptBundle('hostile-deep-recursion', deepRecursion),
+  networkAccess: scriptBundle('hostile-network-access', networkAccess),
 };

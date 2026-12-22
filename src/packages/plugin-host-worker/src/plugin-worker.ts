@@ -1,34 +1,16 @@
 import { pluginKey } from '@dm-tool/system-api';
 import { hostScripts } from '@dm-tool/system-api/host';
 
+import { lockWorkerScope } from './lock-worker-scope';
 import { createPluginRuntime, toPluginError } from './plugin-runtime';
 import type { WorkerMessage, WorkerRequest } from './worker-protocol';
 
-const blockedGlobals = [
-  'fetch',
-  'XMLHttpRequest',
-  'importScripts',
-  'WebSocket',
-  'EventSource',
-  'indexedDB',
-  'caches',
-  'BroadcastChannel',
-  'Worker',
-];
-
-for (const name of blockedGlobals) {
-  Object.defineProperty(globalThis, name, { value: undefined, configurable: false, writable: false });
-}
-
 const runtime = createPluginRuntime(hostScripts);
 
-Math.random = () => {
-  throw new Error('Math.random is not available in a plugin, use host.dice.');
-};
-Object.defineProperty(globalThis, 'Date', { value: undefined, configurable: false, writable: false });
+const postMessage = self.postMessage.bind(self);
 
 function respond(message: WorkerMessage) {
-  self.postMessage(message);
+  postMessage(message);
 }
 
 self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
@@ -54,4 +36,5 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   }
 });
 
+lockWorkerScope();
 respond({ type: 'ready' });

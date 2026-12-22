@@ -2,13 +2,13 @@ import { join } from 'node:path';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { formatReport, type ImportContext, type ImportReport } from '../../../../../tooling/import/importer.ts';
-import { importers } from '../../../../../tooling/import/importers.ts';
-import { readPrototype } from '../../../../../tooling/import/prototype-source.ts';
-import { readWiki } from '../../../../../tooling/import/wiki-source.ts';
+import { formatReport, type ImportContext, type ImportReport } from './importer.ts';
+import { importers } from './importers.ts';
 import { InMemoryImportApi } from './in-memory-import-api.ts';
+import { readPrototype } from './prototype-source.ts';
+import { readWiki } from './wiki-source.ts';
 
-const seed = join(import.meta.dirname, '../../../../../seed');
+const seed = join(import.meta.dirname, '../../seed');
 const portKey = 'world/coast/port-ember';
 const questKey = 'doc:arc-01-fog/phase-01/quest-wicks';
 const cellarKey = 'doc:arc-01-fog/phase-01/place-cellar';

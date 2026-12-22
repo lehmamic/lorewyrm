@@ -262,7 +262,11 @@ flowchart LR
 - **Versions.** A campaign pins the plugin major; patch and minor apply automatically, a new major needs
   `confirmRuleSystemUpgrade`. The host runs several API majors side by side; minors are additive.
 - **Rules for plugin code.** Results contain only integers; no time, no network, no `Math.random` (use `host.dice`
-  and `host.random`); everything system specific lives in an entry's `data`.
+  and `host.random`); no `import()` and no code from text; everything system specific lives in an entry's `data`.
+- **Sandbox.** A plugin cannot send requests to the backend and knows no GraphQL types. The web worker keeps only the
+  ECMAScript built-ins (`lock-worker-scope.ts`), Jint offers no web API and loads no modules. The only way out is
+  `host.entries.get(id)`: the plugin picks an id, the host decides how to load it. Details and limits: section "What a
+  plugin can reach" in [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md).
 
 ### Sheet, workflows and theme
 
@@ -637,6 +641,8 @@ sequenceDiagram
 | `DmTool.IntegrationTests` | Repositories and API (`WebApplicationFactory`) against MongoDB from Testcontainers (`Testcontainers.MongoDb`) |
 | `DmTool.Testing` | Shared Bogus fakers (`WorldFaker`, `CampaignFaker`, …) and helpers such as `MutableClock` |
 | Plugin contract | Every rule plugin bundle against every host: script host (`system-api`), worker runtime (`plugin-host-worker`), Jint (`DmTool.Infrastructure.Tests`), the built worker in web and Studio (`npm run smoke`) |
+| Plugin sandbox | The hostile plugin `network-access.js` in the built worker (`plugin-host-worker` and `npm run smoke`) and in Jint (`JintSandboxTests`); `tooling/plugin-sandbox.test.ts` scans `system-api` and `src/systems` for network APIs; `npm run deps` forbids GraphQL, Relay, network modules and `tooling/` there |
+| Tools | Tests next to the code in `tooling/` (`npm run test:tooling`, part of `npm test`) |
 
 - Framework: xUnit v3 (`xunit.v3`), runner `xunit.runner.visualstudio`.
 - Test data: Bogus. Fakers needed by more than one test project live in `DmTool.Testing`.

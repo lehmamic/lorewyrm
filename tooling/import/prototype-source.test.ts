@@ -4,9 +4,9 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { readPrototype, toAppearanceColor, toRhythm } from '../../../../../tooling/import/prototype-source.ts';
+import { readPrototype, toAppearanceColor, toRhythm } from './prototype-source.ts';
 
-const seed = join(import.meta.dirname, '../../../../../seed/prototype');
+const seed = join(import.meta.dirname, '../../seed/prototype');
 const [campaign] = readPrototype(seed, ['camp:wiederkehr']).campaigns;
 const article = (key: string) => campaign!.articles.find((candidate) => candidate.key === key)!;
 

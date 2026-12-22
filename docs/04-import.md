@@ -94,4 +94,4 @@ an imported target becomes plain text and a relative image is removed, each with
 Write one importer (`tooling/import/<type>-importer.ts`, type `Importer`) and add it to the list in
 `tooling/import/importers.ts`. Importers run in this order and share the context: API client, sources, and the worlds
 and campaigns that are already resolved. A type that is an article uses `syncArticles` with its own source key prefix.
-Tests are in `src/packages/system-api/src/import/`; add a sample to `seed/`.
+Tests are next to the code in `tooling/import/` (`npm run test:tooling`); add a sample to `seed/`.

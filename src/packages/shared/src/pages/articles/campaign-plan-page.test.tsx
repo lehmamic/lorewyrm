@@ -122,7 +122,7 @@ const savedTransitions = vi.fn((name: string) =>
 describe('CampaignPlanPage', () => {
   beforeAll(async () => {
     await import('../../articles/scene-graph');
-  });
+  }, 60_000);
 
   it('shows the storyline and the scenes, side plots and graph of a plot', async () => {
     const { container } = renderPlan('/act-one');

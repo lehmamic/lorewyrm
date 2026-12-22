@@ -1,6 +1,6 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
@@ -171,8 +171,9 @@ describe('the NPC list', () => {
     const search = await screen.findByRole('searchbox', { name: 'Search NPCs' });
     await act(() => router.navigate(`${campaign}/npcs/mate`));
 
-    await user.type(search, 'vex');
-    await waitFor(() => expect(router.state.location.search).toBe('?q=vex'));
+    await user.type(search, 've');
+    fireEvent.change(search, { target: { value: 'vex' } });
+    await act(() => vi.waitFor(() => expect(router.state.location.search).toBe('?q=vex')));
     await act(() => router.navigate(-1));
 
     expect(router.state.location).toMatchObject({ pathname: `${campaign}/npcs`, search: '' });

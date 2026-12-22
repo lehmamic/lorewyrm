@@ -26,7 +26,6 @@ import { ArticleEditorForm, EditorActions, MetaFields } from './article-editor.s
 import type { ArticleListItem } from './article-list-item';
 import { ArticleReferenceField } from './article-reference-field';
 import { type ArticleScope, ArticleScopeKind } from './article-scope';
-import { articleStatuses } from './article-status';
 import { descendantIds } from './article-tree';
 import { referenceFieldsOf } from './reference-fields';
 import { changedTransitions, draftsOf, type SceneTransitionDraft } from './scene-transition-drafts';
@@ -56,7 +55,6 @@ type ArticleDraft = {
   name: string;
   aliases: readonly string[];
   category: string;
-  status: string;
   summary: string;
   content: string;
   parentId: string | null;
@@ -73,7 +71,6 @@ function draftOf(article: ArticleData, articles: readonly ArticleListItem[]): Ar
     name: article.name,
     aliases: article.aliases,
     category: article.category,
-    status: article.status,
     summary: article.summary ?? '',
     content: article.content ?? '',
     parentId: parentId !== null && articles.some((entry) => entry.id === parentId) ? parentId : null,
@@ -97,7 +94,7 @@ export function ArticleEditor({
   onCandidatesChanged,
 }: ArticleEditorProps) {
   const { t } = useLingui();
-  const { fieldLabel, statusLabel } = useArticleLabels();
+  const { fieldLabel } = useArticleLabels();
   const showError = useErrorToast();
   const categoryOptions = useCategoryOptions(scope);
   const update = useUpdateArticleMutation();
@@ -160,7 +157,6 @@ export function ArticleEditor({
         name: draft.name,
         aliases: draft.aliases,
         category: draft.category as never,
-        status: draft.status as never,
         summary: draft.summary || null,
         content: draft.content || null,
         parentId: draft.parentId,
@@ -188,7 +184,7 @@ export function ArticleEditor({
             label={t`Aliases`}
             description={
               isNpc
-                ? t`Other names. Texts link to the article by these names too. Players see them once the NPC is released.`
+                ? t`Other names. Texts link to the article by these names too. Players see them once the NPC is published.`
                 : t`Other names. Texts link to the article by these names too.`
             }
           >
@@ -224,13 +220,6 @@ export function ArticleEditor({
                 options={categoryOptions}
                 value={draft.category}
                 onValueChange={(category) => set({ category })}
-              />
-            </Field>
-            <Field label={t`Status`}>
-              <Select
-                options={articleStatuses.map((status) => ({ value: status, label: statusLabel(status) }))}
-                value={draft.status}
-                onValueChange={(status) => set({ status })}
               />
             </Field>
             <Field label={t`Belongs to`} description={t`The parent article in the tree, such as a city or a chapter.`}>

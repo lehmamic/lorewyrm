@@ -1,5 +1,6 @@
 import type { HostApiV1 } from '../v1/contract';
 import type { PluginManifest, PluginOperation } from '../v1/schema-types';
+import { hasDynamicImport } from './module-loading';
 
 export type HostScripts = { primitives: string; shims: string[] };
 
@@ -18,7 +19,13 @@ type HostExports = {
   primitives: { reset: (seed: number, locale?: string) => void };
 };
 
+// Why: the plugin worker blocks the global Function before it loads a plugin.
+const NativeFunction = Function;
+
 export const pluginParameters = ['definePlugin', 'host', 'Math', 'Date'];
+
+// Why: a loaded plugin can replace the array iterator, so register must not spread the parameters.
+const pluginParameterList = pluginParameters.join(', ');
 
 export function createScriptHost(scripts: HostScripts, getEntry: EntryLookup): ScriptHost {
   const body = [
@@ -26,11 +33,15 @@ export function createScriptHost(scripts: HostScripts, getEntry: EntryLookup): S
     ...scripts.shims,
     'return { register: __register, dispatch: __dispatch, shims: __shims, primitives: __primitives };',
   ].join('\n;\n');
-  const exports = new Function('__hostGetEntry', body)(getEntry) as HostExports;
+  const exports = new NativeFunction('__hostGetEntry', body)(getEntry) as HostExports;
 
   return {
-    register: (manifest, script) =>
-      exports.register(manifest, new Function(...pluginParameters, script) as (...parameters: unknown[]) => void),
+    register: (manifest, script) => {
+      if (hasDynamicImport(script)) {
+        throw new Error(`INVALID_PLUGIN: plugin ${manifest.id} must not load modules with import().`);
+      }
+      exports.register(manifest, new NativeFunction(pluginParameterList, script) as (...parameters: unknown[]) => void);
+    },
     dispatch: (pluginId, operation, inputJson, seed, locale) =>
       exports.dispatch(pluginId, operation, inputJson, seed, locale ?? 'en'),
     hostApi: (major, seed = 0, locale = 'en') => {

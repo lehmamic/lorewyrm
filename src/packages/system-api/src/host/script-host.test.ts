@@ -26,6 +26,15 @@ describe('host scripts', () => {
     expect(message).toMatch(/^NON_INTEGER_RESULT: deriveStats\.values\.speed is 7\.5/);
   });
 
+  it('refuse a plugin that loads modules, but not one that only mentions an import', () => {
+    const host = createFakeHost();
+
+    expect(failureOf(() => host.load(scriptBundle('loader', `${passThrough} import/**/('/x.js');`)))).toMatch(
+      /^INVALID_PLUGIN: plugin loader must not load modules/,
+    );
+    expect(() => host.load(scriptBundle('trader', `${passThrough} 'You import goods.';`))).not.toThrow();
+  });
+
   it('reject a plugin without a required hook', () => {
     const host = createFakeHost();
 

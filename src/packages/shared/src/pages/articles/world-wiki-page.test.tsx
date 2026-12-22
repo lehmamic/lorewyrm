@@ -14,7 +14,7 @@ const town = articleFixture({
   parentId: 'coast',
   summary: 'A harbour town',
   content: '## Harbour\n\nFish and fog.',
-  status: 'CANON',
+  status: 'PUBLISHED',
 });
 const hills = articleFixture({ id: 'hills', name: 'Hills', category: 'GEOGRAPHY', order: 1 });
 
@@ -30,7 +30,7 @@ describe('WorldWikiPage', () => {
     expect(screen.getByRole('tree', { name: 'Wiki' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Harbour' })).toBeInTheDocument();
     const details = screen.getByRole('complementary', { name: 'Details' });
-    expect(details).toHaveTextContent('Canon');
+    expect(details).toHaveTextContent('Published');
     expect(screen.getByRole('link', { name: 'Coast' })).toHaveAttribute('href', '/worlds/world-1/wiki/coast');
 
     await expectNoAxeViolations(container);

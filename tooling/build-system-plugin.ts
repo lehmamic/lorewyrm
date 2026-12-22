@@ -3,6 +3,7 @@ import { join, relative, resolve } from 'node:path';
 
 import { build } from 'esbuild';
 
+import { hasDynamicImport } from '../src/packages/system-api/src/host/module-loading.ts';
 import { packReferenceErrors } from '../src/packages/system-api/src/pack-references.ts';
 import { themeContrastErrors } from '../src/packages/system-api/src/theme/index.ts';
 import { readPluginPack } from './read-plugin-pack.ts';
@@ -92,7 +93,7 @@ export async function buildSystemPlugin(directory: string): Promise<void> {
     logLevel: 'silent',
   });
   const script = result.outputFiles[0]!.text;
-  if (/\bimport\s*\(|\brequire\s*\(/.test(script)) {
+  if (hasDynamicImport(script) || /\brequire\s*\(/.test(script)) {
     throw new Error(`${name}: a plugin bundle must not load modules at runtime.`);
   }
 

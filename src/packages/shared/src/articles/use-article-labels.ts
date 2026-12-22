@@ -53,7 +53,7 @@ export function useArticleLabels() {
     const statuses: Record<ArticleStatus, { label: string; description: string }> = {
       DRAFT: { label: t`Draft`, description: t`Work in progress, may still change.` },
       STUB: { label: t`Stub`, description: t`Only a placeholder, the content is still missing.` },
-      CANON: { label: t`Canon`, description: t`Settled and true in this world.` },
+      PUBLISHED: { label: t`Published`, description: t`Visible to players.` },
       OUTDATED: { label: t`Outdated`, description: t`No longer true, kept for reference.` },
     };
     const fields: Record<ArticleReferenceField, string> = {
@@ -68,7 +68,7 @@ export function useArticleLabels() {
     return {
       categoryLabel: (category: string) => categories[category as ArticleCategory] ?? category,
       groupLabel: (group: ArticleCategoryGroup) => groups[group],
-      statusLabel: (status: string) => statuses[status as ArticleStatus]?.label ?? status,
+      statusLabel: (status: string) => statuses[status as ArticleStatus]?.label ?? t`Unknown status`,
       statusDescription: (status: string) => statuses[status as ArticleStatus]?.description ?? '',
       fieldLabel: (field: string) => fields[field as ArticleReferenceField] ?? field,
     };

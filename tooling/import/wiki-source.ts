@@ -4,7 +4,7 @@ import { join, posix } from 'node:path';
 import { parse } from 'yaml';
 
 import { toArticleCategory } from './article-category.ts';
-import { articleStatuses } from './import-api.ts';
+import type { ImportedArticleStatus } from './import-api.ts';
 import { normalizeText, type SourceArticle, worldContentPath } from './source-article.ts';
 
 export type WikiSource = {
@@ -15,6 +15,14 @@ export type WikiSource = {
 };
 
 const mappedFields = new Set(['title', 'aliases', 'description', 'category', 'status']);
+const statuses: ReadonlyMap<string, ImportedArticleStatus> = new Map([
+  ['draft', 'DRAFT'],
+  ['stub', 'STUB'],
+  ['outdated', 'OUTDATED'],
+  ['canon', 'DRAFT'],
+  ['published', 'DRAFT'],
+]);
+const finishedStatuses = new Set(['canon', 'published']);
 const seatCategories = new Set(['ORGANISATION', 'MILITARY', 'FORMATION']);
 
 export function readWiki(folder: string): WikiSource {
@@ -31,14 +39,15 @@ export function readWiki(folder: string): WikiSource {
   const warnings: string[] = [];
   const droppedFields = new Set<string>();
   const articles: SourceArticle[] = [];
+  let finished = 0;
   let root: SourceArticle | null = null;
 
   for (const file of files) {
     const { fields, content } = readArticleFile(join(folder, file), file, problems);
     const name = text(fields['title']);
     const category = toArticleCategory(text(fields['category']) ?? '');
-    const statusName = (text(fields['status']) ?? 'draft').toUpperCase();
-    const status = articleStatuses.find((candidate) => candidate === statusName);
+    const statusName = (text(fields['status']) ?? 'draft').toLowerCase();
+    const status = statuses.get(statusName);
     if (!name) {
       problems.push(`${file}: the title is missing.`);
     }
@@ -46,12 +55,15 @@ export function readWiki(folder: string): WikiSource {
       problems.push(`${file}: the category "${text(fields['category']) ?? ''}" is not known.`);
     }
     if (!status) {
-      problems.push(`${file}: the status "${statusName.toLowerCase()}" is not known.`);
+      problems.push(`${file}: the status "${statusName}" is not known.`);
     }
     if (!name || !category || !status) {
       continue;
     }
 
+    if (finishedStatuses.has(statusName)) {
+      finished += 1;
+    }
     const hasSeat = seatCategories.has(category);
     const seat = hasSeat ? text(fields['seat']) : null;
     const seatFile = seat ? fileByName(files, seat) : null;
@@ -86,6 +98,11 @@ export function readWiki(folder: string): WikiSource {
 
   if (problems.length > 0) {
     throw new Error(`The wiki in ${folder} is invalid:\n${problems.map((problem) => `- ${problem}`).join('\n')}`);
+  }
+  if (finished > 0) {
+    warnings.push(
+      `${finished} articles are canon or published in the source. The import never publishes: new ones become drafts, existing ones keep their status.`,
+    );
   }
   if (droppedFields.size > 0) {
     warnings.push(`These fields have no counterpart and were left out: ${[...droppedFields].sort().join(', ')}.`);

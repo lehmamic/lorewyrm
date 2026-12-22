@@ -10,12 +10,11 @@ import type {
   StatblockEntry,
   WorldDraft,
   WorldEntry,
-} from '../../../../../tooling/import/import-api.ts';
+} from './import-api.ts';
 
 export type StoredArticle = ArticleEntry &
   Pick<ArticleDetails, 'aliases' | 'content' | 'role' | 'references' | 'transitions' | 'npc'> & {
     scopeId: string;
-    isReleased: boolean;
   };
 
 export class InMemoryImportApi implements ImportApi {
@@ -51,7 +50,6 @@ export class InMemoryImportApi implements ImportApi {
       role: null,
       references: [],
       npc: null,
-      isReleased: false,
       transitions: [],
       ...article,
     };

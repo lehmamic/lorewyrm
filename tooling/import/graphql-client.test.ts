@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createGraphQLClient } from '../../../../../tooling/import/graphql-client.ts';
+import { createGraphQLClient } from './graphql-client.ts';
 
 const client = createGraphQLClient('https://api.example.com', 'secret');
 

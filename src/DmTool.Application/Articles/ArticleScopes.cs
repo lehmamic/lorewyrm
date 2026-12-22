@@ -34,25 +34,36 @@ public sealed class ArticleScopes(IWorldRepository worlds, ICampaignRepository c
     public async Task<ArticleScopeGrant> AuthorizeReadAsync(
         Article article, IAuthorizationPolicy policy, CancellationToken cancellationToken)
     {
-        if (article is not { IsReleased: true, Scope.CampaignId: { } campaignId })
-        {
-            return await AuthorizeAsync(article.Scope, ArticleAccessLevel.View, policy, cancellationToken);
-        }
+        var grant = article.Scope.CampaignId is { } campaignId
+            ? await ViewCampaignAsync(campaignId, policy, cancellationToken)
+            : await AuthorizeWorldAsync(article.Scope.WorldId, ArticleAccessLevel.View, policy, cancellationToken);
 
-        var campaign = await campaigns.LoadLiveAsync(campaignId, cancellationToken);
-        policy.EnsureCan(campaign.Members, CampaignPermission.View);
-
-        return new ArticleScopeGrant(
-            article.Scope,
-            policy.Can(campaign.Members, CampaignPermission.EditContent),
-            campaign,
-            SeesOnlyReleased: !policy.Can(campaign.Members, CampaignPermission.ViewSecrets));
+        return grant.SeesOnlyPublished && !article.IsPublished
+            ? throw new ResourceNotFoundException("article")
+            : grant;
     }
 
-    public async Task<bool> CanViewWorldAsync(
+    public async Task<ArticleVisibility> VisibilityAsync(
+        ArticleScope scope, IAuthorizationPolicy policy, CancellationToken cancellationToken) =>
+        new(
+            scope,
+            await VisibilityInCampaignAsync(scope.CampaignId, policy, cancellationToken),
+            await VisibilityInWorldAsync(scope.WorldId, policy, cancellationToken));
+
+    private async Task<ArticleVisibilityLevel> VisibilityInCampaignAsync(
+        CampaignId? campaignId, IAuthorizationPolicy policy, CancellationToken cancellationToken) =>
+        campaignId is not { } id
+        || await campaigns.FindByIdAsync(id, cancellationToken) is not { IsDeleted: false } campaign
+        || !policy.Can(campaign.Members, CampaignPermission.View) ? ArticleVisibilityLevel.None
+        : policy.Can(campaign.Members, CampaignPermission.ViewSecrets) ? ArticleVisibilityLevel.All
+        : ArticleVisibilityLevel.Published;
+
+    private async Task<ArticleVisibilityLevel> VisibilityInWorldAsync(
         WorldId worldId, IAuthorizationPolicy policy, CancellationToken cancellationToken) =>
-        await worlds.FindByIdAsync(worldId, cancellationToken) is { IsDeleted: false } world
-        && policy.Can(world.Members, WorldPermission.View);
+        await worlds.FindByIdAsync(worldId, cancellationToken) is not { IsDeleted: false } world
+        || !policy.Can(world.Members, WorldPermission.View) ? ArticleVisibilityLevel.None
+        : policy.Can(world.Members, WorldPermission.EditContent) ? ArticleVisibilityLevel.All
+        : ArticleVisibilityLevel.Published;
 
     private async Task<ArticleScopeGrant> AuthorizeWorldAsync(
         WorldId worldId, ArticleAccessLevel level, IAuthorizationPolicy policy, CancellationToken cancellationToken)
@@ -62,8 +73,9 @@ public sealed class ArticleScopes(IWorldRepository worlds, ICampaignRepository c
             world.Members,
             level == ArticleAccessLevel.Edit ? WorldPermission.EditContent : WorldPermission.View);
 
-        return new ArticleScopeGrant(
-            ArticleScope.OfWorld(world.Id), policy.Can(world.Members, WorldPermission.EditContent));
+        var canEdit = policy.Can(world.Members, WorldPermission.EditContent);
+
+        return new ArticleScopeGrant(ArticleScope.OfWorld(world.Id), canEdit, SeesOnlyPublished: !canEdit);
     }
 
     private async Task<ArticleScopeGrant> AuthorizeCampaignAsync(
@@ -72,22 +84,31 @@ public sealed class ArticleScopes(IWorldRepository worlds, ICampaignRepository c
         IAuthorizationPolicy policy,
         CancellationToken cancellationToken)
     {
-        var campaign = await campaigns.LoadLiveAsync(campaignId, cancellationToken);
-        policy.EnsureCan(campaign.Members, CampaignPermission.View);
+        var grant = await ViewCampaignAsync(campaignId, policy, cancellationToken);
 
-        if (!policy.Can(campaign.Members, CampaignPermission.ViewSecrets))
+        if (grant.SeesOnlyPublished)
         {
             throw new ResourceNotFoundException("article");
         }
 
         if (level == ArticleAccessLevel.Edit)
         {
-            policy.EnsureCan(campaign.Members, CampaignPermission.EditContent);
+            policy.EnsureCan(grant.Campaign!.Members, CampaignPermission.EditContent);
         }
+
+        return grant;
+    }
+
+    private async Task<ArticleScopeGrant> ViewCampaignAsync(
+        CampaignId campaignId, IAuthorizationPolicy policy, CancellationToken cancellationToken)
+    {
+        var campaign = await campaigns.LoadLiveAsync(campaignId, cancellationToken);
+        policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
         return new ArticleScopeGrant(
             ArticleScope.OfCampaign(campaign.WorldId, campaign.Id),
             policy.Can(campaign.Members, CampaignPermission.EditContent),
-            campaign);
+            campaign,
+            SeesOnlyPublished: !policy.Can(campaign.Members, CampaignPermission.ViewSecrets));
     }
 }

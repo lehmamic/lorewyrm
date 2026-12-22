@@ -9,8 +9,6 @@ import type { ArticleListItem } from './article-list-item';
 import { ArticleStatusDot } from './article-status-dot';
 import { type ArticleTreeEntry, buildArticleTree } from './article-tree';
 import { PanelEmpty } from './article-tree-panel.styled';
-import { ReleasedMarker } from './released-marker';
-import { TreeMarkers } from './released-marker.styled';
 
 export type ArticleTreePanelProps = {
   label: string;
@@ -24,18 +22,13 @@ export type ArticleTreePanelProps = {
   onNew: () => void;
 };
 
-function toNodes(entries: ArticleTreeEntry[]): TreeNode[] {
+function toNodes(entries: ArticleTreeEntry[], showStatus: boolean): TreeNode[] {
   return entries.map((entry) => ({
     id: entry.id,
     label: entry.name,
     icon: <ArticleCategoryIcon category={entry.category} />,
-    trailing: (
-      <TreeMarkers>
-        {entry.isReleased && <ReleasedMarker />}
-        <ArticleStatusDot status={entry.status} />
-      </TreeMarkers>
-    ),
-    children: entry.children.length > 0 ? toNodes(entry.children) : undefined,
+    trailing: showStatus && <ArticleStatusDot status={entry.status} />,
+    children: entry.children.length > 0 ? toNodes(entry.children, showStatus) : undefined,
   }));
 }
 
@@ -51,7 +44,7 @@ export function ArticleTreePanel({
   onNew,
 }: ArticleTreePanelProps) {
   const { t } = useLingui();
-  const nodes = useMemo(() => toNodes(buildArticleTree(articles)), [articles]);
+  const nodes = useMemo(() => toNodes(buildArticleTree(articles), canEdit), [articles, canEdit]);
 
   return (
     <>

@@ -13,7 +13,6 @@ function item(id: string, overrides: Partial<ArticleListItem> = {}): ArticleList
     status: 'DRAFT',
     summary: null,
     isCampaignArticle: false,
-    isReleased: false,
     ...overrides,
   };
 }

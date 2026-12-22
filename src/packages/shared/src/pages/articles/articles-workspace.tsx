@@ -161,7 +161,7 @@ export function ArticlesWorkspace({
               scope={scope}
               articles={articles}
               candidates={candidates}
-              scenes={scenes}
+              scenes={canEdit ? scenes : undefined}
               pathOf={treePathOf}
               listPath={listPath}
               onChanged={onChanged}
@@ -174,16 +174,22 @@ export function ArticlesWorkspace({
             title={
               treeArticles.length > 0
                 ? t`Pick an article`
-                : isStoryline
-                  ? t`Start with a first plot`
-                  : t`Start with a first article`
+                : !canEdit
+                  ? t`No articles have been published yet`
+                  : isStoryline
+                    ? t`Start with a first plot`
+                    : t`Start with a first article`
             }
             description={
               treeArticles.length > 0
-                ? t`Choose an article in the tree to read or edit it.`
-                : isStoryline
-                  ? t`A plot holds scenes and side plots. Arcs and phases are plots too.`
-                  : t`Articles hold places, people, plots and everything else you write down.`
+                ? canEdit
+                  ? t`Choose an article in the tree to read or edit it.`
+                  : t`Choose an article in the tree to read it.`
+                : !canEdit
+                  ? t`Your game master decides which articles show up here.`
+                  : isStoryline
+                    ? t`A plot holds scenes and side plots. Arcs and phases are plots too.`
+                    : t`Articles hold places, people, plots and everything else you write down.`
             }
           />
         )}

@@ -174,18 +174,16 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
         <Button asChild iconStart={<LibraryBig aria-hidden />}>
           <Link to={compendiumPath(campaign.id)}>{t`Compendium`}</Link>
         </Button>
+        <Button asChild iconStart={<VenetianMask aria-hidden />}>
+          <Link to={campaignNpcsPath(campaign.id)}>{t`NPCs`}</Link>
+        </Button>
+        <Button asChild iconStart={<BookOpen aria-hidden />}>
+          <Link to={campaignArticlesPath(campaign.id)}>{t`Articles`}</Link>
+        </Button>
         {campaign.viewerCanEdit && (
-          <>
-            <Button asChild iconStart={<VenetianMask aria-hidden />}>
-              <Link to={campaignNpcsPath(campaign.id)}>{t`NPCs`}</Link>
-            </Button>
-            <Button asChild iconStart={<BookOpen aria-hidden />}>
-              <Link to={campaignArticlesPath(campaign.id)}>{t`Articles`}</Link>
-            </Button>
-            <Button asChild iconStart={<Settings aria-hidden />}>
-              <Link to={settings}>{t`Campaign settings`}</Link>
-            </Button>
-          </>
+          <Button asChild iconStart={<Settings aria-hidden />}>
+            <Link to={settings}>{t`Campaign settings`}</Link>
+          </Button>
         )}
       </OverviewActions>
 

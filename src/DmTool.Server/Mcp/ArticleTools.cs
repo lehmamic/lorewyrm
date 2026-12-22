@@ -4,7 +4,7 @@ using DmTool.Application.Articles.Commands.CreateArticle;
 using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
-using DmTool.Application.Articles.Commands.SetArticleRelease;
+using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.SetSceneTransitions;
 using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Application.Articles.Queries.GetArticle;
@@ -15,6 +15,7 @@ using DmTool.Application.Exceptions;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Worlds;
+using DmTool.Server.GraphQL.Articles;
 using Mediator;
 using ModelContextProtocol.Server;
 
@@ -23,10 +24,10 @@ namespace DmTool.Server.Mcp;
 [McpServerToolType]
 public sealed class ArticleTools(IMediator mediator)
 {
-    private const string ScopeHint = "Pass exactly one of worldId (the world wiki) or campaignId (the campaign's game master articles).";
+    private const string ScopeHint = "Pass exactly one of worldId (the world wiki) or campaignId (the campaign's own articles).";
 
     [McpServerTool(Name = "list_articles", ReadOnly = true)]
-    [Description("Lists the articles of a world wiki or of a campaign, without their content. " + ScopeHint)]
+    [Description("Lists the articles of a world wiki or of a campaign, without their content. Players of a campaign and readers of a world get only the published ones. " + ScopeHint)]
     public async Task<IReadOnlyList<ArticleSummaryResponse>> ListArticles(
         [Description("The id of the world (a UUID).")] Guid? worldId = null,
         [Description("The id of the campaign (a UUID).")] Guid? campaignId = null,
@@ -39,7 +40,7 @@ public sealed class ArticleTools(IMediator mediator)
         });
 
     [McpServerTool(Name = "get_article", ReadOnly = true)]
-    [Description("Returns one article with its Markdown content, references and, for a scene, the transitions to the next scenes.")]
+    [Description("Returns one article with its Markdown content, references and, for a scene, the transitions to the next scenes. Players and readers can read published articles only.")]
     public async Task<ArticleResponse> GetArticle(
         [Description("The id of the article (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(new GetArticleQuery(ArticleId.From(articleId)), cancellationToken));
@@ -65,12 +66,12 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "update_article")]
-    [Description("Replaces name, category, status, short description, content, parent and references of an article, and optionally the role of a person, the NPC details and aliases.")]
+    [Description("Replaces name, category, short description, content, parent and references of an article, and optionally the status, the role of a person, the NPC details and aliases.")]
     public async Task<ArticleResponse> UpdateArticle(
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("The name of the article.")] string name,
         [Description("The category.")] ArticleCategory category,
-        [Description("Draft, Stub, Canon or Outdated.")] ArticleStatus status,
+        [Description("Draft, Stub or Outdated; leave it out to keep the status. A save never publishes, use set_article_status for that. Canon is accepted for older clients and means Draft.")] ArticleStatusModel? status = null,
         [Description("A one-line short description.")] string? summary = null,
         [Description("The content in Markdown.")] string? content = null,
         [Description("The id of the article it belongs to, or null for the top level.")] Guid? parentId = null,
@@ -85,7 +86,7 @@ public sealed class ArticleTools(IMediator mediator)
                 ArticleId.From(articleId),
                 name,
                 category,
-                status,
+                status?.ToArticleStatus(),
                 summary,
                 content,
                 parentId is { } parent ? ArticleId.From(parent) : null,
@@ -96,14 +97,23 @@ public sealed class ArticleTools(IMediator mediator)
                 role),
             cancellationToken));
 
+    [McpServerTool(Name = "set_article_status")]
+    [Description("Changes only the status of an article. Published shows the whole text to the players of the campaign or the readers of the world, for an NPC without its secret, stat block and loot. Every other status hides it.")]
+    public async Task<ArticleResponse> SetArticleStatus(
+        [Description("The id of the article (a UUID).")] Guid articleId,
+        [Description("Draft, Stub, Published or Outdated.")] ArticleStatus status,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new SetArticleStatusCommand(ArticleId.From(articleId), status), cancellationToken));
+
     [McpServerTool(Name = "release_article")]
-    [Description("Shows an NPC (a Person of a campaign) to the players of the campaign, without its secret, stat block and loot, or hides it again.")]
+    [Description("Deprecated, use set_article_status. Publishes an article, or turns a published one into a draft again.")]
     public async Task<ArticleResponse> ReleaseArticle(
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("True to show it to the players, false to hide it.")] bool isReleased = true,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
-            new SetArticleReleaseCommand(ArticleId.From(articleId), isReleased), cancellationToken));
+            SetArticleStatusCommand.ForRelease(ArticleId.From(articleId), isReleased), cancellationToken));
 
     [McpServerTool(Name = "set_scene_transitions")]
     [Description("Replaces the transitions of a scene: which scenes can follow and on which condition. Changes nothing else.")]

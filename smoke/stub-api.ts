@@ -1,7 +1,13 @@
 import type { Page } from '@playwright/test';
 
 import type { ErrorCollector } from './collect-errors';
-import { smokeGraphQLData, smokeNodes, smokePreferencesAnswer } from './smoke-graphql';
+import {
+  smokeGraphQLData,
+  smokeNodes,
+  smokePlayerData,
+  smokePlayerNodes,
+  smokePreferencesAnswer,
+} from './smoke-graphql';
 import type { SmokeGraphQLRequest, SmokeGraphQLStore } from './smoke-graphql-store';
 import { smokeUser } from './smoke-routes';
 
@@ -26,7 +32,7 @@ export async function stubApi(
   page: Page,
   collector: ErrorCollector,
   session: ApiSession,
-  options: { store?: SmokeGraphQLStore } = {},
+  options: { store?: SmokeGraphQLStore; isPlayer?: boolean } = {},
 ) {
   for (const pattern of apiPatterns) {
     await page.route(pattern, (route) => {
@@ -45,8 +51,11 @@ export async function stubApi(
     }
 
     if (session === ApiSession.SignedIn && /^\s*query\s/.test(body?.query ?? '')) {
-      const node = smokeNodes[String(body?.variables?.id)] ?? smokeGraphQLData.node;
-      return route.fulfill({ status: 200, json: { data: { ...smokeGraphQLData, node } } });
+      const id = String(body?.variables?.id);
+      const data = options.isPlayer
+        ? { ...smokePlayerData, node: smokePlayerNodes[id] ?? null }
+        : { ...smokeGraphQLData, node: smokeNodes[id] ?? smokeGraphQLData.node };
+      return route.fulfill({ status: 200, json: { data } });
     }
 
     if (session === ApiSession.SignedIn && /\bupdateMyPreferences\s*\(/.test(body?.query ?? '')) {

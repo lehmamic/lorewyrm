@@ -2,13 +2,13 @@ import { join } from 'node:path';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { formatReport, type ImportContext, type ImportReport } from '../../../../../tooling/import/importer.ts';
-import { importers } from '../../../../../tooling/import/importers.ts';
-import { readPrototype } from '../../../../../tooling/import/prototype-source.ts';
-import { readWiki } from '../../../../../tooling/import/wiki-source.ts';
+import { formatReport, type ImportContext, type ImportReport } from './importer.ts';
+import { importers } from './importers.ts';
 import { InMemoryImportApi } from './in-memory-import-api.ts';
+import { readPrototype } from './prototype-source.ts';
+import { readWiki } from './wiki-source.ts';
 
-const seed = join(import.meta.dirname, '../../../../../seed');
+const seed = join(import.meta.dirname, '../../seed');
 const portKey = 'world/coast/port-ember';
 const questKey = 'doc:arc-01-fog/phase-01/quest-wicks';
 const cellarKey = 'doc:arc-01-fog/phase-01/place-cellar';
@@ -54,7 +54,8 @@ describe('first import', () => {
     const worldId = api.worldEntries[0]!.id;
     const port = api.article(portKey);
     const order = api.article('world/order/index');
-    expect(port).toMatchObject({ status: 'CANON', parentId: api.article('world/coast/index').articleId });
+    expect(order.status).toBe('STUB');
+    expect(port).toMatchObject({ status: 'DRAFT', parentId: api.article('world/coast/index').articleId });
     expect(port.content).toContain(`[Lantern Order](/worlds/${worldId}/wiki/${order.articleId})`);
     expect(port.content).toContain('The old lighthouse has no article yet.');
     expect(order.references).toEqual([{ field: 'seat', target: { articleId: port.articleId } }]);
@@ -213,8 +214,19 @@ describe('second import', () => {
     expect(api.article('world/order/index').references).toHaveLength(1);
   });
 
+  it.each(['PUBLISHED', 'OUTDATED'] as const)('keeps the status %s of existing articles', async (status) => {
+    const order = api.article('world/order/index');
+    order.status = status;
+
+    await run();
+    expect(api.writes).toEqual([]);
+
+    await run((context) => (sourceArticle(context, 'world/order/index').summary = 'Changed'));
+    expect(order).toMatchObject({ status, summary: 'Changed' });
+  });
+
   it('keeps status and summary that the prototype does not know', async () => {
-    Object.assign(api.article(questKey), { status: 'CANON', summary: 'By hand' });
+    Object.assign(api.article(questKey), { status: 'PUBLISHED', summary: 'By hand' });
 
     await run();
 
@@ -457,7 +469,7 @@ describe('NPCs', () => {
       statblock: { entryId: 'dnd-2024:monster:knight', statblockId: null },
       loot: [{ entryId: null, text: 'A ring' }],
     };
-    Object.assign(npc, { isReleased: true, npc: { ...npc.npc!, ...byHand } });
+    Object.assign(npc, { status: 'PUBLISHED', npc: { ...npc.npc!, ...byHand } });
 
     await run((context) => Object.assign(tallow(context), { statblock: null, loot: [] }));
     expect(api.writes).toEqual([]);
@@ -467,7 +479,7 @@ describe('NPCs', () => {
       tallow(context).texts.rumours = 'Changed';
     });
     expect(campaignArticles!.updated).toEqual(['Tallow']);
-    expect(npc).toMatchObject({ isReleased: true, npc: { ...byHand, rumours: 'Changed' } });
+    expect(npc).toMatchObject({ status: 'PUBLISHED', npc: { ...byHand, rumours: 'Changed' } });
   });
 
   it('keep the character sheet that was created in the app', async () => {

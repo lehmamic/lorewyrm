@@ -8,7 +8,6 @@ const mutation = graphql`
     $id: ID!
     $name: String!
     $category: ArticleCategory!
-    $status: ArticleStatus!
     $summary: String
     $content: String
     $parentId: ID
@@ -23,7 +22,6 @@ const mutation = graphql`
         id: $id
         name: $name
         category: $category
-        status: $status
         summary: $summary
         content: $content
         parentId: $parentId

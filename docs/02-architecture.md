@@ -262,7 +262,11 @@ flowchart LR
 - **Versions.** A campaign pins the plugin major; patch and minor apply automatically, a new major needs
   `confirmRuleSystemUpgrade`. The host runs several API majors side by side; minors are additive.
 - **Rules for plugin code.** Results contain only integers; no time, no network, no `Math.random` (use `host.dice`
-  and `host.random`); everything system specific lives in an entry's `data`.
+  and `host.random`); no `import()` and no code from text; everything system specific lives in an entry's `data`.
+- **Sandbox.** A plugin cannot send requests to the backend and knows no GraphQL types. The web worker keeps only the
+  ECMAScript built-ins (`lock-worker-scope.ts`), Jint offers no web API and loads no modules. The only way out is
+  `host.entries.get(id)`: the plugin picks an id, the host decides how to load it. Details and limits: section "What a
+  plugin can reach" in [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md).
 
 ### Sheet, workflows and theme
 
@@ -345,13 +349,14 @@ Markdown content and generic references (`field` plus target article). The field
 `ArticleReferenceFields` (mirrored in `@dm-tool/shared`). A world article references only world articles; a campaign
 article references its campaign and its world.
 
-- Authorization: world articles need `WorldPermission.View`/`EditContent` (owner and contributors write the wiki,
-  readers only read it).
-  Campaign articles are game master only (`CampaignPermission.ViewSecrets`/`EditContent`); everyone else gets "not
-  found". The one exception are released NPCs, which players read; `Campaign.articles` lists only those for them.
+- Authorization: owner and contributors of a world write its wiki (`WorldPermission.EditContent`), game masters the articles
+  of a campaign (`CampaignPermission.ViewSecrets`/`EditContent`). World readers and players see only articles with the
+  status `Published`, in every list, link target, reference and MCP tool; everything else is "not found". Only
+  `setArticleStatus` publishes, neither a save nor the import. See
+  [ADR-035](14-decision-log/adr-035-published-articles-are-what-players-see.md).
 - NPCs: a campaign article of the category `Person` has `Article.npc` (appearance, background, motivation,
-  relationships, rumours, secret, stat block, loot) and can be released with `setArticleRelease`. Secret, stat block and
-  loot are `GameMasterSecret<T>` and `null` for players; references to articles they may not open, an unreleased parent
+  relationships, rumours, secret, stat block, loot). Secret, stat block and loot are `GameMasterSecret<T>` and
+  `null` for players, also when the NPC is published; references to articles they may not open, an unpublished parent
   and the source key are left out. See [ADR-017](14-decision-log/adr-017-npcs-are-articles.md).
 - Order: `reorderArticles` takes the complete ordered sibling list and writes `order = index` in one bulk write.
   Without `order`, siblings sort by category group, then name.
@@ -533,7 +538,7 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
 |---|---|
 | User, worlds, campaigns | `get_viewer`, `list_worlds`, `get_world`, `create_world`, `list_rule_systems`, `list_campaigns`, `get_campaign`, `get_campaign_overview`, `create_campaign` |
 | Members | `list_campaign_members`, `list_world_members`, `list_known_people`, `invite_to_campaign`, `invite_to_world` |
-| Content | `search_content`, articles (with NPCs and scenes), stat blocks |
+| Content | `search_content`, articles (with NPCs and scenes; `set_article_status` publishes and hides), stat blocks |
 | Characters | `list_my_characters`, `list_campaign_characters`, `get_character` |
 | Encounters | `list_`, `get_`, `create_`, `rename_`, `delete_`, `restore_encounter`, combatants, participants, links, `rate_saved_encounters` |
 | Sessions | `list_sessions`, `get_session`, `list_free_session_dates`, `create_session`, `schedule_session`, the date poll, prep tasks, scenes |
@@ -637,6 +642,8 @@ sequenceDiagram
 | `DmTool.IntegrationTests` | Repositories and API (`WebApplicationFactory`) against MongoDB from Testcontainers (`Testcontainers.MongoDb`) |
 | `DmTool.Testing` | Shared Bogus fakers (`WorldFaker`, `CampaignFaker`, …) and helpers such as `MutableClock` |
 | Plugin contract | Every rule plugin bundle against every host: script host (`system-api`), worker runtime (`plugin-host-worker`), Jint (`DmTool.Infrastructure.Tests`), the built worker in web and Studio (`npm run smoke`) |
+| Plugin sandbox | The hostile plugin `network-access.js` in the built worker (`plugin-host-worker` and `npm run smoke`) and in Jint (`JintSandboxTests`); `tooling/plugin-sandbox.test.ts` scans `system-api` and `src/systems` for network APIs; `npm run deps` forbids GraphQL, Relay, network modules and `tooling/` there |
+| Tools | Tests next to the code in `tooling/` (`npm run test:tooling`, part of `npm test`) |
 
 - Framework: xUnit v3 (`xunit.v3`), runner `xunit.runner.visualstudio`.
 - Test data: Bogus. Fakers needed by more than one test project live in `DmTool.Testing`.

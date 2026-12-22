@@ -76,12 +76,20 @@ export function pluginWorkerRun(): WorkerRun & { expected: WorkerRun['cases'] } 
       ...plugins.map((plugin) => plugin.bundle),
       hostile('hostile-deep-recursion', 'deep-recursion.js'),
       hostile('hostile-memory-bomb', 'memory-bomb.js'),
+      hostile('hostile-network-access', 'network-access.js'),
     ],
     cases: [
       ...cases,
       {
         name: 'deep recursion',
         pluginId: 'hostile-deep-recursion@0.0.0',
+        operation: 'deriveStats',
+        seed: 0,
+        input: {},
+      },
+      {
+        name: 'network access',
+        pluginId: 'hostile-network-access@0.0.0',
         operation: 'deriveStats',
         seed: 0,
         input: {},
@@ -179,4 +187,11 @@ export async function expectPluginsRunInWorker(page: Page, workerUrl: string) {
   }
   expect(report.results['hostile-deep-recursion@0.0.0 / deep recursion']?.kind).toBe('recursion-limit');
   expect(report.results['hostile-memory-bomb@0.0.0 / memory bomb']?.kind).toBe('memory-limit');
+
+  const networkAccess = report.results['hostile-network-access@0.0.0 / network access'];
+  expect(networkAccess?.ok, networkAccess?.detail).toBe(true);
+  const { network, codeFromText } = networkAccess!.result as Record<string, Record<string, string>>;
+  const reachable = Object.entries({ ...network, ...codeFromText }).filter(([, state]) => state !== 'blocked');
+  expect(network!.fetch).toBe('blocked');
+  expect(reachable, 'a plugin reaches the network or runs code from text').toEqual([]);
 }

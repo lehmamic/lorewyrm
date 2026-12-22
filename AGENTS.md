@@ -39,6 +39,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm install` in the root, then `npm run typecheck`, `npm test` and `npm run build`.
 - `npm run lint` (ESLint with typed rules, compiles Relay first), `npm run lint:fix` (also sorts the imports).
 - `npm run deps`: dependency rules (`.dependency-cruiser.cjs`, `tooling/check-workspace-dependencies.ts`), also in CI.
+- `npm run test:tooling`: tests of the tools in `tooling/`, next to the code (`*.test.ts`); part of `npm test`.
 - `npm run build:systems`: builds every rule plugin (`src/systems/*` and the fixtures in
   `src/packages/system-api/fixtures/plugins/*`) to `dist/` with esbuild and checks manifest, pack and golden cases
   against the schema. `dotnet test` and the server need it first; the plugin and worker tests run it themselves.
@@ -193,6 +194,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `table`, `budget`), never text.
 - **MUST** return only integers from plugin hooks (round in the plugin). No `Date`, no `Math.random`: use
   `host.dice` and `host.random`.
+- **NEVER** give a plugin a way to the backend: no network API, GraphQL, Relay or `tooling/` import in `system-api` or
+  `src/systems/*`. A new network API goes into `system-api/src/host/network-apis.ts` and `fixtures/hostile/network-access.js`.
 - **MUST** cover every hook a plugin implements with cases in its `golden.json`; they run in every host.
 - Change the schema only additively within a major (a new minor of the API); then run `npm run schema:types`.
 

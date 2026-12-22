@@ -72,6 +72,7 @@ type ArticleChange = {
   name: string;
   transitions?: { targetId: string; condition?: string | null }[] | null;
 };
+type ArticleStatusChange = { id: string; status: string };
 type Article = Record<string, unknown> & { id: string; name: string; category: string };
 type Transition = { condition: string | null; target: { articleId: string } };
 type PathStepInput = { id?: string | null; sceneId?: string | null; note?: string | null };
@@ -502,7 +503,6 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       role: null,
       viewerCanEdit: true,
       isCampaignArticle: true,
-      isReleased: false,
       npc:
         category === 'PERSON'
           ? {
@@ -560,6 +560,12 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           target: articleSummaries(campaign).find(({ articleId }) => articleId === targetId),
         })) ?? article.transitions,
     });
+  };
+
+  const setArticleStatus = ({ id, status }: ArticleStatusChange) => {
+    const article = campaigns.flatMap(({ articles }) => articles).find((candidate) => candidate.id === id);
+
+    return article ? Object.assign(article, { status }) : `unknown article ${id}`;
   };
 
   const xpOfEachOpponent = 100;
@@ -923,6 +929,15 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         return fail(`updateArticle failed: ${article}`);
       }
       return { data: { updateArticle: { __typename: 'UpdateArticlePayload', article, errors: null } } };
+    }
+
+    if (operation?.[1] === 'mutation' && /\bsetArticleStatus\s*\(/.test(query)) {
+      mutations.push({ name: 'setArticleStatus', variables });
+      const article = setArticleStatus(variables as ArticleStatusChange);
+      if (typeof article === 'string') {
+        return fail(`setArticleStatus failed: ${article}`);
+      }
+      return { data: { setArticleStatus: { __typename: 'SetArticleStatusPayload', article, errors: null } } };
     }
 
     const runMutation = Object.keys(runMutations).find((name) => new RegExp(`\\b${name}\\s*\\(`).test(query));

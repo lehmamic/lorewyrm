@@ -114,10 +114,10 @@ public sealed class ArticleTests
         var person = ArticleFactory.InWorld(World, "Mira", ArticleCategory.Person);
         person.ReplaceReferences([(ArticleReferenceFields.Location, ArticleFactory.InWorld(World))], Later);
 
-        person.Update("Mira", ArticleCategory.Deity, ArticleStatus.Canon, null, "# Mira", Later);
+        person.Update("Mira", ArticleCategory.Deity, ArticleStatus.Stub, null, "# Mira", Later);
 
         Assert.Empty(person.References);
-        Assert.Equal(ArticleStatus.Canon, person.Status);
+        Assert.Equal(ArticleStatus.Stub, person.Status);
         Assert.Equal("# Mira", person.Content);
     }
 
@@ -139,7 +139,7 @@ public sealed class ArticleTests
     {
         var article = ArticleFactory.InWorld(World, sourceKey: " world/port-lantern ");
 
-        article.Update("Renamed", ArticleCategory.Settlement, ArticleStatus.Canon, null, null, Later);
+        article.Update("Renamed", ArticleCategory.Settlement, ArticleStatus.Stub, null, null, Later);
 
         Assert.Equal("world/port-lantern", article.SourceKey);
         Assert.Null(ArticleFactory.InWorld(World).SourceKey);
@@ -217,10 +217,10 @@ public sealed class ArticleTests
         var road = Scene(campaign, "Road");
         road.ReplaceTransitions([(Scene(campaign, "Camp"), null)], [], Later);
 
-        road.Update("Road", ArticleCategory.Scene, ArticleStatus.Canon, null, null, Later);
+        road.Update("Road", ArticleCategory.Scene, ArticleStatus.Stub, null, null, Later);
         Assert.Single(road.Transitions);
 
-        road.Update("Road", ArticleCategory.Plot, ArticleStatus.Canon, null, null, Later);
+        road.Update("Road", ArticleCategory.Plot, ArticleStatus.Stub, null, null, Later);
         Assert.Empty(road.Transitions);
     }
 

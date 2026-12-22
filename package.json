@@ -16,7 +16,8 @@
     "build:systems": "node tooling/build-system-plugin.ts",
     "build": "npm run build:systems && npm run build --workspaces --if-present",
     "typecheck": "node node_modules/typescript-7/bin/tsc -p . && npm run typecheck --workspaces --if-present && node node_modules/typescript-7/bin/tsc -p smoke",
-    "test": "npm run test --workspaces --if-present",
+    "test": "npm run test:tooling && npm run test --workspaces --if-present",
+    "test:tooling": "node tooling/build-system-plugin.ts && vitest run --config tooling/vitest.config.ts",
     "smoke": "playwright test -c smoke/playwright.config.ts",
     "relay": "relay-compiler",
     "lingui:extract": "lingui extract --clean",
@@ -60,6 +61,7 @@
     "typescript": "~6.0.3",
     "typescript-7": "npm:typescript@^7.0.2",
     "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },
   "allowScripts": {

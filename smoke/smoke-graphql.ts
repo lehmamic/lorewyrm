@@ -262,7 +262,6 @@ const summary = (article: typeof wikiArticle) => ({
   status: article.status,
   summary: article.summary,
   isCampaignArticle: article.isCampaignArticle,
-  isReleased: article.isReleased,
 });
 
 const wikiArticle = {
@@ -273,13 +272,12 @@ const wikiArticle = {
   category: 'SETTLEMENT',
   parentId: null as string | null,
   order: null as number | null,
-  status: 'CANON',
+  status: 'PUBLISHED',
   summary: 'A harbour town in the fog.',
   content: '## Harbour\n\nFish, fog and **smugglers**.',
   role: null as string | null,
   viewerCanEdit: true,
   isCampaignArticle: false,
-  isReleased: false,
   npc: null as unknown,
   appearsIn: null as unknown,
   references: [] as unknown[],
@@ -292,11 +290,10 @@ const campaignArticle = {
   name: 'Captain Vex',
   content: 'She hides with Mira in Port Lantern. A Harbour Guard and a Bandit look for her.',
   category: 'PERSON',
-  status: 'DRAFT',
+  status: 'PUBLISHED',
   summary: 'Smuggler queen.',
   role: 'Smuggler',
   isCampaignArticle: true,
-  isReleased: true,
   npc: {
     __typename: 'NpcDetails',
     appearance: 'A **scar** across the cheek.',
@@ -385,7 +382,6 @@ const npcSummaries = [campaignArticle, sheetNpc].map((article) => ({
   name: article.name,
   summary: article.summary,
   status: article.status,
-  isReleased: article.isReleased,
   role: article.role,
   faction: null,
   location: wikiArticle.name,
@@ -780,3 +776,27 @@ export const smokeGraphQLData = {
     next: null,
   },
 };
+
+const playerCampaign = {
+  ...smokeGraphQLData.campaign,
+  viewerRole: 'PLAYER',
+  viewerCanEdit: false,
+  viewerCanDelete: false,
+  articles: [plot, arrivalScene].map(summary),
+  npcs: [],
+  sceneTransitions: [],
+  linkTargets: [plot, arrivalScene].map(articleTarget),
+};
+
+export const smokePlayerData = {
+  ...smokeGraphQLData,
+  myCampaigns: [playerCampaign],
+  campaign: playerCampaign,
+};
+
+export const smokePlayerNodes: Record<string, unknown> = Object.fromEntries(
+  [playerCampaign, plot, { ...arrivalScene, transitions: [] }].map((node) => [
+    node.id,
+    { ...node, viewerCanEdit: false },
+  ]),
+);

@@ -233,7 +233,7 @@ describe('an NPC for a game master', () => {
 
   it.each(Object.entries(plotTexts))('marks the %s in the short view as for game masters only', async (field, text) => {
     const mate = npc(null, { id: 'mate', name: 'Old Marrow', content: 'Sails with [the captain](ref:article:vex).' });
-    const { user } = setUp(`${list}/mate`, [mate, npc({ [field]: text })], {
+    setUp(`${list}/mate`, [mate, npc({ [field]: text })], {
       campaign: {
         linkTargets: [
           {
@@ -249,9 +249,9 @@ describe('an NPC for a game master', () => {
       },
     });
 
-    await user.click(await screen.findByRole('link', { name: 'the captain' }));
+    clickOutsideAct(await screen.findByRole('link', { name: 'the captain' }));
 
-    const peek = await screen.findByRole('dialog', { name: 'Captain Vex' });
+    const peek = await findDetails('Captain Vex');
     const secrets = await within(peek).findByRole('region', { name: 'Behind the screen' });
     expect(within(secrets).getByText('Game masters only')).toBeInTheDocument();
     expect(within(secrets).getByText(text)).toBeInTheDocument();

@@ -1,4 +1,4 @@
-import type { CharacterDraft, DerivedStats, LocalizedText } from '@dm-tool/system-api';
+import type { CharacterDraft, DerivedStats, LocalizedText } from '@lorewyrm/plugin-api';
 
 export const BoundKind = {
   Value: 'value' as BoundKind,

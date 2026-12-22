@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { X } from 'lucide-react';
 import { useRef } from 'react';
 
-import { Combobox, IconButton, NumberInput, ToggleChip } from '@dm-tool/design-system';
-import type { StatblockField, StatblockSuggestion } from '@dm-tool/system-api';
+import { Combobox, IconButton, NumberInput, ToggleChip } from '@lorewyrm/design-system';
+import type { StatblockField, StatblockSuggestion } from '@lorewyrm/plugin-api';
 
 import { formatModifier } from '../compendium/format-modifier';
 import { useLocale } from '../i18n/locale-provider';

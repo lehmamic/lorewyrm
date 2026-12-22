@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Plus } from 'lucide-react';
 import { NavLink } from 'react-router';
 
-import { Button, ButtonVariant, ControlSize, SearchInput, Text, TextColor } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ControlSize, SearchInput, Text, TextColor } from '@lorewyrm/design-system';
 
 import { campaignStatblocksPath } from '../routing/app-path';
 import { listSearchSchema, urlSearchOf, useSearchField, useUrlState } from '../routing/url-state';

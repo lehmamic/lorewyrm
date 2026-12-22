@@ -2,7 +2,7 @@ import { Plural, useLingui } from '@lingui/react/macro';
 import { SearchX } from 'lucide-react';
 import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
 
-import { Button, EmptyState, Text, TextColor } from '@dm-tool/design-system';
+import { Button, EmptyState, Text, TextColor } from '@lorewyrm/design-system';
 
 import { useCompendiumPeek } from '../../compendium/compendium-peek-context';
 import { EntryRarityName } from '../../compendium/entry-rarity';

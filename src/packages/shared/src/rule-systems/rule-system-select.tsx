@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Select } from '@dm-tool/design-system';
+import { Select } from '@lorewyrm/design-system';
 
 import { isActiveRuleSystem, type RuleSystemOption } from './rule-system-option';
 

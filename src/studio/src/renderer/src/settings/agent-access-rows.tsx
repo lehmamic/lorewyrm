@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import { Alert, Select, SettingRow, Switch, Tone } from '@dm-tool/design-system';
+import { Alert, Select, SettingRow, Switch, Tone } from '@lorewyrm/design-system';
 
 import {
   AgentFileAccess,

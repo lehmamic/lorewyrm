@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { Download, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 
-import { Alert, Button, ButtonVariant, Progress, SettingRow, toast, Tone } from '@dm-tool/design-system';
-import { parseInstant, useDateFormat } from '@dm-tool/shared';
+import { Alert, Button, ButtonVariant, Progress, SettingRow, toast, Tone } from '@lorewyrm/design-system';
+import { parseInstant, useDateFormat } from '@lorewyrm/shared';
 
 import { UpdateError, UpdateState, type UpdateView } from '../../../preload/update-api';
 import { InstallUpdateButton } from './install-update-button';

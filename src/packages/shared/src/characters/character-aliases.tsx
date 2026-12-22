@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Field } from '@dm-tool/design-system';
+import { Field } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { AliasInput } from '../links/alias-input';

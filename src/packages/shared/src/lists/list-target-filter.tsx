@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Combobox, ControlSize } from '@dm-tool/design-system';
+import { Combobox, ControlSize } from '@lorewyrm/design-system';
 
 import { type ListTarget, noTarget } from './list-target';
 

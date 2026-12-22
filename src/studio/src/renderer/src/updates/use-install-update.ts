@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback } from 'react';
 
-import { useUnsavedInput } from '@dm-tool/shared';
+import { useUnsavedInput } from '@lorewyrm/shared';
 
 import { UpdateRefusal } from './update-store';
 import { useUpdateStore } from './update-store-context';

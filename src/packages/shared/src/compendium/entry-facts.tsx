@@ -1,4 +1,4 @@
-import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@dm-tool/design-system';
+import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@lorewyrm/design-system';
 
 import type { EntryFact } from './entry-fact';
 

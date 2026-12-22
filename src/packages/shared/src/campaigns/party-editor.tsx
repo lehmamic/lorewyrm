@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Plus } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { Button, ControlSize, Field, Input, Tag } from '@dm-tool/design-system';
+import { Button, ControlSize, Field, Input, Tag } from '@lorewyrm/design-system';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { maxPlannedPlayers, type PartyDraft } from './party-draft';

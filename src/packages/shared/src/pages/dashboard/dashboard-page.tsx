@@ -5,7 +5,7 @@ import { useRef } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, ButtonVariant, Card, CardContent, EmptyState, Heading } from '@dm-tool/design-system';
+import { Button, ButtonVariant, Card, CardContent, EmptyState, Heading } from '@lorewyrm/design-system';
 
 import { CampaignCard } from '../../campaigns/campaign-card';
 import { CampaignRole } from '../../campaigns/use-campaign-labels';

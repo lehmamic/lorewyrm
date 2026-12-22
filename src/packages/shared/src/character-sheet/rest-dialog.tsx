@@ -14,7 +14,7 @@ import {
   DialogTitle,
   Field,
   NumberInput,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { RestForm } from './rest-dialog.styled';
 

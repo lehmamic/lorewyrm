@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Avatar, AvatarSize, SettingRow, SettingsSection } from '@dm-tool/design-system';
+import { Avatar, AvatarSize, SettingRow, SettingsSection } from '@lorewyrm/design-system';
 
 import { useSession } from '../../session/session-context';
 

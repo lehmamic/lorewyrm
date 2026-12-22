@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useFragment } from 'react-relay';
 
-import { Text, TextColor, TextSize } from '@dm-tool/design-system';
+import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
 
 import { usePersonName } from '../members/use-person-name';
 import type { characterFacts_character$key } from './__generated__/characterFacts_character.graphql';

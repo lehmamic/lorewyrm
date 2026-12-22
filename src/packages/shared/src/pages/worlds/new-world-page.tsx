@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate } from 'react-router';
 
-import { Button, ButtonVariant, ContentWidth } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ContentWidth } from '@lorewyrm/design-system';
 
 import { useAnnounceUnsavedDraft } from '../../app-steering/unsaved-input-context';
 import { useErrorToast } from '../../feedback/use-error-toast';

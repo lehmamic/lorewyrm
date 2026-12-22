@@ -1,4 +1,4 @@
-import { networkApis } from '@dm-tool/system-api/host';
+import { networkApis } from '@lorewyrm/plugin-api/host';
 
 const allowedGlobals = new Set([
   'AggregateError',

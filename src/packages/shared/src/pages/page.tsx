@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 
-import { ContentArea, type ContentWidth, Heading } from '@dm-tool/design-system';
+import { ContentArea, type ContentWidth, Heading } from '@lorewyrm/design-system';
 
 import { PageActions, PageDescription, PageHeader, PageHeading } from './page.styled';
 

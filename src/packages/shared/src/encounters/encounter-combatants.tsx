@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useCallback, useMemo, useRef } from 'react';
 import { fetchQuery, graphql, useFragment, useRelayEnvironment } from 'react-relay';
 
-import { Heading, HeadingSize, Text, TextColor } from '@dm-tool/design-system';
+import { Heading, HeadingSize, Text, TextColor } from '@lorewyrm/design-system';
 
 import { useLoadedEntryNames } from '../compendium/use-loaded-entry-names';
 import { useUndoToast } from '../feedback/use-undo-toast';

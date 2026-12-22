@@ -15,7 +15,7 @@ rules from `AGENTS.md` and `docs/07-software-architecture`, `docs/08-code` and `
 | App Host | .NET Aspire (`src/DmTool.AppHost`) | Local orchestration, telemetry, publish |
 
 The web app and Studio have the same purpose and the same feature set. Studio only adds agent support.
-That is why pages and domain components live in `@dm-tool/shared`, and the two apps are thin shells around
+That is why pages and domain components live in `@lorewyrm/shared`, and the two apps are thin shells around
 them (routing, login, and in Studio the agent).
 
 ```mermaid
@@ -53,9 +53,9 @@ package.json                  npm workspaces: src/web, src/studio, src/packages/
 src/
   packages/design-system/     tokens, components, theme (no domain logic, no Relay)
   packages/shared/            Relay environment, mutation hook base, i18n, ids, enums, formatting, ports
-  packages/system-api/        rule plugin API: schema, types, definePlugin, host scripts, /testing
+  packages/plugin-api/        rule plugin API: schema, types, definePlugin, host scripts, /testing
   packages/plugin-host-worker/ web worker adapter of the PluginHost port
-  systems/<id>/               own rule system plugins (@dm-tool/system-<id>), built to dist/ bundles
+  systems/<id>/               own rule system plugins (@lorewyrm/system-<id>), built to dist/ bundles
   web/                        Vite app
   studio/                     Electron app (main, preload, renderer)
   DmTool.Domain/
@@ -73,23 +73,23 @@ src/
 
 ```mermaid
 flowchart TD
-    Web[web] --> Shared["@dm-tool/shared"]
+    Web[web] --> Shared["@lorewyrm/shared"]
     Studio[studio] --> Shared
-    Shared --> DS["@dm-tool/design-system"]
+    Shared --> DS["@lorewyrm/design-system"]
     Web --> DS
     Studio --> DS
-    Web --> Worker["@dm-tool/plugin-host-worker"]
+    Web --> Worker["@lorewyrm/plugin-host-worker"]
     Studio --> Worker
     Worker --> Shared
-    Worker --> Api["@dm-tool/system-api"]
+    Worker --> Api["@lorewyrm/plugin-api"]
     Shared --> Api
     Systems["src/systems/*"] --> Api
 ```
 
 `npm run deps` (dependency-cruiser and `tooling/check-workspace-dependencies.ts`) enforces these arrows in CI:
-`system-api` and plugins import no React, Relay, design system or app code and have no runtime dependencies;
+`plugin-api` and plugins import no React, Relay, design system or app code and have no runtime dependencies;
 `shared` imports no Electron, no worker adapter and no host scripts; the design system imports no Relay; only the
-composition roots import `@dm-tool/plugin-host-worker`; no package imports or depends on `@dm-tool/system-*`.
+composition roots import `@lorewyrm/plugin-host-worker`; no package imports or depends on `@lorewyrm/system-*`.
 
 ## Frontend (web app and Studio)
 
@@ -119,7 +119,7 @@ Rules from the template that we adopt:
 Dropped because they are Next-specific: `createPage`/`createLayout`, Server Components, `server-only`.
 Routing: TanStack Router or React Router, pages preload their query with `useQueryLoader`.
 
-### `@dm-tool/design-system`
+### `@lorewyrm/design-system`
 
 Origin: the tokens and look of `prototype/web/styles.css`, made consistent, with the token structure of
 `world-builder/src/world-builder/app/tokens/*.css` (primitives, semantic colors per theme, typography, spacing,
@@ -129,7 +129,7 @@ elevation, motion, focus, fonts). Components follow shadcn/ui: compound componen
 props. Tested with Vitest, Testing Library and axe; a showcase app (`npm run showcase`) shows every token and
 component. Details: `src/packages/design-system/README.md`.
 
-### `@dm-tool/shared`
+### `@lorewyrm/shared`
 
 Relay environment factory (web: `/graphql` with cookie, Studio: Bearer), base for mutation hooks,
 Lingui setup, `ids.ts`, `schema-enums.ts`, `format-date.ts` (js-joda values as English or German text, see
@@ -139,15 +139,15 @@ stat block, spell card) including fragments, because both apps need them in the 
 ### Ports and adapters at the edges
 
 The frontend has no layers around Relay; pages and domain components use Relay directly. Only what differs between
-the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `AppRoot` by the composition root
+the hosts is a port in `@lorewyrm/shared` with an adapter per app, passed to `AppRoot` by the composition root
 (`src/web/src/app.tsx`, `src/studio/src/renderer/src/app.tsx`):
 
 | Port | Web adapter | Studio adapter |
 |---|---|---|
-| `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `describeRolls`, `options`, `validateStep` and the other hooks | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
+| `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `describeRolls`, `options`, `validateStep` and the other hooks | `createWorkerPluginHost` (`@lorewyrm/plugin-host-worker`) | the same worker adapter |
 | `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy), `studioDownloadUrl` | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin, the URL on a Mac | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address), no URL |
 | Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
-| `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@dm-tool/shared` | the same, plus the `agent.*` commands through `shellExtension`. The App MCP offers them to the agent |
+| `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@lorewyrm/shared` | the same, plus the `agent.*` commands through `shellExtension`. The App MCP offers them to the agent |
 
 `AppCommands` points the other way than the other ports: the app registers commands, and adapters list and execute them.
 The command bar (⌘P) is the first adapter, the App MCP of the Studio is the next. `execute(id, parameters)` checks
@@ -250,7 +250,7 @@ flowchart LR
     Registry -- "Campaign.rulePlugin (GraphQL)" --> Client["PluginHost<br/>web worker"]
 ```
 
-- **Contract.** `@dm-tool/system-api`: the JSON Schema `schema/v1/system-api.schema.json` (single source; TS types
+- **Contract.** `@lorewyrm/plugin-api`: the JSON Schema `schema/v1/system-api.schema.json` (single source; TS types
   generated into `src/v1/schema-types.ts`, C# validation embeds the same file), `definePlugin` and the `HostApiV1`
   type. `./host` holds the host scripts (`host/primitives.js`, `host/shim-v1.js`) and `createScriptHost`;
   `./testing` holds the fake host, the golden runner and the contract check.
@@ -278,10 +278,10 @@ Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md
 
 - **Pack.** `values` (labels, limits, start values), `sheet`, `workflows` and `theme` are data in `pack.json`. The hooks
   `options` and `validateStep` are optional.
-- **Rendering.** `CharacterSheet` and `WorkflowRunner` in `@dm-tool/shared` know widgets, step kinds and choice types, but
+- **Rendering.** `CharacterSheet` and `WorkflowRunner` in `@lorewyrm/shared` know widgets, step kinds and choice types, but
   no rule system. Widgets such as `ConditionMonitor`, `SlotGrid` and `DicePool` live in the design system.
 - **Theme.** A plugin sets accent colors and the heading font. Background, surfaces, borders, text and status colors always
-  come from the app; `surface-tint` is accepted and ignored. `@dm-tool/system-api/theme` resolves a theme to tokens for dark and light; `CampaignThemeScope` applies them to
+  come from the app; `surface-tint` is accepted and ignored. `@lorewyrm/plugin-api/theme` resolves a theme to tokens for dark and light; `CampaignThemeScope` applies them to
   the routes below `/campaigns/:campaignId`. `PluginThemeReader` and Domain `RulePlugins.Themes` repeat the calculation at
   import and refuse a pair below WCAG AA. Both read `theme/theme-reference.json` and share their test vectors.
 - **Characters.** Decision and reasons: [ADR-013](14-decision-log/adr-013-characters-belong-to-users.md). Domain
@@ -338,7 +338,7 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   changed entries and marks removed ones. `CompendiumPackStartup` imports every folder under `Compendium:PackPath`.
   In the cluster an administrator uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
   which checks the realm role and passes the content to the same import. How to: [Content packs](03-content-packs.md).
-  Test packs: `src/packages/system-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
+  Test packs: `src/packages/plugin-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
 - **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
   `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
   `search_compendium`, `get_compendium_entries` and `check_prerequisites`. Images of entries are served by
@@ -353,7 +353,7 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   without it `readableBooks` and `searchBooks` need the `systemId`. Every use case that reads
   `IBookContentRepository` takes `ICompendiumSourceAccess` (architecture test), and a locked book answers like an unknown
   one. Reasons: [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
-- **UI.** `src/compendium` in `@dm-tool/shared` holds the entry views and rolls, `src/books` the reader. The
+- **UI.** `src/compendium` in `@lorewyrm/shared` holds the entry views and rolls, `src/books` the reader. The
   routes are below `/campaigns/:campaignId/compendium`, and for administrators also below `/compendium` without a campaign. Markdown links `entry:<id>` open the side panel everywhere (see [Links between entries](#links-between-entries)). The
   commands `compendium.open` and `book.open` make entries and readable books findable in `⌘P` with `#`.
 - **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
@@ -381,7 +381,7 @@ Every text of a world (the wiki) or a campaign is an `Article` aggregate in its 
 the `WorldId` plus an optional `CampaignId` (null = world wiki). An article has a category from the Elarion list (`scene`
 only in campaigns), an optional parent of the same scope, an `order` among its siblings, a status, a short description,
 Markdown content and generic references (`field` plus target article). The fields a category offers live in
-`ArticleReferenceFields` (mirrored in `@dm-tool/shared`). A world article references only world articles; a campaign
+`ArticleReferenceFields` (mirrored in `@lorewyrm/shared`). A world article references only world articles; a campaign
 article references its campaign and its world.
 
 - Authorization: owner and contributors of a world write its wiki (`WorldPermission.EditContent`), game masters the articles
@@ -417,7 +417,7 @@ article references its campaign and its world.
   `Tree` (drag or Alt+↑/↓) and one `DocumentLayout` for reading and editing.
 - Plan mode: `/campaigns/:campaignId/plan[/:articleId]`, game masters only. It shows the same articles, but the tree
   holds only top-level articles with a plot or a scene, and everything below them. A plot lists its scenes and side plots
-  and shows the scene graph below the text (`@dm-tool/design-system/flow-graph`, loaded on demand: React Flow for the
+  and shows the scene graph below the text (`@lorewyrm/design-system/flow-graph`, loaded on demand: React Flow for the
   canvas, dagre for the layout). Everything the graph can edit is also in the scene editor.
 
 ## Links between entries
@@ -426,11 +426,11 @@ Decision and reasons: [ADR-021](14-decision-log/adr-021-links-between-entries.md
 
 - **Index.** `Campaign.linkTargets` and `World.linkTargets` return the names and aliases of articles, characters and stat
   blocks the caller may open, `Campaign.compendiumLinkTargets(locale)` the names of the open compendium entries.
-- **Client.** `src/links` in `@dm-tool/shared`: `LinkIndexProvider` in the app shell loads the index, `remarkAutoLink`
+- **Client.** `src/links` in `@lorewyrm/shared`: `LinkIndexProvider` in the app shell loads the index, `remarkAutoLink`
   links the first mention of every name in `MarkdownText`, `canLink` decides what fits a text, and `LinkScope` tells a
   text whether it belongs to a campaign or a world and to which entry. `EntryRefLink` shows the hover card and opens the
   tool Details; a modified click uses the real link.
-- **Tool panel.** `src/side-tools` in `@dm-tool/shared`: `SideToolsProvider` holds the open tool and its entry, the registry
+- **Tool panel.** `src/side-tools` in `@lorewyrm/shared`: `SideToolsProvider` holds the open tool and its entry, the registry
   `coreSideTools` the tools (Compendium, Details). See [ADR-038](14-decision-log/adr-038-tool-panel.md).
 - **Editor.** Every `MarkdownInput` completes `@` and `[[` to `[Name](ref:<kind>:<id>)`. The completion itself is in the
   design system and gets its options through props.
@@ -678,8 +678,8 @@ sequenceDiagram
 | `DmTool.ArchitectureTests` | ArchUnitNET: layering, assembly references, conventions, identity, entry points, date/time (template: `WorldBuilder.ArchitectureTests`) |
 | `DmTool.IntegrationTests` | Repositories and API (`WebApplicationFactory`) against MongoDB from Testcontainers (`Testcontainers.MongoDb`) |
 | `DmTool.Testing` | Shared Bogus fakers (`WorldFaker`, `CampaignFaker`, …) and helpers such as `MutableClock` |
-| Plugin contract | Every rule plugin bundle against every host: script host (`system-api`), worker runtime (`plugin-host-worker`), Jint (`DmTool.Infrastructure.Tests`), the built worker in web and Studio (`npm run smoke`) |
-| Plugin sandbox | The hostile plugin `network-access.js` in the built worker (`plugin-host-worker` and `npm run smoke`) and in Jint (`JintSandboxTests`); `tooling/plugin-sandbox.test.ts` scans `system-api` and `src/systems` for network APIs; `npm run deps` forbids GraphQL, Relay, network modules and `tooling/` there |
+| Plugin contract | Every rule plugin bundle against every host: script host (`plugin-api`), worker runtime (`plugin-host-worker`), Jint (`DmTool.Infrastructure.Tests`), the built worker in web and Studio (`npm run smoke`) |
+| Plugin sandbox | The hostile plugin `network-access.js` in the built worker (`plugin-host-worker` and `npm run smoke`) and in Jint (`JintSandboxTests`); `tooling/plugin-sandbox.test.ts` scans `plugin-api` and `src/systems` for network APIs; `npm run deps` forbids GraphQL, Relay, network modules and `tooling/` there |
 | Tools | Tests next to the code in `tooling/` (`npm run test:tooling`, part of `npm test`) |
 
 - Framework: xUnit v3 (`xunit.v3`), runner `xunit.runner.visualstudio`.

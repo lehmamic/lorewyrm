@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { AppWindowMac, Download } from 'lucide-react';
 
-import { Banner, Button, ButtonVariant } from '@dm-tool/design-system';
+import { Banner, Button, ButtonVariant } from '@lorewyrm/design-system';
 
 import { useStudioDownload } from './use-studio-download';
 

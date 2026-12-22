@@ -13,7 +13,7 @@ import {
   TextColor,
   TextElement,
   TextSize,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { EntryRarityBadge, EntryRarityName } from '../compendium/entry-rarity';
 import { useLocale } from '../i18n/locale-provider';

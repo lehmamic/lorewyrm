@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Heading, HeadingSize } from '@dm-tool/design-system';
-import type { PluginPack } from '@dm-tool/system-api';
+import { Heading, HeadingSize } from '@lorewyrm/design-system';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { GainsRoot } from './gains-list.styled';

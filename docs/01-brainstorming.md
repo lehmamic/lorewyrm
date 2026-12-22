@@ -326,7 +326,7 @@
 
 - Architecture defined, see [02-architecture.md](02-architecture.md): web app (React + Vite) and agent app (Electron + React) as npm workspaces with the libs `design-system` and `shared`, backend following World Builder (Clean Architecture, Aspire, GraphQL/Relay, MCP) with MongoDB, login via Keycloak.
 
-- The purpose of the web app is the same as that of the agent app, only the agent app is agent-supported. Pages and domain components therefore live in `@dm-tool/shared`.
+- The purpose of the web app is the same as that of the agent app, only the agent app is agent-supported. Pages and domain components therefore live in `@lorewyrm/shared`.
 - No BlockNote: texts are plain Markdown, edited with CodeMirror 6, displayed with react-markdown and our own auto-linking. This settles the question of the editor for longer texts.
 - The web app's BFF lives in the API. The Studio also runs on Windows. A local cache in the Studio (reading offline at the gaming table) might be cool, but is not in the initial scope.
 

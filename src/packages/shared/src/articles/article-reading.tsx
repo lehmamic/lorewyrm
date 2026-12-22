@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useFragment } from 'react-relay';
 
-import { Heading, HeadingSize, Text, TextColor } from '@dm-tool/design-system';
+import { Heading, HeadingSize, Text, TextColor } from '@lorewyrm/design-system';
 
 import { LinkScopeKind } from '../links/can-link';
 import { LinkKind } from '../links/link-kind';

@@ -1,4 +1,4 @@
-import type { StatblockData } from '@dm-tool/system-api';
+import type { StatblockData } from '@lorewyrm/plugin-api';
 
 import { isJsonObject, parseJson } from '../compendium/parse-json';
 

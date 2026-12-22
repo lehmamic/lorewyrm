@@ -1,4 +1,4 @@
-import type { FindEntry, PluginPack, SheetField } from '@dm-tool/system-api';
+import type { FindEntry, PluginPack, SheetField } from '@lorewyrm/plugin-api';
 
 import type { Localize } from '../../rule-engine/use-localize';
 import type { BindSource } from '../bind-value';

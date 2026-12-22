@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
 import { LinkScopeKind } from '../links/can-link';

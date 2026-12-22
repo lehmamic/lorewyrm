@@ -1,6 +1,6 @@
 import type { Dispatch } from 'react';
 
-import type { CharacterDraft, OpenChoice, PluginPack, StepIssue } from '@dm-tool/system-api';
+import type { CharacterDraft, OpenChoice, PluginPack, StepIssue } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 import { ChoiceField } from './choices/choice-field';

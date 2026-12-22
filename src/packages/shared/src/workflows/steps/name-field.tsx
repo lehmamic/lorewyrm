@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Field, Input } from '@dm-tool/design-system';
+import { Field, Input } from '@lorewyrm/design-system';
 
 import { nameError } from '../issues';
 import type { StepProps } from './step-props';

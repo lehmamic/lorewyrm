@@ -1,4 +1,4 @@
-import { type CharacterDraft, type EntryFilter, type FindEntry, matchesFilter } from '@dm-tool/system-api';
+import { type CharacterDraft, type EntryFilter, type FindEntry, matchesFilter } from '@lorewyrm/plugin-api';
 
 function typeOf(entryId: string): string | undefined {
   return entryId.split(':')[1];

@@ -1,4 +1,4 @@
-import type { FetchGraphQL } from '@dm-tool/shared';
+import type { FetchGraphQL } from '@lorewyrm/shared';
 
 import { loginUrl } from '../auth/login-url';
 

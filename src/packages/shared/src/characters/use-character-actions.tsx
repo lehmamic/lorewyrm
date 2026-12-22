@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { Button, ButtonVariant, ControlSize, toast } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ControlSize, toast } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';

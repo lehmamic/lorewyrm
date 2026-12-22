@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { Unlink } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 
-import { Button, ButtonVariant, Card, ControlSize, Field, Heading, HeadingSize, Input } from '@dm-tool/design-system';
-import type { Statblock } from '@dm-tool/system-api';
+import { Button, ButtonVariant, Card, ControlSize, Field, Heading, HeadingSize, Input } from '@lorewyrm/design-system';
+import type { Statblock } from '@lorewyrm/plugin-api';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';

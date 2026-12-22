@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
-import { Spinner, Text, TextColor } from '@dm-tool/design-system';
+import { Spinner, Text, TextColor } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 

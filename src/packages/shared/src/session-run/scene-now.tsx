@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Swords } from 'lucide-react';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
-import { Button, Heading, HeadingSize, Spinner, Text, TextColor } from '@dm-tool/design-system';
+import { Button, Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
 
 import { EntryRefLink } from '../links/entry-ref-link';
 import { useLinkIndex } from '../links/link-index-context';

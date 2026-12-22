@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { ToolRail, ToolRailButton } from '@dm-tool/design-system';
+import { ToolRail, ToolRailButton } from '@lorewyrm/design-system';
 
 import { sideToolButtonId, sideToolPanelId } from './side-tool-elements';
 import { useSideTools } from './side-tools-context';

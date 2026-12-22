@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import type { CharacterDraft, Choice, OpenChoice, PluginPack } from '@dm-tool/system-api';
+import type { CharacterDraft, Choice, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import { useFindEntry } from '../../rule-engine/use-find-entry';

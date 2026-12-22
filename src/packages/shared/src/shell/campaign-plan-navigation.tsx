@@ -3,7 +3,7 @@ import { BookOpen, Skull, Swords, VenetianMask, Waypoints } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { NavLink } from 'react-router';
 
-import { ContextBarNavItem, ContextBarSubNav } from '@dm-tool/design-system';
+import { ContextBarNavItem, ContextBarSubNav } from '@lorewyrm/design-system';
 
 import {
   campaignArticlesPath,

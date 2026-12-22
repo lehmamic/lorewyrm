@@ -1,5 +1,5 @@
-import { MarkdownView } from '@dm-tool/design-system';
-import type { LocalizedText } from '@dm-tool/system-api';
+import { MarkdownView } from '@lorewyrm/design-system';
+import type { LocalizedText } from '@lorewyrm/plugin-api';
 
 import { useLocalize } from '../../rule-engine/use-localize';
 import { plainMarkdown } from '../print-markdown';

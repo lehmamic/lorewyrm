@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { useReducer } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
-import type { CharacterDraft, Choice, Entry, OptionDescriptions, PluginPack } from '@dm-tool/system-api';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
+import type { CharacterDraft, Choice, Entry, OptionDescriptions, PluginPack } from '@lorewyrm/plugin-api';
 
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';

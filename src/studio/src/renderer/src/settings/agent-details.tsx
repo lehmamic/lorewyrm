@@ -1,4 +1,4 @@
-import { SettingsSection } from '@dm-tool/design-system';
+import { SettingsSection } from '@lorewyrm/design-system';
 
 import { type AgentSettings, AgentState, type AgentView, type SetupJob } from '../../../preload/agent-api';
 import { AgentAccessRows } from './agent-access-rows';

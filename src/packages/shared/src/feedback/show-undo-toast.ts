@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { dismissToast, toast } from '@dm-tool/design-system';
+import { dismissToast, toast } from '@lorewyrm/design-system';
 
 export const undoToastDuration = 10_000;
 

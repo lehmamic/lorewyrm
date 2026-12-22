@@ -11,7 +11,7 @@ must give way to the person at once.
 
 We will let agents steer the app only through the registry `AppCommands`, with a small adapter per host.
 
-- **One core, several adapters.** `createAppSteering` in `@dm-tool/shared` reports the view and lists, searches and runs
+- **One core, several adapters.** `createAppSteering` in `@lorewyrm/shared` reports the view and lists, searches and runs
   commands. The adapter passes which commands it allows. The Studio is the first one, an assistant in the web app can be the
   next with fewer commands.
 - **Every command declares its `effect`.** `Show` changes only the interface, `Play` moves the position in a running

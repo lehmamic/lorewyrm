@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
-import { Text, TextColor } from '@dm-tool/design-system';
+import { Text, TextColor } from '@lorewyrm/design-system';
 
 import { EntryCard } from './entry-card.styled';
 import type { EntryFact } from './entry-fact';

@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useState } from 'react';
 
-import { PrintFrame, type PrintFrameShape, PrintPage } from '@dm-tool/design-system';
-import type { SheetPrint } from '@dm-tool/system-api';
+import { PrintFrame, type PrintFrameShape, PrintPage } from '@lorewyrm/design-system';
+import type { SheetPrint } from '@lorewyrm/plugin-api';
 
 import { PrintReady } from '../print-document-context';
 import { listItems, type PrintSheetContent } from './print-content';

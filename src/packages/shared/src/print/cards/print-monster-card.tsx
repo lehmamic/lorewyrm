@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { MarkdownView, PrintCard, PrintCardSize } from '@dm-tool/design-system';
+import { MarkdownView, PrintCard, PrintCardSize } from '@lorewyrm/design-system';
 
 import type { EntryFact } from '../../compendium/entry-fact';
 import { formatModifier } from '../../compendium/format-modifier';

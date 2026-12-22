@@ -3,7 +3,7 @@ import { NotebookPen } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Button, ControlSize, Heading, HeadingSize, Spinner, Text, TextColor } from '@dm-tool/design-system';
+import { Button, ControlSize, Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { parseInstant } from '../relay/scalars';

@@ -15,8 +15,8 @@ import {
   Tabs,
   TabsTrigger,
   Tone,
-} from '@dm-tool/design-system';
-import { settingsPath, useCurrentView, useLocale } from '@dm-tool/shared';
+} from '@lorewyrm/design-system';
+import { settingsPath, useCurrentView, useLocale } from '@lorewyrm/shared';
 
 import type { AgentSession } from '../../../preload/agent-api';
 import { agentSettingsId } from '../settings/agent-settings-id';

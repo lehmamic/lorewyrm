@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { type FormEvent, useId, useState } from 'react';
 
-import { Button, Field, Input, Select, SettingRow } from '@dm-tool/design-system';
+import { Button, Field, Input, Select, SettingRow } from '@lorewyrm/design-system';
 
 import { type AgentEffort, type AgentSettings, type AgentView, modelNamePattern } from '../../../preload/agent-api';
 import { InlineForm, RowDetail } from './agent-settings.styled';

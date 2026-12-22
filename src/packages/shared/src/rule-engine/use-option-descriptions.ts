@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { OptionDescription, OptionDescriptions } from '@dm-tool/system-api';
+import type { OptionDescription, OptionDescriptions } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from './plugin-host-context';

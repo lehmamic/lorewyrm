@@ -10,9 +10,9 @@ describe('plugin sandbox', () => {
   it('checks the plugin API, its host scripts, the fixtures and every plugin', () => {
     expect(sandboxedFiles()).toEqual(
       expect.arrayContaining([
-        'src/packages/system-api/src/index.ts',
-        'src/packages/system-api/host/primitives.js',
-        'src/packages/system-api/fixtures/plugins/mausritter/src/system.ts',
+        'src/packages/plugin-api/src/index.ts',
+        'src/packages/plugin-api/host/primitives.js',
+        'src/packages/plugin-api/fixtures/plugins/mausritter/src/system.ts',
         'src/systems/dnd-2024/src/system.ts',
       ]),
     );

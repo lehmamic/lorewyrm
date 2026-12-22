@@ -3,7 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { type DataRouter, type RouteObject, RouterProvider } from 'react-router';
 
-import { Spinner, Theme, ThemeProvider, Toaster } from '@dm-tool/design-system';
+import { Spinner, Theme, ThemeProvider, Toaster } from '@lorewyrm/design-system';
 
 import type { AccountUser } from '../account/account-user';
 import type { LoadMessages } from '../i18n/load-messages';

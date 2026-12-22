@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Workflow } from '@dm-tool/system-api';
+import type { CharacterDraft, Workflow } from '@lorewyrm/plugin-api';
 
 import { currentStep, visibleSteps } from './visible-steps';
 

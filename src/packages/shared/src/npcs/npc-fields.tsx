@@ -1,4 +1,4 @@
-import { Field } from '@dm-tool/design-system';
+import { Field } from '@lorewyrm/design-system';
 
 import { MarkdownInput } from '../markdown/markdown-input';
 import type { NpcDraft } from './npc-draft';

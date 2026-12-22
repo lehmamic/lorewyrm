@@ -38,7 +38,7 @@ We will give the plugin the compendium entries that are open for the character, 
   entries already in the finished state are not checked again, so locked options can be replaced one after the other.
   Completing a workflow checks all of them. A character with a locked option keeps its stored values ([ADR-022](adr-022-play-values-and-stored-calculation.md)).
 - **Rules stay in the plugin.** The app knows entries, choices and grants. What a pick means, which options are left and
-  whether a step is complete is decided by `options` and `validateStep`. `traceEntries` in `@dm-tool/system-api` tells
+  whether a step is complete is decided by `options` and `validateStep`. `traceEntries` in `@lorewyrm/plugin-api` tells
   where an entry of a character comes from.
 
 ## Status

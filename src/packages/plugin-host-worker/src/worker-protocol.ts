@@ -1,5 +1,5 @@
-import type { PluginErrorKind } from '@dm-tool/shared/rule-engine';
-import type { Entry, PluginBundle, PluginOperation } from '@dm-tool/system-api';
+import type { Entry, PluginBundle, PluginOperation } from '@lorewyrm/plugin-api';
+import type { PluginErrorKind } from '@lorewyrm/shared/rule-engine';
 
 export type CallRequest = {
   type: 'call';

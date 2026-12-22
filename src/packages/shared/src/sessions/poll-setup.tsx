@@ -17,7 +17,7 @@ import {
   Field,
   IconButton,
   NumberInput,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import {
   addPollRow,

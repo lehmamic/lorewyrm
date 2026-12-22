@@ -18,7 +18,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <EmbeddedResource Include="..\packages\system-api\host\*.js" LogicalName="DmTool.Infrastructure.RuleEngine.%(Filename)%(Extension)"/>
+        <EmbeddedResource Include="..\packages\plugin-api\host\*.js" LogicalName="DmTool.Infrastructure.RuleEngine.%(Filename)%(Extension)"/>
     </ItemGroup>
 
 </Project>

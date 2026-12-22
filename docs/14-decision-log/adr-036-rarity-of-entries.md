@@ -14,7 +14,7 @@ rarity should be visible at a glance in every system, in the same colors.
   looks as before.
 - **The server resolves it for compendium entries** (`CompendiumEntry.rarity`), from the plugin version of the campaign, or
   the latest one without a campaign. A locked entry has no rarity, because its `data` is closed.
-- **The client resolves it for the character sheet** with `rarityOf` from `@dm-tool/system-api`, because the sheet has the
+- **The client resolves it for the character sheet** with `rarityOf` from `@lorewyrm/plugin-api`, because the sheet has the
   pack and also shows entries that exist only there. `fixtures/rarity-cases.json` runs in both test suites and keeps the two
   implementations equal.
 - **Never color alone.** `RarityBadge` always carries the name, `RarityName` colors the name of the item. The tokens

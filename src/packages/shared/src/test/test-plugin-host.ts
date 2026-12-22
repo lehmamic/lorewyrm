@@ -1,14 +1,14 @@
 import { join } from 'node:path';
 
-import { type Entry, type PluginBundle, pluginKey, type PluginOperation } from '@dm-tool/system-api';
-import { createFakeHost, readPluginDirectory, repositoryRoot } from '@dm-tool/system-api/testing';
+import { type Entry, type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
+import { createFakeHost, readPluginDirectory, repositoryRoot } from '@lorewyrm/plugin-api/testing';
 
 import type { PluginCallOptions, PluginHost } from '../rule-engine/plugin-host';
 
 const directories = {
   'dnd-2024': 'src/systems/dnd-2024',
-  mausritter: 'src/packages/system-api/fixtures/plugins/mausritter',
-  'shadowrun-6': 'src/packages/system-api/fixtures/plugins/shadowrun-6',
+  mausritter: 'src/packages/plugin-api/fixtures/plugins/mausritter',
+  'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
 };
 
 export function testBundle(id: keyof typeof directories): PluginBundle {

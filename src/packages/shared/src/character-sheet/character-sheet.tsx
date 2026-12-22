@@ -11,8 +11,8 @@ import {
   TabsTrigger,
   TabsVariant,
   Tone,
-} from '@dm-tool/design-system';
-import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@dm-tool/system-api';
+} from '@lorewyrm/design-system';
+import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
 
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';

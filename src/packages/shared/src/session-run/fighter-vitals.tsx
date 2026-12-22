@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { HeartPlus, Pencil, Swords } from 'lucide-react';
 import { useRef, useState } from 'react';
 
-import { Button, ControlSize, HitPointBar, IconButton, NumberInput, Text, TextSize } from '@dm-tool/design-system';
+import { Button, ControlSize, HitPointBar, IconButton, NumberInput, Text, TextSize } from '@lorewyrm/design-system';
 
 import { AmountField, MaximumForm, VitalsActions, VitalsRoot } from './fight.styled';
 

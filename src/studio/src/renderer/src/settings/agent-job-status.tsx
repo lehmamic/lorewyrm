@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Alert, Button, ControlSize, Spinner, Tone } from '@dm-tool/design-system';
+import { Alert, Button, ControlSize, Spinner, Tone } from '@lorewyrm/design-system';
 
 import { type SetupJob, SetupJobError, SetupJobKind } from '../../../preload/agent-api';
 import { useAgentStore } from '../agent/agent-store-context';

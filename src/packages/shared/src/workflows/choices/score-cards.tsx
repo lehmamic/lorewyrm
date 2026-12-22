@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
-import { Field, VisuallyHidden } from '@dm-tool/design-system';
-import { type CharacterDraft, type PluginPack, traceEntries } from '@dm-tool/system-api';
+import { Field, VisuallyHidden } from '@lorewyrm/design-system';
+import { type CharacterDraft, type PluginPack, traceEntries } from '@lorewyrm/plugin-api';
 
 import { signed } from '../../character-sheet/signed';
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';

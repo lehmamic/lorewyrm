@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Heading, Text, TextColor, TextSize } from '@dm-tool/design-system';
+import { Heading, Text, TextColor, TextSize } from '@lorewyrm/design-system';
 
 import { useDateFormat } from '../i18n/format-date';
 import { PageSection } from '../pages/page';

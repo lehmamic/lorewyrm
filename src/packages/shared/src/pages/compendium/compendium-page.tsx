@@ -16,7 +16,7 @@ import {
   TabsVariant,
   Text,
   TextColor,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../../account/use-is-administrator';
 import { CompendiumEntryTable } from '../../compendium/compendium-entry-table';

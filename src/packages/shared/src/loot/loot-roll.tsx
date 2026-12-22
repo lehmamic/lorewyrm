@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Dices } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button, ControlSize, Text, TextColor, TextElement, TextSize, VisuallyHidden } from '@dm-tool/design-system';
+import { Button, ControlSize, Text, TextColor, TextElement, TextSize, VisuallyHidden } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 import { type DiceExpression, formatAverage, formatDice, rollExpression } from './dice-expression';

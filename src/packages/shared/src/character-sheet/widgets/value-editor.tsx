@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import type { CharacterDraft, SheetField } from '@dm-tool/system-api';
+import type { CharacterDraft, SheetField } from '@lorewyrm/plugin-api';
 
 import { useSheetPlay } from '../sheet-play';
 import { ValuePopover } from './value-popover';

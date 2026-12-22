@@ -1,4 +1,4 @@
-import type { PluginPack } from '@dm-tool/system-api';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import type { Localize } from '../rule-engine/use-localize';
 

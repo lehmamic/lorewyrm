@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { X } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
 
-import { Button, ControlSize, IconButton } from '@dm-tool/design-system';
+import { Button, ControlSize, IconButton } from '@lorewyrm/design-system';
 
 import { StatblockPicker } from '../statblocks/statblock-picker';
 import type { EntrySearchScope } from '../statblocks/use-entry-search';

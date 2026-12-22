@@ -10,7 +10,7 @@ import {
   useCurrentView,
   useLocale,
   useRegisterAppCommands,
-} from '@dm-tool/shared';
+} from '@lorewyrm/shared';
 
 import { agentJobKinds } from '../../../preload/agent-api';
 import { useAgentStore } from '../agent/agent-store-context';

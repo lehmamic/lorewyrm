@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { defaultMarkdownUrlTransform, MarkdownView, type MarkdownViewProps } from '@dm-tool/design-system';
+import { defaultMarkdownUrlTransform, MarkdownView, type MarkdownViewProps } from '@lorewyrm/design-system';
 
 import { entryIdOfHref } from '../compendium/entry-link';
 import { LinkScopeKind } from '../links/can-link';

@@ -1,4 +1,4 @@
-import { matchesFilter, traceEntries } from '@dm-tool/system-api';
+import { matchesFilter, traceEntries } from '@lorewyrm/plugin-api';
 
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';

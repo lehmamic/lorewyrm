@@ -15,7 +15,7 @@ import {
   Select,
   Stepper,
   StepState,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useAnnounceUnsavedDraft } from '../../app-steering/unsaved-input-context';
 import { toAppearanceInput } from '../../appearance/appearance-draft';

@@ -1,6 +1,6 @@
 import { styled } from 'next-yak';
 
-import { Table, TableCell, TableHeader, TableRow } from '@dm-tool/design-system';
+import { Table, TableCell, TableHeader, TableRow } from '@lorewyrm/design-system';
 
 export const StackedTable = styled(Table)`
   @container (max-width: 560px) {

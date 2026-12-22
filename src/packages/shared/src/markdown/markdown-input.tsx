@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 
-import { MarkdownField, type MarkdownFieldProps } from '@dm-tool/design-system';
+import { MarkdownField, type MarkdownFieldProps } from '@lorewyrm/design-system';
 
 import { useReferenceCompletion } from '../links/use-reference-completion';
 import { MarkdownText } from './markdown-text';

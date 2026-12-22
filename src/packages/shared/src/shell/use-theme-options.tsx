@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
 
-import { Theme } from '@dm-tool/design-system';
+import { Theme } from '@lorewyrm/design-system';
 
 export type ThemeOption = {
   value: Theme;

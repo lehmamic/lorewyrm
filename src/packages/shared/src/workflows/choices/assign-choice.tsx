@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
-import { SegmentedControl } from '@dm-tool/design-system';
+import { SegmentedControl } from '@lorewyrm/design-system';
 
 import { signed } from '../../character-sheet/signed';
 import { patternOf } from '../assign-numbers';

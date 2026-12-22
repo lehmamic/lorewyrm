@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Pencil } from 'lucide-react';
 import { type KeyboardEvent, useState } from 'react';
 
-import { ControlSize, Heading, IconButton, Input } from '@dm-tool/design-system';
+import { ControlSize, Heading, IconButton, Input } from '@lorewyrm/design-system';
 
 import { TitleRow } from './editable-title.styled';
 

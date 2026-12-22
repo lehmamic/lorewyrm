@@ -2,8 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
-import type { CharacterDraft } from '@dm-tool/system-api';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
+import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import {
   campaignFixture,

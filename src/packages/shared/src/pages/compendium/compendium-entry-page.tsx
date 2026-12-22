@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
-import { VisuallyHidden } from '@dm-tool/design-system';
+import { VisuallyHidden } from '@lorewyrm/design-system';
 
 import { CompendiumEntryView } from '../../compendium/compendium-entry-view';
 import { EntryRarityName } from '../../compendium/entry-rarity';

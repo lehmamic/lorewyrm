@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Heading, HeadingSize } from '@dm-tool/design-system';
+import { Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';

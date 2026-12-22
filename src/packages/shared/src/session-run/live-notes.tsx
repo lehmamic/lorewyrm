@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Field, Heading, HeadingSize, Text, TextColor, TextElement, TextSize } from '@dm-tool/design-system';
+import { Field, Heading, HeadingSize, Text, TextColor, TextElement, TextSize } from '@lorewyrm/design-system';
 
 import { MarkdownInput } from '../markdown/markdown-input';
 import { ColumnHeader, NotesColumn } from './scene-tab.styled';

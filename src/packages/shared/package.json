@@ -1,5 +1,5 @@
 {
-  "name": "@dm-tool/shared",
+  "name": "@lorewyrm/shared",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,8 +13,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@dm-tool/design-system": "*",
-    "@dm-tool/system-api": "*",
+    "@lorewyrm/design-system": "*",
+    "@lorewyrm/plugin-api": "*",
     "@js-joda/core": "^6.3.2",
     "@js-joda/timezone": "^3.2.1",
     "@lingui/core": "^6.12.0",

@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Field } from '@dm-tool/design-system';
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { Field } from '@lorewyrm/design-system';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import { Locale } from '../i18n/locale';
 import { Providers } from '../test/render-app';

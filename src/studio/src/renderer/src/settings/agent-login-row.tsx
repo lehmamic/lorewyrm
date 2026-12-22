@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ExternalLink, KeyRound } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { Button, ButtonVariant, Field, Input, SettingRow } from '@dm-tool/design-system';
+import { Button, ButtonVariant, Field, Input, SettingRow } from '@lorewyrm/design-system';
 
 import { AgentId, AgentState, SetupJobKind } from '../../../preload/agent-api';
 import { useAgentStore } from '../agent/agent-store-context';

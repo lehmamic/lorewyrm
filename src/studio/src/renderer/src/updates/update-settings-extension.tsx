@@ -1,7 +1,7 @@
 import { Trans } from '@lingui/react/macro';
 import { RefreshCw } from 'lucide-react';
 
-import type { SettingsExtension } from '@dm-tool/shared';
+import type { SettingsExtension } from '@lorewyrm/shared';
 
 import { UpdateSettings } from './update-settings';
 import { updateSettingsId } from './update-settings-id';

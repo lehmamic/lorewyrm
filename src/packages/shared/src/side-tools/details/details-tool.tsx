@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { MousePointerClick } from 'lucide-react';
 
-import { EmptyState, ToolPanelBody } from '@dm-tool/design-system';
+import { EmptyState, ToolPanelBody } from '@lorewyrm/design-system';
 
 import { ArticlePeek } from '../../articles/article-peek';
 import { CharacterPeek } from '../../characters/character-peek';

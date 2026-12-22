@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { ConditionMonitor, Stat } from '@dm-tool/design-system';
+import { ConditionMonitor, Stat } from '@lorewyrm/design-system';
 
 import { bindValue, boundKey, boundNumber } from '../bind-value';
 import { signed } from '../signed';

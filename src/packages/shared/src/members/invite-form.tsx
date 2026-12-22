@@ -13,7 +13,7 @@ import {
   SettingsSectionFooter,
   toast,
   Tone,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { MutationError } from '../relay/use-promise-mutation';
 import type { inviteForm_query$key } from './__generated__/inviteForm_query.graphql';

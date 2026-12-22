@@ -2,8 +2,8 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { expectNoAxeViolations, typeInMarkdownEditor } from '@dm-tool/design-system/testing';
-import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@dm-tool/system-api';
+import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
+import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from '../../character-sheet/merge-patch';
 import type { PluginHost } from '../../rule-engine/plugin-host';

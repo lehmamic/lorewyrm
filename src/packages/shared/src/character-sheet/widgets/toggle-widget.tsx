@@ -1,6 +1,6 @@
 import { Check, Circle } from 'lucide-react';
 
-import { ToggleChip } from '@dm-tool/design-system';
+import { ToggleChip } from '@lorewyrm/design-system';
 
 import { boundKey, boundNumber } from '../bind-value';
 import { useSheetPlay } from '../sheet-play';

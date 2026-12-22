@@ -53,7 +53,7 @@ Delete the `.p12` afterwards. The values never go into a file of this repository
 ## 2. Release a version
 
 1. Raise the version, which also changes the lockfile:
-   `npm version <version> --no-git-tag-version --workspace=@dm-tool/studio`.
+   `npm version <version> --no-git-tag-version --workspace=@lorewyrm/studio`.
    A test version is called `0.2.0-beta.1` or `0.2.0-alpha.1`. The updater knows no other names.
 2. Write `docs/releases/<version>.md`: what is new for the people who use the app.
 3. Merge both to `main`.
@@ -121,9 +121,9 @@ change to the updater, the signing or Electron. The versions are examples.
 
 | Command | Result |
 |---|---|
-| `npm run pack:check --workspace=@dm-tool/studio` | App folder with an ad hoc signature in `src/studio/release/mac-universal`, also in CI |
+| `npm run pack:check --workspace=@lorewyrm/studio` | App folder with an ad hoc signature in `src/studio/release/mac-universal`, also in CI |
 | `node tooling/check-packed-studio.ts <path to the .app>` | Starts a terminal through the packed `node-pty`, without a window |
-| `npm run dist --workspace=@dm-tool/studio` | `.dmg` and `.zip`, signed with the certificate from the keychain. Stops on macOS without a certificate |
+| `npm run dist --workspace=@lorewyrm/studio` | `.dmg` and `.zip`, signed with the certificate from the keychain. Stops on macOS without a certificate |
 
 `dist` notarizes only when `APPLE_API_KEY` (path to the `.p8`), `APPLE_API_KEY_ID` and `APPLE_API_ISSUER` are set.
 

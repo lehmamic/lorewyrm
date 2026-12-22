@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { BedDouble, Coffee } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
-import { Button } from '@dm-tool/design-system';
-import type { CharacterDraft, DerivedStats, PluginPack, SheetRest } from '@dm-tool/system-api';
+import { Button } from '@lorewyrm/design-system';
+import type { CharacterDraft, DerivedStats, PluginPack, SheetRest } from '@lorewyrm/plugin-api';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';

@@ -4,7 +4,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { Terminal } from '@xterm/xterm';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-import { useTheme } from '@dm-tool/design-system';
+import { useTheme } from '@lorewyrm/design-system';
 
 import type { AgentSession } from '../../../preload/agent-api';
 import { useAgentState, useAgentStore } from './agent-store-context';

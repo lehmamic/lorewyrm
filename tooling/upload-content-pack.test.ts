@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { isAdministrator, packArchive, uploadArchive, uploadTarget } from './upload-content-pack.ts';
 
-const sample = join(import.meta.dirname, '../src/packages/system-api/fixtures', 'content-packs', 'dnd-2024-sample');
+const sample = join(import.meta.dirname, '../src/packages/plugin-api/fixtures', 'content-packs', 'dnd-2024-sample');
 const apiUrl = 'https://api.example.com';
 
 function answer(status: number, body: string) {

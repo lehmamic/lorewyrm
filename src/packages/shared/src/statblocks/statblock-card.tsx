@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Pencil, Trash2 } from 'lucide-react';
 
-import { Button, ButtonVariant, Card, ControlSize, Heading, HeadingSize } from '@dm-tool/design-system';
+import { Button, ButtonVariant, Card, ControlSize, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { PrintLink } from '../print/print-link';
 import { statblockPrintPath } from '../routing/app-path';

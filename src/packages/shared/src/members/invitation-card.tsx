@@ -13,7 +13,7 @@ import {
   CardHeader,
   Heading,
   HeadingSize,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { CampaignRole } from '../campaigns/use-campaign-labels';
 import type { invitationCard_invitation$key } from './__generated__/invitationCard_invitation.graphql';

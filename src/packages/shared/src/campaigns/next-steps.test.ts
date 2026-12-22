@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ChecklistItemState } from '@dm-tool/design-system';
+import { ChecklistItemState } from '@lorewyrm/design-system';
 
 import { deriveNextSteps, NextStepId } from './next-steps';
 

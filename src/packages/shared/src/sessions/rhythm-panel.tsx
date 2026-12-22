@@ -4,7 +4,7 @@ import { CalendarPlus, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Button, ButtonVariant, ControlSize, Heading, HeadingSize, IconButton } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ControlSize, Heading, HeadingSize, IconButton } from '@lorewyrm/design-system';
 
 import { rhythmDraftOf, RhythmKind } from '../campaigns/rhythm-draft';
 import { useRhythmSummary } from '../campaigns/use-rhythm-summary';

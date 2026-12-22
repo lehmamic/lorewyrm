@@ -3,7 +3,7 @@ import { BookOpen, LayoutDashboard, Users } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { NavLink } from 'react-router';
 
-import { ContextBarNav, ContextBarNavItem } from '@dm-tool/design-system';
+import { ContextBarNav, ContextBarNavItem } from '@lorewyrm/design-system';
 
 import { worldMembersPath, worldPath, worldWikiPath } from '../routing/app-path';
 import type { worldModes_world$key } from './__generated__/worldModes_world.graphql';

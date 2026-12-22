@@ -1,8 +1,8 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 
-import { DicePool } from '@dm-tool/design-system';
-import { sum } from '@dm-tool/system-api';
+import { DicePool } from '@lorewyrm/design-system';
+import { sum } from '@lorewyrm/plugin-api';
 
 import { boundNumber } from '../bind-value';
 import { useRollPool } from '../use-roll-pool';

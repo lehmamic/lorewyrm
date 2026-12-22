@@ -24,7 +24,7 @@ import {
   HeadingSize,
   Text,
   TextColor,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { toCoverColor } from '../../appearance/appearance-color';
 import { deriveNextSteps, NextStepId } from '../../campaigns/next-steps';

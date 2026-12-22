@@ -7,11 +7,11 @@ const networkModule =
 module.exports = {
   forbidden: [
     {
-      name: 'system-api-and-plugins-stay-pure',
+      name: 'plugin-api-and-plugins-stay-pure',
       comment:
         'The plugin API and the plugins run in Jint and in a web worker: no UI, GraphQL, Relay, network, tools or app code.',
       severity: 'error',
-      from: { path: '^src/(packages/system-api|systems)/' },
+      from: { path: '^src/(packages/plugin-api|systems)/' },
       to: {
         path: [
           reactAndRelay,
@@ -26,14 +26,14 @@ module.exports = {
     },
     {
       name: 'shared-has-no-host-implementations',
-      comment: '@dm-tool/shared holds the ports. Electron, the worker adapter and the host scripts stay outside.',
+      comment: '@lorewyrm/shared holds the ports. Electron, the worker adapter and the host scripts stay outside.',
       severity: 'error',
       from: { path: '^src/packages/shared/' },
       to: {
         path: [
           '(^|/)node_modules/electron/',
           '^src/packages/plugin-host-worker/',
-          '^src/packages/system-api/(host|src/host)/',
+          '^src/packages/plugin-api/(host|src/host)/',
           '^src/(web|studio)/',
         ],
       },
@@ -45,7 +45,7 @@ module.exports = {
       to: {
         path: [
           '(^|/)node_modules/(react-relay|relay-runtime)/',
-          '^src/packages/(shared|plugin-host-worker|system-api)/',
+          '^src/packages/(shared|plugin-host-worker|plugin-api)/',
         ],
       },
     },
@@ -70,10 +70,10 @@ module.exports = {
       to: { path: '^src/systems/', pathNot: '^src/systems/$1/' },
     },
     {
-      name: 'system-api-testing-only-in-tests',
+      name: 'plugin-api-testing-only-in-tests',
       severity: 'error',
-      from: { pathNot: ['\\.test\\.tsx?$', '/src/test/', '^src/packages/system-api/'] },
-      to: { path: '^src/packages/system-api/src/testing/' },
+      from: { pathNot: ['\\.test\\.tsx?$', '/src/test/', '^src/packages/plugin-api/'] },
+      to: { path: '^src/packages/plugin-api/src/testing/' },
     },
   ],
   options: {

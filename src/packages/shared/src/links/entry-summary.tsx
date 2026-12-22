@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Text, TextColor, TextSize } from '@dm-tool/design-system';
+import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
 
 import { CharacterFacts } from '../characters/character-facts';
 import { CharacterStatusBadge } from '../characters/character-status-badge';

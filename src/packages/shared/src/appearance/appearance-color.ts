@@ -1,4 +1,4 @@
-import { CoverColor } from '@dm-tool/design-system';
+import { CoverColor } from '@lorewyrm/design-system';
 
 export type AppearanceColor = 'SLATE' | 'RED' | 'AMBER' | 'EMERALD' | 'TEAL' | 'SKY' | 'INDIGO' | 'VIOLET' | 'ROSE';
 

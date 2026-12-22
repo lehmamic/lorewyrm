@@ -1,12 +1,12 @@
 import { useId } from 'react';
 
-import { Heading, HeadingSize, Text, TextColor, TextSize } from '@dm-tool/design-system';
+import { Heading, HeadingSize, Text, TextColor, TextSize } from '@lorewyrm/design-system';
 import type {
   CharacterDraft,
   PluginPack,
   SheetField as SheetFieldData,
   SheetSection as SheetSectionData,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';

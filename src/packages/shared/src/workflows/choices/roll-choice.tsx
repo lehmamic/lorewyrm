@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Dices } from 'lucide-react';
 
-import { Button, DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@dm-tool/design-system';
+import { Button, DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@lorewyrm/design-system';
 
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';

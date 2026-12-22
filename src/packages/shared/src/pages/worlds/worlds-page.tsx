@@ -3,7 +3,7 @@ import { Globe, Plus } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, ButtonVariant, EmptyState } from '@dm-tool/design-system';
+import { Button, ButtonVariant, EmptyState } from '@lorewyrm/design-system';
 
 import { AppPath } from '../../routing/app-path';
 import { WorldCard } from '../../worlds/world-card';

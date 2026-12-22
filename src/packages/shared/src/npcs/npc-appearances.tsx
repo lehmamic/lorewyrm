@@ -3,7 +3,7 @@ import { Swords } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Text, TextColor, TextSize } from '@dm-tool/design-system';
+import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
 
 import { ArticleCategoryIcon } from '../articles/article-category-icon';
 import { campaignEncountersPath, campaignPlanPath } from '../routing/app-path';

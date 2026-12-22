@@ -5,7 +5,7 @@ import {
   DescriptionTerm,
   Tag,
   Text,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { valueLabel } from '../../rule-engine/value-label';
 import { shownValues } from '../sheet-content';

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { MarkdownView, PrintCard } from '@dm-tool/design-system';
+import { MarkdownView, PrintCard } from '@lorewyrm/design-system';
 
 import type { SpellContent } from '../../compendium/use-entry-content';
 import { plainMarkdown } from '../print-markdown';

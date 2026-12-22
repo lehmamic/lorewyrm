@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
+import type { EntryRarity } from '../compendium/entry-rarity';
 import { useLocale } from '../i18n/locale-provider';
 import type { useEntrySearchQuery } from './__generated__/useEntrySearchQuery.graphql';
 
@@ -20,6 +21,10 @@ const searchQuery = graphql`
       nodes {
         id
         name
+        rarity {
+          level
+          name
+        }
         restricted
         removed
         sources {
@@ -30,7 +35,7 @@ const searchQuery = graphql`
   }
 `;
 
-export type FoundEntry = { id: string; name: string; source: string | null };
+export type FoundEntry = { id: string; name: string; source: string | null; rarity: EntryRarity | null };
 
 export type EntrySearch = { entries: readonly FoundEntry[]; isLoading: boolean; hasFailed: boolean };
 
@@ -58,7 +63,12 @@ export function useEntrySearch({ campaignId, systemId, types }: EntrySearchScope
             const nodes = response?.compendiumEntries?.nodes ?? [];
             const entries = nodes
               .filter((entry) => !entry.restricted && !entry.removed)
-              .map(({ id, name, sources }) => ({ id, name, source: sources[0]?.source ?? null }));
+              .map(({ id, name, rarity, sources }) => ({
+                id,
+                name,
+                source: sources[0]?.source ?? null,
+                rarity: rarity ?? null,
+              }));
             if (active) {
               setSearch({ entries, isLoading: false, hasFailed: false });
             }

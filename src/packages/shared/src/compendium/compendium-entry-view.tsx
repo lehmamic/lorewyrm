@@ -23,6 +23,7 @@ import {
 import { EntryBadges, EntryCard } from './entry-card.styled';
 import { EntryContentKind } from './entry-content-kind';
 import { EntryFacts } from './entry-facts';
+import { EntryRarityBadge } from './entry-rarity';
 import { EntryRolls } from './entry-rolls';
 import { parseRolls } from './entry-rolls-data';
 import { EntryTypeIcon } from './entry-type-icon';
@@ -99,6 +100,10 @@ export function CompendiumEntryView({ entry: entryKey, campaignId, hasSideColumn
         imageCredit
         data
         rolls
+        rarity {
+          level
+          name
+        }
         facets {
           key
           label
@@ -140,6 +145,7 @@ export function CompendiumEntryView({ entry: entryKey, campaignId, hasSideColumn
         <EntryViewPart $area={EntryViewArea.Badges}>
           <EntryBadges>
             <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
+            <EntryRarityBadge rarity={entry.rarity} />
             {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
             {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
           </EntryBadges>

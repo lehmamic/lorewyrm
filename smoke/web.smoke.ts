@@ -47,6 +47,7 @@ import {
   srdCharacterFlowSeed,
 } from './srd-character-flow';
 import { ApiSession, stubApi } from './stub-api';
+import { expectNoStudioDownload, expectStudioDownload, pretendToBeOn } from './studio-download';
 
 test('web shows the sign-in page when signed out', async ({ page }) => {
   const collector = collectErrors(page);
@@ -172,6 +173,27 @@ test('web switches the theme and the language in the avatar menu', async ({ page
 
   await page.goto('/');
   await switchThemeAndLanguage(page);
+
+  collector.expectNone();
+});
+
+test('web offers the Studio on a Mac until the banner is closed', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  await pretendToBeOn(page, { platform: 'MacIntel', maxTouchPoints: 0 });
+
+  await expectStudioDownload(page, () => page.goto('/'));
+
+  collector.expectNone();
+});
+
+test('web does not offer the Studio on an iPad', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  await pretendToBeOn(page, { platform: 'MacIntel', maxTouchPoints: 5 });
+
+  await page.goto('/');
+  await expectNoStudioDownload(page);
 
   collector.expectNone();
 });

@@ -9,6 +9,7 @@ const mutation = graphql`
       preferences {
         theme
         locale
+        studioHintDismissed
       }
       errors {
         ... on Error {

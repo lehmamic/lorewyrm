@@ -20,8 +20,9 @@ vi.mock('@dm-tool/design-system', async (importOriginal) => {
 });
 
 const themeStorageKey = 'dm-tool-theme';
-const saved = (theme: string | null, locale: string | null) => ({
-  myPreferences: { __typename: 'UserPreferences', theme, locale },
+const studioHintKey = 'dm-tool-studio-hint-dismissed';
+const saved = (theme: string | null, locale: string | null, studioHintDismissed: boolean | null = null) => ({
+  myPreferences: { __typename: 'UserPreferences', theme, locale, studioHintDismissed },
 });
 
 const succeed = () => Promise.resolve({ updateMyPreferences: { preferences: null, errors: null } });
@@ -261,5 +262,71 @@ describe('user preferences', () => {
 
     expect(await screen.findByText('light de')).toBeInTheDocument();
     expect(saves).toEqual([]);
+  });
+
+  describe('hint about the Studio', () => {
+    it('is hidden until the saved values are known', async () => {
+      const answer = deferred<unknown>();
+      const { current } = await start({ load: () => answer.promise });
+      expect(current().isStudioHintVisible).toBe(false);
+
+      await act(async () => answer.resolve(saved('DARK', 'en')));
+
+      await waitFor(() => expect(current().isStudioHintVisible).toBe(true));
+    });
+
+    it('stays hidden when loading fails', async () => {
+      const { current } = await start({ load: () => Promise.reject(new Error('offline')) });
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+      expect(current().isStudioHintVisible).toBe(false);
+    });
+
+    it('stays hidden and is cached when it was dismissed elsewhere', async () => {
+      const { saves, current } = await start({ load: () => Promise.resolve(saved('LIGHT', 'en', true)) });
+      await screen.findByText('light en');
+
+      expect(current().isStudioHintVisible).toBe(false);
+      expect(window.localStorage.getItem(studioHintKey)).toBe('true');
+      expect(saves).toEqual([]);
+    });
+
+    it('is dismissed once, here and in the account', async () => {
+      const { saves, current } = await start({ load: () => Promise.resolve(saved('DARK', 'en')) });
+      await waitFor(() => expect(current().isStudioHintVisible).toBe(true));
+
+      act(() => current().dismissStudioHint());
+      act(() => current().dismissStudioHint());
+
+      expect(current().isStudioHintVisible).toBe(false);
+      expect(window.localStorage.getItem(studioHintKey)).toBe('true');
+      await waitFor(() => expect(saves).toEqual([{ studioHintDismissed: true }]));
+    });
+
+    it('is saved once when it is dismissed while the saved values load', async () => {
+      const answer = deferred<unknown>();
+      const { saves, current } = await start({ load: () => answer.promise });
+
+      act(() => current().dismissStudioHint());
+      await act(async () => answer.resolve(saved('LIGHT', 'en')));
+      await screen.findByText('light en');
+
+      expect(current().isStudioHintVisible).toBe(false);
+      expect(saves).toEqual([{ studioHintDismissed: true }]);
+    });
+
+    it('stays dismissed without a toast when saving fails, and is sent again at the next start', async () => {
+      const first = await start({ load: () => Promise.resolve(saved('DARK', 'en')), save: fail });
+      await waitFor(() => expect(first.current().isStudioHintVisible).toBe(true));
+      act(() => first.current().dismissStudioHint());
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+      expect(toast).not.toHaveBeenCalled();
+      first.unmount();
+
+      const { saves, current } = await start({ load: () => Promise.resolve(saved('DARK', 'en')) });
+
+      await waitFor(() => expect(saves).toEqual([{ studioHintDismissed: true }]));
+      expect(current().isStudioHintVisible).toBe(false);
+    });
   });
 });

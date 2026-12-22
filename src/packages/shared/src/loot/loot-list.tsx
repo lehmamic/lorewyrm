@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { CompendiumEntryHover } from '../compendium/compendium-entry-hover';
+import { EntryRarityBadge, EntryRarityName } from '../compendium/entry-rarity';
 import { findDice } from './dice-expression';
 import { LootItems, LootName, LootRow } from './loot.styled';
 import type { LootItem } from './loot-item';
@@ -11,8 +12,11 @@ function LootEntry({ item }: { item: LootItem }) {
     return (
       <LootRow>
         <LootName>
-          <CompendiumEntryHover entryId={item.entryId}>{item.name ?? item.entryId}</CompendiumEntryHover>
+          <CompendiumEntryHover entryId={item.entryId}>
+            <EntryRarityName rarity={item.rarity}>{item.name ?? item.entryId}</EntryRarityName>
+          </CompendiumEntryHover>
         </LootName>
+        <EntryRarityBadge rarity={item.rarity} />
       </LootRow>
     );
   }

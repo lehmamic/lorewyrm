@@ -196,6 +196,7 @@
       },
       "data": {
         "ac": 11,
+        "rarity": ["legendary", "rare"],
         "hp": 9,
         "cr": "1/4"
       },

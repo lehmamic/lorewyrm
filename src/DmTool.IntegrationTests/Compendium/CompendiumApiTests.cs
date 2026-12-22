@@ -92,6 +92,29 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     }
 
     [Fact]
+    public async Task ReturnsTheRarityOfAnOpenEntryOnly()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
+        const string query =
+            """
+            query($campaignId: ID) {
+              compendiumEntriesByIds(campaignId: $campaignId, ids: ["dnd-2024:monster:cave-toad", "mausritter:item:twig-spear"], locale: "de") {
+                rarity { level name }
+              }
+            }
+            """;
+
+        var open = (await client.GraphQLAsync(query, new { campaignId })).GetProperty("data").GetProperty("compendiumEntriesByIds");
+        var locked = (await client.GraphQLAsync(query)).GetProperty("data").GetProperty("compendiumEntriesByIds");
+
+        var rarity = open[0].GetProperty("rarity");
+        Assert.Equal((3, "Selten"), (rarity.GetProperty("level").GetInt32(), rarity.GetProperty("name").GetString()));
+        Assert.Equal(JsonValueKind.Null, open[1].GetProperty("rarity").ValueKind);
+        Assert.Equal(JsonValueKind.Null, locked[0].GetProperty("rarity").ValueKind);
+    }
+
+    [Fact]
     public async Task ChecksPrerequisites()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());

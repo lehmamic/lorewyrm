@@ -22,6 +22,10 @@ They must also be right before the first request is answered, or the wrong theme
   supported) and the theme `System`. When loading fails, nothing is saved.
 - **A change applies at once and is saved in the background.** When saving fails, it stays on the device and a toast says so.
 - **`appearance.theme` and `appearance.language` have the effect `Change`**, because they write data now.
+- **`studioHintDismissed` says that the hint about the Studio on the dashboard of the web app was closed** or the Studio was
+  downloaded. It only ever goes from open to dismissed, so it counts as soon as the local storage or the account says so, and
+  needs no mark in `dm-tool-unsaved-preferences`: a dismissal missing in the account is sent again at the next start. The hint
+  stays hidden until the saved values are known, and a failed save shows no toast.
 - **The login passes the language to Keycloak as `ui_locales`**: `/bff/login?locale=` for the web app, the authorization
   URL in the Studio. A value that is not a language tag is left out.
 
@@ -37,4 +41,5 @@ Accepted
   newer value from another device.
 - In a new browser, theme or language can change once after the sign-in, when the saved values arrive.
 - In a shared browser, a user without saved preferences takes over the local values of the previous one.
+- In a shared browser, a dismissed Studio hint stays dismissed for the next user too, and is saved to their account.
 - Without a stored choice the apps follow the theme of the system. Before, they were dark.

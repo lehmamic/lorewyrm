@@ -18,7 +18,8 @@ public sealed class UpdateMyPreferencesCommandHandler(
         var preferences = await repository.FindAsync(currentUser.Id, cancellationToken)
                           ?? UserPreferences.For(currentUser.Id);
 
-        if (preferences.Change(command.Theme, command.Locale, clock.GetCurrentInstant()))
+        if (preferences.Change(
+                command.Theme, command.Locale, command.StudioHintDismissed, clock.GetCurrentInstant()))
         {
             await repository.SaveAsync(preferences, cancellationToken);
         }

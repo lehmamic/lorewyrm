@@ -12,6 +12,7 @@ import { LocaleProvider } from '../i18n/locale-provider';
 import { defaultImageUrl, ImageUrlProvider } from '../images/image-url-context';
 import type { Platform } from '../platform/platform';
 import { PlatformProvider } from '../platform/platform-context';
+import { SyncUserPreferences } from '../preferences/sync-user-preferences';
 import { UserPreferencesProvider } from '../preferences/user-preferences-provider';
 import { RefreshProvider } from '../refresh/refresh-provider';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
@@ -34,6 +35,7 @@ type RenderAppOptions = AppRoutesOptions & {
   pluginHost?: PluginHost;
   platform?: Platform;
   createPluginHost?: CreatePluginHost;
+  syncPreferences?: boolean;
 };
 
 export function renderApp({
@@ -45,6 +47,7 @@ export function renderApp({
   pluginHost = createTestPluginHost(),
   platform = createTestPlatform(),
   createPluginHost,
+  syncPreferences = false,
   ...routeOptions
 }: RenderAppOptions = {}) {
   const router = createMemoryRouter(routes ?? createAppRoutes(routeOptions), { initialEntries: [path] });
@@ -54,6 +57,7 @@ export function renderApp({
     <Providers locale={locale} platform={platform}>
       <RelayEnvironmentProvider environment={environment}>
         <UserPreferencesProvider userKey={testUser.email ?? testUser.displayName}>
+          {syncPreferences && <SyncUserPreferences />}
           <SessionProvider session={{ user: testUser, signOut }}>
             <ImageUrlProvider imageUrl={defaultImageUrl}>
               <PluginHostProvider createPluginHost={createPluginHost ?? (() => pluginHost)}>

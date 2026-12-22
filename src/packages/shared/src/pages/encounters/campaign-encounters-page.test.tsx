@@ -83,7 +83,13 @@ async function addCombatant(user: ReturnType<typeof userEvent.setup>, name: RegE
   await user.click(await screen.findByRole('option', { name }));
 }
 
-const toadIdol = entryFixture({ id: 'dnd-2024:item:toad-idol', type: 'item', name: 'Toad Idol', data: null });
+const toadIdol = entryFixture({
+  id: 'dnd-2024:item:toad-idol',
+  type: 'item',
+  name: 'Toad Idol',
+  data: null,
+  rarity: { __typename: 'EntryRarity', level: 5, name: 'Legendary' },
+});
 
 describe('CampaignEncountersPage', () => {
   it('lists the encounters with their difficulty', async () => {
@@ -247,7 +253,8 @@ describe('CampaignEncountersPage', () => {
     const search = within(popover).getByRole('combobox', { name: 'Add loot' });
     expect(search).toHaveFocus();
     await user.type(search, 'toad');
-    await user.click(await within(popover).findByRole('option', { name: /Toad Idol/ }));
+    await user.click(await within(popover).findByRole('option', { name: /Toad Idol Legendary/ }));
+    expect(within(within(popover).getByRole('list', { name: 'Loot' })).getByText('Legendary')).toBeInTheDocument();
     await user.type(search, '2d6 gold');
     await user.click(within(popover).getByRole('option', { name: /Add «2d6 gold» as free text/ }));
     expect(within(popover).getByText('2d6, average 7')).toBeInTheDocument();
@@ -280,6 +287,7 @@ describe('CampaignEncountersPage', () => {
     ]);
 
     expect(await screen.findByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
+    expect(screen.getByText('Legendary')).toBeInTheDocument();
   });
 
   it('takes every active character until some are chosen', async () => {

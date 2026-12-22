@@ -6,6 +6,7 @@ import { Alert, Heading, HeadingSize, Spinner, Text, TextColor, Tone } from '@dm
 
 import { useEntryNames } from '../compendium/use-entry-names';
 import { LootEditor } from '../loot/loot-editor';
+import { labelledLoot } from '../loot/loot-item';
 import { QueryBoundary } from '../relay/query-boundary';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { useRules } from '../rule-engine/use-rules';
@@ -96,9 +97,7 @@ function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
         </Heading>
         <LootEditor
           scope={lootScope}
-          items={loot.map((item) =>
-            item.entryId ? { ...item, name: item.name ?? names.get(item.entryId) ?? null } : item,
-          )}
+          items={loot.map((item) => labelledLoot(item, names))}
           onChange={(next) => onChange({ loot: next })}
         />
       </NpcSection>

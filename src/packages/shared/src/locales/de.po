@@ -1131,6 +1131,7 @@ msgstr "Auswahl aufheben"
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/studio-download/studio-download-banner.tsx
 msgid "Close"
 msgstr "Schliessen"
 
@@ -1621,6 +1622,15 @@ msgstr "Fertig"
 #: src/packages/shared/src/session-run/fighter-row.tsx
 msgid "Down"
 msgstr "Am Boden"
+
+#: src/packages/shared/src/studio-download/studio-download-banner.tsx
+msgid "Download for Mac"
+msgstr "Für Mac herunterladen"
+
+#: src/packages/shared/src/app-commands/commands/use-studio-commands.tsx
+#: src/packages/shared/src/shell/profile-menu.tsx
+msgid "Download Studio for Mac"
+msgstr "Studio für Mac herunterladen"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/sessions/use-session-labels.ts
@@ -2509,6 +2519,10 @@ msgstr "Beute von {owner}"
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
 msgstr "Lorewyrm Startseite"
+
+#: src/packages/shared/src/studio-download/studio-download-banner.tsx
+msgid "Lorewyrm Studio for Mac"
+msgstr "Lorewyrm Studio für Mac"
 
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Low"
@@ -5686,6 +5700,10 @@ msgstr "Ohne Statblock: {who}."
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Work in progress, may still change."
 msgstr "In Arbeit, kann sich noch ändern."
+
+#: src/packages/shared/src/studio-download/studio-download-banner.tsx
+msgid "Work with local AI agents such as Claude Code right next to your campaign."
+msgstr "Arbeite mit lokalen KI-Agenten wie Claude Code direkt neben deiner Kampagne."
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Working…"

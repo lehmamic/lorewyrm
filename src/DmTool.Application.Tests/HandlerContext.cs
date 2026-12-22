@@ -81,6 +81,8 @@ internal sealed class HandlerContext
 
     public FacetCatalog FacetCatalog => new(ContentPacks);
 
+    public RarityCatalog RarityCatalog => new(RulePlugins, Campaigns);
+
     public FixedSourceAccess SourceAccess { get; } = new();
 
     public InMemoryBookLicenseRepository BookLicenses { get; } = new();

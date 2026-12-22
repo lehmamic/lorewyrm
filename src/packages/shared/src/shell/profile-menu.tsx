@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Languages, LogOut, Settings, ShieldUser } from 'lucide-react';
+import { Download, Languages, LogOut, Settings, ShieldUser } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
 import {
@@ -26,6 +26,7 @@ import { type Locale, localeNames, locales } from '../i18n/locale';
 import { useUserPreferences } from '../preferences/user-preferences-context';
 import { AppPath } from '../routing/app-path';
 import { useSession } from '../session/session-context';
+import { useStudioDownload } from '../studio-download/use-studio-download';
 import { ProfileEmail, ProfileIdentity, ProfileName } from './profile-menu.styled';
 import { useThemeOptions } from './use-theme-options';
 
@@ -36,6 +37,7 @@ export function ProfileMenu() {
   const themeOptions = useThemeOptions();
   const navigate = useNavigate();
   const isAdministrator = useIsAdministrator();
+  const { url: studioUrl, dismissHint } = useStudioDownload();
 
   return (
     <DropdownMenu>
@@ -56,6 +58,14 @@ export function ProfileMenu() {
         {isAdministrator && (
           <DropdownMenuItem icon={<ShieldUser aria-hidden />} onSelect={() => navigate(AppPath.Admin)}>
             {t`Administration`}
+          </DropdownMenuItem>
+        )}
+        {studioUrl && (
+          <DropdownMenuItem asChild onSelect={dismissHint}>
+            <a href={studioUrl} target="_blank" rel="noopener noreferrer">
+              <Download aria-hidden />
+              {t`Download Studio for Mac`}
+            </a>
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />

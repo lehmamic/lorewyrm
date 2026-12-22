@@ -7,6 +7,7 @@ import type { Locale } from '../i18n/locale';
 export type SavedPreferences = {
   readonly theme: string | null | undefined;
   readonly locale: string | null | undefined;
+  readonly studioHintDismissed: boolean | null | undefined;
 };
 
 export type UserPreferences = {
@@ -14,6 +15,8 @@ export type UserPreferences = {
   setTheme: (theme: Theme) => void;
   locale: Locale;
   setLocale: (locale: Locale) => void;
+  isStudioHintVisible: boolean;
+  dismissStudioHint: () => void;
   adoptSaved: (saved: SavedPreferences) => void;
 };
 

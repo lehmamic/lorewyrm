@@ -1,4 +1,4 @@
-# ADR-036: Refreshing the data of a view
+# ADR-037: Refreshing the data of a view
 
 ## Context
 

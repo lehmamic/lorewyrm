@@ -178,6 +178,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     tags: entry.isLocked ? [] : (entry.tags ?? []),
     rolls: entry.isLocked ? null : JSON.stringify(entry.rolls.map(({ roll }) => roll)),
     facets: [],
+    rarity: null,
     resolvedRolls: entry.isLocked
       ? []
       : entry.rolls.map(({ label, dice, roll }) => ({
@@ -833,7 +834,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           character: characters.find((candidate) => candidate.id === variables.characterId) ?? null,
           mySessions: campaigns.flatMap((candidate) => candidate.sessions),
           myNotifications: [],
-          myPreferences: { __typename: 'UserPreferences', theme: null, locale: null },
+          myPreferences: { __typename: 'UserPreferences', theme: null, locale: null, studioHintDismissed: null },
           readableBooks: [],
           ruleSystems,
           myInvitations: [],

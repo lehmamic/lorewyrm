@@ -8,7 +8,7 @@ import { Button, ControlSize, EmptyState, SheetBody, SheetHeader, SheetTitle, Sp
 import { isPlainClick } from '../routing/is-plain-click';
 import { useEntryPeek } from './entry-peek-context';
 
-export function PeekFrame({ title, path, children }: { title: string; path: string | null; children: ReactNode }) {
+export function PeekFrame({ title, path, children }: { title: ReactNode; path: string | null; children: ReactNode }) {
   const { t } = useLingui();
   const peek = useEntryPeek();
 

@@ -27,7 +27,8 @@ public static class CompendiumEntryFactory
         string hash = "hash",
         Instant? removedAt = null,
         IReadOnlyList<EntryFacet>? facets = null,
-        IReadOnlyList<string>? untranslated = null) =>
+        IReadOnlyList<string>? untranslated = null,
+        string data = """{"level":0}""") =>
         new(
             CompendiumEntryId.From(id),
             ContentPackId.From(pack),
@@ -39,7 +40,7 @@ public static class CompendiumEntryFactory
             variants ?? [],
             image,
             untranslated ?? [],
-            new EntryRules("""{"level":0}""", null, null, null, null, prerequisites, null, null),
+            new EntryRules(data, null, null, null, null, prerequisites, null, null),
             CompendiumEntry.CurrentSchemaVersion,
             hash,
             removedAt,

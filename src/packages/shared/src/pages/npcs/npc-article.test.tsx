@@ -28,6 +28,7 @@ const dagger = entryFixture({
   description: 'A short blade.',
   data: null,
   facets: [],
+  rarity: { __typename: 'EntryRarity', level: 2, name: 'Uncommon' },
 });
 
 const emptyDetails = {
@@ -197,6 +198,7 @@ describe('an NPC for a game master', () => {
     expect(await within(secrets).findByRole('link', { name: 'Cave Toad' })).toBeInTheDocument();
     const loot = await within(secrets).findByRole('list', { name: 'Loot' });
     expect(within(loot).getByRole('link', { name: 'Dagger' })).toBeInTheDocument();
+    expect(within(loot).getAllByText('Uncommon')).toHaveLength(1);
     expect(within(loot).getByText('Average 7')).toBeInTheDocument();
     expect(within(loot).getAllByRole('button')).toHaveLength(1);
     await expectNoAxeViolations(container);
@@ -401,6 +403,7 @@ describe('the NPC editor', () => {
     const form = await edit(user);
     const loot = await within(form).findByRole('list', { name: 'Loot' });
     expect(within(loot).getByText('Dagger')).toBeInTheDocument();
+    expect(within(loot).getByText('Uncommon')).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     const search = within(form).getByRole('combobox', { name: 'Add loot' });

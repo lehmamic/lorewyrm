@@ -3,8 +3,11 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { useLocale } from '../i18n/locale-provider';
 import type { useEntryNamesQuery } from './__generated__/useEntryNamesQuery.graphql';
+import type { EntryRarity } from './entry-rarity';
 
-export function useEntryNames(ids: readonly string[], campaignId: string): ReadonlyMap<string, string> {
+export type EntryLabel = { readonly name: string; readonly rarity?: EntryRarity | null };
+
+export function useEntryNames(ids: readonly string[], campaignId: string): ReadonlyMap<string, EntryLabel> {
   const { locale } = useLocale();
   const { compendiumEntriesByIds: entries } = useLazyLoadQuery<useEntryNamesQuery>(
     graphql`
@@ -12,6 +15,10 @@ export function useEntryNames(ids: readonly string[], campaignId: string): Reado
         compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
           id
           name
+          rarity {
+            level
+            name
+          }
         }
       }
     `,
@@ -19,5 +26,5 @@ export function useEntryNames(ids: readonly string[], campaignId: string): Reado
     { fetchPolicy: 'store-or-network' },
   );
 
-  return useMemo(() => new Map(entries.map(({ id, name }) => [id, name])), [entries]);
+  return useMemo(() => new Map(entries.map((entry) => [entry.id, entry])), [entries]);
 }

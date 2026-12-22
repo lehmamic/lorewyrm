@@ -13,6 +13,7 @@ import {
   statblockFixture,
 } from '../test/api-fixtures';
 import { renderApp } from '../test/render-app';
+import { createTestPlatform, testStudioDownloadUrl } from '../test/test-platform';
 import { type AppSteering, createAppSteering } from './create-app-steering';
 import { useAppSteeringView } from './use-app-steering-view';
 
@@ -77,6 +78,35 @@ function openApp(path: string) {
 }
 
 describe('commands for the agent', () => {
+  it('offers the download of the Studio as a change, and only where there is one', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const downloads = (list: AppCommands) => list.list().filter(({ id }) => id === 'studio.download');
+    let current!: AppCommands;
+    function Probe() {
+      const commands = useAppCommands();
+      useEffect(() => {
+        current = commands;
+      }, [commands]);
+      return null;
+    }
+
+    const first = renderApp({ shellExtension: <Probe /> });
+    await screen.findByText('Start your first campaign');
+    expect(downloads(current)).toEqual([]);
+    first.unmount();
+
+    renderApp({
+      shellExtension: <Probe />,
+      platform: { ...createTestPlatform(), studioDownloadUrl: testStudioDownloadUrl },
+    });
+    await waitFor(() => expect(downloads(current)).toEqual([expect.objectContaining({ effect: 'change' })]));
+    await act(() => current.execute('studio.download', {}));
+
+    expect(open).toHaveBeenCalledExactlyOnceWith(testStudioDownloadUrl, '_blank', 'noopener,noreferrer');
+    expect(window.localStorage.getItem('dm-tool-studio-hint-dismissed')).toBe('true');
+    open.mockRestore();
+  });
+
   it('says for every core command what it does', async () => {
     const { commands, waitForCommand } = openApp(articlePath);
     await waitForCommand('article.edit');

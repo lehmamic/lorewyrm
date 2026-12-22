@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { toDndStatblock } from '../../../../../tooling/import/dnd-statblock.ts';
-import { repositoryRoot } from '../testing/index.ts';
+import { repositoryRoot } from '../../src/packages/system-api/src/testing/index.ts';
+import { toDndStatblock } from './dnd-statblock.ts';
 
 type Option = { id: string; label: { de: string; en: string } };
 type Pack = { statblock: { fields: { id: string; options?: Option[] }[] } };

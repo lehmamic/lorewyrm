@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { npcPath, toCompendiumId, toSourceNpc } from '../../../../../tooling/import/npc-source.ts';
+import { npcPath, toCompendiumId, toSourceNpc } from './npc-source.ts';
 
 describe('toCompendiumId', () => {
   it.each([

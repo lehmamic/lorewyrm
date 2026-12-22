@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { campaignArticleHref, rewriteLinks, worldArticleHref } from '../../../../../tooling/import/article-links.ts';
+import { campaignArticleHref, rewriteLinks, worldArticleHref } from './article-links.ts';
 
 const articles: Record<string, string> = {
   'world/coast/index': worldArticleHref('w=', 'coast='),

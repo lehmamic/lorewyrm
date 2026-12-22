@@ -12,6 +12,7 @@ import {
   worldFixture,
 } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
+import { createTestPlatform, testStudioDownloadUrl } from '../../test/test-platform';
 
 describe('DashboardPage', () => {
   it('invites to start the first campaign when there is nothing yet', async () => {
@@ -89,5 +90,61 @@ describe('DashboardPage', () => {
     await user.click(within(invitations).getByRole('button', { name: 'Decline the invitation to The Sunken Crown' }));
 
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Invitations' })).not.toBeInTheDocument());
+  });
+
+  describe('banner of the Studio', () => {
+    const bannerName = 'Lorewyrm Studio for Mac';
+
+    function openDashboard(studioDownloadUrl: string | null) {
+      const onMutation = vi.fn();
+      const result = renderApp({
+        path: '/',
+        platform: { ...createTestPlatform(), studioDownloadUrl },
+        fetchGraphQL: createFixtureApi({ onMutation }),
+        syncPreferences: true,
+      });
+      return { ...result, onMutation };
+    }
+
+    const expectDismissed = async (onMutation: ReturnType<typeof vi.fn>) => {
+      expect(screen.queryByRole('region', { name: bannerName })).not.toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+      await waitFor(() =>
+        expect(onMutation).toHaveBeenCalledWith('useUpdateMyPreferencesMutation', {
+          input: { studioHintDismissed: true },
+        }),
+      );
+    };
+
+    it('offers the download and goes away for good when it is closed', async () => {
+      const { container, onMutation } = openDashboard(testStudioDownloadUrl);
+
+      const banner = await screen.findByRole('region', { name: bannerName });
+      expect(within(banner).getByRole('link', { name: 'Download for Mac' })).toHaveAttribute(
+        'href',
+        testStudioDownloadUrl,
+      );
+      await screen.findByText('Start your first campaign');
+      await expectNoAxeViolations(container);
+
+      await userEvent.click(within(banner).getByRole('button', { name: 'Close' }));
+
+      await expectDismissed(onMutation);
+    });
+
+    it('goes away for good after a download', async () => {
+      const { onMutation } = openDashboard(testStudioDownloadUrl);
+
+      await userEvent.click(await screen.findByRole('link', { name: 'Download for Mac' }));
+
+      await expectDismissed(onMutation);
+    });
+
+    it('is missing where there is no download', async () => {
+      openDashboard(null);
+      await screen.findByText('Start your first campaign');
+
+      expect(screen.queryByRole('region', { name: bannerName })).not.toBeInTheDocument();
+    });
   });
 });

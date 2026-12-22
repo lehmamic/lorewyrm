@@ -38,4 +38,5 @@
 | [ADR-034](adr-034-agents-outside-the-studio.md) | Agents outside the Studio sign in with metadata documents or a fixed client | Accepted |
 | [ADR-035](adr-035-published-articles-are-what-players-see.md) | Published articles are what players see | Accepted |
 | [ADR-036](adr-036-rarity-of-entries.md) | Rarity of entries | Accepted |
-| [ADR-037](adr-037-tool-panel.md) | Tool panel beside the page | Accepted |
+| [ADR-037](adr-037-refreshing-data.md) | Refreshing the data of a view | Accepted |
+| [ADR-038](adr-038-tool-panel.md) | Tool panel beside the page | Accepted |

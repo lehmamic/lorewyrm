@@ -1,6 +1,7 @@
 import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { CalendarDays, Globe, Plus, Swords } from 'lucide-react';
+import { useRef } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
@@ -13,6 +14,7 @@ import { AppPath } from '../../routing/app-path';
 import { useSession } from '../../session/session-context';
 import { groupSessions } from '../../sessions/group-sessions';
 import { SessionList } from '../../sessions/session-list';
+import { StudioDownloadBanner } from '../../studio-download/studio-download-banner';
 import { WorldCard } from '../../worlds/world-card';
 import { CardGrid, Page, PageSection } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -146,9 +148,11 @@ export function DashboardPage() {
   const { t } = useLingui();
   const { user } = useSession();
   const name = user.displayName;
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   return (
     <Page
+      headingRef={headingRef}
       title={t`Welcome, ${name}`}
       description={t`Your worlds, campaigns and next sessions at a glance.`}
       actions={
@@ -162,6 +166,7 @@ export function DashboardPage() {
         </>
       }
     >
+      <StudioDownloadBanner onDismissed={() => headingRef.current?.focus({ preventScroll: true })} />
       <PageQueryBoundary>
         <DashboardContent />
       </PageQueryBoundary>

@@ -164,7 +164,7 @@ export function ArticleEditor({
         references: fields
           .filter((field) => draft.references[field.name])
           .map((field) => ({ field: field.name, targetId: draft.references[field.name]! })),
-        transitions: isScene ? changedTransitions(draft.transitions, article.transitions) : null,
+        transitions: isScene ? changedTransitions(draft.transitions, saved.transitions) : null,
         npc: isNpc && draft.npc ? npcInputOf(draft.npc) : null,
       });
       onSaved();

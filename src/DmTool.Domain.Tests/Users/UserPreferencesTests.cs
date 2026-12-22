@@ -12,7 +12,7 @@ public sealed class UserPreferencesTests
     {
         var preferences = UserPreferences.For(UserId.New());
 
-        Assert.True(preferences.Change(UserTheme.Light, "de", Now));
+        Assert.True(preferences.Change(UserTheme.Light, "de", null, Now));
 
         Assert.Equal(UserTheme.Light, preferences.Theme);
         Assert.Equal("de", preferences.Locale);
@@ -22,10 +22,10 @@ public sealed class UserPreferencesTests
     [Fact]
     public void KeepsAFieldWithoutAValue()
     {
-        var preferences = new UserPreferences(UserId.New(), UserTheme.Light, "de", Now);
+        var preferences = new UserPreferences(UserId.New(), UserTheme.Light, "de", null, Now);
 
-        Assert.True(preferences.Change(UserTheme.Dark, null, Now));
-        Assert.True(preferences.Change(null, "en", Now));
+        Assert.True(preferences.Change(UserTheme.Dark, null, null, Now));
+        Assert.True(preferences.Change(null, "en", null, Now));
 
         Assert.Equal(UserTheme.Dark, preferences.Theme);
         Assert.Equal("en", preferences.Locale);
@@ -34,11 +34,24 @@ public sealed class UserPreferencesTests
     [Fact]
     public void ReportsNoChangeForTheSameValues()
     {
-        var preferences = new UserPreferences(UserId.New(), UserTheme.Light, "de", Now);
+        var preferences = new UserPreferences(UserId.New(), UserTheme.Light, "de", null, Now);
 
-        Assert.False(preferences.Change(UserTheme.Light, "de", Now + Duration.FromHours(1)));
-        Assert.False(preferences.Change(null, null, Now + Duration.FromHours(1)));
+        Assert.False(preferences.Change(UserTheme.Light, "de", null, Now + Duration.FromHours(1)));
+        Assert.False(preferences.Change(null, null, null, Now + Duration.FromHours(1)));
         Assert.Equal(Now, preferences.UpdatedAt);
+    }
+
+    [Fact]
+    public void DismissesTheStudioHintAndKeepsItDismissed()
+    {
+        var preferences = UserPreferences.For(UserId.New());
+
+        Assert.Null(preferences.StudioHintDismissed);
+        Assert.True(preferences.Change(null, null, true, Now));
+        Assert.False(preferences.Change(null, null, true, Now + Duration.FromHours(1)));
+        Assert.True(preferences.Change(UserTheme.Dark, null, null, Now));
+
+        Assert.True(preferences.StudioHintDismissed);
     }
 
     [Theory]
@@ -58,7 +71,7 @@ public sealed class UserPreferencesTests
     {
         var preferences = UserPreferences.For(UserId.New());
 
-        Assert.Throws<DomainException>(() => preferences.Change(UserTheme.Light, locale, Now));
+        Assert.Throws<DomainException>(() => preferences.Change(UserTheme.Light, locale, null, Now));
         Assert.Null(preferences.Theme);
     }
 }

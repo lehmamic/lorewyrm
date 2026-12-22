@@ -141,6 +141,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   (`parseLocalDate`, `serializeLocalDate`, …), text through `useDateFormat()`. See
   `docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md`.
 - **NEVER** load API data outside Relay. Fragments live with the component that renders them.
+- **MUST** load the data of a view with `useLazyLoadQuery`, so that a refresh finds the query. A list that loads more pages also
+  calls `useRefreshLoadedPages`, and a form that is always open keeps its input with `useSavedDraft`. See
+  `docs/14-decision-log/adr-037-refreshing-data.md`.
 - **MUST** route every visible text through Lingui macros (`useLingui().t`, `<Trans>`) and translate it to German in
   the `de.po` of its package (`npm run lingui:extract` shows no missing entries).
 - **MUST** define routes once in `@dm-tool/shared` (`createAppRoutes`). The apps only pick the router (browser in
@@ -149,7 +152,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `routing/url-state` in `@dm-tool/shared`, never in component state. Open dialogs, menus and input stay out of it, and so do
   search and filters inside a side tool. See `docs/14-decision-log/adr-032-view-state-in-the-url.md`.
 - **MUST** add a new tool of the side panel as one `SideTool` in the registry (`src/packages/shared/src/side-tools/core-side-tools.tsx`),
-  never in the shell. See `docs/14-decision-log/adr-037-tool-panel.md`.
+  never in the shell. See `docs/14-decision-log/adr-038-tool-panel.md`.
 - **MUST** register every new app-wide action and every entity that can be opened as a command with
   `useRegisterAppCommands` (memoized list, `src/packages/shared/src/app-commands/`). The command bar ⌘P and the
   agent read only this registry; never add entities to the bar itself.

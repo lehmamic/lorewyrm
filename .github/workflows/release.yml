@@ -172,7 +172,11 @@ jobs:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           options=()
-          case "$VERSION" in *-*) options+=(--prerelease) ;; esac
+          case "$VERSION" in
+            *-*) options+=(--prerelease) ;;
+            # The web app links to this name in the latest stable release
+            *) cp "release/Lorewyrm-Studio-$VERSION-mac-universal.dmg" release/Lorewyrm-Studio-mac.dmg ;;
+          esac
           gh release create "v$VERSION" release/* \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \

@@ -588,6 +588,10 @@ msgid "API version"
 msgstr "API-Version"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "App"
+msgstr "App"
+
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
@@ -1140,6 +1144,7 @@ msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
 #: src/packages/shared/src/side-tools/side-tool-panel.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/studio-download/studio-download-banner.tsx
 msgid "Close"
 msgstr "Schliessen"
 
@@ -1642,6 +1647,15 @@ msgstr "Fertig"
 #: src/packages/shared/src/session-run/fighter-row.tsx
 msgid "Down"
 msgstr "Am Boden"
+
+#: src/packages/shared/src/studio-download/studio-download-banner.tsx
+msgid "Download for Mac"
+msgstr "Für Mac herunterladen"
+
+#: src/packages/shared/src/app-commands/commands/use-studio-commands.tsx
+#: src/packages/shared/src/shell/profile-menu.tsx
+msgid "Download Studio for Mac"
+msgstr "Studio für Mac herunterladen"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/sessions/use-session-labels.ts
@@ -2541,6 +2555,10 @@ msgstr "Beute von {owner}"
 msgid "Lorewyrm home"
 msgstr "Lorewyrm Startseite"
 
+#: src/packages/shared/src/studio-download/studio-download-banner.tsx
+msgid "Lorewyrm Studio for Mac"
+msgstr "Lorewyrm Studio für Mac"
+
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Low"
 msgstr "Niedrig"
@@ -3345,6 +3363,10 @@ msgstr "Anzahl Termine"
 msgid "Official setting"
 msgstr "Offizielles Setting"
 
+#: src/packages/shared/src/refresh/offline-notice.tsx
+msgid "Offline – data may be outdated"
+msgstr "Offline – Daten können veraltet sein"
+
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 #: src/packages/shared/src/books/section-contents.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
@@ -3995,6 +4017,11 @@ msgstr "Zuletzt"
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Red"
 msgstr "Rot"
+
+#: src/packages/shared/src/app-commands/commands/use-refresh-command.tsx
+#: src/packages/shared/src/refresh/refresh-button.tsx
+msgid "Refresh"
+msgstr "Aktualisieren"
 
 #: src/packages/shared/src/npcs/use-npc-labels.ts
 msgid "Relationships"
@@ -5740,6 +5767,10 @@ msgstr "Ohne Statblock: {who}."
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Work in progress, may still change."
 msgstr "In Arbeit, kann sich noch ändern."
+
+#: src/packages/shared/src/studio-download/studio-download-banner.tsx
+msgid "Work with local AI agents such as Claude Code right next to your campaign."
+msgstr "Arbeite mit lokalen KI-Agenten wie Claude Code direkt neben deiner Kampagne."
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Working…"

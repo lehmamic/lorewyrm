@@ -145,7 +145,7 @@ the hosts is a port in `@dm-tool/shared` with an adapter per app, passed to `App
 | Port | Web adapter | Studio adapter |
 |---|---|---|
 | `PluginHost` (`usePluginHost`): load a plugin bundle, `deriveStats`, `resolveRoll`, `describeRolls`, `options`, `validateStep` and the other hooks | `createWorkerPluginHost` (`@dm-tool/plugin-host-worker`) | the same worker adapter |
-| `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy) | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address) |
+| `Platform` (`usePlatform`): `storage`, `files` (pick, save), `notifications`, `links` (copy), `studioDownloadUrl` | `localStorage`, file input, download link, `Notification`, clipboard with the page's origin, the URL on a Mac | `localStorage`, file input, save dialog, notification and clipboard in `main` over IPC (only invitation paths, prefixed with the web app's address), no URL |
 | Token (no port of its own) | session cookie of the BFF behind `FetchGraphQL` | bearer token held in `main` behind `studio:graphql` |
 | `AppCommands` (`useAppCommands`, `useRegisterAppCommands`): the commands of the app with id, title, parameter schema and availability. Search hits are commands with parameters | registered by `@dm-tool/shared` | the same, plus the `agent.*` commands through `shellExtension`. The App MCP offers them to the agent |
 
@@ -163,7 +163,7 @@ system keeps its own `ThemeProvider` storage key, because it must not depend on 
 
 Theme and language are saved per user (`myPreferences`, `updateMyPreferences`, collection `userPreferences`); the local
 storage is only their cache for the start. Change them through `useUserPreferences()`, never through `useTheme` or
-`useLocale`. See [ADR-033](14-decision-log/adr-033-user-preferences.md).
+`useLocale`. The dismissed hint about the Studio lives there too. See [ADR-033](14-decision-log/adr-033-user-preferences.md).
 
 ### Studio
 
@@ -396,7 +396,7 @@ Decision and reasons: [ADR-021](14-decision-log/adr-021-links-between-entries.md
   text whether it belongs to a campaign or a world and to which entry. `EntryRefLink` shows the hover card and opens the
   tool Details; a modified click uses the real link.
 - **Tool panel.** `src/side-tools` in `@dm-tool/shared`: `SideToolsProvider` holds the open tool and its entry, the registry
-  `coreSideTools` the tools (Compendium, Details). See [ADR-037](14-decision-log/adr-037-tool-panel.md).
+  `coreSideTools` the tools (Compendium, Details). See [ADR-038](14-decision-log/adr-038-tool-panel.md).
 - **Editor.** Every `MarkdownInput` completes `@` and `[[` to `[Name](ref:<kind>:<id>)`. The completion itself is in the
   design system and gets its options through props.
 

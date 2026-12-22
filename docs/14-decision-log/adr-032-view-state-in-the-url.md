@@ -20,7 +20,7 @@ The path names the page and the entity. What the user chose to see on it lives i
   Tabs bound to the URL use `activationMode="manual"`: Radix otherwise selects a tab as soon as it gets the focus, which undoes Back.
 - **`page` is the number of loaded pages**, since the lists load more on a cursor. Opening `page=3` loads what is missing.
   Every other change on the screen drops `page`.
-- **The tool panel** ([ADR-037](adr-037-tool-panel.md)) is the only view state that goes along to other pages. Opening and closing
+- **The tool panel** ([ADR-038](adr-038-tool-panel.md)) is the only view state that goes along to other pages. Opening and closing
   push an entry; carrying it along replaces the entry, and changes of the panel keep `page`.
   Only `tool` and `entry` are in the URL. Search and filters inside a tool stay in component state, since `q`, `type` and the
   like belong to the page beside it.

@@ -37,6 +37,7 @@ import { expectPlayerArticles } from './player-articles';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { switchThemeAndLanguage } from './preferences';
 import { expectCardPrints, expectCharacterPrints, expectTwoPages } from './print-views';
+import { expectOfflineNotice, expectRefresh } from './refresh';
 import { expectDockedTools, expectToolsOnSmallScreens, sideToolRoutes } from './side-tools';
 import { createSmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes } from './smoke-routes';
@@ -47,6 +48,7 @@ import {
   srdCharacterFlowSeed,
 } from './srd-character-flow';
 import { ApiSession, stubApi } from './stub-api';
+import { expectNoStudioDownload, expectStudioDownload, pretendToBeOn } from './studio-download';
 
 test('web shows the sign-in page when signed out', async ({ page }) => {
   const collector = collectErrors(page);
@@ -151,12 +153,48 @@ test('web uses a large screen for lists and keeps the text of a book readable', 
   collector.expectNone();
 });
 
+test('web refreshes the view without a reload and says when it is offline', async ({ page, context }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  let queries = 0;
+  page.on('request', (request) => (queries += request.url().endsWith('/graphql') ? 1 : 0));
+  const countQueries = () => queries;
+
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto('/');
+  await expectOfflineNotice(page, { countQueries, setOffline: (isOffline) => context.setOffline(isOffline) });
+  await expectRefresh(page, { open: (route) => page.goto(route), countQueries });
+
+  collector.expectNone();
+});
+
 test('web switches the theme and the language in the avatar menu', async ({ page }) => {
   const collector = collectErrors(page);
   await stubApi(page, collector, ApiSession.SignedIn);
 
   await page.goto('/');
   await switchThemeAndLanguage(page);
+
+  collector.expectNone();
+});
+
+test('web offers the Studio on a Mac until the banner is closed', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  await pretendToBeOn(page, { platform: 'MacIntel', maxTouchPoints: 0 });
+
+  await expectStudioDownload(page, () => page.goto('/'));
+
+  collector.expectNone();
+});
+
+test('web does not offer the Studio on an iPad', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  await pretendToBeOn(page, { platform: 'MacIntel', maxTouchPoints: 5 });
+
+  await page.goto('/');
+  await expectNoStudioDownload(page);
 
   collector.expectNone();
 });

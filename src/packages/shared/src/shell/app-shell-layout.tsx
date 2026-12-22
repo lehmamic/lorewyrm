@@ -21,6 +21,8 @@ import { UnsavedInputProvider } from '../app-steering/unsaved-input-context';
 import { CommandBar } from '../command-bar/command-bar';
 import { LinkIndexProvider } from '../links/link-index-provider';
 import { NotificationBell } from '../notifications/notification-bell';
+import { OfflineNotice } from '../refresh/offline-notice';
+import { RefreshButton } from '../refresh/refresh-button';
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
 import { useActiveContext } from '../routing/use-active-context';
@@ -73,6 +75,7 @@ export function AppShellLayout({ extension, actions, aside, sideTools = noTools 
                   <AppShellActions>
                     <CommandBar />
                     <ToolsButton />
+                    <RefreshButton />
                     {actions}
                     <NotificationBell />
                     <ProfileMenu />
@@ -88,6 +91,7 @@ export function AppShellLayout({ extension, actions, aside, sideTools = noTools 
                 <Outlet />
               </AppShellMain>
             </AppShell>
+            <OfflineNotice />
           </SideToolsProvider>
         </LinkIndexProvider>
       </UnsavedInputProvider>

@@ -14,6 +14,7 @@ import {
 } from '../test/api-fixtures';
 import { findDetails, queryDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
+import { createTestPlatform, testStudioDownloadUrl } from '../test/test-platform';
 import { type AppSteering, createAppSteering } from './create-app-steering';
 import { useAppSteeringView } from './use-app-steering-view';
 
@@ -78,6 +79,35 @@ function openApp(path: string) {
 }
 
 describe('commands for the agent', () => {
+  it('offers the download of the Studio as a change, and only where there is one', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const downloads = (list: AppCommands) => list.list().filter(({ id }) => id === 'studio.download');
+    let current!: AppCommands;
+    function Probe() {
+      const commands = useAppCommands();
+      useEffect(() => {
+        current = commands;
+      }, [commands]);
+      return null;
+    }
+
+    const first = renderApp({ shellExtension: <Probe /> });
+    await screen.findByText('Start your first campaign');
+    expect(downloads(current)).toEqual([]);
+    first.unmount();
+
+    renderApp({
+      shellExtension: <Probe />,
+      platform: { ...createTestPlatform(), studioDownloadUrl: testStudioDownloadUrl },
+    });
+    await waitFor(() => expect(downloads(current)).toEqual([expect.objectContaining({ effect: 'change' })]));
+    await act(() => current.execute('studio.download', {}));
+
+    expect(open).toHaveBeenCalledExactlyOnceWith(testStudioDownloadUrl, '_blank', 'noopener,noreferrer');
+    expect(window.localStorage.getItem('dm-tool-studio-hint-dismissed')).toBe('true');
+    open.mockRestore();
+  });
+
   it('says for every core command what it does', async () => {
     const { commands, waitForCommand } = openApp(articlePath);
     await waitForCommand('article.edit');
@@ -102,6 +132,7 @@ describe('commands for the agent', () => {
     expect(idsOf('play')).toEqual([]);
     expect(idsOf('show')).toMatchInlineSnapshot(`
       [
+        "app.refresh",
         "article.edit",
         "book.open",
         "campaign.articles",
@@ -193,6 +224,22 @@ describe('commands for the agent', () => {
     await run('article.edit');
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Captain Vex');
     expect(view().hasUnsavedInput).toBe(false);
+  });
+
+  it('has no unsaved basics after the colour was saved and the name was restored', async () => {
+    const { view, user, onMutation } = openApp('/campaigns/campaign-1/settings');
+    const name = await screen.findByRole('textbox', { name: /^Name/ });
+    await user.type(name, '!');
+    expect(view().hasUnsavedInput).toBe(true);
+
+    await user.click(screen.getByRole('radio', { name: 'Red' }));
+    const campaign = campaignFixture({ appearance: { __typename: 'Appearance', color: 'RED', coverImageId: null } });
+    onMutation.mockReturnValueOnce({ changeCampaignAppearance: { campaign, errors: null } });
+    await user.click(screen.getByRole('button', { name: 'Save appearance' }));
+    await waitFor(() => expect(onMutation).toHaveBeenCalled());
+    await user.type(name, '{Backspace}');
+
+    await waitFor(() => expect(view().hasUnsavedInput).toBe(false));
   });
 
   it('cannot leave the campaign settings until the change is saved', async () => {

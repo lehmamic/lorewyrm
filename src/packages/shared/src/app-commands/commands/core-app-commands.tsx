@@ -13,7 +13,9 @@ import { useContentCommands } from './use-content-commands';
 import { useCreateCommands } from './use-create-commands';
 import { useNavigationCommands } from './use-navigation-commands';
 import { usePageCommands } from './use-page-commands';
+import { useRefreshCommand } from './use-refresh-command';
 import { useSideToolCommands } from './use-side-tool-commands';
+import { useStudioCommands } from './use-studio-commands';
 
 export function CoreAppCommands() {
   const { campaignId, worldId } = useActiveContext();
@@ -27,6 +29,8 @@ export function CoreAppCommands() {
   useRegisterAppCommands(useAppearanceCommands());
   useRegisterAppCommands(usePageCommands());
   useRegisterAppCommands(useSideToolCommands());
+  useRegisterAppCommands(useRefreshCommand());
+  useRegisterAppCommands(useStudioCommands());
 
   return (
     scopeId && (

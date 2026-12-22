@@ -4,12 +4,12 @@ namespace DmTool.IntegrationTests.Api;
 
 public sealed class UserPreferencesApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private const string Query = "{ myPreferences { theme locale } }";
+    private const string Query = "{ myPreferences { theme locale studioHintDismissed } }";
 
     private const string Mutation = """
         mutation ($input: UpdateMyPreferencesInput!) {
           updateMyPreferences(input: $input) {
-            preferences { theme locale }
+            preferences { theme locale studioHintDismissed }
             errors { ... on ValidationError { message } }
           }
         }
@@ -29,6 +29,19 @@ public sealed class UserPreferencesApiTests(ApiFactory factory) : IClassFixture<
         Assert.Equal(("SYSTEM", "de"), Values(changed.GetProperty("preferences")));
         Assert.Equal(("SYSTEM", "de"), Values((await ada.GraphQLAsync(Query)).GetProperty("data").GetProperty("myPreferences")));
         Assert.Equal((null, null), Values((await bob.GraphQLAsync(Query)).GetProperty("data").GetProperty("myPreferences")));
+    }
+
+    [Fact]
+    public async Task KeepsTheDismissedStudioHint()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+
+        await UpdateAsync(client, new { studioHintDismissed = true });
+        var changed = await UpdateAsync(client, new { theme = "DARK" });
+
+        Assert.True(changed.GetProperty("preferences").GetProperty("studioHintDismissed").GetBoolean());
+        Assert.True((await client.GraphQLAsync(Query)).GetProperty("data").GetProperty("myPreferences")
+            .GetProperty("studioHintDismissed").GetBoolean());
     }
 
     [Fact]

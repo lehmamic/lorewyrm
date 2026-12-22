@@ -305,6 +305,23 @@ describe('compendium tool', () => {
     expect(panel.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
   });
 
+  it('keeps the search and the loaded pages in a refresh', async () => {
+    const entries = [caveToad, ...manySpells].map((entry) => ({ ...entry }));
+    const { user } = open(`${campaign}?tool=compendium`, { entries });
+    const panel = within(await findCompendium());
+    await user.type(await panel.findByRole('searchbox', { name: 'Search the compendium' }), 'mist');
+    await panel.findByText('60 entries');
+    await user.click(await panel.findByRole('button', { name: 'Load more' }));
+    await panel.findByRole('button', { name: /Mist 59/ });
+    entries[60].name = 'Mist changed';
+
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+
+    expect(await panel.findByRole('button', { name: /Mist changed/ })).toBeInTheDocument();
+    expect(panel.getByRole('button', { name: /Mist 00/ })).toBeInTheDocument();
+    expect(panel.getByRole('searchbox', { name: 'Search the compendium' })).toHaveValue('mist');
+  });
+
   it('shows a locked entry without its content', async () => {
     open(`${campaign}?tool=compendium&entry=${encodeURIComponent(lockedEntry.id)}`);
 

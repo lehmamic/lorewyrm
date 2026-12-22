@@ -16,6 +16,7 @@ import { PlatformProvider, usePlatform } from '../platform/platform-context';
 import { SyncUserPreferences } from '../preferences/sync-user-preferences';
 import { forgetUnsavedPreferences } from '../preferences/unsaved-preferences';
 import { UserPreferencesProvider } from '../preferences/user-preferences-provider';
+import { RefreshProvider } from '../refresh/refresh-provider';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
 import { createAppRoutes } from '../routing/create-app-routes';
 import type { CreatePluginHost } from '../rule-engine/plugin-host';
@@ -106,7 +107,9 @@ function SignedInApp({
         <SessionProvider session={{ user, signOut: forgetAndSignOut }}>
           <ImageUrlProvider imageUrl={imageUrl}>
             <OptionalPluginHost createPluginHost={createPluginHost}>
-              <RouterProvider router={router} />
+              <RefreshProvider environment={environment}>
+                <RouterProvider router={router} />
+              </RefreshProvider>
             </OptionalPluginHost>
           </ImageUrlProvider>
         </SessionProvider>

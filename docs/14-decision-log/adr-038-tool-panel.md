@@ -1,4 +1,4 @@
-# ADR-037: Tool panel beside the page
+# ADR-038: Tool panel beside the page
 
 ## Context
 

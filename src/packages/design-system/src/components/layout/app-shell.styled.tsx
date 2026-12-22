@@ -115,6 +115,10 @@ export const AppShellHeaderRoot = styled.header`
     z-index: var(--z-sticky);
     flex: none;
   }
+
+  @media ${viewport.phone} {
+    gap: var(--space-2);
+  }
 `;
 
 export const AppShellBrandRoot = styled.div`
@@ -194,6 +198,10 @@ export const AppShellActionsRoot = styled.div`
   align-items: center;
   gap: var(--space-2);
   margin-left: auto;
+
+  @media ${viewport.phone} {
+    gap: var(--space-1);
+  }
 `;
 
 export const AppShellMainRoot = styled.main`

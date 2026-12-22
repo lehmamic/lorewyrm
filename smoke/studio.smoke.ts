@@ -41,6 +41,7 @@ import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { switchThemeAndLanguage } from './preferences';
 import { expectCardPrints, expectCharacterPrints } from './print-views';
+import { expectOfflineNotice, expectRefresh } from './refresh';
 import { expectDockedTools, expectToolsBesideAgent, sideToolRoutes } from './side-tools';
 import { smokeGraphQLData, smokeNodes, smokePreferencesAnswer } from './smoke-graphql';
 import { createSmokeGraphQLStore, type SmokeGraphQLSeed, type SmokeGraphQLStore } from './smoke-graphql-store';
@@ -51,6 +52,7 @@ import {
   readSheetAndLevelUp,
   srdCharacterFlowSeed,
 } from './srd-character-flow';
+import { expectNoStudioDownload } from './studio-download';
 import {
   downloadUpdate,
   expectRestartRefusedByAgent,
@@ -107,10 +109,13 @@ async function stubQueries() {
     ({ ipcMain }, { data, nodes, preferences }) => {
       const calls: string[] = [];
       (globalThis as { smokeGraphQLCalls?: string[] }).smokeGraphQLCalls = calls;
+      const counter = globalThis as { smokeQueryCount?: number };
+      counter.smokeQueryCount = 0;
       ipcMain.removeHandler('studio:graphql');
       ipcMain.handle('studio:graphql', (_event, request: { query?: string; variables?: { id?: string } }) => {
         const match = /(query|mutation|subscription)\s+(\w+)/.exec(request?.query ?? '');
         if (match?.[1] === 'query') {
+          counter.smokeQueryCount = (counter.smokeQueryCount ?? 0) + 1;
           return { data: { ...data, node: nodes[request.variables?.id ?? ''] ?? data.node } };
         }
         if (/\bupdateMyPreferences\s*\(/.test(request?.query ?? '')) {
@@ -204,11 +209,47 @@ test('studio shows the theme, the sheet and the creation flow of the rule plugin
   await expectNoErrors();
 });
 
+test('studio refreshes the view without a reload, says when it is offline and leaves the shortcut to the app', async () => {
+  await signIn();
+  const { width, height } = await window.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  await resizeWindow(1024, 500);
+  const countQueries = () => app.evaluate(() => (globalThis as { smokeQueryCount?: number }).smokeQueryCount ?? 0);
+  const setOffline = (isOffline: boolean) =>
+    window.evaluate((offline) => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => !offline });
+      globalThis.dispatchEvent(new Event(offline ? 'offline' : 'online'));
+    }, isOffline);
+
+  await openRoute('/');
+  await expectOfflineNotice(window, { countQueries, setOffline });
+  await expectRefresh(window, { open: openRoute, countQueries });
+
+  const menuRoles = await app.evaluate(({ Menu }) =>
+    (Menu.getApplicationMenu()?.items ?? []).flatMap((item) => [
+      item.role?.toLowerCase(),
+      ...(item.submenu?.items ?? []).map(({ role }) => role?.toLowerCase()),
+    ]),
+  );
+  expect(menuRoles).toContain('forcereload');
+  expect(menuRoles).not.toContain('reload');
+  await resizeWindow(width, height);
+  await expectNoErrors();
+});
+
 test('studio switches the theme and the language in the avatar menu', async () => {
   await signIn();
   await openRoute('/');
 
   await switchThemeAndLanguage(window);
+
+  await expectNoErrors();
+});
+
+test('studio does not offer its own download', async () => {
+  await signIn();
+  await openRoute('/');
+
+  await expectNoStudioDownload(window);
 
   await expectNoErrors();
 });

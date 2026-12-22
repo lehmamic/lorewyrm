@@ -24,14 +24,14 @@ public sealed class MyPreferencesHandlerTests
 
     [Fact]
     public async Task ReturnsNothingAsLongAsNothingIsStored() =>
-        Assert.Equal(new UserPreferencesResponse(null, null), await QueryAsync());
+        Assert.Equal(new UserPreferencesResponse(null, null, null), await QueryAsync());
 
     [Fact]
     public async Task ReturnsTheStoredPreferencesOfTheCaller()
     {
         Store(UserTheme.Light, "de");
 
-        Assert.Equal(new UserPreferencesResponse(UserTheme.Light, "de"), await QueryAsync());
+        Assert.Equal(new UserPreferencesResponse(UserTheme.Light, "de", null), await QueryAsync());
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class MyPreferencesHandlerTests
     {
         var response = await UpdateAsync(UserTheme.System, "en");
 
-        Assert.Equal(new UserPreferencesResponse(UserTheme.System, "en"), response);
+        Assert.Equal(new UserPreferencesResponse(UserTheme.System, "en", null), response);
         await _repository.Received(1).SaveAsync(
             Arg.Is<UserPreferences>(saved => saved.Id == _userId && saved.Locale == "en" && saved.UpdatedAt == Now),
             Arg.Any<CancellationToken>());
@@ -50,7 +50,17 @@ public sealed class MyPreferencesHandlerTests
     {
         Store(UserTheme.Light, "de");
 
-        Assert.Equal(new UserPreferencesResponse(UserTheme.Dark, "de"), await UpdateAsync(UserTheme.Dark, null));
+        Assert.Equal(new UserPreferencesResponse(UserTheme.Dark, "de", null), await UpdateAsync(UserTheme.Dark, null));
+    }
+
+    [Fact]
+    public async Task DismissesTheStudioHint()
+    {
+        Store(UserTheme.Light, "de");
+
+        Assert.Equal(new UserPreferencesResponse(UserTheme.Light, "de", true), await UpdateAsync(null, null, true));
+        await _repository.Received(1).SaveAsync(
+            Arg.Is<UserPreferences>(saved => saved.StudioHintDismissed == true), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -65,12 +75,13 @@ public sealed class MyPreferencesHandlerTests
 
     private void Store(UserTheme theme, string locale) =>
         _repository.FindAsync(_userId, Arg.Any<CancellationToken>())
-            .Returns(new UserPreferences(_userId, theme, locale, Now));
+            .Returns(new UserPreferences(_userId, theme, locale, null, Now));
 
     private ValueTask<UserPreferencesResponse> QueryAsync() =>
         new GetMyPreferencesQueryHandler(_currentUser, _repository).Handle(new GetMyPreferencesQuery(), Token);
 
-    private ValueTask<UserPreferencesResponse> UpdateAsync(UserTheme? theme, string? locale) =>
+    private ValueTask<UserPreferencesResponse> UpdateAsync(
+        UserTheme? theme, string? locale, bool? studioHintDismissed = null) =>
         new UpdateMyPreferencesCommandHandler(_currentUser, _repository, new MutableClock(Now))
-            .Handle(new UpdateMyPreferencesCommand(theme, locale), Token);
+            .Handle(new UpdateMyPreferencesCommand(theme, locale, studioHintDismissed), Token);
 }

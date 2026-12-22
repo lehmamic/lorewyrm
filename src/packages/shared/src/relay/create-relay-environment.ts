@@ -1,4 +1,7 @@
-import { Environment, type GraphQLResponse, Network, RecordSource, Store, type Variables } from 'relay-runtime';
+import { type GraphQLResponse, Network, RecordSource, Store, type Variables } from 'relay-runtime';
+
+import { AppRelayEnvironment } from './app-relay-environment';
+import { createMutationTracker } from './mutation-tracker';
 
 export type GraphQLRequest = {
   query: string;
@@ -15,14 +18,19 @@ function getDataID(fieldValue: { readonly id?: string | null }, typeName: string
   return viewScopedTypes.has(typeName) || typeName.endsWith('Payload') ? null : fieldValue.id;
 }
 
-export function createRelayEnvironment(fetchGraphQL: FetchGraphQL): Environment {
-  return new Environment({
+export function createRelayEnvironment(fetchGraphQL: FetchGraphQL): AppRelayEnvironment {
+  const mutations = createMutationTracker();
+
+  return new AppRelayEnvironment({
+    fetchGraphQL,
+    mutations,
     network: Network.create((operation, variables) => {
       if (!operation.text) {
         throw new Error(`The operation ${operation.name} has no query text.`);
       }
 
-      return fetchGraphQL({ query: operation.text, variables });
+      const response = fetchGraphQL({ query: operation.text, variables });
+      return operation.operationKind === 'mutation' ? mutations.track(response) : response;
     }),
     getDataID,
     store: new Store(new RecordSource()),

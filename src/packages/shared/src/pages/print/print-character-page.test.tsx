@@ -147,6 +147,18 @@ describe('Printing a character sheet', () => {
     await expectNoAxeViolations(container);
   });
 
+  it.each([
+    [path, 'Adamantine Armor (Uncommon) ×2'],
+    [`${path}?lang=de`, 'Adamantine Armor (Ungewöhnlich) ×2'],
+  ])('prints the rarity of an item as plain text at %s', async (at, text) => {
+    const armor = { entry: 'dnd-2024:magic-item:adamantine-armor', quantity: 2 };
+    setUp({ at, play: { inventory: { armor, coin: { name: 'Lucky coin', quantity: 1 } } } });
+
+    const items = await screen.findAllByText(text);
+    expect(items.every((item) => item.childElementCount === 0)).toBe(true);
+    expect(screen.getAllByText('Lucky coin').length).toBeGreaterThan(0);
+  });
+
   it('marks proficiency and expertise differently', async () => {
     setUp();
     await findSheet();

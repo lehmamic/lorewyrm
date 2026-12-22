@@ -41,7 +41,50 @@ function tokensIn(block: string): string[] {
   return [...block.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((match) => match[1]).sort();
 }
 
+type Rgb = [number, number, number];
+
+const primitiveCss = readFileSync(join(tokensDirectory, 'primitives.css'), 'utf8');
+const colorCss = readFileSync(join(tokensDirectory, 'colors.css'), 'utf8');
+
+function resolveColor(block: string, token: string): Rgb {
+  const primitive = new RegExp(`${token}: var\\((--[a-z0-9-]+)\\)`).exec(block)?.[1];
+  const hex = new RegExp(`${primitive}: #([0-9a-f]{6})`).exec(primitiveCss)?.[1] ?? '';
+  return [0, 2, 4].map((start) => Number.parseInt(hex.slice(start, start + 2), 16)) as Rgb;
+}
+
+function mix(top: Rgb, bottom: Rgb, share: number): Rgb {
+  return top.map((channel, index) => channel * share + bottom[index] * (1 - share)) as Rgb;
+}
+
+function luminance(color: Rgb): number {
+  const [red, green, blue] = color.map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrast(first: Rgb, second: Rgb): number {
+  const [darker, lighter] = [luminance(first), luminance(second)].sort((left, right) => left - right);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 describe('design tokens', () => {
+  it.each(['dark', 'light'])('keeps every rarity readable as text and on its badge in %s mode', (theme) => {
+    const block = blockFor(colorCss, `:root[data-theme='${theme}']`);
+    const unreadable = [1, 2, 3, 4, 5, 6].flatMap((level) =>
+      ['--bg', '--surface', '--surface-2', '--surface-overlay', '--hover']
+        .filter((surface) => {
+          const text = resolveColor(block, `--rarity-${level}`);
+          const background = resolveColor(block, surface);
+          return !(contrast(text, background) >= 4.5 && contrast(text, mix(text, background, 0.14)) >= 4.5);
+        })
+        .map((surface) => `--rarity-${level} on ${surface}`),
+    );
+
+    expect(unreadable).toEqual([]);
+  });
+
   it('only references tokens that are defined', () => {
     const undefinedReferences = sources.flatMap(({ path, content }) =>
       [...content.matchAll(/var\((--[a-z0-9-]+)/g)]

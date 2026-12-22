@@ -7,7 +7,10 @@ namespace DmTool.Application.Compendium.Queries.GetCompendiumEntries;
 
 [AllowWithoutResourceAuthorization("The compendium is no user data; ICompendiumSourceAccess checks the campaign and decides which books are open.")]
 public sealed class GetCompendiumEntriesQueryHandler(
-    ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess, FacetCatalog facetCatalog)
+    ICompendiumRepository compendium,
+    ICompendiumSourceAccess sourceAccess,
+    FacetCatalog facetCatalog,
+    RarityCatalog rarityCatalog)
     : IQueryHandler<GetCompendiumEntriesQuery, IReadOnlyList<CompendiumEntryResponse>>
 {
     public async ValueTask<IReadOnlyList<CompendiumEntryResponse>> Handle(
@@ -23,10 +26,11 @@ public sealed class GetCompendiumEntriesQueryHandler(
         var found = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
 
         var labels = await facetCatalog.LoadAsync(query.Locale, cancellationToken);
+        var rarities = await rarityCatalog.LoadAsync(found.Values, query.CampaignId, query.Locale, cancellationToken);
 
         return
         [
-            .. ids.Where(found.ContainsKey).Select(id => found[id].ToResponse(access, query.Locale, labels)),
+            .. ids.Where(found.ContainsKey).Select(id => found[id].ToResponse(access, query.Locale, labels, rarities)),
         ];
     }
 }

@@ -15,6 +15,7 @@ import {
   TextSize,
 } from '@dm-tool/design-system';
 
+import { EntryRarityBadge, EntryRarityName } from '../compendium/entry-rarity';
 import { useLocale } from '../i18n/locale-provider';
 import { type EntrySearchScope, useEntrySearch } from '../statblocks/use-entry-search';
 import { type DiceExpression, findDice, formatAverage, formatDice } from './dice-expression';
@@ -81,22 +82,30 @@ function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
                   value="text"
                   icon={<PenLine aria-hidden />}
                   description={describeDice(findDice(entered))}
-                  onSelect={() => add({ entryId: null, text: entered, name: null })}
+                  onSelect={() => add({ entryId: null, text: entered, name: null, rarity: null })}
                 >
                   {t`Add «${entered}» as free text`}
                 </CommandItem>
               </CommandGroup>
               {entries.length > 0 && (
                 <CommandGroup heading={t`Compendium`}>
-                  {entries.map(({ id, name, source }) => (
+                  {entries.map(({ id, name, source, rarity }) => (
                     <CommandItem
                       key={id}
                       value={id}
                       icon={<BookMarked aria-hidden />}
-                      description={source}
-                      onSelect={() => add({ entryId: id, text: null, name })}
+                      description={
+                        rarity ? (
+                          <>
+                            <EntryRarityBadge rarity={rarity} /> {source}
+                          </>
+                        ) : (
+                          source
+                        )
+                      }
+                      onSelect={() => add({ entryId: id, text: null, name, rarity })}
                     >
-                      {name}
+                      <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
                     </CommandItem>
                   ))}
                 </CommandGroup>
@@ -133,7 +142,10 @@ export function LootEditor({ scope, items, onChange }: LootEditorProps) {
 
             return (
               <LootRow key={item.key}>
-                <LootName>{name}</LootName>
+                <LootName>
+                  <EntryRarityName rarity={item.rarity}>{name}</EntryRarityName>
+                </LootName>
+                <EntryRarityBadge rarity={item.rarity} />
                 {dice && (
                   <Text as={TextElement.Span} size={TextSize.Small} color={TextColor.Secondary}>
                     {dice}

@@ -14,6 +14,7 @@ import {
   entryFixture,
   lockedEntry,
   rulePluginFixture,
+  tideRing,
 } from '../test/compendium-fixtures';
 import { renderApp } from '../test/render-app';
 import { createTestPluginHost } from '../test/test-plugin-host';
@@ -47,6 +48,12 @@ describe('compendium peek', () => {
     expect(peek.queryByRole('table')).not.toBeInTheDocument();
     expect(peek.getByRole('heading', { name: 'Actions' })).toBeInTheDocument();
     await expectNoAxeViolations(screen.getByRole('dialog'));
+  });
+
+  it('names the rarity of an entry that has one', async () => {
+    const { peek } = await openPeek(tideRing);
+
+    expect(await peek.findByText('Rare')).toBeInTheDocument();
   });
 
   it('follows an entry link inside the peek and opens the entry page', async () => {

@@ -490,6 +490,7 @@ export interface PluginPack {
   loot?: Loot;
   attribution?: LocalizedText2;
   initiative?: Initiative;
+  rarity?: Rarity;
 }
 /**
  * A rule element: a class, background, item, spell, skill, augmentation and so on.
@@ -1341,6 +1342,35 @@ export interface Initiative {
    * Key of a numeric value of a character, such as an attribute or a resource.
    */
   hitPoints?: string;
+}
+/**
+ * Which key in the data of an entry holds its rarity, and what its values mean. The platform owns the colors of the levels.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Rarity".
+ */
+export interface Rarity {
+  /**
+   * The key in the data of the entry, such as rarity. It holds a string or a list of strings; the lowest level of a list counts.
+   */
+  key: string;
+  /**
+   * The values with a level. An entry with any other value has no rarity.
+   */
+  values: {
+    [k: string]: RarityValue;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RarityValue".
+ */
+export interface RarityValue {
+  /**
+   * From 1, the most common, to 6, the rarest.
+   */
+  level: number;
+  name: LocalizedText;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

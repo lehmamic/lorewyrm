@@ -18,8 +18,9 @@ import {
 
 import { compendiumEntryPath } from '../routing/app-path';
 import type { compendiumEntryTable_entry$key } from './__generated__/compendiumEntryTable_entry.graphql';
-import { EntryNameLink } from './compendium-entry-table.styled';
+import { EntryNameCell, EntryNameLink } from './compendium-entry-table.styled';
 import { useCompendiumPeek } from './compendium-peek-context';
+import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
 import { useEntryTypeLabels } from './use-entry-type-labels';
 
 type RowProps = {
@@ -38,6 +39,10 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
         id
         type
         name
+        rarity {
+          level
+          name
+        }
         facets {
           key
           values
@@ -57,9 +62,14 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
   return (
     <TableRow interactive onClick={openPeek}>
       <TableCell>
-        <EntryNameLink>
-          <Link to={compendiumEntryPath(campaignId, entry.id)}>{name}</Link>
-        </EntryNameLink>
+        <EntryNameCell>
+          <EntryNameLink>
+            <Link to={compendiumEntryPath(campaignId, entry.id)}>
+              <EntryRarityName rarity={entry.rarity}>{name}</EntryRarityName>
+            </Link>
+          </EntryNameLink>
+          <EntryRarityBadge rarity={entry.rarity} />
+        </EntryNameCell>
       </TableCell>
       {showType && <TableCell>{typeLabel(entry.type)}</TableCell>}
       <TableCell>{entry.facets.map((facet) => facet.values.join(', ')).join(' \u00b7 ')}</TableCell>

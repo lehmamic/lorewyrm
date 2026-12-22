@@ -13,6 +13,7 @@ import {
   entryFixture,
   frostVeil,
   lockedEntry,
+  tideRing,
 } from '../../test/compendium-fixtures';
 import { renderApp } from '../../test/render-app';
 
@@ -39,6 +40,21 @@ describe('CompendiumPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('3 entries');
     expect(screen.queryByText('Deep Toad')).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('names the rarity of an entry in the list and on its page', async () => {
+    const user = userEvent.setup();
+    const { container } = renderCompendium('', [caveToad, tideRing]);
+
+    const row = (await screen.findByRole('link', { name: 'Tide Ring' })).closest('tr')!;
+    expect(within(row).getByText('Rare')).toBeInTheDocument();
+    expect(within(screen.getByRole('link', { name: 'Cave Toad' }).closest('tr')!).queryByText('Rare')).toBeNull();
+    await expectNoAxeViolations(container);
+
+    await user.click(within(row).getByRole('link', { name: 'Tide Ring' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tide Ring' })).toBeInTheDocument();
+    expect(await screen.findByText('Rare')).toBeInTheDocument();
   });
 
   it('keeps type, filter and search in the URL', async () => {

@@ -1,4 +1,4 @@
-import type { PluginPack, PrintField, PrintPart } from '@dm-tool/system-api';
+import { type PluginPack, type PrintField, type PrintPart, rarityOf } from '@dm-tool/system-api';
 
 import { bindValue } from '../../character-sheet/bind-value';
 import { detailText } from '../../character-sheet/detail-text';
@@ -41,11 +41,16 @@ export function entryItems(part: PrintPart, content: PrintSheetContent): PrintLi
 }
 
 export function inventoryItems(content: PrintSheetContent): PrintListItem[] {
-  return shownItems(content).map((item) => ({
-    key: item.id,
-    text: `${itemName(item, content.localize)}${item.quantity > 1 ? ` ×${item.quantity}` : ''}`,
-    isEquipped: item.isEquipped === true,
-  }));
+  const { localize, pack } = content;
+  return shownItems(content).map((item) => {
+    const rarity = item.entry && rarityOf(pack, item.entry);
+    const name = `${itemName(item, localize)}${rarity ? ` (${localize(rarity.name)})` : ''}`;
+    return {
+      key: item.id,
+      text: `${name}${item.quantity > 1 ? ` ×${item.quantity}` : ''}`,
+      isEquipped: item.isEquipped === true,
+    };
+  });
 }
 
 export function fieldText(field: Pick<PrintField, 'bind' | 'signed'>, content: PrintSheetContent): string | null {

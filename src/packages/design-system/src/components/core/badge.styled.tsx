@@ -1,10 +1,12 @@
 import { css, styled } from 'next-yak';
 
+import { rarityColor, raritySoft } from '../../styles/rarity';
 import { toneColor, toneSoft } from '../../styles/tone';
+import type { RarityLevel } from '../data-display/rarity-level';
 import { BadgeVariant } from './badge-variant';
 import { Tone } from './tone';
 
-export const StyledBadge = styled.span<{ $tone: Tone; $variant: BadgeVariant }>`
+const badgeFrame = css`
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -25,6 +27,10 @@ export const StyledBadge = styled.span<{ $tone: Tone; $variant: BadgeVariant }>`
     width: var(--icon-size-xs);
     height: var(--icon-size-xs);
   }
+`;
+
+export const StyledBadge = styled.span<{ $tone: Tone; $variant: BadgeVariant }>`
+  ${badgeFrame};
 
   ${({ $variant }) =>
     $variant === BadgeVariant.Soft &&
@@ -52,6 +58,13 @@ export const StyledBadge = styled.span<{ $tone: Tone; $variant: BadgeVariant }>`
             : toneColor($tone)};
       color: ${({ $tone }) => ($tone === Tone.Neutral ? 'var(--text)' : 'var(--on-accent)')};
     `}
+`;
+
+export const StyledRarityBadge = styled.span<{ $level: RarityLevel }>`
+  ${badgeFrame};
+
+  background: ${({ $level }) => raritySoft($level)};
+  color: ${({ $level }) => rarityColor($level)};
 `;
 
 export const BadgeLabel = styled.span`

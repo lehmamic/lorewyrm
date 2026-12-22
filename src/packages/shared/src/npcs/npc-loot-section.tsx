@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 
 import { useEntryNames } from '../compendium/use-entry-names';
-import type { LootItem } from '../loot/loot-item';
+import { labelledLoot, type LootItem } from '../loot/loot-item';
 import { LootList } from '../loot/loot-list';
 import { NpcBoundary } from './npc-boundary';
 import { lootOf, type NpcData } from './npc-draft';
@@ -12,9 +12,7 @@ function NamedLoot({ campaignId, loot }: { campaignId: string; loot: readonly Lo
   const ids = useMemo(() => [...new Set(loot.flatMap(({ entryId }) => entryId ?? []))], [loot]);
   const names = useEntryNames(ids, campaignId);
 
-  return (
-    <LootList items={loot.map((item) => (item.entryId ? { ...item, name: names.get(item.entryId) ?? null } : item))} />
-  );
+  return <LootList items={loot.map((item) => labelledLoot(item, names))} />;
 }
 
 export function NpcLootSection({ campaignId, npc }: { campaignId: string; npc: NpcData }) {

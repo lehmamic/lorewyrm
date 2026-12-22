@@ -43,6 +43,7 @@ const states = [
   '--info-soft',
 ];
 const kinds = ['--spell', '--monster', '--item', '--rule', '--world', '--npc', '--doc', '--dm'];
+const rarities = ['--rarity-1', '--rarity-2', '--rarity-3', '--rarity-4', '--rarity-5', '--rarity-6'];
 const fontSizes = [
   '--font-size-3xl',
   '--font-size-2xl',
@@ -91,6 +92,7 @@ export function TokensSection() {
       <Swatches title="Text & Accent" tokens={texts} />
       <Swatches title="States" tokens={states} />
       <Swatches title="Entity Kinds" tokens={kinds} />
+      <Swatches title="Rarity" tokens={rarities} />
 
       <Example>
         <ExampleTitle>Type Scale (Plus Jakarta Sans)</ExampleTitle>

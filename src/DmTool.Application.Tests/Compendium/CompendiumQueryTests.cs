@@ -130,9 +130,9 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     {
         _context.SourceAccess.UnlockedBooks.Add("sample-book");
 
-        var page = await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
+        var page = await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
             .Handle(new SearchCompendiumQuery("dnd-2024"), Token);
-        var toad = (await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
+        var toad = (await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
             .Handle(new GetCompendiumEntriesQuery(["dnd-2024:monster:cave-toad"]), Token)).Single();
 
         Assert.Equal(3, page.TotalCount);
@@ -278,13 +278,13 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
         });
 
     private async Task<Application.Compendium.CompendiumPageResponse> Search(SearchCompendiumQuery query) =>
-        await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
+        await new SearchCompendiumQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
             .Handle(query with { CampaignId = _context.SourceAccess.CampaignWithBooks }, Token);
 
     private Task<IReadOnlyList<Application.Compendium.CompendiumEntryResponse>> ByIds(params string[] ids) => ByIdsIn("en", ids);
 
     private async Task<IReadOnlyList<Application.Compendium.CompendiumEntryResponse>> ByIdsIn(string locale, params string[] ids) =>
-        await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
+        await new GetCompendiumEntriesQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
             .Handle(new GetCompendiumEntriesQuery(ids, locale, _context.SourceAccess.CampaignWithBooks), Token);
 
     private async Task<IReadOnlyList<Application.Compendium.PrerequisiteCheckResponse>> Check(JsonElement character, params string[] ids) =>

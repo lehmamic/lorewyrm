@@ -1,5 +1,5 @@
 using DmTool.Application.Articles;
-using DmTool.Application.Articles.Commands.SetArticleRelease;
+using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Application.Articles.Queries.GetArticle;
 using DmTool.Application.Articles.Queries.ListCampaignArticles;
@@ -73,7 +73,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task APlayerSeesAReleasedNpcWithoutItsSecrets()
+    public async Task APlayerSeesAPublishedNpcWithoutItsSecrets()
     {
         await SaveAsync(FullDetails());
         await ReleaseAsync(true);
@@ -94,7 +94,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AnUnreleasedNpcIsNotFoundForAPlayer()
+    public async Task AnUnpublishedNpcIsNotFoundForAPlayer()
     {
         await ReleaseAsync(true);
         await ReleaseAsync(false);
@@ -106,7 +106,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task StrangersSeeNoReleasedNpc()
+    public async Task StrangersSeeNoPublishedNpc()
     {
         await ReleaseAsync(true);
         _context.SignedIn = UserId.New();
@@ -116,14 +116,14 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task APlayerNeitherChangesNorReleases()
+    public async Task APlayerNeitherChangesNorPublishes()
     {
         await ReleaseAsync(true);
         _context.SignedIn = _player;
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => SaveAsync(FullDetails()));
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => ReleaseAsync(false));
-        Assert.True(_npc.IsReleased);
+        Assert.True(_npc.IsPublished);
     }
 
     [Fact]
@@ -175,10 +175,10 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AParentThatIsReleasedStaysVisible()
+    public async Task AParentThatIsPublishedStaysVisible()
     {
         var captain = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Admiral", ArticleCategory.Person));
-        captain.Release(WorldFactory.CreatedAt);
+        captain.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
         await SaveAsync(null, parentId: captain.Id);
         await ReleaseAsync(true);
 
@@ -252,12 +252,11 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task OnlyAPersonTakesDetailsAndARelease()
+    public async Task OnlyAPersonTakesDetails()
     {
         var plot = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign));
 
         await Assert.ThrowsAsync<DomainException>(() => SaveAsync(new NpcDetailsData(), article: plot));
-        await Assert.ThrowsAsync<DomainException>(() => ReleaseAsync(true, plot));
         Assert.Null((await SaveAsync(null, article: plot)).Npc);
     }
 
@@ -296,9 +295,9 @@ public sealed class NpcHandlerTests : IAsyncLifetime
                 Token);
     }
 
-    private async Task<ArticleResponse> ReleaseAsync(bool isReleased, Article? article = null) =>
-        await new SetArticleReleaseCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
-            .Handle(new SetArticleReleaseCommand((article ?? _npc).Id, isReleased), Token);
+    private async Task<ArticleResponse> ReleaseAsync(bool isReleased) =>
+        await new SetArticleStatusCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+            .Handle(SetArticleStatusCommand.ForRelease(_npc.Id, isReleased), Token);
 
     private async Task<ArticleResponse> GetAsync() =>
         await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.Policy)

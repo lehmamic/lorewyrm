@@ -55,7 +55,7 @@ describe('readWiki', () => {
   it('maps category, status, summary and seat', () => {
     const articles = new Map(readWiki(seed).articles.map((article) => [article.key, article]));
 
-    expect(articles.get('world/index')).toMatchObject({ category: 'GENERAL', status: 'CANON' });
+    expect(articles.get('world/index')).toMatchObject({ category: 'GENERAL', status: 'DRAFT' });
     expect(articles.get('world/glossary')).toMatchObject({ status: 'OUTDATED' });
     expect(articles.get('world/lamplight')).toMatchObject({ category: 'NATURAL_LAW' });
     expect(articles.get('world/order/mira-voss')).toMatchObject({ category: 'PERSON', status: 'DRAFT' });
@@ -65,6 +65,17 @@ describe('readWiki', () => {
       summary: 'Keepers of the lights along the coast.',
       references: [{ field: 'seat', targetKey: 'world/coast/port-ember' }],
     });
+  });
+
+  it('never takes canon or published over and says so once', () => {
+    write('a.md', 'title: A\ncategory: generic\nstatus: canon');
+    write('b.md', 'title: B\ncategory: generic\nstatus: published');
+    write('c.md', 'title: C\ncategory: generic\nstatus: stub');
+
+    const { articles, warnings } = readWiki(folder);
+
+    expect(articles.map(({ status }) => status)).toEqual(['DRAFT', 'DRAFT', 'STUB']);
+    expect(warnings).toEqual([expect.stringMatching(/^2 articles are canon or published in the source\./)]);
   });
 
   it('reads aliases as a list or a single name and leaves a missing field out', () => {

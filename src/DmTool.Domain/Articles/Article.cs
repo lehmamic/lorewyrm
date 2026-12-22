@@ -29,7 +29,6 @@ public sealed class Article : Entity<ArticleId>
         Instant? updatedAt,
         Instant? deletedAt,
         NpcDetails? npc = null,
-        bool isReleased = false,
         long? version = null,
         IReadOnlyList<string>? aliases = null,
         string? role = null,
@@ -51,7 +50,6 @@ public sealed class Article : Entity<ArticleId>
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
         Npc = npc;
-        IsReleased = isReleased;
         Version = version;
         Aliases = aliases ?? [];
         Role = role;
@@ -94,9 +92,9 @@ public sealed class Article : Entity<ArticleId>
 
     public NpcDetails? Npc { get; private set; }
 
-    public bool IsReleased { get; private set; }
-
     public long? Version { get; private set; }
+
+    public bool IsPublished => Status == ArticleStatus.Published;
 
     public bool IsNpc => Scope.IsCampaign && Category == ArticleCategory.Person;
 
@@ -138,20 +136,19 @@ public sealed class Article : Entity<ArticleId>
     }
 
     public void Update(
-        string name, ArticleCategory category, ArticleStatus status, string? summary, string? content, Instant now)
+        string name, ArticleCategory category, ArticleStatus? status, string? summary, string? content, Instant now)
     {
         EnsureNotDeleted();
 
         Name = Text.Required(name, NameMaxLength, "name of an article");
         Category = RequireCategory(category, Scope);
-        Status = Enum.IsDefined(status) ? status : throw new DomainException("The status of an article is not known.");
+        Status = status is { } sent && RequireStatus(sent) != ArticleStatus.Published ? sent : Status;
         Summary = Text.Optional(summary, SummaryMaxLength, "short description of an article");
         Content = Text.Optional(content, ContentMaxLength, "content of an article");
         References = [.. References.Where(reference => ArticleReferenceFields.Has(Category, reference.Field))];
         Transitions = Category == ArticleCategory.Scene ? Transitions : [];
         Role = Category == ArticleCategory.Person ? Role : null;
         RoleSource = Category == ArticleCategory.Person ? RoleSource : null;
-        IsReleased = IsReleased && IsNpc;
         UpdatedAt = now;
     }
 
@@ -188,7 +185,7 @@ public sealed class Article : Entity<ArticleId>
     {
         if (!IsNpc)
         {
-            throw new DomainException("Only a person of a campaign has NPC details and can be released to the players.");
+            throw new DomainException("Only a person of a campaign has NPC details.");
         }
     }
 
@@ -201,20 +198,11 @@ public sealed class Article : Entity<ArticleId>
         UpdatedAt = now;
     }
 
-    public void Release(Instant now)
-    {
-        EnsureNotDeleted();
-        EnsureIsNpc();
-
-        IsReleased = true;
-        UpdatedAt = now;
-    }
-
-    public void Withdraw(Instant now)
+    public void ChangeStatus(ArticleStatus status, Instant now)
     {
         EnsureNotDeleted();
 
-        IsReleased = false;
+        Status = RequireStatus(status);
         UpdatedAt = now;
     }
 
@@ -345,6 +333,9 @@ public sealed class Article : Entity<ArticleId>
     }
 
     public void MarkSaved(long version) => Version = version;
+
+    private static ArticleStatus RequireStatus(ArticleStatus status) =>
+        Enum.IsDefined(status) ? status : throw new DomainException("The status of an article is not known.");
 
     private static ArticleCategory RequireCategory(ArticleCategory category, ArticleScope scope) =>
         ArticleCategories.AllowedIn(category, scope)

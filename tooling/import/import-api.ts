@@ -35,8 +35,9 @@ export const articleCategories = [
 ] as const;
 export type ArticleCategory = (typeof articleCategories)[number];
 
-export const articleStatuses = ['DRAFT', 'STUB', 'CANON', 'OUTDATED'] as const;
+export const articleStatuses = ['DRAFT', 'STUB', 'PUBLISHED', 'OUTDATED'] as const;
 export type ArticleStatus = (typeof articleStatuses)[number];
+export type ImportedArticleStatus = Exclude<ArticleStatus, 'PUBLISHED'>;
 
 export type AppearanceColor = 'SLATE' | 'RED' | 'AMBER' | 'EMERALD' | 'TEAL' | 'SKY' | 'INDIGO' | 'VIOLET' | 'ROSE';
 
@@ -121,7 +122,7 @@ export type ArticleUpdate = {
   name: string;
   aliases?: string[];
   category: ArticleCategory;
-  status: ArticleStatus;
+  status?: ImportedArticleStatus;
   summary: string | null;
   content: string | null;
   parentId: string | null;

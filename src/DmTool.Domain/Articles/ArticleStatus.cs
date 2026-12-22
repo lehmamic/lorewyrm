@@ -4,6 +4,6 @@ public enum ArticleStatus
 {
     Draft,
     Stub,
-    Canon,
+    Published,
     Outdated,
 }

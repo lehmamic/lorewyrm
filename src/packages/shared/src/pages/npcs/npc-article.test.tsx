@@ -137,8 +137,8 @@ function setUp(
       return { [field]: { character: npcCharacter({ status: 'DRAFT', state: null }), errors: null } };
     }
     const index = articles.findIndex(({ id }) => id === variables.id);
-    if (field === 'setArticleRelease') {
-      articles[index] = { ...articles[index]!, isReleased: variables.isReleased as boolean };
+    if (field === 'setArticleStatus') {
+      articles[index] = { ...articles[index]!, status: variables.status as string };
     }
     return { [field]: { article: articles[index], errors: null } };
   };
@@ -177,7 +177,7 @@ describe('an NPC for a game master', () => {
     const { user, calls } = setUp(page, [npc({}, { aliases: ['The Captain'] })]);
     const form = await edit(user);
     const field = within(form).getByRole('textbox', { name: 'Aliases' });
-    expect(field).toHaveAccessibleDescription(/Players see them once the NPC is released/);
+    expect(field).toHaveAccessibleDescription(/Players see them once the NPC is published/);
 
     await user.type(field, 'Fog Queen{Enter}');
     await user.click(within(form).getByRole('button', { name: 'Remove The Captain' }));
@@ -268,28 +268,34 @@ describe('an NPC for a game master', () => {
     expect(screen.queryAllByText('This article has no content yet.')).toHaveLength(isEmpty ? 1 : 0);
   });
 
-  it('releases the NPC and marks it in the list', async () => {
+  it('publishes the NPC, marks it in the list and offers undo', async () => {
     const { user, calls } = setUp(page, [npc()]);
-    const release = await screen.findByRole('switch', { name: 'Visible to players' });
-    expect(release).not.toBeChecked();
-    expect(release).toHaveAccessibleDescription(
-      'Players see everything except the secret, the stat block and the loot.',
+    const publish = await screen.findByRole('button', { name: 'Publish' });
+    expect(publish).toHaveAccessibleDescription(
+      /they see everything except the secret, the stat block and the loot\.$/,
     );
 
-    await user.click(release);
+    await user.click(publish);
 
-    await waitFor(() => expect(release).toBeChecked());
-    expect(calls).toEqual([{ name: 'setArticleRelease', variables: { id: 'vex', isReleased: true } }]);
-    expect(
-      await within(screen.getByRole('list', { name: 'NPCs' })).findByText('Visible to players'),
-    ).toBeInTheDocument();
+    const menu = await screen.findByRole('button', { name: 'Change status: Published' });
+    await waitFor(() => expect(menu).toHaveFocus());
+    expect(publish).not.toBeInTheDocument();
+    expect(calls).toEqual([{ name: 'setArticleStatus', variables: { id: 'vex', status: 'PUBLISHED' } }]);
+    expect(await within(screen.getByRole('list', { name: 'NPCs' })).findByText('Published')).toBeInTheDocument();
+
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() => expect(calls[1]?.variables).toEqual({ id: 'vex', status: 'DRAFT' }));
   });
 
-  it('offers no release for other articles', async () => {
-    setUp(page, [npc(null, { category: 'PLOT' })]);
+  it('keeps the status when publishing fails', async () => {
+    const { user } = setUp(page, [npc()], { message: 'Not possible now.' });
 
-    expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument();
-    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+
+    expect(await screen.findByText('Not possible now.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Change status: Draft' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
   });
 });
 
@@ -370,7 +376,7 @@ describe('the role of a person', () => {
     ['a player', player, null, false],
     ['a player', player, 'Smuggler', true],
   ])('is a fact for %s', async (_case, campaign, role, isShown) => {
-    setUp(page, [npc({}, { role, isReleased: true, viewerCanEdit: campaign !== player })], { campaign });
+    setUp(page, [npc({}, { role, status: 'PUBLISHED', viewerCanEdit: campaign !== player })], { campaign });
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Captain Vex' })).toBeInTheDocument();
     expect(screen.queryAllByText('Role', { selector: 'dt' })).toHaveLength(isShown ? 1 : 0);
@@ -479,20 +485,28 @@ describe('the NPC editor', () => {
 });
 
 describe('an NPC for a player', () => {
-  it('shows the released NPC without status, unset fields and actions', async () => {
+  it('shows the published NPC without status, unset fields and actions', async () => {
     const released = npc(
       { appearance: 'A scar across the cheek.', loot: null },
-      { isReleased: true, viewerCanEdit: false },
+      { status: 'PUBLISHED', viewerCanEdit: false },
     );
     const { container } = setUp(page, [released], { campaign: player });
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Captain Vex' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'NPCs' })).toBeInTheDocument();
     expect(screen.getByText('A scar across the cheek.')).toBeInTheDocument();
-    for (const hidden of ['Status', 'Draft', 'Belongs to', 'Not set', 'Behind the screen', 'Visible to players']) {
+    for (const hidden of [
+      'Status',
+      'Draft',
+      'Belongs to',
+      'Not set',
+      'Behind the screen',
+      'Published',
+      'Visible to players.',
+    ]) {
       expect(screen.queryByText(hidden)).not.toBeInTheDocument();
     }
-    for (const action of ['Edit', 'Delete', 'New article']) {
+    for (const action of ['Edit', 'Delete', 'New article', 'Publish', 'Change status: Published']) {
       expect(screen.queryByRole('button', { name: action })).not.toBeInTheDocument();
     }
     const modes = screen.getByRole('navigation', { name: 'Campaign modes' });
@@ -500,7 +514,7 @@ describe('an NPC for a player', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('explains that nothing is released yet', async () => {
+  it('explains that nothing is published yet', async () => {
     setUp(list, [], { campaign: player });
 
     expect(await screen.findByText('No NPCs have been revealed yet')).toBeInTheDocument();

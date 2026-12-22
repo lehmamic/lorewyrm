@@ -36,7 +36,7 @@ public sealed class ArticleFieldMigrationTests(MongoFixture mongo) : IClassFixtu
         var npc = ArticleFactory.InCampaign(campaign, "Vex", ArticleCategory.Person);
         npc.ChangeNpc(
             new NpcDetails("Scar", null, null, null, null, "A spy", null, [LootItem.OfText("2W6 gold")]), Later);
-        npc.Release(Later);
+        npc.ChangeStatus(ArticleStatus.Published, Later);
         ArticleReferenceDocument[] former =
             [new("role", captain.Id), new("affiliation", guild.Id), new("residence", town.Id)];
         await AddFormerAsync(npc, former);
@@ -140,7 +140,7 @@ public sealed class ArticleFieldMigrationTests(MongoFixture mongo) : IClassFixtu
         }
 
         var loaded = (await Repository.FindByIdAsync(npc.Id, Token))!;
-        loaded.Release(Later);
+        loaded.ChangeStatus(ArticleStatus.Published, Later);
         await Repository.UpdateAsync(loaded, Token);
         await MigrateAsync();
 

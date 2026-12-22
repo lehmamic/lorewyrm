@@ -288,6 +288,10 @@ export async function createNpc(page: Page) {
   const list = page.getByRole('list', { name: 'NPCs' });
   await expect(list.getByRole('link')).toHaveText([new RegExp(flowNpcName)]);
 
+  await page.getByRole('button', { name: 'Publish', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Change status: Published' })).toBeFocused();
+  await expect(list.getByRole('link')).toHaveText([/Published/]);
+
   await openDashboard(page);
 }
 
@@ -343,6 +347,7 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
     'changeSessionFight',
     'addSessionLog',
     'createArticle',
+    'setArticleStatus',
   ]);
 
   const [createWorld, createCampaign, createdSession, createdScene, , , changedCombatants, toScene, toSession] =
@@ -375,7 +380,8 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
       secret: `## Live notes\n\n${flowLiveNote}`,
     },
   });
-  expect(mutations.at(-1)?.variables).toMatchObject({ name: flowNpcName, category: 'PERSON' });
+  expect(mutations.at(-2)?.variables).toMatchObject({ name: flowNpcName, category: 'PERSON' });
+  expect(mutations.at(-1)?.variables).toMatchObject({ status: 'PUBLISHED' });
   expect(mutations.filter(({ name }) => name === 'changeSessionFight').at(-1)?.variables).toMatchObject({
     input: {
       encounterId: 'smoke-encounter-1',

@@ -1,6 +1,8 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using DmTool.IntegrationTests.Compendium;
+using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Api;
 
@@ -41,6 +43,7 @@ public sealed class ArticlesTests(ApiFactory factory) : IClassFixture<ApiFactory
                 },
             });
         var article = updated.GetProperty("data").GetProperty("updateArticle").GetProperty("article");
+        Assert.Equal("DRAFT", article.GetProperty("status").GetString());
         Assert.Equal(town, article.GetProperty("parentId").GetString());
         Assert.Equal(town, article.GetProperty("references")[0].GetProperty("target").GetProperty("articleId").GetString());
 
@@ -75,6 +78,76 @@ public sealed class ArticlesTests(ApiFactory factory) : IClassFixture<ApiFactory
 
         Assert.Equal("The heist", own.GetProperty("data").GetProperty("node").GetProperty("name").GetString());
         Assert.Equal(JsonValueKind.Null, foreign.GetProperty("data").GetProperty("node").ValueKind);
+    }
+
+    [Fact]
+    public async Task PlayersReadOnlyPublishedArticlesOfTheCampaignAndItsWorld()
+    {
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var campaignId = await CreateCampaignAsync(gameMaster);
+        await factory.JoinAsync(campaignId, player);
+        var worldId = (await gameMaster.GraphQLAsync(
+                "query($id: ID!) { campaign(id: $id) { world { worldId } } }", new { id = campaignId }))
+            .GetProperty("data").GetProperty("campaign").GetProperty("world").GetProperty("worldId").GetString()!;
+        var plot = await CreateArticleAsync(gameMaster, new { campaignId, name = "Hidden plot", category = "PLOT" });
+        var scene = await CreateArticleAsync(
+            gameMaster, new { campaignId, name = "The pier", category = "SCENE", parentId = plot, sourceKey = "hidden:pier" });
+        var coast = await CreateArticleAsync(gameMaster, new { worldId, name = "Hidden coast", category = "GEOGRAPHY" });
+        var town = await CreateArticleAsync(
+            gameMaster, new { worldId, name = "Port Lantern", category = "SETTLEMENT", parentId = coast });
+
+        var before = await ReadEverythingAsync(player, campaignId, worldId, [plot, scene, coast, town]);
+        Assert.All(before.GetProperty("nodes").EnumerateArray(), node => Assert.Equal(JsonValueKind.Null, node.ValueKind));
+        Assert.DoesNotContain("The pier", before.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("Port Lantern", before.ToString(), StringComparison.Ordinal);
+
+        Assert.Equal("PUBLISHED", await SetStatusAsync(gameMaster, scene, "PUBLISHED"));
+        Assert.Equal("PUBLISHED", await SetStatusAsync(gameMaster, town, "PUBLISHED"));
+
+        var seen = await ReadEverythingAsync(player, campaignId, worldId, [plot, scene, coast, town]);
+        Assert.Equal(
+            [JsonValueKind.Null, JsonValueKind.Object, JsonValueKind.Null, JsonValueKind.Object],
+            seen.GetProperty("nodes").EnumerateArray().Select(node => node.ValueKind));
+        Assert.DoesNotContain("hidden", seen.ToString(), StringComparison.OrdinalIgnoreCase);
+        var campaign = seen.GetProperty("campaign");
+        Assert.Equal(["The pier"], Names(campaign.GetProperty("articles")));
+        Assert.Equal(JsonValueKind.Null, campaign.GetProperty("articles")[0].GetProperty("parentId").ValueKind);
+        Assert.Equal(["Port Lantern"], Names(campaign.GetProperty("worldArticles")));
+        Assert.Equal(["Port Lantern"], Names(seen.GetProperty("world").GetProperty("articles")));
+        Assert.Equal(["Port Lantern", "The pier"], Names(campaign.GetProperty("linkTargets")).Order());
+        Assert.Equal(["Port Lantern"], Names(seen.GetProperty("world").GetProperty("linkTargets")));
+
+        var refused = await player.GraphQLAsync(
+            "mutation($input: SetArticleStatusInput!) { setArticleStatus(input: $input) { article { id } } }",
+            new { input = new { id = plot, status = "PUBLISHED" } },
+            allowErrors: true);
+        Assert.True(refused.TryGetProperty("errors", out _), refused.ToString());
+    }
+
+    [Fact]
+    public async Task AnOlderClientStillSavesWithCanonAndNeverPublishes()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var worldId = await CreateWorldAsync(client);
+        var id = await CreateArticleAsync(client, new { worldId, name = "Coast", category = "GEOGRAPHY" });
+
+        Assert.Equal("DRAFT", await SaveAsync("PUBLISHED"));
+        Assert.Equal("STUB", await SaveAsync("STUB"));
+        Assert.Equal("STUB", await SaveAsync("PUBLISHED"));
+        Assert.Equal("DRAFT", await SaveAsync("CANON"));
+        Assert.Equal("DRAFT", await SetStatusAsync(client, id, "CANON"));
+        await SetStatusAsync(client, id, "PUBLISHED");
+        Assert.Equal("PUBLISHED", await SaveAsync("PUBLISHED"));
+        Assert.Equal("DRAFT", await SaveAsync("CANON"));
+
+        async Task<string?> SaveAsync(string status)
+        {
+            var result = await client.GraphQLAsync(
+                "mutation($input: UpdateArticleInput!) { updateArticle(input: $input) { article { status } } }",
+                new { input = new { id, name = "Coast", category = "GEOGRAPHY", status, references = Array.Empty<object>() } });
+            return result.GetProperty("data").GetProperty("updateArticle").GetProperty("article").GetProperty("status").GetString();
+        }
     }
 
     [Fact]
@@ -209,6 +282,29 @@ public sealed class ArticlesTests(ApiFactory factory) : IClassFixture<ApiFactory
         Assert.Equal("Draft", created.GetProperty("status").GetString());
         Assert.Equal(created.GetProperty("id").GetString(), listed[0].GetProperty("id").GetString());
     }
+
+    private static async Task<JsonElement> ReadEverythingAsync(
+        HttpClient client, string campaignId, string worldId, string[] ids) =>
+        (await client.GraphQLAsync(
+            """
+            query($campaign: ID!, $world: ID!, $ids: [ID!]!) {
+              nodes(ids: $ids) { ... on Article { name parentId sourceKey references { target { name } } transitions { condition } } }
+              campaign(id: $campaign) {
+                articles { name parentId sourceKey } worldArticles { name parentId sourceKey } npcs { name } linkTargets { name }
+              }
+              world: node(id: $world) { ... on World { articles { name parentId sourceKey } linkTargets { name } } }
+            }
+            """,
+            new { campaign = campaignId, world = worldId, ids })).GetProperty("data");
+
+    private static IEnumerable<string> Names(JsonElement items) =>
+        items.EnumerateArray().Select(item => item.GetProperty("name").GetString()!);
+
+    private static async Task<string?> SetStatusAsync(HttpClient client, string id, string status) =>
+        (await client.GraphQLAsync(
+            "mutation($input: SetArticleStatusInput!) { setArticleStatus(input: $input) { article { status } } }",
+            new { input = new { id, status } }))
+        .GetProperty("data").GetProperty("setArticleStatus").GetProperty("article").GetProperty("status").GetString();
 
     private static async Task<JsonElement> CallToolAsync(HttpClient client, string tool, object arguments)
     {

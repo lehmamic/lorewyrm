@@ -18,6 +18,7 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.Npc))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.WorldId)], nameof(ArticleResponse.WorldId))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleResponse.CampaignId))]
+    [MapProperty(nameof(Article.IsPublished), nameof(ArticleResponse.IsReleased))]
     public static partial ArticleResponse ToResponse(
         this Article article,
         IReadOnlyList<ArticleReferenceResponse> references,
@@ -39,6 +40,7 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.IsNpc))]
     [MapperIgnoreSource(nameof(Article.Npc))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleSummaryResponse.CampaignId))]
+    [MapProperty(nameof(Article.IsPublished), nameof(ArticleSummaryResponse.IsReleased))]
     public static partial ArticleSummaryResponse ToSummary(this Article article);
 
     public static NpcStatblockResponse ToResponse(this NpcStatblock statblock) =>

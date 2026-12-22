@@ -26,7 +26,7 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         var town = ArticleFactory.InWorld(world);
         var plot = ArticleFactory.InCampaign(campaign, "Act one");
         var villain = ArticleFactory.InCampaign(campaign, "Captain Vex", ArticleCategory.Person, plot);
-        villain.Update("Captain Vex", ArticleCategory.Person, ArticleStatus.Canon, "Smuggler", "# Vex", Later);
+        villain.Update("Captain Vex", ArticleCategory.Person, ArticleStatus.Outdated, "Smuggler", "# Vex", Later);
         villain.ReplaceReferences([(ArticleReferenceFields.Location, town)], Later);
 
         foreach (var article in new[] { town, plot, villain })
@@ -39,7 +39,7 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.NotNull(loaded);
         Assert.Equal(ArticleScope.OfCampaign(world.Id, campaign.Id), loaded.Scope);
         Assert.Equal(plot.Id, loaded.ParentId);
-        Assert.Equal(ArticleStatus.Canon, loaded.Status);
+        Assert.Equal(ArticleStatus.Outdated, loaded.Status);
         Assert.Equal("Smuggler", loaded.Summary);
         Assert.Equal("# Vex", loaded.Content);
         Assert.Equal([new ArticleReference(ArticleReferenceFields.Location, town.Id)], loaded.References);
@@ -140,19 +140,19 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
                 "Scar", "Navy", "Gold", "Hates Mira", "A ghost", "A spy", NpcStatblock.OfStatblock(statblockId),
                 [LootItem.OfEntry(dagger), LootItem.OfText("2W6 gold")]),
             Later);
-        vex.Release(Later);
+        vex.ChangeStatus(ArticleStatus.Published, Later);
         var old = ArticleFactory.InCampaign(campaign, "Old", ArticleCategory.Person);
         await repository.AddAsync(vex, Token);
         await repository.AddAsync(old, Token);
         await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateOneAsync(
             document => document.Id == old.Id,
-            Builders<ArticleDocument>.Update.Unset(document => document.Npc).Unset(document => document.IsReleased),
+            Builders<ArticleDocument>.Update.Unset(document => document.Npc),
             cancellationToken: Token);
 
         var loaded = (await repository.FindByIdAsync(vex.Id, Token))!;
         var loadedOld = (await repository.FindByIdAsync(old.Id, Token))!;
 
-        Assert.True(loaded.IsReleased);
+        Assert.True(loaded.IsPublished);
         var npc = loaded.Npc!;
         Assert.Equal(
             ("Scar", "Navy", "Gold", "Hates Mira", "A ghost"),
@@ -161,29 +161,29 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Equal(vex.Npc.Statblock, npc.Statblock);
         Assert.NotNull(npc.Secret);
         Assert.NotNull(npc.Statblock);
-        Assert.False(loadedOld.IsReleased);
+        Assert.False(loadedOld.IsPublished);
         Assert.Null(loadedOld.Npc);
     }
 
     [Fact]
-    public async Task AStaleSaveDoesNotReleaseAWithdrawnNpcAgain()
+    public async Task AStaleSaveDoesNotPublishAWithdrawnArticleAgain()
     {
         var repository = await CreateAsync();
         var gameMaster = UserId.New();
         var campaign = CampaignFactory.Start(WorldFactory.Own(gameMaster), gameMaster);
         var vex = ArticleFactory.InCampaign(campaign, "Vex", ArticleCategory.Person);
-        vex.Release(Later);
+        vex.ChangeStatus(ArticleStatus.Published, Later);
         await repository.AddAsync(vex, Token);
         var withdrawn = (await repository.FindByIdAsync(vex.Id, Token))!;
         var stale = (await repository.FindByIdAsync(vex.Id, Token))!;
 
-        withdrawn.Withdraw(Later);
+        withdrawn.ChangeStatus(ArticleStatus.Draft, Later);
         await repository.UpdateAsync(withdrawn, Token);
-        stale.Update("Stale", ArticleCategory.Person, ArticleStatus.Canon, null, null, Later);
+        stale.Update("Stale", ArticleCategory.Person, ArticleStatus.Published, null, null, Later);
 
         await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         var stored = (await repository.FindByIdAsync(vex.Id, Token))!;
-        Assert.False(stored.IsReleased);
+        Assert.False(stored.IsPublished);
         Assert.Equal("Vex", stored.Name);
     }
 

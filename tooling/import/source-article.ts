@@ -1,4 +1,4 @@
-import type { ArticleCategory, ArticleStatus, NpcDetails } from './import-api.ts';
+import type { ArticleCategory, ImportedArticleStatus, NpcDetails } from './import-api.ts';
 import type { SourceNpc } from './npc-source.ts';
 
 export type SourceReference = { field: string; targetKey: string | null; targetId?: string };
@@ -11,7 +11,7 @@ export type SourceArticle = {
   name: string;
   aliases?: string[];
   category: ArticleCategory;
-  status?: ArticleStatus;
+  status?: ImportedArticleStatus;
   summary?: string | null;
   content: string | null;
   role?: string;

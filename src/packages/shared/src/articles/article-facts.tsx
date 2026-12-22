@@ -7,7 +7,6 @@ import { isPerson } from '../npcs/npc-draft';
 import type { ArticleData } from './article-data';
 import type { ArticleLinkTarget, ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
-import { ArticleStatusDot } from './article-status-dot';
 import { MetaValue } from './article-view.styled';
 import { referenceFieldsOf } from './reference-fields';
 import { useArticleLabels } from './use-article-labels';
@@ -28,7 +27,7 @@ export function ArticleFacts({ article, articles, pathOf }: ArticleFactsProps) {
   const { t } = useLingui();
   const { categoryLabel, fieldLabel } = useArticleLabels();
   const parent = article.parentId ? articles.find((candidate) => candidate.id === article.parentId) : undefined;
-  const isPlayerView = article.isCampaignArticle && !article.viewerCanEdit;
+  const isPlayerView = !article.viewerCanEdit;
   const fields = referenceFieldsOf(article.category).filter(
     ({ name }) => !isPlayerView || article.references.some(({ field }) => field === name),
   );
@@ -39,14 +38,6 @@ export function ArticleFacts({ article, articles, pathOf }: ArticleFactsProps) {
         <DescriptionTerm>{t`Category`}</DescriptionTerm>
         <DescriptionDetails>{categoryLabel(article.category)}</DescriptionDetails>
       </DescriptionItem>
-      {!isPlayerView && (
-        <DescriptionItem>
-          <DescriptionTerm>{t`Status`}</DescriptionTerm>
-          <DescriptionDetails>
-            <ArticleStatusDot status={article.status} showLabel />
-          </DescriptionDetails>
-        </DescriptionItem>
-      )}
       {(parent || !isPlayerView) && (
         <DescriptionItem>
           <DescriptionTerm>{t`Belongs to`}</DescriptionTerm>

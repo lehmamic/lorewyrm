@@ -91,6 +91,8 @@ describe('commands for the agent', () => {
       'appearance.language',
       'appearance.theme',
       'article.create',
+      'article.publish',
+      'article.unpublish',
       'encounter.create',
       'npc.create',
       'session.create',
@@ -148,7 +150,14 @@ describe('commands for the agent', () => {
         .filter(({ section }) => section === AppCommandSection.Page)
         .map(({ id }) => id)
         .sort(),
-    ).toEqual(['article.edit', 'page.copyLink', 'page.highlight', 'page.message']);
+    ).toEqual([
+      'article.edit',
+      'article.publish',
+      'article.unpublish',
+      'page.copyLink',
+      'page.highlight',
+      'page.message',
+    ]);
   });
 
   it.each([vexId, vexUuid])('opens the editor with a draft and leaves saving to the person (%s)', async (articleId) => {

@@ -15,7 +15,7 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         + "npc { appearance relationships rumours secret statblock { entryId statblockId statblock { name } } loot { entryId text } }";
 
     [Fact]
-    public async Task PlayersReadAReleasedNpcWithoutItsSecrets()
+    public async Task PlayersReadAPublishedNpcWithoutItsSecrets()
     {
         using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
         using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
@@ -257,7 +257,7 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         await MutateAsync(gameMaster, "updateArticle", "article { id }", new
         {
-            id = vex, name, category = "PERSON", status = "DRAFT", role = "Captain", references = Array.Empty<object>(),
+            id = vex, name, category = "PERSON", role = "Captain", references = Array.Empty<object>(),
         });
         await AssertRolesAsync("Captain", "Captain");
 
@@ -312,7 +312,7 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private static async Task UpdateAsync(
         HttpClient client, string id, string name, string category, string? content, object[] references) =>
         await MutateAsync(
-            client, "updateArticle", "article { id }", new { id, name, category, status = "DRAFT", content, references });
+            client, "updateArticle", "article { id }", new { id, name, category, content, references });
 
     private static JsonElement Statblock(JsonElement article) => article.GetProperty("npc").GetProperty("statblock");
 

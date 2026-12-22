@@ -10,7 +10,8 @@ they have met, but never what the game master keeps for later. Until now every c
 - **No own aggregate.** An NPC is a campaign article of the category `Person` with a value object `NpcDetails`. Tree,
   references, search, import and undo work as for every article. People of a world wiki have no NPC details: stat blocks
   and loot depend on the rule system of a campaign, and a world has no game master.
-- **A release of its own.** `Article.IsReleased` is separate from the status: "Canon" means settled, not visible. Only
+- **A release of its own.** *Superseded by [ADR-034](adr-034-published-articles-are-what-players-see.md): the status
+  `Published` replaces the release.* `Article.IsReleased` is separate from the status: "Canon" means settled, not visible. Only
   `SetArticleRelease` changes it, so neither a save nor the import can publish something. A save
   based on an older version of the article is refused, so it cannot undo a withdrawal either.
 - **Secrets stay on the server.** Secret, stat block and loot are `GameMasterSecret<T>` and are `null` for players.
@@ -40,9 +41,11 @@ Accepted
 
 - **Text in the visible fields is public after the release**, including the names in links. The import therefore puts
   open points and notes about the stat block into the secret.
-- Only NPCs can be released. A faction or place that is a campaign article stays hidden from players, also as a
+- *Superseded by [ADR-034](adr-034-published-articles-are-what-players-see.md): every article can be published.* Only NPCs
+  can be released. A faction or place that is a campaign article stays hidden from players, also as a
   reference of a released NPC.
-- A change of the category keeps the details but hides them and clears the release. After a change back they return.
+- A change of the category keeps the details but hides them. After a change back they return. It no longer hides the
+  article from players ([ADR-034](adr-034-published-articles-are-what-players-see.md)).
 - "Appears in" can show a text that means another person with the same name, and misses one that uses only a first name or
   a short name. An alias or a link fixes the second case.
 - An older server that saves an NPC drops the new fields, because it replaces the whole document.

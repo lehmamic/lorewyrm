@@ -240,11 +240,13 @@ describe('links to an NPC', () => {
     expect(router.state.location.pathname).toBe(`${campaign}/articles/town`);
   });
 
-  it('leads a player from the articles to the NPCs', async () => {
-    const { router } = setUp('/articles', [], { overrides: player });
+  it('leads a player from the articles to a published NPC', async () => {
+    const { router } = setUp('/articles/vex', [{ ...vex(), status: 'PUBLISHED', viewerCanEdit: false }], {
+      overrides: player,
+    });
 
-    expect(await screen.findByText('No NPCs have been revealed yet')).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe(`${campaign}/npcs`);
+    expect(await screen.findByRole('heading', { level: 1, name: 'NPCs' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`${campaign}/npcs/vex`);
     expect(screen.queryByRole('navigation', { name: 'Planning' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'New NPC' })).not.toBeInTheDocument();
   });
@@ -350,7 +352,7 @@ describe('the sidebar of an NPC', () => {
   });
 
   it('shows a player neither stat block nor appearances', async () => {
-    setUp('/npcs/vex', [{ ...vex(), isReleased: true, viewerCanEdit: false }], { overrides: player });
+    setUp('/npcs/vex', [{ ...vex(), status: 'PUBLISHED', viewerCanEdit: false }], { overrides: player });
 
     expect(await screen.findByRole('complementary', { name: 'Details' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Appears in' })).not.toBeInTheDocument();

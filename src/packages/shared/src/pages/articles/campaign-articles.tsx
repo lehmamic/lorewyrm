@@ -88,8 +88,8 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
     );
   }
 
-  if (!data.campaign.viewerCanEdit || (active && isCampaignNpc(active))) {
-    return <Redirect to={campaignNpcsPath(campaignId, articleId ?? undefined)} />;
+  if (active && isCampaignNpc(active)) {
+    return <Redirect to={campaignNpcsPath(campaignId, active.articleId)} />;
   }
 
   return (

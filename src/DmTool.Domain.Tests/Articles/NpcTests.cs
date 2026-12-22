@@ -45,42 +45,25 @@ public sealed class NpcTests
         var plot = ArticleFactory.InCampaign(Campaign);
 
         person.ChangeNpc(Details(), Later);
-        person.Release(Later);
 
-        Assert.True(person.IsReleased);
         foreach (var article in new[] { worldPerson, plot })
         {
             Assert.Throws<DomainException>(() => article.ChangeNpc(Details(), Later));
-            Assert.Throws<DomainException>(() => article.Release(Later));
         }
     }
 
     [Fact]
-    public void AnotherCategoryKeepsTheDetailsAndClearsTheRelease()
+    public void AnotherCategoryKeepsTheDetailsAndTheStatus()
     {
         var person = Npc();
         person.ChangeNpc(Details(appearance: "Scarred"), Later);
-        person.Release(Later);
+        person.ChangeStatus(ArticleStatus.Published, Later);
 
         Change(person, ArticleCategory.Organisation);
         Change(person, ArticleCategory.Person);
 
-        Assert.False(person.IsReleased);
+        Assert.True(person.IsPublished);
         Assert.Equal("Scarred", person.Npc?.Appearance);
-    }
-
-    [Fact]
-    public void ANormalSaveKeepsTheReleaseAndItCanBeWithdrawn()
-    {
-        var person = Npc();
-        Assert.False(person.IsReleased);
-        person.Release(Later);
-
-        Change(person, ArticleCategory.Person);
-        Assert.True(person.IsReleased);
-
-        person.Withdraw(Later);
-        Assert.False(person.IsReleased);
     }
 
     [Fact]
@@ -90,8 +73,7 @@ public sealed class NpcTests
         person.Delete(Later);
 
         Assert.Throws<DomainException>(() => person.ChangeNpc(Details(), Later));
-        Assert.Throws<DomainException>(() => person.Release(Later));
-        Assert.Throws<DomainException>(() => person.Withdraw(Later));
+        Assert.Throws<DomainException>(() => person.ChangeStatus(ArticleStatus.Published, Later));
     }
 
     [Fact]

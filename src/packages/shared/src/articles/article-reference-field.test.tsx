@@ -15,7 +15,6 @@ const town: ArticleListItem = {
   status: 'DRAFT',
   summary: null,
   isCampaignArticle: false,
-  isReleased: false,
 };
 
 describe('ArticleReferenceField', () => {

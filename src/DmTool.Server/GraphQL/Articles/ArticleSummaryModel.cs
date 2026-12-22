@@ -11,10 +11,10 @@ public sealed record ArticleSummaryModel(
     string Name,
     ArticleCategory Category,
     int? Order,
-    ArticleStatus Status,
+    ArticleStatusModel Status,
     string? Summary,
     string? SourceKey,
-    bool IsReleased)
+    [property: GraphQLDeprecated("Use status, PUBLISHED means the players can read it.")] bool IsReleased)
 {
     public static ArticleSummaryModel From(ArticleSummaryResponse article) =>
         new(
@@ -24,7 +24,7 @@ public sealed record ArticleSummaryModel(
             article.Name,
             article.Category,
             article.Order,
-            article.Status,
+            ArticleStatusModels.From(article.Status),
             article.Summary,
             article.SourceKey,
             article.IsReleased);

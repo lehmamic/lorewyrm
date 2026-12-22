@@ -12,6 +12,7 @@ using DmTool.Application.Encounters.Commands.LinkEncounterToScene;
 using DmTool.Application.Encounters.Commands.LinkEncounterToSession;
 using DmTool.Application.Encounters.Commands.RenameEncounter;
 using DmTool.Application.Encounters.Commands.RestoreEncounter;
+using DmTool.Application.Encounters.Commands.SetEncounterPlayed;
 using DmTool.Application.Encounters.Queries.GetEncounter;
 using DmTool.Application.Encounters.Queries.ListCampaignEncounters;
 using DmTool.Application.Encounters.Queries.RateEncounters;
@@ -128,10 +129,35 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(id));
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => CreateAsync());
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => FillAsync(id));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => SetPlayedAsync(id, isPlayed: true));
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => RateAsync(id));
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
             await new DeleteEncounterCommandHandler(_encounters, Access, _context.Policy, _context.Clock)
                 .Handle(new DeleteEncounterCommand(id), Token));
+    }
+
+    [Fact]
+    public async Task TheGameMasterMarksAnEncounterAsPlayedAndBack()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+
+        var played = await SetPlayedAsync(id, isPlayed: true);
+        Assert.Equal((true, _context.Clock.GetCurrentInstant()), (played.IsPlayed, played.PlayedAt));
+        Assert.True(Assert.Single(await ListAsync()).IsPlayed);
+
+        var open = await SetPlayedAsync(id, isPlayed: false);
+        Assert.Equal((false, null), (open.IsPlayed, open.PlayedAt));
+    }
+
+    [Fact]
+    public async Task ThePlayedMarkIsNotOverwrittenUnnoticed()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        _encounters.CompetingChange = stored => stored.Rename("Trap", WorldFactory.CreatedAt);
+        Assert.Equal(("Trap", true), ((await SetPlayedAsync(id, isPlayed: true)).Title, _encounters.Stored(id.Value).IsPlayed));
+
+        _encounters.CompetingChange = stored => stored.MarkUnplayed(WorldFactory.CreatedAt);
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => SetPlayedAsync(id, isPlayed: false));
     }
 
     [Fact]
@@ -363,6 +389,10 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         npc.ChangeNpc(new NpcDetails(null, null, null, null, null, null, statblock, []), WorldFactory.CreatedAt);
         return npc;
     }
+
+    private async Task<EncounterResponse> SetPlayedAsync(EncounterId id, bool isPlayed) =>
+        await new SetEncounterPlayedCommandHandler(Editor, _context.Policy)
+            .Handle(new SetEncounterPlayedCommand(id, isPlayed), Token);
 
     private async Task<EncounterResponse> CreateAsync(ArticleId? sceneId = null, SessionId? sessionId = null) =>
         await new CreateEncounterCommandHandler(_encounters, Access, References, Responses, _context.Policy, _context.Clock)

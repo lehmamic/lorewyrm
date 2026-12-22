@@ -23,7 +23,8 @@ public sealed class Encounter : Entity<EncounterId>
         Instant createdAt,
         Instant? updatedAt,
         Instant? deletedAt,
-        long? version = null)
+        long? version = null,
+        Instant? playedAt = null)
     {
         Id = id;
         CampaignId = campaignId;
@@ -36,6 +37,7 @@ public sealed class Encounter : Entity<EncounterId>
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
         Version = version;
+        PlayedAt = playedAt;
     }
 
     public CampaignId CampaignId { get; }
@@ -57,6 +59,10 @@ public sealed class Encounter : Entity<EncounterId>
     public Instant? DeletedAt { get; private set; }
 
     public long? Version { get; private set; }
+
+    public Instant? PlayedAt { get; private set; }
+
+    public bool IsPlayed => PlayedAt is not null;
 
     public bool IsDeleted => DeletedAt is not null;
 
@@ -152,6 +158,36 @@ public sealed class Encounter : Entity<EncounterId>
         UpdatedAt = now;
     }
 
+    public void MarkPlayed(Instant playedAt, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (!IsPlayed)
+        {
+            ChangePlayed(playedAt, now);
+        }
+    }
+
+    public void MarkUnplayed(Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (IsPlayed)
+        {
+            ChangePlayed(null, now);
+        }
+    }
+
+    public void TakeBackPlayed(Instant endedAt, Instant? otherEndedAt, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (PlayedAt == endedAt)
+        {
+            ChangePlayed(otherEndedAt, now);
+        }
+    }
+
     public void Delete(Instant now)
     {
         EnsureNotDeleted();
@@ -172,6 +208,12 @@ public sealed class Encounter : Entity<EncounterId>
     }
 
     public void MarkSaved(long version) => Version = version;
+
+    private void ChangePlayed(Instant? playedAt, Instant now)
+    {
+        PlayedAt = playedAt;
+        UpdatedAt = now;
+    }
 
     private static string RequireTitle(string title) => Text.Required(title, TitleMaxLength, "title of an encounter");
 

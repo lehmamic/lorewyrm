@@ -19,6 +19,9 @@ public sealed record EncounterModel(
     EncounterSceneModel? Scene,
     [property: GraphQLDescription("The session, or null when there is none or it was deleted.")]
     EncounterSessionModel? Session,
+    [property: GraphQLDescription("When it was played: the end of its fight, or the moment the game master marked it by hand.")]
+    Instant? PlayedAt,
+    bool IsPlayed,
     Instant CreatedAt,
     Instant? UpdatedAt)
 {
@@ -32,6 +35,8 @@ public sealed record EncounterModel(
             encounter.UsesActiveParty,
             encounter.Scene is { } scene ? EncounterSceneModel.From(scene) : null,
             encounter.Session is { } session ? EncounterSessionModel.From(session) : null,
+            encounter.PlayedAt,
+            encounter.IsPlayed,
             encounter.CreatedAt,
             encounter.UpdatedAt);
 }

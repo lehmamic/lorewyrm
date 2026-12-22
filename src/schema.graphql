@@ -256,6 +256,8 @@ type Mutation {
     @cost(weight: "10")
   changeEncounterParticipants(input: ChangeEncounterParticipantsInput!): ChangeEncounterParticipantsPayload!
     @cost(weight: "10")
+  setEncounterPlayed(input: SetEncounterPlayedInput!): SetEncounterPlayedPayload!
+    @cost(weight: "10")
   linkEncounterToScene(input: LinkEncounterToSceneInput!): LinkEncounterToScenePayload!
     @cost(weight: "10")
   linkEncounterToSession(input: LinkEncounterToSessionInput!): LinkEncounterToSessionPayload!
@@ -1015,6 +1017,9 @@ type Encounter implements Node {
   scene: EncounterScene
   "The session, or null when there is none or it was deleted."
   session: EncounterSession
+  "When it was played: the end of its fight, or the moment the game master marked it by hand."
+  playedAt: DateTime
+  isPlayed: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
 }
@@ -1218,6 +1223,11 @@ type NpcEncounter {
   title: String!
 }
 
+type NpcParent {
+  articleId: ID!
+  name: String!
+}
+
 "The stat block of an NPC: exactly one of entryId (compendium), statblockId (own stat block) and characterId (character sheet)."
 type NpcStatblock {
   entryId: String
@@ -1240,6 +1250,8 @@ type NpcSummary {
   role: String
   faction: String
   location: String
+  "The article the NPC belongs to, or null when there is none the viewer may open."
+  parent: NpcParent
   affiliation: String @deprecated(reason: "Use faction.")
   residence: String @deprecated(reason: "Use location.")
 }
@@ -1645,6 +1657,11 @@ type SetArticleReleasePayload {
 type SetArticleStatusPayload {
   article: Article
   errors: [SetArticleStatusError!]
+}
+
+type SetEncounterPlayedPayload {
+  encounter: Encounter
+  errors: [SetEncounterPlayedError!]
 }
 
 type SetNpcStatblockPayload {
@@ -2056,6 +2073,8 @@ union ScheduleSessionError = ValidationError
 union SetArticleReleaseError = ValidationError
 
 union SetArticleStatusError = ValidationError
+
+union SetEncounterPlayedError = ValidationError
 
 union SetNpcStatblockError = ValidationError
 
@@ -2641,6 +2660,11 @@ input SetArticleReleaseInput {
 input SetArticleStatusInput {
   id: ID!
   status: ArticleStatus!
+}
+
+input SetEncounterPlayedInput {
+  id: ID!
+  isPlayed: Boolean!
 }
 
 input SetNpcStatblockInput {

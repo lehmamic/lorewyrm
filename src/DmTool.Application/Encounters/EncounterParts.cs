@@ -18,4 +18,6 @@ internal static class EncounterParts
     public static IEnumerable<object?> Scene(Encounter encounter) => [encounter.SceneId];
 
     public static IEnumerable<object?> Session(Encounter encounter) => [encounter.SessionId];
+
+    public static IEnumerable<object?> Played(Encounter encounter) => [encounter.PlayedAt];
 }

@@ -34,6 +34,13 @@ export const EncounterHeader = styled.header`
   gap: var(--space-3);
 `;
 
+export const EncounterHeaderActions = styled.div`
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+`;
+
 export const EncounterLinks = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 5)), 1fr));

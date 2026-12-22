@@ -7,6 +7,7 @@ using DmTool.Application.Encounters.Commands.LinkEncounterToScene;
 using DmTool.Application.Encounters.Commands.LinkEncounterToSession;
 using DmTool.Application.Encounters.Commands.RenameEncounter;
 using DmTool.Application.Encounters.Commands.RestoreEncounter;
+using DmTool.Application.Encounters.Commands.SetEncounterPlayed;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
@@ -54,6 +55,14 @@ internal static partial class EncounterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         EncounterModel.From(await mediator.Send(new ChangeEncounterParticipantsCommand(id, participantIds), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<EncounterModel> SetEncounterPlayedAsync(
+        [ID("Encounter")] EncounterId id,
+        bool isPlayed,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(await mediator.Send(new SetEncounterPlayedCommand(id, isPlayed), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<EncounterModel> LinkEncounterToSceneAsync(

@@ -189,6 +189,77 @@ describe('the NPC list', () => {
     expect(screen.getByRole('link', { name: /Captain Vex/ })).toBeInTheDocument();
   });
 
+  const heist = () => article('heist', 'The heist', 'PLOT');
+  const heistCrew = () => [
+    { ...vex(), parentId: 'heist', summary: 'Runs the night boats.' },
+    person('mate', 'Old Marrow', { parentId: 'heist' }),
+    person('cook', 'Bram'),
+    heist(),
+  ];
+
+  it('shows the summary and what an NPC belongs to', async () => {
+    const { container, user } = setUp('/npcs', heistCrew());
+
+    const [captain, , cook] = await npcItems();
+    expect(captain).toHaveTextContent('Runs the night boats.');
+    expect(captain).toHaveTextContent('Belongs to The heist');
+    expect(cook).not.toHaveTextContent('Belongs to');
+    await expectNoAxeViolations(container);
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search NPCs' }), 'night boats');
+    expect(await npcItems()).toHaveLength(1);
+  });
+
+  it('filters by what an NPC belongs to and keeps the filter when one is opened', async () => {
+    const { user, router } = setUp('/npcs', heistCrew());
+
+    await user.click(await screen.findByRole('button', { name: 'Filter by «Belongs to»: All NPCs' }));
+    await user.click(await screen.findByRole('option', { name: 'The heist' }));
+    expect(await npcItems()).toHaveLength(2);
+    expect(router.state.location.search).toBe('?parent=heist');
+
+    await user.click(screen.getByRole('link', { name: /Old Marrow/ }));
+    expect(router.state.location).toMatchObject({ pathname: `${campaign}/npcs/mate`, search: '?parent=heist' });
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    await waitFor(() =>
+      expect(router.state.location).toMatchObject({ pathname: `${campaign}/npcs`, search: '?parent=heist' }),
+    );
+    await waitFor(() => user.click(screen.getByRole('button', { name: 'Dismiss' })));
+  });
+
+  it('groups by what an NPC belongs to, the others last', async () => {
+    const { container, user, router } = setUp('/npcs', heistCrew());
+
+    await user.click(await screen.findByRole('combobox', { name: 'Group by' }));
+    await user.click(await screen.findByRole('option', { name: 'Grouped by «Belongs to»' }));
+
+    expect(router.state.location.search).toBe('?group=parent');
+    const groups = await screen.findAllByRole('list', { name: /The heist|Belongs to nothing/ });
+    expect(groups.map((group) => within(group).getAllByRole('link').length)).toEqual([2, 1]);
+    expect(within(groups[1]!).getByRole('link', { name: /Bram/ })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('restores filters from the URL and ignores an unknown article', async () => {
+    const { router } = setUp('/npcs?parent=none', heistCrew());
+    expect(await npcItems()).toHaveLength(1);
+
+    await act(() => router.navigate(`${campaign}/npcs?parent=gone`));
+
+    expect(await npcItems()).toHaveLength(3);
+    expect(router.state.location.search).toBe('?parent=gone');
+  });
+
+  it('resets search and filter but keeps the grouping', async () => {
+    const { user, router } = setUp('/npcs?q=dragon&parent=heist&group=parent', heistCrew());
+
+    await user.click(await screen.findByRole('button', { name: 'Show all NPCs' }));
+
+    expect(await screen.findByRole('list', { name: 'The heist' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?group=parent');
+    expect(screen.getByRole('searchbox', { name: 'Search NPCs' })).toHaveValue('');
+  });
+
   it('leads back to all NPCs when nothing matches', async () => {
     const { user } = setUp('/npcs', [vex()]);
 

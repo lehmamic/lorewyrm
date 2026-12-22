@@ -10,4 +10,5 @@ public sealed record NpcSummaryResponse(
     bool IsReleased,
     string? Role,
     string? Faction,
-    string? Location);
+    string? Location,
+    NpcParentResponse? Parent);

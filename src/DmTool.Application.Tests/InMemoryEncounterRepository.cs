@@ -52,7 +52,8 @@ internal sealed class InMemoryEncounterRepository : IEncounterRepository
             encounter.CreatedAt,
             encounter.UpdatedAt,
             encounter.DeletedAt,
-            encounter.Version);
+            encounter.Version,
+            encounter.PlayedAt);
 
     private Task<IReadOnlyList<Encounter>> Find(Func<Encounter, bool> predicate) =>
         Task.FromResult<IReadOnlyList<Encounter>>([.. _encounters.Values.Where(predicate).Select(Copy)]);

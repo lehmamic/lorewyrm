@@ -155,9 +155,9 @@ export function sessionRunPath(campaignId: string, sessionId: string): string {
   return `${campaignSessionsPath(campaignId, sessionId)}/run`;
 }
 
-export function campaignEncountersPath(campaignId: string, encounterId?: string): string {
+export function campaignEncountersPath(campaignId: string, encounterId?: string, search?: string): string {
   const encounters = `${campaignPath(campaignId)}/encounters`;
-  return encounterId ? `${encounters}/${encodeURIComponent(encounterId)}` : encounters;
+  return withSearch(encounterId ? `${encounters}/${encodeURIComponent(encounterId)}` : encounters, search);
 }
 
 export function campaignPlanPath(campaignId: string, articleId?: string): string {

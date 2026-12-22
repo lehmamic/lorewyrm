@@ -254,6 +254,113 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         Assert.Equal((null, 5), (Fight.EndedAt, Fight.Fighters[0].Damage));
     }
 
+    [Fact]
+    public async Task EndingAFightMarksTheEncounterAsPlayedAndReopeningTakesItBack()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        Assert.False(Stored(encounter).IsPlayed);
+
+        await EndAsync(encounter.Id);
+        Assert.Equal(Fight.EndedAt, Stored(encounter).PlayedAt);
+
+        await ReopenAsync(encounter.Id);
+        Assert.False(Stored(encounter).IsPlayed);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReopeningMovesTheMarkToTheLastEndedFightOfAnotherLiveSession(bool isOtherSessionDeleted)
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        await EndAsync(encounter.Id);
+        var firstEnd = Fight.EndedAt!.Value;
+        SessionWithEndedFight(encounter, firstEnd + Duration.FromHours(1), isOtherSessionDeleted);
+        SessionWithEndedFight(encounter, firstEnd + Duration.FromHours(2), isOtherSessionDeleted);
+
+        await ReopenAsync(encounter.Id);
+
+        Assert.Equal(
+            isOtherSessionDeleted ? null : firstEnd + Duration.FromHours(2),
+            Stored(encounter).PlayedAt);
+    }
+
+    [Fact]
+    public async Task ReopeningKeepsAMarkThatIsNotFromThisFight()
+    {
+        var encounter = Ambush();
+        encounter.MarkPlayed(WorldFactory.CreatedAt, WorldFactory.CreatedAt);
+        await _encounters.AddAsync(encounter, Token);
+        _context.Clock.Advance(Duration.FromMinutes(10));
+        await StartAsync(encounter.Id);
+
+        await EndAsync(encounter.Id);
+        await ReopenAsync(encounter.Id);
+
+        Assert.Equal(WorldFactory.CreatedAt, Stored(encounter).PlayedAt);
+    }
+
+    [Fact]
+    public async Task EndingAgainMarksAnEncounterAfterItWasUnmarkedByHand()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        await EndAsync(encounter.Id);
+        var unmarked = Stored(encounter);
+        unmarked.MarkUnplayed(WorldFactory.CreatedAt);
+        await _encounters.AddAsync(unmarked, Token);
+
+        await StartAsync(encounter.Id);
+        await EndAsync(encounter.Id);
+
+        Assert.True(Stored(encounter).IsPlayed);
+    }
+
+    [Fact]
+    public async Task ADeletedEncounterDoesNotKeepItsFightFromEnding()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        encounter.Delete(WorldFactory.CreatedAt);
+        await _encounters.AddAsync(encounter, Token);
+
+        await EndAsync(encounter.Id);
+
+        Assert.NotNull(Fight.EndedAt);
+        Assert.False(Stored(encounter).IsPlayed);
+    }
+
+    [Fact]
+    public async Task AChangeOfTheEncounterInBetweenDoesNotLoseThePlayedMark()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        _encounters.CompetingChange = stored => stored.Rename("Trap", WorldFactory.CreatedAt);
+
+        await EndAsync(encounter.Id);
+
+        Assert.Equal(("Trap", true), (Stored(encounter).Title, Stored(encounter).IsPlayed));
+    }
+
+    private PlayedEncounters PlayedEncounters => new(_encounters, _sessions, _context.Clock);
+
+    private void SessionWithEndedFight(Encounter encounter, Instant endedAt, bool isDeleted)
+    {
+        var session = Session.Create(_campaign.Id, "Another session", null, WorldFactory.CreatedAt);
+        session.StartFight(encounter.Id, [], WorldFactory.CreatedAt);
+        session.EndFight(encounter.Id, endedAt);
+        if (isDeleted)
+        {
+            session.Delete(endedAt);
+        }
+
+        _sessions.Seed(session);
+    }
+
+    private Encounter Stored(Encounter encounter) => _encounters.Stored(encounter.Id.Value);
+
     private static PathStepData New(ArticleId sceneId) => new(null, sceneId, null);
 
     private static PathStepData Known(SessionPathStepResponse step) => new(SessionPathStepId.From(step.Id), null, null);
@@ -367,10 +474,10 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
                 ]));
 
     private Task<SessionResponse> EndAsync(EncounterId id) =>
-        HandleAsync(new EndSessionFightCommandHandler(Editor, _context.Policy), new EndSessionFightCommand(_session.Id, id));
+        HandleAsync(new EndSessionFightCommandHandler(Editor, PlayedEncounters, _context.Policy), new EndSessionFightCommand(_session.Id, id));
 
     private Task<SessionResponse> ReopenAsync(EncounterId id) =>
-        HandleAsync(new ReopenSessionFightCommandHandler(Editor, _context.Policy), new ReopenSessionFightCommand(_session.Id, id));
+        HandleAsync(new ReopenSessionFightCommandHandler(Editor, PlayedEncounters, _context.Policy), new ReopenSessionFightCommand(_session.Id, id));
 
     private ValueTask<SessionResponse> GetAsync() =>
         new GetSessionQueryHandler(_sessions, new SessionAccess(_context.Campaigns), Responses, _context.Policy)

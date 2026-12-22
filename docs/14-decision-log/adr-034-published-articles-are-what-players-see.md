@@ -16,6 +16,8 @@ campaign, and could not prepare something in the world without showing it.
   views and MCP tools give the same answer. An article a user may not see is "not found".
 - **Names of hidden articles are left out too**: as reference, parent, role and link target. A published article below a
   hidden one is shown on the top level. Players never get scene transitions, because they tell how a story can go on.
+  The exception is a role taken from an article: game masters of the campaign always see it, also when they cannot open that
+  article (ADR-031).
 - **Publishing is an explicit action** (`setArticleStatus`, `set_article_status`). A save without a status keeps it, and a
   save that sends `PUBLISHED` for an article that is not published keeps the stored one. The import publishes nothing either.
 - **`GameMasterSecret` stays.** Secret, stat block and loot of a published NPC are still `null` for players.

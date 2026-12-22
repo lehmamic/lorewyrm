@@ -73,19 +73,22 @@ for (const route of signedInRoutes) {
   });
 }
 
-test('web shows the theme, the sheet and the creation flow of the rule plugin inside a campaign', async ({ page }) => {
-  const collector = collectErrors(page);
-  await stubApi(page, collector, ApiSession.SignedIn);
-  const open = (route: string) => page.goto(route);
+for (const [content, expectContent] of [
+  ['the theme of the rule plugin', expectCampaignTheme],
+  ['the sheet and the creation flow of the rule plugin', expectCharacterPages],
+  ['the stat block of the rule plugin', expectStatblockPage],
+  ['the npcs with their stat blocks', expectNpcPage],
+] as const) {
+  test(`web shows ${content} inside a campaign`, async ({ page }) => {
+    const collector = collectErrors(page);
+    await stubApi(page, collector, ApiSession.SignedIn);
 
-  await open('/');
-  await expectCampaignTheme(page, open);
-  await expectCharacterPages(page, open);
-  await expectStatblockPage(page, open);
-  await expectNpcPage(page, open);
+    await page.goto('/');
+    await expectContent(page, (route) => page.goto(route));
 
-  collector.expectNone();
-});
+    collector.expectNone();
+  });
+}
 
 test.describe('web on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });

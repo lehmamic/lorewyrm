@@ -89,6 +89,13 @@ describe('AgentPanel', () => {
     expect(api.sessions.resume).toHaveBeenCalledWith('s2', expect.anything(), 'en');
   });
 
+  it('says what a running session may do', async () => {
+    const session = agentSession({ access: { files: 'read', hasWeb: true }, run: 2 });
+    renderAgent(app, { api: fakeApi(undefined, [session]).api });
+
+    expect(await screen.findByText('Web, reads files. F6 leaves the terminal.')).toBeInTheDocument();
+  });
+
   it('removes a session at once and offers to undo it', async () => {
     const user = userEvent.setup();
     const { api } = renderAgent(app, { api: fakeApi(undefined, [agentSession()]).api });

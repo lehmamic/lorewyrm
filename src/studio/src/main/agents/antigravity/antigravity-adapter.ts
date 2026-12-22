@@ -1,21 +1,24 @@
 import { join } from 'node:path';
 
-import { AgentAccess, AgentId } from '../../../preload/agent-api';
+import { type AgentAccess, AgentFileAccess, AgentId } from '../../../preload/agent-api';
 import {
   type AdapterDependencies,
   type AgentAdapter,
   type AgentLaunch,
   appServerName,
+  instructionEntries,
   type JobRequest,
   mcpServerName,
   mcpServersOf,
   type SessionRequest,
 } from '../agent-adapter';
+import { noAccess } from '../agent-settings';
 import { isolatedEnvironment } from '../isolated-environment';
 import { failedReply } from '../job-failure';
 import { objectOf, parseObject, textOf } from '../json-fields';
 import { writePrivateFile } from '../json-file';
-import { confinedProgram, inSandbox } from '../sandbox';
+import { confinedProgram, inSandbox, listedWorkspace } from '../sandbox';
+import type { SessionFolder } from '../session-folders';
 import { antigravityEnvironment, linkLogin } from './antigravity-login';
 
 const agentName = 'lorewyrm';
@@ -27,14 +30,37 @@ const failurePatterns = {
   usedUp: /RESOURCE_EXHAUSTED|exhausted your capacity|quota reached/i,
 };
 
-const agentFile = (instructions: string, hasFiles: boolean) =>
+const readingTools = ['read_file', 'find_by_name', 'grep_search', 'list_dir'];
+const fileTools: Record<AgentFileAccess, string[]> = {
+  off: [],
+  read: readingTools,
+  write: [...readingTools, 'edit_file', 'write_file'],
+};
+const webTools = ['search_web', 'read_url_content'];
+
+const deniedPermissions = (
+  { privatePaths, workspace }: SessionFolder,
+  login: string,
+  { files, hasWeb }: AgentAccess,
+) => [
+  'command(*)',
+  ...(hasWeb ? [] : ['read_url(*)', 'execute_url(*)']),
+  ...[...privatePaths, login].map((path) => `read_file(${path})`),
+  ...(files === AgentFileAccess.Write
+    ? [...privatePaths, login, ...instructionEntries.map((name) => join(workspace, name))].map(
+        (path) => `write_file(${path})`,
+      )
+    : ['write_file(*)']),
+];
+
+const agentFile = (instructions: string, { files, hasWeb }: AgentAccess) =>
   [
     '---',
     `name: ${agentName}`,
     'description: Lorewyrm Studio',
     'mainAgent: true',
     'subagent: false',
-    ...(hasFiles ? [] : ['tools: []']),
+    `tools: [${[...fileTools[files], ...(hasWeb ? webTools : [])].join(', ')}]`,
     '---',
     instructions,
     '',
@@ -49,11 +75,12 @@ export function createAntigravityAdapter(
     {
       instructions,
       args,
-      hasFiles,
+      access,
       allowed,
-    }: { instructions: string; args: string[]; hasFiles: boolean; allowed: string[] },
+    }: { instructions: string; args: string[]; access: AgentAccess; allowed: string[] },
   ): Promise<AgentLaunch> {
     const { folder, mcp } = request;
+    const hasFiles = access.files !== AgentFileAccess.Off;
     if (!hasFiles && platform !== 'darwin') {
       throw new Error('Antigravity works without files only in the macOS sandbox.');
     }
@@ -61,7 +88,6 @@ export function createAntigravityAdapter(
     const plugin = join(configuration, '.agents', 'plugins', pluginName);
     const settings = join(folder.root, 'settings.json');
     const login = await linkLogin(loginHome, folder.home);
-    const privatePaths = [configuration, folder.home, folder.state, settings, login];
     await writePrivateFile(
       join(plugin, 'plugin.json'),
       JSON.stringify({ name: pluginName, version: '1.0.0', description: 'Lorewyrm Studio' }),
@@ -77,11 +103,14 @@ export function createAntigravityAdapter(
         ),
       }),
     );
-    await writePrivateFile(join(plugin, 'agents', `${agentName}.md`), agentFile(instructions, hasFiles));
+    await writePrivateFile(join(plugin, 'agents', `${agentName}.md`), agentFile(instructions, access));
     await writePrivateFile(
       settings,
       JSON.stringify({
-        permissions: { allow: allowed, deny: privatePaths.map((path) => `read_file(${path})`) },
+        // Empty is the mode that asks, without it Antigravity may start in its automatic mode
+        agentMode: '',
+        toolPermission: 'request-review',
+        permissions: { allow: allowed, deny: deniedPermissions(folder, login, access) },
       }),
     );
     const all = [
@@ -105,6 +134,7 @@ export function createAntigravityAdapter(
     const command = inSandbox(
       confinedProgram(request.program, home),
       [
+        listedWorkspace(folder.workspace),
         { name: 'LOGIN', path: login, kind: 'file' },
         { name: 'SESSION', path: folder.root, kind: 'folder', isWritable: true },
       ],
@@ -118,10 +148,13 @@ export function createAntigravityAdapter(
   }
 
   function session(request: SessionRequest, conversation: string[]) {
-    const hasFiles = request.access === AgentAccess.Files;
+    const hasFiles = request.access.files !== AgentFileAccess.Off;
     return launch(request, {
-      instructions: request.instructions,
-      hasFiles,
+      // The session has a home folder of its own, so ~ leads the agent nowhere
+      instructions: hasFiles
+        ? `${request.instructions}\n\nThe home folder of the person is ${home}.`
+        : request.instructions,
+      access: request.access,
       allowed: request.mcp.appUrl ? [`mcp(${pluginName}_${appServerName}/*)`] : [],
       args: [...(hasFiles ? ['--sandbox'] : []), ...conversation],
     });
@@ -129,13 +162,13 @@ export function createAntigravityAdapter(
 
   return {
     id: AgentId.Antigravity,
-    supports: (access) => access === AgentAccess.Files || platform === 'darwin',
+    supports: ({ files }) => files !== AgentFileAccess.Off || platform === 'darwin',
     startSession: (request) => session(request, request.prompt ? [`--prompt-interactive=${request.prompt}`] : []),
     resumeSession: (request) => session(request, ['--continue']),
     job: (request) =>
       launch(request, {
         instructions: `${request.instructions}\n\n# Task\n\n${request.prompt}`,
-        hasFiles: false,
+        access: noAccess,
         allowed: request.mcp ? [`mcp(${pluginName}_${mcpServerName}/*)`] : [],
         args: ['--disable-slash-commands', '--output-format', 'stream-json', `-p=${jobPrompt}`],
       }),

@@ -51,7 +51,7 @@ export class AgentJobs {
       wasCancelled = true;
     };
     try {
-      const folder = await this.folders.open(id);
+      const folder = await this.folders.openPrivate(id);
       const mcp = order.hasTools ? await this.proxy.open(id, { isReadOnly: true }) : undefined;
       const { adapter, program, settings, instructions, prompt } = order;
       const { model, effort } = settings;

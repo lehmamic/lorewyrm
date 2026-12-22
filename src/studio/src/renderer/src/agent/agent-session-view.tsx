@@ -4,10 +4,11 @@ import { Play, Square, Trash2 } from 'lucide-react';
 import { Button, ControlSize, IconButton } from '@dm-tool/design-system';
 import { useLocale, useUndoToast } from '@dm-tool/shared';
 
-import { AgentAccess, type AgentSession } from '../../../preload/agent-api';
+import type { AgentSession } from '../../../preload/agent-api';
 import { SessionBar, SessionHint } from './agent-panel.styled';
 import { useAgentState, useAgentStore } from './agent-store-context';
 import { TerminalView } from './terminal-view';
+import { useAccessText } from './use-agent-texts';
 
 export type AgentSessionViewProps = { session: AgentSession; title: string; onLeave: () => void };
 
@@ -16,6 +17,7 @@ export function AgentSessionView({ session, title, onLeave }: AgentSessionViewPr
   const { locale } = useLocale();
   const store = useAgentStore();
   const { isStarting } = useAgentState();
+  const accessText = useAccessText();
   const showUndo = useUndoToast();
   const { id, run, isRunning, access } = session;
 
@@ -23,12 +25,10 @@ export function AgentSessionView({ session, title, onLeave }: AgentSessionViewPr
     if (!isRunning) {
       return t`This session has ended.`;
     }
-    if (run === 1) {
-      return t`The folder belongs to this session alone, so you can trust it. F6 leaves the terminal.`;
-    }
-    return access === AgentAccess.Files
-      ? t`F6 leaves the terminal.`
-      : t`The agent has no access to your files. F6 leaves the terminal.`;
+    const allowed = accessText(access);
+    return run === 1
+      ? t`${allowed}. New sessions share the folder ~/.lorewyrm. F6 leaves the terminal.`
+      : t`${allowed}. F6 leaves the terminal.`;
   }
 
   async function remove() {

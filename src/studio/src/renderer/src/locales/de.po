@@ -7,6 +7,14 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
 
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "{allowed}. F6 leaves the terminal."
+msgstr "{allowed}. F6 verlässt das Terminal."
+
+#: src/studio/src/renderer/src/agent/agent-session-view.tsx
+msgid "{allowed}. New sessions share the folder ~/.lorewyrm. F6 leaves the terminal."
+msgstr "{allowed}. Neue Sitzungen teilen sich den Ordner ~/.lorewyrm. F6 verlässt das Terminal."
+
 #: src/studio/src/renderer/src/settings/agent-test-row.tsx
 msgid "{program} answered after {seconds} seconds."
 msgstr "{program} hat nach {seconds} Sekunden geantwortet."
@@ -19,6 +27,10 @@ msgstr "{program} startet nicht: {problem}"
 msgid "{program} gets its own login for the Studio, so your settings for other work stay out of it."
 msgstr "{program} bekommt für das Studio eine eigene Anmeldung. Deine Einstellungen für andere Arbeiten bleiben so aussen vor."
 
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "{program} reads every file without asking"
+msgstr "{program} liest jede Datei, ohne zu fragen"
+
 #: src/studio/src/renderer/src/updates/use-install-update.ts
 msgid "A change is still being saved. Try again in a moment."
 msgstr "Eine Änderung wird noch gespeichert. Versuche es gleich noch einmal."
@@ -26,6 +38,10 @@ msgstr "Eine Änderung wird noch gespeichert. Versuche es gleich noch einmal."
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 msgid "A session opens as a terminal. The agent knows this page and sees the same data as you."
 msgstr "Eine Sitzung öffnet sich als Terminal. Der Agent kennt diese Seite und sieht dieselben Daten wie du."
+
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Access to files"
+msgstr "Zugriff auf Dateien"
 
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 #: src/studio/src/renderer/src/settings/agent-settings-extension.tsx
@@ -68,6 +84,10 @@ msgstr "Automatisch"
 #: src/studio/src/renderer/src/updates/update-settings.tsx
 msgid "Automatic updates"
 msgstr "Automatische Updates"
+
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Before it changes files outside of ~/.lorewyrm it asks you. A command you approve can also use the network."
+msgstr "Bevor es Dateien ausserhalb von ~/.lorewyrm ändert, fragt es dich. Ein Befehl, den du erlaubst, kann auch das Netzwerk nutzen."
 
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Book"
@@ -187,9 +207,9 @@ msgstr "Beenden"
 msgid "Ended"
 msgstr "Beendet"
 
-#: src/studio/src/renderer/src/agent/agent-session-view.tsx
-msgid "F6 leaves the terminal."
-msgstr "F6 verlässt das Terminal."
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Files anywhere on this computer. Counts from the next session on."
+msgstr "Dateien überall auf diesem Computer. Gilt ab der nächsten Sitzung."
 
 #: src/studio/src/renderer/src/settings/agent-program-row.tsx
 msgid "Found at {path}"
@@ -230,6 +250,10 @@ msgstr "{program} jetzt installieren?"
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "Installing {program}"
 msgstr "{program} wird installiert"
+
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "It cannot be limited to single folders. It cannot change any files."
+msgstr "Es lässt sich nicht auf einzelne Ordner beschränken. Ändern kann es keine Dateien."
 
 #: src/studio/src/renderer/src/updates/update-status-row.tsx
 msgid "Last check: {checkedAt}"
@@ -288,6 +312,10 @@ msgstr "{label} nach oben"
 msgid "Name of the model"
 msgstr "Name des Modells"
 
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Needs access to files on this system"
+msgstr "Braucht auf diesem System Zugriff auf Dateien"
+
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 msgid "No agent is ready"
 msgstr "Kein Agent ist bereit"
@@ -299,6 +327,18 @@ msgstr "Kein Agent ist bereit. Installiere einen oder melde dich an unter Einste
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "No campaign or world open"
 msgstr "Keine Kampagne oder Welt offen"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "No web, no files"
+msgstr "Kein Web, keine Dateien"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "No web, reads and writes files"
+msgstr "Kein Web, liest und schreibt Dateien"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "No web, reads files"
+msgstr "Kein Web, liest Dateien"
 
 #: src/studio/src/renderer/src/settings/agent-model-rows.tsx
 msgid "Normal"
@@ -313,17 +353,17 @@ msgstr "Nicht installiert"
 msgid "Not logged in"
 msgstr "Nicht angemeldet"
 
-#: src/studio/src/renderer/src/settings/agent-details.tsx
-msgid "On this system nothing reliably keeps {program} away from your files. Sessions as a player and the small jobs need Claude here."
-msgstr "Auf diesem System hält nichts {program} zuverlässig von deinen Dateien fern. Sitzungen als Spieler und die kleinen Aufträge brauchen hier Claude."
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Nothing here reliably keeps {program} away from your files. A session needs “Read” or “Read and write”, and the small jobs need Claude."
+msgstr "Hier hält nichts {program} zuverlässig von deinen Dateien fern. Eine Sitzung braucht «Lesen» oder «Lesen und schreiben», und die kleinen Aufträge brauchen Claude."
+
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Off"
+msgstr "Aus"
 
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
-msgid "On this system only Claude can work without access to your files, and it is not ready."
-msgstr "Auf diesem System kann nur Claude ohne Zugriff auf deine Dateien arbeiten, und Claude ist nicht bereit."
-
-#: src/studio/src/renderer/src/settings/agent-details.tsx
-msgid "Only for campaigns you lead"
-msgstr "Nur für Kampagnen, die du leitest"
+msgid "On this system only Claude can work without access to your files. Set up Claude, or give the agent access to files under Settings > Agent."
+msgstr "Auf diesem System kann nur Claude ohne Zugriff auf deine Dateien arbeiten. Richte Claude ein oder gib dem Agenten unter Einstellungen > Agent Zugriff auf Dateien."
 
 #: src/studio/src/renderer/src/settings/agent-login-row.tsx
 msgid "Only needed when the page shows one."
@@ -362,6 +402,14 @@ msgstr "Frage oder Auftrag an den Agenten"
 msgid "Quota"
 msgstr "Kontingent"
 
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Read"
+msgstr "Lesen"
+
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Read and write"
+msgstr "Lesen und schreiben"
+
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Ready"
 msgstr "Bereit"
@@ -386,6 +434,10 @@ msgstr "Fortsetzen"
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 msgid "Running"
 msgstr "Läuft"
+
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Search the web and read pages. Counts from the next session on."
+msgstr "Im Web suchen und Seiten lesen. Gilt ab der nächsten Sitzung."
 
 #: src/studio/src/renderer/src/settings/agent-login-row.tsx
 msgid "Send"
@@ -467,10 +519,6 @@ msgstr "Das hat nicht geklappt"
 msgid "The account reports no quota."
 msgstr "Das Konto meldet kein Kontingent."
 
-#: src/studio/src/renderer/src/agent/agent-session-view.tsx
-msgid "The agent has no access to your files. F6 leaves the terminal."
-msgstr "Der Agent hat keinen Zugriff auf deine Dateien. F6 verlässt das Terminal."
-
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "The agent is missing or too old. Look at it under Settings > Agent."
 msgstr "Der Agent fehlt oder ist zu alt. Sieh unter Einstellungen > Agent nach."
@@ -498,10 +546,6 @@ msgstr "Der Agent hat zu lange gebraucht und wurde gestoppt."
 #: src/studio/src/renderer/src/updates/update-status-row.tsx
 msgid "The download did not work. Try again later."
 msgstr "Der Download hat nicht geklappt. Versuch es später nochmals."
-
-#: src/studio/src/renderer/src/agent/agent-session-view.tsx
-msgid "The folder belongs to this session alone, so you can trust it. F6 leaves the terminal."
-msgstr "Der Ordner gehört nur zu dieser Sitzung, du kannst ihm also vertrauen. F6 verlässt das Terminal."
 
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "The installer is done, but {program} cannot be found or does not start."
@@ -637,6 +681,22 @@ msgstr "Version {version} ist bereit zur Installation."
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "Waiting for your login"
 msgstr "Wartet auf deine Anmeldung"
+
+#: src/studio/src/renderer/src/settings/agent-access-rows.tsx
+msgid "Web"
+msgstr "Web"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Web, no files"
+msgstr "Web, keine Dateien"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Web, reads and writes files"
+msgstr "Web, liest und schreibt Dateien"
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "Web, reads files"
+msgstr "Web, liest Dateien"
 
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 msgid "Width of the agent panel"

@@ -1,17 +1,17 @@
-import { access, mkdir } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AgentAccess, AgentFailure, AgentId, type AgentViewContext } from '../../preload/agent-api';
+import { type AgentAccess, AgentFailure, AgentId, type AgentViewContext } from '../../preload/agent-api';
 import type { AgentAdapter, SessionRequest } from './agent-adapter';
-import { isViewContext, lookUpRole } from './agent-context';
-import { describeContext } from './agent-instructions';
+import { isViewContext, lookUpCampaignName } from './agent-context';
+import { describeContext, sessionInstructions } from './agent-instructions';
+import { noAccess } from './agent-settings';
 import { McpProxy } from './mcp-proxy';
-import { SessionFolders } from './session-folders';
 import { type Pty, TerminalHost } from './terminal-host';
 import { type SelectedAgent, TerminalSessions, type TerminalSessionsOptions } from './terminal-sessions';
-import { temporaryFolder } from './test-dependencies';
+import { fullAccess, sessionFolders, temporaryFolder } from './test-dependencies';
 
 const campaignUuid = '11111111-2222-3333-4444-555555555555';
 const campaignId = Buffer.from(`Campaign:${campaignUuid.replaceAll('-', '')}`).toString('base64');
@@ -32,22 +32,14 @@ function fakePty() {
   return { pty, listeners };
 }
 
-describe('lookUpRole', () => {
-  const role = (data: unknown) => lookUpRole(() => Promise.resolve(data), campaignId);
+describe('lookUpCampaignName', () => {
+  it('finds the name and does without it when the request fails', async () => {
+    const name = (data: unknown) => lookUpCampaignName(() => Promise.resolve(data), campaignId);
 
-  it('gives files only to a game master of the campaign', async () => {
-    await expect(role({ data: { campaign: { name: 'Ember', viewerRole: 'GAME_MASTER' } } })).resolves.toEqual({
-      access: AgentAccess.Files,
-      campaignName: 'Ember',
-    });
-    await expect(role({ data: { campaign: { name: 'Ember', viewerRole: 'PLAYER' } } })).resolves.toMatchObject({
-      access: AgentAccess.ToolsOnly,
-    });
-    await expect(role({ data: { campaign: null } })).resolves.toMatchObject({ access: AgentAccess.ToolsOnly });
-    await expect(lookUpRole(() => Promise.reject(new Error('offline')), campaignId)).resolves.toMatchObject({
-      access: AgentAccess.ToolsOnly,
-    });
-    await expect(lookUpRole(vi.fn(), null)).resolves.toMatchObject({ access: AgentAccess.ToolsOnly });
+    await expect(name({ data: { campaign: { name: 'Ember' } } })).resolves.toBe('Ember');
+    await expect(name({ data: { campaign: null } })).resolves.toBeNull();
+    await expect(lookUpCampaignName(() => Promise.reject(new Error('offline')), campaignId)).resolves.toBeNull();
+    await expect(lookUpCampaignName(vi.fn(), null)).resolves.toBeNull();
   });
 });
 
@@ -64,6 +56,18 @@ describe('describeContext', () => {
       expect(isViewContext(value)).toBe(false);
     },
   );
+});
+
+describe('sessionInstructions', () => {
+  const instructions = (access: AgentAccess) =>
+    sessionInstructions({ context, campaignName: null, access, locale: 'en' });
+
+  it('say what the session may do', () => {
+    expect(instructions(noAccess)).toContain('You have no access to files');
+    expect(instructions(noAccess)).not.toContain('pages from the web');
+    expect(instructions({ files: 'read', hasWeb: false })).toContain('but not write any');
+    expect(instructions({ files: 'write', hasWeb: true })).toMatch(/shared by all sessions[^]*pages from the web/);
+  });
 });
 
 describe('TerminalHost', () => {
@@ -109,7 +113,6 @@ describe('TerminalSessions', () => {
   let user: string | null;
   let options: TerminalSessionsOptions;
   let sessions: TerminalSessions;
-  let role: AgentAccess;
   const launch = (request: SessionRequest) =>
     Promise.resolve({ file: 'x', args: [], cwd: request.folder.workspace, env: {} });
   const adapter = {
@@ -118,17 +121,17 @@ describe('TerminalSessions', () => {
     startSession: vi.fn(launch),
     resumeSession: vi.fn(launch),
   } as unknown as AgentAdapter;
-  const selected: SelectedAgent = {
+  const selectedWith = (access: AgentAccess): SelectedAgent => ({
     adapter,
     program: '/opt/claude',
-    settings: { id: AgentId.Claude, isEnabled: true, model: 'opus' },
-  };
+    settings: { id: AgentId.Claude, isEnabled: true, model: 'opus', ...access },
+  });
+  const selected = selectedWith(fullAccess);
 
   beforeEach(async () => {
     vi.clearAllMocks();
     root = await temporaryFolder();
     user = 'mira@example.com';
-    role = AgentAccess.Files;
     const host = new TerminalHost(() => Promise.resolve(fakePty().pty), {
       onOutput: vi.fn(),
       onExit: (id) => sessions.ended(id),
@@ -136,12 +139,13 @@ describe('TerminalSessions', () => {
     options = {
       file: join(root, 'sessions.json'),
       platform: 'darwin',
-      folders: new SessionFolders(join(root, 'sessions')),
+      folders: sessionFolders(root),
       proxy: new McpProxy({ apiUrl: 'http://127.0.0.1:9', accessToken: () => Promise.resolve(null) }),
       host,
       choose: () => selected,
       select: () => selected,
-      roleIn: () => Promise.resolve({ access: role, campaignName: 'Ember Coast' }),
+      campaignName: () => Promise.resolve('Ember Coast'),
+      keepOnly: vi.fn(() => Promise.resolve()),
       currentUser: () => Promise.resolve(user),
       onChange: vi.fn(),
     };
@@ -151,18 +155,21 @@ describe('TerminalSessions', () => {
 
   const start = async () => (await sessions.start({ context, locale: 'de', prompt: 'Hello', size })).session!;
 
-  it('starts in its own folder and resumes with the role of now', async () => {
+  it('starts in the shared folder and resumes with the settings of now', async () => {
     const { id } = await start();
     expect(adapter.startSession).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: id, access: 'files', model: 'opus', prompt: 'Hello' }),
+      expect.objectContaining({ sessionId: id, access: fullAccess, model: 'opus', prompt: 'Hello' }),
     );
     expect(vi.mocked(adapter.startSession).mock.calls[0]![0].instructions).toContain(campaignUuid);
     await sessions.close(id);
     await expect(sessions.list()).resolves.toMatchObject([{ id, title: 'Ember Coast', isRunning: false, run: 1 }]);
 
-    role = AgentAccess.ToolsOnly;
+    options.select = () => selectedWith({ files: 'off', hasWeb: true });
     await sessions.resume(id, size, 'de');
-    expect(adapter.resumeSession).toHaveBeenCalledWith(expect.objectContaining({ access: 'tools-only' }));
+    expect(adapter.resumeSession).toHaveBeenCalledWith(
+      expect.objectContaining({ access: { files: 'off', hasWeb: true } }),
+    );
+    await expect(sessions.list()).resolves.toMatchObject([{ access: { files: 'off', hasWeb: true } }]);
     await expect(sessions.resume(id, size, 'de')).resolves.toMatchObject({ failure: AgentFailure.Busy });
   });
 
@@ -195,10 +202,10 @@ describe('TerminalSessions', () => {
     await expect(sessions.list()).resolves.toHaveLength(1);
     await sessions.remove(id);
 
-    await mkdir(join(root, 'sessions', 'not-a-session'));
+    await mkdir(join(root, 'agents', 'sessions', 'not-a-session'));
     await new TerminalSessions(options).load();
-    await expect(access(join(root, 'sessions', id))).rejects.toThrow();
-    await expect(access(join(root, 'sessions', 'not-a-session'))).resolves.toBeUndefined();
+    await expect(access(join(root, 'agents', 'sessions', id))).rejects.toThrow();
+    await expect(access(join(root, 'agents', 'sessions', 'not-a-session'))).resolves.toBeUndefined();
   });
 
   it('does not put a prompt into the arguments of a command file', async () => {
@@ -211,21 +218,25 @@ describe('TerminalSessions', () => {
     expect(request.instructions).toContain('50% & more');
   });
 
-  it.each(['start', 'resume'] as const)('does not %s when the user signs out during the role lookup', async (kind) => {
-    const { id } = await start();
-    await sessions.close(id);
-    vi.clearAllMocks();
-    vi.spyOn(console, 'error').mockImplementationOnce(() => undefined);
-    const open = vi.spyOn(options.host, 'open');
-    options.roleIn = async () => {
-      await sessions.closeAll();
-      return { access: role, campaignName: 'Ember Coast' };
-    };
-    const result = kind === 'start' ? sessions.start({ context, locale: 'en', size }) : sessions.resume(id, size, 'en');
+  it.each(['start', 'resume'] as const)(
+    'does not %s when the user signs out during the lookup of the campaign',
+    async (kind) => {
+      const { id } = await start();
+      await sessions.close(id);
+      vi.clearAllMocks();
+      vi.spyOn(console, 'error').mockImplementationOnce(() => undefined);
+      const open = vi.spyOn(options.host, 'open');
+      options.campaignName = async () => {
+        await sessions.closeAll();
+        return 'Ember Coast';
+      };
+      const result =
+        kind === 'start' ? sessions.start({ context, locale: 'en', size }) : sessions.resume(id, size, 'en');
 
-    await expect(result).resolves.toMatchObject({ session: null, failure: 'failed' });
-    expect(open).not.toHaveBeenCalled();
-  });
+      await expect(result).resolves.toMatchObject({ session: null, failure: 'failed' });
+      expect(open).not.toHaveBeenCalled();
+    },
+  );
 
   it('ends a program that was spawned while the user signed out', async () => {
     const { pty } = fakePty();
@@ -245,6 +256,32 @@ describe('TerminalSessions', () => {
     expect(host.hasRunning).toBe(false);
     expect(closeProxy).toHaveBeenCalled();
     await expect(sessions.list()).resolves.toEqual([]);
+  });
+
+  it('uses the settings of the agent also without a campaign', async () => {
+    options.campaignName = () => Promise.resolve(null);
+    const { session } = await sessions.start({ context: { ...context, campaignId: null }, locale: 'en', size });
+
+    expect(session?.access).toEqual(fullAccess);
+  });
+
+  it('refuses to resume when the agent does not support its settings', async () => {
+    const { id } = await start();
+    await sessions.close(id);
+    vi.mocked(adapter.supports).mockReturnValueOnce(false);
+
+    await expect(sessions.resume(id, size, 'en')).resolves.toMatchObject({ failure: AgentFailure.NeedsMacOs });
+  });
+
+  it('loads a session that was stored with the access by role', async () => {
+    const { id } = await start();
+    const stored = JSON.parse(await readFile(options.file, 'utf8')) as object[];
+    await writeFile(options.file, JSON.stringify(stored.map((session) => ({ ...session, access: 'files' }))));
+    const loaded = new TerminalSessions(options);
+    await loaded.load();
+
+    await expect(loaded.list()).resolves.toMatchObject([{ id, access: noAccess }]);
+    expect(options.keepOnly).toHaveBeenCalledWith([id]);
   });
 
   it('reports why no session started', async () => {

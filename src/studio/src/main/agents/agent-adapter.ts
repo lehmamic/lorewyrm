@@ -34,6 +34,7 @@ export type AgentAdapter = {
   resumeSession: (request: SessionRequest) => Promise<AgentLaunch>;
   job: (request: JobRequest) => Promise<AgentLaunch>;
   readJob: (end: JobEnd) => JobReply;
+  keepOnly?: (sessionIds: readonly string[]) => Promise<void>;
 };
 
 export type AdapterDependencies = {
@@ -41,6 +42,9 @@ export type AdapterDependencies = {
   home: string;
   environment: () => NodeJS.ProcessEnv;
 };
+
+// Some agents load these from the shared workspace, so no session may leave instructions there for the next one
+export const instructionEntries = ['.agents', '.codex', '.gemini', 'AGENTS.md', 'GEMINI.md', 'CLAUDE.md'];
 
 export const mcpServerName = 'lorewyrm';
 export const appServerName = 'lorewyrm-app';

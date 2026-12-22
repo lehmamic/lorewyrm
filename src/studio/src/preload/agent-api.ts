@@ -25,7 +25,22 @@ export const AgentState = {
 };
 export type AgentState = 'checking' | 'missing' | 'too-old' | 'logged-out' | 'ready';
 
-export type AgentSettings = { id: AgentId; isEnabled: boolean; model?: string; effort?: AgentEffort };
+export const AgentFileAccess = {
+  Off: 'off' as AgentFileAccess,
+  Read: 'read' as AgentFileAccess,
+  Write: 'write' as AgentFileAccess,
+};
+export type AgentFileAccess = 'off' | 'read' | 'write';
+
+export const agentFileAccesses: readonly AgentFileAccess[] = [
+  AgentFileAccess.Off,
+  AgentFileAccess.Read,
+  AgentFileAccess.Write,
+];
+
+export type AgentAccess = { files: AgentFileAccess; hasWeb: boolean };
+
+export type AgentSettings = AgentAccess & { id: AgentId; isEnabled: boolean; model?: string; effort?: AgentEffort };
 
 export const modelNamePattern = /^[a-z0-9][a-z0-9.\-[\]]{0,59}$/i;
 
@@ -107,12 +122,6 @@ export type AgentFailure =
 export type AgentTestResult = { failure: AgentFailure | null; durationMs: number };
 
 export type AgentQuota = { name: string; remaining: number };
-
-export const AgentAccess = {
-  Files: 'files' as AgentAccess,
-  ToolsOnly: 'tools-only' as AgentAccess,
-};
-export type AgentAccess = 'files' | 'tools-only';
 
 export type AgentViewContext = {
   kind: string;

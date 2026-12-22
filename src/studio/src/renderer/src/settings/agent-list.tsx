@@ -14,7 +14,7 @@ import {
 } from '@dm-tool/design-system';
 
 import type { AgentId, AgentSettings, AgentsView } from '../../../preload/agent-api';
-import { useStateText } from '../agent/use-agent-texts';
+import { useAccessText, useStateText } from '../agent/use-agent-texts';
 import { AgentItem, AgentItems, AgentName, AgentSelect } from './agent-settings.styled';
 
 export type AgentListProps = {
@@ -34,11 +34,12 @@ export function moved<T>(items: readonly T[], from: number, to: number): T[] {
 export function AgentList({ view: { agents, defaultId }, selectedId, detailsId, onSelect, onSave }: AgentListProps) {
   const { t } = useLingui();
   const stateText = useStateText();
+  const accessText = useAccessText();
   const settings = agents.map((agent) => agent.settings);
 
   return (
     <AgentItems aria-label={t`Agents in the order they are used`}>
-      {agents.map(({ id, label, program, version, state, settings: { isEnabled } }, position) => {
+      {agents.map(({ id, label, program, version, state, settings: saved }, position) => {
         const { text, tone } = stateText(state);
         const installed = [program === label ? null : program, version].filter(Boolean).join(' ');
         return (
@@ -56,6 +57,9 @@ export function AgentList({ view: { agents, defaultId }, selectedId, detailsId, 
               </Text>
               <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
                 {text}
+              </Text>
+              <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
+                {accessText(saved)}
               </Text>
               {id === defaultId && <Badge tone={Tone.Accent}>{t`In use`}</Badge>}
             </AgentSelect>
@@ -75,9 +79,9 @@ export function AgentList({ view: { agents, defaultId }, selectedId, detailsId, 
             />
             <Switch
               aria-label={t`Use ${label}`}
-              checked={isEnabled}
+              checked={saved.isEnabled}
               onCheckedChange={(checked) =>
-                onSave(settings.map((saved) => (saved.id === id ? { ...saved, isEnabled: checked } : saved)))
+                onSave(settings.map((other) => (other.id === id ? { ...other, isEnabled: checked } : other)))
               }
             />
           </AgentItem>

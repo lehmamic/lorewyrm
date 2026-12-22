@@ -56,6 +56,7 @@ const electronPath = createRequire(join(studioRoot, 'package.json'))('electron')
 test.describe.configure({ mode: 'serial' });
 
 let userDataDir: string;
+let agentWorkspace: string;
 let app: ElectronApplication;
 let window: Page;
 let collector: ErrorCollector;
@@ -64,6 +65,7 @@ const mainConsoleErrors: string[] = [];
 
 test.beforeAll(async () => {
   userDataDir = await realpath(await mkdtemp(join(tmpdir(), 'dm-tool-studio-smoke-')));
+  agentWorkspace = join(userDataDir, 'shared-workspace');
   await switchOffAutomaticUpdates(userDataDir);
   app = await electron.launch({
     executablePath: electronPath,
@@ -74,6 +76,7 @@ test.beforeAll(async () => {
       ELECTRON_RENDERER_URL: '',
       DM_STUDIO_HIDDEN: '1',
       DM_STUDIO_AGENT_PATH: fakeAgentsPath,
+      DM_STUDIO_AGENT_WORKSPACE: agentWorkspace,
       DM_STUDIO_UPDATE_FAKE: fakeUpdateVersion,
     },
     timeout: 30_000,

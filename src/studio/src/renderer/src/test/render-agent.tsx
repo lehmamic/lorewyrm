@@ -39,7 +39,7 @@ export function agentView(id: AgentView['id'], changes: Partial<AgentView> = {})
     canWorkWithoutFiles: true,
     models: [{ id: 'sonnet', label: 'Sonnet' }],
     efforts: [],
-    settings: { id, isEnabled: true },
+    settings: { id, isEnabled: true, files: 'off', hasWeb: false },
     ...changes,
   };
 }
@@ -63,7 +63,7 @@ export const agentSession = (changes: Partial<AgentSession> = {}): AgentSession 
   title: 'Ember Coast',
   campaignId: 'c1',
   worldId: null,
-  access: 'files',
+  access: { files: 'off', hasWeb: false },
   isRunning: true,
   run: 1,
   ...changes,

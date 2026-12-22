@@ -6,6 +6,7 @@ public sealed class Article : Entity<ArticleId>
 {
     public const int NameMaxLength = 200;
     public const int SummaryMaxLength = 300;
+    public const int RoleMaxLength = NameMaxLength;
     public const int ContentMaxLength = 200_000;
     public const int SourceKeyMaxLength = 300;
     public const int TransitionConditionMaxLength = 300;
@@ -30,7 +31,9 @@ public sealed class Article : Entity<ArticleId>
         NpcDetails? npc = null,
         bool isReleased = false,
         long? version = null,
-        IReadOnlyList<string>? aliases = null)
+        IReadOnlyList<string>? aliases = null,
+        string? role = null,
+        ArticleId? roleSource = null)
     {
         Id = id;
         Scope = scope;
@@ -51,6 +54,8 @@ public sealed class Article : Entity<ArticleId>
         IsReleased = isReleased;
         Version = version;
         Aliases = aliases ?? [];
+        Role = role;
+        RoleSource = roleSource;
     }
 
     public ArticleScope Scope { get; }
@@ -70,6 +75,10 @@ public sealed class Article : Entity<ArticleId>
     public string? Summary { get; private set; }
 
     public string? Content { get; private set; }
+
+    public string? Role { get; private set; }
+
+    public ArticleId? RoleSource { get; private set; }
 
     public IReadOnlyList<ArticleReference> References { get; private set; }
 
@@ -140,6 +149,8 @@ public sealed class Article : Entity<ArticleId>
         Content = Text.Optional(content, ContentMaxLength, "content of an article");
         References = [.. References.Where(reference => ArticleReferenceFields.Has(Category, reference.Field))];
         Transitions = Category == ArticleCategory.Scene ? Transitions : [];
+        Role = Category == ArticleCategory.Person ? Role : null;
+        RoleSource = Category == ArticleCategory.Person ? RoleSource : null;
         IsReleased = IsReleased && IsNpc;
         UpdatedAt = now;
     }
@@ -150,6 +161,27 @@ public sealed class Article : Entity<ArticleId>
 
         Aliases = Domain.Aliases.Normalize(aliases, NameMaxLength, "alias of an article");
         UpdatedAt = now;
+    }
+
+    public void ChangeRole(string? role, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (Category != ArticleCategory.Person)
+        {
+            throw new DomainException("Only a person has a role.");
+        }
+
+        Role = Text.Optional(role, RoleMaxLength, "role of a person");
+        RoleSource = null;
+        UpdatedAt = now;
+    }
+
+    public void TakeRoleFrom(Article title, Instant now)
+    {
+        EnsureCanReference(title);
+        ChangeRole(title.Name, now);
+        RoleSource = title.Id;
     }
 
     public void EnsureIsNpc()
@@ -218,15 +250,7 @@ public sealed class Article : Entity<ArticleId>
                 throw new DomainException($"An article of category {Category} has no field '{field}'.");
             }
 
-            if (target.Id == Id)
-            {
-                throw new DomainException("An article cannot reference itself.");
-            }
-
-            if (target.IsDeleted || !Scope.CanReference(target.Scope))
-            {
-                throw new DomainException("The referenced article is not available here.");
-            }
+            EnsureCanReference(target);
 
             if (replaced.Any(reference => reference.Field == field))
             {
@@ -326,6 +350,19 @@ public sealed class Article : Entity<ArticleId>
         ArticleCategories.AllowedIn(category, scope)
             ? category
             : throw new DomainException($"The category {category} is not available here.");
+
+    private void EnsureCanReference(Article target)
+    {
+        if (target.Id == Id)
+        {
+            throw new DomainException("An article cannot reference itself.");
+        }
+
+        if (target.IsDeleted || !Scope.CanReference(target.Scope))
+        {
+            throw new DomainException("The referenced article is not available here.");
+        }
+    }
 
     private void EnsureCanBeChildOf(Article parent, IReadOnlyCollection<ArticleId> ancestorsOfParent)
     {

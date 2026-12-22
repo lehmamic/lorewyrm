@@ -61,6 +61,7 @@ export function ArticleDocument({
         status
         summary
         content
+        role
         viewerCanEdit
         isCampaignArticle
         isReleased

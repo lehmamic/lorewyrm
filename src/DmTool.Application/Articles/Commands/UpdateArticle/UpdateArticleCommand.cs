@@ -14,4 +14,5 @@ public sealed record UpdateArticleCommand(
     IReadOnlyList<ArticleReferenceData> References,
     IReadOnlyList<SceneTransitionData>? Transitions = null,
     NpcDetailsData? Npc = null,
-    IReadOnlyList<string>? Aliases = null) : ICommand<ArticleResponse>;
+    IReadOnlyList<string>? Aliases = null,
+    string? Role = null) : ICommand<ArticleResponse>;

@@ -37,7 +37,7 @@ public sealed class ArticlesTests(ApiFactory factory) : IClassFixture<ApiFactory
                     summary = "Harbour master",
                     content = "# Mira",
                     parentId = town,
-                    references = new[] { new { field = "residence", targetId = town } },
+                    references = new[] { new { field = "location", targetId = town } },
                 },
             });
         var article = updated.GetProperty("data").GetProperty("updateArticle").GetProperty("article");

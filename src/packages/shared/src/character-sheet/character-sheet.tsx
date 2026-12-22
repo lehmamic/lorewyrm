@@ -102,6 +102,7 @@ export function CharacterSheet({
       {tabs.length > 0 && (
         <Tabs
           variant={TabsVariant.Underline}
+          activationMode="manual"
           value={shownTab}
           onValueChange={(tab) => changeTab(tab === firstTab ? null : tab)}
         >

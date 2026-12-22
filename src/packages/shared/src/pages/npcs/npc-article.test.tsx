@@ -13,6 +13,7 @@ import {
   createFixtureApi,
   type FixtureApiOptions,
   statblockFixture,
+  worldFixture,
 } from '../../test/api-fixtures';
 import { caveToad, entryFixture, lockedEntry } from '../../test/compendium-fixtures';
 import { renderApp } from '../../test/render-app';
@@ -148,6 +149,7 @@ function setUp(
     createPluginHost: () => createTestPluginHost([]),
     fetchGraphQL: createFixtureApi({
       campaigns: [campaignFixture({ rulePlugin: rulePluginFixture(testBundle('dnd-2024')), ...campaign })],
+      worlds: [worldFixture()],
       compendium: [caveToad, dagger, lockedEntry],
       articles,
       onMutation,
@@ -288,6 +290,100 @@ describe('an NPC for a game master', () => {
 
     expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+});
+
+describe('the role of a person', () => {
+  const worldPage = '/worlds/world-1/wiki/vex';
+  const summaryOf = (field: string, name: string) => ({
+    __typename: 'ArticleReference',
+    field,
+    target: { __typename: 'ArticleSummary', articleId: field, name, category: 'GENERAL', isCampaignArticle: true },
+  });
+
+  it('is edited as text next to faction and location, without the former field names', async () => {
+    const references = ['faction', 'location', 'affiliation', 'residence'].map((field) => summaryOf(field, 'Fog'));
+    const { container, user, calls } = setUp(page, [npc({}, { role: 'Smuggler', references })]);
+    const form = await edit(user);
+    const role = within(form).getByRole('textbox', { name: 'Role' });
+    expect(role).toHaveValue('Smuggler');
+    expect(role).toHaveAttribute('maxlength', '200');
+    expect(within(form).getByRole('button', { name: 'Faction' })).toBeInTheDocument();
+    expect(within(form).getByRole('button', { name: 'Location' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.clear(role);
+    await user.type(role, 'Harbour master');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]!.variables).toMatchObject({
+      role: 'Harbour master',
+      references: [
+        { field: 'faction', targetId: 'faction' },
+        { field: 'location', targetId: 'location' },
+      ],
+    });
+  });
+
+  it('is cleared with an empty text', async () => {
+    const { user, calls } = setUp(page, [npc({}, { role: 'Smuggler' })]);
+    const form = await edit(user);
+
+    await user.clear(within(form).getByRole('textbox', { name: 'Role' }));
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls[0]?.variables).toMatchObject({ role: '' }));
+  });
+
+  it('is not sent when only another field changes', async () => {
+    const { user, calls } = setUp(page, [npc({}, { role: 'Smuggler' })]);
+    const form = await edit(user);
+
+    await user.type(within(form).getByRole('textbox', { name: 'Short description' }), 'Rules the fog');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls[0]?.variables).toMatchObject({ summary: 'Rules the fog', role: null }));
+  });
+
+  it('is neither shown nor sent for another category', async () => {
+    const { user, calls } = setUp(page.replace('/npcs/', '/articles/'), [npc(null, { category: 'PLOT' })]);
+    const form = await edit(user);
+    expect(within(form).queryByRole('textbox', { name: 'Role' })).not.toBeInTheDocument();
+
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls[0]?.variables).toMatchObject({ role: null }));
+  });
+
+  it('is also there for a person of a world', async () => {
+    const { user } = setUp(worldPage, [npc(null, { isCampaignArticle: false, role: 'Queen' })]);
+    expect(await screen.findByText('Queen')).toBeInTheDocument();
+
+    const form = await edit(user);
+
+    expect(within(form).getByRole('textbox', { name: 'Role' })).toHaveValue('Queen');
+  });
+
+  it.each([
+    ['a game master', {}, null, true],
+    ['a player', player, null, false],
+    ['a player', player, 'Smuggler', true],
+  ])('is a fact for %s', async (_case, campaign, role, isShown) => {
+    setUp(page, [npc({}, { role, isReleased: true, viewerCanEdit: campaign !== player })], { campaign });
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Captain Vex' })).toBeInTheDocument();
+    expect(screen.queryAllByText('Role', { selector: 'dt' })).toHaveLength(isShown ? 1 : 0);
+    expect(screen.queryAllByText(role ?? 'Smuggler', { selector: 'dd' })).toHaveLength(role ? 1 : 0);
+  });
+
+  it('explains what belonging to an article means', async () => {
+    const { user } = setUp(page, [npc()]);
+    const form = await edit(user);
+
+    expect(within(form).getByRole('button', { name: 'Belongs to' })).toHaveAccessibleDescription(
+      'The parent article in the tree, such as a city or a chapter.',
+    );
   });
 });
 

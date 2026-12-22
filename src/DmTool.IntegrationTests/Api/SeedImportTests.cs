@@ -100,7 +100,7 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
         var read = await client.GraphQLAsync(
             """
             query($id: ID!) { node(id: $id) { ... on Article {
-              isReleased references { field target { articleId } }
+              isReleased role references { field target { articleId } }
               npc { relationships secret statblock { statblock { name } } loot { entryId text } }
             } } }
             """,
@@ -111,8 +111,9 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Equal(("PERSON", "Wax trader"), (
             tallow.GetProperty("category").GetString(), tallow.GetProperty("summary").GetString()));
         Assert.False(article.GetProperty("isReleased").GetBoolean());
+        Assert.Equal("Wax trader", article.GetProperty("role").GetString());
         Assert.Equal(
-            [("affiliation", Id(order)), ("residence", Id(port))],
+            [("affiliation", Id(order)), ("faction", Id(order)), ("location", Id(port)), ("residence", Id(port))],
             article.GetProperty("references").EnumerateArray()
                 .Select(reference => (
                     reference.GetProperty("field").GetString()!,

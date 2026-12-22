@@ -86,7 +86,7 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
   useRunTabCommands(show);
 
   return (
-    <Tabs value={tab} onValueChange={(next) => show(next as RunTab)}>
+    <Tabs activationMode="manual" value={tab} onValueChange={(next) => show(next as RunTab)}>
       <ContentArea>
         <RunnerHeader>
           <RunnerTitle>

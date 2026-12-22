@@ -102,7 +102,7 @@ export default defineConfig(
         {
           name: 'react-router',
           importNames: ['useSearchParams'],
-          message: 'Use useUrlState, see docs/14-decision-log/adr-031-view-state-in-the-url.md.',
+          message: 'Use useUrlState, see docs/14-decision-log/adr-032-view-state-in-the-url.md.',
         },
       ],
     },

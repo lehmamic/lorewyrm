@@ -143,7 +143,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   the web, hash in the Studio) and pass extras like the Studio settings section `agent`.
 - **MUST** keep tab, search, filter, loaded pages and a selected detail in the URL with `useUrlState` from
   `routing/url-state` in `@dm-tool/shared`, never in component state. Open dialogs, menus and input stay out of it. See
-  `docs/14-decision-log/adr-031-view-state-in-the-url.md`.
+  `docs/14-decision-log/adr-032-view-state-in-the-url.md`.
 - **MUST** register every new app-wide action and every entity that can be opened as a command with
   `useRegisterAppCommands` (memoized list, `src/packages/shared/src/app-commands/`). The command bar ⌘P and the
   agent read only this registry; never add entities to the bar itself.

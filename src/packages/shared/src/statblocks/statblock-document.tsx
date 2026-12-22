@@ -11,6 +11,7 @@ import { useLocale } from '../i18n/locale-provider';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { campaignStatblocksPath } from '../routing/app-path';
+import { listSearchSchema, urlSearchOf, useUrlState } from '../routing/url-state';
 import type { statblockDocument_statblock$key } from './__generated__/statblockDocument_statblock.graphql';
 import { StatblockCard } from './statblock-card';
 import { StatblockEditor } from './statblock-editor';
@@ -35,6 +36,7 @@ export function StatblockDocument({
   const navigate = useNavigate();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
+  const [listSearch] = useUrlState(listSearchSchema);
   const [isEditing, setIsEditing] = useState(false);
   const deleteStatblock = useDeleteStatblockMutation();
   const restoreStatblock = useRestoreStatblockMutation();
@@ -67,7 +69,7 @@ export function StatblockDocument({
     try {
       await deleteStatblock.execute({ id });
       onChanged();
-      void navigate(campaignStatblocksPath(campaignId));
+      void navigate(campaignStatblocksPath(campaignId, undefined, urlSearchOf(listSearchSchema, listSearch)));
       showUndo({
         title: t`${name} deleted`,
         onUndo: () =>

@@ -262,6 +262,7 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
   return (
     <Tabs
       variant={TabsVariant.Underline}
+      activationMode="manual"
       value={selected}
       onValueChange={(next) => setType(next === allTypes ? null : next)}
     >

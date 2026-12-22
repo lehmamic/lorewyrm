@@ -50,6 +50,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, CampaignIndexes>();
         builder.Services.AddScoped<IArticleRepository, MongoArticleRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, ArticleIndexes>();
+        builder.Services.AddSingleton<ICollectionMigration, ArticleFieldMigration>();
         builder.Services.AddScoped<ICharacterRepository, MongoCharacterRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, CharacterIndexes>();
         builder.Services.AddScoped<ISessionRepository, MongoSessionRepository>();
@@ -79,6 +80,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, OutgoingMailIndexes>();
         builder.Services.AddScoped<IImageStore, GridFsImageStore>();
         builder.Services.AddHostedService<MongoIndexInitializer>();
+        builder.Services.AddHostedService<MongoMigrationRunner>();
 
         AddMailDispatch(builder);
 

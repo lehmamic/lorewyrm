@@ -490,10 +490,6 @@ msgstr "Administration"
 msgid "Administration sections"
 msgstr "Administration sections"
 
-#: src/packages/shared/src/articles/use-article-labels.ts
-msgid "Affiliation"
-msgstr "Affiliation"
-
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Agent"
 msgstr "Agent"
@@ -1837,6 +1833,10 @@ msgstr "expertise"
 msgid "Expertise"
 msgstr "Expertise"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Faction"
+msgstr "Faction"
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Failure"
 msgstr "Failure"
@@ -2459,6 +2459,10 @@ msgstr "Loading the step"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Located in"
 msgstr "Located in"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Location"
+msgstr "Location"
 
 #: src/packages/shared/src/characters/character-flows.tsx
 msgid "Locked until what is missing is open again, replaced or removed"
@@ -4049,10 +4053,6 @@ msgstr "Reset {label} to the base"
 msgid "Reset the search"
 msgstr "Reset the search"
 
-#: src/packages/shared/src/articles/use-article-labels.ts
-msgid "Residence"
-msgstr "Residence"
-
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Rest"
 msgstr "Rest"
@@ -4084,7 +4084,8 @@ msgstr "Rhythm"
 msgid "Ritual"
 msgstr "Ritual"
 
-#: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-facts.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Role"
 msgstr "Role"
@@ -4963,6 +4964,10 @@ msgstr "The options could not be loaded"
 msgid "The other campaign gets an active copy that remembers where it came from. This character stays as it is."
 msgstr "The other campaign gets an active copy that remembers where it came from. This character stays as it is."
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "The parent article in the tree, such as a city or a chapter."
+msgstr "The parent article in the tree, such as a city or a chapter."
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "The pitch can have at most {pitchMaxLength} characters."
 msgstr "The pitch can have at most {pitchMaxLength} characters."
@@ -5533,6 +5538,10 @@ msgstr "What happens in this scene"
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "What happens next?"
 msgstr "What happens next?"
+
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "What the person is or does, such as harbour master."
+msgstr "What the person is or does, such as harbour master."
 
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
 msgid "What you entered is kept."

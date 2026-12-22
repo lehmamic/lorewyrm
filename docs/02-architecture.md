@@ -352,10 +352,15 @@ article references its campaign and its world.
   the campaign. "Comes from" is derived from them, never stored. `setSceneTransitions` and `updateArticle` replace the
   list, `Campaign.sceneTransitions` returns all links of a campaign. Links to a deleted scene are hidden and come back
   with it. See [ADR-015](14-decision-log/adr-015-scene-transitions-on-the-source-scene.md).
+- People, in a campaign and in a world, have a role as free text (`Article.role`; leaving it out of `updateArticle` keeps
+  it, an empty text removes it) and the references `faction` and `location`. For older clients the API also returns and accepts
+  the former names `affiliation` and `residence`, and takes a `role` reference as text. A role taken from an article that is hidden from players stays
+  hidden from them until it is saved as text. See
+  [ADR-031](14-decision-log/adr-031-fields-of-a-person.md).
 - Aliases: up to 20 other names, changed with `updateArticle` (leaving them out keeps them). Texts link by them.
 - Delete is soft with undo; children of a deleted article show at the top level until it is restored.
-- NPC area: `/campaigns/:campaignId/npcs[/:articleId]` for every member. `Campaign.npcs` returns the list with the names of
-  role, faction and place, `Article.appearsIn` the plots, scenes and encounters that name an NPC (computed, game masters
+- NPC area: `/campaigns/:campaignId/npcs[/:articleId]` for every member. `Campaign.npcs` returns the list with the role
+  and the names of faction and location, `Article.appearsIn` the plots, scenes and encounters that name an NPC (computed, game masters
   only), `Statblock.npcs` the NPCs that use a stat block, and `setNpcStatblock` changes only the stat block. The trees of
   Articles and Plan leave NPCs out, except one that holds another article. `/articles/:id` and `/plan/:id` of an NPC lead to
   the NPC area, `/npcs/:id` of another article to `/articles/:id`.
@@ -715,8 +720,9 @@ determines where the databases run:
 **Data (MongoDB): Expand and Contract**
 
 1. *Expand:* Add the new field or new shape. The code reads the old and the new shape and writes the new one.
-2. *Migrate:* An idempotent migration job (Kubernetes job before the rollout) rewrites existing documents.
-   Completed migrations are recorded in a `migrations` collection.
+2. *Migrate:* An idempotent `ICollectionMigration` rewrites existing documents. The server runs all of them at every
+   start, after the indexes, because old pods can still write the old shape during a rollout. There is no record of
+   completed migrations. See [ADR-031](14-decision-log/adr-031-fields-of-a-person.md).
 3. *Contract:* Only in a later release, when no pod and no document needs the old shape any more,
    is it removed.
 

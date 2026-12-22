@@ -137,6 +137,18 @@ describe('Playing a character', () => {
     expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('stays on the tab after going back when the tab left gets the focus again', async () => {
+    const { user, router } = setUp({}, {}, undefined, '?tab=inventory');
+    await user.click(await screen.findByRole('tab', { name: 'Actions' }));
+    await act(() => router.navigate(-1));
+
+    const left = screen.getByRole('tab', { name: 'Actions' });
+    act(() => left.blur());
+    act(() => left.focus());
+
+    expect(router.state.location.search).toBe('?tab=inventory');
+  });
+
   it('shows the first tab for an unknown one', async () => {
     setUp({}, {}, undefined, '?tab=nothing');
 

@@ -37,9 +37,8 @@ export type SourceNpc = {
 export const npcKeyPrefix = 'npc:';
 
 export const npcFieldTargets = {
-  role: ['PROFESSION', 'TITLE'],
-  affiliation: ['ORGANISATION', 'MILITARY', 'FORMATION', 'RELIGION'],
-  residence: ['SETTLEMENT', 'BUILDING', 'GEOGRAPHY', 'COUNTRY'],
+  faction: ['ORGANISATION', 'MILITARY', 'FORMATION', 'RELIGION'],
+  location: ['SETTLEMENT', 'BUILDING', 'GEOGRAPHY', 'COUNTRY'],
 } as const satisfies Record<string, readonly ArticleCategory[]>;
 
 const prototypeId = /^([a-z][a-z-]*):(\S+)$/;

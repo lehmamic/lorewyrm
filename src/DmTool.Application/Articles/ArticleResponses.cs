@@ -14,12 +14,13 @@ internal static class ArticleResponses
         IAuthorizationPolicy policy,
         CancellationToken cancellationToken)
     {
-        var (references, transitions) = await article.VisibleLinksAsync(grant, articles, scopes, policy, cancellationToken);
+        var (references, transitions, role) = await article.VisibleLinksAsync(grant, articles, scopes, policy, cancellationToken);
         var response = article.ToResponse(references, transitions, article.RevealNpc(grant, policy), grant.CanEdit);
 
         return grant.SeesOnlyReleased
             ? response with
             {
+                Role = role,
                 SourceKey = null,
                 ParentId = await article.ReleasedParentIdAsync(articles, cancellationToken),
             }
@@ -67,7 +68,13 @@ internal static class ArticleResponses
             .ToDictionary(target => target.Id);
     }
 
-    private static async Task<(IReadOnlyList<ArticleReferenceResponse> References, IReadOnlyList<SceneTransitionResponse> Transitions)> VisibleLinksAsync(
+    public static string? VisibleRole(
+        this Article article, IReadOnlyDictionary<ArticleId, Article> visibleTargets, bool seesOnlyReleased) =>
+        !seesOnlyReleased || article.RoleSource is not { } source || visibleTargets.ContainsKey(source)
+            ? article.Role
+            : null;
+
+    private static async Task<(IReadOnlyList<ArticleReferenceResponse> References, IReadOnlyList<SceneTransitionResponse> Transitions, string? Role)> VisibleLinksAsync(
         this Article article,
         ArticleScopeGrant grant,
         IArticleRepository articles,
@@ -75,14 +82,16 @@ internal static class ArticleResponses
         IAuthorizationPolicy policy,
         CancellationToken cancellationToken)
     {
-        if (article.References.Count == 0 && article.Transitions.Count == 0)
-        {
-            return ([], []);
-        }
-
         var ids = article.References.Select(reference => reference.Target)
             .Concat(article.Transitions.Select(transition => transition.Target))
+            .Concat(article.RoleSource is { } source ? [source] : [])
             .ToHashSet();
+
+        if (ids.Count == 0)
+        {
+            return ([], [], article.Role);
+        }
+
         var targets = await articles.VisibleTargetsAsync(
             ids, article.Scope, grant.SeesOnlyReleased, scopes, policy, cancellationToken);
 
@@ -100,7 +109,7 @@ internal static class ArticleResponses
             .Select(transition => new SceneTransitionResponse(targets[transition.Target].ToSummary(), transition.Condition))
             .ToList();
 
-        return (references, transitions);
+        return (references, transitions, article.VisibleRole(targets, grant.SeesOnlyReleased));
     }
 
     private static NpcDetailsResponse? RevealNpc(this Article article, ArticleScopeGrant grant, IAuthorizationPolicy policy)

@@ -58,11 +58,8 @@ const person = (id: string, name: string, overrides: Partial<ArticleFixture> = {
 
 const vex = () =>
   person('vex', 'Captain Vex', {
-    references: [
-      reference('role', 'Smuggler'),
-      reference('affiliation', 'Fog Guild'),
-      reference('residence', 'Port Lantern'),
-    ],
+    role: 'Smuggler',
+    references: [reference('faction', 'Fog Guild'), reference('location', 'Port Lantern')],
   });
 
 type SetUpOptions = { overrides?: Partial<Record<string, unknown>>; locale?: Locale; message?: string };
@@ -82,6 +79,13 @@ function setUp(path: string, articles: ArticleFixture[], { overrides = {}, local
           const created = person('new-npc', variables.name as string, { category: variables.category as string });
           articles.push(created);
           return { createArticle: { article: created, errors: null } };
+        }
+        if (name === 'useDeleteArticleMutation') {
+          articles.splice(
+            articles.findIndex(({ id }) => id === variables.id),
+            1,
+          );
+          return { deleteArticle: { id: variables.id, errors: null } };
         }
         if (message) {
           return {
@@ -143,6 +147,23 @@ describe('the NPC list', () => {
 
     expect(router.state.location).toMatchObject({ pathname: `${campaign}/npcs/vex`, search: '?q=fog' });
     expect(await npcItems()).toHaveLength(1);
+  });
+
+  it('keeps the search after a delete', async () => {
+    const { user, router } = setUp('/npcs/vex?q=fog', [
+      vex(),
+      person('mate', 'Old Marrow', { references: [reference('faction', 'Fog Guild')] }),
+      person('cook', 'Bram'),
+    ]);
+
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+
+    await waitFor(() =>
+      expect(router.state.location).toMatchObject({ pathname: `${campaign}/npcs`, search: '?q=fog' }),
+    );
+    await waitFor(async () => expect(await npcItems()).toHaveLength(1));
+    expect(screen.getByRole('link', { name: /Old Marrow/ })).toBeInTheDocument();
+    await waitFor(() => user.click(screen.getByRole('button', { name: 'Dismiss' })));
   });
 
   it('adds no history entry while typing', async () => {

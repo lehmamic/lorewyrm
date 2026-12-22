@@ -105,6 +105,20 @@ describe('CompendiumPage', () => {
     expect(screen.getByRole('tab', { name: 'All 3' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('stays on the type after going back when the tab left gets the focus again', async () => {
+    const user = userEvent.setup();
+    const { router } = renderCompendium();
+    await user.click(await screen.findByRole('tab', { name: 'Spells 2' }));
+    await act(() => router.navigate(-1));
+
+    const left = screen.getByRole('tab', { name: 'Spells 2' });
+    act(() => left.blur());
+    act(() => left.focus());
+
+    expect(router.state.location.search).toBe('');
+    expect(screen.getByRole('tab', { name: 'All 3' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('restores the loaded pages from the URL', async () => {
     const many = Array.from({ length: 180 }, (_, index) =>
       entryFixture({ id: `dnd-2024:spell:s-${index}`, name: `Spell ${index}` }),
@@ -299,9 +313,8 @@ describe('CompendiumPage without a campaign', () => {
     await user.click(select);
     await user.click(await screen.findByRole('option', { name: 'Other rules' }));
     expect(router.state.location.search).toBe('?system=other');
-    expect(await screen.findByRole('link', { name: 'Books' })).toHaveAttribute(
-      'href',
-      '/compendium/books?system=other',
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Books' })).toHaveAttribute('href', '/compendium/books?system=other'),
     );
 
     await act(() => router.navigate(-1));

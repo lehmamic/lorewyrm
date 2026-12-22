@@ -1,15 +1,14 @@
 import { ArticleCategory } from './article-category';
 
 export const ArticleReferenceField = {
-  Role: 'role' as ArticleReferenceField,
-  Affiliation: 'affiliation' as ArticleReferenceField,
-  Residence: 'residence' as ArticleReferenceField,
+  Faction: 'faction' as ArticleReferenceField,
+  Location: 'location' as ArticleReferenceField,
   LocatedIn: 'locatedIn' as ArticleReferenceField,
   Seat: 'seat' as ArticleReferenceField,
   Religion: 'religion' as ArticleReferenceField,
   Owner: 'owner' as ArticleReferenceField,
 };
-export type ArticleReferenceField = 'role' | 'affiliation' | 'residence' | 'locatedIn' | 'seat' | 'religion' | 'owner';
+export type ArticleReferenceField = 'faction' | 'location' | 'locatedIn' | 'seat' | 'religion' | 'owner';
 
 export type ReferenceFieldDefinition = {
   name: ArticleReferenceField;
@@ -28,9 +27,8 @@ const seat: ReferenceFieldDefinition = {
 
 const catalog: Partial<Record<ArticleCategory, ReferenceFieldDefinition[]>> = {
   [ArticleCategory.Person]: [
-    { name: ArticleReferenceField.Role, targets: [ArticleCategory.Profession, ArticleCategory.Title] },
     {
-      name: ArticleReferenceField.Affiliation,
+      name: ArticleReferenceField.Faction,
       targets: [
         ArticleCategory.Organisation,
         ArticleCategory.Military,
@@ -39,7 +37,7 @@ const catalog: Partial<Record<ArticleCategory, ReferenceFieldDefinition[]>> = {
       ],
     },
     {
-      name: ArticleReferenceField.Residence,
+      name: ArticleReferenceField.Location,
       targets: [
         ArticleCategory.Settlement,
         ArticleCategory.Building,

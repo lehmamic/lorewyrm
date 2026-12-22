@@ -13,6 +13,7 @@ export type NpcMapping = {
 };
 
 const summaryMaxLength = 300;
+const roleMaxLength = 200;
 const lootTextMaxLength = 200;
 
 export async function mapNpcs(
@@ -39,7 +40,7 @@ function mapNpc(
 ): SourceArticle {
   const warn = (text: string) => warnings.push(`${article.key}: ${text}`);
 
-  const place = (field: 'affiliation' | 'residence', label: string, source: SourcePlace) => {
+  const place = (field: keyof typeof npcFieldTargets, label: string, source: SourcePlace) => {
     const found = findPlace(source, npcFieldTargets[field], scopes);
     const isWhole = found !== null && (source.name === null || found.name === source.name);
     if (source.name !== null && !isWhole) {
@@ -53,9 +54,8 @@ function mapNpc(
     };
   };
 
-  const role = npc.role === null ? null : findByName(npc.role, npcFieldTargets.role, scopes);
-  const group = place('affiliation', 'Fraktion', npc.group);
-  const location = place('residence', 'Ort', npc.location);
+  const group = place('faction', 'Fraktion', npc.group);
+  const location = place('location', 'Ort', npc.location);
   const isRoleLong = npc.role !== null && npc.role.length > summaryMaxLength;
   if (isRoleLong) {
     warn(`The role is longer than ${summaryMaxLength} characters. It was shortened and went into the content in full.`);
@@ -102,7 +102,8 @@ function mapNpc(
     ...article,
     ...(isRoleLong ? { summary: shorten(npc.role!, summaryMaxLength) } : {}),
     content: [lines, article.content].filter(Boolean).join('\n\n') || null,
-    references: [...(role ? [toReference('role', role)] : []), ...group.references, ...location.references],
+    ...(npc.role === null ? {} : { role: shorten(npc.role, roleMaxLength) }),
+    references: [...group.references, ...location.references],
     npcDetails: {
       ...npc.texts,
       secret: [npc.texts.secret, ...longLoot].filter(Boolean).join('\n\n') || null,

@@ -268,6 +268,15 @@ describe('CampaignStatblocksPage', () => {
     expect(calls.map(({ name }) => name)).toEqual(['deleteStatblock', 'restoreStatblock']);
   });
 
+  it('keeps the search after a delete', async () => {
+    const { user, router } = setUp(`${page}?q=guard`, [guard()]);
+
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(router.state.location).toMatchObject({ pathname: list, search: '?q=guard' }));
+    expect(screen.getByRole('searchbox', { name: 'Filter stat blocks' })).toHaveValue('guard');
+  });
+
   it('creates an empty stat block', async () => {
     const { user, router, calls } = setUp(list, []);
 

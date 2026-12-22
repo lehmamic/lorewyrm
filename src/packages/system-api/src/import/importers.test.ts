@@ -107,7 +107,7 @@ describe('first import', () => {
     expect(api.writes).toEqual([]);
     expect([world, campaigns, campaignArticles].map((report) => report!.created.length)).toEqual([9, 1, 13]);
     expect(campaignArticles!.warnings).toEqual([
-      `npc:tallow: "Port Ember, the stall on the pier" is no article for residence and went into the content.`,
+      `npc:tallow: "Port Ember, the stall on the pier" is no article for location and went into the content.`,
       'doc:kampagne: The link to print/handout.tex became plain text.',
     ]);
   });
@@ -183,10 +183,10 @@ describe('second import', () => {
   it('keeps references the source does not define, but not after a change of category', async () => {
     const mira = api.article('world/order/mira-voss');
     const target = { articleId: api.article(portKey).articleId };
-    mira.references = [{ field: 'residence', target }];
+    mira.references = [{ field: 'location', target }];
 
     await run((context) => (sourceArticle(context, 'world/order/mira-voss').summary = 'Changed'));
-    expect(mira.references).toEqual([{ field: 'residence', target }]);
+    expect(mira.references).toEqual([{ field: 'location', target }]);
 
     await run((context) => (sourceArticle(context, 'world/order/mira-voss').category = 'DEITY'));
     expect(mira.references).toEqual([]);
@@ -351,10 +351,11 @@ describe('NPCs', () => {
     const npc = api.article(tallowKey);
     const campaignId = api.campaignEntries[0]!.id;
     expect(npc).toMatchObject({ name: 'Tallow', category: 'PERSON', status: 'DRAFT', summary: 'Wax trader' });
+    expect(npc.role).toBe('Wax trader');
     expect(npc.content).toBe('**Ort:** Port Ember, the stall on the pier\n\nBuys candle ends and asks no questions.');
     expect(npc.references).toEqual([
-      { field: 'affiliation', target: { articleId: api.article('world/order/index').articleId } },
-      { field: 'residence', target: { articleId: api.article(portKey).articleId } },
+      { field: 'faction', target: { articleId: api.article('world/order/index').articleId } },
+      { field: 'location', target: { articleId: api.article(portKey).articleId } },
     ]);
     expect(npc.npc).toEqual({
       appearance: 'Sleeves stiff with wax.',
@@ -415,25 +416,38 @@ describe('NPCs', () => {
     const [, , , campaignArticles] = await run((context) => (tallow(context).group.name = 'The Forest'));
 
     expect(api.article(tallowKey).content).toMatch(/^\*\*Fraktion:\*\* The Forest\\\n\*\*Ort:\*\*/);
-    expect(api.article(tallowKey).references.map(({ field }) => field)).toEqual(['residence']);
+    expect(api.article(tallowKey).references.map(({ field }) => field)).toEqual(['location']);
     expect(campaignArticles!.warnings).toContain(
-      `${tallowKey}: "The Forest" is no article for affiliation and went into the content.`,
+      `${tallowKey}: "The Forest" is no article for faction and went into the content.`,
     );
   });
 
   it('prefer the linked article and one of the campaign over the world', async () => {
     await run();
     const scopeId = api.campaignEntries[0]!.id;
-    const trader = api.add({ name: 'Wax trader', category: 'PROFESSION', scopeId });
     const order = api.add({ name: 'Lantern Order', category: 'MILITARY', scopeId });
 
     await run((context) => (tallow(context).location = { key: cellarKey, name: 'The wax cellar' }));
 
     expect(api.article(tallowKey).references).toEqual([
-      { field: 'role', target: { articleId: trader.articleId } },
-      { field: 'affiliation', target: { articleId: order.articleId } },
-      { field: 'residence', target: { articleId: api.article(cellarKey).articleId } },
+      { field: 'faction', target: { articleId: order.articleId } },
+      { field: 'location', target: { articleId: api.article(cellarKey).articleId } },
     ]);
+  });
+
+  it('overwrite the role once, but keep one set by hand when the source has none', async () => {
+    await run();
+    api.article(tallowKey).role = 'Harbour master';
+
+    await run((context) => (tallow(context).role = null));
+    expect(api.writes).toEqual([]);
+    expect(api.article(tallowKey).role).toBe('Harbour master');
+
+    await run();
+    expect(api.article(tallowKey).role).toBe('Wax trader');
+
+    await run();
+    expect(api.writes).toEqual([]);
   });
 
   it('keep a stat block and loot set by hand and the release', async () => {
@@ -514,6 +528,7 @@ describe('NPCs', () => {
 
     const npc = api.article(tallowKey);
     expect(npc.summary).toBe(`${'r'.repeat(299)}…`);
+    expect(npc.role).toBe(`${'r'.repeat(199)}…`);
     expect(npc.content).toContain(`**Rolle:** ${role}`);
     expect(npc.npc!.loot.map(({ text }) => text)).toEqual([`${'l'.repeat(198)}…`, 'x'.repeat(200)]);
     expect(npc.npc!.secret).toContain(`**Loot:** ${loot}`);

@@ -49,12 +49,14 @@ internal static partial class ArticleMutations
         NpcDetailsData? npc,
         [GraphQLDescription("Replaces the other names of the article. Without a value they stay as they are.")]
         IReadOnlyList<string>? aliases,
+        [GraphQLDescription("What a person is or does, as free text. Without a value it stays as it is, an empty text removes it.")]
+        string? role,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(
             await mediator.Send(
                 new UpdateArticleCommand(
-                    id, name, category, status, summary, content, parentId, references, transitions, npc, aliases),
+                    id, name, category, status, summary, content, parentId, references, transitions, npc, aliases, role),
                 cancellationToken));
 
     [Error<ValidationError>]

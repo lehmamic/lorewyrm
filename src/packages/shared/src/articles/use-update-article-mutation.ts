@@ -16,6 +16,7 @@ const mutation = graphql`
     $transitions: [SceneTransitionInput!]
     $npc: NpcDetailsInput
     $aliases: [String!]
+    $role: String
   ) {
     updateArticle(
       input: {
@@ -30,6 +31,7 @@ const mutation = graphql`
         transitions: $transitions
         npc: $npc
         aliases: $aliases
+        role: $role
       }
     ) {
       article {

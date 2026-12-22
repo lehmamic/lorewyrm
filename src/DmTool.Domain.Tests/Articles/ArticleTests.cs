@@ -79,9 +79,9 @@ public sealed class ArticleTests
         var person = ArticleFactory.InWorld(World, "Mira", ArticleCategory.Person);
         var town = ArticleFactory.InWorld(World);
 
-        person.ReplaceReferences([(ArticleReferenceFields.Residence, town)], Later);
+        person.ReplaceReferences([(ArticleReferenceFields.Location, town)], Later);
 
-        Assert.Equal([new ArticleReference(ArticleReferenceFields.Residence, town.Id)], person.References);
+        Assert.Equal([new ArticleReference(ArticleReferenceFields.Location, town.Id)], person.References);
         Assert.Throws<DomainException>(() => person.ReplaceReferences([(ArticleReferenceFields.Owner, town)], Later));
     }
 
@@ -93,7 +93,7 @@ public sealed class ArticleTests
         var secretTown = ArticleFactory.InCampaign(campaign, "Hidden Port", ArticleCategory.Settlement);
 
         Assert.Throws<DomainException>(() =>
-            person.ReplaceReferences([(ArticleReferenceFields.Residence, secretTown)], Later));
+            person.ReplaceReferences([(ArticleReferenceFields.Location, secretTown)], Later));
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class ArticleTests
         var villain = ArticleFactory.InCampaign(campaign, "Captain Vex", ArticleCategory.Person);
         var town = ArticleFactory.InWorld(World);
 
-        villain.ReplaceReferences([(ArticleReferenceFields.Residence, town)], Later);
+        villain.ReplaceReferences([(ArticleReferenceFields.Location, town)], Later);
 
         Assert.Single(villain.References);
     }
@@ -112,7 +112,7 @@ public sealed class ArticleTests
     public void ChangingTheCategoryDropsReferencesOfOtherFields()
     {
         var person = ArticleFactory.InWorld(World, "Mira", ArticleCategory.Person);
-        person.ReplaceReferences([(ArticleReferenceFields.Residence, ArticleFactory.InWorld(World))], Later);
+        person.ReplaceReferences([(ArticleReferenceFields.Location, ArticleFactory.InWorld(World))], Later);
 
         person.Update("Mira", ArticleCategory.Deity, ArticleStatus.Canon, null, "# Mira", Later);
 

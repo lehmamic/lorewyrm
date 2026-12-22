@@ -171,7 +171,7 @@ const undo = async (title: string) => {
   return within(toast).getByRole('button', { name: 'Undo' });
 };
 const region = (name: string) => screen.getByRole('region', { name });
-const openInitiative = () => act(async () => screen.getByRole('tab', { name: 'Initiative' }).focus());
+const openInitiative = () => act(async () => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Initiative' })));
 
 describe('SessionRunPage, view in the URL', () => {
   it('restores the tab and the encounter and goes back to the tab before', async () => {
@@ -186,6 +186,18 @@ describe('SessionRunPage, view in the URL', () => {
     await act(() => router.navigate(-1));
 
     expect(screen.getByRole('tab', { name: 'Initiative' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('stays on the tab after going back when the tab left gets the focus again', async () => {
+    const { user, router } = openRun({}, {}, { search: '?tab=initiative' });
+    await user.click(await screen.findByRole('tab', { name: 'Scene' }));
+    await act(() => router.navigate(-1));
+
+    const left = screen.getByRole('tab', { name: 'Scene' });
+    act(() => left.blur());
+    act(() => left.focus());
+
+    expect(router.state.location.search).toBe('?tab=initiative');
   });
 
   it('shows the scene for an unknown tab', async () => {

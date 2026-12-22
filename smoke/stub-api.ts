@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import type { ErrorCollector } from './collect-errors';
-import { smokeGraphQLData, smokeNodes } from './smoke-graphql';
+import { smokeGraphQLData, smokeNodes, smokePreferencesAnswer } from './smoke-graphql';
 import type { SmokeGraphQLRequest, SmokeGraphQLStore } from './smoke-graphql-store';
 import { smokeUser } from './smoke-routes';
 
@@ -47,6 +47,10 @@ export async function stubApi(
     if (session === ApiSession.SignedIn && /^\s*query\s/.test(body?.query ?? '')) {
       const node = smokeNodes[String(body?.variables?.id)] ?? smokeGraphQLData.node;
       return route.fulfill({ status: 200, json: { data: { ...smokeGraphQLData, node } } });
+    }
+
+    if (session === ApiSession.SignedIn && /\bupdateMyPreferences\s*\(/.test(body?.query ?? '')) {
+      return route.fulfill({ status: 200, json: { data: smokePreferencesAnswer } });
     }
 
     collector.errors.push(`Unexpected GraphQL call: ${body?.query?.slice(0, 80) ?? ''}`);

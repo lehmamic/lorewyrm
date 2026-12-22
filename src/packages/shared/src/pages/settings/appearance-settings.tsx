@@ -1,22 +1,21 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import { SegmentedControl, SettingRow, SettingsSection, Theme, useTheme } from '@dm-tool/design-system';
+import { SegmentedControl, Select, SettingRow, SettingsSection, type Theme } from '@dm-tool/design-system';
 
-import { Locale } from '../../i18n/locale';
-import { useLocale } from '../../i18n/locale-provider';
+import { type Locale, localeNames, locales } from '../../i18n/locale';
+import { useUserPreferences } from '../../preferences/user-preferences-context';
 import { useThemeOptions } from '../../shell/use-theme-options';
 
 export function AppearanceSettings() {
   const { t } = useLingui();
-  const { theme, setTheme } = useTheme();
-  const { locale, setLocale } = useLocale();
+  const { theme, setTheme, locale, setLocale } = useUserPreferences();
   const themeOptions = useThemeOptions();
   const themeLabelId = useId();
   const languageLabelId = useId();
 
   return (
-    <SettingsSection title={t`Appearance`} description={t`Stored on this device.`}>
+    <SettingsSection title={t`Appearance`} description={t`Saved with your account, for the web app and the Studio.`}>
       <SettingRow label={t`Theme`} labelId={themeLabelId}>
         <SegmentedControl
           aria-labelledby={themeLabelId}
@@ -26,14 +25,11 @@ export function AppearanceSettings() {
         />
       </SettingRow>
       <SettingRow label={t`Language`} hint={t`Missing translations fall back to English.`} labelId={languageLabelId}>
-        <SegmentedControl
+        <Select
           aria-labelledby={languageLabelId}
           value={locale}
           onValueChange={(value) => setLocale(value as Locale)}
-          options={[
-            { value: Locale.German, label: 'Deutsch' },
-            { value: Locale.English, label: 'English' },
-          ]}
+          options={locales.map((value) => ({ value, label: <span lang={value}>{localeNames[value]}</span> }))}
         />
       </SettingRow>
     </SettingsSection>

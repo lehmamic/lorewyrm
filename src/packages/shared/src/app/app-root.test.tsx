@@ -1,8 +1,13 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Locale, localeStorageKey } from '../i18n/locale';
+import { unsavedPreferencesStorageKey } from '../preferences/unsaved-preferences';
 import type { AppSession } from '../session/app-session';
+import { useSession } from '../session/session-context';
+import { testUser } from '../test/render-app';
 import { createTestPlatform } from '../test/test-platform';
 import { AppRoot } from './app-root';
 
@@ -42,5 +47,53 @@ describe('AppRoot', () => {
     const button = screen.getByRole('button', { name: 'Sign in' });
     expect(button).toHaveAttribute('aria-busy', 'true');
     expect(button).toBeDisabled();
+  });
+
+  it('signs in with the active language and starts with the theme of the system', async () => {
+    window.localStorage.setItem(localeStorageKey, Locale.German);
+    const signIn = vi.fn();
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+    render(renderRoot(session({ signIn })));
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Anmelden' }));
+
+    expect(signIn).toHaveBeenCalledWith(Locale.German);
+    expect(document.documentElement.dataset.theme).toBe('light');
+    vi.restoreAllMocks();
+  });
+
+  it('forgets unsaved preferences on sign-out', async () => {
+    window.localStorage.setItem(localeStorageKey, Locale.English);
+    window.localStorage.setItem(
+      unsavedPreferencesStorageKey,
+      JSON.stringify({ user: testUser.email, fields: ['theme'] }),
+    );
+    const signOut = vi.fn(() => expect(window.localStorage.getItem(unsavedPreferencesStorageKey)).toBeNull());
+
+    function SignOutButton() {
+      return <button onClick={useSession().signOut}>Leave</button>;
+    }
+
+    render(
+      <AppRoot
+        title="Lorewyrm"
+        session={session({ user: testUser, signOut })}
+        fetchGraphQL={vi.fn(() => Promise.reject(new Error('offline')))}
+        createRouter={() => createMemoryRouter([{ path: '/', element: <SignOutButton /> }])}
+        platform={createTestPlatform()}
+      />,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+
+    expect(signOut).toHaveBeenCalledOnce();
+    expect(window.localStorage.getItem(unsavedPreferencesStorageKey)).toBeNull();
   });
 });

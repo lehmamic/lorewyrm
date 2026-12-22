@@ -12,6 +12,7 @@ import { LocaleProvider } from '../i18n/locale-provider';
 import { defaultImageUrl, ImageUrlProvider } from '../images/image-url-context';
 import type { Platform } from '../platform/platform';
 import { PlatformProvider } from '../platform/platform-context';
+import { UserPreferencesProvider } from '../preferences/user-preferences-provider';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
 import { type AppRoutesOptions, createAppRoutes } from '../routing/create-app-routes';
 import type { CreatePluginHost, PluginHost } from '../rule-engine/plugin-host';
@@ -51,13 +52,15 @@ export function renderApp({
   const result = render(
     <Providers locale={locale} platform={platform}>
       <RelayEnvironmentProvider environment={environment}>
-        <SessionProvider session={{ user: testUser, signOut }}>
-          <ImageUrlProvider imageUrl={defaultImageUrl}>
-            <PluginHostProvider createPluginHost={createPluginHost ?? (() => pluginHost)}>
-              <RouterProvider router={router} />
-            </PluginHostProvider>
-          </ImageUrlProvider>
-        </SessionProvider>
+        <UserPreferencesProvider userKey={testUser.email ?? testUser.displayName}>
+          <SessionProvider session={{ user: testUser, signOut }}>
+            <ImageUrlProvider imageUrl={defaultImageUrl}>
+              <PluginHostProvider createPluginHost={createPluginHost ?? (() => pluginHost)}>
+                <RouterProvider router={router} />
+              </PluginHostProvider>
+            </ImageUrlProvider>
+          </SessionProvider>
+        </UserPreferencesProvider>
       </RelayEnvironmentProvider>
     </Providers>,
   );

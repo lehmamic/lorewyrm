@@ -5,10 +5,13 @@ import {
   Languages,
   LogOut,
   Map as MapIcon,
+  Monitor,
+  Moon,
   Pencil,
   Settings,
   Skull,
   Sparkles,
+  Sun,
   Swords,
   Trash2,
   User,
@@ -67,6 +70,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '../../src/components/overlays/dropdown-menu';
+import { DropdownMenuRadioIndicator } from '../../src/components/overlays/dropdown-menu-radio-indicator';
+import { DropdownMenuSegmentedControl } from '../../src/components/overlays/dropdown-menu-segmented-control';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../../src/components/overlays/hover-card';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '../../src/components/overlays/popover';
 import {
@@ -111,6 +116,7 @@ export function OverlaysSection() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [showSecrets, setShowSecrets] = useState(true);
   const [language, setLanguage] = useState('en');
+  const [menuTheme, setMenuTheme] = useState('dark');
   const [lastCommand, setLastCommand] = useState('');
 
   useCommandShortcut(() => setCommandOpen(true));
@@ -304,11 +310,27 @@ export function OverlaysSection() {
                 <DropdownMenuSubTrigger icon={<Languages aria-hidden />}>Language</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   <DropdownMenuRadioGroup value={language} onValueChange={setLanguage}>
-                    <DropdownMenuRadioItem value="en">English</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="de">Deutsch</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="de" indicator={DropdownMenuRadioIndicator.Check}>
+                      Deutsch
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="en" indicator={DropdownMenuRadioIndicator.Check}>
+                      English
+                    </DropdownMenuRadioItem>
                   </DropdownMenuRadioGroup>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>Theme</DropdownMenuLabel>
+              <DropdownMenuSegmentedControl
+                aria-label="Theme"
+                value={menuTheme}
+                onValueChange={setMenuTheme}
+                options={[
+                  { value: 'dark', label: 'Dark', icon: <Moon aria-hidden /> },
+                  { value: 'light', label: 'Light', icon: <Sun aria-hidden /> },
+                  { value: 'system', label: 'System', icon: <Monitor aria-hidden /> },
+                ]}
+              />
               <DropdownMenuSeparator />
               <DropdownMenuItem destructive icon={<LogOut aria-hidden />}>
                 Log Out

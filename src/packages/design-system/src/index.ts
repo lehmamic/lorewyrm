@@ -308,6 +308,11 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './components/overlays/dropdown-menu';
+export { DropdownMenuRadioIndicator } from './components/overlays/dropdown-menu-radio-indicator';
+export {
+  DropdownMenuSegmentedControl,
+  type DropdownMenuSegmentedControlProps,
+} from './components/overlays/dropdown-menu-segmented-control';
 export { HoverCard, HoverCardContent, HoverCardTrigger } from './components/overlays/hover-card';
 export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from './components/overlays/popover';
 export {

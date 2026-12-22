@@ -1,5 +1,7 @@
 import type { FetchGraphQL } from '@dm-tool/shared';
 
+import { loginUrl } from '../auth/login-url';
+
 const keepaliveLimit = 60_000;
 
 function outlivesThePage(body: string): boolean {
@@ -17,9 +19,7 @@ export const fetchGraphQL: FetchGraphQL = async (request) => {
   });
 
   if (response.status === 401) {
-    window.location.assign(
-      `/bff/login?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`,
-    );
+    window.location.assign(loginUrl(document.documentElement.lang));
     throw new Error('The session has expired.');
   }
 

@@ -2,10 +2,10 @@ import { useLingui } from '@lingui/react/macro';
 import { Languages, SunMoon } from 'lucide-react';
 import { useMemo } from 'react';
 
-import { Theme, useTheme } from '@dm-tool/design-system';
+import { Theme } from '@dm-tool/design-system';
 
-import { Locale, locales } from '../../i18n/locale';
-import { useLocale } from '../../i18n/locale-provider';
+import { type Locale, localeNames, locales } from '../../i18n/locale';
+import { useUserPreferences } from '../../preferences/user-preferences-context';
 import { useThemeOptions } from '../../shell/use-theme-options';
 import {
   type AppCommand,
@@ -15,12 +15,9 @@ import {
   AppCommandSection,
 } from '../app-command';
 
-const localeNames: Record<Locale, string> = { en: 'English', de: 'Deutsch' };
-
 export function useAppearanceCommands(): AppCommand[] {
   const { t } = useLingui();
-  const { setTheme } = useTheme();
-  const { setLocale } = useLocale();
+  const { setTheme, setLocale } = useUserPreferences();
   const themeOptions = useThemeOptions();
 
   return useMemo(
@@ -29,7 +26,7 @@ export function useAppearanceCommands(): AppCommand[] {
         id: 'appearance.theme',
         title: t`Switch theme`,
         section: AppCommandSection.Appearance,
-        effect: AppCommandEffect.Show,
+        effect: AppCommandEffect.Change,
         icon: <SunMoon aria-hidden />,
         parameters: {
           type: 'object',
@@ -56,7 +53,7 @@ export function useAppearanceCommands(): AppCommand[] {
         id: 'appearance.language',
         title: t`Switch language`,
         section: AppCommandSection.Appearance,
-        effect: AppCommandEffect.Show,
+        effect: AppCommandEffect.Change,
         icon: <Languages aria-hidden />,
         parameters: {
           type: 'object',

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 import type { AccountUser, AppSession } from '@dm-tool/shared';
 
+import { loginUrl } from './login-url';
+
 type BffUser = {
   subject: string;
   displayName: string | null;
@@ -41,10 +43,7 @@ export function useBffSession(): AppSession {
   return {
     user,
     isLoading,
-    signIn: () => {
-      const returnUrl = window.location.pathname + window.location.search;
-      window.location.assign(`/bff/login?returnUrl=${encodeURIComponent(returnUrl)}`);
-    },
+    signIn: (locale) => window.location.assign(loginUrl(locale)),
     signOut: () => window.location.assign('/bff/logout'),
   };
 }

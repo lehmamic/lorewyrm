@@ -158,6 +158,10 @@ and an adapter decides by it. See [ADR-025](14-decision-log/adr-025-steering-the
 Shared code that stores something (locale, notification preferences) goes through `usePlatform().storage`. The design
 system keeps its own `ThemeProvider` storage key, because it must not depend on `shared`.
 
+Theme and language are saved per user (`myPreferences`, `updateMyPreferences`, collection `userPreferences`); the local
+storage is only their cache for the start. Change them through `useUserPreferences()`, never through `useTheme` or
+`useLocale`. See [ADR-033](14-decision-log/adr-033-user-preferences.md).
+
 ### Studio
 
 - Electron `main` finds, installs, updates, logs in and starts the local agent CLIs (Claude Code, Codex, Antigravity for
@@ -563,7 +567,7 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
   - The API performs login and logout with Keycloak via the OpenID Connect handler of ASP.NET Core and keeps the
     session in an encrypted `HttpOnly`, `Secure`, `SameSite=Strict` cookie. The refresh runs
     only on the server side.
-  - Endpoints: `/bff/login`, `/bff/logout` (with a redirect to Keycloak's end-session endpoint),
+  - Endpoints: `/bff/login` (`returnUrl`, and `locale` for the language of the login page), `/bff/logout` (with a redirect to Keycloak's end-session endpoint),
     `/bff/user`.
   - The web app and the API run under the same origin: the API serves the built web app from `wwwroot`, locally the
     Vite dev server proxies `/graphql`, `/mcp`, `/bff`, `/signin-oidc` and `/signout-callback-oidc` to the API. So

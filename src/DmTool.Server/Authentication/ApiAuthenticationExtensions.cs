@@ -90,6 +90,13 @@ public static class ApiAuthenticationExtensions
                 options.Scope.Add(OpenIdConnectScope.OpenId);
                 options.Scope.Add(OpenIdConnectScope.OpenIdProfile);
                 options.Scope.Add(OpenIdConnectScope.Email);
+
+                options.Events.OnRedirectToIdentityProvider = context =>
+                {
+                    context.ProtocolMessage.UiLocales =
+                        context.Properties.GetParameter<string>(OpenIdConnectParameterNames.UiLocales);
+                    return Task.CompletedTask;
+                };
             })
             .AddMcp(options =>
             {

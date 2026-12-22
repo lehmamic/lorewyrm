@@ -88,6 +88,8 @@ describe('commands for the agent', () => {
         .map(({ id }) => id)
         .sort();
     expect(idsOf('change')).toEqual([
+      'appearance.language',
+      'appearance.theme',
       'article.create',
       'encounter.create',
       'npc.create',
@@ -97,8 +99,6 @@ describe('commands for the agent', () => {
     expect(idsOf('play')).toEqual([]);
     expect(idsOf('show')).toMatchInlineSnapshot(`
       [
-        "appearance.language",
-        "appearance.theme",
         "article.edit",
         "book.open",
         "campaign.articles",

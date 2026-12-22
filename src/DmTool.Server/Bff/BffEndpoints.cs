@@ -1,7 +1,9 @@
 using DmTool.Application.Abstractions.Identity;
+using DmTool.Domain.Users;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace DmTool.Server.Bff;
 
@@ -11,9 +13,9 @@ public static class BffEndpoints
     {
         var bff = endpoints.MapGroup("/bff");
 
-        bff.MapGet("/login", (string? returnUrl) =>
+        bff.MapGet("/login", (string? returnUrl, string? locale) =>
                 Results.Challenge(
-                    new AuthenticationProperties { RedirectUri = LocalUrlOrRoot(returnUrl) },
+                    LoginProperties(returnUrl, locale),
                     [OpenIdConnectDefaults.AuthenticationScheme]))
             .AllowAnonymous();
 
@@ -32,6 +34,18 @@ public static class BffEndpoints
                 .RequireAuthenticatedUser());
 
         return endpoints;
+    }
+
+    private static AuthenticationProperties LoginProperties(string? returnUrl, string? locale)
+    {
+        var properties = new AuthenticationProperties { RedirectUri = LocalUrlOrRoot(returnUrl) };
+
+        if (UserPreferences.IsLocale(locale))
+        {
+            properties.SetParameter(OpenIdConnectParameterNames.UiLocales, locale);
+        }
+
+        return properties;
     }
 
     private static string LocalUrlOrRoot(string? returnUrl) =>

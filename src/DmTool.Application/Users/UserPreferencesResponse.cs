@@ -1,0 +1,5 @@
+using DmTool.Domain.Users;
+
+namespace DmTool.Application.Users;
+
+public sealed record UserPreferencesResponse(UserTheme? Theme, string? Locale);

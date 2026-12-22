@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { LogOut, Settings, ShieldUser } from 'lucide-react';
+import { Languages, LogOut, Settings, ShieldUser } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
 import {
@@ -9,15 +9,21 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
+  DropdownMenuRadioIndicator,
   DropdownMenuRadioItem,
+  DropdownMenuSegmentedControl,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   IconButton,
-  Theme,
-  useTheme,
+  type Theme,
 } from '@dm-tool/design-system';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
+import { type Locale, localeNames, locales } from '../i18n/locale';
+import { useUserPreferences } from '../preferences/user-preferences-context';
 import { AppPath } from '../routing/app-path';
 import { useSession } from '../session/session-context';
 import { ProfileEmail, ProfileIdentity, ProfileName } from './profile-menu.styled';
@@ -26,7 +32,7 @@ import { useThemeOptions } from './use-theme-options';
 export function ProfileMenu() {
   const { t } = useLingui();
   const { user, signOut } = useSession();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, locale, setLocale } = useUserPreferences();
   const themeOptions = useThemeOptions();
   const navigate = useNavigate();
   const isAdministrator = useIsAdministrator();
@@ -54,13 +60,31 @@ export function ProfileMenu() {
         )}
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t`Theme`}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(value as Theme)}>
-          {themeOptions.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value}>
-              {option.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <DropdownMenuSegmentedControl
+          aria-label={t`Theme`}
+          value={theme}
+          onValueChange={(value) => setTheme(value as Theme)}
+          options={themeOptions}
+        />
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger icon={<Languages aria-hidden />}>
+            {t`Language: ${localeNames[locale]}`}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup value={locale} onValueChange={(value) => setLocale(value as Locale)}>
+              {locales.map((value) => (
+                <DropdownMenuRadioItem
+                  key={value}
+                  value={value}
+                  lang={value}
+                  indicator={DropdownMenuRadioIndicator.Check}
+                >
+                  {localeNames[value]}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuSeparator />
         <DropdownMenuItem icon={<LogOut aria-hidden />} onSelect={signOut}>
           {t`Sign out`}

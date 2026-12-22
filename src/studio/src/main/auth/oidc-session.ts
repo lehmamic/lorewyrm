@@ -2,6 +2,7 @@ import { Instant } from '@js-joda/core';
 import { shell } from 'electron';
 
 import type { StudioConfig } from '../studio-config';
+import { isLanguageTag } from './is-language-tag';
 import { redirectUri, waitForAuthorizationCallback } from './loopback-callback';
 import { createPkcePair, createState } from './pkce';
 import { TokenRequestError } from './token-request-error';
@@ -44,7 +45,7 @@ export class OidcSession {
     return userFromIdToken(this.tokens?.idToken ?? null);
   }
 
-  async signIn(): Promise<SessionUser | null> {
+  async signIn(locale?: unknown): Promise<SessionUser | null> {
     await this.load();
     const metadata = await this.providerMetadata();
     const pkce = createPkcePair();
@@ -59,6 +60,7 @@ export class OidcSession {
       state,
       code_challenge: pkce.challenge,
       code_challenge_method: 'S256',
+      ...(isLanguageTag(locale) ? { ui_locales: locale } : {}),
     }).toString();
 
     const callback = waitForAuthorizationCallback(this.config.redirectPort);

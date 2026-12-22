@@ -44,6 +44,7 @@ public static class InfrastructureServiceCollectionExtensions
 
         builder.Services.AddScoped<IUserRepository, MongoUserRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, UserIndexes>();
+        builder.Services.AddScoped<IUserPreferencesRepository, MongoUserPreferencesRepository>();
         builder.Services.AddScoped<IWorldRepository, MongoWorldRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, WorldIndexes>();
         builder.Services.AddScoped<ICampaignRepository, MongoCampaignRepository>();

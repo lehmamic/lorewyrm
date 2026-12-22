@@ -138,7 +138,7 @@ export function LinkIndexProvider({ campaignId, worldId, children }: LinkIndexPr
   const [refreshCount, setRefreshCount] = useState(0);
   const [invalidationCount, setInvalidationCount] = useState(0);
   const refresh = useCallback(() => setRefreshCount((count) => count + 1), []);
-  const trigger = `${pathname}#${refreshCount}`;
+  const trigger = `${pathname}#${refreshCount}#${invalidationCount}`;
   const routeWorldId = campaignId ? null : worldId;
 
   useSubscribeToInvalidationState([], () => setInvalidationCount((count) => count + 1));

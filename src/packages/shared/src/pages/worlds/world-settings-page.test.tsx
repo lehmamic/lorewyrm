@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -60,5 +60,25 @@ describe('WorldSettingsPage', () => {
         settingNotes: '- No dragonmarks',
       }),
     );
+  });
+
+  it('keeps changed input in a refresh and shows new values in a form without changes', async () => {
+    const user = userEvent.setup();
+    const world = worldFixture({ name: 'Aerthos' });
+    renderApp({ path: '/worlds/world-1/settings', fetchGraphQL: createFixtureApi({ worlds: [world] }) });
+    const name = await screen.findByRole('textbox', { name: /^Name/ });
+
+    world.name = 'Changed by someone else';
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    await waitFor(() => expect(name).toHaveValue('Changed by someone else'));
+
+    await user.clear(name);
+    await user.type(name, 'My draft');
+    world.name = 'Changed again';
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByRole('heading', { level: 1, name: /Changed again/ })).toBeInTheDocument();
+
+    expect(screen.getByRole('textbox', { name: /^Name/ })).toBe(name);
+    expect(name).toHaveValue('My draft');
   });
 });

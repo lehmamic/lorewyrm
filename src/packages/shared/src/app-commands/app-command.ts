@@ -7,8 +7,9 @@ export const AppCommandSection = {
   Appearance: 'appearance' as AppCommandSection,
   Agent: 'agent' as AppCommandSection,
   Page: 'page' as AppCommandSection,
+  App: 'app' as AppCommandSection,
 };
-export type AppCommandSection = 'go-to' | 'create' | 'character' | 'appearance' | 'agent' | 'page';
+export type AppCommandSection = 'go-to' | 'create' | 'character' | 'appearance' | 'agent' | 'page' | 'app';
 
 export const AppCommandEffect = {
   Show: 'show' as AppCommandEffect,

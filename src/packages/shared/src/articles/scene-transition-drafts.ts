@@ -10,19 +10,18 @@ export function draftsOf(transitions: ArticleData['transitions']): SceneTransiti
   }));
 }
 
-export function changedTransitions(
-  drafts: readonly SceneTransitionDraft[],
-  transitions: ArticleData['transitions'],
-): { targetId: string; condition: string | null }[] | null {
-  const next = drafts.flatMap(({ targetId, condition }) =>
+type SavedTransition = { targetId: string; condition: string | null };
+
+const savedTransitionsOf = (drafts: readonly SceneTransitionDraft[]): SavedTransition[] =>
+  drafts.flatMap(({ targetId, condition }) =>
     targetId === null ? [] : [{ targetId, condition: condition.trim() || null }],
   );
-  const isSame =
-    next.length === transitions.length &&
-    next.every(
-      ({ targetId, condition }, index) =>
-        transitions[index]!.target.articleId === targetId && (transitions[index]!.condition ?? null) === condition,
-    );
 
-  return isSame ? null : next;
+export function changedTransitions(
+  drafts: readonly SceneTransitionDraft[],
+  saved: readonly SceneTransitionDraft[],
+): SavedTransition[] | null {
+  const next = savedTransitionsOf(drafts);
+
+  return JSON.stringify(next) === JSON.stringify(savedTransitionsOf(saved)) ? null : next;
 }

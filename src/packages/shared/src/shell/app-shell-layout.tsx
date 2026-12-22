@@ -19,6 +19,8 @@ import { CommandBar } from '../command-bar/command-bar';
 import { EntryPeekProvider } from '../links/entry-peek-provider';
 import { LinkIndexProvider } from '../links/link-index-provider';
 import { NotificationBell } from '../notifications/notification-bell';
+import { OfflineNotice } from '../refresh/offline-notice';
+import { RefreshButton } from '../refresh/refresh-button';
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
 import { useActiveContext } from '../routing/use-active-context';
@@ -59,6 +61,7 @@ export function AppShellLayout({ extension, actions, aside }: AppShellLayoutProp
                   <AreaNavigation />
                   <AppShellActions>
                     <CommandBar />
+                    <RefreshButton />
                     {actions}
                     <NotificationBell />
                     <ProfileMenu />
@@ -72,6 +75,7 @@ export function AppShellLayout({ extension, actions, aside }: AppShellLayoutProp
                 <Outlet />
               </AppShellMain>
             </AppShell>
+            <OfflineNotice />
           </EntryPeekProvider>
         </LinkIndexProvider>
       </UnsavedInputProvider>

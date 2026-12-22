@@ -6,6 +6,7 @@ import { ButtonVariant } from '../../src/components/core/button-variant';
 import { ControlSize } from '../../src/components/core/control-size';
 import { Tone } from '../../src/components/core/tone';
 import { ActivityPill } from '../../src/components/feedback/activity-pill';
+import { ActivityPillPlacement } from '../../src/components/feedback/activity-pill-placement';
 import { Alert } from '../../src/components/feedback/alert';
 import { Banner } from '../../src/components/feedback/banner';
 import { toast } from '../../src/components/feedback/toast-store';
@@ -99,6 +100,11 @@ export function FeedbackSection() {
           <Button onClick={(event) => highlightElement(event.currentTarget)}>Highlight</Button>
         </Row>
         <ActivityPill label={isActive ? 'Agent: Open stat block' : null} hint="Click or type to stop" />
+        <ActivityPill
+          label={isActive ? 'Offline – data may be outdated' : null}
+          tone={Tone.Warning}
+          placement={ActivityPillPlacement.Bottom}
+        />
       </Example>
     </Section>
   );

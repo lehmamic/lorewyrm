@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
@@ -15,6 +15,7 @@ import {
   lockedEntry,
   tideRing,
 } from '../../test/compendium-fixtures';
+import { deferred } from '../../test/deferred';
 import { renderApp } from '../../test/render-app';
 
 const path = '/campaigns/campaign-1/compendium';
@@ -37,7 +38,7 @@ describe('CompendiumPage', () => {
     expect(screen.getByRole('tab', { name: 'All 3' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: 'Spells 2' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Monsters 1' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('3 entries');
+    expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('3 entries');
     expect(screen.queryByText('Deep Toad')).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
@@ -350,4 +351,75 @@ describe('CompendiumPage without a campaign', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Frost Veil' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/compendium/entries/dnd-2024%3Aspell%3Afrost-veil');
   });
+
+  it('keeps the loaded pages in a refresh, also beyond one request, and never shows fewer rows', async () => {
+    const user = userEvent.setup();
+    const many = Array.from({ length: 300 }, (_, index) =>
+      entryFixture({ id: `dnd-2024:spell:s-${index}`, name: `Spell ${index}` }),
+    );
+    const { router, fetchGraphQL } = renderCompendium('?page=5', many);
+    expect(await screen.findByText('250 of 300 entries')).toBeInTheDocument();
+    many[0].name = 'Changed first';
+    many[249].name = 'Changed last';
+    vi.mocked(fetchGraphQL).mockClear();
+    let fewest = Infinity;
+    const observer = new MutationObserver(() => {
+      fewest = Math.min(fewest, document.querySelectorAll('tbody tr').length);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+
+    expect(await screen.findByRole('link', { name: 'Changed last' })).toBeInTheDocument();
+    observer.disconnect();
+    expect(screen.getByRole('link', { name: 'Changed first' })).toBeInTheDocument();
+    expect(screen.getByText('250 of 300 entries')).toBeInTheDocument();
+    expect(fewest).toBe(250);
+    expect(router.state.location.search).toBe('?page=5');
+    const pages = vi
+      .mocked(fetchGraphQL)
+      .mock.calls.filter(([{ query }]) => query.includes('query compendiumPagePaginationQuery'))
+      .map(([{ variables }]) => variables.count);
+    expect(pages).toEqual([200, 50]);
+  }, 20_000);
+
+  it('keeps the rows of a page that was loaded during a refresh', async () => {
+    const user = userEvent.setup();
+    const many = Array.from({ length: 150 }, (_, index) =>
+      entryFixture({ id: `dnd-2024:spell:s-${index}`, name: `Spell ${index}` }),
+    );
+    const api = createFixtureApi({ campaigns: [campaignFixture()], onQuery: compendiumQueries(many) });
+    const held = deferred<void>();
+    const counts: unknown[] = [];
+    let isHolding = false;
+    const fetchGraphQL: typeof api = vi.fn(async (request) => {
+      const answer = await api(request);
+      if (isHolding && request.query.includes('query compendiumPagePaginationQuery') && !request.variables.cursor) {
+        counts.push(request.variables.count);
+        await held.promise;
+      }
+      return answer;
+    });
+    renderApp({ path, fetchGraphQL });
+    expect(await screen.findByText('50 of 150 entries')).toBeInTheDocument();
+    isHolding = true;
+    many[0].name = 'Changed first';
+
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    await waitFor(() => expect(counts).toEqual([50]));
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(await screen.findByText('100 of 150 entries')).toBeInTheDocument();
+    let fewest = Infinity;
+    const observer = new MutationObserver(() => {
+      fewest = Math.min(fewest, document.querySelectorAll('tbody tr').length);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    held.resolve();
+
+    expect(await screen.findByRole('link', { name: 'Changed first' })).toBeInTheDocument();
+    observer.disconnect();
+    expect(fewest).toBe(100);
+    expect(counts).toEqual([50, 100]);
+    expect(screen.getByText('100 of 150 entries')).toBeInTheDocument();
+  }, 20_000);
 });

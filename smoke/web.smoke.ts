@@ -37,6 +37,7 @@ import { expectPlayerArticles } from './player-articles';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { switchThemeAndLanguage } from './preferences';
 import { expectCardPrints, expectCharacterPrints, expectTwoPages } from './print-views';
+import { expectOfflineNotice, expectRefresh } from './refresh';
 import { createSmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes } from './smoke-routes';
 import {
@@ -147,6 +148,21 @@ test('web uses a large screen for lists and keeps the text of a book readable', 
 
   await expectFullWidthTable(page, (route) => page.goto(route));
   await expectBookColumns(page, (route) => page.goto(route));
+
+  collector.expectNone();
+});
+
+test('web refreshes the view without a reload and says when it is offline', async ({ page, context }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  let queries = 0;
+  page.on('request', (request) => (queries += request.url().endsWith('/graphql') ? 1 : 0));
+  const countQueries = () => queries;
+
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto('/');
+  await expectOfflineNotice(page, { countQueries, setOffline: (isOffline) => context.setOffline(isOffline) });
+  await expectRefresh(page, { open: (route) => page.goto(route), countQueries });
 
   collector.expectNone();
 });

@@ -22,6 +22,7 @@ import {
 
 import { type AppCommand, AppCommandSearchKind, type AppCommandValues, useAppCommands } from '../app-commands';
 import { useErrorToast } from '../feedback/use-error-toast';
+import { isApplePlatform } from '../platform/is-apple-platform';
 import { usePlatform } from '../platform/platform-context';
 import { useSession } from '../session/session-context';
 import { CommandActivation } from './command-activation';
@@ -30,7 +31,7 @@ import { type BarItem, type BarItemSources, pickItems, searchItems } from './com
 import { CommandPrefix, parseCommandQuery } from './command-prefix';
 import { readRecentCommands, rememberCommand } from './recent-commands';
 import { useCommandBarLabels } from './use-command-bar-labels';
-import { isApplePlatform, useCommandBarShortcut } from './use-command-bar-shortcut';
+import { useCommandBarShortcut } from './use-command-bar-shortcut';
 import { useListHits } from './use-list-hits';
 import { minQueryLength, useQueryHits } from './use-query-hits';
 

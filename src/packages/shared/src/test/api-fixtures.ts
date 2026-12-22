@@ -542,6 +542,8 @@ function operationName(query: string): { kind: string; name: string } {
   return { kind: match?.[1] ?? 'query', name: match?.[2] ?? '' };
 }
 
+const preferencesSaved = { updateMyPreferences: { preferences: null, errors: null } };
+
 export function createFixtureApi({
   worlds = [],
   campaigns = [],
@@ -562,7 +564,7 @@ export function createFixtureApi({
     const { kind, name } = operationName(query);
 
     if (kind === 'mutation') {
-      return { data: (await onMutation?.(name, variables)) ?? {} } as GraphQLResponse;
+      return { data: (await onMutation?.(name, variables)) ?? preferencesSaved } as GraphQLResponse;
     }
 
     const search = ((variables.search as string | null | undefined) ?? '').toLowerCase();

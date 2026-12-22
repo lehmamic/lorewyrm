@@ -2344,6 +2344,7 @@ msgstr "Language of the print"
 
 #. placeholder {0}: localeNames[locale]
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+#: src/packages/shared/src/shell/profile-menu.tsx
 msgid "Language: {0}"
 msgstr "Language: {0}"
 
@@ -3175,6 +3176,10 @@ msgstr "Not rated"
 #: src/packages/shared/src/session-run/live-notes.tsx
 msgid "Not saved"
 msgstr "Not saved"
+
+#: src/packages/shared/src/preferences/user-preferences-provider.tsx
+msgid "Not saved to your account"
+msgstr "Not saved to your account"
 
 #: src/packages/shared/src/articles/article-facts.tsx
 #: src/packages/shared/src/statblocks/statblock-field.tsx
@@ -4262,6 +4267,10 @@ msgstr "Save the article as a person first"
 msgid "Saved"
 msgstr "Saved"
 
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Saved with your account, for the web app and the Studio."
+msgstr "Saved with your account, for the web app and the Studio."
+
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 #: src/packages/shared/src/print/sheet/print-ability.tsx
@@ -4787,10 +4796,6 @@ msgstr "Still open before you can finish"
 msgid "Stored on this device until notifications are sent by the server."
 msgstr "Stored on this device until notifications are sent by the server."
 
-#: src/packages/shared/src/pages/settings/appearance-settings.tsx
-msgid "Stored on this device."
-msgstr "Stored on this device."
-
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Story"
 msgstr "Story"
@@ -4888,6 +4893,10 @@ msgstr "The books on this server and who may use them."
 #: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
 msgstr "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
+
+#: src/packages/shared/src/preferences/user-preferences-provider.tsx
+msgid "The change applies on this device for now."
+msgstr "The change applies on this device for now."
 
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "The character belongs to you. You can assign it to a campaign at any time."

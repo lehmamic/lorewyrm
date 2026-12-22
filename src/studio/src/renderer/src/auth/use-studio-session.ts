@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { AccountUser, AppSession } from '@dm-tool/shared';
+import type { AccountUser, AppSession, Locale } from '@dm-tool/shared';
 
 export function useStudioSession(): AppSession {
   const [user, setUser] = useState<AccountUser | null>(null);
@@ -14,10 +14,10 @@ export function useStudioSession(): AppSession {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const signIn = useCallback(() => {
+  const signIn = useCallback((locale: Locale) => {
     setIsLoading(true);
     window.studio.auth
-      .signIn()
+      .signIn(locale)
       .then(setUser)
       .catch(() => setUser(null))
       .finally(() => setIsLoading(false));

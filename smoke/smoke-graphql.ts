@@ -668,6 +668,10 @@ const compendiumTypes = [
 const sectionParagraph =
   'A long paragraph shows how wide the text of a book gets on a large screen, because a line that is too long is hard to read and the eye does not find the start of the next one.';
 
+export const smokePreferencesAnswer = {
+  updateMyPreferences: { __typename: 'UpdateMyPreferencesPayload', preferences: null, errors: null },
+};
+
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
   myCampaigns: [{ ...campaign, articles: campaignArticles, statblocks: [statblock], encounters: [encounter] }],
@@ -680,6 +684,7 @@ export const smokeGraphQLData = {
   invitation,
   knownPeople: [{ __typename: 'KnownPerson', userId: 'smoke-known-id', displayName: 'Cleo' }],
   viewer: { __typename: 'User', id: 'smoke-viewer', isAdministrator: true },
+  myPreferences: { __typename: 'UserPreferences', theme: null, locale: null },
   books: [book],
   bookOwners: {
     __typename: 'BookOwnersConnection',

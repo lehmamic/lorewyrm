@@ -827,6 +827,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           character: characters.find((candidate) => candidate.id === variables.characterId) ?? null,
           mySessions: campaigns.flatMap((candidate) => candidate.sessions),
           myNotifications: [],
+          myPreferences: { __typename: 'UserPreferences', theme: null, locale: null },
           readableBooks: [],
           ruleSystems,
           myInvitations: [],
@@ -852,6 +853,12 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
               .find((candidate) => candidate.id === variables.id) ??
             null,
         },
+      };
+    }
+
+    if (operation?.[1] === 'mutation' && /\bupdateMyPreferences\s*\(/.test(query)) {
+      return {
+        data: { updateMyPreferences: { __typename: 'UpdateMyPreferencesPayload', preferences: null, errors: null } },
       };
     }
 

@@ -3,16 +3,19 @@ import { type ReactNode, useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { type DataRouter, type RouteObject, RouterProvider } from 'react-router';
 
-import { Spinner, ThemeProvider, Toaster } from '@dm-tool/design-system';
+import { Spinner, Theme, ThemeProvider, Toaster } from '@dm-tool/design-system';
 
 import type { AccountUser } from '../account/account-user';
 import type { LoadMessages } from '../i18n/load-messages';
-import { LocaleProvider } from '../i18n/locale-provider';
+import { LocaleProvider, useLocale } from '../i18n/locale-provider';
 import { defaultImageUrl, type ImageUrl, ImageUrlProvider } from '../images/image-url-context';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
 import type { Platform } from '../platform/platform';
-import { PlatformProvider } from '../platform/platform-context';
+import { PlatformProvider, usePlatform } from '../platform/platform-context';
+import { SyncUserPreferences } from '../preferences/sync-user-preferences';
+import { forgetUnsavedPreferences } from '../preferences/unsaved-preferences';
+import { UserPreferencesProvider } from '../preferences/user-preferences-provider';
 import { createRelayEnvironment, type FetchGraphQL } from '../relay/create-relay-environment';
 import { createAppRoutes } from '../routing/create-app-routes';
 import type { CreatePluginHost } from '../rule-engine/plugin-host';
@@ -81,26 +84,36 @@ function SignedInApp({
   imageUrl = defaultImageUrl,
   createPluginHost,
 }: SignedInAppProps) {
+  const { storage } = usePlatform();
   const [environment] = useState(() => createRelayEnvironment(fetchGraphQL));
   const [router] = useState(() =>
     createRouter(createAppRoutes({ settingsExtensions, shellExtension, shellActions, shellAside })),
   );
 
+  const forgetAndSignOut = () => {
+    forgetUnsavedPreferences(storage);
+    signOut();
+  };
+
   return (
     <RelayEnvironmentProvider environment={environment}>
-      <SessionProvider session={{ user, signOut }}>
-        <ImageUrlProvider imageUrl={imageUrl}>
-          <OptionalPluginHost createPluginHost={createPluginHost}>
-            <RouterProvider router={router} />
-          </OptionalPluginHost>
-        </ImageUrlProvider>
-      </SessionProvider>
+      <UserPreferencesProvider userKey={user.email ?? user.displayName}>
+        <SyncUserPreferences />
+        <SessionProvider session={{ user, signOut: forgetAndSignOut }}>
+          <ImageUrlProvider imageUrl={imageUrl}>
+            <OptionalPluginHost createPluginHost={createPluginHost}>
+              <RouterProvider router={router} />
+            </OptionalPluginHost>
+          </ImageUrlProvider>
+        </SessionProvider>
+      </UserPreferencesProvider>
     </RelayEnvironmentProvider>
   );
 }
 
 function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'loadMessages' | 'platform'>) {
   const { t } = useLingui();
+  const { locale } = useLocale();
   const [hasResolved, setHasResolved] = useState(false);
 
   if (!session.isLoading && !hasResolved) {
@@ -116,7 +129,7 @@ function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'loadMessa
   }
 
   if (!session.user) {
-    return <SignInPage title={title} isLoading={session.isLoading} onSignIn={session.signIn} />;
+    return <SignInPage title={title} isLoading={session.isLoading} onSignIn={() => session.signIn(locale)} />;
   }
 
   return <SignedInApp user={session.user} signOut={session.signOut} {...props} />;
@@ -131,7 +144,7 @@ function LocalizedToaster() {
 export function AppRoot({ loadMessages, platform, ...props }: AppRootProps) {
   return (
     <PlatformProvider platform={platform}>
-      <ThemeProvider storageKey={themeStorageKey}>
+      <ThemeProvider storageKey={themeStorageKey} initialTheme={Theme.System}>
         <LocaleProvider loadMessages={loadMessages}>
           <SessionGate {...props} />
           <LocalizedToaster />

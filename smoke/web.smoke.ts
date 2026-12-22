@@ -34,6 +34,7 @@ import { expectNarrowNavigation, expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
+import { switchThemeAndLanguage } from './preferences';
 import { expectCardPrints, expectCharacterPrints, expectTwoPages } from './print-views';
 import { createSmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes } from './smoke-routes';
@@ -117,6 +118,16 @@ test('web uses a large screen for lists and keeps the text of a book readable', 
 
   await expectFullWidthTable(page, (route) => page.goto(route));
   await expectBookColumns(page, (route) => page.goto(route));
+
+  collector.expectNone();
+});
+
+test('web switches the theme and the language in the avatar menu', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+
+  await page.goto('/');
+  await switchThemeAndLanguage(page);
 
   collector.expectNone();
 });

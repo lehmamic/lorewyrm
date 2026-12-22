@@ -1,10 +1,15 @@
+import { shell } from 'electron';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OidcSession } from './oidc-session';
 import type { TokenSet } from './token-set';
 import { clearTokens, loadTokens, saveTokens } from './token-store';
 
-vi.mock('electron', () => ({ shell: {} }));
+vi.mock('electron', () => ({ shell: { openExternal: vi.fn(() => Promise.resolve()) } }));
+vi.mock('./loopback-callback', () => ({
+  redirectUri: () => 'http://127.0.0.1:1/callback',
+  waitForAuthorizationCallback: () => Promise.resolve({ code: 'code', state: 'other' }),
+}));
 vi.mock('./token-store', () => ({ loadTokens: vi.fn(), saveTokens: vi.fn(), clearTokens: vi.fn() }));
 
 const config = {
@@ -17,6 +22,7 @@ const config = {
 const idToken = `x.${Buffer.from(JSON.stringify({ sub: '1', name: 'Mira', email: 'mira@example.com' })).toString('base64url')}.x`;
 const expired: TokenSet = { accessToken: 'old', refreshToken: 'refresh', idToken, expiresAt: 0 };
 const metadata = {
+  authorization_endpoint: 'https://auth.example.com/auth',
   token_endpoint: 'https://auth.example.com/token',
   end_session_endpoint: 'https://auth.example.com/logout',
 };
@@ -81,6 +87,19 @@ describe('OidcSession', () => {
     expect(stored).toBeNull();
     expect(onRejected).toHaveBeenCalledOnce();
     await expect(session.savedUser()).resolves.toBeNull();
+  });
+
+  it.each([
+    ['de', 'de'],
+    ['de-CH', 'de-CH'],
+    [undefined, null],
+    ['de en', null],
+    [{ locale: 'de' }, null],
+  ])('opens the login page for the locale %j with ui_locales %j', async (locale, expected) => {
+    await expect(session.signIn(locale)).rejects.toThrow('does not belong to this sign-in');
+
+    const url = new URL(vi.mocked(shell.openExternal).mock.calls[0]![0]);
+    expect(url.searchParams.get('ui_locales')).toBe(expected);
   });
 
   it('knows the user of an expired login without a request', async () => {

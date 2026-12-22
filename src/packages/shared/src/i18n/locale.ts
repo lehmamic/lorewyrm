@@ -6,12 +6,14 @@ export const Locale = {
 };
 export type Locale = 'en' | 'de';
 
-export const locales: Locale[] = [Locale.English, Locale.German];
+export const localeNames: Record<Locale, string> = { de: 'Deutsch', en: 'English' };
+
+export const locales = Object.keys(localeNames) as Locale[];
 
 export const localeStorageKey = 'dm-tool-locale';
 
-export function isLocale(value: string | null): value is Locale {
-  return value === Locale.English || value === Locale.German;
+export function isLocale(value: string | null | undefined): value is Locale {
+  return locales.some((locale) => locale === value);
 }
 
 export function readStoredLocale(storage: PlatformStorage): Locale | null {
@@ -24,8 +26,7 @@ export function storeLocale(storage: PlatformStorage, locale: Locale) {
 }
 
 export function detectLocale(languages: readonly string[] = navigator.languages ?? [navigator.language]): Locale {
-  const preferred = languages.find((language) => /^(de|en)\b/i.test(language));
-  return preferred?.toLowerCase().startsWith(Locale.German) ? Locale.German : Locale.English;
+  return languages.map((language) => language.toLowerCase().split('-')[0]).find(isLocale) ?? Locale.English;
 }
 
 export function initialLocale(storage: PlatformStorage): Locale {

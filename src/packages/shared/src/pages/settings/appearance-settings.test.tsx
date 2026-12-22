@@ -19,7 +19,8 @@ describe('AppearanceSettings', () => {
     const user = userEvent.setup();
     renderApp({ path: '/settings/appearance' });
 
-    await user.click(await screen.findByRole('radio', { name: 'Deutsch' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Language' }));
+    await user.click(await screen.findByRole('option', { name: 'Deutsch' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Einstellungen' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Kampagnen' })).toBeInTheDocument();

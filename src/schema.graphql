@@ -10,6 +10,8 @@ type Query {
   nodes("The list of node IDs." ids: [ID!]!): [Node]! @cost(weight: "10")
   apiVersion: String!
   viewer: User! @cost(weight: "10")
+  "The preferences of the viewer. A field is null as long as the viewer has not chosen a value."
+  myPreferences: UserPreferences! @cost(weight: "10")
   "The books the viewer may read, in the campaign or, without one, of the rule system, with their chapters and sections. Without a campaign only the SRD, for administrators every book."
   readableBooks(
     campaignId: ID
@@ -342,6 +344,9 @@ type Mutation {
   deleteStatblock(input: DeleteStatblockInput!): DeleteStatblockPayload!
     @cost(weight: "10")
   restoreStatblock(input: RestoreStatblockInput!): RestoreStatblockPayload!
+    @cost(weight: "10")
+  "Changes the preferences of the viewer. A field without a value stays as it is."
+  updateMyPreferences(input: UpdateMyPreferencesInput!): UpdateMyPreferencesPayload!
     @cost(weight: "10")
   createWorld(input: CreateWorldInput!): CreateWorldPayload! @cost(weight: "10")
   updateWorld(input: UpdateWorldInput!): UpdateWorldPayload! @cost(weight: "10")
@@ -1731,6 +1736,11 @@ type UpdateCampaignBasicsPayload {
   errors: [UpdateCampaignBasicsError!]
 }
 
+type UpdateMyPreferencesPayload {
+  preferences: UserPreferences
+  errors: [UpdateMyPreferencesError!]
+}
+
 type UpdateSessionLogPayload {
   sessionLog: SessionLog
   errors: [UpdateSessionLogError!]
@@ -1756,6 +1766,11 @@ type User {
   displayName: String
   email: String
   isAdministrator: Boolean!
+}
+
+type UserPreferences {
+  theme: UserTheme
+  locale: String
 }
 
 type ValidationError implements Error {
@@ -2048,6 +2063,8 @@ union UnlockCampaignBookError = ValidationError
 union UpdateArticleError = ValidationError
 
 union UpdateCampaignBasicsError = ValidationError
+
+union UpdateMyPreferencesError = ValidationError
 
 union UpdateSessionLogError = ValidationError
 
@@ -2689,6 +2706,11 @@ input UpdateCampaignBasicsInput {
   startLevel: Int!
 }
 
+input UpdateMyPreferencesInput {
+  theme: UserTheme
+  locale: String
+}
+
 input UpdateSessionLogInput {
   id: ID!
   kind: SessionLogKind
@@ -2899,6 +2921,12 @@ enum SessionStatus {
   DATE_POLL
   SCHEDULED
   PLAYED
+}
+
+enum UserTheme {
+  DARK
+  LIGHT
+  SYSTEM
 }
 
 enum WorldKind {

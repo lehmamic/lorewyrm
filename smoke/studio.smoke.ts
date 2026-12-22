@@ -33,8 +33,9 @@ import { expectNavigationBesideAgent, expectNpcPage } from './npc-page';
 import { fakeAgentsPath, studioMainPath, studioRoot } from './paths';
 import { expectPlanMode } from './plan-mode';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
+import { switchThemeAndLanguage } from './preferences';
 import { expectCardPrints, expectCharacterPrints } from './print-views';
-import { smokeGraphQLData, smokeNodes } from './smoke-graphql';
+import { smokeGraphQLData, smokeNodes, smokePreferencesAnswer } from './smoke-graphql';
 import { createSmokeGraphQLStore, type SmokeGraphQLSeed, type SmokeGraphQLStore } from './smoke-graphql-store';
 import { besideAgentRoutes, signedInRoutes, smokeUser } from './smoke-routes';
 import {
@@ -93,7 +94,7 @@ test.beforeAll(async () => {
 
 async function stubQueries() {
   await app.evaluate(
-    ({ ipcMain }, { data, nodes }) => {
+    ({ ipcMain }, { data, nodes, preferences }) => {
       const calls: string[] = [];
       (globalThis as { smokeGraphQLCalls?: string[] }).smokeGraphQLCalls = calls;
       ipcMain.removeHandler('studio:graphql');
@@ -102,11 +103,14 @@ async function stubQueries() {
         if (match?.[1] === 'query') {
           return { data: { ...data, node: nodes[request.variables?.id ?? ''] ?? data.node } };
         }
+        if (/\bupdateMyPreferences\s*\(/.test(request?.query ?? '')) {
+          return { data: preferences };
+        }
         calls.push(`Unexpected GraphQL call: ${match?.[2] ?? 'anonymous'}`);
         throw new Error('unexpected GraphQL call in smoke test');
       });
     },
-    { data: smokeGraphQLData, nodes: smokeNodes },
+    { data: smokeGraphQLData, nodes: smokeNodes, preferences: smokePreferencesAnswer },
   );
 }
 
@@ -186,6 +190,15 @@ test('studio shows the theme, the sheet and the creation flow of the rule plugin
   await expectCharacterPages(window, openRoute);
   await expectStatblockPage(window, openRoute);
   await expectNpcPage(window, openRoute);
+
+  await expectNoErrors();
+});
+
+test('studio switches the theme and the language in the avatar menu', async () => {
+  await signIn();
+  await openRoute('/');
+
+  await switchThemeAndLanguage(window);
 
   await expectNoErrors();
 });

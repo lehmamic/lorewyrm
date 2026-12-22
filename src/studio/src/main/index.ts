@@ -163,7 +163,7 @@ void app.whenReady().then(() => {
   void updater.start();
 
   ipcMain.handle('studio:auth:user', () => session.user());
-  ipcMain.handle('studio:auth:sign-in', () => session.signIn());
+  ipcMain.handle('studio:auth:sign-in', (_event, locale: unknown) => session.signIn(locale));
   ipcMain.handle('studio:auth:sign-out', async () => {
     await Promise.all([agents.endAll(), session.signOut()]);
   });

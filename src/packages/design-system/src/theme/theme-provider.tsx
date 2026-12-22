@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { TooltipProvider } from '../components/overlays/tooltip';
 import { Theme } from './theme';
@@ -55,24 +55,22 @@ export function ThemeProvider({ children, initialTheme = Theme.Dark, storageKey 
     document.documentElement.dataset.theme = resolvedTheme;
   }, [resolvedTheme]);
 
-  const value = useMemo<ThemeContextValue>(
-    () => ({
-      theme,
-      resolvedTheme,
-      setTheme: (next) => {
-        setThemeState(next);
+  const setTheme = useCallback(
+    (next: Theme) => {
+      setThemeState(next);
 
-        if (storageKey) {
-          try {
-            window.localStorage.setItem(storageKey, next);
-          } catch {
-            return;
-          }
+      if (storageKey) {
+        try {
+          window.localStorage.setItem(storageKey, next);
+        } catch {
+          return;
         }
-      },
-    }),
-    [theme, resolvedTheme, storageKey],
+      }
+    },
+    [storageKey],
   );
+
+  const value = useMemo(() => ({ theme, resolvedTheme, setTheme }), [theme, resolvedTheme, setTheme]);
 
   return (
     <ThemeContext.Provider value={value}>

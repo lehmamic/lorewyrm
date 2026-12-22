@@ -9,7 +9,7 @@ const studio: StudioApi = {
   version: () => ipcRenderer.invoke('studio:version'),
   auth: {
     user: () => ipcRenderer.invoke('studio:auth:user'),
-    signIn: () => ipcRenderer.invoke('studio:auth:sign-in'),
+    signIn: (locale) => ipcRenderer.invoke('studio:auth:sign-in', locale),
     signOut: () => ipcRenderer.invoke('studio:auth:sign-out'),
   },
   graphql: (request) => ipcRenderer.invoke('studio:graphql', request),

@@ -17,6 +17,7 @@ import {
   MenuSubContent,
   MenuSubTrigger,
 } from './dropdown-menu.styled';
+import { DropdownMenuRadioIndicator } from './dropdown-menu-radio-indicator';
 
 export const DropdownMenu = RadixDropdownMenu.Root;
 export const DropdownMenuTrigger = RadixDropdownMenu.Trigger;
@@ -80,12 +81,20 @@ export function DropdownMenuCheckboxItem({ shortcut, children, ...props }: Dropd
   );
 }
 
-export function DropdownMenuRadioItem({ children, ...props }: ComponentProps<typeof RadixDropdownMenu.RadioItem>) {
+type DropdownMenuRadioItemProps = ComponentProps<typeof RadixDropdownMenu.RadioItem> & {
+  indicator?: DropdownMenuRadioIndicator;
+};
+
+export function DropdownMenuRadioItem({
+  indicator = DropdownMenuRadioIndicator.Dot,
+  children,
+  ...props
+}: DropdownMenuRadioItemProps) {
   return (
     <MenuRadioItem {...props}>
       <MenuIndicator>
         <RadixDropdownMenu.ItemIndicator>
-          <MenuRadioDot />
+          {indicator === DropdownMenuRadioIndicator.Check ? <Check aria-hidden /> : <MenuRadioDot />}
         </RadixDropdownMenu.ItemIndicator>
       </MenuIndicator>
       <MenuItemLabel>{children}</MenuItemLabel>

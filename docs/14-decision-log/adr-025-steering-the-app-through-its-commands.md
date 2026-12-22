@@ -15,7 +15,8 @@ We will let agents steer the app only through the registry `AppCommands`, with a
   commands. The adapter passes which commands it allows. The Studio is the first one, an assistant in the web app can be the
   next with fewer commands.
 - **Every command declares its `effect`.** `Show` changes only the interface, `Play` moves the position in a running
-  session, `Change` writes data. The Studio allows `Show` and `Play`, and no command of the section `Agent`.
+  session, `Change` writes data. Switching the theme or the language is `Change`, because both are saved with the user
+  ([ADR-033](adr-033-user-preferences.md)). The Studio allows `Show` and `Play`, and no command of the section `Agent`.
 - **"Next turn" is the one exception.** `initiative.next` is `Play`. It saves the fight, so it is not a pure change of the
   interface, but the data MCP has no tool for fights and it is the main use at the table. It runs through the same queue as
   the button and offers undo.

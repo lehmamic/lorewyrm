@@ -1,7 +1,8 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { createFixtureApi } from '../test/api-fixtures';
 import { renderApp } from '../test/render-app';
 
 async function openMenu() {
@@ -39,13 +40,36 @@ describe('ProfileMenu', () => {
     expect(signOut).toHaveBeenCalledOnce();
   });
 
-  it('switches the theme', async () => {
-    renderApp();
+  it('switches the theme, keeps the menu open and saves the choice', async () => {
+    const onMutation = vi.fn();
+    renderApp({ fetchGraphQL: createFixtureApi({ onMutation }) });
     const user = await openMenu();
 
     await user.click(await screen.findByRole('menuitemradio', { name: 'Light' }));
 
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(window.localStorage.getItem('dm-tool-theme')).toBe('light');
+    expect(screen.getByRole('menuitemradio', { name: 'Light' })).toHaveAttribute('aria-checked', 'true');
+    await waitFor(() =>
+      expect(onMutation).toHaveBeenCalledWith('useUpdateMyPreferencesMutation', { input: { theme: 'LIGHT' } }),
+    );
+  });
+
+  it('switches the language in a submenu with the keyboard', async () => {
+    const onMutation = vi.fn();
+    renderApp({ fetchGraphQL: createFixtureApi({ onMutation }) });
+    const user = await openMenu();
+
+    (await screen.findByRole('menuitem', { name: 'Language: English' })).focus();
+    await user.keyboard('{ArrowRight}');
+    expect(await screen.findByRole('menuitemradio', { name: 'English' })).toHaveAttribute('aria-checked', 'true');
+    await waitFor(() => expect(screen.getByRole('menuitemradio', { name: 'Deutsch' })).toHaveFocus());
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByRole('button', { name: 'Profil und Einstellungen' })).toBeInTheDocument();
+    expect(window.localStorage.getItem('dm-tool-locale')).toBe('de');
+    await waitFor(() =>
+      expect(onMutation).toHaveBeenCalledWith('useUpdateMyPreferencesMutation', { input: { locale: 'de' } }),
+    );
   });
 });

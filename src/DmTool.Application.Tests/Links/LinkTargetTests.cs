@@ -70,7 +70,7 @@ public sealed class LinkTargetTests
         _context.SignedIn = _player;
         Assert.Equal(["Mira"], (await CampaignTargetsAsync()).Select(target => target.Name));
 
-        _npc.Release(WorldFactory.CreatedAt);
+        _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
 
         Assert.Equal(["Captain Vex", "Mira"], (await CampaignTargetsAsync()).Select(target => target.Name));
     }

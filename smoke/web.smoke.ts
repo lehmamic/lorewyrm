@@ -33,6 +33,7 @@ import {
 import { expectNarrowNavigation, expectNpcPage } from './npc-page';
 import { webIndexPath } from './paths';
 import { expectPlanMode } from './plan-mode';
+import { expectPlayerArticles } from './player-articles';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { switchThemeAndLanguage } from './preferences';
 import { expectCardPrints, expectCharacterPrints, expectTwoPages } from './print-views';
@@ -72,16 +73,43 @@ for (const route of signedInRoutes) {
   });
 }
 
-test('web shows the theme, the sheet and the creation flow of the rule plugin inside a campaign', async ({ page }) => {
+test('web shows the theme of the rule plugin inside a campaign', async ({ page }) => {
   const collector = collectErrors(page);
   await stubApi(page, collector, ApiSession.SignedIn);
   const open = (route: string) => page.goto(route);
 
   await open('/');
   await expectCampaignTheme(page, open);
+
+  collector.expectNone();
+});
+
+test('web shows the sheet, the creation flow and a stat block of the rule plugin', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  const open = (route: string) => page.goto(route);
+
   await expectCharacterPages(page, open);
   await expectStatblockPage(page, open);
+
+  collector.expectNone();
+});
+
+test('web shows the details of an NPC', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  const open = (route: string) => page.goto(route);
+
   await expectNpcPage(page, open);
+
+  collector.expectNone();
+});
+
+test('web shows players the published articles read-only', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn, { isPlayer: true });
+
+  await expectPlayerArticles(page, (route) => page.goto(route));
 
   collector.expectNone();
 });

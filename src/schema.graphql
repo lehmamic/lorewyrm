@@ -161,9 +161,13 @@ type Mutation {
     @cost(weight: "10")
   updateArticle(input: UpdateArticleInput!): UpdateArticlePayload!
     @cost(weight: "10")
-  "Shows a person of a campaign to its players, or hides it again."
+  "Changes only the status of an article. PUBLISHED shows it to the players of the campaign or the readers of the world, every other status hides it."
+  setArticleStatus(input: SetArticleStatusInput!): SetArticleStatusPayload!
+    @cost(weight: "10")
+  "Publishes an article, or turns a published one into a draft again."
   setArticleRelease(input: SetArticleReleaseInput!): SetArticleReleasePayload!
     @cost(weight: "10")
+    @deprecated(reason: "Use setArticleStatus.")
   "Gives an NPC a stat block, or takes it away without a value. Everything else stays as it is."
   setNpcStatblock(input: SetNpcStatblockInput!): SetNpcStatblockPayload!
     @cost(weight: "10")
@@ -410,8 +414,8 @@ type Article implements Node {
   references: [ArticleReference!]!
   transitions: [SceneTransition!]!
   sourceKey: String
-  "Whether the players of the campaign can read the article."
   isReleased: Boolean!
+    @deprecated(reason: "Use status, PUBLISHED means the players can read it.")
   "The details of an NPC. Null for everything but a person of a campaign."
   npc: NpcDetails
   isCampaignArticle: Boolean!
@@ -436,6 +440,7 @@ type ArticleSummary {
   summary: String
   sourceKey: String
   isReleased: Boolean!
+    @deprecated(reason: "Use status, PUBLISHED means the players can read it.")
 }
 
 type AssignBookPayload {
@@ -549,10 +554,12 @@ type Campaign implements Node {
   viewerCanDelete: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
+  "The articles of the campaign. Players get only the published ones."
   articles: [ArticleSummary!]! @cost(weight: "10")
-  "The NPCs of the campaign. Players get only the released ones."
+  "The NPCs of the campaign. Players get only the published ones."
   npcs: [NpcSummary!]! @cost(weight: "10")
   sceneTransitions: [SceneLink!]! @cost(weight: "10")
+  "The articles of the world the campaign plays in. Readers of the world get only the published ones."
   worldArticles: [ArticleSummary!]! @cost(weight: "10")
   "The books that are open in the campaign and, for a game master, the books to unlock: the own ones, for administrators every book of the rule system."
   books(locale: String! = "en"): [CampaignBook!]! @cost(weight: "10")
@@ -1222,6 +1229,7 @@ type NpcSummary {
   summary: String
   status: ArticleStatus!
   isReleased: Boolean!
+    @deprecated(reason: "Use status, PUBLISHED means the players can read it.")
   role: String
   faction: String
   location: String
@@ -1625,6 +1633,11 @@ type SessionVoter {
 type SetArticleReleasePayload {
   article: Article
   errors: [SetArticleReleaseError!]
+}
+
+type SetArticleStatusPayload {
+  article: Article
+  errors: [SetArticleStatusError!]
 }
 
 type SetNpcStatblockPayload {
@@ -2033,6 +2046,8 @@ union SaveCharacterDraftError = ValidationError
 union ScheduleSessionError = ValidationError
 
 union SetArticleReleaseError = ValidationError
+
+union SetArticleStatusError = ValidationError
 
 union SetNpcStatblockError = ValidationError
 
@@ -2615,6 +2630,11 @@ input SetArticleReleaseInput {
   isReleased: Boolean!
 }
 
+input SetArticleStatusInput {
+  id: ID!
+  status: ArticleStatus!
+}
+
 input SetNpcStatblockInput {
   id: ID!
   statblock: NpcStatblockInput
@@ -2683,7 +2703,8 @@ input UpdateArticleInput {
   id: ID!
   name: String!
   category: ArticleCategory!
-  status: ArticleStatus!
+  "Without a value the status stays as it is. A save never publishes: PUBLISHED changes nothing, use setArticleStatus."
+  status: ArticleStatus
   summary: String
   content: String
   parentId: ID
@@ -2816,7 +2837,12 @@ enum ArticleStatus {
   DRAFT
   STUB
   CANON
+    @deprecated(
+      reason: "Replaced by PUBLISHED, never returned. Written as DRAFT."
+    )
   OUTDATED
+  "Visible to players and readers."
+  PUBLISHED
 }
 
 enum CampaignKind {

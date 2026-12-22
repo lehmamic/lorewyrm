@@ -3,31 +3,25 @@ using DmTool.Application.Authorization;
 using Mediator;
 using NodaTime;
 
-namespace DmTool.Application.Articles.Commands.SetArticleRelease;
+namespace DmTool.Application.Articles.Commands.SetArticleStatus;
 
-public sealed class SetArticleReleaseCommandHandler(
+public sealed class SetArticleStatusCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
     IAuthorizationPolicy policy,
     IClock clock)
-    : ICommandHandler<SetArticleReleaseCommand, ArticleResponse>
+    : ICommandHandler<SetArticleStatusCommand, ArticleResponse>
 {
-    public async ValueTask<ArticleResponse> Handle(SetArticleReleaseCommand command, CancellationToken cancellationToken)
+    public async ValueTask<ArticleResponse> Handle(SetArticleStatusCommand command, CancellationToken cancellationToken)
     {
         var article = await articles.LoadLiveAsync(command.ArticleId, cancellationToken);
         var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.Edit, policy, cancellationToken);
-        var now = clock.GetCurrentInstant();
 
-        if (command.IsReleased)
+        if (article.IsPublished || !command.OnlyIfPublished)
         {
-            article.Release(now);
+            article.ChangeStatus(command.Status, clock.GetCurrentInstant());
+            await articles.UpdateAsync(article, cancellationToken);
         }
-        else
-        {
-            article.Withdraw(now);
-        }
-
-        await articles.UpdateAsync(article, cancellationToken);
 
         return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
     }

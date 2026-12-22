@@ -32,13 +32,13 @@ public sealed class ArticleCommandTests
         var world = _context.Has(WithContributor(WorldFactory.Own(owner), _context.SignedIn));
 
         var created = await Create(new CreateArticleCommand(world.Id, null, "Port Lantern", ArticleCategory.Settlement, null, null));
-        var updated = await Update(Command(created, content: "# Port Lantern", status: ArticleStatus.Canon));
+        var updated = await Update(Command(created, content: "# Port Lantern", status: ArticleStatus.Stub));
 
         Assert.True(created.ViewerCanEdit);
         Assert.Equal(world.Id.Value, created.WorldId);
         Assert.Null(created.CampaignId);
         Assert.Equal("# Port Lantern", updated.Content);
-        Assert.Equal(ArticleStatus.Canon, updated.Status);
+        Assert.Equal(ArticleStatus.Stub, updated.Status);
     }
 
     [Fact]

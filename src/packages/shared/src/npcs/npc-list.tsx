@@ -6,8 +6,6 @@ import { NavLink } from 'react-router';
 import { Button, ButtonVariant, ControlSize, SearchInput, Text, TextColor } from '@dm-tool/design-system';
 
 import { ArticleStatusDot } from '../articles/article-status-dot';
-import { ReleasedMarker } from '../articles/released-marker';
-import { TreeMarkers } from '../articles/released-marker.styled';
 import { campaignNpcsPath } from '../routing/app-path';
 import { listSearchSchema, urlSearchOf, useSearchField, useUrlState } from '../routing/url-state';
 import type { npcList_npcs$key } from './__generated__/npcList_npcs.graphql';
@@ -31,7 +29,6 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
         articleId
         name
         status
-        isReleased
         role
         faction
         location
@@ -76,17 +73,12 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
       )}
       {visible.length > 0 && (
         <NpcItems aria-label={t`NPCs`}>
-          {visible.map(({ articleId, name, status, isReleased, details }) => (
+          {visible.map(({ articleId, name, status, details }) => (
             <NpcItem key={articleId}>
               <NavLink to={campaignNpcsPath(campaignId, articleId, linkSearch)}>
                 <NpcItemName>
                   {name}
-                  {canEdit && (
-                    <TreeMarkers>
-                      {isReleased && <ReleasedMarker />}
-                      <ArticleStatusDot status={status} />
-                    </TreeMarkers>
-                  )}
+                  {canEdit && <ArticleStatusDot status={status} />}
                 </NpcItemName>
                 {details.length > 0 && <NpcItemDetail>{details.join(' · ')}</NpcItemDetail>}
               </NavLink>

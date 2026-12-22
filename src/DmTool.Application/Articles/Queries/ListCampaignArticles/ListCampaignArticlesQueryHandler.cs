@@ -24,6 +24,6 @@ public sealed class ListCampaignArticlesQueryHandler(
 
         return policy.Can(campaign.Members, CampaignPermission.ViewSecrets)
             ? live.ToSummaries()
-            : live.ToReleasedSummaries();
+            : live.ToPublishedSummaries();
     }
 }

@@ -17,12 +17,12 @@ internal static class ArticleResponses
         var (references, transitions, role) = await article.VisibleLinksAsync(grant, articles, scopes, policy, cancellationToken);
         var response = article.ToResponse(references, transitions, article.RevealNpc(grant, policy), grant.CanEdit);
 
-        return grant.SeesOnlyReleased
+        return grant.SeesOnlyPublished
             ? response with
             {
                 Role = role,
                 SourceKey = null,
-                ParentId = await article.ReleasedParentIdAsync(articles, cancellationToken),
+                ParentId = await article.PublishedParentIdAsync(articles, cancellationToken),
             }
             : response;
     }
@@ -30,14 +30,14 @@ internal static class ArticleResponses
     public static IReadOnlyList<ArticleSummaryResponse> ToSummaries(this IEnumerable<Article> articles) =>
         [.. articles.OrderBy(article => article.Name, StringComparer.CurrentCultureIgnoreCase).Select(article => article.ToSummary())];
 
-    public static IReadOnlyList<ArticleSummaryResponse> ToReleasedSummaries(this IEnumerable<Article> articles)
+    public static IReadOnlyList<ArticleSummaryResponse> ToPublishedSummaries(this IEnumerable<Article> articles)
     {
-        var released = articles.Where(article => article.IsReleased).ToList();
-        var ids = released.Select(article => article.Id.Value).ToHashSet();
+        var published = articles.Where(article => article.IsPublished).ToList();
+        var ids = published.Select(article => article.Id.Value).ToHashSet();
 
         return
         [
-            .. released.ToSummaries().Select(summary => summary with
+            .. published.ToSummaries().Select(summary => summary with
             {
                 SourceKey = null,
                 ParentId = summary.ParentId is { } parentId && ids.Contains(parentId) ? parentId : null,
@@ -49,28 +49,25 @@ internal static class ArticleResponses
         this IArticleRepository articles,
         IReadOnlyCollection<ArticleId> ids,
         ArticleScope scope,
-        bool seesOnlyReleased,
         ArticleScopes scopes,
         IAuthorizationPolicy policy,
         CancellationToken cancellationToken)
     {
-        var targets = (await articles.ListByIdsAsync(ids, cancellationToken))
-            .Where(target => !target.IsDeleted && scope.CanReference(target.Scope))
-            .Where(target => !seesOnlyReleased || !target.Scope.IsCampaign || target.IsReleased)
-            .ToList();
+        if (ids.Count == 0)
+        {
+            return new Dictionary<ArticleId, Article>();
+        }
 
-        var worldVisible = !scope.IsCampaign
-                           || targets.TrueForAll(target => target.Scope.IsCampaign)
-                           || await scopes.CanViewWorldAsync(scope.WorldId, policy, cancellationToken);
+        var visibility = await scopes.VisibilityAsync(scope, policy, cancellationToken);
 
-        return targets
-            .Where(target => worldVisible || target.Scope.IsCampaign)
+        return (await articles.ListByIdsAsync(ids, cancellationToken))
+            .Where(visibility.CanSee)
             .ToDictionary(target => target.Id);
     }
 
     public static string? VisibleRole(
-        this Article article, IReadOnlyDictionary<ArticleId, Article> visibleTargets, bool seesOnlyReleased) =>
-        !seesOnlyReleased || article.RoleSource is not { } source || visibleTargets.ContainsKey(source)
+        this Article article, IReadOnlyDictionary<ArticleId, Article> visibleTargets, bool seesOnlyPublished) =>
+        !seesOnlyPublished || article.RoleSource is not { } source || visibleTargets.ContainsKey(source)
             ? article.Role
             : null;
 
@@ -87,29 +84,25 @@ internal static class ArticleResponses
             .Concat(article.RoleSource is { } source ? [source] : [])
             .ToHashSet();
 
-        if (ids.Count == 0)
-        {
-            return ([], [], article.Role);
-        }
-
         var targets = await articles.VisibleTargetsAsync(
-            ids, article.Scope, grant.SeesOnlyReleased, scopes, policy, cancellationToken);
+            ids, article.Scope, scopes, policy, cancellationToken);
 
         var references = article.References
             .Where(reference => targets.ContainsKey(reference.Target))
             .Select(reference => new ArticleReferenceResponse(
                 reference.Field,
-                grant.SeesOnlyReleased
+                grant.SeesOnlyPublished
                     ? targets[reference.Target].ToSummary() with { SourceKey = null, ParentId = null }
                     : targets[reference.Target].ToSummary()))
             .ToList();
 
         var transitions = article.Transitions
+            .Where(_ => !grant.SeesOnlyPublished)
             .Where(transition => targets.TryGetValue(transition.Target, out var target) && article.CanLeadTo(target))
             .Select(transition => new SceneTransitionResponse(targets[transition.Target].ToSummary(), transition.Condition))
             .ToList();
 
-        return (references, transitions, article.VisibleRole(targets, grant.SeesOnlyReleased));
+        return (references, transitions, article.VisibleRole(targets, grant.SeesOnlyPublished));
     }
 
     private static NpcDetailsResponse? RevealNpc(this Article article, ArticleScopeGrant grant, IAuthorizationPolicy policy)
@@ -132,10 +125,10 @@ internal static class ArticleResponses
             policy.Reveal(npc.Loot, campaign.Members)?.Select(item => item.ToResponse()).ToList());
     }
 
-    private static async Task<Guid?> ReleasedParentIdAsync(
+    private static async Task<Guid?> PublishedParentIdAsync(
         this Article article, IArticleRepository articles, CancellationToken cancellationToken) =>
         article.ParentId is { } parentId
-        && await articles.FindByIdAsync(parentId, cancellationToken) is { IsDeleted: false, IsReleased: true } parent
+        && await articles.FindByIdAsync(parentId, cancellationToken) is { IsDeleted: false, IsPublished: true } parent
             ? parent.Id.Value
             : null;
 }

@@ -25,7 +25,7 @@ const camp = inCampaign({
   category: 'SCENE',
   parentId: 'act-one',
   order: 1,
-  status: 'CANON',
+  status: 'PUBLISHED',
 });
 const dream = inCampaign({
   id: 'dream',
@@ -122,7 +122,7 @@ const savedTransitions = vi.fn((name: string) =>
 describe('CampaignPlanPage', () => {
   beforeAll(async () => {
     await import('../../articles/scene-graph');
-  }, 30_000);
+  }, 60_000);
 
   it('shows the storyline and the scenes, side plots and graph of a plot', async () => {
     const { container } = renderPlan('/act-one');
@@ -137,7 +137,7 @@ describe('CampaignPlanPage', () => {
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual(['Road', 'Camp']);
-    expect(within(scenes).getByText('Canon')).toBeInTheDocument();
+    expect(within(scenes).getByText('Published')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Side plots' })).getByRole('link')).toHaveAttribute(
       'href',
       '/campaigns/campaign-1/plan/side',

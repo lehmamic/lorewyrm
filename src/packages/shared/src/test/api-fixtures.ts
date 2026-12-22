@@ -444,7 +444,6 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     role: null as string | null,
     viewerCanEdit: true,
     isCampaignArticle: false,
-    isReleased: false,
     npc: null as Record<string, unknown> | null,
     references: [] as unknown[],
     transitions: [] as TransitionFixture[],
@@ -481,7 +480,6 @@ function articleSummary(article: ArticleFixture) {
     status: article.status,
     summary: article.summary,
     isCampaignArticle: article.isCampaignArticle,
-    isReleased: article.isReleased,
   };
 }
 
@@ -496,7 +494,6 @@ function npcSummary(article: ArticleFixture) {
     name: article.name,
     summary: article.summary,
     status: article.status,
-    isReleased: article.isReleased,
     role: article.role,
     faction: nameOf('faction'),
     location: nameOf('location'),

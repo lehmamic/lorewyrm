@@ -20,10 +20,10 @@ public sealed class ListCampaignNpcsQueryHandler(
         var campaign = await campaigns.LoadLiveAsync(query.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
-        var seesOnlyReleased = !policy.Can(campaign.Members, CampaignPermission.ViewSecrets);
+        var seesOnlyPublished = !policy.Can(campaign.Members, CampaignPermission.ViewSecrets);
         var scope = ArticleScope.OfCampaign(campaign.WorldId, campaign.Id);
         var npcs = (await articles.ListByScopeAsync(scope, cancellationToken))
-            .Where(article => article.IsNpc && (!seesOnlyReleased || article.IsReleased))
+            .Where(article => article.IsNpc && (!seesOnlyPublished || article.IsPublished))
             .OrderBy(article => article.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
@@ -31,7 +31,7 @@ public sealed class ListCampaignNpcsQueryHandler(
             .Concat(npcs.Select(npc => npc.RoleSource).OfType<ArticleId>())
             .ToHashSet();
         var targets = await articles.VisibleTargetsAsync(
-            ids, scope, seesOnlyReleased, scopes, policy, cancellationToken);
+            ids, scope, scopes, policy, cancellationToken);
 
         return
         [
@@ -40,8 +40,8 @@ public sealed class ListCampaignNpcsQueryHandler(
                 npc.Name,
                 npc.Summary,
                 npc.Status,
-                npc.IsReleased,
-                npc.VisibleRole(targets, seesOnlyReleased),
+                npc.IsPublished,
+                npc.VisibleRole(targets, seesOnlyPublished),
                 NameOf(npc, ArticleReferenceFields.Faction, targets),
                 NameOf(npc, ArticleReferenceFields.Location, targets))),
         ];

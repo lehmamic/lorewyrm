@@ -52,7 +52,9 @@ renamed.
 **Wiki.** Every `.md` file except `*.en.md` and files with a leading `_`. The parent is the `index.md` of the folder, or
 of the next folder above; first-level folders and files in the root are top level. `title`, `description`, `category`,
 `status`, `seat` and `aliases` (a list or one name) are mapped, other fields are left out and named once in the report.
-An unknown category or status stops the import before anything is written.
+An unknown category or status stops the import before anything is written. `canon` and `published` become a draft, with one
+warning for all of them: the import never publishes. The status is set only when an article is created; later runs keep the
+one in DM Tool.
 
 **Prototype.** The campaign with party, rhythm and colour, and its documents with the edits made in the prototype.
 Open points become a checklist under `## Offen` and replace an older section with them in the text. A child of a skipped
@@ -72,8 +74,8 @@ document moves up to the next imported one. A campaign is skipped with a message
   monster goes into the secret, like the open points.
 - Loot becomes free text, or a compendium entry when its id exists. A single text is split at commas, but not inside
   brackets or numbers. A loot text over 200 characters is shortened, with a warning, and goes into the secret in full.
-- A stat block or loot set in DM Tool is kept when the source has none. The import never releases an NPC and never
-  withdraws one. `phase` and `relationIds` are left out and counted in the report.
+- A stat block or loot set in DM Tool is kept when the source has none. The import never publishes an NPC and never
+  hides one. `phase` and `relationIds` are left out and counted in the report.
 
 **Scenes.** A scene becomes an article of the category scene, with its parent, its order and its transitions. Documents
 below a scene stay below it. Transitions are written after all articles exist. One to a missing document, to something

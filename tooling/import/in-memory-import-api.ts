@@ -15,7 +15,6 @@ import type {
 export type StoredArticle = ArticleEntry &
   Pick<ArticleDetails, 'aliases' | 'content' | 'role' | 'references' | 'transitions' | 'npc'> & {
     scopeId: string;
-    isReleased: boolean;
   };
 
 export class InMemoryImportApi implements ImportApi {
@@ -51,7 +50,6 @@ export class InMemoryImportApi implements ImportApi {
       role: null,
       references: [],
       npc: null,
-      isReleased: false,
       transitions: [],
       ...article,
     };

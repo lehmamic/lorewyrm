@@ -1,11 +1,21 @@
 import { useLingui } from '@lingui/react/macro';
-import { CalendarDays, LayoutDashboard, LibraryBig, UserRound, Users, VenetianMask, Waypoints } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarDays,
+  LayoutDashboard,
+  LibraryBig,
+  UserRound,
+  Users,
+  VenetianMask,
+  Waypoints,
+} from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { Link, NavLink } from 'react-router';
 
 import { ContextBarNav, ContextBarNavItem } from '@dm-tool/design-system';
 
 import {
+  campaignArticlesPath,
   campaignCharactersPath,
   campaignMembersPath,
   campaignNpcsPath,
@@ -47,9 +57,14 @@ export function CampaignModes({ campaign: campaignRef }: { campaign: campaignMod
           </Link>
         </ContextBarNavItem>
       ) : (
-        <ContextBarNavItem asChild icon={<VenetianMask aria-hidden />}>
-          <NavLink to={campaignNpcsPath(campaign.id)}>{t`NPCs`}</NavLink>
-        </ContextBarNavItem>
+        <>
+          <ContextBarNavItem asChild icon={<VenetianMask aria-hidden />}>
+            <NavLink to={campaignNpcsPath(campaign.id)}>{t`NPCs`}</NavLink>
+          </ContextBarNavItem>
+          <ContextBarNavItem asChild icon={<BookOpen aria-hidden />}>
+            <NavLink to={campaignArticlesPath(campaign.id)}>{t`Articles`}</NavLink>
+          </ContextBarNavItem>
+        </>
       )}
       <ContextBarNavItem asChild icon={<LibraryBig aria-hidden />}>
         <NavLink to={compendiumPath(campaign.id)}>{t`Compendium`}</NavLink>

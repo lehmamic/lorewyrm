@@ -546,7 +546,7 @@ describe('CommandBar', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/worlds/world-1/members'));
   });
 
-  it('keeps the campaign articles page from players', async () => {
+  it('opens the campaign articles for players, but not the planning', async () => {
     const fetchGraphQL = createFixtureApi({
       ...content,
       campaigns: [campaignFixture({ viewerCanEdit: false, viewerRole: 'PLAYER' })],
@@ -557,9 +557,14 @@ describe('CommandBar', () => {
     );
 
     await user.keyboard('>go to campaign');
+    expect(await option('Go to campaign articles')).toBeInTheDocument();
 
-    expect(await option('Go to campaign members')).toBeInTheDocument();
-    expect(screen.queryByRole('option', { name: 'Go to campaign articles' })).not.toBeInTheDocument();
+    await user.clear(screen.getByRole('combobox'));
+    await user.keyboard('>planning');
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: 'Go to campaign articles' })).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByRole('option', { name: 'Go to planning' })).not.toBeInTheDocument();
   });
 
   it('keeps the selection of the user when compendium hits arrive late', async () => {

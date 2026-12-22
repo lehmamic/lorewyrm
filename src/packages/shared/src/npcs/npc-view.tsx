@@ -14,7 +14,6 @@ import { NpcBoundary } from './npc-boundary';
 import { type NpcData, statblockChoiceOf } from './npc-draft';
 import { NpcGameMasterBadge } from './npc-game-master-badge';
 import { NpcLootSection } from './npc-loot-section';
-import { NpcRelease } from './npc-release';
 import { NpcSecret } from './npc-secret';
 import { NpcSecretsGroup } from './npc-secrets-group';
 import { NpcSectionBlock } from './npc-section-block';
@@ -28,10 +27,9 @@ export type NpcViewProps = {
   npc: NpcData;
   toolbar: ReactNode;
   facts: ReactNode;
-  onReleaseChanged: () => void;
 };
 
-export function NpcView({ campaignId, article, npc, toolbar, facts, onReleaseChanged }: NpcViewProps) {
+export function NpcView({ campaignId, article, npc, toolbar, facts }: NpcViewProps) {
   const { t } = useLingui();
   const statblockHeadingId = useId();
   const statblock = useMemo(() => statblockChoiceOf(npc), [npc]);
@@ -58,9 +56,6 @@ export function NpcView({ campaignId, article, npc, toolbar, facts, onReleaseCha
         </DocumentMain>
         <DocumentAside label={t`Details`} isSticky={false}>
           {toolbar}
-          {canEdit && (
-            <NpcRelease articleId={article.id} isReleased={article.isReleased} onChanged={onReleaseChanged} />
-          )}
           {facts}
           <NpcTexts npc={npc} isCompact />
           {canEdit && (

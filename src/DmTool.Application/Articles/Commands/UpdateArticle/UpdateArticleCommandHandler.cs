@@ -25,8 +25,9 @@ public sealed class UpdateArticleCommandHandler(
         await ChangeParentAsync(article, command.ParentId, now, cancellationToken);
         var references = ArticleReferenceFields.WithCurrentNames(
             command.References, reference => reference.Field, (reference, field) => reference with { Field = field });
-        var sent = await LoadTargetsAsync(article, references, cancellationToken);
-        var hidden = await HiddenWorldReferencesAsync(article, references, cancellationToken);
+        var visibility = await scopes.VisibilityAsync(article.Scope, policy, cancellationToken);
+        var sent = await LoadTargetsAsync(article, references, visibility, cancellationToken);
+        var hidden = await HiddenWorldReferencesAsync(article, references, visibility, cancellationToken);
         var formerRoles = sent.Where(reference => reference.Field == ArticleReferenceFields.FormerRole).ToList();
         article.ReplaceReferences([.. sent.Except(formerRoles), .. hidden], now);
         ChangeRole(article, command.Role, formerRoles.Select(reference => reference.Target).FirstOrDefault(), now);
@@ -95,20 +96,22 @@ public sealed class UpdateArticleCommandHandler(
     }
 
     private async Task<IReadOnlyCollection<(string Field, Article Target)>> HiddenWorldReferencesAsync(
-        Article article, IReadOnlyList<ArticleReferenceData> references, CancellationToken cancellationToken)
+        Article article,
+        IReadOnlyList<ArticleReferenceData> references,
+        ArticleVisibility visibility,
+        CancellationToken cancellationToken)
     {
         var sentFields = references.Select(reference => reference.Field).ToHashSet();
         var kept = article.References.Where(reference => !sentFields.Contains(reference.Field)).ToList();
 
-        if (!article.Scope.IsCampaign
-            || kept.Count == 0
-            || await scopes.CanViewWorldAsync(article.Scope.WorldId, policy, cancellationToken))
+        if (!article.Scope.IsCampaign || kept.Count == 0)
         {
             return [];
         }
 
         var worldTargets = (await articles.ListByIdsAsync([.. kept.Select(reference => reference.Target)], cancellationToken))
             .Where(target => !target.IsDeleted && !target.Scope.IsCampaign && article.Scope.CanReference(target.Scope))
+            .Where(target => !visibility.CanSee(target))
             .ToDictionary(target => target.Id);
 
         return
@@ -120,7 +123,10 @@ public sealed class UpdateArticleCommandHandler(
     }
 
     private async Task<IReadOnlyCollection<(string Field, Article Target)>> LoadTargetsAsync(
-        Article article, IReadOnlyList<ArticleReferenceData> references, CancellationToken cancellationToken)
+        Article article,
+        IReadOnlyList<ArticleReferenceData> references,
+        ArticleVisibility visibility,
+        CancellationToken cancellationToken)
     {
         if (references.Count == 0)
         {
@@ -130,9 +136,13 @@ public sealed class UpdateArticleCommandHandler(
         var targets = (await articles.ListByIdsAsync([.. references.Select(reference => reference.TargetId)], cancellationToken))
             .ToDictionary(target => target.Id);
 
-        if (article.Scope.IsCampaign
-            && targets.Values.Any(target => !target.Scope.IsCampaign)
-            && !await scopes.CanViewWorldAsync(article.Scope.WorldId, policy, cancellationToken))
+        var stored = article.References.Select(reference => reference.Target).ToHashSet();
+
+        if (targets.Values.Any(target => !target.Scope.IsCampaign
+                                         && !target.IsDeleted
+                                         && article.Scope.CanReference(target.Scope)
+                                         && !stored.Contains(target.Id)
+                                         && !visibility.CanSee(target)))
         {
             throw new ReferenceNotFoundException("The referenced article is not available here.");
         }

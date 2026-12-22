@@ -98,7 +98,6 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
 
   return (
     <Page
-      isWide
       title={characterName(character.name)}
       description={
         <Link to={listPath}>{npcPath ? t`Back to the NPC` : campaignId ? t`All characters` : t`My characters`}</Link>

@@ -1,7 +1,9 @@
 import { css, styled } from 'next-yak';
 import { Tabs } from 'radix-ui';
 
+import { mainArea } from '../../styles/breakpoint';
 import { focusRingInset } from '../../styles/focus';
+import { scrollStrip } from '../../styles/scroll-strip';
 import { ControlSize } from '../core/control-size';
 import { TabsVariant } from './tabs-variant';
 
@@ -10,12 +12,16 @@ type ListProps = {
   $size: ControlSize;
 };
 
-export const StyledTabsList = styled(Tabs.List)<ListProps>`
+type TabsListProps = ListProps & {
+  $isWrapping: boolean;
+};
+
+export const StyledTabsList = styled(Tabs.List)<TabsListProps>`
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+
+  ${scrollStrip};
 
   ${({ $variant }) =>
     $variant === TabsVariant.Pill &&
@@ -33,6 +39,16 @@ export const StyledTabsList = styled(Tabs.List)<ListProps>`
       display: flex;
       gap: var(--space-4);
       border-bottom: var(--border-width) solid var(--border);
+    `}
+
+  ${({ $isWrapping }) =>
+    $isWrapping &&
+    css`
+      @container ${mainArea.fromTablet} {
+        flex-wrap: wrap;
+        row-gap: var(--space-1);
+        overflow-x: visible;
+      }
     `}
 `;
 

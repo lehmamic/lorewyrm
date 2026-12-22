@@ -2,6 +2,7 @@ import { Tabs as RadixTabs } from 'radix-ui';
 import { type ComponentProps, createContext, type ReactNode, useContext } from 'react';
 
 import { ControlSize } from '../core/control-size';
+import { useScrollStrip } from '../layout/use-scroll-strip';
 import { StyledTabsContent, StyledTabsList, StyledTabsTrigger, TabsCount } from './tabs.styled';
 import { TabsVariant } from './tabs-variant';
 
@@ -25,10 +26,15 @@ export function Tabs({ variant = TabsVariant.Pill, size = ControlSize.Medium, ..
   );
 }
 
-export function TabsList(props: ComponentProps<typeof RadixTabs.List>) {
-  const { variant, size } = useContext(TabsStyleContext);
+type TabsListProps = Omit<ComponentProps<typeof RadixTabs.List>, 'ref'> & {
+  isWrapping?: boolean;
+};
 
-  return <StyledTabsList $variant={variant} $size={size} {...props} />;
+export function TabsList({ isWrapping = false, ...props }: TabsListProps) {
+  const { variant, size } = useContext(TabsStyleContext);
+  const ref = useScrollStrip<HTMLDivElement>();
+
+  return <StyledTabsList ref={ref} $variant={variant} $size={size} $isWrapping={isWrapping} {...props} />;
 }
 
 type TabsTriggerProps = ComponentProps<typeof RadixTabs.Trigger> & {

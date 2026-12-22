@@ -1,5 +1,7 @@
 import { styled } from 'next-yak';
 
+import { mainArea } from '@dm-tool/design-system';
+
 export const PreviewRoot = styled.aside`
   min-width: 0;
   padding: var(--space-2) var(--space-5);
@@ -7,7 +9,7 @@ export const PreviewRoot = styled.aside`
   border-radius: var(--radius-lg);
   background: var(--surface);
 
-  @media (min-width: 1181px) {
+  @container ${mainArea.fromLaptop} {
     --preview-top: calc(var(--layout-header-height) + var(--layout-context-bar-height) + var(--space-4));
     position: sticky;
     top: var(--preview-top);
@@ -15,7 +17,7 @@ export const PreviewRoot = styled.aside`
     overflow-y: auto;
   }
 
-  @media (max-width: 1180px) {
+  @container ${mainArea.belowLaptop} {
     position: sticky;
     bottom: 0;
     z-index: var(--z-sticky);

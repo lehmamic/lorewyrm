@@ -1,5 +1,7 @@
 import { css, styled } from 'next-yak';
 
+import { mainArea } from '@dm-tool/design-system';
+
 export const SheetRoot = styled.div`
   display: flex;
   flex-direction: column;
@@ -16,9 +18,6 @@ export const SheetPanel = styled.div`
 `;
 
 export const TabsScroller = styled.div`
-  max-width: 100%;
-  overflow-x: auto;
-
   position: sticky;
   top: var(--layout-shell-top-height, var(--layout-header-height, 0px));
   z-index: 1;
@@ -68,7 +67,7 @@ export const SheetBody = styled.div<{ $hasSide: boolean }>`
   ${({ $hasSide }) =>
     $hasSide &&
     css`
-      @media (min-width: 1100px) {
+      @container ${mainArea.fromLaptop} {
         grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--space-12) * 6));
       }
     `}

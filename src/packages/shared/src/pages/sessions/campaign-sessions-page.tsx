@@ -5,7 +5,18 @@ import { startTransition, useCallback, useEffect, useMemo, useState } from 'reac
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
-import { Button, ButtonVariant, EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
+import {
+  Button,
+  ButtonVariant,
+  EmptyState,
+  Heading,
+  HeadingSize,
+  WorkspaceContent,
+  WorkspaceHeader,
+  WorkspaceLayout,
+  WorkspaceSidebar,
+  WorkspaceSubtitle,
+} from '@dm-tool/design-system';
 
 import { ArticleCategory } from '../../articles/article-category';
 import { useErrorToast } from '../../feedback/use-error-toast';
@@ -19,13 +30,6 @@ import { SessionList } from '../../sessions/session-list';
 import { useCreateSession } from '../../sessions/use-create-session';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
-import {
-  WorkspaceContent,
-  WorkspaceHeader,
-  WorkspaceRoot,
-  WorkspaceSidebar,
-  WorkspaceSubtitle,
-} from '../workspace.styled';
 import type { campaignSessionsPageQuery } from './__generated__/campaignSessionsPageQuery.graphql';
 import { NewSessionActions, SessionGroup } from './campaign-sessions-page.styled';
 
@@ -126,7 +130,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
   const active = campaign.sessions.find((session) => session.id === sessionId);
 
   return (
-    <WorkspaceRoot>
+    <WorkspaceLayout>
       <WorkspaceSidebar aria-labelledby="sessions-heading">
         <WorkspaceHeader>
           <Heading level={1} size={HeadingSize.Medium} id="sessions-heading">
@@ -212,7 +216,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
           />
         )}
       </WorkspaceContent>
-    </WorkspaceRoot>
+    </WorkspaceLayout>
   );
 }
 

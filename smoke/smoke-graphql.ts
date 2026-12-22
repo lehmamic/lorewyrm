@@ -419,10 +419,6 @@ const sceneTransitions = [
   },
 ];
 
-export const smokeNodes: Record<string, unknown> = Object.fromEntries(
-  [wikiArticle, campaignArticle, sheetNpc, plot, arrivalScene, harbourScene].map((article) => [article.id, article]),
-);
-
 const compendiumEntry = {
   __typename: 'CompendiumEntry',
   id: 'dnd-2024:monster:smoke-bandit',
@@ -511,6 +507,76 @@ const encounter = {
   },
 };
 
+const fighter = {
+  __typename: 'Fighter',
+  number: null,
+  initiativeBonus: 1,
+  conditions: [],
+  isOut: false,
+};
+
+const running = {
+  ...session,
+  plan: {
+    ...session.plan,
+    startScene: { __typename: 'PlannedScene', articleId: arrivalScene.id, name: arrivalScene.name },
+  },
+  run: {
+    __typename: 'SessionRun',
+    path: [
+      {
+        __typename: 'PathStep',
+        stepId: 'smoke-step',
+        sceneId: arrivalScene.id,
+        sceneName: arrivalScene.name,
+        isSceneAvailable: true,
+        note: 'They stayed on deck.',
+      },
+    ],
+    notes: session.run.notes,
+    fights: [
+      {
+        __typename: 'SessionFight',
+        encounterId: encounter.id,
+        startedAt: '2026-12-01T19:00:00Z',
+        endedAt: null,
+        round: 2,
+        activeFighterId: 'smoke-fighter-1',
+        fighters: [
+          {
+            ...fighter,
+            fighterId: 'smoke-fighter-1',
+            combatantId: 'smoke-combatant-1',
+            characterId: null,
+            name: compendiumEntry.name,
+            side: 'ENEMY',
+            groupKey: 'smoke-combatant-1',
+            initiative: 15,
+            maximumHitPoints: 11,
+            damage: 4,
+          },
+          {
+            ...fighter,
+            fighterId: 'smoke-fighter-2',
+            combatantId: null,
+            characterId: character.id,
+            name: character.name,
+            side: 'ALLY',
+            groupKey: character.id,
+            initiative: 12,
+            maximumHitPoints: null,
+            damage: 0,
+          },
+        ],
+      },
+    ],
+  },
+};
+
+export const smokeNodes: Record<string, unknown> = Object.fromEntries(
+  [wikiArticle, campaignArticle, sheetNpc, plot, arrivalScene, harbourScene, running].map((node) => [node.id, node]),
+);
+
 export const smokeNames = {
   wikiArticle: wikiArticle.name,
   compendiumEntry: compendiumEntry.name,
@@ -580,6 +646,26 @@ campaignArticle.appearsIn = {
   encounters: [{ __typename: 'NpcEncounter', encounterId: encounter.id, title: encounter.title }],
 };
 
+const compendiumTypes = [
+  'monster',
+  'spell',
+  'magic-item',
+  'item',
+  'weapon',
+  'armor',
+  'rule',
+  'feat',
+  'class',
+  'subclass',
+  'species',
+  'background',
+  'feature',
+  'skill',
+];
+
+const sectionParagraph =
+  'A long paragraph shows how wide the text of a book gets on a large screen, because a line that is too long is hard to read and the eye does not find the start of the next one.';
+
 export const smokeGraphQLData = {
   apiVersion: '1.0.0',
   myCampaigns: [{ ...campaign, articles: campaignArticles, statblocks: [statblock], encounters: [encounter] }],
@@ -646,7 +732,7 @@ export const smokeGraphQLData = {
   },
   compendiumFilters: {
     __typename: 'CompendiumFilters',
-    types: [{ __typename: 'CompendiumType', type: 'monster', count: 1 }],
+    types: compendiumTypes.map((type, index) => ({ __typename: 'CompendiumType', type, count: 1 + index * 97 })),
     facets: [],
   },
   compendiumEntriesByIds: [compendiumEntry],
@@ -676,7 +762,10 @@ export const smokeGraphQLData = {
     sectionId: 'legal',
     chapterTitle: 'Basics',
     title: 'Legal',
-    text: 'See the [bandit](entry:dnd-2024:monster:smoke-bandit) and [dice](section:basics/rolling).',
+    text: [
+      'See the [bandit](entry:dnd-2024:monster:smoke-bandit) and [dice](section:basics/rolling).',
+      ...['## License', '### Attribution', '## Trademarks'].flatMap((heading) => [heading, sectionParagraph]),
+    ].join('\n\n'),
     language: 'en',
     page: 2,
     images: [],

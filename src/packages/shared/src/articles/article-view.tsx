@@ -64,7 +64,7 @@ export function ArticleView({
   }
 
   return (
-    <DocumentLayout>
+    <DocumentLayout isReading>
       <DocumentMain>
         <ArticleReading article={article} campaignId={scope.kind === ArticleScopeKind.Campaign ? scope.id : null} />
       </DocumentMain>

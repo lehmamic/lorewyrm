@@ -7,6 +7,7 @@ import { useNavigate, useParams } from 'react-router';
 import {
   Button,
   ButtonVariant,
+  ContentWidth,
   SettingRow,
   SettingsSection,
   SettingsSectionBody,
@@ -299,7 +300,7 @@ function CampaignSettings({ campaignId }: { campaignId: string }) {
   const name = campaign.name;
 
   return (
-    <Page title={t`Settings of ${name}`}>
+    <Page width={ContentWidth.Form} title={t`Settings of ${name}`}>
       <BasicsSection campaign={campaign} ruleSystems={data.ruleSystems} />
       <PartySection campaign={campaign} />
       <RhythmSection campaign={campaign} />

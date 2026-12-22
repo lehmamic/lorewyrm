@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams, useSearchParams } from 'react-router';
 
-import { Spinner } from '@dm-tool/design-system';
+import { ContentArea, ContentWidth, Spinner } from '@dm-tool/design-system';
 
 import { type CompendiumFilterState, readCompendiumFilters } from '../../compendium/use-compendium-filters';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
@@ -19,7 +19,6 @@ import { AppPath, compendiumEntryPath, compendiumPath } from '../../routing/app-
 import { RulesLoadError } from '../../rule-engine/rules-load-error';
 import { useRulePack, useRulePackFailure } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
-import { PageRoot } from '../page.styled';
 import type { printCompendiumPageCampaignQuery } from './__generated__/printCompendiumPageCampaignQuery.graphql';
 import type { printCompendiumPageCardsQuery } from './__generated__/printCompendiumPageCardsQuery.graphql';
 import type { printCompendiumPageListQuery } from './__generated__/printCompendiumPageListQuery.graphql';
@@ -62,9 +61,9 @@ function Cards({ campaignId, ids, title }: CardsProps) {
   }
   if (hasFailed || (campaign?.rulePlugin && pack === null)) {
     return (
-      <PageRoot>
+      <ContentArea width={ContentWidth.Form}>
         <RulesLoadError onRetry={retry} />
-      </PageRoot>
+      </ContentArea>
     );
   }
   if (pack === undefined) {

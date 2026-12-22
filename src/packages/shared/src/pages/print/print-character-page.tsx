@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router';
 
+import { ContentArea, ContentWidth } from '@dm-tool/design-system';
+
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { useCharacterLabels } from '../../characters/use-character-labels';
 import { parsePlay } from '../../characters/use-character-play';
@@ -17,7 +19,6 @@ import { characterPath, charactersPath } from '../../routing/app-path';
 import { RuleEntriesProvider } from '../../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { ResourceNotFound } from '../not-found/resource-not-found';
-import { PageRoot } from '../page.styled';
 import type { printCharacterPageQuery } from './__generated__/printCharacterPageQuery.graphql';
 
 type CharacterPrintProps = { campaignId: string | null; characterId: string; isOfSpells: boolean };
@@ -74,9 +75,9 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
   }
   if (campaign && campaign.ruleSystem.id !== character.ruleSystem.id) {
     return (
-      <PageRoot>
+      <ContentArea width={ContentWidth.Form}>
         <RuleSystemChanged />
-      </PageRoot>
+      </ContentArea>
     );
   }
   if (!state) {

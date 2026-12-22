@@ -3,7 +3,7 @@ import { Bell, CircleUserRound, Palette, ShieldCheck } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { Navigate, NavLink, useParams } from 'react-router';
 
-import { NavItem, NavList, SettingsLayout } from '@dm-tool/design-system';
+import { ContentWidth, NavItem, NavList, SettingsLayout } from '@dm-tool/design-system';
 
 import { settingsPath } from '../../routing/app-path';
 import { Page } from '../page';
@@ -60,7 +60,7 @@ export function SettingsPage({ extensions = [] }: { extensions?: SettingsExtensi
   }
 
   return (
-    <Page title={t`Settings`}>
+    <Page width={ContentWidth.Form} title={t`Settings`}>
       <SettingsLayout
         navigation={
           <NavList label={t`Settings sections`}>

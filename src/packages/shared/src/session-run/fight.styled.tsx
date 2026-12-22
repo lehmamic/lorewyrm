@@ -1,12 +1,13 @@
 import { css, styled } from 'next-yak';
 
+import { mainArea } from '@dm-tool/design-system';
+
 export const FightRoot = styled.div`
   --shell-height: var(--layout-shell-top-height);
 
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  max-width: calc(var(--layout-content-max) + var(--space-12) * 3);
   min-width: 0;
 `;
 
@@ -69,7 +70,7 @@ export const GroupRoot = styled.li<{ $isActive: boolean }>`
       background: var(--accent-soft);
     `}
 
-  @media (max-width: 640px) {
+  @container ${mainArea.phone} {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
@@ -80,7 +81,7 @@ export const GroupTurn = styled.div`
   align-items: flex-start;
   gap: var(--space-2);
 
-  @media (max-width: 640px) {
+  @container ${mainArea.phone} {
     flex-flow: row wrap;
     align-items: center;
   }
@@ -140,7 +141,7 @@ export const FighterDetails = styled.div`
   align-items: start;
   gap: var(--space-3) var(--space-5);
 
-  @media (max-width: 820px) {
+  @container ${mainArea.belowLaptop} {
     grid-template-columns: minmax(0, 1fr);
   }
 `;

@@ -1,15 +1,13 @@
 import type { ReactNode } from 'react';
 
-import { EmptyState } from '@dm-tool/design-system';
-
-import { PageRoot } from '../pages/page.styled';
+import { ContentArea, ContentWidth, EmptyState } from '@dm-tool/design-system';
 
 type PrintMessageProps = { icon: ReactNode; title: string; description?: string };
 
 export function PrintMessage(props: PrintMessageProps) {
   return (
-    <PageRoot>
+    <ContentArea width={ContentWidth.Form}>
       <EmptyState {...props} />
-    </PageRoot>
+    </ContentArea>
   );
 }

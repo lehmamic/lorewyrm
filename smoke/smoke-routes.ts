@@ -51,6 +51,14 @@ export const signedInRoutes = [
   `/invitations/${smokeIds.invitation}`,
 ];
 
+export const besideAgentRoutes = [
+  `/campaigns/${smokeIds.campaign}/sessions/${smokeIds.session}/run`,
+  `/campaigns/${smokeIds.campaign}/encounters/${smokeIds.encounter}`,
+  `/campaigns/${smokeIds.campaign}/characters/${smokeIds.character}/workflow`,
+  `/campaigns/${smokeIds.campaign}/npcs/${smokeIds.campaignArticle}`,
+  '/compendium',
+];
+
 export const smokeUser = {
   subject: 'smoke-user',
   displayName: 'Smoke Test',

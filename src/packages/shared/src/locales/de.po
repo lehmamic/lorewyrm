@@ -3275,6 +3275,7 @@ msgid "Official setting"
 msgstr "Offizielles Setting"
 
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
+#: src/packages/shared/src/books/section-contents.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "On this page"
 msgstr "Auf dieser Seite"

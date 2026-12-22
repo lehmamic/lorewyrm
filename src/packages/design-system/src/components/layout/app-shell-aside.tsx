@@ -15,6 +15,10 @@ export type AppShellAsideProps = {
   children: ReactNode;
 };
 
+function shownWidth(handle: HTMLElement, width: number) {
+  return Math.min(width, handle.parentElement?.offsetWidth || width);
+}
+
 type Drag = { startX: number; startWidth: number };
 
 export function AppShellAside({
@@ -33,13 +37,14 @@ export function AppShellAside({
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    setDrag({ startX: event.clientX, startWidth: width });
+    setDrag({ startX: event.clientX, startWidth: shownWidth(event.currentTarget, width) });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const current = shownWidth(event.currentTarget, width);
     const widths: Partial<Record<string, number>> = {
-      ArrowLeft: width + keyboardStep,
-      ArrowRight: width - keyboardStep,
+      ArrowLeft: current + keyboardStep,
+      ArrowRight: current - keyboardStep,
       Home: minWidth,
       End: maxWidth,
     };

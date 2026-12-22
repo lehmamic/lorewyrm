@@ -1,5 +1,6 @@
 import { styled } from 'next-yak';
 
+import { viewport } from '../../styles/breakpoint';
 import { focusRingInset } from '../../styles/focus';
 
 export const AppShellAsideRoot = styled.aside<{ $width: number }>`
@@ -10,12 +11,14 @@ export const AppShellAsideRoot = styled.aside<{ $width: number }>`
   width: min(${({ $width }) => `${$width}px`}, 100vw);
   height: calc(100dvh - var(--layout-shell-top-height));
   min-width: 0;
+  max-width: calc(100% - var(--layout-main-min-width));
   border-left: var(--border-width) solid var(--border);
   background: var(--surface);
 
-  @media (max-width: 1100px) {
+  @media ${viewport.belowLaptop} {
     position: fixed;
     right: 0;
+    max-width: none;
     z-index: var(--z-sticky);
     box-shadow: var(--shadow-lg);
   }

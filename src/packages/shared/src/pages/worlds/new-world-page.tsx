@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate } from 'react-router';
 
-import { Button, ButtonVariant } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ContentWidth } from '@dm-tool/design-system';
 
 import { useAnnounceUnsavedDraft } from '../../app-steering/unsaved-input-context';
 import { useErrorToast } from '../../feedback/use-error-toast';
@@ -72,7 +72,11 @@ export function NewWorldPage() {
   const { t } = useLingui();
 
   return (
-    <Page title={t`New world`} description={t`Build your own world or play in an official setting.`}>
+    <Page
+      width={ContentWidth.Form}
+      title={t`New world`}
+      description={t`Build your own world or play in an official setting.`}
+    >
       <PageQueryBoundary>
         <NewWorldForm />
       </PageQueryBoundary>

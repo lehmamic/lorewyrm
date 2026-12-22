@@ -1,5 +1,7 @@
 import { styled } from 'next-yak';
 
+import { mainArea } from '@dm-tool/design-system';
+
 export const BookOwnerRoot = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -7,11 +9,11 @@ export const BookOwnerRoot = styled.div`
   gap: var(--space-3) var(--space-5);
   padding: var(--space-4) var(--space-5);
 
-  @media (max-width: 820px) {
+  @container ${mainArea.belowLaptop} {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  @media (max-width: 560px) {
+  @container ${mainArea.phone} {
     padding-inline: var(--space-4);
   }
 `;

@@ -57,6 +57,8 @@ function moveNode(nodes: TreeNode[], id: string, toIndex: number): TreeNode[] {
   return nodes.map((node) => (node.children ? { ...node, children: moveNode(node.children, id, toIndex) } : node));
 }
 
+const entryTypes = ['Monsters', 'Spells', 'Magic items', 'Weapons', 'Armor', 'Feats', 'Classes', 'Species', 'Rules'];
+
 const stepIds = ['system', 'world', 'party', 'review'];
 const stepLabels = ['System', 'World', 'Party', 'Review'];
 
@@ -129,6 +131,23 @@ export function NavigationSection() {
           <TabsContent value="sessions">Session list</TabsContent>
           <TabsContent value="npcs">NPC list</TabsContent>
         </Tabs>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Tabs · More than fit, wrapping and scrolling</ExampleTitle>
+        {[true, false].map((isWrapping) => (
+          <Stack key={String(isWrapping)}>
+            <Tabs defaultValue="Monsters" variant={TabsVariant.Underline}>
+              <TabsList aria-label={isWrapping ? 'Wrapping types' : 'Scrolling types'} isWrapping={isWrapping}>
+                {entryTypes.map((type) => (
+                  <TabsTrigger key={type} value={type}>
+                    {type}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </Stack>
+        ))}
       </Example>
 
       <Example>

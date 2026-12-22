@@ -1,5 +1,6 @@
 import { css, styled } from 'next-yak';
 
+import { mainArea } from '../../styles/breakpoint';
 import { focusRing } from '../../styles/focus';
 import { StepState } from './step-state';
 
@@ -63,7 +64,7 @@ export const StepperItem = styled.li`
     flex: 1 1 auto;
   }
 
-  @media (min-width: 821px) {
+  @container ${mainArea.fromLaptop} {
     flex: 1 1 auto;
   }
 `;
@@ -134,7 +135,7 @@ export const StepLabel = styled.span<StepProps>`
   ${({ $state }) =>
     $state !== StepState.Current &&
     css`
-      @media (max-width: 820px) {
+      @container ${mainArea.belowLaptop} {
         position: absolute;
         width: 1px;
         height: 1px;

@@ -13,7 +13,13 @@ import { campaignArticlesPath, campaignEncountersPath, campaignSessionsPath } fr
 import { EditableTitle } from '../titles/editable-title';
 import type { encounterBuilder_campaign$key } from './__generated__/encounterBuilder_campaign.graphql';
 import type { encounterBuilder_encounter$key } from './__generated__/encounterBuilder_encounter.graphql';
-import { EncounterHeader, EncounterLinks, EncounterRoot } from './encounter-builder.styled';
+import {
+  EncounterColumn,
+  EncounterColumns,
+  EncounterHeader,
+  EncounterLinks,
+  EncounterRoot,
+} from './encounter-builder.styled';
 import { EncounterCombatants } from './encounter-combatants';
 import { EncounterDifficulty } from './encounter-difficulty';
 import { EncounterLinkKind } from './encounter-link';
@@ -150,9 +156,13 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
           }
         />
       </EncounterLinks>
-      <EncounterDifficulty encounter={encounter} />
-      <EncounterParty encounter={encounter} />
-      <EncounterCombatants encounter={encounter} campaign={campaign} npcs={articlesOf(ArticleCategory.Person)} />
+      <EncounterColumns>
+        <EncounterColumn>
+          <EncounterDifficulty encounter={encounter} />
+          <EncounterParty encounter={encounter} />
+        </EncounterColumn>
+        <EncounterCombatants encounter={encounter} campaign={campaign} npcs={articlesOf(ArticleCategory.Person)} />
+      </EncounterColumns>
     </EncounterRoot>
   );
 }

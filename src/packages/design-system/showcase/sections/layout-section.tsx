@@ -6,6 +6,7 @@ import { Button } from '../../src/components/core/button';
 import { ButtonVariant } from '../../src/components/core/button-variant';
 import { Logo } from '../../src/components/core/logo';
 import { LogoSize } from '../../src/components/core/logo-size';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../src/components/data-display/table';
 import { Field } from '../../src/components/forms/field';
 import { Input } from '../../src/components/forms/input';
 import { Switch } from '../../src/components/forms/switch';
@@ -17,6 +18,8 @@ import {
   AppShellNavItem,
 } from '../../src/components/layout/app-shell';
 import { AppShellAside } from '../../src/components/layout/app-shell-aside';
+import { ContentArea } from '../../src/components/layout/content-area';
+import { ContentWidth } from '../../src/components/layout/content-width';
 import {
   ContextBar,
   ContextBarContent,
@@ -35,7 +38,15 @@ import {
   SettingsSectionFooter,
   SettingsSectionTone,
 } from '../../src/components/layout/settings-layout';
+import {
+  WorkspaceContent,
+  WorkspaceHeader,
+  WorkspaceLayout,
+  WorkspaceSidebar,
+  WorkspaceSubtitle,
+} from '../../src/components/layout/workspace-layout';
 import { NavItem, NavList } from '../../src/components/navigation/sidebar-nav';
+import { Breakpoint } from '../../src/styles/breakpoint';
 import { Example, ExampleTitle, Section, SectionTitle } from '../showcase.styled';
 import { AsideFrame, Frame, FrameBody, SettingsFrameBody } from './layout-section.styled';
 
@@ -43,6 +54,13 @@ const areas = [
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard aria-hidden /> },
   { id: 'worlds', label: 'Worlds', icon: <Globe aria-hidden /> },
   { id: 'campaigns', label: 'Campaigns', icon: <Swords aria-hidden /> },
+];
+
+const ranges = [
+  { name: 'Phone', from: 0 },
+  { name: 'Tablet', from: Breakpoint.Tablet },
+  { name: 'Laptop', from: Breakpoint.Laptop },
+  { name: 'Large', from: Breakpoint.Large },
 ];
 
 const chronicle = [1203, 1217, 1231, 1240, 1258, 1266];
@@ -55,6 +73,53 @@ export function LayoutSection() {
   return (
     <Section id="layout">
       <SectionTitle>Layout</SectionTitle>
+
+      <Example>
+        <ExampleTitle>Breakpoints</ExampleTitle>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Range</TableHead>
+              <TableHead>From</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {ranges.map(({ name, from }) => (
+              <TableRow key={name}>
+                <TableCell>{name}</TableCell>
+                <TableCell>{from} px</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Content Area · Full and Form</ExampleTitle>
+        <Frame>
+          <ContentArea>Lists, tables and work areas fill the main area.</ContentArea>
+        </Frame>
+        <Frame>
+          <ContentArea width={ContentWidth.Form}>A form stays narrow, so its fields are easy to use.</ContentArea>
+        </Frame>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Workspace Layout · List and Detail</ExampleTitle>
+        <Frame>
+          <WorkspaceLayout>
+            <WorkspaceSidebar aria-label="Example list">
+              <WorkspaceHeader>
+                <strong>NPCs</strong>
+                <WorkspaceSubtitle>The Sunken Crown</WorkspaceSubtitle>
+              </WorkspaceHeader>
+            </WorkspaceSidebar>
+            <WorkspaceContent>
+              The detail takes the rest of the width and moves below the list on a tablet.
+            </WorkspaceContent>
+          </WorkspaceLayout>
+        </Frame>
+      </Example>
 
       <Example>
         <ExampleTitle>App Shell · Header and Context Bar</ExampleTitle>

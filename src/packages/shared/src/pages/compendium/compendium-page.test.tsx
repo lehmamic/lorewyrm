@@ -151,6 +151,40 @@ describe('CompendiumEntryPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('puts the rolls of an entry in a second column', async () => {
+    const spell = renderCompendium('/entries/dnd-2024%3Aspell%3Aember-dart');
+    expect(await screen.findByRole('heading', { name: 'Rolls' })).toBeInTheDocument();
+    expect(spell.container.querySelector('[data-side="rolls"]')).toBeInTheDocument();
+  });
+
+  it('puts the facts of an entry without picture and rolls in the second column', async () => {
+    const { container } = renderCompendium('/entries/dnd-2024%3Amonster%3Acave-toad');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cave Toad' })).toBeInTheDocument();
+
+    expect(container.querySelector('[data-side="facts"]')).toBeInTheDocument();
+    for (const fact of ['AC', 'Initiative', 'HP', 'Senses']) {
+      expect(screen.getAllByRole('term').filter((term) => term.textContent === fact)).toHaveLength(1);
+    }
+    expect(screen.getByText(/The toad bites/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['facts', { facets: [] }],
+    ['text', { description: null }],
+  ])('keeps one column for an entry without %s', async (_missing, overrides) => {
+    const entry = entryFixture({
+      id: 'dnd-2024:rule:resting',
+      type: 'rule',
+      name: 'Resting',
+      data: null,
+      ...overrides,
+    });
+    const { container } = renderCompendium('/entries/dnd-2024%3Arule%3Aresting', [entry]);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Resting' })).toBeInTheDocument();
+    expect(container.querySelector('[data-side]')).not.toBeInTheDocument();
+  });
+
   it('shows only the name of a locked entry', async () => {
     renderCompendium('/entries/dnd-2024%3Amonster%3Adeep-toad');
 

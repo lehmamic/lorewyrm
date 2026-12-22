@@ -237,7 +237,7 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
       value={selected}
       onValueChange={(type) => setType(type === allTypes ? null : type)}
     >
-      <TabsList aria-label={t`Entry types`}>
+      <TabsList isWrapping aria-label={t`Entry types`}>
         <TabsTrigger value={allTypes} count={total}>
           {t`All`}
         </TabsTrigger>

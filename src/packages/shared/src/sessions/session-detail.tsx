@@ -18,7 +18,14 @@ import { DatePoll } from './date-poll';
 import { GuestWorldField, type WorldOption } from './guest-world-field';
 import { PollSetup } from './poll-setup';
 import { SessionDateForm } from './session-date-form';
-import { DetailActions, DetailFacts, DetailHeader, DetailRoot } from './session-detail.styled';
+import {
+  DetailActions,
+  DetailColumns,
+  DetailFacts,
+  DetailHeader,
+  DetailPreparation,
+  DetailRoot,
+} from './session-detail.styled';
 import { SessionPrepTasks } from './session-prep-tasks';
 import { type SceneOption, SessionScenes } from './session-scenes';
 import { SessionStatus } from './session-status';
@@ -75,6 +82,15 @@ export function SessionDetail({
   const isPoll = status === SessionStatus.DatePoll;
   const canSchedule = status === SessionStatus.Draft || status === SessionStatus.Scheduled;
   const actions = useSessionActions({ id, title, onChanged, onGone, onRestored });
+
+  const logs = (
+    <SessionLogs
+      campaignId={session.campaign.campaignId}
+      sessionId={id}
+      sessionStatus={status}
+      isGameMaster={viewerCanEdit}
+    />
+  );
 
   return (
     <DetailRoot aria-label={title}>
@@ -138,21 +154,22 @@ export function SessionDetail({
 
       {isPoll && <DatePoll session={session} onChanged={onChanged} />}
 
-      {viewerCanEdit && (
-        <>
-          <SessionScenes session={session} scenes={scenes} />
-          <LinkedEncounters campaignId={session.campaign.campaignId} target={{ kind: EncounterLinkKind.Session, id }} />
-          <SessionPrepTasks session={session} />
-          <GuestWorldField session={session} homeWorldName={homeWorldName} worlds={worlds} />
-        </>
+      {viewerCanEdit ? (
+        <DetailColumns>
+          <DetailPreparation>
+            <SessionScenes session={session} scenes={scenes} />
+            <LinkedEncounters
+              campaignId={session.campaign.campaignId}
+              target={{ kind: EncounterLinkKind.Session, id }}
+            />
+            <SessionPrepTasks session={session} />
+            <GuestWorldField session={session} homeWorldName={homeWorldName} worlds={worlds} />
+          </DetailPreparation>
+          {logs}
+        </DetailColumns>
+      ) : (
+        logs
       )}
-
-      <SessionLogs
-        campaignId={session.campaign.campaignId}
-        sessionId={id}
-        sessionStatus={status}
-        isGameMaster={viewerCanEdit}
-      />
 
       {isSettingUpPoll && (
         <PollSetup

@@ -32,11 +32,13 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
             ],
             Now);
         encounter.ChangeParticipants([character], Now);
+        encounter.MarkPlayed(Now, Now);
         await repository.AddAsync(encounter, Token);
 
         var loaded = (await repository.FindByIdAsync(encounter.Id, Token))!;
 
         Assert.Equal(("Ambush", scene, session), (loaded.Title, loaded.SceneId, loaded.SessionId));
+        Assert.Equal(Now, loaded.PlayedAt);
         Assert.Equal([character], loaded.ParticipantIds!);
         Assert.Equal(
             encounter.Combatants.Select(row => (row.Id, row.Name, row.Source, row.Side, row.Quantity)),

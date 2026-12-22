@@ -287,6 +287,7 @@ export function encounterFixture(overrides: Partial<Record<string, unknown>> = {
     combatants: [] as ReturnType<typeof combatantFixture>[],
     party: [] as ReturnType<typeof encounterCharacterFixture>[],
     usesActiveParty: true,
+    isPlayed: false,
     scene: null as { __typename: string; articleId: string; name: string } | null,
     session: null as { __typename: string; sessionId: string; title: string } | null,
     rating: encounterRatingFixture() as ReturnType<typeof encounterRatingFixture> | null,
@@ -483,7 +484,8 @@ function articleSummary(article: ArticleFixture) {
   };
 }
 
-function npcSummary(article: ArticleFixture) {
+function npcSummary(article: ArticleFixture, articles: ArticleFixture[]) {
+  const parent = articles.find(({ id }) => id === article.parentId);
   const nameOf = (field: string) =>
     (article.references as { field: string; target: { name: string } }[]).find((reference) => reference.field === field)
       ?.target.name ?? null;
@@ -497,6 +499,7 @@ function npcSummary(article: ArticleFixture) {
     role: article.role,
     faction: nameOf('faction'),
     location: nameOf('location'),
+    parent: parent ? { __typename: 'NpcParent', articleId: parent.id, name: parent.name } : null,
   };
 }
 
@@ -617,7 +620,7 @@ export function createFixtureApi({
                 (candidate) => candidate.currentCampaign?.campaignId === campaign.id,
               ),
               articles: secrets,
-              npcs: npcs.map(npcSummary),
+              npcs: npcs.map((npc) => npcSummary(npc, articles)),
               worldArticles: wiki,
               sceneTransitions: sceneLinksOf(articles),
             }

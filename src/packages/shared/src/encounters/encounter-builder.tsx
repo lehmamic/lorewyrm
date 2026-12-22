@@ -3,13 +3,14 @@ import { Trash2 } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { useNavigate } from 'react-router';
 
-import { IconButton } from '@dm-tool/design-system';
+import { ControlSize, IconButton, Switch } from '@dm-tool/design-system';
 
 import { ArticleCategory } from '../articles/article-category';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { campaignArticlesPath, campaignEncountersPath, campaignSessionsPath } from '../routing/app-path';
+import { urlSearchOf, useUrlState } from '../routing/url-state';
 import { EditableTitle } from '../titles/editable-title';
 import type { encounterBuilder_campaign$key } from './__generated__/encounterBuilder_campaign.graphql';
 import type { encounterBuilder_encounter$key } from './__generated__/encounterBuilder_encounter.graphql';
@@ -17,6 +18,7 @@ import {
   EncounterColumn,
   EncounterColumns,
   EncounterHeader,
+  EncounterHeaderActions,
   EncounterLinks,
   EncounterRoot,
 } from './encounter-builder.styled';
@@ -24,10 +26,12 @@ import { EncounterCombatants } from './encounter-combatants';
 import { EncounterDifficulty } from './encounter-difficulty';
 import { EncounterLinkKind } from './encounter-link';
 import { EncounterLinkField } from './encounter-link-field';
+import { encounterListSchema } from './encounter-list-schema';
 import { EncounterParty } from './encounter-party';
 import { useDeleteEncounterMutation } from './use-delete-encounter-mutation';
 import { useRenameEncounterMutation } from './use-rename-encounter-mutation';
 import { useRestoreEncounterMutation } from './use-restore-encounter-mutation';
+import { useSetEncounterPlayedMutation } from './use-set-encounter-played-mutation';
 
 export type EncounterBuilderProps = {
   encounter: encounterBuilder_encounter$key;
@@ -42,11 +46,15 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
   const showUndo = useUndoToast();
   const renaming = useRenameEncounterMutation();
   const restoring = useRestoreEncounterMutation();
+  const marking = useSetEncounterPlayedMutation();
+  const [listState] = useUrlState(encounterListSchema);
+  const listSearch = urlSearchOf(encounterListSchema, listState);
   const encounter = useFragment(
     graphql`
       fragment encounterBuilder_encounter on Encounter {
         id
         title
+        isPlayed
         scene {
           articleId
           name
@@ -80,7 +88,7 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
     `,
     campaignRef,
   );
-  const { id, title, scene, session } = encounter;
+  const { id, title, isPlayed, scene, session } = encounter;
   const deletion = useDeleteEncounterMutation(campaign.id, id);
   const articlesOf = (category: ArticleCategory) =>
     campaign.articles
@@ -90,13 +98,13 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
   const restore = () =>
     restoring
       .execute({ input: { id }, locale })
-      .then(() => navigate(campaignEncountersPath(campaign.id, id)))
+      .then(() => navigate(campaignEncountersPath(campaign.id, id, listSearch)))
       .catch(showError);
 
   const remove = async () => {
     try {
       await deletion.execute({ input: { id } });
-      void navigate(campaignEncountersPath(campaign.id));
+      void navigate(campaignEncountersPath(campaign.id, undefined, listSearch));
       showUndo({ title: t`Deleted ${title}`, onUndo: () => void restore() });
     } catch (error) {
       showError(error);
@@ -111,12 +119,23 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
           canEdit
           onSave={(next) => void renaming.execute({ input: { id, title: next }, locale }).catch(showError)}
         />
-        <IconButton
-          label={t`Delete ${title}`}
-          icon={<Trash2 aria-hidden />}
-          disabled={deletion.isProcessing}
-          onClick={() => void remove()}
-        />
+        <EncounterHeaderActions>
+          <Switch
+            size={ControlSize.Small}
+            label={t`Played`}
+            checked={isPlayed}
+            disabled={marking.isProcessing}
+            onCheckedChange={(checked) =>
+              void marking.execute({ input: { id, isPlayed: checked }, locale }).catch(showError)
+            }
+          />
+          <IconButton
+            label={t`Delete ${title}`}
+            icon={<Trash2 aria-hidden />}
+            disabled={deletion.isProcessing}
+            onClick={() => void remove()}
+          />
+        </EncounterHeaderActions>
       </EncounterHeader>
       <EncounterLinks>
         <EncounterLinkField

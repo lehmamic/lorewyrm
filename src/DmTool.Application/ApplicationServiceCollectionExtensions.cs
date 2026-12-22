@@ -56,6 +56,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<EncounterReferences>();
         services.AddScoped<EncounterResponses>();
         services.AddScoped<EncounterEditor>();
+        services.AddScoped<PlayedEncounters>();
         services.AddScoped<KnownPeople>();
         services.AddScoped<Invitees>();
         services.AddScoped<InvitationAccess>();

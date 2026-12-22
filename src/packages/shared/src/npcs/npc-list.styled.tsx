@@ -52,9 +52,12 @@ export const NpcItemName = styled.span`
   min-width: 0;
 `;
 
-export const NpcNoMatch = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
+export const NpcItemSummary = styled.span`
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 `;

@@ -122,6 +122,26 @@ public sealed class NpcAreaTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnNpcNamesTheArticleItBelongsToOnlyToThoseWhoMayReadIt()
+    {
+        var plot = Seed("The heist", ArticleCategory.Plot);
+        _npc.ChangeParent(plot, [], WorldFactory.CreatedAt);
+        _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
+
+        Assert.Equal(new NpcParentResponse(plot.Id.Value, "The heist"), Assert.Single(await ListAsync()).Parent);
+        _context.SignedIn = _player;
+        Assert.Null(Assert.Single(await ListAsync()).Parent);
+
+        plot.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
+        Assert.Equal("The heist", Assert.Single(await ListAsync()).Parent?.Name);
+
+        plot.Delete(WorldFactory.CreatedAt);
+        Assert.Null(Assert.Single(await ListAsync()).Parent);
+        _context.SignedIn = _gameMaster;
+        Assert.Null(Assert.Single(await ListAsync()).Parent);
+    }
+
+    [Fact]
     public async Task AStrangerListsNothing()
     {
         _context.SignedIn = UserId.New();

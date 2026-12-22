@@ -62,6 +62,8 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
           })),
         };
       }
+      case 'setEncounterPlayed':
+        return { isPlayed: input.isPlayed as boolean };
       case 'linkEncounterToScene':
         return { scene: sceneOf(input.sceneId) };
       case 'linkEncounterToSession':

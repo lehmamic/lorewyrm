@@ -73,7 +73,7 @@ type ArticleChange = {
   transitions?: { targetId: string; condition?: string | null }[] | null;
 };
 type ArticleStatusChange = { id: string; status: string };
-type Article = Record<string, unknown> & { id: string; name: string; category: string };
+type Article = Record<string, unknown> & { id: string; name: string; category: string; parentId: string | null };
 type Transition = { condition: string | null; target: { articleId: string } };
 type PathStepInput = { id?: string | null; sceneId?: string | null; note?: string | null };
 type PathStep = { stepId: string };
@@ -542,7 +542,16 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
   const npcSummaries = (campaign: Campaign) =>
     articleSummaries(campaign)
       .filter(({ category }) => category === 'PERSON')
-      .map((article) => ({ ...article, __typename: 'NpcSummary', faction: null, location: null }));
+      .map((article) => {
+        const parent = campaign.articles.find(({ id }) => id === article.parentId);
+        return {
+          ...article,
+          __typename: 'NpcSummary',
+          faction: null,
+          location: null,
+          parent: parent ? { __typename: 'NpcParent', articleId: parent.id, name: parent.name } : null,
+        };
+      });
 
   const updateArticle = ({ id, name, transitions }: ArticleChange) => {
     const campaign = campaigns.find(({ articles }) => articles.some((article) => article.id === id));
@@ -637,6 +646,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         },
       ],
       usesActiveParty: true,
+      isPlayed: false,
       scene: sceneRef(campaign, input.sceneId),
       session: sessionRef(campaign, input.sessionId),
       rating: ratingOf([]),
@@ -671,6 +681,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
         })),
         rating: ratingOf(combatants as CombatantInput[]),
       })),
+    setEncounterPlayed: ({ id, isPlayed }) => changeEncounter(id, () => ({ isPlayed })),
     linkEncounterToScene: ({ id, sceneId }) =>
       changeEncounter(id, (campaign) => ({ scene: sceneRef(campaign, sceneId as string | null) })),
     linkEncounterToSession: ({ id, sessionId }) =>

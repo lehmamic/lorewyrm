@@ -65,6 +65,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, StatblockIndexes>();
         builder.Services.AddScoped<IEncounterRepository, MongoEncounterRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, EncounterIndexes>();
+        builder.Services.AddSingleton<ICollectionMigration, EncounterPlayedMigration>();
         builder.Services.AddSingleton<RulePluginCache>();
         builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();

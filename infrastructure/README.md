@@ -25,6 +25,8 @@ terraform init && terraform plan
 
 1. Keycloak admin console, master realm: create the client `terraform` with *Client authentication* and *Service
    accounts roles* on and assign the realm role `admin` to its service account.
+   Under *Client scopes* add `kc-admin-api` as **Default**: since 26.8.2 Keycloak answers the Admin API with 401 without it,
+   and an optional scope is not enough.
 2. MongoDB Atlas: a service account of the organization with the role *Organization Project Creator*.
 3. HCP Terraform: create the workspace `lorewyrm` with execution mode *local*.
 4. Mailtrap Sending: verify the sending domain and create an API token with access to it.

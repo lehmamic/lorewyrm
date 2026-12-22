@@ -308,7 +308,7 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   prerequisite specifications in `Compendium.Prerequisites`.
 - **Import.** `ImportContentPackCommand` validates the whole pack before writing, skips an unchanged pack, upserts
   changed entries and marks removed ones. `CompendiumPackStartup` imports every folder under `Compendium:PackPath`.
-  In the cluster an administrator uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
+  In the cluster an administrator or CI (role `package-publisher`) uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
   which checks the realm role and passes the content to the same import. How to: [Content packs](03-content-packs.md).
   Test packs: `src/packages/system-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
 - **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
@@ -576,6 +576,9 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
   - Own theme (template `WorldBuilder.AppHost/Keycloak/`), texts EN/DE: still open.
   - Realm role `administrator`: may act on the whole installation (upload content packs, assign books, read every book). Assigned by hand in
     production. Use cases ask `IAuthorizationPolicy.EnsureAdministrator()`.
+  - Confidential client `lorewyrm-publisher` (client credentials, no user) for CI of the plugin and pack repositories. Its service
+    account has the realm role `package-publisher`: may upload packages, but is no administrator. The upload asks
+    `IAuthorizationPolicy.EnsurePackagePublisher()`, which administrators pass too.
 - **API:** `/graphql`, `/mcp` and `/admin` accept a Bearer token (validated against JWKS) or the BFF cookie and never redirect to
   login (ADR-007). Only `/bff/login` starts the login.
 - **Web app:** backend-for-frontend in the API (like ADR-008, but without Next.js). The token never reaches the

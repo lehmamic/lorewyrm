@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { unzipSync } from 'fflate';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { isAdministrator, packArchive, uploadArchive, uploadTarget } from './upload-content-pack.ts';
+import { mayUpload, packArchive, uploadArchive, uploadTarget } from './upload-content-pack.ts';
 
 const sample = join(import.meta.dirname, '../src/packages/system-api/fixtures', 'content-packs', 'dnd-2024-sample');
 const apiUrl = 'https://api.example.com';
@@ -98,7 +98,7 @@ describe('uploadArchive', () => {
   });
 
   it.each([
-    [403, 'realm role "administrator"'],
+    [403, 'realm role "administrator" or "package-publisher"'],
     [524, 'the import goes on'],
     [500, 'The upload failed (500)'],
   ])('explains the status %i', async (status, text) => {
@@ -126,14 +126,15 @@ describe('uploadArchive', () => {
   });
 });
 
-describe('isAdministrator', () => {
+describe('mayUpload', () => {
   it.each([
     [token({ realm_access: { roles: ['offline_access', 'administrator'] } }), true],
+    [token({ realm_access: { roles: ['package-publisher'] } }), true],
     [token({ realm_access: { roles: ['offline_access'] } }), false],
     [token({}), false],
     ['no token', false],
   ])('reads the realm roles of %s', (accessToken, expected) => {
-    expect(isAdministrator(accessToken)).toBe(expected);
+    expect(mayUpload(accessToken)).toBe(expected);
   });
 });
 

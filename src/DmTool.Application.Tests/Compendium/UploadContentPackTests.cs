@@ -17,10 +17,14 @@ public sealed class UploadContentPackTests
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    [Fact]
-    public async Task ImportsTheContentOfTheArchiveForAnAdministrator()
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task ImportsTheContentOfTheArchiveForAnAdministratorOrAPackagePublisher(
+        bool isAdministrator, bool isPackagePublisher)
     {
-        _context.CurrentUser.IsAdministrator.Returns(true);
+        _context.CurrentUser.IsAdministrator.Returns(isAdministrator);
+        _context.CurrentUser.IsPackagePublisher.Returns(isPackagePublisher);
         var images = new Dictionary<string, byte[]> { ["toad.png"] = [1] };
         _archives.ReadAsync(Stream.Null, Token).Returns(new ContentPackBundle("pack.json", "{}", images));
         _sender.Send(new ImportContentPackCommand("{}", images), Token).Returns(Imported);

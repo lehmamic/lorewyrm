@@ -20,6 +20,8 @@ public interface IAuthorizationPolicy
 
     void EnsureAdministrator();
 
+    void EnsurePackagePublisher();
+
     T? Reveal<T>(GameMasterSecret<T> secret, CampaignMembers members)
         where T : class;
 }

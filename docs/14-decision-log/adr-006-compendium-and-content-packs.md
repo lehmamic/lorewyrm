@@ -32,9 +32,9 @@ command, and select the text per request from the unlocked sources.
   Images go into the GridFS bucket `images` (ADR-004) under an id derived from their SHA-256, without uploader.
 - **Delivery.** Book content never goes into this repository or the container image. The server imports every pack
   under `Compendium:PackPath` at start, like the bundled plugins; locally the AppHost passes it from its own
-  configuration. In the cluster an administrator uploads the pack as a zip to `POST /admin/content-packs`
+  configuration. In the cluster an administrator or CI uploads the pack as a zip to `POST /admin/content-packs`
   (`npm run packs:upload`, see [Content packs](../03-content-packs.md)). `UploadContentPackCommand` checks the realm
-  role `administrator`, unpacks in memory and sends the same `ImportContentPackCommand`. An upload instead of a volume:
+  role `administrator` or `package-publisher`, unpacks in memory and sends the same `ImportContentPackCommand`. An upload instead of a volume:
   it needs no extra storage in the cluster, and plugin bundles can take the same way later. REST instead of GraphQL,
   because a mutation would carry the archive as Base64.
 - **Text selection (D5).** The text of the best unlocked source wins: a book before the SRD, and a variant of that

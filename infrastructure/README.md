@@ -25,6 +25,8 @@ terraform init && terraform plan
 
 1. Keycloak admin console, master realm: create the client `terraform` with *Client authentication* and *Service
    accounts roles* on and assign the realm role `admin` to its service account.
+   Under *Client scopes* add `kc-admin-api` as **Default**: since 26.8.2 Keycloak answers the Admin API with 401 without it,
+   and an optional scope is not enough.
 2. MongoDB Atlas: a service account of the organization with the role *Organization Project Creator*.
 3. HCP Terraform: create the workspace `lorewyrm` with execution mode *local*.
 4. Mailtrap Sending: verify the sending domain and create an API token with access to it.
@@ -57,6 +59,18 @@ Terraform creates the realm role `administrator` in both realms and assigns it t
 assign it by hand, so that no user is named in this repository: Keycloak admin console, realm `lorewyrm`, *Users →
 (user) → Role mapping → Assign role → administrator*. It applies from the next sign-in.
 Without the role the app shows no **Administration** area, and nobody can assign books.
+
+## Agents
+
+Agents outside the Studio sign in with the client `lorewyrm-mcp` or with a Client ID Metadata Document (`keycloak-cimd.tf`).
+Trusting another vendor, and what users see: [`docs/06-connect-agents.md`](../docs/06-connect-agents.md).
+
+- The client policies need the experimental Keycloak feature `cimd`, set in `infrastructure-as-code` (`platform/keycloak.tf`)
+  together with the pinned image tag. After a Keycloak upgrade, sign in once with a metadata document.
+- `keycloak_client_scope_assignments.realm` lists **all** default scopes of the realm. After a Keycloak upgrade that adds one,
+  the plan wants to remove it: add it to the list instead.
+- On an empty Keycloak the `import` block fails, because the realms do not exist yet: apply
+  `-target=keycloak_realm.realm` first.
 
 ## Outputs
 

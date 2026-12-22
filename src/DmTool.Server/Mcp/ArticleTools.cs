@@ -65,7 +65,7 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "update_article")]
-    [Description("Replaces name, category, status, short description, content, parent and references of an article, and optionally the NPC details and aliases.")]
+    [Description("Replaces name, category, status, short description, content, parent and references of an article, and optionally the role of a person, the NPC details and aliases.")]
     public async Task<ArticleResponse> UpdateArticle(
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("The name of the article.")] string name,
@@ -74,10 +74,11 @@ public sealed class ArticleTools(IMediator mediator)
         [Description("A one-line short description.")] string? summary = null,
         [Description("The content in Markdown.")] string? content = null,
         [Description("The id of the article it belongs to, or null for the top level.")] Guid? parentId = null,
-        [Description("References as field name and target article id, e.g. residence of a Person.")] IReadOnlyList<ArticleReferenceData>? references = null,
+        [Description("References as field name and target article id, e.g. faction (an organisation, military, formation or religion) and location (a settlement, building, geography or country) of a Person.")] IReadOnlyList<ArticleReferenceData>? references = null,
         [Description("The next scenes of a Scene; leave it out to keep them unchanged.")] IReadOnlyList<SceneTransitionData>? transitions = null,
         [Description("The details of an NPC (a Person of a campaign): Markdown texts, stat block and loot. Replaces all of them; leave it out to keep them.")] NpcDetailsData? npc = null,
         [Description("Other names of the article; mentions of them are linked. Replaces all of them; leave it out to keep them.")] IReadOnlyList<string>? aliases = null,
+        [Description("What a Person is or does, as free text of at most 200 characters, e.g. harbour master. Leave it out to keep it; an empty text removes it.")] string? role = null,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new UpdateArticleCommand(
@@ -91,7 +92,8 @@ public sealed class ArticleTools(IMediator mediator)
                 references ?? [],
                 transitions,
                 npc,
-                aliases),
+                aliases,
+                role),
             cancellationToken));
 
     [McpServerTool(Name = "release_article")]

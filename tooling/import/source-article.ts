@@ -14,6 +14,7 @@ export type SourceArticle = {
   status?: ArticleStatus;
   summary?: string | null;
   content: string | null;
+  role?: string;
   references: SourceReference[];
   transitions?: SourceTransition[];
   order: number | null;

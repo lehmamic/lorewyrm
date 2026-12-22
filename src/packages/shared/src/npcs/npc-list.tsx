@@ -31,15 +31,15 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
         status
         isReleased
         role
-        affiliation
-        residence
+        faction
+        location
       }
     `,
     npcsKey,
   );
   const text = search.trim().toLowerCase();
   const visible = npcs
-    .map((npc) => ({ ...npc, details: [npc.role, npc.affiliation, npc.residence].filter((detail) => detail != null) }))
+    .map((npc) => ({ ...npc, details: [npc.role, npc.faction, npc.location].filter((detail) => detail != null) }))
     .filter(({ name, details }) => [name, ...details].some((value) => value.toLowerCase().includes(text)));
 
   return (

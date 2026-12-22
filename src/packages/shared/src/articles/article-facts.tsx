@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@dm-tool/design-system';
 
+import { isPerson } from '../npcs/npc-draft';
 import type { ArticleData } from './article-data';
 import type { ArticleLinkTarget, ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
@@ -56,6 +57,12 @@ export function ArticleFacts({ article, articles, pathOf }: ArticleFactsProps) {
               <MetaValue>{t`Top level`}</MetaValue>
             )}
           </DescriptionDetails>
+        </DescriptionItem>
+      )}
+      {isPerson(article.category) && (article.role || !isPlayerView) && (
+        <DescriptionItem>
+          <DescriptionTerm>{t`Role`}</DescriptionTerm>
+          <DescriptionDetails>{article.role || <MetaValue>{t`Not set`}</MetaValue>}</DescriptionDetails>
         </DescriptionItem>
       )}
       {fields.map((field) => {

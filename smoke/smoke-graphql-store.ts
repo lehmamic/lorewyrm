@@ -499,6 +499,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       status: 'DRAFT',
       summary: null,
       content: null,
+      role: null,
       viewerCanEdit: true,
       isCampaignArticle: true,
       isReleased: false,
@@ -540,7 +541,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
   const npcSummaries = (campaign: Campaign) =>
     articleSummaries(campaign)
       .filter(({ category }) => category === 'PERSON')
-      .map((article) => ({ ...article, __typename: 'NpcSummary', role: null, affiliation: null, residence: null }));
+      .map((article) => ({ ...article, __typename: 'NpcSummary', faction: null, location: null }));
 
   const updateArticle = ({ id, name, transitions }: ArticleChange) => {
     const campaign = campaigns.find(({ articles }) => articles.some((article) => article.id === id));

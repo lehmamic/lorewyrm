@@ -9,5 +9,5 @@ public sealed record NpcSummaryResponse(
     ArticleStatus Status,
     bool IsReleased,
     string? Role,
-    string? Affiliation,
-    string? Residence);
+    string? Faction,
+    string? Location);

@@ -92,7 +92,7 @@ public sealed class ArticleCommandTests
         var town = _context.Articles.Seed(ArticleFactory.InWorld(world));
 
         var villain = await Create(new CreateArticleCommand(null, campaign.Id, "Captain Vex", ArticleCategory.Person, null, null));
-        var updated = await Update(Command(villain, references: [new ArticleReferenceData(ArticleReferenceFields.Residence, town.Id)]));
+        var updated = await Update(Command(villain, references: [new ArticleReferenceData(ArticleReferenceFields.Location, town.Id)]));
 
         Assert.Equal(campaign.Id.Value, villain.CampaignId);
         var reference = Assert.Single(updated.References);
@@ -111,7 +111,7 @@ public sealed class ArticleCommandTests
         var person = _context.Articles.Seed(ArticleFactory.InWorld(world, "Mira", ArticleCategory.Person));
 
         await Assert.ThrowsAsync<DomainException>(async () =>
-            await Update(Command(person, references: [new ArticleReferenceData(ArticleReferenceFields.Residence, secret.Id)])));
+            await Update(Command(person, references: [new ArticleReferenceData(ArticleReferenceFields.Location, secret.Id)])));
     }
 
     [Fact]
@@ -195,13 +195,79 @@ public sealed class ArticleCommandTests
         var campaign = _context.Has(WithGameMaster(CampaignFactory.Start(world, otherGameMaster), _context.SignedIn));
         var town = _context.Articles.Seed(ArticleFactory.InWorld(world));
         var villain = _context.Articles.Seed(ArticleFactory.InCampaign(campaign, "Captain Vex", ArticleCategory.Person));
-        villain.ReplaceReferences([(ArticleReferenceFields.Residence, town)], WorldFactory.CreatedAt);
+        villain.ReplaceReferences([(ArticleReferenceFields.Location, town)], WorldFactory.CreatedAt);
 
         var updated = await Update(Command(villain));
 
         Assert.Empty(updated.References);
         var reference = Assert.Single(villain.References);
         Assert.Equal(town.Id, reference.Target);
+    }
+
+    [Fact]
+    public async Task AFormerNameReplacesAHiddenWorldReferenceInsteadOfDoublingIt()
+    {
+        var otherGameMaster = UserId.New();
+        var world = _context.Has(WorldFactory.Own(otherGameMaster));
+        var campaign = _context.Has(WithGameMaster(CampaignFactory.Start(world, otherGameMaster), _context.SignedIn));
+        var villain = _context.Articles.Seed(ArticleFactory.InCampaign(campaign, "Captain Vex", ArticleCategory.Person));
+        var hiddenGuild = _context.Articles.Seed(ArticleFactory.InWorld(world, "Guild", ArticleCategory.Organisation));
+        var hiddenTown = _context.Articles.Seed(ArticleFactory.InWorld(world));
+        var gang = _context.Articles.Seed(ArticleFactory.InCampaign(campaign, "Gang", ArticleCategory.Organisation));
+        villain.ReplaceReferences(
+            [(ArticleReferenceFields.Faction, hiddenGuild), (ArticleReferenceFields.Location, hiddenTown)],
+            WorldFactory.CreatedAt);
+
+        await Update(Command(villain, references: [new("affiliation", gang.Id)]));
+
+        Assert.Equal(
+            [new(ArticleReferenceFields.Faction, gang.Id), new(ArticleReferenceFields.Location, hiddenTown.Id)],
+            villain.References);
+    }
+
+    [Fact]
+    public async Task FormerFieldNamesAreStoredAsCurrentOnesWhichWin()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        var person = _context.Articles.Seed(ArticleFactory.InWorld(world, "Mira", ArticleCategory.Person));
+        var town = _context.Articles.Seed(ArticleFactory.InWorld(world));
+        var guild = _context.Articles.Seed(ArticleFactory.InWorld(world, "Guild", ArticleCategory.Organisation));
+        var order = _context.Articles.Seed(ArticleFactory.InWorld(world, "Order", ArticleCategory.Religion));
+
+        var updated = await Update(Command(
+            person, references: [new("affiliation", guild.Id), new("residence", town.Id), new("faction", order.Id)]));
+
+        Assert.Equal(
+            [("location", town.Id.Value), ("faction", order.Id.Value)],
+            updated.References.Select(reference => (reference.Field, reference.Target.Id)));
+    }
+
+    [Fact]
+    public async Task AFormerRoleReferenceBecomesTextAndASentRoleWins()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        var person = _context.Articles.Seed(ArticleFactory.InWorld(world, "Mira", ArticleCategory.Person));
+        var captain = _context.Articles.Seed(ArticleFactory.InWorld(world, "Captain", ArticleCategory.Profession));
+        var command = Command(person, references: [new("role", captain.Id)]);
+
+        var taken = await Update(command);
+        Assert.Equal("Captain", taken.Role);
+        Assert.Empty(taken.References);
+
+        Assert.Equal("Spy", (await Update(command with { Role = "Spy" })).Role);
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() =>
+            Update(command with { References = [new("role", ArticleId.New())] }));
+    }
+
+    [Fact]
+    public async Task ALeftOutRoleStaysAndAnEmptyOneIsRemoved()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        var person = _context.Articles.Seed(ArticleFactory.InWorld(world, "Mira", ArticleCategory.Person));
+
+        Assert.Equal("Spy", (await Update(Command(person) with { Role = "Spy" })).Role);
+        Assert.Equal("Spy", (await Update(Command(person))).Role);
+        Assert.Null((await Update(Command(person) with { Role = "" })).Role);
     }
 
     [Fact]

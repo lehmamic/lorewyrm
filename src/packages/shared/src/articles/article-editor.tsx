@@ -50,6 +50,7 @@ export type ArticleEditorProps = {
 };
 
 export const articleNameMaximumLength = 200;
+const roleMaximumLength = 200;
 
 type ArticleDraft = {
   name: string;
@@ -59,6 +60,7 @@ type ArticleDraft = {
   summary: string;
   content: string;
   parentId: string | null;
+  role: string;
   references: Record<string, string | null>;
   npc: NpcDraft | null;
   transitions: SceneTransitionDraft[];
@@ -75,6 +77,7 @@ function draftOf(article: ArticleData, articles: readonly ArticleListItem[]): Ar
     summary: article.summary ?? '',
     content: article.content ?? '',
     parentId: parentId !== null && articles.some((entry) => entry.id === parentId) ? parentId : null,
+    role: article.role ?? '',
     references: Object.fromEntries(
       article.references.map((reference) => [reference.field, reference.target.articleId]),
     ),
@@ -161,6 +164,7 @@ export function ArticleEditor({
         summary: draft.summary || null,
         content: draft.content || null,
         parentId: draft.parentId,
+        role: isPerson(draft.category) && draft.role !== saved.role ? draft.role : null,
         references: fields
           .filter((field) => draft.references[field.name])
           .map((field) => ({ field: field.name, targetId: draft.references[field.name]! })),
@@ -229,7 +233,7 @@ export function ArticleEditor({
                 onValueChange={(status) => set({ status })}
               />
             </Field>
-            <Field label={t`Belongs to`}>
+            <Field label={t`Belongs to`} description={t`The parent article in the tree, such as a city or a chapter.`}>
               <ArticleReferenceField
                 value={draft.parentId}
                 onChange={(parentId) => set({ parentId })}
@@ -238,6 +242,15 @@ export function ArticleEditor({
                 onCreate={(name, category) => void createFrom(name, category, (parentId) => set({ parentId }))}
               />
             </Field>
+            {isPerson(draft.category) && (
+              <Field label={t`Role`} description={t`What the person is or does, such as harbour master.`}>
+                <Input
+                  value={draft.role}
+                  onChange={(event) => set({ role: event.target.value })}
+                  maxLength={roleMaximumLength}
+                />
+              </Field>
+            )}
             {fields.map((field) => (
               <Field key={field.name} label={fieldLabel(field.name)}>
                 <ArticleReferenceField

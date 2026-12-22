@@ -21,7 +21,8 @@ export type ArticleSync = {
   hrefOf: (key: string, idByKey: ReadonlyMap<string, string>) => ReturnType<ArticleHref>;
 };
 
-type LiveArticle = ArticleEntry & Pick<ArticleDetails, 'aliases' | 'content' | 'references' | 'transitions' | 'npc'>;
+type LiveArticle = ArticleEntry &
+  Pick<ArticleDetails, 'aliases' | 'content' | 'role' | 'references' | 'transitions' | 'npc'>;
 
 const detailsBatchSize = 25;
 const plannedIdPrefix = 'planned:';
@@ -68,6 +69,7 @@ export async function syncArticles(
       status: 'DRAFT',
       aliases: [],
       content: null,
+      role: null,
       references: [],
       npc: null,
       transitions: [],
@@ -182,6 +184,7 @@ async function loadLiveArticles(
         parentId: entry.parentId !== null && liveIds.has(entry.parentId) ? entry.parentId : null,
         aliases: details.get(entry.articleId)?.aliases ?? [],
         content: details.get(entry.articleId)?.content ?? null,
+        role: details.get(entry.articleId)?.role ?? null,
         references: details.get(entry.articleId)?.references ?? [],
         npc: details.get(entry.articleId)?.npc ?? null,
         transitions: details.get(entry.articleId)?.transitions ?? [],
@@ -211,6 +214,7 @@ function updateOf(
     id: current.articleId,
     name: article.name.trim(),
     ...(article.aliases && { aliases: article.aliases }),
+    ...(article.role !== undefined && { role: article.role }),
     category: article.category,
     status: article.status ?? current.status,
     summary: article.summary === undefined ? current.summary : article.summary,
@@ -224,6 +228,7 @@ function afterUpdate(current: LiveArticle, update: ArticleUpdate, npc: NpcDetail
   return {
     ...current,
     ...update,
+    role: update.role ?? current.role,
     npc,
     order: update.parentId === current.parentId ? current.order : null,
     references: update.references.map(({ field, targetId }) => ({ field, target: { articleId: targetId } })),
@@ -272,6 +277,7 @@ function isChanged(current: LiveArticle, update: ArticleUpdate): boolean {
     normalizeText(current.summary) !== update.summary ||
     normalizeText(current.content) !== update.content ||
     (update.aliases !== undefined && JSON.stringify(current.aliases) !== JSON.stringify(update.aliases)) ||
+    (update.role !== undefined && normalizeText(current.role) !== normalizeText(update.role)) ||
     (update.npc !== undefined && comparableNpc(current.npc) !== comparableNpc(update.npc)) ||
     current.references.length !== update.references.length ||
     update.references.some(

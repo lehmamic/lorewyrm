@@ -13,7 +13,7 @@ internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticle
     public async Task<Article?> FindByIdAsync(ArticleId id, CancellationToken cancellationToken)
     {
         var document = await _articles.Find(article => article.Id == id).FirstOrDefaultAsync(cancellationToken);
-        return document?.ToArticle();
+        return document is null ? null : (await ToArticlesAsync([document], cancellationToken))[0];
     }
 
     public async Task<IReadOnlyList<Article>> ListByScopeAsync(ArticleScope scope, CancellationToken cancellationToken)
@@ -24,7 +24,7 @@ internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticle
                              && article.CampaignId == scope.CampaignId)
             .ToListAsync(cancellationToken);
 
-        return [.. documents.Select(document => document.ToArticle())];
+        return await ToArticlesAsync(documents, cancellationToken);
     }
 
     public async Task<IReadOnlyList<Article>> ListByIdsAsync(
@@ -38,7 +38,7 @@ internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticle
         var wanted = ids.ToArray();
         var documents = await _articles.Find(article => wanted.Contains(article.Id)).ToListAsync(cancellationToken);
 
-        return [.. documents.Select(document => document.ToArticle())];
+        return await ToArticlesAsync(documents, cancellationToken);
     }
 
     public Task AddAsync(Article article, CancellationToken cancellationToken) =>
@@ -75,5 +75,12 @@ internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticle
             .ToList<WriteModel<ArticleDocument>>();
 
         await _articles.BulkWriteAsync(writes, cancellationToken: cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<Article>> ToArticlesAsync(
+        IReadOnlyList<ArticleDocument> documents, CancellationToken cancellationToken)
+    {
+        var roles = await PendingRoles.LoadAsync(_articles, documents, cancellationToken);
+        return [.. documents.Select(document => document.ToArticle(roles.Of(document)))];
     }
 }

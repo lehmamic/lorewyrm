@@ -27,7 +27,9 @@ public sealed class ListCampaignNpcsQueryHandler(
             .OrderBy(article => article.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
-        var ids = npcs.SelectMany(npc => npc.References).Select(reference => reference.Target).ToHashSet();
+        var ids = npcs.SelectMany(npc => npc.References).Select(reference => reference.Target)
+            .Concat(npcs.Select(npc => npc.RoleSource).OfType<ArticleId>())
+            .ToHashSet();
         var targets = await articles.VisibleTargetsAsync(
             ids, scope, seesOnlyReleased, scopes, policy, cancellationToken);
 
@@ -39,9 +41,9 @@ public sealed class ListCampaignNpcsQueryHandler(
                 npc.Summary,
                 npc.Status,
                 npc.IsReleased,
-                NameOf(npc, ArticleReferenceFields.Role, targets),
-                NameOf(npc, ArticleReferenceFields.Affiliation, targets),
-                NameOf(npc, ArticleReferenceFields.Residence, targets))),
+                npc.VisibleRole(targets, seesOnlyReleased),
+                NameOf(npc, ArticleReferenceFields.Faction, targets),
+                NameOf(npc, ArticleReferenceFields.Location, targets))),
         ];
     }
 

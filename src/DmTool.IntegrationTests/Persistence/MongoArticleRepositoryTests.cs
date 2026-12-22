@@ -27,7 +27,7 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         var plot = ArticleFactory.InCampaign(campaign, "Act one");
         var villain = ArticleFactory.InCampaign(campaign, "Captain Vex", ArticleCategory.Person, plot);
         villain.Update("Captain Vex", ArticleCategory.Person, ArticleStatus.Canon, "Smuggler", "# Vex", Later);
-        villain.ReplaceReferences([(ArticleReferenceFields.Residence, town)], Later);
+        villain.ReplaceReferences([(ArticleReferenceFields.Location, town)], Later);
 
         foreach (var article in new[] { town, plot, villain })
         {
@@ -42,7 +42,7 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Equal(ArticleStatus.Canon, loaded.Status);
         Assert.Equal("Smuggler", loaded.Summary);
         Assert.Equal("# Vex", loaded.Content);
-        Assert.Equal([new ArticleReference(ArticleReferenceFields.Residence, town.Id)], loaded.References);
+        Assert.Equal([new ArticleReference(ArticleReferenceFields.Location, town.Id)], loaded.References);
     }
 
     [Fact]

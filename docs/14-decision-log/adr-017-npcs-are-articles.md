@@ -22,6 +22,8 @@ they have met, but never what the game master keeps for later. Until now every c
   covers every type.
 - **A character instead of a stat block.** The stat block is a compendium entry, an own stat block or a character that
   belongs to the article ([ADR-022](adr-022-play-values-and-stored-calculation.md)). Removing it from the article keeps the character, so undo works.
+- **The role is free text on the article**, for people of a campaign and of a world. Faction and location are references. See
+  [ADR-031](adr-031-fields-of-a-person.md).
 - **Only a new choice is checked.** A stat block or an entry that was already there stays when its book is locked again
   or it was deleted, so the NPC can still be saved. The page shows a notice instead.
 - **An area of its own.** Game masters looked for NPCs in the navigation and did not find them below the articles. The

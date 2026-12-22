@@ -441,6 +441,7 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     status: 'DRAFT',
     summary: null as string | null,
     content: null as string | null,
+    role: null as string | null,
     viewerCanEdit: true,
     isCampaignArticle: false,
     isReleased: false,
@@ -496,9 +497,9 @@ function npcSummary(article: ArticleFixture) {
     summary: article.summary,
     status: article.status,
     isReleased: article.isReleased,
-    role: nameOf('role'),
-    affiliation: nameOf('affiliation'),
-    residence: nameOf('residence'),
+    role: article.role,
+    faction: nameOf('faction'),
+    location: nameOf('location'),
   };
 }
 

@@ -41,6 +41,25 @@ public sealed class McpPrototypeFlowTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
+    public async Task ThePersonOfAWikiGetsARoleAndAFaction()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var worldId = Id(await client.CallToolAsync("create_world", new { kind = "Own", name = "Aerthos" }));
+        var guild = Id(await client.CallToolAsync("create_article", new { worldId, name = "Guild", category = "Organisation" }));
+        var articleId = Id(await client.CallToolAsync("create_article", new { worldId, name = "Mira", category = "Person" }));
+
+        var updated = await client.CallToolAsync("update_article", new
+        {
+            articleId, name = "Mira", category = "Person", status = "Draft", role = "Harbour master",
+            references = new[] { new { field = "faction", targetId = guild } },
+        });
+
+        Assert.Equal("Harbour master", updated.GetProperty("role").GetString());
+        Assert.Equal(
+            "faction", Assert.Single(updated.GetProperty("references").EnumerateArray()).GetProperty("field").GetString());
+    }
+
+    [Fact]
     public async Task DatesAreReadWithAndWithoutSecondsAndExplainedWhenInvalid()
     {
         using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());

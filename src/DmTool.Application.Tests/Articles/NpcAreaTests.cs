@@ -1,5 +1,6 @@
 using DmTool.Application.Articles;
 using DmTool.Application.Articles.Commands.SetNpcStatblock;
+using DmTool.Application.Articles.Queries.GetArticle;
 using DmTool.Application.Articles.Queries.ListCampaignNpcs;
 using DmTool.Application.Articles.Queries.ListNpcAppearances;
 using DmTool.Application.Authorization;
@@ -69,7 +70,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
         var npcs = await ListAsync();
 
         Assert.Equal(["Abel", "Captain Vex"], npcs.Select(npc => npc.Name));
-        Assert.Equal(("Captain", "Secret Guild", "Port Lantern"), (npcs[1].Role, npcs[1].Affiliation, npcs[1].Residence));
+        Assert.Equal(("Captain", "Secret Guild", "Port Lantern"), (npcs[1].Role, npcs[1].Faction, npcs[1].Location));
     }
 
     [Fact]
@@ -83,7 +84,38 @@ public sealed class NpcAreaTests : IAsyncLifetime
         var npc = Assert.Single(await ListAsync());
 
         Assert.Equal("Captain Vex", npc.Name);
-        Assert.Equal((null, null, null), (npc.Role, npc.Affiliation, npc.Residence));
+        Assert.Equal(("Captain", null, null), (npc.Role, npc.Faction, npc.Location));
+    }
+
+    [Fact]
+    public async Task APlayerSeesARoleTakenFromAHiddenArticleOnlyAfterItWasSetAsText()
+    {
+        _npc.TakeRoleFrom(Seed("Captain", ArticleCategory.Profession), WorldFactory.CreatedAt);
+        _npc.Release(WorldFactory.CreatedAt);
+
+        Assert.Equal(("Captain", "Captain"), await RolesAsync(_gameMaster));
+        Assert.Equal((null, null), await RolesAsync(_player));
+
+        _npc.ChangeRole("Captain", WorldFactory.CreatedAt);
+
+        Assert.Equal(("Captain", "Captain"), await RolesAsync(_player));
+    }
+
+    [Fact]
+    public async Task ARoleTakenFromAWorldArticleFollowsTheAccessToThatArticle()
+    {
+        var captain = _context.Articles.Seed(ArticleFactory.InWorld(_world, "Captain", ArticleCategory.Profession));
+        _npc.TakeRoleFrom(captain, WorldFactory.CreatedAt);
+        _npc.Release(WorldFactory.CreatedAt);
+
+        Assert.Equal((null, null), await RolesAsync(_player));
+
+        _context.Has(WorldFactory.InheritingFrom(_world, _campaign));
+        Assert.Equal(("Captain", "Captain"), await RolesAsync(_player));
+
+        captain.Delete(WorldFactory.CreatedAt);
+        Assert.Equal((null, null), await RolesAsync(_player));
+        Assert.Equal(("Captain", "Captain"), await RolesAsync(_gameMaster));
     }
 
     [Fact]
@@ -191,14 +223,16 @@ public sealed class NpcAreaTests : IAsyncLifetime
     private static void Write(Article article, string content) =>
         article.Update(article.Name, article.Category, article.Status, null, content, WorldFactory.CreatedAt);
 
-    private void ReferToHiddenGuildAndPort() =>
+    private void ReferToHiddenGuildAndPort()
+    {
+        _npc.ChangeRole("Captain", WorldFactory.CreatedAt);
         _npc.ReplaceReferences(
             [
-                (ArticleReferenceFields.Role, Seed("Captain", ArticleCategory.Profession)),
-                (ArticleReferenceFields.Affiliation, Seed("Secret Guild", ArticleCategory.Organisation)),
-                (ArticleReferenceFields.Residence, _context.Articles.Seed(ArticleFactory.InWorld(_world, "Port Lantern"))),
+                (ArticleReferenceFields.Faction, Seed("Secret Guild", ArticleCategory.Organisation)),
+                (ArticleReferenceFields.Location, _context.Articles.Seed(ArticleFactory.InWorld(_world, "Port Lantern"))),
             ],
             WorldFactory.CreatedAt);
+    }
 
     private async Task<Statblock> AddStatblockAsync(CampaignId campaignId)
     {
@@ -210,6 +244,15 @@ public sealed class NpcAreaTests : IAsyncLifetime
     private async Task<IReadOnlyList<NpcSummaryResponse>> ListAsync() =>
         await new ListCampaignNpcsQueryHandler(_context.Articles, _context.Campaigns, _context.Scopes, _context.Policy)
             .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token);
+
+    private async Task<(string? Listed, string? Read)> RolesAsync(UserId viewer)
+    {
+        _context.SignedIn = viewer;
+        var read = await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+            .Handle(new GetArticleQuery(_npc.Id), Token);
+
+        return (Assert.Single(await ListAsync()).Role, read!.Role);
+    }
 
     private async Task<ArticleResponse> SetAsync(NpcStatblockData? statblock, Article? article = null) =>
         await new SetNpcStatblockCommandHandler(

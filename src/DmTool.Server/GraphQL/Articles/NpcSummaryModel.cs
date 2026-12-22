@@ -12,8 +12,10 @@ public sealed record NpcSummaryModel(
     ArticleStatus Status,
     bool IsReleased,
     string? Role,
-    string? Affiliation,
-    string? Residence)
+    string? Faction,
+    string? Location,
+    [property: GraphQLDeprecated("Use faction.")] string? Affiliation,
+    [property: GraphQLDeprecated("Use location.")] string? Residence)
 {
     public static NpcSummaryModel From(NpcSummaryResponse npc) =>
         new(
@@ -23,6 +25,8 @@ public sealed record NpcSummaryModel(
             npc.Status,
             npc.IsReleased,
             npc.Role,
-            npc.Affiliation,
-            npc.Residence);
+            npc.Faction,
+            npc.Location,
+            npc.Faction,
+            npc.Location);
 }

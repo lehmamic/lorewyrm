@@ -29,6 +29,7 @@ import { LinkScope } from '../../links/link-scope';
 import { usePrintCommand } from '../../print/use-print-command';
 import { characterPrintPath, characterSpellsPrintPath } from '../../routing/app-path';
 import { campaignNpcsPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
+import { optionalParameter, type UrlSchema, urlSearchOf, useUrlState } from '../../routing/url-state';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -36,6 +37,8 @@ import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { characterPageQuery, characterPageQuery$data } from './__generated__/characterPageQuery.graphql';
 import { AlertButtons, CharacterSummary } from './character-page.styled';
+
+const sheetSchema: UrlSchema<{ tab: string | null }> = { tab: optionalParameter('tab') };
 
 type CharacterData = NonNullable<characterPageQuery$data['character']>;
 
@@ -52,6 +55,8 @@ function isReplacing({ kind, steps }: Workflow): boolean {
 function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDetailsProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const [{ tab }, change] = useUrlState(sheetSchema);
+  const onTabChange = (next: string | null) => change({ tab: next });
   const showError = useErrorToast();
   const { characterName } = useCharacterLabels();
   const { execute: startWorkflow, isProcessing } = useStartCharacterWorkflowMutation();
@@ -169,10 +174,12 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                           isPlayable={character.viewerCanEdit && !isFormer}
                           onReplace={replacing && (() => void startFlow(replacing))}
                           isProcessing={isProcessing}
+                          activeTab={tab}
+                          onTabChange={onTabChange}
                         />
                       </Suspense>
                     ) : (
-                      <CharacterSheet {...rules} character={values} />
+                      <CharacterSheet {...rules} character={values} activeTab={tab} onTabChange={onTabChange} />
                     )}
                   </LinkScope>
                 </CharacterRulesScope>
@@ -190,6 +197,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
 function CharacterContent({ campaignId, characterId }: { campaignId: string | null; characterId: string }) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const [sheet] = useUrlState(sheetSchema);
   const data = useLazyLoadQuery<characterPageQuery>(
     graphql`
       query characterPageQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!, $locale: String!) {
@@ -241,7 +249,9 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
     return <ResourceNotFound backTo={charactersPath(campaignId)} backLabel={t`Back to the characters`} />;
   }
   if (campaignId && character.currentCampaign?.campaignId !== campaignId) {
-    const path = character.viewerCanEdit ? characterPath(null, characterId) : charactersPath(campaignId);
+    const path = character.viewerCanEdit
+      ? characterPath(null, characterId, urlSearchOf(sheetSchema, sheet))
+      : charactersPath(campaignId);
     return <Navigate to={path} replace />;
   }
   return (

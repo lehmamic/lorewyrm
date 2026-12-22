@@ -8,6 +8,7 @@ import { Button, EmptyState, Text, TextColor } from '@dm-tool/design-system';
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
 import { bookSectionPath } from '../routing/app-path';
+import { useLoadedPages } from '../routing/url-state';
 import type { bookSearchResults_query$key } from './__generated__/bookSearchResults_query.graphql';
 import type { bookSearchResultsPaginationQuery } from './__generated__/bookSearchResultsPaginationQuery.graphql';
 import type { bookSearchResultsQuery } from './__generated__/bookSearchResultsQuery.graphql';
@@ -15,6 +16,7 @@ import { HitList, HitMark, HitPlace, HitRow, HitSnippet } from './book-search-re
 import { splitMatches } from './split-matches';
 
 const pageSize = 20;
+const maximumRequest = 100;
 
 export const minimumBookSearchLength = 2;
 
@@ -23,9 +25,20 @@ export type BookSearchResultsProps = {
   systemId: string | null;
   bookId: string | null;
   search: string;
+  linkSearch?: string;
+  page: number;
+  onPageChange: (page: number) => void;
 };
 
-export function BookSearchResults({ campaignId, systemId, bookId, search }: BookSearchResultsProps) {
+export function BookSearchResults({
+  campaignId,
+  systemId,
+  bookId,
+  search,
+  linkSearch,
+  page,
+  onPageChange,
+}: BookSearchResultsProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const isAdministrator = useIsAdministrator();
@@ -88,6 +101,17 @@ export function BookSearchResults({ campaignId, systemId, bookId, search }: Book
     query,
   );
   const hits = data.searchBooks?.edges?.map((edge) => edge.node) ?? [];
+  const loadMore = useLoadedPages({
+    listKey: search,
+    page,
+    onPageChange,
+    loaded: hits.length,
+    hasNext,
+    isLoadingNext,
+    loadNext,
+    pageSize,
+    maximumRequest,
+  });
 
   if (hits.length === 0) {
     return (
@@ -106,7 +130,9 @@ export function BookSearchResults({ campaignId, systemId, bookId, search }: Book
       <HitList aria-label={t`Search results`}>
         {hits.map((hit) => (
           <HitRow key={`${hit.bookId}/${hit.chapterId}/${hit.sectionId}`}>
-            <Link to={bookSectionPath(campaignId, hit.bookId, hit.chapterId, hit.sectionId)}>{hit.sectionTitle}</Link>
+            <Link to={bookSectionPath(campaignId, hit.bookId, hit.chapterId, hit.sectionId, linkSearch)}>
+              {hit.sectionTitle}
+            </Link>
             <HitPlace>
               {[bookId ? null : hit.bookName, hit.chapterTitle, hit.page ? t`page ${hit.page}` : null]
                 .filter(Boolean)
@@ -121,7 +147,7 @@ export function BookSearchResults({ campaignId, systemId, bookId, search }: Book
         ))}
       </HitList>
       {hasNext ? (
-        <Button isLoading={isLoadingNext} onClick={() => loadNext(pageSize)}>
+        <Button isLoading={isLoadingNext} onClick={loadMore}>
           {t`Load more`}
         </Button>
       ) : (

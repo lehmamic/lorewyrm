@@ -113,6 +113,15 @@ function savedData(calls: Call[]) {
 }
 
 describe('CampaignStatblocksPage', () => {
+  it('restores the filter from the URL and keeps it in the links', async () => {
+    setUp(`${list}?q=eye`, [guard(), { ...uniqueFixture(), id: 'statblock-2' }]);
+
+    expect(await screen.findByRole('searchbox', { name: 'Filter stat blocks' })).toHaveValue('eye');
+    const items = within(screen.getByRole('list', { name: 'Stat blocks' })).getAllByRole('link');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveAttribute('href', `${list}/statblock-2?q=eye`);
+  });
+
   it('shows only the stat block in read mode', async () => {
     const { container } = setUp(page, [guard()]);
 
@@ -257,6 +266,15 @@ describe('CampaignStatblocksPage', () => {
     await user.click(screen.getByRole('button', { name: /Undo/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe(page));
     expect(calls.map(({ name }) => name)).toEqual(['deleteStatblock', 'restoreStatblock']);
+  });
+
+  it('keeps the search after a delete', async () => {
+    const { user, router } = setUp(`${page}?q=guard`, [guard()]);
+
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(router.state.location).toMatchObject({ pathname: list, search: '?q=guard' }));
+    expect(screen.getByRole('searchbox', { name: 'Filter stat blocks' })).toHaveValue('guard');
   });
 
   it('creates an empty stat block', async () => {

@@ -2,26 +2,40 @@ import { useLingui } from '@lingui/react/macro';
 import { SearchX } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { useParams, useSearchParams } from 'react-router';
+import { useParams } from 'react-router';
 
 import { ContentArea, ContentWidth, Spinner } from '@dm-tool/design-system';
 
-import { type CompendiumFilterState, readCompendiumFilters } from '../../compendium/use-compendium-filters';
+import {
+  compendiumFilterSchema,
+  compendiumFilterSearch,
+  type CompendiumFilterState,
+  knownCompendiumFilters,
+} from '../../compendium/use-compendium-filters';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
 import type { Locale } from '../../i18n/locale';
 import { useLocale } from '../../i18n/locale-provider';
 import { PrintEntryCards } from '../../print/cards/print-entry-cards';
 import { isPrintableType } from '../../print/cards/printable-types';
 import { maximumCards, TooManyCards } from '../../print/cards/too-many-cards';
-import { PrintLayout, printLocaleParameter } from '../../print/print-layout';
+import { PrintLayout } from '../../print/print-layout';
 import { PrintMessage } from '../../print/print-message';
 import { AppPath, compendiumEntryPath, compendiumPath } from '../../routing/app-path';
+import { optionalParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { RulesLoadError } from '../../rule-engine/rules-load-error';
 import { useRulePack, useRulePackFailure } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import type { printCompendiumPageCampaignQuery } from './__generated__/printCompendiumPageCampaignQuery.graphql';
 import type { printCompendiumPageCardsQuery } from './__generated__/printCompendiumPageCardsQuery.graphql';
+import type { printCompendiumPageFiltersQuery } from './__generated__/printCompendiumPageFiltersQuery.graphql';
 import type { printCompendiumPageListQuery } from './__generated__/printCompendiumPageListQuery.graphql';
+
+const printedSchema: UrlSchema<CompendiumFilterState & { entryId: string | null }> = {
+  entryId: optionalParameter('id'),
+  type: compendiumFilterSchema.type,
+  search: compendiumFilterSchema.search,
+  facets: compendiumFilterSchema.facets,
+};
 
 type CardsProps = { campaignId: string; ids: readonly string[]; title: string | null };
 type FilteredCardsProps = {
@@ -82,7 +96,27 @@ function Cards({ campaignId, ids, title }: CardsProps) {
 function FilteredCards({ campaignId, systemId, filters, listLocale }: FilteredCardsProps) {
   const { t } = useLingui();
   const { typePluralLabel } = useEntryTypeLabels();
-  const { type, search, facets } = filters;
+  const { type, search } = filters;
+  const { compendiumFilters } = useLazyLoadQuery<printCompendiumPageFiltersQuery>(
+    graphql`
+      query printCompendiumPageFiltersQuery($systemId: String!, $campaignId: ID!, $type: String, $locale: String!) {
+        compendiumFilters(systemId: $systemId, campaignId: $campaignId, type: $type, locale: $locale) {
+          types {
+            type
+          }
+          facets {
+            key
+            values {
+              value
+            }
+          }
+        }
+      }
+    `,
+    { systemId, campaignId, type, locale: listLocale },
+    { fetchPolicy: 'store-or-network' },
+  );
+  const { facets } = knownCompendiumFilters(filters, compendiumFilters);
   const { compendiumEntries } = useLazyLoadQuery<printCompendiumPageListQuery>(
     graphql`
       query printCompendiumPageListQuery(
@@ -144,9 +178,7 @@ function FilteredCards({ campaignId, systemId, filters, listLocale }: FilteredCa
 
 function CompendiumPrint({ campaignId, listLocale }: { campaignId: string; listLocale: Locale }) {
   const { t } = useLingui();
-  const [params] = useSearchParams();
-  const filters = useMemo(() => readCompendiumFilters(params), [params]);
-  const entryId = params.get('id');
+  const [{ entryId, ...filters }] = useUrlState(printedSchema);
   const ids = useMemo(() => (entryId ? [entryId] : []), [entryId]);
   const { campaign } = useLazyLoadQuery<printCompendiumPageCampaignQuery>(
     graphql`
@@ -185,14 +217,13 @@ function CompendiumPrint({ campaignId, listLocale }: { campaignId: string; listL
 export function PrintCompendiumPage() {
   const { campaignId = '' } = useParams();
   const { locale } = useLocale();
-  const [params] = useSearchParams();
-  const entryId = params.get('id');
-  const listParams = new URLSearchParams(params);
-  listParams.delete(printLocaleParameter);
+  const [{ entryId, ...filters }] = useUrlState(printedSchema);
 
   return (
     <PrintLayout
-      backTo={entryId ? compendiumEntryPath(campaignId, entryId) : compendiumPath(campaignId, listParams.toString())}
+      backTo={
+        entryId ? compendiumEntryPath(campaignId, entryId) : compendiumPath(campaignId, compendiumFilterSearch(filters))
+      }
     >
       <CompendiumPrint campaignId={campaignId} listLocale={locale} />
     </PrintLayout>

@@ -537,7 +537,7 @@ msgstr "All these entries are locked"
 msgid "All your characters, across campaigns and rule systems."
 msgstr "All your characters, across campaigns and rule systems."
 
-#: src/packages/shared/src/members/use-copy-invitation-link.ts
+#: src/packages/shared/src/platform/use-copy-link.ts
 msgid "Allow access to the clipboard and try again."
 msgstr "Allow access to the clipboard and try again."
 
@@ -1268,6 +1268,7 @@ msgstr "Copy {name} to another campaign"
 msgid "Copy character"
 msgstr "Copy character"
 
+#: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Copy link"
 msgstr "Copy link"
@@ -2389,6 +2390,10 @@ msgstr "Level {level}"
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "Light"
 msgstr "Light"
+
+#: src/packages/shared/src/routing/use-copy-page-link.ts
+msgid "Link copied"
+msgstr "Link copied"
 
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-run/live-notes.tsx
@@ -4935,7 +4940,7 @@ msgstr "The invitation did not work. Please try again."
 msgid "The last changes are not saved yet. Try again."
 msgstr "The last changes are not saved yet. Try again."
 
-#: src/packages/shared/src/members/use-copy-invitation-link.ts
+#: src/packages/shared/src/platform/use-copy-link.ts
 msgid "The link could not be copied"
 msgstr "The link could not be copied"
 

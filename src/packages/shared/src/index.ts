@@ -84,6 +84,8 @@ export {
 } from './routing/app-path';
 export { ContextKind } from './routing/context-kind';
 export { type AppRoutesOptions, createAppRoutes } from './routing/create-app-routes';
+export { optionalParameter, UrlHistory, type UrlSchema, useUrlState } from './routing/url-state';
+export { useCopyPageLink } from './routing/use-copy-page-link';
 export { type CurrentView, useCurrentView } from './routing/use-current-view';
 export { ViewKind } from './routing/view-kind';
 export {

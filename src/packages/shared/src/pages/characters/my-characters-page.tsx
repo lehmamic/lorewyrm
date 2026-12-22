@@ -2,7 +2,6 @@ import { useLingui } from '@lingui/react/macro';
 import { Plus, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { useSearchParams } from 'react-router';
 
 import { Button, ButtonVariant, EmptyState, Heading } from '@dm-tool/design-system';
 
@@ -11,6 +10,7 @@ import { isFormerCharacter } from '../../characters/character-status';
 import { NewCharacterDialog } from '../../characters/new-character-dialog';
 import { useCharacterActions } from '../../characters/use-character-actions';
 import { newCharacterParameter } from '../../routing/app-path';
+import { useUrlAction } from '../../routing/url-state';
 import { CardGrid, Page, PageSection } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { myCharactersPageQuery } from './__generated__/myCharactersPageQuery.graphql';
@@ -18,7 +18,7 @@ import type { myCharactersPageQuery } from './__generated__/myCharactersPageQuer
 function MyCharacters() {
   const { t } = useLingui();
   const [fetchKey, setFetchKey] = useState(0);
-  const [search, setSearch] = useSearchParams();
+  const [isCreating, setIsCreating] = useUrlAction(newCharacterParameter);
   const actions = useCharacterActions({ onChanged: () => setFetchKey((key) => key + 1) });
   const data = useLazyLoadQuery<myCharactersPageQuery>(
     graphql`
@@ -40,11 +40,7 @@ function MyCharacters() {
   ].filter(({ entries }) => entries.length > 0);
 
   const createButton = (
-    <Button
-      variant={ButtonVariant.Primary}
-      iconStart={<Plus aria-hidden />}
-      onClick={() => setSearch({ [newCharacterParameter]: '1' })}
-    >
+    <Button variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />} onClick={() => setIsCreating(true)}>
       {t`Create character`}
     </Button>
   );
@@ -73,7 +69,7 @@ function MyCharacters() {
           action={createButton}
         />
       )}
-      {search.has(newCharacterParameter) && <NewCharacterDialog onClose={() => setSearch({}, { replace: true })} />}
+      {isCreating && <NewCharacterDialog onClose={() => setIsCreating(false)} />}
     </Page>
   );
 }

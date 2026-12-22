@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { CharacterSheet } from '../character-sheet/character-sheet';
+import { CharacterSheet, type CharacterSheetProps } from '../character-sheet/character-sheet';
 import { SheetPlayProvider } from '../character-sheet/sheet-play';
 import { useLocale } from '../i18n/locale-provider';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
@@ -12,12 +12,13 @@ import { useCharacterState, useStoredCalculation } from './use-character-state';
 import { useLockedOptions } from './use-locked-options';
 import { useRefreshCharacterCalculationMutation } from './use-refresh-character-calculation-mutation';
 
-type CharacterPlaySheetProps = LoadedRules & {
-  character: characterPlaySheet_character$key;
-  isPlayable: boolean;
-  onReplace?: () => void;
-  isProcessing: boolean;
-};
+type CharacterPlaySheetProps = LoadedRules &
+  Pick<CharacterSheetProps, 'activeTab' | 'onTabChange'> & {
+    character: characterPlaySheet_character$key;
+    isPlayable: boolean;
+    onReplace?: () => void;
+    isProcessing: boolean;
+  };
 
 export function CharacterPlaySheet({
   character: characterRef,
@@ -26,6 +27,8 @@ export function CharacterPlaySheet({
   isPlayable,
   onReplace,
   isProcessing,
+  activeTab,
+  onTabChange,
 }: CharacterPlaySheetProps) {
   const { locale } = useLocale();
   const { execute: refresh } = useRefreshCharacterCalculationMutation();
@@ -68,7 +71,14 @@ export function CharacterPlaySheet({
       <>
         <LockedOptionsAlert options={locked} onReplace={onReplace} isProcessing={isProcessing} />
         <SheetPlayProvider value={isPlayable ? play : null}>
-          <CharacterSheet pack={pack} pluginId={pluginId} character={draft} stored={stored} />
+          <CharacterSheet
+            pack={pack}
+            pluginId={pluginId}
+            character={draft}
+            stored={stored}
+            activeTab={activeTab}
+            onTabChange={onTabChange}
+          />
         </SheetPlayProvider>
       </>
     )

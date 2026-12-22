@@ -180,6 +180,9 @@ describe('Printing a character sheet', () => {
     expect(router.state.location.search).toBe('?lang=de');
     expect(await screen.findByRole('button', { name: 'Print' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
+
+    await user.click(screen.getByRole('radio', { name: 'English' }));
+    expect(router.state.location.search).toBe('');
   });
 
   it('continues attacks and spells that do not fit on another page', async () => {

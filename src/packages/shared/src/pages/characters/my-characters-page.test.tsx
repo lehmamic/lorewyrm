@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -71,6 +71,25 @@ describe('MyCharactersPage', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Class' })).toBeInTheDocument();
     expect(calls[0]).toEqual({ name: 'startOwnCharacter', input: { ruleSystemId: 'dnd-2024' } });
   });
+
+  it.each(['/characters', '/characters?new=1'])(
+    'goes back to the list from a character created on %s',
+    async (path) => {
+      const { user, router } = setUp([], { path });
+      if (path === '/characters') {
+        await user.click(await screen.findByRole('button', { name: 'Create character' }));
+      }
+      const dialog = await screen.findByRole('dialog', { name: 'New character' });
+      await user.click(await within(dialog).findByRole('button', { name: 'Create character' }));
+      await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-1/workflow'));
+
+      await act(() => router.navigate(-1));
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'My characters' })).toBeInTheDocument();
+      expect(router.state.location).toMatchObject({ pathname: '/characters', search: '' });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    },
+  );
 
   it('opens the dialog from a link and closes it again', async () => {
     const { user, router } = setUp([], { path: '/characters?new=1' });

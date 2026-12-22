@@ -11,9 +11,9 @@ import { renderApp } from '../../test/render-app';
 const ada = bookOwnerFixture({ bookIds: ['dnd-2024:phb-2024'] });
 const bob = bookOwnerFixture({ id: 'owner-2', displayName: 'Bob', email: 'bob@example.com' });
 
-function renderBooks(options: FixtureApiOptions = {}) {
+function renderBooks(options: FixtureApiOptions = {}, search = '') {
   return renderApp({
-    path: '/admin/users',
+    path: `/admin/users${search}`,
     fetchGraphQL: createFixtureApi({ isAdministrator: true, bookOwners: [ada, bob], ...options }),
   });
 }
@@ -183,5 +183,48 @@ describe('AdminUsers', () => {
 
     expect(await screen.findByRole('group', { name: 'Person 24' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+  });
+
+  const crowd = Array.from({ length: 70 }, (_, index) =>
+    bookOwnerFixture({ id: `owner-${index}`, displayName: `Player ${index}`, email: `player-${index}@example.com` }),
+  );
+
+  it('restores the search and the loaded pages from the URL', async () => {
+    const onQuery = vi.fn(() => ({}));
+    renderBooks({ bookOwners: [ada, ...crowd], onQuery }, '?q=player&page=3');
+
+    expect(await screen.findByRole('group', { name: 'Player 59' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Player 60' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Ada' })).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search people' })).toHaveValue('player');
+    const names = (onQuery.mock.calls as unknown as [string][]).map(([name]) => name);
+    expect(names.filter((name) => name === 'bookOwnerListPaginationQuery')).toHaveLength(1);
+  });
+
+  it('writes the loaded pages into the URL and drops them with a new search', async () => {
+    const user = userEvent.setup();
+    const { router } = renderBooks({ bookOwners: crowd });
+
+    await user.click(await screen.findByRole('button', { name: 'Load more' }));
+    expect(await screen.findByRole('group', { name: 'Player 39' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?page=2');
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search people' }), 'player 6');
+    await waitFor(() => expect(router.state.location.search).toBe('?q=player+6'));
+  });
+
+  it('stops catching up when the server does not answer', async () => {
+    const onQuery = vi.fn((name: string) => {
+      if (name === 'bookOwnerListPaginationQuery') {
+        throw new Error('offline');
+      }
+      return {};
+    });
+    renderBooks({ bookOwners: crowd, onQuery }, '?page=3');
+
+    expect(await screen.findByRole('group', { name: 'Player 19' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Load more' })).toBeEnabled());
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(onQuery.mock.calls.filter(([name]) => name === 'bookOwnerListPaginationQuery')).toHaveLength(1);
   });
 });

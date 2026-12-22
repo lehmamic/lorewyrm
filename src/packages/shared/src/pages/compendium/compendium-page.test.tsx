@@ -74,6 +74,61 @@ describe('CompendiumPage', () => {
     expect(screen.getByRole('button', { name: 'Level' })).toHaveTextContent('Cantrip');
   });
 
+  it('ignores an unknown type, filter and page', async () => {
+    renderCompendium('?type=nothing&f.level=Cantrip&page=abc');
+    expect(await screen.findByRole('tab', { name: 'All 3' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('link', { name: 'Cave Toad' })).toBeInTheDocument();
+  });
+
+  it('ignores filters the type does not have', async () => {
+    renderCompendium('?type=spell&f.level=Nothing&f.cr=1%2F4');
+
+    expect(await screen.findByRole('link', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Frost Veil' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Print cards' })).toHaveAttribute('href', `${path}/print?type=spell`);
+  });
+
+  it('goes back through filter and type', async () => {
+    const user = userEvent.setup();
+    const { router } = renderCompendium();
+    await user.click(await screen.findByRole('tab', { name: 'Spells 2' }));
+    await user.click(await screen.findByRole('button', { name: 'School' }));
+    await user.click(await screen.findByRole('option', { name: /Evocation/ }));
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Frost Veil' })).not.toBeInTheDocument());
+
+    await act(() => router.navigate(-1));
+    expect(await screen.findByRole('link', { name: 'Frost Veil' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?type=spell');
+
+    await act(() => router.navigate(-1));
+    expect(await screen.findByRole('link', { name: 'Cave Toad' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'All 3' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('stays on the type after going back when the tab left gets the focus again', async () => {
+    const user = userEvent.setup();
+    const { router } = renderCompendium();
+    await user.click(await screen.findByRole('tab', { name: 'Spells 2' }));
+    await act(() => router.navigate(-1));
+
+    const left = screen.getByRole('tab', { name: 'Spells 2' });
+    act(() => left.blur());
+    act(() => left.focus());
+
+    expect(router.state.location.search).toBe('');
+    expect(screen.getByRole('tab', { name: 'All 3' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('restores the loaded pages from the URL', async () => {
+    const many = Array.from({ length: 180 }, (_, index) =>
+      entryFixture({ id: `dnd-2024:spell:s-${index}`, name: `Spell ${index}` }),
+    );
+    renderCompendium('?page=3', many);
+
+    expect(await screen.findByText('150 of 180 entries')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Spell 149' })).toBeInTheDocument();
+  });
+
   it('opens the peek from a row and the page from the name', async () => {
     const user = userEvent.setup();
     const { router } = renderCompendium();
@@ -114,13 +169,14 @@ describe('CompendiumPage', () => {
     const many = Array.from({ length: 60 }, (_, index) =>
       entryFixture({ id: `dnd-2024:spell:s-${index}`, name: `Spell ${index}` }),
     );
-    renderCompendium('', many);
+    const { router } = renderCompendium('', many);
 
     expect(await screen.findByText('50 of 60 entries')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Load more' }));
 
     expect(await screen.findByRole('link', { name: 'Spell 59' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('?page=2');
   });
 
   it('says when a rule system has no content', async () => {
@@ -218,7 +274,7 @@ describe('CompendiumPage without a campaign', () => {
       '/compendium/entries/dnd-2024%3Amonster%3Acave-toad',
     );
     expect(screen.getByRole('combobox', { name: 'Rule system' })).toHaveTextContent('D&D 2024');
-    expect(screen.getByRole('link', { name: 'Books' })).toHaveAttribute('href', '/compendium/books?system=dnd-2024');
+    expect(screen.getByRole('link', { name: 'Books' })).toHaveAttribute('href', '/compendium/books');
     expect(fetchGraphQL).toHaveBeenCalledWith(
       expect.objectContaining({
         variables: expect.objectContaining({ campaignId: null, systemId: 'dnd-2024' }) as unknown,
@@ -235,6 +291,35 @@ describe('CompendiumPage without a campaign', () => {
 
     expect(await screen.findByRole('link', { name: 'Ember Dart' })).toBeInTheDocument();
     expect(router.state.location.search).toBe('?system=dnd-2024&type=spell');
+  });
+
+  it('chooses another rule system, clears the filters and goes back', async () => {
+    const user = userEvent.setup();
+    const systems = [
+      ['dnd-2024', 'D&D 2024'],
+      ['other', 'Other rules'],
+    ].map(([id, name]) => ({ __typename: 'RuleSystem', id, name, status: 'ACTIVE', officialSettings: [] }));
+    const queries = compendiumQueries([caveToad, emberDart, frostVeil]);
+    const { router } = renderApp({
+      path: '/compendium?system=nothing&type=spell',
+      fetchGraphQL: createFixtureApi({
+        isAdministrator: true,
+        onQuery: (name, variables) => ({ ...queries(name, variables), ruleSystems: systems }),
+      }),
+    });
+    const select = await screen.findByRole('combobox', { name: 'Rule system' });
+    expect(select).toHaveTextContent('D&D 2024');
+
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: 'Other rules' }));
+    expect(router.state.location.search).toBe('?system=other');
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Books' })).toHaveAttribute('href', '/compendium/books?system=other'),
+    );
+
+    await act(() => router.navigate(-1));
+    expect(router.state.location.search).toBe('?system=nothing&type=spell');
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Rule system' })).toHaveTextContent('D&D 2024'));
   });
 
   it('opens the page of an entry from the peek', async () => {

@@ -9,6 +9,7 @@ import { AgentStoreContext } from './agent/agent-store-context';
 import { AgentToggle } from './agent/agent-toggle';
 import { AppControl } from './app-control/app-control';
 import { useStudioSession } from './auth/use-studio-session';
+import { CopyLinkButton } from './commands/copy-link-button';
 import { StudioCommands } from './commands/studio-commands';
 import { loadStudioMessages } from './locales/load-studio-messages';
 import { createStudioPlatform } from './platform/create-studio-platform';
@@ -32,6 +33,7 @@ const shellExtension = (
 const shellActions = (
   <>
     <UpdateNotice />
+    <CopyLinkButton />
     <AgentToggle />
   </>
 );

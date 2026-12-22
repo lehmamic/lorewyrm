@@ -127,6 +127,7 @@ describe('commands for the agent', () => {
         "navigation.dashboard",
         "navigation.settings",
         "navigation.worlds",
+        "page.copyLink",
         "page.highlight",
         "page.message",
         "session.open",
@@ -147,7 +148,7 @@ describe('commands for the agent', () => {
         .filter(({ section }) => section === AppCommandSection.Page)
         .map(({ id }) => id)
         .sort(),
-    ).toEqual(['article.edit', 'page.highlight', 'page.message']);
+    ).toEqual(['article.edit', 'page.copyLink', 'page.highlight', 'page.message']);
   });
 
   it.each([vexId, vexUuid])('opens the editor with a draft and leaves saving to the person (%s)', async (articleId) => {
@@ -242,6 +243,16 @@ describe('commands for the agent', () => {
     await run('session.initiative');
     expect(router.state.location.search).toBe('?tab=initiative');
     await run('session.scene');
-    expect(router.state.location.search).toBe('?tab=scene');
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('copies the link of the open view with its filters', async () => {
+    const { run, waitForCommand, platform } = openApp('/campaigns/campaign-1/npcs?q=vex');
+    await waitForCommand('page.copyLink');
+
+    await run('page.copyLink');
+
+    expect(platform.links.copy).toHaveBeenCalledExactlyOnceWith('/campaigns/campaign-1/npcs?q=vex');
+    expect(await screen.findByText('Link copied')).toBeInTheDocument();
   });
 });

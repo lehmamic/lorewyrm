@@ -6,6 +6,7 @@ import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
 import { Button, EmptyState, SettingsSectionBody, SettingsSectionFooter } from '@dm-tool/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
+import { useLoadedPages } from '../routing/url-state';
 import type { bookOwnerList_query$key } from './__generated__/bookOwnerList_query.graphql';
 import type { bookOwnerListBooksQuery } from './__generated__/bookOwnerListBooksQuery.graphql';
 import type { bookOwnerListPaginationQuery } from './__generated__/bookOwnerListPaginationQuery.graphql';
@@ -13,15 +14,19 @@ import type { bookOwnerListQuery } from './__generated__/bookOwnerListQuery.grap
 import { type BookOption, BookOwnerRow } from './book-owner-row';
 
 const pageSize = 20;
+const maximumRequest = 100;
 
 type BookOwnersProps = {
   query: bookOwnerList_query$key;
   books: readonly BookOption[];
   onlyBook: BookOption | null;
   emptyState: ReactNode;
+  listKey: string;
+  page: number;
+  onPageChange: (page: number) => void;
 };
 
-function BookOwners({ query, books, onlyBook, emptyState }: BookOwnersProps) {
+function BookOwners({ query, books, onlyBook, emptyState, listKey, page, onPageChange }: BookOwnersProps) {
   const { t } = useLingui();
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
     bookOwnerListPaginationQuery,
@@ -53,6 +58,17 @@ function BookOwners({ query, books, onlyBook, emptyState }: BookOwnersProps) {
   const owners = data.bookOwners?.edges?.map((edge) => edge.node) ?? [];
   const shown = owners.length;
   const total = data.bookOwners?.totalCount ?? shown;
+  const loadMore = useLoadedPages({
+    listKey,
+    page,
+    onPageChange,
+    loaded: shown,
+    hasNext,
+    isLoadingNext,
+    loadNext,
+    pageSize,
+    maximumRequest,
+  });
 
   if (shown === 0) {
     return (
@@ -75,7 +91,7 @@ function BookOwners({ query, books, onlyBook, emptyState }: BookOwnersProps) {
       ))}
       {hasNext && (
         <SettingsSectionFooter hint={t`${shown} of ${total} users`}>
-          <Button isLoading={isLoadingNext} onClick={() => loadNext(pageSize)}>
+          <Button isLoading={isLoadingNext} onClick={loadMore}>
             {t`Load more`}
           </Button>
         </SettingsSectionFooter>
@@ -86,12 +102,21 @@ function BookOwners({ query, books, onlyBook, emptyState }: BookOwnersProps) {
 
 export type BookOwnerListProps = {
   search: string;
+  page: number;
+  onPageChange: (page: number) => void;
   onlyBook?: BookOption | null;
   onlyOwners?: boolean;
   emptyState?: ReactNode;
 };
 
-export function BookOwnerList({ search, onlyBook = null, onlyOwners = false, emptyState = null }: BookOwnerListProps) {
+export function BookOwnerList({
+  search,
+  page,
+  onPageChange,
+  onlyBook = null,
+  onlyOwners = false,
+  emptyState = null,
+}: BookOwnerListProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const { books } = useLazyLoadQuery<bookOwnerListBooksQuery>(
@@ -106,13 +131,14 @@ export function BookOwnerList({ search, onlyBook = null, onlyOwners = false, emp
     { locale },
     { fetchPolicy: 'store-or-network' },
   );
+  const bookId = onlyOwners && onlyBook ? onlyBook.id : null;
   const data = useLazyLoadQuery<bookOwnerListQuery>(
     graphql`
       query bookOwnerListQuery($search: String, $bookId: ID) {
         ...bookOwnerList_query @arguments(search: $search, bookId: $bookId)
       }
     `,
-    { search: search || null, bookId: onlyOwners && onlyBook ? onlyBook.id : null },
+    { search: search || null, bookId },
     { fetchPolicy: 'store-and-network' },
   );
 
@@ -127,7 +153,15 @@ export function BookOwnerList({ search, onlyBook = null, onlyOwners = false, emp
           />
         </SettingsSectionBody>
       )}
-      <BookOwners query={data} books={books} onlyBook={onlyBook} emptyState={emptyState} />
+      <BookOwners
+        query={data}
+        books={books}
+        onlyBook={onlyBook}
+        emptyState={emptyState}
+        listKey={`${bookId}:${search}`}
+        page={page}
+        onPageChange={onPageChange}
+      />
     </>
   );
 }

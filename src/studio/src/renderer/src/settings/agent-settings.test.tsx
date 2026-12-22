@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -10,14 +10,14 @@ import { agentsView, agentView, fakeApi, readyClaude, renderAgent } from '../tes
 import { moved } from './agent-list';
 import { AgentSettings } from './agent-settings';
 
-async function renderSettings(changes: Partial<AgentsView> = {}) {
+async function renderSettings(changes: Partial<AgentsView> = {}, path?: string) {
   const { api } = fakeApi(agentsView(changes));
   const result = renderAgent(
     <>
       <StudioCommands />
       <AgentSettings />
     </>,
-    { api },
+    { api, path },
   );
   await screen.findByRole('list', { name: 'Agents in the order they are used' });
   return { ...result, api, user: userEvent.setup() };
@@ -42,6 +42,31 @@ describe('AgentSettings', () => {
     expect(screen.getByText('Found at /opt/claude')).toBeInTheDocument();
     expect(screen.getByText('mira@example.com')).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('restores the selected agent from the URL and goes back', async () => {
+    const { user, router } = await renderSettings({}, '/settings/agent?agent=codex');
+    expect(screen.getByRole('button', { name: /^Codex/ })).toHaveAttribute('aria-current', 'true');
+
+    await user.click(screen.getByRole('button', { name: /Claude.*In use/ }));
+    expect(router.state.location.search).toBe('');
+    await act(() => router.navigate(-1));
+
+    expect(screen.getByRole('button', { name: /^Codex/ })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('shows the agent in use for an unknown one', async () => {
+    await renderSettings({}, '/settings/agent?agent=nothing');
+
+    expect(screen.getByRole('button', { name: /Claude.*In use/ })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('keeps the selected agent in the URL when the settings are saved', async () => {
+    const { user, router } = await renderSettings();
+
+    await user.click(screen.getByRole('button', { name: 'Move Codex up' }));
+
+    expect(router.state.location.search).toBe('?agent=claude');
   });
 
   it('installs only after a confirmation that names the source', async () => {

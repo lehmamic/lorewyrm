@@ -96,6 +96,15 @@ describe('NewCampaignPage', () => {
     expect(hasUnsavedInput()).toBe(true);
   });
 
+  it('ignores an unknown world', async () => {
+    renderApp({
+      path: '/campaigns/new?world=nothing',
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()] }),
+    });
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'World' })).toBeInTheDocument();
+  });
+
   it('skips to the basics for a preselected world', async () => {
     const { container } = renderApp({
       path: '/campaigns/new?world=world-1',

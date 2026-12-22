@@ -60,10 +60,20 @@ export function showNotification(notification: unknown, factory: NotificationFac
   });
 }
 
-const invitationPath = /^\/invitations\/[\w-]+$/;
+const maxLinkLength = 4096;
+
+function isAppPath(path: unknown, webUrl: string): path is string {
+  return (
+    typeof path === 'string' &&
+    path.length <= maxLinkLength &&
+    path.startsWith('/') &&
+    URL.canParse(path, webUrl) &&
+    new URL(path, webUrl).origin === new URL(webUrl).origin
+  );
+}
 
 export function copyLink(path: unknown, webUrl: string, writeText: (text: string) => Promise<void> | void) {
-  if (typeof path !== 'string' || !invitationPath.test(path)) {
+  if (!isAppPath(path, webUrl)) {
     throw new Error('Invalid link.');
   }
   return writeText(new URL(path, webUrl).href);

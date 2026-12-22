@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { MarkdownView } from '@dm-tool/design-system';
-import { type SheetField, type SheetSection, sum } from '@dm-tool/system-api';
+import { MarkdownView } from '@lorewyrm/design-system';
+import { type SheetField, type SheetSection, sum } from '@lorewyrm/plugin-api';
 
 import { bindValue, boundKey, boundNumber } from '../../character-sheet/bind-value';
 import { shownFields, shownResources, shownValues } from '../../character-sheet/sheet-content';

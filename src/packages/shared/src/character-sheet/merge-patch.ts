@@ -1,4 +1,4 @@
-import type { CharacterPlay } from '@dm-tool/system-api';
+import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
 type JsonObject = { [key: string]: unknown };
 

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import type { CharacterDraft } from '@dm-tool/system-api';
+import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { CharacterSheet } from '../character-sheet/character-sheet';
 import { OwnBooksContext } from '../compendium/own-books-context';

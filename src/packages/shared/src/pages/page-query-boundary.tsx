@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { CloudOff } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { EmptyState, Spinner } from '@dm-tool/design-system';
+import { EmptyState, Spinner } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { PageLoading } from './page-query-boundary.styled';

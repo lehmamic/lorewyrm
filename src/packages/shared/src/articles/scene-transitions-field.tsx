@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Plus, Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 
-import { Button, ControlSize, Heading, HeadingSize, IconButton, Input } from '@dm-tool/design-system';
+import { Button, ControlSize, Heading, HeadingSize, IconButton, Input } from '@lorewyrm/design-system';
 
 import { ArticleCategory } from './article-category';
 import type { ArticleListItem } from './article-list-item';

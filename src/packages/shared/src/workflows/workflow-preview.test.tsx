@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CharacterDraft, PluginPack } from '@dm-tool/system-api';
+import type { CharacterDraft, PluginPack } from '@lorewyrm/plugin-api';
 
 import { Providers } from '../test/render-app';
 import { WorkflowPreview } from './workflow-preview';

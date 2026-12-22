@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { FileQuestion } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { EmptyState } from '@dm-tool/design-system';
+import { EmptyState } from '@lorewyrm/design-system';
 
 import { ArticleDocument, type ArticleDocumentProps } from '../../articles/article-document';
 import type { articleDetailQuery } from './__generated__/articleDetailQuery.graphql';

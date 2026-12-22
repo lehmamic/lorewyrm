@@ -4,7 +4,7 @@ import { RelayEnvironmentProvider } from 'react-relay';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
 
-import { ThemeProvider, Toaster } from '@dm-tool/design-system';
+import { ThemeProvider, Toaster } from '@lorewyrm/design-system';
 
 import type { AccountUser } from '../account/account-user';
 import { Locale } from '../i18n/locale';

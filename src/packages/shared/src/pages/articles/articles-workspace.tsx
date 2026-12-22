@@ -13,7 +13,7 @@ import {
   WorkspaceLayout,
   WorkspaceSidebar,
   WorkspaceSubtitle,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import type { useArticleItems_articles$key } from '../../articles/__generated__/useArticleItems_articles.graphql';
 import { ArticleCategory, isCampaignNpc } from '../../articles/article-category';

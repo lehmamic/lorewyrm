@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { findPluginDirectories } from '../src/packages/system-api/src/testing/index.ts';
+import { findPluginDirectories } from '../src/packages/plugin-api/src/testing/index.ts';
 import { schemaErrors } from './system-api-schema.ts';
 
 const plugins = findPluginDirectories();
@@ -113,7 +113,7 @@ describe('the v1 schema', () => {
 
   it('covers every choice, grant and roll type of the vocabulary', () => {
     const schema = JSON.parse(
-      readFileSync(`${import.meta.dirname}/../src/packages/system-api/schema/v1/system-api.schema.json`, 'utf8'),
+      readFileSync(`${import.meta.dirname}/../src/packages/plugin-api/schema/v1/system-api.schema.json`, 'utf8'),
     ) as {
       $defs: Record<string, { properties: { type: { enum: string[] } } }>;
     };

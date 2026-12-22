@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, Card, CardContent, ControlSize, Heading } from '@dm-tool/design-system';
+import { Button, Card, CardContent, ControlSize, Heading } from '@lorewyrm/design-system';
 
 import { characterPath, characterWorkflowPath } from '../routing/app-path';
 import type { characterCard_character$key } from './__generated__/characterCard_character.graphql';

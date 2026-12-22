@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
   IconButton,
   type Theme,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { type Locale, localeNames, locales } from '../i18n/locale';

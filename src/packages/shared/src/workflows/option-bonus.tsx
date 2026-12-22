@@ -1,4 +1,4 @@
-import { type ProficiencyLevel, ProficiencyMark } from '@dm-tool/design-system';
+import { type ProficiencyLevel, ProficiencyMark } from '@lorewyrm/design-system';
 
 import { signed } from '../character-sheet/signed';
 import { useProficiencyNames } from '../character-sheet/use-proficiency-names';

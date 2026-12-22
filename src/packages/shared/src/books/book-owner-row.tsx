@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Switch, Text, TextColor, TextSize, TextWeight } from '@dm-tool/design-system';
+import { Switch, Text, TextColor, TextSize, TextWeight } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';

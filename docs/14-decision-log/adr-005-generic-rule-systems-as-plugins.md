@@ -29,7 +29,7 @@ on the server and in a web worker in the client, behind a versioned host API.
   `major.minor`, languages with at least `en` and `de`, license, localized name), `pack.json` (entries plus the
   declarative sheet, workflows and theme) and `system.js`. A theme sets only accent colors and the heading font
   ([ADR-011](adr-011-declarative-plugin-ui.md)). One JSON Schema,
-  `src/packages/system-api/schema/v1/system-api.schema.json`, defines all of it. The TypeScript types are generated
+  `src/packages/plugin-api/schema/v1/system-api.schema.json`, defines all of it. The TypeScript types are generated
   from it (`npm run schema:types`, a test fails when they are stale) and the server validates with the same file.
 - **Vocabulary.** Entries carry `choices` (`pick`, `assign`, `roll`, `table`, `budget`), `grants` (`entry`, `value`,
   `resource`, `currency`, `choice`), `progression` (steps on a track) and `rolls` (`attack`, `save`, `check`,
@@ -42,7 +42,7 @@ on the server and in a web worker in the client, behind a versioned host API.
   `locale` and `apiVersion`. No time, no network, no `Math.random`. The host API is a JavaScript shim
   (`host/shim-v1.js`) over internal primitives (`host/primitives.js`: seeded random number generator, dice, entry
   lookup, integer check), so both hosts run the same code. Several majors run side by side (one shim per major); a
-  minor only adds, a plugin for `1.1` is refused by a `1.0` host. The library `@dm-tool/system-api` has the major of
+  minor only adds, a plugin for `1.1` is refused by a `1.0` host. The library `@lorewyrm/plugin-api` has the major of
   the API; a v2 comes first as the subpath `/v2`. Production hosts ship only shim v1; a test shim v2 proves the side
   by side. API 1.2 adds the optional hooks `describeRolls` (rolls as resolved expressions such as `1d20+7` or
   `DC 15 DEX`, for GraphQL and MCP) and `difficulty` (encounter rating; the host passes the data of each opponent's
@@ -52,8 +52,8 @@ on the server and in a web worker in the client, behind a versioned host API.
 - **Integer results.** A result may contain only integers. `__dispatch` checks every number and fails with
   `NON_INTEGER_RESULT: <path>`, so Jint and V8 never differ by float formatting. Plugins round themselves (Shadowrun
   essence is kept in hundredths).
-- **Bundles.** Our own plugins are workspace packages `src/systems/<id>` (`@dm-tool/system-<id>`), written in
-  TypeScript against `@dm-tool/system-api` and built with esbuild into a classic script (`npm run build:systems`,
+- **Bundles.** Our own plugins are workspace packages `src/systems/<id>` (`@lorewyrm/system-<id>`), written in
+  TypeScript against `@lorewyrm/plugin-api` and built with esbuild into a classic script (`npm run build:systems`,
   `tooling/build-system-plugin.ts`, which also validates manifest, pack and golden cases). No package depends on a
   plugin package. Server and client load only built bundles from the registry, our own plugins included, so they go
   the same way community plugins will.
@@ -69,7 +69,7 @@ on the server and in a web worker in the client, behind a versioned host API.
   The prepared scripts are cached in a bounded LRU (64 plugin versions) and warmed up at start, which takes the cold
   start out of the first request. We revisit pooling only if bulk derivation of more than about 1000 characters per
   request becomes a use case.
-- **Client worker.** `@dm-tool/plugin-host-worker` runs the plugins in a module web worker that removes every global
+- **Client worker.** `@lorewyrm/plugin-host-worker` runs the plugins in a module web worker that removes every global
   except the ECMAScript built-ins (see "What a plugin can reach"), and stops a hanging plugin by terminating the worker. Entries of the plugin pack are a
   snapshot in the worker. Entries outside the pack (the compendium of task 10b) are loaded lazily: in strict mode the
   worker records every unknown id, the adapter asks the `RuleEntrySource` of the call on the main thread and retries, at
@@ -79,15 +79,15 @@ on the server and in a web worker in the client, behind a versioned host API.
   is loaded from the app files and does not inherit the renderer's policy; `npm run smoke` runs every bundle in the
   built worker of the hidden Studio and of the web app. Until task "Plugin SDK, CLI and community install" only our
   own plugins run; that task brings QuickJS-WASM and isolation per plugin for foreign code.
-- **Frontend ports.** `@dm-tool/shared` defines the ports `PluginHost` and `Platform` (storage, files,
+- **Frontend ports.** `@lorewyrm/shared` defines the ports `PluginHost` and `Platform` (storage, files,
   notifications; the token stays in the BFF cookie and the Studio `main` process behind `FetchGraphQL`). The
   composition roots (`src/web`, `src/studio/src/renderer`) pass the adapters to `AppRoot`. dependency-cruiser checks
-  the rules in CI (`npm run deps`): `system-api` and plugins without React, GraphQL, Relay, network modules, `tooling/` or app code; `shared` without
+  the rules in CI (`npm run deps`): `plugin-api` and plugins without React, GraphQL, Relay, network modules, `tooling/` or app code; `shared` without
   Electron or host implementations; design system without Relay; only the composition roots import the worker
   adapter; nobody imports a plugin.
 - **Contract tests.** Every plugin has a golden suite (`golden.json`); CI runs every bundle against every host build:
   the script host and the worker runtime in `npm test`, Jint in `dotnet test`, the built worker in `npm run smoke`.
-  `@dm-tool/system-api/testing` gives plugin authors the same suite, a fake host with seed and an in-memory pack.
+  `@lorewyrm/plugin-api/testing` gives plugin authors the same suite, a fake host with seed and an in-memory pack.
 - **Architecture rules.** Jint only in `DmTool.Infrastructure.RuleEngine`; the plugin model, versions, compatibility
   and use cases live in Domain and Application; no code branches on a system id.
 
@@ -95,7 +95,7 @@ on the server and in a web worker in the client, behind a versioned host API.
 
 Checked on 2026-12-22, because of the suspicion that plugins know the GraphQL schema and call the backend.
 
-- **GraphQL types: none.** The plugin types come from the JSON Schema. `system-api` and `src/systems/*` import no GraphQL
+- **GraphQL types: none.** The plugin types come from the JSON Schema. `plugin-api` and `src/systems/*` import no GraphQL
   and no Relay; `npm run deps` keeps it so.
 - **Web worker: no network, after a fix.** The old block list only shadowed names on `globalThis`. A plugin could still
   call `WorkerGlobalScope.prototype.fetch` or `import()`, and newer APIs such as `WebTransport` were not on the list. No

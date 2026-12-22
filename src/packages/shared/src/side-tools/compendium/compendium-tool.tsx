@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { CloudOff } from 'lucide-react';
 import { useMemo } from 'react';
 
-import { EmptyState, Spinner, ToolPanel, ToolPanelBody } from '@dm-tool/design-system';
+import { EmptyState, Spinner, ToolPanel, ToolPanelBody } from '@lorewyrm/design-system';
 
 import { CompendiumPeek } from '../../compendium/compendium-peek';
 import { CompendiumPeekContext } from '../../compendium/compendium-peek-context';

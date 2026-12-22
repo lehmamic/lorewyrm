@@ -10,7 +10,7 @@ import {
   Switch,
   toast,
   Tone,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { UpdateChannel } from '../../../preload/update-api';
 import { UpdateStatusRow } from './update-status-row';

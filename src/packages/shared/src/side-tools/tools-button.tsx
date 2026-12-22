@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { PanelBottomOpen } from 'lucide-react';
 
-import { IconButton } from '@dm-tool/design-system';
+import { IconButton } from '@lorewyrm/design-system';
 
 import { useSideTools } from './side-tools-context';
 

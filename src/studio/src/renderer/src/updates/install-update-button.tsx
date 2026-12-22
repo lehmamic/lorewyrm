@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { RefreshCw } from 'lucide-react';
 
-import { Button, ButtonVariant } from '@dm-tool/design-system';
+import { Button, ButtonVariant } from '@lorewyrm/design-system';
 
 import type { UpdateRefusal } from './update-store';
 import { useUpdateState } from './update-store-context';

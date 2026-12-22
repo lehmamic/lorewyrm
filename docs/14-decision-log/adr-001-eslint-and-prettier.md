@@ -32,7 +32,7 @@ with two tools, each with its own job:
     only for some values says why, in an `eslint-disable-next-line … -- <why>` above its dependency list. The React
     Compiler rules of `eslint-plugin-react-hooks` are not enabled;
   - imports sorted by `eslint-plugin-simple-import-sort` in groups with a blank line between: side effects, `node:`,
-    packages, our own `@dm-tool/*` packages, relative files. `npm run lint:fix` sorts them.
+    packages, our own `@lorewyrm/*` packages, relative files. `npm run lint:fix` sorts them.
 - **Type information** comes from the explicit list of tsconfig files in `eslint.config.js`. The root `tsconfig.json`
   covers `lingui.config.ts` and `tooling/`. `npm run lint` compiles the Relay artifacts first, because without
   `__generated__/` the typed rules see `any`.

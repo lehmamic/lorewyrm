@@ -14,7 +14,7 @@ import {
   Heading,
   Text,
   TextColor,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { toCoverColor } from '../../appearance/appearance-color';
 import { CampaignCard } from '../../campaigns/campaign-card';

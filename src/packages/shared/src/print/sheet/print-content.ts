@@ -1,4 +1,4 @@
-import { type PluginPack, type PrintField, type PrintPart, rarityOf } from '@dm-tool/system-api';
+import { type PluginPack, type PrintField, type PrintPart, rarityOf } from '@lorewyrm/plugin-api';
 
 import { bindValue } from '../../character-sheet/bind-value';
 import { detailText } from '../../character-sheet/detail-text';

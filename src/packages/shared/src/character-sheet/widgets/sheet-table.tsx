@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { TableBody, TableHead, TableRow } from '@dm-tool/design-system';
+import { TableBody, TableHead, TableRow } from '@lorewyrm/design-system';
 
 import { StackedCell, StackedHeader, StackedLabel, StackedRow, StackedTable } from './sheet-table.styled';
 

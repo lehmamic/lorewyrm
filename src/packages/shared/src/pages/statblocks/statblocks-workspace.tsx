@@ -13,8 +13,8 @@ import {
   WorkspaceLayout,
   WorkspaceSidebar,
   WorkspaceSubtitle,
-} from '@dm-tool/design-system';
-import type { Statblock } from '@dm-tool/system-api';
+} from '@lorewyrm/design-system';
+import type { Statblock } from '@lorewyrm/plugin-api';
 
 import { useRefreshLinks } from '../../links/link-index-context';
 import { campaignPath, campaignStatblocksPath } from '../../routing/app-path';

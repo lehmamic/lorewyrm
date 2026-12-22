@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { toCoverColor } from '../appearance/appearance-color';
 import { AppPath, worldPath } from '../routing/app-path';

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import { SettingRow, SettingsSection, Switch } from '@dm-tool/design-system';
+import { SettingRow, SettingsSection, Switch } from '@lorewyrm/design-system';
 
 import { useNotificationPreferences } from './use-notification-preferences';
 

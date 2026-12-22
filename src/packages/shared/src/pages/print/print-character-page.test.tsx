@@ -2,8 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
-import type { CharacterDraft, CharacterPlay, DerivedStats, PluginBundle, RollDescription } from '@dm-tool/system-api';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
+import type { CharacterDraft, CharacterPlay, DerivedStats, PluginBundle, RollDescription } from '@lorewyrm/plugin-api';
 
 import { Locale } from '../../i18n/locale';
 import type { PluginHost } from '../../rule-engine/plugin-host';

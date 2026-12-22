@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { PluginError } from '@dm-tool/shared/rule-engine';
-import { pluginKey } from '@dm-tool/system-api';
-import { findPluginDirectories, verifyPluginContract } from '@dm-tool/system-api/testing';
+import { pluginKey } from '@lorewyrm/plugin-api';
+import { findPluginDirectories, verifyPluginContract } from '@lorewyrm/plugin-api/testing';
+import { PluginError } from '@lorewyrm/shared/rule-engine';
 
 import { createTestRuntime } from './test/test-runtime';
 

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { rarityOf } from '@dm-tool/system-api';
+import { rarityOf } from '@lorewyrm/plugin-api';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';

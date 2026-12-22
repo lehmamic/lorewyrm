@@ -1,4 +1,4 @@
-import type { OptionDescription } from '@dm-tool/system-api';
+import type { OptionDescription } from '@lorewyrm/plugin-api';
 
 import type { RuleEntry } from '../rule-engine/rule-entries/rule-entry';
 import type { Localize } from '../rule-engine/use-localize';

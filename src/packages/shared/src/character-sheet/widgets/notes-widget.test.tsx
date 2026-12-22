@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
-import { replaceMarkdownEditorText } from '@dm-tool/design-system/testing';
+import { replaceMarkdownEditorText } from '@lorewyrm/design-system/testing';
 
 import { UnsavedInputProvider } from '../../app-steering/unsaved-input-context';
 import { Providers } from '../../test/render-app';

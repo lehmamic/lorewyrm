@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { Play, Square, Trash2 } from 'lucide-react';
 
-import { Button, ControlSize, IconButton } from '@dm-tool/design-system';
-import { useLocale, useUndoToast } from '@dm-tool/shared';
+import { Button, ControlSize, IconButton } from '@lorewyrm/design-system';
+import { useLocale, useUndoToast } from '@lorewyrm/shared';
 
 import type { AgentSession } from '../../../preload/agent-api';
 import { SessionBar, SessionHint } from './agent-panel.styled';

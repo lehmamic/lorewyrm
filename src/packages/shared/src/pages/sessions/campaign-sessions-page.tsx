@@ -16,7 +16,7 @@ import {
   WorkspaceLayout,
   WorkspaceSidebar,
   WorkspaceSubtitle,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { ArticleCategory } from '../../articles/article-category';
 import { useErrorToast } from '../../feedback/use-error-toast';

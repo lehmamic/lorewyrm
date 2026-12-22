@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 
-import { createWorkerPluginHost } from '@dm-tool/plugin-host-worker';
-import { AppRoot } from '@dm-tool/shared';
+import { createWorkerPluginHost } from '@lorewyrm/plugin-host-worker';
+import { AppRoot } from '@lorewyrm/shared';
 
 import { useBffSession } from './auth/use-bff-session';
 import { createWebPlatform } from './platform/create-web-platform';

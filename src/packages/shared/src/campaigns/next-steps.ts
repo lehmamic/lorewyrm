@@ -1,4 +1,4 @@
-import { ChecklistItemState } from '@dm-tool/design-system';
+import { ChecklistItemState } from '@lorewyrm/design-system';
 
 import { RhythmKind } from './rhythm-draft';
 

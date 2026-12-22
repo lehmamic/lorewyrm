@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Dices, Flag, Play, SkipForward, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button, ButtonVariant, Switch } from '@dm-tool/design-system';
+import { Button, ButtonVariant, Switch } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';

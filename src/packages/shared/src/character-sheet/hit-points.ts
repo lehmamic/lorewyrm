@@ -1,4 +1,4 @@
-import type { CharacterPlay } from '@dm-tool/system-api';
+import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from './merge-patch';
 

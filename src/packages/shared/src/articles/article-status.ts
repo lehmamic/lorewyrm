@@ -1,4 +1,4 @@
-import { Tone } from '@dm-tool/design-system';
+import { Tone } from '@lorewyrm/design-system';
 
 export const ArticleStatus = {
   Draft: 'DRAFT' as ArticleStatus,

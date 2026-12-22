@@ -1,4 +1,4 @@
-import { NotificationPermission, type Platform } from '@dm-tool/shared';
+import { NotificationPermission, type Platform } from '@lorewyrm/shared';
 
 import type { StudioApi } from '../../../preload/studio-api';
 

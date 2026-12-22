@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookOpen, Sparkles } from 'lucide-react';
 
-import { ChoiceCard, ChoiceCardGroup, Combobox, Field, Input } from '@dm-tool/design-system';
+import { ChoiceCard, ChoiceCardGroup, Combobox, Field, Input } from '@lorewyrm/design-system';
 
 import { AppearanceFields } from '../appearance/appearance-fields';
 import { MarkdownInput } from '../markdown/markdown-input';

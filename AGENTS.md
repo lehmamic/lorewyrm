@@ -16,13 +16,13 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | Path | Content |
 |---|---|
 | `infrastructure/` | Terraform: Keycloak realms and clients (mail through Mailtrap), MongoDB Atlas (HCP workspace `lorewyrm`) |
-| `src/packages/design-system/` | `@dm-tool/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
-| `src/packages/shared/` | `@dm-tool/shared`: pages and domain components for web app and Studio, Relay environment, i18n, ports (`PluginHost`, `Platform`) |
-| `src/packages/system-api/` | `@dm-tool/system-api`: rule plugin contract (JSON Schema, generated types, `definePlugin`), host scripts (`./host`), test kit (`./testing`), fixture plugins. No runtime dependencies |
-| `src/packages/plugin-host-worker/` | `@dm-tool/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
-| `src/systems/<id>/` | Own rule system plugins (`@dm-tool/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json` |
-| `src/web/` | `@dm-tool/web`: Vite app, a thin shell around `@dm-tool/shared` |
-| `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows. Local agents in `src/main/agents/` (ADR-024), skills shipped for them in `skills/` |
+| `src/packages/design-system/` | `@lorewyrm/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
+| `src/packages/shared/` | `@lorewyrm/shared`: pages and domain components for web app and Studio, Relay environment, i18n, ports (`PluginHost`, `Platform`) |
+| `src/packages/plugin-api/` | `@lorewyrm/plugin-api`: rule plugin contract (JSON Schema, generated types, `definePlugin`), host scripts (`./host`), test kit (`./testing`), fixture plugins. No runtime dependencies |
+| `src/packages/plugin-host-worker/` | `@lorewyrm/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
+| `src/systems/<id>/` | Own rule system plugins (`@lorewyrm/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json` |
+| `src/web/` | `@lorewyrm/web`: Vite app, a thin shell around `@lorewyrm/shared` |
+| `src/studio/` | `@lorewyrm/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows. Local agents in `src/main/agents/` (ADR-024), skills shipped for them in `skills/` |
 | `src/DmTool.Domain/` | Aggregates, Vogen ids, rules. Only NodaTime and Vogen |
 | `src/DmTool.Application/` | Use cases (Mediator), ports, Mapperly responses |
 | `src/DmTool.Infrastructure/` | MongoDB adapters, mail over SMTP |
@@ -41,10 +41,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run deps`: dependency rules (`.dependency-cruiser.cjs`, `tooling/check-workspace-dependencies.ts`), also in CI.
 - `npm run test:tooling`: tests of the tools in `tooling/`, next to the code (`*.test.ts`); part of `npm test`.
 - `npm run build:systems`: builds every rule plugin (`src/systems/*` and the fixtures in
-  `src/packages/system-api/fixtures/plugins/*`) to `dist/` with esbuild and checks manifest, pack and golden cases
+  `src/packages/plugin-api/fixtures/plugins/*`) to `dist/` with esbuild and checks manifest, pack and golden cases
   against the schema. `dotnet test` and the server need it first; the plugin and worker tests run it themselves.
 - `node tooling/validate-content-pack.ts <folder>`: checks a compendium content pack (`pack.json` and `images/`)
-  against the schema and the import rules. Test packs live in `src/packages/system-api/fixtures/content-packs/`.
+  against the schema and the import rules. Test packs live in `src/packages/plugin-api/fixtures/content-packs/`.
   The server imports every pack folder under `Compendium:PackPath` at start; locally set it in the AppHost
   configuration (`dotnet user-secrets set "Compendium:PackPath" <dnd-books>/dist/compendium --project src/DmTool.AppHost`).
   Book content never goes into this repository. Books are closed until an administrator assigns them (Administration > Books or People)
@@ -57,7 +57,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run import -- --target local|production --wiki <folder> --prototype <folder> [--dry-run]`: imports a Markdown wiki
   and prototype campaigns through the GraphQL endpoint; the source overwrites. `npm run import:seed` fills a local server
   from `seed/`. A new type is one importer in `tooling/import/`. See `docs/04-import.md`.
-- `npm run schema:types`: regenerates `src/packages/system-api/src/v1/schema-types.ts` from the JSON Schema. A test
+- `npm run schema:types`: regenerates `src/packages/plugin-api/src/v1/schema-types.ts` from the JSON Schema. A test
   fails when it is stale.
 - Once per clone, for `git blame` without the formatting commit: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 - `npm run format` (Prettier writes), `npm run format:check` (CI). Rules and reasons:
@@ -68,7 +68,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   request, in a second job `build:systems` and `dotnet test src/DmTool.slnx`, and on macOS `pack:check` with the check below.
 - Release of the Studio: workflow `.github/workflows/release.yml`, started by hand with the version of
   `src/studio/package.json`. Needs `docs/releases/<version>.md`. See `docs/05-studio-release.md`.
-- `npm run pack:check --workspace=@dm-tool/studio` packs the Studio for macOS without a certificate,
+- `npm run pack:check --workspace=@lorewyrm/studio` packs the Studio for macOS without a certificate,
   `node tooling/check-packed-studio.ts <path to the .app>` starts a terminal through its packed `node-pty` (no window).
   `DM_STUDIO_UPDATE_FAKE=<version>|none|error` fakes the update server in an app that is not packed.
 - `npm run skills:update`: updates the skills of others in `src/studio/skills/` (those in `skills-lock.json`) with the `skills` CLI;
@@ -128,19 +128,19 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 
 - **NEVER** use inline styling. Styled components (`next-yak`) go in `<name>.styled.tsx` next to the component.
 - **MUST** put reusable components into the design system, and pages and domain components into
-  `@dm-tool/shared`. `src/web` and `src/studio/src/renderer` hold only routing, login and (in the Studio) the agent.
+  `@lorewyrm/shared`. `src/web` and `src/studio/src/renderer` hold only routing, login and (in the Studio) the agent.
 - **NEVER** use raw colors, spacing or fonts, always the tokens from
   `src/packages/design-system/src/tokens/`. Dark mode first.
 - **MUST** build pages on `Page` or `WorkspaceLayout` and take every breakpoint from the design system: `mainArea` inside a page,
   `viewport` in the shell and in portals. **NEVER** hide sideways overflow, fix the element that is too wide. See
   `docs/14-decision-log/adr-030-layout-breakpoints-and-container-queries.md`.
-- **MUST** build UI from `@dm-tool/design-system` (see its `README.md`) before writing own styled elements. Its
+- **MUST** build UI from `@lorewyrm/design-system` (see its `README.md`) before writing own styled elements. Its
   components follow shadcn/ui on Radix primitives. **NEVER** use native `<select>` or date/time inputs: use
   `Select`, `Combobox`, `DatePicker`, `TimePicker`, `DateTimePicker`.
 - **MUST** add a test with an axe check (`expectNoAxeViolations`) for every new design system component and show
   it in the showcase. `src/tokens/tokens.test.ts` guards tokens, raw colors, inline styles and native controls.
 - **NEVER** use `Date`. Dates, times and durations are js-joda values (`LocalDate`, `LocalTime`, `LocalDateTime`,
-  `Instant`, `Duration`), compared with `equals`. GraphQL scalars go through the codecs in `@dm-tool/shared`
+  `Instant`, `Duration`), compared with `equals`. GraphQL scalars go through the codecs in `@lorewyrm/shared`
   (`parseLocalDate`, `serializeLocalDate`, …), text through `useDateFormat()`. See
   `docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md`.
 - **NEVER** load API data outside Relay. Fragments live with the component that renders them.
@@ -149,10 +149,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `docs/14-decision-log/adr-037-refreshing-data.md`.
 - **MUST** route every visible text through Lingui macros (`useLingui().t`, `<Trans>`) and translate it to German in
   the `de.po` of its package (`npm run lingui:extract` shows no missing entries).
-- **MUST** define routes once in `@dm-tool/shared` (`createAppRoutes`). The apps only pick the router (browser in
+- **MUST** define routes once in `@lorewyrm/shared` (`createAppRoutes`). The apps only pick the router (browser in
   the web, hash in the Studio) and pass extras like the Studio settings section `agent`.
 - **MUST** keep tab, search, filter, loaded pages and a selected detail in the URL with `useUrlState` from
-  `routing/url-state` in `@dm-tool/shared`, never in component state. Open dialogs, menus and input stay out of it, and so do
+  `routing/url-state` in `@lorewyrm/shared`, never in component state. Open dialogs, menus and input stay out of it, and so do
   search and filters inside a side tool. See `docs/14-decision-log/adr-032-view-state-in-the-url.md`.
 - **MUST** add a new tool of the side panel as one `SideTool` in the registry (`src/packages/shared/src/side-tools/core-side-tools.tsx`),
   never in the shell. See `docs/14-decision-log/adr-038-tool-panel.md`.
@@ -162,7 +162,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **MUST** declare the `effect` of every app command truthfully: `Change` for everything that writes data. The agent gets
   only `Show` and `Play`. See `docs/14-decision-log/adr-025-steering-the-app-through-its-commands.md`.
 - **NEVER** ask for confirmation before deleting: delete at once and offer undo with `useUndoToast` from
-  `@dm-tool/shared`.
+  `@lorewyrm/shared`.
 - **MUST** announce unsaved input of every editor outside a dialog with `useAnnounceUnsavedInput`, also when it saves by
   itself with a delay. The update of the Studio and the agent wait for it.
 - **MUST** list a library of the Studio under `dependencies` only when `main` loads it at runtime. What Vite bundles is a
@@ -187,7 +187,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **MUST** keep `contextIsolation` on and `nodeIntegration` off in the Studio. The renderer talks to `main` only
   through the typed API in `src/studio/src/preload/`. Tokens stay in the `main` process.
 - **MUST** design every UI change (new or changed component, page, layout or styling, in the design system,
-  `@dm-tool/shared`, the web app or the Studio) with the `ui-ux-pro-max` skill, and check the result against its
+  `@lorewyrm/shared`, the web app or the Studio) with the `ui-ux-pro-max` skill, and check the result against its
   guidelines before the commit. Style: modern and clean (Linear, Notion, Raycast), not RPG-like.
 - **MUST** build form sections on settings pages from `SettingsSectionBody` and `SettingsSectionFooter`, and a
   danger zone as `SettingsSection` with `tone={SettingsSectionTone.Danger}` and a `SettingRow`.
@@ -197,13 +197,13 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - See `docs/14-decision-log/adr-005-generic-rule-systems-as-plugins.md`. A system is data plus a bundle, never a branch
   in app code: **NEVER** branch on a system id in pages, handlers or resolvers (an architecture test checks the
   backend).
-- **NEVER** import or depend on `@dm-tool/system-*` outside its own package. Hosts load built bundles only.
+- **NEVER** import or depend on `@lorewyrm/system-*` outside its own package. Hosts load built bundles only.
 - **MUST** keep everything system specific in an entry's `data`. Choices are structured (`pick`, `assign`, `roll`,
   `table`, `budget`), never text.
 - **MUST** return only integers from plugin hooks (round in the plugin). No `Date`, no `Math.random`: use
   `host.dice` and `host.random`.
-- **NEVER** give a plugin a way to the backend: no network API, GraphQL, Relay or `tooling/` import in `system-api` or
-  `src/systems/*`. A new network API goes into `system-api/src/host/network-apis.ts` and `fixtures/hostile/network-access.js`.
+- **NEVER** give a plugin a way to the backend: no network API, GraphQL, Relay or `tooling/` import in `plugin-api` or
+  `src/systems/*`. A new network API goes into `plugin-api/src/host/network-apis.ts` and `fixtures/hostile/network-access.js`.
 - **MUST** cover every hook a plugin implements with cases in its `golden.json`; they run in every host.
 - Change the schema only additively within a major (a new minor of the API); then run `npm run schema:types`.
 

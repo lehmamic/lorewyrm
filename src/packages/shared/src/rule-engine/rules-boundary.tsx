@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Alert, Spinner, Tone } from '@dm-tool/design-system';
-import type { PluginPack } from '@dm-tool/system-api';
+import { Alert, Spinner, Tone } from '@lorewyrm/design-system';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import type { rulesBoundary_plugin$key } from './__generated__/rulesBoundary_plugin.graphql';
 import type { useRules_plugin$key } from './__generated__/useRules_plugin.graphql';

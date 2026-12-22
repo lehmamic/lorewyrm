@@ -1,4 +1,4 @@
-import { CoverColor } from '@dm-tool/design-system';
+import { CoverColor } from '@lorewyrm/design-system';
 
 import { toAppearanceColor, toCoverColor } from './appearance-color';
 

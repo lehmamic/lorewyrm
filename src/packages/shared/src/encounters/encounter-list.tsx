@@ -3,7 +3,7 @@ import { CalendarDays, Check, Clapperboard } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, ControlSize, Select, StatusDot, Switch, Text, TextColor, Tooltip } from '@dm-tool/design-system';
+import { Button, ControlSize, Select, StatusDot, Switch, Text, TextColor, Tooltip } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 import { ListControls, ListGroups, ListNoMatch } from '../lists/list-controls.styled';

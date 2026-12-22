@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Plus } from 'lucide-react';
 import { type Ref, useState } from 'react';
 
-import { Button } from '@dm-tool/design-system';
+import { Button } from '@lorewyrm/design-system';
 
 import { StatblockPicker } from '../statblocks/statblock-picker';
 import type { StatblockSource } from '../statblocks/statblock-source';

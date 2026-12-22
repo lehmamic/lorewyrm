@@ -11,7 +11,7 @@ import {
   TimePicker,
   ToggleChipGroup,
   ToggleChipGroupItem,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 import {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { NotificationPermission } from '@dm-tool/shared';
+import { NotificationPermission } from '@lorewyrm/shared';
 
 import { createWebPlatform } from './create-web-platform';
 

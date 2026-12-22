@@ -1,4 +1,4 @@
-import { defaultMarkdownUrlTransform } from '@dm-tool/design-system';
+import { defaultMarkdownUrlTransform } from '@lorewyrm/design-system';
 
 import { entryIdOfHref } from '../compendium/entry-link';
 import type { ImageUrl } from '../images/image-url-context';

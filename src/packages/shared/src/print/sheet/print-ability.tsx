@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { PrintMark, PrintMarkFill } from '@dm-tool/design-system';
-import type { PrintPart } from '@dm-tool/system-api';
+import { PrintMark, PrintMarkFill } from '@lorewyrm/design-system';
+import type { PrintPart } from '@lorewyrm/plugin-api';
 
 import { boundNumber } from '../../character-sheet/bind-value';
 import { signed } from '../../character-sheet/signed';

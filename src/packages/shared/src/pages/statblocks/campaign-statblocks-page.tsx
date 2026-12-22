@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
-import { ContentArea, EmptyState } from '@dm-tool/design-system';
+import { ContentArea, EmptyState } from '@lorewyrm/design-system';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { AppPath, campaignPath } from '../../routing/app-path';

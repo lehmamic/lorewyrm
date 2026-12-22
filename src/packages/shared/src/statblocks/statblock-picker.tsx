@@ -11,7 +11,7 @@ import {
   Text,
   TextColor,
   TextSize,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { PickerFrame } from './statblock-picker.styled';
 import { type StatblockSource, StatblockSourceKind } from './statblock-source';

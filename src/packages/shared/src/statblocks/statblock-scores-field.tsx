@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Checkbox, Field, NumberInput } from '@dm-tool/design-system';
-import type { StatblockData, StatblockField, StatblockScores } from '@dm-tool/system-api';
+import { Checkbox, Field, NumberInput } from '@lorewyrm/design-system';
+import type { StatblockData, StatblockField, StatblockScores } from '@lorewyrm/plugin-api';
 
 import { isJsonObject } from '../compendium/parse-json';
 import { useLocale } from '../i18n/locale-provider';

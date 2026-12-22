@@ -2,7 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { Download, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 
-import { Alert, Button, ButtonVariant, ControlSize, SettingRow, Tone } from '@dm-tool/design-system';
+import { Alert, Button, ButtonVariant, ControlSize, SettingRow, Tone } from '@lorewyrm/design-system';
 
 import { AgentState, SetupJobKind } from '../../../preload/agent-api';
 import { useAgentStore } from '../agent/agent-store-context';

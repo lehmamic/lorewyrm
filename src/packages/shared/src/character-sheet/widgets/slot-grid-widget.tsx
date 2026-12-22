@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { SlotGrid, Text } from '@dm-tool/design-system';
-import { type CharacterEntry, sum } from '@dm-tool/system-api';
+import { SlotGrid, Text } from '@lorewyrm/design-system';
+import { type CharacterEntry, sum } from '@lorewyrm/plugin-api';
 
 import { bindValue } from '../bind-value';
 import { Labelled } from './labelled';

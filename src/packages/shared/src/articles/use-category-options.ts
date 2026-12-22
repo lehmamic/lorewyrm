@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { SelectOptionGroup } from '@dm-tool/design-system';
+import type { SelectOptionGroup } from '@lorewyrm/design-system';
 
 import { articleCategoryGroups, isCampaignOnlyCategory } from './article-category';
 import { type ArticleScope, ArticleScopeKind } from './article-scope';

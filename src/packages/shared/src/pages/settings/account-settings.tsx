@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Button, ButtonVariant, SettingRow, SettingsSection, Skeleton } from '@dm-tool/design-system';
+import { Button, ButtonVariant, SettingRow, SettingsSection, Skeleton } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../../relay/query-boundary';
 import { useSession } from '../../session/session-context';

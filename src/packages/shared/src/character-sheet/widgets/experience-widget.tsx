@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Progress, Text, TextColor, TextSize, Tone } from '@dm-tool/design-system';
+import { Progress, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
 
 import { boundKey, boundNumber } from '../bind-value';
 import { useSheetPlay } from '../sheet-play';

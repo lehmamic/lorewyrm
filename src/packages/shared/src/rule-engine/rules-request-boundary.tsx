@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 
-import { Spinner } from '@dm-tool/design-system';
+import { Spinner } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { RulesLoadError } from './rules-load-error';

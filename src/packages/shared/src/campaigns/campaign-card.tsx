@@ -1,7 +1,7 @@
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Badge, Card, CardVariant, Cover, Tone } from '@dm-tool/design-system';
+import { Badge, Card, CardVariant, Cover, Tone } from '@lorewyrm/design-system';
 
 import { toCoverColor } from '../appearance/appearance-color';
 import { useCoverUrl } from '../images/image-url-context';

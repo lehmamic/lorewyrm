@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
-import { Alert, Button, Spinner, Text, Tone } from '@dm-tool/design-system';
+import { Alert, Button, Spinner, Text, Tone } from '@lorewyrm/design-system';
 
 import { OfferStatus } from '../rule-engine/rule-entries/use-offered-entries';
 

@@ -1,4 +1,4 @@
-import type { PrintBlock, PrintPart } from '@dm-tool/system-api';
+import type { PrintBlock, PrintPart } from '@lorewyrm/plugin-api';
 
 import { PrintAbility } from './print-ability';
 import { PrintAttacks } from './print-attacks';

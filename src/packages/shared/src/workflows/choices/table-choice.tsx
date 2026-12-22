@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Dices } from 'lucide-react';
 
-import { Button, Field, Select } from '@dm-tool/design-system';
+import { Button, Field, Select } from '@lorewyrm/design-system';
 
 import { useLocalize } from '../../rule-engine/use-localize';
 import { rollDice } from '../roll-dice';

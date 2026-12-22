@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Alert, Heading, HeadingSize, Spinner, Text, TextColor, Tone } from '@dm-tool/design-system';
+import { Alert, Heading, HeadingSize, Spinner, Text, TextColor, Tone } from '@lorewyrm/design-system';
 
 import { useEntryNames } from '../compendium/use-entry-names';
 import { LootEditor } from '../loot/loot-editor';

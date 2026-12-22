@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ArrowDown, ArrowUp, Swords } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import { Badge, ControlSize, IconButton, NumberInput, Tone } from '@dm-tool/design-system';
+import { Badge, ControlSize, IconButton, NumberInput, Tone } from '@lorewyrm/design-system';
 
 import type { EntryRef } from '../links/entry-ref';
 import { GroupFighters, GroupRoot, GroupTurn } from './fight.styled';

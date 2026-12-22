@@ -9,7 +9,7 @@ import {
   HeadingSize,
   ToggleChipGroup,
   ToggleChipGroupItem,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useCharacterLabels } from '../characters/use-character-labels';
 import { useLocale } from '../i18n/locale-provider';

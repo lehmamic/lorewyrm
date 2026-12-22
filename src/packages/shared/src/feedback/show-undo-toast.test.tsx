@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Toaster } from '@dm-tool/design-system';
+import { Toaster } from '@lorewyrm/design-system';
 
 import { showUndoToast, undoToastDuration } from './show-undo-toast';
 

@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { BookLock } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
-import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@dm-tool/design-system';
-import type { Entry, LocalizedText } from '@dm-tool/system-api';
+import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@lorewyrm/design-system';
+import type { Entry, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { EntryContentKind } from '../../compendium/entry-content-kind';
 import { useEntryContent } from '../../compendium/use-entry-content';

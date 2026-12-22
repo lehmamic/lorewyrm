@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Combobox, Field, Heading, HeadingSize } from '@dm-tool/design-system';
+import { Combobox, Field, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { worldPath } from '../routing/app-path';

@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { type FormEvent, useCallback, useMemo, useState } from 'react';
 import { fetchQuery, graphql, useFragment, useRelayEnvironment } from 'react-relay';
 
-import { Button, Checkbox, ControlSize, Heading, HeadingSize, IconButton, Input } from '@dm-tool/design-system';
+import { Button, Checkbox, ControlSize, Heading, HeadingSize, IconButton, Input } from '@lorewyrm/design-system';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useUndoToast } from '../feedback/use-undo-toast';

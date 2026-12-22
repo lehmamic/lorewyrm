@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Alert, Text, Tone } from '@dm-tool/design-system';
+import { Alert, Text, Tone } from '@lorewyrm/design-system';
 
 import { CompendiumEntryLink } from '../compendium/compendium-entry-link';
 import { CompendiumEntryView } from '../compendium/compendium-entry-view';

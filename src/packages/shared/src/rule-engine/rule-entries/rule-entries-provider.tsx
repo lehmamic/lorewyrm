@@ -1,7 +1,7 @@
 import { type ReactNode, useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 
-import type { PluginPack } from '@dm-tool/system-api';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { createRuleEntries } from './create-rule-entries';

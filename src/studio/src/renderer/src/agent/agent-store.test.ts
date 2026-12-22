@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { CurrentView } from '@dm-tool/shared';
+import type { CurrentView } from '@lorewyrm/shared';
 
 import { agentSession, fakeApi, testStorage } from '../test/render-agent';
 import { AgentStore, panelLimits, readWidth } from './agent-store';

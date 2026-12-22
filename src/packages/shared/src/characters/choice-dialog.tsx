@@ -17,7 +17,7 @@ import {
   type SelectOption,
   Spinner,
   Tone,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { ChoiceForm } from './choice-dialog.styled';

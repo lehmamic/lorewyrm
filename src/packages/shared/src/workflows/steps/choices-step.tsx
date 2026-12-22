@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Text } from '@dm-tool/design-system';
+import { Text } from '@lorewyrm/design-system';
 
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { ChoiceList } from '../choice-list';

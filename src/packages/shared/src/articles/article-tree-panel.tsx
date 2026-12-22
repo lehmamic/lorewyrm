@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 
-import { Button, ButtonVariant, ControlSize, Tree, type TreeNode } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ControlSize, Tree, type TreeNode } from '@lorewyrm/design-system';
 
 import { ArticleCategoryIcon } from './article-category-icon';
 import type { ArticleListItem } from './article-list-item';

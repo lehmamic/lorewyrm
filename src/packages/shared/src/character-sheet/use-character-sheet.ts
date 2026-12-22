@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { CharacterDraft, DerivedStats, RollDescription, SheetField, SheetSection } from '@dm-tool/system-api';
+import type { CharacterDraft, DerivedStats, RollDescription, SheetField, SheetSection } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';

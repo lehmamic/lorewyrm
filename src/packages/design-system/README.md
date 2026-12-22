@@ -1,4 +1,4 @@
-# @dm-tool/design-system
+# @lorewyrm/design-system
 
 Tokens, components and theme for the web app and the Studio. Extracted from the clickable prototype
 (`prototype/web/styles.css`) and made consistent. The look is modern and clean (Linear, Notion, Raycast): dark
@@ -12,8 +12,8 @@ primitives (`radix-ui`), [cmdk](https://cmdk.paco.me) for command menus and comb
 ## Usage
 
 ```tsx
-import '@dm-tool/design-system/tokens.css';
-import { Button, ButtonVariant, ThemeProvider } from '@dm-tool/design-system';
+import '@lorewyrm/design-system/tokens.css';
+import { Button, ButtonVariant, ThemeProvider } from '@lorewyrm/design-system';
 
 export function App() {
   return (
@@ -38,7 +38,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Layout (`components/layout`) | `AppShell` (+ `AppShellHeader`, `AppShellBrand`, `AppShellNav`, `AppShellNavItem`, `AppShellActions`, `AppShellMain`, `AppShellAside`: resizable panel for the slots `aside` and `toolPanel`, enum `AppShellAsideKind`), `ToolRail` (+ `ToolRailButton`: icons at the right edge for the slot `toolRail`), `ToolPanel` (+ `ToolPanelHeader`, `ToolPanelTitle`, `ToolPanelBody`: content of a tool, `hidden` keeps it mounted), `ContentArea` (padding and width of a page, enum `ContentWidth`), `WorkspaceLayout` (+ `WorkspaceSidebar`, `WorkspaceHeader`, `WorkspaceSubtitle`, `WorkspaceContent`: a list beside its detail), `ContextBar` (+ `ContextBarLabel`, `ContextBarContent`, `ContextBarNav`, `ContextBarNavItem`, `ContextBarActions`), `DocumentLayout` (+ `DocumentMain`, `DocumentAside`, `DocumentFooter`; `isReading` keeps the text at reading width with the aside next to it), `Expandable`, `SettingsLayout`, `SettingsSection` (+ `SettingsSectionBody`, `SettingsSectionFooter`, `tone`: `SettingsSectionTone`), `SettingRow` |
 | Navigation (`components/navigation`) | `Tabs` (pill, underline; the list scrolls with a faded edge, with `isWrapping` it wraps from tablet width), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
 | Feedback (`components/feedback`) | `ActivityPill` (says what happens on its own right now or, at the bottom, which state the app is in; takes no clicks), `Alert`, `Banner` (a hint with an action that can be closed for good), `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
-| Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `MemberList` with `MemberRow`, `DescriptionList`, `Tag`, `Progress`, `Stat`, `ConditionMonitor`, `HitPointBar`, `Pips` (tick off uses), `ProficiencyMark` (none, half, proficient, expertise), `SlotGrid`, `DicePool`, `RarityBadge` and `RarityName` (six levels of rarity; the badge always names it, never place it on `--surface-3`), enum `RarityLevel`, `MarkdownView` (`react-markdown` + GFM, no raw HTML, extra `remarkPlugins` and `components`); `FlowGraph` from the separate entry point `@dm-tool/design-system/flow-graph`, so its libraries load on demand |
+| Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `MemberList` with `MemberRow`, `DescriptionList`, `Tag`, `Progress`, `Stat`, `ConditionMonitor`, `HitPointBar`, `Pips` (tick off uses), `ProficiencyMark` (none, half, proficient, expertise), `SlotGrid`, `DicePool`, `RarityBadge` and `RarityName` (six levels of rarity; the badge always names it, never place it on `--surface-3`), enum `RarityLevel`, `MarkdownView` (`react-markdown` + GFM, no raw HTML, extra `remarkPlugins` and `components`); `FlowGraph` from the separate entry point `@lorewyrm/design-system/flow-graph`, so its libraries load on demand |
 | Print (`components/print`) | `PrintPaper` (black on white in both themes, around everything that is printed), `PrintPage` (a page in units of its own) with `PrintFrame` (panel, oval, shield, none), `PrintMark` (circle, diamond; empty, half, full, double), `PrintCardGrid` with `PrintCard` (small 63 × 88 mm, wide) |
 | Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme`, `ThemeScope`, `usePortalContainer`, enum `HeadingFont` |
 
@@ -60,14 +60,14 @@ missing `locale` format in English (US) with a 12-hour clock. Apps pass the acti
 
 Multi-line text is Markdown: edit it with `MarkdownField` (or `MarkdownEditor` alone) and show it with
 `MarkdownView`. The editor is a contenteditable, not a `<textarea>`: in tests, change its text through
-`typeInMarkdownEditor` or `replaceMarkdownEditorText` from `@dm-tool/design-system/testing`, and call
+`typeInMarkdownEditor` or `replaceMarkdownEditorText` from `@lorewyrm/design-system/testing`, and call
 `installEditorTestPolyfills()` once in the Vitest setup (jsdom has no layout).
 
 ## Showcase and tests
 
 ```bash
 npm run showcase                                  # all tokens and components, http://localhost:6006
-npm test --workspace=@dm-tool/design-system       # Vitest, Testing Library, axe
+npm test --workspace=@lorewyrm/design-system       # Vitest, Testing Library, axe
 ```
 
 Every component has a test next to it with behavior checks (keyboard included) and an axe accessibility check.
@@ -114,7 +114,7 @@ Rules:
 | Large | from 1440 px |
 
 ```ts
-import { mainArea, viewport } from '@dm-tool/design-system';
+import { mainArea, viewport } from '@lorewyrm/design-system';
 
 styled.div`
   @container ${mainArea.belowLaptop} {
@@ -127,7 +127,7 @@ styled.div`
   agent panel. It never matches outside of `main`.
 - `viewport` (with `@media`) measures the window. Use it for the shell and for content of dialogs, sheets and hover cards.
 - A threshold of a single component is an unnamed container query on its own container.
-- `src/styles/breakpoint.test.ts` rejects every other width, also in `@dm-tool/shared`, the web app and the Studio. Reasons:
+- `src/styles/breakpoint.test.ts` rejects every other width, also in `@lorewyrm/shared`, the web app and the Studio. Reasons:
   [ADR-030](../../../docs/14-decision-log/adr-030-layout-breakpoints-and-container-queries.md).
 
 ## Conventions

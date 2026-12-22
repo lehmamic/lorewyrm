@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ShieldUser } from 'lucide-react';
 import { Link, Outlet } from 'react-router';
 
-import { Button, EmptyState } from '@dm-tool/design-system';
+import { Button, EmptyState } from '@lorewyrm/design-system';
 
 import { AdministratorOnly } from '../../account/administrator-only';
 import { AppPath } from '../../routing/app-path';

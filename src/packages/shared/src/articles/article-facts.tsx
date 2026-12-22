@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 
-import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@dm-tool/design-system';
+import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@lorewyrm/design-system';
 
 import { isPerson } from '../npcs/npc-draft';
 import type { ArticleData } from './article-data';

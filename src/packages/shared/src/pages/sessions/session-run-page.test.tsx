@@ -2,8 +2,8 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { expectNoAxeViolations, typeInMarkdownEditor } from '@dm-tool/design-system/testing';
-import type { CharacterPlay, DerivedStats } from '@dm-tool/system-api';
+import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
+import type { CharacterPlay, DerivedStats } from '@lorewyrm/plugin-api';
 
 import {
   articleFixture,

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactElement } from 'react';
 
-import { Badge, HoverCard, HoverCardContent, HoverCardTrigger, Spinner, Text } from '@dm-tool/design-system';
+import { Badge, HoverCard, HoverCardContent, HoverCardTrigger, Spinner, Text } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { EntrySummary } from './entry-summary';

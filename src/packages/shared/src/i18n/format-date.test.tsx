@@ -4,7 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { DateStyle } from '@dm-tool/design-system';
+import { DateStyle } from '@lorewyrm/design-system';
 
 import { Providers } from '../test/render-app';
 import { createDateFormat, useDateFormat } from './format-date';

@@ -16,7 +16,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   IconButton,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { characterPrintPath, characterSpellsPrintPath } from '../routing/app-path';
 import type { characterMenu_character$key } from './__generated__/characterMenu_character.graphql';

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 
-import { Combobox, type ComboboxOption } from '@dm-tool/design-system';
+import { Combobox, type ComboboxOption } from '@lorewyrm/design-system';
 
 import { ArticleCategoryIcon } from './article-category-icon';
 import type { ArticleListItem } from './article-list-item';

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Field, Select } from '@dm-tool/design-system';
+import { Field, Select } from '@lorewyrm/design-system';
 
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';

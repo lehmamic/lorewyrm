@@ -12,7 +12,7 @@ import {
 import { graphql, useFragment } from 'react-relay';
 import { Link, NavLink } from 'react-router';
 
-import { ContextBarNav, ContextBarNavItem } from '@dm-tool/design-system';
+import { ContextBarNav, ContextBarNavItem } from '@lorewyrm/design-system';
 
 import {
   campaignArticlesPath,

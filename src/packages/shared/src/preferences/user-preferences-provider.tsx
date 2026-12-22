@@ -2,7 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { Theme, toast, Tone, useTheme } from '@dm-tool/design-system';
+import { Theme, toast, Tone, useTheme } from '@lorewyrm/design-system';
 
 import { isLocale, type Locale } from '../i18n/locale';
 import { useLocale } from '../i18n/locale-provider';

@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { Combobox, Field } from '@dm-tool/design-system';
+import { Combobox, Field } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { EncounterLinkField as FieldRoot } from './encounter-builder.styled';

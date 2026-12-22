@@ -1,4 +1,4 @@
-import '@dm-tool/design-system/tokens.css';
+import '@lorewyrm/design-system/tokens.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

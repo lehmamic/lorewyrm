@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback } from 'react';
 
-import { toast, Tone } from '@dm-tool/design-system';
+import { toast, Tone } from '@lorewyrm/design-system';
 
 import { MutationError } from '../relay/use-promise-mutation';
 

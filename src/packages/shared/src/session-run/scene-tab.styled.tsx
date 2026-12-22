@@ -1,6 +1,6 @@
 import { css, styled } from 'next-yak';
 
-import { mainArea } from '@dm-tool/design-system';
+import { mainArea } from '@lorewyrm/design-system';
 
 export const SceneColumns = styled.div<{ $hasNotes: boolean }>`
   display: grid;

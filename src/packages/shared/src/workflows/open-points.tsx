@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { Ref } from 'react';
 
-import { Alert, Tone } from '@dm-tool/design-system';
+import { Alert, Tone } from '@lorewyrm/design-system';
 
 import { OpenPointButton, OpenPointList } from './open-points.styled';
 

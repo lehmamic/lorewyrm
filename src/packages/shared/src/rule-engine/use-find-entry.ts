@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
-import type { Entry, FindEntry, PluginPack } from '@dm-tool/system-api';
+import type { Entry, FindEntry, PluginPack } from '@lorewyrm/plugin-api';
 
 import { useRuleEntries } from './rule-entries/rule-entries-context';
 

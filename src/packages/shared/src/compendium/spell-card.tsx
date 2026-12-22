@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
-import { Badge, Text, TextColor, Tone } from '@dm-tool/design-system';
+import { Badge, Text, TextColor, Tone } from '@lorewyrm/design-system';
 
 import { EntryBadges, EntryCard } from './entry-card.styled';
 import type { EntryFact } from './entry-fact';

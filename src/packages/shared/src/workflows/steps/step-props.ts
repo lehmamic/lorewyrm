@@ -1,6 +1,6 @@
 import type { Dispatch, Ref } from 'react';
 
-import type { PluginPack, StepIssue, StepOptions, Workflow, WorkflowStep } from '@dm-tool/system-api';
+import type { PluginPack, StepIssue, StepOptions, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import type { WorkflowDraftAction, WorkflowDraftState } from '../workflow-draft';

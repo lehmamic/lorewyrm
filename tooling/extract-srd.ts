@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util';
 
 import { parse } from 'yaml';
 
-import type { ContentPack, Entry, LocalizedText } from '../src/packages/system-api/src/v1/schema-types.ts';
+import type { ContentPack, Entry, LocalizedText } from '../src/packages/plugin-api/src/v1/schema-types.ts';
 import { srdLists } from './read-plugin-pack.ts';
 
 const source = 'srd-5-2-1';

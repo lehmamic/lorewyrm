@@ -5,7 +5,7 @@ import {
   type ChoiceSelection,
   type FindEntry,
   traceEntries,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 export type StartValues = Record<string, number>;
 

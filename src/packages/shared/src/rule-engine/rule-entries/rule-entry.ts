@@ -1,4 +1,4 @@
-import type { Entry } from '@dm-tool/system-api';
+import type { Entry } from '@lorewyrm/plugin-api';
 
 export type RuleEntryImage = { id: string | null; campaignId: string | null; url: string | null; alt: string };
 

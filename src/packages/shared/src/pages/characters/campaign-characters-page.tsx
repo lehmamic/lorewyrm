@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
-import { Button, ButtonVariant, EmptyState } from '@dm-tool/design-system';
+import { Button, ButtonVariant, EmptyState } from '@lorewyrm/design-system';
 
 import { AssignCharacterDialog } from '../../characters/assign-character-dialog';
 import { CharacterCard } from '../../characters/character-card';

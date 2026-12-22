@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 
-import { type MarkdownReference, markdownReferenceCompletion } from '@dm-tool/design-system';
+import { type MarkdownReference, markdownReferenceCompletion } from '@lorewyrm/design-system';
 
 import { canLink } from './can-link';
 import { entryRefMarkdown } from './entry-ref';

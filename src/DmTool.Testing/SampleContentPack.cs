@@ -5,7 +5,7 @@ public sealed record SampleContentPack(string Pack, IReadOnlyDictionary<string, 
     public const string Dnd = "dnd-2024-sample";
     public const string Mausritter = "mausritter-sample";
 
-    public static string Folder => Path.Combine(Repository.Root, "src", "packages", "system-api", "fixtures", "content-packs");
+    public static string Folder => Path.Combine(Repository.Root, "src", "packages", "plugin-api", "fixtures", "content-packs");
 
     public static SampleContentPack Load(string name)
     {

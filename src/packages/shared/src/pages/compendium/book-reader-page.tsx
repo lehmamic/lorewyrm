@@ -13,7 +13,7 @@ import {
   WorkspaceLayout,
   WorkspaceSidebar,
   WorkspaceSubtitle,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { BookOutline } from '../../books/book-outline';
 import { type BookPosition, useBookPosition } from '../../books/book-position';

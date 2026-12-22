@@ -2,7 +2,7 @@ import { use, useCallback, useEffect, useSyncExternalStore } from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 import type { IEnvironment } from 'relay-runtime';
 
-import { pluginKey } from '@dm-tool/system-api';
+import { pluginKey } from '@lorewyrm/plugin-api';
 
 import type { usePluginSourceQuery } from './__generated__/usePluginSourceQuery.graphql';
 import type { RulePluginSource } from './use-rule-plugin-bundle';

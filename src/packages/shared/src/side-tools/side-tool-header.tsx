@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { ControlSize, IconButton, ToolPanelHeader, ToolPanelTitle } from '@dm-tool/design-system';
+import { ControlSize, IconButton, ToolPanelHeader, ToolPanelTitle } from '@lorewyrm/design-system';
 
 import { useSideToolFrame } from './side-tool-frame';
 import { useSideTools } from './side-tools-context';

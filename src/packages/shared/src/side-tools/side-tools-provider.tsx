@@ -1,7 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 
-import { useMediaQuery, viewport } from '@dm-tool/design-system';
+import { useMediaQuery, viewport } from '@lorewyrm/design-system';
 
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
 import { EntryPeekContext, type PeekOptions } from '../links/entry-peek-context';

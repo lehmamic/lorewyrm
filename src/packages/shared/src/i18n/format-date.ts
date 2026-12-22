@@ -4,7 +4,7 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { useMemo } from 'react';
 
-import { DateStyle, formatLocalDate, formatLocalDateTime, formatLocalTime } from '@dm-tool/design-system';
+import { DateStyle, formatLocalDate, formatLocalDateTime, formatLocalTime } from '@lorewyrm/design-system';
 
 import { toZonedDateTime } from '../relay/scalars';
 

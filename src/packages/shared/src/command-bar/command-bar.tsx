@@ -18,7 +18,7 @@ import {
   IconButton,
   Tone,
   VisuallyHidden,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { type AppCommand, AppCommandSearchKind, type AppCommandValues, useAppCommands } from '../app-commands';
 import { useErrorToast } from '../feedback/use-error-toast';

@@ -11,8 +11,8 @@ import {
   Heading,
   HeadingSize,
   Tone,
-} from '@dm-tool/design-system';
-import type { PluginPack } from '@dm-tool/system-api';
+} from '@lorewyrm/design-system';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { EntryFacts } from '../../compendium/entry-facts';
 import { MarkdownText } from '../../markdown/markdown-text';

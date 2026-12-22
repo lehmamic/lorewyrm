@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
   VisuallyHidden,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { compendiumEntryPath } from '../routing/app-path';
 import type { compendiumEntryTable_entry$key } from './__generated__/compendiumEntryTable_entry.graphql';

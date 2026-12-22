@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, ButtonVariant, IconButton } from '@dm-tool/design-system';
+import { Button, ButtonVariant, IconButton } from '@lorewyrm/design-system';
 
 import { EncounterLinkKind } from '../encounters/encounter-link';
 import { LinkedEncounters } from '../encounters/linked-encounters';

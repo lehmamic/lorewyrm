@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 
-import { type ColorSwatchOption, CoverColor } from '@dm-tool/design-system';
+import { type ColorSwatchOption, CoverColor } from '@lorewyrm/design-system';
 
 export function useColorOptions(): ColorSwatchOption[] {
   const { t } = useLingui();

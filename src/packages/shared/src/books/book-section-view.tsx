@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Badge, Button, EmptyState, Heading } from '@dm-tool/design-system';
+import { Badge, Button, EmptyState, Heading } from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { systemIdOf, systemSearch } from '../compendium/use-selected-system';

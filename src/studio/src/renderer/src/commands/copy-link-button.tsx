@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { Link } from 'lucide-react';
 
-import { IconButton } from '@dm-tool/design-system';
-import { useCopyPageLink } from '@dm-tool/shared';
+import { IconButton } from '@lorewyrm/design-system';
+import { useCopyPageLink } from '@lorewyrm/shared';
 
 export function CopyLinkButton() {
   const { t } = useLingui();

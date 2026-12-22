@@ -1,7 +1,7 @@
 import { Printer } from 'lucide-react';
 import { Link } from 'react-router';
 
-import { Button, type ControlSize } from '@dm-tool/design-system';
+import { Button, type ControlSize } from '@lorewyrm/design-system';
 
 import { usePrintCommand } from './use-print-command';
 

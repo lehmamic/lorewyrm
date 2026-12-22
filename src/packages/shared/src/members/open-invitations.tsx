@@ -11,7 +11,7 @@ import {
   IconButton,
   MemberList,
   MemberRow,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useDateFormat } from '../i18n/format-date';
 import { PageSection } from '../pages/page';

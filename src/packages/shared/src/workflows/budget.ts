@@ -1,4 +1,4 @@
-import { type Choice, sum } from '@dm-tool/system-api';
+import { type Choice, sum } from '@lorewyrm/plugin-api';
 
 export type BudgetChoice = Extract<Choice, { type: 'budget' }>;
 export type BudgetItem = BudgetChoice['items'][number];

@@ -18,7 +18,7 @@ We will store transitions as an ordered list on the source scene, as part of the
   fields through `updateArticle`, where a missing list means "unchanged".
 - Links to a deleted scene are hidden, not removed, so undoing the delete brings them back. A scene that changes its
   category loses its transitions.
-- The graph lives behind its own entry point `@dm-tool/design-system/flow-graph` and is loaded on demand. React Flow
+- The graph lives behind its own entry point `@lorewyrm/design-system/flow-graph` and is loaded on demand. React Flow
   draws and pans, dagre computes the layout. Arrows and conditions follow the points dagre computed for them, so
   several branches from one scene do not cover each other.
 

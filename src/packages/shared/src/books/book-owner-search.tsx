@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useDeferredValue } from 'react';
 
-import { Field, SearchInput, SettingsSectionBody, Skeleton } from '@dm-tool/design-system';
+import { Field, SearchInput, SettingsSectionBody, Skeleton } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { pagedSearchSchema, UrlHistory, useSearchField, useUrlState } from '../routing/url-state';

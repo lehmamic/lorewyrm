@@ -1,4 +1,4 @@
-import { ChoiceCard, ChoiceCardGroup } from '@dm-tool/design-system';
+import { ChoiceCard, ChoiceCardGroup } from '@lorewyrm/design-system';
 
 import { EntryDetailsButton } from './entry-details-button';
 import { OptionRow } from './option-row.styled';

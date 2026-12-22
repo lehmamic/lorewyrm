@@ -8,7 +8,7 @@ import {
   AppCommandSection,
   noParameters,
   useRegisterAppCommands,
-} from '@dm-tool/shared';
+} from '@lorewyrm/shared';
 
 import type {
   AppControlAction,

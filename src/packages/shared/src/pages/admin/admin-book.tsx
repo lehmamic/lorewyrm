@@ -14,7 +14,7 @@ import {
   SegmentedControl,
   SettingsSection,
   SettingsSectionBody,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import type { BookOption } from '../../books/book-owner-row';
 import { BookOwnerSearch } from '../../books/book-owner-search';

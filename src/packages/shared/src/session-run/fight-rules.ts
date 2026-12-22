@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { Initiative, PluginPack } from '@dm-tool/system-api';
+import type { Initiative, PluginPack } from '@lorewyrm/plugin-api';
 
 import type { ConditionOption } from '../character-sheet/condition-list';
 import { useOfferedEntries } from '../rule-engine/rule-entries/use-offered-entries';

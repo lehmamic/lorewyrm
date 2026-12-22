@@ -4,8 +4,8 @@ import { type ReactNode, useEffect } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ThemeProvider, Toaster } from '@dm-tool/design-system';
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { ThemeProvider, Toaster } from '@lorewyrm/design-system';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import {
   AppCommandEffect,
   type AppCommands,
@@ -16,7 +16,7 @@ import {
   UnsavedInputProvider,
   useAppCommands,
   useUnsavedInput,
-} from '@dm-tool/shared';
+} from '@lorewyrm/shared';
 
 import type { StudioApi } from '../../../preload/studio-api';
 import type { StudioUpdatesApi, UpdateBlocker, UpdateStatus, UpdateView } from '../../../preload/update-api';

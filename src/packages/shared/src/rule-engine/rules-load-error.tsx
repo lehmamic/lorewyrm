@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Alert, Button, Tone } from '@dm-tool/design-system';
+import { Alert, Button, Tone } from '@lorewyrm/design-system';
 
 export function RulesLoadError({ onRetry }: { onRetry: () => void }) {
   const { t } = useLingui();

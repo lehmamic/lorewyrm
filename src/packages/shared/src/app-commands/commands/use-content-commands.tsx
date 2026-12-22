@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 import { useMatch, useNavigate } from 'react-router';
 
-import { Cover, CoverSize } from '@dm-tool/design-system';
+import { Cover, CoverSize } from '@lorewyrm/design-system';
 
 import { toCoverColor } from '../../appearance/appearance-color';
 import { ArticleCategoryIcon } from '../../articles/article-category-icon';

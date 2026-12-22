@@ -13,7 +13,7 @@ import {
   MemberList,
   MemberRow,
   Select,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { CampaignRole, useCampaignLabels } from '../campaigns/use-campaign-labels';
 import { useErrorToast } from '../feedback/use-error-toast';

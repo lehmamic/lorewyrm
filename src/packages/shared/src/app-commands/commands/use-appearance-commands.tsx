@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Languages, SunMoon } from 'lucide-react';
 import { useMemo } from 'react';
 
-import { Theme } from '@dm-tool/design-system';
+import { Theme } from '@lorewyrm/design-system';
 
 import { type Locale, localeNames, locales } from '../../i18n/locale';
 import { useUserPreferences } from '../../preferences/user-preferences-context';

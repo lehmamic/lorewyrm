@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { DocumentAside, DocumentFooter, DocumentLayout, DocumentMain } from '@dm-tool/design-system';
+import { DocumentAside, DocumentFooter, DocumentLayout, DocumentMain } from '@lorewyrm/design-system';
 
 import { EncounterLinkKind } from '../encounters/encounter-link';
 import { LinkedEncounters } from '../encounters/linked-encounters';

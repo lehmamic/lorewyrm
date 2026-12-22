@@ -5,7 +5,13 @@ import { join } from 'node:path';
 
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from '@playwright/test';
 
-import { endAndResumeAgentSession, expectAgentSettings, isRunning, workInAgentSession } from './agent-panel';
+import {
+  endAndResumeAgentSession,
+  expectAgentSettings,
+  expectShippedSkills,
+  isRunning,
+  workInAgentSession,
+} from './agent-panel';
 import { steerAppAsAgent } from './app-control';
 import { expectCampaignTheme, expectCharacterPages, expectStatblockPage } from './campaign-theme';
 import {
@@ -367,6 +373,7 @@ test('studio works with an agent in a terminal, lets it steer the app, resumes i
   await openRoute('/');
 
   const ended = await workInAgentSession(window);
+  await expectShippedSkills(agentWorkspace);
   await steerAppAsAgent(window, userDataDir);
   await endAndResumeAgentSession(window);
   await expect.poll(() => isRunning(ended)).toBe(false);

@@ -1,7 +1,8 @@
 import { accessSync, constants, realpathSync, statSync } from 'node:fs';
-import { basename, dirname, sep } from 'node:path';
+import { basename, dirname, join, sep } from 'node:path';
 
 import type { Command } from './platform-command';
+import { skillFolders } from './workspace-skills';
 
 export type SandboxPlace = {
   name: string;
@@ -13,6 +14,12 @@ export type SandboxPlace = {
 
 // The agents do not start in a folder they cannot list. The files in it stay closed.
 export const listedWorkspace = (path: string): SandboxPlace => ({ name: 'WORKSPACE', path, kind: 'file' });
+
+export const readableSkills = (workspace: string): SandboxPlace => ({
+  name: 'SKILLS',
+  path: join(workspace, skillFolders.codex),
+  kind: 'folder',
+});
 
 export type ConfinedProgram = { file: string; folder: string };
 

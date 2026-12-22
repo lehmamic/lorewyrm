@@ -17,7 +17,7 @@ import { isolatedEnvironment } from '../isolated-environment';
 import { failedReply } from '../job-failure';
 import { objectOf, parseObject, textOf } from '../json-fields';
 import { writePrivateFile } from '../json-file';
-import { confinedProgram, inSandbox, listedWorkspace } from '../sandbox';
+import { confinedProgram, inSandbox, listedWorkspace, readableSkills } from '../sandbox';
 import type { SessionFolder } from '../session-folders';
 import { antigravityEnvironment, linkLogin } from './antigravity-login';
 
@@ -39,7 +39,7 @@ const fileTools: Record<AgentFileAccess, string[]> = {
 const webTools = ['search_web', 'read_url_content'];
 
 const deniedPermissions = (
-  { privatePaths, workspace }: SessionFolder,
+  { privatePaths, readOnlyPaths, workspace }: SessionFolder,
   login: string,
   { files, hasWeb }: AgentAccess,
 ) => [
@@ -47,7 +47,7 @@ const deniedPermissions = (
   ...(hasWeb ? [] : ['read_url(*)', 'execute_url(*)']),
   ...[...privatePaths, login].map((path) => `read_file(${path})`),
   ...(files === AgentFileAccess.Write
-    ? [...privatePaths, login, ...instructionEntries.map((name) => join(workspace, name))].map(
+    ? [...privatePaths, ...readOnlyPaths, login, ...instructionEntries.map((name) => join(workspace, name))].map(
         (path) => `write_file(${path})`,
       )
     : ['write_file(*)']),
@@ -77,7 +77,8 @@ export function createAntigravityAdapter(
       args,
       access,
       allowed,
-    }: { instructions: string; args: string[]; access: AgentAccess; allowed: string[] },
+      hasSkills,
+    }: { instructions: string; args: string[]; access: AgentAccess; allowed: string[]; hasSkills: boolean },
   ): Promise<AgentLaunch> {
     const { folder, mcp } = request;
     const hasFiles = access.files !== AgentFileAccess.Off;
@@ -135,6 +136,7 @@ export function createAntigravityAdapter(
       confinedProgram(request.program, home),
       [
         listedWorkspace(folder.workspace),
+        ...(hasSkills ? [readableSkills(folder.workspace)] : []),
         { name: 'LOGIN', path: login, kind: 'file' },
         { name: 'SESSION', path: folder.root, kind: 'folder', isWritable: true },
       ],
@@ -155,6 +157,7 @@ export function createAntigravityAdapter(
         ? `${request.instructions}\n\nThe home folder of the person is ${home}.`
         : request.instructions,
       access: request.access,
+      hasSkills: true,
       allowed: request.mcp.appUrl ? [`mcp(${pluginName}_${appServerName}/*)`] : [],
       args: [...(hasFiles ? ['--sandbox'] : []), ...conversation],
     });
@@ -169,6 +172,7 @@ export function createAntigravityAdapter(
       launch(request, {
         instructions: `${request.instructions}\n\n# Task\n\n${request.prompt}`,
         access: noAccess,
+        hasSkills: false,
         allowed: request.mcp ? [`mcp(${pluginName}_${mcpServerName}/*)`] : [],
         args: ['--disable-slash-commands', '--output-format', 'stream-json', `-p=${jobPrompt}`],
       }),

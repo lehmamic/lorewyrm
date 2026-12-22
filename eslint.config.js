@@ -20,6 +20,7 @@ export default defineConfig(
     '**/__generated__/',
     '.claude/',
     'smoke/test-results/',
+    'src/studio/skills/',
   ]),
 
   js.configs.recommended,

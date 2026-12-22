@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { expect, type Page } from '@playwright/test';
 
 const panelOf = (page: Page) => page.getByRole('complementary', { name: 'Agent' });
@@ -32,6 +35,13 @@ export async function workInAgentSession(page: Page): Promise<number> {
   await expect(panel.getByRole('button', { name: 'Close agent' })).toBeFocused();
 
   return processId;
+}
+
+export async function expectShippedSkills(workspace: string) {
+  for (const folder of ['.claude', '.agents']) {
+    const skill = await readFile(join(workspace, folder, 'skills', 'brainstorming', 'SKILL.md'), 'utf8');
+    expect(skill).toContain('name: brainstorming');
+  }
 }
 
 export async function endAndResumeAgentSession(page: Page) {

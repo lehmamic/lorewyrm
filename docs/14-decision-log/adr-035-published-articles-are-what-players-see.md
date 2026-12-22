@@ -1,4 +1,4 @@
-# ADR-034: Published articles are what players see
+# ADR-035: Published articles are what players see
 
 ## Context
 

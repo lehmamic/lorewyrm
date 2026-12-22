@@ -64,6 +64,24 @@ public sealed class McpAuthenticationTests(ApiFactory factory) : IClassFixture<A
         }
     }
 
+    [Theory]
+    [InlineData("GET")]
+    [InlineData("DELETE")]
+    public async Task OnlyPostIsServedAndEveryMethodNeedsAToken(string method)
+    {
+        await using var server = CreateServer();
+        using var anonymous = CreateClient(server, token: null);
+        using var signedIn = CreateClient(server, TokenFor(Guid.NewGuid().ToString()));
+
+        using var challenge = await SendAsync(anonymous, method);
+        using var refusal = await SendAsync(signedIn, method);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, challenge.StatusCode);
+        Assert.Contains("resource_metadata", challenge.Headers.WwwAuthenticate.ToString(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, refusal.StatusCode);
+        Assert.Equal(["POST"], refusal.Content.Headers.Allow);
+    }
+
     private WebApplicationFactory<Program> CreateServer() =>
         factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
@@ -76,6 +94,14 @@ public sealed class McpAuthenticationTests(ApiFactory factory) : IClassFixture<A
                 JwtBearerDefaults.AuthenticationScheme,
                 options => options.Configuration = new OpenIdConnectConfiguration { Issuer = Issuer, SigningKeys = { TrustedKey } });
         }));
+
+    private static async Task<HttpResponseMessage> SendAsync(HttpClient client, string method)
+    {
+        using var request = new HttpRequestMessage(new HttpMethod(method), "/mcp");
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+
+        return await client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
 
     private static HttpClient CreateClient(WebApplicationFactory<Program> server, string? token)
     {

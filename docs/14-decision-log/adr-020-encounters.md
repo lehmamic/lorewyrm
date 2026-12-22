@@ -26,6 +26,13 @@ enemies with an XP budget per character and level. An encounter belongs to the p
   rating returns the reason and the names it is about. One broken opponent must not fail the list.
 - **Only new references are checked**, as in [ADR-017](adr-017-npcs-are-articles.md). A row whose book was locked or whose
   stat block was deleted stays and can still be edited.
+- **Played is a time, set by the end of a fight or by hand.** `Encounter.PlayedAt` has one value and the last action wins.
+  Ending a fight in a session saves the session first and then sets it to the end of the fight, unless the encounter is
+  already marked. Reopening the fight takes back only the mark this fight has set: it moves to the latest ended fight of the
+  encounter in another live session, or is cleared when there is none. A deleted encounter is skipped and never keeps a fight
+  from ending. A session that is marked as played does not mark its encounters.
+- **Encounters from before this field** are migrated at the start of the server from the ended fights of the live sessions. Only
+  documents without the field are touched, so a mark removed by hand stays removed.
 
 ## Status
 

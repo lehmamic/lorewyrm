@@ -11,5 +11,7 @@ public sealed record EncounterResponse(
     bool UsesActiveParty,
     EncounterLinkResponse? Scene,
     EncounterLinkResponse? Session,
+    Instant? PlayedAt,
+    bool IsPlayed,
     Instant CreatedAt,
     Instant? UpdatedAt);

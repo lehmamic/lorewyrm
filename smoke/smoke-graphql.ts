@@ -385,6 +385,7 @@ const npcSummaries = [campaignArticle, sheetNpc].map((article) => ({
   role: article.role,
   faction: null,
   location: wikiArticle.name,
+  parent: null,
 }));
 
 const campaignArticles = [campaignArticle, sheetNpc, plot, arrivalScene, harbourScene].map(summary);
@@ -487,6 +488,7 @@ const encounter = {
     },
   ],
   usesActiveParty: true,
+  isPlayed: false,
   scene: { __typename: 'EncounterScene', articleId: arrivalScene.id, name: arrivalScene.name },
   session: { __typename: 'EncounterSession', sessionId: session.id, title: session.title },
   rating: {

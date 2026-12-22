@@ -156,6 +156,11 @@ export async function buildEncounter(page: Page) {
   await page.getByRole('option', { name: 'Session 1' }).click();
   await expect(page.getByRole('link', { name: 'Open Session 1' })).toBeVisible();
 
+  await page.getByRole('switch', { name: 'Played', exact: true }).click();
+  const listed = page.getByRole('list', { name: 'Encounters' });
+  await expect(listed.getByRole('link', { name: new RegExp(flowEncounterTitle) })).toContainText('Played');
+  await expect(listed.getByRole('link', { name: `Scene: ${flowSceneName}` })).toBeVisible();
+
   for (const [target, heading] of [
     [`Open ${flowSceneName}`, flowSceneName],
     ['Open Session 1', 'Session 1'],
@@ -338,6 +343,7 @@ export function expectFlowMutations(mutations: SmokeRecordedMutation[], unexpect
     'changeEncounterCombatants',
     'linkEncounterToScene',
     'linkEncounterToSession',
+    'setEncounterPlayed',
     'createArticle',
     'updateArticle',
     'changeSessionPath',

@@ -18,7 +18,8 @@ internal sealed record EncounterDocument(
     Instant CreatedAt,
     Instant? UpdatedAt,
     Instant? DeletedAt,
-    long? Version = null)
+    long? Version = null,
+    Instant? PlayedAt = null)
 {
     public const string CollectionName = "encounters";
 
@@ -34,7 +35,8 @@ internal sealed record EncounterDocument(
             encounter.CreatedAt,
             encounter.UpdatedAt,
             encounter.DeletedAt,
-            encounter.Version);
+            encounter.Version,
+            encounter.PlayedAt);
 
     public Encounter ToEncounter() =>
         new(
@@ -48,5 +50,6 @@ internal sealed record EncounterDocument(
             CreatedAt,
             UpdatedAt,
             DeletedAt,
-            Version);
+            Version,
+            PlayedAt);
 }

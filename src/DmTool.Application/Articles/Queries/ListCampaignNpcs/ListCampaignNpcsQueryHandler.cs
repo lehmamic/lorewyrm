@@ -29,6 +29,7 @@ public sealed class ListCampaignNpcsQueryHandler(
 
         var ids = npcs.SelectMany(npc => npc.References).Select(reference => reference.Target)
             .Concat(npcs.Select(npc => npc.RoleSource).OfType<ArticleId>())
+            .Concat(npcs.Select(npc => npc.ParentId).OfType<ArticleId>())
             .ToHashSet();
         var targets = await articles.VisibleTargetsAsync(
             ids, scope, scopes, policy, cancellationToken);
@@ -43,12 +44,18 @@ public sealed class ListCampaignNpcsQueryHandler(
                 npc.IsPublished,
                 npc.VisibleRole(targets, seesOnlyPublished),
                 NameOf(npc, ArticleReferenceFields.Faction, targets),
-                NameOf(npc, ArticleReferenceFields.Location, targets))),
+                NameOf(npc, ArticleReferenceFields.Location, targets),
+                ParentOf(npc, targets))),
         ];
     }
 
     private static string? NameOf(Article npc, string field, IReadOnlyDictionary<ArticleId, Article> targets) =>
         npc.References.FirstOrDefault(reference => reference.Field == field) is { } reference
             ? targets.GetValueOrDefault(reference.Target)?.Name
+            : null;
+
+    private static NpcParentResponse? ParentOf(Article npc, IReadOnlyDictionary<ArticleId, Article> targets) =>
+        npc.ParentId is { } parentId && targets.GetValueOrDefault(parentId) is { } parent
+            ? new NpcParentResponse(parent.Id.Value, parent.Name)
             : null;
 }

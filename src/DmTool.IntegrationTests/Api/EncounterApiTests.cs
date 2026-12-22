@@ -10,7 +10,7 @@ public sealed class EncounterApiTests(ApiFactory factory) : IClassFixture<ApiFac
 
     private const string Fields =
         """
-        id title usesActiveParty party { name level takesPart } scene { articleId name } session { sessionId title }
+        id title isPlayed playedAt usesActiveParty party { name level takesPart } scene { articleId name } session { sessionId title }
         combatants { id name entryId statblockId npcId side quantity loot { entryId text } }
         rating(locale: "de") { issue opponents difficulty { rating value thresholds { rating value } } }
         """;
@@ -51,6 +51,11 @@ public sealed class EncounterApiTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal((sceneId, sessionId), (
             linked.GetProperty("scene").GetProperty("articleId").GetString(),
             linked.GetProperty("session").GetProperty("sessionId").GetString()));
+
+        Assert.False(linked.GetProperty("isPlayed").GetBoolean());
+        var played = await MutateAsync(client, "setEncounterPlayed", new { id, isPlayed = true });
+        Assert.True(played.GetProperty("isPlayed").GetBoolean());
+        Assert.Equal(JsonValueKind.String, played.GetProperty("playedAt").ValueKind);
 
         await client.GraphQLAsync("mutation($id: ID!) { deleteEncounter(input: { id: $id }) { id } }", new { id });
         Assert.Empty(await ListAsync(client, campaignId));

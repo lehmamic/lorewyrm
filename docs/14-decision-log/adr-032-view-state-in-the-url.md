@@ -13,7 +13,9 @@ The path names the page and the entity. What the user chose to see on it lives i
 - **In the URL:** tab, search, filters, loaded pages and the selected detail. **Not in the URL:** open dialogs and menus,
   accordions, scroll position, panel sizes, input that is not saved.
 - **Names:** `q`, `tab`, `page`, and filters by their own name (`type`, `f.<facet>`, `people`, `system`, `encounter`,
-  `transition`, `lang`, `agent`). `tool` and `entry` belong to the tool panel. `sort` is reserved; no screen sorts yet.
+  `transition`, `lang`, `agent`, `parent`, `scene`, `session`, `played`). `tool` and `entry` belong to the tool panel.
+  A list is grouped by `group`. A filter by something an item may not have takes `none` for the items without it.
+  `sort` is reserved; no screen sorts yet.
 - **Defaults are omitted.** Unknown and invalid values are ignored and the default applies. A value that only loaded data
   can confirm is read as text and checked by the screen. The URL is never cleaned up by itself.
 - **History:** a change of tab, filter or selection pushes an entry. Typing (after 250 ms) and "Load more" replace it.

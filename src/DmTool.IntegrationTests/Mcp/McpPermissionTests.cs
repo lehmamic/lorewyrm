@@ -266,6 +266,7 @@ public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFa
         ("change_encounter_participants", new { encounterId = _encounter }),
         ("link_encounter_to_scene", new { encounterId = _encounter, sceneId = (Guid?)null }),
         ("link_encounter_to_session", new { encounterId = _encounter, sessionId = (Guid?)null }),
+        ("set_encounter_played", new { encounterId = _encounter, isPlayed = true }),
         ("rename_encounter", new { encounterId = _encounter, title = "Mine" }),
         ("delete_encounter", new { encounterId = _encounter }),
     ];

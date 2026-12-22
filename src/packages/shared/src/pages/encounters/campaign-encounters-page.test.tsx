@@ -370,6 +370,109 @@ describe('CampaignEncountersPage', () => {
     expect(screen.getByRole('radio', { name: 'Enemy' })).toBeChecked();
   });
 
+  const gate = { __typename: 'EncounterScene', articleId: 'scene-1', name: 'The gate' };
+  const evening = { __typename: 'EncounterSession', sessionId: 'session-1', title: 'Session 1' };
+  const prepared = () => [
+    encounterFixture({ scene: gate, session: evening }),
+    encounterFixture({ id: 'encounter-2', title: 'Rats', scene: gate, isPlayed: true }),
+    encounterFixture({ id: 'encounter-3', title: 'Toad pond' }),
+  ];
+  const titles = () =>
+    ['Ambush at the docks', 'Rats', 'Toad pond'].filter((title) =>
+      screen.queryByRole('link', { name: new RegExp(`^${title}`) }),
+    );
+
+  it('links the scene and the session of an encounter', async () => {
+    const { container } = openEncounters(prepared(), { path: list });
+
+    const items = await screen.findByRole('list', { name: 'Encounters' });
+    expect(within(items).getAllByRole('link', { name: 'Scene: The gate' })[0]).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/articles/scene-1',
+    );
+    expect(within(items).getByRole('link', { name: 'Session: Session 1' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/sessions/session-1',
+    );
+    expect(within(items).getByRole('link', { name: /^Rats/ })).toHaveTextContent('Played');
+    await expectNoAxeViolations(container);
+  });
+
+  it('filters by scene and session and hides played encounters', async () => {
+    const { user, router } = openEncounters(prepared(), { path: list });
+
+    await user.click(await screen.findByRole('button', { name: 'Filter by scene: All scenes' }));
+    await user.click(await screen.findByRole('option', { name: 'The gate' }));
+    expect(titles()).toEqual(['Ambush at the docks', 'Rats']);
+
+    await user.click(screen.getByRole('switch', { name: 'Hide played' }));
+    expect(titles()).toEqual(['Ambush at the docks']);
+    expect(router.state.location.search).toBe('?scene=scene-1&played=hide');
+
+    await user.click(screen.getByRole('button', { name: 'Filter by session: All sessions' }));
+    await user.click(await screen.findByRole('option', { name: 'Without session' }));
+    expect(screen.getByText('No encounter matches.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show all encounters' }));
+    expect(titles()).toHaveLength(3);
+    expect(router.state.location.search).toBe('');
+  });
+
+  it.each([
+    ['scene', 'By scene', ['The gate', 'Without scene'], [2, 1]],
+    ['session', 'By session', ['Session 1', 'Without session'], [1, 2]],
+  ])('groups by %s', async (group, option, names, counts) => {
+    const { container, user, router } = openEncounters(prepared(), { path: list });
+
+    await user.click(await screen.findByRole('combobox', { name: 'Group by' }));
+    await user.click(await screen.findByRole('option', { name: option }));
+
+    expect(router.state.location.search).toBe(`?group=${group}`);
+    const groups = names.map((name) => screen.getByRole('list', { name }));
+    expect(groups.map((items) => within(items).getAllByRole('listitem').length)).toEqual(counts);
+    await expectNoAxeViolations(container);
+  });
+
+  it('ignores unknown filters and keeps the known ones when an encounter is opened, deleted and restored', async () => {
+    const search = '?scene=gone&session=none&group=scene';
+    const { user, router } = openEncounters(prepared(), { path: `${list}${search}` });
+
+    await user.click(await screen.findByRole('link', { name: /^Rats/ }));
+    expect(titles()).toEqual(['Rats', 'Toad pond']);
+    expect(router.state.location).toMatchObject({ pathname: `${list}/encounter-2`, search });
+
+    await user.click(await screen.findByRole('button', { name: 'Delete Rats' }));
+    await waitFor(() => expect(router.state.location).toMatchObject({ pathname: list, search }));
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+    await waitFor(() => expect(router.state.location).toMatchObject({ pathname: `${list}/encounter-2`, search }));
+  });
+
+  it('marks an encounter as played and back by hand, and keeps it open when it is filtered out', async () => {
+    const { user, calls } = openEncounters([encounterFixture()], { path: `${page}?played=hide` });
+
+    const played = await screen.findByRole('switch', { name: 'Played' });
+    await user.click(played);
+    await waitFor(() => expect(played).toBeChecked());
+    expect(titles()).toEqual([]);
+    expect(screen.getByRole('heading', { level: 2, name: 'Ambush at the docks' })).toBeInTheDocument();
+
+    await user.click(played);
+    await waitFor(() => expect(titles()).toEqual(['Ambush at the docks']));
+    expect(inputsOf(calls, 'setEncounterPlayed')).toEqual([
+      { id: 'encounter-1', isPlayed: true },
+      { id: 'encounter-1', isPlayed: false },
+    ]);
+  });
+
+  it('says when an encounter could not be marked as played', async () => {
+    const { user, failures } = openEncounters([encounterFixture()]);
+    failures.set('setEncounterPlayed', 'Somebody else changed it.');
+
+    await user.click(await screen.findByRole('switch', { name: 'Played' }));
+
+    expect(await screen.findByText('Somebody else changed it.')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Played' })).not.toBeChecked();
+  });
+
   it('keeps the encounters from players', async () => {
     openEncounters([], { path: list, campaign: { viewerRole: 'PLAYER', viewerCanEdit: false } });
 

@@ -14,6 +14,8 @@ public sealed record NpcSummaryModel(
     string? Role,
     string? Faction,
     string? Location,
+    [property: GraphQLDescription("The article the NPC belongs to, or null when there is none the viewer may open.")]
+    NpcParentModel? Parent,
     [property: GraphQLDeprecated("Use faction.")] string? Affiliation,
     [property: GraphQLDeprecated("Use location.")] string? Residence)
 {
@@ -27,6 +29,7 @@ public sealed record NpcSummaryModel(
             npc.Role,
             npc.Faction,
             npc.Location,
+            npc.Parent is { } parent ? NpcParentModel.From(parent) : null,
             npc.Faction,
             npc.Location);
 }

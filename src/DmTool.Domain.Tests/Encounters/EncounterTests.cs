@@ -56,6 +56,52 @@ public sealed class EncounterTests
     }
 
     [Fact]
+    public void KeepsTheFirstTimeItWasPlayedUntilItIsUnmarked()
+    {
+        var encounter = Create();
+        var later = Now + Duration.FromHours(1);
+
+        encounter.MarkPlayed(Now, Now);
+        encounter.MarkPlayed(later, later);
+        Assert.Equal((true, Now), (encounter.IsPlayed, encounter.PlayedAt));
+
+        encounter.MarkUnplayed(later);
+        Assert.Equal((false, null), (encounter.IsPlayed, encounter.PlayedAt));
+
+        encounter.MarkPlayed(later, later);
+        Assert.Equal(later, encounter.PlayedAt);
+    }
+
+    [Fact]
+    public void TakesThePlayedMarkBackOnlyForTheFightThatSetIt()
+    {
+        var encounter = Create();
+        encounter.MarkPlayed(Now, Now);
+
+        var later = Now + Duration.FromHours(1);
+
+        encounter.TakeBackPlayed(later, null, Now);
+        Assert.Equal(Now, encounter.PlayedAt);
+
+        encounter.TakeBackPlayed(Now, later, Now);
+        Assert.Equal(later, encounter.PlayedAt);
+
+        encounter.TakeBackPlayed(later, null, Now);
+        Assert.False(encounter.IsPlayed);
+    }
+
+    [Fact]
+    public void ADeletedEncounterCannotBeMarkedAsPlayed()
+    {
+        var encounter = Create();
+        encounter.Delete(Now);
+
+        Assert.Throws<DomainException>(() => encounter.MarkPlayed(Now, Now));
+        Assert.Throws<DomainException>(() => encounter.MarkUnplayed(Now));
+        Assert.Throws<DomainException>(() => encounter.TakeBackPlayed(Now, null, Now));
+    }
+
+    [Fact]
     public void ADeletedCharacterDoesNotTakePart()
     {
         _active.Delete(Now);

@@ -8,6 +8,7 @@ using DmTool.Application.Encounters.Commands.LinkEncounterToScene;
 using DmTool.Application.Encounters.Commands.LinkEncounterToSession;
 using DmTool.Application.Encounters.Commands.RenameEncounter;
 using DmTool.Application.Encounters.Commands.RestoreEncounter;
+using DmTool.Application.Encounters.Commands.SetEncounterPlayed;
 using DmTool.Application.Encounters.Queries.GetEncounter;
 using DmTool.Application.Encounters.Queries.ListCampaignEncounters;
 using DmTool.Application.Encounters.Queries.RateEncounters;
@@ -105,6 +106,15 @@ public sealed class EncounterTools(IMediator mediator)
         await McpErrors.TranslateAsync(() => mediator.Send(
             new LinkEncounterToSessionCommand(
                 EncounterId.From(encounterId), sessionId is { } session ? SessionId.From(session) : null), cancellationToken));
+
+    [McpServerTool(Name = "set_encounter_played")]
+    [Description("Marks an encounter as played or removes the mark. Ending its fight in a session marks it by itself.")]
+    public async Task<EncounterResponse> SetEncounterPlayed(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        [Description("True when it was played, false when it is still open.")] bool isPlayed,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new SetEncounterPlayedCommand(EncounterId.From(encounterId), isPlayed), cancellationToken));
 
     [McpServerTool(Name = "rename_encounter")]
     [Description("Changes the title of an encounter.")]

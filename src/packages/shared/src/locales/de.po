@@ -526,10 +526,16 @@ msgstr "Alle Charaktere"
 msgid "All encounters"
 msgstr "Alle Begegnungen"
 
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "All NPCs"
+msgstr "Alle NSCs"
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "All scenes"
 msgstr "Alle Szenen"
 
+#: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "All sessions"
 msgstr "Alle Sessions"
@@ -788,6 +794,14 @@ msgstr "Glaube und Überlieferung"
 msgid "Belongs to"
 msgstr "Gehört zu"
 
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "Belongs to {parentName}"
+msgstr "Gehört zu {parentName}"
+
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "Belongs to nothing"
+msgstr "Gehört zu nichts"
+
 #: src/packages/shared/src/app-commands/commands/use-book-commands.tsx
 msgid "Book"
 msgstr "Buch"
@@ -836,6 +850,14 @@ msgstr "Gebäude"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "By arrangement"
 msgstr "Nach Absprache"
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "By scene"
+msgstr "Nach Szene"
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "By session"
+msgstr "Nach Session"
 
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "C"
@@ -1925,6 +1947,18 @@ msgstr "Fülle alle Werte selbst aus."
 msgid "Filter"
 msgstr "Filtern"
 
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "Filter by «Belongs to»"
+msgstr "Nach «Gehört zu» filtern"
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "Filter by scene"
+msgstr "Nach Szene filtern"
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "Filter by session"
+msgstr "Nach Session filtern"
+
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "Filter stat blocks"
 msgstr "Statblöcke filtern"
@@ -2156,6 +2190,15 @@ msgstr "Gehe zum Welt-Wiki"
 msgid "Go to worlds"
 msgstr "Gehe zu Welten"
 
+#: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "Group by"
+msgstr "Gruppieren nach"
+
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "Grouped by «Belongs to»"
+msgstr "Gruppiert nach «Gehört zu»"
+
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "Guest campaigns"
 msgstr "Gast-Kampagnen"
@@ -2188,6 +2231,10 @@ msgstr "Für Spieler verborgen, bis du ihn freigibst. Andere Spielleitungen lese
 #: src/packages/shared/src/articles/use-article-status-commands.tsx
 msgid "Hide article from players"
 msgstr "Artikel vor Spielern verbergen"
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "Hide played"
+msgstr "Gespielte ausblenden"
 
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "High"
@@ -2788,8 +2835,8 @@ msgid "Name or email"
 msgstr "Name oder E-Mail"
 
 #: src/packages/shared/src/npcs/npc-list.tsx
-msgid "Name, role, faction or place"
-msgstr "Name, Rolle, Fraktion oder Ort"
+msgid "Name, role, place or text"
+msgstr "Name, Rolle, Ort oder Text"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Natural law"
@@ -3012,6 +3059,10 @@ msgstr "Keine Begegnung gefunden"
 msgid "No encounter here yet."
 msgstr "Hier ist noch keine Begegnung."
 
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "No encounter matches."
+msgstr "Keine Begegnung passt."
+
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "No encounters yet"
@@ -3026,6 +3077,11 @@ msgstr "Keine Einträge gefunden"
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "No finished character belongs to this campaign yet."
 msgstr "Zu dieser Kampagne gehört noch kein fertiger Charakter."
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/npcs/npc-list.tsx
+msgid "No groups"
+msgstr "Ohne Gruppen"
 
 #: src/packages/shared/src/session-logs/session-logs.tsx
 msgid "No log entry here yet."
@@ -3297,6 +3353,7 @@ msgid "Nothing chosen yet"
 msgstr "Noch nichts ausgewählt"
 
 #: src/packages/shared/src/books/book-search-results.tsx
+#: src/packages/shared/src/lists/list-target-filter.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Nothing found"
@@ -3794,6 +3851,8 @@ msgstr "Planung"
 msgid "Play in one of your worlds."
 msgstr "Spiele in einer deiner Welten."
 
+#: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Played"
 msgstr "Gespielt"
@@ -4414,6 +4473,11 @@ msgstr "Szenen-Graph"
 msgid "Scene graph of {plotName}"
 msgstr "Szenen-Graph von {plotName}"
 
+#. placeholder {0}: itemScene.name
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "Scene: {0}"
+msgstr "Szene: {0}"
+
 #: src/packages/shared/src/articles/plot-scenes.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
@@ -4462,6 +4526,7 @@ msgid "Search and commands"
 msgstr "Suche und Befehle"
 
 #: src/packages/shared/src/articles/article-reference-field.tsx
+#: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Search articles"
 msgstr "Artikel suchen"
 
@@ -4512,12 +4577,14 @@ msgid "Search results"
 msgstr "Suchergebnisse"
 
 #: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/session-run/where-to.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Search scenes"
 msgstr "Szenen suchen"
 
 #: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/encounters/encounter-list.tsx
 msgid "Search sessions"
 msgstr "Sessions suchen"
 
@@ -4605,6 +4672,11 @@ msgstr "Session-Log"
 msgid "Session report"
 msgstr "Sitzungsbericht"
 
+#. placeholder {0}: itemSession.name
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "Session: {0}"
+msgstr "Session: {0}"
+
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
@@ -4672,6 +4744,10 @@ msgstr "Kurzbeschreibung"
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Show"
 msgstr "Anzeigen"
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "Show all encounters"
+msgstr "Alle Begegnungen anzeigen"
 
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Show all NPCs"
@@ -5763,6 +5839,14 @@ msgstr "Ohne Termin"
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Without a stat block: {who}."
 msgstr "Ohne Statblock: {who}."
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "Without scene"
+msgstr "Ohne Szene"
+
+#: src/packages/shared/src/encounters/encounter-list.tsx
+msgid "Without session"
+msgstr "Ohne Session"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Work in progress, may still change."

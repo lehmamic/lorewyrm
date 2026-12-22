@@ -156,7 +156,7 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         var npc = loaded.Npc!;
         Assert.Equal(
             ("Scar", "Navy", "Gold", "Hates Mira", "A ghost"),
-            (npc.Appearance, npc.Background, npc.Motivation, npc.Relationships, npc.Rumours));
+            (npc.Appearance, npc.Background, npc.Motivation?.Value, npc.Relationships?.Value, npc.Rumours?.Value));
         Assert.Equal(vex.Npc!.Secret, npc.Secret);
         Assert.Equal(vex.Npc.Statblock, npc.Statblock);
         Assert.NotNull(npc.Secret);

@@ -8,12 +8,11 @@ export const NpcTextField = {
 };
 export type NpcTextField = 'appearance' | 'background' | 'motivation' | 'relationships' | 'rumours' | 'secret';
 
-export const npcTextFields: readonly NpcTextField[] = [
-  NpcTextField.Appearance,
-  NpcTextField.Background,
+export const npcTextFields: readonly NpcTextField[] = [NpcTextField.Appearance, NpcTextField.Background];
+
+export const npcSecretFields: readonly NpcTextField[] = [
   NpcTextField.Motivation,
   NpcTextField.Relationships,
   NpcTextField.Rumours,
+  NpcTextField.Secret,
 ];
-
-export const npcSecretField = NpcTextField.Secret;

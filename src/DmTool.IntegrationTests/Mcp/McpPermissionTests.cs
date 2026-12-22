@@ -50,6 +50,9 @@ public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFa
             npc = new
             {
                 appearance = "A scar",
+                motivation = "Hidden greed",
+                relationships = "Hidden feud",
+                rumours = "Hidden ghost",
                 secret = "Hidden crown spy",
                 statblock = new { statblockId = _statblock },
                 loot = new[] { new { text = "Hidden pearls" } },
@@ -134,6 +137,11 @@ public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFa
             "Hidden guest",
             (await _gameMaster.CallToolAsync("list_campaign_members", new { campaignId = _campaignId })).GetProperty("invitations").ToString(),
             StringComparison.Ordinal);
+
+        var npc = (await _gameMaster.CallToolAsync("get_article", new { articleId = _releasedNpc })).GetProperty("npc");
+        Assert.Equal("Hidden greed", npc.GetProperty("motivation").GetString());
+        Assert.Equal("Hidden feud", npc.GetProperty("relationships").GetString());
+        Assert.Equal("Hidden ghost", npc.GetProperty("rumours").GetString());
     }
 
     [Fact]

@@ -355,9 +355,9 @@ article references its campaign and its world.
   `setArticleStatus` publishes, neither a save nor the import. See
   [ADR-035](14-decision-log/adr-035-published-articles-are-what-players-see.md).
 - NPCs: a campaign article of the category `Person` has `Article.npc` (appearance, background, motivation,
-  relationships, rumours, secret, stat block, loot). Secret, stat block and loot are `GameMasterSecret<T>` and
-  `null` for players, also when the NPC is published; references to articles they may not open, an unpublished parent
-  and the source key are left out. See [ADR-017](14-decision-log/adr-017-npcs-are-articles.md).
+  relationships, rumours, secret, stat block, loot). All but appearance and background are
+  `GameMasterSecret<T>` and `null` for players, also when the NPC is published; references to articles they may not
+  open, an unpublished parent and the source key are left out. See [ADR-017](14-decision-log/adr-017-npcs-are-articles.md).
 - Order: `reorderArticles` takes the complete ordered sibling list and writes `order = index` in one bulk write.
   Without `order`, siblings sort by category group, then name.
 - Scenes: a scene keeps its transitions (target scene plus an optional condition), in order and also into other plots of

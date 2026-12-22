@@ -38,12 +38,12 @@ export function ArticleStatusControl({ status, isNpc, change, isProcessing }: Ar
   const hint = () => {
     if (isPublished) {
       return isNpc
-        ? t`Players see everything except the secret, the stat block and the loot.`
+        ? t`Players see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot.`
         : t`Players see the whole article.`;
     }
 
     return isNpc
-      ? t`Players do not see this NPC. Once published, they see everything except the secret, the stat block and the loot.`
+      ? t`Players do not see this NPC. Once published, they see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot.`
       : t`Players do not see this article. Once published, they see all of it.`;
   };
 

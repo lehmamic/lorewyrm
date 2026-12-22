@@ -98,7 +98,7 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "set_article_status")]
-    [Description("Changes only the status of an article. Published shows the whole text to the players of the campaign or the readers of the world, for an NPC without its secret, stat block and loot. Every other status hides it.")]
+    [Description("Changes only the status of an article. Published shows the whole text to the players of the campaign or the readers of the world, for an NPC without its motivation, relationships, rumours, secret, stat block and loot. Every other status hides it.")]
     public async Task<ArticleResponse> SetArticleStatus(
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("Draft, Stub, Published or Outdated.")] ArticleStatus status,

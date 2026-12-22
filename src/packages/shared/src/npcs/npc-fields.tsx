@@ -4,7 +4,7 @@ import { MarkdownInput } from '../markdown/markdown-input';
 import type { NpcDraft } from './npc-draft';
 import { NpcRulesFields } from './npc-rules-fields';
 import { NpcSecretsGroup } from './npc-secrets-group';
-import { npcSecretField, type NpcTextField, npcTextFields } from './npc-text-field';
+import { npcSecretFields, type NpcTextField, npcTextFields } from './npc-text-field';
 import { useNpcLabels } from './use-npc-labels';
 
 export type NpcFieldsProps = {
@@ -25,7 +25,7 @@ export function NpcFields({ campaignId, draft, onChange }: NpcFieldsProps) {
     <>
       {npcTextFields.map(textField)}
       <NpcSecretsGroup level={2} isCompact>
-        {textField(npcSecretField)}
+        {npcSecretFields.map(textField)}
         <NpcRulesFields campaignId={campaignId} draft={draft} onChange={onChange} />
       </NpcSecretsGroup>
     </>

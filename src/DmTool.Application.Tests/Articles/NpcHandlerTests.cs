@@ -68,6 +68,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
         var npc = (await GetAsync()).Npc!;
 
         Assert.Equal(("Scarred", "Works for the crown"), (npc.Appearance, npc.Secret));
+        Assert.Equal(("Gold", "Friends", "Is a ghost"), (npc.Motivation, npc.Relationships, npc.Rumours));
         Assert.Equal(CaveToad, npc.Statblock?.EntryId);
         Assert.Equal([new LootItemResponse(CaveToad, null), new LootItemResponse(null, "2d6 gold")], npc.Loot);
     }
@@ -84,7 +85,10 @@ public sealed class NpcHandlerTests : IAsyncLifetime
         Assert.True(article.IsReleased);
         Assert.False(article.ViewerCanEdit);
         Assert.Null(article.SourceKey);
-        Assert.Equal(("Scarred", "Friends"), (article.Npc!.Appearance, article.Npc.Relationships));
+        Assert.Equal(("Scarred", "Born at sea"), (article.Npc!.Appearance, article.Npc.Background));
+        Assert.Null(article.Npc.Motivation);
+        Assert.Null(article.Npc.Relationships);
+        Assert.Null(article.Npc.Rumours);
         Assert.Null(article.Npc.Secret);
         Assert.Null(article.Npc.Statblock);
         Assert.Null(article.Npc.Loot);
@@ -196,6 +200,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
         var saved = await SaveAsync(null);
 
         Assert.Equal("Works for the crown", saved.Npc?.Secret);
+        Assert.Equal(("Gold", "Friends", "Is a ghost"), (saved.Npc?.Motivation, saved.Npc?.Relationships, saved.Npc?.Rumours));
     }
 
     [Fact]

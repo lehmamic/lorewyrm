@@ -1207,8 +1207,11 @@ type NpcAppearances {
 type NpcDetails {
   appearance: String
   background: String
+  "Null for everyone but game masters."
   motivation: String
+  "Null for everyone but game masters."
   relationships: String
+  "Null for everyone but game masters."
   rumours: String
   "Null for everyone but game masters."
   secret: String

@@ -6,9 +6,9 @@ namespace DmTool.Server.GraphQL.Articles;
 public sealed record NpcDetailsModel(
     string? Appearance,
     string? Background,
-    string? Motivation,
-    string? Relationships,
-    string? Rumours,
+    [property: GraphQLDescription("Null for everyone but game masters.")] string? Motivation,
+    [property: GraphQLDescription("Null for everyone but game masters.")] string? Relationships,
+    [property: GraphQLDescription("Null for everyone but game masters.")] string? Rumours,
     [property: GraphQLDescription("Null for everyone but game masters.")] string? Secret,
     [property: GraphQLDescription("Null for everyone but game masters.")] NpcStatblockModel? Statblock,
     [property: GraphQLDescription("Null for everyone but game masters.")] IReadOnlyList<LootItemModel>? Loot)

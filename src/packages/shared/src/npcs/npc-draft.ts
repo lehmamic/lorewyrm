@@ -2,7 +2,7 @@ import { ArticleCategory } from '../articles/article-category';
 import type { ArticleData } from '../articles/article-data';
 import { type LootItem, lootItemsOf } from '../loot/loot-item';
 import { StatblockSourceKind } from '../statblocks/statblock-source';
-import { npcSecretField, type NpcTextField, npcTextFields } from './npc-text-field';
+import { npcSecretFields, type NpcTextField, npcTextFields } from './npc-text-field';
 
 export type NpcData = NonNullable<ArticleData['npc']>;
 
@@ -34,7 +34,7 @@ export function entryIdsOf({ statblock, loot }: NpcDraft): string[] {
 }
 
 export function npcDraftOf(npc: NpcData): NpcDraft {
-  const texts = Object.fromEntries([...npcTextFields, npcSecretField].map((field) => [field, npc[field] ?? '']));
+  const texts = Object.fromEntries([...npcTextFields, ...npcSecretFields].map((field) => [field, npc[field] ?? '']));
 
   return { ...(texts as Record<NpcTextField, string>), statblock: statblockChoiceOf(npc), loot: lootOf(npc) };
 }
@@ -51,7 +51,7 @@ export function statblockInputOf(statblock: NpcStatblockChoice | null) {
 
 export function npcInputOf(draft: NpcDraft) {
   const texts = Object.fromEntries(
-    [...npcTextFields, npcSecretField].map((field) => [field, draft[field].trim() || null]),
+    [...npcTextFields, ...npcSecretFields].map((field) => [field, draft[field].trim() || null]),
   ) as Record<NpcTextField, string | null>;
 
   return {

@@ -21,9 +21,9 @@ internal sealed record NpcDocument(
         new(
             npc.Appearance,
             npc.Background,
-            npc.Motivation,
-            npc.Relationships,
-            npc.Rumours,
+            npc.Motivation?.Value,
+            npc.Relationships?.Value,
+            npc.Rumours?.Value,
             npc.Secret?.Value,
             npc.Statblock?.Value.EntryId?.Value,
             npc.Statblock?.Value.StatblockId,

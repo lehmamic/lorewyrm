@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { expectNoAxeViolations, typeInMarkdownEditor } from '@dm-tool/design-system/testing';
 
 import { Locale } from '../../i18n/locale';
 import {
@@ -62,6 +62,12 @@ const fullDetails = {
     { __typename: 'LootItem', entryId: null, text: '2W6 gold' },
     { __typename: 'LootItem', entryId: null, text: 'A letter' },
   ],
+};
+
+const plotTexts = {
+  motivation: 'Wants the crown.',
+  relationships: 'Hates Mira.',
+  rumours: 'She is a ghost.',
 };
 
 const ownStatblock = {
@@ -206,6 +212,52 @@ describe('an NPC for a game master', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('keeps motivation, relationships and rumours behind the screen', async () => {
+    setUp(page, [npc({ ...plotTexts, appearance: 'A scar across the cheek.', background: 'Once in the navy.' })]);
+
+    const secrets = await screen.findByRole('region', { name: 'Behind the screen' });
+    for (const text of Object.values(plotTexts)) {
+      expect(within(secrets).getByText(text)).toBeInTheDocument();
+    }
+    expect(
+      within(secrets)
+        .getAllByRole('heading', { level: 4 })
+        .slice(0, 3)
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Motivation', 'Relationships', 'Rumours']);
+    for (const text of ['A scar across the cheek.', 'Once in the navy.']) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+      expect(within(secrets).queryByText(text)).not.toBeInTheDocument();
+    }
+  });
+
+  it.each(Object.entries(plotTexts))('marks the %s in the short view as for game masters only', async (field, text) => {
+    const mate = npc(null, { id: 'mate', name: 'Old Marrow', content: 'Sails with [the captain](ref:article:vex).' });
+    const { user } = setUp(`${list}/mate`, [mate, npc({ [field]: text })], {
+      campaign: {
+        linkTargets: [
+          {
+            __typename: 'LinkTarget',
+            kind: 'ARTICLE',
+            targetId: 'vex',
+            name: 'Captain Vex',
+            aliases: [],
+            category: 'PERSON',
+            isCampaignArticle: true,
+          },
+        ],
+      },
+    });
+
+    await user.click(await screen.findByRole('link', { name: 'the captain' }));
+
+    const peek = await screen.findByRole('dialog', { name: 'Captain Vex' });
+    const secrets = await within(peek).findByRole('region', { name: 'Behind the screen' });
+    expect(within(secrets).getByText('Game masters only')).toBeInTheDocument();
+    expect(within(secrets).getByText(text)).toBeInTheDocument();
+    expect(within(peek).queryByText('This article has no content yet.')).not.toBeInTheDocument();
+  });
+
   it('rolls the dice of a loot item', async () => {
     const { user } = setUp(page, [npc(fullDetails)]);
     const loot = await screen.findByRole('list', { name: 'Loot' });
@@ -263,6 +315,7 @@ describe('an NPC for a game master', () => {
 
   it.each([
     ['nothing', {}, true],
+    ['only a motivation', { motivation: 'Gold.' }, false],
     ['only a stat block', { statblock: fullDetails.statblock }, false],
     ['only loot', { loot: fullDetails.loot }, false],
   ])('says whether an NPC with %s is empty', async (_case, details, isEmpty) => {
@@ -276,7 +329,7 @@ describe('an NPC for a game master', () => {
     const { user, calls } = setUp(page, [npc()]);
     const publish = await screen.findByRole('button', { name: 'Publish' });
     expect(publish).toHaveAccessibleDescription(
-      /they see everything except the secret, the stat block and the loot\.$/,
+      /except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot\.$/,
     );
 
     await user.click(publish);
@@ -398,6 +451,31 @@ describe('the role of a person', () => {
 });
 
 describe('the NPC editor', () => {
+  it('edits the secret texts behind the screen and sends all texts', async () => {
+    const { user, calls } = setUp(page, [npc({ ...plotTexts, background: 'Once in the navy.' })]);
+    const form = await edit(user);
+    const secrets = within(form).getByRole('region', { name: 'Behind the screen' });
+    for (const name of ['Motivation', 'Relationships', 'Rumours', 'Secret']) {
+      expect(within(secrets).getByRole('textbox', { name })).toBeInTheDocument();
+    }
+    for (const name of ['Appearance', 'Background']) {
+      expect(within(form).getByRole('textbox', { name })).toBeInTheDocument();
+      expect(within(secrets).queryByRole('textbox', { name })).not.toBeInTheDocument();
+    }
+
+    typeInMarkdownEditor(within(secrets).getByRole('textbox', { name: 'Secret' }), 'Works for the crown.');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(calls[0]?.variables.npc).toMatchObject({
+        ...plotTexts,
+        appearance: null,
+        background: 'Once in the navy.',
+        secret: 'Works for the crown.',
+      }),
+    );
+  });
+
   it('adds loot and a stat block and sends all details', async () => {
     const { container, user, calls } = setUp(page, [npc(fullDetails)], {
       campaign: { statblocks: [statblockFixture()] },
@@ -506,6 +584,10 @@ describe('an NPC for a player', () => {
       'Belongs to',
       'Not set',
       'Behind the screen',
+      'Motivation',
+      'Relationships',
+      'Rumours',
+      'Secret',
       'Published',
       'Visible to players.',
     ]) {

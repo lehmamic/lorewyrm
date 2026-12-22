@@ -8,6 +8,7 @@ export async function expectNpcPage(page: Page, open: (route: string) => Promise
   await expect(page.getByRole('heading', { name: 'Captain Vex' })).toBeVisible();
   const secrets = page.getByRole('region', { name: 'Behind the screen' });
   await expect(secrets.getByRole('link', { name: 'Harbour Guard' })).toBeVisible();
+  await expect(secrets.getByText('She is a ghost.')).toBeVisible();
   const statblock = page.getByRole('region', { name: 'Stat block' });
   await expect(statblock.getByText('1/2 (100 XP; PB +2)')).toBeVisible();
   const appearances = secrets.getByRole('list', { name: 'Appears in' });

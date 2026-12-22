@@ -583,6 +583,10 @@ msgid "API version"
 msgstr "API version"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+msgid "App"
+msgstr "App"
+
+#: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
@@ -3305,6 +3309,10 @@ msgstr "Number of dates"
 msgid "Official setting"
 msgstr "Official setting"
 
+#: src/packages/shared/src/refresh/offline-notice.tsx
+msgid "Offline – data may be outdated"
+msgstr "Offline – data may be outdated"
+
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 #: src/packages/shared/src/books/section-contents.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
@@ -3951,6 +3959,11 @@ msgstr "Recent"
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Red"
 msgstr "Red"
+
+#: src/packages/shared/src/app-commands/commands/use-refresh-command.tsx
+#: src/packages/shared/src/refresh/refresh-button.tsx
+msgid "Refresh"
+msgstr "Refresh"
 
 #: src/packages/shared/src/npcs/use-npc-labels.ts
 msgid "Relationships"

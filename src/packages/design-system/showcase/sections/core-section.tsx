@@ -1,4 +1,4 @@
-import { ArrowRight, Bookmark, Plus, Settings, Sparkles, Sword, Trash2 } from 'lucide-react';
+import { ArrowRight, Bookmark, Plus, RefreshCw, Settings, Sparkles, Sword, Trash2 } from 'lucide-react';
 
 import { Avatar, AvatarGroup } from '../../src/components/core/avatar';
 import { AvatarSize } from '../../src/components/core/avatar-size';
@@ -109,6 +109,7 @@ export function CoreSection() {
           <IconButton label="Bookmark" icon={<Bookmark aria-hidden />} variant={ButtonVariant.Secondary} />
           <IconButton label="Add Entry" icon={<Plus aria-hidden />} variant={ButtonVariant.Primary} />
           <IconButton label="Small Settings" icon={<Settings aria-hidden />} size={ControlSize.Small} />
+          <IconButton label="Refreshing" icon={<RefreshCw aria-hidden />} isBusy />
           <CountBadge count={3}>
             <IconButton label="Bookmarks, 3 new" icon={<Bookmark aria-hidden />} />
           </CountBadge>

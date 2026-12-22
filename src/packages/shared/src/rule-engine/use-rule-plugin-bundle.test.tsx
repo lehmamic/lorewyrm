@@ -1,7 +1,9 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { RelayEnvironmentProvider } from 'react-relay';
 import { describe, expect, it, vi } from 'vitest';
 
+import { createRelayEnvironment } from '../relay/create-relay-environment';
 import { createTestPluginHost } from '../test/test-plugin-host';
 import type { PluginHost } from './plugin-host';
 import { PluginHostProvider } from './plugin-host-context';
@@ -22,9 +24,11 @@ function source(version: string, overrides: Partial<RulePluginSource> = {}): Rul
   };
 }
 
-function wrapperFor(host: PluginHost) {
+function wrapperFor(host: PluginHost, environment = createRelayEnvironment(vi.fn())) {
   return ({ children }: { children: ReactNode }) => (
-    <PluginHostProvider createPluginHost={() => host}>{children}</PluginHostProvider>
+    <RelayEnvironmentProvider environment={environment}>
+      <PluginHostProvider createPluginHost={() => host}>{children}</PluginHostProvider>
+    </RelayEnvironmentProvider>
   );
 }
 
@@ -105,6 +109,22 @@ describe('useRulePluginBundle', () => {
 
     const retry = renderHook(() => useRulePluginBundle(source('2.0.0')), { wrapper });
     await waitFor(() => expect(retry.result.current.status).toBe(RulePluginStatus.Ready));
+  });
+
+  it('loads a failed bundle again in a refresh and keeps a loaded one', async () => {
+    const load = vi.fn<PluginHost['load']>().mockRejectedValueOnce(new Error('worker crashed')).mockResolvedValue();
+    const environment = createRelayEnvironment(vi.fn());
+    const { result } = renderHook(() => useRulePluginBundle(source('3.0.0')), {
+      wrapper: wrapperFor(fakeHost(load), environment),
+    });
+    await waitFor(() => expect(result.current.status).toBe(RulePluginStatus.Failed));
+
+    await act(() => environment.refresh());
+    await waitFor(() => expect(result.current.status).toBe(RulePluginStatus.Ready));
+
+    await act(() => environment.refresh());
+    expect(result.current.status).toBe(RulePluginStatus.Ready);
+    expect(load).toHaveBeenCalledTimes(2);
   });
 
   it('reports a pack that is not valid JSON as failed', async () => {

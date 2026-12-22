@@ -102,7 +102,7 @@ describe('createRelayEnvironment', () => {
     const retained = environment.retain(operation);
     expect(environment.check(operation).status).toBe('available');
 
-    environment.commitUpdate((store) => invalidateStore(store as Parameters<typeof invalidateStore>[0]));
+    environment.commitUpdate(invalidateStore);
 
     expect(environment.check(operation).status).toBe('stale');
     retained.dispose();

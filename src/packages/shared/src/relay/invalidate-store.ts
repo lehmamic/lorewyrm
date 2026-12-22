@@ -1,5 +1,6 @@
-import type { RecordSourceSelectorProxy } from 'relay-runtime';
+import type { RecordSourceProxy, RecordSourceSelectorProxy } from 'relay-runtime';
 
-export function invalidateStore(store: RecordSourceSelectorProxy) {
-  store.invalidateStore();
+export function invalidateStore(store: RecordSourceProxy) {
+  // The typings of Relay lack this method on RecordSourceProxy.
+  (store as RecordSourceSelectorProxy).invalidateStore();
 }

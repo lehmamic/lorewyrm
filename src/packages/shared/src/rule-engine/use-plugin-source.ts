@@ -18,17 +18,18 @@ type Loads = {
   listeners: Set<() => void>;
 };
 
-const loadsByEnvironment = new WeakMap<IEnvironment, Loads>();
+const loadsByStore = new WeakMap<ReturnType<IEnvironment['getStore']>, Loads>();
 const nothing = Promise.resolve(null);
 
 function loadsOf(environment: IEnvironment): Loads {
-  const loads: Loads = loadsByEnvironment.get(environment) ?? {
+  const store = environment.getStore();
+  const loads: Loads = loadsByStore.get(store) ?? {
     requests: new Map(),
     sources: new Map(),
     failures: new Set(),
     listeners: new Set(),
   };
-  loadsByEnvironment.set(environment, loads);
+  loadsByStore.set(store, loads);
   return loads;
 }
 

@@ -7,6 +7,7 @@ import { Button, EmptyState, Text, TextColor } from '@dm-tool/design-system';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
+import { useRefreshLoadedPages } from '../relay/use-refresh-loaded-pages';
 import { bookSectionPath } from '../routing/app-path';
 import { useLoadedPages } from '../routing/url-state';
 import type { bookSearchResults_query$key } from './__generated__/bookSearchResults_query.graphql';
@@ -19,6 +20,43 @@ const pageSize = 20;
 const maximumRequest = 100;
 
 export const minimumBookSearchLength = 2;
+
+const bookHitsFragment = graphql`
+  fragment bookSearchResults_query on Query
+  @argumentDefinitions(
+    campaignId: { type: "ID" }
+    systemId: { type: "String" }
+    bookId: { type: "String" }
+    search: { type: "String!" }
+    locale: { type: "String!" }
+    count: { type: "Int", defaultValue: 20 }
+    cursor: { type: "String" }
+  )
+  @refetchable(queryName: "bookSearchResultsPaginationQuery") {
+    searchBooks(
+      campaignId: $campaignId
+      systemId: $systemId
+      bookId: $bookId
+      search: $search
+      locale: $locale
+      first: $count
+      after: $cursor
+    ) @connection(key: "bookSearchResults_searchBooks") {
+      edges {
+        node {
+          bookId
+          bookName
+          chapterId
+          chapterTitle
+          sectionId
+          sectionTitle
+          page
+          snippet
+        }
+      }
+    }
+  }
+`;
 
 export type BookSearchResultsProps = {
   campaignId: string | null;
@@ -61,45 +99,7 @@ export function BookSearchResults({
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
     bookSearchResultsPaginationQuery,
     bookSearchResults_query$key
-  >(
-    graphql`
-      fragment bookSearchResults_query on Query
-      @argumentDefinitions(
-        campaignId: { type: "ID" }
-        systemId: { type: "String" }
-        bookId: { type: "String" }
-        search: { type: "String!" }
-        locale: { type: "String!" }
-        count: { type: "Int", defaultValue: 20 }
-        cursor: { type: "String" }
-      )
-      @refetchable(queryName: "bookSearchResultsPaginationQuery") {
-        searchBooks(
-          campaignId: $campaignId
-          systemId: $systemId
-          bookId: $bookId
-          search: $search
-          locale: $locale
-          first: $count
-          after: $cursor
-        ) @connection(key: "bookSearchResults_searchBooks") {
-          edges {
-            node {
-              bookId
-              bookName
-              chapterId
-              chapterTitle
-              sectionId
-              sectionTitle
-              page
-              snippet
-            }
-          }
-        }
-      }
-    `,
-    query,
-  );
+  >(bookHitsFragment, query);
   const hits = data.searchBooks?.edges?.map((edge) => edge.node) ?? [];
   const loadMore = useLoadedPages({
     listKey: search,
@@ -112,6 +112,7 @@ export function BookSearchResults({
     pageSize,
     maximumRequest,
   });
+  useRefreshLoadedPages({ fragment: bookHitsFragment, query, loaded: hits.length, pageSize, maximumRequest });
 
   if (hits.length === 0) {
     return (

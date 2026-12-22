@@ -1,10 +1,16 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
 
-import { type ArticleFixture, articleFixture, campaignFixture, createFixtureApi } from '../../test/api-fixtures';
+import {
+  type ArticleFixture,
+  articleFixture,
+  campaignFixture,
+  createFixtureApi,
+  transitionFixture,
+} from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
 
 const town = articleFixture({ id: 'town', name: 'Port Lantern' });
@@ -182,5 +188,53 @@ describe('the status of an article', () => {
     expect(await screen.findByRole('button', { name: 'Change status: Unknown status' })).toBeInTheDocument();
     expect(screen.queryByText(status)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Publish' })).toBeInTheDocument();
+  });
+
+  it('keeps an open editor with its input in a refresh', async () => {
+    const articles = [{ ...heist }];
+    const { fetchGraphQL } = renderApp({
+      path,
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], articles }),
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const name = await screen.findByRole('textbox', { name: /^Name/ });
+    await user.clear(name);
+    await user.type(name, 'My draft');
+    articles[0].name = 'Changed by someone else';
+    vi.mocked(fetchGraphQL).mockClear();
+
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+
+    expect(await screen.findByRole('treeitem', { name: 'Changed by someone else' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /^Name/ })).toBe(name);
+    expect(name).toHaveValue('My draft');
+  });
+
+  it('does not overwrite transitions that someone else added while the editor was open', async () => {
+    const camp = articleFixture({ id: 'camp', name: 'The camp', category: 'SCENE', isCampaignArticle: true });
+    const road = articleFixture({ id: 'road', name: 'The road', category: 'SCENE', isCampaignArticle: true });
+    const articles = [road, camp];
+    const onMutation = vi.fn(() => ({ updateArticle: { article: road, errors: null } }));
+    renderApp({
+      path: '/campaigns/campaign-1/articles/road',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], articles, onMutation }),
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const name = await screen.findByRole('textbox', { name: /^Name/ });
+    articles[0] = { ...road, name: 'The long road', transitions: [transitionFixture(camp)] };
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByRole('treeitem', { name: 'The long road' })).toBeInTheDocument();
+
+    await user.type(name, '!');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(onMutation).toHaveBeenCalledWith(
+        'useUpdateArticleMutation',
+        expect.objectContaining({ name: 'The road!', transitions: null }),
+      ),
+    );
   });
 });

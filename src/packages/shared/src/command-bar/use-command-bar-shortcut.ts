@@ -1,8 +1,6 @@
 import { useEffect } from 'react';
 
-export function isApplePlatform(): boolean {
-  return /mac|iphone|ipad/i.test(navigator.platform);
-}
+import { isApplePlatform } from '../platform/is-apple-platform';
 
 export function useCommandBarShortcut(onShortcut: (withCommands: boolean) => void) {
   useEffect(() => {

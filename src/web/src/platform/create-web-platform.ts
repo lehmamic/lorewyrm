@@ -1,6 +1,7 @@
 import { NotificationPermission, type Platform } from '@dm-tool/shared';
 
 import { downloadFile, pickFileWithInput } from './browser-files';
+import { studioDownloadUrlFor } from './studio-download';
 
 function permissionOf(value: string | undefined): NotificationPermission {
   return value === NotificationPermission.Granted || value === NotificationPermission.Denied
@@ -49,5 +50,6 @@ export function createWebPlatform(target: Window = window): Platform {
     links: {
       copy: (path) => target.navigator.clipboard.writeText(new URL(path, target.location.origin).href),
     },
+    studioDownloadUrl: studioDownloadUrlFor(target.navigator),
   };
 }

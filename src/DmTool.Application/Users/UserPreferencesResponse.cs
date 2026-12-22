@@ -2,4 +2,4 @@ using DmTool.Domain.Users;
 
 namespace DmTool.Application.Users;
 
-public sealed record UserPreferencesResponse(UserTheme? Theme, string? Locale);
+public sealed record UserPreferencesResponse(UserTheme? Theme, string? Locale, bool? StudioHintDismissed);

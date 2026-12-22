@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createFixtureApi } from '../test/api-fixtures';
 import { renderApp } from '../test/render-app';
+import { createTestPlatform, testStudioDownloadUrl } from '../test/test-platform';
 
 async function openMenu() {
   const user = userEvent.setup();
@@ -71,5 +72,33 @@ describe('ProfileMenu', () => {
     await waitFor(() =>
       expect(onMutation).toHaveBeenCalledWith('useUpdateMyPreferencesMutation', { input: { locale: 'de' } }),
     );
+  });
+
+  it('offers the Studio also after the hint was dismissed', async () => {
+    window.localStorage.setItem('dm-tool-studio-hint-dismissed', 'true');
+    renderApp({ platform: { ...createTestPlatform(), studioDownloadUrl: testStudioDownloadUrl } });
+    await openMenu();
+
+    expect(await screen.findByRole('menuitem', { name: 'Download Studio for Mac' })).toHaveAttribute(
+      'href',
+      testStudioDownloadUrl,
+    );
+  });
+
+  it('dismisses the hint with a download', async () => {
+    renderApp({ platform: { ...createTestPlatform(), studioDownloadUrl: testStudioDownloadUrl } });
+    const user = await openMenu();
+
+    await user.click(await screen.findByRole('menuitem', { name: 'Download Studio for Mac' }));
+
+    expect(window.localStorage.getItem('dm-tool-studio-hint-dismissed')).toBe('true');
+  });
+
+  it('does not offer the Studio where there is no download', async () => {
+    renderApp();
+    await openMenu();
+    await screen.findByRole('menuitem', { name: 'Settings' });
+
+    expect(screen.queryByRole('menuitem', { name: 'Download Studio for Mac' })).not.toBeInTheDocument();
   });
 });

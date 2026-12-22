@@ -1771,6 +1771,7 @@ type User {
 type UserPreferences {
   theme: UserTheme
   locale: String
+  studioHintDismissed: Boolean
 }
 
 type ValidationError implements Error {
@@ -2709,6 +2710,7 @@ input UpdateCampaignBasicsInput {
 input UpdateMyPreferencesInput {
   theme: UserTheme
   locale: String
+  studioHintDismissed: Boolean
 }
 
 input UpdateSessionLogInput {

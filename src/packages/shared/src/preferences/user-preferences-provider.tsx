@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Theme, toast, Tone, useTheme } from '@dm-tool/design-system';
 
@@ -19,7 +19,9 @@ import {
 import { useUpdateMyPreferencesMutation } from './use-update-my-preferences-mutation';
 import { type SavedPreferences, type UserPreferences, UserPreferencesContext } from './user-preferences-context';
 
-type PreferencesInput = { theme?: UserTheme; locale?: Locale };
+type PreferencesInput = { theme?: UserTheme; locale?: Locale; studioHintDismissed?: true };
+
+const studioHintStorageKey = 'dm-tool-studio-hint-dismissed';
 
 const savedThemes: Record<Theme, UserTheme> = { dark: 'DARK', light: 'LIGHT', system: 'SYSTEM' };
 
@@ -32,6 +34,9 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
   const { enqueue } = useMutationQueue();
   const changes = useRef<Record<PreferenceField, number>>({ theme: 0, locale: 0 });
   const latest = useRef({ theme, locale });
+  const [wasHintDismissedAtStart] = useState(() => storage.get(studioHintStorageKey) === 'true');
+  const [isHintDismissed, setIsHintDismissed] = useState(wasHintDismissedAtStart);
+  const [isSavedKnown, setIsSavedKnown] = useState(false);
 
   useEffect(() => {
     latest.current = { theme, locale };
@@ -86,6 +91,18 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
     [applyLocale, noteChange, saveChange],
   );
 
+  const dismissHintHere = useCallback(() => {
+    storage.set(studioHintStorageKey, 'true');
+    setIsHintDismissed(true);
+  }, [storage]);
+
+  const dismissStudioHint = useCallback(() => {
+    if (!isHintDismissed) {
+      dismissHintHere();
+      save({ studioHintDismissed: true }).catch(() => undefined);
+    }
+  }, [dismissHintHere, isHintDismissed, save]);
+
   const adoptSaved = useCallback(
     (saved: SavedPreferences) => {
       const marked = readUnsavedPreferences(storage, userKey);
@@ -117,18 +134,33 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
         }
       }
 
+      setIsSavedKnown(true);
+      if (saved.studioHintDismissed) {
+        dismissHintHere();
+      } else if (wasHintDismissedAtStart) {
+        outgoing.studioHintDismissed = true;
+      }
+
       unsaved.forEach(noteChange);
 
       if (Object.keys(outgoing).length > 0) {
         save(outgoing).catch(() => undefined);
       }
     },
-    [applyLocale, applyTheme, noteChange, save, storage, userKey],
+    [applyLocale, applyTheme, dismissHintHere, noteChange, save, storage, userKey, wasHintDismissedAtStart],
   );
 
   const value = useMemo<UserPreferences>(
-    () => ({ theme, setTheme, locale, setLocale, adoptSaved }),
-    [adoptSaved, locale, setLocale, setTheme, theme],
+    () => ({
+      theme,
+      setTheme,
+      locale,
+      setLocale,
+      isStudioHintVisible: isSavedKnown && !isHintDismissed,
+      dismissStudioHint,
+      adoptSaved,
+    }),
+    [adoptSaved, dismissStudioHint, isHintDismissed, isSavedKnown, locale, setLocale, setTheme, theme],
   );
 
   return <UserPreferencesContext.Provider value={value}>{children}</UserPreferencesContext.Provider>;

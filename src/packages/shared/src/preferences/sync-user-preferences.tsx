@@ -9,6 +9,7 @@ const preferencesQuery = graphql`
     myPreferences {
       theme
       locale
+      studioHintDismissed
     }
   }
 `;

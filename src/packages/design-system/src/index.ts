@@ -105,6 +105,7 @@ export { normalizeTimeInput, type WeekStartsOn } from './components/date-time/da
 export { TimePicker, type TimePickerProps } from './components/date-time/time-picker';
 export { ActivityPill, type ActivityPillProps } from './components/feedback/activity-pill';
 export { Alert } from './components/feedback/alert';
+export { Banner, type BannerProps } from './components/feedback/banner';
 export {
   dismissToast,
   toast,

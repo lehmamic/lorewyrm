@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import { ContentArea, type ContentWidth, Heading } from '@dm-tool/design-system';
 
@@ -11,15 +11,18 @@ type PageProps = {
   description?: ReactNode;
   actions?: ReactNode;
   width?: ContentWidth;
+  headingRef?: Ref<HTMLHeadingElement>;
   children?: ReactNode;
 };
 
-export function Page({ title, description, actions, width, children }: PageProps) {
+export function Page({ title, description, actions, width, headingRef, children }: PageProps) {
   return (
     <ContentArea width={width}>
       <PageHeader>
         <PageHeading>
-          <Heading level={1}>{title}</Heading>
+          <Heading level={1} ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
+            {title}
+          </Heading>
           {description && <PageDescription>{description}</PageDescription>}
         </PageHeading>
         {actions && <PageActions>{actions}</PageActions>}

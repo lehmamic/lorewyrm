@@ -66,6 +66,10 @@ Delete the `.p12` afterwards. The values never go into a file of this repository
 | Build, sign and notarize | Packs `.dmg` and `.zip`, then checks signature, ticket, Gatekeeper, both architectures and a terminal in the signed app, and the app inside the `.zip` |
 | Publish | Creates the tag `v<version>` and the release. A test version becomes a pre-release |
 
+A stable version also gets a copy of its `.dmg` with the fixed name `Lorewyrm-Studio-mac.dmg`. The web app links to
+`https://github.com/lehmamic/lorewyrm/releases/latest/download/Lorewyrm-Studio-mac.dmg`, which GitHub resolves to the newest
+stable release. Never rename that file and never leave it out of a stable release. Test versions do not have it.
+
 Nothing is published before all checks have passed. After a failure, fix the cause and run the workflow again with the same
 version.
 

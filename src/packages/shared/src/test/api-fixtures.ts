@@ -532,6 +532,7 @@ export type FixtureApiOptions = {
   books?: ReturnType<typeof bookFixture>[];
   bookOwners?: BookOwnerFixture[];
   isAdministrator?: boolean;
+  preferences?: { theme: string | null; locale: string | null; studioHintDismissed: boolean | null };
   onMutation?: MutationHandler;
   onQuery?: (name: string, variables: Record<string, unknown>) => Record<string, unknown>;
 };
@@ -557,6 +558,7 @@ export function createFixtureApi({
   books = booksFixture,
   bookOwners = [],
   isAdministrator = false,
+  preferences = { theme: 'DARK', locale: 'en', studioHintDismissed: null },
   onMutation,
   onQuery,
 }: FixtureApiOptions = {}) {
@@ -607,6 +609,7 @@ export function createFixtureApi({
         mySessions: campaigns.flatMap((candidate) => candidate.sessions),
         myNotifications: notifications,
         ruleSystems: ruleSystemsFixture,
+        myPreferences: { __typename: 'UserPreferences', ...preferences },
         myInvitations: invitations.filter((invitation) => !invitation.viewerIsMember),
         invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,
         knownPeople: knownPeople.map((person) => ({ __typename: 'KnownPerson', ...person })),

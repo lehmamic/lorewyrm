@@ -14,6 +14,7 @@ function fakeWindow(permission: string | null) {
     { permission, requestPermission: vi.fn(() => Promise.resolve('granted')) },
   );
   const target = {
+    navigator: { platform: 'MacIntel', maxTouchPoints: 0 },
     localStorage: {
       getItem: (key: string) => store.get(key) ?? null,
       setItem: (key: string, value: string) => store.set(key, value),
@@ -37,6 +38,7 @@ describe('createWebPlatform', () => {
 
   it('survives a storage that throws', () => {
     const target = {
+      navigator: {},
       get localStorage(): Storage {
         throw new Error('blocked');
       },
@@ -75,6 +77,10 @@ describe('createWebPlatform', () => {
     await createWebPlatform(target).links.copy('/invitations/abc');
 
     expect(writeText).toHaveBeenCalledExactlyOnceWith('https://lorewyrm.example/invitations/abc');
+  });
+
+  it('offers the Studio on a Mac', () => {
+    expect(createWebPlatform(fakeWindow(null).target).studioDownloadUrl).toMatch(/Lorewyrm-Studio-mac\.dmg$/);
   });
 
   it('downloads a saved file through a link', async () => {

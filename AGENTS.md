@@ -22,7 +22,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | `src/packages/plugin-host-worker/` | `@dm-tool/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
 | `src/systems/<id>/` | Own rule system plugins (`@dm-tool/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json` |
 | `src/web/` | `@dm-tool/web`: Vite app, a thin shell around `@dm-tool/shared` |
-| `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows. Local agents in `src/main/agents/` (ADR-024) |
+| `src/studio/` | `@dm-tool/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows. Local agents in `src/main/agents/` (ADR-024), skills shipped for them in `skills/` |
 | `src/DmTool.Domain/` | Aggregates, Vogen ids, rules. Only NodaTime and Vogen |
 | `src/DmTool.Application/` | Use cases (Mediator), ports, Mapperly responses |
 | `src/DmTool.Infrastructure/` | MongoDB adapters, mail over SMTP |
@@ -71,6 +71,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run pack:check --workspace=@dm-tool/studio` packs the Studio for macOS without a certificate,
   `node tooling/check-packed-studio.ts <path to the .app>` starts a terminal through its packed `node-pty` (no window).
   `DM_STUDIO_UPDATE_FAKE=<version>|none|error` fakes the update server in an app that is not packed.
+- `npm run skills:update`: updates the skills in `src/studio/skills/` with the `skills` CLI; read the diff before the commit, never
+  edit them by hand. A new one: in that folder `npx --no-workspaces skills@<version of the script> add <source> --skill <name> -a codex -y`,
+  plus its license in `THIRD-PARTY-NOTICES.md`. They have to make sense without code.
 - `npm run smoke`: starts the **built** web app (`vite preview`, headless Chromium) and the **built** Studio
   (`src/studio/out`, Playwright `_electron`, temporary user data, `DM_STUDIO_HIDDEN=1`: no window, no Dock icon, never
   takes the focus) without a backend, and fails on an empty `#root`,

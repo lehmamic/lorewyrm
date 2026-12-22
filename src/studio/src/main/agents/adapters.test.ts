@@ -1,16 +1,29 @@
 import { spawnSync } from 'node:child_process';
-import { access, chmod, mkdir, readFile, stat, utimes, writeFile } from 'node:fs/promises';
+import {
+  access,
+  chmod,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  stat,
+  symlink,
+  utimes,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AgentAccess, AgentFileAccess } from '../../preload/agent-api';
 import type { AdapterDependencies, AgentLaunch } from './agent-adapter';
 import { noAccess } from './agent-settings';
 import { createAntigravityAdapter } from './antigravity/antigravity-adapter';
 import { createClaudeAdapter } from './claude/claude-adapter';
+import { ClaudeSkillPlugin } from './claude/claude-skill-plugin';
 import { createCodexAdapter } from './codex/codex-adapter';
-import { confinedProgram, inSandbox, listedWorkspace } from './sandbox';
+import { confinedProgram, inSandbox, listedWorkspace, readableSkills } from './sandbox';
 import { sessionId, sessionRequest, temporaryFolder } from './test-dependencies';
 
 let root: string;
@@ -19,6 +32,8 @@ let dependencies: AdapterDependencies;
 
 const on = (platform: NodeJS.Platform): AdapterDependencies => ({ ...dependencies, platform });
 
+const claudeAdapter = (platform = dependencies) =>
+  createClaudeAdapter(platform, new ClaudeSkillPlugin(join(root, 'agent-plugin'), join(root, 'workspace')));
 const codexHome = () => join(root, 'codex');
 const antigravityHome = () => join(root, 'antigravity');
 
@@ -37,6 +52,7 @@ beforeEach(async () => {
   await writeFile(program, '#!/bin/bash\ncat "$1"\n');
   await chmod(program, 0o755);
   await writeFile(token, 'token');
+  await mkdir(join(root, 'workspace', '.claude', 'skills'), { recursive: true });
 });
 
 const expectNoSecret = ({ args }: AgentLaunch) => expect(args.join(' ')).not.toContain('top-secret');
@@ -44,14 +60,16 @@ const expectNoSecret = ({ args }: AgentLaunch) => expect(args.join(' ')).not.toC
 describe('Claude Code', () => {
   it('gives file tools and no shell, and the secret through a private file', async () => {
     const request = await sessionRequest(root, { program, model: 'opus', effort: 'normal', prompt: '--version' });
-    const launch = await createClaudeAdapter(dependencies).startSession(request);
+    const launch = await claudeAdapter().startSession(request);
     const folder = request.folder.root;
 
     expect(launch.cwd).toBe(request.folder.workspace);
     expect(launch.args).toEqual([
       '--session-id',
       sessionId,
-      '--tools=Read,Glob,Grep,Write,Edit',
+      '--tools=Read,Glob,Grep,Write,Edit,Skill',
+      '--plugin-dir',
+      join(root, 'agent-plugin'),
       '--setting-sources=',
       `--settings=${folder}/settings.json`,
       '--strict-mcp-config',
@@ -79,22 +97,24 @@ describe('Claude Code', () => {
     expect((await stat(`${folder}/mcp.json`)).mode & 0o777).toBe(0o600);
   });
 
-  it('has no tools without access, also on Windows', async () => {
-    const adapter = createClaudeAdapter(on('win32'));
+  it('has only skills without access, also on Windows', async () => {
+    const adapter = claudeAdapter(on('win32'));
     const request = await sessionRequest(root, { program, access: noAccess });
 
     expect(adapter.supports(noAccess)).toBe(true);
-    expect((await adapter.startSession(request)).args).toEqual(expect.arrayContaining(['--restricted', '--tools=']));
+    expect((await adapter.startSession(request)).args).toEqual(
+      expect.arrayContaining(['--restricted', '--tools=Skill']),
+    );
   });
 
   it.each<[AgentFileAccess, boolean, string]>([
-    ['off', true, 'WebSearch,WebFetch'],
-    ['read', false, 'Read,Glob,Grep'],
-    ['read', true, 'Read,Glob,Grep,WebSearch,WebFetch'],
-    ['write', true, 'Read,Glob,Grep,Write,Edit,WebSearch,WebFetch'],
+    ['off', true, 'WebSearch,WebFetch,Skill'],
+    ['read', false, 'Read,Glob,Grep,Skill'],
+    ['read', true, 'Read,Glob,Grep,WebSearch,WebFetch,Skill'],
+    ['write', true, 'Read,Glob,Grep,Write,Edit,WebSearch,WebFetch,Skill'],
   ])('with files %s and web %s offers exactly %s and still asks', async (files, hasWeb, tools) => {
     const request = await sessionRequest(root, { program, access: { files, hasWeb } });
-    const { args, env } = await createClaudeAdapter(dependencies).startSession(request);
+    const { args, env } = await claudeAdapter().startSession(request);
 
     expect(args).toContain(`--tools=${tools}`);
     expect(args.includes('--restricted')).toBe(files === 'off');
@@ -105,18 +125,77 @@ describe('Claude Code', () => {
 
   it('keeps the files of the Studio and instructions for other sessions out of reach', async () => {
     const request = await sessionRequest(root, { program });
-    await createClaudeAdapter(dependencies).startSession(request);
+    await claudeAdapter().startSession(request);
     const settings = await readFile(join(request.folder.root, 'settings.json'), 'utf8');
 
     expect(settings).toContain(`"Read(/${join(root, 'agents')}/**)"`);
+    expect(settings).toContain(`"Edit(/${join(root, 'agent-plugin')}/**)"`);
+    expect(settings).not.toContain(`Read(/${join(root, 'agent-plugin')}/**)`);
     expect(settings).toContain(`"Edit(/${join(root, 'workspace', 'AGENTS.md')})"`);
-    expect(settings).not.toContain(`"Read(/${join(root, 'workspace')}`);
+    expect(settings).toContain(`"Edit(/${join(root, 'workspace', '.claude')}/**)"`);
+    expect((JSON.parse(settings) as { permissions: { deny: string[] } }).permissions.deny.join()).not.toContain(
+      `Read(/${join(root, 'workspace')}`,
+    );
+  });
+
+  it('loads the skills of the workspace through a plugin and nothing else of a skill runs', async () => {
+    const skills = join(root, 'workspace', '.claude', 'skills');
+    const request = await sessionRequest(root, { program });
+    await mkdir(join(root, 'agent-plugin'), { recursive: true });
+    await symlink(root, join(root, 'agent-plugin', 'skills'));
+    await claudeAdapter().startSession(request);
+    await claudeAdapter().startSession(request);
+
+    await expect(realpath(join(root, 'agent-plugin', 'skills'))).resolves.toBe(skills);
+    await expect(readFile(join(root, 'agent-plugin', '.claude-plugin', 'plugin.json'), 'utf8')).resolves.toContain(
+      '"name":"lorewyrm"',
+    );
+    expect(JSON.parse(await readFile(join(request.folder.root, 'settings.json'), 'utf8'))).toMatchObject({
+      disableBundledSkills: true,
+      disableSkillShellExecution: true,
+      permissions: { allow: [`Read(/${join(root, 'agent-plugin', 'skills')}/**)`, `Read(/${skills}/**)`] },
+    });
+  });
+
+  it('removes what a session left in the plugin, but never what is behind a link', async () => {
+    const plugin = join(root, 'agent-plugin');
+    const skill = join(root, 'workspace', '.claude', 'skills', 'mine', 'SKILL.md');
+    const outside = join(root, 'outside', 'keep.md');
+    for (const file of [skill, outside, join(plugin, 'commands', 'x.md'), join(plugin, '.claude-plugin', 'x.json')]) {
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, 'text');
+    }
+    await symlink(dirname(outside), join(plugin, 'agents'));
+    const start = async () => claudeAdapter().startSession(await sessionRequest(root, { program }));
+    await start();
+    await start();
+
+    expect((await readdir(plugin)).sort()).toEqual(['.claude-plugin', 'skills']);
+    await expect(readdir(join(plugin, '.claude-plugin'))).resolves.toEqual(['plugin.json']);
+
+    await rm(join(plugin, '.claude-plugin'), { recursive: true });
+    await symlink(dirname(outside), join(plugin, '.claude-plugin'));
+    await start();
+    await expect(readdir(join(plugin, '.claude-plugin'))).resolves.toEqual(['plugin.json']);
+    await expect(readdir(dirname(outside))).resolves.toEqual(['keep.md']);
+    await expect(readFile(skill, 'utf8')).resolves.toBe('text');
+  });
+
+  it('starts without skills when their folder is missing', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await rm(join(root, 'workspace', '.claude'), { recursive: true });
+    const { args } = await claudeAdapter().startSession(await sessionRequest(root, { program }));
+
+    expect(args).toContain('--tools=Read,Glob,Grep,Write,Edit');
+    expect(args).not.toContain('--plugin-dir');
+    expect(error).toHaveBeenCalledOnce();
+    error.mockRestore();
   });
 
   it('writes the paths of Windows as its rules expect them', async () => {
     const request = await sessionRequest(root, { program });
     const folder = { ...request.folder, privatePaths: ['C:\\Users\\mira\\agents'] };
-    await createClaudeAdapter(on('win32')).startSession({ ...request, folder });
+    await claudeAdapter(on('win32')).startSession({ ...request, folder });
 
     await expect(readFile(join(folder.root, 'settings.json'), 'utf8')).resolves.toContain(
       '"Read(//c/Users/mira/agents/**)"',
@@ -125,7 +204,7 @@ describe('Claude Code', () => {
 
   it('resumes a conversation and starts a new one when there was none', async () => {
     const request = await sessionRequest(root, { program });
-    const adapter = createClaudeAdapter(dependencies);
+    const adapter = claudeAdapter();
     expect((await adapter.resumeSession(request)).args.slice(0, 2)).toEqual(['--session-id', sessionId]);
 
     await mkdir(join(root, '.claude', 'projects', 'any'), { recursive: true });
@@ -134,12 +213,13 @@ describe('Claude Code', () => {
   });
 
   it('runs a job without files and reads its answer', async () => {
-    const adapter = createClaudeAdapter(dependencies);
+    const adapter = claudeAdapter();
     const launch = await adapter.job({ ...(await sessionRequest(root, { program })), prompt: 'Summarise.' });
 
     expect(launch.args).toEqual(
       expect.arrayContaining(['--print', '--no-session-persistence', '--tools=', '--allowedTools=mcp__lorewyrm']),
     );
+    expect(launch.args).not.toContain('--plugin-dir');
     expect(launch.stdin).toBe('Summarise.');
     expect(adapter.readJob({ code: 0, out: '{"result":"Done","is_error":false}', error: '' }).text).toBe('Done');
     expect(adapter.readJob({ code: 1, out: '{"result":"Not logged in","is_error":true}', error: '' }).failure).toBe(
@@ -228,6 +308,61 @@ describe('Codex', () => {
     await adapter.keepOnly!([]);
     await expect(access(profile)).rejects.toThrow();
     await expect(access(other)).resolves.toBeUndefined();
+  });
+
+  it('lists the skills of the workspace, but hides the bundled and the personal ones', async () => {
+    const personal = join(root, '.agents', 'skills');
+    const linked = join(root, 'elsewhere', 'linked');
+    for (const folder of [join(personal, 'mine'), join(personal, 'group', 'nested'), linked]) {
+      await mkdir(folder, { recursive: true });
+      await writeFile(join(folder, 'SKILL.md'), '');
+    }
+    await symlink(linked, join(personal, 'linked'));
+    await symlink(personal, join(personal, 'group', 'loop'));
+    const adapter = createCodexAdapter(dependencies, codexHome());
+    const profile = () => readFile(join(codexHome(), `${sessionId}.config.toml`), 'utf8');
+    const { args } = await adapter.startSession(await sessionRequest(root, { program }));
+
+    expect(args).toContain('skills.bundled.enabled=false');
+    expect(args.join(' ')).not.toContain('include_instructions');
+    const hidden = [...(await profile()).matchAll(/\[\[skills\.config\]\]\npath = "(.*)"\nenabled = false\n/g)];
+    expect(hidden.map(([, path]) => path)).toEqual(
+      [
+        join(personal, 'mine', 'SKILL.md'),
+        join(personal, 'group', 'nested', 'SKILL.md'),
+        join(linked, 'SKILL.md'),
+      ].sort(),
+    );
+
+    await adapter.startSession(await sessionRequest(root, { program, access: noAccess }));
+    await expect(profile()).resolves.not.toContain('skills.config');
+  });
+
+  it('keeps a personal skill that the person linked into the workspace', async () => {
+    const personal = join(root, '.agents', 'skills');
+    const shared = join(root, 'workspace', '.agents', 'skills');
+    for (const name of ['mine', 'shared']) {
+      await mkdir(join(personal, name), { recursive: true });
+      await writeFile(join(personal, name, 'SKILL.md'), '');
+    }
+    await mkdir(shared, { recursive: true });
+    await symlink(join(personal, 'shared'), join(shared, 'shared'));
+    await createCodexAdapter(dependencies, codexHome()).startSession(await sessionRequest(root, { program }));
+    const profile = await readFile(join(codexHome(), `${sessionId}.config.toml`), 'utf8');
+
+    expect(profile).toContain(join(personal, 'mine', 'SKILL.md'));
+    expect(profile).not.toContain(join(personal, 'shared', 'SKILL.md'));
+  });
+
+  it('finds the skills of the workspace in the home of the session when it runs without files', async () => {
+    const request = await sessionRequest(root, { program, access: noAccess });
+    const skills = join(request.folder.workspace, '.agents', 'skills');
+    await mkdir(skills, { recursive: true });
+    const adapter = createCodexAdapter(dependencies, codexHome());
+    await adapter.startSession(request);
+    await adapter.startSession(request);
+
+    await expect(realpath(join(request.folder.home, '.agents', 'skills'))).resolves.toBe(skills);
   });
 
   describe('in the shared workspace', () => {
@@ -339,6 +474,8 @@ describe('Antigravity', () => {
     expect(deny.includes('write_file(*)')).toBe(files !== 'write');
     expect(deny.includes(`write_file(${join(request.folder.workspace, 'AGENTS.md')})`)).toBe(files === 'write');
     expect(deny).not.toContain(`read_file(${request.folder.workspace})`);
+    expect(deny.includes(`write_file(${join(root, 'agent-plugin')})`)).toBe(files === 'write');
+    expect(deny).not.toContain(`read_file(${join(root, 'agent-plugin')})`);
   });
 
   it('reads the text of the last answer', () => {
@@ -359,7 +496,7 @@ describe('without the app', () => {
     const mcp = { url: 'http://127.0.0.1:5000/mcp', secret: 'top-secret' };
     const request = await sessionRequest(root, { program, mcp });
     const launches = [
-      await createClaudeAdapter(dependencies).job({ ...request, prompt: 'Summarise.' }),
+      await claudeAdapter().job({ ...request, prompt: 'Summarise.' }),
       await createCodexAdapter(dependencies, codexHome()).job({ ...request, prompt: 'Summarise.' }),
       await createAntigravityAdapter(dependencies, antigravityHome()).job({ ...request, prompt: 'Summarise.' }),
     ];
@@ -383,11 +520,26 @@ describe('sandbox', () => {
     expect(args).toContain('SESSION=/x")(allow default)');
   });
 
+  it('opens the skills of the workspace for sessions, but not for jobs', async () => {
+    const request = await sessionRequest(root, { program, access: noAccess });
+    const skills = `SKILLS=${join(request.folder.workspace, '.agents', 'skills')}`;
+    for (const adapter of [
+      createCodexAdapter(dependencies, codexHome()),
+      createAntigravityAdapter(dependencies, antigravityHome()),
+    ]) {
+      expect((await adapter.startSession(request)).args).toContain(skills);
+      expect((await adapter.job({ ...request, prompt: 'Summarise.' })).args).not.toContain(skills);
+    }
+  });
+
   it.runIf(process.platform === 'darwin')('keeps a program away from files outside of its folders', async () => {
     const { folder } = await sessionRequest(root);
     const outside = join(root, 'outside.txt');
     const inside = join(folder.state, 'inside.txt');
     const shared = join(folder.workspace, 'shared.txt');
+    const skill = join(folder.workspace, '.agents', 'skills', 'any', 'SKILL.md');
+    await mkdir(dirname(skill), { recursive: true });
+    await writeFile(skill, 'skill\n');
     await writeFile(shared, 'secret\n');
     await writeFile(outside, 'secret');
     await writeFile(inside, 'mine');
@@ -395,7 +547,11 @@ describe('sandbox', () => {
     const run = (file: string) => {
       const command = inSandbox(
         confinedProgram(program, root),
-        [{ name: 'SESSION', path: folder.root, kind: 'folder', isWritable: true }, listedWorkspace(folder.workspace)],
+        [
+          { name: 'SESSION', path: folder.root, kind: 'folder', isWritable: true },
+          listedWorkspace(folder.workspace),
+          readableSkills(folder.workspace),
+        ],
         [file],
       );
       return spawnSync(command.file, command.args, { cwd: folder.workspace, encoding: 'utf8' });
@@ -403,6 +559,7 @@ describe('sandbox', () => {
     await writeFile(inside, 'mine\n');
 
     expect(run(inside).stdout).toBe('mine\n');
+    expect(run(skill).stdout).toBe('skill\n');
     expect(run(outside).stdout).toBe('');
     expect(run(shared).stdout).toBe('');
     expect(run(outside).stderr).toContain('not permitted');

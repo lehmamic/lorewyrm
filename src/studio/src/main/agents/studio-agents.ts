@@ -22,6 +22,7 @@ import { createAntigravityAdapter } from './antigravity/antigravity-adapter';
 import { createAntigravitySetup } from './antigravity/antigravity-setup';
 import { createClaudeAdapter } from './claude/claude-adapter';
 import { createClaudeSetup } from './claude/claude-setup';
+import { ClaudeSkillPlugin } from './claude/claude-skill-plugin';
 import { createCodexAdapter } from './codex/codex-adapter';
 import { createCodexSetup } from './codex/codex-setup';
 import { AgentJobs } from './jobs/agent-jobs';
@@ -29,16 +30,18 @@ import { jobPrompt } from './jobs/job-prompts';
 import { McpProxy } from './mcp-proxy';
 import { createPrograms } from './programs';
 import { SearchPath } from './search-path';
-import { SessionFolders } from './session-folders';
+import { SessionFolders, skillPluginFolder } from './session-folders';
 import { AgentSetups } from './setup/agent-setups';
 import { SetupJobs } from './setup/setup-jobs';
 import { createSpawnPty, TerminalHost } from './terminal-host';
 import { type SelectedAgent, TerminalSessions } from './terminal-sessions';
+import { WorkspaceSkills } from './workspace-skills';
 
 export type StudioAgentsOptions = {
   folder: string;
   home: string;
   workspace: string;
+  skills: string;
   apiUrl: string;
   searchPath?: string;
   accessToken: () => Promise<string | null>;
@@ -70,8 +73,9 @@ export class StudioAgents {
     this.path = new SearchPath({ platform, environment: process.env, home, fixed: options.searchPath });
     const programs = createPrograms(this.path, platform);
     const dependencies: AdapterDependencies = { platform, home, environment: programs.environment };
+    const skillPlugin = new ClaudeSkillPlugin(skillPluginFolder(folder), options.workspace);
     this.adapters = [
-      createClaudeAdapter(dependencies),
+      createClaudeAdapter(dependencies, skillPlugin),
       createCodexAdapter(dependencies, codexHome),
       createAntigravityAdapter(dependencies, antigravityHome),
     ];
@@ -93,6 +97,7 @@ export class StudioAgents {
       app: createAppMcp(options.askApp),
     });
     const folders = new SessionFolders(join(folder, 'sessions'), options.workspace);
+    const skills = new WorkspaceSkills(options.skills, options.workspace);
     this.host = new TerminalHost(createSpawnPty(platform), {
       onOutput: (sessionId, output) => emit({ type: 'output', sessionId, output }),
       onExit: (id) => this.sessions.ended(id),
@@ -103,6 +108,7 @@ export class StudioAgents {
       folders,
       proxy: this.proxy,
       host: this.host,
+      provideSkills: () => skills.provide(),
       choose: () => this.choose(),
       select: (id) => this.select(id),
       campaignName: (campaignId) => lookUpCampaignName(options.executeGraphQL, campaignId),

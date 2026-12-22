@@ -5,6 +5,11 @@ directories:
   output: release
 files:
   - out/**/*
+extraResources:
+  - from: skills/.agents/skills
+    to: skills
+  - from: skills/THIRD-PARTY-NOTICES.md
+    to: skills-notices.md
 asarUnpack:
   - '**/node_modules/node-pty/**'
 # node-pty ships N-API prebuilds for both architectures

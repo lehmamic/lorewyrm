@@ -38,8 +38,19 @@ We will run the CLIs as terminals next to the page and give them the data MCP th
   - Codex reads in its `read-only` sandbox, where requests to leave the sandbox are rejected and tools of the MCP still ask,
     or writes in `workspace-write` with `on-request`. Its commands have no network.
   - Antigravity gets a list of tools without a shell, and rules deny the rest and the files of the Studio.
-- **The person's own agent setup stays out.** No settings, hooks, allow rules, skills, memory files or MCP servers of the
-  person are loaded, and none that a session left in the shared workspace. Codex gets its instructions through a profile per
+- **Skills come with the app.** They live in `src/studio/skills/`, written by the `skills` CLI and pinned in its lock file. When a
+  session starts or resumes, the Studio copies them to `.claude/skills` (Claude Code) and `.agents/skills` (Codex, Antigravity)
+  of the shared workspace. A record there keeps the hash of what the Studio placed: only an unchanged copy is updated or
+  removed. Everything else belongs to the person and stays, also a skill with the same name or an edited copy of a shipped
+  one. An edited copy gets no more updates until the person deletes it, so it is better to copy it under another name.
+  - Claude Code gets the folder through a small plugin, because `--setting-sources=project` would also load the settings of
+    the workspace. Its own bundled skills and shell commands in skills are off. No session may write to the plugin folder with
+    the file tools of Claude Code or Antigravity, and the Studio clears it of everything else before each start.
+  - Codex loads the folder by itself, but also the personal skills. Each of those is switched off in the profile of the session.
+    Without files it has no execution environment and looks only in its home, so the home of the session links to the folder.
+  - In the macOS sandbox the skills folder is readable, the rest of the workspace still is not. Small jobs get no skills.
+- **The person's own agent setup stays out.** No settings, hooks, allow rules, personal skills, memory files or MCP servers
+  of the person are loaded. From the shared workspace only skills are loaded, no settings, hooks or MCP servers. Codex gets its instructions through a profile per
   session in its home, not through a file in the workspace.
 - **Resuming in a shared folder.** Claude Code resumes by the id of the session. Antigravity has a home per session. Codex
   resumes the newest conversation whose instructions carry the id of the session, and never the last one of the folder.
@@ -61,6 +72,14 @@ Accepted
   instructions treat pages as content, and the prompts of the CLI stay.
 - Antigravity cannot be told to ignore `AGENTS.md`, `GEMINI.md` and `.agents` in its working folder. Claude Code and
   Antigravity may not write them there, but Codex and the person can.
+- Without access to files Codex and Antigravity see the list of skills, but have no tool to open one. Whether naming a skill
+  loads it there is not confirmed. Claude Code loads skills at every level.
+- With write access Codex can leave a skill in the workspace that later sessions load. It has no shell and
+  no hooks in Claude Code and Antigravity, but it can ask for tools through `allowed-tools`: Claude Code asks before it starts
+  such a skill, and then not again for each of these tools.
+- A personal skill of Codex that is added during a session can show up until the next start.
+- Shipped skills are texts and scripts of others. `brainstorming` brings a local web server that only Codex with files could
+  start, and it speaks of repositories and commits. The instructions of the session say that such steps do not apply.
 - The names of the web, search and listing tools of Antigravity come from its program and changelog, not from its
   documentation. Its program has a file permission check for `grep_search` and `list_dir`, but none was found for
   `find_by_name`, and it is not confirmed that a search from a folder above skips the files that rules deny.

@@ -10,6 +10,7 @@
     "build": "node ../../tooling/prepare-node-pty.ts && relay-compiler --project shared --project studio && electron-vite build",
     "preview": "electron-vite preview",
     "dist": "npm run build && electron-builder -c.mac.forceCodeSigning=true",
+    "skills:update": "cd skills && npx --yes --no-workspaces skills@1.12.2 update --project --yes --no-telemetry",
     "typecheck": "relay-compiler --project shared --project studio && node ../../node_modules/typescript-7/bin/tsc -p tsconfig.node.json && node ../../node_modules/typescript-7/bin/tsc -p tsconfig.web.json",
     "test": "relay-compiler --project shared --project studio && vitest run",
     "pack:check": "npm run build && electron-builder --mac --universal --dir -c.mac.identity=- -c.mac.notarize=false --publish never"

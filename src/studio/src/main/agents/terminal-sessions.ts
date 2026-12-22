@@ -39,6 +39,7 @@ export type TerminalSessionsOptions = {
   folders: SessionFolders;
   proxy: McpProxy;
   host: TerminalHost;
+  provideSkills: () => Promise<void>;
   choose: () => SelectedAgent | AgentFailure;
   select: (id: AgentId) => SelectedAgent | AgentFailure;
   campaignName: (campaignId: string | null) => Promise<string | null>;
@@ -209,11 +210,12 @@ export class TerminalSessions {
       isNew,
     }: { locale: string; prompt?: string; size: TerminalSize; generation: number; isNew: boolean },
   ): Promise<StartSessionResult> {
-    const { folders, proxy, host, platform } = this.options;
+    const { folders, proxy, host, platform, provideSkills } = this.options;
     const { id, access, context } = session;
     const isPromptInInstructions = prompt !== undefined && isShim(platform, program);
     this.starting.add(id);
     try {
+      await provideSkills();
       const request = {
         sessionId: id,
         program,

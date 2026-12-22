@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { accessSync, constants, existsSync } from 'node:fs';
+import { accessSync, constants, existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const architectures = ['arm64', 'x64'];
@@ -39,6 +39,13 @@ function fileProblems(prebuilds: string): string[] {
   });
 }
 
+function skillProblems(resources: string): string[] {
+  const shipped = readdirSync(join(import.meta.dirname, '../src/studio/skills/.agents/skills'));
+  return ['skills-notices.md', ...shipped.map((name) => join('skills', name, 'SKILL.md'))].flatMap((file) =>
+    existsSync(join(resources, file)) ? [] : [`${file} is missing in the resources.`],
+  );
+}
+
 function terminalProblems(app: string, architecture: string): string[] {
   const start = performance.now();
   const { status, stdout, stderr, error } = spawnSync(
@@ -70,7 +77,10 @@ if (!folder) {
 }
 
 const app = resolve(folder);
-const problems = fileProblems(join(app, 'Contents/Resources/app.asar.unpacked/node_modules/node-pty/prebuilds'));
+const problems = [
+  ...fileProblems(join(app, 'Contents/Resources/app.asar.unpacked/node_modules/node-pty/prebuilds')),
+  ...skillProblems(join(app, 'Contents/Resources')),
+];
 const runnable = ['arm64', 'x86_64'].filter(canRun);
 if (problems.length === 0) {
   problems.push(...runnable.flatMap((architecture) => terminalProblems(app, architecture)));

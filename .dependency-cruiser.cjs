@@ -78,7 +78,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: ['(^|/)dist/', '(^|/)out/', '__generated__'] },
+    exclude: { path: ['(^|/)dist/', '(^|/)out/', '__generated__', '^src/studio/skills/'] },
     tsPreCompilationDeps: true,
     combinedDependencies: false,
     enhancedResolveOptions: {

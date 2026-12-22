@@ -61,9 +61,10 @@ document moves up to the next imported one. A campaign is skipped with a message
 
 **NPCs.** An NPC becomes a `Person` article of the campaign with the prototype id as source key.
 
-- The role becomes the short description, and the reference `role` when a profession or title has exactly this name. A
-  role over 300 characters is shortened, with a warning, and goes to the top of the content in full.
-- Faction and location become references: first the linked article, then the article with this name in the campaign, then
+- The role becomes the short description and the role of the person, there shortened to 200 characters. A role over 300
+  characters is also shortened in the short description, with a warning, and goes to the top of the content in full.
+  Without a role in the source, one set in DM Tool is kept.
+- Faction and location become the references `faction` and `location`: first the linked article, then the article with this name in the campaign, then
   in the world. For the name also the part before the first comma counts. A text without an exact match goes to the top
   of the content, with a warning.
 - The stat block is an own one or a monster of the compendium. An unknown monster, or one in a book that is locked in

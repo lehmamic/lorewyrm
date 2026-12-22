@@ -1,6 +1,8 @@
 using System.Text.Json;
+using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.IntegrationTests.Compendium;
 using DmTool.IntegrationTests.RulePlugins;
+using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.Api;
 
@@ -32,7 +34,7 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
             status = "CANON",
             content = "A captain.",
             parentId = plot,
-            references = new[] { new { field = "affiliation", targetId = faction } },
+            references = new[] { new { field = "faction", targetId = faction } },
             npc = new
             {
                 appearance = "A scar",
@@ -165,7 +167,7 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var vex = await CreateArticleAsync(gameMaster, new { campaignId, name = "Captain Vex", category = "PERSON" });
         await CreateArticleAsync(gameMaster, new { campaignId, name = "Hidden abel", category = "PERSON" });
         var scene = await CreateArticleAsync(gameMaster, new { campaignId, name = "Hidden pier", category = "SCENE" });
-        await UpdateAsync(gameMaster, vex, "Captain Vex", "PERSON", null, [new { field = "affiliation", targetId = faction }]);
+        await UpdateAsync(gameMaster, vex, "Captain Vex", "PERSON", null, [new { field = "faction", targetId = faction }]);
         await UpdateAsync(gameMaster, scene, "Hidden pier", "SCENE", $"A [friend](ref:article:{Uri.EscapeDataString(vex)}).", []);
         var created = await MutateAsync(
             gameMaster, "createStatblock", "statblock { id }", new { campaignId, name = "Guard", data = "{}" });
@@ -181,7 +183,7 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
             Statblock(assigned.GetProperty("article")).GetProperty("statblock").GetProperty("npcs")[0].GetProperty("name").GetString());
 
         const string query =
-            "query($campaign: ID!, $npc: ID!) { campaign(id: $campaign) { npcs { name affiliation isReleased } } "
+            "query($campaign: ID!, $npc: ID!) { campaign(id: $campaign) { npcs { name faction affiliation isReleased } } "
             + "node(id: $npc) { ... on Article { appearsIn { articles { name } encounters { title } } } } }";
         var variables = new { campaign = campaignId, npc = vex };
         var known = (await gameMaster.GraphQLAsync(query, variables)).GetProperty("data");
@@ -201,6 +203,110 @@ public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
             new { input = new { id = vex, statblock = (object?)null } },
             allowErrors: true);
         Assert.True(refused.TryGetProperty("errors", out _), refused.ToString());
+    }
+
+    [Fact]
+    public async Task AClientThatKnowsOnlyTheFormerFieldNamesLosesNothing()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        var campaignId = await client.CreateCampaignAsync();
+        var guild = await CreateArticleAsync(client, new { campaignId, name = "Guild", category = "ORGANISATION" });
+        var town = await CreateArticleAsync(client, new { campaignId, name = "Port", category = "SETTLEMENT" });
+        var captain = await CreateArticleAsync(client, new { campaignId, name = "Captain", category = "PROFESSION" });
+        var vex = await CreateArticleAsync(client, new { campaignId, name = "Vex", category = "PERSON" });
+        await MutateAsync(client, "updateArticle", "article { id }", new
+        {
+            id = vex, name = "Vex", category = "PERSON", status = "DRAFT", role = "Smuggler",
+            references = new[] { new { field = "faction", targetId = guild }, new { field = "location", targetId = town } },
+        });
+
+        var known = await FormerReferencesAsync(client, vex);
+        Assert.Equal([("affiliation", guild), ("residence", town)], known);
+
+        await UpdateAsync(client, vex, "Vex", "PERSON", null, Input(known));
+        Assert.Equal(("Smuggler", "Guild", "Port", "Guild", "Port"), await SummaryAsync(client, campaignId));
+
+        await UpdateAsync(client, vex, "Vex", "PERSON", null, Input([("residence", town), ("role", captain)]));
+        Assert.Equal(("Captain", null, "Port", null, "Port"), await SummaryAsync(client, campaignId));
+    }
+
+    [Fact]
+    public async Task ARoleOfAHiddenArticleStaysHiddenFromPlayersUntilItIsSavedAsText()
+    {
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var campaignId = await gameMaster.CreateCampaignAsync();
+        await JoinAsync(gameMaster, player, campaignId);
+        var name = $"Vex {Guid.NewGuid()}";
+        var captain = await CreateArticleAsync(gameMaster, new { campaignId, name = "Captain", category = "PROFESSION" });
+        var vex = await CreateArticleAsync(gameMaster, new { campaignId, name, category = "PERSON" });
+        await UpdateAsync(gameMaster, vex, name, "PERSON", null, Input([("role", captain)]));
+        await MutateAsync(gameMaster, "setArticleRelease", "article { isReleased }", new { id = vex, isReleased = true });
+        await factory.Database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateOneAsync(
+            article => article.Name == name,
+            Builders<ArticleDocument>.Update.Unset(article => article.Role),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await AssertRolesAsync("Captain", null);
+
+        await new ArticleFieldMigration().MigrateAsync(factory.Database, TestContext.Current.CancellationToken);
+        await AssertRolesAsync("Captain", null);
+
+        await UpdateAsync(gameMaster, vex, name, "PERSON", "Saved without a role.", []);
+        await AssertRolesAsync("Captain", null);
+
+        await MutateAsync(gameMaster, "updateArticle", "article { id }", new
+        {
+            id = vex, name, category = "PERSON", status = "DRAFT", role = "Captain", references = Array.Empty<object>(),
+        });
+        await AssertRolesAsync("Captain", "Captain");
+
+        async Task AssertRolesAsync(string? forGameMaster, string? forPlayer)
+        {
+            Assert.Equal((forGameMaster, forGameMaster), await RolesAsync(gameMaster, campaignId, vex));
+            Assert.Equal((forPlayer, forPlayer), await RolesAsync(player, campaignId, vex));
+        }
+    }
+
+    private static async Task<(string? Listed, string? Read)> RolesAsync(HttpClient client, string campaignId, string id)
+    {
+        var data = (await client.GraphQLAsync(
+            "query($campaign: ID!, $id: ID!) { campaign(id: $campaign) { npcs { role } } node(id: $id) { ... on Article { role } } }",
+            new { campaign = campaignId, id })).GetProperty("data");
+
+        return (
+            Assert.Single(data.GetProperty("campaign").GetProperty("npcs").EnumerateArray()).GetProperty("role").GetString(),
+            data.GetProperty("node").GetProperty("role").GetString());
+    }
+
+    private static object[] Input(IEnumerable<(string Field, string Target)> references) =>
+        [.. references.Select(reference => new { field = reference.Field, targetId = reference.Target })];
+
+    private static async Task<IReadOnlyList<(string Field, string Target)>> FormerReferencesAsync(HttpClient client, string id)
+    {
+        var result = await client.GraphQLAsync(
+            "query($id: ID!) { node(id: $id) { ... on Article { references { field target { articleId } } } } }", new { id });
+
+        return
+        [
+            .. result.GetProperty("data").GetProperty("node").GetProperty("references").EnumerateArray()
+                .Select(reference => (
+                    Field: reference.GetProperty("field").GetString()!,
+                    Target: reference.GetProperty("target").GetProperty("articleId").GetString()!))
+                .Where(reference => reference.Field is "role" or "affiliation" or "residence"),
+        ];
+    }
+
+    private static async Task<(string? Role, string? Faction, string? Location, string? Affiliation, string? Residence)>
+        SummaryAsync(HttpClient client, string id)
+    {
+        var result = await client.GraphQLAsync(
+            "query($id: ID!) { campaign(id: $id) { npcs { role faction location affiliation residence } } }", new { id });
+        var npc = Assert.Single(
+            result.GetProperty("data").GetProperty("campaign").GetProperty("npcs").EnumerateArray());
+        string? Text(string field) => npc.GetProperty(field).GetString();
+
+        return (Text("role"), Text("faction"), Text("location"), Text("affiliation"), Text("residence"));
     }
 
     private static async Task UpdateAsync(

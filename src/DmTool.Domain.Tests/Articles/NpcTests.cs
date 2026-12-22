@@ -94,15 +94,92 @@ public sealed class NpcTests
         Assert.Throws<DomainException>(() => person.Withdraw(Later));
     }
 
-    [Theory]
-    [InlineData(ArticleCategory.Profession)]
-    [InlineData(ArticleCategory.Title)]
-    public void ARoleIsAProfessionOrATitle(ArticleCategory category)
+    [Fact]
+    public void APersonHasATrimmedRoleThatCanBeCleared()
     {
-        var field = ArticleReferenceFields.For(ArticleCategory.Person).Single(field => field.Name == ArticleReferenceFields.Role);
+        var person = ArticleFactory.InWorld(World, "Mira", ArticleCategory.Person);
 
-        Assert.Contains(category, field.Targets);
-        Assert.Equal(2, field.Targets.Length);
+        person.ChangeRole(" Harbour master ", Later);
+        Assert.Equal("Harbour master", person.Role);
+
+        person.ChangeRole(" ", Later);
+        Assert.Null(person.Role);
+        Assert.Throws<DomainException>(() => person.ChangeRole(new string('a', Article.RoleMaxLength + 1), Later));
+    }
+
+    [Fact]
+    public void OnlyAPersonHasARoleAndAnotherCategoryDropsIt()
+    {
+        var person = Npc();
+        person.ChangeRole("Captain", Later);
+
+        Change(person, ArticleCategory.Person);
+        Assert.Equal("Captain", person.Role);
+
+        Change(person, ArticleCategory.Organisation);
+        Assert.Null(person.Role);
+        Assert.Throws<DomainException>(() => person.ChangeRole("Captain", Later));
+    }
+
+    [Fact]
+    public void ARoleIsTakenOnlyFromAnArticleThePersonCanReference()
+    {
+        var person = ArticleFactory.InWorld(World, "Mira", ArticleCategory.Person);
+
+        person.TakeRoleFrom(ArticleFactory.InWorld(World, "Captain", ArticleCategory.Profession), Later);
+
+        Assert.Equal("Captain", person.Role);
+        Assert.Throws<DomainException>(() =>
+            person.TakeRoleFrom(ArticleFactory.InCampaign(Campaign, "Spy", ArticleCategory.Profession), Later));
+    }
+
+    [Theory]
+    [InlineData("Captain")]
+    [InlineData("Spy")]
+    [InlineData("")]
+    public void ATakenRoleKeepsItsSourceUntilARoleIsSet(string role)
+    {
+        var captain = ArticleFactory.InWorld(World, "Captain", ArticleCategory.Profession);
+        var person = Npc();
+
+        person.TakeRoleFrom(captain, Later);
+        Change(person, ArticleCategory.Person);
+        Assert.Equal(captain.Id, person.RoleSource);
+
+        person.ChangeRole(role, Later);
+        Assert.Null(person.RoleSource);
+    }
+
+    [Fact]
+    public void AnotherCategoryDropsTheSourceOfTheRole()
+    {
+        var person = Npc();
+        person.TakeRoleFrom(ArticleFactory.InWorld(World, "Captain", ArticleCategory.Profession), Later);
+
+        Change(person, ArticleCategory.Organisation);
+
+        Assert.Null(person.RoleSource);
+    }
+
+    [Fact]
+    public void APersonRefersToAFactionAndALocation()
+    {
+        Assert.Equal(
+            [ArticleReferenceFields.Faction, ArticleReferenceFields.Location],
+            ArticleReferenceFields.For(ArticleCategory.Person).Select(field => field.Name));
+    }
+
+    [Fact]
+    public void FormerNamesBecomeCurrentOnesAndLoseAgainstThem()
+    {
+        static string Rename(string _, string field) => field;
+
+        Assert.Equal(
+            ["seat", "faction", "location"],
+            ArticleReferenceFields.WithCurrentNames(["affiliation", "seat", "faction", "residence"], field => field, Rename));
+        Assert.Equal(
+            ["seat", "faction", "affiliation"],
+            ArticleReferenceFields.WithFormerNames(["seat", "faction"], field => field, Rename));
     }
 
     [Fact]

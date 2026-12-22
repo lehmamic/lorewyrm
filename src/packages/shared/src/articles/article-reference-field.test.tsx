@@ -24,7 +24,7 @@ describe('ArticleReferenceField', () => {
     render(
       <Providers>
         <ArticleReferenceField
-          aria-label="Residence"
+          aria-label="Location"
           value={null}
           onChange={vi.fn()}
           candidates={[town]}
@@ -34,7 +34,7 @@ describe('ArticleReferenceField', () => {
       </Providers>,
     );
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Residence' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Location' }));
     await userEvent.keyboard('Old Mill');
     await userEvent.click(await screen.findByText('Create «Old Mill» as Settlement'));
 
@@ -45,11 +45,11 @@ describe('ArticleReferenceField', () => {
     const onChange = vi.fn();
     render(
       <Providers>
-        <ArticleReferenceField aria-label="Residence" value={null} onChange={onChange} candidates={[town]} />
+        <ArticleReferenceField aria-label="Location" value={null} onChange={onChange} candidates={[town]} />
       </Providers>,
     );
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Residence' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Location' }));
     await userEvent.click(await screen.findByRole('option', { name: /Port Lantern/ }));
 
     expect(onChange).toHaveBeenCalledWith('town');

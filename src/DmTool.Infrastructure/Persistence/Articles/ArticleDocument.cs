@@ -26,9 +26,15 @@ internal sealed record ArticleDocument(
     NpcDocument? Npc = null,
     bool IsReleased = false,
     [property: BsonIgnoreIfNull] long? Version = null,
-    IReadOnlyList<string>? Aliases = null)
+    IReadOnlyList<string>? Aliases = null,
+    string? Role = null)
 {
     public const string CollectionName = "articles";
+
+    public ArticleId? RoleSource =>
+        References?.FirstOrDefault(reference => reference.Field == ArticleReferenceFields.FormerRole)?.Target;
+
+    public ArticleId? PendingRole => Role is null ? RoleSource : null;
 
     public static ArticleDocument From(Article article) =>
         new(
@@ -42,7 +48,7 @@ internal sealed record ArticleDocument(
             article.Status,
             article.Summary,
             article.Content,
-            [.. article.References.Select(reference => new ArticleReferenceDocument(reference.Field, reference.Target))],
+            WithFormerNames(ReferencesOf(article)),
             [.. article.Transitions.Select(transition => new SceneTransitionDocument(transition.Target, transition.Condition))],
             article.SourceKey,
             article.CreatedAt,
@@ -51,9 +57,16 @@ internal sealed record ArticleDocument(
             article.Npc is { } npc ? NpcDocument.From(npc) : null,
             article.IsReleased,
             article.Version,
-            article.Aliases);
+            article.Aliases,
+            article.Role);
 
-    public Article ToArticle() =>
+    public static IReadOnlyList<ArticleReferenceDocument> WithFormerNames(IReadOnlyList<ArticleReferenceDocument> references) =>
+        ArticleReferenceFields.WithFormerNames(references, reference => reference.Field, Rename);
+
+    public static IReadOnlyList<ArticleReferenceDocument> WithCurrentNames(IReadOnlyList<ArticleReferenceDocument> references) =>
+        ArticleReferenceFields.WithCurrentNames(references, reference => reference.Field, Rename);
+
+    public Article ToArticle(string? pendingRole = null) =>
         new(
             Id,
             new ArticleScope(WorldId, CampaignId),
@@ -64,7 +77,11 @@ internal sealed record ArticleDocument(
             Status,
             Summary,
             Content,
-            [.. (References ?? []).Select(reference => new ArticleReference(reference.Field, reference.Target))],
+            [
+                .. WithCurrentNames(References ?? [])
+                    .Where(reference => reference.Field != ArticleReferenceFields.FormerRole)
+                    .Select(reference => new ArticleReference(reference.Field, reference.Target)),
+            ],
             [.. (Transitions ?? []).Select(transition => new SceneTransition(transition.Target, transition.Condition))],
             SourceKey,
             CreatedAt,
@@ -73,5 +90,20 @@ internal sealed record ArticleDocument(
             Npc?.ToNpcDetails(),
             IsReleased,
             Version,
-            Aliases);
+            Aliases,
+            Role ?? pendingRole,
+            RoleSource);
+
+    private static IReadOnlyList<ArticleReferenceDocument> ReferencesOf(Article article)
+    {
+        var references = article.References
+            .Select(reference => new ArticleReferenceDocument(reference.Field, reference.Target));
+
+        return article.RoleSource is { } source
+            ? [.. references, new ArticleReferenceDocument(ArticleReferenceFields.FormerRole, source)]
+            : [.. references];
+    }
+
+    private static ArticleReferenceDocument Rename(ArticleReferenceDocument reference, string field) =>
+        reference with { Field = field };
 }

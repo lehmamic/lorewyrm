@@ -23,9 +23,13 @@ public sealed class UpdateArticleCommandHandler(
 
         article.Update(command.Name, command.Category, command.Status, command.Summary, command.Content, now);
         await ChangeParentAsync(article, command.ParentId, now, cancellationToken);
-        var sent = await LoadTargetsAsync(article, command.References, cancellationToken);
-        var hidden = await HiddenWorldReferencesAsync(article, command.References, cancellationToken);
-        article.ReplaceReferences([.. sent, .. hidden], now);
+        var references = ArticleReferenceFields.WithCurrentNames(
+            command.References, reference => reference.Field, (reference, field) => reference with { Field = field });
+        var sent = await LoadTargetsAsync(article, references, cancellationToken);
+        var hidden = await HiddenWorldReferencesAsync(article, references, cancellationToken);
+        var formerRoles = sent.Where(reference => reference.Field == ArticleReferenceFields.FormerRole).ToList();
+        article.ReplaceReferences([.. sent.Except(formerRoles), .. hidden], now);
+        ChangeRole(article, command.Role, formerRoles.Select(reference => reference.Target).FirstOrDefault(), now);
         await ChangeNpcAsync(article, grant, command.Npc, now, cancellationToken);
 
         if (command.Aliases is { } aliases)
@@ -41,6 +45,19 @@ public sealed class UpdateArticleCommandHandler(
         await articles.UpdateAsync(article, cancellationToken);
 
         return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+    }
+
+    private static void ChangeRole(Article article, string? role, Article? formerRole, Instant now)
+    {
+        if (formerRole is not null)
+        {
+            article.TakeRoleFrom(formerRole, now);
+        }
+
+        if (role is not null)
+        {
+            article.ChangeRole(role, now);
+        }
     }
 
     private async Task ChangeNpcAsync(

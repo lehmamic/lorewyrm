@@ -94,10 +94,13 @@ export type NpcDetails = NpcTexts & { statblock: NpcStatblock | null; loot: Loot
 
 export type CompendiumEntry = { id: string; restricted: boolean };
 
+const formerReferenceFields: ReadonlySet<string> = new Set(['role', 'affiliation', 'residence']);
+
 export type ArticleDetails = {
   id: string;
   aliases: string[];
   content: string | null;
+  role: string | null;
   references: { field: string; target: { articleId: string } }[];
   npc: NpcDetails | null;
   transitions: { target: { articleId: string }; condition: string | null }[];
@@ -122,6 +125,7 @@ export type ArticleUpdate = {
   summary: string | null;
   content: string | null;
   parentId: string | null;
+  role?: string;
   references: { field: string; targetId: string }[];
   npc?: NpcDetails;
 };
@@ -217,6 +221,7 @@ export function createImportApi(client: GraphQLClient): ImportApi {
               id
               aliases
               content
+              role
               references { field target { articleId } }
               npc {
                 appearance background motivation relationships rumours secret
@@ -229,7 +234,12 @@ export function createImportApi(client: GraphQLClient): ImportApi {
         }`,
         { ids },
       );
-      return data.nodes.filter((article) => article !== null);
+      return data.nodes
+        .filter((article) => article !== null)
+        .map((article) => ({
+          ...article,
+          references: article.references.filter(({ field }) => !formerReferenceFields.has(field)),
+        }));
     },
 
     async createArticle(scope, article) {

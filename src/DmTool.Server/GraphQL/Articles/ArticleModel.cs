@@ -15,6 +15,8 @@ public sealed record ArticleModel(
     ArticleStatus Status,
     string? Summary,
     string? Content,
+    [property: GraphQLDescription("What a person is or does, as free text. Null for every other category.")] string? Role,
+    [property: GraphQLDescription("The articles it refers to, one per field. The fields faction and location of a person are repeated under their former names affiliation and residence for older clients.")]
     IReadOnlyList<ArticleReferenceModel> References,
     IReadOnlyList<SceneTransitionModel> Transitions,
     string? SourceKey,
@@ -36,7 +38,11 @@ public sealed record ArticleModel(
             article.Status,
             article.Summary,
             article.Content,
-            [.. article.References.Select(ArticleReferenceModel.From)],
+            article.Role,
+            ArticleReferenceFields.WithFormerNames(
+                [.. article.References.Select(ArticleReferenceModel.From)],
+                reference => reference.Field,
+                (reference, field) => reference with { Field = field }),
             [.. article.Transitions.Select(SceneTransitionModel.From)],
             article.SourceKey,
             article.IsReleased,

@@ -135,7 +135,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
         var plot = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "The betrayal"));
         ArticleReferenceData[] references =
         [
-            new(ArticleReferenceFields.Affiliation, faction.Id), new(ArticleReferenceFields.Residence, town.Id),
+            new(ArticleReferenceFields.Faction, faction.Id), new(ArticleReferenceFields.Location, town.Id),
         ];
         var saved = await SaveAsync(null, references, plot.Id);
         await ReleaseAsync(true);
@@ -153,7 +153,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     public async Task APlayerWhoMayReadTheWorldSeesItsReferences()
     {
         var town = _context.Articles.Seed(ArticleFactory.InWorld(_world, "Port Lantern", sourceKey: "world/port"));
-        await SaveAsync(null, [new(ArticleReferenceFields.Residence, town.Id)]);
+        await SaveAsync(null, [new(ArticleReferenceFields.Location, town.Id)]);
         await ReleaseAsync(true);
         _context.Has(new World(
             _world.Id,

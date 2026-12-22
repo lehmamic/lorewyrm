@@ -399,6 +399,9 @@ type Article implements Node {
   status: ArticleStatus!
   summary: String
   content: String
+  "What a person is or does, as free text. Null for every other category."
+  role: String
+  "The articles it refers to, one per field. The fields faction and location of a person are repeated under their former names affiliation and residence for older clients."
   references: [ArticleReference!]!
   transitions: [SceneTransition!]!
   sourceKey: String
@@ -1215,8 +1218,10 @@ type NpcSummary {
   status: ArticleStatus!
   isReleased: Boolean!
   role: String
-  affiliation: String
-  residence: String
+  faction: String
+  location: String
+  affiliation: String @deprecated(reason: "Use faction.")
+  residence: String @deprecated(reason: "Use location.")
 }
 
 type OpenDatePollPayload {
@@ -2671,6 +2676,8 @@ input UpdateArticleInput {
   npc: NpcDetailsInput
   "Replaces the other names of the article. Without a value they stay as they are."
   aliases: [String!]
+  "What a person is or does, as free text. Without a value it stays as it is, an empty text removes it."
+  role: String
 }
 
 input UpdateCampaignBasicsInput {

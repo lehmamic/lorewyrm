@@ -58,11 +58,8 @@ const person = (id: string, name: string, overrides: Partial<ArticleFixture> = {
 
 const vex = () =>
   person('vex', 'Captain Vex', {
-    references: [
-      reference('role', 'Smuggler'),
-      reference('affiliation', 'Fog Guild'),
-      reference('residence', 'Port Lantern'),
-    ],
+    role: 'Smuggler',
+    references: [reference('faction', 'Fog Guild'), reference('location', 'Port Lantern')],
   });
 
 type SetUpOptions = { overrides?: Partial<Record<string, unknown>>; locale?: Locale; message?: string };

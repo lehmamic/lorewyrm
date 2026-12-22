@@ -276,6 +276,7 @@ const wikiArticle = {
   status: 'CANON',
   summary: 'A harbour town in the fog.',
   content: '## Harbour\n\nFish, fog and **smugglers**.',
+  role: null as string | null,
   viewerCanEdit: true,
   isCampaignArticle: false,
   isReleased: false,
@@ -293,6 +294,7 @@ const campaignArticle = {
   category: 'PERSON',
   status: 'DRAFT',
   summary: 'Smuggler queen.',
+  role: 'Smuggler',
   isCampaignArticle: true,
   isReleased: true,
   npc: {
@@ -318,7 +320,7 @@ const campaignArticle = {
   references: [
     {
       __typename: 'ArticleReference',
-      field: 'residence',
+      field: 'location',
       target: {
         __typename: 'ArticleSummary',
         articleId: wikiArticle.id,
@@ -384,9 +386,9 @@ const npcSummaries = [campaignArticle, sheetNpc].map((article) => ({
   summary: article.summary,
   status: article.status,
   isReleased: article.isReleased,
-  role: null,
-  affiliation: null,
-  residence: wikiArticle.name,
+  role: article.role,
+  faction: null,
+  location: wikiArticle.name,
 }));
 
 const campaignArticles = [campaignArticle, sheetNpc, plot, arrivalScene, harbourScene].map(summary);

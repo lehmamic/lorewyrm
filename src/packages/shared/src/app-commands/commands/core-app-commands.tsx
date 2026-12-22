@@ -13,6 +13,7 @@ import { useContentCommands } from './use-content-commands';
 import { useCreateCommands } from './use-create-commands';
 import { useNavigationCommands } from './use-navigation-commands';
 import { usePageCommands } from './use-page-commands';
+import { useStudioCommands } from './use-studio-commands';
 
 export function CoreAppCommands() {
   const { campaignId, worldId } = useActiveContext();
@@ -25,6 +26,7 @@ export function CoreAppCommands() {
   useRegisterAppCommands(useCreateCommands());
   useRegisterAppCommands(useAppearanceCommands());
   useRegisterAppCommands(usePageCommands());
+  useRegisterAppCommands(useStudioCommands());
 
   return (
     scopeId && (

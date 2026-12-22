@@ -37,4 +37,5 @@ export type Platform = {
   files: PlatformFiles;
   notifications: PlatformNotifications;
   links: PlatformLinks;
+  studioDownloadUrl: string | null;
 };

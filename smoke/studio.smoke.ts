@@ -50,6 +50,7 @@ import {
   readSheetAndLevelUp,
   srdCharacterFlowSeed,
 } from './srd-character-flow';
+import { expectNoStudioDownload } from './studio-download';
 import {
   downloadUpdate,
   expectRestartRefusedByAgent,
@@ -208,6 +209,15 @@ test('studio switches the theme and the language in the avatar menu', async () =
   await openRoute('/');
 
   await switchThemeAndLanguage(window);
+
+  await expectNoErrors();
+});
+
+test('studio does not offer its own download', async () => {
+  await signIn();
+  await openRoute('/');
+
+  await expectNoStudioDownload(window);
 
   await expectNoErrors();
 });

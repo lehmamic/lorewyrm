@@ -1,3 +1,4 @@
+import { AppWindowMac } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../src/components/core/button';
@@ -6,6 +7,7 @@ import { ControlSize } from '../../src/components/core/control-size';
 import { Tone } from '../../src/components/core/tone';
 import { ActivityPill } from '../../src/components/feedback/activity-pill';
 import { Alert } from '../../src/components/feedback/alert';
+import { Banner } from '../../src/components/feedback/banner';
 import { toast } from '../../src/components/feedback/toast-store';
 import { Toaster } from '../../src/components/feedback/toaster';
 import { highlightElement } from '../../src/highlight-element';
@@ -39,6 +41,20 @@ export function FeedbackSection() {
           />
           <Alert tone={Tone.Danger} title="DM only" description="Players never see secret fields." />
           <Alert tone={Tone.Neutral} description="Plain note without a title." />
+        </Stack>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Banner</ExampleTitle>
+        <Stack>
+          <Banner
+            icon={<AppWindowMac />}
+            title="A desktop app is available"
+            description="It keeps your notes next to the table."
+            action={<Button variant={ButtonVariant.Primary}>Download</Button>}
+            onDismiss={() => toast({ title: 'Banner closed' })}
+            dismissLabel="Close"
+          />
         </Stack>
       </Example>
 

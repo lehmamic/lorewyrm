@@ -2,6 +2,8 @@ import { vi } from 'vitest';
 
 import { NotificationPermission, type Platform } from '../platform/platform';
 
+export const testStudioDownloadUrl = 'https://downloads.example/Lorewyrm-Studio-mac.dmg';
+
 export function createTestPlatform(): Platform {
   return {
     storage: {
@@ -16,5 +18,6 @@ export function createTestPlatform(): Platform {
       notify: vi.fn(),
     },
     links: { copy: vi.fn(() => Promise.resolve()) },
+    studioDownloadUrl: null,
   };
 }

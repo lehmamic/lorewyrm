@@ -14,7 +14,9 @@ internal static partial class UserPreferencesMutations
     public static async Task<UserPreferencesModel> UpdateMyPreferencesAsync(
         UserTheme? theme,
         string? locale,
+        bool? studioHintDismissed,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
-        UserPreferencesModel.From(await mediator.Send(new UpdateMyPreferencesCommand(theme, locale), cancellationToken));
+        UserPreferencesModel.From(await mediator.Send(
+            new UpdateMyPreferencesCommand(theme, locale, studioHintDismissed), cancellationToken));
 }

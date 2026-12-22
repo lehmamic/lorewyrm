@@ -1,5 +1,7 @@
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Users;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using NodaTime;
 
 namespace DmTool.IntegrationTests.Persistence;
@@ -18,14 +20,33 @@ public sealed class MongoUserPreferencesRepositoryTests(MongoFixture mongo) : IC
 
         Assert.Null(await repository.FindAsync(id, Token));
 
-        await repository.SaveAsync(new UserPreferences(id, UserTheme.Light, null, Now), Token);
-        await repository.SaveAsync(new UserPreferences(id, UserTheme.System, "de", Now), Token);
+        await repository.SaveAsync(new UserPreferences(id, UserTheme.Light, null, null, Now), Token);
+        await repository.SaveAsync(new UserPreferences(id, UserTheme.System, "de", true, Now), Token);
 
         var loaded = await repository.FindAsync(id, Token);
         Assert.Equal(UserTheme.System, loaded?.Theme);
         Assert.Equal("de", loaded?.Locale);
+        Assert.True(loaded?.StudioHintDismissed);
         Assert.Equal(Now, loaded?.UpdatedAt);
         Assert.Null(await repository.FindAsync(UserId.New(), Token));
+    }
+
+    [Fact]
+    public async Task ReadsADocumentWithoutTheStudioHint()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoUserPreferencesRepository(database);
+        var id = UserId.New();
+        await repository.SaveAsync(new UserPreferences(id, UserTheme.Light, "de", true, Now), Token);
+        await database.GetCollection<BsonDocument>(UserPreferencesDocument.CollectionName).UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Empty,
+            Builders<BsonDocument>.Update.Unset("studioHintDismissed"),
+            cancellationToken: Token);
+
+        var loaded = await repository.FindAsync(id, Token);
+
+        Assert.Equal("de", loaded?.Locale);
+        Assert.Null(loaded?.StudioHintDismissed);
     }
 
     [Fact]
@@ -35,7 +56,7 @@ public sealed class MongoUserPreferencesRepositoryTests(MongoFixture mongo) : IC
         var id = UserId.New();
 
         await Task.WhenAll(Enumerable.Range(0, 8)
-            .Select(_ => repository.SaveAsync(new UserPreferences(id, UserTheme.Dark, "en", Now), Token)));
+            .Select(_ => repository.SaveAsync(new UserPreferences(id, UserTheme.Dark, "en", null, Now), Token)));
 
         Assert.Equal(UserTheme.Dark, (await repository.FindAsync(id, Token))?.Theme);
     }

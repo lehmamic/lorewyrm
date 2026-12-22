@@ -35,6 +35,11 @@ export const MenuSubContent = styled(DropdownMenu.SubContent)`
 export const MenuItem = styled(DropdownMenu.Item)<{ $destructive?: boolean }>`
   ${listItem};
 
+  &,
+  &:hover {
+    text-decoration: none;
+  }
+
   ${({ $destructive }) => $destructive && destructiveItem}
 `;
 

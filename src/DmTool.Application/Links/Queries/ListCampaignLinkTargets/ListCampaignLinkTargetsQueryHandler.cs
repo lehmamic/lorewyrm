@@ -27,12 +27,15 @@ public sealed class ListCampaignLinkTargetsQueryHandler(
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
         var seesSecrets = policy.Can(campaign.Members, CampaignPermission.ViewSecrets);
 
+        var scope = ArticleScope.OfCampaign(campaign.WorldId, campaign.Id);
+        var visibility = await scopes.VisibilityAsync(scope, policy, cancellationToken);
+
         return
         [
-            .. (await articles.ListByScopeAsync(ArticleScope.OfCampaign(campaign.WorldId, campaign.Id), cancellationToken))
-                .Where(article => seesSecrets || article.IsReleased)
+            .. (await articles.ListByScopeAsync(scope, cancellationToken))
+                .Concat(await articles.ListByScopeAsync(ArticleScope.OfWorld(campaign.WorldId), cancellationToken))
+                .Where(visibility.CanSee)
                 .Select(article => article.ToLinkTarget()),
-            .. await WorldArticlesAsync(campaign, cancellationToken),
             .. (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
                 .Where(character => character.Name is not null && characterAccess.CanAccess(character, campaign, policy))
                 .Select(character => character.ToLinkTarget()),
@@ -42,11 +45,4 @@ public sealed class ListCampaignLinkTargetsQueryHandler(
                 : [],
         ];
     }
-
-    private async Task<IEnumerable<LinkTargetResponse>> WorldArticlesAsync(
-        Campaign campaign, CancellationToken cancellationToken) =>
-        await scopes.CanViewWorldAsync(campaign.WorldId, policy, cancellationToken)
-            ? (await articles.ListByScopeAsync(ArticleScope.OfWorld(campaign.WorldId), cancellationToken))
-                .Select(article => article.ToLinkTarget())
-            : [];
 }

@@ -7,7 +7,7 @@ public sealed record UpdateArticleCommand(
     ArticleId ArticleId,
     string Name,
     ArticleCategory Category,
-    ArticleStatus Status,
+    ArticleStatus? Status,
     string? Summary,
     string? Content,
     ArticleId? ParentId,

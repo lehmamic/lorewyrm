@@ -76,7 +76,7 @@ export function ArticleCommands({ kind, id }: ArticleScope) {
         effect: AppCommandEffect.Show,
         icon: <BookOpen aria-hidden />,
         parameters: noParameters,
-        isAvailable: canEdit && isCampaign,
+        isAvailable: node != null && isCampaign,
         run: async () => {
           await navigate(campaignArticlesPath(id));
         },

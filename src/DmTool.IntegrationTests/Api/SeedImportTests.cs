@@ -21,6 +21,11 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         var first = await ImportSeedAsync(address, subject);
         var imported = await ReadAsync(client);
+        var published = Id(Article(imported.GetProperty("myWorlds")[0], "world/order/index"));
+        await client.GraphQLAsync(
+            "mutation($input: SetArticleStatusInput!) { setArticleStatus(input: $input) { article { status } } }",
+            new { input = new { id = published, status = "PUBLISHED" } });
+        imported = await ReadAsync(client);
         var second = await ImportSeedAsync(address, subject);
         var unchanged = await ReadAsync(client);
 
@@ -36,6 +41,8 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Contains("Campaign articles: 0 created, 0 updated, 13 unchanged", second);
         Assert.Contains("Stat blocks: 0 created, 0 updated, 1 unchanged", second);
         Assert.Equal(imported.ToString(), unchanged.ToString());
+        Assert.Equal(
+            "PUBLISHED", Article(unchanged.GetProperty("myWorlds")[0], "world/order/index").GetProperty("status").GetString());
 
         var port = Article(imported.GetProperty("myWorlds")[0], "world/coast/port-ember");
         var order = Article(imported.GetProperty("myWorlds")[0], "world/order/index");
@@ -53,7 +60,7 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         var port = Article(world, "world/coast/port-ember");
         Assert.Equal("SETTLEMENT", port.GetProperty("category").GetString());
-        Assert.Equal("CANON", port.GetProperty("status").GetString());
+        Assert.Equal("DRAFT", port.GetProperty("status").GetString());
         Assert.Equal(Id(Article(world, "world/coast/index")), port.GetProperty("parentId").GetString());
 
         var fog = Article(campaign, "doc:scene-fog");

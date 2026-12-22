@@ -30,6 +30,6 @@ Accepted
   failed second write cannot leave them apart.
 - Existing data needs no migration.
 - Every load of a world costs one more indexed query.
-- Players read the whole world wiki, drafts and setting notes included. Secrets belong into a campaign, where the role in
-  that campaign decides (`GameMasterSecret`). A game master of one campaign does not see the secrets of another one.
+- Players read only the published articles of the world wiki ([ADR-035](adr-035-published-articles-are-what-players-see.md)),
+  but still the setting notes. Secrets belong into a campaign, where the role in that campaign decides (`GameMasterSecret`). A game master of one campaign does not see the secrets of another one.
 - An inherited member cannot be removed from the world, only from the campaign.

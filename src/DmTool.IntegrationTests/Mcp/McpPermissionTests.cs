@@ -18,6 +18,7 @@ public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFa
     private Guid _releasedNpc;
     private Guid _hiddenNpc;
     private Guid _worldArticle;
+    private Guid _hiddenWorldArticle;
     private Guid _statblock;
     private Guid _encounter;
     private Guid _session;
@@ -38,6 +39,8 @@ public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFa
         _releasedNpc = await CreateAsync("create_article", new { campaignId = _campaignId, name = "Vex", category = "Person" });
         _hiddenNpc = await CreateAsync("create_article", new { campaignId = _campaignId, name = "Vexing hidden spy", category = "Person" });
         _worldArticle = await CreateAsync("create_article", new { worldId = _worldId, name = "Vex, the old myth", category = "Myth" });
+        _hiddenWorldArticle = await CreateAsync("create_article", new { worldId = _worldId, name = "Vex, the hidden truth", category = "Myth" });
+        await _gameMaster.CallToolAsync("set_article_status", new { articleId = _worldArticle, status = "Published" });
         await _gameMaster.CallToolAsync("update_article", new
         {
             articleId = _releasedNpc,
@@ -101,6 +104,8 @@ public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFa
             overview,
             npc,
             await _player.CallToolAsync("list_articles", new { campaignId = _campaignId }),
+            await _player.CallToolAsync("list_articles", new { worldId = _worldId }),
+            await _player.CallToolAsync("search_content", new { worldId = _worldId, query = "hidden" }),
             await _player.CallToolAsync("list_sessions", new { campaignId = _campaignId }),
             await _player.CallToolAsync("get_session", new { sessionId = _session }),
             await _player.CallToolAsync("list_campaign_members", new { campaignId = _campaignId }),
@@ -124,11 +129,30 @@ public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFa
 
         var found = await _gameMaster.CallToolAsync("search_content", new { campaignId = _campaignId, query = "VÉX" });
         Assert.Equal(
-            ["Vex", "Vex, the old myth", "Vexing hidden spy"], found.EnumerateArray().Select(target => target.GetProperty("name").GetString()));
+            ["Vex", "Vex, the hidden truth", "Vex, the old myth", "Vexing hidden spy"], found.EnumerateArray().Select(target => target.GetProperty("name").GetString()));
         Assert.Contains(
             "Hidden guest",
             (await _gameMaster.CallToolAsync("list_campaign_members", new { campaignId = _campaignId })).GetProperty("invitations").ToString(),
             StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OnlyAnExplicitStatusPublishesAndOlderClientsStillWork()
+    {
+        var id = await CreateAsync("create_article", new { campaignId = _campaignId, name = "The heist", category = "Plot" });
+
+        Assert.Equal("Draft", await StatusAsync("update_article", new { articleId = id, name = "The heist", category = "Plot" }));
+        Assert.Equal(
+            "Draft", await StatusAsync("update_article", new { articleId = id, name = "The heist", category = "Plot", status = "Published" }));
+        Assert.Equal("Published", await StatusAsync("release_article", new { articleId = id }));
+        Assert.Equal("Published", await StatusAsync("update_article", new { articleId = id, name = "The heist", category = "Plot" }));
+        Assert.Equal(
+            "Draft", await StatusAsync("update_article", new { articleId = id, name = "The heist", category = "Plot", status = "Canon" }));
+        Assert.Equal("Stub", await StatusAsync("set_article_status", new { articleId = id, status = "Stub" }));
+        Assert.Equal("Stub", await StatusAsync("release_article", new { articleId = id, isReleased = false }));
+
+        async Task<string?> StatusAsync(string tool, object arguments) =>
+            (await _gameMaster.CallToolAsync(tool, arguments)).GetProperty("status").GetString();
     }
 
     [Fact]
@@ -157,6 +181,8 @@ public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFa
         ]);
         await AssertRefusedAsync(_player, "Not found:", [
             ("get_article", new { articleId = _hiddenNpc }),
+            ("get_article", new { articleId = _hiddenWorldArticle }),
+            ("set_article_status", new { articleId = _hiddenNpc, status = "Published" }),
             ("get_statblock", new { statblockId = _statblock }),
             ("get_character", new { characterId = _otherCharacter }),
             .. EncounterCalls(),

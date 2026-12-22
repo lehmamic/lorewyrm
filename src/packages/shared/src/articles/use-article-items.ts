@@ -17,7 +17,6 @@ const articlesFragment = graphql`
     status
     summary
     isCampaignArticle
-    isReleased
   }
 `;
 
@@ -31,7 +30,6 @@ function toItems(articles: useArticleItems_articles$data): ArticleListItem[] {
     status: article.status,
     summary: article.summary ?? null,
     isCampaignArticle: article.isCampaignArticle,
-    isReleased: article.isReleased,
   }));
 }
 

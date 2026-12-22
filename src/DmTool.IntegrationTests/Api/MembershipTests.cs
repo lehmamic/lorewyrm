@@ -142,6 +142,10 @@ public sealed class MembershipTests(ApiFactory factory) : IClassFixture<ApiFacto
         var world = await WorldAsync(guest, worldId);
         Assert.Equal("READER", world.GetProperty("viewerRole").GetString());
         Assert.False(world.GetProperty("viewerCanEdit").GetBoolean());
+        Assert.Empty(world.GetProperty("articles").EnumerateArray());
+        await MutateAsync(
+            host, "setArticleStatus", "SetArticleStatusInput", "article { id }", new { id = articleId, status = "PUBLISHED" });
+        world = await WorldAsync(guest, worldId);
         Assert.Equal("Port Lantern", Assert.Single(world.GetProperty("articles").EnumerateArray()).GetProperty("name").GetString());
         var mine = await guest.GraphQLAsync("{ myWorlds { id } }");
         Assert.Single(mine.GetProperty("data").GetProperty("myWorlds").EnumerateArray());

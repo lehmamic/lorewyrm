@@ -74,11 +74,11 @@ public sealed class NpcAreaTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task APlayerListsReleasedNpcsWithoutNamesTheyMayNotRead()
+    public async Task APlayerListsPublishedNpcsWithoutNamesTheyMayNotRead()
     {
         Seed("Abel", ArticleCategory.Person);
         ReferToHiddenGuildAndPort();
-        _npc.Release(WorldFactory.CreatedAt);
+        _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
         _context.SignedIn = _player;
 
         var npc = Assert.Single(await ListAsync());
@@ -91,7 +91,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
     public async Task APlayerSeesARoleTakenFromAHiddenArticleOnlyAfterItWasSetAsText()
     {
         _npc.TakeRoleFrom(Seed("Captain", ArticleCategory.Profession), WorldFactory.CreatedAt);
-        _npc.Release(WorldFactory.CreatedAt);
+        _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
 
         Assert.Equal(("Captain", "Captain"), await RolesAsync(_gameMaster));
         Assert.Equal((null, null), await RolesAsync(_player));
@@ -106,11 +106,14 @@ public sealed class NpcAreaTests : IAsyncLifetime
     {
         var captain = _context.Articles.Seed(ArticleFactory.InWorld(_world, "Captain", ArticleCategory.Profession));
         _npc.TakeRoleFrom(captain, WorldFactory.CreatedAt);
-        _npc.Release(WorldFactory.CreatedAt);
+        _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
 
         Assert.Equal((null, null), await RolesAsync(_player));
 
         _context.Has(WorldFactory.InheritingFrom(_world, _campaign));
+        Assert.Equal((null, null), await RolesAsync(_player));
+
+        captain.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
         Assert.Equal(("Captain", "Captain"), await RolesAsync(_player));
 
         captain.Delete(WorldFactory.CreatedAt);
@@ -156,7 +159,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
     public async Task APlayerNeitherSetsAStatblockNorSeesUsageAndAppearances()
     {
         var own = await AddStatblockAsync(_campaign.Id);
-        _npc.Release(WorldFactory.CreatedAt);
+        _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
         _context.SignedIn = _player;
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => SetAsync(new NpcStatblockData(CaveToad)));

@@ -3,7 +3,7 @@ using DmTool.Application.Articles.Commands.CreateArticle;
 using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
-using DmTool.Application.Articles.Commands.SetArticleRelease;
+using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.SetNpcStatblock;
 using DmTool.Application.Articles.Commands.SetSceneTransitions;
 using DmTool.Application.Articles.Commands.UpdateArticle;
@@ -39,7 +39,8 @@ internal static partial class ArticleMutations
         [ID("Article")] ArticleId id,
         string name,
         ArticleCategory category,
-        ArticleStatus status,
+        [GraphQLDescription("Without a value the status stays as it is. A save never publishes: PUBLISHED changes nothing, use setArticleStatus.")]
+        ArticleStatusModel? status,
         string? summary,
         string? content,
         [ID("Article")] ArticleId? parentId,
@@ -56,17 +57,28 @@ internal static partial class ArticleMutations
         ArticleModel.From(
             await mediator.Send(
                 new UpdateArticleCommand(
-                    id, name, category, status, summary, content, parentId, references, transitions, npc, aliases, role),
+                    id, name, category, status?.ToArticleStatus(), summary, content, parentId, references, transitions, npc, aliases, role),
                 cancellationToken));
 
     [Error<ValidationError>]
-    [GraphQLDescription("Shows a person of a campaign to its players, or hides it again.")]
+    [GraphQLDescription("Changes only the status of an article. PUBLISHED shows it to the players of the campaign or the readers of the world, every other status hides it.")]
+    public static async Task<ArticleModel> SetArticleStatusAsync(
+        [ID("Article")] ArticleId id,
+        ArticleStatusModel status,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        ArticleModel.From(
+            await mediator.Send(new SetArticleStatusCommand(id, status.ToArticleStatus()), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Publishes an article, or turns a published one into a draft again.")]
+    [GraphQLDeprecated("Use setArticleStatus.")]
     public static async Task<ArticleModel> SetArticleReleaseAsync(
         [ID("Article")] ArticleId id,
         bool isReleased,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
-        ArticleModel.From(await mediator.Send(new SetArticleReleaseCommand(id, isReleased), cancellationToken));
+        ArticleModel.From(await mediator.Send(SetArticleStatusCommand.ForRelease(id, isReleased), cancellationToken));
 
     [Error<ValidationError>]
     [GraphQLDescription("Gives an NPC a stat block, or takes it away without a value. Everything else stays as it is.")]

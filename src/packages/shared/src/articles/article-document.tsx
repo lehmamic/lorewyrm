@@ -16,6 +16,8 @@ import type { ArticleListItem } from './article-list-item';
 import type { ArticleScope } from './article-scope';
 import { ArticleView } from './article-view';
 import { useArticleEditCommand } from './use-article-edit-command';
+import { useArticleStatusChange } from './use-article-status-change';
+import { useArticleStatusCommands } from './use-article-status-commands';
 import { useDeleteArticleMutation } from './use-delete-article-mutation';
 import { useRestoreArticleMutation } from './use-restore-article-mutation';
 import type { SceneEditing } from './use-scene-links';
@@ -64,7 +66,6 @@ export function ArticleDocument({
         role
         viewerCanEdit
         isCampaignArticle
-        isReleased
         npc {
           appearance
           background
@@ -111,6 +112,13 @@ export function ArticleDocument({
     articleId: article.id,
     isAvailable: article.viewerCanEdit && editing === null,
     onEdit: setEditing,
+  });
+
+  const statusChange = useArticleStatusChange(article, onChanged);
+  useArticleStatusCommands({
+    status: article.status,
+    isAvailable: article.viewerCanEdit && editing === null,
+    change: statusChange.change,
   });
 
   const remove = async () => {
@@ -170,7 +178,7 @@ export function ArticleDocument({
       pathOf={pathOf}
       onEdit={() => setEditing({})}
       onDelete={() => void remove()}
-      onReleaseChanged={onChanged}
+      statusChange={statusChange}
       onCreateChild={(category) => onCreateChild(article.id, category)}
       isDeleting={deleteArticle.isProcessing}
     />

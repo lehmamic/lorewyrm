@@ -37,7 +37,7 @@ Accepted
   `ArticleReferenceFields`, the documents, `Article.references` and `NpcSummary`, the resolving of roles on read and
   `ArticleFieldMigration`. The `role` reference in the documents stays as long as a person has a role source, or the
   hidden names would show.
-- The role no longer links to an article. A role written as text is visible to players once the NPC is released. A taken
+- The role no longer links to an article. A role written as text is visible to players once the NPC is published. A taken
   over role becomes visible once a game master changes it in the new editor or a client sends it as text. A save that leaves
   the role alone keeps it hidden.
 - An old Studio shows the role in the NPC list, but as not set in its editor, and cannot clear it.

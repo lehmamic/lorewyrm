@@ -12,10 +12,12 @@ import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
 import { ArticleReading } from './article-reading';
 import { type ArticleScope, ArticleScopeKind } from './article-scope';
+import { ArticleStatusControl } from './article-status-control';
 import { ArticleToolbar } from './article-toolbar';
 import { ArticleEncounters } from './article-view.styled';
 import { PlotScenes } from './plot-scenes';
 import { SceneLinks } from './scene-links';
+import type { ArticleStatusChange } from './use-article-status-change';
 import type { SceneEditing } from './use-scene-links';
 
 export type ArticleViewProps = {
@@ -26,7 +28,7 @@ export type ArticleViewProps = {
   pathOf: ArticlePathOf;
   onEdit: () => void;
   onDelete: () => void;
-  onReleaseChanged: () => void;
+  statusChange: ArticleStatusChange;
   onCreateChild: (category?: ArticleCategory) => void;
   isDeleting: boolean;
 };
@@ -39,7 +41,7 @@ export function ArticleView({
   pathOf,
   onEdit,
   onDelete,
-  onReleaseChanged,
+  statusChange,
   onCreateChild,
   isDeleting,
 }: ArticleViewProps) {
@@ -47,20 +49,19 @@ export function ArticleView({
   const { npc } = article;
   const facts = <ArticleFacts article={article} articles={articles} pathOf={pathOf} />;
   const toolbar = article.viewerCanEdit && (
-    <ArticleToolbar isDeleting={isDeleting} onEdit={onEdit} onDelete={onDelete} onCreateChild={() => onCreateChild()} />
+    <>
+      <ArticleToolbar
+        isDeleting={isDeleting}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onCreateChild={() => onCreateChild()}
+      />
+      <ArticleStatusControl status={article.status} isNpc={npc != null} {...statusChange} />
+    </>
   );
 
   if (npc) {
-    return (
-      <NpcView
-        campaignId={scope.id}
-        article={article}
-        npc={npc}
-        toolbar={toolbar}
-        facts={facts}
-        onReleaseChanged={onReleaseChanged}
-      />
-    );
+    return <NpcView campaignId={scope.id} article={article} npc={npc} toolbar={toolbar} facts={facts} />;
   }
 
   return (

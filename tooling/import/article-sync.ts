@@ -85,7 +85,7 @@ export async function syncArticles(
       return normalizeText(markdown);
     };
 
-    const update = updateOf(article, current, rewrite(article.content), idByKey);
+    const update = updateOf(article, current, rewrite(article.content), idByKey, created.has(article.key));
     const hidesNpc = article.npcDetails !== undefined && current.category !== article.category;
     if (hidesNpc && !isDryRun) {
       await withArticle(article, () => api.updateArticle(update));
@@ -198,6 +198,7 @@ function updateOf(
   current: LiveArticle,
   content: string | null,
   idByKey: ReadonlyMap<string, string>,
+  isNew: boolean,
 ): ArticleUpdate {
   const mapped = article.references.flatMap(({ field, targetKey, targetId }) => {
     const id = targetId ?? (targetKey === null ? undefined : idByKey.get(targetKey)!);
@@ -216,7 +217,7 @@ function updateOf(
     ...(article.aliases && { aliases: article.aliases }),
     ...(article.role !== undefined && { role: article.role }),
     category: article.category,
-    status: article.status ?? current.status,
+    ...(isNew && article.status && { status: article.status }),
     summary: article.summary === undefined ? current.summary : article.summary,
     content,
     parentId: article.parentKey === null ? null : idByKey.get(article.parentKey)!,
@@ -272,7 +273,7 @@ function isChanged(current: LiveArticle, update: ArticleUpdate): boolean {
   return (
     current.name !== update.name ||
     current.category !== update.category ||
-    current.status !== update.status ||
+    (update.status !== undefined && current.status !== update.status) ||
     current.parentId !== update.parentId ||
     normalizeText(current.summary) !== update.summary ||
     normalizeText(current.content) !== update.content ||

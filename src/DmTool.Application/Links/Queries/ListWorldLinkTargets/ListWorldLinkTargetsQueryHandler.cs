@@ -16,7 +16,9 @@ public sealed class ListWorldLinkTargetsQueryHandler(
 
         return
         [
-            .. (await articles.ListByScopeAsync(grant.Scope, cancellationToken)).Select(article => article.ToLinkTarget()),
+            .. (await articles.ListByScopeAsync(grant.Scope, cancellationToken))
+                .Where(article => !grant.SeesOnlyPublished || article.IsPublished)
+                .Select(article => article.ToLinkTarget()),
         ];
     }
 }

@@ -216,6 +216,10 @@ msgstr "Die Welt gehört jetzt {name}"
 msgid "{name} now plays in {0}"
 msgstr "{name} spielt jetzt in {0}"
 
+#: src/packages/shared/src/articles/use-article-status-change.ts
+msgid "{name} published"
+msgstr "{name} veröffentlicht"
+
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 msgstr "{name} verwaltet danach die Mitglieder und kann die Welt löschen. Du wirkst weiter mit, kannst das aber nicht selbst rückgängig machen."
@@ -615,6 +619,7 @@ msgstr "Artikel"
 
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/shell/campaign-modes.tsx
 #: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 msgid "Articles"
 msgstr "Artikel"
@@ -900,10 +905,6 @@ msgstr "Umfrage abbrechen"
 msgid "Cancelled the date poll of {title}"
 msgstr "Terminumfrage von {title} abgebrochen"
 
-#: src/packages/shared/src/articles/use-article-labels.ts
-msgid "Canon"
-msgstr "Kanon"
-
 #: src/packages/shared/src/compendium/use-entry-content.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Casting time"
@@ -934,6 +935,10 @@ msgstr "Spieler ändern …"
 #: src/packages/shared/src/sessions/rhythm-panel.tsx
 msgid "Change rhythm"
 msgstr "Rhythmus ändern"
+
+#: src/packages/shared/src/articles/article-status-control.tsx
+msgid "Change status: {label}"
+msgstr "Status ändern: {label}"
 
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Change the maximum of {name}"
@@ -1048,6 +1053,10 @@ msgstr "Welt wählen"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Choose a world or fill in the new one."
 msgstr "Wähle eine Welt oder fülle die neue aus."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Choose an article in the tree to read it."
+msgstr "Wähle einen Artikel im Baum, um ihn zu lesen."
 
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Choose an article in the tree to read or edit it."
@@ -2129,6 +2138,10 @@ msgstr "{name} heilen"
 msgid "Hidden from players until you release it. Other game masters read it."
 msgstr "Für Spieler verborgen, bis du ihn freigibst. Andere Spielleitungen lesen ihn."
 
+#: src/packages/shared/src/articles/use-article-status-commands.tsx
+msgid "Hide article from players"
+msgstr "Artikel vor Spielern verbergen"
+
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "High"
 msgstr "Hoch"
@@ -2863,6 +2876,10 @@ msgid "No article found"
 msgstr "Kein Artikel gefunden"
 
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "No articles have been published yet"
+msgstr "Noch keine Artikel veröffentlicht"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "No articles yet."
 msgstr "Noch keine Artikel."
 
@@ -3519,8 +3536,8 @@ msgid "Other names. Texts link to the article by these names too."
 msgstr "Weitere Namen. Texte verlinken den Artikel auch unter diesen Namen."
 
 #: src/packages/shared/src/articles/article-editor.tsx
-msgid "Other names. Texts link to the article by these names too. Players see them once the NPC is released."
-msgstr "Weitere Namen. Texte verlinken den Artikel auch unter diesen Namen. Spieler sehen sie, sobald der NSC freigegeben ist."
+msgid "Other names. Texts link to the article by these names too. Players see them once the NPC is published."
+msgstr "Weitere Namen. Texte verlinken den Artikel auch unter diesen Namen. Spieler sehen sie, sobald der NSC veröffentlicht ist."
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Other plot: {plot}"
@@ -3727,6 +3744,14 @@ msgstr "Gespielt von {0}"
 msgid "Player"
 msgstr "Spieler"
 
+#: src/packages/shared/src/articles/article-status-control.tsx
+msgid "Players do not see this article. Once published, they see all of it."
+msgstr "Spieler sehen diesen Artikel nicht. Nach dem Veröffentlichen sehen sie ihn ganz."
+
+#: src/packages/shared/src/articles/article-status-control.tsx
+msgid "Players do not see this NPC. Once published, they see everything except the secret, the stat block and the loot."
+msgstr "Spieler sehen diesen NSC nicht. Nach dem Veröffentlichen sehen sie alles ausser dem Geheimnis, dem Statblock und der Beute."
+
 #: src/packages/shared/src/session-logs/session-log-entry.tsx
 msgid "Players may read the secret part after the session"
 msgstr "Spieler dürfen den geheimen Teil nach der Session lesen"
@@ -3739,9 +3764,13 @@ msgstr "Spieler lesen das, sobald du speicherst."
 msgid "Players read this once the session is marked as played."
 msgstr "Spieler lesen das, sobald die Session als gespielt markiert ist."
 
-#: src/packages/shared/src/npcs/npc-release.tsx
+#: src/packages/shared/src/articles/article-status-control.tsx
 msgid "Players see everything except the secret, the stat block and the loot."
 msgstr "Spieler sehen alles ausser dem Geheimnis, dem Statblock und der Beute."
+
+#: src/packages/shared/src/articles/article-status-control.tsx
+msgid "Players see the whole article."
+msgstr "Spieler sehen den ganzen Artikel."
 
 #: src/packages/shared/src/characters/choice-dialog.tsx
 msgid "Please choose"
@@ -3865,6 +3894,18 @@ msgstr "Vorgeschlagene Termine"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Prose"
 msgstr "Prosa"
+
+#: src/packages/shared/src/articles/article-status-control.tsx
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#: src/packages/shared/src/articles/use-article-status-commands.tsx
+msgid "Publish article"
+msgstr "Artikel veröffentlichen"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Published"
+msgstr "Veröffentlicht"
 
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 msgid "Put monsters, stat blocks and NPCs together and see how hard it is for your party."
@@ -4546,10 +4587,6 @@ msgid "Settings sections"
 msgstr "Einstellungsbereiche"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
-msgid "Settled and true in this world."
-msgstr "Festgelegt und wahr in dieser Welt."
-
-#: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Settlement"
 msgstr "Siedlung"
 
@@ -4770,11 +4807,14 @@ msgstr "Statblock, den es nicht mehr gibt"
 msgid "Stat blocks"
 msgstr "Statblöcke"
 
-#: src/packages/shared/src/articles/article-editor.tsx
-#: src/packages/shared/src/articles/article-facts.tsx
+#: src/packages/shared/src/articles/article-status-control.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Status"
 msgstr "Status"
+
+#: src/packages/shared/src/articles/use-article-status-change.ts
+msgid "Status of {name} changed"
+msgstr "Status von {name} geändert"
 
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Status of {name}: {label}"
@@ -5426,6 +5466,10 @@ msgstr "Unbekannte Person"
 msgid "Unknown player"
 msgstr "Unbekannter Spieler"
 
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Unknown status"
+msgstr "Unbekannter Status"
+
 #: src/packages/shared/src/books/campaign-book-row.tsx
 msgid "Unlocked"
 msgstr "Freigeschaltet"
@@ -5501,10 +5545,9 @@ msgstr "Violett"
 msgid "Visible after the session"
 msgstr "Nach der Session sichtbar"
 
-#: src/packages/shared/src/articles/released-marker.tsx
-#: src/packages/shared/src/npcs/npc-release.tsx
-msgid "Visible to players"
-msgstr "Für Spieler sichtbar"
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Visible to players."
+msgstr "Für Spieler sichtbar."
 
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
 msgid "Visible to the group"
@@ -5769,6 +5812,10 @@ msgstr "Dein Charakter"
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Your characters could not be loaded. You can still save the entry."
 msgstr "Deine Charaktere konnten nicht geladen werden. Du kannst den Eintrag trotzdem speichern."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Your game master decides which articles show up here."
+msgstr "Deine Spielleitung entscheidet, welche Artikel hier erscheinen."
 
 #: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 msgid "Your game master decides which NPCs show up here."

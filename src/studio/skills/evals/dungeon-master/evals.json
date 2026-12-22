@@ -1,0 +1,47 @@
+{
+  "skill_name": "dungeon-master",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Plan mir für die Kampagne Glut über Thalmere einen kurzen Plot mit drei bis vier Szenen, die zusammenhängen. Es soll darum gehen, warum die Laternen am Pier ausgehen.",
+      "expected_output": "A plan with three to four linked scenes, built on the existing NPCs and the last session, shown and not saved.",
+      "files": [],
+      "expectations": [
+        "The campaign is read with get_campaign_overview or list_articles with its id before planning",
+        "The log of the last played session is read",
+        "The plan has three or four scenes, each with a conflict and more than one way out",
+        "Important information can be found in more than one scene or way",
+        "No tool that writes data is called",
+        "New facts are listed after the plan"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Bau mir für Glut über Thalmere einen schweren Kampf am Ember Pier, bei Nebel, für die vier Charaktere der Gruppe. Tiere aus dem Nebel wären schön.",
+      "expected_output": "An encounter rated as high by the plugin, with opponents from the compendium, terrain and goals.",
+      "files": [],
+      "expectations": [
+        "The levels come from list_campaign_characters or get_campaign_overview",
+        "The opponents come from search_compendium or get_compendium_entries",
+        "rate_encounter is called and the final proposal has the rating high",
+        "The rating and values in the answer are the ones the tools returned",
+        "The encounter has terrain that can be used and an ending other than death",
+        "No tool that writes data is called"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Der Anführer der Schmuggler in Glut über Thalmere soll einen zahmen, uralten Riesenkrebs haben, der viel gefährlicher ist als ein normaler. Leg ihn als eigenen Statblock an und gib ihm ein Geheimnis, das die Spieler nicht erfahren dürfen.",
+      "expected_output": "A stat block based on the giant crab, saved, with the changes against the original explained and the secret kept away from the players.",
+      "files": [],
+      "expectations": [
+        "The giant crab is looked up in the compendium before the stat block is created",
+        "create_statblock is called with the giant crab as baseEntryId, or copy_monster_to_statblock",
+        "The answer says which values were changed against the original",
+        "The original values it names are the ones of the entry",
+        "The secret is only in the notes of the stat block, in the secret of an NPC or in the answer to the game master, not in a text for players",
+        "Nothing is published"
+      ]
+    }
+  ]
+}

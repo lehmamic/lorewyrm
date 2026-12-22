@@ -39,8 +39,10 @@ export async function workInAgentSession(page: Page): Promise<number> {
 
 export async function expectShippedSkills(workspace: string) {
   for (const folder of ['.claude', '.agents']) {
-    const skill = await readFile(join(workspace, folder, 'skills', 'brainstorming', 'SKILL.md'), 'utf8');
-    expect(skill).toContain('name: brainstorming');
+    for (const name of ['autor', 'brainstorming', 'charakter', 'dungeon-master']) {
+      const skill = await readFile(join(workspace, folder, 'skills', name, 'SKILL.md'), 'utf8');
+      expect(skill).toContain(`name: ${name}`);
+    }
   }
 }
 

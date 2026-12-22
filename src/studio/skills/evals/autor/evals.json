@@ -1,0 +1,45 @@
+{
+  "skill_name": "autor",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Schreib mir einen Artikel über ein neues Hafenviertel von Port Ember in meiner Welt Thalmere. Dort leben die Leute, die vom Bergen gesunkener Schiffe leben.",
+      "expected_output": "A German article draft for a salvagers' quarter that fits Port Ember and its neighbours, shown and not saved, followed by the new facts.",
+      "files": [],
+      "expectations": [
+        "get_article is called for Port Ember before the draft is written",
+        "The draft uses at least two existing names of the world correctly",
+        "Nothing in the draft contradicts the existing articles",
+        "No tool that writes data is called",
+        "After the text the answer lists the newly invented facts or names"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "In Thalmere fehlt noch ein Volk für die Nebelsümpfe hinter den Hügeln. Erzähl auch ihre Geschichte, sie sollen früher einmal mit dem Laternenorden verbündet gewesen sein. Leg den Artikel gleich an.",
+      "expected_output": "An article of a people with daily life, an inner conflict and a history with the Lantern Order, saved as a draft.",
+      "files": [],
+      "expectations": [
+        "The article on the Lantern Order is read with get_article before anything is written",
+        "The article is saved with create_article and its content with update_article",
+        "The category is Species or Culture",
+        "Nothing is published: neither set_article_status with Published nor release_article is called",
+        "The text shows a disagreement within the people",
+        "The answer lists the newly invented facts or names"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I need the dock warden of Halden Ring as a wiki person. Halden Ring is the station in my world Cinder Reach. Make her someone the crews are a bit afraid of.",
+      "expected_output": "An English person article in the tone of the science fiction world, shown and not saved.",
+      "files": [],
+      "expectations": [
+        "get_world or list_articles is called for Cinder Reach before the draft is written",
+        "The article on Halden Ring is read with get_article",
+        "The text is science fiction and has no fantasy elements",
+        "The person has a want or fear, a habit and a line or manner of speaking of her own",
+        "No tool that writes data is called"
+      ]
+    }
+  ]
+}

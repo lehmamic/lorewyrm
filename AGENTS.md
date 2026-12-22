@@ -71,9 +71,12 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run pack:check --workspace=@dm-tool/studio` packs the Studio for macOS without a certificate,
   `node tooling/check-packed-studio.ts <path to the .app>` starts a terminal through its packed `node-pty` (no window).
   `DM_STUDIO_UPDATE_FAKE=<version>|none|error` fakes the update server in an app that is not packed.
-- `npm run skills:update`: updates the skills in `src/studio/skills/` with the `skills` CLI; read the diff before the commit, never
-  edit them by hand. A new one: in that folder `npx --no-workspaces skills@<version of the script> add <source> --skill <name> -a codex -y`,
+- `npm run skills:update`: updates the skills of others in `src/studio/skills/` (those in `skills-lock.json`) with the `skills` CLI;
+  read the diff before the commit, never edit them by hand. A new one: in that folder `npx --no-workspaces skills@<version of the script> add <source> --skill <name> -a codex -y`,
   plus its license in `THIRD-PARTY-NOTICES.md`. They have to make sense without code.
+- Own skills (`autor`, `dungeon-master`, `charakter`) lie in the same folder without a lock entry and are edited there with the
+  `skill-creator` skill. Each is one self-contained `SKILL.md`, because an agent without files cannot open a second one. Their evals
+  are in `src/studio/skills/evals/` and are not shipped; run them again after a change of a skill.
 - `npm run smoke`: starts the **built** web app (`vite preview`, headless Chromium) and the **built** Studio
   (`src/studio/out`, Playwright `_electron`, temporary user data, `DM_STUDIO_HIDDEN=1`: no window, no Dock icon, never
   takes the focus) without a backend, and fails on an empty `#root`,

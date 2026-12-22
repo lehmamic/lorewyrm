@@ -1,0 +1,42 @@
+[
+  {
+    "query": "ich will mal was mit magie spielen, aber es darf nicht kompliziert sein",
+    "should_trigger": true
+  },
+  {
+    "query": "Stufe 5 erreicht mit meiner Hexe, welche Zauber soll ich lernen?",
+    "should_trigger": true
+  },
+  {
+    "query": "is a two weapon fighter any good or am I wasting my time",
+    "should_trigger": true
+  },
+  {
+    "query": "Mein Schurke hat letzte Session seinen Bruder verloren. Wie könnte er sich dadurch verändern?",
+    "should_trigger": true
+  },
+  {
+    "query": "Hilf mir mit der Vorgeschichte für meine Elfe, sie war früher Soldatin",
+    "should_trigger": true
+  },
+  {
+    "query": "Which feat should I take at level 4 with my cleric?",
+    "should_trigger": true
+  },
+  {
+    "query": "Mach mir einen NPC-Magier, der die Gruppe verrät",
+    "should_trigger": false
+  },
+  {
+    "query": "Schreib einen Artikel über die Elfen in meiner Welt",
+    "should_trigger": false
+  },
+  {
+    "query": "Was macht der Zustand Liegend?",
+    "should_trigger": false
+  },
+  {
+    "query": "Welche Charaktere spielen in meiner Kampagne mit?",
+    "should_trigger": false
+  }
+]

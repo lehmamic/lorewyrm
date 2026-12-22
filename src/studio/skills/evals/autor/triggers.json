@@ -1,0 +1,42 @@
+[
+  {
+    "query": "schreib mir was über die alte mine nördlich von port ember, da soll vor 100 jahren was passiert sein",
+    "should_trigger": true
+  },
+  {
+    "query": "Kannst du den Text zum Laternenorden lebendiger machen? Er liest sich wie ein Lexikon.",
+    "should_trigger": true
+  },
+  {
+    "query": "Ich brauche eine Religion für die Leute an der Küste, irgendwas mit dem Meer und Schulden",
+    "should_trigger": true
+  },
+  {
+    "query": "write a wiki entry for the shipyard moon in my sci-fi world, about a page",
+    "should_trigger": true
+  },
+  {
+    "query": "who founded the Lantern Order? there is nothing in the wiki yet, come up with something good",
+    "should_trigger": true
+  },
+  {
+    "query": "Beschreib mir die Hauptstadt so, dass man sie riecht",
+    "should_trigger": true
+  },
+  {
+    "query": "Ich brauche für morgen Abend drei Szenen in Port Ember, die Gruppe sucht den Schmuggler",
+    "should_trigger": false
+  },
+  {
+    "query": "Schreib mir eine Hintergrundgeschichte für meinen Zwergenkleriker, er kommt aus Port Ember",
+    "should_trigger": false
+  },
+  {
+    "query": "Welche Artikel in meiner Welt sind noch Entwürfe?",
+    "should_trigger": false
+  },
+  {
+    "query": "Wie weit reicht der Zauber Licht?",
+    "should_trigger": false
+  }
+]

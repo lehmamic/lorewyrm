@@ -19,8 +19,11 @@ There are two ways to be known to Keycloak:
 
 - **By its metadata document.** The agent identifies itself with a URL, and you enter nothing but the address. This works
   for Claude Code, Claude, VS Code, Codex and ChatGPT.
-- **By the fixed client ID `lorewyrm-mcp`**, for every other agent. It is a public client: there is no secret, leave that
-  field empty.
+- **By the fixed client ID `lorewyrm-mcp`**, for every other agent on your computer. It is a public client: there is no
+  secret, leave that field empty.
+
+Keycloak asks for your consent once per client. All agents that use `lorewyrm-mcp` share one consent, shown as "Lorewyrm for
+agents": after the first one, the next is not asked again.
 
 ## Agents
 
@@ -31,7 +34,7 @@ ChatGPT to exchange it).
 | Agent | Way in | Status |
 |---|---|---|
 | Claude Code | metadata document, or `lorewyrm-mcp` | not yet tried |
-| Claude (web, desktop) | metadata document, or `lorewyrm-mcp` | not yet tried |
+| Claude (web, desktop) | metadata document | not yet tried |
 | VS Code | metadata document | not yet tried |
 | Codex | metadata document, or `lorewyrm-mcp` | not yet tried |
 | ChatGPT | metadata document | not yet tried |
@@ -47,9 +50,8 @@ Then run `/mcp` in Claude Code and sign in. With the fixed client: add `--client
 
 ### Claude (web, desktop)
 
-Add a custom connector in the settings under **Connectors** and enter the address. If the metadata document does not work,
-choose your own OAuth client as the sign-in method and enter `lorewyrm-mcp` without a secret. The connection comes from
-Anthropic's servers, so a local address does not work.
+Add a custom connector in the settings under **Connectors** and enter the address. The connection comes from Anthropic's
+servers, so a local address does not work.
 
 ### VS Code
 
@@ -99,7 +101,8 @@ with S256 and a redirect address on `http://localhost` or `http://127.0.0.1` (an
 
 - **Agents that can only register themselves** (dynamic client registration) and have no field for a client ID. The
   registration is closed on purpose, see [ADR-034](14-decision-log/adr-034-agents-outside-the-studio.md).
-- **Web agents other than Claude and ChatGPT**: their redirect address is not allowed.
+- **Web agents with the fixed client**: `lorewyrm-mcp` accepts only redirect addresses on your own computer. Claude and ChatGPT
+  use their metadata documents, other web agents do not work.
 - **Metadata documents of other vendors**: only the domains in `infrastructure/keycloak-cimd.tf` are trusted. To add one,
   put the host of its client ID into `cimd_client_id_domains`, and every other host in the document (logo, redirects)
   into `cimd_trusted_domains`.

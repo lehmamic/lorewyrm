@@ -17,12 +17,11 @@ locals {
   # Studio signs in through the system browser with a loopback redirect (RFC 8252)
   studio_redirect_uris = ["http://127.0.0.1:47813/callback"]
 
-  # Agents on the user's computer listen on any port and path, agents in the web have one fixed address
+  # Agents on the user's computer listen on any port and path. No web callbacks: Keycloak remembers consent per client,
+  # so a consent given to a local agent would also cover them.
   agent_redirect_uris = [
     "http://localhost/*",
     "http://127.0.0.1/*",
-    "https://claude.ai/api/mcp/auth_callback",
-    "https://chatgpt.com/connector_platform_oauth_redirect",
   ]
 }
 

@@ -84,6 +84,13 @@ resource "keycloak_realm_client_policy_profile_policy" "cimd" {
       "client-id-uri-allow-permitted-domains" = jsonencode(local.cimd_client_id_domains)
     }
   }
+
+  # A client keeps the default scopes it was created with, so no agent may sign in before they are complete
+  depends_on = [
+    keycloak_client_scope_assignments.realm,
+    keycloak_generic_role_mapper.administrator,
+    keycloak_realm_client_policy_profile_policy.cimd_pkce,
+  ]
 }
 
 # The policy above covers only the start of a sign-in, so PKCE needs its own. It finds the CIMD clients by a scope that

@@ -11,8 +11,10 @@ that describes the agent), and dynamic client registration (DCR, anyone can crea
 
 - **CIMD for the agents of trusted vendors.** Client policies in both realms (`infrastructure/keycloak-cimd.tf`) accept
   client IDs from `claude.ai`, `vscode.dev` and `chatgpt.com`. The user enters only the address of the MCP.
-- **The fixed public client `lorewyrm-mcp` for all others.** Its redirects are loopback addresses (any port and path) and
-  the ones of Claude and ChatGPT.
+- **The fixed public client `lorewyrm-mcp` for all other agents on the user's computer.** Its redirects are loopback addresses
+  only (any port and path). Keycloak remembers consent per user and client, not per redirect: with the callbacks of Claude
+  and ChatGPT, a consent given to a local agent would also let somebody else's connector in without a question. The web
+  agents have their own clients through their metadata documents, and so their own consent.
 - **DCR stays closed.** It lets anyone fill the realm with clients under any name. It becomes a topic again only when an
   agent we need cannot do without it.
 - **Every agent needs the user's consent**, because the client ID of an agent is public and the redirect addresses of web
@@ -35,7 +37,9 @@ Accepted
 - CIMD is experimental in Keycloak (feature `cimd`, on in the repo `infrastructure-as-code`) and can change with an upgrade.
   Versions before 26.8.4 reject documents with unknown properties. The image tag is pinned there and raised by hand.
 - The documents belong to the vendors. A new logo host or a `scope` property in one breaks the sign-in of that agent until
-  the policy is adjusted. `lorewyrm-mcp` is the way out.
+  the policy is adjusted. `lorewyrm-mcp` is the way out only for agents on the user's computer; Claude and ChatGPT in the
+  web have none until then.
+- All agents that use `lorewyrm-mcp` share one consent.
 - Keycloak stores one client per CIMD client ID and realm, outside Terraform.
 - Every new client in the realms gets the audience `lorewyrm-api` by default. A client that must not reach the API needs its
   own scope assignment.

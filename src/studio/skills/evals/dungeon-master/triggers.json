@@ -1,0 +1,42 @@
+[
+  {
+    "query": "meine spieler haben letzte session den händler umgebracht, der eigentlich wichtig war. was jetzt?",
+    "should_trigger": true
+  },
+  {
+    "query": "Ich brauche einen Bösewicht für die Kampagne, der nicht einfach nur böse ist",
+    "should_trigger": true
+  },
+  {
+    "query": "4 chars level 5, tough fight in a flooded temple, what do I throw at them",
+    "should_trigger": true
+  },
+  {
+    "query": "Mach aus dem Wolf einen Rudelführer mit eigenem Statblock",
+    "should_trigger": true
+  },
+  {
+    "query": "Was könnte in der verlassenen Mühle passieren, wenn die Gruppe dort übernachtet?",
+    "should_trigger": true
+  },
+  {
+    "query": "help me prep next session, I have about an hour",
+    "should_trigger": true
+  },
+  {
+    "query": "Schreib einen Wiki-Artikel über die Geschichte der Schmugglergilde",
+    "should_trigger": false
+  },
+  {
+    "query": "Find a date for our next session, everyone is free on Fridays",
+    "should_trigger": false
+  },
+  {
+    "query": "Welche Untertypen gibt es für den Barbaren und welcher passt zu mir als Spieler?",
+    "should_trigger": false
+  },
+  {
+    "query": "Zeig mir die Werte vom Riesenkrebs",
+    "should_trigger": false
+  }
+]

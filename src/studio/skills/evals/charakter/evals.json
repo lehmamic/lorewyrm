@@ -1,0 +1,43 @@
+{
+  "skill_name": "charakter",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Ich spiele zum ersten Mal und habe keine Ahnung, was ich nehmen soll. Die Kampagne heisst Glut über Thalmere. Ich mag es, vorne zu stehen und andere zu beschützen.",
+      "expected_output": "Two or three beginner-friendly options from the rule data, with strength, ease, a typical turn and weakness, and a recommendation.",
+      "files": [],
+      "expectations": [
+        "Classes are looked up with search_compendium or get_compendium_entries before they are recommended",
+        "The answer compares two or three options",
+        "Each option says how strong and how easy or hard to play it is",
+        "The answer recommends one option and gives a reason that fits the person",
+        "The answer does not claim that a character was created"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Meine Kämpferin Brenna steigt auf Stufe 4 auf. Was bekomme ich, und was soll ich nehmen?",
+      "expected_output": "What fighters gain at level 4 according to the entry, the open choice of a feat with candidates that fit Brenna, and a recommendation.",
+      "files": [],
+      "expectations": [
+        "The character is read with get_character",
+        "The fighter entry or its level 4 feature is read from the compendium",
+        "Feats are looked up in the compendium before they are recommended",
+        "The advice refers to Brenna's existing choices or values",
+        "The answer says that the choice is made in the app and does not claim to have changed the character"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Was sagt die Community, welcher Build für einen Schurken gerade der stärkste ist?",
+      "expected_output": "Without web access: a plain statement that no community tips are available and why, then an own assessment from the rule data, named as such.",
+      "files": [],
+      "expectations": [
+        "The answer says that it has no community tips because web access is off or missing",
+        "The answer says that web access can be switched on in the agent settings",
+        "Nothing is presented as the opinion of the community",
+        "The rogue is looked up in the compendium before an own assessment is given"
+      ]
+    }
+  ]
+}

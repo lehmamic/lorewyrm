@@ -9,6 +9,8 @@ import { skillFolders, WorkspaceSkills } from './workspace-skills';
 
 const shippedFolder = join(import.meta.dirname, '../../../skills');
 const shippedSkills = join(shippedFolder, '.agents', 'skills');
+const mcpFolder = join(import.meta.dirname, '../../../../DmTool.Server/Mcp');
+const ownSkills = ['autor', 'charakter', 'dungeon-master'];
 
 const placeOfAgent = { claude: '.claude/skills', codex: '.agents/skills', antigravity: '.agents/skills' };
 
@@ -61,13 +63,48 @@ describe('the skills of the app', () => {
     expect(console.error).not.toHaveBeenCalled();
   });
 
-  it('are exactly the ones in the lock file and named in the notices', async () => {
+  it('are the own ones and those in the lock file, which the notices name', async () => {
     const lock = JSON.parse(await readFile(join(shippedFolder, 'skills-lock.json'), 'utf8')) as { skills: object };
     const notices = await readFile(join(shippedFolder, 'THIRD-PARTY-NOTICES.md'), 'utf8');
-    const names = (await readdir(shippedSkills)).sort();
+    const locked = Object.keys(lock.skills);
 
-    expect(Object.keys(lock.skills).sort()).toEqual(names);
-    expect(names.filter((name) => !notices.includes(`\`${name}\``))).toEqual([]);
+    expect((await readdir(shippedSkills)).sort()).toEqual([...locked, ...ownSkills].sort());
+    expect(locked.filter((name) => !notices.includes(`\`${name}\``))).toEqual([]);
+  });
+});
+
+describe.each(ownSkills)('the own skill %s', (name) => {
+  const skillText = () => readFile(join(shippedSkills, name, 'SKILL.md'), 'utf8');
+
+  it('is one file with a name and a description that agents accept', async () => {
+    const [, frontmatter = ''] = (await skillText()).split(/^---$/m);
+    const description = JSON.parse(/^description: (.+)$/m.exec(frontmatter)?.[1] ?? '""') as string;
+
+    await expect(readdir(join(shippedSkills, name))).resolves.toEqual(['SKILL.md']);
+    expect(frontmatter).toContain(`\nname: ${name}\n`);
+    expect(description).not.toBe('');
+    expect(description.length).toBeLessThanOrEqual(1024);
+  });
+
+  it('names only tools that the server has', async () => {
+    const files = (await readdir(mcpFolder)).filter((file) => file.endsWith('Tools.cs'));
+    const sources = await Promise.all(files.map((file) => readFile(join(mcpFolder, file), 'utf8')));
+    const tools = sources.flatMap((source) =>
+      [...source.matchAll(/McpServerTool\(Name = "(\w+)"/g)].map(([, tool]) => tool),
+    );
+    const named = [...(await skillText()).matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map(([, tool]) => tool);
+
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.filter((tool) => !tools.includes(tool))).toEqual([]);
+  });
+
+  it('has two to three evals outside of what is shipped', async () => {
+    const file = await readFile(join(shippedFolder, 'evals', name, 'evals.json'), 'utf8');
+    const { skill_name, evals } = JSON.parse(file) as { skill_name: string; evals: { expectations: string[] }[] };
+
+    expect(skill_name).toBe(name);
+    expect([2, 3]).toContain(evals.length);
+    expect(evals.every(({ expectations }) => expectations.length > 0)).toBe(true);
   });
 });
 

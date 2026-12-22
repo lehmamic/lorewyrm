@@ -443,6 +443,7 @@ const compendiumEntry = {
   data: JSON.stringify({ ac: 11, hp: 9, cr: 0.25, abilities: { str: { score: 12, mod: 1, save: 1 } } }),
   rolls: null,
   facets: [{ __typename: 'EntryFacet', key: 'cr', label: 'Challenge rating', values: ['1/4'] }],
+  rarity: { __typename: 'EntryRarity', level: 3, name: 'Rare' },
   resolvedRolls: [],
 };
 

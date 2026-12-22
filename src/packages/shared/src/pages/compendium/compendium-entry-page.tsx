@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router';
 import { VisuallyHidden } from '@dm-tool/design-system';
 
 import { CompendiumEntryView } from '../../compendium/compendium-entry-view';
+import { EntryRarityName } from '../../compendium/entry-rarity';
 import { systemIdOf, systemSearch } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { isPrintableType } from '../../print/cards/printable-types';
@@ -26,6 +27,10 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string | null; entry
           name
           type
           restricted
+          rarity {
+            level
+            name
+          }
           ...compendiumEntryView_entry
         }
       }
@@ -41,7 +46,7 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string | null; entry
 
   return (
     <Page
-      title={entry.name}
+      title={<EntryRarityName rarity={entry.rarity}>{entry.name}</EntryRarityName>}
       description={<Link to={listPath}>{t`Compendium`}</Link>}
       actions={
         campaignId &&

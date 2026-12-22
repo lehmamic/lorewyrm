@@ -178,6 +178,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     tags: entry.isLocked ? [] : (entry.tags ?? []),
     rolls: entry.isLocked ? null : JSON.stringify(entry.rolls.map(({ roll }) => roll)),
     facets: [],
+    rarity: null,
     resolvedRolls: entry.isLocked
       ? []
       : entry.rolls.map(({ label, dice, roll }) => ({

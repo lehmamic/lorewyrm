@@ -123,7 +123,8 @@
           "$ref": "#/$defs/LocalizedText",
           "description": "Markdown. Names the source and the license of the entries, shown with the character."
         },
-        "initiative": { "$ref": "#/$defs/Initiative" }
+        "initiative": { "$ref": "#/$defs/Initiative" },
+        "rarity": { "$ref": "#/$defs/Rarity" }
       }
     },
     "Entry": {
@@ -1618,6 +1619,40 @@
           "items": { "$ref": "#/$defs/Slug" },
           "minItems": 1
         }
+      }
+    },
+    "Rarity": {
+      "description": "Which key in the data of an entry holds its rarity, and what its values mean. The platform owns the colors of the levels.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "values"],
+      "properties": {
+        "key": {
+          "description": "The key in the data of the entry, such as rarity. It holds a string or a list of strings; the lowest level of a list counts.",
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "maxLength": 64
+        },
+        "values": {
+          "description": "The values with a level. An entry with any other value has no rarity.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/RarityValue" }
+        }
+      }
+    },
+    "RarityValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "name"],
+      "properties": {
+        "level": {
+          "description": "From 1, the most common, to 6, the rarest.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "name": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "Initiative": {

@@ -7,7 +7,10 @@ namespace DmTool.Application.Compendium.Queries.SearchCompendium;
 
 [AllowWithoutResourceAuthorization("The compendium is no user data; ICompendiumSourceAccess checks the campaign and decides which books are open.")]
 public sealed class SearchCompendiumQueryHandler(
-    ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess, FacetCatalog facetCatalog)
+    ICompendiumRepository compendium,
+    ICompendiumSourceAccess sourceAccess,
+    FacetCatalog facetCatalog,
+    RarityCatalog rarityCatalog)
     : IQueryHandler<SearchCompendiumQuery, CompendiumPageResponse>
 {
     public async ValueTask<CompendiumPageResponse> Handle(SearchCompendiumQuery query, CancellationToken cancellationToken)
@@ -36,9 +39,10 @@ public sealed class SearchCompendiumQueryHandler(
                 query.AnyTags),
             cancellationToken);
         var labels = await facetCatalog.LoadAsync(query.Locale, cancellationToken);
+        var rarities = await rarityCatalog.LoadAsync(page.Entries, query.CampaignId, query.Locale, cancellationToken);
 
         return new CompendiumPageResponse(
-            [.. page.Entries.Select(entry => entry.ToResponse(access, query.Locale, labels))],
+            [.. page.Entries.Select(entry => entry.ToResponse(access, query.Locale, labels, rarities))],
             page.TotalCount,
             offset,
             offset + page.Entries.Count < page.TotalCount);

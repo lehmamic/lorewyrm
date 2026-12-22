@@ -1,6 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
+import { rarityOf } from '@dm-tool/system-api';
+
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
 import { PeekFrame, PeekMessage } from '../links/peek-frame';
@@ -10,6 +12,7 @@ import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context
 import { useLocalize } from '../rule-engine/use-localize';
 import type { compendiumPeekQuery } from './__generated__/compendiumPeekQuery.graphql';
 import { CompendiumEntryView } from './compendium-entry-view';
+import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
 import { useIncludeOwnBooks } from './own-books-context';
 
 export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
@@ -23,6 +26,10 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
       query compendiumPeekQuery($ids: [String!]!, $campaignId: ID, $includeOwnBooks: Boolean!, $locale: String!) {
         compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: $includeOwnBooks, locale: $locale) {
           name
+          rarity {
+            level
+            name
+          }
           ...compendiumEntryView_entry
         }
       }
@@ -31,11 +38,15 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
     { fetchPolicy: 'store-or-network' },
   );
   const entry = data.compendiumEntriesByIds[0];
-  const packed = useRuleEntries()?.find(id)?.entry;
+  const ruleEntries = useRuleEntries();
+  const packed = ruleEntries?.find(id)?.entry;
 
   if (!entry && packed) {
+    const found = ruleEntries && rarityOf(ruleEntries.pack, packed);
+    const rarity = found && { level: found.level, name: localize(found.name) };
     return (
-      <PeekFrame title={localize(packed.name)} path={null}>
+      <PeekFrame title={<EntryRarityName rarity={rarity}>{localize(packed.name)}</EntryRarityName>} path={null}>
+        <EntryRarityBadge rarity={rarity} />
         {packed.description && <MarkdownText>{localize(packed.description)}</MarkdownText>}
       </PeekFrame>
     );
@@ -45,7 +56,10 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
   }
 
   return (
-    <PeekFrame title={entry.name} path={campaignId || isAdministrator ? compendiumEntryPath(campaignId, id) : null}>
+    <PeekFrame
+      title={<EntryRarityName rarity={entry.rarity}>{entry.name}</EntryRarityName>}
+      path={campaignId || isAdministrator ? compendiumEntryPath(campaignId, id) : null}
+    >
       <CompendiumEntryView entry={entry} campaignId={campaignId} />
     </PeekFrame>
   );

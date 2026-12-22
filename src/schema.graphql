@@ -849,6 +849,7 @@ type CompendiumEntry {
   capacity: String
   schemaVersion: Int!
   facets: [EntryFacet!]!
+  rarity: EntryRarity
   "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign (by default the one the entry was read in) its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
   resolvedRolls(
     campaignId: ID
@@ -1059,6 +1060,12 @@ type EntryFacet {
   key: String!
   label: String!
   values: [String!]!
+}
+
+type EntryRarity {
+  "From 1, the most common, to 6, the rarest."
+  level: Int!
+  name: String!
 }
 
 type Fighter {

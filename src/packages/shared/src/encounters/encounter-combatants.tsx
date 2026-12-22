@@ -7,6 +7,7 @@ import { Heading, HeadingSize, Text, TextColor } from '@dm-tool/design-system';
 import { useLoadedEntryNames } from '../compendium/use-loaded-entry-names';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
+import { labelledLoot } from '../loot/loot-item';
 import { useQueuedValue } from '../relay/use-queued-value';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { useRulePack } from '../rule-engine/use-rule-pack';
@@ -120,11 +121,15 @@ export function EncounterCombatants({
   );
   const named = (row: CombatantRow): CombatantRow => ({
     ...row,
-    loot: row.loot.map((item) => (item.entryId ? { ...item, name: names.get(item.entryId) ?? item.name } : item)),
+    loot: row.loot.map((item) => labelledLoot(item, names)),
   });
 
   const update = (index: number, patch: Partial<CombatantRow>) => {
-    remember((patch.loot ?? []).flatMap(({ entryId, name }) => (entryId && name ? [{ id: entryId, name }] : [])));
+    remember(
+      (patch.loot ?? []).flatMap(({ entryId, name, rarity }) =>
+        entryId && name ? [{ id: entryId, name, rarity }] : [],
+      ),
+    );
     change((current) => current.map((row, position) => (position === index ? { ...row, ...patch } : row)));
   };
 

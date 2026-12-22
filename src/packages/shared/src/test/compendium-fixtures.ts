@@ -30,6 +30,7 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
       { __typename: 'EntryFacet', key: 'level', label: 'Level', values: ['Cantrip'] },
       { __typename: 'EntryFacet', key: 'school', label: 'School', values: ['Evocation'] },
     ],
+    rarity: null as { __typename: string; level: number; name: string } | null,
     resolvedRolls: [] as unknown[],
     ...overrides,
   };
@@ -65,6 +66,16 @@ export const frostVeil = entryFixture({
     { __typename: 'EntryFacet', key: 'level', label: 'Level', values: ['Level 1'] },
     { __typename: 'EntryFacet', key: 'school', label: 'School', values: ['Abjuration'] },
   ],
+});
+
+export const tideRing = entryFixture({
+  id: 'dnd-2024:magic-item:tide-ring',
+  type: 'magic-item',
+  name: 'Tide Ring',
+  description: 'It hums with the sea.',
+  data: JSON.stringify({ rarity: 'rare' }),
+  facets: [],
+  rarity: { __typename: 'EntryRarity', level: 3, name: 'Rare' },
 });
 
 export const caveToad = entryFixture({

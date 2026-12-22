@@ -62,6 +62,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<InvitationMailer>();
         services.AddScoped<BookCatalog>();
         services.AddScoped<FacetCatalog>();
+        services.AddScoped<RarityCatalog>();
         services.AddScoped<ICompendiumSourceAccess, CompendiumSourceAccess>();
 
         services.AddMediator(options =>

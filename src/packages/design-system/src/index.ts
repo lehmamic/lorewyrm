@@ -66,6 +66,9 @@ export { ProficiencyLevel } from './components/data-display/proficiency-level';
 export { ProficiencyMark, type ProficiencyMarkProps } from './components/data-display/proficiency-mark';
 export { Progress, type ProgressProps } from './components/data-display/progress';
 export { ProgressSize } from './components/data-display/progress-size';
+export { RarityBadge, type RarityBadgeProps } from './components/data-display/rarity-badge';
+export { RarityLevel } from './components/data-display/rarity-level';
+export { RarityName, type RarityNameProps } from './components/data-display/rarity-name';
 export {
   SlotGrid,
   type SlotGridItemData,

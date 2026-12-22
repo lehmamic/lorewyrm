@@ -35,6 +35,7 @@ public sealed record CompendiumEntryModel(
     string? Capacity,
     int SchemaVersion,
     IReadOnlyList<EntryFacetModel> Facets,
+    EntryRarityModel? Rarity,
     [property: GraphQLIgnore] CampaignId? CampaignId,
     [property: GraphQLIgnore] SourceScope Scope)
 {
@@ -68,6 +69,7 @@ public sealed record CompendiumEntryModel(
             entry.Capacity,
             entry.SchemaVersion,
             [.. entry.Facets.Select(EntryFacetModel.From)],
+            entry.Rarity is { } rarity ? EntryRarityModel.From(rarity) : null,
             campaignId,
             scope);
 }

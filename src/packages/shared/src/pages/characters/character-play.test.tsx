@@ -280,6 +280,19 @@ describe('Playing a character', () => {
     await waitFor(() => expect(inventory()).toHaveProperty('coat'));
   });
 
+  it('names the rarity of an item from the rules, not of an own one', async () => {
+    const armor = { entry: 'dnd-2024:magic-item:adamantine-armor', quantity: 1 };
+    const { user, container } = setUp({}, { inventory: { armor, coin: { name: 'Lucky coin', quantity: 1 } } });
+
+    await user.click(await screen.findByRole('tab', { name: 'Inventory' }));
+
+    const item = (await screen.findByText('Adamantine Armor')).closest('li')!;
+    expect(within(item).getByText('Uncommon')).toBeInTheDocument();
+    expect(within(item).getByRole('button', { name: 'Remove Adamantine Armor' })).toBeInTheDocument();
+    expect(screen.getAllByText('Uncommon')).toHaveLength(1);
+    await expectNoAxeViolations(container);
+  });
+
   it('adds an item of its own', async () => {
     const { user, characters } = setUp();
 

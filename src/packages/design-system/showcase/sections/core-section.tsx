@@ -26,6 +26,9 @@ import { Text } from '../../src/components/core/text';
 import { TextElement } from '../../src/components/core/text-element';
 import { TextColor, TextSize } from '../../src/components/core/text-variant';
 import { Tone } from '../../src/components/core/tone';
+import { RarityBadge } from '../../src/components/data-display/rarity-badge';
+import { RarityLevel } from '../../src/components/data-display/rarity-level';
+import { RarityName } from '../../src/components/data-display/rarity-name';
 import { Example, ExampleTitle, Row, Section, SectionTitle, Stack } from '../showcase.styled';
 
 const tones = [
@@ -135,6 +138,14 @@ export function CoreSection() {
           <Badge tone={Tone.Danger} variant={BadgeVariant.Solid}>
             3 Overdue
           </Badge>
+        </Row>
+        <Row>
+          {Object.values(RarityLevel).map((level) => (
+            <Row key={level}>
+              <RarityName level={level}>Moon Blade</RarityName>
+              <RarityBadge level={level}>{`Level ${level}`}</RarityBadge>
+            </Row>
+          ))}
         </Row>
       </Example>
 

@@ -37,3 +37,4 @@
 | [ADR-033](adr-033-user-preferences.md) | Theme and language are preferences of the user | Accepted |
 | [ADR-034](adr-034-agents-outside-the-studio.md) | Agents outside the Studio sign in with metadata documents or a fixed client | Accepted |
 | [ADR-035](adr-035-published-articles-are-what-players-see.md) | Published articles are what players see | Accepted |
+| [ADR-036](adr-036-rarity-of-entries.md) | Rarity of entries | Accepted |

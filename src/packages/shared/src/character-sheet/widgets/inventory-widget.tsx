@@ -11,8 +11,9 @@ import {
   TextColor,
   TextSize,
 } from '@dm-tool/design-system';
-import type { InventoryItem } from '@dm-tool/system-api';
+import { type InventoryItem, rarityOf } from '@dm-tool/system-api';
 
+import { EntryRarityBadge, EntryRarityName } from '../../compendium/entry-rarity';
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import { EntryDetailsButton } from '../../workflows/entry-details-button';
 import { inventoryOf, itemName, type ShownItem, shownItems } from '../sheet-content';
@@ -85,12 +86,15 @@ export function InventoryWidget(props: WidgetProps) {
           <EntryList aria-label={label}>
             {items.map((shown) => {
               const name = nameOf(shown);
+              const found = shown.entry && rarityOf(pack, shown.entry);
+              const rarity = found && { level: found.level, name: localize(found.name) };
               return (
                 <ItemRow key={shown.id}>
                   <ItemName>
-                    {name}
+                    <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
                     {!play && shown.quantity > 1 && ` ×${shown.quantity}`}
                     {!play && shown.isEquipped && ` · ${t`Equipped`}`}
+                    <EntryRarityBadge rarity={rarity} />
                     {shown.entry && <EntryDetailsButton entryId={shown.entry.id} name={name} />}
                   </ItemName>
                   {play && (

@@ -1,0 +1,360 @@
+[
+  {
+    "name": "a string",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "grade": "fine"
+    },
+    "expected": {
+      "level": 3,
+      "name": "Fine"
+    }
+  },
+  {
+    "name": "a list in rising order",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "grade": ["fine", "unique"]
+    },
+    "expected": {
+      "level": 3,
+      "name": "Fine"
+    }
+  },
+  {
+    "name": "a list in falling order",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "grade": ["unique", "fine", "plain"]
+    },
+    "expected": {
+      "level": 1,
+      "name": "Plain"
+    }
+  },
+  {
+    "name": "a list with an unknown value",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "grade": ["varies", "unique"]
+    },
+    "expected": {
+      "level": 6,
+      "name": "Unique"
+    }
+  },
+  {
+    "name": "an unknown value",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "grade": "varies"
+    },
+    "expected": null
+  },
+  {
+    "name": "an empty list",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "grade": []
+    },
+    "expected": null
+  },
+  {
+    "name": "a number",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "grade": 3
+    },
+    "expected": null
+  },
+  {
+    "name": "a value named like an object member",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "grade": "toString"
+    },
+    "expected": null
+  },
+  {
+    "name": "another key",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "rarity": "fine"
+    },
+    "expected": null
+  },
+  {
+    "name": "no data",
+    "pack": {
+      "rarity": {
+        "key": "grade",
+        "values": {
+          "plain": {
+            "level": 1,
+            "name": {
+              "en": "Plain",
+              "de": "Schlicht"
+            }
+          },
+          "fine": {
+            "level": 3,
+            "name": {
+              "en": "Fine"
+            }
+          },
+          "unique": {
+            "level": 6,
+            "name": {
+              "en": "Unique",
+              "de": "Einzigartig"
+            }
+          }
+        }
+      }
+    },
+    "data": null,
+    "expected": null
+  },
+  {
+    "name": "a pack without rarity",
+    "pack": {},
+    "data": {
+      "grade": "fine"
+    },
+    "expected": null
+  }
+]

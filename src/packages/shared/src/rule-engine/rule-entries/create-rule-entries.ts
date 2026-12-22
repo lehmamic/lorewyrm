@@ -9,6 +9,7 @@ export type RuleEntryLoader = {
 };
 
 export type RuleEntries = RuleEntrySource & {
+  pack: PluginPack;
   find: (id: string) => RuleEntry | null;
   load: (ids: readonly string[]) => Promise<void>;
   search: (filter: EntryFilter) => Promise<RuleEntry[]>;
@@ -85,6 +86,7 @@ export function createRuleEntries(pack: PluginPack, loader: RuleEntryLoader): Ru
   }
 
   return {
+    pack,
     find,
     load,
     search,

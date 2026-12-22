@@ -35,6 +35,19 @@ describe('Sheet', () => {
     expect(sheet).toHaveTextContent('Medium humanoid');
   });
 
+  it('opens from below', async () => {
+    render(
+      <Sheet defaultOpen>
+        <SheetContent side={SheetSide.Bottom} aria-describedby={undefined}>
+          <SheetTitle>Tools</SheetTitle>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    expect(await screen.findByRole('dialog', { name: 'Tools' })).toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
+  });
+
   it('closes with the close button and returns focus', async () => {
     render(<Example />);
     const trigger = screen.getByRole('button', { name: 'Open Bandit' });

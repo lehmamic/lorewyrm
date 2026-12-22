@@ -6,7 +6,8 @@ type OpenRoute = (route: string) => Promise<unknown>;
 
 const phoneWidth = 375;
 const wrappingWidth = 640;
-export const layoutWidths = [phoneWidth, wrappingWidth, 1024, 1440, 1920];
+const toolRailWidth = 48;
+export const layoutWidths = [phoneWidth, wrappingWidth, wrappingWidth + toolRailWidth, 1024, 1440, 1920];
 
 export async function expectNoSidewaysScroll(page: Page, place: string) {
   await expect(page.getByRole('main').getByRole('status', { name: 'Loading', exact: true })).toHaveCount(0);
@@ -28,13 +29,14 @@ export async function expectNoSidewaysScroll(page: Page, place: string) {
   await expect.poll(tooWide, { message: `${place} scrolls sideways` }).toBe('');
 }
 
-export async function expectEntryTypesReachable(page: Page, open: OpenRoute, width: number) {
+export async function expectEntryTypesReachable(page: Page, open: OpenRoute) {
   await open('/compendium');
   const list = page.getByRole('tablist', { name: 'Entry types' });
   const tabs = list.getByRole('tab');
   await expect(tabs).toHaveCount(15);
 
-  if (width >= wrappingWidth) {
+  const mainWidth = await page.getByRole('main').evaluate((element) => element.clientWidth);
+  if (mainWidth >= wrappingWidth) {
     expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
   } else {
     await expect(list).toHaveAttribute('data-more-end', '');

@@ -22,6 +22,7 @@ import type { CreatePluginHost } from '../rule-engine/plugin-host';
 import { PluginHostProvider } from '../rule-engine/plugin-host-context';
 import type { AppSession } from '../session/app-session';
 import { SessionProvider } from '../session/session-context';
+import type { SideTool } from '../side-tools/side-tool';
 import { LoadingScreen } from './app-root.styled';
 
 export const themeStorageKey = 'dm-tool-theme';
@@ -37,6 +38,7 @@ export type AppRootProps = {
   shellExtension?: ReactNode;
   shellActions?: ReactNode;
   shellAside?: ReactNode;
+  sideTools?: readonly SideTool[];
   loadMessages?: LoadMessages;
   imageUrl?: ImageUrl;
   createPluginHost?: CreatePluginHost;
@@ -51,6 +53,7 @@ type SignedInAppProps = Pick<
   | 'shellExtension'
   | 'shellActions'
   | 'shellAside'
+  | 'sideTools'
   | 'imageUrl'
   | 'createPluginHost'
 > & {
@@ -81,13 +84,14 @@ function SignedInApp({
   shellExtension,
   shellActions,
   shellAside,
+  sideTools,
   imageUrl = defaultImageUrl,
   createPluginHost,
 }: SignedInAppProps) {
   const { storage } = usePlatform();
   const [environment] = useState(() => createRelayEnvironment(fetchGraphQL));
   const [router] = useState(() =>
-    createRouter(createAppRoutes({ settingsExtensions, shellExtension, shellActions, shellAside })),
+    createRouter(createAppRoutes({ settingsExtensions, shellExtension, shellActions, shellAside, sideTools })),
   );
 
   const forgetAndSignOut = () => {

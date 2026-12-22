@@ -5,6 +5,7 @@ import { expect, type Page } from '@playwright/test';
 import { repositoryRoot } from './paths';
 import { readBuiltPlugin } from './plugin-worker';
 import type { SmokeCompendiumEntry, SmokeGraphQLSeed, SmokeRecordedMutation } from './smoke-graphql-store';
+import { closeDetails, expectDetails } from './tool-panel';
 
 const ruleSystem = { id: 'dnd-2024', name: 'D&D 2024' };
 const campaignName = 'The Reed Coast';
@@ -179,8 +180,8 @@ export async function createAndAssignCharacter(page: Page) {
   await next(page, 'Spells');
   await expect(page.getByText('Tide Wall')).toHaveCount(0);
   await page.getByRole('button', { name: 'Details of Reed Spark' }).click();
-  await expect(page.getByRole('dialog', { name: 'Reed Spark' })).toContainText('The tale of the Reed Spark.');
-  await page.keyboard.press('Escape');
+  await expect(await expectDetails(page, 'Reed Spark')).toContainText('The tale of the Reed Spark.');
+  await closeDetails(page);
   await page.getByRole('radio', { name: 'Reed Spark' }).click();
 
   await next(page, 'Details');

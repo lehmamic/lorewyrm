@@ -124,7 +124,7 @@ describe('MarkdownText', () => {
       types: { loot: [], statblock: [] },
     });
     const element = (
-      <EntryPeekContext value={{ open: vi.fn(), close: vi.fn() }}>
+      <EntryPeekContext value={{ open: vi.fn() }}>
         <LinkIndexContext value={index}>
           <LinkScope scope={LinkScopeKind.Campaign}>
             <MarkdownText urlTransform={(url) => `/books/${url}`}>

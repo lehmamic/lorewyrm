@@ -22,6 +22,24 @@ const slideOutLeft = keyframes`
   }
 `;
 
+const slideInBottom = keyframes`
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+`;
+
+const slideOutBottom = keyframes`
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100%);
+  }
+`;
+
 export const SheetOverlay = styled(Dialog.Overlay)`
   position: fixed;
   inset: 0;
@@ -80,6 +98,28 @@ export const SheetPanel = styled(Dialog.Content)<{ $side: SheetSide }>`
 
       &[data-state='closed'] {
         animation: ${slideOutLeft} var(--duration-base) var(--ease-in);
+      }
+    `}
+
+  ${({ $side }) =>
+    $side === SheetSide.Bottom &&
+    css`
+      top: auto;
+      right: 0;
+      left: 0;
+      width: 100%;
+      height: 85dvh;
+      padding-top: 0;
+      border-top: var(--border-width) solid var(--border);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      overflow: hidden;
+
+      &[data-state='open'] {
+        animation: ${slideInBottom} var(--duration-slow) var(--ease-out);
+      }
+
+      &[data-state='closed'] {
+        animation: ${slideOutBottom} var(--duration-base) var(--ease-in);
       }
     `}
 `;

@@ -37,6 +37,7 @@ import { expectPlayerArticles } from './player-articles';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 import { switchThemeAndLanguage } from './preferences';
 import { expectCardPrints, expectCharacterPrints, expectTwoPages } from './print-views';
+import { expectDockedTools, expectToolsOnSmallScreens, sideToolRoutes } from './side-tools';
 import { createSmokeGraphQLStore } from './smoke-graphql-store';
 import { signedInRoutes } from './smoke-routes';
 import {
@@ -57,7 +58,7 @@ test('web shows the sign-in page when signed out', async ({ page }) => {
   collector.expectNone();
 });
 
-for (const route of signedInRoutes) {
+for (const route of [...signedInRoutes, ...sideToolRoutes]) {
   test(`web renders ${route} in the app shell when signed in`, async ({ page }) => {
     const collector = collectErrors(page);
     await stubApi(page, collector, ApiSession.SignedIn);
@@ -133,7 +134,7 @@ test('web reaches every entry type of the compendium in every width', async ({ p
 
   for (const width of layoutWidths) {
     await page.setViewportSize({ width, height: 900 });
-    await expectEntryTypesReachable(page, (route) => page.goto(route), width);
+    await expectEntryTypesReachable(page, (route) => page.goto(route));
   }
 
   collector.expectNone();
@@ -183,6 +184,29 @@ test('web links entries in a text, shows their short version and opens them in t
   await stubApi(page, collector, ApiSession.SignedIn);
 
   await expectEntryLinks(page, (route) => page.goto(route));
+
+  collector.expectNone();
+});
+
+test('web docks the tools beside the page and keeps the width', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await expectDockedTools(page, (route) => page.goto(route));
+
+  collector.expectNone();
+});
+
+test('web shows the tools as an overlay on a tablet and as a sheet on a phone', async ({ page }) => {
+  const collector = collectErrors(page);
+  await stubApi(page, collector, ApiSession.SignedIn);
+
+  await expectToolsOnSmallScreens(
+    page,
+    (route) => page.goto(route),
+    (width, height) => page.setViewportSize({ width, height }),
+  );
 
   collector.expectNone();
 });

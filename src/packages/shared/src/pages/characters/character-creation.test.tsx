@@ -21,6 +21,8 @@ import {
   reedGuardId,
   tideWatcherId,
 } from '../../test/character-options';
+import { clickOutsideAct } from '../../test/click-outside-act';
+import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
 import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
@@ -157,11 +159,11 @@ describe('Creating a character with compendium entries', () => {
   it('opens the details of an option without choosing it', async () => {
     const { user } = setUp('class', empty, { path: anywhere, character: { currentCampaign: null } });
 
-    await user.click(await screen.findByRole('button', { name: 'Details of Reed Seer' }));
+    clickOutsideAct(await screen.findByRole('button', { name: 'Details of Reed Seer' }));
 
-    const details = await screen.findByRole('dialog', { name: 'Reed Seer' });
+    const details = await findDetails('Reed Seer');
     expect(await within(details).findByText('story')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Details of Fighter' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Details of Fighter' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(await screen.findByRole('radio', { name: 'Reed Seer' })).not.toBeChecked();
   });
@@ -315,11 +317,11 @@ describe('Creating a character with compendium entries', () => {
   });
 
   it('opens the details of an option that exists only in the rule system', async () => {
-    const { user } = setUp('spells', { ...empty, entries: [{ id: 'dnd-2024:class:cleric' }] });
+    setUp('spells', { ...empty, entries: [{ id: 'dnd-2024:class:cleric' }] });
 
-    await user.click(await screen.findByRole('button', { name: 'Details of Guidance' }));
+    clickOutsideAct(await screen.findByRole('button', { name: 'Details of Guidance' }));
 
-    const details = await screen.findByRole('dialog', { name: 'Guidance' });
+    const details = await findDetails('Guidance');
     expect(await within(details).findByText(/You touch a willing creature/)).toBeInTheDocument();
     expect(screen.queryByText('Entry not found')).not.toBeInTheDocument();
   });

@@ -18,7 +18,7 @@ export function useChangeSearchParams() {
   const navigate = useNavigate();
 
   return useCallback(
-    (update: (current: URLSearchParams) => URLSearchParams, history: UrlHistory) => {
+    (update: (current: URLSearchParams) => URLSearchParams, history: UrlHistory, state?: unknown) => {
       const location = readLocation();
       if (location?.pathname !== pathname) {
         return;
@@ -26,7 +26,7 @@ export function useChangeSearchParams() {
       const current = new URLSearchParams(location.search);
       const search = update(current).toString();
       if (search !== current.toString()) {
-        void navigate({ pathname, search, hash: location.hash }, { replace: history === UrlHistory.Replace });
+        void navigate({ pathname, search, hash: location.hash }, { replace: history === UrlHistory.Replace, state });
       }
     },
     [navigate, pathname, readLocation],

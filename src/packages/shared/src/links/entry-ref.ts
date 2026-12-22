@@ -52,6 +52,14 @@ export function entryRefKey({ kind, id }: EntryRef): string {
   return `${kind}:${id}`;
 }
 
+export function parseEntryRefKey(key: string): EntryRef | null {
+  const separator = key.indexOf(':');
+  const kind = linkKinds.find((candidate) => candidate === key.slice(0, separator));
+  const id = key.slice(separator + 1);
+
+  return kind && id ? { kind, id } : null;
+}
+
 export function entryRefMarkdown(name: string, reference: EntryRef): string {
   return `[${name.replace(/[\\[\]]/g, '\\$&')}](${entryRefHref(reference)})`;
 }

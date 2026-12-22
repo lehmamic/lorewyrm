@@ -43,6 +43,7 @@ import { WorldOverviewPage } from '../pages/worlds/world-overview-page';
 import { WorldSettingsPage } from '../pages/worlds/world-settings-page';
 import { WorldsPage } from '../pages/worlds/worlds-page';
 import { AppShellLayout } from '../shell/app-shell-layout';
+import type { SideTool } from '../side-tools/side-tool';
 import { adminBooksPath, adminUsersPath } from './app-path';
 import { type AppRouteHandle, ContextKind } from './context-kind';
 
@@ -51,6 +52,7 @@ export type AppRoutesOptions = {
   shellExtension?: ReactNode;
   shellActions?: ReactNode;
   shellAside?: ReactNode;
+  sideTools?: readonly SideTool[];
 };
 
 const campaignContext = { context: ContextKind.Campaign } satisfies AppRouteHandle;
@@ -61,10 +63,13 @@ export function createAppRoutes({
   shellExtension,
   shellActions,
   shellAside,
+  sideTools,
 }: AppRoutesOptions = {}): RouteObject[] {
   return [
     {
-      element: <AppShellLayout extension={shellExtension} actions={shellActions} aside={shellAside} />,
+      element: (
+        <AppShellLayout extension={shellExtension} actions={shellActions} aside={shellAside} sideTools={sideTools} />
+      ),
       children: [
         { index: true, element: <DashboardPage /> },
         {

@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import type { PluginPack } from '@dm-tool/system-api';
 
 import { OwnBooksContext } from '../compendium/own-books-context';
-import { EntryPeekProvider } from '../links/entry-peek-provider';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
+import { PublishDetailsScope } from '../side-tools/details/details-scope';
 
 type CharacterRulesScopeProps = {
   systemId: string;
@@ -20,7 +20,7 @@ export function CharacterRulesScope({ systemId, campaign, viewerIsOwner, pack, c
   return (
     <RuleEntriesProvider systemId={systemId} campaignId={campaignId} onlyAssigned={!viewerIsOwner} pack={pack}>
       <OwnBooksContext value={true}>
-        <EntryPeekProvider campaignId={campaignId}>{children}</EntryPeekProvider>
+        <PublishDetailsScope campaignId={campaignId}>{children}</PublishDetailsScope>
       </OwnBooksContext>
     </RuleEntriesProvider>
   );

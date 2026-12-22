@@ -17,6 +17,7 @@ describe('findPageSections', () => {
         <div hidden><h2>Old</h2></div>
       </main>
       <div role="dialog" data-slot="sheet"><h2>Bandit</h2></div>
+      <aside><div data-side-tools=""><h2>Harbour Guard</h2><div hidden><h2>Compendium</h2></div></div></aside>
       <div role="dialog"><h2>Command bar</h2></div>
     `;
 
@@ -27,6 +28,7 @@ describe('findPageSections', () => {
       ['Aria#1', 'LI'],
       ['Clues#2', 'H2'],
       ['Bandit#1', 'H2'],
+      ['Harbour Guard#1', 'H2'],
     ]);
   });
 });

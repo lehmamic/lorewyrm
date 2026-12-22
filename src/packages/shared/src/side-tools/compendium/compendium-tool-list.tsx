@@ -1,0 +1,122 @@
+import { Plural, useLingui } from '@lingui/react/macro';
+import { SearchX } from 'lucide-react';
+import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
+
+import { Button, EmptyState, Text, TextColor } from '@dm-tool/design-system';
+
+import { useCompendiumPeek } from '../../compendium/compendium-peek-context';
+import { EntryRarityName } from '../../compendium/entry-rarity';
+import { EntryTypeIcon } from '../../compendium/entry-type-icon';
+import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
+import { useLocale } from '../../i18n/locale-provider';
+import type { compendiumToolList_query$key } from './__generated__/compendiumToolList_query.graphql';
+import type { compendiumToolListPaginationQuery } from './__generated__/compendiumToolListPaginationQuery.graphql';
+import type { compendiumToolListQuery } from './__generated__/compendiumToolListQuery.graphql';
+import { ToolEntryButton, ToolEntryList, ToolEntryName, ToolEntryType } from './compendium-tool-search.styled';
+
+const pageSize = 50;
+
+type CompendiumToolListProps = {
+  systemId: string;
+  campaignId: string | null;
+  type: string | null;
+  search: string;
+};
+
+function EntryList({ query, showType }: { query: compendiumToolList_query$key; showType: boolean }) {
+  const { t } = useLingui();
+  const { typeLabel } = useEntryTypeLabels();
+  const peek = useCompendiumPeek();
+  const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
+    compendiumToolListPaginationQuery,
+    compendiumToolList_query$key
+  >(
+    graphql`
+      fragment compendiumToolList_query on Query
+      @argumentDefinitions(
+        systemId: { type: "String!" }
+        campaignId: { type: "ID" }
+        types: { type: "[String!]" }
+        search: { type: "String" }
+        locale: { type: "String!" }
+        count: { type: "Int", defaultValue: 50 }
+        cursor: { type: "String" }
+      )
+      @refetchable(queryName: "compendiumToolListPaginationQuery") {
+        compendiumEntries(
+          systemId: $systemId
+          campaignId: $campaignId
+          types: $types
+          search: $search
+          locale: $locale
+          first: $count
+          after: $cursor
+        ) @connection(key: "compendiumToolList_compendiumEntries") {
+          totalCount
+          edges {
+            node {
+              id
+              type
+              name
+              rarity {
+                level
+                name
+              }
+            }
+          }
+        }
+      }
+    `,
+    query,
+  );
+  const entries = data.compendiumEntries?.edges?.map(({ node }) => node) ?? [];
+  const total = data.compendiumEntries?.totalCount ?? entries.length;
+
+  return (
+    <>
+      <Text color={TextColor.Muted} role="status">
+        <Plural value={total} one="# entry" other="# entries" />
+      </Text>
+      {entries.length === 0 ? (
+        <EmptyState icon={<SearchX />} title={t`No entries found`} description={t`Try another search or type.`} />
+      ) : (
+        <ToolEntryList aria-label={t`Compendium entries`}>
+          {entries.map(({ id, type, name, rarity }) => (
+            <li key={id}>
+              <ToolEntryButton type="button" onClick={() => peek?.open(id)}>
+                <EntryTypeIcon type={type} />
+                <ToolEntryName>
+                  <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
+                </ToolEntryName>
+                {showType && <ToolEntryType>{typeLabel(type)}</ToolEntryType>}
+              </ToolEntryButton>
+            </li>
+          ))}
+        </ToolEntryList>
+      )}
+      {hasNext && <Button isLoading={isLoadingNext} onClick={() => loadNext(pageSize)}>{t`Load more`}</Button>}
+    </>
+  );
+}
+
+export function CompendiumToolList({ type, search, ...scope }: CompendiumToolListProps) {
+  const { locale } = useLocale();
+  const data = useLazyLoadQuery<compendiumToolListQuery>(
+    graphql`
+      query compendiumToolListQuery(
+        $systemId: String!
+        $campaignId: ID
+        $types: [String!]
+        $search: String
+        $locale: String!
+      ) {
+        ...compendiumToolList_query
+          @arguments(systemId: $systemId, campaignId: $campaignId, types: $types, search: $search, locale: $locale)
+      }
+    `,
+    { ...scope, types: type ? [type] : null, search: search || null, locale },
+    { fetchPolicy: 'store-or-network' },
+  );
+
+  return <EntryList query={data} showType={type === null} />;
+}

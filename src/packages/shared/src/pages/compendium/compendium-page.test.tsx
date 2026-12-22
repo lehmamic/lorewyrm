@@ -15,6 +15,7 @@ import {
   lockedEntry,
   tideRing,
 } from '../../test/compendium-fixtures';
+import { findDetails, queryDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 
 const path = '/campaigns/campaign-1/compendium';
@@ -150,34 +151,30 @@ describe('CompendiumPage', () => {
     const { router } = renderCompendium();
 
     await user.click(await screen.findByRole('button', { name: 'Peek at Frost Veil' }));
-    const peek = await screen.findByRole('dialog', { name: 'Frost Veil' });
+    const peek = await findDetails('Frost Veil');
     expect(within(peek).getByText('Concentration')).toBeInTheDocument();
     await user.click(within(peek).getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(queryDetails()).not.toBeInTheDocument());
 
     await user.click(screen.getByRole('cell', { name: 'Monster' }));
-    await user.click(
-      within(await screen.findByRole('dialog', { name: 'Cave Toad' })).getByRole('link', { name: 'Open' }),
-    );
+    await user.click(within(await findDetails('Cave Toad')).getByRole('link', { name: 'Open' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Cave Toad' })).toBeInTheDocument();
     expect(router.state.location.pathname).toContain('/entries/');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(queryDetails()).not.toBeInTheDocument();
   });
 
-  it('does not open a left peek again on the way back', async () => {
+  it('opens the entry in the panel again on the way back', async () => {
     const user = userEvent.setup();
     const { router } = renderCompendium();
 
     await user.click(await screen.findByRole('button', { name: 'Peek at Frost Veil' }));
-    await user.click(
-      within(await screen.findByRole('dialog', { name: 'Frost Veil' })).getByRole('link', { name: 'Open' }),
-    );
+    await user.click(within(await findDetails('Frost Veil')).getByRole('link', { name: 'Open' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Frost Veil' })).toBeInTheDocument();
     await act(() => router.navigate(-1));
 
     expect(await screen.findByRole('button', { name: 'Peek at Frost Veil' })).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await findDetails('Frost Veil')).toBeInTheDocument();
   });
 
   it('loads more entries', async () => {
@@ -343,9 +340,7 @@ describe('CompendiumPage without a campaign', () => {
     const { router } = renderFull();
 
     await user.click(await screen.findByRole('button', { name: 'Peek at Frost Veil' }));
-    await user.click(
-      within(await screen.findByRole('dialog', { name: 'Frost Veil' })).getByRole('link', { name: 'Open' }),
-    );
+    await user.click(within(await findDetails('Frost Veil')).getByRole('link', { name: 'Open' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Frost Veil' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/compendium/entries/dnd-2024%3Aspell%3Afrost-veil');

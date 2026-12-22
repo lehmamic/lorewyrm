@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { smokeIds } from './smoke-graphql';
+import { closeDetails, expectDetails } from './tool-panel';
 
 export async function expectEntryLinks(page: Page, open: (route: string) => Promise<unknown>) {
   await open(`/campaigns/${smokeIds.campaign}/npcs/${smokeIds.campaignArticle}`);
@@ -13,11 +14,10 @@ export async function expectEntryLinks(page: Page, open: (route: string) => Prom
   await expect(page.getByText('A harbour town in the fog.')).toBeVisible();
   await town.click();
 
-  const panel = page.getByRole('dialog', { name: 'Port Lantern' });
+  const panel = await expectDetails(page, 'Port Lantern');
   await expect(panel.getByRole('heading', { name: 'Harbour' })).toBeVisible();
   await expect(panel.getByRole('link', { name: 'Open' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(panel).toBeHidden();
+  await closeDetails(page);
 
   for (const [link, text] of [
     ['Mira', 'Your character'],
@@ -26,9 +26,8 @@ export async function expectEntryLinks(page: Page, open: (route: string) => Prom
   ] as const) {
     await links.filter({ hasText: link }).focus();
     await page.keyboard.press('Enter');
-    const entry = page.getByRole('dialog', { name: link });
+    const entry = await expectDetails(page, link);
     await expect(entry.getByText(text)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(entry).toBeHidden();
+    await closeDetails(page);
   }
 }

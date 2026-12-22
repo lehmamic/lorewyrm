@@ -394,7 +394,9 @@ Decision and reasons: [ADR-021](14-decision-log/adr-021-links-between-entries.md
 - **Client.** `src/links` in `@dm-tool/shared`: `LinkIndexProvider` in the app shell loads the index, `remarkAutoLink`
   links the first mention of every name in `MarkdownText`, `canLink` decides what fits a text, and `LinkScope` tells a
   text whether it belongs to a campaign or a world and to which entry. `EntryRefLink` shows the hover card and opens the
-  side panel of `EntryPeekProvider`; a modified click uses the real link.
+  tool Details; a modified click uses the real link.
+- **Tool panel.** `src/side-tools` in `@dm-tool/shared`: `SideToolsProvider` holds the open tool and its entry, the registry
+  `coreSideTools` the tools (Compendium, Details). See [ADR-037](14-decision-log/adr-037-tool-panel.md).
 - **Editor.** Every `MarkdownInput` completes `@` and `[[` to `[Name](ref:<kind>:<id>)`. The completion itself is in the
   design system and gets its options through props.
 

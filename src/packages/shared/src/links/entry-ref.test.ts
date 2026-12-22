@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { entryRefHref, entryRefMarkdown, mentionedEntry, parseEntryRef } from './entry-ref';
+import {
+  entryRefHref,
+  entryRefKey,
+  entryRefMarkdown,
+  mentionedEntry,
+  parseEntryRef,
+  parseEntryRefKey,
+} from './entry-ref';
 import { LinkKind } from './link-kind';
 
 describe('entry references', () => {
@@ -39,5 +46,15 @@ describe('entry references', () => {
 
   it('escapes brackets in the name', () => {
     expect(entryRefMarkdown('A [b] \\', { kind: LinkKind.Article, id: 'a1' })).toBe('[A \\[b\\] \\\\](ref:article:a1)');
+  });
+
+  it('reads its key back, also when the id has a colon', () => {
+    const reference = { kind: LinkKind.Compendium, id: 'dnd-2024:spell:ember-dart' };
+
+    expect(parseEntryRefKey(entryRefKey(reference))).toEqual(reference);
+  });
+
+  it.each(['', 'compendium:', 'dragon:1', 'article'])('has no entry for the key %j', (key) => {
+    expect(parseEntryRefKey(key)).toBeNull();
   });
 });

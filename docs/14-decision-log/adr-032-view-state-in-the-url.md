@@ -13,13 +13,17 @@ The path names the page and the entity. What the user chose to see on it lives i
 - **In the URL:** tab, search, filters, loaded pages and the selected detail. **Not in the URL:** open dialogs and menus,
   accordions, scroll position, panel sizes, input that is not saved.
 - **Names:** `q`, `tab`, `page`, and filters by their own name (`type`, `f.<facet>`, `people`, `system`, `encounter`,
-  `transition`, `lang`, `agent`). `sort` is reserved; no screen sorts yet.
+  `transition`, `lang`, `agent`). `tool` and `entry` belong to the tool panel. `sort` is reserved; no screen sorts yet.
 - **Defaults are omitted.** Unknown and invalid values are ignored and the default applies. A value that only loaded data
   can confirm is read as text and checked by the screen. The URL is never cleaned up by itself.
 - **History:** a change of tab, filter or selection pushes an entry. Typing (after 250 ms) and "Load more" replace it.
   Tabs bound to the URL use `activationMode="manual"`: Radix otherwise selects a tab as soon as it gets the focus, which undoes Back.
 - **`page` is the number of loaded pages**, since the lists load more on a cursor. Opening `page=3` loads what is missing.
   Every other change on the screen drops `page`.
+- **The tool panel** ([ADR-037](adr-037-tool-panel.md)) is the only view state that goes along to other pages. Opening and closing
+  push an entry; carrying it along replaces the entry, and changes of the panel keep `page`.
+  Only `tool` and `entry` are in the URL. Search and filters inside a tool stay in component state, since `q`, `type` and the
+  like belong to the page beside it.
 - **Links that open a dialog** (`new=1`, `writeLog=1`) work once: the parameter is taken out of the URL as soon as the dialog
   is open.
 - **Copy link** is the app command `page.copyLink` and a button in the header of the Studio, which has no address bar. The

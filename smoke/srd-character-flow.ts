@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { assign, characterFlowSeed, expectStep, next } from './character-flow';
 import type { SmokeGraphQLSeed, SmokeRecordedMutation } from './smoke-graphql-store';
+import { closeDetails, expectDetails } from './tool-panel';
 
 const characterName = 'Brother Tam';
 
@@ -83,8 +84,8 @@ export async function createSrdCleric(page: Page) {
   await makeEveryChoice(page);
   await next(page, 'Spells');
   await page.getByRole('button', { name: 'Details of Bless', exact: true }).first().click();
-  await expect(page.getByRole('dialog', { name: 'Bless' })).toContainText('You bless up to three creatures');
-  await page.keyboard.press('Escape');
+  await expect(await expectDetails(page, 'Bless')).toContainText('You bless up to three creatures');
+  await closeDetails(page);
   await makeEveryChoice(page);
   await next(page, 'Details');
   await next(page, 'Review');

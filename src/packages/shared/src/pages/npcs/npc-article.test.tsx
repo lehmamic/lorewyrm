@@ -15,7 +15,9 @@ import {
   statblockFixture,
   worldFixture,
 } from '../../test/api-fixtures';
+import { clickOutsideAct } from '../../test/click-outside-act';
 import { caveToad, entryFixture, lockedEntry } from '../../test/compendium-fixtures';
+import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
 
@@ -230,8 +232,8 @@ describe('an NPC for a game master', () => {
     await user.hover(link);
     expect(await screen.findByText('A short blade.')).toBeInTheDocument();
 
-    await user.click(link);
-    expect(await screen.findByRole('dialog', { name: 'Dagger' })).toBeInTheDocument();
+    clickOutsideAct(link);
+    expect(await findDetails('Dagger')).toBeInTheDocument();
   });
 
   it('shows an own stat block', async () => {

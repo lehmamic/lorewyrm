@@ -1,8 +1,8 @@
 import { fetchQuery, graphql } from 'react-relay';
 import type { IEnvironment } from 'relay-runtime';
 
+import { searchableSystems } from '../../compendium/searchable-systems';
 import type { Locale } from '../../i18n/locale';
-import { RuleSystemStatus } from '../../rule-systems/rule-system-option';
 import type { findCompendiumEntriesQuery } from './__generated__/findCompendiumEntriesQuery.graphql';
 import type { findCompendiumEntriesSystemsQuery } from './__generated__/findCompendiumEntriesSystemsQuery.graphql';
 
@@ -64,11 +64,10 @@ async function loadScopes(
     return [{ systemId: active.ruleSystem.id, campaignId: active.id }];
   }
 
-  const activeSystems = (data?.ruleSystems ?? []).filter(({ status }) => status === RuleSystemStatus.Active);
-  const systems =
-    campaigns.length > 0 && !isAdministrator ? campaigns.map(({ ruleSystem }) => ruleSystem) : activeSystems;
-
-  return [...new Set(systems.map(({ id }) => id))].map((systemId) => ({ systemId, campaignId: null }));
+  return searchableSystems(campaigns, data?.ruleSystems ?? [], isAdministrator).map(({ id }) => ({
+    systemId: id,
+    campaignId: null,
+  }));
 }
 
 export async function findCompendiumEntries(environment: IEnvironment, { text, locale, ...context }: CompendiumSearch) {

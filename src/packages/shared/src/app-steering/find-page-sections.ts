@@ -1,6 +1,6 @@
 export type PageSection = { key: string; title: string; element: HTMLElement };
 
-const rootSelector = 'main, [data-slot="sheet"]';
+const rootSelector = 'main, [data-side-tools], [data-slot="sheet"]';
 const headingSelector = 'h1, h2, h3, h4, h5, h6';
 const labelledSelector = ['section', 'article', 'li']
   .flatMap((name) => [`${name}[aria-label]`, `${name}[aria-labelledby]`])

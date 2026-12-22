@@ -1,4 +1,4 @@
-import { BookOpen, Globe, LayoutDashboard, Swords, Trash2, Users } from 'lucide-react';
+import { BookOpen, Globe, Info, LayoutDashboard, Swords, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 
 import { Avatar } from '../../src/components/core/avatar';
@@ -38,6 +38,8 @@ import {
   SettingsSectionFooter,
   SettingsSectionTone,
 } from '../../src/components/layout/settings-layout';
+import { ToolPanel, ToolPanelBody, ToolPanelHeader, ToolPanelTitle } from '../../src/components/layout/tool-panel';
+import { ToolRail, ToolRailButton } from '../../src/components/layout/tool-rail';
 import {
   WorkspaceContent,
   WorkspaceHeader,
@@ -48,12 +50,17 @@ import {
 import { NavItem, NavList } from '../../src/components/navigation/sidebar-nav';
 import { Breakpoint } from '../../src/styles/breakpoint';
 import { Example, ExampleTitle, Section, SectionTitle } from '../showcase.styled';
-import { AsideFrame, Frame, FrameBody, SettingsFrameBody } from './layout-section.styled';
+import { AsideFrame, Frame, FrameBody, SettingsFrameBody, ToolFrame } from './layout-section.styled';
 
 const areas = [
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard aria-hidden /> },
   { id: 'worlds', label: 'Worlds', icon: <Globe aria-hidden /> },
   { id: 'campaigns', label: 'Campaigns', icon: <Swords aria-hidden /> },
+];
+
+const tools = [
+  { label: 'Compendium', icon: <BookOpen aria-hidden /> },
+  { label: 'Details', icon: <Info aria-hidden /> },
 ];
 
 const ranges = [
@@ -69,6 +76,7 @@ export function LayoutSection() {
   const [area, setArea] = useState('campaigns');
   const [reminder, setReminder] = useState(true);
   const [asideWidth, setAsideWidth] = useState(360);
+  const [tool, setTool] = useState<string | null>('Details');
 
   return (
     <Section id="layout">
@@ -193,6 +201,35 @@ export function LayoutSection() {
           >
             <FrameBody>Drag the left edge or use the arrow keys.</FrameBody>
           </AppShellAside>
+        </AsideFrame>
+      </Example>
+
+      <Example>
+        <ExampleTitle>App Shell · Tool Panel and Tool Rail</ExampleTitle>
+        <AsideFrame>
+          <FrameBody>Page content</FrameBody>
+          <ToolFrame>
+            {tool && (
+              <ToolPanel>
+                <ToolPanelHeader closeLabel="Close" onClose={() => setTool(null)}>
+                  <ToolPanelTitle>{tool}</ToolPanelTitle>
+                </ToolPanelHeader>
+                <ToolPanelBody>Click the icon of the open tool to close it.</ToolPanelBody>
+              </ToolPanel>
+            )}
+            <ToolRail label="Example tools">
+              {tools.map(({ label, icon }) => (
+                <ToolRailButton
+                  key={label}
+                  label={label}
+                  icon={icon}
+                  active={tool === label}
+                  aria-expanded={tool === label}
+                  onClick={() => setTool(tool === label ? null : label)}
+                />
+              ))}
+            </ToolRail>
+          </ToolFrame>
         </AsideFrame>
       </Example>
 

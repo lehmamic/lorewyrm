@@ -13,7 +13,7 @@ export const WorkspaceLayoutRoot = styled.div`
     padding: var(--space-5) var(--space-4);
   }
 
-  @container (max-width: 760px) {
+  @container (max-width: 719px) {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
@@ -26,7 +26,7 @@ export const WorkspaceSidebarRoot = styled.section`
   gap: var(--space-4);
   min-width: 0;
 
-  @container (max-width: 760px) {
+  @container (max-width: 719px) {
     position: static;
   }
 `;

@@ -310,10 +310,14 @@ describe('Antigravity', () => {
   it.each<[AgentFileAccess, boolean, string]>([
     ['off', false, 'tools: []'],
     ['off', true, 'tools: [search_web, read_url_content]'],
-    ['read', false, 'tools: [read_file]'],
-    ['read', true, 'tools: [read_file, search_web, read_url_content]'],
-    ['write', false, 'tools: [read_file, edit_file, write_file]'],
-    ['write', true, 'tools: [read_file, edit_file, write_file, search_web, read_url_content]'],
+    ['read', false, 'tools: [read_file, find_by_name, grep_search, list_dir]'],
+    ['read', true, 'tools: [read_file, find_by_name, grep_search, list_dir, search_web, read_url_content]'],
+    ['write', false, 'tools: [read_file, find_by_name, grep_search, list_dir, edit_file, write_file]'],
+    [
+      'write',
+      true,
+      'tools: [read_file, find_by_name, grep_search, list_dir, edit_file, write_file, search_web, read_url_content]',
+    ],
   ])('with files %s and web %s lists exactly %s and denies the rest', async (files, hasWeb, tools) => {
     const request = await sessionRequest(root, { program, access: { files, hasWeb } });
     const { file } = await createAntigravityAdapter(dependencies, antigravityHome()).startSession(request);

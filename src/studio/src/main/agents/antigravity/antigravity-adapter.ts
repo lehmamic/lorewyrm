@@ -30,10 +30,11 @@ const failurePatterns = {
   usedUp: /RESOURCE_EXHAUSTED|exhausted your capacity|quota reached/i,
 };
 
+const readingTools = ['read_file', 'find_by_name', 'grep_search', 'list_dir'];
 const fileTools: Record<AgentFileAccess, string[]> = {
   off: [],
-  read: ['read_file'],
-  write: ['read_file', 'edit_file', 'write_file'],
+  read: readingTools,
+  write: [...readingTools, 'edit_file', 'write_file'],
 };
 const webTools = ['search_web', 'read_url_content'];
 

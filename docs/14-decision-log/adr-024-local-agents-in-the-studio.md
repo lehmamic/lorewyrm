@@ -61,7 +61,11 @@ Accepted
   instructions treat pages as content, and the prompts of the CLI stay.
 - Antigravity cannot be told to ignore `AGENTS.md`, `GEMINI.md` and `.agents` in its working folder. Claude Code and
   Antigravity may not write them there, but Codex and the person can.
-- The names of the web tools of Antigravity come from its program and changelog, not from its documentation.
+- The names of the web, search and listing tools of Antigravity come from its program and changelog, not from its
+  documentation. Its program has a file permission check for `grep_search` and `list_dir`, but none was found for
+  `find_by_name`, and it is not confirmed that a search from a folder above skips the files that rules deny.
+- A session with its own workspace denies the folders of the other sessions that exist when it starts or resumes. For a
+  session started later only the prompts of the CLI apply until the next resume.
 - If Codex changes the format of its conversations, a resumed session starts a new conversation instead of a wrong one.
 - On Windows, Codex and Antigravity need access to files, and all small jobs need Claude Code.
 - Each CLI asks once per session whether its folder is trusted. The Studio does not answer that for the person.

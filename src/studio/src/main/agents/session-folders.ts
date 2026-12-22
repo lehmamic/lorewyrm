@@ -1,5 +1,5 @@
 import { chmod, mkdir, readdir, realpath, rm, stat } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 import { ownerOnlyFolder } from './json-file';
 
@@ -13,7 +13,7 @@ export type SessionFolder = {
 };
 
 const privateEntries = ['agent', 'home', 'state', 'settings.json', 'mcp.json', 'instructions.md'];
-const privateNeighbours = ['codex', 'antigravity'];
+const privateNeighbours = ['codex', 'antigravity', 'settings.json', 'sessions.json'];
 
 const isFolder = (path: string) =>
   stat(path).then(
@@ -64,8 +64,12 @@ export class SessionFolders {
   }
 
   private async prepare(root: string, workspace: string): Promise<SessionFolder> {
-    const agentsFolder = dirname(dirname(root));
+    const sessionsFolder = dirname(root);
+    const agentsFolder = dirname(sessionsFolder);
     const isOwnWorkspace = dirname(workspace) === root;
+    const otherSessions = isOwnWorkspace
+      ? (await readdir(sessionsFolder)).filter((name) => isSessionId(name) && name !== basename(root))
+      : [];
     const folder = {
       root,
       workspace,
@@ -76,6 +80,7 @@ export class SessionFolders {
         ? [
             ...privateEntries.map((name) => join(root, name)),
             ...privateNeighbours.map((name) => join(agentsFolder, name)),
+            ...otherSessions.map((name) => join(sessionsFolder, name)),
           ]
         : [agentsFolder],
     };

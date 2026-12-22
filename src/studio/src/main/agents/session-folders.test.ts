@@ -40,10 +40,19 @@ describe('SessionFolders', () => {
   it('keeps the folder of a session from before the shared workspace', async () => {
     const own = join(root, 'agents', 'sessions', sessionId, 'workspace');
     await mkdir(own, { recursive: true });
-    const { workspace, privatePaths } = await sessionFolders(root).open(sessionId);
+    const folders = sessionFolders(root);
+    const other = await folders.open(otherId);
+    const { workspace, privatePaths } = await folders.open(sessionId);
 
     expect(workspace).toBe(own);
-    expect(privatePaths).toContain(join(root, 'agents', 'sessions', sessionId, 'mcp.json'));
+    expect(privatePaths).toEqual(
+      expect.arrayContaining([
+        join(root, 'agents', 'sessions', sessionId, 'mcp.json'),
+        join(root, 'agents', 'sessions.json'),
+        join(root, 'agents', 'settings.json'),
+        other.root,
+      ]),
+    );
     expect(privatePaths.some((path) => own.startsWith(path))).toBe(false);
   });
 

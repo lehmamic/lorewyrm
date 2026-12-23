@@ -1,4 +1,5 @@
 import { connectionProblem } from '../connection-problem.ts';
+import { type TokenResponse, type TokenSet, toTokenSet } from './token-set.ts';
 
 type ProviderMetadata = { authorization_endpoint: string; token_endpoint: string };
 
@@ -18,7 +19,7 @@ export async function loadProviderMetadata(issuer: string): Promise<ProviderMeta
   return (await response.json()) as ProviderMetadata;
 }
 
-export async function requestAccessToken(tokenEndpoint: string, parameters: Record<string, string>): Promise<string> {
+export async function requestTokens(tokenEndpoint: string, parameters: Record<string, string>): Promise<TokenSet> {
   const response = await requestKeycloak(tokenEndpoint, {
     method: 'POST',
     body: new URLSearchParams(parameters),
@@ -27,5 +28,5 @@ export async function requestAccessToken(tokenEndpoint: string, parameters: Reco
   if (!response.ok) {
     throw new Error(`Keycloak rejected the token request (${response.status}).`);
   }
-  return ((await response.json()) as { access_token: string }).access_token;
+  return toTokenSet((await response.json()) as TokenResponse);
 }

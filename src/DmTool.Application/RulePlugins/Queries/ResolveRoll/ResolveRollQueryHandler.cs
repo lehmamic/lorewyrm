@@ -9,7 +9,7 @@ namespace DmTool.Application.RulePlugins.Queries.ResolveRoll;
 
 public sealed class ResolveRollQueryHandler(
     ICampaignRepository campaigns,
-    IRulePluginRepository plugins,
+    RulePluginSelection plugins,
     CharacterRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<ResolveRollQuery, RuleResultResponse>

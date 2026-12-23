@@ -12,7 +12,8 @@ internal static class RulePluginFactory
         string script = "definePlugin({});",
         string? system = null,
         string name = "Test",
-        string? germanName = null) =>
+        string? germanName = null,
+        Instant? installedAt = null) =>
         RulePlugin.Install(
             PluginManifest.Create(
                 system is null ? RuleSystemCatalog.DnD2024 : RuleSystemId.From(system),
@@ -26,5 +27,5 @@ internal static class RulePluginFactory
             "{}",
             script,
             """{"entries":[]}""",
-            Instant.FromUtc(2026, 12, 17, 12, 0));
+            installedAt ?? Instant.FromUtc(2026, 12, 17, 12, 0));
 }

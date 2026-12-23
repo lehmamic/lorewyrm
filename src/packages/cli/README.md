@@ -15,7 +15,7 @@ npx lorewyrm --help
 | `lorewyrm plugin build <folder…>` | Checks manifest, pack and golden cases and writes the package to `dist/` |
 | `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/` |
 | `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
-| `lorewyrm plugin dev [folder]` | Builds and tests again after every change. Uploads nothing |
+| `lorewyrm plugin dev [folder] [--target local]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server |
 | `lorewyrm pack validate <folder>` | Checks `pack.json` and `images/` against the schema and the import rules |
 | `lorewyrm pack check-options <folder> --plugin <folder>` | Runs the npm script `check-options` of the plugin with the pack |
 | `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing |
@@ -38,6 +38,17 @@ A failed command prints the reason and ends with exit code 1.
 When there is a `package.json` with a version, it must be the version of the manifest. The plugin is checked with the
 version of `@lorewyrm/plugin-api` that is installed next to the CLI.
 
+## Develop against a local server
+
+`lorewyrm plugin dev --target local` uploads every green build as `<version>-dev.<time>`, also the packs in `compendium/`. The time is
+the start of the command, so each change overwrites the version of this run. It builds into a temporary folder,
+so your sources and `dist/` stay as they are. A broken build or a failed upload is printed and the watch goes on.
+
+- The local server has to run with the setting `RulePlugins:PreferPrereleases`, otherwise it installs the plugin but no campaign
+  uses it and the packs are not imported.
+- Raise the version in `manifest.json` first: `1.1.0-dev.…` is lower than an installed `1.1.0`. The server warns about it.
+- Reload the app after an upload, it keeps the plugin it has already loaded.
+
 ## Release a version
 
 Every version of a plugin has to migrate the characters of all earlier versions. `plugin test` proves it with snapshots: it migrates
@@ -57,7 +68,7 @@ path of the pack in `LOREWYRM_CONTENT_PACK`. What it checks is up to the plugin.
 
 ## Sign-in
 
-`upload` opens the browser. It waits on port 47813, which the Lorewyrm Studio uses for its sign-in too. The account needs the realm role
+`upload` and `plugin dev --target local` open the browser. They wait on port 47813, which the Lorewyrm Studio uses for its sign-in too. The account needs the realm role
 `administrator` or `package-publisher`.
 
 In CI set the secret of the client `lorewyrm-publisher` instead:
@@ -73,4 +84,5 @@ In CI set the secret of the client `lorewyrm-publisher` instead:
 | `LOREWYRM_PUBLISHER_SECRET` | Client secret, signs in without a browser. Each target has its own |
 | `LOREWYRM_API_URL`, `LOREWYRM_ISSUER` | Override the server and the Keycloak realm of the target |
 
-Every change needs a new version: the server refuses other content under a version it has.
+Every change needs a new version: the server refuses other content under a version it has. Only `-dev` versions, such as
+`1.1.0-dev.1`, may be overwritten.

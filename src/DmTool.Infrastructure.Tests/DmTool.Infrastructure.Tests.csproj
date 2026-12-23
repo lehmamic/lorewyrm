@@ -18,6 +18,7 @@
         <PackageReference Include="Microsoft.NET.Test.Sdk"/>
         <PackageReference Include="AutoFixture.AutoNSubstitute"/>
         <PackageReference Include="Bogus"/>
+        <PackageReference Include="Microsoft.Extensions.Hosting"/>
         <PackageReference Include="NSubstitute"/>
         <PackageReference Include="NSubstitute.Analyzers.CSharp">
             <PrivateAssets>all</PrivateAssets>

@@ -100,7 +100,7 @@ public sealed class RateEncounterTests : IAsyncLifetime
     private RateEncounterQueryHandler Handler() =>
         new(
             _context.Campaigns,
-            _context.RulePlugins,
+            _context.RulePluginSelection,
             _context.OpponentLoader(_engine),
             _engine,
             _context.Policy);

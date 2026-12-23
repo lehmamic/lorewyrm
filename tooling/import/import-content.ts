@@ -44,7 +44,7 @@ async function run(): Promise<void> {
   const wiki = values.wiki ? readWiki(resolve(values.wiki)) : null;
   const prototype = values.prototype ? readPrototype(resolve(values.prototype), values.campaign) : null;
 
-  const accessToken = process.env['DMTOOL_ACCESS_TOKEN'] ?? (await signInWithBrowser(target.issuer));
+  const accessToken = process.env['DMTOOL_ACCESS_TOKEN'] ?? (await signInWithBrowser(target.issuer)).accessToken;
   const context: ImportContext = {
     api: createImportApi(createGraphQLClient(target.apiUrl, accessToken)),
     isDryRun: values['dry-run'],

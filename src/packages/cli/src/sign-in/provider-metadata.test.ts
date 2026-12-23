@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { loadProviderMetadata, requestAccessToken } from './provider-metadata.ts';
+import { loadProviderMetadata, requestTokens } from './provider-metadata.ts';
 
 const failWith = (cause?: Error) =>
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('fetch failed', { cause })));
@@ -23,12 +23,12 @@ describe('loadProviderMetadata', () => {
   });
 });
 
-describe('requestAccessToken', () => {
+describe('requestTokens', () => {
   it('names the address and the cause without the secret', async () => {
     failWith(new Error('unexpected redirect'));
 
     await expect(
-      requestAccessToken('https://auth.example.com/token', { client_secret: 'top-secret', code: 'one-time-code' }),
+      requestTokens('https://auth.example.com/token', { client_secret: 'top-secret', code: 'one-time-code' }),
     ).rejects.toThrow(
       /^The connection to Keycloak at https:\/\/auth\.example\.com\/token failed \(unexpected redirect\)\.$/,
     );

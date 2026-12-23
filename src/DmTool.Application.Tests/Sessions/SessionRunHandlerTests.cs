@@ -450,9 +450,9 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
                 _encounters,
                 new ContenderLoader(
                     _context.Characters,
-                    _context.RulePlugins,
+                    _context.RulePluginSelection,
                     new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
-                    new StatblockRules(_context.RulePlugins, _engine),
+                    new StatblockRules(_context.RulePluginSelection, _engine),
                     new StatblockResolver(_context.Statblocks, _context.Compendium, _context.SourceAccess),
                     NullLogger<ContenderLoader>.Instance),
                 _context.Policy),

@@ -7,7 +7,7 @@ using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Compendium;
 
-public sealed class RarityCatalog(IRulePluginRepository plugins, ICampaignRepository campaigns)
+public sealed class RarityCatalog(RulePluginSelection plugins, ICampaignRepository campaigns)
 {
     internal async Task<RarityLabels> LoadAsync(
         IEnumerable<CompendiumEntry> entries, CampaignId? campaignId, string locale, CancellationToken cancellationToken)

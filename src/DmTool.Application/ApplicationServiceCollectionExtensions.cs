@@ -72,6 +72,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<RarityCatalog>();
         services.AddScoped<ContentPackImporter>();
         services.AddScoped<RulePluginInstaller>();
+        services.AddScoped<RulePluginSelection>();
         services.AddScoped<GoldenCaseRunner>();
         services.AddScoped<ICompendiumSourceAccess, CompendiumSourceAccess>();
 

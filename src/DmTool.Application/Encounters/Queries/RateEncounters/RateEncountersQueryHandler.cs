@@ -17,7 +17,7 @@ namespace DmTool.Application.Encounters.Queries.RateEncounters;
 public sealed partial class RateEncountersQueryHandler(
     IEncounterRepository encounters,
     ICharacterRepository characters,
-    IRulePluginRepository plugins,
+    RulePluginSelection plugins,
     EncounterAccess access,
     CombatantSourceLoader sourceLoader,
     IRuleEngine engine,

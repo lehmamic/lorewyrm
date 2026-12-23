@@ -41,7 +41,7 @@ internal sealed class HandlerContext
         Drafts = new WorldDrafts(Worlds, RuleSystems, CoverImages, CurrentUser, Clock);
         Scopes = new ArticleScopes(Worlds, Campaigns);
         CharacterAccess = new CharacterAccess(Campaigns, CurrentUser);
-        CharacterRules = new CharacterRules(RulePlugins);
+        CharacterRules = new CharacterRules(RulePluginSelection);
         CharacterResponses = new CharacterResponses(Campaigns, Users, RuleSystems, CharacterAccess, Policy);
         Campaigns.FindByIdsAsync(Arg.Any<IReadOnlyCollection<CampaignId>>(), Arg.Any<CancellationToken>())
             .Returns(call => [.. _campaigns.Where(campaign => call.Arg<IReadOnlyCollection<CampaignId>>().Contains(campaign.Id))]);
@@ -70,7 +70,11 @@ internal sealed class HandlerContext
 
     public InMemoryRulePluginRepository RulePlugins { get; } = new();
 
-    public RuleSystemDirectory RuleSystems => new(RulePlugins);
+    public PluginUpdatePolicy Updates { get; set; } = new(PreferPrereleases: false);
+
+    public RulePluginSelection RulePluginSelection => new(RulePlugins, Updates);
+
+    public RuleSystemDirectory RuleSystems => new(RulePlugins, Updates);
 
     public WorldResponses WorldResponses => new(RuleSystems, Policy);
 
@@ -94,7 +98,7 @@ internal sealed class HandlerContext
 
     public FacetCatalog FacetCatalog => new(ContentPacks);
 
-    public RarityCatalog RarityCatalog => new(RulePlugins, Campaigns);
+    public RarityCatalog RarityCatalog => new(RulePluginSelection, Campaigns);
 
     public FixedSourceAccess SourceAccess { get; } = new();
 
@@ -117,7 +121,7 @@ internal sealed class HandlerContext
     public NpcReferences NpcReferences =>
         new(
             Statblocks,
-            new StatblockRules(RulePlugins, Substitute.For<IRuleEngine>()),
+            new StatblockRules(RulePluginSelection, Substitute.For<IRuleEngine>()),
             new StatblockResolver(Statblocks, Compendium, SourceAccess),
             Characters,
             LootReferences);
@@ -156,7 +160,7 @@ internal sealed class HandlerContext
             Compendium,
             SourceAccess,
             Statblocks,
-            new StatblockRules(RulePlugins, engine),
+            new StatblockRules(RulePluginSelection, engine),
             new StatblockResolver(Statblocks, Compendium, SourceAccess));
 
     public User Has(User user)

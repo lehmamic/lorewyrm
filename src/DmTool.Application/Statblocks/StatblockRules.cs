@@ -7,7 +7,7 @@ using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.Statblocks;
 
-public sealed class StatblockRules(IRulePluginRepository plugins, IRuleEngine engine)
+public sealed class StatblockRules(RulePluginSelection plugins, IRuleEngine engine)
 {
     internal async Task<StatblockRuleSet?> FindAsync(Campaign campaign, CancellationToken cancellationToken)
     {

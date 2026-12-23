@@ -36,6 +36,10 @@ internal sealed class MongoRulePluginRepository(IMongoDatabase database, RulePlu
     public Task AddAsync(RulePlugin plugin, CancellationToken cancellationToken) =>
         _plugins.InsertOneAsync(RulePluginDocument.From(plugin), cancellationToken: cancellationToken);
 
+    public Task ReplaceAsync(RulePlugin plugin, CancellationToken cancellationToken) =>
+        _plugins.ReplaceOneAsync(
+            document => document.Id == plugin.Id.Value, RulePluginDocument.From(plugin), cancellationToken: cancellationToken);
+
     private async Task<IReadOnlyList<RulePlugin>> LoadAsync(
         Expression<Func<RulePluginDocument, bool>> filter, CancellationToken cancellationToken)
     {

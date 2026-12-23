@@ -12,7 +12,7 @@ namespace DmTool.Application.Campaigns.Commands.UpdateCampaignBasics;
 public sealed class UpdateCampaignBasicsCommandHandler(
     ICampaignRepository campaigns,
     IWorldRepository worlds,
-    IRulePluginRepository rulePlugins,
+    RulePluginSelection rulePlugins,
     RuleSystemDirectory ruleSystems,
     IAuthorizationPolicy policy,
     CampaignResponses responses,

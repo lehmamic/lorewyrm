@@ -13,8 +13,13 @@ public sealed record CharacterCalculation(
 {
     public const string MissingPackVersion = "";
 
-    public bool IsOutdated(PluginVersion plugin, IReadOnlyDictionary<ContentPackId, string> installedPacks) =>
-        PluginVersion != plugin.Value
+    public bool IsOutdated(RulePlugin plugin, IReadOnlyCollection<ContentPack> installedPacks) =>
+        PluginVersion != plugin.Manifest.Version.Value
+        || (plugin.Manifest.Version.IsDevelopment && CalculatedAt < plugin.InstalledAt)
         || ContentPacks is null
-        || ContentPacks.Any(pack => installedPacks.GetValueOrDefault(pack.Key, MissingPackVersion) != pack.Value);
+        || ContentPacks.Any(used => IsOutdated(used.Value, installedPacks.FirstOrDefault(pack => pack.Id == used.Key)));
+
+    private bool IsOutdated(string usedVersion, ContentPack? installed) =>
+        usedVersion != (installed?.Version ?? MissingPackVersion)
+        || (installed is { IsDevelopment: true } && CalculatedAt < installed.ImportedAt);
 }

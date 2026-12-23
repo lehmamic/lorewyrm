@@ -22,7 +22,8 @@ public sealed partial class CharacterCalculator(
             return;
         }
 
-        // An import saves the pack after its entries, so versions read first are never newer than the entries
+        // An import saves the pack after its entries, so a time and versions read first are never newer than the entries
+        var calculatedAt = clock.GetCurrentInstant();
         var installedPacks = await packs.ListVersionsAsync(cancellationToken);
 
         try
@@ -53,7 +54,7 @@ public sealed partial class CharacterCalculator(
 
             character.RecordCalculation(new CharacterCalculation(
                 plugin.Manifest.Version.Value,
-                clock.GetCurrentInstant(),
+                calculatedAt,
                 stats.Result.GetRawText(),
                 rolls,
                 session.UsedPacks.ToDictionary(

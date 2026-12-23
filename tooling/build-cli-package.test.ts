@@ -13,7 +13,7 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -65,6 +65,7 @@ beforeAll(async () => {
     const folder = join(consumer, 'node_modules', dependency);
     if (!existsSync(folder)) {
       const installed = installedFolders.map((root) => join(root, dependency)).find((path) => existsSync(path))!;
+      mkdirSync(dirname(folder), { recursive: true });
       symlinkSync(installed, folder, 'junction');
     }
   }
@@ -96,7 +97,13 @@ describe('package @lorewyrm/cli', () => {
       bin: { lorewyrm: 'lib/main.js' },
       engines: { node: '>=22' },
     });
-    expect(Object.keys(packageJson.dependencies).sort()).toEqual(['@lorewyrm/plugin-api', 'ajv', 'esbuild', 'fflate']);
+    expect(Object.keys(packageJson.dependencies).sort()).toEqual([
+      '@js-joda/core',
+      '@lorewyrm/plugin-api',
+      'ajv',
+      'esbuild',
+      'fflate',
+    ]);
     expect(packageJson).not.toHaveProperty('private');
     expect(packageJson).not.toHaveProperty('scripts');
     expect(packageJson).not.toHaveProperty('devDependencies');

@@ -102,5 +102,5 @@ public sealed class RollDescriptionTests
         return _context.Has(CampaignFactory.Start(world, _context.SignedIn));
     }
 
-    private DescribeCharacterRollsQueryHandler Handler() => new(_context.Campaigns, _context.RulePlugins, _context.CharacterRuleEngine(_engine), _context.Policy);
+    private DescribeCharacterRollsQueryHandler Handler() => new(_context.Campaigns, _context.RulePluginSelection, _context.CharacterRuleEngine(_engine), _context.Policy);
 }

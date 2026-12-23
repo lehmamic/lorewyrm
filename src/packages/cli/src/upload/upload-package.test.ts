@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { mayUpload, uploadArchive, uploadPackage } from './upload-package.ts';
+import { mayUpload, signInForUploads, uploadArchive, uploadPackage } from './upload-package.ts';
 
 const sample = join(import.meta.dirname, '../../../plugin-api/fixtures/content-packs/dnd-2024-sample');
 const apiUrl = 'https://api.example.com';
@@ -164,14 +164,14 @@ describe('mayUpload', () => {
   });
 });
 
-describe('uploadPackage', () => {
+describe('uploadPackage and signInForUploads', () => {
   const environment = {
     LOREWYRM_PUBLISHER_SECRET: 'top-secret',
     LOREWYRM_API_URL: apiUrl,
     LOREWYRM_ISSUER: 'https://auth.example.com/realms/test',
   };
 
-  function server(roles: string[]) {
+  function server(roles: string[], expiresIn?: number) {
     const requests: string[] = [];
     vi.stubGlobal('fetch', (input: string | URL) => {
       const url = input.toString();
@@ -180,7 +180,7 @@ describe('uploadPackage', () => {
         url.endsWith('openid-configuration')
           ? Response.json({ token_endpoint: 'https://auth.example.com/token' })
           : url === 'https://auth.example.com/token'
-            ? Response.json({ access_token: token({ realm_access: { roles } }) })
+            ? Response.json({ access_token: token({ realm_access: { roles } }), expires_in: expiresIn })
             : Response.json({ kind: 'contentPack', id: 'sample', version: '1.0.0', status: 'imported' }),
       );
     });
@@ -205,6 +205,25 @@ describe('uploadPackage', () => {
       'no realm role "administrator" or "package-publisher"',
     );
     expect(requests).toHaveLength(2);
+  });
+
+  it('signs in once for several uploads', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const requests = server(['package-publisher'], 300);
+
+    const upload = await signInForUploads('local', environment);
+    await upload(sample);
+    await upload(sample);
+
+    expect(requests.filter((url) => url.endsWith('/token'))).toHaveLength(1);
+    expect(requests.filter((url) => url.endsWith('/admin/packages'))).toHaveLength(2);
+    log.mockRestore();
+  });
+
+  it('refuses an account without the realm role before the first upload', async () => {
+    server(['offline_access']);
+
+    await expect(signInForUploads('local', environment)).rejects.toThrow('no realm role');
   });
 
   it('does not sign in for an invalid package', async () => {

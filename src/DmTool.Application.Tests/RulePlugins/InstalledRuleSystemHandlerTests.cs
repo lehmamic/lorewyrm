@@ -114,7 +114,7 @@ public sealed class InstalledRuleSystemHandlerTests
         return await new CreateCampaignCommandHandler(
                 _context.Worlds,
                 _context.Campaigns,
-                _context.RulePlugins,
+                _context.RulePluginSelection,
                 _context.RuleSystems,
                 _context.Policy,
                 _context.Drafts,
@@ -133,7 +133,7 @@ public sealed class InstalledRuleSystemHandlerTests
         await new UpdateCampaignBasicsCommandHandler(
                 _context.Campaigns,
                 _context.Worlds,
-                _context.RulePlugins,
+                _context.RulePluginSelection,
                 _context.RuleSystems,
                 _context.Policy,
                 _context.CampaignResponses,

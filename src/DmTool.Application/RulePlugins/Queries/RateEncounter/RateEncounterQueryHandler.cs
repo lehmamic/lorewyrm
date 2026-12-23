@@ -14,7 +14,7 @@ namespace DmTool.Application.RulePlugins.Queries.RateEncounter;
 
 public sealed class RateEncounterQueryHandler(
     ICampaignRepository campaigns,
-    IRulePluginRepository plugins,
+    RulePluginSelection plugins,
     OpponentLoader opponents,
     IRuleEngine engine,
     IAuthorizationPolicy policy)

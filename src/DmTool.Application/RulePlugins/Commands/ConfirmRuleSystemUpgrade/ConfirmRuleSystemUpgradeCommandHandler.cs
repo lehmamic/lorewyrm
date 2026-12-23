@@ -10,7 +10,7 @@ namespace DmTool.Application.RulePlugins.Commands.ConfirmRuleSystemUpgrade;
 
 public sealed class ConfirmRuleSystemUpgradeCommandHandler(
     ICampaignRepository campaigns,
-    IRulePluginRepository plugins,
+    RulePluginSelection plugins,
     IAuthorizationPolicy policy,
     CampaignResponses responses,
     IClock clock)

@@ -7,6 +7,8 @@ namespace DmTool.Domain.RulePlugins;
 [ValueObject<string>(comparison: ComparisonGeneration.Omit)]
 public readonly partial struct PluginVersion : IComparable<PluginVersion>
 {
+    private const string DevelopmentPrerelease = "dev";
+
     public int Major => Parts().Major;
 
     public int Minor => Parts().Minor;
@@ -18,6 +20,8 @@ public readonly partial struct PluginVersion : IComparable<PluginVersion>
     public int MajorLine => Math.Max(Major, 1);
 
     public bool IsPrerelease => Prerelease is not null;
+
+    public bool IsDevelopment => Prerelease?.Split('.')[0] == DevelopmentPrerelease;
 
     public int CompareTo(PluginVersion other)
     {

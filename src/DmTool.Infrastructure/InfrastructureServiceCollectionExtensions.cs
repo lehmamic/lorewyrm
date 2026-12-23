@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Abstractions.Packages;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Domain.RulePlugins;
 using DmTool.Infrastructure.Compendium;
 using DmTool.Infrastructure.DataProtection;
 using DmTool.Infrastructure.Images;
@@ -93,11 +94,7 @@ public static class InfrastructureServiceCollectionExtensions
 
         builder.Services.AddSingleton(new RuleEngineOptions());
         builder.Services.AddSingleton<IRuleEngine, JintRuleEngine>();
-        builder.Services.AddSingleton(new RulePluginOptions
-        {
-            BundlePath = builder.Configuration[$"{RulePluginOptions.Section}:{nameof(RulePluginOptions.BundlePath)}"]
-                         ?? RulePluginOptions.DefaultBundlePath,
-        });
+        AddRulePluginOptions(builder);
         builder.Services.AddSingleton<IRulePluginBundleSource, BundledRulePluginReader>();
         builder.Services.AddHostedService<RulePluginStartup>();
 
@@ -112,6 +109,24 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddHostedService<CompendiumPackStartup>();
 
         return builder;
+    }
+
+    private static void AddRulePluginOptions(IHostApplicationBuilder builder)
+    {
+        var section = builder.Configuration.GetSection(RulePluginOptions.Section);
+        var options = new RulePluginOptions
+        {
+            BundlePath = section[nameof(RulePluginOptions.BundlePath)] ?? RulePluginOptions.DefaultBundlePath,
+            PreferPrereleases = section.GetValue<bool>(nameof(RulePluginOptions.PreferPrereleases)),
+        };
+        var isDevelopment = builder.Environment.IsDevelopment();
+
+        builder.Services.AddSingleton(options);
+        builder.Services.AddSingleton(new PluginUpdatePolicy(options.PreferPrereleases && isDevelopment));
+        if (options.PreferPrereleases && !isDevelopment)
+        {
+            builder.Services.AddHostedService<IgnoredPrereleasePreferenceWarning>();
+        }
     }
 
     private static void AddMailDispatch(IHostApplicationBuilder builder)

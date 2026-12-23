@@ -46,11 +46,14 @@ can run.
   calculated again when the sheet is opened. With locked options the old calculation stays, as in ADR-022.
 - **Prereleases** are chosen only with `RulePlugins:PreferPrereleases`, which counts only in the environment Development.
   `-dev` versions may be overwritten (ADR-039), so that `lorewyrm plugin dev` can upload with every change.
+  The compendium packs of a prerelease follow the same setting: without it they are checked but not imported. They are also not
+  imported when a higher version of the system is installed, because that version provides the entries (ADR-040). The answer to the
+  upload warns about both. A calculation is also outdated when a `-dev` plugin or a used `-dev` pack was overwritten after it.
 
 ## Status
 
-Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host` and the versions in the calculation. A changed
-order of the books does not lead to a new calculation yet.
+Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host`, the versions in the calculation and the
+prereleases. A changed order of the books does not lead to a new calculation yet.
 
 ## Consequences
 

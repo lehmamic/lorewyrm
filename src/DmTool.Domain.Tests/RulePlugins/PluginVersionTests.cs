@@ -38,12 +38,25 @@ public sealed class PluginVersionTests
     [InlineData("1.0.0-alpha.1", "1.0.0-beta")]
     [InlineData("1.0.0-1", "1.0.0-alpha")]
     [InlineData("0.9.0", "1.0.0")]
+    [InlineData("1.0.0-dev.20261223101500", "1.0.0-dev.20261223101501")]
+    [InlineData("1.0.0-dev.20261223101500", "1.0.0")]
     public void ComparesBySemanticVersionPrecedence(string lower, string higher)
     {
         Assert.True(PluginVersion.From(lower) < PluginVersion.From(higher));
         Assert.True(PluginVersion.From(higher) > PluginVersion.From(lower));
         Assert.Equal(0, PluginVersion.From(lower).CompareTo(PluginVersion.From(lower)));
     }
+
+    [Theory]
+    [InlineData("1.0.0-dev", true)]
+    [InlineData("1.0.0-dev.1", true)]
+    [InlineData("1.0.0-dev.20261223101500", true)]
+    [InlineData("1.0.0-development", false)]
+    [InlineData("1.0.0-dev-1", false)]
+    [InlineData("1.0.0-beta.dev", false)]
+    [InlineData("1.0.0", false)]
+    public void KnowsADevelopmentVersion(string value, bool isDevelopment) =>
+        Assert.Equal(isDevelopment, PluginVersion.From(value).IsDevelopment);
 
     [Theory]
     [InlineData("0.1.0", 1)]

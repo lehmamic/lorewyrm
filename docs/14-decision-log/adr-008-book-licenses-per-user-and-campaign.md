@@ -69,8 +69,8 @@ Accepted
   would mix the open entry of one campaign with the locked one of another. The compendium UI needs a store key per
   campaign and must drop its entries after an unlock or a lock.
 - A browser that already shows a page keeps showing it until it asks again; the server cannot take back what it sent.
-- The search text of an open SRD entry contains the names of its book variants, so a search can match a name that is not
-  shown. No book text is exposed.
+- A search finds only names of open sources, because each source has its own search text ([ADR-040](adr-040-compendium-entries-with-layers.md)).
+  Before, it could match the name of a closed book.
 - MCP and the local agents use the same use cases, so the agent of an administrator reads every book too.
 - An administrator sees books the players of a campaign do not see. The settings of the campaign show what is open.
 - A request of an administrator reads the list of content packs once more.

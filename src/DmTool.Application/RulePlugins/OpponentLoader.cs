@@ -19,18 +19,20 @@ public sealed class OpponentLoader(
     {
         if (ids.Count == 0)
         {
-            return new OpponentEntries(new Dictionary<CompendiumEntryId, CompendiumEntry>(), [], [], []);
+            return new OpponentEntries(new Dictionary<CompendiumEntryId, EntryReading>(), [], [], []);
         }
 
         var found = await compendium.FindByIdsAsync(ids, cancellationToken);
         var own = found.Where(entry => entry.SystemId == campaign.RuleSystemId).ToArray();
         var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
 
+        var read = own.Select(entry => entry.Read(access)).ToArray();
+
         return new OpponentEntries(
-            own.Where(entry => !entry.IsLocked(access)).ToDictionary(entry => entry.Id),
+            read.Where(entry => !entry.Restricted).ToDictionary(entry => entry.Id),
             [.. ids.Except(found.Select(entry => entry.Id))],
             [.. found.Except(own).Select(entry => entry.Id)],
-            [.. own.Where(entry => entry.IsLocked(access)).Select(entry => entry.Id)]);
+            [.. read.Where(entry => entry.Restricted).Select(entry => entry.Id)]);
     }
 
     internal async Task<OpponentStatblocks> LoadStatblocksAsync(

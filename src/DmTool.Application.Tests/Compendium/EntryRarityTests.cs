@@ -85,8 +85,8 @@ public sealed class EntryRarityTests
 
     private string? NameIn(RarityLabels labels) =>
         labels.Of(
-            CompendiumEntryFactory.Entry(Ring, data: """{"rarity":"fine"}"""),
-            new SourceAccess(new HashSet<BookId> { BookId.Of(RuleSystemCatalog.DnD2024, CompendiumEntryFactory.Book) }))?.Name;
+            CompendiumEntryFactory.Entry(Ring, data: """{"rarity":"fine"}""")
+                .Read(new SourceAccess(new HashSet<BookId> { BookId.Of(RuleSystemCatalog.DnD2024, CompendiumEntryFactory.Book) })))?.Name;
 
     private async Task<EntryRarityResponse?> RarityOf(string id, string locale = "en") =>
         (await new GetCompendiumEntriesQueryHandler(

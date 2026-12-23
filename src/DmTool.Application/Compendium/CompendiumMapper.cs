@@ -9,40 +9,38 @@ internal static partial class CompendiumMapper
     public static CompendiumEntryResponse ToResponse(
         this CompendiumEntry entry, SourceAccess access, string locale, FacetLabels labels, RarityLabels rarities)
     {
-        var text = entry.SelectText(access);
-        var name = text.Name.Resolve(locale, entry.OriginalLanguage);
-        var description = text.Description?.Resolve(locale, entry.OriginalLanguage);
-        var rules = entry.SelectRules(access);
-        var image = entry.ShowsImage(access) ? entry.Image : null;
+        var reading = entry.Read(access);
+        var name = reading.Name.Resolve(locale, reading.OriginalLanguage);
+        var description = reading.Description?.Resolve(locale, reading.OriginalLanguage);
 
         return new CompendiumEntryResponse(
-            entry.Id.Value,
-            entry.SystemId.Value,
-            entry.Type,
-            entry.Id.Slug,
-            entry.PackId.Value,
+            reading.Id.Value,
+            reading.SystemId.Value,
+            reading.Type,
+            reading.Id.Slug,
+            reading.PackId.Value,
             name.Text,
             description?.Text,
             description?.Language ?? name.Language,
-            text.Restricted,
+            reading.Restricted,
             entry.IsRemoved,
-            text.Source,
-            [.. entry.Sources.Select(ToResponse)],
-            text.Restricted ? [] : entry.Tags,
-            image?.ImageId.Value,
-            image?.Alt?.Resolve(locale, entry.OriginalLanguage).Text,
-            image?.Credit,
-            rules.Data,
-            rules.Choices,
-            rules.Grants,
-            rules.Rolls,
-            rules.Progression,
-            rules.Prerequisites,
-            rules.Params,
-            rules.Capacity,
-            entry.SchemaVersion,
-            labels.Of(entry, access),
-            rarities.Of(entry, access));
+            reading.TextSource,
+            [.. reading.Sources.Select(ToResponse)],
+            reading.Tags,
+            reading.Image?.ImageId.Value,
+            reading.Image?.Alt?.Resolve(locale, reading.OriginalLanguage).Text,
+            reading.Image?.Credit,
+            reading.Rules.Data,
+            reading.Rules.Choices,
+            reading.Rules.Grants,
+            reading.Rules.Rolls,
+            reading.Rules.Progression,
+            reading.Rules.Prerequisites,
+            reading.Rules.Params,
+            reading.Rules.Capacity,
+            reading.SchemaVersion,
+            labels.Of(reading),
+            rarities.Of(reading));
     }
 
     public static partial CompendiumEntrySourceResponse ToResponse(this EntrySource source);

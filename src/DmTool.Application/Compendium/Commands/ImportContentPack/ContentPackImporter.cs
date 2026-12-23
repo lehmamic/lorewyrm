@@ -17,12 +17,16 @@ public sealed class ContentPackImporter(
     internal async Task<ContentPackImport> PrepareAsync(
         ImportContentPackCommand command, PluginPackRules? rules, CancellationToken cancellationToken)
     {
-        var parsed = ContentPackReader.Read(
-            command, rules, await ruleSystems.LoadAsync(cancellationToken), clock.GetCurrentInstant());
-        var pack = parsed.Pack;
+        var now = clock.GetCurrentInstant();
+        var parsed = ContentPackReader.Read(command, rules, await ruleSystems.LoadAsync(cancellationToken), now);
+        var installed = await packs.FindByIdAsync(parsed.Pack.Id, cancellationToken);
+        if (installed is not null)
+        {
+            parsed = parsed with { Pack = parsed.Pack.WithFirstImportedAt(installed.FirstImportedAt) };
+        }
 
-        var installed = await packs.FindByIdAsync(pack.Id, cancellationToken);
-        if (installed?.ContentHash == pack.ContentHash)
+        var pack = parsed.Pack;
+        if (installed?.ContentHash == pack.ContentHash && installed.Origin == pack.Origin)
         {
             return new ContentPackImport(
                 parsed, installed, [], [], [], [], null,
@@ -34,12 +38,19 @@ public sealed class ContentPackImporter(
         await EnsureNoForeignContentAsync(parsed, storedSections, cancellationToken);
 
         var existing = (await compendium.ListByPackAsync(pack.Id, cancellationToken)).ToDictionary(entry => entry.Id);
-        var added = parsed.Entries.Where(entry => !existing.ContainsKey(entry.Id)).ToArray();
-        var changed = parsed.Entries
-            .Where(entry => existing.TryGetValue(entry.Id, out var old) && (old.ContentHash != entry.ContentHash || old.IsRemoved))
+        var layers = parsed.Entries.ToDictionary(
+            entry => entry.Id, entry => entry.LayerOf(pack.Id)! with { FirstImportedAt = pack.FirstImportedAt });
+        var added = layers.Where(entry => !existing.ContainsKey(entry.Key))
+            .Select(entry => new CompendiumEntry(entry.Key, [entry.Value]))
             .ToArray();
-        var current = parsed.Entries.Select(entry => entry.Id).ToHashSet();
-        var removed = existing.Values.Where(entry => !entry.IsRemoved && !current.Contains(entry.Id)).ToArray();
+        var changed = existing.Values
+            .Where(entry => layers.TryGetValue(entry.Id, out var layer) && Differs(entry.LayerOf(pack.Id)!, layer))
+            .Select(entry => entry.WithLayer(layers[entry.Id]))
+            .ToArray();
+        var removed = existing.Values
+            .Where(entry => !layers.ContainsKey(entry.Id) && entry.LayerOf(pack.Id) is { IsRemoved: false })
+            .Select(entry => entry.WithLayer(entry.LayerOf(pack.Id)! with { RemovedAt = now }))
+            .ToArray();
 
         var sectionHashes = storedSections.ToDictionary(section => section.Id, section => section.ContentHash);
         var changedSections = parsed.Sections
@@ -74,11 +85,6 @@ public sealed class ContentPackImporter(
             return;
         }
 
-        foreach (var entry in import.Removed)
-        {
-            entry.MarkRemoved(import.Parsed.Pack.ImportedAt);
-        }
-
         if (import.Installed is not null)
         {
             await packs.SaveAsync(import.Installed.WithoutContentHash(), cancellationToken);
@@ -99,12 +105,19 @@ public sealed class ContentPackImporter(
             ? $"The content pack {installed.Id} {installed.Version} is already installed with other content. Publish a new version instead."
             : null;
 
+    private static bool Differs(EntryLayer old, EntryLayer current) =>
+        old.IsRemoved
+        || old.ContentHash != current.ContentHash
+        || old.Origin != current.Origin
+        || old.FirstImportedAt != current.FirstImportedAt;
+
     private async Task EnsureNoForeignContentAsync(
         ParsedContentPack parsed, IReadOnlyList<BookSectionVersion> sections, CancellationToken cancellationToken)
     {
         var foreign = (await compendium.FindByIdsAsync([.. parsed.Entries.Select(entry => entry.Id)], cancellationToken))
-            .Where(entry => entry.PackId != parsed.Pack.Id)
-            .Select(entry => $"{entry.Id}: the id belongs to the content pack {entry.PackId}")
+            .Select(entry => (entry.Id, Layer: entry.Layers.FirstOrDefault(layer => layer.PackId != parsed.Pack.Id)))
+            .Where(entry => entry.Layer is not null)
+            .Select(entry => $"{entry.Id}: the id belongs to the content pack {entry.Layer!.PackId}")
             .Concat(sections
                 .Where(section => section.PackId != parsed.Pack.Id)
                 .Select(section => $"{section.Id}: the section belongs to the content pack {section.PackId}"))
@@ -118,7 +131,7 @@ public sealed class ContentPackImporter(
 
     private async Task SaveImagesAsync(ContentPackImport import, CancellationToken cancellationToken)
     {
-        var needed = import.Written.Select(entry => entry.Image?.ImageId).OfType<Domain.Images.ImageId>()
+        var needed = import.Written.Select(entry => entry.LayerOf(import.Parsed.Pack.Id)?.Image?.ImageId).OfType<Domain.Images.ImageId>()
             .Concat(import.WrittenSections.SelectMany(section => section.Images).Select(image => image.ImageId))
             .Distinct();
 

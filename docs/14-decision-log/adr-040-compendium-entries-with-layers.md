@@ -10,6 +10,10 @@ reprint an entry of another. The plugin and the book pack also hold two copies o
 This was decided on 2026-12-21 and 2026-12-22 and is built step by step in the releases 0.3.0 to 0.6.0. Until a part is built,
 the older ADRs describe the running system.
 
+Built: the layers, the choice per request, the rule for the same source in two layers, the search and the rewrite of every document
+(step 1 below). Not built: a second pack adding a layer (the import still refuses an id of another pack), the SRD layer of the plugin,
+`published` and the order of the books, the warning, and facets of the plugin.
+
 ## Decision
 
 We will store one document per entry id with one layer per pack, and choose the layer per request from the open sources.
@@ -35,12 +39,21 @@ We will store one document per entry id with one layer per pack, and choose the 
   differs between two books. A hash over the rule data decides, not the text, so another translation does not warn. Only who has
   both books open sees both versions.
 - **The same source in two layers.** For the SRD the layer of the plugin wins, otherwise the pack that was imported first. This
-  happens while a pack is replaced by others.
+  happens while a pack is replaced by others. Each layer and pack keeps the date of the first import. Equal dates are decided by the
+  id of the pack.
+- **Identical entries are not merged across packs.** A merged layer would have several owners and would have to be split when one of
+  its packs changes or goes, and page, image and import date exist per pack. Instead an answer lists the sources of the chosen
+  layer first and then those of the other live layers. Within one pack, an entry printed in several books stays one layer with
+  several sources.
 - **Facets belong to the plugin.** Which `data` key is a filter is knowledge of the system, so it moves into the plugin pack. A
   content pack only adds labels for values the plugin does not name. Facets in existing packs count until the plugin has them.
 - **The SRD as a book.** Shelf, reader and book search also show `srd` sources with chapters, for everyone and with the
   attribution. The chapters of the D&D SRD come after version 1.0.0 of the plugin.
-- **Search** looks only at open layers.
+- **Search** looks only at open sources. One layer can hold a closed book name next to the open SRD text, so the search text, the sort
+  names, facets and tags are stored per source (`searchViews`). The slug is not searched any more, because it comes from the book name.
+- **The rewrite checks itself.** The migration at start compares the answers of every document before and after, for each combination of
+  open sources that matters. On a difference it writes nothing, logs the ids and aborts the start; the old pod keeps running. The former
+  fields of a document are still written, for the old pods and a rollback, until a later release.
 
 Production is switched in this order, so that nobody loses the SRD in between:
 
@@ -62,7 +75,7 @@ Accepted
 ## Consequences
 
 - Everyone can look up the free rules without a book, a license or a campaign.
-- A search no longer finds the name of a closed book variant. That closes the leak named in the consequences of ADR-008.
+- A search no longer finds the name of a closed book variant. That closed the leak named in the consequences of ADR-008.
 - There is one copy of the SRD. Clients no longer load about 2 MB of it with every plugin version.
 - A changed order of the books changes characters. They are calculated again when the sheet is opened, by the rules in
   [ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md).

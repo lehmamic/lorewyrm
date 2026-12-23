@@ -16,7 +16,9 @@ public sealed class ContentPack : Entity<ContentPackId>
         string contentHash,
         int entryCount,
         Instant importedAt,
-        IReadOnlyList<FacetDefinition>? facets = null)
+        IReadOnlyList<FacetDefinition>? facets = null,
+        PackOrigin origin = PackOrigin.ContentPack,
+        Instant? firstImportedAt = null)
     {
         if (sources.Count == 0)
         {
@@ -38,6 +40,8 @@ public sealed class ContentPack : Entity<ContentPackId>
         EntryCount = entryCount;
         ImportedAt = importedAt;
         Facets = facets ?? [];
+        Origin = origin;
+        FirstImportedAt = firstImportedAt ?? importedAt;
     }
 
     public RuleSystemId SystemId { get; }
@@ -60,11 +64,20 @@ public sealed class ContentPack : Entity<ContentPackId>
 
     public IReadOnlyList<FacetDefinition> Facets { get; }
 
-    public ContentPack WithoutContentHash() =>
-        new(Id, SystemId, Version, OriginalLanguage, Languages, Sources, string.Empty, EntryCount, ImportedAt, Facets);
+    public PackOrigin Origin { get; }
 
-    public ContentPack WithImportedAt(Instant importedAt) =>
-        new(Id, SystemId, Version, OriginalLanguage, Languages, Sources, ContentHash, EntryCount, importedAt, Facets);
+    public Instant FirstImportedAt { get; }
+
+    public ContentPack WithoutContentHash() => With(string.Empty, ImportedAt, FirstImportedAt);
+
+    public ContentPack WithImportedAt(Instant importedAt) => With(ContentHash, importedAt, FirstImportedAt);
+
+    public ContentPack WithFirstImportedAt(Instant firstImportedAt) => With(ContentHash, ImportedAt, firstImportedAt);
 
     public ContentSource? FindSource(string id) => Sources.FirstOrDefault(source => source.Id == id);
+
+    private ContentPack With(string contentHash, Instant importedAt, Instant firstImportedAt) =>
+        new(
+            Id, SystemId, Version, OriginalLanguage, Languages, Sources, contentHash, EntryCount, importedAt, Facets, Origin,
+            firstImportedAt);
 }

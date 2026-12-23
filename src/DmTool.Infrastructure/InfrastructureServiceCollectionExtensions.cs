@@ -16,6 +16,7 @@ using DmTool.Infrastructure.Persistence.Books;
 using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Infrastructure.Persistence.Characters;
 using DmTool.Infrastructure.Persistence.Compendium;
+using DmTool.Infrastructure.Persistence.Compendium.Migration;
 using DmTool.Infrastructure.Persistence.Encounters;
 using DmTool.Infrastructure.Persistence.Mail;
 using DmTool.Infrastructure.Persistence.Notifications;
@@ -76,6 +77,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, CompendiumEntryIndexes>();
+        builder.Services.AddSingleton<ICollectionMigration, CompendiumLayerMigration>();
         builder.Services.AddScoped<IBookContentRepository, MongoBookContentRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, BookSectionIndexes>();
         builder.Services.AddScoped<IContentPackRepository, MongoContentPackRepository>();

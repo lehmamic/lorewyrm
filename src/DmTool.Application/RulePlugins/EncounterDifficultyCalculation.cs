@@ -36,7 +36,7 @@ internal static class EncounterDifficultyCalculation
         return EncounterDifficultyReader.Read(result.Result);
     }
 
-    public static JsonObject ToOpponent(this CompendiumEntry entry, int quantity)
+    public static JsonObject ToOpponent(this EntryReading entry, int quantity)
     {
         var node = new JsonObject { ["entry"] = entry.Id.Value };
         if (entry.Rules.Data is { } data)

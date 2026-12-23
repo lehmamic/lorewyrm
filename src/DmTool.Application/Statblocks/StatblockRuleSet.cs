@@ -44,17 +44,15 @@ internal sealed class StatblockRuleSet(
         }
     }
 
-    public async Task<string> ReadAsync(
-        CompendiumEntry entry, SourceAccess access, string locale, CancellationToken cancellationToken)
+    public async Task<string> ReadAsync(EntryReading entry, string locale, CancellationToken cancellationToken)
     {
-        var text = entry.SelectText(access);
-        var request = new JsonObject { ["name"] = text.Name.Resolve(locale, entry.OriginalLanguage).Text };
-        if (text.Description?.Resolve(locale, entry.OriginalLanguage).Text is { } description)
+        var request = new JsonObject { ["name"] = entry.NameIn(locale) };
+        if (entry.Description?.Resolve(locale, entry.OriginalLanguage).Text is { } description)
         {
             request["description"] = description;
         }
 
-        if (entry.SelectRules(access).Data is { } data)
+        if (entry.Rules.Data is { } data)
         {
             request["data"] = JsonNode.Parse(data);
         }

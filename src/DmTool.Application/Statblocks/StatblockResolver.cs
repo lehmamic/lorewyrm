@@ -36,9 +36,9 @@ public sealed class StatblockResolver(
         CancellationToken cancellationToken)
     {
         var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
-        var name = entry.SelectText(access).Name.Resolve(locale, entry.OriginalLanguage).Text;
+        var reading = entry.Read(access);
 
-        return (name, await rules.ReadAsync(entry, access, locale, cancellationToken));
+        return (reading.NameIn(locale), await rules.ReadAsync(reading, locale, cancellationToken));
     }
 
     internal async Task<IReadOnlyList<ResolvedStatblock>> ResolveAsync(
@@ -100,12 +100,12 @@ public sealed class StatblockResolver(
         }
 
         var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
-        foreach (var entry in await compendium.FindByIdsAsync(ids, cancellationToken))
+        foreach (var entry in (await compendium.FindByIdsAsync(ids, cancellationToken)).Select(found => found.Read(access)))
         {
-            var isReadable = rules is not null && entry.SystemId == campaign.RuleSystemId && !entry.IsLocked(access);
+            var isReadable = rules is not null && entry.SystemId == campaign.RuleSystemId && !entry.Restricted;
             read[entry.Id] = (
-                entry.SelectText(access).Name.Resolve(locale, entry.OriginalLanguage).Text,
-                isReadable ? await rules!.ReadAsync(entry, access, locale, cancellationToken) : null);
+                entry.NameIn(locale),
+                isReadable ? await rules!.ReadAsync(entry, locale, cancellationToken) : null);
         }
 
         return read;

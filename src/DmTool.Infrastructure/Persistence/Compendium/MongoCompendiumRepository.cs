@@ -3,6 +3,7 @@ using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
 using MongoDB.Driver;
+using MongoDB.Driver.Linq;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
 
@@ -15,63 +16,87 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
 
     public async Task<CompendiumPage> SearchAsync(CompendiumSearch search, CancellationToken cancellationToken)
     {
-        var filters = Builders<CompendiumEntryDocument>.Filter;
-        var filter = OpenIn(search.SystemId, search.Access);
+        var system = search.SystemId.Value;
+        var books = search.Access.OpenSourcesOf(search.SystemId).ToArray();
+        var entries = _entries.AsQueryable().Where(entry => entry.SystemId == system);
 
         if (search.Types.Count > 0)
         {
             var types = search.Types.ToArray();
-            filter &= filters.Where(entry => types.Contains(entry.Type));
+            entries = entries.Where(entry => types.Contains(entry.Type));
         }
 
         if (search.Text is { } text)
         {
             var normalized = SearchableText.Normalize(text);
-            filter &= filters.Where(entry => entry.SearchText.Contains(normalized));
+            entries = entries.Where(entry => entry.SearchViews!.Any(view =>
+                (view.Kind == SourceKind.Srd || books.Contains(view.Source)) && view.SearchText.Contains(normalized)));
         }
+        else
+        {
+            entries = entries.Where(entry => entry.SearchViews!.Any(view =>
+                view.Kind == SourceKind.Srd || books.Contains(view.Source)));
+        }
+
+        var shown = entries.Select(entry => new
+        {
+            entry.Id,
+            View = entry.SearchViews!.First(view => view.Kind == SourceKind.Srd || books.Contains(view.Source)),
+        });
 
         foreach (var facet in search.Facets ?? [])
         {
             var values = facet.Values
                 .Select(value => CompendiumEntryDocument.FacetValue(new EntryFacet(facet.Key, value)))
                 .ToArray();
-            filter &= filters.Where(entry => entry.FacetValues!.Any(value => values.Contains(value)));
+            shown = shown.Where(entry => entry.View.FacetValues.Any(value => values.Contains(value)));
         }
 
         foreach (var tag in search.Tags ?? [])
         {
-            filter &= filters.Where(entry => entry.Tags.Contains(tag));
+            shown = shown.Where(entry => entry.View.Tags.Contains(tag));
         }
 
         if (search.AnyTags is { Count: > 0 })
         {
             var anyTags = search.AnyTags.ToArray();
-            filter &= filters.Where(entry => entry.Tags.Any(tag => anyTags.Contains(tag)));
+            shown = shown.Where(entry => entry.View.Tags.Any(tag => anyTags.Contains(tag)));
         }
 
         var language = SearchableText.Language(search.Locale);
-        var total = await _entries.CountDocumentsAsync(filter, cancellationToken: cancellationToken);
-        var documents = await _entries.Find(filter)
-            .SortBy(entry => entry.SortNames![language])
+        var total = await shown.CountAsync(cancellationToken);
+        var ids = await shown
+            .OrderBy(entry => entry.View.SortNames[language])
             .ThenBy(entry => entry.Id)
             .Skip(search.Skip)
-            .Limit(search.Take)
+            .Take(search.Take)
+            .Select(entry => entry.Id)
             .ToListAsync(cancellationToken);
+        var found = (await FindByIdsAsync([.. ids.Select(CompendiumEntryId.From)], cancellationToken))
+            .ToDictionary(entry => entry.Id.Value, StringComparer.Ordinal);
 
-        return new CompendiumPage([.. documents.Select(document => document.ToEntry())], (int)total);
+        return new CompendiumPage([.. ids.Where(found.ContainsKey).Select(id => found[id])], total);
     }
 
     public async Task<CompendiumCounts> CountAsync(
         RuleSystemId systemId, SourceAccess access, string? facetType, CancellationToken cancellationToken)
     {
-        var entries = await _entries.Find(OpenIn(systemId, access))
-            .Project(entry => new { entry.Type, entry.FacetValues })
-            .ToListAsync(cancellationToken);
+        var entries = (await _entries.Find(OpenIn(systemId, access))
+                .Project(entry => new
+                {
+                    entry.Type,
+                    Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.FacetValues }),
+                })
+                .ToListAsync(cancellationToken))
+            .Select(entry => (
+                entry.Type,
+                entry.Views.First(view => access.IsUnlocked(systemId, view.Source, view.Kind)).FacetValues))
+            .ToArray();
 
         return new CompendiumCounts(
             entries.CountBy(entry => entry.Type).ToDictionary(StringComparer.Ordinal),
             entries.Where(entry => entry.Type == facetType)
-                .SelectMany(entry => entry.FacetValues ?? [])
+                .SelectMany(entry => entry.FacetValues)
                 .CountBy(value => value)
                 .ToDictionary(count => CompendiumEntryDocument.ToFacet(count.Key), count => count.Value));
     }
@@ -83,24 +108,16 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             .Project(entry => new
             {
                 entry.Id,
-                entry.Name,
-                entry.OriginalLanguage,
-                entry.Sources,
-                Variants = entry.Variants.Select(variant => new { variant.Source, variant.Kind, variant.Name }),
+                Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.Name, view.OriginalLanguage }),
             })
             .ToListAsync(cancellationToken);
 
         return
         [
-            .. entries.Select(entry => new CompendiumEntryName(
-                CompendiumEntryId.From(entry.Id),
-                LocalizedTexts.FromDocument(entry.Name)!,
-                entry.OriginalLanguage,
-                [.. entry.Sources.Select(source => source.ToSource())],
-                [
-                    .. entry.Variants.Select(variant =>
-                        new VariantName(variant.Source, variant.Kind, LocalizedTexts.FromDocument(variant.Name))),
-                ])),
+            .. entries
+                .Select(entry => (entry.Id, View: entry.Views.First(view => access.IsUnlocked(systemId, view.Source, view.Kind))))
+                .Select(entry => new CompendiumEntryName(
+                    CompendiumEntryId.From(entry.Id), LocalizedTexts.FromDocument(entry.View.Name)!, entry.View.OriginalLanguage)),
         ];
     }
 
@@ -120,14 +137,20 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
     public async Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken)
     {
         var pack = packId.Value;
-        var documents = await _entries.Find(entry => entry.PackId == pack).ToListAsync(cancellationToken);
+        var documents = await _entries.Find(entry =>
+                entry.Layers!.Any(layer => layer.PackId == pack)
+                || (entry.Layers == null && entry.PackId == pack))
+            .ToListAsync(cancellationToken);
         return [.. documents.Select(document => document.ToEntry())];
     }
 
     public async Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken)
     {
-        Guid? image = imageId.Value;
-        var documents = await _entries.Find(entry => entry.ImageId == image).ToListAsync(cancellationToken);
+        var image = imageId.Value;
+        var documents = await _entries.Find(entry =>
+                entry.Layers!.Any(layer => layer.Image!.ImageId == image)
+                || (entry.Layers == null && entry.ImageId == image))
+            .ToListAsync(cancellationToken);
         return [.. documents.Select(document => document.ToEntry())];
     }
 
@@ -148,12 +171,10 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
 
     private static FilterDefinition<CompendiumEntryDocument> OpenIn(RuleSystemId systemId, SourceAccess access)
     {
-        var filters = Builders<CompendiumEntryDocument>.Filter;
         var system = systemId.Value;
         var books = access.OpenSourcesOf(systemId).ToArray();
-        return filters.Where(entry => entry.SystemId == system && entry.RemovedAt == null)
-               & filters.Where(entry =>
-                   entry.Sources.Any(source => source.Kind == SourceKind.Srd || books.Contains(source.Source))
-                   || entry.Variants.Any(variant => variant.Kind == SourceKind.Srd || books.Contains(variant.Source)));
+        return Builders<CompendiumEntryDocument>.Filter.Where(entry =>
+            entry.SystemId == system
+            && entry.SearchViews!.Any(view => view.Kind == SourceKind.Srd || books.Contains(view.Source)));
     }
 }

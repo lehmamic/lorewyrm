@@ -95,8 +95,11 @@ if (isPublishing)
     server
         .WithEnvironment("ASPNETCORE_FORWARDEDHEADERS_ENABLED", "true")
         .PublishAsKubernetesService(service =>
+        {
             service.Workload!.PodTemplate.Spec.ImagePullSecrets.Add(
-                new LocalObjectReferenceV1 { Name = DeploymentSettings.RegistryPullSecret }));
+                new LocalObjectReferenceV1 { Name = DeploymentSettings.RegistryPullSecret });
+            service.KeepOldPodUntilReady("/health");
+        });
 
     k8s.AddIngress("public")
         .WithIngressClass("traefik")

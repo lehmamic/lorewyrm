@@ -41,6 +41,9 @@ jobs:
       - name: Format
         run: npm run format:check
 
+      - name: Headless browser for the tests of tooling/verify
+        run: npx playwright install --with-deps --only-shell chromium
+
       - name: Test
         run: npm test
 

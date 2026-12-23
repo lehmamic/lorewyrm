@@ -72,7 +72,7 @@ see text "No open invitations"
 ```
 
 - **Second view.** The player gets the campaign from the API and no email of others:
-  `node .claude/skills/verify/scripts/verify.ts graphql invite-players '{ myCampaigns { name membership { viewerCanManage members { displayName email } } } }' --as player`
+  `node tooling/verify/verify.ts graphql invite-players '{ myCampaigns { name membership { viewerCanManage members { displayName email } } } }' --as player`
 
 ## Gotchas
 

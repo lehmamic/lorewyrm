@@ -121,7 +121,7 @@ shot sheet
 ```
 
 - **Second view.** The API lists the character without a draft:
-  `node .claude/skills/verify/scripts/verify.ts graphql create-character '{ myCharacters { name draft { stepId } } }' --as player`
+  `node tooling/verify/verify.ts graphql create-character '{ myCharacters { name draft { stepId } } }' --as player`
 
 ## Gotchas
 

@@ -85,7 +85,7 @@ shot player-after
 ```
 
 - **Second view.** As `player` the API returns only the published article:
-  `node .claude/skills/verify/scripts/verify.ts graphql write-articles '{ myCampaigns { articles { name status } } }' --as player`
+  `node tooling/verify/verify.ts graphql write-articles '{ myCampaigns { articles { name status } } }' --as player`
 
 ## Gotchas
 

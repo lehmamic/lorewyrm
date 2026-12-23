@@ -73,7 +73,7 @@ shot other-person
 ```
 
 - **Second view.** The answer lists `The Sunken Crown` with the world `Aerthos`:
-  `node .claude/skills/verify/scripts/verify.ts graphql create-campaign '{ myCampaigns { name world { name } } }'`
+  `node tooling/verify/verify.ts graphql create-campaign '{ myCampaigns { name world { name } } }'`
 
 ## Gotchas
 

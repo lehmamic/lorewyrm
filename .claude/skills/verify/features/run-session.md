@@ -96,7 +96,7 @@ shot played
 ```
 
 - **Second view.** The API returns the encounter with a `playedAt`:
-  `node .claude/skills/verify/scripts/verify.ts graphql run-session '{ myCampaigns { encounters { title playedAt } } }'`
+  `node tooling/verify/verify.ts graphql run-session '{ myCampaigns { encounters { title playedAt } } }'`
 
 ## Gotchas
 

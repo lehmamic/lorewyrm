@@ -5,19 +5,37 @@ description: Drives the real Lorewyrm app (DM Tool) to prove that a change works
 
 # Verify Lorewyrm
 
-One script starts a complete app that belongs to this checkout only, and drives it like a person would. Run everything from
-the root of the repository. Needs `npm ci`, a running Docker, the .NET 10 SDK and the headless Chromium of Playwright
-(`npx playwright install --only-shell chromium`).
+One command line, `tooling/verify/verify.ts`, starts a complete app that belongs to this checkout only, and drives it like a person would. Run everything from
+the root of the repository. In a fresh clone or worktree run `setup` first: it installs the npm packages and the headless Chromium and
+says what else is missing (Docker, the .NET 10 SDK).
+
+**Use it, do not write your own.** Every click, look, wait and check has a step. When one is missing, add it to `tooling/verify/steps.ts`
+with a test, so that the next agent has it too.
 
 ```sh
-node .claude/skills/verify/scripts/verify.ts launch                    # about 10 seconds
-node .claude/skills/verify/scripts/verify.ts doctor
-node .claude/skills/verify/scripts/verify.ts journey create-campaign   # a feature of the map
-node .claude/skills/verify/scripts/verify.ts cleanup
+node tooling/verify/verify.ts launch                    # about 10 seconds
+node tooling/verify/verify.ts doctor
+node tooling/verify/verify.ts journey create-campaign   # a feature of the map
+node tooling/verify/verify.ts do signin 'click link /^The Dimming Lamps/' settle info
+node tooling/verify/verify.ts cleanup
 ```
 
 **Start with the map:** [`features/README.md`](features/README.md) says how to reach and prove each feature. Run the journeys that
 your change touches, then drive what is new in your change with `drive`.
+
+## The command line
+
+| | |
+|---|---|
+| Instance | `setup`, `launch`, `doctor`, `rebuild-web`, `rebuild-server`, `logs`, `cleanup` |
+| Drive | `do` (single steps), `drive` (steps from stdin), `journey` (a feature of the map) |
+| Second view | `graphql`, `token` |
+
+- `--help` gives the overview, `<command> --help` arguments and examples, `help steps` the steps. Read them there, not in the source.
+- `--json` prints one JSON object with `ok` on stdout for every command. Progress goes to stderr.
+- `--dry-run` says what would happen and changes nothing: for `setup`, `rebuild-server`, `cleanup`, `graphql`, and for `do`, `drive` and
+  `journey`, where it reads the steps without an instance.
+- An error ends with `→` and what to do (`next` in JSON). Do that before you try something else. Exit 1 is a failure, 2 a wrong call.
 
 ## Launch
 
@@ -33,8 +51,11 @@ fails, it stops everything again and names the log.
 | Compendium | The two sample packs in `src/packages/plugin-api/fixtures/content-packs/` |
 | Sign-in | A local OIDC issuer instead of Keycloak. The real code flow, cookie and token checks run against it |
 
-After a change: `rebuild-web` for `src/web` and `src/packages` (two seconds, data and sign-in stay). For the server or a rule plugin
-run `cleanup` and `launch`.
+After a change, data and sign-in stay:
+
+- `rebuild-web` for `src/web` and `src/packages`, about two seconds.
+- `rebuild-server` for the .NET projects and `src/systems`, about six seconds. When the build fails, the server stays stopped.
+- `cleanup` and `launch` for a change in `tooling/verify/`, or for empty data.
 
 **Isolation.** Every checkout has its own instance, so worktrees run side by side. One checkout has one instance: `launch` refuses a
 second one. Never drive the app of the user (`aspire run`, http://localhost:5173, realm `lorewyrm-local`), it holds their data.
@@ -47,10 +68,12 @@ Mailpit and MongoDB.
 
 ## Drive
 
-Steps come from stdin, one per line. The browser stays open between calls, one for each person, so you can look and go on.
+The browser stays open between calls, one for each person, so you can look and go on. `do` runs single steps to find your way, each step
+one argument in single quotes. `drive` takes them from stdin, one per line, for a proof.
 
 ```sh
-node .claude/skills/verify/scripts/verify.ts drive my-change --as gm <<'STEPS'
+node tooling/verify/verify.ts do 'click in navigation "Campaign modes" link "Plan"' settle 'aria main'
+node tooling/verify/verify.ts drive my-change --as gm <<'STEPS'
 signin
 click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
@@ -59,32 +82,30 @@ shot overview
 STEPS
 ```
 
-`my-change` names the folder of the evidence. People for `--as`: `gm` (Greta Gamemaster, owns the sample content, default),
+`my-change` names the folder of the evidence; `do` writes to `scratch` unless you pass `--feature my-change`. All steps are read before the
+first one runs, so a typo changes nothing. People for `--as`: `gm` (Greta Gamemaster, owns the sample content, default),
 `player` (Paul Player, member of nothing yet) and `admin` (Ada Admin, realm role `administrator`).
 
 ### Steps
 
-| Step | Does |
-|---|---|
-| `signin` | Opens the app and signs in when nobody is |
-| `goto <path>`, `reload`, `size <width> <height>` | |
-| `click <element>`, `fill <element> "<text>"` | `fill` replaces the text |
-| `type "<text>"`, `press "<key>"` | Into the focused element, such as `press "ControlOrMeta+p"` |
-| `see <element>`, `gone <element>` | Waits up to 10 seconds until it is visible, or not on the page |
-| `text <element> <expected>`, `value <element> <expected>`, `url <expected>` | Waits until it contains the text, has the value |
-| `mail "<subject>"` | Waits for the newest mail to this person, prints it and opens its link |
-| `shot <name>` | Screenshot and accessibility tree |
-| `aria [<element>]` | Prints the accessibility tree. This is how you find names |
+`help steps` lists all of them with the way to name an element. Those you need most:
+
+```
+signin                                              goto /characters
+click in navigation "Campaign modes" link "Plan"    fill textbox "Name" "Thalmere"
+see h1 "The Dimming Lamps"                          text region "I lead" /Sunken Crown/
+aria main                                           shot overview
+```
 
 An element is `[in <role> <name>]… [first] <role> [<name>]`. A role is an ARIA role, `h1` to `h6`, or `text`. A name is
-`"part of the name"`, `="the exact name"` or `/a regular expression/`:
+`"part of the name"`, `="the exact name"` or `/a regular expression/`. Find them with `aria`.
 
-```
-click in navigation "Campaign modes" link "Plan"
-text in region "I lead" link /The Sunken Crown/ "Aerthos"
-```
+To debug: `info` says where you are, `network` and `console` print what happened since you last asked (call `network` before and after a
+click), `eval` reads a value, `trace start` and `trace stop <name>` record everything with timing. `logs server` shows the server.
 
-- Wait with `see` for the new page before `aria`, `shot` or `gone`. A click returns before the page has changed.
+- Wait with `see` for the new page before `aria`, `shot` or `gone`. A click returns before the page has changed. `settle` is for looking
+  around; a proof names what it waits for.
+- In `fill`, `upload`, `text` and `value` the last part is always the value: `text status "Saved"` looks at the only status.
 - When a name matches several elements the step fails and lists them. Narrow it with `in`, `=` or a regular expression, take `first` only
   when any of them is right.
 - A drive fails (exit 1) at the first step that fails, and also when the page logs an error although every step passed.
@@ -94,7 +115,7 @@ text in region "I lead" link /The Sunken Crown/ "Aerthos"
 What the page shows is not proof that it was stored. Ask the API as the same or another person:
 
 ```sh
-node .claude/skills/verify/scripts/verify.ts graphql my-change '{ myCampaigns { name } }' --as player
+node tooling/verify/verify.ts graphql my-change '{ myCampaigns { name } }' --as player
 ```
 
 `src/schema.graphql` lists the fields. Other surfaces take the token of `verify.ts token --as gm` as `Authorization: Bearer`:
@@ -105,7 +126,7 @@ node .claude/skills/verify/scripts/verify.ts graphql my-change '{ myCampaigns { 
 
 Everything goes to `.verify/evidence/<start>/<feature>/`, which git ignores and `cleanup` keeps: `transcript.txt` with every step,
 `<shot>.png` with `<shot>.aria.txt`, `graphql.txt`, and `failure.png` of the last failed step. The logs of the builds and processes are
-in `logs/`.
+in `logs/`. `<trace>.zip` is there when you recorded one.
 
 A proof
 
@@ -127,12 +148,8 @@ at the end and after every failed attempt. Never stop anything by name or port: 
 - **Studio:** same pages, own shell. `npm run build && npm run smoke` drives it with an API that is a stub.
 - **Development server:** `npm run dev:web` behaves differently from the build, see the gotchas of `features/create-character.md`.
 
-## Files
+## What belongs to this skill
 
-| File | Content |
-|---|---|
-| `scripts/verify.ts` | The commands above |
-| `scripts/harness.ts` | Background process with the browser and the issuer |
-| `scripts/steps.ts` | The steps. Add a new one here and to the table above |
-| `scripts/issuer.ts` | The stand-in for Keycloak and the three people |
-| `scripts/instance.ts` | What is running, `.verify/run/instance.json` |
+This folder says when and how to prove something. The tool is `tooling/verify/`, a normal tool of the repository with lint, types and tests, so
+that other skills and people can use it too. It belongs to this skill all the same: whoever maintains the skill also corrects `tooling/verify/`,
+such as a step that is missing or a check of `doctor` that is wrong. Its files are described in `tooling/verify/README.md`.

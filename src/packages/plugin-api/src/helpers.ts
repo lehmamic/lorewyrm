@@ -1,4 +1,4 @@
-import type { Count, PluginManifest } from './v1/schema-types';
+import type { Count, PluginManifest } from './v1/schema-types.ts';
 
 export function pluginKey(manifest: Pick<PluginManifest, 'id' | 'version'>): string {
   return `${manifest.id}@${manifest.version}`;

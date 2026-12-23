@@ -1,7 +1,8 @@
 import { join } from 'node:path';
 
 import { type Entry, type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
-import { createFakeHost, readPluginDirectory, repositoryRoot } from '@lorewyrm/plugin-api/testing';
+import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testing';
+import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
 import type { PluginCallOptions, PluginHost } from '../rule-engine/plugin-host';
 

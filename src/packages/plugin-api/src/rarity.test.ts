@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { rarityOf } from './rarity';
-import type { PluginPack, SystemData } from './v1/schema-types';
+import { rarityOf } from './rarity.ts';
+import type { PluginPack, SystemData } from './v1/schema-types.ts';
 
 type RarityCase = {
   name: string;

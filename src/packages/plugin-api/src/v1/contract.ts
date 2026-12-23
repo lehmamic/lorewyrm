@@ -22,7 +22,7 @@ import type {
   StepIssue,
   StepOptions,
   StepRequest,
-} from './schema-types';
+} from './schema-types.ts';
 
 export type DiceSpec = {
   count: number;

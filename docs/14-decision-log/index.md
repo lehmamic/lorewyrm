@@ -40,3 +40,4 @@
 | [ADR-036](adr-036-rarity-of-entries.md) | Rarity of entries | Accepted |
 | [ADR-037](adr-037-refreshing-data.md) | Refreshing the data of a view | Accepted |
 | [ADR-038](adr-038-tool-panel.md) | Tool panel beside the page | Accepted |
+| [ADR-039](adr-039-publishing-npm-packages.md) | Publishing npm packages | Accepted |

@@ -36,6 +36,10 @@ export function createUpdateEngine(): UpdateEngine {
     quitsApp: true,
     configure: ({ allowsTestVersions }) => {
       autoUpdater.allowPrerelease = allowsTestVersions;
+      // Without a channel the updater takes the newest tag of the repository, also one of an npm package
+      autoUpdater.channel = allowsTestVersions ? 'alpha' : 'latest';
+      // Setting the channel switches this on
+      autoUpdater.allowDowngrade = false;
     },
     check: async () => {
       try {

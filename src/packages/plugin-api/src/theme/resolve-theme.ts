@@ -1,9 +1,11 @@
 import reference from '../../theme/theme-reference.json' with { type: 'json' };
-import type { Theme } from '../v1/schema-types';
+import type { Theme } from '../v1/schema-types.ts';
+
+const { neutral: neutralColors } = reference;
 
 export type ThemeMode = 'dark' | 'light';
 
-export type NeutralToken = keyof typeof reference.neutral.dark;
+export type NeutralToken = keyof typeof neutralColors.dark;
 
 export type ThemeToken =
   NeutralToken | 'accent-contrast' | 'accent-hover' | 'accent-filled-hover' | 'accent-soft' | 'brand-soft';
@@ -35,7 +37,7 @@ export function mixColors(from: string, to: string, percent: number): string {
 export function resolveColors(theme: Theme, mode: ThemeMode): Record<ThemeToken, string> {
   const { mix } = reference;
   const own = (name: ThemeTokenName) => theme.tokens?.[name]?.[mode].toLowerCase();
-  const neutral = reference.neutral[mode];
+  const neutral = neutralColors[mode];
   const accent = own('accent') ?? neutral.accent;
   const accentText = own('accent-text') ?? own('accent') ?? neutral['accent-text'];
   const brand = own('brand') ?? own('accent') ?? neutral.brand;

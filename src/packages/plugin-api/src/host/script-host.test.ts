@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createFakeHost, createTestHostApi, scriptBundle, testShims } from '../testing';
+import { createFakeHost, createTestHostApi } from '../testing/index.ts';
+import { scriptBundle, testShims } from '../testing/repository.ts';
 
 const passThrough = `definePlugin({
   deriveStats(character) { return { values: character.values }; },

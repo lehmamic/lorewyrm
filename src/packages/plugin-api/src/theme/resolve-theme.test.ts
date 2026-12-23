@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import reference from '../../theme/theme-reference.json' with { type: 'json' };
-import { resolveTheme, themeModes } from './resolve-theme';
+import { resolveTheme, themeModes } from './resolve-theme.ts';
 
 const red = { dark: '#D13438', light: '#b3261e' };
 

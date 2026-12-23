@@ -1,5 +1,5 @@
 import { hostScripts } from '@lorewyrm/plugin-api/host';
-import { testShims } from '@lorewyrm/plugin-api/testing';
+import { testShims } from '@lorewyrm/plugin-api/testing/repository';
 
 import { createPluginRuntime } from '../plugin-runtime';
 

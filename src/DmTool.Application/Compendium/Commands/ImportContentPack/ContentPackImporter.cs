@@ -113,6 +113,7 @@ public sealed class ContentPackImporter(
         old.IsRemoved
         || old.ContentHash != current.ContentHash
         || old.Origin != current.Origin
+        || !old.Facets.SequenceEqual(current.Facets)
         || old.FirstImportedAt != current.FirstImportedAt;
 
     private async Task SaveLayersAsync(

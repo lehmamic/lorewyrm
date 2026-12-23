@@ -346,6 +346,25 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task ListsEveryEntryOfASystemAlsoRemovedOnes()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Entry("dnd-2024:spell:ember-dart"),
+                Entry("dnd-2024:spell:old-spell", removedAt: WorldFactory.CreatedAt),
+                Entry("mausritter:item:twig-spear", pack: "mausritter-sample"),
+            ],
+            Token);
+
+        var entries = await repository.ListBySystemAsync(Dnd, Token);
+
+        Assert.Equal(
+            ["dnd-2024:spell:ember-dart", "dnd-2024:spell:old-spell"],
+            entries.Select(entry => entry.Id.Value).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task ListsADocumentAnOldServerWroteByPackAndImage()
     {
         var (repository, database) = await CreateAsync();

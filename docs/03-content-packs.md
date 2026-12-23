@@ -27,7 +27,8 @@ layout; samples are in `src/packages/plugin-api/fixtures/content-packs/`.
 
 Both are optional, see [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
 
-- `manifest.facets`: which `data` keys of an entry type can be filtered, with labels for the key and its values.
+- `manifest.facets`: labels for values of a filter that the plugin does not name. Which `data` keys can be filtered is declared by the plugin
+  (`facets` in its `pack.json`), and its labels win. A key the plugin does not declare can be filtered for the entries of this pack only.
 - `books`: the text of a source of the pack, as chapters with sections in GitHub Markdown without HTML.
 
 | Link in the text | Meaning |

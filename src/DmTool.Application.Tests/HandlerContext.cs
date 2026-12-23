@@ -109,9 +109,12 @@ internal sealed class HandlerContext
 
     public RecordingLogger<RulePluginInstaller> InstallerLog { get; } = new();
 
-    public RulePluginInstaller RulePluginInstaller => new(RulePlugins, MigrationRuns, Clock, InstallerLog);
+    public RulePluginInstaller RulePluginInstaller =>
+        new(RulePlugins, MigrationRuns, FacetRefresh, Clock, InstallerLog);
 
-    public FacetCatalog FacetCatalog => new(ContentPacks);
+    public FacetRefresh FacetRefresh => new(Compendium, ContentPacks, RulePluginSelection, NullLogger<FacetRefresh>.Instance);
+
+    public FacetCatalog FacetCatalog => new(ContentPacks, RulePluginSelection);
 
     public RarityCatalog RarityCatalog => new(RulePluginSelection, Campaigns);
 

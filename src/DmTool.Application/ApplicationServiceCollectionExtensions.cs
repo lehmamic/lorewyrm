@@ -77,6 +77,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<InvitationMailer>();
         services.AddScoped<BookCatalog>();
         services.AddScoped<FacetCatalog>();
+        services.AddScoped<FacetRefresh>();
         services.AddScoped<RarityCatalog>();
         services.AddScoped<ContentPackImporter>();
         services.AddScoped<RulePluginInstaller>();

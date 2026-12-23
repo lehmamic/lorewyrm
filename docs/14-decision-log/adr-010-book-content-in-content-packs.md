@@ -16,8 +16,8 @@ We will deliver the text of books and the definition of filters in the content p
   300,000 characters per language. `entries` may be empty, so every book can be a pack of its own.
 - **Links in the text.** `images/<file>`, `entry:<entry id>` and `section:<chapter>/<section>`. The import rejects a
   broken image or section link. An entry link may point to another pack, so only its form is checked.
-- **Facets.** *Superseded by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: the plugin defines the facets, a
-  content pack only adds labels.*
+- **Facets.** *Superseded by [ADR-040](adr-040-compendium-entries-with-layers.md): the plugin defines the facets, a content pack only
+  adds labels. A facet only a pack declares still works as described here.*
   `manifest.facets[]` names the `data` keys of a type that can be filtered, with labels. The server stores
   the values with the entry and counts them. No code knows a key.
 - **Access.** `IBookContentRepository` is read only together with `ICompendiumSourceAccess` (architecture test). A locked
@@ -41,8 +41,8 @@ Accepted
 ## Consequences
 
 - *Changed by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md), once built: the packs come from
-  `lorewyrm.packs.dnd2024`, the facets from the plugin.*
-  The shelf stays empty until `dnd-books` writes `books` and `facets` into its packs.
+  `lorewyrm.packs.dnd2024`. The facets come from the plugin ([ADR-040](adr-040-compendium-entries-with-layers.md)).*
+  The shelf stays empty until `dnd-books` writes `books` into its packs.
 - After the deploy the existing pack needs one upload, which fills the sort names. Until then entries sort by id.
 - The book search scans the text. With many more books it needs a text index.
 - A lock by another person reaches an open client with the next request that is not answered from its store, at the

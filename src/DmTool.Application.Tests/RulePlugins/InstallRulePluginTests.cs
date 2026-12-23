@@ -92,7 +92,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.14", "host API 1.14 is not supported")]
+    [InlineData("1.15", "host API 1.15 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
@@ -182,6 +182,20 @@ public sealed class InstallRulePluginTests
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("pack /entries/0/choices/0", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task InstallsAPluginWithFacetsAndRejectsOneThatIsDeclaredTwice()
+    {
+        var level = Facet("spell", "level", "Level");
+        var twice = FacetPack(level, Facet("item", "level", "Level"), level);
+
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(Install(pack: twice), Token));
+        var response = await Handler().Handle(Install(pack: FacetPack(level, Facet("item", "level", "Level"))), Token);
+
+        Assert.Equal("facet 'spell.level' is declared twice", Assert.Single(exception.Problems));
+        Assert.True(response.Installed);
     }
 
     [Fact]

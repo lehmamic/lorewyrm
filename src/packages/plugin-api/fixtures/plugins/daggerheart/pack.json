@@ -130,5 +130,13 @@
         }
       ]
     }
+  ],
+  "facets": [
+    {
+      "type": "adversary",
+      "key": "tier",
+      "label": { "en": "Tier", "de": "Rang" },
+      "values": { "1": { "en": "Tier 1", "de": "Rang 1" }, "2": { "en": "Tier 2", "de": "Rang 2" } }
+    }
   ]
 }

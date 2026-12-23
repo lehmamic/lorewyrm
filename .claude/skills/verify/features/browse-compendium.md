@@ -97,6 +97,6 @@ lacks "Cave Toad"
 ## Gotchas
 
 - The compendium holds only the sample pack: 3 entries without the book, 5 with it. The free rules of D&D belong to the plugin and are not in here, so there is no `Fire Bolt`.
-- Filters such as `School` appear only after a type is chosen.
+- Filters such as `School` appear only after a type is chosen. They come from the D&D plugin, the pack only adds labels.
 - Never click `Print`: it opens the dialog of the system.
 - At most 200 cards are printed, and only spells and monsters.

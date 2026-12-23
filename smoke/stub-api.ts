@@ -28,6 +28,11 @@ export const ApiSession = {
 };
 export type ApiSession = 'signed-out' | 'signed-in';
 
+function withoutUnaskedBundles(data: unknown, query: string): string {
+  const unasked = ['pack', 'script'].filter((field) => !new RegExp(`\\b${field}\\b`).test(query));
+  return JSON.stringify({ data }, (key, value: unknown) => (unasked.includes(key) ? undefined : value));
+}
+
 export async function stubApi(
   page: Page,
   collector: ErrorCollector,
@@ -55,7 +60,11 @@ export async function stubApi(
       const data = options.isPlayer
         ? { ...smokePlayerData, node: smokePlayerNodes[id] ?? null }
         : { ...smokeGraphQLData, node: smokeNodes[id] ?? smokeGraphQLData.node };
-      return route.fulfill({ status: 200, json: { data } });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: withoutUnaskedBundles(data, body?.query ?? ''),
+      });
     }
 
     if (session === ApiSession.SignedIn && /\bupdateMyPreferences\s*\(/.test(body?.query ?? '')) {

@@ -59,5 +59,10 @@ internal static class RulePluginBundles
             pack,
             WorldFactory.CreatedAt);
 
+    public static string FacetPack(params string[] facets) => $$"""{"entries":[],"facets":[{{string.Join(',', facets)}}]}""";
+
+    public static string Facet(string type, string key, string label, string values = "{}") =>
+        $$$"""{"type":"{{{type}}}","key":"{{{key}}}","label":{"en":"{{{label}}}"},"values":{{{values}}}}""";
+
     public static JsonElement ParseJson(string text) => JsonDocument.Parse(text).RootElement.Clone();
 }

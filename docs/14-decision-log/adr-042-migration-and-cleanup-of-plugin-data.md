@@ -21,7 +21,7 @@ We will make migration part of the plugin contract, replace entry ids through da
   it from the stored calculation, otherwise `0.9.1`.
 - **Every version migrates every earlier one**, also across majors. `migrate` is mandatory when the shape of the state changes.
   Without the hook the state stays as it is and only `stateVersion` moves on. The optional hook `migrateStatblock` does the
-  same for stat blocks since API 1.13.
+  same for stat blocks since API 1.14.
 - **Checked in the CI of the plugin.** `migrations/fixtures/<version>/` holds invented characters of every release. The test kit
   migrates them to the current version and checks `validateStep` and `deriveStats`.
 - **Trial before the release.** `lorewyrm upload --dry-run` migrates all affected characters and stat blocks in memory and writes

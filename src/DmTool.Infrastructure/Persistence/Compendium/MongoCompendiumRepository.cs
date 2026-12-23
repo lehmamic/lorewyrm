@@ -144,6 +144,13 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         return [.. documents.Select(document => document.ToEntry())];
     }
 
+    public async Task<IReadOnlyList<CompendiumEntry>> ListBySystemAsync(RuleSystemId systemId, CancellationToken cancellationToken)
+    {
+        var system = systemId.Value;
+        var documents = await _entries.Find(entry => entry.SystemId == system).ToListAsync(cancellationToken);
+        return [.. documents.Select(document => document.ToEntry())];
+    }
+
     public async Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken)
     {
         var image = imageId.Value;

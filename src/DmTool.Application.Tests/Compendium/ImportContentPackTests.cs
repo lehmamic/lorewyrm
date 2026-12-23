@@ -456,6 +456,52 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task APackWithoutFacetsGetsTheValuesOfThePlugin()
+    {
+        _context.Has(Plugin("1.0.0", pack: FacetPack(Facet("spell", "school", "School"), Facet("spell", "level", "Level"))));
+
+        await Import(WithoutFacets());
+
+        Assert.Equal(
+            [new EntryFacet("school", "evocation"), new EntryFacet("level", "0")], Entry("dnd-2024:spell:ember-dart").MainLayer.Facets);
+        Assert.Empty(Assert.Single(await _context.ContentPacks.ListAsync(Token)).Facets);
+        Assert.Equal(ImportStatus.Unchanged, (await Import(WithoutFacets())).Status);
+    }
+
+    [Fact]
+    public async Task AnObjectIsIgnoredAtAKeyThatOnlyThePluginDeclaresAndRejectedAtOneThePackDeclares()
+    {
+        _context.Has(Plugin("1.0.0", pack: FacetPack(Facet("spell", "school", "School"), Facet("spell", "level", "Level"))));
+        var (declaring, silent) = (Sample(), WithoutFacets());
+        foreach (var pack in new[] { declaring, silent })
+        {
+            pack["entries"]![0]!["data"]!["school"] = new JsonObject { ["name"] = "evocation" };
+        }
+
+        await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(declaring));
+        await Import(silent);
+
+        Assert.Equal([new EntryFacet("level", "0")], Entry("dnd-2024:spell:ember-dart").MainLayer.Facets);
+    }
+
+    [Fact]
+    public async Task ANewVersionWritesEntriesOfWhichOnlyTheFacetValuesDiffer()
+    {
+        await Import(WithoutFacets());
+        var hash = Entry("dnd-2024:spell:ember-dart").MainLayer.ContentHash;
+        _context.Has(Plugin("1.0.0", pack: FacetPack(Facet("spell", "school", "School"))));
+        var pack = WithoutFacets();
+        pack["manifest"]!["version"] = "1.1.0";
+
+        var response = await Import(pack);
+
+        Assert.Equal((2, 3), (response.Changed, response.Unchanged));
+        var layer = Entry("dnd-2024:spell:ember-dart").MainLayer;
+        Assert.Equal([new EntryFacet("school", "evocation")], layer.Facets);
+        Assert.Equal(hash, layer.ContentHash);
+    }
+
+    [Fact]
     public async Task ImportsTheSectionsOfTheBooksInReadingOrder()
     {
         var response = await Import(Sample());
@@ -562,6 +608,13 @@ public sealed class ImportContentPackTests
     private CompendiumEntry Entry(string id) => _context.Compendium.All.Single(entry => entry.Id.Value == id);
 
     private static JsonNode Sample() => JsonNode.Parse(SampleContentPack.Load(SampleContentPack.Dnd).Pack)!;
+
+    private static JsonNode WithoutFacets()
+    {
+        var pack = Sample();
+        pack["manifest"]!.AsObject().Remove("facets");
+        return pack;
+    }
 
     private static JsonNode SecondPack()
     {

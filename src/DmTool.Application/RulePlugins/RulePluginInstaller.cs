@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Application.Migrations;
 using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
@@ -9,7 +10,11 @@ using NodaTime;
 namespace DmTool.Application.RulePlugins;
 
 public sealed partial class RulePluginInstaller(
-    IRulePluginRepository plugins, MigrationRuns migrationRuns, IClock clock, ILogger<RulePluginInstaller> logger)
+    IRulePluginRepository plugins,
+    MigrationRuns migrationRuns,
+    FacetRefresh facets,
+    IClock clock,
+    ILogger<RulePluginInstaller> logger)
 {
     internal async Task<RulePluginInstallation> PrepareAsync(
         InstallRulePluginCommand command, CancellationToken cancellationToken)
@@ -73,6 +78,7 @@ public sealed partial class RulePluginInstaller(
 
         if (installation.Removed is { } removed)
         {
+            await facets.RunAsync(manifest.SystemId, cancellationToken);
             return new InstallRulePluginResponse(removed.Id.Value, Plugin: null, Installed: false);
         }
 
@@ -91,6 +97,7 @@ public sealed partial class RulePluginInstaller(
 
         await migrationRuns.EnsureForInstallAsync(plugin, cancellationToken);
         await RemoveSupersededAsync(plugin, cancellationToken);
+        await facets.RunAsync(manifest.SystemId, cancellationToken);
 
         return new InstallRulePluginResponse(plugin.Id.Value, plugin.ToResponse(), Installed: !isUnchanged);
     }

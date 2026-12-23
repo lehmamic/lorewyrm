@@ -12,7 +12,7 @@ const copies: string[] = [];
 
 type Section = { id: string; title: Record<string, string>; text: Record<string, string>; untranslated?: string[] };
 type Pack = {
-  manifest: { facets: Record<string, unknown>[] };
+  manifest: { facets: Record<string, unknown>[]; sources: { id: string; published?: string }[] };
   entries: Record<string, unknown>[];
   books: { source: string; chapters: { id: string; sections: Section[] }[] }[];
 };
@@ -108,6 +108,19 @@ describe('content packs', () => {
     });
 
     expect(contentPackProblems(directory)).toEqual(['the facet spell.level is declared twice']);
+  });
+
+  it.each([
+    ['2025-03', []],
+    ['2024-02-29', []],
+    ['2025-02-29', ["the source sample-book: published '2025-02-29' is no date"]],
+    ['2025-13', [expect.stringContaining('/manifest/sources/1/published must match pattern')]],
+  ])('checks that a book published on %s has a real date', (published, problems) => {
+    const directory = copyOf('dnd-2024-sample', (pack) => {
+      pack.manifest.sources.find(({ id }) => id === 'sample-book')!.published = published;
+    });
+
+    expect(contentPackProblems(directory)).toEqual(problems);
   });
 
   it('rejects a source kind outside srd and book', () => {

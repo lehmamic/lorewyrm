@@ -1,0 +1,56 @@
+{
+  "manifest": {
+    "id": "dnd-2024-sample-armory",
+    "system": "dnd-2024",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Sample armory pack",
+      "de": "Beispiel-Rüstkammer-Pack"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "sample-armory",
+        "kind": "book",
+        "name": {
+          "en": "Sample Armory",
+          "de": "Beispiel-Rüstkammer"
+        },
+        "license": "proprietary",
+        "published": "2024-06-15"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:armor:lamplighter-coat",
+      "type": "armor",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Lamplighter Coat",
+        "de": "Laternenmantel"
+      },
+      "description": {
+        "en": "A coat of waxed leather.",
+        "de": "Ein Mantel aus gewachstem Leder."
+      },
+      "tags": ["heavy"],
+      "sources": [
+        {
+          "source": "sample-armory",
+          "page": 3
+        }
+      ],
+      "data": {
+        "category": "heavy",
+        "baseArmorClass": 15,
+        "cost": {
+          "amount": 40,
+          "currency": "gp"
+        }
+      }
+    }
+  ]
+}

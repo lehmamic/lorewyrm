@@ -184,15 +184,28 @@ type EntryRollsProps = {
   entryId: string;
   rolls: string | null | undefined;
   campaignId: string | null;
+  preferredSource?: string | null;
 };
 
-function ResolvedRolls({ entryId, rolls, campaignId }: EntryRollsProps) {
+function ResolvedRolls({ entryId, rolls, campaignId, preferredSource = null }: EntryRollsProps) {
   const { locale } = useLocale();
   const includeOwnBooks = useIncludeOwnBooks();
   const data = useLazyLoadQuery<entryRollsQuery>(
     graphql`
-      query entryRollsQuery($ids: [String!]!, $campaignId: ID, $includeOwnBooks: Boolean!, $locale: String!) {
-        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: $includeOwnBooks, locale: $locale) {
+      query entryRollsQuery(
+        $ids: [String!]!
+        $campaignId: ID
+        $includeOwnBooks: Boolean!
+        $preferredSource: String
+        $locale: String!
+      ) {
+        compendiumEntriesByIds(
+          ids: $ids
+          campaignId: $campaignId
+          includeOwnBooks: $includeOwnBooks
+          preferredSource: $preferredSource
+          locale: $locale
+        ) {
           resolvedRolls(locale: $locale) {
             type
             label
@@ -208,7 +221,7 @@ function ResolvedRolls({ entryId, rolls, campaignId }: EntryRollsProps) {
         }
       }
     `,
-    { ids: [entryId], campaignId, includeOwnBooks, locale },
+    { ids: [entryId], campaignId, includeOwnBooks, preferredSource, locale },
     { fetchPolicy: 'store-or-network' },
   );
   const resolved = data.compendiumEntriesByIds[0]?.resolvedRolls;

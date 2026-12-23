@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { LocalDate } from '@js-joda/core';
+
 import type { BookContent, BookSection, ContentPack, Entry, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { displayPath } from '../read-json.ts';
@@ -67,6 +69,12 @@ export function contentPackProblems(directory: string): string[] {
     }
   }
 
+  for (const { id, published } of manifest.sources) {
+    if (published && !isPublicationDate(published)) {
+      problems.push(`the source ${id}: published '${published}' is no date`);
+    }
+  }
+
   const facets = (manifest.facets ?? []).map((facet) => `${facet.type}.${facet.key}`);
   for (const facet of duplicates(facets)) {
     problems.push(`the facet ${facet} is declared twice`);
@@ -83,6 +91,15 @@ export function contentPackProblems(directory: string): string[] {
   }
 
   return problems;
+}
+
+function isPublicationDate(text: string): boolean {
+  try {
+    LocalDate.parse(text.length === 'yyyy-MM'.length ? `${text}-01` : text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function bookProblems(directory: string, book: BookContent, languages: string[]): string[] {

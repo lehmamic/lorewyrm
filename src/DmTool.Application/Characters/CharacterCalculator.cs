@@ -77,7 +77,8 @@ public sealed partial class CharacterCalculator(
             rolls,
             session.UsedPacks.ToDictionary(
                 pack => pack,
-                pack => installedPacks.GetValueOrDefault(pack, CharacterCalculation.MissingPackVersion)));
+                pack => installedPacks.GetValueOrDefault(pack, CharacterCalculation.MissingPackVersion)),
+            session.UsedEntries);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The values of character {CharacterId} could not be calculated.")]

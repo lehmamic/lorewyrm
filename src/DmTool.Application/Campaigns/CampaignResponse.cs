@@ -23,4 +23,5 @@ public sealed record CampaignResponse(
     bool ViewerCanEdit,
     bool ViewerCanDelete,
     Instant CreatedAt,
-    Instant? UpdatedAt);
+    Instant? UpdatedAt,
+    bool HasBookOrder);

@@ -25,7 +25,8 @@ public sealed record CampaignModel(
     bool ViewerCanEdit,
     bool ViewerCanDelete,
     Instant CreatedAt,
-    Instant? UpdatedAt)
+    Instant? UpdatedAt,
+    [property: GraphQLDescription("Whether a game master ordered the books. Otherwise the newest one wins.")] bool HasBookOrder)
 {
     public static CampaignModel From(CampaignResponse campaign) =>
         new(
@@ -44,5 +45,6 @@ public sealed record CampaignModel(
             campaign.ViewerCanEdit,
             campaign.ViewerCanDelete,
             campaign.CreatedAt,
-            campaign.UpdatedAt);
+            campaign.UpdatedAt,
+            campaign.HasBookOrder);
 }

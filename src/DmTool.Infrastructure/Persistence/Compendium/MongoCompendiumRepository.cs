@@ -38,11 +38,17 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
                 view.Kind == SourceKind.Srd || books.Contains(view.Source)));
         }
 
-        var shown = entries.Select(entry => new
-        {
-            entry.Id,
-            View = entry.SearchViews!.First(view => view.Kind == SourceKind.Srd || books.Contains(view.Source)),
-        });
+        var tiers = search.Access.OpenTiersOf(search.SystemId).Select(tier => tier.ToArray()).ToArray();
+        var shown = tiers.Length < 2
+            ? entries.Select(entry => new ShownEntry(
+                entry.Id,
+                entry.SearchViews!.First(view => view.Kind == SourceKind.Srd || books.Contains(view.Source))))
+            : entries.Select(entry => new ShownEntry(
+                entry.Id,
+                tiers
+                    .SelectMany(tier => entry.SearchViews!.Where(view => view.Kind == SourceKind.Book && tier.Contains(view.Source)))
+                    .Concat(entry.SearchViews!.Where(view => view.Kind == SourceKind.Srd))
+                    .First()));
 
         foreach (var facet in search.Facets ?? [])
         {
@@ -90,7 +96,7 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
                 .ToListAsync(cancellationToken))
             .Select(entry => (
                 entry.Type,
-                entry.Views.First(view => access.IsUnlocked(systemId, view.Source, view.Kind)).FacetValues))
+                access.Choose(systemId, entry.Views, view => (view.Source, view.Kind))!.FacetValues))
             .ToArray();
 
         return new CompendiumCounts(
@@ -115,7 +121,7 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         return
         [
             .. entries
-                .Select(entry => (entry.Id, View: entry.Views.First(view => access.IsUnlocked(systemId, view.Source, view.Kind))))
+                .Select(entry => (entry.Id, View: access.Choose(systemId, entry.Views, view => (view.Source, view.Kind))!))
                 .Select(entry => new CompendiumEntryName(
                     CompendiumEntryId.From(entry.Id), LocalizedTexts.FromDocument(entry.View.Name)!, entry.View.OriginalLanguage)),
         ];
@@ -132,6 +138,34 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         var values = ids.Select(id => id.Value).ToArray();
         var documents = await _entries.Find(entry => values.Contains(entry.Id)).ToListAsync(cancellationToken);
         return [.. documents.Select(document => document.ToEntry())];
+    }
+
+    public async Task<IReadOnlyList<CompendiumEntryId>> ListIdsInSeveralBooksAsync(
+        RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken)
+    {
+        var system = systemId.Value;
+        var books = access.OpenSourcesOf(systemId).ToArray();
+        var entries = await _entries.Find(entry =>
+                entry.SystemId == system
+                && entry.SearchViews!.Count > 1
+                && entry.SearchViews.Any(view => view.Kind == SourceKind.Book && books.Contains(view.Source)))
+            .Project(entry => new
+            {
+                entry.Id,
+                Views = entry.SearchViews!.Select(view => new { view.PackId, view.Source, view.Kind }),
+            })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. entries
+                .Where(entry =>
+                {
+                    var open = entry.Views.Where(view => view.Kind == SourceKind.Book && books.Contains(view.Source)).ToArray();
+                    return open.DistinctBy(view => view.Source).Skip(1).Any() && open.DistinctBy(view => view.PackId).Skip(1).Any();
+                })
+                .Select(entry => CompendiumEntryId.From(entry.Id)),
+        ];
     }
 
     public async Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken)
@@ -184,4 +218,6 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             entry.SystemId == system
             && entry.SearchViews!.Any(view => view.Kind == SourceKind.Srd || books.Contains(view.Source)));
     }
+
+    private sealed record ShownEntry(string Id, EntryViewDocument View);
 }

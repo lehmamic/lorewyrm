@@ -29,6 +29,8 @@ Both are optional, see [ADR-010](14-decision-log/adr-010-book-content-in-content
 
 - `manifest.facets`: labels for values of a filter that the plugin does not name. Which `data` keys can be filtered is declared by the plugin
   (`facets` in its `pack.json`), and its labels win. A key the plugin does not declare can be filtered for the entries of this pack only.
+- `manifest.sources[].published`: when a book was published, `YYYY-MM` or `YYYY-MM-DD`. When two open books define an entry differently, the
+  newest wins; without a date a book counts as the oldest. A server older than plugin API 1.15 rejects the field, so deploy first.
 - `books`: the text of a source of the pack, as chapters with sections in GitHub Markdown without HTML.
 
 | Link in the text | Meaning |
@@ -96,6 +98,10 @@ A pack may bring entries and chapters that another pack already has. It adds its
 the result names the entries of other packs that got a layer with this import; the command prints the first ten. A book of several packs is
 shown once, with the chapters of the pack that was imported first (for an `srd` source the one of the plugin). So after uploading
 `dnd-2024-phb` next to `dnd-2024-core` the reader still shows the chapters of `dnd-2024-core`, until that pack is retired (not built yet).
+
+When another book has other rule data for an entry of the pack, `ruleConflicts` in the result names both books, says which one wins by date and links
+both versions; the command prints the first ten. Other wording is no conflict. It is empty for an unchanged pack. In a campaign the order of the
+game master can turn the winner around ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
 
 Do not upload packs while a new version of the server is being deployed, for two reasons:
 

@@ -21,7 +21,8 @@ internal static partial class CampaignMapper
             world.ToSummary(policy.Can(world.Members, WorldPermission.View)),
             policy.RoleIn(campaign.Members),
             policy.Can(campaign.Members, CampaignPermission.EditContent),
-            policy.Can(campaign.Members, CampaignPermission.Delete));
+            policy.Can(campaign.Members, CampaignPermission.Delete),
+            campaign.BookOrder.Count > 0);
 
     [MapperIgnoreSource(nameof(Campaign.Members))]
     [MapperIgnoreSource(nameof(Campaign.Invitations))]
@@ -29,6 +30,7 @@ internal static partial class CampaignMapper
     [MapperIgnoreSource(nameof(Campaign.DeletedAt))]
     [MapperIgnoreSource(nameof(Campaign.IsDeleted))]
     [MapperIgnoreSource(nameof(Campaign.Version))]
+    [MapperIgnoreSource(nameof(Campaign.BookOrder))]
     [MapperIgnoreSource(nameof(Campaign.WorldId))]
     [MapperIgnoreSource(nameof(Campaign.RuleSystemId))]
     public static partial CampaignResponse ToResponse(
@@ -37,7 +39,8 @@ internal static partial class CampaignMapper
         WorldSummaryResponse world,
         CampaignRole? viewerRole,
         bool viewerCanEdit,
-        bool viewerCanDelete);
+        bool viewerCanDelete,
+        bool hasBookOrder);
 
     public static Party ToParty(this PartyData data) => Party.Create(data.Name, data.PlannedPlayers);
 

@@ -1779,6 +1779,10 @@ export interface ContentSource {
    */
   license: string;
   attribution?: string;
+  /**
+   * When the book was published, as YYYY-MM or YYYY-MM-DD. When two books define an entry differently, the newest wins. Without a date a book counts as the oldest.
+   */
+  published?: string;
 }
 /**
  * The readable text of one source, in reading order.

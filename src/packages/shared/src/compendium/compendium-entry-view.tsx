@@ -71,9 +71,15 @@ export type CompendiumEntryViewProps = {
   entry: compendiumEntryView_entry$key;
   campaignId: string | null;
   hasSideColumn?: boolean;
+  preferredSource?: string | null;
 };
 
-export function CompendiumEntryView({ entry: entryKey, campaignId, hasSideColumn = false }: CompendiumEntryViewProps) {
+export function CompendiumEntryView({
+  entry: entryKey,
+  campaignId,
+  hasSideColumn = false,
+  preferredSource,
+}: CompendiumEntryViewProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const { typeLabel } = useEntryTypeLabels();
@@ -166,7 +172,13 @@ export function CompendiumEntryView({ entry: entryKey, campaignId, hasSideColumn
         </EntryViewPart>
         {hasRolls && (
           <EntryViewPart $area={EntryViewArea.Rolls}>
-            <EntryRolls key={entry.id} entryId={entry.id} rolls={entry.rolls} campaignId={campaignId} />
+            <EntryRolls
+              key={entry.id}
+              entryId={entry.id}
+              rolls={entry.rolls}
+              campaignId={campaignId}
+              preferredSource={preferredSource}
+            />
           </EntryViewPart>
         )}
         {source && (

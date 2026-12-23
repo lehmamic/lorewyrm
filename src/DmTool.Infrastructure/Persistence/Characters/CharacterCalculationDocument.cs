@@ -9,7 +9,8 @@ internal sealed record CharacterCalculationDocument(
     Instant CalculatedAt,
     string Stats,
     Dictionary<string, string> Rolls,
-    Dictionary<string, string>? ContentPacks = null)
+    Dictionary<string, string>? ContentPacks = null,
+    Dictionary<string, string>? UsedEntries = null)
 {
     public static CharacterCalculationDocument From(CharacterCalculation calculation) =>
         new(
@@ -17,7 +18,8 @@ internal sealed record CharacterCalculationDocument(
             calculation.CalculatedAt,
             calculation.Stats,
             calculation.Rolls.ToDictionary(StringComparer.Ordinal),
-            calculation.ContentPacks?.ToDictionary(pack => pack.Key.Value, pack => pack.Value, StringComparer.Ordinal));
+            calculation.ContentPacks?.ToDictionary(pack => pack.Key.Value, pack => pack.Value, StringComparer.Ordinal),
+            calculation.UsedEntries?.ToDictionary(entry => entry.Key.Value, entry => entry.Value.Value, StringComparer.Ordinal));
 
     public CharacterCalculation ToCalculation() =>
         new(
@@ -25,5 +27,6 @@ internal sealed record CharacterCalculationDocument(
             CalculatedAt,
             Stats,
             Rolls,
-            ContentPacks?.ToDictionary(pack => ContentPackId.From(pack.Key), pack => pack.Value));
+            ContentPacks?.ToDictionary(pack => ContentPackId.From(pack.Key), pack => pack.Value),
+            UsedEntries?.ToDictionary(entry => CompendiumEntryId.From(entry.Key), entry => ContentPackId.From(entry.Value)));
 }

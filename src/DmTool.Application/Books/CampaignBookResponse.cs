@@ -5,4 +5,5 @@ public sealed record CampaignBookResponse(
     string Name,
     bool IsOpen,
     bool UnlockedByViewer,
-    bool ViewerCanUnlock);
+    bool ViewerCanUnlock,
+    string? Published = null);

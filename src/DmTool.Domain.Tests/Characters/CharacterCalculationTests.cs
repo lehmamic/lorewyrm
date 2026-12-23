@@ -85,7 +85,7 @@ public sealed class CharacterCalculationTests
     }
 
     private static CharacterCalculation Calculation(Dictionary<ContentPackId, string>? packs) =>
-        new(Installation.Manifest.Version.Value, WorldFactory.CreatedAt, "{}", new Dictionary<string, string>(), packs);
+        new(Installation.Manifest.Version.Value, WorldFactory.CreatedAt, "{}", new Dictionary<string, string>(), packs, UsedEntries: new Dictionary<CompendiumEntryId, ContentPackId>());
 
     private static ContentPack[] Installed(string? core, Instant? importedAt = null) =>
         core is null ? [] : [ContentPackFactory.Pack(core, Core.Value, importedAt)];

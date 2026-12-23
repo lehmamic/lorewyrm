@@ -122,7 +122,8 @@ internal sealed class ContentPackReader
                 element.GetProperty("kind").GetString() == "book" ? SourceKind.Book : SourceKind.Srd,
                 Text(element.GetProperty("name")),
                 element.GetProperty("license").GetString()!,
-                Optional(element, "attribution")?.GetString());
+                Optional(element, "attribution")?.GetString(),
+                ReadPublished(element));
 
             if (!sources.TryAdd(source.Id, source))
             {
@@ -131,6 +132,22 @@ internal sealed class ContentPackReader
         }
 
         return sources;
+    }
+
+    private PublicationDate? ReadPublished(JsonElement source)
+    {
+        if (Optional(source, "published")?.GetString() is not { } text)
+        {
+            return null;
+        }
+
+        if (PublicationDate.TryFrom(text, out var date))
+        {
+            return date;
+        }
+
+        _problems.Add($"the source {String(source, "id")}: published '{text}' is no date");
+        return null;
     }
 
     private List<CompendiumEntry> ReadEntries(

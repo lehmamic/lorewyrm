@@ -383,6 +383,11 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 - **Reading.** `CompendiumEntry.Read(SourceAccess)` returns an `EntryReading`: text, image, tags, facets and rule data of the open layer that
   wins, or only the name. A book wins over the SRD, for the SRD the layer of a plugin wins, then the pack imported first. The document
   stores the same order as `searchViews`, one per source, and search, counts and link names use the first open one.
+- **Order of the books.** `SourceAccess` holds the open books in tiers, the best first: `BookRanking` builds them from `published` of the source
+  and `Campaign.BookOrder`, only in `CompendiumSourceAccess`. The order of the campaign wins over the date, and its books come before those
+  only the caller has open. Books in one tier are decided by the order of the layers. Everything that reads an entry follows the tiers.
+- **Contradictions.** `CompendiumEntry.FindContradictions` names the open books whose layer has other rule data than the one that applies
+  (`EntryRulesHash`, without texts). The import result has them as `ruleConflicts`, the campaign as `bookConflicts`.
 - **Import.** `ImportContentPackCommand` validates the whole pack before writing, skips an unchanged pack, writes the layers
   of changed entries and marks the layers of dropped ones as removed. It never touches the layer of another pack; `extendedIds`
   in the result names the entries of other packs that got a layer. An entry is removed when all its layers are. `CompendiumPackStartup` imports every folder under `Compendium:PackPath`.
@@ -396,7 +401,7 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   After every install of a plugin `FacetRefresh` calculates the filter values of the stored entries of its system again.
   Test packs: `src/packages/plugin-api/fixtures/content-packs/`, imported at the start of a test server, and `upload-packs/`, which are not; the D&D 2024 pack is built in `dnd-books`.
 - **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
-  `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
+  `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, preferredSource, locale)` (`preferredSource` shows the version of one open book) and `checkPrerequisites(entryIds, character, campaignId)`; MCP
   `search_compendium`, `get_compendium_entries` and `check_prerequisites`. Images of entries are served by
   `/images/{id}?campaignId={guid}`. Without a campaign there is only the SRD, for
   administrators every book. `includeOwnBooks: true` also opens the books assigned to the caller; only characters ask for
@@ -422,14 +427,15 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   campaign (`BookUnlock`), an administrator any book, which assigns it to them. `ICompendiumSourceAccess` is the only place that decides which books are open in a campaign,
   for search, entries, images, rolls and encounters. Every use case that reads the compendium takes it (architecture
   test). GraphQL: `books`, `bookOwners`, `assignBook`, `revokeBook` for administrators; `Campaign.books`,
-  `Campaign.hasImportedBooks`, `unlockCampaignBook`, `lockCampaignBook` for game masters. The admin area
+  `Campaign.hasImportedBooks`, `Campaign.hasBookOrder`, `Campaign.bookConflicts`, `unlockCampaignBook`, `lockCampaignBook`,
+  `orderCampaignBooks` for game masters. The admin area
   (`/admin`, `src/pages/admin`) shows books and people and assigns from both sides. Reasons:
   [ADR-008](14-decision-log/adr-008-book-licenses-per-user-and-campaign.md).
 
 ### Planned: layers
 
 Packs write their own layers of entries and chapters. A plugin can bring the SRD as a layer that is
-always open. Not built yet: retiring a pack. Between two books the newest one will win, unless the game master orders the books of the campaign. See
+always open. Not built yet: retiring a pack. See
 [ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md).
 
 ## Articles

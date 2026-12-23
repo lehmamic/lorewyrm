@@ -1,5 +1,7 @@
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Books;
+using DmTool.Application.Mail;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Compendium;
 using NodaTime;
@@ -12,6 +14,7 @@ public sealed class ContentPackImporter(
     IContentPackRepository packs,
     IImageStore images,
     RuleSystemDirectory ruleSystems,
+    PublicAddress address,
     IClock clock)
 {
     private static readonly IReadOnlyDictionary<CompendiumEntryId, EntryLayer> NoLayers =
@@ -79,8 +82,39 @@ public sealed class ContentPackImporter(
                 removedSections.Length)
             {
                 ExtendedIds = [.. extended.Select(entry => entry.Id.Value).Order(StringComparer.Ordinal)],
+                RuleConflicts = await FindRuleConflictsAsync(
+                    pack, [.. existing.Values, .. extended], layers, cancellationToken),
             });
     }
+
+    private async Task<IReadOnlyList<RuleConflictResponse>> FindRuleConflictsAsync(
+        ContentPack pack,
+        IReadOnlyCollection<CompendiumEntry> stored,
+        IReadOnlyDictionary<CompendiumEntryId, EntryLayer> layers,
+        CancellationToken cancellationToken)
+    {
+        ContentPack[] installed = [.. (await packs.ListAsync(cancellationToken)).Where(other => other.Id != pack.Id), pack];
+        var access = new SourceAccess(BookRanking.ByDate(BookCatalog.BooksOf(installed).Select(book => book.Dated)));
+
+        return
+        [
+            .. stored
+                .Where(entry => layers.ContainsKey(entry.Id))
+                .OrderBy(entry => entry.Id.Value, StringComparer.Ordinal)
+                .SelectMany(
+                    entry => entry.WithLayer(layers[entry.Id]).FindContradictionsOf(pack.Id, access, EntryRulesHash.Of),
+                    (entry, found) => new RuleConflictResponse(
+                        entry.Id.Value,
+                        found.Shown.Name.Resolve(LocalizedText.Fallback, found.Shown.Layer.OriginalLanguage).Text,
+                        found.Shown.Source,
+                        LinkTo(entry.Id, found.Shown),
+                        found.Replaced.Source,
+                        LinkTo(entry.Id, found.Replaced))),
+        ];
+    }
+
+    private string LinkTo(CompendiumEntryId id, EntryView view) =>
+        address.LinkTo($"/compendium/entries/{Uri.EscapeDataString(id.Value)}?version={Uri.EscapeDataString(view.Source)}");
 
     internal async Task ApplyAsync(ContentPackImport import, CancellationToken cancellationToken)
     {

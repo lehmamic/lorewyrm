@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Mail;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.RulePlugins;
 using DmTool.Infrastructure.Compendium;
@@ -29,6 +30,7 @@ public sealed class RealContentPackImportTests(MongoFixture mongo) : IClassFixtu
             new GridFsImageStore(database),
             new RuleSystemDirectory(
                 new MongoRulePluginRepository(database, new RulePluginCache()), new PluginUpdatePolicy(PreferPrereleases: false)),
+            new PublicAddress("https://lorewyrm.example"),
             SystemClock.Instance));
         var reader = new ContentPackFolderReader(
             new CompendiumOptions { PackPath = path }, NullLogger<ContentPackFolderReader>.Instance);

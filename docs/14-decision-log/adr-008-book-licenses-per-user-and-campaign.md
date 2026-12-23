@@ -25,6 +25,9 @@ one place in the application layer which books are open for a request.
   counts while the game master who made it still is one, still holds the license, and the book belongs to the rule system
   of the campaign. With several game masters one valid unlock is enough, and each switches only their own. Without a
   campaign only the SRD is open, except for administrators. Nothing is cached, so a revoke works with the next request.
+- **Order.** The answer also says which open book wins when two define an entry differently. A game master who may unlock books may also
+  order them. The order is a field of `Campaign` and holds no permission: a book in it that is not open counts for nothing
+  ([ADR-040](adr-040-compendium-entries-with-layers.md)).
 - **Four scopes.** Every caller names what it asks for with a `SourceScope`; there is no default.
 
   | Scope | Used for | Everyone | Administrator |

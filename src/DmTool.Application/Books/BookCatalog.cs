@@ -15,7 +15,7 @@ public sealed class BookCatalog(IContentPackRepository packs)
     internal async Task<IReadOnlyDictionary<(BookId BookId, ContentPackId PackId), CatalogBook>> ListByPackAsync(
         CancellationToken cancellationToken) =>
         (await packs.ListAsync(cancellationToken))
-            .SelectMany(pack => pack.Sources.Select(source => (PackId: pack.Id, Book: ToBook(pack, source))))
+            .SelectMany(pack => pack.Sources.Select(source => (PackId: pack.Id, Book: ToBook(pack, source, source.Published))))
             .ToDictionary(source => (source.Book.Id, source.PackId), source => source.Book);
 
     internal async Task EnsureKnownAsync(BookId id, CancellationToken cancellationToken)
@@ -29,27 +29,40 @@ public sealed class BookCatalog(IContentPackRepository packs)
     internal static BookId Parse(string value) =>
         BookId.TryFrom(value, out var id) ? id : throw new InvalidInputException($"'{value}' is not a book id.");
 
+    internal static IReadOnlyList<CatalogBook> BooksOf(IEnumerable<ContentPack> packs) =>
+        ListFrom(packs, source => source.Kind == SourceKind.Book);
+
     private async Task<IReadOnlyList<CatalogBook>> ListAsync(
         Func<ContentSource, bool> isListed, CancellationToken cancellationToken) =>
+        ListFrom(await packs.ListAsync(cancellationToken), isListed);
+
+    private static IReadOnlyList<CatalogBook> ListFrom(IEnumerable<ContentPack> packs, Func<ContentSource, bool> isListed) =>
     [
-        .. (await packs.ListAsync(cancellationToken))
+        .. packs
             .OrderBy(pack => pack.Id.Value, StringComparer.Ordinal)
             .SelectMany(pack => pack.Sources
                 .Where(isListed)
                 .Select(source => (
-                    PackBook: PackBook.Of(BookId.Of(pack.SystemId, source.Id), pack.Id, source.Kind, pack),
-                    Book: ToBook(pack, source))))
-            .GroupBy(source => source.Book.Id)
-            .Select(sources => sources.MinBy(source => source.PackBook, PackBook.Precedence).Book),
+                    Book: PackBookOf(pack, source),
+                    Source: source,
+                    Pack: pack)))
+            .GroupBy(source => source.Book.BookId)
+            .Select(sources => sources.OrderBy(source => source.Book, PackBook.Precedence).ToArray())
+            .Select(sources => ToBook(
+                sources[0].Pack,
+                sources[0].Source,
+                sources.Select(source => source.Source.Published).FirstOrDefault(date => date is not null))),
     ];
 
-    private static CatalogBook ToBook(ContentPack pack, ContentSource source) =>
+    private static CatalogBook ToBook(ContentPack pack, ContentSource source, PublicationDate? published) =>
         new(
-            BookId.Of(pack.SystemId, source.Id),
-            source.Kind,
+            new DatedBook(PackBookOf(pack, source), published),
             source.Name,
             pack.OriginalLanguage,
             pack.Version,
             source.License,
             source.Attribution);
+
+    private static PackBook PackBookOf(ContentPack pack, ContentSource source) =>
+        PackBook.Of(BookId.Of(pack.SystemId, source.Id), pack.Id, source.Kind, pack);
 }

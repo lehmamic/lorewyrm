@@ -75,6 +75,7 @@ export {
   type SlotGridProps,
   type SlotGridSlotData,
 } from './components/data-display/slot-grid';
+export { SortableList, type SortableListItem, type SortableListProps } from './components/data-display/sortable-list';
 export { Stat, type StatProps } from './components/data-display/stat';
 export {
   Table,

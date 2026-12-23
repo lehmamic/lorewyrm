@@ -59,7 +59,8 @@ public sealed class ChangeCharacterPlayCommandHandler(
                 "Equipment and overridden values cannot change while an option of this character is not available.");
         }
 
-        character.ChangePlay(after.ToJsonString(), clock.GetCurrentInstant());
+        var stateVersion = await rules.StateVersionForClientAsync(character, campaign, command.Client, cancellationToken);
+        character.ChangePlay(after.ToJsonString(), stateVersion, clock.GetCurrentInstant());
         if (CharacterPlay.ChangesCalculation(before, after) && !await IsFrozenAsync())
         {
             await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);

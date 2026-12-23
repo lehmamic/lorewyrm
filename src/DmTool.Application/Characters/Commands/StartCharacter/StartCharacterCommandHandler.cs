@@ -39,6 +39,7 @@ public sealed class StartCharacterCommandHandler(
             workflow.Id,
             workflow.FirstStep.Id,
             CharacterState.New(campaign.RuleSystemId, campaign.StartLevel, plugin.Pack),
+            plugin.Manifest.Version,
             clock.GetCurrentInstant());
         await characters.AddAsync(character, cancellationToken);
 

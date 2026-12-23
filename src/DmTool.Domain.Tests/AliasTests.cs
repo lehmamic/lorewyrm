@@ -47,7 +47,7 @@ public sealed class AliasTests
     public void ACharacterHasAliasesWithItsOwnLimit()
     {
         var character = Character.Start(
-            null, UserId.New(), RuleSystemId.From("dnd-2024"), "creation", "class", "{}", WorldFactory.CreatedAt);
+            null, UserId.New(), RuleSystemId.From("dnd-2024"), "creation", "class", "{}", StateVersions.Current, WorldFactory.CreatedAt);
 
         character.ChangeAliases(["Red Mira"], Later);
 

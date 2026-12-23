@@ -20,7 +20,7 @@ public sealed class MongoStatblockRepositoryTests(MongoFixture mongo) : IClassFi
     {
         var repository = await CreateAsync();
         var campaign = CampaignId.New();
-        var guard = Statblock.Create(campaign, "Guard", """{"ac":14}""", "Loyal", Now, Toad, "statblock:guard");
+        var guard = Statblock.Create(campaign, "Guard", """{"ac":14}""", "Loyal", StateVersions.Current, Now, Toad, "statblock:guard");
         var unique = Create(campaign, "One-Eye");
         var toad = Create(campaign, "Old Toad");
         unique.BaseOn(guard, isUsedAsBase: false);
@@ -34,6 +34,7 @@ public sealed class MongoStatblockRepositoryTests(MongoFixture mongo) : IClassFi
 
         Assert.Equal((campaign, "Guard", """{"ac":14}""", "Loyal"), (loaded.CampaignId, loaded.Name, loaded.Data, loaded.Notes));
         Assert.Equal((Toad, "statblock:guard", Now), (loaded.CopiedFromEntryId, loaded.SourceKey, loaded.CreatedAt));
+        Assert.Equal(StateVersions.Current, loaded.StateVersion);
         Assert.Null(loaded.Base);
         var found = (await repository.FindByIdsAsync([unique.Id, toad.Id], Token)).ToDictionary(statblock => statblock.Id);
         Assert.Equal(guard.Id, found[unique.Id].Base!.StatblockId);
@@ -65,16 +66,16 @@ public sealed class MongoStatblockRepositoryTests(MongoFixture mongo) : IClassFi
         var first = (await repository.FindByIdAsync(statblock.Id, Token))!;
         var stale = (await repository.FindByIdAsync(statblock.Id, Token))!;
 
-        first.Update("First", "{}", null, Now);
+        first.Update("First", "{}", null, StateVersions.Current, Now);
         await repository.UpdateAsync(first, Token);
-        stale.Update("Stale", "{}", null, Now);
+        stale.Update("Stale", "{}", null, StateVersions.Current, Now);
 
         await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         Assert.Equal("First", (await repository.FindByIdAsync(statblock.Id, Token))!.Name);
     }
 
     private static Statblock Create(CampaignId campaign, string name = "Guard") =>
-        Statblock.Create(campaign, name, "{}", null, Now);
+        Statblock.Create(campaign, name, "{}", null, StateVersions.Current, Now);
 
     private async Task<MongoStatblockRepository> CreateAsync()
     {

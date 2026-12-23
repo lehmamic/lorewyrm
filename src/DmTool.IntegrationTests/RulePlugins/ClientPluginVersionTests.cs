@@ -1,6 +1,11 @@
 using System.Text.Json;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Statblocks;
+using DmTool.Infrastructure.Persistence.Characters;
 using DmTool.Infrastructure.Persistence.RulePlugins;
+using DmTool.Infrastructure.Persistence.Statblocks;
 using DmTool.IntegrationTests.Api;
+using DmTool.IntegrationTests.Compendium;
 using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.RulePlugins;
@@ -50,6 +55,32 @@ public sealed class ClientPluginVersionTests(ApiFactory factory) : IClassFixture
         }
 
         Assert.True(data.GetProperty("character").GetProperty("isCalculationOutdated").GetBoolean());
+    }
+
+    [Fact]
+    public async Task WhatAnOlderClientWritesHasItsPluginVersion()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await client.CreateCampaignAsync();
+        var latest = await InstallOlderVersionAsync();
+        client.DefaultRequestHeaders.Add("X-Plugin-Api", "1.0");
+
+        var characterId = CharacterId.From(await client.CreateFinishedCharacterAsync(campaignId));
+        var created = await client.GraphQLAsync(
+            "mutation($input: CreateStatblockInput!) { createStatblock(input: $input) { statblock { id } } }",
+            new { input = new { campaignId, name = "Guard", data = """{"cr":"2"}""" } });
+        var statblockId = StatblockId.From(BookClient.ToGuid(
+            created.GetProperty("data").GetProperty("createStatblock").GetProperty("statblock").GetProperty("id").GetString()!));
+
+        var character = await factory.Database.GetCollection<CharacterDocument>(CharacterDocument.CollectionName)
+            .Find(document => document.Id == characterId)
+            .SingleAsync(Token);
+        var statblock = await factory.Database.GetCollection<StatblockDocument>(StatblockDocument.CollectionName)
+            .Find(document => document.Id == statblockId)
+            .SingleAsync(Token);
+        Assert.Equal((OlderVersion, latest), (character.StateVersion, character.Calculation!.PluginVersion));
+        Assert.NotNull(character.Calculation.ContentPacks);
+        Assert.Equal(OlderVersion, statblock.StateVersion);
     }
 
     private async Task<string> InstallOlderVersionAsync()

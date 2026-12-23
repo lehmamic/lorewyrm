@@ -9,6 +9,7 @@ namespace DmTool.Application.Statblocks;
 internal static partial class StatblockMapper
 {
     [MapperIgnoreSource(nameof(Statblock.Version))]
+    [MapperIgnoreSource(nameof(Statblock.StateVersion))]
     [MapperIgnoreSource(nameof(Statblock.DeletedAt))]
     [MapperIgnoreSource(nameof(Statblock.IsDeleted))]
     public static partial StatblockResponse ToResponse(this Statblock statblock);

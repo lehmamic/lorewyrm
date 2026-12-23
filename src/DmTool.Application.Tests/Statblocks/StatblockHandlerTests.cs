@@ -16,6 +16,7 @@ using DmTool.Application.Statblocks.Queries.ListCampaignStatblocks;
 using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Testing;
@@ -153,6 +154,33 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
         await Assert.ThrowsAsync<ReferenceNotFoundException>(() => CopyAsync(CaveToad));
         await Assert.ThrowsAsync<ReferenceNotFoundException>(() => CreateAsync(baseEntryId: CaveToad));
         Assert.Empty(_engine.Calls);
+    }
+
+    [Theory]
+    [InlineData("1.3", "1.0.0", "1.0.0")]
+    [InlineData("1.4", "1.1.0", "1.1.0")]
+    [InlineData(null, "1.1.0", "1.1.0")]
+    [InlineData("2.0", "1.1.0", "0.9.5")]
+    public async Task DataIsSavedWithTheVersionOfTheClient(string? client, string created, string updated)
+    {
+        InstallTwoVersions();
+        var former = Statblock.Create(
+            _campaign.Id, "Former", "{}", null, PluginVersion.From("0.9.5"), WorldFactory.CreatedAt);
+        await _context.Statblocks.AddAsync(former, Token);
+
+        var statblock = await CreateAsync(data: """{"ac":14}""", client: client);
+        await UpdateAsync(former.ToResponse(), """{"ac":15}""", client: client);
+
+        Assert.Equal((created, updated), (StateVersionOf(statblock), former.StateVersion.Value));
+    }
+
+    [Fact]
+    public async Task DataOfTheServerHasTheVersionOfTheServer()
+    {
+        InstallTwoVersions();
+
+        Assert.Equal("1.1.0", StateVersionOf(await CreateAsync(client: "1.3")));
+        Assert.Equal("1.1.0", StateVersionOf(await CopyAsync(CaveToad)));
     }
 
     [Fact]
@@ -294,12 +322,25 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
         await Assert.ThrowsAsync<ReferenceNotFoundException>(() => RateAsync(new EncounterOpponent(StatblockId: guard.Id)));
     }
 
+    private static PluginCompatibility? Client(string? api) =>
+        api is null ? null : new PluginCompatibility([ApiVersion.From(api)]);
+
+    private void InstallTwoVersions()
+    {
+        _context.Has(Plugin("1.0.0", pack: StatblockPack, api: "1.3"));
+        _context.Has(Plugin("1.1.0", pack: StatblockPack, api: "1.4"));
+    }
+
+    private string StateVersionOf(StatblockResponse statblock) =>
+        _context.Statblocks.All.Single(known => known.Id.Value == statblock.Id).StateVersion.Value;
+
     private Task<StatblockResponse> CreateAsync(
         string name = "Guard",
         string? data = null,
         string? baseEntryId = null,
         Guid? baseStatblockId = null,
-        string? sourceKey = null) =>
+        string? sourceKey = null,
+        string? client = null) =>
         new CreateStatblockCommandHandler(_context.Statblocks, Access, Rules, Bases, _context.Policy, _context.Clock)
             .Handle(
                 new CreateStatblockCommand(
@@ -309,7 +350,8 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
                     null,
                     baseEntryId,
                     baseStatblockId is { } id ? StatblockId.From(id) : null,
-                    sourceKey),
+                    sourceKey,
+                    Client(client)),
                 Token)
             .AsTask();
 
@@ -318,7 +360,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
             .Handle(new CopyCompendiumEntryCommand(_campaign.Id, entryId, null, locale), Token)
             .AsTask();
 
-    private Task<StatblockResponse> UpdateAsync(StatblockResponse statblock, string data, string? baseEntryId = null) =>
+    private Task<StatblockResponse> UpdateAsync(StatblockResponse statblock, string data, string? baseEntryId = null, string? client = null) =>
         new UpdateStatblockCommandHandler(_context.Statblocks, Access, Rules, Bases, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateStatblockCommand(
@@ -327,7 +369,8 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
                     data,
                     statblock.Notes,
                     baseEntryId ?? statblock.BaseEntryId,
-                    statblock.BaseStatblockId is { } id ? StatblockId.From(id) : null),
+                    statblock.BaseStatblockId is { } id ? StatblockId.From(id) : null,
+                    Client(client)),
                 Token)
             .AsTask();
 

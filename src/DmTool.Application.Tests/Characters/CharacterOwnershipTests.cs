@@ -16,6 +16,7 @@ using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -362,7 +363,11 @@ public sealed class CharacterOwnershipTests
         if (calculatedWith is not null)
         {
             character.RecordCalculation(new CharacterCalculation(
-                calculatedWith, WorldFactory.CreatedAt, "{}", new Dictionary<string, string>()));
+                calculatedWith,
+                WorldFactory.CreatedAt,
+                "{}",
+                new Dictionary<string, string>(),
+                new Dictionary<ContentPackId, string>()));
         }
 
         Assert.Equal(isOutdated, (await ResolvePluginAsync(character, "1.3")).IsCalculationOutdated);
@@ -373,10 +378,10 @@ public sealed class CharacterOwnershipTests
     {
         var now = _context.Clock.GetCurrentInstant();
         var character = forCampaign
-            ? Character.StartForCampaign(campaign!.Value, owner, RuleSystemCatalog.DnD2024, "creation", "class", "{}", now)
-            : Character.Start(campaign, owner!.Value, RuleSystemCatalog.DnD2024, "creation", "class", "{}", now);
-        character.SaveDraft("class", """{"level":1}""", "Mira", now);
-        character.CompleteWorkflow(now);
+            ? Character.StartForCampaign(campaign!.Value, owner, RuleSystemCatalog.DnD2024, "creation", "class", "{}", StateVersions.Current, now)
+            : Character.Start(campaign, owner!.Value, RuleSystemCatalog.DnD2024, "creation", "class", "{}", StateVersions.Current, now);
+        character.SaveDraft("class", """{"level":1}""", "Mira", StateVersions.Current, now);
+        character.CompleteWorkflow(StateVersions.Current, now);
         _context.Characters.AddAsync(character, Token);
         return character;
     }
@@ -428,7 +433,7 @@ public sealed class CharacterOwnershipTests
 
     private async Task<CharacterRulePluginResponse> ResolvePluginAsync(Character character, string? client = null) =>
         await new GetCharacterRulePluginQueryHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
+                _context.Characters, _context.ContentPacks, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
             .Handle(new GetCharacterRulePluginQuery(
                 character.Id, client is null ? null : new PluginCompatibility([ApiVersion.From(client)])), Token);
 

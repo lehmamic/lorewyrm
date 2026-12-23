@@ -33,6 +33,7 @@ public sealed class StartOwnCharacterCommandHandler(
             workflow.Id,
             workflow.FirstStep.Id,
             CharacterState.New(system.Id, DefaultLevel, plugin.Pack),
+            plugin.Manifest.Version,
             clock.GetCurrentInstant());
         await characters.AddAsync(character, cancellationToken);
 

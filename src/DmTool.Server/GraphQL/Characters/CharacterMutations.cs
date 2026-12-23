@@ -21,6 +21,7 @@ using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
 using DmTool.Server.GraphQL.Errors;
+using DmTool.Server.RulePlugins;
 using Mediator;
 
 namespace DmTool.Server.GraphQL.Characters;
@@ -43,8 +44,10 @@ internal static partial class CharacterMutations
         string state,
         string? name,
         [Service] IMediator mediator,
+        [Service] ClientPluginApi client,
         CancellationToken cancellationToken) =>
-        CharacterModel.From(await mediator.Send(new SaveCharacterDraftCommand(id, stepId, state, name), cancellationToken));
+        CharacterModel.From(await mediator.Send(
+            new SaveCharacterDraftCommand(id, stepId, state, name, client.Compatibility), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> StartCharacterWorkflowAsync(
@@ -58,9 +61,11 @@ internal static partial class CharacterMutations
     public static async Task<CharacterModel> CompleteCharacterWorkflowAsync(
         [ID("Character")] CharacterId id,
         [Service] IMediator mediator,
+        [Service] ClientPluginApi client,
         CancellationToken cancellationToken,
         string locale = "en") =>
-        CharacterModel.From(await mediator.Send(new CompleteCharacterWorkflowCommand(id, locale), cancellationToken));
+        CharacterModel.From(await mediator.Send(
+            new CompleteCharacterWorkflowCommand(id, locale, client.Compatibility), cancellationToken));
 
     [Error<ValidationError>]
     [ID("Character")]
@@ -141,8 +146,10 @@ internal static partial class CharacterMutations
         [ID("Character")] CharacterId id,
         string patch,
         [Service] IMediator mediator,
+        [Service] ClientPluginApi client,
         CancellationToken cancellationToken) =>
-        CharacterModel.From(await mediator.Send(new ChangeCharacterPlayCommand(id, patch), cancellationToken));
+        CharacterModel.From(await mediator.Send(
+            new ChangeCharacterPlayCommand(id, patch, client.Compatibility), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> RefreshCharacterCalculationAsync(

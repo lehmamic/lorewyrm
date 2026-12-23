@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Compendium;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
@@ -10,7 +12,7 @@ using NodaTime;
 namespace DmTool.Application.Characters;
 
 public sealed partial class CharacterCalculator(
-    CharacterRuleEngine engine, IClock clock, ILogger<CharacterCalculator> logger)
+    CharacterRuleEngine engine, IContentPackRepository packs, IClock clock, ILogger<CharacterCalculator> logger)
 {
     public async Task CalculateAsync(
         Character character, CharacterRuleSet ruleSet, SourceAccess access, CancellationToken cancellationToken)
@@ -19,6 +21,9 @@ public sealed partial class CharacterCalculator(
         {
             return;
         }
+
+        // An import saves the pack after its entries, so versions read first are never newer than the entries
+        var installedPacks = await packs.ListVersionsAsync(cancellationToken);
 
         try
         {
@@ -47,7 +52,13 @@ public sealed partial class CharacterCalculator(
             }
 
             character.RecordCalculation(new CharacterCalculation(
-                plugin.Manifest.Version.Value, clock.GetCurrentInstant(), stats.Result.GetRawText(), rolls));
+                plugin.Manifest.Version.Value,
+                clock.GetCurrentInstant(),
+                stats.Result.GetRawText(),
+                rolls,
+                session.UsedPacks.ToDictionary(
+                    pack => pack,
+                    pack => installedPacks.GetValueOrDefault(pack, CharacterCalculation.MissingPackVersion))));
         }
         catch (RuleEngineException exception)
         {

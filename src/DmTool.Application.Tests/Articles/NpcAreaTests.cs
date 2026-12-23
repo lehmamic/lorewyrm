@@ -258,7 +258,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
 
     private async Task<Statblock> AddStatblockAsync(CampaignId campaignId)
     {
-        var statblock = Statblock.Create(campaignId, "Guard", "{}", null, WorldFactory.CreatedAt);
+        var statblock = Statblock.Create(campaignId, "Guard", "{}", null, StateVersions.Current, WorldFactory.CreatedAt);
         await _context.Statblocks.AddAsync(statblock, Token);
         return statblock;
     }

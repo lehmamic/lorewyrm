@@ -16,6 +16,7 @@ public static class CharacterFactory
             status,
             status == CharacterStatus.Draft ? null : $$"""{"level":{{level}}}""",
             draft: null,
+            StateVersions.Current,
             [new CampaignAssignment(campaignId, WorldFactory.CreatedAt, EndedAt: null)],
             origin: null,
             campaignId,

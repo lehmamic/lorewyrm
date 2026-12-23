@@ -55,7 +55,8 @@ internal static partial class CharacterNode
         (await mediator.Send(new GetCharacterRulePluginQuery(character.Id, client.Compatibility), cancellationToken))
         .NeedsClientUpdate;
 
-    [GraphQLDescription("True when the stored calculation does not come from the version the server calculates with.")]
+    [GraphQLDescription(
+        "True when the stored calculation does not come from the plugin version the server calculates with or from the installed versions of its content packs.")]
     [GraphQLName("isCalculationOutdated")]
     public static async Task<bool> GetIsCalculationOutdatedAsync(
         [Parent] CharacterModel character, [Service] IMediator mediator, CancellationToken cancellationToken) =>

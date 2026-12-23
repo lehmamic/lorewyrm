@@ -25,7 +25,13 @@ public sealed class CopyCompendiumEntryCommandHandler(
         var (name, data) = await resolver.ReadEntryAsync(campaign, ruleSet, entry, command.Locale, cancellationToken);
 
         var statblock = Statblock.Create(
-            campaign.Id, command.Name ?? name, data, notes: null, clock.GetCurrentInstant(), copiedFromEntryId: entry.Id);
+            campaign.Id,
+            command.Name ?? name,
+            data,
+            notes: null,
+            ruleSet.PluginVersion,
+            clock.GetCurrentInstant(),
+            copiedFromEntryId: entry.Id);
         await statblocks.AddAsync(statblock, cancellationToken);
 
         return statblock.ToResponse();

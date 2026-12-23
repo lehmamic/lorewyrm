@@ -180,7 +180,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     [Fact]
     public async Task StartingAFightExpandsTheRowsAndReadsTheirValues()
     {
-        var guard = Statblock.Create(_campaign.Id, "Guard", "{}", null, WorldFactory.CreatedAt);
+        var guard = Statblock.Create(_campaign.Id, "Guard", "{}", null, StateVersions.Current, WorldFactory.CreatedAt);
         await _context.Statblocks.AddAsync(guard, Token);
         var vex = Npc("Vex", null);
         var sheet = Add(SheetOf(vex, """{"values":{"initiative":5}}"""));
@@ -393,8 +393,8 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private Character SheetOf(Article npc, string stats)
     {
         var character = Character.StartForNpc(
-            npc.Id, _campaign.Id, _campaign.RuleSystemId, npc.Name, "create", "review", "{}", WorldFactory.CreatedAt);
-        character.CompleteWorkflow(WorldFactory.CreatedAt);
+            npc.Id, _campaign.Id, _campaign.RuleSystemId, npc.Name, "create", "review", "{}", StateVersions.Current, WorldFactory.CreatedAt);
+        character.CompleteWorkflow(StateVersions.Current, WorldFactory.CreatedAt);
         character.RecordCalculation(Calculation(stats));
         return character;
     }

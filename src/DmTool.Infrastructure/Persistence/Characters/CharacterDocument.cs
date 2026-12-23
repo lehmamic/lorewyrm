@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
 using NodaTime;
 
@@ -25,7 +26,8 @@ internal sealed record CharacterDocument(
     string? Play = null,
     CharacterCalculationDocument? Calculation = null,
     ArticleId? NpcArticleId = null,
-    IReadOnlyList<string>? Aliases = null)
+    IReadOnlyList<string>? Aliases = null,
+    string? StateVersion = null)
 {
     public const string CollectionName = "characters";
 
@@ -51,7 +53,8 @@ internal sealed record CharacterDocument(
             character.Play,
             character.Calculation is { } calculation ? CharacterCalculationDocument.From(calculation) : null,
             character.NpcArticleId,
-            character.Aliases);
+            character.Aliases,
+            character.StateVersion.Value);
 
     public Character ToCharacter() =>
         new(
@@ -62,6 +65,7 @@ internal sealed record CharacterDocument(
             Status ?? (State is null ? CharacterStatus.Draft : CharacterStatus.Active),
             State,
             Draft is { } draft ? new WorkflowDraft(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt) : null,
+            PluginVersion.From(StateVersion ?? Calculation?.PluginVersion ?? FormerStateVersion.Value),
             Assignments?.Select(assignment => assignment.ToAssignment()) ?? AssignmentsBeforeHistory(),
             Origin?.ToOrigin(),
             CreatedForCampaignId,

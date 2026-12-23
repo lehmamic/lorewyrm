@@ -103,6 +103,7 @@ describe('package @lorewyrm/cli', () => {
       'ajv',
       'esbuild',
       'fflate',
+      'yaml',
     ]);
     expect(packageJson).not.toHaveProperty('private');
     expect(packageJson).not.toHaveProperty('scripts');
@@ -152,6 +153,18 @@ describe('package @lorewyrm/cli', () => {
       output: expect.stringMatching(/^mausritter \S+: 1 snapshots written to released-plugin/) as string,
     });
     expect(lorewyrm('pack', 'validate', join(fixtures, 'content-packs/dnd-2024-sample')).status).toBe(0);
+  });
+
+  it('inspects a package with the styles and the script inside the report', () => {
+    const { status, output } = lorewyrm('inspect', 'my-plugin', '--output', 'report.html');
+
+    expect({ status, output }).toMatchObject({
+      status: 0,
+      output: expect.stringContaining('Golden cases: ') as string,
+    });
+    const report = readFileSync(join(consumer, 'report.html'), 'utf8');
+    expect(report).toContain('--ink-950');
+    expect(report).toContain("document.querySelector('#search')");
   });
 
   it('fails with one message and exit code 1', () => {

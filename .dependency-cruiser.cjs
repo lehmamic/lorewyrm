@@ -86,7 +86,9 @@ module.exports = {
           graphqlOrRelay,
           '^tooling/',
           '(^|/)node_modules/electron/',
-          '^src/packages/(design-system|shared|plugin-host-worker)/',
+          '^src/packages/(shared|plugin-host-worker)/',
+          // Why: the report of lorewyrm inspect takes its colors from the tokens, which are plain CSS.
+          '^src/packages/design-system/(?!src/tokens/[^/]+[.]css)',
           '^src/(web|studio)/',
         ],
       },

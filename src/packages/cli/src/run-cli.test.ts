@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import packageJson from '../package.json' with { type: 'json' };
 import { runCli } from './run-cli.ts';
-import { contentPack, copyOfMausritter } from './test/fixtures.ts';
+import { contentPack, copyOfMausritter, temporaryFolder } from './test/fixtures.ts';
 
 let log: MockInstance<typeof console.log>;
 let error: MockInstance<typeof console.error>;
@@ -45,6 +48,9 @@ describe('runCli', () => {
     [['plugin', 'dev', '.', '--target', 'production'], 'plugin dev uploads only to local'],
     [['plugin', 'dev', '.', '--target', ''], 'plugin dev uploads only to local'],
     [['plugin', 'release'], 'Usage: lorewyrm plugin release <folder…>'],
+    [['inspect'], 'Usage: lorewyrm inspect'],
+    [['inspect', 'one', 'two'], 'Unexpected argument two'],
+    [['inspect', 'one', '--with'], 'Usage: lorewyrm inspect'],
     [['pack', 'validate'], 'Usage: lorewyrm pack validate'],
     [['pack', 'check-options', contentPack], '--plugin <folder> is missing'],
   ])('explains the wrong usage %j', async (args, message) => {
@@ -57,6 +63,16 @@ describe('runCli', () => {
     expect(await runCli(['pack', 'validate', contentPack])).toBe(0);
     expect(await runCli(['plugin', 'build', copyOfMausritter()])).toBe(0);
     expect(printed(log)).toMatch(/is valid\.\nbuilt mausritter /);
+  });
+
+  it('writes the report of a package', async () => {
+    const output = join(temporaryFolder(), 'reports/sample.html');
+
+    expect(await runCli(['inspect', contentPack, '--output', output])).toBe(0);
+
+    expect(printed(log)).toMatch(/^content pack dnd-2024-sample 1\.0\.0: 5 entries/);
+    expect(printed(log)).toContain(`Report: ${output}`);
+    expect(readFileSync(output, 'utf8')).toContain('Ember Dart');
   });
 
   it('prints only the message of a failed command', async () => {

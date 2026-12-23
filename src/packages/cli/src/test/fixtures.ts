@@ -2,6 +2,7 @@ import {
   cpSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -9,9 +10,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
+import { type Zippable, zipSync } from 'fflate';
 import { onTestFinished } from 'vitest';
+
+import type { ContentPack, ContentPackManifest, Entry } from '@lorewyrm/plugin-api';
 
 const pluginApi = resolve(import.meta.dirname, '../../../plugin-api');
 
@@ -46,6 +50,57 @@ export function copyOfMausritter(): string {
     cpSync(join(pluginApi, 'fixtures/plugins/mausritter', part), join(folder, part), { recursive: true });
   }
   return folder;
+}
+
+export const daggerheart = join(pluginApi, 'fixtures/plugins/daggerheart');
+
+type PackOptions = { manifest?: Partial<ContentPackManifest>; books?: ContentPack['books'] };
+
+export function entry(id: string, changes: Partial<Entry> = {}): Entry {
+  const [, type, slug] = id.split(':') as [string, string, string];
+  return {
+    id,
+    type,
+    name: { en: slug, de: `${slug} (de)` },
+    description: { en: 'Text.', de: 'Text.' },
+    sources: [{ source: 'free' }],
+    ...changes,
+  };
+}
+
+export function writePack(entries: Entry[], { manifest, books }: PackOptions = {}): string {
+  const folder = temporaryFolder();
+  const pack: ContentPack = {
+    manifest: {
+      id: 'invented',
+      system: 'test',
+      version: '1.0.0',
+      schemaVersion: 1,
+      originalLanguage: 'en',
+      languages: ['en', 'de'],
+      sources: [
+        { id: 'free', kind: 'srd', name: { en: 'Free rules' }, license: 'CC-BY-4.0', attribution: 'Invented.' },
+      ],
+      ...manifest,
+    },
+    entries,
+    ...(books ? { books } : {}),
+  };
+  writeFileSync(join(folder, 'pack.json'), JSON.stringify(pack));
+  return folder;
+}
+
+export function zipOf(folder: string, extra: Record<string, string> = {}): string {
+  const files: Zippable = Object.fromEntries(
+    Object.entries(extra).map(([name, text]) => [name, new TextEncoder().encode(text)]),
+  );
+  for (const item of readdirSync(folder, { recursive: true, withFileTypes: true }).filter((file) => file.isFile())) {
+    const file = join(item.parentPath, item.name);
+    files[relative(folder, file).replaceAll('\\', '/')] = readFileSync(file);
+  }
+  const archive = join(temporaryFolder(), 'package.zip');
+  writeFileSync(archive, zipSync(files));
+  return archive;
 }
 
 export function writeSnapshot(plugin: string, version: string, name: string, changes: object = {}): string {

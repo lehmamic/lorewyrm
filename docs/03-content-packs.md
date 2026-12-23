@@ -44,6 +44,18 @@ A pack may have no `entries`, so a large book can be a pack of its own and stay 
 npm run packs:validate -- <folder>
 ```
 
+To see what a pack or plugin contains and what is missing, write an HTML report:
+
+```bash
+node tooling/lorewyrm.ts inspect <folder> --with src/systems/dnd-2024
+node tooling/lorewyrm.ts inspect src/systems/dnd-2024 --reference <dnd-books>/content/compendium/srd-5.2.1-names.yaml
+node tooling/lorewyrm.ts inspect <folder> --compare production
+```
+
+It lists the entries per type with source and languages, the relations (class, subclasses, features per level, spell lists), gaps, and the
+differences to a reference, another version or the server. The report of a book pack holds names from the book: never publish it. Reasons and options:
+[ADR-045](14-decision-log/adr-045-inspecting-packages-with-the-cli.md) and the [README of the CLI](../src/packages/cli/README.md#inspect-a-package).
+
 ## 4. Upload
 
 ```bash

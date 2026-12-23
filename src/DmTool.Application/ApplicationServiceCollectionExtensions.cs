@@ -28,6 +28,7 @@ public static class ApplicationServiceCollectionExtensions
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddSingleton<IClock>(SystemClock.Instance);
+        services.AddSingleton<ContentPackWriteLock>();
 
         services.AddScoped<IAuthorizationPolicy, AuthorizationPolicy>();
         services.AddScoped<CoverImages>();
@@ -82,6 +83,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<FacetRefresh>();
         services.AddScoped<RarityCatalog>();
         services.AddScoped<ContentPackImporter>();
+        services.AddScoped<ContentPackRetirements>();
         services.AddScoped<PluginCompendium>();
         services.AddScoped<RulePluginInstaller>();
         services.AddScoped<RulePluginSelection>();

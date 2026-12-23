@@ -306,6 +306,26 @@ public sealed class CompendiumSourceAccessTests
         Assert.Equal([Mm, Phb, gone], Ranked(await Access().GetAsync(null, SourceScope.Character, Token)));
     }
 
+    [Fact]
+    public async Task ABookOfARetiredPackKeepsItsDateUnlessAnActivePackHasIt()
+    {
+        foreach (var book in new[] { Phb, Mm })
+        {
+            await License(_player, book);
+        }
+
+        await Import((Phb, "2024-09"), (Mm, "2025-02-18"));
+        var pack = (await _context.ContentPacks.FindByIdAsync(ContentPackId.From("books"), Token))!;
+        await _context.ContentPacks.SaveAsync(pack.Retire(WorldFactory.CreatedAt), Token);
+        _context.SignedIn = _player;
+
+        Assert.Equal([Mm, Phb], Ranked(await Access().GetAsync(null, SourceScope.Character, Token)));
+
+        await ImportAs("replacement", (Mm, "2024-01"));
+
+        Assert.Equal([Phb, Mm], Ranked(await Access().GetAsync(null, SourceScope.Character, Token)));
+    }
+
     private void Administrate(UserId user)
     {
         _context.SignedIn = user;
@@ -314,10 +334,12 @@ public sealed class CompendiumSourceAccessTests
 
     private Task Import(params BookId[] books) => Import([.. books.Select(book => (book, (string?)null))]);
 
-    private Task Import(params (BookId Id, string? Published)[] books) =>
+    private Task Import(params (BookId Id, string? Published)[] books) => ImportAs("books", books);
+
+    private Task ImportAs(string packId, params (BookId Id, string? Published)[] books) =>
         _context.ContentPacks.SaveAsync(
             new ContentPack(
-                ContentPackId.From("books"),
+                ContentPackId.From(packId),
                 RuleSystemCatalog.DnD2024,
                 "1.0.0",
                 "en",

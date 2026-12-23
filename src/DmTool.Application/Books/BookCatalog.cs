@@ -6,11 +6,30 @@ namespace DmTool.Application.Books;
 
 public sealed class BookCatalog(IContentPackRepository packs)
 {
-    internal Task<IReadOnlyList<CatalogBook>> ListAsync(CancellationToken cancellationToken) =>
-        ListAsync(source => source.Kind == SourceKind.Book, cancellationToken);
+    internal async Task<IReadOnlyList<CatalogBook>> ListAsync(CancellationToken cancellationToken) =>
+        List(await ListActiveAsync(cancellationToken), source => source.Kind == SourceKind.Book);
 
-    internal Task<IReadOnlyList<CatalogBook>> ListWithOpenSourcesAsync(CancellationToken cancellationToken) =>
-        ListAsync(_ => true, cancellationToken);
+    internal async Task<IReadOnlyList<CatalogBook>> ListWithOpenSourcesAsync(CancellationToken cancellationToken) =>
+        List(await ListActiveAsync(cancellationToken), _ => true);
+
+    internal async Task<IReadOnlyList<CatalogBook>> ListIncludingRetiredAsync(CancellationToken cancellationToken)
+    {
+        var installed = await packs.ListAsync(cancellationToken);
+        return
+        [
+            .. BooksOf(installed.Where(pack => !pack.IsRetired))
+                .Concat(BooksOf(installed.Where(pack => pack.IsRetired)))
+                .DistinctBy(book => book.Id),
+        ];
+    }
+
+    internal async Task<IReadOnlySet<BookId>> ListOnlyInRetiredPacksAsync(CancellationToken cancellationToken)
+    {
+        var installed = await packs.ListAsync(cancellationToken);
+        var hidden = SourcesOf(installed.Where(pack => pack.IsRetired)).ToHashSet();
+        hidden.ExceptWith(SourcesOf(installed.Where(pack => !pack.IsRetired)));
+        return hidden;
+    }
 
     internal async Task<IReadOnlyDictionary<(BookId BookId, ContentPackId PackId), CatalogBook>> ListByPackAsync(
         CancellationToken cancellationToken) =>
@@ -29,16 +48,18 @@ public sealed class BookCatalog(IContentPackRepository packs)
     internal static BookId Parse(string value) =>
         BookId.TryFrom(value, out var id) ? id : throw new InvalidInputException($"'{value}' is not a book id.");
 
-    internal static IReadOnlyList<CatalogBook> BooksOf(IEnumerable<ContentPack> packs) =>
-        ListFrom(packs, source => source.Kind == SourceKind.Book);
+    internal static IReadOnlyList<CatalogBook> BooksOf(IEnumerable<ContentPack> installed) =>
+        List(installed, source => source.Kind == SourceKind.Book);
 
-    private async Task<IReadOnlyList<CatalogBook>> ListAsync(
-        Func<ContentSource, bool> isListed, CancellationToken cancellationToken) =>
-        ListFrom(await packs.ListAsync(cancellationToken), isListed);
+    private static IEnumerable<BookId> SourcesOf(IEnumerable<ContentPack> installed) =>
+        installed.SelectMany(pack => pack.Sources.Select(source => BookId.Of(pack.SystemId, source.Id)));
 
-    private static IReadOnlyList<CatalogBook> ListFrom(IEnumerable<ContentPack> packs, Func<ContentSource, bool> isListed) =>
+    private async Task<IEnumerable<ContentPack>> ListActiveAsync(CancellationToken cancellationToken) =>
+        (await packs.ListAsync(cancellationToken)).Where(pack => !pack.IsRetired);
+
+    private static IReadOnlyList<CatalogBook> List(IEnumerable<ContentPack> installed, Func<ContentSource, bool> isListed) =>
     [
-        .. packs
+        .. installed
             .OrderBy(pack => pack.Id.Value, StringComparer.Ordinal)
             .SelectMany(pack => pack.Sources
                 .Where(isListed)

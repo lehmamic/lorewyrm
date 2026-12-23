@@ -36,6 +36,19 @@ public sealed class CharacterCalculationTests
     }
 
     [Fact]
+    public void RetiringAndRestoringAPackOfTheSystemMakesItOutdated()
+    {
+        var calculation = Calculation([]);
+        var later = calculation.CalculatedAt + Duration.FromMinutes(1);
+        var retired = ContentPackFactory.Pack("9.0.0", Other.Value).Retire(later);
+
+        Assert.True(calculation.IsOutdated(Installation, [retired]));
+        Assert.True(calculation.IsOutdated(Installation, [retired.Restore(later)]));
+        Assert.False((calculation with { CalculatedAt = later }).IsOutdated(Installation, [retired]));
+        Assert.True((calculation with { CalculatedAt = later }).IsOutdated(Installation, [retired.Restore(later + Duration.FromMinutes(1))]));
+    }
+
+    [Fact]
     public void WithoutPackVersionsItIsOutdated() =>
         Assert.True(Calculation(null).IsOutdated(Installation, Installed("1.1.0")));
 

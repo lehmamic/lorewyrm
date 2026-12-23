@@ -18,7 +18,8 @@ public sealed class ContentPack : Entity<ContentPackId>
         Instant importedAt,
         IReadOnlyList<FacetDefinition>? facets = null,
         PackOrigin origin = PackOrigin.ContentPack,
-        Instant? firstImportedAt = null)
+        Instant? firstImportedAt = null,
+        PackRetirement? retirement = null)
     {
         if (sources.Count == 0)
         {
@@ -42,6 +43,7 @@ public sealed class ContentPack : Entity<ContentPackId>
         Facets = facets ?? [];
         Origin = origin;
         FirstImportedAt = firstImportedAt ?? importedAt;
+        Retirement = retirement;
     }
 
     public RuleSystemId SystemId { get; }
@@ -68,16 +70,40 @@ public sealed class ContentPack : Entity<ContentPackId>
 
     public Instant FirstImportedAt { get; }
 
-    public ContentPack WithoutContentHash() => With(string.Empty, ImportedAt, FirstImportedAt);
+    public PackRetirement? Retirement { get; }
 
-    public ContentPack WithImportedAt(Instant importedAt) => With(ContentHash, importedAt, FirstImportedAt);
+    public bool IsRetired => Retirement is { IsRetired: true };
 
-    public ContentPack WithFirstImportedAt(Instant firstImportedAt) => With(ContentHash, ImportedAt, firstImportedAt);
+    public ContentPack WithoutContentHash() => With(string.Empty, ImportedAt, FirstImportedAt, Retirement);
+
+    public ContentPack WithImportedAt(Instant importedAt) => With(ContentHash, importedAt, FirstImportedAt, Retirement);
+
+    public ContentPack Continuing(ContentPack installed) =>
+        With(ContentHash, ImportedAt, installed.FirstImportedAt, installed.Retirement);
+
+    public void EnsureCanBeRetired()
+    {
+        if (Origin == PackOrigin.Plugin)
+        {
+            throw new DomainException($"The content pack {Id} came with a plugin, so it cannot be retired.");
+        }
+    }
+
+    public ContentPack Retire(Instant now)
+    {
+        EnsureCanBeRetired();
+        return IsRetired ? this : With(ContentHash, ImportedAt, FirstImportedAt, new PackRetirement(now, null));
+    }
+
+    public ContentPack Restore(Instant now) =>
+        Retirement is { IsRetired: true } retired
+            ? With(ContentHash, ImportedAt, FirstImportedAt, retired with { RestoredAt = now })
+            : this;
 
     public ContentSource? FindSource(string id) => Sources.FirstOrDefault(source => source.Id == id);
 
-    private ContentPack With(string contentHash, Instant importedAt, Instant firstImportedAt) =>
+    private ContentPack With(string contentHash, Instant importedAt, Instant firstImportedAt, PackRetirement? retirement) =>
         new(
             Id, SystemId, Version, OriginalLanguage, Languages, Sources, contentHash, EntryCount, importedAt, Facets, Origin,
-            firstImportedAt);
+            firstImportedAt, retirement);
 }

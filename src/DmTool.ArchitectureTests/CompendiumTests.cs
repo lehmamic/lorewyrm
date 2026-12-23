@@ -63,7 +63,10 @@ public sealed class CompendiumTests
     public void EveryTypeThatReadsTheCompendiumAsksWhichBooksAreOpen()
     {
         var violations = UseCases.OwnTypes(ApplicationAssembly)
-            .Where(type => type is { IsClass: true } && type != typeof(ContentPackImporter) && type != typeof(FacetRefresh))
+            .Where(type => type is { IsClass: true }
+                           && type != typeof(ContentPackImporter)
+                           && type != typeof(ContentPackRetirements)
+                           && type != typeof(FacetRefresh))
             .Where(type => type.FullName is not (UploadedCompendium or MigrationReading))
             .Where(type => Takes(type, typeof(ICompendiumRepository))
                            || Takes(type, typeof(ICompendiumEntryReader))

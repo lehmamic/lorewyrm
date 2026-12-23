@@ -88,7 +88,7 @@ set `LOREWYRM_PUBLISHER_SECRET` ([Package publisher](../infrastructure/README.md
 |---|---|
 | `imported` | The pack is new |
 | `updated` | Only changed entries were written; entries left out of the pack are marked as removed. An entry that another pack still has stays |
-| `unchanged` | The server already has exactly this pack, or had exactly this rule plugin until a newer version replaced it (see `warnings`). The compendium packs of a replaced version are not imported |
+| `unchanged` | The server already has exactly this pack, had exactly this rule plugin until a newer version replaced it, or the pack is [retired](#8-retire-a-pack) (see `warnings`). The compendium packs of a replaced version are not imported |
 
 `imported` and `updated` are also what a dry run answers: it runs every check and writes nothing.
 
@@ -102,7 +102,7 @@ For a pack with books the result also counts the changed and removed sections.
 A pack may bring entries and chapters that another pack already has. It adds its own layer and never changes the other one. `extendedIds` in
 the result names the entries of other packs that got a layer with this import; the command prints the first ten. A book of several packs is
 shown once, with the chapters of the pack that was imported first (for an `srd` source the one of the plugin). So after uploading
-`dnd-2024-phb` next to `dnd-2024-core` the reader still shows the chapters of `dnd-2024-core`, until that pack is retired (not built yet).
+`dnd-2024-phb` next to `dnd-2024-core` the reader still shows the chapters of `dnd-2024-core`, until that pack is [retired](#8-retire-a-pack).
 
 When another book has other rule data for an entry of the pack, `ruleConflicts` in the result names both books, says which one wins by date and links
 both versions; the command prints the first ten. Other wording is no conflict. It is empty for an unchanged pack. In a campaign the order of the
@@ -195,3 +195,19 @@ npm run packs:check-options -- <folder>
 ```
 
 This is `lorewyrm pack check-options`, which runs the script `check-options` of the plugin.
+
+## 8. Retire a pack
+
+An administrator retires a pack that others replace under **Administration > Content packs**. Before that, the page names how many entries
+and chapters no other active pack has. All layers and book sections of the pack are marked as removed, and nothing is deleted:
+
+- Another layer or pack that has an entry or a book takes over. An entry without one leaves the lists and still resolves by id.
+- A book that no active pack brings is in no list. Its licenses and unlocks stay.
+- **Restore** brings everything back. A layer that an import had removed before stays removed.
+- No upload brings the pack back, also not with a new version and not as a dry run: it writes nothing and answers `unchanged` with a warning.
+  The import at server start skips it and logs the warning. Restore the pack first, then upload.
+- A pack that came with a plugin cannot be retired.
+
+Do not retire or restore a pack while a new version of the server is being deployed: the old version ignores the mark, still shows the
+sections and drops the mark when it saves. After a rollback to an older version, restore the retired packs and retire them again.
+If retiring stops in the middle, the pack is still listed as active: retire it again.

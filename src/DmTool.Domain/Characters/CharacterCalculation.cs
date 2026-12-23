@@ -19,7 +19,8 @@ public sealed record CharacterCalculation(
         || (plugin.Manifest.Version.IsDevelopment && CalculatedAt < plugin.InstalledAt)
         || ContentPacks is null
         || UsedEntries is null
-        || ContentPacks.Any(used => IsOutdated(used.Value, installedPacks.FirstOrDefault(pack => pack.Id == used.Key)));
+        || ContentPacks.Any(used => IsOutdated(used.Value, installedPacks.FirstOrDefault(pack => pack.Id == used.Key)))
+        || installedPacks.Any(pack => pack.SystemId == plugin.Manifest.SystemId && pack.Retirement?.ChangedAt > CalculatedAt);
 
     public bool UsesOtherLayersThan(IEnumerable<CompendiumEntry> entries, SourceAccess access) =>
         UsedEntries is { } used

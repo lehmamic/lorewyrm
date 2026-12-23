@@ -18,9 +18,10 @@ public sealed record EntryLayer(
     IReadOnlyList<EntryFacet> Facets,
     int SchemaVersion,
     string ContentHash,
-    Instant? RemovedAt)
+    Instant? RemovedAt,
+    Instant? RetiredAt = null)
 {
-    public bool IsRemoved => RemovedAt is not null;
+    public bool IsRemoved => RemovedAt is not null || RetiredAt is not null;
 
     public EntrySource PrimarySource => Sources[0];
 

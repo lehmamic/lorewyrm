@@ -72,6 +72,38 @@ public sealed class UploadPackageTests
         AssertNothingWritten();
     }
 
+    [Theory]
+    [InlineData("1.0.0", false, false)]
+    [InlineData("1.0.0", true, false)]
+    [InlineData("2.0.0", false, false)]
+    [InlineData("2.0.0", true, false)]
+    [InlineData("2.0.0", false, true)]
+    public async Task AnUploadDoesNotReviveARetiredPack(string version, bool dryRun, bool contentPacksOnly)
+    {
+        await RetireAfterUploadAsync();
+        var saved = (_context.Compendium.SavedCount, _context.BookContent.SavedCount, _context.ContentPacks.SavedCount);
+
+        var response = await Upload(ContentPack(Versioned(Sample(), version)), dryRun, contentPacksOnly);
+
+        Assert.Equal(ImportStatus.Unchanged, response.Status);
+        Assert.Contains("is retired", Assert.Single(response.Warnings), StringComparison.Ordinal);
+        Assert.Equal(response.Warnings, Assert.Single(response.Details.ContentPacks).Warnings);
+        Assert.Equal(saved, (_context.Compendium.SavedCount, _context.BookContent.SavedCount, _context.ContentPacks.SavedCount));
+    }
+
+    [Fact]
+    public async Task APluginLeavesARetiredPackOfItsCompendiumAlone()
+    {
+        await RetireAfterUploadAsync();
+        var saved = _context.ContentPacks.SavedCount;
+
+        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+
+        Assert.Contains(response.Warnings, warning => warning.Contains("is retired", StringComparison.Ordinal));
+        Assert.Equal(saved, _context.ContentPacks.SavedCount);
+        Assert.All(_context.Compendium.All, entry => Assert.True(entry.IsRemoved));
+    }
+
     [Fact]
     public async Task InstallsAPluginAfterItsCompendiumPacks()
     {
@@ -601,7 +633,31 @@ public sealed class UploadPackageTests
     [Fact]
     public async Task TheTrialReadsTheCompendiumPacksOfTheUpload()
     {
-        var wanted = OpenSample()["entries"]![0]!["id"]!.GetValue<string>();
+        await StoreACharacterThatNeedsAsync(FirstEntryOf(OpenSample()));
+
+        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]), dryRun: true);
+
+        Assert.Equal(new CharacterTrialCounts(1, 0, 0), response.Details.Migration!.Characters);
+    }
+
+    [Fact]
+    public async Task TheTrialDoesNotFindTheEntriesOfARetiredPackThatTheUploadLeavesRetired()
+    {
+        await RetireAfterUploadAsync();
+        await StoreACharacterThatNeedsAsync(FirstEntryOf(OpenSample()));
+
+        var tried = await Upload(Plugin(compendium: [Compendium(OpenSample())]), dryRun: true);
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+
+        Assert.Equal(new CharacterTrialCounts(0, 1, 0), tried.Details.Migration!.Characters);
+        Assert.Contains(tried.Warnings, warning => warning.Contains("is retired", StringComparison.Ordinal));
+        Assert.All(_context.Compendium.All, entry => Assert.True(entry.IsRemoved));
+    }
+
+    private static string FirstEntryOf(JsonNode pack) => pack["entries"]![0]!["id"]!.GetValue<string>();
+
+    private async Task StoreACharacterThatNeedsAsync(string entryId)
+    {
         var character = Character.StartForCampaign(
             CampaignId.New(), UserId.New(), RuleSystemCatalog.DnD2024, "create", "class", MigrationScenario.State,
             PluginVersion.From("0.9.0"), WorldFactory.CreatedAt);
@@ -610,16 +666,12 @@ public sealed class UploadPackageTests
         _engine.InvokeAsync(null!, null!, null!, default, 0, null!, Token).ReturnsForAnyArgs(call =>
             call.ArgAt<string>(2) switch
             {
-                PluginOperation.Migrate => call.ArgAt<IRuleEntrySource>(1).Find(wanted) is null
+                PluginOperation.Migrate => call.ArgAt<IRuleEntrySource>(1).Find(entryId) is null
                     ? throw new RuleEngineException(
                         RuleEngineFailure.ScriptError, "dnd-2024@1.0.0", PluginOperation.Migrate, "Unknown entry.")
                     : ParsedElement(MigrationScenario.State),
                 _ => ParsedElement("""{"values":{}}"""),
             });
-
-        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]), dryRun: true);
-
-        Assert.Equal(new CharacterTrialCounts(1, 0, 0), response.Details.Migration!.Characters);
     }
 
     private static JsonElement ParsedElement(string json) => JsonDocument.Parse(json).RootElement.Clone();
@@ -691,6 +743,12 @@ public sealed class UploadPackageTests
         return pack;
     }
 
+    private async Task RetireAfterUploadAsync()
+    {
+        await Upload(ContentPack(Sample()));
+        await _context.ContentPackRetirements.RetireAsync(SampleContentPack.Dnd, "en", Token);
+    }
+
     private void AssertNothingWritten()
     {
         Assert.Equal(
@@ -711,6 +769,6 @@ public sealed class UploadPackageTests
         await new UploadPackageCommandHandler(
                 _context.Policy, _archives, _context.ContentPackImporter, _context.PluginCompendium,
                 _context.RulePluginInstaller, new GoldenCaseRunner(_engine), _context.RulePlugins,
-                _context.Updates, _context.MigrationTrial(_engine), _context.Clock, _sender)
+                _context.Updates, _context.MigrationTrial(_engine), _context.Clock, _context.WriteLock, _sender)
             .Handle(command, Token);
 }

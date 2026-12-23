@@ -59,6 +59,19 @@ public sealed class UploadedCompendiumTests
         Assert.False(entry!.IsRemoved);
     }
 
+    [Fact]
+    public async Task TheUploadedLayerTakesOverFromARetiredPack()
+    {
+        var retired = CompendiumEntryFactory.Layer(OtherPack) with { RetiredAt = WorldFactory.CreatedAt };
+        _stored.Seed(CompendiumEntryFactory.Layered(Id, retired));
+
+        var entry = await ReadAsync(Import(written: CompendiumEntryFactory.Layer(Pack)));
+
+        Assert.False(entry!.IsRemoved);
+        Assert.Equal(Pack, entry.MainLayer.PackId.Value);
+        Assert.True(entry.LayerOf(ContentPackId.From(OtherPack))!.IsRemoved);
+    }
+
     private async Task<CompendiumEntry?> ReadAsync(ContentPackImport import) =>
         (await new UploadedCompendium(_stored, [import]).FindByIdsAsync([CompendiumEntryId.From(Id)], Token))
         .SingleOrDefault();

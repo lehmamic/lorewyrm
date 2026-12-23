@@ -113,6 +113,11 @@ internal sealed class HandlerContext
 
     public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, RuleSystems, Address, Clock);
 
+    public ContentPackWriteLock WriteLock { get; } = new();
+
+    public ContentPackRetirements ContentPackRetirements =>
+        new(Compendium, BookContent, ContentPacks, RuleSystems, WriteLock, Clock);
+
     public PluginCompendium PluginCompendium => new(ContentPackImporter);
 
     public RecordingLogger<RulePluginInstaller> InstallerLog { get; } = new();

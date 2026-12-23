@@ -132,6 +132,10 @@ type Query {
   "Checks the prerequisites of compendium entries against a character draft given as JSON."
   checkPrerequisites(entryIds: [String!]!, character: String!, campaignId: ID): [PrerequisiteCheck!]!
     @cost(weight: "10")
+  "The installed content packs. Only for administrators."
+  contentPacks(locale: String! = "en"): [ContentPack!]! @cost(weight: "10")
+  "What retiring a content pack takes away. Null for a pack that cannot be retired. Only for administrators."
+  contentPackRetirement(id: ID!): ContentPackRetirement @cost(weight: "10")
   encounter(id: ID!): Encounter @cost(weight: "10")
   myInvitations: [Invitation!]! @cost(weight: "10")
   invitation(token: String!): Invitation @cost(weight: "10")
@@ -262,6 +266,12 @@ type Mutation {
   discardCharacterWorkflow(input: DiscardCharacterWorkflowInput!): DiscardCharacterWorkflowPayload!
     @cost(weight: "10")
   startNpcCharacter(input: StartNpcCharacterInput!): StartNpcCharacterPayload!
+    @cost(weight: "10")
+  "Marks all entries and book sections of a content pack as removed. Nothing is deleted. Only for administrators."
+  retireContentPack(input: RetireContentPackInput!): RetireContentPackPayload!
+    @cost(weight: "10")
+  "Brings a retired content pack back. Only for administrators."
+  restoreContentPack(input: RestoreContentPackInput!): RestoreContentPackPayload!
     @cost(weight: "10")
   createEncounter(input: CreateEncounterInput!): CreateEncounterPayload!
     @cost(weight: "10")
@@ -962,6 +972,27 @@ type ConflictingEntry {
   name: String!
 }
 
+type ContentPack {
+  id: ID!
+  "The id in the manifest of the pack."
+  packId: String!
+  ruleSystemName: String!
+  version: String!
+  sourceNames: [String!]!
+  entryCount: Int!
+  "A pack that came with a plugin cannot be retired."
+  isFromPlugin: Boolean!
+  "Null while the pack is active."
+  retiredAt: DateTime
+}
+
+type ContentPackRetirement {
+  "Entries that no other active layer has, so they disappear from the compendium."
+  entryCount: Int!
+  "Book chapters with sections that no other active pack has."
+  chapterCount: Int!
+}
+
 type CopyCompendiumEntryToStatblockPayload {
   statblock: Statblock
   errors: [CopyCompendiumEntryToStatblockError!]
@@ -1526,6 +1557,11 @@ type RestoreCharacterPayload {
   errors: [RestoreCharacterError!]
 }
 
+type RestoreContentPackPayload {
+  contentPack: ContentPack
+  errors: [RestoreContentPackError!]
+}
+
 type RestoreDateProposalPayload {
   session: Session
   errors: [RestoreDateProposalError!]
@@ -1564,6 +1600,11 @@ type RestoreWorldInvitationPayload {
 type RestoreWorldPayload {
   world: World
   errors: [RestoreWorldError!]
+}
+
+type RetireContentPackPayload {
+  contentPack: ContentPack
+  errors: [RetireContentPackError!]
 }
 
 type RevertMigrationRunPayload {
@@ -2177,6 +2218,8 @@ union RestoreCampaignMemberError = ValidationError
 
 union RestoreCharacterError = ValidationError
 
+union RestoreContentPackError = ValidationError
+
 union RestoreDateProposalError = ValidationError
 
 union RestoreEncounterError = ValidationError
@@ -2192,6 +2235,8 @@ union RestoreWorldContributorError = ValidationError
 union RestoreWorldError = ValidationError
 
 union RestoreWorldInvitationError = ValidationError
+
+union RetireContentPackError = ValidationError
 
 union RevertMigrationRunError = ValidationError
 
@@ -2724,6 +2769,10 @@ input RestoreCharacterInput {
   id: ID!
 }
 
+input RestoreContentPackInput {
+  id: ID!
+}
+
 input RestoreDateProposalInput {
   id: ID!
   proposalId: ID!
@@ -2757,6 +2806,10 @@ input RestoreWorldInput {
 input RestoreWorldInvitationInput {
   id: ID!
   invitationId: ID!
+}
+
+input RetireContentPackInput {
+  id: ID!
 }
 
 input RevertMigrationRunInput {

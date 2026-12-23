@@ -4,6 +4,7 @@ using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Testing;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using NodaTime;
 using static DmTool.Testing.BookSectionFactory;
@@ -187,6 +188,94 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
         Assert.Equal(
             [section.PackId.Value, "second-pack"],
             Assert.Single(await Documents().Find(_ => true).ToListAsync(Token)).Layers!.Select(layer => layer.PackId));
+    }
+
+    [Fact]
+    public async Task ARetiredPackLeavesTheBookToTheOtherPackUntilItIsRestored()
+    {
+        var repository = await CreateAsync();
+        var packs = new MongoContentPackRepository(_database);
+        await packs.SaveAsync(ContentPackFactory.Pack("1.0.0", "first-pack"), Token);
+        await packs.SaveAsync(
+            ContentPackFactory.Pack("1.0.0", "second-pack", WorldFactory.CreatedAt + Duration.FromDays(1)), Token);
+        var image = new BookSectionImage("map.png", ImageId.New());
+        var secondImage = new BookSectionImage("other.png", ImageId.New());
+        var first = ContentPackId.From("first-pack");
+        await repository.SaveAsync(
+            [
+                Section(pack: "first-pack", images: [image], text: Text("The first lantern.")),
+                Section("dnd-2024:sample-book:magic:only-first", pack: "first-pack", position: 1, text: Text("A lone lantern.")),
+                Section("dnd-2024:srd:basics:rules", SourceKind.Srd, pack: "first-pack", text: Text("An open lantern.")),
+            ],
+            Token);
+        await repository.SaveAsync([Section(pack: "second-pack", images: [secondImage], text: Text("The second lantern."))], Token);
+        Assert.Equal(
+            ["dnd-2024:sample-book:magic:only-first", "dnd-2024:srd:basics:rules"],
+            (await repository.ListDependingOnAsync(first, Token)).Select(id => id.Value).Order(StringComparer.Ordinal));
+
+        await repository.SetRetiredAsync(first, WorldFactory.CreatedAt, Token);
+        await repository.SetRetiredAsync(first, WorldFactory.CreatedAt + Duration.FromDays(1), Token);
+
+        Assert.Equal(["second-pack"], (await OutlineAsync()).Select(section => section.PackId));
+        Assert.Empty(await repository.ListOutlineAsync(Dnd, SourceAccess.OnlyOpen, Token));
+        Assert.Null(await repository.FindAsync(BookSectionId.From("dnd-2024:sample-book:magic:only-first"), WithBook, Token));
+        var hits = await repository.SearchAsync(new BookContentSearch(Dnd, WithBook, null, "lantern", "en", 0, 10), Token);
+        Assert.Equal((1, "second-pack"), (hits.TotalCount, Assert.Single(hits.Sections).PackId.Value));
+        Assert.Empty(await repository.ListByImageAsync(image.ImageId, Token));
+        Assert.Single(await repository.ListByImageAsync(secondImage.ImageId, Token));
+        Assert.All(await repository.ListVersionsAsync(first, Token), section => Assert.True(section.IsRetired));
+        var documents = await Documents().Find(_ => true).ToListAsync(Token);
+        Assert.Equal(3, documents.Count);
+        Assert.Equal(
+            WorldFactory.CreatedAt,
+            documents.SelectMany(document => document.Layers!).First(layer => layer.PackId == "first-pack").RetiredAt);
+        Assert.Equal("second-pack", documents.Single(document => document.Id.EndsWith(":casting", StringComparison.Ordinal)).PackId);
+
+        await repository.SetRetiredAsync(first, retiredAt: null, Token);
+
+        Assert.Equal(3, (await OutlineAsync()).Count);
+        Assert.Equal("first-pack", (await repository.FindAsync(Section().Id, WithBook, Token))!.PackId.Value);
+        Assert.All(await repository.ListVersionsAsync(first, Token), section => Assert.False(section.IsRetired));
+
+        async Task<IReadOnlyList<(string PackId, BookSectionId Id)>> OutlineAsync()
+        {
+            var outline = await repository.ListOutlineAsync(Dnd, WithBook, Token);
+            var sections = new List<(string, BookSectionId)>();
+            foreach (var section in outline)
+            {
+                sections.Add(((await repository.FindAsync(section.Id, WithBook, Token))!.PackId.Value, section.Id));
+            }
+
+            return sections;
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADocumentWithoutTheNewFieldsReadsAsLiveAndCanBeRetired(bool withoutLayers)
+    {
+        var repository = await CreateAsync();
+        var section = Section(kind: SourceKind.Srd, text: Text("The lantern."));
+        await repository.SaveAsync([section], Token);
+        await _database.GetCollection<BsonDocument>(BookSectionDocument.CollectionName).UpdateManyAsync(
+            new BsonDocument(),
+            new BsonDocument("$unset", new BsonDocument(withoutLayers ? "layers" : "layers.$[].retiredAt", string.Empty)),
+            cancellationToken: Token);
+
+        Assert.Single(await repository.ListOutlineAsync(Dnd, SourceAccess.OnlyOpen, Token));
+        Assert.NotNull(await repository.FindAsync(section.Id, SourceAccess.OnlyOpen, Token));
+        Assert.Equal(
+            1,
+            (await repository.SearchAsync(new BookContentSearch(Dnd, SourceAccess.OnlyOpen, null, "lantern", "en", 0, 10), Token))
+                .TotalCount);
+        Assert.False(Assert.Single(await repository.ListVersionsAsync(section.PackId, Token)).IsRetired);
+        Assert.Equal(section.Id, Assert.Single(await repository.ListDependingOnAsync(section.PackId, Token)));
+
+        await repository.SetRetiredAsync(section.PackId, WorldFactory.CreatedAt, Token);
+
+        Assert.Empty(await repository.ListOutlineAsync(Dnd, SourceAccess.OnlyOpen, Token));
+        Assert.NotNull(Assert.Single((await Documents().Find(_ => true).ToListAsync(Token)).Single().Layers!).RetiredAt);
     }
 
     private async Task<IBookContentRepository> SeedTwoPacksAsync()

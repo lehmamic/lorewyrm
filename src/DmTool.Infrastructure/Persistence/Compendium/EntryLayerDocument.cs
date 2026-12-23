@@ -26,7 +26,8 @@ internal sealed record EntryLayerDocument(
     List<string> FacetValues,
     int SchemaVersion,
     string ContentHash,
-    Instant? RemovedAt)
+    Instant? RemovedAt,
+    Instant? RetiredAt = null)
 {
     public static EntryLayerDocument From(EntryLayer layer) =>
         new(
@@ -52,7 +53,8 @@ internal sealed record EntryLayerDocument(
             [.. layer.Facets.Select(CompendiumEntryDocument.FacetValue)],
             layer.SchemaVersion,
             layer.ContentHash,
-            layer.RemovedAt);
+            layer.RemovedAt,
+            layer.RetiredAt);
 
     public EntryLayer ToLayer() =>
         new(
@@ -71,5 +73,6 @@ internal sealed record EntryLayerDocument(
             [.. FacetValues.Select(CompendiumEntryDocument.ToFacet)],
             SchemaVersion,
             ContentHash,
-            RemovedAt);
+            RemovedAt,
+            RetiredAt);
 }

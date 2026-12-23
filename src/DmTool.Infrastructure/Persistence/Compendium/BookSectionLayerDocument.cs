@@ -1,4 +1,6 @@
 using DmTool.Domain.Compendium;
+using MongoDB.Bson.Serialization.Attributes;
+using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
 
@@ -14,7 +16,8 @@ internal sealed record BookSectionLayerDocument(
     string OriginalLanguage,
     List<string> Untranslated,
     Dictionary<string, string> SearchTexts,
-    string ContentHash)
+    string ContentHash,
+    [property: BsonIgnoreIfNull] Instant? RetiredAt = null)
 {
     public static BookSectionLayerDocument From(BookSection section) =>
         new(

@@ -33,6 +33,7 @@ describe('uploadArchive', () => {
     unchanged: 5,
     removed: 0,
   };
+  const ids = (count: number) => Array.from({ length: count }, (_, index) => `id-${index + 1}`).join(', ');
   const packAnswer = (result: object) =>
     JSON.stringify({
       kind: 'contentPack',
@@ -76,6 +77,21 @@ describe('uploadArchive', () => {
 
     expect((await uploadArchive(apiUrl, 'secret', archive)).message).toBe(
       'content pack sample 1.1.0: updated (0 added, 0 changed, 5 unchanged, 0 removed; book sections: 3 changed, 2 removed)',
+    );
+  });
+
+  it.each([
+    [0, ''],
+    [1, '\n  Extends 1 entry of other packs: id-1'],
+    [2, '\n  Extends 2 entries of other packs: id-1, id-2'],
+    [10, `\n  Extends 10 entries of other packs: ${ids(10)}`],
+    [12, `\n  Extends 12 entries of other packs: ${ids(10)} and 2 more`],
+  ])('names the extended entries of other packs, %i of them', async (count, line) => {
+    const extendedIds = Array.from({ length: count }, (_, index) => `id-${index + 1}`);
+    answer(200, packAnswer({ ...pack, extendedIds }));
+
+    expect((await uploadArchive(apiUrl, 'secret', archive)).message).toBe(
+      `content pack sample 1.0.0: unchanged (0 added, 0 changed, 5 unchanged, 0 removed)${line}`,
     );
   });
 

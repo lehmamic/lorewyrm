@@ -14,115 +14,278 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
     private static readonly Expression<Func<BookSectionDocument, BookSectionOutlineDocument>> ToOutline = section =>
         new BookSectionOutlineDocument(
             section.Id,
+            section.PackId,
             section.Kind,
             section.Position,
             section.ChapterTitle,
             section.Title,
             section.Page,
-            section.OriginalLanguage);
+            section.Images,
+            section.OriginalLanguage,
+            section.Layers!.Select(layer => new BookSectionOutlineLayerDocument(
+                layer.PackId,
+                layer.Kind,
+                layer.Position,
+                layer.ChapterTitle,
+                layer.Title,
+                layer.Page,
+                layer.Images,
+                layer.OriginalLanguage)));
 
     private readonly IMongoCollection<BookSectionDocument> _sections =
         database.GetCollection<BookSectionDocument>(BookSectionDocument.CollectionName);
 
+    private readonly IMongoCollection<ContentPackDocument> _packs =
+        database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName);
+
     public async Task<IReadOnlyList<BookSectionOutline>> ListOutlineAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken)
     {
-        var documents = await InReadingOrder(_sections.Find(OpenIn(systemId, access)))
-            .Project(ToOutline)
-            .ToListAsync(cancellationToken);
-        return [.. documents.Select(document => document.ToOutline())];
+        var documents = await _sections.Find(OpenIn(systemId, access)).Project(ToOutline).ToListAsync(cancellationToken);
+        var layers = documents
+            .SelectMany(document => document.ReadLayers().Select(layer => (layer.PackId, Section: layer.ToOutline(document.Id))))
+            .ToArray();
+        var shown = await ChooseAsync(
+            layers.Select(layer => (layer.Section.Id.BookId, layer.PackId, layer.Section.Kind)), access, cancellationToken);
+
+        return
+        [
+            .. layers
+                .Where(layer => layer.Section.IsOpen(access) && shown[layer.Section.Id.BookId].Value == layer.PackId)
+                .Select(layer => layer.Section)
+                .OrderBy(section => section.Id.BookId.Source, StringComparer.Ordinal)
+                .ThenBy(section => section.Position),
+        ];
     }
 
-    public async Task<BookSection?> FindAsync(BookSectionId id, CancellationToken cancellationToken)
+    public async Task<BookSection?> FindAsync(BookSectionId id, SourceAccess access, CancellationToken cancellationToken)
     {
         var value = id.Value;
         var document = await _sections.Find(section => section.Id == value).FirstOrDefaultAsync(cancellationToken);
-        return document?.ToSection();
+        if (document is null)
+        {
+            return null;
+        }
+
+        var shown = await ShownAsync(id.BookId.SystemId, id.BookId, access, cancellationToken);
+        return shown.TryGetValue(id.BookId, out var pack)
+            && document.ReadLayers().FirstOrDefault(layer => layer.PackId == pack.Value)?.ToSection(document.Id) is { } section
+            && section.IsOpen(access)
+                ? section
+                : null;
     }
 
     public async Task<BookContentPage> SearchAsync(BookContentSearch search, CancellationToken cancellationToken)
     {
-        var filters = Builders<BookSectionDocument>.Filter;
-        var language = SearchableText.Language(search.Locale);
-        var text = SearchableText.Normalize(BookPlainText.Collapse(search.Text));
-        var filter = OpenIn(search.SystemId, search.Access)
-                     & (filters.Where(section => section.SearchTexts[language].Contains(text))
-                        | (filters.Where(section => section.SearchTexts[language] == null)
-                           & filters.Where(section => section.SearchTexts[LocalizedText.Fallback].Contains(text))));
-
-        if (search.BookId is { } book)
+        var shown = await ShownAsync(search.SystemId, search.BookId, search.Access, cancellationToken);
+        if (shown.Count == 0)
         {
-            var source = book.Source;
-            filter &= filters.Where(section => section.Source == source);
+            return new BookContentPage([], 0);
         }
 
-        var total = await _sections.CountDocumentsAsync(filter, cancellationToken: cancellationToken);
-        var documents = await InReadingOrder(_sections.Find(filter))
-            .Skip(search.Skip)
-            .Limit(search.Take)
+        var language = SearchableText.Language(search.Locale);
+        var text = SearchableText.Normalize(BookPlainText.Collapse(search.Text));
+        var hits = await _sections
+            .Find(Builders<BookSectionDocument>.Filter.Or(
+                shown.Select(book => Matching(book.Key, book.Value, search.Access, language, text))))
+            .Project(section => new
+            {
+                section.Id,
+                section.Source,
+                section.Position,
+                Layers = section.Layers!.Select(layer => new { layer.PackId, layer.Position }),
+            })
             .ToListAsync(cancellationToken);
-        return new BookContentPage([.. documents.Select(document => document.ToSection())], (int)total);
+
+        var page = hits
+            .Select(hit =>
+            {
+                var pack = shown[BookSectionId.From(hit.Id).BookId].Value;
+                return (hit.Id, hit.Source, PackId: pack,
+                    Position: hit.Layers?.First(layer => layer.PackId == pack).Position ?? hit.Position);
+            })
+            .OrderBy(hit => hit.Source, StringComparer.Ordinal)
+            .ThenBy(hit => hit.Position)
+            .Skip(search.Skip)
+            .Take(search.Take)
+            .ToArray();
+        var ids = page.Select(hit => hit.Id).ToArray();
+        var documents = (await _sections.Find(section => ids.Contains(section.Id)).ToListAsync(cancellationToken))
+            .ToDictionary(document => document.Id, StringComparer.Ordinal);
+
+        return new BookContentPage(
+            [
+                .. page
+                    .Select(hit => documents.GetValueOrDefault(hit.Id)?.ReadLayers()
+                        .FirstOrDefault(layer => layer.PackId == hit.PackId)?.ToSection(hit.Id))
+                    .OfType<BookSection>(),
+            ],
+            hits.Count);
     }
 
     public async Task<IReadOnlyList<BookSectionOutline>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken)
     {
         var image = imageId.Value;
-        var documents = await _sections.Find(section => section.Images.Any(candidate => candidate.ImageId == image))
+        var documents = await _sections.Find(section =>
+                section.Layers!.Any(layer => layer.Images.Any(candidate => candidate.ImageId == image))
+                || (section.Layers == null && section.Images.Any(candidate => candidate.ImageId == image)))
             .Project(ToOutline)
             .ToListAsync(cancellationToken);
-        return [.. documents.Select(document => document.ToOutline())];
+        return
+        [
+            .. documents.SelectMany(document => document.ReadLayers()
+                .Where(layer => layer.Images.Any(candidate => candidate.ImageId == image))
+                .Select(layer => layer.ToOutline(document.Id))),
+        ];
     }
 
-    public async Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(
-        ContentPackId packId, IReadOnlyCollection<BookSectionId> ids, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(ContentPackId packId, CancellationToken cancellationToken)
     {
         var pack = packId.Value;
-        var values = ids.Select(id => id.Value).ToArray();
-        var documents = await _sections.Find(section => section.PackId == pack || values.Contains(section.Id))
-            .Project(section => new { section.Id, section.PackId, section.ContentHash })
+        var documents = await _sections.Find(section =>
+                section.Layers!.Any(layer => layer.PackId == pack)
+                || (section.Layers == null && section.PackId == pack))
+            .Project(section => new
+            {
+                section.Id,
+                section.ContentHash,
+                Layers = section.Layers!.Select(layer => new { layer.PackId, layer.ContentHash }),
+            })
             .ToListAsync(cancellationToken);
         return
         [
             .. documents.Select(document => new BookSectionVersion(
-                BookSectionId.From(document.Id), ContentPackId.From(document.PackId), document.ContentHash)),
+                BookSectionId.From(document.Id),
+                document.Layers?.First(layer => layer.PackId == pack).ContentHash ?? document.ContentHash)),
         ];
     }
 
     public async Task SaveAsync(IReadOnlyCollection<BookSection> sections, CancellationToken cancellationToken)
     {
-        foreach (var batch in sections.Select(BookSectionDocument.From).Chunk(WriteBatchSize))
+        foreach (var batch in sections.Chunk(WriteBatchSize))
         {
+            var stored = (await LoadAsync([.. batch.Select(section => section.Id)], cancellationToken))
+                .ToDictionary(document => document.Id, StringComparer.Ordinal);
+            foreach (var section in batch)
+            {
+                var layer = BookSectionLayerDocument.From(section);
+                stored[section.Id.Value] = stored.TryGetValue(section.Id.Value, out var document)
+                    ? document.WithLayer(layer)
+                    : BookSectionDocument.Of(section.Id, [layer]);
+            }
+
             await _sections.BulkWriteAsync(
-                batch.Select(document => new ReplaceOneModel<BookSectionDocument>(
-                    Builders<BookSectionDocument>.Filter.Where(section => section.Id == document.Id), document)
-                {
-                    IsUpsert = true,
-                }),
-                new BulkWriteOptions { IsOrdered = false },
-                cancellationToken);
+                stored.Values.Select(Replace), new BulkWriteOptions { IsOrdered = false }, cancellationToken);
         }
     }
 
-    public async Task DeleteAsync(IReadOnlyCollection<BookSectionId> ids, CancellationToken cancellationToken)
+    public async Task DeleteAsync(
+        ContentPackId packId, IReadOnlyCollection<BookSectionId> ids, CancellationToken cancellationToken)
     {
-        if (ids.Count == 0)
+        foreach (var batch in ids.Chunk(WriteBatchSize))
         {
-            return;
+            var writes = (await LoadAsync(batch, cancellationToken))
+                .Select(document => document.WithoutLayerOf(packId.Value) is { } remaining
+                    ? Replace(remaining)
+                    : (WriteModel<BookSectionDocument>)new DeleteOneModel<BookSectionDocument>(
+                        Builders<BookSectionDocument>.Filter.Where(section => section.Id == document.Id)))
+                .ToArray();
+            if (writes.Length > 0)
+            {
+                await _sections.BulkWriteAsync(writes, new BulkWriteOptions { IsOrdered = false }, cancellationToken);
+            }
         }
-
-        var values = ids.Select(id => id.Value).ToArray();
-        await _sections.DeleteManyAsync(section => values.Contains(section.Id), cancellationToken);
     }
 
-    private static IFindFluent<BookSectionDocument, BookSectionDocument> InReadingOrder(
-        IFindFluent<BookSectionDocument, BookSectionDocument> sections) =>
-        sections.SortBy(section => section.Source).ThenBy(section => section.Position);
+    private static WriteModel<BookSectionDocument> Replace(BookSectionDocument document) =>
+        new ReplaceOneModel<BookSectionDocument>(
+            Builders<BookSectionDocument>.Filter.Where(section => section.Id == document.Id), document)
+        {
+            IsUpsert = true,
+        };
+
+    private static FilterDefinition<BookSectionDocument> Matching(
+        BookId book, ContentPackId packId, SourceAccess access, string language, string text)
+    {
+        var system = book.SystemId.Value;
+        var source = book.Source;
+        var pack = packId.Value;
+        var kinds = Enum.GetValues<SourceKind>().Where(kind => access.IsUnlocked(book, kind)).ToArray();
+        return Builders<BookSectionDocument>.Filter.Where(section =>
+            section.SystemId == system
+            && section.Source == source
+            && (section.Layers!.Any(layer =>
+                    layer.PackId == pack
+                    && kinds.Contains(layer.Kind)
+                    && (layer.SearchTexts[language].Contains(text)
+                        || (layer.SearchTexts[language] == null && layer.SearchTexts[LocalizedText.Fallback].Contains(text))))
+                || (section.Layers == null
+                    && section.PackId == pack
+                    && kinds.Contains(section.Kind)
+                    && (section.SearchTexts[language].Contains(text)
+                        || (section.SearchTexts[language] == null && section.SearchTexts[LocalizedText.Fallback].Contains(text))))));
+    }
 
     private static FilterDefinition<BookSectionDocument> OpenIn(RuleSystemId systemId, SourceAccess access)
     {
         var system = systemId.Value;
         var books = access.OpenSourcesOf(systemId).ToArray();
         return Builders<BookSectionDocument>.Filter.Where(section =>
-            section.SystemId == system && (section.Kind == SourceKind.Srd || books.Contains(section.Source)));
+            section.SystemId == system
+            && (books.Contains(section.Source)
+                || section.Layers!.Any(layer => layer.Kind == SourceKind.Srd)
+                || (section.Layers == null && section.Kind == SourceKind.Srd)));
+    }
+
+    private async Task<IReadOnlyDictionary<BookId, ContentPackId>> ShownAsync(
+        RuleSystemId systemId, BookId? bookId, SourceAccess access, CancellationToken cancellationToken)
+    {
+        var filter = OpenIn(systemId, access);
+        if (bookId is { } book)
+        {
+            var source = book.Source;
+            filter &= Builders<BookSectionDocument>.Filter.Where(section => section.Source == source);
+        }
+
+        var sections = await _sections.Find(filter)
+            .Project(section => new
+            {
+                section.Source,
+                section.PackId,
+                section.Kind,
+                Layers = section.Layers!.Select(layer => new { layer.PackId, layer.Kind }),
+            })
+            .ToListAsync(cancellationToken);
+        var candidates = sections.SelectMany(section =>
+            (section.Layers ?? [new { section.PackId, section.Kind }])
+                .Select(layer => (BookId.Of(systemId, section.Source), layer.PackId, layer.Kind)));
+
+        return await ChooseAsync(candidates, access, cancellationToken);
+    }
+
+    private async Task<IReadOnlyDictionary<BookId, ContentPackId>> ChooseAsync(
+        IEnumerable<(BookId BookId, string PackId, SourceKind Kind)> layers,
+        SourceAccess access,
+        CancellationToken cancellationToken)
+    {
+        var candidates = layers.Distinct().ToArray();
+        var ids = candidates.Select(candidate => candidate.PackId).Distinct(StringComparer.Ordinal).ToArray();
+        var installed = (await _packs.Find(pack => ids.Contains(pack.Id)).ToListAsync(cancellationToken))
+            .ToDictionary(document => document.Id, document => document.ToPack(), StringComparer.Ordinal);
+
+        return PackBook.Shown(
+            candidates.Select(candidate => PackBook.Of(
+                candidate.BookId,
+                ContentPackId.From(candidate.PackId),
+                candidate.Kind,
+                installed.GetValueOrDefault(candidate.PackId))),
+            access);
+    }
+
+    private async Task<List<BookSectionDocument>> LoadAsync(
+        IReadOnlyCollection<BookSectionId> ids, CancellationToken cancellationToken)
+    {
+        var values = ids.Select(id => id.Value).ToArray();
+        return await _sections.Find(section => values.Contains(section.Id)).ToListAsync(cancellationToken);
     }
 }

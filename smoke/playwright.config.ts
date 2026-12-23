@@ -30,6 +30,11 @@ export default defineConfig({
       name: 'studio',
       testMatch: 'studio.smoke.ts',
     },
+    {
+      name: 'inspect-report',
+      testMatch: 'inspect-report.smoke.ts',
+      use: { browserName: 'chromium', headless: true },
+    },
   ],
   webServer: {
     command: `npm run preview --workspace=@lorewyrm/web -- --port ${webPort} --strictPort`,

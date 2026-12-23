@@ -1,6 +1,6 @@
 # @lorewyrm/cli
 
-Build, test, check and upload rule plugins and content packs for [Lorewyrm](https://github.com/lehmamic/lorewyrm). Needs Node 22
+Build, test, check, inspect and upload rule plugins and content packs for [Lorewyrm](https://github.com/lehmamic/lorewyrm). Needs Node 22
 or newer.
 
 ```sh
@@ -15,14 +15,15 @@ npx lorewyrm --help
 | `lorewyrm plugin build <folder…>` | Checks manifest, pack and golden cases and writes the package to `dist/` |
 | `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/` |
 | `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
-| `lorewyrm plugin dev [folder] [--target local]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server |
+| `lorewyrm plugin dev [folder] [--target local] [--inspect]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect` |
 | `lorewyrm pack validate <folder>` | Checks `pack.json` and `images/` against the schema and the import rules |
 | `lorewyrm pack check-options <folder> --plugin <folder>` | Runs the npm script `check-options` of the plugin with the pack |
+| `lorewyrm inspect <folder\|zip> [options]` | Writes an HTML report of what a plugin or a pack contains and what is missing |
 | `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing |
 
 A failed command prints the reason and ends with exit code 1.
 
-`plugin test`, `plugin release` and `plugin dev` run the code of the plugin with your rights. Use them only for code you trust.
+`plugin test`, `plugin release`, `plugin dev` and `inspect` (only for a plugin) run the code of the plugin with your rights. Use them only for code you trust.
 
 ## A rule plugin
 
@@ -66,9 +67,52 @@ A prerelease such as `1.2.0-next.1` gets no snapshots. Use invented characters o
 `pack check-options` validates the pack, then runs `npm run check-options` in the folder of the plugin. The script finds the absolute
 path of the pack in `LOREWYRM_CONTENT_PACK`. What it checks is up to the plugin.
 
+## Inspect a package
+
+`lorewyrm inspect` takes the sources of a plugin, a built plugin, a content pack, or a zip of a built plugin or a content pack, and writes one HTML file without network access.
+
+```sh
+npx lorewyrm inspect .
+npx lorewyrm inspect my-pack --with ../my-plugin --reference names.yaml
+npx lorewyrm inspect my-pack --compare my-pack-1.0.0.zip
+npx lorewyrm inspect . --compare production@1.2.0
+```
+
+| Option | Meaning |
+|---|---|
+| `--with <folder\|zip>` | Another package whose entries are known, such as the plugin of a pack. May be repeated |
+| `--reference <file>` | YAML or JSON with lists of names to compare with |
+| `--compare <folder\|zip>` | Another version: what is new, removed and changed |
+| `--compare local\|production[@version]` | What is installed on the server. Without a version the highest stable one. A folder of that name is `./local` |
+| `--output <file>` | Where to write the report. The default is a new folder for temporary files |
+
+The report shows the entries per type with source and languages, what an entry grants per level and what belongs to it, for a plugin also
+its golden cases, workflows, sheet and values. **Gaps** are errors: an invalid entry, an unknown id, a choice without entries, a missing
+translation. **Hints** may be on purpose: no description, `untranslated`, an entry nothing leads to, a class without spells. The command
+ends with exit code 0 also with gaps; `plugin build` and `pack validate` are the checks. The HTML may change in every version.
+
+An entry belongs to another one when a key in its `data` is named like an entry type (`class` or `classes`) and holds ids or slugs of that type.
+
+A reference has one list per entry type, singular or plural, and optionally the source it stands for:
+
+```yaml
+source: srd-5-2-1
+spells: [Light, Shield]
+magicItems: [Bag of Holding]
+features: [Wizard/1/Spellcasting, Warlock/0/Devil's Sight] # owner/level/name, level 0 is any level
+```
+
+When the pack has that source, only its entries count, with the name they have there. A row `owner/level/name` without an entry of that name is
+listed **as a choice, to check** when the owner has a choice at that level: the name may stand for the choice, or it is missing.
+
+`--compare` compares entries, book text and the other parts of `pack.json`. Manifest, code and golden cases are not compared.
+
+A report holds names and ids, no descriptions. When one of the packages has a source of the kind `book`, also one of `--with` or `--compare`, keep the report private. Comparing such a pack with a server
+needs the realm role `administrator`.
+
 ## Sign-in
 
-`upload` and `plugin dev --target local` open the browser. They wait on port 47813, which the Lorewyrm Studio uses for its sign-in too. The account needs the realm role
+`upload`, `plugin dev --target local` and `inspect --compare local|production` open the browser. They wait on port 47813, which the Lorewyrm Studio uses for its sign-in too. The account needs the realm role
 `administrator` or `package-publisher`.
 
 In CI set the secret of the client `lorewyrm-publisher` instead:

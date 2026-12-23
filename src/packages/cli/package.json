@@ -1,8 +1,8 @@
 {
   "name": "@lorewyrm/cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "Build, test, check and upload rule plugins and content packs for Lorewyrm",
+  "description": "Build, test, check, inspect and upload rule plugins and content packs for Lorewyrm",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -23,10 +23,12 @@
     "@lorewyrm/plugin-api": "^1.11.3",
     "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
-    "fflate": "^0.8.2"
+    "fflate": "^0.8.2",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@lorewyrm/browser-sign-in": "*",
+    "@lorewyrm/design-system": "*",
     "@types/node": "^24.0.0",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"

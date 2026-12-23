@@ -64,7 +64,7 @@ function bundleRoot(directory: string): string {
   }
 }
 
-async function bundle(directory: string): Promise<string> {
+export async function bundlePlugin(directory: string): Promise<string> {
   const source = realpathSync(directory);
   const result = await build({
     absWorkingDir: bundleRoot(source),
@@ -80,7 +80,11 @@ async function bundle(directory: string): Promise<string> {
     footer: { js: 'definePlugin(__plugin.default);' },
     logLevel: 'silent',
   });
-  return result.outputFiles[0]!.text;
+  const script = result.outputFiles[0]!.text;
+  if (hasDynamicImport(script) || /\brequire\s*\(/.test(script)) {
+    throw new Error(`${displayPath(directory)}: a plugin bundle must not load modules at runtime.`);
+  }
+  return script;
 }
 
 export type BuildOptions = { prerelease?: string; output?: string };
@@ -126,10 +130,7 @@ export async function buildPlugin(
   }
   const packs = compendiumPacks(directory, manifest.id);
 
-  const script = await bundle(directory);
-  if (hasDynamicImport(script) || /\brequire\s*\(/.test(script)) {
-    throw new Error(`${name}: a plugin bundle must not load modules at runtime.`);
-  }
+  const script = await bundlePlugin(directory);
 
   const builtManifest = prerelease ? { ...manifest, version: withPrerelease(manifest.version, prerelease) } : manifest;
   mkdirSync(output, { recursive: true });

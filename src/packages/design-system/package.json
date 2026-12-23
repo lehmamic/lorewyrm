@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./flow-graph": "./src/flow-graph.ts",
     "./tokens.css": "./src/tokens/index.css",
+    "./tokens/*": "./src/tokens/*",
     "./testing": "./src/test/testing.ts"
   },
   "scripts": {

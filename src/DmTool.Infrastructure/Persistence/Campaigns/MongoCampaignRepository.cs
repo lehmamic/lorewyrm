@@ -47,7 +47,7 @@ internal sealed class MongoCampaignRepository(IMongoDatabase database) : ICampai
     }
 
     public async Task<IReadOnlyList<CampaignId>> ListIdsByRuleSystemAsync(
-        RuleSystemId systemId, int major, CancellationToken cancellationToken)
+        RuleSystemId systemId, int? major, CancellationToken cancellationToken)
     {
         var system = systemId.Value;
         var campaigns = await _campaigns
@@ -58,7 +58,7 @@ internal sealed class MongoCampaignRepository(IMongoDatabase database) : ICampai
         return
         [
             .. campaigns
-                .Where(campaign => (campaign.RuleSystemMajor ?? PluginUpdatePolicy.DefaultMajor) == major)
+                .Where(campaign => major is null || (campaign.RuleSystemMajor ?? PluginUpdatePolicy.DefaultMajor) == major)
                 .Select(campaign => campaign.Id),
         ];
     }

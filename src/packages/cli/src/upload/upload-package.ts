@@ -1,6 +1,7 @@
 import { connectionProblem } from '../connection-problem.ts';
 import { accessTokenSource } from '../sign-in/access-token.ts';
 import { hasRealmRole } from '../sign-in/realm-roles.ts';
+import { hasMigrationFailures, migrationLines, type MigrationResult } from './migration-result.ts';
 import { megabytes, packageArchive } from './package-archive.ts';
 import { type UploadTarget, uploadTarget } from './upload-target.ts';
 
@@ -35,7 +36,7 @@ type PackageResult = {
   version: string;
   status: string;
   warnings?: string[];
-  details?: { goldenCases?: number; contentPacks?: ContentPackResult[] };
+  details?: { goldenCases?: number; contentPacks?: ContentPackResult[]; migration?: MigrationResult };
 };
 
 const shownExtendedIds = 10;
@@ -82,13 +83,29 @@ export async function uploadArchive(
   if (response.ok) {
     const result = json<PackageResult>(body);
     return result?.kind && result.status
-      ? { ok: true, message: successMessage(result, isDryRun) }
+      ? packageOutcome(result, isDryRun)
       : { ok: false, message: `${apiUrl} did not answer like the package endpoint. Is the server up to date?` };
   }
   return { ok: false, message: failureMessage(response.status, body, isDryRun) };
 }
 
-function successMessage({ kind, id, version, status, warnings, details }: PackageResult, isDryRun: boolean): string {
+function packageOutcome(result: PackageResult, isDryRun: boolean): UploadOutcome {
+  const { kind, status, details } = result;
+  const migration = details?.migration;
+  const isServerTooOldForTrial = isDryRun && kind === 'plugin' && !migration && status !== 'unchanged';
+  return {
+    ok: !isServerTooOldForTrial && !(migration && hasMigrationFailures(migration)),
+    message: [
+      resultMessage(result),
+      ...(isServerTooOldForTrial
+        ? ['The server is too old for a trial migration, so nothing says whether stored characters can be migrated.']
+        : []),
+      ...(isDryRun ? ['Dry run: nothing was written.'] : []),
+    ].join('\n'),
+  };
+}
+
+function resultMessage({ kind, id, version, status, warnings, details }: PackageResult): string {
   const packs = (details?.contentPacks ?? []).map(contentPackMessage);
   const lines =
     kind === 'plugin'
@@ -101,8 +118,8 @@ function successMessage({ kind, id, version, status, warnings, details }: Packag
         : [`content pack ${id} ${version}: ${status}`];
   return [
     ...lines,
+    ...(details?.migration ? migrationLines(details.migration) : []),
     ...(warnings ?? []).map((warning) => `Warning: ${warning}`),
-    ...(isDryRun ? ['Dry run: nothing was written.'] : []),
   ].join('\n');
 }
 

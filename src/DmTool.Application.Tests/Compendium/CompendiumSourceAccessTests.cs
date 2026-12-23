@@ -276,6 +276,22 @@ public sealed class CompendiumSourceAccessTests
     }
 
     [Fact]
+    public async Task WithoutAnOwnerTheBooksAreThoseAMemberReadsInTheCampaign()
+    {
+        var campaign = await CampaignWith(Phb);
+        await License(_gameMaster, Mm);
+        await _context.BookUnlocks.AddAsync(Unlock(campaign, Mm, _gameMaster), Token);
+        await License(_player, BookId.From("dnd-2024:own"));
+        campaign.OrderBooks([Phb, Mm], WorldFactory.CreatedAt);
+        _context.SignedIn = _player;
+
+        var member = Ranked(await Access().GetForAsync(campaign, SourceScope.Campaign, Token));
+
+        Assert.Equal([Phb, Mm], member);
+        Assert.Equal(member, Ranked(await Access().GetForOwnerAsync(null, campaign, Token)));
+    }
+
+    [Fact]
     public async Task WithoutACampaignOnlyTheDateCountsAndUnknownBooksAreTheOldest()
     {
         var gone = BookId.From("dnd-2024:gone");

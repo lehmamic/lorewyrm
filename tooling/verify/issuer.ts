@@ -11,6 +11,13 @@ export const people = {
 };
 export type Person = keyof typeof people;
 
+export const publisher = { clientId: 'lorewyrm-publisher', secret: 'verify-publisher-secret' };
+const publisherClaims = {
+  sub: 'verify-publisher',
+  preferred_username: `service-account-${publisher.clientId}`,
+  realm_access: { roles: ['package-publisher'] },
+};
+
 export function parsePerson(name: string): Person {
   if (!Object.hasOwn(people, name)) {
     throw new CliError(`Unknown person "${name}".`, `Use --as ${Object.keys(people).join(', --as ')}.`, {
@@ -32,13 +39,13 @@ export function createIssuer(issuer: string) {
     const { sub, name, email, roles } = people[person];
     return { sub, name, email, email_verified: true, preferred_username: person, realm_access: { roles } };
   };
-  const token = (person: Person, audience: string, extra: object = {}) => {
+  const token = (subject: object, audience: string, extra: object = {}) => {
     const now = Math.floor(Date.now() / 1000);
-    const payload = { iss: issuer, aud: audience, iat: now, exp: now + 36_000, ...claims(person), ...extra };
+    const payload = { iss: issuer, aud: audience, iat: now, exp: now + 36_000, ...subject, ...extra };
     const content = `${encode({ alg: 'RS256', typ: 'JWT', kid: keyId })}.${encode(payload)}`;
     return `${content}.${sign('RSA-SHA256', Buffer.from(content), privateKey).toString('base64url')}`;
   };
-  const accessToken = (person: Person) => token(person, 'lorewyrm-api');
+  const accessToken = (person: Person) => token(claims(person), 'lorewyrm-api');
 
   const json = (response: ServerResponse, value: object, status = 200) => {
     response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(value));
@@ -101,6 +108,18 @@ export function createIssuer(issuer: string) {
       }
       case '/token': {
         const form = new URLSearchParams(await readBody(request));
+        if (form.get('grant_type') === 'client_credentials') {
+          if (form.get('client_id') !== publisher.clientId || form.get('client_secret') !== publisher.secret) {
+            json(response, { error: 'invalid_client' }, 401);
+            return true;
+          }
+          json(response, {
+            access_token: token(publisherClaims, 'lorewyrm-api'),
+            token_type: 'Bearer',
+            expires_in: 36_000,
+          });
+          return true;
+        }
         const code = form.get('code') ?? '';
         const grant = grants.get(code);
         grants.delete(code);
@@ -117,7 +136,7 @@ export function createIssuer(issuer: string) {
         }
         json(response, {
           access_token: accessToken(grant.person),
-          id_token: token(grant.person, 'lorewyrm-web', { nonce: grant.nonce }),
+          id_token: token(claims(grant.person), 'lorewyrm-web', { nonce: grant.nonce }),
           token_type: 'Bearer',
           expires_in: 36_000,
         });

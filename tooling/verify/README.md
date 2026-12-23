@@ -13,11 +13,11 @@ useful for everybody: `node tooling/verify/verify.ts --help`. How to prove a cha
 | `surface.ts`, `web-surface.ts`, `studio-surface.ts` | What differs between the web app and the Studio |
 | `studio-stand-ins.cjs` | Loaded into the Studio: key chain, clipboard, browser, dialogs |
 | `steps.ts` | The steps. A new one is one entry with its help, and a test in `browser.test.ts` |
-| `api-steps.ts`, `api.ts` | The steps that call the server, and the clients for GraphQL, MCP and HTTP |
+| `api-steps.ts`, `api.ts` | The steps that call the server, and the clients for GraphQL, MCP, HTTP and the `lorewyrm` command |
 | `smoke-tests.ts` | Runs `smoke/` and reads its result |
 | `recorder.ts` | Console and network of a page |
 | `journeys.ts` | Reads the steps blocks of the feature map in `.claude/skills/verify/features/` |
-| `issuer.ts` | The stand-in for Keycloak and the three people |
+| `issuer.ts` | The stand-in for Keycloak, the three people and the client `lorewyrm-publisher` |
 | `instance.ts` | What is running, `.verify/run/instance.json` |
 
 Rules

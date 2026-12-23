@@ -10,4 +10,10 @@ internal sealed record ContentPackImport(
     IReadOnlyList<BookSection> WrittenSections,
     IReadOnlyList<BookSectionId> RemovedSections,
     string? Conflict,
-    ImportContentPackResponse Response);
+    ImportContentPackResponse Response)
+{
+    public CompendiumEntry? LayerOnto(CompendiumEntryId id, CompendiumEntry? entry) =>
+        (Written.GetValueOrDefault(id) ?? Removed.GetValueOrDefault(id)) is { } layer
+            ? entry?.WithLayer(layer) ?? new CompendiumEntry(id, [layer])
+            : entry;
+}

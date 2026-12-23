@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
@@ -18,9 +18,51 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('runCli', () => {
+  it.each([
+    [1, 1],
+    [0, 0],
+  ])('ends a dry run with %i failed characters with exit code %i', async (failed, exitCode) => {
+    const claims = Buffer.from(JSON.stringify({ realm_access: { roles: ['package-publisher'] } })).toString(
+      'base64url',
+    );
+    vi.stubEnv('LOREWYRM_PUBLISHER_SECRET', 'secret');
+    vi.stubEnv('LOREWYRM_API_URL', 'https://api.example.com');
+    vi.stubEnv('LOREWYRM_ISSUER', 'https://auth.example.com/realms/test');
+    vi.stubGlobal('fetch', (input: string | URL) => {
+      const url = input.toString();
+      if (url.endsWith('openid-configuration')) {
+        return Promise.resolve(Response.json({ token_endpoint: 'https://auth.example.com/token' }));
+      }
+      return Promise.resolve(
+        url === 'https://auth.example.com/token'
+          ? Response.json({ access_token: `header.${claims}.signature` })
+          : Response.json({
+              kind: 'plugin',
+              id: 'migrating',
+              version: '1.1.0',
+              status: 'imported',
+              details: {
+                migration: {
+                  characters: { ok: 0, failed, waitingForBook: 0 },
+                  statblocks: { ok: 0, failed: 0 },
+                  failures: [],
+                },
+              },
+            }),
+      );
+    });
+    const archive = join(temporaryFolder(), 'package.zip');
+    writeFileSync(archive, 'the server checks this');
+
+    expect(await runCli(['upload', archive, '--dry-run'])).toBe(exitCode);
+    expect(printed(exitCode ? error : log)).toContain(`Characters: 0 ok, ${failed} failed`);
+  });
+
   it('prints help and version', async () => {
     expect(await runCli(['--help'])).toBe(0);
     expect(printed(log)).toContain('lorewyrm pack check-options <folder> --plugin <folder>');

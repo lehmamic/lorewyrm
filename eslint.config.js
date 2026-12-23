@@ -157,7 +157,7 @@ export default defineConfig(
   },
   {
     // Why: host scripts and hostile fixtures are classic scripts evaluated by Jint and the plugin worker, not ES modules.
-    files: ['src/packages/plugin-api/{host,fixtures}/**/*.js'],
+    files: ['src/packages/plugin-api/{host,fixtures}/**/*.js', 'tooling/verify/fixtures/plugins/**/*.js'],
     languageOptions: {
       sourceType: 'script',
       globals: {

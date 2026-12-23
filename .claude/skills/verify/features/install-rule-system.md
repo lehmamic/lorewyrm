@@ -11,12 +11,14 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 - `plugin-compendium` brings the free rules of a plugin into the compendium, for everyone.
 - `plugin-book` puts the chapters of these rules on the shelf, with their attribution.
 - `package-rights` refuses everybody who is neither administrator nor package publisher.
+- `package-trial` says before an install whether a new version can migrate the stored characters and stat blocks, and writes nothing.
 
 ## How to get to it (user POV)
 
 - `lorewyrm upload <folder> --target local|production`, or in this repository `npm run packs:upload`. It signs in and sends a zip.
 - Any other program: `POST /admin/packages`, with `?dryRun=true` to check only. `/admin/content-packs` takes content packs only.
 - `lorewyrm plugin dev --target local` uploads after every change.
+- `lorewyrm upload <folder> --dry-run` before a release: it prints the trial migration and ends with exit code 1 on a failure.
 - The folder in `Compendium:PackPath`, which the server reads at its start. This is how the sample packs get in.
 - There is no page for it.
 
@@ -162,9 +164,74 @@ see h2 "Party"
 shot chosen
 ```
 
+- **A former version to try the next one against.** It has no hook `migrate`.
+
+```steps admin
+http POST /admin/packages @tooling/verify/fixtures/plugins/migrating-former
+answer "\"status\": \"imported\""
+```
+
+- **A character and a stat block of it.**
+
+```steps gm
+graphql mutation { startOwnCharacter(input: { ruleSystemId: "migrating" }) { character { id } errors { ... on Error { message } } } }
+keep sound startOwnCharacter character id
+graphql mutation($draft: SaveCharacterDraftInput!, $complete: CompleteCharacterWorkflowInput!) { saveCharacterDraft(input: $draft) { errors { ... on Error { message } } } completeCharacterWorkflow(input: $complete) { errors { ... on Error { message } } } } variables {"draft":{"id":"<sound>","stepId":"values","name":"Trial Tansy","state":"{\"systemId\":\"migrating\",\"level\":1,\"values\":{\"might\":9},\"choices\":{},\"entries\":[{\"id\":\"migrating:origin:hills\"}]}"},"complete":{"id":"<sound>"}}
+graphql mutation { createCampaign(input: { newWorld: { kind: OWN, name: "Trial hills", appearance: { color: TEAL } }, kind: CAMPAIGN, name: "Trial of the hills", ruleSystemId: "migrating", startLevel: 1, party: { plannedPlayers: [] }, rhythm: { kind: BY_ARRANGEMENT, slots: [] }, appearance: { color: AMBER } }) { campaign { id } errors { ... on Error { message } } } }
+keep trial createCampaign campaign id
+graphql mutation { createStatblock(input: { campaignId: "<trial>", name: "Trial Sentry", data: "{\"toughness\":5}" }) { statblock { id } errors { ... on Error { message } } } }
+```
+
+- **Trial without a failure.** The real command ends with 0.
+
+```steps admin
+cli upload src/packages/plugin-api/fixtures/plugins/migrating --dry-run
+answer "Characters: 1 ok, 0 failed, 0 waiting for a book"
+answer "Stat blocks: 1 ok, 0 failed"
+answer "Dry run: nothing was written."
+answer "exit code 0"
+```
+
+- **A character the new version refuses.**
+
+```steps gm
+graphql mutation { startOwnCharacter(input: { ruleSystemId: "migrating" }) { character { id } errors { ... on Error { message } } } }
+keep broken startOwnCharacter character id
+graphql mutation($draft: SaveCharacterDraftInput!, $complete: CompleteCharacterWorkflowInput!) { saveCharacterDraft(input: $draft) { errors { ... on Error { message } } } completeCharacterWorkflow(input: $complete) { errors { ... on Error { message } } } } variables {"draft":{"id":"<broken>","stepId":"values","name":"Trial Bramble","state":"{\"systemId\":\"migrating\",\"level\":1,\"values\":{\"might\":9},\"choices\":{},\"entries\":[{\"id\":\"migrating:origin:hills\"}],\"data\":{\"unmigratable\":true}}"},"complete":{"id":"<broken>"}}
+```
+
+- **Trial with a failure.** The command names the character by id, not by name, and ends with 1.
+
+```steps admin
+refused "Characters: 1 ok, 1 failed, 0 waiting for a book" cli upload src/packages/plugin-api/fixtures/plugins/migrating --dry-run
+answer "Stat blocks: 1 ok, 0 failed"
+answer /Failed character [0-9a-f-]{36} \(state version 1\.0\.0\): .*This character cannot be migrated\./
+answer "exit code 1"
+lacks "Trial Bramble"
+lacks "Trial Tansy"
+```
+
+- **Nothing was written.** The former version is still installed, the characters are as before and not held.
+
+```steps gm
+graphql { character(id: "<sound>") { stateVersion state migrationHold { reason } } }
+answer "\"stateVersion\": \"1.0.0\""
+answer "might"
+answer "\"migrationHold\": null"
+graphql { character(id: "<broken>") { stateVersion migrationHold { reason } } }
+answer "\"stateVersion\": \"1.0.0\""
+answer "\"migrationHold\": null"
+```
+
+```steps admin
+graphql { migrationRuns { ruleSystemId targetVersion } }
+lacks "1.1.0"
+```
+
 ## Gotchas
 
-- `lorewyrm upload` itself is not driven: it signs in at Keycloak. The package and the endpoint are the same.
+- `lorewyrm upload` signs in as the package publisher, as in CI. The sign-in in the browser is not driven.
+- Not driven: the install after a trial, which starts a migration run, a trial of a new major and one with a locked book.
 - A changed package needs a new version. The same version with other content is refused with 409, except a `-dev` version, which is replaced.
 - Entries and chapters belong to a pack. A second pack never changes those of the first, and a book shows the pack imported first (for the
   SRD the one of the plugin). The second pack is invented and lies in `tooling/verify/fixtures/content-packs/`, because the server imports

@@ -49,8 +49,11 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
         return Task.CompletedTask;
     }
 
+    public int UpdateCount { get; private set; }
+
     public Task UpdateAsync(Character character, CancellationToken cancellationToken)
     {
+        UpdateCount++;
         if (!CompetingSaves.TryDequeue(out var winner))
         {
             return Task.CompletedTask;

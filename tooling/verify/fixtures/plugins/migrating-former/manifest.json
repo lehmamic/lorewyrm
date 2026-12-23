@@ -1,0 +1,8 @@
+{
+  "id": "migrating",
+  "version": "1.0.0",
+  "api": "1.11",
+  "name": { "en": "Migrating (fixture)", "de": "Migration (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "MIT"
+}

@@ -92,6 +92,11 @@ set `LOREWYRM_PUBLISHER_SECRET` ([Package publisher](../infrastructure/README.md
 
 `imported` and `updated` are also what a dry run answers: it runs every check and writes nothing.
 
+A dry run of a rule plugin also tries to migrate every character and stat block of the system with an older `stateVersion`, with the code
+of the real run. The command prints how many are ok, failed and, for characters, waiting for a locked book, then each failed id with its
+state version and message. With a failure it ends with exit code 1
+([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)). A content pack and a real upload run no trial.
+
 For a pack with books the result also counts the changed and removed sections.
 
 A pack may bring entries and chapters that another pack already has. It adds its own layer and never changes the other one. `extendedIds` in

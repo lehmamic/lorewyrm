@@ -53,6 +53,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<MigrationRunReverter>();
         services.AddScoped<CharacterMigrator>();
         services.AddScoped<StatblockMigrator>();
+        services.AddScoped<MigrationTrial>();
         services.AddScoped<SessionAccess>();
         services.AddScoped<SessionNotifier>();
         services.AddScoped<SessionResponses>();

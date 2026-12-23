@@ -13,6 +13,9 @@ namespace DmTool.ArchitectureTests;
 
 public sealed class CompendiumTests
 {
+    private const string UploadedCompendium = "DmTool.Application.Migrations.UploadedCompendium";
+    private const string MigrationReading = "DmTool.Application.Migrations.MigrationReading";
+
     [Fact]
     public void TheCompendiumModelDoesNotDependOnTheInfrastructure() =>
         Types().That().ResideInNamespaceMatching("^DmTool\\.(Domain|Application)\\.Compendium(\\..*)?$")
@@ -64,7 +67,10 @@ public sealed class CompendiumTests
                            && type != typeof(ContentPackImporter)
                            && type != typeof(ContentPackRetirements)
                            && type != typeof(FacetRefresh))
-            .Where(type => Takes(type, typeof(ICompendiumRepository)) || Takes(type, typeof(IBookContentRepository)))
+            .Where(type => type.FullName is not (UploadedCompendium or MigrationReading))
+            .Where(type => Takes(type, typeof(ICompendiumRepository))
+                           || Takes(type, typeof(ICompendiumEntryReader))
+                           || Takes(type, typeof(IBookContentRepository)))
             .Where(type => !Takes(type, typeof(ICompendiumSourceAccess)))
             .Select(type => type.FullName)
             .ToArray();
@@ -77,7 +83,8 @@ public sealed class CompendiumTests
     [Fact]
     public void TheServerReadsTheCompendiumOnlyThroughUseCases() =>
         Types().That().ResideInAssembly(ServerAssembly)
-            .Should().NotDependOnAny(typeof(ICompendiumRepository), typeof(IBookContentRepository))
+            .Should().NotDependOnAny(
+                typeof(ICompendiumRepository), typeof(ICompendiumEntryReader), typeof(IBookContentRepository))
             .Because("the use cases check which books are open")
             .Check(Instance);
 

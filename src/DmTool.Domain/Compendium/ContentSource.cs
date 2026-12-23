@@ -5,4 +5,5 @@ public sealed record ContentSource(
     SourceKind Kind,
     LocalizedText Name,
     string License,
-    string? Attribution);
+    string? Attribution,
+    PublicationDate? Published = null);

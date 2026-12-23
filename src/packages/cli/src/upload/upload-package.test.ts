@@ -34,6 +34,12 @@ describe('uploadArchive', () => {
     removed: 0,
   };
   const ids = (count: number) => Array.from({ length: count }, (_, index) => `id-${index + 1}`).join(', ');
+  const conflictLines = (count: number) =>
+    Array.from({ length: count }, (_, index) => index + 1).flatMap((number) => [
+      `  - Entry ${number} (id-${number}): almanac replaces handbook`,
+      `    almanac: https://example.com/${number}?version=almanac`,
+      `    handbook: https://example.com/${number}?version=handbook`,
+    ]);
   const packAnswer = (result: object) =>
     JSON.stringify({
       kind: 'contentPack',
@@ -93,6 +99,39 @@ describe('uploadArchive', () => {
     expect((await uploadArchive(apiUrl, 'secret', archive)).message).toBe(
       `content pack sample 1.0.0: unchanged (0 added, 0 changed, 5 unchanged, 0 removed)${line}`,
     );
+  });
+
+  it.each([
+    [0, []],
+    [1, ['  Warning: other rules than another book in 1 entry:', ...conflictLines(1)]],
+    [12, ['  Warning: other rules than another book in 12 entries:', ...conflictLines(10), '  and 2 more']],
+  ])('names the entries with other rules than another book, %i of them', async (count, lines) => {
+    const ruleConflicts = Array.from({ length: count }, (_, index) => ({
+      entryId: `id-${index + 1}`,
+      name: `Entry ${index + 1}`,
+      shownSource: 'almanac',
+      shownUrl: `https://example.com/${index + 1}?version=almanac`,
+      replacedSource: 'handbook',
+      replacedUrl: `https://example.com/${index + 1}?version=handbook`,
+    }));
+    answer(200, packAnswer({ ...pack, ruleConflicts }));
+
+    expect((await uploadArchive(apiUrl, 'secret', archive)).message.split('\n')).toEqual([
+      'content pack sample 1.0.0: unchanged (0 added, 0 changed, 5 unchanged, 0 removed)',
+      ...lines,
+    ]);
+  });
+
+  it('counts an entry once that differs from two books', async () => {
+    const conflict = { entryId: 'id-1', name: 'Entry 1', shownSource: 'almanac', shownUrl: 'a', replacedUrl: 'b' };
+    const ruleConflicts = ['handbook', 'atlas'].map((replacedSource) => ({ ...conflict, replacedSource }));
+    answer(200, packAnswer({ ...pack, ruleConflicts }));
+
+    const { message } = await uploadArchive(apiUrl, 'secret', archive);
+
+    expect(message).toContain('in 1 entry:');
+    expect(message).toContain('almanac replaces handbook');
+    expect(message).toContain('almanac replaces atlas');
   });
 
   it('reports a plugin with its golden cases, packs and warnings', async () => {

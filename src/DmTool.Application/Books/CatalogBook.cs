@@ -2,7 +2,13 @@ using DmTool.Domain.Compendium;
 
 namespace DmTool.Application.Books;
 
-internal sealed record CatalogBook(BookId Id, SourceKind Kind, LocalizedText Name, string OriginalLanguage, string Version)
+internal sealed record CatalogBook(DatedBook Dated, LocalizedText Name, string OriginalLanguage, string Version)
 {
+    public BookId Id => Dated.Id;
+
+    public SourceKind Kind => Dated.Book.Kind;
+
+    public PublicationDate? Published => Dated.Published;
+
     public string NameIn(string locale) => Name.Resolve(locale, OriginalLanguage).Text;
 }

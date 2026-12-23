@@ -126,6 +126,8 @@ type Query {
     onlyAssigned: Boolean! = false
     "Only what is open to everyone in the campaign, such as for a stat block. Leaves out what only the viewer may read; includeOwnBooks then has no effect."
     onlyUnlocked: Boolean! = false
+    "The source of a book, such as phb-2024, whose version of the entries is wanted. It changes nothing when this book is closed to the viewer or does not have the entry."
+    preferredSource: String
   ): [CompendiumEntry!]! @cost(weight: "10")
   "Checks the prerequisites of compendium entries against a character draft given as JSON."
   checkPrerequisites(entryIds: [String!]!, character: String!, campaignId: ID): [PrerequisiteCheck!]!
@@ -190,6 +192,9 @@ type Mutation {
   unlockCampaignBook(input: UnlockCampaignBookInput!): UnlockCampaignBookPayload!
     @cost(weight: "10")
   lockCampaignBook(input: LockCampaignBookInput!): LockCampaignBookPayload!
+    @cost(weight: "10")
+  "Sets which of the unlocked books wins when two of them define an entry differently, best first. An empty list goes back to the order by date."
+  orderCampaignBooks(input: OrderCampaignBooksInput!): OrderCampaignBooksPayload!
     @cost(weight: "10")
   createCampaign(input: CreateCampaignInput!): CreateCampaignPayload!
     @cost(weight: "10")
@@ -483,6 +488,15 @@ type Book {
   ownerNames: [String!]!
 }
 
+type BookConflict {
+  "The book whose version applies."
+  shownBookId: ID!
+  shownBookName: String!
+  replacedBookId: ID!
+  replacedBookName: String!
+  entries: [ConflictingEntry!]!
+}
+
 type BookOwner {
   id: ID!
   displayName: String
@@ -569,6 +583,8 @@ type Campaign implements Node {
   viewerCanDelete: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
+  "Whether a game master ordered the books. Otherwise the newest one wins."
+  hasBookOrder: Boolean!
   "The articles of the campaign. Players get only the published ones."
   articles: [ArticleSummary!]! @cost(weight: "10")
   "The NPCs of the campaign. Players get only the published ones."
@@ -576,8 +592,10 @@ type Campaign implements Node {
   sceneTransitions: [SceneLink!]! @cost(weight: "10")
   "The articles of the world the campaign plays in. Readers of the world get only the published ones."
   worldArticles: [ArticleSummary!]! @cost(weight: "10")
-  "The books that are open in the campaign and, for a game master, the books to unlock: the own ones, for administrators every book of the rule system."
+  "The books that are open in the campaign, the one that wins first, and, for a game master, the books to unlock: the own ones, for administrators every book of the rule system."
   books(locale: String! = "en"): [CampaignBook!]! @cost(weight: "10")
+  "The entries whose rule data differs between two books that are open in the campaign, grouped by the pair of books."
+  bookConflicts(locale: String! = "en"): [BookConflict!]! @cost(weight: "10")
   "Whether the server has any licensed book for the rule system of the campaign."
   hasImportedBooks: Boolean! @cost(weight: "10")
   "The characters the viewer may see: their own, or all of them for a game master."
@@ -615,6 +633,8 @@ type CampaignBook {
   isOpen: Boolean!
   unlockedByViewer: Boolean!
   viewerCanUnlock: Boolean!
+  "When the book was published, as YYYY-MM or YYYY-MM-DD."
+  published: String
 }
 
 type CampaignInvitation {
@@ -935,6 +955,11 @@ type ConfirmCharacterRuleSystemUpgradePayload {
 type ConfirmRuleSystemUpgradePayload {
   campaign: Campaign
   errors: [ConfirmRuleSystemUpgradeError!]
+}
+
+type ConflictingEntry {
+  entryId: ID!
+  name: String!
 }
 
 type CopyCompendiumEntryToStatblockPayload {
@@ -1341,6 +1366,11 @@ type NpcSummary {
 type OpenDatePollPayload {
   session: Session
   errors: [OpenDatePollError!]
+}
+
+type OrderCampaignBooksPayload {
+  campaign: Campaign
+  errors: [OrderCampaignBooksError!]
 }
 
 "Information about pagination in a connection."
@@ -2107,6 +2137,8 @@ union MarkSessionPlayedError = ValidationError
 
 union OpenDatePollError = ValidationError
 
+union OrderCampaignBooksError = ValidationError
+
 union ProposeDateError = ValidationError
 
 union RefreshCharacterCalculationError = ValidationError
@@ -2583,6 +2615,11 @@ input NpcStatblockInput {
 input OpenDatePollInput {
   id: ID!
   dates: [LocalDateTime!]!
+}
+
+input OrderCampaignBooksInput {
+  campaignId: ID!
+  bookIds: [ID!]!
 }
 
 input PartyInput {

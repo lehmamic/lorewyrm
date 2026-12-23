@@ -1,5 +1,6 @@
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Testing;
@@ -33,6 +34,22 @@ public sealed class MongoCampaignRepositoryTests(MongoFixture mongo) : IClassFix
         Assert.Equal(new LocalTime(19, 30), loaded.Rhythm.Slots.Single().Time);
         Assert.Equal([MonthWeek.First, MonthWeek.Last], loaded.Rhythm.Slots.Single().Weeks);
         Assert.Equal(CampaignRole.GameMaster, loaded.Members.RoleOf(gameMaster));
+    }
+
+    [Fact]
+    public async Task KeepsTheOrderOfTheBooks()
+    {
+        var repository = await CreateAsync();
+        var user = UserId.New();
+        var campaign = CampaignFactory.Start(WorldFactory.Own(user), user);
+        await repository.AddAsync(campaign, Token);
+        Assert.Empty((await repository.FindByIdAsync(campaign.Id, Token))!.BookOrder);
+        BookId[] order = [BookId.From("dnd-2024:second"), BookId.From("dnd-2024:first")];
+
+        campaign.OrderBooks(order, WorldFactory.CreatedAt);
+        await repository.UpdateAsync(campaign, Token);
+
+        Assert.Equal(order, (await repository.FindByIdAsync(campaign.Id, Token))!.BookOrder);
     }
 
     [Fact]

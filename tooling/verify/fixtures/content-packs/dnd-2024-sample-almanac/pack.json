@@ -1,0 +1,130 @@
+{
+  "manifest": {
+    "id": "dnd-2024-sample-almanac",
+    "system": "dnd-2024",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Sample almanac pack",
+      "de": "Beispiel-Almanach-Pack"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "sample-almanac",
+        "kind": "book",
+        "name": {
+          "en": "Sample Almanac",
+          "de": "Beispiel-Almanach"
+        },
+        "license": "proprietary",
+        "published": "2025-03"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:monster:cave-toad",
+      "type": "monster",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Cave Toad",
+        "de": "Höhlenkröte"
+      },
+      "description": {
+        "en": "A grown toad of the deep caves.",
+        "de": "Eine ausgewachsene Kröte der tiefen Höhlen."
+      },
+      "tags": ["beast"],
+      "sources": [
+        {
+          "source": "sample-almanac",
+          "page": 7
+        }
+      ],
+      "data": {
+        "ac": 14,
+        "hp": 27,
+        "cr": "1"
+      },
+      "rolls": [
+        {
+          "id": "bite",
+          "type": "attack",
+          "stat": "str",
+          "bonus": 5,
+          "damage": [
+            {
+              "id": "bite-damage",
+              "type": "damage",
+              "dice": "2d6+3",
+              "damageType": "piercing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:spell:frost-veil",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Frost Veil",
+        "de": "Frostschleier"
+      },
+      "description": {
+        "en": "A veil of frost wraps around you. Almanac wording.",
+        "de": "Ein Frostschleier legt sich um dich. Almanachtext."
+      },
+      "tags": ["abjuration"],
+      "sources": [
+        {
+          "source": "sample-almanac",
+          "page": 8
+        }
+      ],
+      "data": {
+        "school": "abjuration",
+        "level": 1
+      },
+      "rolls": [
+        {
+          "id": "save",
+          "type": "save",
+          "stat": "con",
+          "difficulty": 13,
+          "onSuccess": "half"
+        }
+      ]
+    },
+    {
+      "id": "dnd-2024:armor:lamplighter-coat",
+      "type": "armor",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Lamplighter Coat",
+        "de": "Laternenmantel"
+      },
+      "description": {
+        "en": "A coat of brass scales.",
+        "de": "Ein Mantel aus Messingschuppen."
+      },
+      "tags": ["heavy"],
+      "sources": [
+        {
+          "source": "sample-almanac",
+          "page": 3
+        }
+      ],
+      "data": {
+        "category": "heavy",
+        "baseArmorClass": 18,
+        "cost": {
+          "amount": 40,
+          "currency": "gp"
+        }
+      }
+    }
+  ]
+}

@@ -13,5 +13,6 @@ public sealed record DescribeEntryRollsQuery(
     int? SlotLevel = null,
     string Locale = "en",
     bool AllowOtherSystem = false,
-    SourceScope Scope = SourceScope.Reader)
+    SourceScope Scope = SourceScope.Reader,
+    string? PreferredSource = null)
     : IQuery<IReadOnlyList<RollDescriptionResponse>>;

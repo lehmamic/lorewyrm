@@ -1,5 +1,6 @@
 using DmTool.Domain.Appearances;
 using DmTool.Domain.Authorization;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Invitations;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -35,7 +36,8 @@ public sealed class Campaign : Entity<CampaignId>
         Instant? deletedAt,
         InvitationBook<CampaignInvitation>? invitations = null,
         IEnumerable<RemovedCampaignMember>? removedMembers = null,
-        long? version = null)
+        long? version = null,
+        IEnumerable<BookId>? bookOrder = null)
     {
         Id = id;
         WorldId = worldId;
@@ -55,6 +57,7 @@ public sealed class Campaign : Entity<CampaignId>
         Invitations = invitations ?? InvitationBook<CampaignInvitation>.Empty();
         _removedMembers = [.. removedMembers ?? []];
         Version = version;
+        BookOrder = [.. bookOrder ?? []];
     }
 
     public WorldId WorldId { get; }
@@ -82,6 +85,8 @@ public sealed class Campaign : Entity<CampaignId>
     public InvitationBook<CampaignInvitation> Invitations { get; }
 
     public IReadOnlyList<RemovedCampaignMember> RemovedMembers => _removedMembers;
+
+    public IReadOnlyList<BookId> BookOrder { get; private set; }
 
     public Instant CreatedAt { get; }
 
@@ -153,6 +158,7 @@ public sealed class Campaign : Entity<CampaignId>
         if (ruleSystem.Id != RuleSystemId)
         {
             RuleSystemMajor = RequireRuleSystemMajor(ruleSystemMajor);
+            BookOrder = [];
         }
 
         RuleSystemId = ruleSystem.Id;
@@ -170,6 +176,24 @@ public sealed class Campaign : Entity<CampaignId>
         }
 
         RuleSystemMajor = major;
+        UpdatedAt = now;
+    }
+
+    public void OrderBooks(IReadOnlyList<BookId> books, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (books.Distinct().Count() != books.Count)
+        {
+            throw new DomainException("A book can only have one place in the order.");
+        }
+
+        if (books.Any(book => book.SystemId != RuleSystemId))
+        {
+            throw new DomainException("Only books of the rule system of the campaign can be ordered.");
+        }
+
+        BookOrder = [.. books];
         UpdatedAt = now;
     }
 

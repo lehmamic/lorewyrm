@@ -37,9 +37,14 @@ public sealed record CompendiumEntryModel(
     IReadOnlyList<EntryFacetModel> Facets,
     EntryRarityModel? Rarity,
     [property: GraphQLIgnore] CampaignId? CampaignId,
-    [property: GraphQLIgnore] SourceScope Scope)
+    [property: GraphQLIgnore] SourceScope Scope,
+    [property: GraphQLIgnore] string? PreferredSource)
 {
-    public static CompendiumEntryModel From(CompendiumEntryResponse entry, CampaignId? campaignId, SourceScope scope = SourceScope.Reader) =>
+    public static CompendiumEntryModel From(
+        CompendiumEntryResponse entry,
+        CampaignId? campaignId,
+        SourceScope scope = SourceScope.Reader,
+        string? preferredSource = null) =>
         new(
             entry.Id,
             entry.SystemId,
@@ -71,5 +76,6 @@ public sealed record CompendiumEntryModel(
             [.. entry.Facets.Select(EntryFacetModel.From)],
             entry.Rarity is { } rarity ? EntryRarityModel.From(rarity) : null,
             campaignId,
-            scope);
+            scope,
+            preferredSource);
 }

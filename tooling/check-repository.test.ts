@@ -34,6 +34,7 @@ function repository(changes: Record<string, string> = {}): Repository {
     files: Object.keys(contents),
     read: (file) => contents[file]!,
     exists: (path) => path in contents,
+    changedSinceMain: [],
   };
 }
 
@@ -63,6 +64,15 @@ describe('repositoryProblems', () => {
     ['a record that is not in the index', { 'docs/14-decision-log/index.md': '' }, 'is in index.md'],
   ])('reports %s', (_, changes, problem) => {
     expect(repositoryProblems(repository(changes)).join('\n')).toContain(problem);
+  });
+
+  it('reports a changed snapshot of a released plugin, but no other changed file', () => {
+    const snapshot = 'src/systems/dnd-2024/migrations/fixtures/0.12.0/fighter.json';
+    const changedSinceMain = [snapshot, 'src/systems/dnd-2024/golden.json'];
+
+    expect(repositoryProblems({ ...repository(), changedSinceMain })).toEqual([
+      expect.stringContaining(`${snapshot}: a released snapshot never changes`),
+    ]);
   });
 
   it('ignores links in code and links to other sites', () => {

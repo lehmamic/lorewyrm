@@ -6,6 +6,7 @@ export type Repository = {
   files: string[];
   read: (file: string) => string;
   exists: (path: string) => boolean;
+  changedSinceMain: string[];
 };
 
 const repositoryRoot = join(import.meta.dirname, '..');
@@ -17,20 +18,26 @@ const maxDecisionSentences = 3;
 // Why: the prototype is throwaway, the other folders hold texts of others or generated ones.
 const foreignDocs = /^(prototype|seed|src\/studio\/skills|src\/systems\/[^/]+\/srd)\/|\/fixtures\//;
 
-function localRepository(): Repository {
-  const { stdout, status, stderr } = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
+function git(...parameters: string[]): string[] {
+  const { stdout, status, stderr } = spawnSync('git', parameters, {
     cwd: repositoryRoot,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
   if (status !== 0) {
-    throw new Error(stderr);
+    throw new Error(`git ${parameters.join(' ')} failed. The check needs origin/main and its history. ${stderr}`);
   }
+  return stdout.split('\n').filter((line) => line !== '');
+}
+
+function localRepository(): Repository {
+  const [base] = git('merge-base', 'origin/main', 'HEAD');
   const exists = (path: string) => existsSync(join(repositoryRoot, path));
   return {
-    files: stdout.split('\n').filter((file) => file !== '' && exists(file)),
+    files: git('ls-files', '--cached', '--others', '--exclude-standard').filter(exists),
     read: (file) => readFileSync(join(repositoryRoot, file), 'utf8'),
     exists,
+    changedSinceMain: git('diff', '--name-only', '--no-renames', '--diff-filter=a', base!),
   };
 }
 
@@ -142,10 +149,21 @@ function decisionProblems({ files, read }: Repository): string[] {
     });
 }
 
+function snapshotProblems({ changedSinceMain }: Repository): string[] {
+  return changedSinceMain
+    .filter((file) => /^src\/systems\/[^/]+\/migrations\/fixtures\//.test(file))
+    .map((file) => `${file}: a released snapshot never changes. Restore it and release a new version of the plugin.`);
+}
+
 export function repositoryProblems(repository: Repository = localRepository()): string[] {
-  return [fileNameProblems, agentInstructionProblems, linkProblems, referenceProblems, decisionProblems].flatMap(
-    (check) => check(repository),
-  );
+  return [
+    fileNameProblems,
+    agentInstructionProblems,
+    linkProblems,
+    referenceProblems,
+    decisionProblems,
+    snapshotProblems,
+  ].flatMap((check) => check(repository));
 }
 
 if (process.argv[1] === import.meta.filename) {
@@ -154,5 +172,5 @@ if (process.argv[1] === import.meta.filename) {
     console.error(problems.join('\n'));
     process.exit(1);
   }
-  console.log('file names, links and decision log ok');
+  console.log('file names, links, decision log and released snapshots ok');
 }

@@ -36,6 +36,9 @@ describe('the lint rules of this repository', () => {
     ['a mutation without its hook', component, 'useMutation(m);', 'use<Name>Mutation'],
     ['an abbreviated name', styled, 'export const IconBtn = 1;', 'abbreviate'],
     ['a raw color', styled, 'export const color = `color: #ff0000;`;', 'color token'],
+    ['a raw space', styled, 'export const a = `padding: var(--space-2) 12px;`;', 'Use a token for padding'],
+    ['a raw gap', styled, 'export const a = `\n  row-gap: 0.5rem;\n`;', 'Use a token for row-gap'],
+    ['a raw font size', styled, 'export const a = `font-size: 14px;`;', 'Use a token for font-size'],
     ['a random number in a plugin', plugin, 'export const roll = Math.random();', 'host.dice'],
     ['a renderer with Node', studioMain, 'export const a = { nodeIntegration: true };', 'nodeIntegration off'],
     [
@@ -55,6 +58,9 @@ describe('the lint rules of this repository', () => {
       await messagesFor(mutationHook, 'export const useSaveMutation = () => useMutation(m);\n'),
     ).not.toContainEqual(expect.stringContaining('use<Name>Mutation'));
     expect(await messagesFor(styled, "export { styled } from 'next-yak';\n")).toEqual([]);
+    expect(await messagesFor(styled, 'export const a = `margin: 0 auto; width: 12px; font-size: 0.9em;`;\n')).toEqual(
+      [],
+    );
     expect(await messagesFor(component, '// Why: one line\nexport const a = 1;\n')).toEqual([]);
   });
 });

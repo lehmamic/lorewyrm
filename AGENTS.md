@@ -82,7 +82,6 @@ Read the page before you work on its topic:
   Notion, Raycast), not RPG-like. Dark mode first.
 - **MUST** build pages on `Page` or `WorkspaceLayout`, and settings from the `SettingsSection` components. **NEVER** hide sideways overflow, fix the
   element that is too wide.
-- **MUST** put spacing and font sizes on tokens.
 - Keep a fragment with the component that renders it. A list that loads more pages also calls `useRefreshLoadedPages`, a form that is always open keeps
   its input with `useSavedDraft`.
 - A mutation hook returns only `{ execute, isProcessing }`.
@@ -109,9 +108,8 @@ Read the page before you work on its topic:
 - Choices are structured (`pick`, `assign`, `roll`, `table`, `budget`), never text. Hooks return integers.
 - **NEVER** give a plugin a way to the network or the backend. A new network API of the browser goes into
   `src/packages/plugin-api/src/host/network-apis.ts` and the hostile fixture `network-access.js`.
-- **MUST** cover every hook of a plugin in its `golden.json`.
-- After raising the version of a plugin run `node tooling/lorewyrm.ts plugin release <folder>`, with a character for every new part of the state. **NEVER**
-  edit the snapshots of a released version.
+- After raising the version of a plugin run `node tooling/lorewyrm.ts plugin release <folder>`, with a character for every new
+  part of the state.
 - Change the schema of the plugin API only additively within a major. Major and minor of the package are the API version, everything else is a patch.
 
 ## Backend
@@ -120,5 +118,4 @@ Read the page before you work on its topic:
 - Register services in the layer that owns them. `Program.cs` only composes.
 - Type ids in GraphQL with the Vogen id, and load references to other nodes through a DataLoader.
 - **NEVER** accept an owner id from the request. The user comes from `ICurrentUser`.
-- **MUST** load a stat block through `StatblockMigrator` before a use case works with its state. Only a migration changes `stateVersion`.
 - **MUST** change data with expand and contract and the API only additively, see `docs/02-architecture.md`, "No breaking changes".

@@ -7,6 +7,9 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 import { noLongComments } from './tooling/eslint/no-long-comments.js';
+import { noRawDimensions } from './tooling/eslint/no-raw-dimensions.js';
+
+const local = { rules: { 'no-long-comments': noLongComments, 'no-raw-dimensions': noRawDimensions } };
 
 const dateMessage = 'Use js-joda instead of Date, see docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md.';
 
@@ -217,8 +220,13 @@ export default defineConfig(
   {
     files: ['src/**/*.{ts,tsx}', 'tooling/**/*.ts', 'smoke/**/*.ts'],
     ignores: ['src/packages/plugin-api/src/v1/schema-types.ts'],
-    plugins: { local: { rules: { 'no-long-comments': noLongComments } } },
+    plugins: { local },
     rules: { 'local/no-long-comments': 'error' },
+  },
+  {
+    files: ['src/{packages/shared,packages/design-system,web,studio/src/renderer}/**/*.styled.tsx'],
+    plugins: { local },
+    rules: { 'local/no-raw-dimensions': 'error' },
   },
   {
     files: [

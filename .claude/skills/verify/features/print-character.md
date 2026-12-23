@@ -60,5 +60,5 @@ see h1 "Not found"
 
 - Never click `Print`: it opens the dialog of the system.
 - Nothing is stored. The GraphQL call only fetches the id.
-- Real spell cards need a caster. `smoke/srd-character-flow.ts` builds a cleric.
+- A fighter has no spell cards. `create-spellcaster` prints those of a cleric.
 - A draft cannot be printed.

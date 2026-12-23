@@ -29,10 +29,11 @@ const html = `<!doctype html><title>Test page</title><h1>Camp</h1>
   <ol>${['One', 'Two', 'Three'].map((name) => `<li ondragover="event.preventDefault()" ondrop="const box = this.getBoundingClientRect(); result.textContent = event.dataTransfer.getData('text') + (event.clientY > box.top + box.height / 2 ? ' after ' : ' before ') + '${name}'"><span draggable="true" ondragstart="event.dataTransfer.setData('text', '${name}')">::</span> <button>${name}</button></li>`).join('')}</ol>
   <p id="result" role="status"></p>`;
 
-const paper = (
+const printView = (
   content: string,
 ) => `<style>body { background: white } @media print { nav, button { display: none } }</style>
-  <nav>App</nav><button>Print</button><div data-print-paper><section style="width: 300px; ${content}</section></div>`;
+  <nav>App</nav><button>Print</button><div data-print-paper>${content}</div>`;
+const paper = (content: string) => printView(`<section style="width: 300px; ${content}</section>`);
 
 const pages: Record<string, string> = {
   '/fine': '<main><h1>Fine</h1></main>',
@@ -44,6 +45,7 @@ const pages: Record<string, string> = {
   '/sheet': paper('height: 100px">Bruna Wick'),
   '/cut-off': paper('height: 20px; overflow: hidden"><p>Strength</p><p>Dexterity</p><p>Wisdom</p>'),
   '/stray-button': paper('height: 100px"><a role="button" href="#">Back</a>'),
+  '/bare': printView('<p>Bruna Wick</p>'),
 };
 
 let browser: Browser;
@@ -123,6 +125,12 @@ describe('steps in a browser', () => {
     expect(output).not.toContain('FAIL');
     expect(isOk).toBe(true);
   });
+
+  it('takes the first or the last of several equal elements', async () => {
+    const { isOk, output } = await run('goto /', 'text first listitem "One"', 'text last listitem "Three"');
+    expect(output).not.toContain('FAIL');
+    expect(isOk).toBe(true);
+  }, 20_000);
 
   it('fails when a name matches several elements, and keeps a picture', async () => {
     const { isOk, output, steps } = await run('goto /', 'click button "Open"', 'info');
@@ -274,6 +282,7 @@ describe('steps in a browser', () => {
     ['/sheet', 'paper 2', /Pages on A4: 1, not 2/],
     ['/cut-off', 'paper', /Cut off on the paper:[\s\S]*Wisdom/],
     ['/stray-button', 'paper', /nothing to click is printed/],
+    ['/bare', 'paper', /Nothing was checked/],
   ])(
     'refuses the print view %s with "%s"',
     async (path, step, error) => {

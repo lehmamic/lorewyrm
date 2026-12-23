@@ -9,17 +9,20 @@ runs in the panel `Agent`, reaches the same tools through the Studio, and can al
 - `agent-write` creates an article that the person sees in the app.
 - `agent-panel` starts and ends an agent in the Studio.
 - `agent-steer` opens a view in the Studio. It cannot run a command that changes data.
+- `agent-sessions` ends a session, resumes it and removes it, with undo.
+- `agent-beside` keeps the navigation and the tool panel usable beside the panel in a narrow window.
 
 ## How to get to it (user POV)
 
 - Any agent that speaks MCP: the address `/mcp` of the server, see `docs/06-connect-agents.md`.
 - Studio: `Open agent` in the header or in the command bar, then `Start session`. Or the command bar (⌘P) with `Ask agent…`.
 - Studio: `Settings`, `Agent` chooses the program, its model and its access.
+- In the panel: `End`, `Resume` and `Remove session` under the terminal, `F6` leaves the terminal.
 
 ## Driving it with verify.ts
 
 Preconditions: none. `mcp` calls the server like an agent outside the Studio. `agent` calls it like the agent that runs in the panel. That program
-is a stand-in from `smoke/fake-agents/` that never calls a model.
+is a stand-in from `tooling/verify/fake-agents/` that never calls a model.
 
 - **An agent writes.** It finds the campaign by its name and creates an article in it.
 
@@ -86,9 +89,155 @@ see in complementary "Agent" button "Start session"
 gone in complementary "Agent" tab /^Running/
 ```
 
+- **A session from a question.** `Ask agent…` starts one with it. `F6` leaves the terminal for `Close agent`.
+
+```steps gm on studio
+press "ControlOrMeta+Shift+p"
+type "ask agent"
+see option "Ask agent…"
+press "Enter"
+see dialog "Ask agent"
+type "Plan the next session"
+press "Enter"
+text in complementary "Agent" tabpanel "started with: Plan the next session"
+text in complementary "Agent" tabpanel "folder: agent-workspace"
+click in complementary "Agent" tabpanel
+press "F6"
+press "Enter"
+gone complementary "Agent"
+click button "Open agent"
+see in complementary "Agent" tab /^Running/
+```
+
+- **End it, resume it, remove it** and take that back.
+
+```steps gm on studio
+click in complementary "Agent" button ="End"
+text in complementary "Agent" status "This session has ended."
+click in complementary "Agent" button "Resume"
+text in complementary "Agent" status "No web, no files. F6 leaves the terminal."
+see in complementary "Agent" button ="End"
+click in complementary "Agent" button "Remove session"
+see text "Session removed"
+gone in complementary "Agent" tab
+click button "Undo"
+see in complementary "Agent" tab /^Ended/
+shot session-restored
+```
+
+- **Something to work beside:** a session, an encounter, an NPC and a character that is not finished.
+
+```steps gm on studio
+mcp list_campaigns
+keep campaign "The Dimming Lamps" id
+mcp create_session {"campaignId":"<campaign>","title":"Watch night"}
+keep session id
+mcp create_encounter {"campaignId":"<campaign>","title":"Ambush on the pier","sessionId":"<session>"}
+mcp create_article {"campaignId":"<campaign>","name":"Old Ferrand","category":"Person"}
+keep npc id
+mcp update_article {"articleId":"<npc>","name":"Old Ferrand","category":"Person","content":"## Monday\n\nHe counts the lamps.\n\n## Tuesday\n\nHe buys wicks.\n\n## Wednesday\n\nHe sleeps in the boat house.\n\n## Thursday\n\nHe argues with the watch.\n\n## Friday\n\nHe drinks.\n\n## Saturday\n\nHe mends nets.\n\n## Sunday\n\nHe says nothing."}
+click in navigation "Campaign modes" link "Characters"
+click button "Create character"
+click in dialog "New character" button "Create character"
+see h2 ="Class"
+graphql { myCampaigns { id name sessions { id title } encounters { id title } characters { id status } articles { articleId name } } }
+keep gid myCampaigns "The Dimming Lamps" id
+keep gsession myCampaigns "The Dimming Lamps" sessions "Watch night" id
+keep gencounter myCampaigns "The Dimming Lamps" encounters "Ambush on the pier" id
+keep gcharacter myCampaigns "The Dimming Lamps" characters "DRAFT" id
+keep gnpc myCampaigns "The Dimming Lamps" articles "Old Ferrand" articleId
+click button "Start session"
+see in complementary "Agent" tab /^Running/
+```
+
+- **No page scrolls sideways** at 1024 px with the panel open, also with a tool beside it.
+
+```steps gm on studio
+size 1024 768
+see complementary "Agent"
+page /campaigns/<gid>/sessions/<gsession>/run
+page /campaigns/<gid>/encounters/<gencounter>
+page /campaigns/<gid>/characters/<gcharacter>/workflow
+page /campaigns/<gid>/npcs/<gnpc>
+page /compendium
+page /campaigns/<gid>/npcs/<gnpc>?tool=compendium
+see complementary "Agent"
+see complementary "Tool: Compendium"
+shot beside-1024
+```
+
+- **Everything can be clicked** at 1024 px, also after scrolling: campaign and planning navigation and the tool panel.
+
+```steps gm on studio
+size 1024 768
+goto /campaigns/<gid>/npcs/<gnpc>
+see h2 "Old Ferrand"
+see complementary "Agent"
+scroll h2 "Sunday"
+shot scrolled-1024
+click in navigation "Planning" link "Encounters"
+see h1 "Encounters"
+click in navigation "Campaign modes" link "Sessions"
+see h1 "Sessions"
+click in navigation "Campaign modes" link "Members"
+see h1 "Members"
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "NPCs"
+click in list "NPCs" link /Old Ferrand/
+see h2 "Old Ferrand"
+scroll h2 "Sunday"
+click in navigation "Tools" button "Compendium"
+fill in complementary "Tool: Compendium" searchbox "Search the compendium" "ember"
+click in complementary "Tool: Compendium" button /Ember Dart/
+see in complementary "Tool: Compendium" h2 "Ember Dart"
+shot tool-1024
+click in complementary "Tool: Compendium" button "Close"
+gone complementary "Tool: Compendium"
+```
+
+- **And at 800 px.**
+
+```steps gm on studio
+size 800 600
+goto /campaigns/<gid>/npcs/<gnpc>
+see h2 "Old Ferrand"
+see complementary "Agent"
+scroll h2 "Sunday"
+shot scrolled-800
+click in navigation "Planning" link "Encounters"
+see h1 "Encounters"
+click in navigation "Campaign modes" link "Sessions"
+see h1 "Sessions"
+click in navigation "Campaign modes" link "Members"
+see h1 "Members"
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "NPCs"
+click in list "NPCs" link /Old Ferrand/
+see h2 "Old Ferrand"
+scroll h2 "Sunday"
+click in navigation "Tools" button "Compendium"
+fill in complementary "Tool: Compendium" searchbox "Search the compendium" "ember"
+click in complementary "Tool: Compendium" button /Ember Dart/
+see in complementary "Tool: Compendium" h2 "Ember Dart"
+shot tool-800
+click in complementary "Tool: Compendium" button "Close"
+gone complementary "Tool: Compendium"
+```
+
+- **Leave the window as it was,** without the agent.
+
+```steps gm on studio
+size 1440 900
+click in complementary "Agent" button ="End"
+click in complementary "Agent" button "Close agent"
+gone complementary "Agent"
+```
+
 ## Gotchas
 
-- Not driven: `Ask agent…`, `Resume`, `Remove session` and the small jobs such as `Summarise`. `smoke/agent-panel.ts` covers them.
+- Not driven: the small jobs such as `Summarise`.
+- At 800 px the panel lies over the detail of a page. The navigation and the tool panel stay above it.
+- The blocks beside the agent add `Watch night`, `Ambush on the pier`, `Old Ferrand` and an unfinished character to the campaign.
 - `update_article` replaces the article, so it needs `name` and `category` again. Without them the server gives an agent no reason.
 - MCP uses plain ids, GraphQL and the addresses of the app use encoded ones. For `goto` keep the id from `graphql`, for `mcp` and `agent` from `mcp`.
 - A click of the person takes the app back: the agent may not open a view again until the person has written into its terminal.

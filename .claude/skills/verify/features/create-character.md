@@ -131,6 +131,6 @@ answer /"Bruna Wick",\s+"draft": null/
 
 ## Gotchas
 
-- Not driven: continuing a draft, the step `Spells` of casters, and `Change choices` on a finished character.
+- Not driven: continuing a draft and `Change choices` on a finished character. `create-spellcaster` drives the step `Spells`.
 - The step `Equipment` has two choices called `Package A`: the first is the class, the second the background.
 - After `Next` wait for the `h2` of the step. The old step stays visible until the plugin has answered.

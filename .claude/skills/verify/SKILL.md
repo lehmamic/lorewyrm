@@ -120,7 +120,7 @@ see h1 "The Dimming Lamps"                          text region "I lead" /Sunken
 aria main                                           shot overview
 ```
 
-An element is `[in <role> <name>]… [first] <role> [<name>]`. A role is an ARIA role, `h1` to `h6`, or `text`. A name is
+An element is `[in <role> <name>]… [first|last] <role> [<name>]`. A role is an ARIA role, `h1` to `h6`, or `text`. A name is
 `"part of the name"`, `="the exact name"` or `/a regular expression/`. Find them with `aria`.
 
 To debug: `info` says where you are, `network` and `console` print what happened since you last asked (call `network` before and after a
@@ -131,7 +131,7 @@ did for each request, with every query to MongoDB: use it when something is slow
   around; a proof names what it waits for.
 - In `fill`, `upload`, `text` and `value` the last part is always the value: `text status "Saved"` looks at the only status.
 - When a name matches several elements the step fails and lists them. Narrow it with `in`, `=` or a regular expression, take `first` only
-  when any of them is right.
+  when any of them is right, and `last` for the later of two that nothing else tells apart.
 - A drive fails (exit 1) at the first step that fails, and also when the page logs an error although every step passed.
 
 ### Calls to the server
@@ -167,9 +167,10 @@ STEPS
 server from its main process. `network` shows those requests too, and `console` what it did outside its window: copied links, opened addresses, saved files.
 
 - Kept away from this computer: the key chain, clipboard, browser, file dialog, notifications, `~/.lorewyrm` and the real agents. The agent
-  in the panel is `smoke/fake-agents/claude`, which prints what it hears. The step `agent <tool>` calls the tools with its access.
+  in the panel is `tooling/verify/fake-agents/claude`, which prints what it hears. The step `agent <tool>` calls the tools with its access.
 - `mail` works in the web app only.
-- The sign-in uses the fixed port 47813, so two Studios on this computer cannot sign in at the same moment.
+- The sign-in uses the fixed port 47813, so two Studios on this computer cannot sign in at the same moment. A drive waits up to two
+  minutes for the other one.
 
 ## Smoke tests
 

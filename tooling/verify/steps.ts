@@ -67,7 +67,7 @@ function takeTarget(tokens: string[], values = 0): Target {
   for (;;) {
     const parent = scope;
     const isScope = tokens[0] === 'in' && tokens.shift() !== undefined;
-    const isFirst = tokens[0] === 'first' && tokens.shift() !== undefined;
+    const position = tokens[0] === 'first' || tokens[0] === 'last' ? (tokens.shift() as 'first' | 'last') : undefined;
     const role = tokens.shift();
     if (!role || isName(role)) {
       throw new Error('The step names no element with a role, such as button "Save".');
@@ -84,7 +84,7 @@ function takeTarget(tokens: string[], values = 0): Target {
           : level
             ? parent(page).getByRole('heading', { name, exact, level: Number(level) })
             : parent(page).getByRole(role as Role, { name, exact });
-      return isFirst ? found.first() : found;
+      return position ? found[position]() : found;
     };
     if (!isScope) {
       return find;
@@ -254,26 +254,28 @@ async function checkPage(context: PageContext, path: string) {
   }
 }
 
-function cutOffContent(page: Page): Promise<string[]> {
+function findCutOffContent(page: Page): Promise<{ containers: number; cutOff: string[] }> {
   return page.evaluate(() => {
     const tolerance = 1.5;
-    return [...document.querySelectorAll<HTMLElement>('[data-print-paper] section, [data-print-paper] article')]
-      .filter((container) => container.querySelector('section') === null)
-      .flatMap((container) => {
-        const area = container.getBoundingClientRect();
-        return [...container.querySelectorAll<HTMLElement>('*')]
-          .filter((element) => !element.closest('svg') && element.textContent?.trim() && element.offsetParent)
-          .filter((element) => {
-            const { bottom, right } = element.getBoundingClientRect();
-            const { overflowY } = getComputedStyle(element);
-            const isClipped =
-              overflowY === 'hidden' &&
-              element.scrollHeight > element.clientHeight + tolerance + 1 &&
-              element.clientHeight > 0;
-            return bottom > area.bottom + tolerance || right > area.right + tolerance || isClipped;
-          })
-          .map((element) => `${container.innerText.slice(0, 24)}: ${element.innerText.slice(0, 40)}`);
-      });
+    const containers = [
+      ...document.querySelectorAll<HTMLElement>('[data-print-paper] section, [data-print-paper] article'),
+    ].filter((container) => container.querySelector('section') === null);
+    const cutOff = containers.flatMap((container) => {
+      const area = container.getBoundingClientRect();
+      return [...container.querySelectorAll<HTMLElement>('*')]
+        .filter((element) => !element.closest('svg') && element.textContent?.trim() && element.offsetParent)
+        .filter((element) => {
+          const { bottom, right } = element.getBoundingClientRect();
+          const { overflowY } = getComputedStyle(element);
+          const isClipped =
+            overflowY === 'hidden' &&
+            element.scrollHeight > element.clientHeight + tolerance + 1 &&
+            element.clientHeight > 0;
+          return bottom > area.bottom + tolerance || right > area.right + tolerance || isClipped;
+        })
+        .map((element) => `${container.innerText.slice(0, 24)}: ${element.innerText.slice(0, 40)}`);
+    });
+    return { containers: containers.length, cutOff };
   });
 }
 
@@ -294,7 +296,10 @@ async function checkPaper(context: PageContext, pages: number | undefined): Prom
     );
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(background, 'the paper is white').toBe('rgb(255, 255, 255)');
-    const cutOff = await cutOffContent(page);
+    const { containers, cutOff } = await findCutOffContent(page);
+    if (containers === 0) {
+      throw new Error('Nothing was checked: the paper has no section or article that could cut content off.');
+    }
     if (cutOff.length > 0) {
       throw new Error(`Cut off on the paper:\n${cutOff.map((entry) => `- ${entry}`).join('\n')}`);
     }
@@ -725,7 +730,7 @@ export function describeSteps(): string {
 
 ${lines.join('\n\n')}
 
-Element     [in <role> <name>]… [first] <role> [<name>]
+Element     [in <role> <name>]… [first|last] <role> [<name>]
 Role        an ARIA role (button, link, textbox, dialog, …), h1 to h6, or text
 Name        "part of the name", ="the exact name" or /a regular expression/
 Expected    "part of the text" or /a regular expression/, always the last part of the step
@@ -797,12 +802,12 @@ export function parseSteps(script: string, surface: SurfaceName = 'web'): Step[]
 const advice: [RegExp, string][] = [
   [
     /strict mode violation/,
-    'Several elements match. Narrow the element with in <role> "<name>", ="the exact name" or /a regular expression/, or take "first" when any of them is right.',
+    'Several elements match. Narrow the element with in <role> "<name>", ="the exact name" or /a regular expression/, or take "first" when any of them is right, "last" for the later of two equal ones.',
   ],
   [/still loads data|Loading/, 'Look at "network" and "console", and at: logs server'],
   [/start tracing|Tracing has/, 'Record with "trace start" first and end each recording with one "trace stop <name>".'],
   [/ERR_CONNECTION|ECONNREFUSED/, `The app does not answer. Run: ${cliScript} doctor`],
-  [/Port 47813/, 'Wait a few seconds and run it again. Close the other sign-in when it stays open.'],
+  [/Port 47813/, 'It stayed in use for two minutes. Close the other sign-in and run it again.'],
   [/filechooser/, 'The element opens no file dialog. Name the button that does.'],
   [/ENOENT/, 'The file does not exist. Paths are relative to the root of the repository.'],
   [/page\.evaluate/, 'The expression is not valid JavaScript or threw an error in the page.'],

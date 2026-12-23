@@ -11,6 +11,7 @@ import {
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 
 import { _electron as electron, type ElectronApplication } from '@playwright/test';
 
@@ -58,14 +59,23 @@ async function findAgent(userData: string): Promise<McpClient[]> {
   );
 }
 
-async function expectFreeSignInPort() {
-  await new Promise<void>((resolve, reject) => {
+function isPortFree(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
     const probe = createServer();
-    probe.once('error', () =>
-      reject(new Error(`Port ${signInPort} is in use: another Studio on this computer is signing in at the moment.`)),
-    );
-    probe.listen(signInPort, '127.0.0.1', () => probe.close(() => resolve()));
+    probe.once('error', () => resolve(false));
+    probe.listen(port, '127.0.0.1', () => probe.close(() => resolve(true)));
   });
+}
+
+// Studios of other checkouts sign in one after the other, and a retry from outside would repeat half a journey.
+export async function waitForFreeSignInPort({ port = signInPort, timeout = 120_000 } = {}) {
+  const deadline = Date.now() + timeout;
+  while (!(await isPortFree(port))) {
+    if (Date.now() >= deadline) {
+      throw new Error(`Port ${port} is in use: another Studio on this computer is signing in at the moment.`);
+    }
+    await setTimeout(500);
+  }
 }
 
 // An update is looked for by hand, so automatic updates are off while the Studio runs with one.
@@ -157,7 +167,7 @@ export async function openStudioSurface(
       await page.context().setOffline(isOffline);
     },
     agent: () => findAgent(userData),
-    prepareSignIn: expectFreeSignInPort,
+    prepareSignIn: () => waitForFreeSignInPort(),
     // Done by studio-stand-ins.cjs, when the Studio opens the browser.
     chooseIdentity: async () => undefined,
   };

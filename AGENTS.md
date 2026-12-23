@@ -261,6 +261,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   caller's own data with `[AllowWithoutResourceAuthorization("<reason>")]`. Secret fields are `GameMasterSecret<T>`
   and reach a response only through `IAuthorizationPolicy.Reveal`. See
   `docs/14-decision-log/adr-003-authorization-in-the-application-layer.md`.
+- **MUST** load a character through `CharacterLoader` and a stat block through `StatblockMigrator` before a use case works with its
+  state, so that it has the shape of the current plugin version. Only a migration changes `stateVersion`. See
+  `docs/14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md`.
 - **MUST** read the compendium only together with `ICompendiumSourceAccess`, which decides which books are open in a
   campaign. See `docs/14-decision-log/adr-008-book-licenses-per-user-and-campaign.md`.
 - **MUST** place every type in its own file.

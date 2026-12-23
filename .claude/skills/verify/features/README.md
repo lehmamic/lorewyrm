@@ -38,5 +38,5 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 5. [Write and publish articles](write-articles.md): edit, drafts hidden from players, publish. Needs 4.
 
 Not mapped yet: compendium and book licenses (`/admin/books`, unlocking in the campaign settings), NPCs, own stat blocks, scene graph, session
-logs, date polls and notifications, level up, print views, command bar, tool panel, preferences, MCP. The specs in `smoke/` contain handles for most
+logs, date polls and notifications, level up, migration runs (`/admin/migrations`) and the confirmation of a new major, print views, command bar, tool panel, preferences, MCP. The specs in `smoke/` contain handles for most
 of them.

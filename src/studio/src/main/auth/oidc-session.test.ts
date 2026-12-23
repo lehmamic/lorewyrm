@@ -6,7 +6,8 @@ import type { TokenSet } from './token-set';
 import { clearTokens, loadTokens, saveTokens } from './token-store';
 
 vi.mock('electron', () => ({ shell: { openExternal: vi.fn(() => Promise.resolve()) } }));
-vi.mock('./loopback-callback', () => ({
+vi.mock('@lorewyrm/browser-sign-in', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   redirectUri: () => 'http://127.0.0.1:1/callback',
   waitForAuthorizationCallback: () => Promise.resolve({ code: 'code', state: 'other' }),
 }));

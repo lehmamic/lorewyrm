@@ -1,14 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 
-import type {
-  BookContent,
-  BookSection,
-  ContentPack,
-  Entry,
-  LocalizedText,
-} from '../src/packages/plugin-api/src/v1/schema-types.ts';
-import { schemaErrors } from './system-api-schema.ts';
+import type { BookContent, BookSection, ContentPack, Entry, LocalizedText } from '@lorewyrm/plugin-api';
+
+import { displayPath } from '../read-json.ts';
+import { schemaErrors } from '../schema-errors.ts';
 
 const maxImageBytes = 2 * 1024 * 1024;
 const entryId = /^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*){2}$/;
@@ -161,14 +157,11 @@ function missingLanguage(entry: Entry, language: string): string[] {
   ];
 }
 
-if (process.argv[1] === import.meta.filename) {
-  const directory = resolve(process.argv[2] ?? '.');
+export function requireValidContentPack(directory: string): void {
   const problems = contentPackProblems(directory);
   if (problems.length > 0) {
-    console.error(
-      `The content pack in ${directory} is invalid:\n${problems.map((problem) => `- ${problem}`).join('\n')}`,
+    throw new Error(
+      `The content pack in ${displayPath(directory)} is invalid:\n${problems.map((problem) => `- ${problem}`).join('\n')}`,
     );
-    process.exit(1);
   }
-  console.log(`The content pack in ${directory} is valid.`);
 }

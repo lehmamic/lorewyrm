@@ -1,0 +1,33 @@
+{
+  "name": "@lorewyrm/cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build, test, check and upload rule plugins and content packs for Lorewyrm",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lehmamic/lorewyrm.git",
+    "directory": "src/packages/cli"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:package": "node ../../../tooling/build-cli-package.ts",
+    "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lorewyrm/plugin-api": "^1.11.1",
+    "ajv": "^8.20.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@lorewyrm/browser-sign-in": "*",
+    "@types/node": "^24.0.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

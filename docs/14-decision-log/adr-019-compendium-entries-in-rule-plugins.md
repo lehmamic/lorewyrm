@@ -48,7 +48,7 @@ Accepted
 ## Consequences
 
 - A character can be made and played to level 20 without a content pack. Tests compare the pack with the SRD list and play
-  every class and subclass; `tooling/check-character-options.ts` does the same with a real content pack.
+  every class and subclass; `lorewyrm pack check-options` does the same with a real content pack.
 - *Superseded by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md), once built: it starts in the
   plugin repository.*
   A change of the SRD data starts in `dnd-books` and needs a new run of `extract-srd.ts` and a new plugin version.

@@ -1,6 +1,6 @@
 {
   "name": "@lorewyrm/plugin-api",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "private": true,
   "description": "Contract, host scripts and test kit for Lorewyrm rule system plugins",
   "license": "MIT",
@@ -24,7 +24,7 @@
   "scripts": {
     "build:package": "node ../../../tooling/build-plugin-api-package.ts",
     "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p .",
-    "test": "node ../../../tooling/build-system-plugin.ts && vitest run"
+    "test": "node ../../../tooling/build-systems.ts && vitest run"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

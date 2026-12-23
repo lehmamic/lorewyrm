@@ -21,6 +21,7 @@
     "node-pty": "^1.1.0"
   },
   "devDependencies": {
+    "@lorewyrm/browser-sign-in": "*",
     "@lorewyrm/design-system": "*",
     "@lorewyrm/plugin-host-worker": "*",
     "@lorewyrm/shared": "*",

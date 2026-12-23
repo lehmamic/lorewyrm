@@ -23,7 +23,7 @@ command, and select the text per request from the unlocked sources.
   `schemaVersion`. The schema only grew (API 1.1); plugin packs may use the same fields.
 - **Content pack.** A folder with `pack.json` (`ContentPack`: a manifest with id, system, semver version,
   `originalLanguage`, `languages` and `sources`, plus the entries) and an `images` folder. A source is `srd` (open,
-  always shown) or `book` (shown only when unlocked) and names its license. `tooling/validate-content-pack.ts`
+  always shown) or `book` (shown only when unlocked) and names its license. `lorewyrm pack validate`
   checks a pack before it is shipped; the server checks it again on import.
 - **Import.** *Changed once built: other content under the same version is refused
   ([ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md)); a pack writes and removes only its own layers
@@ -40,7 +40,7 @@ command, and select the text per request from the unlocked sources.
   `POST /admin/packages`; `/admin/content-packs` stays as an alias. An upload with other content under the same version is refused.*
   Book content never goes into this repository or the container image. The server imports every pack
   under `Compendium:PackPath` at start, like the bundled plugins; locally the AppHost passes it from its own
-  configuration. In the cluster an administrator or CI uploads the pack as a zip to `POST /admin/content-packs`
+  configuration. In the cluster an administrator or CI uploads the pack as a zip to `POST /admin/packages`
   (`npm run packs:upload`, see [Content packs](../03-content-packs.md)). `UploadPackageCommand` checks the realm
   role `administrator` or `package-publisher`, unpacks in memory and uses the same `ContentPackImporter` as the start. An upload instead of a volume:
   it needs no extra storage in the cluster, and plugins take the same way. REST instead of GraphQL,

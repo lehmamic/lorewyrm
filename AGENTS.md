@@ -19,6 +19,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | `src/packages/design-system/` | `@lorewyrm/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
 | `src/packages/shared/` | `@lorewyrm/shared`: pages and domain components for web app and Studio, Relay environment, i18n, ports (`PluginHost`, `Platform`) |
 | `src/packages/plugin-api/` | `@lorewyrm/plugin-api`, published on npm: rule plugin contract (JSON Schema, generated types, `definePlugin`), host scripts (`./host`), test kit (`./testing`), fixture plugins. No runtime dependencies |
+| `src/packages/cli/` | `@lorewyrm/cli`, published on npm: `lorewyrm plugin build\|test\|dev`, `pack validate\|check-options`, `upload`. Knows no rule system and no rule of this repository. In here run it from source with `node tooling/lorewyrm.ts` |
+| `src/packages/browser-sign-in/` | `@lorewyrm/browser-sign-in`, private: PKCE and loopback callback, bundled into the CLI and the Studio `main` |
 | `src/packages/plugin-host-worker/` | `@lorewyrm/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
 | `src/systems/<id>/` | Own rule system plugins (`@lorewyrm/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json` |
 | `src/web/` | `@lorewyrm/web`: Vite app, a thin shell around `@lorewyrm/shared` |
@@ -42,18 +44,18 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run test:tooling`: tests of the tools in `tooling/`, next to the code (`*.test.ts`); part of `npm test`.
 - `npm run build:systems`: builds every rule plugin (`src/systems/*` and the fixtures in
   `src/packages/plugin-api/fixtures/plugins/*`) to `dist/` with esbuild and checks manifest, pack and golden cases
-  against the schema. `dotnet test` and the server need it first; the plugin and worker tests run it themselves.
-- `node tooling/validate-content-pack.ts <folder>`: checks a compendium content pack (`pack.json` and `images/`)
+  against the schema, through the code of `lorewyrm plugin build`. `dotnet test` and the server need it first; the plugin and worker tests run it themselves.
+- `npm run packs:validate -- <folder>`: checks a compendium content pack (`pack.json` and `images/`)
   against the schema and the import rules. Test packs live in `src/packages/plugin-api/fixtures/content-packs/`.
   The server imports every pack folder under `Compendium:PackPath` at start; locally set it in the AppHost
   configuration (`dotnet user-secrets set "Compendium:PackPath" <dnd-books>/dist/compendium --project src/DmTool.AppHost`).
   Book content never goes into this repository. Books are closed until an administrator assigns them (Administration > Books or People)
   and a game master unlocks them in a campaign, also locally.
 - `node tooling/extract-srd.ts --pack <folder> --names <file>`: writes the SRD 5.2.1 to `src/systems/dnd-2024/srd/`
-  (generated, never edit by hand). `node tooling/check-character-options.ts <folder>`: plays every class and subclass of
+  (generated, never edit by hand). `npm run packs:check-options -- <folder>`: plays every class and subclass of
   a content pack to level 20. See `docs/03-content-packs.md`, step 7.
-- `npm run packs:upload -- <folder> --target local|production`: checks a content pack and uploads it to a running server.
-  Signs in through the browser, needs the realm role `administrator` or `package-publisher`. See `docs/03-content-packs.md`.
+- `npm run packs:upload -- <folder|zip> --target local|production [--dry-run]`: checks a rule plugin or content pack and uploads it to a
+  running server. Signs in through the browser, or with `LOREWYRM_PUBLISHER_SECRET` as the client `lorewyrm-publisher`; needs the realm role `administrator` or `package-publisher`. See `docs/03-content-packs.md`.
 - `POST /admin/packages` takes rule plugins and content packs as a zip (`?dryRun=true` only checks), `/admin/content-packs` content packs
   only. Every change needs a new version. A new part of a package is checked in `UploadPackageCommandHandler` before anything is written.
 - `npm run import -- --target local|production --wiki <folder> --prototype <folder> [--dry-run]`: imports a Markdown wiki
@@ -70,6 +72,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   request, in a second job `build:systems` and `dotnet test src/DmTool.slnx`, and on macOS `pack:check` with the check below.
 - `npm run packages:check`: builds the npm packages in `tooling/npm-packages.ts` (script `build:package` of each, into its `dist/`). For a
   version that is not on npm yet it runs `npm publish --dry-run`, for one that is it fails when the content differs. Also in CI.
+- **MUST** raise the version of `src/packages/cli/package.json` when its built content changes, also after a change of `browser-sign-in`. It
+  allows `@lorewyrm/plugin-api` by a range: a new major of the API needs a new range.
 - Publishing the npm packages: workflow `.github/workflows/publish-packages.yml`, after every successful deploy of `main`. It publishes
   each version that is not on npm yet and sets the tag `<package>@<version>`. Started by hand it publishes `<version>-next.<n>` with the npm
   tag `next`. **NEVER** publish or tag by hand. See `docs/14-decision-log/adr-043-publishing-npm-packages.md`.

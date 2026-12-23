@@ -2,8 +2,8 @@
 
 ## Context
 
-Rule plugins outside this repository need the contract `@lorewyrm/plugin-api` as a package. More packages follow, first the
-design system. The packages stay in this repository, where the apps use their TypeScript sources without a build. A plugin
+Rule plugins outside this repository need the contract `@lorewyrm/plugin-api` as a package. The tools `@lorewyrm/cli` are the second
+package, the design system follows. The packages stay in this repository, where the apps use their TypeScript sources without a build. A plugin
 built against a published API version must run on the server in production.
 
 ## Decision
@@ -21,7 +21,10 @@ We will publish our packages to npm automatically after each successful deploy o
 - **`dist/` is the package.** `build:package` writes built JavaScript, types and an own `package.json` with the public exports.
   The source `package.json` stays `private` and exports TypeScript, so dev, tests and type check need no build.
 - **Previews by hand.** The same workflow, started by hand, publishes `<version>-next.<n>` with the npm tag `next` and no git tag.
+  It stops when npm has no released version of another package of this repository that the preview needs.
 - **No GitHub release for a package.** The web app links to the latest GitHub release for the download of the Studio.
+- **The CLI depends on the plugin API by a range.** The list in `tooling/npm-packages.ts` publishes the API first. Its patch versions are its own, the
+  first version is 0.1.0. Private workspaces such as `@lorewyrm/browser-sign-in` are bundled into it.
 - **MIT.** The packages are for the plugins of others.
 
 ## Status

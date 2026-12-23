@@ -1,7 +1,8 @@
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { signIn, uploadTarget } from '../sign-in.ts';
+import { signInWithBrowser } from '../../src/packages/cli/src/sign-in/sign-in-with-browser.ts';
+import { uploadTarget } from '../../src/packages/cli/src/upload/upload-target.ts';
 import { createGraphQLClient } from './graphql-client.ts';
 import { createImportApi } from './import-api.ts';
 import { formatReport, type ImportContext } from './importer.ts';
@@ -43,7 +44,7 @@ async function run(): Promise<void> {
   const wiki = values.wiki ? readWiki(resolve(values.wiki)) : null;
   const prototype = values.prototype ? readPrototype(resolve(values.prototype), values.campaign) : null;
 
-  const accessToken = process.env['DMTOOL_ACCESS_TOKEN'] ?? (await signIn(target.issuer));
+  const accessToken = process.env['DMTOOL_ACCESS_TOKEN'] ?? (await signInWithBrowser(target.issuer));
   const context: ImportContext = {
     api: createImportApi(createGraphQLClient(target.apiUrl, accessToken)),
     isDryRun: values['dry-run'],

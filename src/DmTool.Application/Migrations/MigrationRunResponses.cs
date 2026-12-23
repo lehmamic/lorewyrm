@@ -30,7 +30,7 @@ public sealed class MigrationRunResponses(
                 run.Id.Value,
                 run.SystemId.Value,
                 systems.Describe(run.SystemId).Name,
-                run.Target.Value,
+                run.Target?.Value ?? run.Cause!.Version,
                 run.Trigger,
                 run.Status,
                 run.CampaignId is { } id ? names.GetValueOrDefault(id) : null,
@@ -39,7 +39,9 @@ public sealed class MigrationRunResponses(
                 run.FinishedAt,
                 run.BackupsUntil,
                 run.RevertedAt,
-                run.CanBeTakenBack(now))),
+                run.CanBeTakenBack(now),
+                [.. run.Replacements.Select(pair => new EntryReplacementResponse(pair.From.Value, pair.To.Value))],
+                run.Cause?.Name)),
         ];
     }
 }

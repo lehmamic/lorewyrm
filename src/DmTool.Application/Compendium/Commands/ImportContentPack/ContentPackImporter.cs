@@ -2,8 +2,10 @@ using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Books;
 using DmTool.Application.Mail;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.RuleSystems;
 using NodaTime;
 
 namespace DmTool.Application.Compendium.Commands.ImportContentPack;
@@ -14,6 +16,7 @@ public sealed class ContentPackImporter(
     IContentPackRepository packs,
     IImageStore images,
     RuleSystemDirectory ruleSystems,
+    RulePluginSelection plugins,
     PublicAddress address,
     IClock clock)
 {
@@ -100,6 +103,34 @@ public sealed class ContentPackImporter(
                     pack, [.. existing.Values, .. extended], layers, cancellationToken),
             });
     }
+
+    internal async Task<ReplacementFindings> CheckReplacementsAsync(
+        RuleSystemId systemId,
+        IReadOnlyCollection<ReplacementEntry> incoming,
+        IReadOnlySet<ContentPackId> replacedPacks,
+        bool includeInstalledPlugin,
+        CancellationToken cancellationToken)
+    {
+        var plugin = includeInstalledPlugin
+            ? (await plugins.ResolveLatestForSystemAsync(systemId, cancellationToken)).Plugin
+            : null;
+        ReplacementEntry[] pluginEntries = plugin is null
+            ? []
+            : [.. ReplacementEntry.Of(PluginPackEntrySource.Of(plugin), plugin.Manifest)];
+        var stored = await compendium.ListReplacementsAsync(systemId, [], cancellationToken);
+
+        return stored.Claims.Count == 0 && incoming.Concat(pluginEntries).All(entry => entry.Replaces.Count == 0)
+            ? ReplacementFindings.None
+            : ReplacementRules.Check(
+                incoming, [.. pluginEntries, .. await ListActiveAsync(systemId, replacedPacks, cancellationToken)]);
+    }
+
+    private async Task<IEnumerable<ReplacementEntry>> ListActiveAsync(
+        RuleSystemId systemId, IReadOnlySet<ContentPackId> replacedPacks, CancellationToken cancellationToken) =>
+        (await compendium.ListBySystemAsync(systemId, cancellationToken))
+            .SelectMany(entry => entry.Layers
+                .Where(layer => !layer.IsRemoved && !replacedPacks.Contains(layer.PackId))
+                .Select(layer => new ReplacementEntry(entry.Id, $"the content pack {layer.PackId}", layer.Replaces)));
 
     private async Task<IReadOnlyList<RuleConflictResponse>> FindRuleConflictsAsync(
         ContentPack pack,

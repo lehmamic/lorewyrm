@@ -528,6 +528,12 @@ export interface PluginPack {
  */
 export interface Entry {
   id: EntryId;
+  /**
+   * Former ids of this entry. They keep leading to it. Each has the rule system and the type of the entry and is no entry of the same pack.
+   *
+   * @minItems 1
+   */
+  replaces?: EntryId[];
   type: Slug;
   name: LocalizedText;
   description?: LocalizedText;

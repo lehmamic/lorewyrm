@@ -1,5 +1,6 @@
 import { type Entry, type EntryFilter, type FindEntry, matchesFilter, type PluginPack } from '@lorewyrm/plugin-api';
 
+import { byEntryId } from '../../compendium/by-entry-id';
 import type { RuleEntrySource } from '../plugin-host';
 import type { RuleEntry } from './rule-entry';
 
@@ -17,10 +18,16 @@ export type RuleEntries = RuleEntrySource & {
   findEntry: () => FindEntry;
 };
 
+const identify = ({ entry, replacedIds }: RuleEntry) => ({ id: entry.id, replacedIds });
+
 export function createRuleEntries(pack: PluginPack, loader: RuleEntryLoader): RuleEntries {
-  const packed = new Map(
-    pack.entries.map((entry): [string, RuleEntry] => [entry.id, { entry, isOpen: true, isInCompendium: false }]),
-  );
+  const packEntries = pack.entries.map((entry): RuleEntry => ({
+    entry,
+    isOpen: true,
+    isInCompendium: false,
+    replacedIds: entry.replaces,
+  }));
+  const packed = byEntryId(packEntries, identify);
   const known = new Map<string, RuleEntry | null>();
   const loading = new Map<string, Promise<void>>();
   const searches = new Map<string, Promise<RuleEntry[]>>();
@@ -46,8 +53,14 @@ export function createRuleEntries(pack: PluginPack, loader: RuleEntryLoader): Ru
       const request = loader
         .byIds(missing)
         .then((found) => {
-          const byId = new Map(found.map((entry) => [entry.entry.id, entry]));
-          remember(missing.map((id) => [id, byId.get(id) ?? packed.get(id) ?? null]));
+          const byId = byEntryId(found, identify);
+          const ownPacked = (id: string) => (packed.get(id)?.entry.id === id ? packed.get(id) : undefined);
+          remember(
+            missing.map((id) => {
+              const entry = byId.get(id);
+              return [id, (entry?.entry.id === id ? entry : (ownPacked(id) ?? entry ?? packed.get(id))) ?? null];
+            }),
+          );
         })
         .finally(() => missing.forEach((id) => loading.delete(id)));
       missing.forEach((id) => loading.set(id, request));
@@ -56,17 +69,20 @@ export function createRuleEntries(pack: PluginPack, loader: RuleEntryLoader): Ru
   }
 
   async function searchAll(filter: EntryFilter): Promise<RuleEntry[]> {
-    const inPack = [...packed.values()]
-      .filter(({ entry }) => matchesFilter(entry, filter))
-      .map(({ entry }) => entry.id);
+    const inPack = packEntries.filter(({ entry }) => matchesFilter(entry, filter)).map(({ entry }) => entry.id);
     const wanted = [...inPack, ...(filter.ids ?? [])];
     const [found] = await Promise.all([filter.ids ? [] : loader.byFilter(filter), load(wanted)]);
-    remember(found.map((entry) => [entry.entry.id, entry]));
+    remember([...byEntryId(found, identify)].filter(([id, entry]) => entry.entry.id === id || !packed.has(id)));
     const all = new Set([...found.map(({ entry }) => entry.id), ...wanted]);
-    return [...all].flatMap((id) => {
-      const entry = known.get(id);
-      return entry?.isOpen && matchesFilter(entry.entry, filter) ? [entry] : [];
-    });
+    const ids = filter.ids?.map((id) => known.get(id)?.entry.id ?? id);
+    const currentFilter = ids ? { ...filter, ids } : filter;
+    const matching = new Map(
+      [...all].flatMap((id) => {
+        const entry = known.get(id);
+        return entry?.isOpen && matchesFilter(entry.entry, currentFilter) ? [[entry.entry.id, entry] as const] : [];
+      }),
+    );
+    return [...matching.values()];
   }
 
   function search(filter: EntryFilter): Promise<RuleEntry[]> {

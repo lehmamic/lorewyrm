@@ -1,7 +1,7 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.Compendium;
-using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Compendium;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
@@ -10,7 +10,10 @@ using DmTool.Domain.RuleSystems;
 namespace DmTool.Application.RulePlugins;
 
 public sealed class CharacterRuleEngine(
-    IRuleEngine engine, ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
+    IRuleEngine engine,
+    CompendiumEntryLookup lookup,
+    EntryReplacementCatalog replacements,
+    ICompendiumSourceAccess sourceAccess)
 {
     public async Task<CharacterRuleSession> OpenAsync(
         Campaign campaign, RulePlugin? plugin, CancellationToken cancellationToken) =>
@@ -26,27 +29,37 @@ public sealed class CharacterRuleEngine(
             plugin,
             await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken));
 
-    public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
-        new(
+    public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access)
+    {
+        var used = plugin ?? throw new RulePluginMissingException(system.Id, system.Major);
+        return new CharacterRuleSession(
             engine,
-            plugin ?? throw new RulePluginMissingException(system.Id, system.Major),
-            (ids, cancellationToken) => LoadOpenAsync(ids, system.Id, access, cancellationToken));
+            used,
+            (ids, cancellationToken) => LoadOpenAsync(ids, used, system.Id, access, cancellationToken),
+            cancellationToken => replacements.LoadAsync(system.Id, used, cancellationToken));
+    }
 
     private async Task<LoadedRuleEntries> LoadOpenAsync(
-        IReadOnlyCollection<string> ids, RuleSystemId system, SourceAccess access, CancellationToken cancellationToken)
+        IReadOnlyCollection<string> ids,
+        RulePlugin plugin,
+        RuleSystemId system,
+        SourceAccess access,
+        CancellationToken cancellationToken)
     {
         CompendiumEntryId[] wanted =
         [
             .. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From).Where(id => id.SystemId == system),
         ];
-        var existing = (await compendium.FindByIdsAsync(wanted, cancellationToken))
-            .Where(entry => !entry.IsRemoved)
-            .Select(entry => entry.Read(access))
-            .ToLookup(entry => entry.Restricted);
+        var existing = (await lookup.FindAsync(wanted, cancellationToken, plugin))
+            .Where(found => !found.Value.IsRemoved)
+            .Select(found => (Requested: found.Key.Value, Reading: found.Value.Read(access)))
+            .ToLookup(found => found.Reading.Restricted);
 
         return new LoadedRuleEntries(
             existing[false].ToDictionary(
-                entry => entry.Id.Value, entry => (entry.ToRuleEntry(), entry.PackId), StringComparer.Ordinal),
-            [.. existing[true].Select(entry => entry.Id.Value)]);
+                found => found.Requested,
+                found => (found.Reading.ToRuleEntry(), found.Reading.Id, found.Reading.PackId),
+                StringComparer.Ordinal),
+            [.. existing[true].Select(found => found.Requested)]);
     }
 }

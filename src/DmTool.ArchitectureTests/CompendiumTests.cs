@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using ArchUnitNET.Domain.Dependencies;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Packages;
 using DmTool.Application.Abstractions.Persistence;
@@ -63,8 +64,12 @@ public sealed class CompendiumTests
             .Where(type => type is { IsClass: true }
                            && type != typeof(ContentPackImporter)
                            && type != typeof(ContentPackRetirements)
-                           && type != typeof(FacetRefresh))
-            .Where(type => Takes(type, typeof(ICompendiumRepository)) || Takes(type, typeof(IBookContentRepository)))
+                           && type != typeof(FacetRefresh)
+                           && type != typeof(CompendiumEntryLookup)
+                           && type != typeof(EntryReplacementCatalog))
+            .Where(type => Takes(type, typeof(ICompendiumRepository))
+                           || Takes(type, typeof(CompendiumEntryLookup))
+                           || Takes(type, typeof(IBookContentRepository)))
             .Where(type => !Takes(type, typeof(ICompendiumSourceAccess)))
             .Select(type => type.FullName)
             .ToArray();
@@ -72,6 +77,28 @@ public sealed class CompendiumTests
         Assert.True(
             violations.Length == 0,
             $"These types read the compendium or book text without {nameof(ICompendiumSourceAccess)}: {string.Join(", ", violations)}");
+    }
+
+    [Fact]
+    public void CompendiumEntriesAreReadByIdOnlyThroughTheLookupThatFollowsReplacedIds()
+    {
+        Type[] allowed = [typeof(CompendiumEntryLookup), typeof(ContentPackImporter)];
+        var callers = Instance.Types
+            .Where(type => type.Dependencies
+                .OfType<MethodCallDependency>()
+                .Any(call => call.TargetMember.Name.StartsWith("FindByIdsAsync(", StringComparison.Ordinal)
+                             && call.Target.FullName == typeof(ICompendiumRepository).FullName))
+            .Select(type => type.FullName)
+            .ToArray();
+
+        Assert.Contains(callers, caller => IsOneOf(caller, allowed));
+        var violations = callers.Where(caller => !IsOneOf(caller, allowed)).ToArray();
+        Assert.True(
+            violations.Length == 0,
+            $"Read entries by id through {nameof(CompendiumEntryLookup)}: {string.Join(", ", violations)}");
+
+        static bool IsOneOf(string caller, Type[] types) =>
+            types.Any(type => caller == type.FullName || caller.StartsWith($"{type.FullName}+", StringComparison.Ordinal));
     }
 
     [Fact]

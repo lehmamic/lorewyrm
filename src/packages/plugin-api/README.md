@@ -70,8 +70,22 @@ that loses it is not saved. Throw when a state cannot be migrated: the old one s
 | `@lorewyrm/plugin-api/theme/theme-reference.json` | Neutral colors and contrast rules of the app |
 | `@lorewyrm/plugin-api/host/shim-v1.js`, `…/host/primitives.js` | Classic scripts for another JavaScript engine. Read them as text, do not import them |
 
+## Rename an entry
+
+An entry whose id changes names its former ids in `replaces` (API 1.16). The app then leads every old id to the new entry and rewrites the
+stored references. Your plugin only sees the new id.
+
+```json
+{ "id": "demo:feature:keen-sight", "type": "feature", "replaces": ["demo:feature:sharp-eyes"] }
+```
+
+- Keep `replaces` in later versions. Dropping it while the entry stays ends the alias for ids that are not rewritten yet.
+- A merge is several ids in one `replaces`.
+- Refused: a replaced id that is still an entry of the same package, two entries that replace the same id, a circle, and another type or rule
+  system. A replaced id that another active package still has only warns.
+
 ## Versions
 
-Major and minor are the version of the host API: `1.15.x` describes API `1.15`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.16.x` describes API `1.16`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

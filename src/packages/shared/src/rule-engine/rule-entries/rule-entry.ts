@@ -6,5 +6,6 @@ export type RuleEntry = {
   entry: Entry;
   isOpen: boolean;
   isInCompendium: boolean;
+  replacedIds?: readonly string[];
   image?: RuleEntryImage;
 };

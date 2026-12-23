@@ -5,8 +5,11 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Migrations;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using Mediator;
 
@@ -22,6 +25,7 @@ public sealed class UploadPackageCommandHandler(
     IRulePluginRepository plugins,
     PluginUpdatePolicy updates,
     ContentPackWriteLock writeLock,
+    MigrationRuns migrationRuns,
     ISender sender)
     : ICommandHandler<UploadPackageCommand, UploadPackageResponse>
 {
@@ -97,14 +101,27 @@ public sealed class UploadPackageCommandHandler(
             throw new PackageRejectedException(exception.Problems);
         }
 
+        var findings = import.IsOfRetiredPack
+            ? ReplacementFindings.None
+            : await importer.CheckReplacementsAsync(
+                import.Parsed.Pack.SystemId,
+                [.. import.ReplacementEntries],
+                new HashSet<ContentPackId> { import.Parsed.Pack.Id },
+                includeInstalledPlugin: true,
+                cancellationToken);
+        EnsureAccepted(findings);
         EnsureNoConflicts([import.Conflict]);
 
         if (!dryRun)
         {
             await importer.ApplyAsync(import, cancellationToken);
+            await migrationRuns.EnsureForReplacementsAsync(
+                import.Parsed.Pack.SystemId,
+                new ReplacementCause(import.Parsed.Pack.Id.Value, import.Parsed.Pack.Version),
+                cancellationToken);
         }
 
-        var response = import.Response;
+        var response = import.Response.Warned(findings.Warnings);
         return new UploadPackageResponse(
             PackageKind.ContentPack,
             response.PackId,
@@ -143,7 +160,11 @@ public sealed class UploadPackageCommandHandler(
         }
 
         var installed = await plugins.ListBySystemAsync(manifest.SystemId, cancellationToken);
-        IReadOnlyList<ContentPackImport> imports = updates.BringsCompendium(manifest.Version, installed) ? prepared : [];
+        var bringsCompendium = updates.BringsCompendium(manifest.Version, installed);
+        IReadOnlyList<ContentPackImport> imports = bringsCompendium ? prepared : [];
+        var findings = await compendium.CheckReplacementsAsync(
+            manifest, install.Pack, prepared, bringsCompendium, cancellationToken);
+        EnsureAccepted(findings);
         EnsureNoConflicts([plugin.Conflict, .. imports.Select(import => import.Conflict)]);
 
         var warnings = Warnings(manifest, installed, golden.Cases, skippedPacks: prepared.Count - imports.Count);
@@ -159,7 +180,7 @@ public sealed class UploadPackageCommandHandler(
             manifest.SystemId.Value,
             manifest.Version.Value,
             StatusOf(plugin, imports),
-            [.. warnings, .. imports.SelectMany(import => import.Response.Warnings)],
+            [.. warnings, .. imports.SelectMany(import => import.Response.Warnings), .. findings.Warnings],
             new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)]));
     }
 
@@ -232,6 +253,14 @@ public sealed class UploadPackageCommandHandler(
         return !plugin.ReplacesContent && imports.All(import => import.Response.Status == ImportStatus.Unchanged)
             ? ImportStatus.Unchanged
             : ImportStatus.Updated;
+    }
+
+    private static void EnsureAccepted(ReplacementFindings findings)
+    {
+        if (findings.Problems.Count > 0)
+        {
+            throw new PackageRejectedException(findings.Problems);
+        }
     }
 
     private static void EnsureNoConflicts(IEnumerable<string?> conflicts)

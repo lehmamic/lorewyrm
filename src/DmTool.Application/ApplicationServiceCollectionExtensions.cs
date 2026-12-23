@@ -39,6 +39,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ArticleScopes>();
         services.AddScoped<UsableEntries>();
         services.AddScoped<LootReferences>();
+        services.AddScoped<EntryReplacementCatalog>();
+        services.AddScoped<CompendiumEntryLookup>();
         services.AddScoped<NpcReferences>();
         services.AddScoped<CharacterAccess>();
         services.AddScoped<CharacterRules>();
@@ -50,6 +52,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<MigrationRuns>();
         services.AddScoped<MigrationRunResponses>();
         services.AddScoped<MigrationRunExecutor>();
+        services.AddScoped<ReplacementRunExecutor>();
         services.AddScoped<MigrationRunReverter>();
         services.AddScoped<CharacterMigrator>();
         services.AddScoped<StatblockMigrator>();

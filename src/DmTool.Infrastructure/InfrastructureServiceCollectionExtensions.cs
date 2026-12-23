@@ -76,6 +76,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionMigration, EncounterPlayedMigration>();
         builder.Services.AddScoped<IMigrationRunRepository, MongoMigrationRunRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, MigrationIndexes>();
+        builder.Services.AddReferencingDocuments();
         builder.Services.AddSingleton<RulePluginCache>();
         builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();

@@ -570,7 +570,7 @@ public sealed class CharacterPlayTests
 
     private async Task<CharacterResponse> PatchAsync(Character character, string patch) =>
         await new ChangeCharacterPlayCommandHandler(
-                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.EntryReplacementCatalog, _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new ChangeCharacterPlayCommand(character.Id, patch), Token);
 
     private async Task<CharacterResponse> RefreshAsync(Character character) =>
@@ -590,7 +590,7 @@ public sealed class CharacterPlayTests
 
     private async Task<CharacterResponse> SaveAsync(Character character, string state, string step = "class") =>
         await new SaveCharacterDraftCommandHandler(
-                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.EntryReplacementCatalog, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new SaveCharacterDraftCommand(character.Id, step, state, "Mira"), Token);
 
     private async Task<CharacterResponse> CompleteAsync(Character character) =>

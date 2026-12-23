@@ -1,7 +1,10 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Exceptions;
+using DmTool.Application.Migrations;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Migrations;
 using NodaTime;
 
 namespace DmTool.Application.Compendium;
@@ -12,6 +15,8 @@ public sealed class ContentPackRetirements(
     IContentPackRepository packs,
     RuleSystemDirectory ruleSystems,
     ContentPackWriteLock writeLock,
+    ContentPackImporter importer,
+    MigrationRuns migrationRuns,
     IClock clock)
 {
     internal async Task<ContentPackRetirementResponse?> PreviewAsync(string id, CancellationToken cancellationToken)
@@ -37,17 +42,48 @@ public sealed class ContentPackRetirements(
 
         await MarkAsync(pack.Id, clock.GetCurrentInstant(), cancellationToken);
 
-        return await SaveAsync(pack.Retire(clock.GetCurrentInstant()), locale, cancellationToken);
+        var response = await SaveAsync(pack.Retire(clock.GetCurrentInstant()), locale, cancellationToken);
+        await EnsureRunAsync(pack, cancellationToken);
+        return response;
     }
 
     internal async Task<ContentPackResponse> RestoreAsync(string id, string locale, CancellationToken cancellationToken)
     {
         using var held = await writeLock.AcquireAsync(cancellationToken);
         var pack = await LoadAsync(id, cancellationToken);
+        await EnsureReplacementsFitAsync(pack, cancellationToken);
 
         await MarkAsync(pack.Id, retiredAt: null, cancellationToken);
 
-        return await SaveAsync(pack.Restore(clock.GetCurrentInstant()), locale, cancellationToken);
+        var response = await SaveAsync(pack.Restore(clock.GetCurrentInstant()), locale, cancellationToken);
+        await EnsureRunAsync(pack, cancellationToken);
+        return response;
+    }
+
+    private Task EnsureRunAsync(ContentPack pack, CancellationToken cancellationToken) =>
+        migrationRuns.EnsureForReplacementsAsync(
+            pack.SystemId, new ReplacementCause(pack.Id.Value, pack.Version), cancellationToken);
+
+    private async Task EnsureReplacementsFitAsync(ContentPack pack, CancellationToken cancellationToken)
+    {
+        ReplacementEntry[] restored =
+        [
+            .. (await compendium.ListByPackAsync(pack.Id, cancellationToken))
+                .Select(entry => (entry.Id, Layer: entry.LayerOf(pack.Id)!))
+                .Where(entry => entry.Layer.RemovedAt is null)
+                .Select(entry => new ReplacementEntry(entry.Id, $"the content pack {pack.Id}", entry.Layer.Replaces)),
+        ];
+        var findings = await importer.CheckReplacementsAsync(
+            pack.SystemId,
+            restored,
+            new HashSet<ContentPackId> { pack.Id },
+            includeInstalledPlugin: true,
+            cancellationToken);
+        if (findings.Problems.Count > 0)
+        {
+            throw new InvalidInputException(
+                $"The content pack {pack.Id} cannot be restored: {string.Join("; ", findings.Problems)}.");
+        }
     }
 
     private async Task MarkAsync(ContentPackId packId, Instant? retiredAt, CancellationToken cancellationToken)

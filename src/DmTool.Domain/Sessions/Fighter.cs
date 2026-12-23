@@ -1,4 +1,6 @@
+using System.Text.Json;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 
 namespace DmTool.Domain.Sessions;
@@ -38,6 +40,37 @@ public sealed record Fighter(
             Damage: 0,
             Conditions: [],
             IsOut: false);
+
+    internal string MapGroupKey(EntryReferenceMap map, string path)
+    {
+        var parts = GroupKey.Split(':', 2);
+        return Enum.TryParse<FighterSide>(parts[0], out _) && CompendiumEntryId.TryFrom(parts[1], out var entryId)
+            ? $"{parts[0]}:{map.Entry(path, entryId)}"
+            : GroupKey;
+    }
+
+    internal Fighter WithEntryReferences(EntryReferenceMap map, string path)
+    {
+        if (Conditions.Count == 0)
+        {
+            return this;
+        }
+
+        var levels = JsonSerializer.Serialize(Conditions.ToDictionary(
+            condition => condition.EntryId.Value, condition => condition.Level, StringComparer.Ordinal));
+        var mapped = map($"{path}.conditions", EntryReferenceForm.Json, levels);
+
+        return mapped == levels
+            ? this
+            : this with
+            {
+                Conditions =
+                [
+                    .. JsonSerializer.Deserialize<Dictionary<string, int>>(mapped)!
+                        .Select(condition => new FighterCondition(CompendiumEntryId.From(condition.Key), condition.Value)),
+                ],
+            };
+    }
 
     internal Fighter With(FighterState state)
     {

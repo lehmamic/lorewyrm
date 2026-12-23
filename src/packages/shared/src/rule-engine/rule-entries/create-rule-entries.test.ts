@@ -99,3 +99,50 @@ describe('createRuleEntries', () => {
     await expect(entries.search(classes)).resolves.toHaveLength(3);
   });
 });
+
+describe('createRuleEntries with replaced entry ids', () => {
+  const renamed = { ...compendiumEntry('demo:class:sentinel'), replacedIds: ['demo:class:warden'] };
+
+  function setUpRenamed(packEntries: PluginPack['entries'], compendium: RuleEntry[] = [renamed]) {
+    const loader = {
+      byFilter: vi.fn<RuleEntryLoader['byFilter']>(() => Promise.resolve(compendium)),
+      byIds: vi.fn<RuleEntryLoader['byIds']>((ids) =>
+        Promise.resolve(
+          compendium.filter(({ entry, replacedIds }) =>
+            [entry.id, ...(replacedIds ?? [])].some((id) => ids.includes(id)),
+          ),
+        ),
+      ),
+    };
+    return createRuleEntries({ entries: packEntries }, loader);
+  }
+
+  it('answers a former id of a compendium entry with the new entry', async () => {
+    const entries = setUpRenamed([]);
+
+    const resolved = await entries.resolve(['demo:class:warden']);
+
+    expect(resolved['demo:class:warden']?.id).toBe('demo:class:sentinel');
+    expect(entries.find('demo:class:warden')).toBe(renamed);
+    expect(await entries.search({ ids: ['demo:class:warden', 'demo:class:sentinel'] })).toEqual([renamed]);
+  });
+
+  it('answers a former id of a pack entry before and after loading', async () => {
+    const entries = setUpRenamed(
+      [{ id: 'demo:class:keeper', type: 'class', name: { en: 'Keeper' }, replaces: ['demo:class:porter'] }],
+      [],
+    );
+
+    expect(entries.find('demo:class:porter')?.entry.id).toBe('demo:class:keeper');
+    expect((await entries.resolve(['demo:class:porter']))['demo:class:porter']?.id).toBe('demo:class:keeper');
+    expect((await entries.search({ types: ['class'] })).map(({ entry }) => entry.id)).toEqual(['demo:class:keeper']);
+  });
+
+  it('keeps the pack entry that another compendium entry claims', async () => {
+    const entries = setUpRenamed([{ id: 'demo:class:warden', type: 'class', name: { en: 'Warden' } }]);
+
+    expect((await entries.resolve(['demo:class:warden']))['demo:class:warden']?.name).toEqual({ en: 'Warden' });
+    await entries.search({ types: ['class'] });
+    expect(entries.find('demo:class:warden')?.entry.id).toBe('demo:class:warden');
+  });
+});

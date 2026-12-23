@@ -94,7 +94,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
-        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock)
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns)
             .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
     }
 
@@ -426,7 +426,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         () => NotesAsync("x"),
         () => StartAsync(id),
         () => HandleAsync(
-            new ChangeSessionFightCommandHandler(Editor, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
+            new ChangeSessionFightCommandHandler(Editor, _context.EntryReplacementCatalog, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
         () => EndAsync(id),
         () => ReopenAsync(id),
     ];
@@ -459,7 +459,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private Task<SessionResponse> ChangeAsync(EncounterId id, Func<FighterData, FighterData>? change = null) =>
         HandleAsync(
-            new ChangeSessionFightCommandHandler(Editor, _context.Policy),
+            new ChangeSessionFightCommandHandler(Editor, _context.EntryReplacementCatalog, _context.Policy),
             new ChangeSessionFightCommand(
                 _session.Id,
                 id,

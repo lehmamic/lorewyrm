@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Migrations;
+using DmTool.Domain.RuleSystems;
 using MongoDB.Driver;
 using NodaTime;
 
@@ -13,6 +14,9 @@ internal sealed class MongoMigrationRunRepository(IMongoDatabase database, ICloc
     private readonly IMongoCollection<MigrationRunDocument> _runs =
         database.GetCollection<MigrationRunDocument>(MigrationRunDocument.CollectionName);
 
+    private readonly IMongoCollection<ReplacementRunDocument> _replacementRuns =
+        database.GetCollection<ReplacementRunDocument>(ReplacementRunDocument.CollectionName);
+
     private readonly IMongoCollection<MigrationItemDocument> _items =
         database.GetCollection<MigrationItemDocument>(MigrationItemDocument.CollectionName);
 
@@ -20,8 +24,11 @@ internal sealed class MongoMigrationRunRepository(IMongoDatabase database, ICloc
     {
         try
         {
-            await _runs.InsertOneAsync(
-                MigrationRunDocument.From(run) with { Version = 1 }, cancellationToken: cancellationToken);
+            await (run.ReplacesEntries
+                ? _replacementRuns.InsertOneAsync(
+                    ReplacementRunDocument.From(run) with { Version = 1 }, cancellationToken: cancellationToken)
+                : _runs.InsertOneAsync(
+                    MigrationRunDocument.From(run) with { Version = 1 }, cancellationToken: cancellationToken));
         }
         catch (MongoWriteException exception) when (exception.WriteError.Category == ServerErrorCategory.DuplicateKey)
         {
@@ -33,10 +40,12 @@ internal sealed class MongoMigrationRunRepository(IMongoDatabase database, ICloc
     }
 
     public async Task<MigrationRun?> FindByIdAsync(MigrationRunId id, CancellationToken cancellationToken) =>
-        (await _runs.Find(run => run.Id == id).FirstOrDefaultAsync(cancellationToken))?.ToRun();
+        (await _runs.Find(run => run.Id == id).FirstOrDefaultAsync(cancellationToken))?.ToRun()
+        ?? (await _replacementRuns.Find(run => run.Id == id).FirstOrDefaultAsync(cancellationToken))?.ToRun();
 
     public async Task<MigrationRun?> FindByKeyAsync(string key, CancellationToken cancellationToken) =>
-        (await _runs.Find(run => run.Key == key).FirstOrDefaultAsync(cancellationToken))?.ToRun();
+        (await _runs.Find(run => run.Key == key).FirstOrDefaultAsync(cancellationToken))?.ToRun()
+        ?? (await _replacementRuns.Find(run => run.Key == key).FirstOrDefaultAsync(cancellationToken))?.ToRun();
 
     public async Task<IReadOnlyList<MigrationRun>> ListNewestAsync(int limit, CancellationToken cancellationToken)
     {
@@ -44,6 +53,24 @@ internal sealed class MongoMigrationRunRepository(IMongoDatabase database, ICloc
             .SortByDescending(run => run.CreatedAt)
             .Limit(limit)
             .ToListAsync(cancellationToken);
+        var replacements = await _replacementRuns.Find(_ => true)
+            .SortByDescending(run => run.CreatedAt)
+            .Limit(limit)
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. documents.Select(document => document.ToRun())
+                .Concat(replacements.Select(document => document.ToRun()))
+                .OrderByDescending(run => run.CreatedAt)
+                .Take(limit),
+        ];
+    }
+
+    public async Task<IReadOnlyList<MigrationRun>> ListReplacementRunsAsync(
+        RuleSystemId systemId, CancellationToken cancellationToken)
+    {
+        var documents = await _replacementRuns.Find(run => run.SystemId == systemId.Value).ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToRun())];
     }
@@ -52,10 +79,15 @@ internal sealed class MongoMigrationRunRepository(IMongoDatabase database, ICloc
     {
         var loaded = run.Version;
         var next = (loaded ?? 0) + 1;
-        var result = await _runs.ReplaceOneAsync(
-            document => document.Id == run.Id && document.Version == loaded,
-            MigrationRunDocument.From(run) with { Version = next },
-            cancellationToken: cancellationToken);
+        var result = run.ReplacesEntries
+            ? await _replacementRuns.ReplaceOneAsync(
+                document => document.Id == run.Id && document.Version == loaded,
+                ReplacementRunDocument.From(run) with { Version = next },
+                cancellationToken: cancellationToken)
+            : await _runs.ReplaceOneAsync(
+                document => document.Id == run.Id && document.Version == loaded,
+                MigrationRunDocument.From(run) with { Version = next },
+                cancellationToken: cancellationToken);
 
         ConcurrentChange.ThrowIfNotMatched(result);
         run.MarkSaved(next);
@@ -63,21 +95,55 @@ internal sealed class MongoMigrationRunRepository(IMongoDatabase database, ICloc
 
     public async Task<MigrationRun?> ClaimDueAsync(Duration lease, CancellationToken cancellationToken)
     {
-        var now = clock.GetCurrentInstant();
-        var claimed = await _runs.FindOneAndUpdateAsync<MigrationRunDocument>(
-            run => Unfinished.Contains(run.Status) && (run.LeasedUntil == null || run.LeasedUntil <= now),
+        while (true)
+        {
+            var now = clock.GetCurrentInstant();
+            var version = await _runs
+                .Find(run => Unfinished.Contains(run.Status) && (run.LeasedUntil == null || run.LeasedUntil <= now))
+                .SortBy(run => run.CreatedAt)
+                .FirstOrDefaultAsync(cancellationToken);
+            var replacement = await _replacementRuns
+                .Find(run => Unfinished.Contains(run.Status) && (run.LeasedUntil == null || run.LeasedUntil <= now))
+                .SortBy(run => run.CreatedAt)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (replacement is not null && (version is null || replacement.CreatedAt <= version.CreatedAt))
+            {
+                if (await ClaimReplacementAsync(replacement.Id, now, lease, cancellationToken) is { } claimed)
+                {
+                    return claimed;
+                }
+            }
+            else if (version is null)
+            {
+                return null;
+            }
+            else if (await ClaimVersionAsync(version.Id, now, lease, cancellationToken) is { } claimed)
+            {
+                return claimed;
+            }
+        }
+    }
+
+    private async Task<MigrationRun?> ClaimVersionAsync(
+        MigrationRunId id, Instant now, Duration lease, CancellationToken cancellationToken) =>
+        (await _runs.FindOneAndUpdateAsync<MigrationRunDocument>(
+            run => run.Id == id && Unfinished.Contains(run.Status) && (run.LeasedUntil == null || run.LeasedUntil <= now),
             Builders<MigrationRunDocument>.Update
                 .Set(run => run.LeasedUntil, now + lease)
                 .Inc(run => run.Version, 1),
-            new FindOneAndUpdateOptions<MigrationRunDocument>
-            {
-                Sort = Builders<MigrationRunDocument>.Sort.Ascending(run => run.CreatedAt),
-                ReturnDocument = ReturnDocument.After,
-            },
-            cancellationToken);
+            new FindOneAndUpdateOptions<MigrationRunDocument> { ReturnDocument = ReturnDocument.After },
+            cancellationToken))?.ToRun();
 
-        return claimed?.ToRun();
-    }
+    private async Task<MigrationRun?> ClaimReplacementAsync(
+        MigrationRunId id, Instant now, Duration lease, CancellationToken cancellationToken) =>
+        (await _replacementRuns.FindOneAndUpdateAsync<ReplacementRunDocument>(
+            run => run.Id == id && Unfinished.Contains(run.Status) && (run.LeasedUntil == null || run.LeasedUntil <= now),
+            Builders<ReplacementRunDocument>.Update
+                .Set(run => run.LeasedUntil, now + lease)
+                .Inc(run => run.Version, 1),
+            new FindOneAndUpdateOptions<ReplacementRunDocument> { ReturnDocument = ReturnDocument.After },
+            cancellationToken))?.ToRun();
 
     public Task SaveItemAsync(MigrationItem item, CancellationToken cancellationToken)
     {
@@ -93,6 +159,14 @@ internal sealed class MongoMigrationRunRepository(IMongoDatabase database, ICloc
         var id = MigrationItemDocument.IdOf(runId, subject);
 
         return (await _items.Find(item => item.Id == id).FirstOrDefaultAsync(cancellationToken))?.ToItem();
+    }
+
+    public Task DeleteItemAsync(
+        MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken)
+    {
+        var id = MigrationItemDocument.IdOf(runId, subject);
+
+        return _items.DeleteOneAsync(item => item.Id == id, cancellationToken);
     }
 
     public async Task<IReadOnlyList<MigrationItemSummary>> ListItemsAsync(

@@ -28,6 +28,13 @@ internal sealed class CompendiumEntryIndexes : ICollectionIndexes
                     keys.Ascending("layers.packId"), new CreateIndexOptions { Name = "layer_pack" }),
                 new CreateIndexModel<CompendiumEntryDocument>(
                     keys.Ascending("layers.image.imageId"), new CreateIndexOptions { Name = "layer_image" }),
+                new CreateIndexModel<CompendiumEntryDocument>(
+                    keys.Ascending(entry => entry.SystemId),
+                    new CreateIndexOptions<CompendiumEntryDocument>
+                    {
+                        Name = "replacements",
+                        PartialFilterExpression = Builders<CompendiumEntryDocument>.Filter.Exists("layers.replaces"),
+                    }),
             ],
             cancellationToken);
     }

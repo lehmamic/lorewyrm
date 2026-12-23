@@ -72,6 +72,16 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
     public Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.Layers.Any(layer => layer.Image?.ImageId == imageId))]);
 
+    public Task<CompendiumReplacements> ListReplacementsAsync(
+        RuleSystemId systemId, IReadOnlyCollection<CompendiumEntryId> alsoReplaced, CancellationToken cancellationToken)
+    {
+        var entries = _entries.Values.Where(entry => entry.SystemId == systemId).ToArray();
+        ReplacementClaim[] claims = [.. entries.SelectMany(entry => entry.ReplacementClaims)];
+        var named = claims.SelectMany(claim => new[] { claim.By, claim.Replaces }).Concat(alsoReplaced).ToHashSet();
+        return Task.FromResult(new CompendiumReplacements(
+            claims, entries.Where(entry => !entry.IsRemoved && named.Contains(entry.Id)).Select(entry => entry.Id).ToHashSet()));
+    }
+
     public Task SaveAsync(IReadOnlyCollection<CompendiumEntry> entries, CancellationToken cancellationToken)
     {
         foreach (var (index, entry) in entries.Index())

@@ -1,0 +1,48 @@
+{
+  "manifest": {
+    "id": "daggerheart-heirlooms",
+    "system": "daggerheart",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Sample heirlooms",
+      "de": "Beispiel-Erbstücke"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "daggerheart-heirlooms-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Invented open rules",
+          "de": "Erfundene offene Regeln"
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented test content."
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "daggerheart:item:silver-chime",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Silver Chime",
+        "de": "Silberglöckchen"
+      },
+      "description": {
+        "en": "It was a bell once.",
+        "de": "Es war einmal eine Glocke."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-heirlooms-srd"
+        }
+      ],
+      "data": {},
+      "replaces": ["daggerheart:item:brass-bell"]
+    }
+  ]
+}

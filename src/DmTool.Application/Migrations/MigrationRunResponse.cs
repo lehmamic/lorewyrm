@@ -16,4 +16,6 @@ public sealed record MigrationRunResponse(
     Instant? FinishedAt,
     Instant? BackupsUntil,
     Instant? RevertedAt,
-    bool CanBeTakenBack);
+    bool CanBeTakenBack,
+    IReadOnlyList<EntryReplacementResponse> Replacements,
+    string? CauseName);

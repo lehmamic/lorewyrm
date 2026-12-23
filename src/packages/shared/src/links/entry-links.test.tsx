@@ -48,7 +48,13 @@ const otherTarget = (kind: string, targetId: string, name: string) => ({
   category: null,
   isCampaignArticle: false,
 });
-const emberTarget = { __typename: 'CompendiumLinkTarget', entryId: emberDart.id, type: 'spell', name: 'Ember Dart' };
+const emberTarget = {
+  __typename: 'CompendiumLinkTarget',
+  entryId: emberDart.id,
+  replacedIds: [] as string[],
+  type: 'spell',
+  name: 'Ember Dart',
+};
 
 function setUp(
   pitch: string,

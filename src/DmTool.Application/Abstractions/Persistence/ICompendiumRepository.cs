@@ -26,5 +26,8 @@ public interface ICompendiumRepository
 
     Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken);
 
+    Task<CompendiumReplacements> ListReplacementsAsync(
+        RuleSystemId systemId, IReadOnlyCollection<CompendiumEntryId> alsoReplaced, CancellationToken cancellationToken);
+
     Task SaveAsync(IReadOnlyCollection<CompendiumEntry> entries, CancellationToken cancellationToken);
 }

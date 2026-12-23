@@ -1,4 +1,5 @@
 using DmTool.Domain.Authorization;
+using DmTool.Domain.Compendium;
 
 namespace DmTool.Domain.Articles;
 
@@ -44,6 +45,26 @@ public sealed record NpcDetails
             Secret?.Value,
             statblock,
             Loot.Value);
+
+    internal NpcDetails WithEntryReferences(EntryReferenceMap map)
+    {
+        var appearance = map.Markdown("npc.appearance", Appearance, TextMaxLength);
+        var background = map.Markdown("npc.background", Background, TextMaxLength);
+        var motivation = map.Markdown("npc.motivation", Motivation?.Value, TextMaxLength);
+        var relationships = map.Markdown("npc.relationships", Relationships?.Value, TextMaxLength);
+        var rumours = map.Markdown("npc.rumours", Rumours?.Value, TextMaxLength);
+        var secret = map.Markdown("npc.secret", Secret?.Value, TextMaxLength);
+        var statblock = Statblock?.Value is { EntryId: { } entryId } kept
+            ? map.Entry("npc.statblock", entryId) is var mapped && mapped != entryId ? NpcStatblock.OfEntry(mapped) : kept
+            : Statblock?.Value;
+        var loot = map.Loot("npc.loot", Loot.Value);
+
+        return (appearance, background, motivation, relationships, rumours, secret, statblock, loot)
+               == (Appearance, Background, Motivation?.Value, Relationships?.Value, Rumours?.Value, Secret?.Value,
+                   Statblock?.Value, Loot.Value)
+            ? this
+            : new NpcDetails(appearance, background, motivation, relationships, rumours, secret, statblock, loot);
+    }
 
     public string? Appearance { get; }
 

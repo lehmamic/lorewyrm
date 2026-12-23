@@ -93,6 +93,35 @@ describe('AdminMigrations', () => {
 });
 
 describe('AdminMigration', () => {
+  const replacementRun = migrationRunFixture({
+    trigger: 'REPLACED_ENTRIES',
+    causeName: 'lamp-pack',
+    targetVersion: '1.1.0',
+    replacements: [{ __typename: 'EntryReplacement', from: 'demo:item:candle', to: 'demo:item:lamp' }],
+  });
+
+  it('shows the replaced ids, names documents by their kind and says what taking back means', async () => {
+    const article = { ...failedItem, kind: 'SESSION_LOG', name: null, message: 'The text is too long.' };
+    const { user, container } = renderMigrations('/admin/migrations/run-1', [replacementRun], {}, [article]);
+
+    const ids = within(await screen.findByRole('table', { name: 'Replaced ids' }));
+    expect(ids.getByRole('row', { name: /demo:item:candle/ })).toHaveTextContent('demo:item:lamp');
+    expect(screen.getByRole('heading', { name: 'lamp-pack 1.1.0' })).toBeInTheDocument();
+    expect(screen.getByText('Entry ids replaced')).toBeInTheDocument();
+    const row = within(screen.getByRole('table', { name: 'Not converted' })).getByRole('row', {
+      name: /The text is too long/,
+    });
+    expect(row).toHaveTextContent('Session log');
+    expect(screen.queryByText('Unnamed character')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Take back' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Take back the replaced ids of lamp-pack 1.1.0?' });
+    expect(dialog).toHaveTextContent('12 documents get their old ids back.');
+    expect(dialog).toHaveTextContent('this run does not start again');
+    await expectNoAxeViolations(document.body);
+  });
+
   it('names what failed and takes the run back after a confirmation', async () => {
     const run = migrationRunFixture();
     const onMutation = vi.fn(() => ({

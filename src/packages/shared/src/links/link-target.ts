@@ -7,6 +7,7 @@ export type LinkTarget = EntryRef & {
   aliases: readonly string[];
   category: string | null;
   isCampaignArticle: boolean;
+  replacedIds?: readonly string[];
 };
 
 export type CompendiumTypeOrder = { loot: readonly string[]; statblock: readonly string[] };

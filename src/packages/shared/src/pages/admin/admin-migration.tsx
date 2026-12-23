@@ -26,6 +26,7 @@ import { useDateFormat } from '../../i18n/format-date';
 import { MigrationRunBadge } from '../../migrations/migration-run-badge';
 import { isActiveRun, MigrationRunStatus } from '../../migrations/migration-run-status';
 import { RevertMigrationRunDialog } from '../../migrations/revert-migration-run-dialog';
+import { runTitle } from '../../migrations/run-title';
 import { useMigrationLabels } from '../../migrations/use-migration-labels';
 import { usePollingQuery } from '../../migrations/use-polling-query';
 import { useRevertMigrationRunMutation } from '../../migrations/use-revert-migration-run-mutation';
@@ -42,10 +43,12 @@ function RunFacts({ run }: { run: RunDetail['run'] }) {
   const { formatInstant } = useDateFormat();
   const { triggerLabel, resultLabel } = useMigrationLabels();
   const revert = useRevertMigrationRunMutation();
-  const title = `${run.ruleSystemName} ${run.targetVersion}`;
+  const title = runTitle(run);
+  const replacesEntries = run.replacements.length > 0;
   const until = run.backupsUntil ? formatInstant(parseInstant(run.backupsUntil)) : null;
   const facts = [
     { term: t`Reason`, details: triggerLabel(run.trigger) },
+    ...(replacesEntries ? [{ term: t`Rule system`, details: run.ruleSystemName }] : []),
     ...(run.campaignName ? [{ term: t`Campaign`, details: run.campaignName }] : []),
     { term: t`Status`, details: <MigrationRunBadge status={run.status} failed={run.counts.failed} /> },
     { term: t`Result`, details: isActiveRun(run) ? '–' : resultLabel(run.counts) },
@@ -74,6 +77,7 @@ function RunFacts({ run }: { run: RunDetail['run'] }) {
             title={title}
             migrated={run.counts.migrated}
             isProcessing={revert.isProcessing}
+            replacesEntries={replacesEntries}
             onConfirm={() => void revert.execute({ id: run.id }).catch(showError)}
           />
         </SettingsSectionFooter>
@@ -82,7 +86,35 @@ function RunFacts({ run }: { run: RunDetail['run'] }) {
   );
 }
 
-function RunItems({ items }: { items: RunDetail['items'] }) {
+function ReplacedIds({ replacements }: { replacements: RunDetail['run']['replacements'] }) {
+  const { t } = useLingui();
+
+  return (
+    <SettingsSection
+      title={t`Replaced ids`}
+      description={t`The run writes the new id wherever a reference still names the old one.`}
+    >
+      <Table aria-label={t`Replaced ids`}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t`Old id`}</TableHead>
+            <TableHead>{t`New id`}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {replacements.map(({ from, to }) => (
+            <TableRow key={from}>
+              <TableCell>{from}</TableCell>
+              <TableCell>{to}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </SettingsSection>
+  );
+}
+
+function RunItems({ items, replacesEntries }: { items: RunDetail['items']; replacesEntries: boolean }) {
   const { t } = useLingui();
   const { kindLabel, outcomeLabel } = useMigrationLabels();
 
@@ -107,8 +139,8 @@ function RunItems({ items }: { items: RunDetail['items'] }) {
           </TableHeader>
           <TableBody>
             {items.map((item) => (
-              <TableRow key={item.subjectId}>
-                <TableCell>{item.name ?? t`Unnamed character`}</TableCell>
+              <TableRow key={`${item.kind}:${item.subjectId}`}>
+                <TableCell>{item.name ?? (replacesEntries ? kindLabel(item.kind) : t`Unnamed character`)}</TableCell>
                 <TableCell>{kindLabel(item.kind)}</TableCell>
                 <TableCell>{outcomeLabel(item.outcome)}</TableCell>
                 <TableCell>{item.message ?? '–'}</TableCell>
@@ -129,8 +161,14 @@ function MigrationDetail({ runId }: { runId: string }) {
         migrationRun(id: $id) {
           run {
             id
+            ruleSystemId
             ruleSystemName
             targetVersion
+            causeName
+            replacements {
+              from
+              to
+            }
             trigger
             status
             campaignName
@@ -178,7 +216,10 @@ function MigrationDetail({ runId }: { runId: string }) {
   return (
     <>
       <RunFacts run={migrationRun.run} />
-      {!isActiveRun(migrationRun.run) && <RunItems items={migrationRun.items} />}
+      {migrationRun.run.replacements.length > 0 && <ReplacedIds replacements={migrationRun.run.replacements} />}
+      {!isActiveRun(migrationRun.run) && (
+        <RunItems items={migrationRun.items} replacesEntries={migrationRun.run.replacements.length > 0} />
+      )}
     </>
   );
 }

@@ -18,10 +18,14 @@ using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
 using DmTool.Application.Statblocks;
 using DmTool.Application.Worlds;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Invitations;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
+using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Testing;
@@ -108,12 +112,12 @@ internal sealed class HandlerContext
 
     public PublicAddress Address { get; } = new("https://lorewyrm.example");
 
-    public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, RuleSystems, Address, Clock);
+    public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, RuleSystems, RulePluginSelection, Address, Clock);
 
     public ContentPackWriteLock WriteLock { get; } = new();
 
     public ContentPackRetirements ContentPackRetirements =>
-        new(Compendium, BookContent, ContentPacks, RuleSystems, WriteLock, Clock);
+        new(Compendium, BookContent, ContentPacks, RuleSystems, WriteLock, ContentPackImporter, MigrationRuns, Clock);
 
     public PluginCompendium PluginCompendium => new(ContentPackImporter);
 
@@ -150,13 +154,18 @@ internal sealed class HandlerContext
         new(
             Statblocks,
             new StatblockRules(RulePluginSelection, CharacterRuleEngine(Substitute.For<IRuleEngine>())),
-            new StatblockResolver(Statblocks, Compendium, SourceAccess),
+            new StatblockResolver(Statblocks, CompendiumEntryLookup, SourceAccess),
             Characters,
-            LootReferences);
+            LootReferences,
+            EntryReplacementCatalog);
 
-    public UsableEntries UsableEntries => new(Compendium, SourceAccess);
+    public EntryReplacementCatalog EntryReplacementCatalog => new(Compendium, RulePlugins);
 
-    public LootReferences LootReferences => new(UsableEntries);
+    public CompendiumEntryLookup CompendiumEntryLookup => new(Compendium, EntryReplacementCatalog);
+
+    public UsableEntries UsableEntries => new(CompendiumEntryLookup, SourceAccess);
+
+    public LootReferences LootReferences => new(UsableEntries, EntryReplacementCatalog);
 
     public CharacterAccess CharacterAccess { get; }
 
@@ -164,16 +173,26 @@ internal sealed class HandlerContext
 
     public CharacterResponses CharacterResponses { get; }
 
-    public CharacterOptions CharacterOptions => new(Compendium, SourceAccess, CharacterAccess, Policy);
+    public CharacterOptions CharacterOptions => new(CompendiumEntryLookup, EntryReplacementCatalog, SourceAccess, CharacterAccess, Policy);
 
-    public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, Compendium, SourceAccess);
+    public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, CompendiumEntryLookup, EntryReplacementCatalog, SourceAccess);
 
     public CharacterCalculator CharacterCalculator(IRuleEngine engine) =>
         new(CharacterRuleEngine(engine), ContentPacks, Clock, NullLogger<CharacterCalculator>.Instance);
 
     public InMemoryMigrationRunRepository MigrationRunRepository { get; }
 
-    public MigrationRuns MigrationRuns => new(MigrationRunRepository, RulePluginSelection, Clock);
+    public IReadOnlyList<IReferencingDocuments> ReferencingDocuments =>
+    [
+        new InMemoryReferencingDocuments<Character>(
+            MigrationSubjectKind.Character, () => Characters.All, character => character.Id.Value, Characters.UpdateAsync),
+        new InMemoryReferencingDocuments<Statblock>(
+            MigrationSubjectKind.Statblock, () => Statblocks.All, statblock => statblock.Id.Value, Statblocks.UpdateAsync),
+        new InMemoryReferencingDocuments<Article>(
+            MigrationSubjectKind.Article, () => Articles.All, article => article.Id.Value, Articles.UpdateAsync),
+    ];
+
+    public MigrationRuns MigrationRuns => new(MigrationRunRepository, RulePluginSelection, EntryReplacementCatalog, Clock);
 
     public CharacterMigrator CharacterMigrator(IRuleEngine engine) =>
         new(
@@ -188,7 +207,7 @@ internal sealed class HandlerContext
             NullLogger<CharacterMigrator>.Instance);
 
     public CharacterLoader CharacterLoader(IRuleEngine engine) =>
-        new(Characters, CharacterAccess, CharacterMigrator(engine));
+        new(Characters, CharacterAccess, CharacterMigrator(engine), CharacterRules, EntryReplacementCatalog);
 
     public StatblockMigrator StatblockMigrator(IRuleEngine engine) =>
         new(
@@ -214,11 +233,11 @@ internal sealed class HandlerContext
 
     public OpponentLoader OpponentLoader(IRuleEngine engine) =>
         new(
-            Compendium,
+            CompendiumEntryLookup,
             SourceAccess,
             Statblocks,
             new StatblockRules(RulePluginSelection, CharacterRuleEngine(engine)),
-            new StatblockResolver(Statblocks, Compendium, SourceAccess));
+            new StatblockResolver(Statblocks, CompendiumEntryLookup, SourceAccess));
 
     public User Has(User user)
     {

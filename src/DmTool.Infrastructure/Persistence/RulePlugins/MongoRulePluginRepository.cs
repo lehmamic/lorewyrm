@@ -46,6 +46,17 @@ internal sealed class MongoRulePluginRepository(IMongoDatabase database, RulePlu
     public async Task<RemovedRulePlugin?> FindRemovedAsync(RulePluginId id, CancellationToken cancellationToken) =>
         (await _removed.Find(removed => removed.Id == id.Value).SingleOrDefaultAsync(cancellationToken))?.ToRemovedRulePlugin();
 
+    public async Task<IReadOnlyList<RemovedRulePlugin>> ListRemovedWithClaimsAsync(
+        RuleSystemId systemId, CancellationToken cancellationToken)
+    {
+        var prefix = $"{systemId.Value}@";
+        var documents = await _removed
+            .Find(removed => removed.Id.StartsWith(prefix) && removed.Claims != null)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToRemovedRulePlugin())];
+    }
+
     public async Task RemoveAsync(RemovedRulePlugin removed, CancellationToken cancellationToken)
     {
         var document = RemovedRulePluginDocument.From(removed);

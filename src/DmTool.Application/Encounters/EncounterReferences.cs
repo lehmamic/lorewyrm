@@ -19,7 +19,8 @@ public sealed class EncounterReferences(
     IStatblockRepository statblocks,
     StatblockRules rules,
     UsableEntries usableEntries,
-    LootReferences loot)
+    LootReferences loot,
+    EntryReplacementCatalog replacements)
 {
     internal async Task EnsureSceneAsync(Campaign campaign, ArticleId? sceneId, CancellationToken cancellationToken)
     {
@@ -51,9 +52,13 @@ public sealed class EncounterReferences(
             throw new InvalidInputException($"An encounter has at most {Encounter.MaxCombatants} combatants.");
         }
 
-        CombatantSource[] sources = [.. sent.Select(Source)];
+        var renamed = await replacements.LoadAsync(campaign.RuleSystemId, plugin: null, cancellationToken);
+        CombatantSource Resolved(CombatantSource source) =>
+            source.EntryId is { } entryId ? CombatantSource.OfEntry(renamed.Resolve(entryId)) : source;
+
+        CombatantSource[] sources = [.. sent.Select(Source).Select(Resolved)];
         await EnsureAvailableAsync(
-            campaign, [.. sources.Except(current.Select(combatant => combatant.Source))], cancellationToken);
+            campaign, [.. sources.Except(current.Select(combatant => Resolved(combatant.Source)))], cancellationToken);
 
         LootItem[] knownLoot = [.. current.SelectMany(combatant => combatant.Loot)];
         var combatants = new List<Combatant>(sent.Count);

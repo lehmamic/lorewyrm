@@ -12,6 +12,7 @@ namespace DmTool.Application.Books.Queries.ListCampaignBookConflicts;
 public sealed class ListCampaignBookConflictsQueryHandler(
     ICampaignRepository campaigns,
     ICompendiumRepository compendium,
+    CompendiumEntryLookup lookup,
     BookCatalog catalog,
     ICompendiumSourceAccess sourceAccess,
     IAuthorizationPolicy policy)
@@ -31,7 +32,7 @@ public sealed class ListCampaignBookConflictsQueryHandler(
         }
 
         var candidates = await compendium.ListIdsInSeveralBooksAsync(system, access, cancellationToken);
-        var entries = await compendium.FindByIdsAsync(candidates, cancellationToken);
+        var entries = (await lookup.FindAsync(candidates, cancellationToken)).Values.DistinctBy(entry => entry.Id);
         var names = (await catalog.ListAsync(cancellationToken))
             .Where(book => book.Id.SystemId == system)
             .ToDictionary(book => book.Id.Source, book => book.NameIn(query.Locale), StringComparer.Ordinal);

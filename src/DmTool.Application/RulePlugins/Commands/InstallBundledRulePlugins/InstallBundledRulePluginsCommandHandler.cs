@@ -79,6 +79,13 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
         var kept = prepared.Where(HasHigherPackInstalled).ToArray();
         ContentPackImport[] imports = [.. prepared.Except(kept)];
 
+        var findings = await compendium.CheckReplacementsAsync(
+            manifest, bundle.Pack, imports, bringsCompendium: true, cancellationToken);
+        if (findings.Problems.Count > 0)
+        {
+            throw new PackageRejectedException(findings.Problems);
+        }
+
         string[] conflicts = [.. imports.Select(import => import.Conflict).Prepend(plugin.Conflict).OfType<string>()];
         if (conflicts.Length > 0)
         {
@@ -91,6 +98,11 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
         }
 
         await compendium.ApplyAsync(imports, cancellationToken);
+        foreach (var warning in findings.Warnings)
+        {
+            LogWarned(manifest.SystemId.Value, warning);
+        }
+
         foreach (var import in imports.Select(import => import.Response))
         {
             LogImported(

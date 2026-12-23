@@ -445,6 +445,7 @@ export function migrationRunFixture(overrides: Partial<Record<string, unknown>> 
   return {
     __typename: 'MigrationRun',
     id: 'run-1',
+    ruleSystemId: 'dnd-2024',
     ruleSystemName: 'D&D 2024',
     targetVersion: '1.1.0',
     trigger: 'INSTALL',
@@ -456,6 +457,8 @@ export function migrationRunFixture(overrides: Partial<Record<string, unknown>> 
     backupsUntil: '2026-12-31T09:01:00Z' as string | null,
     revertedAt: null as string | null,
     canBeTakenBack: true,
+    replacements: [] as { __typename: string; from: string; to: string }[],
+    causeName: null as string | null,
     ...overrides,
   };
 }
@@ -682,7 +685,7 @@ export function createFixtureApi({
         },
         compendiumFilters: compendiumQueries(compendium)(name, variables).compendiumFilters,
         compendiumEntriesByIds: compendium.filter((entry) =>
-          (variables.ids as string[] | undefined)?.includes(entry.id),
+          [entry.id, ...entry.replacedIds].some((id) => (variables.ids as string[] | undefined)?.includes(id)),
         ),
         readableBooks: [],
         rulePlugin:

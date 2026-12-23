@@ -1,5 +1,8 @@
 using DmTool.Application.Abstractions.Compendium;
+using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.RulePlugins;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Packages;
@@ -37,6 +40,27 @@ public sealed class PluginCompendium(ContentPackImporter importer)
         }
 
         return new PluginCompendiumImport(imports, problems);
+    }
+
+    internal async Task<ReplacementFindings> CheckReplacementsAsync(
+        PluginManifest manifest,
+        string pluginPack,
+        IReadOnlyList<ContentPackImport> prepared,
+        bool bringsCompendium,
+        CancellationToken cancellationToken)
+    {
+        var fromPlugin = ReplacementEntry.Of(PluginPackEntrySource.Parse(pluginPack), manifest);
+        ContentPackImport[] packs = [.. prepared.Where(import => !import.IsOfRetiredPack)];
+        ReplacementEntry[] incoming = [.. fromPlugin, .. packs.SelectMany(import => import.ReplacementEntries)];
+
+        return bringsCompendium
+            ? await importer.CheckReplacementsAsync(
+                manifest.SystemId,
+                incoming,
+                packs.Select(import => import.Parsed.Pack.Id).ToHashSet(),
+                includeInstalledPlugin: false,
+                cancellationToken)
+            : ReplacementRules.Check(incoming, installed: []);
     }
 
     internal async Task ApplyAsync(IEnumerable<ContentPackImport> imports, CancellationToken cancellationToken)

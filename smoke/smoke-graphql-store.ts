@@ -152,6 +152,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
   const toEntry = (entry: SmokeCompendiumEntry) => ({
     __typename: 'CompendiumEntry',
     id: entry.id,
+    replacedIds: [],
     systemId: entry.systemId,
     type: entry.type,
     name: entry.name,
@@ -324,7 +325,13 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       linkTargets: [],
       compendiumLinkTargets: seed.compendium
         .filter((entry) => !entry.isLocked && entry.systemId === ruleSystem.id)
-        .map(({ id, type, name }) => ({ __typename: 'CompendiumLinkTarget', entryId: id, type, name })),
+        .map(({ id, type, name }) => ({
+          __typename: 'CompendiumLinkTarget',
+          entryId: id,
+          replacedIds: [],
+          type,
+          name,
+        })),
     };
     campaigns.push(campaign);
     return campaign;

@@ -31,7 +31,7 @@ internal sealed record MigrationRunDocument(
             run.Id,
             run.Key,
             run.SystemId.Value,
-            run.Target.Value,
+            run.RequireTarget().Value,
             run.Trigger,
             run.CampaignId,
             run.Subject is { } subject ? MigrationSubjectDocument.From(subject) : null,

@@ -11,9 +11,14 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
 {
     private readonly List<Character> _characters = [];
 
-    public IReadOnlyList<Character> All => _characters;
+    public IReadOnlyList<Character> All =>
+        IsUnreadable ? throw new InvalidOperationException("The database is gone.") : _characters;
 
     public Queue<Character> CompetingSaves { get; } = [];
+
+    public Queue<Character?> FailingSaves { get; } = [];
+
+    private bool IsUnreadable { get; set; }
 
     public Task<Character?> FindByIdAsync(CharacterId id, CancellationToken cancellationToken) =>
         Task.FromResult(_characters.FirstOrDefault(character => character.Id == id));
@@ -51,6 +56,17 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
 
     public Task UpdateAsync(Character character, CancellationToken cancellationToken)
     {
+        if (FailingSaves.TryDequeue(out var stored))
+        {
+            IsUnreadable = stored is null;
+            if (stored is not null)
+            {
+                _characters[_characters.FindIndex(known => known.Id == stored.Id)] = stored;
+            }
+
+            throw new InvalidOperationException("The database is gone.");
+        }
+
         if (!CompetingSaves.TryDequeue(out var winner))
         {
             return Task.CompletedTask;

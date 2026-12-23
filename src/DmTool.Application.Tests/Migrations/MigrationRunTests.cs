@@ -154,7 +154,7 @@ public sealed class MigrationRunTests
         var run = await _scenario.InstallAsync();
         var item = Assert.Single(_scenario.Items);
         character.TakeMigrationBack(item.Character!, new MigrationHold(
-            run.Target, MigrationHoldReason.TakenBack, _scenario.Context.Clock.Now, run.Id));
+            run.RequireTarget(), MigrationHoldReason.TakenBack, _scenario.Context.Clock.Now, run.Id));
 
         await _scenario.RevertAsync(run);
 
@@ -191,7 +191,7 @@ public sealed class MigrationRunTests
         var statblock = _scenario.Statblock();
         var first = await _scenario.InstallAsync();
         await _scenario.RevertAsync(await _scenario.InstallAsync("1.2.0"));
-        var hold = new MigrationHold(first.Target, MigrationHoldReason.TakenBack, _scenario.Context.Clock.Now, first.Id);
+        var hold = new MigrationHold(first.RequireTarget(), MigrationHoldReason.TakenBack, _scenario.Context.Clock.Now, first.Id);
         var backups = _scenario.Items.Where(item => item.RunId == first.Id).ToList();
         character.TakeMigrationBack(backups.Single(item => item.Character is not null).Character!, hold);
         statblock.TakeMigrationBack(backups.Single(item => item.Statblock is not null).Statblock!, hold);

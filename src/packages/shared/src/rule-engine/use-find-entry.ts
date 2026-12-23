@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 
 import type { Entry, FindEntry, PluginPack } from '@lorewyrm/plugin-api';
 
+import { byEntryId } from '../compendium/by-entry-id';
 import { useRuleEntries } from './rule-entries/rule-entries-context';
 
 const subscribeToNothing = () => () => undefined;
@@ -9,7 +10,7 @@ const subscribeToNothing = () => () => undefined;
 export function useFindEntry(pack: PluginPack): FindEntry {
   const entries = useRuleEntries();
   const findPacked = useMemo<FindEntry>(() => {
-    const packed = new Map<string, Entry>(pack.entries.map((entry) => [entry.id, entry]));
+    const packed = byEntryId<Entry>(pack.entries, ({ id, replaces }) => ({ id, replacedIds: replaces }));
     return (id) => packed.get(id) ?? null;
   }, [pack]);
 

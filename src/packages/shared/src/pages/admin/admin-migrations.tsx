@@ -19,6 +19,7 @@ import {
 import { useDateFormat } from '../../i18n/format-date';
 import { MigrationRunBadge } from '../../migrations/migration-run-badge';
 import { isActiveRun } from '../../migrations/migration-run-status';
+import { runTitle } from '../../migrations/run-title';
 import { useMigrationLabels } from '../../migrations/use-migration-labels';
 import { usePollingQuery } from '../../migrations/use-polling-query';
 import { parseInstant } from '../../relay/scalars';
@@ -35,8 +36,10 @@ function MigrationTable() {
       query adminMigrationsQuery {
         migrationRuns {
           id
+          ruleSystemId
           ruleSystemName
           targetVersion
+          causeName
           trigger
           status
           campaignName
@@ -61,7 +64,7 @@ function MigrationTable() {
         <EmptyState
           icon={<RefreshCw />}
           title={t`No runs yet`}
-          description={t`A run appears here when a new version of a rule system is installed or confirmed.`}
+          description={t`A run appears here when a new version of a rule system is installed or confirmed, or when entries get new ids.`}
         />
       </SettingsSectionBody>
     );
@@ -83,7 +86,7 @@ function MigrationTable() {
           <TableRow key={run.id} interactive>
             <TableCell>
               <TableRowAction asChild>
-                <Link to={adminMigrationPath(run.id)}>{`${run.ruleSystemName} ${run.targetVersion}`}</Link>
+                <Link to={adminMigrationPath(run.id)}>{runTitle(run)}</Link>
               </TableRowAction>
             </TableCell>
             <TableCell>
@@ -107,7 +110,7 @@ export function AdminMigrations() {
   return (
     <SettingsSection
       title={t`Migrations`}
-      description={t`Characters and stat blocks are converted to every new version of their rule system. Open a run to see what failed or to take it back within 30 days.`}
+      description={t`Characters and stat blocks are converted to every new version of their rule system, and references are rewritten when entries get new ids. Open a run to see what failed or to take it back within 30 days.`}
     >
       <PageQueryBoundary>
         <MigrationTable />

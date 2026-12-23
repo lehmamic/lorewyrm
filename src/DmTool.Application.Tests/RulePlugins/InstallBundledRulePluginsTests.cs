@@ -143,7 +143,7 @@ public sealed class InstallBundledRulePluginsTests
     public async Task AStartLeavesARetiredPackAloneAndLogsAWarning()
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
-        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock)
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns)
             .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
         await _context.RulePluginInstaller.InstallAsync(Install(), Token);
         await _context.ContentPackRetirements.RetireAsync(SampleContentPack.Dnd, "en", Token);

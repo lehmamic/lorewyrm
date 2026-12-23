@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Characters;
+using DmTool.Application.Compendium;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
@@ -19,6 +20,7 @@ public sealed partial class MigrationRunExecutor(
     CharacterMigrator characterMigrator,
     StatblockMigrator statblockMigrator,
     MigrationRuns runs,
+    EntryReplacementCatalog replacements,
     ILogger<MigrationRunExecutor> logger)
 {
     private const int MaxPasses = 3;
@@ -43,8 +45,8 @@ public sealed partial class MigrationRunExecutor(
         var isComplete = true;
         foreach (var subject in await ListSubjectsAsync(run, cancellationToken))
         {
-            var plugin = await plugins.ResolveMajorAsync(run.SystemId, run.Target.MajorLine, cancellationToken);
-            if (plugin?.Manifest.Version != run.Target)
+            var plugin = await plugins.ResolveMajorAsync(run.SystemId, run.RequireTarget().MajorLine, cancellationToken);
+            if (plugin?.Manifest.Version != run.RequireTarget())
             {
                 return true;
             }
@@ -81,7 +83,7 @@ public sealed partial class MigrationRunExecutor(
         CharacterId id, MigrationRun run, RulePlugin plugin, CancellationToken cancellationToken)
     {
         if (await characters.FindByIdAsync(id, cancellationToken) is not { } character
-            || !character.NeedsMigrationTo(run.Target))
+            || !character.NeedsMigrationTo(run.RequireTarget()))
         {
             return;
         }
@@ -91,11 +93,12 @@ public sealed partial class MigrationRunExecutor(
             : null;
         var isConfirmedByOwner = run.Trigger == MigrationTrigger.CharacterUpgrade && campaign is null;
         if (!isConfirmedByOwner
-            && (await rules.ResolveAsync(character, campaign, cancellationToken)).Plugin?.Manifest.Version != run.Target)
+            && (await rules.ResolveAsync(character, campaign, cancellationToken)).Plugin?.Manifest.Version != run.RequireTarget())
         {
             return;
         }
 
+        (await replacements.LoadAsync(run.SystemId, plugin, cancellationToken)).ApplyTo(character);
         var migration = await characterMigrator.PrepareAsync(character, campaign, plugin, cancellationToken);
         await characterMigrator.ApplyAsync(character, migration, run.Trigger, run, cancellationToken);
     }
@@ -122,19 +125,19 @@ public sealed partial class MigrationRunExecutor(
 
         var campaignIds = run.CampaignId is { } campaignId
             ? [campaignId]
-            : await campaigns.ListIdsByRuleSystemAsync(run.SystemId, run.Target.MajorLine, cancellationToken);
+            : await campaigns.ListIdsByRuleSystemAsync(run.SystemId, run.RequireTarget().MajorLine, cancellationToken);
         var staleCharacters = await characters.ListMigrationCandidatesAsync(
-            run.SystemId, run.CampaignId, run.Target, cancellationToken);
-        var staleStatblocks = await statblocks.ListMigrationCandidatesAsync(campaignIds, run.Target, cancellationToken);
+            run.SystemId, run.CampaignId, run.RequireTarget(), cancellationToken);
+        var staleStatblocks = await statblocks.ListMigrationCandidatesAsync(campaignIds, run.RequireTarget(), cancellationToken);
 
         return
         [
             .. staleCharacters
-                .Where(candidate => candidate.StateVersion < run.Target && !candidate.Refused.Refuses(run.Target))
+                .Where(candidate => candidate.StateVersion < run.RequireTarget() && !candidate.Refused.Refuses(run.RequireTarget()))
                 .Select(candidate => MigrationSubject.Of(candidate.Id)),
             .. staleStatblocks
-                .Where(candidate => candidate.StateVersion < run.Target
-                                    && !(candidate.Hold?.Refuses(run.Target) ?? false))
+                .Where(candidate => candidate.StateVersion < run.RequireTarget()
+                                    && !(candidate.Hold?.Refuses(run.RequireTarget()) ?? false))
                 .Select(candidate => MigrationSubject.Of(candidate.Id)),
         ];
     }

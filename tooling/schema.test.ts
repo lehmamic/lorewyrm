@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { schemaErrors } from '../src/packages/cli/src/schema-errors.ts';
+import { verifyPluginMigrations } from '../src/packages/plugin-api/src/testing/migrations.ts';
 import { findPluginDirectories } from '../src/packages/plugin-api/src/testing/repository.ts';
 
 const plugins = findPluginDirectories();
@@ -71,6 +72,14 @@ describe('the v1 schema', () => {
         expect(schemaErrors(outputDefinition[testCase.operation], testCase.expected), testCase.name).toEqual([]);
       }
     }
+  });
+
+  it.each(
+    plugins
+      .filter((plugin) => plugin.snapshots.length > 0)
+      .map((plugin) => [plugin.bundle.manifest.id, plugin] as const),
+  )('accepts the character snapshots of %s, their migrated state, issues and stats', (_, plugin) => {
+    expect(verifyPluginMigrations(plugin.bundle, plugin.snapshots, { schemaErrors }).failures).toEqual([]);
   });
 
   it('rejects a choice written as text', () => {

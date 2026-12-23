@@ -65,7 +65,8 @@ We will make migration part of the plugin contract, replace entry ids through da
 
 ## Status
 
-Accepted. Built: `stateVersion` of characters and stat blocks. Nothing calls `migrate` yet.
+Accepted. Built: `stateVersion` of characters and stat blocks, and the migration fixtures in the test kit with
+`lorewyrm plugin release`, which writes the snapshots of a new version. The server does not call `migrate` yet.
 
 ## Consequences
 

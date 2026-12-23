@@ -3,8 +3,14 @@ import { join } from 'node:path';
 
 import type { PluginBundle } from '../v1/contract.ts';
 import type { GoldenCase, PluginManifest, PluginPack } from '../v1/schema-types.ts';
+import { type CharacterSnapshot, readCharacterSnapshots } from './migrations.ts';
 
-export type PluginDirectory = { directory: string; bundle: PluginBundle; golden: GoldenCase[] };
+export type PluginDirectory = {
+  directory: string;
+  bundle: PluginBundle;
+  golden: GoldenCase[];
+  snapshots: CharacterSnapshot[];
+};
 
 function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, 'utf8')) as T;
@@ -24,5 +30,6 @@ export function readPluginDirectory(directory: string): PluginDirectory {
       pack: readJson<PluginPack>(join(dist, 'pack.json')),
     },
     golden: existsSync(golden) ? readJson<GoldenCase[]>(golden) : [],
+    snapshots: readCharacterSnapshots(directory),
   };
 }

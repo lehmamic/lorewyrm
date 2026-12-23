@@ -6,6 +6,7 @@ import { checkOptions } from './pack/check-options.ts';
 import { requireValidContentPack } from './pack/content-pack-problems.ts';
 import { buildPlugin } from './plugin/build-plugin.ts';
 import { devPlugin } from './plugin/dev-plugin.ts';
+import { releasePlugin } from './plugin/release-plugin.ts';
 import { testPlugin } from './plugin/test-plugin.ts';
 import { displayPath } from './read-json.ts';
 import { uploadPackage } from './upload/upload-package.ts';
@@ -38,10 +39,19 @@ const commands: Record<string, Command> = {
   },
   'plugin test': {
     parameters: '<folder…>',
-    summary: 'Builds a rule plugin and runs its golden cases',
+    summary: 'Builds a rule plugin and runs its golden cases and migration snapshots',
     run: async (args) => {
       for (const folder of parse(args, {}, { min: 1 }).positionals) {
         console.log(await testPlugin(resolve(folder)));
+      }
+    },
+  },
+  'plugin release': {
+    parameters: '<folder…>',
+    summary: 'Tests a rule plugin and writes the character snapshots of its version',
+    run: async (args) => {
+      for (const folder of parse(args, {}, { min: 1 }).positionals) {
+        console.log(await releasePlugin(resolve(folder)));
       }
     },
   },

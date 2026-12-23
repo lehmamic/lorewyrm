@@ -3,11 +3,13 @@ import { createContext, useContext } from 'react';
 import type { Theme } from '@lorewyrm/design-system';
 
 import type { Locale } from '../i18n/locale';
+import type { MeasurementSystem } from '../measures/measurement-system';
 
 export type SavedPreferences = {
   readonly theme: string | null | undefined;
   readonly locale: string | null | undefined;
   readonly studioHintDismissed: boolean | null | undefined;
+  readonly measurementSystem: string | null | undefined;
 };
 
 export type UserPreferences = {
@@ -15,6 +17,8 @@ export type UserPreferences = {
   setTheme: (theme: Theme) => void;
   locale: Locale;
   setLocale: (locale: Locale) => void;
+  measurementSystem: MeasurementSystem | null;
+  setMeasurementSystem: (system: MeasurementSystem) => void;
   isStudioHintVisible: boolean;
   dismissStudioHint: () => void;
   adoptSaved: (saved: SavedPreferences) => void;

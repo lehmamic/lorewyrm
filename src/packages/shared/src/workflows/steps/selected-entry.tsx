@@ -16,6 +16,7 @@ import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { EntryFacts } from '../../compendium/entry-facts';
 import { MarkdownText } from '../../markdown/markdown-text';
+import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry-image';
@@ -28,11 +29,14 @@ type EntryFeaturesProps = { entryIds: readonly string[]; label: string; pack: Pl
 
 function EntryFeatures({ entryIds, label, pack }: EntryFeaturesProps) {
   const localize = useLocalize();
+  const measures = useMeasures();
   const find = useFindEntry(pack);
   useLoadRuleEntries(entryIds);
   const features = entryIds.flatMap((id) => {
     const entry = find(id);
-    return entry?.description ? [{ id, name: localize(entry.name), text: localize(entry.description) }] : [];
+    return entry?.description
+      ? [{ id, name: localize(entry.name), text: measures.text(localize(entry.description)) }]
+      : [];
   });
 
   if (features.length === 0) {
@@ -57,6 +61,7 @@ type SelectedEntryProps = { entryId: string; pack: PluginPack; pluginId: string 
 export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const measures = useMeasures();
   const headingId = useId();
   const entry = useFindEntry(pack)(entryId);
   const found = useRuleEntries()?.find(entryId);
@@ -64,7 +69,7 @@ export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
   const image = useRuleEntryImage()(isOpen ? found?.image : undefined);
   const described = useOptionDescriptions(pluginId, isOpen ? [entryId] : [])(entryId);
   const name = entry ? localize(entry.name) : entryId;
-  const description = entry?.description && localize(entry.description);
+  const description = entry?.description && measures.text(localize(entry.description));
 
   return (
     <SelectedEntryRoot aria-labelledby={headingId}>

@@ -140,6 +140,13 @@ describe('CampaignStatblocksPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows its measures in the units of the user', async () => {
+    window.localStorage.setItem('dm-tool-measurement-system', 'metric');
+    setUp(page, [statblockFixture({ data: JSON.stringify({ ...guardData, speed: '30 ft., Fly 60 ft.' }) })]);
+
+    expect(await screen.findByText('9 m, Fly 18 m')).toBeInTheDocument();
+  });
+
   it('filters the list', async () => {
     const { user } = setUp(list, [guard(), statblockFixture({ id: 'statblock-2', name: 'Old Toad' })]);
 

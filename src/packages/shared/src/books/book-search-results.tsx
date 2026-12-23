@@ -7,6 +7,7 @@ import { Button, EmptyState, Text, TextColor } from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
+import { useMeasures } from '../measures/use-measures';
 import { useRefreshLoadedPages } from '../relay/use-refresh-loaded-pages';
 import { bookSectionPath } from '../routing/app-path';
 import { useLoadedPages } from '../routing/url-state';
@@ -79,6 +80,7 @@ export function BookSearchResults({
 }: BookSearchResultsProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const measures = useMeasures();
   const isAdministrator = useIsAdministrator();
   const query = useLazyLoadQuery<bookSearchResultsQuery>(
     graphql`
@@ -114,6 +116,12 @@ export function BookSearchResults({
   });
   useRefreshLoadedPages({ fragment: bookHitsFragment, query, loaded: hits.length, pageSize, maximumRequest });
 
+  const shownSnippet = (snippet: string) => {
+    const converted = measures.text(snippet);
+    const isFound = (text: string) => splitMatches(text, search).some(({ isMatch }) => isMatch);
+    return isFound(snippet) && !isFound(converted) ? snippet : converted;
+  };
+
   if (hits.length === 0) {
     return (
       <EmptyState
@@ -140,7 +148,7 @@ export function BookSearchResults({
                 .join(' \u00b7 ')}
             </HitPlace>
             <HitSnippet>
-              {splitMatches(hit.snippet, search).map((part, index) =>
+              {splitMatches(shownSnippet(hit.snippet), search).map((part, index) =>
                 part.isMatch ? <HitMark key={index}>{part.text}</HitMark> : part.text,
               )}
             </HitSnippet>

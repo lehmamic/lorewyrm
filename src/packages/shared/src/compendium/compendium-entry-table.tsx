@@ -16,6 +16,7 @@ import {
   VisuallyHidden,
 } from '@lorewyrm/design-system';
 
+import { useMeasures } from '../measures/use-measures';
 import { compendiumEntryPath } from '../routing/app-path';
 import type { compendiumEntryTable_entry$key } from './__generated__/compendiumEntryTable_entry.graphql';
 import { EntryNameCell, EntryNameLink } from './compendium-entry-table.styled';
@@ -32,6 +33,7 @@ type RowProps = {
 function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
   const { t } = useLingui();
   const peek = useCompendiumPeek();
+  const measures = useMeasures();
   const { typeLabel } = useEntryTypeLabels();
   const entry = useFragment(
     graphql`
@@ -39,6 +41,7 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
         id
         type
         name
+        language
         rarity {
           level
           name
@@ -72,7 +75,11 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
         </EntryNameCell>
       </TableCell>
       {showType && <TableCell>{typeLabel(entry.type)}</TableCell>}
-      <TableCell>{entry.facets.map((facet) => facet.values.join(', ')).join(' \u00b7 ')}</TableCell>
+      <TableCell>
+        {entry.facets
+          .map((facet) => facet.values.map((value) => measures.text(value, entry.language)).join(', '))
+          .join(' \u00b7 ')}
+      </TableCell>
       <TableCell numeric>
         <IconButton
           label={t`Peek at ${name}`}

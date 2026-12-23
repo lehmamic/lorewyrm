@@ -7,6 +7,7 @@ import {
   Text,
 } from '@lorewyrm/design-system';
 
+import { useMeasures } from '../../measures/use-measures';
 import { valueLabel } from '../../rule-engine/value-label';
 import { shownValues } from '../sheet-content';
 import { TagRow } from '../sheet-field.styled';
@@ -15,6 +16,7 @@ import { missingValue, type WidgetProps } from './widget-props';
 
 export function ValueListWidget(props: WidgetProps) {
   const { field, label, pack, localize } = props;
+  const measures = useMeasures();
   const values = shownValues(field, props);
 
   if (values.length === 0) {
@@ -37,12 +39,15 @@ export function ValueListWidget(props: WidgetProps) {
   }
   return (
     <DescriptionList aria-label={label}>
-      {values.map(({ key, value }) => (
-        <DescriptionItem key={key}>
-          <DescriptionTerm>{valueLabel(pack, key, localize)}</DescriptionTerm>
-          <DescriptionDetails>{value}</DescriptionDetails>
-        </DescriptionItem>
-      ))}
+      {values.map(({ key, value }) => {
+        const shown = measures.labelled({ label: valueLabel(pack, key, localize), value: String(value) });
+        return (
+          <DescriptionItem key={key}>
+            <DescriptionTerm>{shown.label}</DescriptionTerm>
+            <DescriptionDetails>{shown.value}</DescriptionDetails>
+          </DescriptionItem>
+        );
+      })}
     </DescriptionList>
   );
 }

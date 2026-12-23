@@ -686,7 +686,13 @@ export const smokeGraphQLData = {
   invitation,
   knownPeople: [{ __typename: 'KnownPerson', userId: 'smoke-known-id', displayName: 'Cleo' }],
   viewer: { __typename: 'User', id: 'smoke-viewer', isAdministrator: true },
-  myPreferences: { __typename: 'UserPreferences', theme: null, locale: null, studioHintDismissed: null },
+  myPreferences: {
+    __typename: 'UserPreferences',
+    theme: null,
+    locale: null,
+    studioHintDismissed: null,
+    measurementSystem: null,
+  },
   books: [book],
   bookOwners: {
     __typename: 'BookOwnersConnection',

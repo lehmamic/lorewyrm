@@ -4,6 +4,7 @@ import { MarkdownView } from '@lorewyrm/design-system';
 import { type SheetField, type SheetSection, sum } from '@lorewyrm/plugin-api';
 
 import { bindValue, boundKey, boundNumber } from '../../character-sheet/bind-value';
+import { isPlayerText } from '../../character-sheet/detail-text';
 import { shownFields, shownResources, shownValues } from '../../character-sheet/sheet-content';
 import { signed } from '../../character-sheet/signed';
 import { valueLabel } from '../../rule-engine/value-label';
@@ -138,12 +139,16 @@ function FallbackField({ field, content }: { field: SheetField; content: PrintSh
       </PrintFallbackFact>
     );
   }
-  return factsOf(field, content).map((fact) => (
-    <PrintFallbackFact key={fact.key}>
-      <dt>{fact.label}</dt>
-      <dd>{fact.text}</dd>
-    </PrintFallbackFact>
-  ));
+  return factsOf(field, content).map(({ key, ...fact }) => {
+    const original = { label: fact.label, value: fact.text };
+    const { label, value } = isPlayerText(field.bind) ? original : content.measures.labelled(original);
+    return (
+      <PrintFallbackFact key={key}>
+        <dt>{label}</dt>
+        <dd>{value}</dd>
+      </PrintFallbackFact>
+    );
+  });
 }
 
 export function PrintSheetFallback({

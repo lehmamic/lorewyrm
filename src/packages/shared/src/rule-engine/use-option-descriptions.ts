@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { OptionDescription, OptionDescriptions } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
+import { useMeasures } from '../measures/use-measures';
 import { usePluginHost } from './plugin-host-context';
 import { useRuleEntries } from './rule-entries/rule-entries-context';
 
@@ -14,6 +15,7 @@ export function useOptionDescriptions(
 ): (id: string) => OptionDescription | undefined {
   const host = usePluginHost();
   const { locale } = useLocale();
+  const { text } = useMeasures();
   const entries = useRuleEntries() ?? undefined;
   const [descriptions, setDescriptions] = useState(noDescriptions);
   const key = ids.join(' ');
@@ -32,5 +34,22 @@ export function useOptionDescriptions(
     };
   }, [entries, host, key, locale, pluginId]);
 
-  return (id) => descriptions[id];
+  const shown = useMemo<OptionDescriptions>(
+    () =>
+      Object.fromEntries(
+        Object.entries(descriptions).map(([id, description]) => [
+          id,
+          {
+            ...description,
+            ...(description.subtitle ? { subtitle: text(description.subtitle) } : {}),
+            ...(description.facts
+              ? { facts: description.facts.map((fact) => ({ ...fact, text: text(fact.text) })) }
+              : {}),
+          },
+        ]),
+      ),
+    [descriptions, text],
+  );
+
+  return (id) => shown[id];
 }

@@ -19,7 +19,11 @@ public sealed class UpdateMyPreferencesCommandHandler(
                           ?? UserPreferences.For(currentUser.Id);
 
         if (preferences.Change(
-                command.Theme, command.Locale, command.StudioHintDismissed, clock.GetCurrentInstant()))
+                command.Theme,
+                command.Locale,
+                command.StudioHintDismissed,
+                command.MeasurementSystem,
+                clock.GetCurrentInstant()))
         {
             await repository.SaveAsync(preferences, cancellationToken);
         }

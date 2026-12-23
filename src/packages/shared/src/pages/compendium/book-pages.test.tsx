@@ -51,7 +51,10 @@ const linkTo = (index: number) => {
     : null;
 };
 
-function bookQueries(isOpen: boolean, campaignId: string | null = 'campaign-1') {
+const depths = '## 30 feet down\n\nThe lift is 10 feet wide.\n\n## Below\n\nDark.';
+
+function bookQueries(isOpen: boolean, campaignId: string | null = 'campaign-1', cavesText = 'The glimmerpond.') {
+  const texts = sections.map((section) => (section.sectionId === 'caves' ? { ...section, text: cavesText } : section));
   const compendium = compendiumQueries([emberDart]);
 
   return (name: string, variables: Record<string, unknown>) => {
@@ -59,7 +62,7 @@ function bookQueries(isOpen: boolean, campaignId: string | null = 'campaign-1') 
       (section) => section.chapterId === variables.chapterId && section.sectionId === variables.sectionId,
     );
     const search = ((variables.search as string | undefined) ?? '').toLowerCase();
-    const hits = isOpen ? sections.filter((section) => search && section.text.toLowerCase().includes(search)) : [];
+    const hits = isOpen ? texts.filter((section) => search && section.text.toLowerCase().includes(search)) : [];
 
     return {
       ...compendium(name, variables),
@@ -68,7 +71,7 @@ function bookQueries(isOpen: boolean, campaignId: string | null = 'campaign-1') 
         isOpen && index >= 0
           ? {
               __typename: 'BookSection',
-              ...sections[index],
+              ...texts[index],
               bookId: book.bookId,
               language: 'en',
               page: 12,
@@ -102,10 +105,13 @@ function bookQueries(isOpen: boolean, campaignId: string | null = 'campaign-1') 
 const shelf = '/campaigns/campaign-1/compendium/books';
 const reader = `${shelf}/dnd-2024%3Asample-book`;
 
-function renderBooks(path: string, isOpen = true) {
+function renderBooks(path: string, isOpen = true, cavesText?: string) {
   return renderApp({
     path,
-    fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], onQuery: bookQueries(isOpen) }),
+    fetchGraphQL: createFixtureApi({
+      campaigns: [campaignFixture()],
+      onQuery: bookQueries(isOpen, 'campaign-1', cavesText),
+    }),
   });
 }
 
@@ -208,6 +214,24 @@ describe('BookReaderPage', () => {
     await user.click(headings.getByRole('button', { name: 'Mist' }));
 
     expect(screen.getByRole('heading', { name: 'Mist' })).toHaveFocus();
+  });
+
+  it('converts the measures of a section, also in its contents', async () => {
+    window.localStorage.setItem('dm-tool-measurement-system', 'metric');
+    renderBooks(`${reader}/deep/caves`, true, depths);
+
+    expect(await screen.findByText('The lift is 3 meters wide.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '9 meters down' })).toBeInTheDocument();
+  });
+
+  it('converts a search result unless the search term would be lost', async () => {
+    window.localStorage.setItem('dm-tool-measurement-system', 'metric');
+    const { unmount } = renderBooks(`${shelf}?q=lift`, true, depths);
+    expect(await screen.findByText(/is 3 meters wide/)).toBeInTheDocument();
+    unmount();
+
+    renderBooks(`${shelf}?q=10 feet`, true, depths);
+    expect(await screen.findByText('10 feet', { selector: 'mark' })).toBeInTheDocument();
   });
 
   it('lists no headings for a section without them', async () => {

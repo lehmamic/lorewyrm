@@ -33,7 +33,7 @@ internal sealed partial class CompendiumPackStartup(
                 var result = await sender.Send(new ImportContentPackCommand(pack.Pack, pack.Images), cancellationToken);
                 LogImported(
                     result.PackId, result.Version, result.Status, result.Added, result.Changed, result.Unchanged, result.Removed,
-                    watch.Elapsed.TotalMilliseconds);
+                    result.ExtendedIds.Count, watch.Elapsed.TotalMilliseconds);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -46,9 +46,17 @@ internal sealed partial class CompendiumPackStartup(
 
     [LoggerMessage(
         Level = LogLevel.Information,
-        Message = "Content pack {PackId} {Version}: {Status} ({Added} added, {Changed} changed, {Unchanged} unchanged, {Removed} removed) in {ElapsedMs:F0} ms.")]
+        Message = "Content pack {PackId} {Version}: {Status} ({Added} added, {Changed} changed, {Unchanged} unchanged, {Removed} removed, {Extended} of other packs extended) in {ElapsedMs:F0} ms.")]
     private partial void LogImported(
-        string packId, string version, ImportStatus status, int added, int changed, int unchanged, int removed, double elapsedMs);
+        string packId,
+        string version,
+        ImportStatus status,
+        int added,
+        int changed,
+        int unchanged,
+        int removed,
+        int extended,
+        double elapsedMs);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The content pack {Pack} could not be imported.")]
     private partial void LogImportFailed(Exception exception, string pack);

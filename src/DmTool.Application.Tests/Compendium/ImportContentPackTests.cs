@@ -13,6 +13,8 @@ public sealed class ImportContentPackTests
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
+    private static readonly ContentPackId SamplePack = ContentPackId.From(SampleContentPack.Dnd);
+
     private readonly HandlerContext _context = new();
 
     [Fact]
@@ -309,14 +311,61 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
-    public async Task RejectsEntriesThatBelongToAnotherPack()
+    public async Task AnEntryOfAnotherPackGetsALayerAndIsNamed()
     {
-        _context.Compendium.Seed(CompendiumEntryFactory.Entry(pack: "other-pack"));
+        var other = CompendiumEntryFactory.Layer("other-pack");
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered("dnd-2024:spell:ember-dart", other));
+        var removed = CompendiumEntryFactory.Layer("other-pack", removedAt: _context.Clock.Now);
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered("dnd-2024:rule:sample-rule", removed));
+        string[] extended = ["dnd-2024:rule:sample-rule", "dnd-2024:spell:ember-dart"];
 
-        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(Sample()));
+        Assert.Equal(extended, (await Prepare(Sample())).Response.ExtendedIds);
+        Assert.Same(other, Assert.Single(Entry("dnd-2024:spell:ember-dart").Layers));
 
-        Assert.Contains("belongs to the content pack other-pack", Assert.Single(exception.Problems), StringComparison.Ordinal);
-        Assert.Equal(0, _context.ContentPacks.SavedCount);
+        var response = await Import(Sample());
+
+        Assert.Equal((ImportStatus.Imported, 5), (response.Status, response.Added));
+        Assert.Equal(extended, response.ExtendedIds);
+        Assert.Same(other, Entry("dnd-2024:spell:ember-dart").LayerOf(other.PackId));
+        Assert.Equal("Ember Dart", Entry("dnd-2024:spell:ember-dart").LayerOf(SamplePack)!.Name.Texts["en"]);
+        Assert.False(Entry("dnd-2024:rule:sample-rule").IsRemoved);
+
+        Assert.Empty((await Import(Sample())).ExtendedIds);
+        var pack = Sample();
+        pack["manifest"]!["version"] = "1.1.0";
+        pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
+        Assert.Empty((await Import(pack)).ExtendedIds);
+    }
+
+    [Fact]
+    public async Task AnEntryIsRemovedWhenEveryPackHasLeftItOut()
+    {
+        await Import(Sample());
+        await Import(SecondPack());
+        var first = Sample();
+        first["entries"]!.AsArray().RemoveAt(4);
+        var second = SecondPack();
+        second["entries"]!.AsArray().RemoveAt(4);
+
+        Assert.Equal(1, (await Import(first)).Removed);
+        Assert.False(Entry("dnd-2024:rule:sample-rule").IsRemoved);
+        Assert.Equal("second-pack", Entry("dnd-2024:rule:sample-rule").MainLayer.PackId.Value);
+
+        Assert.Equal(1, (await Import(second)).Removed);
+        Assert.True(Entry("dnd-2024:rule:sample-rule").IsRemoved);
+    }
+
+    [Fact]
+    public async Task ApplyingKeepsALayerThatWasWrittenAfterTheCheck()
+    {
+        var import = await Prepare(Sample());
+        var other = CompendiumEntryFactory.Layer("other-pack");
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered("dnd-2024:spell:ember-dart", other));
+
+        await _context.ContentPackImporter.ApplyAsync(import, Token);
+
+        Assert.Same(other, Entry("dnd-2024:spell:ember-dart").LayerOf(other.PackId));
+        Assert.NotNull(Entry("dnd-2024:spell:ember-dart").LayerOf(SamplePack));
     }
 
     [Fact]
@@ -365,7 +414,9 @@ public sealed class ImportContentPackTests
         var pack = Sample();
         pack["entries"]!.AsArray().RemoveAt(4);
         pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
-        await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+        await Import(pack);
+        Assert.Same(other, Entry("dnd-2024:spell:ember-dart").LayerOf(other.PackId));
+        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").LayerOf(SamplePack)!.Name.Texts["de"]);
         pack["entries"]!.AsArray().RemoveAt(0);
         await Import(pack);
 
@@ -374,7 +425,7 @@ public sealed class ImportContentPackTests
             var entry = Entry(id);
             Assert.False(entry.IsRemoved);
             Assert.Same(other, entry.LayerOf(other.PackId));
-            Assert.True(entry.LayerOf(ContentPackId.From(SampleContentPack.Dnd))!.IsRemoved);
+            Assert.True(entry.LayerOf(SamplePack)!.IsRemoved);
         }
     }
 
@@ -449,14 +500,26 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
-    public async Task RejectsSectionsThatBelongToAnotherPack()
+    public async Task TwoPacksBringChaptersOfTheSameSource()
     {
-        await _context.BookContent.SaveAsync([BookSectionFactory.Section(pack: "other-pack")], Token);
+        await Import(Sample());
+        var before = SectionsOf("dnd-2024-sample");
 
-        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(Sample()));
+        var imported = await Import(SecondPack());
 
-        Assert.Contains("the section belongs to the content pack other-pack", Assert.Single(exception.Problems), StringComparison.Ordinal);
-        Assert.Empty(_context.Compendium.All);
+        Assert.Equal((ImportStatus.Imported, 5, 0), (imported.Status, imported.SectionsChanged, imported.SectionsRemoved));
+        Assert.Equal(before, SectionsOf("dnd-2024-sample"));
+        Assert.Equal(before.Select(section => section.Id), SectionsOf("second-pack").Select(section => section.Id));
+
+        var second = SecondPack();
+        second["books"]![1]!["chapters"]![0]!["sections"]![0]!["text"] =
+            new JsonObject { ["en"] = "Rewritten.", ["de"] = "Neu geschrieben." };
+        second["books"]![1]!["chapters"]!.AsArray().RemoveAt(1);
+        var updated = await Import(second);
+
+        Assert.Equal((1, 1), (updated.SectionsChanged, updated.SectionsRemoved));
+        Assert.Equal(before, SectionsOf("dnd-2024-sample"));
+        Assert.Equal(before.Length - 1, SectionsOf("second-pack").Length);
     }
 
     [Theory]
@@ -499,6 +562,20 @@ public sealed class ImportContentPackTests
     private CompendiumEntry Entry(string id) => _context.Compendium.All.Single(entry => entry.Id.Value == id);
 
     private static JsonNode Sample() => JsonNode.Parse(SampleContentPack.Load(SampleContentPack.Dnd).Pack)!;
+
+    private static JsonNode SecondPack()
+    {
+        var pack = Sample();
+        pack["manifest"]!["id"] = "second-pack";
+        return pack;
+    }
+
+    private (string Id, string Hash)[] SectionsOf(string pack) =>
+    [
+        .. _context.BookContent.All.Where(section => section.PackId.Value == pack)
+            .Select(section => (section.Id.Value, section.ContentHash))
+            .Order(),
+    ];
 
     private static JsonNode OnlySrd()
     {

@@ -24,8 +24,8 @@ public sealed class GetBookSectionQueryHandler(
         }
 
         var access = await sourceAccess.GetForReaderAsync(campaign, cancellationToken);
-        var section = await books.FindAsync(id, cancellationToken);
-        if (section?.IsOpen(access) != true)
+        var section = await books.FindAsync(id, access, cancellationToken);
+        if (section is null)
         {
             return null;
         }

@@ -37,6 +37,7 @@ internal sealed class HandlerContext
     public HandlerContext()
     {
         MigrationRunRepository = new InMemoryMigrationRunRepository(Clock);
+        BookContent = new InMemoryBookContentRepository(ContentPacks);
         CurrentUser.IsAuthenticated.Returns(true);
         CurrentUser.Id.Returns(_ => SignedIn);
         Policy = new AuthorizationPolicy(CurrentUser);
@@ -102,7 +103,7 @@ internal sealed class HandlerContext
 
     public InMemoryContentPackRepository ContentPacks { get; } = new();
 
-    public InMemoryBookContentRepository BookContent { get; } = new();
+    public InMemoryBookContentRepository BookContent { get; }
 
     public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, RuleSystems, Clock);
 

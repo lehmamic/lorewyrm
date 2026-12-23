@@ -109,7 +109,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   worktree path, so parallel worktrees do not collide; `SMOKE_WEB_PORT` overrides it.
 - Skill `verify` (`.claude/skills/verify/`): starts the real app of this checkout (server, MongoDB, mail, local sign-in) and drives it in a
   headless browser, `node .claude/skills/verify/scripts/verify.ts launch`. **MUST** keep its feature map in `features/` in step with a change of
-  a mapped feature.
+  a mapped feature. `npm run test:verify` (part of `npm test`, needs the headless Chromium) tests its scripts and reads the map. A step that is
+  missing goes into `scripts/steps.ts`, not into a throwaway script.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.
 - `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.
 - `npm run dev:web`, `npm run dev:studio`.

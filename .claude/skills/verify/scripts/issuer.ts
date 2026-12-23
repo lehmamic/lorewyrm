@@ -1,6 +1,8 @@
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
+import { CliError } from './cli.ts';
+
 // Stands in for Keycloak, the only external system of the app. Accepts everybody, so it listens on localhost only.
 export const people = {
   gm: { sub: 'verify-gm', name: 'Greta Gamemaster', email: 'gm@verify.example', roles: [] as string[] },
@@ -11,7 +13,9 @@ export type Person = keyof typeof people;
 
 export function parsePerson(name: string): Person {
   if (!Object.hasOwn(people, name)) {
-    throw new Error(`Unknown person "${name}", use ${Object.keys(people).join(', ')}.`);
+    throw new CliError(`Unknown person "${name}".`, `Use --as ${Object.keys(people).join(', --as ')}.`, {
+      exitCode: 2,
+    });
   }
   return name as Person;
 }

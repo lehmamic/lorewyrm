@@ -19,6 +19,7 @@ export default defineConfig(
     '**/release/',
     '**/__generated__/',
     '.claude/',
+    '.verify/',
     'smoke/test-results/',
     'src/studio/skills/',
   ]),

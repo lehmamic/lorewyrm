@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { CliError, script } from './cli.ts';
+
 export const repository = resolve(import.meta.dirname, '../../../..');
 export const verifyFolder = join(repository, '.verify');
 export const runFolder = join(verifyFolder, 'run');
@@ -12,6 +14,7 @@ export type StartedProcess = { name: string; pid: number; command: string };
 
 export type Instance = {
   id: string;
+  launchedAt: number;
   serverBuiltAt: number;
   webBuiltAt: number;
   ready: boolean;
@@ -30,7 +33,7 @@ export function readInstance(): Instance | null {
 export function requireInstance(): Instance {
   const instance = readInstance();
   if (!instance) {
-    throw new Error('Nothing is launched from this checkout. Run: node .claude/skills/verify/scripts/verify.ts launch');
+    throw new CliError('Nothing is launched from this checkout.', `Run: ${script} launch`);
   }
   return instance;
 }

@@ -7,9 +7,11 @@ import { type Browser, chromium, type Page } from '@playwright/test';
 
 import { localUrl } from './instance.ts';
 import { createIssuer, parsePerson, type Person, readBody } from './issuer.ts';
-import { runSteps } from './steps.ts';
+import { createRecorder, type Recorder } from './recorder.ts';
+import { type DriveReport, renderReport } from './report.ts';
+import { parseSteps, runSteps } from './steps.ts';
 
-type Session = { page: Page; errors: string[] };
+type Session = { page: Page; recorder: Recorder };
 type DriveRequest = { person: string; feature: string; script: string };
 
 const [port, webPort, mailPort] = process.argv.slice(2, 5).map(Number) as [number, number, number];
@@ -24,36 +26,31 @@ async function openSession(): Promise<Session> {
   browser ??= chromium.launch({ handleSIGTERM: true });
   const context = await (await browser).newContext({ locale: 'en-US', viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(`Uncaught error: ${error.stack ?? error.message}`));
-  page.on('console', (message) => {
-    const { url } = message.location();
-    // Why: the app asks who is signed in and gets a 401 before the sign-in.
-    const isSignedOut = url.endsWith('/bff/user') && message.text().includes('401');
-    if (message.type() === 'error' && !isSignedOut) {
-      errors.push(`Console error: ${message.text()} (${url})`);
-    }
-  });
-  return { page, errors };
+  return { page, recorder: createRecorder(page) };
 }
 
 async function drive({ person: name, feature, script }: DriveRequest) {
   const person = parsePerson(name);
+  const steps = parseSteps(script);
   const session = sessions.get(person) ?? openSession();
   sessions.set(person, session);
-  const { page, errors } = await session;
+  const { page, recorder } = await session;
 
   const folder = join(evidence, feature);
   mkdirSync(folder, { recursive: true });
-  const output: string[] = [`--- ${new Date().toISOString()} as ${person}`];
-  const hasPassed = await runSteps(
-    { page, person, webUrl, mailUrl, folder, print: (text) => output.push(text) },
-    script,
-  );
-  const found = errors.splice(0);
-  output.push(...found.map((error) => `PAGE ERROR ${error}`));
-  appendFileSync(join(folder, 'transcript.txt'), `${output.join('\n')}\n`);
-  return { isOk: hasPassed && found.length === 0, output: output.join('\n') };
+  const results = await runSteps({ page, recorder, person, webUrl, mailUrl, folder }, steps);
+  const pageErrors = recorder.takeErrors();
+  const report: DriveReport = {
+    ok: results.every(({ ok }) => ok) && pageErrors.length === 0,
+    person,
+    feature,
+    evidence: folder,
+    url: page.url(),
+    steps: results,
+    pageErrors,
+  };
+  appendFileSync(join(folder, 'transcript.txt'), `${new Date().toISOString()}\n${renderReport(report)}\n`);
+  return report;
 }
 
 // Why: two drives as the same person share one page, so they run one after the other.

@@ -730,7 +730,7 @@ type Character implements Node {
   rulePlugin: RulePlugin @cost(weight: "10")
   "True when a plugin is installed but the client (header X-Plugin-Api) supports none of its versions."
   rulePluginNeedsClientUpdate: Boolean! @cost(weight: "10")
-  "True when the stored calculation does not come from the version the server calculates with."
+  "True when the stored calculation does not come from the plugin version the server calculates with or from the installed versions of its content packs."
   isCalculationOutdated: Boolean! @cost(weight: "10")
   campaignId: ID!
     @deprecated(

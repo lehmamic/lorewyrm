@@ -498,7 +498,7 @@ public sealed class CharacterPlayTests
 
     private Character Draft(string? state = null) =>
         Character.Start(
-            _campaign.Id, _player, RuleSystemCatalog.DnD2024, "create", "class", state ?? State(1), WorldFactory.CreatedAt);
+            _campaign.Id, _player, RuleSystemCatalog.DnD2024, "create", "class", state ?? State(1), StateVersions.Current, WorldFactory.CreatedAt);
 
     private static Character SavedMeanwhile(Character character)
     {
@@ -510,13 +510,14 @@ public sealed class CharacterPlayTests
             character.Status,
             character.State,
             character.Draft,
+            StateVersions.Current,
             character.Assignments,
             character.Origin,
             character.CreatedForCampaignId,
             character.CreatedAt,
             character.UpdatedAt,
             character.DeletedAt);
-        saved.ChangePlay("""{"notes":"Meanwhile"}""", WorldFactory.CreatedAt);
+        saved.ChangePlay("""{"notes":"Meanwhile"}""", StateVersions.Current, WorldFactory.CreatedAt);
         return saved;
     }
 
@@ -531,8 +532,8 @@ public sealed class CharacterPlayTests
     {
         var state = State(level, entry);
         var character = Draft(state);
-        character.SaveDraft("class", state, "Mira", WorldFactory.CreatedAt);
-        character.CompleteWorkflow(WorldFactory.CreatedAt);
+        character.SaveDraft("class", state, "Mira", StateVersions.Current, WorldFactory.CreatedAt);
+        character.CompleteWorkflow(StateVersions.Current, WorldFactory.CreatedAt);
         if (calculation is not null)
         {
             character.RecordCalculation(calculation);

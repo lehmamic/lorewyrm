@@ -14,6 +14,8 @@ internal sealed class StatblockRuleSet(
 {
     private readonly PluginPackEntrySource _entries = PluginPackEntrySource.Of(plugin);
 
+    public PluginVersion PluginVersion => plugin.Manifest.Version;
+
     public string DefaultData() => definition.DefaultData();
 
     public string Normalize(string data)

@@ -25,6 +25,11 @@ public sealed class CharacterRules(IRulePluginRepository plugins)
         return ClientRulePlugin.Resolve(installed, major, client);
     }
 
+    public async Task<PluginVersion> StateVersionForClientAsync(
+        Character character, Campaign? campaign, PluginCompatibility? client, CancellationToken cancellationToken) =>
+        (await ResolveForClientAsync(character, campaign, client, cancellationToken)).ForClient?.Manifest.Version
+        ?? character.StateVersion;
+
     public async Task<CharacterRuleSet> ResolveAsync(Campaign campaign, CancellationToken cancellationToken)
     {
         var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);

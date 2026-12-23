@@ -65,7 +65,7 @@ We will make migration part of the plugin contract, replace entry ids through da
 
 ## Status
 
-Accepted
+Accepted. Built: `stateVersion` of characters and stat blocks. Nothing calls `migrate` yet.
 
 ## Consequences
 

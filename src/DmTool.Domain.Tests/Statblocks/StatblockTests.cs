@@ -1,6 +1,8 @@
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Statblocks;
+using DmTool.Testing;
 using NodaTime;
 
 namespace DmTool.Domain.Tests.Statblocks;
@@ -15,7 +17,7 @@ public sealed class StatblockTests
     [Fact]
     public void StartsWithTrimmedTextsAndNoBase()
     {
-        var statblock = Statblock.Create(Campaign, " Harbour Guard ", "{}", "  ", Now, Goblin, " statblock:guard ");
+        var statblock = Statblock.Create(Campaign, " Harbour Guard ", "{}", "  ", StateVersions.Current, Now, Goblin, " statblock:guard ");
 
         Assert.Equal(("Harbour Guard", "{}", null), (statblock.Name, statblock.Data, statblock.Notes));
         Assert.Equal((Goblin, "statblock:guard"), (statblock.CopiedFromEntryId, statblock.SourceKey));
@@ -30,9 +32,9 @@ public sealed class StatblockTests
 
         var statblock = Create();
         Assert.Throws<DomainException>(() =>
-            statblock.Update("Guard", new string('a', Statblock.DataMaxLength + 1), null, Later));
+            statblock.Update("Guard", new string('a', Statblock.DataMaxLength + 1), null, StateVersions.Current, Later));
         Assert.Throws<DomainException>(() =>
-            statblock.Update("Guard", "{}", new string('a', Statblock.NotesMaxLength + 1), Later));
+            statblock.Update("Guard", "{}", new string('a', Statblock.NotesMaxLength + 1), StateVersions.Current, Later));
     }
 
     [Fact]
@@ -66,7 +68,7 @@ public sealed class StatblockTests
     [Fact]
     public void RefusesABaseOfAnotherCampaignOrADeletedOne()
     {
-        var foreign = Statblock.Create(CampaignId.New(), "Guard", "{}", null, Now);
+        var foreign = Statblock.Create(CampaignId.New(), "Guard", "{}", null, StateVersions.Current, Now);
         var deleted = Create("Guard");
         deleted.Delete(Later);
 
@@ -81,15 +83,27 @@ public sealed class StatblockTests
         statblock.Delete(Later);
 
         Assert.True(statblock.IsDeleted);
-        Assert.Throws<DomainException>(() => statblock.Update("Guard", "{}", null, Later));
+        Assert.Throws<DomainException>(() => statblock.Update("Guard", "{}", null, StateVersions.Current, Later));
         Assert.Throws<DomainException>(() => statblock.BaseOn(Goblin, isUsedAsBase: false));
         Assert.Throws<DomainException>(() => statblock.Delete(Later));
 
         statblock.Restore(Later);
-        statblock.Update("Captain", """{"ac":15}""", "Loyal", Later);
+        statblock.Update("Captain", """{"ac":15}""", "Loyal", StateVersions.Current, Later);
 
         Assert.Equal(("Captain", """{"ac":15}""", "Loyal"), (statblock.Name, statblock.Data, statblock.Notes));
     }
 
-    private static Statblock Create(string name = "Guard") => Statblock.Create(Campaign, name, "{}", null, Now);
+    [Fact]
+    public void AnUpdateSetsTheStateVersion()
+    {
+        var statblock = Create();
+        Assert.Equal(StateVersions.Current, statblock.StateVersion);
+
+        statblock.Update("Guard", "{}", null, PluginVersion.From("1.1.0"), Later);
+        statblock.RemoveBase();
+
+        Assert.Equal("1.1.0", statblock.StateVersion.Value);
+    }
+
+    private static Statblock Create(string name = "Guard") => Statblock.Create(Campaign, name, "{}", null, StateVersions.Current, Now);
 }

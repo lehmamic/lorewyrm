@@ -1,5 +1,6 @@
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.RulePlugins;
 using NodaTime;
 
 namespace DmTool.Domain.Statblocks;
@@ -16,6 +17,7 @@ public sealed class Statblock : Entity<StatblockId>
         CampaignId campaignId,
         string name,
         string data,
+        PluginVersion stateVersion,
         string? notes,
         StatblockBase? @base,
         CompendiumEntryId? copiedFromEntryId,
@@ -29,6 +31,7 @@ public sealed class Statblock : Entity<StatblockId>
         CampaignId = campaignId;
         Name = name;
         Data = data;
+        StateVersion = stateVersion;
         Notes = notes;
         Base = @base;
         CopiedFromEntryId = copiedFromEntryId;
@@ -44,6 +47,8 @@ public sealed class Statblock : Entity<StatblockId>
     public string Name { get; private set; }
 
     public string Data { get; private set; }
+
+    public PluginVersion StateVersion { get; private set; }
 
     public string? Notes { get; private set; }
 
@@ -68,6 +73,7 @@ public sealed class Statblock : Entity<StatblockId>
         string name,
         string data,
         string? notes,
+        PluginVersion stateVersion,
         Instant now,
         CompendiumEntryId? copiedFromEntryId = null,
         string? sourceKey = null) =>
@@ -76,6 +82,7 @@ public sealed class Statblock : Entity<StatblockId>
             campaignId,
             RequireName(name),
             RequireData(data),
+            stateVersion,
             OptionalNotes(notes),
             @base: null,
             copiedFromEntryId,
@@ -84,12 +91,13 @@ public sealed class Statblock : Entity<StatblockId>
             updatedAt: null,
             deletedAt: null);
 
-    public void Update(string name, string data, string? notes, Instant now)
+    public void Update(string name, string data, string? notes, PluginVersion stateVersion, Instant now)
     {
         EnsureNotDeleted();
 
         Name = RequireName(name);
         Data = RequireData(data);
+        StateVersion = stateVersion;
         Notes = OptionalNotes(notes);
         UpdatedAt = now;
     }

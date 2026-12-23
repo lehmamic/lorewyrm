@@ -1,3 +1,4 @@
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Statblocks;
 using Mediator;
 
@@ -9,4 +10,5 @@ public sealed record UpdateStatblockCommand(
     string Data,
     string? Notes,
     string? BaseEntryId,
-    StatblockId? BaseStatblockId) : ICommand<StatblockResponse>;
+    StatblockId? BaseStatblockId,
+    PluginCompatibility? Client = null) : ICommand<StatblockResponse>;

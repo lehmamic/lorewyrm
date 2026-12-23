@@ -137,17 +137,17 @@ public sealed class CharacterOptionsTests
 
     private Character Draft(RuleSystemId? systemId = null) =>
         Character.Start(
-            null, _player, systemId ?? RuleSystemCatalog.DnD2024, "create", "class", State("[]"), WorldFactory.CreatedAt);
+            null, _player, systemId ?? RuleSystemCatalog.DnD2024, "create", "class", State("[]"), StateVersions.Current, WorldFactory.CreatedAt);
 
     private static Character DraftWithoutOwner() =>
         Character.StartForCampaign(
-            CampaignId.New(), null, RuleSystemCatalog.DnD2024, "create", "class", State("[]"), WorldFactory.CreatedAt);
+            CampaignId.New(), null, RuleSystemCatalog.DnD2024, "create", "class", State("[]"), StateVersions.Current, WorldFactory.CreatedAt);
 
     private Character Finished(string state)
     {
         var character = Draft();
-        character.SaveDraft("class", state, "Mira", WorldFactory.CreatedAt);
-        character.CompleteWorkflow(WorldFactory.CreatedAt);
+        character.SaveDraft("class", state, "Mira", StateVersions.Current, WorldFactory.CreatedAt);
+        character.CompleteWorkflow(StateVersions.Current, WorldFactory.CreatedAt);
         return character;
     }
 

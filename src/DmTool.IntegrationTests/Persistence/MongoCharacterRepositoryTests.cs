@@ -2,6 +2,8 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Characters;
@@ -25,7 +27,7 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         var character = Start(CampaignId.New());
         await repository.AddAsync(character, Token);
 
-        character.SaveDraft("abilities", """{"level":1}""", "Mira", Now);
+        character.SaveDraft("abilities", """{"level":1}""", "Mira", StateVersions.Current, Now);
         await repository.UpdateAsync(character, Token);
         var resumed = (await repository.FindByIdAsync(character.Id, Token))!;
 
@@ -33,7 +35,7 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         Assert.Equal((character.OwnerId, character.CampaignId), (resumed.OwnerId, resumed.CampaignId));
         Assert.Equal(CharacterStatus.Draft, resumed.Status);
 
-        resumed.CompleteWorkflow(Now);
+        resumed.CompleteWorkflow(StateVersions.Current, Now);
         await repository.UpdateAsync(resumed, Token);
         var completed = (await repository.FindByIdAsync(character.Id, Token))!;
 
@@ -102,8 +104,8 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     {
         var repository = await CreateAsync();
         var original = ForCampaign();
-        original.SaveDraft("review", "{}", "Mira", Now);
-        original.CompleteWorkflow(Now);
+        original.SaveDraft("review", "{}", "Mira", StateVersions.Current, Now);
+        original.CompleteWorkflow(StateVersions.Current, Now);
         var copy = original.TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Now);
         copy.ChangeOwner(UserId.New(), Now);
         copy.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Now.Plus(Duration.FromDays(1)));
@@ -126,9 +128,9 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         var repository = await CreateAsync();
         var article = ArticleId.New();
         var character = Character.StartForNpc(
-            article, CampaignId.New(), RuleSystemCatalog.DnD2024, "Vex", "create", "class", "{}", Now);
-        character.CompleteWorkflow(Now);
-        character.ChangePlay("""{"used":{"hitPoints":4}}""", Now);
+            article, CampaignId.New(), RuleSystemCatalog.DnD2024, "Vex", "create", "class", "{}", StateVersions.Current, Now);
+        character.CompleteWorkflow(StateVersions.Current, Now);
+        character.ChangePlay("""{"used":{"hitPoints":4}}""", StateVersions.Current, Now);
         character.RecordCalculation(new CharacterCalculation(
             "0.6.0", Now, """{"values":{}}""", new Dictionary<string, string> { ["en"] = "[]" }));
         await repository.AddAsync(character, Token);
@@ -137,6 +139,28 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
 
         Assert.Equal((character.Play, article), (loaded.Play, loaded.NpcArticleId!.Value));
         Assert.Equivalent(character.Calculation, loaded.Calculation, strict: true);
+    }
+
+    [Fact]
+    public async Task StoresTheStateVersionAndTellsNoPacksFromUnknownPacks()
+    {
+        var repository = await CreateAsync();
+        Dictionary<ContentPackId, string>?[] calculated =
+            [null, [], new() { [ContentPackId.From("dnd-2024-core")] = "1.1.0" }];
+
+        foreach (var packs in calculated)
+        {
+            var character = Start(CampaignId.New());
+            character.SaveDraft("review", "{}", "Mira", PluginVersion.From("1.2.0"), Now);
+            character.CompleteWorkflow(PluginVersion.From("1.2.0"), Now);
+            character.RecordCalculation(new CharacterCalculation("1.3.0", Now, "{}", new Dictionary<string, string>(), packs));
+            await repository.AddAsync(character, Token);
+
+            var loaded = (await repository.FindByIdAsync(character.Id, Token))!;
+
+            Assert.Equal("1.2.0", loaded.StateVersion.Value);
+            Assert.Equal(packs, loaded.Calculation!.ContentPacks);
+        }
     }
 
     [Theory]
@@ -168,6 +192,7 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         Assert.Equal((status, UserId.From(owner)), (character.Status, character.OwnerId!.Value));
         Assert.Equal([new CampaignAssignment(CampaignId.From(campaign), Now, null)], character.Assignments);
         Assert.Equal((null, null, null), (character.Play, character.Calculation, character.NpcArticleId));
+        Assert.Equal("0.9.1", character.StateVersion.Value);
     }
 
     [Fact]
@@ -179,9 +204,9 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         var first = (await repository.FindByIdAsync(character.Id, Token))!;
         var stale = (await repository.FindByIdAsync(character.Id, Token))!;
 
-        first.SaveDraft("background", "{}", "First", Now);
+        first.SaveDraft("background", "{}", "First", StateVersions.Current, Now);
         await repository.UpdateAsync(first, Token);
-        stale.SaveDraft("class", "{}", "Stale", Now);
+        stale.SaveDraft("class", "{}", "Stale", StateVersions.Current, Now);
 
         await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         Assert.Equal("First", (await repository.FindByIdAsync(character.Id, Token))!.Name);
@@ -190,10 +215,10 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     private static BsonBinaryData Binary(Guid value) => new(value, GuidRepresentation.Standard);
 
     private static Character ForCampaign() =>
-        Character.StartForCampaign(CampaignId.New(), null, RuleSystemCatalog.DnD2024, "creation", "class", "{}", Now);
+        Character.StartForCampaign(CampaignId.New(), null, RuleSystemCatalog.DnD2024, "creation", "class", "{}", StateVersions.Current, Now);
 
     private static Character Start(CampaignId? campaign, UserId? owner = null) =>
-        Character.Start(campaign, owner ?? UserId.New(), RuleSystemCatalog.DnD2024, "creation", "class", "{}", Now);
+        Character.Start(campaign, owner ?? UserId.New(), RuleSystemCatalog.DnD2024, "creation", "class", "{}", StateVersions.Current, Now);
 
     private async Task<MongoCharacterRepository> CreateAsync()
     {

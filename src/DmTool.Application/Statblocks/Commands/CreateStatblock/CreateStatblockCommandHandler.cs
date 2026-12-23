@@ -23,12 +23,16 @@ public sealed class CreateStatblockCommandHandler(
         var ruleSet = await rules.RequireAsync(campaign, cancellationToken);
         var hasBase = command.BaseEntryId is not null || command.BaseStatblockId is not null;
         var data = command.Data is { } given ? ruleSet.Normalize(given) : hasBase ? "{}" : ruleSet.DefaultData();
+        var clientVersion = command.Data is null
+            ? null
+            : await rules.FindClientVersionAsync(campaign, command.Client, cancellationToken);
 
         var statblock = Statblock.Create(
             campaign.Id,
             command.Name,
             data,
             command.Notes,
+            clientVersion ?? ruleSet.PluginVersion,
             clock.GetCurrentInstant(),
             sourceKey: command.SourceKey);
         await bases.ChangeAsync(

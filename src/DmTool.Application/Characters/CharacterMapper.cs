@@ -11,6 +11,7 @@ namespace DmTool.Application.Characters;
 internal static partial class CharacterMapper
 {
     [MapperIgnoreSource(nameof(Character.Version))]
+    [MapperIgnoreSource(nameof(Character.StateVersion))]
     [MapperIgnoreSource(nameof(Character.DeletedAt))]
     [MapperIgnoreSource(nameof(Character.IsDeleted))]
     [MapperIgnoreSource(nameof(Character.CampaignId))]
@@ -30,6 +31,9 @@ internal static partial class CharacterMapper
         bool viewerCanEdit,
         bool viewerIsOwner,
         bool viewerCanChangeOwner);
+
+    [MapperIgnoreSource(nameof(CharacterCalculation.ContentPacks))]
+    private static partial CharacterCalculationResponse MapCalculation(CharacterCalculation calculation);
 
     private static Guid MapArticleId(ArticleId id) => id.Value;
 

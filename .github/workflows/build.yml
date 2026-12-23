@@ -91,8 +91,8 @@ jobs:
         run: npm run packages:check
 
   studio-package:
-    name: Pack the Studio for macOS
-    runs-on: macos-15
+    name: Pack the Studio for Linux
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -107,8 +107,8 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Pack without a certificate
-        run: npm run pack:check --workspace=@lorewyrm/studio
+      - name: Pack
+        run: npm run pack:check:linux --workspace=@lorewyrm/studio
 
       - name: Check the packed terminal
-        run: node tooling/check-packed-studio.ts "src/studio/release/mac-universal/Lorewyrm Studio.app"
+        run: node tooling/check-packed-studio.ts src/studio/release/linux-unpacked

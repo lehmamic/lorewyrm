@@ -1,4 +1,4 @@
-// Started by "verify.ts launch": serves the local sign-in and keeps one browser context per person open between drives.
+// Started by "app.ts launch": serves the local sign-in and keeps one browser context per person open between drives.
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';

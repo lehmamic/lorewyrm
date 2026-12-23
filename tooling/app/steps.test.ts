@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { listJourneys, readJourney } from './journeys.ts';
 import { parsePerson } from './issuer.ts';
+import { listJourneys, readJourney } from './journeys.ts';
 import { parseSteps } from './steps.ts';
 
 describe('the feature map', () => {

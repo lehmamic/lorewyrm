@@ -15,7 +15,7 @@ A game master creates a world of their own, then a campaign in it with a rule sy
 - `Worlds` and `Campaigns` in the navigation `Areas`, each with its own "New" link.
 - Command bar (⌘P), then `>` and the name of the command.
 
-## Driving it with verify.ts
+## Driving it with app.ts
 
 Preconditions: a fresh launch. No world is called `Aerthos`.
 
@@ -73,7 +73,7 @@ shot other-person
 ```
 
 - **Second view.** The answer lists `The Sunken Crown` with the world `Aerthos`:
-  `node .claude/skills/verify/scripts/verify.ts graphql create-campaign '{ myCampaigns { name world { name } } }'`
+  `node tooling/app/app.ts graphql create-campaign '{ myCampaigns { name world { name } } }'`
 
 ## Gotchas
 

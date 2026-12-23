@@ -216,13 +216,12 @@ export async function launch(): Promise<Instance> {
 
 async function startEverything(instance: Instance) {
   const { ports } = instance;
-  const scripts = join(repository, '.claude/skills/verify/scripts');
   const issuer = localUrl(ports.harness);
 
   start(instance, 'harness', {
     file: process.execPath,
     args: [
-      join(scripts, 'harness.ts'),
+      join(import.meta.dirname, 'harness.ts'),
       String(ports.harness),
       String(ports.web),
       String(ports.mailpit),

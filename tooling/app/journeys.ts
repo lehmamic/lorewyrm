@@ -2,8 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CliError, didYouMean } from './cli.ts';
+import { repository } from './instance.ts';
 
-const folder = join(import.meta.dirname, '../features');
+const folder = join(repository, '.claude/skills/verify/features');
 
 export function listJourneys(): string[] {
   return readdirSync(folder)

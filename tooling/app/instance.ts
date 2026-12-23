@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 
 import { CliError, script } from './cli.ts';
 
-export const repository = resolve(import.meta.dirname, '../../../..');
+export const repository = resolve(import.meta.dirname, '../..');
 export const verifyFolder = join(repository, '.verify');
 export const runFolder = join(verifyFolder, 'run');
 export const webBuildFolder = join(runFolder, 'web');

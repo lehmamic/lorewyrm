@@ -1,13 +1,13 @@
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { addresses, buildWeb, cleanup, launch, planCleanup, readLog, rebuildServer } from './app.ts';
 import { CliError, type Command, type Options, type Result, script } from './cli.ts';
 import { accessToken, askApi, checkFeatureName, drive } from './client.ts';
 import { examine } from './doctor.ts';
 import { readInstance, requireInstance } from './instance.ts';
 import { parsePerson } from './issuer.ts';
 import { readJourney } from './journeys.ts';
+import { addresses, buildWeb, cleanup, launch, planCleanup, readLog, rebuildServer } from './lifecycle.ts';
 import { type DriveReport, renderReport } from './report.ts';
 import { setup } from './setup.ts';
 

@@ -42,7 +42,7 @@ describe('help', () => {
   it.each(Object.keys(commands))('explains %s with usage and options', async (name) => {
     const { stdout, exitCode } = await cli(name, '--help');
     expect(exitCode).toBe(0);
-    expect(stdout).toContain(`verify.ts ${name}`);
+    expect(stdout).toContain(`app.ts ${name}`);
     expect(stdout).toContain('--json');
     expect((await cli('help', name)).stdout).toBe(stdout);
   });
@@ -118,11 +118,11 @@ describe('--dry-run', () => {
 
 it('helps in a fresh clone, before the npm packages are there', () => {
   const folder = mkdtempSync(join(tmpdir(), 'verify-clone-'));
-  const scripts = join(folder, '.claude/skills/verify/scripts');
+  const scripts = join(folder, 'tooling/app');
   cpSync(import.meta.dirname, scripts, { recursive: true });
   const start = (...argv: string[]) =>
-    spawnSync(process.execPath, [join(scripts, 'verify.ts'), ...argv], { cwd: folder, encoding: 'utf8' });
+    spawnSync(process.execPath, [join(scripts, 'app.ts'), ...argv], { cwd: folder, encoding: 'utf8' });
   expect(start('--help')).toMatchObject({ status: 0, stdout: expect.stringContaining('setup') });
-  expect(start('help', 'steps')).toMatchObject({ status: 1, stderr: expect.stringContaining('verify.ts setup') });
+  expect(start('help', 'steps')).toMatchObject({ status: 1, stderr: expect.stringContaining('app.ts setup') });
   rmSync(folder, { recursive: true });
 });

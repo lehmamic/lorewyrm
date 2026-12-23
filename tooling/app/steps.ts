@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 
 import { expect, type Locator, type Page } from '@playwright/test';
 
@@ -25,7 +26,7 @@ type Run = (context: StepContext) => Promise<StepOutput | void>;
 type Verb = { group: string; usage: string; summary: string; parse: (tokens: string[]) => Run };
 export type Step = { line: string; run: Run };
 
-const timeout = Number(process.env.VERIFY_STEP_TIMEOUT ?? 10_000);
+const timeout = Number(process.env.APP_STEP_TIMEOUT ?? 10_000);
 
 export function tokenize(line: string): string[] {
   const tokens = line.match(/=?"(?:[^"\\]|\\.)*"|\/(?:[^/\\]|\\.)+\/(?=\s|$)|\S+/g) ?? [];
@@ -500,7 +501,7 @@ export async function runSteps(context: StepContext, steps: Step[]): Promise<Ste
     try {
       results.push({ step: line, ok: true, ...(await run(context)) });
     } catch (failure) {
-      const error = (failure as Error).message.replaceAll(/\u001b\[\d+m/g, '');
+      const error = stripVTControlCharacters((failure as Error).message);
       const next = advice.find(([pattern]) => pattern.test(error))?.[1] ?? otherwise;
       const { data } = await capture(context, 'failure');
       results.push({ step: line, ok: false, error, next, data });

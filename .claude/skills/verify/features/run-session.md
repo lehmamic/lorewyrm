@@ -16,7 +16,7 @@ A game master plans a session and an encounter, then runs the session: initiativ
 - Campaign, `Plan`, then `Encounters` in the navigation `Planning`.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
 
-## Driving it with verify.ts
+## Driving it with app.ts
 
 Preconditions: a fresh launch. The campaign has no session and no encounter. The seed contains the own stat block `Wax Guard` with 13 hit points.
 
@@ -96,7 +96,7 @@ shot played
 ```
 
 - **Second view.** The API returns the encounter with a `playedAt`:
-  `node .claude/skills/verify/scripts/verify.ts graphql run-session '{ myCampaigns { encounters { title playedAt } } }'`
+  `node tooling/app/app.ts graphql run-session '{ myCampaigns { encounters { title playedAt } } }'`
 
 ## Gotchas
 

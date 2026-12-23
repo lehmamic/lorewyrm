@@ -15,7 +15,7 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 - `Characters` in a campaign, which can also assign a finished character.
 - An unfinished draft continues from the list of characters.
 
-## Driving it with app.ts
+## Driving it with verify.ts
 
 Preconditions: a fresh launch. The person has no character. No book is needed, the rules come with the plugin.
 
@@ -121,7 +121,7 @@ shot sheet
 ```
 
 - **Second view.** The API lists the character without a draft:
-  `node tooling/app/app.ts graphql create-character '{ myCharacters { name draft { stepId } } }' --as player`
+  `node tooling/verify/verify.ts graphql create-character '{ myCharacters { name draft { stepId } } }' --as player`
 
 ## Gotchas
 

@@ -26,7 +26,7 @@ type Run = (context: StepContext) => Promise<StepOutput | void>;
 type Verb = { group: string; usage: string; summary: string; parse: (tokens: string[]) => Run };
 export type Step = { line: string; run: Run };
 
-const timeout = Number(process.env.APP_STEP_TIMEOUT ?? 10_000);
+const timeout = Number(process.env.VERIFY_STEP_TIMEOUT ?? 10_000);
 
 export function tokenize(line: string): string[] {
   const tokens = line.match(/=?"(?:[^"\\]|\\.)*"|\/(?:[^/\\]|\\.)+\/(?=\s|$)|\S+/g) ?? [];

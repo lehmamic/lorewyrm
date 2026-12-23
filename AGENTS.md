@@ -107,9 +107,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `smoke/print-views.ts`, not in `signedInRoutes`. Once per Playwright
   version: `npx playwright install --only-shell chromium`. The preview port is derived from the
   worktree path, so parallel worktrees do not collide; `SMOKE_WEB_PORT` overrides it.
-- `node tooling/app/app.ts --help`: starts the real app of this checkout (server, MongoDB, mail, local sign-in) and drives it in a headless
-  browser. See `tooling/app/README.md`. The skill `verify` (`.claude/skills/verify/`) says how to prove a change with it. **MUST** keep its
-  feature map in `features/` in step with a change of a mapped feature. A step that is missing goes into `tooling/app/steps.ts`, not into a
+- `node tooling/verify/verify.ts --help`: starts the real app of this checkout (server, MongoDB, mail, local sign-in) and drives it in a headless
+  browser. See `tooling/verify/README.md`. The skill `verify` (`.claude/skills/verify/`) says how to prove a change with it. **MUST** keep its
+  feature map in `features/` in step with a change of a mapped feature. A step that is missing goes into `tooling/verify/steps.ts`, not into a
   throwaway script. `npm run test:tooling` tests it and needs the headless Chromium.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.
 - `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.

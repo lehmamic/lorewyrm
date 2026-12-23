@@ -4,14 +4,14 @@ The maintained description of how a user reaches each feature and what proves th
 
 ## Baseline
 
-- `app.ts launch` has printed `Ready` and `app.ts doctor` has no `FAIL`.
+- `verify.ts launch` has printed `Ready` and `verify.ts doctor` has no `FAIL`.
 - The sample content is imported for `gm`: world `Thalmere`, campaign `The Dimming Lamps` (D&D 5.5e 2024, drafts only) and the own stat block
   `Wax Guard`. `player` and `admin` are members of nothing.
 - The language is English and the window 1440 × 900.
 
 ## Conventions
 
-- `app.ts journey <file name>` runs every block marked `steps <person>` of a file from top to bottom. The map is what is executed, so
+- `verify.ts journey <file name>` runs every block marked `steps <person>` of a file from top to bottom. The map is what is executed, so
   a journey that passes is a map that is right.
 - A journey changes data and runs once per launch. All five pass on one launch in the order below.
 - `gm` and `player` have browsers of their own. Journeys for different people can run at the same time.
@@ -27,7 +27,7 @@ The maintained description of how a user reaches each feature and what proves th
 ## Format of a file
 
 An H1, a paragraph about what the user gets, then exactly four sections: `Sub-features`, `How to get to it (user POV)`,
-`Driving it with app.ts` and `Gotchas`. No implementation details.
+`Driving it with verify.ts` and `Gotchas`. No implementation details.
 
 ## Features
 

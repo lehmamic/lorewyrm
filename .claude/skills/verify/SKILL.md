@@ -5,19 +5,19 @@ description: Drives the real Lorewyrm app (DM Tool) to prove that a change works
 
 # Verify Lorewyrm
 
-One command line, `tooling/app/app.ts`, starts a complete app that belongs to this checkout only, and drives it like a person would. Run everything from
+One command line, `tooling/verify/verify.ts`, starts a complete app that belongs to this checkout only, and drives it like a person would. Run everything from
 the root of the repository. In a fresh clone or worktree run `setup` first: it installs the npm packages and the headless Chromium and
 says what else is missing (Docker, the .NET 10 SDK).
 
-**Use it, do not write your own.** Every click, look, wait and check has a step. When one is missing, add it to `tooling/app/steps.ts`
+**Use it, do not write your own.** Every click, look, wait and check has a step. When one is missing, add it to `tooling/verify/steps.ts`
 with a test, so that the next agent has it too.
 
 ```sh
-node tooling/app/app.ts launch                    # about 10 seconds
-node tooling/app/app.ts doctor
-node tooling/app/app.ts journey create-campaign   # a feature of the map
-node tooling/app/app.ts do signin 'click link /^The Dimming Lamps/' settle info
-node tooling/app/app.ts cleanup
+node tooling/verify/verify.ts launch                    # about 10 seconds
+node tooling/verify/verify.ts doctor
+node tooling/verify/verify.ts journey create-campaign   # a feature of the map
+node tooling/verify/verify.ts do signin 'click link /^The Dimming Lamps/' settle info
+node tooling/verify/verify.ts cleanup
 ```
 
 **Start with the map:** [`features/README.md`](features/README.md) says how to reach and prove each feature. Run the journeys that
@@ -55,7 +55,7 @@ After a change, data and sign-in stay:
 
 - `rebuild-web` for `src/web` and `src/packages`, about two seconds.
 - `rebuild-server` for the .NET projects and `src/systems`, about six seconds. When the build fails, the server stays stopped.
-- `cleanup` and `launch` for a change in `tooling/app/`, or for empty data.
+- `cleanup` and `launch` for a change in `tooling/verify/`, or for empty data.
 
 **Isolation.** Every checkout has its own instance, so worktrees run side by side. One checkout has one instance: `launch` refuses a
 second one. Never drive the app of the user (`aspire run`, http://localhost:5173, realm `lorewyrm-local`), it holds their data.
@@ -72,8 +72,8 @@ The browser stays open between calls, one for each person, so you can look and g
 one argument in single quotes. `drive` takes them from stdin, one per line, for a proof.
 
 ```sh
-node tooling/app/app.ts do 'click in navigation "Campaign modes" link "Plan"' settle 'aria main'
-node tooling/app/app.ts drive my-change --as gm <<'STEPS'
+node tooling/verify/verify.ts do 'click in navigation "Campaign modes" link "Plan"' settle 'aria main'
+node tooling/verify/verify.ts drive my-change --as gm <<'STEPS'
 signin
 click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
@@ -115,10 +115,10 @@ click), `eval` reads a value, `trace start` and `trace stop <name>` record every
 What the page shows is not proof that it was stored. Ask the API as the same or another person:
 
 ```sh
-node tooling/app/app.ts graphql my-change '{ myCampaigns { name } }' --as player
+node tooling/verify/verify.ts graphql my-change '{ myCampaigns { name } }' --as player
 ```
 
-`src/schema.graphql` lists the fields. Other surfaces take the token of `app.ts token --as gm` as `Authorization: Bearer`:
+`src/schema.graphql` lists the fields. Other surfaces take the token of `verify.ts token --as gm` as `Authorization: Bearer`:
 `/mcp` on the server (`tools/list`, `tools/call`; send `accept: application/json, text/event-stream`), and the import with
 `LOREWYRM_API_URL=<server> DMTOOL_ACCESS_TOKEN=<token> npm run import:seed`. Mail is in Mailpit under `/api/v1/messages`.
 
@@ -150,6 +150,6 @@ at the end and after every failed attempt. Never stop anything by name or port: 
 
 ## What belongs to this skill
 
-This folder says when and how to prove something. The tool is `tooling/app/`, a normal tool of the repository with lint, types and tests, so
-that other skills and people can use it too. It belongs to this skill all the same: whoever maintains the skill also corrects `tooling/app/`,
-such as a step that is missing or a check of `doctor` that is wrong. Its files are described in `tooling/app/README.md`.
+This folder says when and how to prove something. The tool is `tooling/verify/`, a normal tool of the repository with lint, types and tests, so
+that other skills and people can use it too. It belongs to this skill all the same: whoever maintains the skill also corrects `tooling/verify/`,
+such as a step that is missing or a check of `doctor` that is wrong. Its files are described in `tooling/verify/README.md`.

@@ -16,7 +16,7 @@ A game master writes articles in a tree. A draft is visible to game masters only
 - The world wiki has the same editor: world, `Wiki`.
 - Command bar (⌘P) with the name of the article.
 
-## Driving it with app.ts
+## Driving it with verify.ts
 
 Preconditions: `journey invite-players` has passed on this launch, so `player` is a member. `The wax cellar` is a draft.
 
@@ -85,7 +85,7 @@ shot player-after
 ```
 
 - **Second view.** As `player` the API returns only the published article:
-  `node tooling/app/app.ts graphql write-articles '{ myCampaigns { articles { name status } } }' --as player`
+  `node tooling/verify/verify.ts graphql write-articles '{ myCampaigns { articles { name status } } }' --as player`
 
 ## Gotchas
 

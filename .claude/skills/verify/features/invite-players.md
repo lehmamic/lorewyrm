@@ -15,7 +15,7 @@ A game master invites a person by email. The person gets a mail with a link, acc
 - Invited person: the link in the mail, or the same link copied with `Copy link for <email>`.
 - Worlds have the same page: world, `Members`.
 
-## Driving it with app.ts
+## Driving it with verify.ts
 
 Preconditions: a fresh launch. `player` is no member of `The Dimming Lamps` yet.
 
@@ -72,7 +72,7 @@ see text "No open invitations"
 ```
 
 - **Second view.** The player gets the campaign from the API and no email of others:
-  `node tooling/app/app.ts graphql invite-players '{ myCampaigns { name membership { viewerCanManage members { displayName email } } } }' --as player`
+  `node tooling/verify/verify.ts graphql invite-players '{ myCampaigns { name membership { viewerCanManage members { displayName email } } } }' --as player`
 
 ## Gotchas
 

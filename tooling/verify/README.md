@@ -1,11 +1,11 @@
 # The app as a command line
 
 Starts an isolated app from this checkout (web app, server, MongoDB, mail, sign-in) and drives it in a headless browser. Made for agents,
-useful for everybody: `node tooling/app/app.ts --help`. How to prove a change with it: `.claude/skills/verify/SKILL.md`.
+useful for everybody: `node tooling/verify/verify.ts --help`. How to prove a change with it: `.claude/skills/verify/SKILL.md`.
 
 | File | Content |
 |---|---|
-| `app.ts`, `commands.ts` | The commands. A new one is one entry with help, options and result |
+| `verify.ts`, `commands.ts` | The commands. A new one is one entry with help, options and result |
 | `cli.ts` | Help, options, errors and JSON, the same for every command |
 | `lifecycle.ts`, `setup.ts`, `doctor.ts`, `client.ts` | Starting and stopping, installing, checking, talking to the instance |
 | `harness.ts` | Background process with the browser and the issuer |

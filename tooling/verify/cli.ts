@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-export const script = 'node tooling/app/app.ts';
+export const script = 'node tooling/verify/verify.ts';
 
 // Every error says what is wrong and, in "next", what to do instead.
 export class CliError extends Error {

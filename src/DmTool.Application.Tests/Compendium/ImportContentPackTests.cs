@@ -4,6 +4,7 @@ using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Domain.Compendium;
 using DmTool.Testing;
 using NSubstitute;
+using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Compendium;
 
@@ -235,11 +236,22 @@ public sealed class ImportContentPackTests
     }
 
     [Theory]
+    [InlineData("1.0.0")]
+    [InlineData("1.0.0-beta.1")]
+    public async Task ImportsAPackOfASystemThatHasOnlyAnInstalledPlugin(string version)
+    {
+        _context.Has(PluginOf("chess", version));
+        var pack = JsonNode.Parse(Sample().ToJsonString().Replace("dnd-2024", "chess", StringComparison.Ordinal))!;
+
+        Assert.Equal(ImportStatus.Imported, (await Import(pack)).Status);
+    }
+
+    [Theory]
     [InlineData("entries/0/id", "mausritter:spell:ember-dart", "must start with dnd-2024:")]
     [InlineData("entries/0/id", "dnd-2024:feat:ember-dart", "must contain the type spell")]
     [InlineData("entries/1/id", "dnd-2024:spell:ember-dart", "the id is used twice")]
     [InlineData("entries/2/image/file", "missing.png", "the image missing.png is missing")]
-    [InlineData("manifest/system", "unknown-system", "not in the catalog")]
+    [InlineData("manifest/system", "unknown-system", "not in the catalog and has no installed plugin")]
     [InlineData("entries/0/type", "Not A Slug", "/entries/0/type")]
     public async Task RejectsPacksThatBreakTheRules(string path, string value, string problem)
     {

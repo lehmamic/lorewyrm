@@ -2,6 +2,7 @@ using System.Text.Json;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using NodaTime;
 using static DmTool.Application.Compendium.Commands.ImportContentPack.ContentPackJson;
@@ -14,22 +15,26 @@ internal sealed class ContentPackReader
 
     private readonly ImportContentPackCommand _command;
     private readonly PluginPackRules? _rules;
+    private readonly InstalledRuleSystems _ruleSystems;
     private readonly Instant _now;
     private readonly List<string> _problems = [];
     private readonly ContentPackImages _images;
 
-    private ContentPackReader(ImportContentPackCommand command, PluginPackRules? rules, Instant now)
+    private ContentPackReader(
+        ImportContentPackCommand command, PluginPackRules? rules, InstalledRuleSystems ruleSystems, Instant now)
     {
         _command = command;
         _rules = rules;
+        _ruleSystems = ruleSystems;
         _now = now;
         _images = new ContentPackImages(command.Images, now, _problems);
     }
 
     public static string CurrentDerivation => DerivationVersions[^1];
 
-    public static ParsedContentPack Read(ImportContentPackCommand command, PluginPackRules? rules, Instant now) =>
-        new ContentPackReader(command, rules, now).Read();
+    public static ParsedContentPack Read(
+        ImportContentPackCommand command, PluginPackRules? rules, InstalledRuleSystems ruleSystems, Instant now) =>
+        new ContentPackReader(command, rules, ruleSystems, now).Read();
 
     private ParsedContentPack Read()
     {
@@ -52,9 +57,10 @@ internal sealed class ContentPackReader
         var originalLanguage = manifest.GetProperty("originalLanguage").GetString()!;
         string[] languages = [.. manifest.GetProperty("languages").EnumerateArray().Select(language => language.GetString()!)];
 
-        if (RuleSystemCatalog.Find(systemId) is null)
+        if (_rules?.SystemId != systemId && !_ruleSystems.AcceptsContent(systemId))
         {
-            _problems.Add($"the rule system '{systemId}' is not in the catalog");
+            _problems.Add(
+                $"the rule system '{systemId}' is not known: it is not in the catalog and has no installed plugin");
         }
 
         var sources = ReadSources(manifest);

@@ -2,7 +2,6 @@ using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
-using DmTool.Application.Worlds;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Compendium;
 using Mediator;
@@ -12,11 +11,11 @@ namespace DmTool.Application.Books.Commands.UnlockCampaignBook;
 
 public sealed class UnlockCampaignBookCommandHandler(
     ICampaignRepository campaigns,
-    IWorldRepository worlds,
     IBookLicenseRepository licenses,
     IBookUnlockRepository unlocks,
     BookCatalog catalog,
     IAuthorizationPolicy policy,
+    CampaignResponses responses,
     ICurrentUser currentUser,
     IClock clock)
     : ICommandHandler<UnlockCampaignBookCommand, CampaignResponse>
@@ -47,6 +46,6 @@ public sealed class UnlockCampaignBookCommandHandler(
 
         await unlocks.AddAsync(unlock, cancellationToken);
 
-        return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);
+        return await responses.CreateAsync(campaign, cancellationToken);
     }
 }

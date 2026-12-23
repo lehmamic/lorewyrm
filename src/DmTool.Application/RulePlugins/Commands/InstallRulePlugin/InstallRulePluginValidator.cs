@@ -56,11 +56,6 @@ internal static class InstallRulePluginValidator
         var api = ApiVersion.TryFrom(root.GetProperty("api").GetString()!);
         var version = PluginVersion.TryFrom(root.GetProperty("version").GetString()!);
 
-        if (RuleSystemCatalog.Find(systemId) is null)
-        {
-            errors.Add($"the rule system '{systemId}' is not in the catalog");
-        }
-
         if (!api.IsSuccess)
         {
             errors.Add(api.Error.ErrorMessage);

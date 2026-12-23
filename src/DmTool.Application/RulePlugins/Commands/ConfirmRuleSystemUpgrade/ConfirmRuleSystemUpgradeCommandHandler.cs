@@ -2,7 +2,6 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Exceptions;
-using DmTool.Application.Worlds;
 using DmTool.Domain.Authorization;
 using Mediator;
 using NodaTime;
@@ -11,9 +10,9 @@ namespace DmTool.Application.RulePlugins.Commands.ConfirmRuleSystemUpgrade;
 
 public sealed class ConfirmRuleSystemUpgradeCommandHandler(
     ICampaignRepository campaigns,
-    IWorldRepository worlds,
     IRulePluginRepository plugins,
     IAuthorizationPolicy policy,
+    CampaignResponses responses,
     IClock clock)
     : ICommandHandler<ConfirmRuleSystemUpgradeCommand, CampaignResponse>
 {
@@ -32,6 +31,6 @@ public sealed class ConfirmRuleSystemUpgradeCommandHandler(
         campaign.ConfirmRuleSystemUpgrade(pending.Manifest.Version.MajorLine, clock.GetCurrentInstant());
         await campaigns.UpdateAsync(campaign, cancellationToken);
 
-        return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);
+        return await responses.CreateAsync(campaign, cancellationToken);
     }
 }

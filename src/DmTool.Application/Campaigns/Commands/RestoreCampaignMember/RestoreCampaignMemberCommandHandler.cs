@@ -1,6 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
-using DmTool.Application.Worlds;
 using DmTool.Domain.Authorization;
 using Mediator;
 using NodaTime;
@@ -9,8 +8,8 @@ namespace DmTool.Application.Campaigns.Commands.RestoreCampaignMember;
 
 public sealed class RestoreCampaignMemberCommandHandler(
     ICampaignRepository campaigns,
-    IWorldRepository worlds,
     IAuthorizationPolicy policy,
+    CampaignResponses responses,
     IClock clock)
     : ICommandHandler<RestoreCampaignMemberCommand, CampaignResponse>
 {
@@ -22,6 +21,6 @@ public sealed class RestoreCampaignMemberCommandHandler(
         campaign.RestoreMember(command.UserId, clock.GetCurrentInstant());
         await campaigns.UpdateAsync(campaign, cancellationToken);
 
-        return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);
+        return await responses.CreateAsync(campaign, cancellationToken);
     }
 }

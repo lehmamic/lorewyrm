@@ -99,7 +99,7 @@ public sealed class Campaign : Entity<CampaignId>
         CampaignKind kind,
         string name,
         string? pitch,
-        RuleSystemId ruleSystemId,
+        RuleSystem ruleSystem,
         int ruleSystemMajor,
         int startLevel,
         Party party,
@@ -108,7 +108,7 @@ public sealed class Campaign : Entity<CampaignId>
         Instant now)
     {
         world.EnsureNotDeleted();
-        EnsureRuleSystemFits(world, ruleSystemId);
+        EnsureRuleSystemFits(world, ruleSystem);
 
         return new Campaign(
             CampaignId.New(),
@@ -116,7 +116,7 @@ public sealed class Campaign : Entity<CampaignId>
             RequireKind(kind),
             Text.Required(name, NameMaxLength, "name of a campaign"),
             Text.Optional(pitch, PitchMaxLength, "pitch of a campaign"),
-            ruleSystemId,
+            ruleSystem.Id,
             ruleSystemMajor,
             RequireStartLevel(startLevel),
             party,
@@ -133,7 +133,7 @@ public sealed class Campaign : Entity<CampaignId>
         CampaignKind kind,
         string name,
         string? pitch,
-        RuleSystemId ruleSystemId,
+        RuleSystem ruleSystem,
         int ruleSystemMajor,
         int startLevel,
         Instant now)
@@ -142,20 +142,20 @@ public sealed class Campaign : Entity<CampaignId>
 
         EnsureBelongsTo(world);
 
-        if (ruleSystemId != RuleSystemId)
+        if (ruleSystem.Id != RuleSystemId)
         {
-            EnsureRuleSystemFits(world, ruleSystemId);
+            EnsureRuleSystemFits(world, ruleSystem);
         }
 
         Kind = RequireKind(kind);
         Name = Text.Required(name, NameMaxLength, "name of a campaign");
         Pitch = Text.Optional(pitch, PitchMaxLength, "pitch of a campaign");
-        if (ruleSystemId != RuleSystemId)
+        if (ruleSystem.Id != RuleSystemId)
         {
             RuleSystemMajor = RequireRuleSystemMajor(ruleSystemMajor);
         }
 
-        RuleSystemId = ruleSystemId;
+        RuleSystemId = ruleSystem.Id;
         StartLevel = RequireStartLevel(startLevel);
         UpdatedAt = now;
     }
@@ -318,11 +318,11 @@ public sealed class Campaign : Entity<CampaignId>
         }
     }
 
-    private static void EnsureRuleSystemFits(World world, RuleSystemId ruleSystemId)
+    private static void EnsureRuleSystemFits(World world, RuleSystem ruleSystem)
     {
-        RuleSystemCatalog.RequireActive(ruleSystemId);
+        ruleSystem.EnsureActive();
 
-        if (world.Setting is { } setting && setting.RuleSystemId != ruleSystemId)
+        if (world.Setting is { } setting && setting.RuleSystemId != ruleSystem.Id)
         {
             throw new DomainException("A campaign in an official setting uses the rule system of that setting.");
         }

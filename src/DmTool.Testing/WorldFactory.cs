@@ -16,7 +16,7 @@ public static class WorldFactory
         World.CreateOwn(owner, name, "A world of floating isles.", Appearance.Default, CreatedAt);
 
     public static World Eberron(UserId owner) =>
-        World.CreateOfficialSetting(owner, RuleSystemCatalog.DnD2024, "Eberron", null, Appearance.Default, CreatedAt);
+        World.CreateOfficialSetting(owner, RuleSystemCatalog.Get(RuleSystemCatalog.DnD2024), "Eberron", null, Appearance.Default, CreatedAt);
 
     public static World InheritingFrom(World world, params Campaign[] campaigns) =>
         new(

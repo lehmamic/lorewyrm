@@ -83,6 +83,31 @@ public sealed class UploadPackageTests
     }
 
     [Theory]
+    [InlineData("1.0.0")]
+    [InlineData("1.0.0-dev.1")]
+    public async Task InstallsASystemOutsideTheCatalogTogetherWithItsCompendiumPacks(string version)
+    {
+        var plugin = Plugin() with
+        {
+            Manifest = Manifest(version, id: "chess"),
+            Pack = Pack.Replace("dnd-2024", "chess", StringComparison.Ordinal),
+            Compendium =
+            [
+                new ContentPackBundle(
+                    "chess-sample",
+                    OpenSample().ToJsonString().Replace("dnd-2024", "chess", StringComparison.Ordinal),
+                    Images(SampleContentPack.Dnd)),
+            ],
+        };
+
+        var response = await Upload(plugin);
+
+        Assert.Equal(("chess", ImportStatus.Imported), (response.Id, response.Status));
+        Assert.Equal("chess-sample", Assert.Single(response.Details.ContentPacks).PackId);
+        Assert.Equal((1, 1), (_context.ContentPacks.SavedCount, _context.RulePlugins.AddCount));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("[]")]
     public async Task WarnsWhenThePluginHasNoGoldenCases(string? golden)

@@ -3,6 +3,7 @@ using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Books;
+using DmTool.Application.Campaigns;
 using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
@@ -10,6 +11,7 @@ using DmTool.Application.Encounters;
 using DmTool.Application.Invitations;
 using DmTool.Application.Notifications;
 using DmTool.Application.RulePlugins;
+using DmTool.Application.RuleSystems;
 using DmTool.Application.Sessions;
 using DmTool.Application.Sessions.Logs;
 using DmTool.Application.Statblocks;
@@ -27,7 +29,10 @@ public static class ApplicationServiceCollectionExtensions
 
         services.AddScoped<IAuthorizationPolicy, AuthorizationPolicy>();
         services.AddScoped<CoverImages>();
+        services.AddScoped<RuleSystemDirectory>();
         services.AddScoped<WorldDrafts>();
+        services.AddScoped<WorldResponses>();
+        services.AddScoped<CampaignResponses>();
         services.AddScoped<ArticleScopes>();
         services.AddScoped<UsableEntries>();
         services.AddScoped<LootReferences>();

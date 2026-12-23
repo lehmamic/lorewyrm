@@ -3,7 +3,6 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Characters;
-using DmTool.Domain.RuleSystems;
 using Mediator;
 using NodaTime;
 
@@ -13,6 +12,7 @@ namespace DmTool.Application.Characters.Commands.StartOwnCharacter;
 public sealed class StartOwnCharacterCommandHandler(
     ICharacterRepository characters,
     CharacterRules rules,
+    RuleSystemDirectory ruleSystems,
     CharacterResponses responses,
     ICurrentUser currentUser,
     IClock clock)
@@ -22,7 +22,9 @@ public sealed class StartOwnCharacterCommandHandler(
 
     public async ValueTask<CharacterResponse> Handle(StartOwnCharacterCommand command, CancellationToken cancellationToken)
     {
-        var system = RuleSystemCatalog.RequireActive(RuleSystemMapper.ParseRuleSystemId(command.RuleSystemId));
+        var system = (await ruleSystems.LoadAsync(cancellationToken))
+            .Get(RuleSystemMapper.ParseRuleSystemId(command.RuleSystemId));
+        system.EnsureActive();
         var plugin = (await rules.ResolveAsync(system.Id, cancellationToken)).RequirePlugin();
         var workflow = PluginWorkflow.FindCreate(plugin.Pack);
 

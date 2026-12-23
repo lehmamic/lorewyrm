@@ -5537,6 +5537,10 @@ msgstr "This rule system has no character sheet yet"
 msgid "This rule system has no plugin"
 msgstr "This rule system has no plugin"
 
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "This rule system lists no settings. Enter the name of the setting."
+msgstr "This rule system lists no settings. Enter the name of the setting."
+
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "This scene has no text yet."
 msgstr "This scene has no text yet."

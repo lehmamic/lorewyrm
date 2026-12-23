@@ -16,6 +16,27 @@ public sealed class PluginUpdatePolicyTests
         Assert.Null(PluginUpdatePolicy.Resolve(Installed, 4));
     }
 
+    [Theory]
+    [InlineData("1.0", 1, "1.0.0")]
+    [InlineData("1.2", 1, "1.1.0")]
+    [InlineData("1.3", 1, "1.2.0")]
+    [InlineData("1.3", 2, null)]
+    [InlineData("1.3,2.0", 2, "2.0.0")]
+    [InlineData("2.0", 1, null)]
+    public void ResolvesTheHighestVersionTheClientCanRun(string client, int major, string? expected)
+    {
+        RulePlugin[] installed =
+        [
+            Plugin("1.0.0", "1.0"), Plugin("1.1.0", "1.2"), Plugin("1.2.0", "1.3"), Plugin("1.3.0-beta.1", "1.0"),
+            Plugin("2.0.0", "2.0"),
+        ];
+
+        var resolved = PluginUpdatePolicy.Resolve(
+            installed, major, new PluginCompatibility([.. client.Split(',').Select(ApiVersion.From)]));
+
+        Assert.Equal(expected, resolved?.Manifest.Version.Value);
+    }
+
     [Fact]
     public void ReportsTheHighestHigherMajorAsPendingUpgrade()
     {

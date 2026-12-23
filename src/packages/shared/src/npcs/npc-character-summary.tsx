@@ -61,6 +61,7 @@ export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: N
           rulePlugin {
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
           calculation {
             stats
           }
@@ -99,7 +100,7 @@ export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: N
         </Text>
       )}
       {state && calculation && (
-        <RulesBoundary plugin={character.rulePlugin}>
+        <RulesBoundary plugin={character.rulePlugin} needsClientUpdate={character.rulePluginNeedsClientUpdate}>
           {(rules) => <KeyValues {...rules} level={sectionLevel} state={state} play={play} stats={calculation.stats} />}
         </RulesBoundary>
       )}

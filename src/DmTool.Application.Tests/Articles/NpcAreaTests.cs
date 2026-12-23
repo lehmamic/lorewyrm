@@ -53,13 +53,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
-        await new ImportContentPackCommandHandler(
-                _context.Compendium,
-                _context.BookContent,
-                _context.ContentPacks,
-                _context.Images,
-                _context.RuleSystems,
-                _context.Clock)
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter)
             .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
     }
 

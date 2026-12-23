@@ -6,6 +6,8 @@ public interface IAuthorizationPolicy
 {
     bool IsAdministrator { get; }
 
+    bool IsPackagePublisher { get; }
+
     bool Can(CampaignMembers members, CampaignPermission permission);
 
     bool Can(WorldMembers members, WorldPermission permission);

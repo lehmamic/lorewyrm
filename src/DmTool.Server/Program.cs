@@ -3,11 +3,12 @@ using DmTool.Application.Mail;
 using DmTool.Infrastructure;
 using DmTool.Server.Authentication;
 using DmTool.Server.Bff;
-using DmTool.Server.Compendium;
 using DmTool.Server.DataProtection;
 using DmTool.Server.GraphQL;
 using DmTool.Server.Images;
 using DmTool.Server.Mcp;
+using DmTool.Server.Packages;
+using DmTool.Server.RulePlugins;
 using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -36,6 +37,8 @@ builder.Services
 builder.AddApiGraphQL();
 
 builder.Services.AddGraphQLCompression();
+
+builder.Services.AddScoped<ClientPluginApi>();
 
 builder.Services.AddSingleton(new PublicAddress(builder.Configuration["App:PublicUrl"]));
 builder.Services.AddApplication();
@@ -67,7 +70,9 @@ app.MapMcpEndpoints();
 
 app.MapImages();
 
-app.MapContentPacks();
+app.MapPackages();
+
+app.MapPluginHost();
 
 app.MapDefaultEndpoints();
 

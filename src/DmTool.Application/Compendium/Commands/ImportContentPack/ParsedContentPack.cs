@@ -7,4 +7,5 @@ internal sealed record ParsedContentPack(
     ContentPack Pack,
     IReadOnlyList<CompendiumEntry> Entries,
     IReadOnlyList<BookSection> Sections,
-    IReadOnlyDictionary<Domain.Images.ImageId, StoredImage> Images);
+    IReadOnlyDictionary<Domain.Images.ImageId, StoredImage> Images,
+    IReadOnlyList<string> HashesOfEveryDerivation);

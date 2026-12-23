@@ -1,12 +1,10 @@
 using System.Net;
-using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
-using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 using DmTool.IntegrationTests.Api;
 using DmTool.IntegrationTests.Compendium;
+using DmTool.IntegrationTests.Packages;
 using DmTool.Testing;
-using Mediator;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DmTool.IntegrationTests.RulePlugins;
 
@@ -31,11 +29,12 @@ public sealed class InstalledRuleSystemTests(ApiFactory factory) : IClassFixture
     [Fact]
     public async Task ASystemOutsideTheCatalogIsUsableOnceItsPluginIsInstalled()
     {
-        await using (var scope = factory.Services.CreateAsyncScope())
-        {
-            await scope.ServiceProvider.GetRequiredService<ISender>()
-                .Send(new InstallRulePluginCommand(Manifest, Script, Pack), Token);
-        }
+        using var administrator = factory.CreateAdministratorClient();
+        var (status, body) = await administrator.UploadPackageAsync(ContentPackArchive.Of(
+            ("manifest.json", Encoding.UTF8.GetBytes(Manifest)),
+            ("system.js", Encoding.UTF8.GetBytes(Script)),
+            ("pack.json", Encoding.UTF8.GetBytes(Pack))));
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
 
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
         var created = await client.GraphQLAsync(
@@ -91,20 +90,18 @@ public sealed class InstalledRuleSystemTests(ApiFactory factory) : IClassFixture
         Assert.True(IsChess(Assert.Single(data.GetProperty("myCampaigns").EnumerateArray()).GetProperty("ruleSystem")));
         Assert.True(IsChess(Assert.Single(data.GetProperty("myCharacters").EnumerateArray()).GetProperty("ruleSystem")));
 
-        await UploadsAContentPack();
+        await UploadsAContentPack(administrator);
     }
 
-    private async Task UploadsAContentPack()
+    private static async Task UploadsAContentPack(HttpClient administrator)
     {
         var sample = SampleContentPack.Load(SampleContentPack.Mausritter);
         var pack = sample.Pack.Replace("mausritter", "chess", StringComparison.Ordinal);
-        using var administrator = factory.CreateAdministratorClient();
-        using var content = new ByteArrayContent(ContentPackArchive.Of(new SampleContentPack(pack, sample.Images)));
-        content.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
 
-        var response = await administrator.PostAsync("/admin/content-packs", content, Token);
+        var (status, body) = await administrator.UploadPackageAsync(
+            ContentPackArchive.Of(new SampleContentPack(pack, sample.Images)));
 
-        Assert.True(response.StatusCode == HttpStatusCode.OK, await response.Content.ReadAsStringAsync(Token));
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
     }
 
     private static bool IsChess(JsonElement system) =>

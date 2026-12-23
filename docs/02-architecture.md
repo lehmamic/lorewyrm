@@ -304,9 +304,25 @@ Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md
 - **Character pages.** `/characters` ("My characters") and `/campaigns/:campaignId/characters` share the cards, the
   sheet and the workflow. The rules come from `Character.rulePlugin`, so a character works without a campaign.
 
+### The plugin version for a client
+
+Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md).
+
+- **Header.** Web app and Studio send the API versions of their shims (`supportedApiVersions`) as `X-Plugin-Api` with every GraphQL
+  request, separated by commas. `Campaign.rulePlugin` and `Character.rulePlugin` return the highest release in the pinned major that
+  this client can run. Without a valid version in the header they return the highest one.
+- **The server calculates with the highest version**, whatever the header says. `Character.isCalculationOutdated` compares the stored
+  calculation with that version, so an older client does not ask for a new calculation again and again.
+- **Update hint.** When a plugin is installed but the client can run none, `rulePluginNeedsClientUpdate` is true and `RulesBoundary`
+  shows `RulesNeedUpdate` instead of sheet and workflows. `Platform.clientUpdate` says how: reload the page (web) or open the update
+  settings (Studio). The character page shows the stored calculation below the hint.
+- **`GET /api/plugin-host`** answers without sign-in with `apiVersions`, `buildId` (the commit) and `plugins`. Only
+  `administrator` and `package-publisher` also get `packs`.
+
 ### Planned: plugins and packs outside the app
 
-Not built yet. The sections above describe the running system; this is the target for the releases 0.3.0 to 0.6.0.
+The upload endpoint is built (see [Compendium](#compendium)), the rest is not. The sections above describe the running system; this is the
+target for the releases 0.3.0 to 0.6.0.
 
 ```mermaid
 flowchart LR
@@ -317,10 +333,9 @@ flowchart LR
     Server --> Entries[("compendium entries<br/>one layer per pack")]
 ```
 
-- **Repositories and upload.** One repository per system, one upload endpoint for plugins and content packs, automatic releases
-  without a deploy of the app: [ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md).
-- **Versions.** App, plugin API, plugins and packs have versions of their own. The server picks the plugin version the client can
-  run and deletes superseded minor and patch versions:
+- **Repositories.** One repository per system and automatic releases through the upload endpoint, without a deploy of the app: [ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md).
+- **Versions.** App, plugin API, plugins and packs have versions of their own, the calculation names its packs, and the server
+  deletes superseded minor and patch versions:
   [ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md).
 - **Migration and cleanup.** Every plugin version migrates the characters of all earlier ones. Obsolete entries, images and majors
   are deleted only by an administrator:
@@ -337,8 +352,10 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   prerequisite specifications in `Compendium.Prerequisites`.
 - **Import.** `ImportContentPackCommand` validates the whole pack before writing, skips an unchanged pack, upserts
   changed entries and marks removed ones. `CompendiumPackStartup` imports every folder under `Compendium:PackPath`.
-  In the cluster an administrator or CI (role `package-publisher`) uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
-  which checks the realm role and passes the content to the same import. How to: [Content packs](03-content-packs.md).
+  In the cluster an administrator or CI (role `package-publisher`) uploads a zip: `POST /admin/packages` sends `UploadPackageCommand`
+  for rule plugins and content packs, `POST /admin/content-packs` is its alias for content packs. It checks the realm role, then every
+  part of the package (`ContentPackImporter`, `RulePluginInstaller`, `GoldenCaseRunner`), and writes only when all are valid, the plugin
+  last. The same version with other content is refused; only the import at start overwrites it. How to: [Content packs](03-content-packs.md).
   Test packs: `src/packages/plugin-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
 - **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
   `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
@@ -625,7 +642,7 @@ See [ADR-018](14-decision-log/adr-018-mail-through-an-outbox-and-smtp.md).
   - Endpoints: `/bff/login` (`returnUrl`, and `locale` for the language of the login page), `/bff/logout` (with a redirect to Keycloak's end-session endpoint),
     `/bff/user`.
   - The web app and the API run under the same origin: the API serves the built web app from `wwwroot`, locally the
-    Vite dev server proxies `/graphql`, `/mcp`, `/bff`, `/signin-oidc` and `/signout-callback-oidc` to the API. So
+    Vite dev server proxies `/graphql`, `/mcp`, `/bff`, `/api`, `/signin-oidc` and `/signout-callback-oidc` to the API. So
     there is no CORS.
   - CSRF protection: `SameSite=Strict`, and in addition the API requires a custom header on `/graphql`
     and `/admin` (`X-CSRF: 1`).

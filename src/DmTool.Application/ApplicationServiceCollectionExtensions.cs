@@ -6,6 +6,7 @@ using DmTool.Application.Books;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Encounters;
 using DmTool.Application.Invitations;
 using DmTool.Application.Notifications;
@@ -69,6 +70,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<BookCatalog>();
         services.AddScoped<FacetCatalog>();
         services.AddScoped<RarityCatalog>();
+        services.AddScoped<ContentPackImporter>();
+        services.AddScoped<RulePluginInstaller>();
+        services.AddScoped<GoldenCaseRunner>();
         services.AddScoped<ICompendiumSourceAccess, CompendiumSourceAccess>();
 
         services.AddMediator(options =>

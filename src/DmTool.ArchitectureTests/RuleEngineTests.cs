@@ -1,6 +1,8 @@
 using ArchUnitNET.Domain;
 using ArchUnitNET.Loader;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.RulePlugins.Commands.InstallBundledRulePlugins;
+using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using static DmTool.ArchitectureTests.SolutionArchitecture;
 
@@ -37,6 +39,13 @@ public sealed class RuleEngineTests
             .Should().NotDependOnAny(InfrastructureLayer)
             .AndShould().NotDependOnAny(ServerLayer)
             .Because("rule plugins, versions, compatibility and their use cases belong to Domain and Application")
+            .Check(Instance);
+
+    [Fact]
+    public void TheServerInstallsRulePluginsOnlyThroughTheCheckedUpload() =>
+        Types().That().ResideInAssembly(ServerAssembly)
+            .Should().NotDependOnAny(typeof(InstallRulePluginCommand), typeof(InstallBundledRulePluginsCommand))
+            .Because("UploadPackageCommand checks the golden cases and the realm role before it installs")
             .Check(Instance);
 
     [Fact]

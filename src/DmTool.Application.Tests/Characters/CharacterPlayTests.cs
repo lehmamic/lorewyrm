@@ -145,6 +145,15 @@ public sealed class CharacterPlayTests
     }
 
     [Fact]
+    public async Task ARefreshCalculatesWithTheHighestVersion()
+    {
+        var character = Finished();
+        _context.Has(Plugin("1.1.0", pack: WorkflowPack, api: "1.4"));
+
+        Assert.Equal("1.1.0", (await RefreshAsync(character)).Calculation!.PluginVersion);
+    }
+
+    [Fact]
     public async Task AFailingPluginKeepsTheChangeAndTheOldValues()
     {
         var character = Finished(calculation: Calculation(Stats));

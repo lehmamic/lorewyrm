@@ -68,6 +68,73 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task OtherContentUnderTheSameVersionIsAConflictThatTheStartOverrules()
+    {
+        await Import(Sample());
+        var pack = Sample();
+        pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
+
+        var import = await Prepare(pack);
+        Assert.Contains("dnd-2024-sample 1.0.0 is already installed with other content", import.Conflict, StringComparison.Ordinal);
+
+        Assert.Equal(ImportStatus.Updated, (await Import(pack)).Status);
+        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").Name.Texts["de"]);
+    }
+
+    [Fact]
+    public async Task ANewVersionIsNoConflict()
+    {
+        await Import(Sample());
+        var pack = Sample();
+        pack["manifest"]!["version"] = "1.1.0";
+
+        Assert.Null((await Prepare(pack)).Conflict);
+    }
+
+    [Fact]
+    public async Task AnInterruptedImportCanBeRepeatedWithTheSameVersion()
+    {
+        await Import(Sample());
+        var installed = Assert.Single(await _context.ContentPacks.ListAsync(Token));
+        await _context.ContentPacks.SaveAsync(installed.WithoutContentHash(), Token);
+        var pack = Sample();
+        pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
+
+        Assert.Null((await Prepare(pack)).Conflict);
+    }
+
+    [Fact]
+    public async Task TheSameContentStoredUnderAnOlderDerivationIsNoConflict()
+    {
+        var parsed = (await Prepare(Sample())).Parsed;
+        await Import(Sample());
+        var installed = Assert.Single(await _context.ContentPacks.ListAsync(Token));
+
+        Assert.Contains(installed.ContentHash, parsed.HashesOfEveryDerivation);
+        Assert.Null(ContentPackImporter.ConflictWith(
+            installed, parsed with { HashesOfEveryDerivation = [installed.ContentHash, "hash of a later derivation"] }));
+        Assert.NotNull(ContentPackImporter.ConflictWith(
+            installed, parsed with { HashesOfEveryDerivation = ["hash of a later derivation"] }));
+    }
+
+    [Fact]
+    public async Task PreparingChangesNothing()
+    {
+        await Import(Sample());
+        var saved = (_context.Compendium.SavedCount, _context.ContentPacks.SavedCount, _context.BookContent.SavedCount);
+        var pack = Sample();
+        pack["manifest"]!["version"] = "1.1.0";
+        pack["entries"]!.AsArray().RemoveAt(4);
+
+        var import = await Prepare(pack);
+
+        Assert.Equal(1, import.Response.Removed);
+        Assert.False(Entry("dnd-2024:rule:sample-rule").IsRemoved);
+        Assert.Equal(
+            saved, (_context.Compendium.SavedCount, _context.ContentPacks.SavedCount, _context.BookContent.SavedCount));
+    }
+
+    [Fact]
     public async Task ANewVersionWritesOnlyChangedEntries()
     {
         await Import(Sample());
@@ -350,6 +417,9 @@ public sealed class ImportContentPackTests
 
     private async Task<ImportContentPackResponse> Import(JsonNode pack) => await Handler(_context).Handle(Command(pack), Token);
 
+    private Task<ContentPackImport> Prepare(JsonNode pack) =>
+        _context.ContentPackImporter.PrepareAsync(Command(pack), rules: null, Token);
+
     private static ImportContentPackCommandHandler Handler(HandlerContext context) =>
-        new(context.Compendium, context.BookContent, context.ContentPacks, context.Images, context.RuleSystems, context.Clock);
+        new(context.ContentPackImporter);
 }

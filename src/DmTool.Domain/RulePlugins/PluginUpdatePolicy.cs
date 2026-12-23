@@ -4,9 +4,11 @@ public static class PluginUpdatePolicy
 {
     public const int DefaultMajor = 1;
 
-    public static RulePlugin? Resolve(IEnumerable<RulePlugin> installed, int pinnedMajor) =>
+    public static RulePlugin? Resolve(
+        IEnumerable<RulePlugin> installed, int pinnedMajor, PluginCompatibility? client = null) =>
         Releases(installed)
             .Where(plugin => plugin.Manifest.Version.MajorLine == pinnedMajor)
+            .Where(plugin => client is null || client.IsSupported(plugin.Manifest.Api))
             .MaxBy(plugin => plugin.Manifest.Version);
 
     public static RulePlugin? PendingUpgrade(IEnumerable<RulePlugin> installed, int pinnedMajor) =>

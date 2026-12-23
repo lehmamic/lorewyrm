@@ -131,6 +131,14 @@ async function findSheet() {
 }
 
 describe('Printing a character sheet', () => {
+  it('prints nothing when the client needs an update', async () => {
+    setUp({ character: { rulePlugin: null, rulePluginNeedsClientUpdate: true } });
+
+    expect(await screen.findByText('Reload the page to use this rule system')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Page 1' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print' })).toBeDisabled();
+  });
+
   it('prints both pages with the calculated values and sends no mutation', async () => {
     const { container, onMutation } = setUp();
 

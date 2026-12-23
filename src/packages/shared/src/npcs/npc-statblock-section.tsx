@@ -76,6 +76,7 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
           rulePlugin {
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
         }
         statblock(id: $id) {
           id
@@ -102,7 +103,7 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
         <Link to={campaignStatblocksPath(campaignId, statblock.id)}>{statblock.name}</Link>
       </Text>
       {statblock.view?.isBaseAvailable === false && <BaseMissingAlert />}
-      <RulesBoundary plugin={campaign?.rulePlugin}>
+      <RulesBoundary plugin={campaign?.rulePlugin} needsClientUpdate={campaign?.rulePluginNeedsClientUpdate ?? false}>
         {({ pluginId }) => <OwnStatblockBody pluginId={pluginId} source={statblock.view?.data ?? statblock.data} />}
       </RulesBoundary>
     </>

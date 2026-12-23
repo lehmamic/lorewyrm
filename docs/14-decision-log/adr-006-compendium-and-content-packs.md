@@ -29,21 +29,21 @@ command, and select the text per request from the unlocked sources.
   ([ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md)); a pack writes and removes only its own layers
   ([ADR-040](adr-040-compendium-entries-with-layers.md)); removed entries can be cleaned up
   ([ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md)).*
-  `ImportContentPackCommand` parses and validates the whole pack (schema, catalog system, ids, sources,
+  `ImportContentPackCommand` parses and validates the whole pack (schema, known system, ids, sources,
   languages, images) and writes nothing if anything is wrong; the rejection lists every problem. A pack hash equal to
   the stored one returns `unchanged` without writes. Otherwise only entries whose own hash changed are upserted in bulk,
   and entries left out are marked removed (still resolvable by id). We do not use transactions: Atlas and the local
   container would need a replica set, and an interrupted bulk write is healed by running the import again. The stored pack hash
   is cleared before the first write, so after an interruption any version of the pack is compared in full.
   Images go into the GridFS bucket `images` (ADR-004) under an id derived from their SHA-256, without uploader.
-- **Delivery.** *Changed by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md), once built: plugins and packs share
-  `POST /admin/packages`, also for CI; `/admin/content-packs` stays as an alias.*
+- **Delivery.** *Changed by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md): plugins and packs share
+  `POST /admin/packages`; `/admin/content-packs` stays as an alias. An upload with other content under the same version is refused.*
   Book content never goes into this repository or the container image. The server imports every pack
   under `Compendium:PackPath` at start, like the bundled plugins; locally the AppHost passes it from its own
   configuration. In the cluster an administrator or CI uploads the pack as a zip to `POST /admin/content-packs`
-  (`npm run packs:upload`, see [Content packs](../03-content-packs.md)). `UploadContentPackCommand` checks the realm
-  role `administrator` or `package-publisher`, unpacks in memory and sends the same `ImportContentPackCommand`. An upload instead of a volume:
-  it needs no extra storage in the cluster, and plugin bundles can take the same way later. REST instead of GraphQL,
+  (`npm run packs:upload`, see [Content packs](../03-content-packs.md)). `UploadPackageCommand` checks the realm
+  role `administrator` or `package-publisher`, unpacks in memory and uses the same `ContentPackImporter` as the start. An upload instead of a volume:
+  it needs no extra storage in the cluster, and plugins take the same way. REST instead of GraphQL,
   because a mutation would carry the archive as Base64.
 - **Text selection (D5).** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: the best open layer wins, the SRD
   layer comes from the plugin, and between two books the newest one or the order of the campaign decides.*

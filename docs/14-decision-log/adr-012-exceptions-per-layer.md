@@ -25,8 +25,9 @@ We will let each layer throw its own exceptions and translate them to clients in
   A specific exception pays off when it carries data, when several places throw it or when a caller may react to it.
   Otherwise one of the three general ones is enough.
 - `ResourceNotFoundException` and `AccessDeniedException` stay as they are (ADR-003): they are about the resource the
-  request addresses, not about its input. `ContentPackRejectedException` and `RulePluginRejectedException` list the
-  problems of a package and do not derive from `UseCaseException`.
+  request addresses, not about its input. `ContentPackRejectedException`, `RulePluginRejectedException`,
+  `PackageRejectedException` (422) and `PackageConflictException` (409) list the problems of a package and do not derive from
+  `UseCaseException`: only the upload endpoint translates them.
 - **Infrastructure and server** throw the exceptions of the application layer, for example for a stale version or an
   invalid cursor.
 - **Where does a rule belong?** When an aggregate can decide with what the handler passes in, the rule lives in the

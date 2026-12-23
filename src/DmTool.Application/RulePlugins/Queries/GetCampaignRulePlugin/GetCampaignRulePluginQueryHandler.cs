@@ -18,7 +18,7 @@ public sealed class GetCampaignRulePluginQueryHandler(
         var campaign = await campaigns.LoadLiveAsync(query.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
-        var (current, pending) = await plugins.ResolveForAsync(campaign, cancellationToken);
+        var (current, pending) = await plugins.ResolveForClientAsync(campaign, query.Client, cancellationToken);
         return campaign.ToCampaignRulePlugin(current, pending);
     }
 }

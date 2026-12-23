@@ -111,6 +111,11 @@ public sealed class CharacterOptionsFixture : IAsyncLifetime
             entries.Add(entry!.DeepClone());
         }
 
+        if (without is not null)
+        {
+            pack["manifest"]!["version"] = "1.1.0";
+        }
+
         return new SampleContentPack(pack.ToJsonString(), sample.Images);
     }
 }

@@ -24,16 +24,17 @@ internal static class RulePluginBundles
     public static InstallRulePluginCommand Install(string version = "1.0.0", string script = Script, string pack = Pack) =>
         new(Manifest(version), script, pack);
 
-    public static RulePlugin Plugin(string version, string script = Script, string pack = Pack) =>
+    public static RulePlugin Plugin(
+        string version, string script = Script, string pack = Pack, string api = "1.0") =>
         RulePlugin.Install(
             PluginManifest.Create(
                 RuleSystemCatalog.DnD2024,
                 PluginVersion.From(version),
-                ApiVersion.From("1.0"),
+                ApiVersion.From(api),
                 new Dictionary<string, string> { ["en"] = "D&D", ["de"] = "D&D" },
                 ["en", "de"],
                 "proprietary"),
-            Manifest(version),
+            Manifest(version, api),
             script,
             pack,
             WorldFactory.CreatedAt);

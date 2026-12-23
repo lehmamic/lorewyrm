@@ -11,6 +11,9 @@ internal sealed class AuthorizationPolicy(ICurrentUser currentUser) : IAuthoriza
 
     public bool IsAdministrator => currentUser.IsAuthenticated && currentUser.IsAdministrator;
 
+    public bool IsPackagePublisher =>
+        IsAdministrator || (currentUser.IsAuthenticated && currentUser.IsPackagePublisher);
+
     public bool Can(CampaignMembers members, CampaignPermission permission) =>
         CurrentUserId() is { } user && members.Allows(user, permission);
 
@@ -66,7 +69,7 @@ internal sealed class AuthorizationPolicy(ICurrentUser currentUser) : IAuthoriza
     {
         RequireUser();
 
-        if (!IsAdministrator && !currentUser.IsPackagePublisher)
+        if (!IsPackagePublisher)
         {
             throw new AccessDeniedException("Only administrators and package publishers may do this.");
         }

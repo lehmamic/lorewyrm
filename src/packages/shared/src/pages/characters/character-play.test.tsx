@@ -15,6 +15,7 @@ import {
   workflowDraftFixture,
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
+import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
 
@@ -76,6 +77,7 @@ function setUp(
     describeRolls: vi.fn(() => Promise.resolve(rolls)),
   },
   search = '',
+  compendium: EntryFixture[] = [],
 ) {
   const rulePlugin = rulePluginFixture(dnd);
   const characters = [
@@ -100,6 +102,7 @@ function setUp(
     path: `${path}${search}`,
     createPluginHost: () => createTestPluginHost([], host),
     fetchGraphQL: createFixtureApi({
+      compendium,
       campaigns: [
         campaignFixture({
           ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
@@ -327,9 +330,93 @@ describe('Playing a character', () => {
   });
 
   it('asks the server to calculate values that are missing or from another plugin version', async () => {
-    const { calls } = setUp({ calculation: null });
+    const { calls } = setUp({ calculation: null, isCalculationOutdated: true });
 
     await waitFor(() => expect(calls).toEqual([{ name: 'refreshCharacterCalculation', input: { id: 'character-1' } }]));
+  });
+
+  it('leaves the calculation of a newer plugin than the client runs alone', async () => {
+    const calculation = {
+      __typename: 'CharacterCalculation',
+      pluginVersion: '99.0.0',
+      stats: JSON.stringify(stats),
+      rolls: JSON.stringify(rolls),
+    };
+    const { calls } = setUp({ calculation });
+
+    expect(await screen.findByRole('progressbar', { name: 'Hit Points' })).toBeInTheDocument();
+    expect(calls).toEqual([]);
+  });
+});
+
+describe('A character whose rules the client cannot run', () => {
+  const needsUpdate = { rulePlugin: null, rulePluginNeedsClientUpdate: true, isCalculationOutdated: true };
+  const hint = 'Reload the page to use this rule system';
+
+  it('shows the hint and the stored values instead of the sheet', async () => {
+    const { container, calls } = setUp(needsUpdate, { used: { hitPoints: 7 } });
+
+    expect(await screen.findByText(hint)).toBeInTheDocument();
+    const values = screen.getByRole('region', { name: 'Saved values' });
+    await waitFor(() => expect(values).toHaveTextContent(/Armor Class\s*16/));
+    expect(screen.getByRole('region', { name: 'Saved resources' })).toHaveTextContent(/Hit Points\s*21 of 28/);
+    expect(screen.getByRole('region', { name: 'Saved rolls' })).toHaveTextContent('1d20+5 · 1d8+3');
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Level up' })).not.toBeInTheDocument();
+    expect(calls).toEqual([]);
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows the keys when the version of the calculation is gone', async () => {
+    setUp({
+      ...needsUpdate,
+      calculation: {
+        __typename: 'CharacterCalculation',
+        pluginVersion: '99.0.0',
+        stats: JSON.stringify(stats),
+        rolls: null,
+      },
+    });
+
+    expect(await screen.findByRole('region', { name: 'Saved values' })).toHaveTextContent(/armorClass\s*16/);
+    expect(screen.queryByRole('region', { name: 'Saved rolls' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { name: 'with a calculation', overrides: {} },
+    { name: 'without a calculation', overrides: { calculation: null } },
+  ])('shows what was entered while playing $name', async ({ overrides }) => {
+    const play: CharacterPlay = {
+      values: { 'hitPoints.temp': 5 },
+      conditions: { 'dnd-2024:condition:tired': 2, 'dnd-2024:condition:gone': 1 },
+      inventory: {
+        rope: { name: 'Silk Rope', quantity: 2, note: 'Borrowed from Vex' },
+        lamp: { entry: 'dnd-2024:gear:lamp', quantity: 1, equipped: true },
+      },
+      notes: 'Owes **Vex** 20 gold',
+    };
+    const { container } = setUp({ ...needsUpdate, ...overrides }, play, undefined, '', [
+      entryFixture({ id: 'dnd-2024:condition:tired', type: 'condition', name: 'Tired', data: null }),
+      entryFixture({ id: 'dnd-2024:gear:lamp', type: 'gear', name: 'Brass Lamp', data: null }),
+    ]);
+
+    expect(await screen.findByText(hint)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Saved notes' })).toHaveTextContent('Owes Vex 20 gold');
+    expect(screen.getByRole('region', { name: 'Saved tracked values' })).toHaveTextContent(/\D5$/);
+    const inventory = screen.getByRole('region', { name: 'Saved inventory' });
+    expect(inventory).toHaveTextContent(/Silk Rope\s*×2 · Borrowed from Vex/);
+    await waitFor(() => expect(inventory).toHaveTextContent(/Brass Lamp\s*×1 · Equipped/));
+    const conditions = screen.getByRole('region', { name: 'Saved conditions' });
+    expect(conditions).toHaveTextContent('Tired 2');
+    expect(conditions).toHaveTextContent('dnd-2024:condition:gone');
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows only the hint without a calculation', async () => {
+    setUp({ ...needsUpdate, calculation: null });
+
+    expect(await screen.findByText(hint)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /^Saved/ })).not.toBeInTheDocument();
   });
 });
 

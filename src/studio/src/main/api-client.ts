@@ -1,3 +1,5 @@
+import { supportedApiVersions } from '@lorewyrm/plugin-api';
+
 import type { OidcSession } from './auth/oidc-session';
 import type { StudioConfig } from './studio-config';
 
@@ -18,7 +20,11 @@ export async function executeGraphQL(
 
   const response = await fetch(`${config.apiUrl}/graphql`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+      'X-Plugin-Api': supportedApiVersions.join(', '),
+    },
     body: JSON.stringify(request),
   });
 

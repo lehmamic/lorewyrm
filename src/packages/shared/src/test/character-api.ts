@@ -155,7 +155,7 @@ export function createCharacterMutations(
         });
       }
       case 'refreshCharacterCalculation':
-        return changed({});
+        return changed({ isCalculationOutdated: false });
       case 'discardCharacterWorkflow':
         return changed({ draft: null });
       case 'deleteCharacter':

@@ -21,7 +21,6 @@ public sealed class RulePluginStartupTests
             .ThrowsAsync(new RuleEngineException(RuleEngineFailure.ScriptError, "broken", "warmUp", "boom"));
         var startup = new RulePluginStartup(
             Substitute.For<IServiceScopeFactory>(),
-            Substitute.For<IRulePluginBundleSource>(),
             engine,
             NullLogger<RulePluginStartup>.Instance);
 

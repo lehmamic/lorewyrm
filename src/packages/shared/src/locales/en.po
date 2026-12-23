@@ -150,6 +150,10 @@ msgstr "{label}: rolled"
 msgid "{left} left, d{sides} each"
 msgstr "{left} left, d{sides} each"
 
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "{left} of {max}"
+msgstr "{left} of {max}"
+
 #: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
 msgid "{left} of {max} left"
 msgstr "{left} of {max} left"
@@ -1834,6 +1838,7 @@ msgstr "equipped"
 
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+#: src/packages/shared/src/characters/stored-character-values.tsx
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "Equipped"
 msgstr "Equipped"
@@ -3605,6 +3610,10 @@ msgstr "Open to everyone"
 msgid "Open tool: {name}"
 msgstr "Open tool: {name}"
 
+#: src/packages/shared/src/rule-engine/rules-need-update.tsx
+msgid "Open updates"
+msgstr "Open updates"
+
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "Open world"
@@ -4090,6 +4099,14 @@ msgstr "Relationships"
 msgid "Religion"
 msgstr "Religion"
 
+#: src/packages/shared/src/rule-engine/rules-need-update.tsx
+msgid "Reload page"
+msgstr "Reload page"
+
+#: src/packages/shared/src/rule-engine/rules-need-update.tsx
+msgid "Reload the page to use this rule system"
+msgstr "Reload the page to use this rule system"
+
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "Reload the page. Nothing is lost."
 msgstr "Reload the page. Nothing is lost."
@@ -4443,6 +4460,34 @@ msgstr "Save the article as a person first"
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Saved"
 msgstr "Saved"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved conditions"
+msgstr "Saved conditions"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved inventory"
+msgstr "Saved inventory"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved notes"
+msgstr "Saved notes"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved resources"
+msgstr "Saved resources"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved rolls"
+msgstr "Saved rolls"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved tracked values"
+msgstr "Saved tracked values"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved values"
+msgstr "Saved values"
 
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Saved with your account, for the web app and the Studio."
@@ -5220,6 +5265,14 @@ msgstr "The rule system could not rate: {who}."
 msgid "The rule system did not accept its values. They are still saved."
 msgstr "The rule system did not accept its values. They are still saved."
 
+#: src/packages/shared/src/rule-engine/rules-need-update.tsx
+msgid "The rule system needs a newer version of the Studio. Nothing is lost."
+msgstr "The rule system needs a newer version of the Studio. Nothing is lost."
+
+#: src/packages/shared/src/rule-engine/rules-need-update.tsx
+msgid "The rule system needs the current version of the app. Nothing is lost."
+msgstr "The rule system needs the current version of the app. Nothing is lost."
+
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
 msgid "The rule system no longer offers this flow"
 msgstr "The rule system no longer offers this flow"
@@ -5677,6 +5730,10 @@ msgstr "Upcoming"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Upcoming sessions"
 msgstr "Upcoming sessions"
+
+#: src/packages/shared/src/rule-engine/rules-need-update.tsx
+msgid "Update the Studio to use this rule system"
+msgstr "Update the Studio to use this rule system"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Use a PNG, JPEG or WebP image."

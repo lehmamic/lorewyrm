@@ -61,18 +61,18 @@ on the server and in a web worker in the client, behind a versioned host API.
   `tooling/build-system-plugin.ts`, which also validates manifest, pack and golden cases). No package depends on a
   plugin package. Server and client load only built bundles from the registry, our own plugins included, so they go
   the same way community plugins will.
-- **Registry and updates.** *Changed once built: plugins arrive through `POST /admin/packages`, which checks a role
-  ([ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md)); the version also depends on the client, and
+- **Registry and updates.** *Changed by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md): plugins also arrive through
+  `POST /admin/packages`. Changed once built: the version also depends on the client, and
   replaced versions are deleted ([ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md)); an update migrates
   the characters ([ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md)).*
   The server installs bundles into the collection `rulePlugins` (one document per
-  `<systemId>@<version>`) through `InstallRulePluginCommand`; at start it installs the bundles it ships, the same
-  command a later upload sends. A campaign pins the plugin major of its system. Patch and minor updates are picked up
+  `<systemId>@<version>`) through `InstallRulePluginCommand`, which the upload sends after its checks. At start
+  `InstallBundledRulePluginsCommand` installs the bundles the server ships. A campaign pins the plugin major of its system. Patch and minor updates are picked up
   automatically (highest installed version within the major); a new major needs `confirmRuleSystemUpgrade` per
   campaign. A big new edition is a new system id instead. Versions `0.x` count as major line 1, so the step from
   `0.x` to `1.0` is automatic. A new campaign, and a campaign that changes its system, pins the latest installed
-  major. Installing needs no permission today because only the server start sends the command; the upload (task
-  "Plugin SDK, CLI and community install") adds the check.
+  major. Installing needs the realm role `administrator` or `package-publisher`. The start needs no user, because its command takes no
+  content and reads only the bundles of the server.
 - **Server engine.** No engine pool: a fresh Jint engine per call keeps calls free of shared state and costs 0.29 ms.
   The prepared scripts are cached in a bounded LRU (64 plugin versions) and warmed up at start, which takes the cold
   start out of the first request. We revisit pooling only if bulk derivation of more than about 1000 characters per

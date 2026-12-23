@@ -1,6 +1,6 @@
-namespace DmTool.Infrastructure.Compendium;
+namespace DmTool.Infrastructure.Packages;
 
-internal sealed record ContentPackArchiveLimits
+internal sealed record PackageArchiveLimits
 {
     public int MaxEntries { get; init; } = 5_000;
 

@@ -1,0 +1,189 @@
+import { useLingui } from '@lingui/react/macro';
+import { type ReactNode, useId, useMemo } from 'react';
+import { graphql, useFragment } from 'react-relay';
+
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+  Heading,
+  HeadingSize,
+} from '@lorewyrm/design-system';
+import type { DerivedStats, Inventory, PluginPack, RollDescription } from '@lorewyrm/plugin-api';
+
+import { ConditionList } from '../character-sheet/condition-list';
+import { LinkKind } from '../links/link-kind';
+import { LinkScope } from '../links/link-scope';
+import { MarkdownText } from '../markdown/markdown-text';
+import { PageSection } from '../pages/page';
+import { packOf } from '../rule-engine/parse-pack';
+import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
+import { useFindEntry } from '../rule-engine/use-find-entry';
+import { useLocalize } from '../rule-engine/use-localize';
+import { useQuietPluginSource } from '../rule-engine/use-plugin-source';
+import { valueLabel } from '../rule-engine/value-label';
+import type { storedCharacterValues_character$key } from './__generated__/storedCharacterValues_character.graphql';
+import { CharacterRulesScope } from './character-rules-scope';
+import { parsePlay } from './use-character-play';
+
+type StoredValue = { key: string; label: string; text: string };
+
+const emptyPack: PluginPack = { entries: [] };
+
+function StoredSection({ title, children }: { title: string; children: ReactNode }) {
+  const headingId = useId();
+
+  return (
+    <PageSection aria-labelledby={headingId}>
+      <Heading level={2} size={HeadingSize.Small} id={headingId}>
+        {title}
+      </Heading>
+      {children}
+    </PageSection>
+  );
+}
+
+function StoredValues({ title, values }: { title: string; values: readonly StoredValue[] }) {
+  return (
+    values.length > 0 && (
+      <StoredSection title={title}>
+        <DescriptionList>
+          {values.map(({ key, label, text }) => (
+            <DescriptionItem key={key}>
+              <DescriptionTerm>{label}</DescriptionTerm>
+              <DescriptionDetails>{text}</DescriptionDetails>
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
+      </StoredSection>
+    )
+  );
+}
+
+type StoredBelongingsProps = {
+  inventory: Inventory;
+  conditions: Readonly<Record<string, number>>;
+  pack: PluginPack;
+};
+
+function StoredBelongings({ inventory, conditions, pack }: StoredBelongingsProps) {
+  const { t } = useLingui();
+  const localize = useLocalize();
+  const find = useFindEntry(pack);
+  const items = Object.entries(inventory);
+  const active = Object.entries(conditions).map(([entryId, level]) => ({ entryId, level }));
+  useLoadRuleEntries([
+    ...items.flatMap(([, item]) => ('entry' in item ? [item.entry] : [])),
+    ...active.map(({ entryId }) => entryId),
+  ]);
+  const nameOf = (entryId: string) => {
+    const entry = find(entryId);
+    return entry ? localize(entry.name) : entryId;
+  };
+
+  return (
+    <>
+      {active.length > 0 && (
+        <StoredSection title={t`Saved conditions`}>
+          <ConditionList label={t`Saved conditions`} active={active} options={[]} levels={conditions} nameOf={nameOf} />
+        </StoredSection>
+      )}
+      <StoredValues
+        title={t`Saved inventory`}
+        values={items.map(([key, item]) => ({
+          key,
+          label: 'name' in item ? item.name : nameOf(item.entry),
+          text: [`×${item.quantity}`, 'equipped' in item && item.equipped && t`Equipped`, item.note]
+            .filter(Boolean)
+            .join(' · '),
+        }))}
+      />
+    </>
+  );
+}
+
+export function StoredCharacterValues({ character: characterRef }: { character: storedCharacterValues_character$key }) {
+  const { t } = useLingui();
+  const localize = useLocalize();
+  const { id, ruleSystem, currentCampaign, viewerIsOwner, play, calculation } = useFragment(
+    graphql`
+      fragment storedCharacterValues_character on Character {
+        id
+        ruleSystem {
+          id
+        }
+        currentCampaign {
+          campaignId
+          viewerCanOpen
+        }
+        viewerIsOwner
+        play
+        calculation {
+          pluginVersion
+          stats
+          rolls(locale: $locale)
+        }
+      }
+    `,
+    characterRef,
+  );
+  const source = useQuietPluginSource(calculation && { systemId: ruleSystem.id, version: calculation.pluginVersion });
+  const pack = useMemo(() => packOf(source ?? null), [source]);
+  const { stats, rolls } = useMemo(
+    () => ({
+      stats: calculation ? (JSON.parse(calculation.stats) as DerivedStats) : null,
+      rolls: calculation?.rolls ? (JSON.parse(calculation.rolls) as RollDescription[]) : [],
+    }),
+    [calculation],
+  );
+
+  const labelOf = (key: string) => (pack ? valueLabel(pack, key, localize) : key);
+  const {
+    used = {},
+    values: tracked = {},
+    conditions = {},
+    inventory = stats?.inventory ?? {},
+    notes,
+  } = parsePlay(play);
+  const resources = Object.entries(stats?.resources ?? {}).map(([key, { max }]) => {
+    const left = Math.max(0, max - (used[key] ?? 0));
+    return { key, label: labelOf(key), text: t`${left} of ${max}` };
+  });
+  const values = [
+    ...Object.entries(stats?.values ?? {}).map(([key, value]) => ({ key, label: labelOf(key), text: String(value) })),
+    ...Object.entries(stats?.texts ?? {}).map(([key, text]) => ({ key, label: labelOf(key), text: localize(text) })),
+  ];
+
+  return (
+    <CharacterRulesScope
+      systemId={ruleSystem.id}
+      campaign={currentCampaign}
+      viewerIsOwner={viewerIsOwner}
+      pack={pack ?? emptyPack}
+    >
+      {notes && (
+        <StoredSection title={t`Saved notes`}>
+          <LinkScope self={{ kind: LinkKind.Character, id }}>
+            <MarkdownText>{notes}</MarkdownText>
+          </LinkScope>
+        </StoredSection>
+      )}
+      <StoredValues
+        title={t`Saved tracked values`}
+        values={Object.entries(tracked).map(([key, value]) => ({ key, label: labelOf(key), text: String(value) }))}
+      />
+      <StoredBelongings inventory={inventory} conditions={conditions} pack={pack ?? emptyPack} />
+      <StoredValues title={t`Saved resources`} values={resources} />
+      <StoredValues title={t`Saved values`} values={values} />
+      <StoredValues
+        title={t`Saved rolls`}
+        values={rolls.map(({ id, label, text, damage = [] }) => ({
+          key: id,
+          label: label ?? id,
+          text: [text, ...damage.map((part) => part.text)].join(' · '),
+        }))}
+      />
+    </CharacterRulesScope>
+  );
+}

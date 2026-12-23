@@ -32,10 +32,13 @@ export type PlatformLinks = {
   copy: (path: string) => Promise<void>;
 };
 
+export type ClientUpdate = { reload: () => void } | { settingsPath: string };
+
 export type Platform = {
   storage: PlatformStorage;
   files: PlatformFiles;
   notifications: PlatformNotifications;
   links: PlatformLinks;
   studioDownloadUrl: string | null;
+  clientUpdate: ClientUpdate;
 };

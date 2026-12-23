@@ -23,6 +23,7 @@ import { PrintMessage } from '../../print/print-message';
 import { AppPath, compendiumEntryPath, compendiumPath } from '../../routing/app-path';
 import { optionalParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { RulesLoadError } from '../../rule-engine/rules-load-error';
+import { RulesNeedUpdate } from '../../rule-engine/rules-need-update';
 import { useRulePack, useRulePackFailure } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import type { printCompendiumPageCampaignQuery } from './__generated__/printCompendiumPageCampaignQuery.graphql';
@@ -56,6 +57,7 @@ function Cards({ campaignId, ids, title }: CardsProps) {
           rulePlugin {
             ...useRulePack_plugin
           }
+          rulePluginNeedsClientUpdate
         }
         compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
           name
@@ -72,6 +74,13 @@ function Cards({ campaignId, ids, title }: CardsProps) {
 
   if (!first) {
     return <ResourceNotFound backTo={compendiumPath(campaignId)} backLabel={t`Back to the compendium`} />;
+  }
+  if (campaign?.rulePluginNeedsClientUpdate) {
+    return (
+      <ContentArea width={ContentWidth.Form}>
+        <RulesNeedUpdate />
+      </ContentArea>
+    );
   }
   if (hasFailed || (campaign?.rulePlugin && pack === null)) {
     return (

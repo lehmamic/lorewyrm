@@ -21,6 +21,19 @@ internal static class RulePluginLoading
             PluginUpdatePolicy.PendingUpgrade(installed, campaign.RuleSystemMajor));
     }
 
+    public static async Task<(ClientRulePlugin Current, RulePlugin? Pending)> ResolveForClientAsync(
+        this IRulePluginRepository plugins,
+        Campaign campaign,
+        PluginCompatibility? client,
+        CancellationToken cancellationToken)
+    {
+        var installed = await plugins.ListBySystemAsync(campaign.RuleSystemId, cancellationToken);
+
+        return (
+            ClientRulePlugin.Resolve(installed, campaign.RuleSystemMajor, client),
+            PluginUpdatePolicy.PendingUpgrade(installed, campaign.RuleSystemMajor));
+    }
+
     public static async Task<(RulePlugin? Plugin, int Major)> ResolveLatestForSystemAsync(
         this IRulePluginRepository plugins, RuleSystemId systemId, CancellationToken cancellationToken)
     {

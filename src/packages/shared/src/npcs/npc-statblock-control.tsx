@@ -56,6 +56,7 @@ export function NpcStatblockControl({ campaignId, articleId, value }: NpcStatblo
           rulePlugin {
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
           statblocks {
             id
             name
@@ -92,7 +93,7 @@ export function NpcStatblockControl({ campaignId, articleId, value }: NpcStatblo
   };
 
   return (
-    <RulesBoundary plugin={campaign.rulePlugin}>
+    <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
       {({ pack }) => (
         <>
           {pack.statblock ? (

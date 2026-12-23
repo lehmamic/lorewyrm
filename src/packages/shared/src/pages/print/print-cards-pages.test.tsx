@@ -28,12 +28,13 @@ function renderCards(
   path: string,
   entries: EntryFixture[] = [caveToad, emberDart, frostVeil, lockedEntry],
   locale?: Locale,
+  campaign = campaignFixture(),
 ) {
   const onMutation = vi.fn(() => ({}));
   const app = renderApp({
     path,
     locale,
-    fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], onQuery: compendiumQueries(entries), onMutation }),
+    fetchGraphQL: createFixtureApi({ campaigns: [campaign], onQuery: compendiumQueries(entries), onMutation }),
   });
   return { ...app, onMutation };
 }
@@ -54,6 +55,15 @@ describe('Printing compendium cards', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled());
     expect(onMutation).not.toHaveBeenCalled();
     await expectNoAxeViolations(container);
+  });
+
+  it('prints nothing without the attribution of rules that need an update', async () => {
+    const campaign = campaignFixture({ rulePluginNeedsClientUpdate: true });
+    renderCards(`${print}?id=${emberDart.id}`, undefined, undefined, campaign);
+
+    expect(await screen.findByText('Reload the page to use this rule system')).toBeInTheDocument();
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print' })).toBeDisabled();
   });
 
   it('ignores unknown filters and restores the language', async () => {

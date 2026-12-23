@@ -327,9 +327,63 @@ describe('Playing a character', () => {
   });
 
   it('asks the server to calculate values that are missing or from another plugin version', async () => {
-    const { calls } = setUp({ calculation: null });
+    const { calls } = setUp({ calculation: null, isCalculationOutdated: true });
 
     await waitFor(() => expect(calls).toEqual([{ name: 'refreshCharacterCalculation', input: { id: 'character-1' } }]));
+  });
+
+  it('leaves the calculation of a newer plugin than the client runs alone', async () => {
+    const calculation = {
+      __typename: 'CharacterCalculation',
+      pluginVersion: '99.0.0',
+      stats: JSON.stringify(stats),
+      rolls: JSON.stringify(rolls),
+    };
+    const { calls } = setUp({ calculation });
+
+    expect(await screen.findByRole('progressbar', { name: 'Hit Points' })).toBeInTheDocument();
+    expect(calls).toEqual([]);
+  });
+});
+
+describe('A character whose rules the client cannot run', () => {
+  const needsUpdate = { rulePlugin: null, rulePluginNeedsClientUpdate: true, isCalculationOutdated: true };
+  const hint = 'Reload the page to use this rule system';
+
+  it('shows the hint and the stored values instead of the sheet', async () => {
+    const { container, calls } = setUp(needsUpdate, { used: { hitPoints: 7 } });
+
+    expect(await screen.findByText(hint)).toBeInTheDocument();
+    const values = screen.getByRole('region', { name: 'Saved values' });
+    await waitFor(() => expect(values).toHaveTextContent(/Armor Class\s*16/));
+    expect(screen.getByRole('region', { name: 'Saved resources' })).toHaveTextContent(/Hit Points\s*21 of 28/);
+    expect(screen.getByRole('region', { name: 'Saved rolls' })).toHaveTextContent('1d20+5 · 1d8+3');
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Level up' })).not.toBeInTheDocument();
+    expect(calls).toEqual([]);
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows the keys when the version of the calculation is gone', async () => {
+    setUp({
+      ...needsUpdate,
+      calculation: {
+        __typename: 'CharacterCalculation',
+        pluginVersion: '99.0.0',
+        stats: JSON.stringify(stats),
+        rolls: null,
+      },
+    });
+
+    expect(await screen.findByRole('region', { name: 'Saved values' })).toHaveTextContent(/armorClass\s*16/);
+    expect(screen.queryByRole('region', { name: 'Saved rolls' })).not.toBeInTheDocument();
+  });
+
+  it('shows only the hint without a calculation', async () => {
+    setUp({ ...needsUpdate, calculation: null });
+
+    expect(await screen.findByText(hint)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Saved values' })).not.toBeInTheDocument();
   });
 });
 

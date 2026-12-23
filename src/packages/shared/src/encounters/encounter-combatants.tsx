@@ -92,6 +92,7 @@ export function EncounterCombatants({
           ...rulesBoundary_plugin
           ...useRulePack_plugin
         }
+        rulePluginNeedsClientUpdate
         statblocks {
           id
           name
@@ -168,7 +169,7 @@ export function EncounterCombatants({
       ) : (
         <EncounterHint>{t`Nobody here yet. Add monsters, own stat blocks or NPCs.`}</EncounterHint>
       )}
-      <RulesBoundary plugin={campaign.rulePlugin}>
+      <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
         {(rules) =>
           rules.pack.statblock ? (
             <AddCombatant

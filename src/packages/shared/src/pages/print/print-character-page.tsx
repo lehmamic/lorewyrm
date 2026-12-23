@@ -48,6 +48,7 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
           rulePlugin {
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
           currentCampaign {
             campaignId
             viewerCanOpen
@@ -93,7 +94,7 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
   const openCampaignId = character.currentCampaign?.viewerCanOpen ? character.currentCampaign.campaignId : null;
   const printed = { name: characterName(character.name), character: state, stored };
   return (
-    <RulesBoundary plugin={character.rulePlugin}>
+    <RulesBoundary plugin={character.rulePlugin} needsClientUpdate={character.rulePluginNeedsClientUpdate}>
       {(rules) => (
         <RuleEntriesProvider
           systemId={character.ruleSystem.id}

@@ -49,7 +49,8 @@ can run.
 
 ## Status
 
-Accepted
+Accepted. Built: the choice by the client API, the update hint and `GET /api/plugin-host` (packs only for `administrator`, the role
+`package-publisher` does not exist yet).
 
 ## Consequences
 

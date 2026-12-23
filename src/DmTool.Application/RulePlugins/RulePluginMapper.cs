@@ -22,15 +22,16 @@ internal static partial class RulePluginMapper
         new(plugin.Manifest.SystemId.Value, plugin.Manifest.Version.Value, plugin.Manifest.Api.Value, plugin.Script);
 
     public static CampaignRulePluginResponse ToCampaignRulePlugin(
-        this Campaign campaign, RulePlugin? current, RulePlugin? pending) =>
+        this Campaign campaign, ClientRulePlugin current, RulePlugin? pending) =>
         new(
             campaign.Id.Value,
             campaign.RuleSystemMajor,
-            current?.ToResponse(),
+            current.ForClient?.ToResponse(),
+            current.NeedsClientUpdate,
             pending is null
                 ? null
                 : new RuleSystemUpgradeResponse(
-                    current?.Manifest.Version.Value,
+                    current.Latest?.Manifest.Version.Value,
                     pending.Manifest.Version.Value,
                     pending.Manifest.Version.MajorLine));
 

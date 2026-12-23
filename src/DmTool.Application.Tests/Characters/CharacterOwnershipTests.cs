@@ -16,6 +16,7 @@ using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Testing;
@@ -332,6 +333,42 @@ public sealed class CharacterOwnershipTests
         Assert.Equal("2.0.0", (await GetPluginAsync(Seed(_player, null)))!.Version);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AClientGetsTheVersionItCanRunWithAndWithoutACampaign(bool inCampaign)
+    {
+        var character = Seed(_player, inCampaign ? _campaign.Id : null);
+        _context.Has(Plugin("1.1.0", pack: WorkflowPack, api: "1.4"));
+
+        var older = await ResolvePluginAsync(character, "1.3");
+        var current = await ResolvePluginAsync(character, "1.4");
+        var unsupported = await ResolvePluginAsync(character, "2.0");
+
+        Assert.Equal(("1.0.0", false), (older.Plugin!.Version, older.NeedsClientUpdate));
+        Assert.Equal(("1.1.0", false), (current.Plugin!.Version, current.NeedsClientUpdate));
+        Assert.Null(unsupported.Plugin);
+        Assert.True(unsupported.NeedsClientUpdate);
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("1.0.0", true)]
+    [InlineData("1.1.0", false)]
+    public async Task ACalculationIsOutdatedByTheHighestVersionWhateverTheClientRuns(string? calculatedWith, bool isOutdated)
+    {
+        var character = Seed(_player, _campaign.Id);
+        _context.Has(Plugin("1.1.0", pack: WorkflowPack, api: "1.4"));
+        if (calculatedWith is not null)
+        {
+            character.RecordCalculation(new CharacterCalculation(
+                calculatedWith, WorldFactory.CreatedAt, "{}", new Dictionary<string, string>()));
+        }
+
+        Assert.Equal(isOutdated, (await ResolvePluginAsync(character, "1.3")).IsCalculationOutdated);
+        Assert.Equal(isOutdated, (await ResolvePluginAsync(character)).IsCalculationOutdated);
+    }
+
     private Character Seed(UserId? owner, CampaignId? campaign, bool forCampaign = false)
     {
         var now = _context.Clock.GetCurrentInstant();
@@ -387,9 +424,13 @@ public sealed class CharacterOwnershipTests
             .Handle(new GetCharacterQuery(id), Token);
 
     private async Task<RulePluginResponse?> GetPluginAsync(Character character) =>
+        (await ResolvePluginAsync(character)).Plugin;
+
+    private async Task<CharacterRulePluginResponse> ResolvePluginAsync(Character character, string? client = null) =>
         await new GetCharacterRulePluginQueryHandler(
                 _context.Characters, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
-            .Handle(new GetCharacterRulePluginQuery(character.Id), Token);
+            .Handle(new GetCharacterRulePluginQuery(
+                character.Id, client is null ? null : new PluginCompatibility([ApiVersion.From(client)])), Token);
 
     private async Task<IReadOnlyList<CharacterResponse>> ListMineAsync() =>
         await new ListMyCharactersQueryHandler(_context.Characters, _context.CharacterResponses, _context.CurrentUser)

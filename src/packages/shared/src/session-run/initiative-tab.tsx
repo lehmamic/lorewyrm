@@ -10,6 +10,7 @@ import type { PluginPack } from '@lorewyrm/plugin-api';
 import { campaignEncountersPath } from '../routing/app-path';
 import type { useRules_plugin$key } from '../rule-engine/__generated__/useRules_plugin.graphql';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
+import { RulesNeedUpdate } from '../rule-engine/rules-need-update';
 import { RulesRequestBoundary } from '../rule-engine/rules-request-boundary';
 import { RulePluginStatus } from '../rule-engine/use-rule-plugin-bundle';
 import { useRules } from '../rule-engine/use-rules';
@@ -66,6 +67,7 @@ export function InitiativeTab({
           version
           ...useRules_plugin
         }
+        rulePluginNeedsClientUpdate
         characters {
           id
           npcArticleId
@@ -178,6 +180,7 @@ export function InitiativeTab({
           />
         </Field>
       </FightPicker>
+      {campaign.rulePluginNeedsClientUpdate && <RulesNeedUpdate />}
       <RulesRequestBoundary plugin={campaign.rulePlugin}>
         <WithRulePack plugin={campaign.rulePlugin}>
           {(pack) =>

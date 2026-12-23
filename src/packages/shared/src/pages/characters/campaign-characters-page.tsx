@@ -15,6 +15,7 @@ import { useStartCharacterMutation } from '../../characters/use-start-character-
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { AppPath, characterWorkflowPath } from '../../routing/app-path';
 import { RulesLoadError } from '../../rule-engine/rules-load-error';
+import { RulesNeedUpdate } from '../../rule-engine/rules-need-update';
 import { useRulePack, useRulePackFailure } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { CardGrid, Page } from '../page';
@@ -91,6 +92,7 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
 
   return (
     <Page title={t`Characters`} description={campaign.name} actions={characters.length > 0 ? buttons : undefined}>
+      {campaign.rulePluginNeedsClientUpdate && <RulesNeedUpdate />}
       {hasFailed && <RulesLoadError onRetry={retry} />}
       {characters.length > 0 ? (
         <CardGrid role="list" aria-label={t`Characters`}>
@@ -105,7 +107,7 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
           description={
             createFlow
               ? t`Create the first character. You can stop at any step and continue later.`
-              : pack === undefined
+              : pack === undefined || campaign.rulePluginNeedsClientUpdate
                 ? undefined
                 : t`The rule system of this campaign cannot create characters yet.`
           }
@@ -150,6 +152,7 @@ function CampaignCharacters({ campaignId }: { campaignId: string }) {
           rulePlugin {
             ...useRulePack_plugin
           }
+          rulePluginNeedsClientUpdate
           characters {
             id
             ...characterCard_character

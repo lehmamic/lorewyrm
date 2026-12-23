@@ -7,14 +7,19 @@ namespace DmTool.Application.Characters.Queries.GetCharacterRulePlugin;
 
 public sealed class GetCharacterRulePluginQueryHandler(
     ICharacterRepository characters, CharacterRules rules, CharacterAccess access, IAuthorizationPolicy policy)
-    : IQueryHandler<GetCharacterRulePluginQuery, RulePluginResponse?>
+    : IQueryHandler<GetCharacterRulePluginQuery, CharacterRulePluginResponse>
 {
-    public async ValueTask<RulePluginResponse?> Handle(
+    public async ValueTask<CharacterRulePluginResponse> Handle(
         GetCharacterRulePluginQuery query, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(query.CharacterId, cancellationToken);
         var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
 
-        return (await rules.ResolveAsync(character, campaign, cancellationToken)).Plugin?.ToResponse();
+        var plugin = await rules.ResolveForClientAsync(character, campaign, query.Client, cancellationToken);
+
+        return new CharacterRulePluginResponse(
+            plugin.ForClient?.ToResponse(),
+            plugin.NeedsClientUpdate,
+            plugin.Latest is { } latest && character.Calculation?.PluginVersion != latest.Manifest.Version.Value);
     }
 }

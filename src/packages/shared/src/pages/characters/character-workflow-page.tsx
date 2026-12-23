@@ -72,7 +72,7 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
       description={<Link to={characterPath(campaignId, character.id)}>{character.name ?? t`Unnamed character`}</Link>}
     >
       {isSameSystem ? (
-        <RulesBoundary plugin={character.rulePlugin}>
+        <RulesBoundary plugin={character.rulePlugin} needsClientUpdate={character.rulePluginNeedsClientUpdate}>
           {(rules) => (
             <CharacterRulesScope
               systemId={character.ruleSystem.id}
@@ -112,6 +112,7 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
             ...useRulePack_plugin
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
           currentCampaign {
             campaignId
             viewerCanOpen

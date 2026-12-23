@@ -18,6 +18,7 @@ import { CardGrid } from '../pages/page';
 import { bookPath } from '../routing/app-path';
 import { pagedSearchSchema, UrlHistory, useSearchField, useUrlState } from '../routing/url-state';
 import type { bookShelf_books$key } from './__generated__/bookShelf_books.graphql';
+import { BookAttribution } from './book-attribution';
 import { BookSearchResults, minimumBookSearchLength } from './book-search-results';
 
 export type BookShelfProps = {
@@ -40,6 +41,7 @@ export function BookShelf({ books: booksKey, campaignId, systemId }: BookShelfPr
         chapters {
           chapterId
         }
+        ...bookAttribution_book
       }
     `,
     booksKey,
@@ -86,6 +88,9 @@ export function BookShelf({ books: booksKey, campaignId, systemId }: BookShelfPr
           ))}
         </CardGrid>
       )}
+      {books.map((book) => (
+        <BookAttribution key={book.bookId} book={book} />
+      ))}
     </>
   );
 }

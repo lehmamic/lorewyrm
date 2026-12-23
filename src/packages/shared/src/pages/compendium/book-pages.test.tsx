@@ -34,6 +34,8 @@ const book = {
   bookId: 'dnd-2024:sample-book',
   name: 'Sample Handbook',
   isLicensed: true,
+  license: 'proprietary',
+  attribution: null as string | null,
   chapters: ['magic', 'deep'].map((chapterId) => ({
     __typename: 'ReadableChapter',
     chapterId,
@@ -42,6 +44,14 @@ const book = {
       .filter((section) => section.chapterId === chapterId)
       .map(({ sectionId, title }) => ({ __typename: 'ReadableSection', sectionId, title, page: null })),
   })),
+};
+
+const freeRules = {
+  ...book,
+  name: 'Free Rules',
+  isLicensed: false,
+  license: 'CC-BY-4.0',
+  attribution: 'Written for [Lorewyrm](https://example.com/rules), 10 feet of text.',
 };
 
 const linkTo = (index: number) => {
@@ -53,7 +63,12 @@ const linkTo = (index: number) => {
 
 const depths = '## 30 feet down\n\nThe lift is 10 feet wide.\n\n## Below\n\nDark.';
 
-function bookQueries(isOpen: boolean, campaignId: string | null = 'campaign-1', cavesText = 'The glimmerpond.') {
+function bookQueries(
+  isOpen: boolean,
+  campaignId: string | null = 'campaign-1',
+  cavesText = 'The glimmerpond.',
+  shown = book,
+) {
   const texts = sections.map((section) => (section.sectionId === 'caves' ? { ...section, text: cavesText } : section));
   const compendium = compendiumQueries([emberDart]);
 
@@ -66,7 +81,7 @@ function bookQueries(isOpen: boolean, campaignId: string | null = 'campaign-1', 
 
     return {
       ...compendium(name, variables),
-      readableBooks: isOpen ? [book] : [],
+      readableBooks: isOpen ? [shown] : [],
       bookSection:
         isOpen && index >= 0
           ? {
@@ -87,7 +102,7 @@ function bookQueries(isOpen: boolean, campaignId: string | null = 'campaign-1', 
           node: {
             __typename: 'BookSearchHit',
             bookId: book.bookId,
-            bookName: book.name,
+            bookName: shown.name,
             chapterId: section.chapterId,
             chapterTitle: section.chapterTitle,
             sectionId: section.sectionId,
@@ -271,6 +286,50 @@ describe('BookReaderPage', () => {
   });
 });
 
+describe('the attribution', () => {
+  const renderShown = (path: string, shown: typeof book) =>
+    renderApp({
+      path,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        onQuery: bookQueries(true, 'campaign-1', undefined, shown),
+      }),
+    });
+
+  it.each([shelf, `${shelf}?q=glimmer`, `${reader}/magic/casting`])(
+    'names the source and the license of open rules on %s',
+    async (path) => {
+      window.localStorage.setItem('dm-tool-measurement-system', 'metric');
+      const { container } = renderShown(path, freeRules);
+
+      expect(await screen.findByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute(
+        'href',
+        'https://creativecommons.org/licenses/by/4.0/',
+      );
+      expect(screen.getByRole('link', { name: 'Lorewyrm' })).toHaveAttribute('href', 'https://example.com/rules');
+      expect(screen.getByText(/10 feet of text/)).toBeInTheDocument();
+      await expectNoAxeViolations(container);
+    },
+  );
+
+  it('names the book and the license when the pack has no attribution', async () => {
+    renderShown(shelf, { ...freeRules, attribution: null });
+
+    const license = await screen.findByRole('link', { name: 'CC BY 4.0' });
+    expect(license.parentElement).toHaveTextContent('Free Rules · CC BY 4.0');
+  });
+
+  it.each([
+    [shelf, 'link', /Sample Handbook/],
+    [`${reader}/magic/casting`, 'heading', 'Casting spells'],
+  ])('shows neither for a licensed book on %s', async (path, role, name) => {
+    renderShown(path, book);
+
+    expect(await screen.findByRole(role, { name })).toBeInTheDocument();
+    expect(screen.queryByText(/proprietary/)).not.toBeInTheDocument();
+  });
+});
+
 describe('without a campaign', () => {
   const fullShelf = '/compendium/books';
   const fullReader = `${fullShelf}/dnd-2024%3Asample-book`;
@@ -306,6 +365,55 @@ describe('without a campaign', () => {
     expect(await screen.findByRole('img', { name: 'A toad' })).toHaveAttribute('src', `/images/${imageId}`);
     expect(screen.getByRole('link', { name: 'All books' })).toHaveAttribute('href', `${fullShelf}?system=dnd-2024`);
     expect(screen.getByRole('link', { name: 'Next: Schools' })).toHaveAttribute('href', `${fullReader}/magic/schools`);
+  });
+
+  describe('for a person who is no administrator', () => {
+    function renderFree(path: string, hasBooks = true) {
+      return renderApp({
+        path,
+        fetchGraphQL: createFixtureApi({
+          campaigns: [],
+          onQuery: bookQueries(hasBooks, null, undefined, freeRules),
+        }),
+      });
+    }
+
+    it('shows the free rules and searches in them', async () => {
+      const user = userEvent.setup();
+      const { container } = renderFree(fullShelf);
+
+      expect(await screen.findByRole('link', { name: /Free Rules/ })).toHaveAttribute('href', fullReader);
+      expect(screen.getByText(/^The free rules of every rule system/)).toBeInTheDocument();
+      await expectNoAxeViolations(container);
+
+      const search = screen.getByRole('searchbox', { name: 'Search in all books' });
+      await user.type(search, 'glimmer');
+      expect(await screen.findByRole('link', { name: 'Caves' })).toHaveAttribute('href', `${fullReader}/deep/caves`);
+
+      await user.clear(search);
+      await user.type(search, 'nowhere');
+      expect(await screen.findByText(/Without a campaign only the free rules are searched/)).toBeInTheDocument();
+    });
+
+    it('reads a section with the attribution', async () => {
+      renderFree(`${fullReader}/deep/caves`);
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Caves' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'CC BY 4.0' })).toBeInTheDocument();
+    });
+
+    it('says where to find other books when there are no free rules', async () => {
+      renderFree(fullShelf, false);
+
+      expect(await screen.findByText(/^There are no free rules with text/)).toBeInTheDocument();
+      expect(screen.queryByText('No book with text imported')).not.toBeInTheDocument();
+    });
+
+    it('says why a section cannot be read', async () => {
+      renderFree(`${fullReader}/magic/nothing`);
+
+      expect(await screen.findByText(/can only be read in a campaign that unlocks it/)).toBeInTheDocument();
+    });
   });
 
   it('says when no book with text is imported', async () => {

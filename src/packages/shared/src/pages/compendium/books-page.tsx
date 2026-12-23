@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router';
 
 import { Button, EmptyState } from '@lorewyrm/design-system';
 
+import { useIsAdministrator } from '../../account/use-is-administrator';
 import { BookShelf } from '../../books/book-shelf';
 import { useSelectedSystem } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
@@ -60,7 +61,7 @@ function CampaignBooks({ campaignId }: { campaignId: string }) {
         <EmptyState
           icon={<BookOpen />}
           title={t`No books to read`}
-          description={t`Books with text appear here once a game master has unlocked them in the campaign settings.`}
+          description={t`There are no free rules with text for this rule system. Other books appear here once a game master has unlocked them in the campaign settings.`}
         />
       ) : (
         <BookShelf books={data.readableBooks} campaignId={campaignId} systemId={null} />
@@ -71,6 +72,7 @@ function CampaignBooks({ campaignId }: { campaignId: string }) {
 
 function SystemBooks({ systemId }: { systemId: string }) {
   const { t } = useLingui();
+  const isAdministrator = useIsAdministrator();
   const { locale } = useLocale();
   const { readableBooks } = useLazyLoadQuery<booksPageFullQuery>(
     graphql`
@@ -87,8 +89,12 @@ function SystemBooks({ systemId }: { systemId: string }) {
   return readableBooks.length === 0 ? (
     <EmptyState
       icon={<BookOpen />}
-      title={t`No book with text imported`}
-      description={t`Books appear here once a content pack with their text is imported for this rule system.`}
+      title={isAdministrator ? t`No book with text imported` : t`No books to read`}
+      description={
+        isAdministrator
+          ? t`Books appear here once a content pack with their text is imported for this rule system.`
+          : t`There are no free rules with text for this rule system. You find other books in the campaigns that unlock them.`
+      }
     />
   ) : (
     <BookShelf books={readableBooks} campaignId={null} systemId={systemId} />
@@ -97,6 +103,7 @@ function SystemBooks({ systemId }: { systemId: string }) {
 
 function AllBooks() {
   const { t } = useLingui();
+  const isAdministrator = useIsAdministrator();
   const { ruleSystems } = useLazyLoadQuery<booksPageSystemsQuery>(
     graphql`
       query booksPageSystemsQuery {
@@ -116,7 +123,11 @@ function AllBooks() {
   return (
     <Page
       title={t`Books`}
-      description={t`Everything on the server. Players see only what is unlocked in their campaign.`}
+      description={
+        isAdministrator
+          ? t`Everything on the server. Players see only the free rules and what is unlocked in their campaign.`
+          : t`The free rules of every rule system. You find other books in the campaigns that unlock them.`
+      }
       actions={
         <>
           <RuleSystemSelect

@@ -2,6 +2,7 @@ namespace DmTool.Domain.Compendium;
 
 public sealed record BookSectionOutline(
     BookSectionId Id,
+    ContentPackId PackId,
     SourceKind Kind,
     int Position,
     LocalizedText ChapterTitle,

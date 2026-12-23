@@ -7,6 +7,7 @@ using DmTool.Application.Books.Queries.SearchBooks;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Exceptions;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RuleSystems;
 using DmTool.Testing;
 using NodaTime;
@@ -109,6 +110,41 @@ public sealed class BookContentQueryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OpenRulesNameTheirLicenseAndAttribution()
+    {
+        var srd = Assert.Single(await Books());
+
+        Assert.Equal(("CC-BY-4.0", "Invented test content."), (srd.License, srd.Attribution));
+    }
+
+    [Fact]
+    public async Task ABookIsDescribedByThePackWhoseChaptersAreShown()
+    {
+        await SavePluginPackWithoutChaptersAsync();
+
+        var srd = Assert.Single(await Books());
+
+        Assert.Equal(
+            (SampleSrd, "Sample Reference Document", "Invented test content."), (srd.BookId, srd.Name, srd.Attribution));
+        Assert.Equal("Sample Reference Document", Assert.Single((await Search("lantern number")).Hits).BookName);
+    }
+
+    [Fact]
+    public async Task OpenRulesWithoutChaptersAreNotOnTheShelf()
+    {
+        await SavePluginPackWithoutChaptersAsync();
+
+        Assert.DoesNotContain(await Books(null, "dnd-2024"), book => book.BookId == "dnd-2024:empty-srd");
+    }
+
+    [Fact]
+    public async Task SearchFindsOpenRulesWithAndWithoutACampaign()
+    {
+        Assert.Equal(SampleSrd, Assert.Single((await Search("lantern number")).Hits).BookId);
+        Assert.Equal(SampleSrd, Assert.Single((await Search("lantern number", null, "dnd-2024")).Hits).BookId);
+    }
+
+    [Fact]
     public async Task ACampaignOfAnotherSystemSeesNothing()
     {
         Unlock();
@@ -169,6 +205,24 @@ public sealed class BookContentQueryTests : IAsyncLifetime
         await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock)
             .Handle(new ImportContentPackCommand(pack.ToJsonString(), sample.Images), Token);
     }
+
+    private Task SavePluginPackWithoutChaptersAsync() =>
+        _context.ContentPacks.SaveAsync(
+            new ContentPack(
+                ContentPackId.From("dnd-2024-srd"),
+                RuleSystemId.From("dnd-2024"),
+                "1.0.0",
+                "en",
+                ["en"],
+                [
+                    new ContentSource("sample-srd", SourceKind.Srd, CompendiumEntryFactory.Text("Plugin rules"), "CC-BY-4.0", "By the plugin."),
+                    new ContentSource("empty-srd", SourceKind.Srd, CompendiumEntryFactory.Text("Empty rules"), "CC-BY-4.0", null),
+                ],
+                "hash",
+                0,
+                WorldFactory.CreatedAt,
+                origin: PackOrigin.Plugin),
+            Token);
 
     private void Unlock() => _context.SourceAccess.UnlockedBooks.Add("sample-book");
 

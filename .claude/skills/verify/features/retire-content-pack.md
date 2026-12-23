@@ -184,7 +184,7 @@ click in alertdialog button "Retire pack"
 text row /dnd-2024-second-sample/ "Retired"
 click in navigation "Administration sections" link "Books"
 see h2 "Books"
-see table "Books"
+see text "No book imported"
 gone link "Sample Handbook"
 shot no-book
 refused "is in no content pack" graphql mutation { assignBook(input: { userId: "<greta>", bookId: "dnd-2024:sample-book" }) { bookOwner { id } errors { ... on Error { message } } } }

@@ -28,6 +28,7 @@ namespace DmTool.Application.Tests.Books;
 public sealed class BookHandlerTests : IAsyncLifetime
 {
     private const string Book = "dnd-2024:sample-book";
+    private const string Srd = "dnd-2024:sample-srd";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -279,6 +280,19 @@ public sealed class BookHandlerTests : IAsyncLifetime
         var asPlayer = OwnCampaign(player);
         _context.SignedIn = player;
         await Assert.ThrowsAsync<AccessDeniedException>(async () => await Unlock(asPlayer, Book));
+
+        Assert.Empty(_context.BookLicenses.All);
+        Assert.Empty(_context.BookUnlocks.All);
+    }
+
+    [Fact]
+    public async Task OpenRulesAreNoBookOfACampaignAndCannotBeUnlocked()
+    {
+        Administrate();
+        var campaign = OwnCampaign();
+
+        Assert.DoesNotContain(await CampaignBooks(campaign), book => book.BookId == Srd);
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(async () => await Unlock(campaign, Srd));
 
         Assert.Empty(_context.BookLicenses.All);
         Assert.Empty(_context.BookUnlocks.All);

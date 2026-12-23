@@ -23,16 +23,12 @@ import type { adminBooksQuery } from './__generated__/adminBooksQuery.graphql';
 
 const uploadCommand = 'npm run packs:upload -- <folder> --target production';
 
-type Owners = { isLicensed: boolean; ownerCount: number; ownerNames: readonly string[] };
+type Owners = { ownerCount: number; ownerNames: readonly string[] };
 
 function useOwnersText() {
   const { t } = useLingui();
 
-  return ({ isLicensed, ownerCount, ownerNames }: Owners): string => {
-    if (!isLicensed) {
-      return t`Open to everyone`;
-    }
-
+  return ({ ownerCount, ownerNames }: Owners): string => {
     const others = ownerCount - ownerNames.length;
     const names = ownerNames.join(', ');
 
@@ -50,11 +46,10 @@ function BookTable() {
   const { books } = useLazyLoadQuery<adminBooksQuery>(
     graphql`
       query adminBooksQuery($locale: String!) {
-        books(locale: $locale, includeOpen: true) {
+        books(locale: $locale) {
           id
           name
           ruleSystemName
-          isLicensed
           version
           entryCount
           ownerCount
@@ -65,11 +60,10 @@ function BookTable() {
     { locale },
     { fetchPolicy: 'store-and-network' },
   );
-  const hasBook = books.some(({ isLicensed }) => isLicensed);
 
   return (
     <>
-      {!hasBook && (
+      {books.length === 0 && (
         <SettingsSectionBody>
           <EmptyState
             icon={<BookLock />}
@@ -121,7 +115,7 @@ export function AdminBooks() {
   return (
     <SettingsSection
       title={t`Books`}
-      description={t`Every book and open rule set on this server. Open a book to assign it to people.`}
+      description={t`Every licensed book on this server. Open a book to assign it to people.`}
     >
       <PageQueryBoundary>
         <BookTable />

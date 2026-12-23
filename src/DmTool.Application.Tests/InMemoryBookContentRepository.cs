@@ -119,5 +119,13 @@ internal sealed class InMemoryBookContentRepository(IContentPackRepository packs
     }
 
     private static BookSectionOutline Outline(BookSection section) =>
-        new(section.Id, section.Kind, section.Position, section.ChapterTitle, section.Title, section.Page, section.OriginalLanguage);
+        new(
+            section.Id,
+            section.PackId,
+            section.Kind,
+            section.Position,
+            section.ChapterTitle,
+            section.Title,
+            section.Page,
+            section.OriginalLanguage);
 }

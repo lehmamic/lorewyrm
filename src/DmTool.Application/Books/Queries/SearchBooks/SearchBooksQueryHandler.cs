@@ -31,21 +31,21 @@ public sealed class SearchBooksQueryHandler(
         var access = await sourceAccess.GetForReaderAsync(campaign, cancellationToken);
         var page = await books.SearchAsync(
             new BookContentSearch(systemId, access, bookId, text, query.Locale, offset, limit), cancellationToken);
-        var names = (await catalog.ListWithOpenSourcesAsync(cancellationToken))
-            .ToDictionary(book => book.Id, book => book.NameIn(query.Locale));
+        var catalogBooks = await catalog.ListByPackAsync(cancellationToken);
 
         return new BookSearchPageResponse(
-            [.. page.Sections.Select(section => ToHit(section, names, text, query.Locale))],
+            [.. page.Sections.Select(section => ToHit(
+                section, catalogBooks.GetValueOrDefault((section.Id.BookId, section.PackId)), text, query.Locale))],
             page.TotalCount,
             offset,
             offset + page.Sections.Count < page.TotalCount);
     }
 
     private static BookSearchHitResponse ToHit(
-        BookSection section, IReadOnlyDictionary<BookId, string> names, string search, string locale) =>
+        BookSection section, CatalogBook? catalogBook, string search, string locale) =>
         new(
             section.Id.BookId.Value,
-            names.GetValueOrDefault(section.Id.BookId, section.Id.BookId.Source),
+            catalogBook?.NameIn(locale) ?? section.Id.BookId.Source,
             section.Id.Chapter,
             section.ChapterTitle.Resolve(locale, section.OriginalLanguage).Text,
             section.Id.Section,

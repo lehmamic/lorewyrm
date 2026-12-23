@@ -31,6 +31,12 @@ public sealed class BookCatalog(IContentPackRepository packs)
         return hidden;
     }
 
+    internal async Task<IReadOnlyDictionary<(BookId BookId, ContentPackId PackId), CatalogBook>> ListByPackAsync(
+        CancellationToken cancellationToken) =>
+        (await packs.ListAsync(cancellationToken))
+            .SelectMany(pack => pack.Sources.Select(source => (PackId: pack.Id, Book: ToBook(pack, source, source.Published))))
+            .ToDictionary(source => (source.Book.Id, source.PackId), source => source.Book);
+
     internal async Task EnsureKnownAsync(BookId id, CancellationToken cancellationToken)
     {
         if ((await ListAsync(cancellationToken)).All(book => book.Id != id))
@@ -58,15 +64,26 @@ public sealed class BookCatalog(IContentPackRepository packs)
             .SelectMany(pack => pack.Sources
                 .Where(isListed)
                 .Select(source => (
-                    Book: PackBook.Of(BookId.Of(pack.SystemId, source.Id), pack.Id, source.Kind, pack),
+                    Book: PackBookOf(pack, source),
                     Source: source,
                     Pack: pack)))
             .GroupBy(source => source.Book.BookId)
             .Select(sources => sources.OrderBy(source => source.Book, PackBook.Precedence).ToArray())
-            .Select(sources => new CatalogBook(
-                new DatedBook(sources[0].Book, sources.Select(source => source.Source.Published).FirstOrDefault(date => date is not null)),
-                sources[0].Source.Name,
-                sources[0].Pack.OriginalLanguage,
-                sources[0].Pack.Version)),
+            .Select(sources => ToBook(
+                sources[0].Pack,
+                sources[0].Source,
+                sources.Select(source => source.Source.Published).FirstOrDefault(date => date is not null))),
     ];
+
+    private static CatalogBook ToBook(ContentPack pack, ContentSource source, PublicationDate? published) =>
+        new(
+            new DatedBook(PackBookOf(pack, source), published),
+            source.Name,
+            pack.OriginalLanguage,
+            pack.Version,
+            source.License,
+            source.Attribution);
+
+    private static PackBook PackBookOf(ContentPack pack, ContentSource source) =>
+        PackBook.Of(BookId.Of(pack.SystemId, source.Id), pack.Id, source.Kind, pack);
 }

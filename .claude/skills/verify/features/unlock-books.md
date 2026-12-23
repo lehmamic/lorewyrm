@@ -14,7 +14,8 @@ An administrator assigns a licensed book to a person, who unlocks it in a campai
 
 - Administrator: `Administration` in `Areas`, then `Books` and a book, or `People`.
 - Game master: overview, `Campaign settings`, section `Books`.
-- Reading: `Compendium`, then `Books`, or the command `Open book`.
+- Reading: `Compendium`, then `Books`, or the command `Open book`. Without a campaign the same way shows the free rules, administrators see
+  every book.
 
 ## Driving it with verify.ts
 
@@ -36,6 +37,8 @@ click in navigation "Campaign modes" link "Compendium"
 click in main link "Books"
 see h1 "Books"
 see link /Sample Reference Document/
+see link "CC BY 4.0"
+see text "Invented test content."
 gone link /Sample Handbook/
 shot player-before
 ```
@@ -52,13 +55,14 @@ see h1 "Settings of The Dimming Lamps"
 see in region "Books" text "No books assigned to you"
 ```
 
-- **Assign it.**
+- **Assign it.** The open rules are not in the list, nobody assigns them.
 
 ```steps admin
 signin
 click in navigation "Areas" link "Administration"
 see h1 "Administration"
 text row /Sample Handbook/ "Nobody"
+gone link "Sample Reference Document"
 click link "Sample Handbook"
 see text "Not assigned to anyone yet"
 click button "Show everyone"

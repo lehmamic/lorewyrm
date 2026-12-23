@@ -44,6 +44,7 @@ export const signedInRoutes = [
   '/compendium?type=nothing&f.unknown=1&page=abc&system=nothing',
   '/compendium/books',
   `/compendium/books/${encodeURIComponent(smokeIds.book)}/basics/legal`,
+  `/compendium/books/${encodeURIComponent(smokeIds.openBook)}/basics/legal`,
   `/campaigns/${smokeIds.campaign}/articles`,
   `/campaigns/${smokeIds.campaign}/articles/${smokeIds.campaignArticle}`,
   `/campaigns/${smokeIds.campaign}/npcs`,

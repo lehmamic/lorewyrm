@@ -65,6 +65,7 @@ Accepted
 - API 1.10 adds `sheet.print` (pages with blocks at fixed positions) and `DerivedStats.texts` (localized values such as speed
   and size, bound with `texts.<key>`). See ADR-026.
 - API 1.11 adds the pack field `rarity` (level and name of the rarity of an entry). See ADR-036.
+- API 1.12 adds the pack field `entryViews` (which values of an entry its card or stat block shows). See ADR-046.
 - "Next" in a workflow never blocks. A step with open points is marked, and only "Finish" needs all of them.
 - The `review` step is a summary, not the sheet: what was chosen in each step with a way back, and the values the plugin
   lists in `values` of that step, as plain text. Without `values` it shows the choices only.

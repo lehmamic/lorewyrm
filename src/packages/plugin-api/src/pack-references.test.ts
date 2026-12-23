@@ -176,4 +176,30 @@ describe('packReferenceErrors', () => {
       "loot entry type 'weapon' is declared twice",
     ]);
   });
+
+  it('names what an entry view declares twice and flags without their format', () => {
+    const fact = { id: 'range', label, path: 'range' };
+    const flags = [{ key: 'verbal', label }];
+    const score = { id: 'str', label, score: 'str' };
+
+    expect(
+      packReferenceErrors({
+        entries: [],
+        entryViews: {
+          spell: {
+            facts: [fact, fact, { ...fact, id: 'parts', format: 'flags' }, { ...fact, id: 'marks', flags }],
+            badges: [fact, fact],
+            scores: [score, score],
+          },
+          monster: { facts: [fact, { ...fact, id: 'parts', format: 'flags', flags }] },
+        },
+      }),
+    ).toEqual([
+      "fact of the view of 'spell' 'range' is declared twice",
+      "badge of the view of 'spell' 'range' is declared twice",
+      "score of the view of 'spell' 'str' is declared twice",
+      "fact 'parts' of the view of 'spell' needs the format flags and flags together",
+      "fact 'marks' of the view of 'spell' needs the format flags and flags together",
+    ]);
+  });
 });

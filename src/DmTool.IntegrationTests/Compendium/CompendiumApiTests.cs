@@ -115,6 +115,55 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     }
 
     [Fact]
+    public async Task ReturnsTheViewOfAnOpenEntryOnly()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
+        string[] ids = ["dnd-2024:monster:cave-toad", "mausritter:item:twig-spear"];
+        const string query =
+            """
+            query($campaignId: ID, $ids: [String!]!) {
+              compendiumEntriesByIds(campaignId: $campaignId, ids: $ids) { view }
+            }
+            """;
+
+        var open = (await client.GraphQLAsync(query, new { campaignId, ids })).GetProperty("data").GetProperty("compendiumEntriesByIds");
+        var locked = (await client.GraphQLAsync(query, new { ids })).GetProperty("data").GetProperty("compendiumEntriesByIds");
+
+        var view = JsonDocument.Parse(open[0].GetProperty("view").GetString()!).RootElement;
+        Assert.Equal("abilities.str.score", view.GetProperty("scores")[0].GetProperty("score").GetString());
+        Assert.Equal(JsonValueKind.Null, open[1].GetProperty("view").ValueKind);
+        Assert.Equal(JsonValueKind.Null, locked[0].GetProperty("view").ValueKind);
+    }
+
+    [Fact]
+    public async Task ReadsTheViewsOfTheLargestPage()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+
+        var result = await client.GraphQLAsync(
+            """{ compendiumEntries(systemId: "dnd-2024", types: ["spell"], first: 200) { edges { node { id view } } } }""");
+
+        var edges = result.GetProperty("data").GetProperty("compendiumEntries").GetProperty("edges").EnumerateArray().ToArray();
+        Assert.NotEmpty(edges);
+        Assert.All(edges, edge => Assert.Equal(JsonValueKind.String, edge.GetProperty("node").GetProperty("view").ValueKind));
+    }
+
+    [Fact]
+    public async Task AgentsGetNoViews()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+
+        var page = await client.CallToolAsync("search_compendium", new { systemId = "dnd-2024", types = new[] { "spell" } });
+        var entries = await client.CallToolAsync("get_compendium_entries", new { ids = new[] { "dnd-2024:spell:ember-dart" } });
+
+        Assert.Contains("ember-dart", page.GetRawText(), StringComparison.Ordinal);
+        Assert.Contains("ember-dart", entries.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("\"view\"", page.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("\"view\"", entries.GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ChecksPrerequisites()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());

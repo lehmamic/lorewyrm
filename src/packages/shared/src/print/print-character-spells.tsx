@@ -3,7 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { graphql } from 'react-relay';
 
 import { Spinner } from '@lorewyrm/design-system';
-import type { CharacterDraft, Entry, LocalizedText } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Entry, EntryViews, LocalizedText } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
@@ -29,9 +29,10 @@ type SpellCardsProps = {
   campaignId: string | null;
   attribution: LocalizedText | undefined;
   packEntries: readonly Entry[];
+  packViews: EntryViews | undefined;
 };
 
-function SpellCards({ ids, title, campaignId, attribution, packEntries }: SpellCardsProps) {
+function SpellCards({ ids, title, campaignId, attribution, packEntries, packViews }: SpellCardsProps) {
   const { locale } = useLocale();
   const { compendiumEntriesByIds } = useFreshQuery<printCharacterSpellsQuery>(
     graphql`
@@ -51,6 +52,7 @@ function SpellCards({ ids, title, campaignId, attribution, packEntries }: SpellC
       requestedCount={ids.length}
       attribution={attribution}
       packEntries={packEntries}
+      packViews={packViews}
     />
   );
 }
@@ -93,6 +95,7 @@ export function PrintCharacterSpells({
       campaignId={campaignId}
       attribution={pack.attribution}
       packEntries={pack.entries.filter(({ id }) => ids.includes(id))}
+      packViews={pack.entryViews}
     />
   );
 }

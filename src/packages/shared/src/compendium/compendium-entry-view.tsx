@@ -44,9 +44,9 @@ function EntryBody({ content: { body, ...content } }: { content: EntryContent })
   const text = <EntryText>{body}</EntryText>;
 
   switch (content.kind) {
-    case EntryContentKind.Monster:
+    case EntryContentKind.Statblock:
       return <MonsterStatblock {...content}>{text}</MonsterStatblock>;
-    case EntryContentKind.Spell:
+    case EntryContentKind.Card:
       return <SpellCard {...content}>{text}</SpellCard>;
     default:
       return (
@@ -99,6 +99,7 @@ export function CompendiumEntryView({ entry: entryKey, campaignId, hasSideColumn
         imageAlt
         imageCredit
         data
+        view
         rolls
         rarity {
           level

@@ -1,12 +1,5 @@
+import type { EntryScore } from './entry-score';
 import { isJsonObject, type JsonObject, parseJson } from './parse-json';
-
-export type MonsterAbility = {
-  key: string;
-  label?: string;
-  score: number;
-  modifier: number | null;
-  save: number | null;
-};
 
 export type MonsterData = {
   armorClass: number | null;
@@ -15,7 +8,7 @@ export type MonsterData = {
   initiative: number | null;
   challengeRating: string | null;
   experience: number | null;
-  abilities: MonsterAbility[];
+  abilities: EntryScore[];
 };
 
 const fractions: Record<number, string> = { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' };
@@ -33,7 +26,7 @@ function challengeRatingOf(value: unknown): string | null {
   return number === null ? null : (fractions[number] ?? String(number));
 }
 
-function abilitiesOf(value: unknown): MonsterAbility[] {
+function abilitiesOf(value: unknown): EntryScore[] {
   if (!isJsonObject(value)) {
     return [];
   }
@@ -47,8 +40,10 @@ function abilitiesOf(value: unknown): MonsterAbility[] {
 }
 
 export function parseMonsterData(json: string | null | undefined): MonsterData | null {
-  const data = parseJson(json);
+  return readMonsterData(parseJson(json));
+}
 
+export function readMonsterData(data: unknown): MonsterData | null {
   if (!isJsonObject(data)) {
     return null;
   }

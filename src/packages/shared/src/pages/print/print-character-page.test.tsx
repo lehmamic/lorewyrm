@@ -229,6 +229,32 @@ describe('Printing a character sheet', () => {
     expect(screen.getAllByText('Tide 30')).toHaveLength(1);
   });
 
+  it('fills the spell table from the view of the plugin', async () => {
+    const fact = (id: string) => ({ id, label: { en: id }, path: `cast.${id}` });
+    const badge = (id: string) => ({ id, label: { en: id }, path: `cast.${id}` });
+    const spell = {
+      facts: ['castingTime', 'range', 'duration'].map(fact),
+      badges: ['ritual', 'material'].map(badge),
+    };
+    const cast = { castingTime: 'Dusk, or dawn', range: '60 ft', duration: 'One tide', ritual: true, material: true };
+    setUp({
+      bundle: { ...dnd, pack: { ...dnd.pack, entryViews: { spell } } },
+      compendium: [singer, ...tides.map((entry) => ({ ...entry, data: JSON.stringify({ cast }) }))],
+    });
+    await findSheet();
+
+    const row = screen.getByText('Tide 01').closest('tr')!;
+    expect(row).toHaveTextContent('Dusk');
+    expect(row).not.toHaveTextContent('dawn');
+    expect(row).toHaveTextContent('60 ft');
+    expect(row).toHaveTextContent('One tide');
+    expect(
+      within(row)
+        .getAllByRole('img')
+        .map((mark) => mark.getAttribute('aria-label')),
+    ).toEqual(['Ritual', 'Material component']);
+  });
+
   it('waits for the calculation before it can be printed', async () => {
     const calculation = deferred<DerivedStats>();
     setUp({
@@ -324,6 +350,20 @@ describe('Printing the spell cards of a character', () => {
     expect(card).toHaveTextContent('9 Meter');
     expect(screen.getByText(/System Reference Document 5\.2\.1/)).toBeInTheDocument();
     expect(screen.queryByText(/nicht gedruckt/)).not.toBeInTheDocument();
+  });
+
+  it('takes the view of a spell that exists only in the plugin from its pack', async () => {
+    const badges = [{ id: 'blessed', label: { en: 'Blessed' }, path: 'concentration' }];
+    setUp({
+      at: `${path}/spells`,
+      bundle: { ...dnd, pack: { ...dnd.pack, entryViews: { spell: { badges } } } },
+      character: { calculation: null },
+      host: { deriveStats: vi.fn(() => Promise.resolve({ ...stats, entries: [{ id: 'dnd-2024:spell:bless' }] })) },
+    });
+
+    const card = await screen.findByRole('article', { name: 'Bless' });
+    expect(card).toHaveTextContent('Blessed');
+    expect(card).not.toHaveTextContent('Concentration ·');
   });
 
   it('says when there are no spells', async () => {

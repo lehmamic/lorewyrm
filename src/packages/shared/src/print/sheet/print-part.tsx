@@ -77,6 +77,7 @@ function PartBody({ block, part, content, ...fitting }: PrintPartProps) {
           label={name}
           spells={spells.slice(0, rows)}
           localize={localize}
+          entryViews={content.pack.entryViews}
           rowCount={rows}
           rowHeight={rowHeight(block, Math.max(1, rows))}
         />

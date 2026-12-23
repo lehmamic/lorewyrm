@@ -18,6 +18,7 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
     imageAlt: null as string | null,
     imageCredit: null as string | null,
     data: JSON.stringify({ level: 0, school: 'evocation', range: '60 ft' }) as string | null,
+    view: null as string | null,
     rolls: null as string | null,
     tags: [] as string[],
     choices: null as string | null,

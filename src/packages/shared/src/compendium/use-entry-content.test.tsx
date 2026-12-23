@@ -1,0 +1,131 @@
+import { renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { describe, expect, it } from 'vitest';
+
+import { Locale } from '../i18n/locale';
+import { Providers } from '../test/render-app';
+import { type EntryContentSource, useEntryContent } from './use-entry-content';
+
+const label = (en: string) => ({ en, de: `${en} (de)` });
+
+async function contentOf(source: Partial<EntryContentSource>, locale: Locale = Locale.English) {
+  const { result } = renderHook(() => useEntryContent(), {
+    wrapper: ({ children }: { children: ReactNode }) => <Providers locale={locale}>{children}</Providers>,
+  });
+  await waitFor(() => expect(result.current).toBeTypeOf('function'));
+  return result.current({ type: 'gadget', description: null, data: null, view: null, facets: [], ...source });
+}
+
+const facets = [{ label: 'Kind', values: ['Tool', 'Toy'] }];
+const cardView = JSON.stringify({
+  subtitle: { path: 'maker' },
+  facts: [
+    { id: 'reach', label: label('Reach'), path: 'reach' },
+    { id: 'rank', label: label('Rank'), path: 'rank', listOnly: true },
+  ],
+  badges: [
+    { id: 'loud', label: label('Loud'), path: 'loud' },
+    { id: 'heavy', label: label('Heavy'), path: 'heavy', listOnly: true },
+  ],
+});
+const cardData = JSON.stringify({ maker: 'Tinker', reach: '60 feet', rank: 2, loud: true, heavy: true });
+
+describe('useEntryContent', () => {
+  it('shows any type with a view as a card, its facets first', async () => {
+    expect(await contentOf({ view: cardView, data: cardData, facets, description: 'It hums.' })).toEqual({
+      kind: 'card',
+      subtitle: 'Tinker',
+      facts: [
+        { label: 'Kind', value: 'Tool, Toy' },
+        { label: 'Reach', value: '60 feet' },
+      ],
+      badges: [{ id: 'loud', label: 'Loud' }],
+      body: 'It hums.',
+    });
+  });
+
+  it('localizes labels and converts the measures of the values', async () => {
+    const content = await contentOf({ view: cardView, data: cardData, language: 'en' }, Locale.German);
+
+    expect(content.facts).toEqual([{ label: 'Reach (de)', value: '18 meters' }]);
+  });
+
+  it('prefers the head of the description', async () => {
+    const description = 'Fine tool\n\n**Reach:** 5 feet\n\nIt hums.';
+
+    expect(await contentOf({ view: cardView, data: cardData, facets, description })).toMatchObject({
+      subtitle: 'Fine tool',
+      facts: [{ label: 'Reach', value: '5 feet' }],
+      badges: [{ id: 'loud' }],
+      body: 'It hums.',
+    });
+  });
+
+  it('shows a view with scores as a stat block without facets', async () => {
+    const view = JSON.stringify({
+      facts: [{ id: 'armor', label: label('Armor'), path: 'armor' }],
+      scores: [{ id: 'body', label: label('Body'), score: 'body' }],
+    });
+
+    expect(await contentOf({ view, data: '{"armor":3,"body":5}', facets })).toEqual({
+      kind: 'statblock',
+      subtitle: null,
+      facts: [{ label: 'Armor', value: '3' }],
+      badges: [],
+      abilities: [{ key: 'body', label: 'Body', score: 5, modifier: null, save: null }],
+      body: '',
+    });
+  });
+
+  it.each([null, '{', '[]', '"text"'])('shows the facets when the data is %j', async (data) => {
+    expect(await contentOf({ type: 'spell', view: cardView, data, facets })).toEqual({
+      kind: 'other',
+      subtitle: null,
+      facts: [{ label: 'Kind', value: 'Tool, Toy' }],
+      body: '',
+    });
+  });
+
+  it('shows the facets when a view finds nothing in the data', async () => {
+    const view = JSON.stringify({
+      facts: [{ id: 'armorClass', label: label('Armor class'), path: 'armor.value' }],
+      scores: [{ id: 'str', label: label('Strength'), score: 'abilities.str.score' }],
+    });
+
+    expect(await contentOf({ type: 'monster', view, data: '{"creatureType":"beast","ac":12}', facets })).toEqual({
+      kind: 'other',
+      subtitle: null,
+      facts: [{ label: 'Kind', value: 'Tool, Toy' }],
+      body: '',
+    });
+  });
+
+  it.each(['{"rank":2}', '{"heavy":true}'])('keeps a card when only a list value is found in %s', async (data) => {
+    expect(await contentOf({ view: cardView, data, facets })).toMatchObject({
+      kind: 'card',
+      facts: [{ label: 'Kind', value: 'Tool, Toy' }],
+      badges: [],
+    });
+  });
+
+  it('takes the view instead of the parser of a known type', async () => {
+    const data = '{"level":1,"castingTime":"Action","reach":"5 feet"}';
+
+    expect((await contentOf({ type: 'spell', view: cardView, data })).facts).toEqual([
+      { label: 'Reach', value: '5 feet' },
+    ]);
+  });
+
+  it.each([null, '{', '[]'])('reads a known type without a usable view (%j) with the parser', async (view) => {
+    const data = '{"level":1,"castingTime":"Action","concentration":true,"components":{"material":true}}';
+
+    expect(await contentOf({ type: 'spell', view, data })).toMatchObject({
+      kind: 'card',
+      facts: [
+        { label: 'Casting time', value: 'Action' },
+        { label: 'Components', value: 'M' },
+      ],
+      badges: [{ id: 'concentration', label: 'Concentration' }],
+    });
+  });
+});

@@ -174,6 +174,34 @@ public sealed class MigrationTrialTests
     }
 
     [Theory]
+    [InlineData(PackOrigin.ContentPack, "…, …, … and … need skill or pick of dnd-2024:background:surveyor.")]
+    [InlineData(
+        PackOrigin.Plugin,
+        "Royal Surveyor, Landvermesser, Long Road and Reads old maps need skill or pick of dnd-2024:background:surveyor.")]
+    public async Task AFailureShowsTheTextOfAnEntryOnlyWhenThePluginBringsIt(PackOrigin origin, string shown)
+    {
+        _scenario.Context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            Surveyor,
+            CompendiumEntryFactory.SrdLayer(
+                name: CompendiumEntryFactory.Text("Royal Surveyor", "Landvermesser"),
+                tags: ["Long Road", "skill"],
+                data: """{"training":{"kind":"pick","label":"Reads old maps"}}""",
+                origin: origin)));
+        _scenario.Finished();
+        _scenario.Statblock();
+        _scenario.Engine.AsksFor = Surveyor;
+        _scenario.Engine.FailsAlways = true;
+        _scenario.Engine.Reason =
+            $"Royal Surveyor, Landvermesser, Long Road and Reads old maps need skill or pick of {Surveyor}.";
+
+        var trial = await TryAsync();
+
+        Assert.Equal(
+            [$"Plugin dnd-2024 (migrate): {shown}", $"Plugin dnd-2024 (migrateStatblock): {shown}"],
+            trial.Failures.Select(failure => failure.Message));
+    }
+
+    [Theory]
     [InlineData(false, true)]
     [InlineData(true, false)]
     public async Task APublisherOutsideEveryCampaignReadsTheBooksOfTheRun(bool isInCampaign, bool isUnlockedThere)

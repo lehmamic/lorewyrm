@@ -29,8 +29,13 @@ We will make migration part of the plugin contract, replace entry ids through da
   and have a lower `stateVersion` than the uploaded version, in every lower major, whether confirmed or not. A version that was refused or
   taken back before is tried again. A character that needs a locked book is counted as waiting and is no failure. A failure stops the
   release: the command ends with exit code 1. The report has only ids, state versions, numbers and error messages, because the CI logs are
-  public. The server replaces the name of the subject and the strings of its state in a message by `…`, keeps entry ids, and cuts it to one
-  line of 300 characters. This is best effort, so a plugin should throw messages without content.
+  public. The server replaces the name of the subject and the content of its state in a message by `…`: strings, whole numbers as a script
+  prints them, and property names, because a text of a player can be a key. It keeps entry ids, the system id, booleans and `null`, and a
+  property name only where the JSON Schema of the plugin API fixes it; a name that is also a free key is hidden everywhere. A plugin can also
+  quote an entry it asked for, so the server hides the texts of the entries it read from content packs: every name, and the strings in tags
+  and rule data except identifiers such as `pick` or `skill`. Entries of plugin packs stay readable, their author publishes them. The
+  message is cut to one line of 300 characters. This is best effort, because a value that the plugin changed first is not found, so a
+  plugin should throw messages without content.
 - **Run after the install.** A patch or minor migrates its major line in the background, and a character that is opened earlier is
   migrated then. A new major migrates a campaign with `confirmRuleSystemUpgrade`; for a character without a campaign its owner
   confirms. Until then the former major applies to both.

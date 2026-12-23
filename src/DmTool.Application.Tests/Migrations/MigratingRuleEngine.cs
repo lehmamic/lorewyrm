@@ -48,6 +48,11 @@ internal sealed class MigratingRuleEngine : IRuleEngine
         if (FailsAlways || operation == FailsOn
             || (FailsFor is { } marker && input.GetRawText().Contains(marker, StringComparison.Ordinal)))
         {
+            if (AsksFor is { } id)
+            {
+                entries.Find(id);
+            }
+
             throw new RuleEngineException(RuleEngineFailure.ScriptError, plugin.Id, operation, Reason);
         }
 

@@ -78,13 +78,22 @@ state version and message.
 | Exit code | Meaning |
 |---|---|
 | 0 | Nothing failed. A character that waits for a locked book is no failure |
-| 1 | At least one character or stat block failed, the package was refused, or the server is too old for a trial |
+| 1 | At least one character or stat block failed, the package was refused, or the server is too old to try a new version |
 
 A version that a higher one has replaced has nothing to try and ends with 0. A version that is already installed is tried again.
+A server that is too old for a trial ends with 1 for a new version. For a version it already has it answers `unchanged`, and the command
+ends with 0.
 
-The log of a CI run may be public. The server removes the name of a character or stat block and the text of its state from a message, but
-this is best effort: a text that the plugin changed or cut first can slip through. Throw messages without content in `migrate` and
-`migrateStatblock`. The result is true for the moment of the trial: what changes afterwards is not covered.
+Ok means that the state can be migrated or stays as it is. The trial does not calculate a character whose state does not change, so it does
+not find an error in `deriveStats` for that character. Golden cases and migration fixtures are for that.
+
+The log of a CI run may be public. The server replaces the name of a character or stat block and the content of its state in a message by `…`:
+texts, numbers and the names of properties. What stays are entry ids, the id of the rule system, `true`, `false` and `null`, and the
+property names that the plugin API itself fixes, such as `systemId`, `level` or `entries` of a character. The server also replaces the
+texts of entries from content packs that the migration read: names, tags and the texts in their rule data. Identifiers such as `pick` or
+`skill` stay, and so do the entries that a plugin brings itself. This is best effort: a value that
+the plugin changed, cut or calculated with first can slip through. Throw messages without content in `migrate` and `migrateStatblock`.
+The result is true for the moment of the trial: what changes afterwards is not covered.
 
 ## Check the options of a pack
 

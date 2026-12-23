@@ -29,7 +29,8 @@ We will deliver the text of books and the definition of filters in the content p
   an unchanged pack fill new derived fields.
 - **Relay store.** `CompendiumEntry` gets no global id in the client, so its records belong to the query that loaded
   them. Locking or unlocking a book makes the whole store stale.
-- **Entry pages.** `MonsterStatblock` and `SpellCard` are chosen by entry type and by whether the data can be read as
+- **Entry pages.** `MonsterStatblock` and `SpellCard` are chosen by the view the plugin declares for the entry type
+  ([ADR-046](adr-046-entry-views-from-the-plugin.md)); only for a plugin without views by the type and whether the data can be read as
   such. Everything else gets a generic view. The facts at the head of the description win over `data`, because they are
   localized.
 

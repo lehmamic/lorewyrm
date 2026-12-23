@@ -43,7 +43,7 @@ public sealed class JintRuleEngineVersioningTests
     [Theory]
     [InlineData("9.0")]
     [InlineData("beta")]
-    [InlineData("1.12")]
+    [InlineData("1.13")]
     public async Task RefusesAnUnsupportedApi(string api)
     {
         var plugin = SystemApiFiles.Dnd2024.Script with { ApiVersion = api };

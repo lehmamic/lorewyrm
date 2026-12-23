@@ -1,10 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { PrintMark, PrintMarkFill, PrintMarkShape } from '@lorewyrm/design-system';
+import type { EntryViews } from '@lorewyrm/plugin-api';
 
 import type { ShownEntry } from '../../character-sheet/sheet-content';
-import { readSpellData } from '../../compendium/parse-spell-data';
+import { EntryType } from '../../compendium/entry-type';
+import type { EntryViewValues } from '../../compendium/read-entry-view';
 import { splitDescription } from '../../compendium/split-description';
+import { useEntryView } from '../../compendium/use-entry-view';
 import { useMeasures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { PrintTable } from './print-table';
@@ -14,24 +17,26 @@ type PrintSpellsProps = {
   label: string;
   spells: readonly ShownEntry[];
   localize: Localize;
+  entryViews: EntryViews | undefined;
   rowHeight: number;
   rowCount?: number;
 };
 
 const beforeComma = (text: string | null | undefined) => text?.split(',')[0] ?? null;
 
-function factsOf({ entry }: ShownEntry, localize: Localize) {
-  const spell = readSpellData(entry?.data);
+function factsOf({ entry }: ShownEntry, view: EntryViewValues | null, localize: Localize) {
+  const own = (id: string) => view?.facts.find((fact) => fact.id === id)?.value;
   const facts = entry?.description
     ? splitDescription(localize(entry.description), { dropTables: false }).facts.map(({ value }) => value)
     : [];
-  const [castingTime = spell?.castingTime, range = spell?.range, , duration = spell?.duration] = facts;
-  return { spell, castingTime: beforeComma(castingTime), range, duration };
+  const [castingTime = own('castingTime'), range = own('range'), , duration = own('duration')] = facts;
+  return { level: own('level'), castingTime: beforeComma(castingTime), range, duration };
 }
 
-export function PrintSpells({ label, spells, localize, ...size }: PrintSpellsProps) {
+export function PrintSpells({ label, spells, localize, entryViews, ...size }: PrintSpellsProps) {
   const { t } = useLingui();
   const measures = useMeasures();
+  const viewOf = useEntryView();
   const marks = (isFilled: boolean | undefined, letter: string, name: string) => (
     <PrintMarkedLetter key={name}>
       <PrintMark
@@ -42,13 +47,16 @@ export function PrintSpells({ label, spells, localize, ...size }: PrintSpellsPro
       {letter}
     </PrintMarkedLetter>
   );
-  const requirements = (spell: ReturnType<typeof readSpellData>) => (
-    <>
-      {marks(spell?.isConcentration, t`C`, t`Concentration`)}
-      {marks(spell?.isRitual, t`R`, t`Ritual`)}
-      {marks(spell?.hasMaterial, t`M`, t`Material component`)}
-    </>
-  );
+  const requirements = (view: EntryViewValues | null) => {
+    const has = (id: string) => view?.badges.some((badge) => badge.id === id);
+    return (
+      <>
+        {marks(has('concentration'), t`C`, t`Concentration`)}
+        {marks(has('ritual'), t`R`, t`Ritual`)}
+        {marks(has('material'), t`M`, t`Material component`)}
+      </>
+    );
+  };
   const columns = [
     { label: t`Level`, share: 7 },
     { label: t`Name`, share: 29 },
@@ -58,15 +66,17 @@ export function PrintSpells({ label, spells, localize, ...size }: PrintSpellsPro
     { label: t`Notes`, share: 21 },
   ];
   const rows = spells.map((shown) => {
-    const { spell, castingTime, range, duration } = factsOf(shown, localize);
+    const { entry } = shown;
+    const view = viewOf(EntryType.Spell, entry && entryViews?.[entry.type], entry?.data);
+    const { level, castingTime, range, duration } = factsOf(shown, view, localize);
     return {
       key: shown.id,
       cells: [
-        shown.level ?? spell?.level,
+        shown.level ?? level,
         shown.entry ? localize(shown.entry.name) : shown.id,
         castingTime,
         range && measures.text(range),
-        requirements(spell),
+        requirements(view),
         duration,
       ],
     };

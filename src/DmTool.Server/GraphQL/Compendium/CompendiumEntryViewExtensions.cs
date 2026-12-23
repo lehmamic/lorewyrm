@@ -1,0 +1,18 @@
+using HotChocolate.CostAnalysis.Types;
+
+namespace DmTool.Server.GraphQL.Compendium;
+
+[ExtendObjectType<CompendiumEntryModel>]
+internal static partial class CompendiumEntryViewExtensions
+{
+    [Cost(0)]
+    [GraphQLDescription(
+        "How to show the data of the entry (JSON, EntryView of the plugin API), from the rule plugin of the campaign the entry was read in, "
+        + "else from the latest plugin of the system. Null for a locked entry and for a type without a view.")]
+    public static async Task<string?> GetViewAsync(
+        [Parent] CompendiumEntryModel entry, IEntryViewsDataLoader views, CancellationToken cancellationToken) =>
+        entry.Restricted
+            ? null
+            : (await views.LoadAsync(new EntryViewsKey(entry.SystemId, entry.CampaignId), cancellationToken))
+                ?.GetValueOrDefault(entry.Type);
+}

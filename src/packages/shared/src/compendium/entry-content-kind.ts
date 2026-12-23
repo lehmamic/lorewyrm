@@ -1,6 +1,6 @@
 export const EntryContentKind = {
-  Spell: 'spell' as const,
-  Monster: 'monster' as const,
+  Card: 'card' as const,
+  Statblock: 'statblock' as const,
   Other: 'other' as const,
 };
-export type EntryContentKind = 'spell' | 'monster' | 'other';
+export type EntryContentKind = 'card' | 'statblock' | 'other';

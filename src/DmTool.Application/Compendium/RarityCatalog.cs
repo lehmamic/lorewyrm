@@ -2,7 +2,6 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
-using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Compendium;
@@ -18,7 +17,7 @@ public sealed class RarityCatalog(RulePluginSelection plugins, ICampaignReposito
 
         foreach (var system in systems)
         {
-            if (await ResolveAsync(system, campaign, cancellationToken) is { } plugin && RarityDefinition.Of(plugin) is { } definition)
+            if (await plugins.ResolveAsync(system, campaign, cancellationToken) is { } plugin && RarityDefinition.Of(plugin) is { } definition)
             {
                 definitions[system] = definition;
             }
@@ -26,10 +25,4 @@ public sealed class RarityCatalog(RulePluginSelection plugins, ICampaignReposito
 
         return new RarityLabels(definitions, locale);
     }
-
-    private async Task<RulePlugin?> ResolveAsync(
-        RuleSystemId systemId, Campaign? campaign, CancellationToken cancellationToken) =>
-        campaign?.RuleSystemId == systemId
-            ? (await plugins.ResolveForAsync(campaign, cancellationToken)).Current
-            : (await plugins.ResolveLatestForSystemAsync(systemId, cancellationToken)).Plugin;
 }

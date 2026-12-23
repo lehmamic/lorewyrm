@@ -47,3 +47,4 @@
 | [ADR-043](adr-043-publishing-npm-packages.md) | Publishing npm packages | Accepted |
 | [ADR-044](adr-044-measures-are-converted-for-display.md) | Measures are converted for display | Accepted |
 | [ADR-045](adr-045-inspecting-packages-with-the-cli.md) | Inspecting packages with the CLI | Accepted |
+| [ADR-046](adr-046-entry-views-from-the-plugin.md) | Entry views from the plugin | Accepted |

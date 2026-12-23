@@ -86,6 +86,31 @@ describe('Printing compendium cards', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('prints the values and badges a view names', async () => {
+    const label = { en: 'Draught' };
+    const view = JSON.stringify({
+      subtitle: { path: 'kind' },
+      facts: [{ id: 'draught', label, path: 'draught' }],
+      badges: [{ id: 'sworn', label: { en: 'Sworn' }, path: 'sworn' }],
+      scores: [{ id: 'hull', label: { en: 'Hull' }, score: 'hull' }],
+    });
+    const data = JSON.stringify({ kind: 'Cog', draught: '10 feet', sworn: true, hull: 14 });
+    const spell = { ...emberDart, view: JSON.stringify({ ...(JSON.parse(view) as object), scores: [] }), data };
+    const statblock = { ...caveToad, description: 'It creaks.', view, data };
+    const { unmount } = renderCards(`${print}?id=${caveToad.id}`, [statblock]);
+
+    const monster = await screen.findByRole('article', { name: 'Cave Toad' });
+    expect(within(monster).getByRole('list', { name: 'Abilities' })).toHaveTextContent('Hull14');
+    expect(monster).toHaveTextContent('Cog · Sworn');
+    expect(monster).toHaveTextContent('10 feet');
+    unmount();
+    renderCards(`${print}?id=${emberDart.id}`, [spell]);
+
+    const card = await screen.findByRole('article', { name: 'Ember Dart' });
+    expect(card).toHaveTextContent('Cog · Sworn');
+    expect(card).toHaveTextContent('10 feet');
+  });
+
   it('numbers the cards of a long spell', async () => {
     const description = Array.from({ length: 6 }, (_, index) => `Part ${index}. ${'Waves rise and fall. '.repeat(25)}`);
     renderCards(`${print}?id=${emberDart.id}`, [{ ...emberDart, description: description.join('\n\n') }]);

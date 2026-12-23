@@ -402,11 +402,9 @@ function FullCompendium() {
             value={systemId}
             onValueChange={selectSystem}
           />
-          {isAdministrator && (
-            <Button asChild iconStart={<LibraryBig aria-hidden />}>
-              <Link to={booksPath(null, linkSearch)}>{t`Books`}</Link>
-            </Button>
-          )}
+          <Button asChild iconStart={<LibraryBig aria-hidden />}>
+            <Link to={booksPath(null, linkSearch)}>{t`Books`}</Link>
+          </Button>
         </>
       }
     >

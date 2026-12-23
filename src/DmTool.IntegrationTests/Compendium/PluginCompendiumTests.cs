@@ -65,6 +65,11 @@ public sealed class PluginCompendiumTests : IDisposable
               compendiumEntries(systemId: "mausritter", locale: "en", first: 10) { totalCount edges { node { id } } }
               compendiumFilters(systemId: "mausritter", locale: "en") { types { type count } }
               compendiumEntriesByIds(ids: $ids, locale: "de") { id name description }
+              readableBooks(systemId: "mausritter", locale: "de") {
+                bookId name isLicensed license attribution chapters { chapterId sections { sectionId } }
+              }
+              bookSection(bookId: "mausritter:mausritter-srd", chapterId: "burrows", sectionId: "light") { text }
+              searchBooks(systemId: "mausritter", search: "whiskerbell") { totalCount nodes { bookName sectionId } }
             }
             """,
             new { ids = new[] { OnlyInCompendium } })).GetProperty("data");
@@ -75,11 +80,31 @@ public sealed class PluginCompendiumTests : IDisposable
         var entry = Assert.Single(data.GetProperty("compendiumEntriesByIds").EnumerateArray());
         Assert.Equal("Eichelhelm", entry.GetProperty("name").GetString());
 
+        AssertReadsTheBook(data);
+
         var found = await client.CallToolAsync("search_compendium", new { systemId = "mausritter", search = "acorn" });
         Assert.Contains(OnlyInCompendium, found.ToString(), StringComparison.Ordinal);
 
         var pack = await factory.Database.GetCollection<BsonDocument>("contentPacks")
             .Find(document => document["_id"] == PackId).SingleAsync(Token);
         Assert.Contains("Plugin", pack.ToString(), StringComparison.Ordinal);
+    }
+
+    private static void AssertReadsTheBook(JsonElement data)
+    {
+        var book = Assert.Single(data.GetProperty("readableBooks").EnumerateArray());
+        Assert.Equal("Freie Regeln (Fixture)", book.GetProperty("name").GetString());
+        Assert.False(book.GetProperty("isLicensed").GetBoolean());
+        Assert.Equal("CC-BY-4.0", book.GetProperty("license").GetString());
+        Assert.StartsWith("Invented rules", book.GetProperty("attribution").GetString(), StringComparison.Ordinal);
+        Assert.Equal(
+            ["light", "neighbours", "resting"],
+            book.GetProperty("chapters").EnumerateArray()
+                .SelectMany(chapter => chapter.GetProperty("sections").EnumerateArray())
+                .Select(section => section.GetProperty("sectionId").GetString()));
+        Assert.Contains("Every tunnel is dark", data.GetProperty("bookSection").GetProperty("text").GetString(), StringComparison.Ordinal);
+        var hit = Assert.Single(data.GetProperty("searchBooks").GetProperty("nodes").EnumerateArray());
+        Assert.Equal(
+            ("Free rules (fixture)", "resting"), (hit.GetProperty("bookName").GetString(), hit.GetProperty("sectionId").GetString()));
     }
 }

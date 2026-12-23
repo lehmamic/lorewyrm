@@ -15,6 +15,7 @@ internal sealed record BookSectionOutlineLayerDocument(
     public BookSectionOutline ToOutline(string id) =>
         new(
             BookSectionId.From(id),
+            ContentPackId.From(PackId),
             Kind,
             Position,
             LocalizedTexts.FromDocument(ChapterTitle)!,

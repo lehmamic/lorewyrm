@@ -900,10 +900,6 @@ msgstr "Bücher kommen aus Inhaltspaketen. Importiere zuerst eines und weise es 
 msgid "Books come from content packs. Upload one from a clone of the repository:"
 msgstr "Bücher kommen aus Inhaltspaketen. Lade eines aus einem Klon des Repositorys hoch:"
 
-#: src/packages/shared/src/pages/compendium/books-page.tsx
-msgid "Books with text appear here once a game master has unlocked them in the campaign settings."
-msgstr "Bücher mit Text erscheinen hier, sobald eine Spielleitung sie in den Kampagneneinstellungen freigeschaltet hat."
-
 #: src/packages/shared/src/session-run/fighter-row.tsx
 msgid "Bring {label} back"
 msgstr "{label} zurückholen"
@@ -1966,8 +1962,8 @@ msgid "Every active character takes part, also the ones that join later."
 msgstr "Alle aktiven Charaktere nehmen teil, auch solche, die später dazukommen."
 
 #: src/packages/shared/src/pages/admin/admin-books.tsx
-msgid "Every book and open rule set on this server. Open a book to assign it to people."
-msgstr "Alle Bücher und offenen Regeln auf diesem Server. Öffne ein Buch, um es Personen zuzuweisen."
+msgid "Every licensed book on this server. Open a book to assign it to people."
+msgstr "Alle lizenzierten Bücher auf diesem Server. Öffne ein Buch, um es Personen zuzuweisen."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
@@ -1986,6 +1982,9 @@ msgid "Everyone in this campaign sees the content of the books you unlock here. 
 msgstr "Alle in dieser Kampagne sehen den Inhalt der Bücher, die du hier freischaltest. Nur Administratoren weisen Personen Bücher zu."
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
+msgstr "Alles auf dem Server. Spieler sehen nur die freien Regeln und was in ihrer Kampagne freigeschaltet ist."
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Everything on the server. Players see only what is unlocked in their campaign."
 msgstr "Alles auf dem Server. Spieler sehen nur, was in ihrer Kampagne freigeschaltet ist."
@@ -2504,6 +2503,10 @@ msgstr "Eingeladen am {date}"
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "It comes from a book that is not unlocked in this campaign."
 msgstr "Er stammt aus einem Buch, das in dieser Kampagne nicht freigeschaltet ist."
+
+#: src/packages/shared/src/books/book-section-view.tsx
+msgid "It does not exist, or its book can only be read in a campaign that unlocks it."
+msgstr "Er existiert nicht, oder sein Buch lässt sich nur in einer Kampagne lesen, die es freischaltet."
 
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "It does not exist, or its book is no longer imported."
@@ -3212,8 +3215,8 @@ msgid "No condition found"
 msgstr "Kein Zustand gefunden"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
-msgid "No content pack on this server has it."
-msgstr "Kein Inhaltspaket auf diesem Server enthält es."
+msgid "No content pack on this server has it, or it is open to everyone and needs no assignment."
+msgstr "Kein Inhaltspaket auf diesem Server enthält es, oder es ist für alle offen und braucht keine Zuweisung."
 
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "No email"
@@ -3667,10 +3670,6 @@ msgstr "Nur Administratoren weisen Bücher zu. Bitte jemanden von ihnen, dir ein
 msgid "Only administrators can open this area"
 msgstr "Nur Administratoren können diesen Bereich öffnen"
 
-#: src/packages/shared/src/books/book-search-results.tsx
-msgid "Only books that are unlocked in this campaign are searched."
-msgstr "Durchsucht werden nur Bücher, die in dieser Kampagne freigeschaltet sind."
-
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Only for you, below the stat block."
 msgstr "Nur für dich, unter dem Statblock."
@@ -3687,6 +3686,10 @@ msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "Only the chosen characters take part."
 msgstr "Nur die gewählten Charaktere nehmen teil."
+
+#: src/packages/shared/src/books/book-search-results.tsx
+msgid "Only the free rules and the books that are unlocked in this campaign are searched."
+msgstr "Durchsucht werden nur die freien Regeln und die Bücher, die in dieser Kampagne freigeschaltet sind."
 
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 msgid "Only the game masters plan the campaign"
@@ -3792,11 +3795,6 @@ msgstr "Kopie öffnen"
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 msgid "Open the full compendium"
 msgstr "Ganzes Kompendium öffnen"
-
-#: src/packages/shared/src/pages/admin/admin-book.tsx
-#: src/packages/shared/src/pages/admin/admin-books.tsx
-msgid "Open to everyone"
-msgstr "Für alle offen"
 
 #: src/packages/shared/src/app-commands/commands/use-side-tool-commands.tsx
 msgid "Open tool: {name}"
@@ -5435,6 +5433,10 @@ msgstr "Der Termin steht fest."
 msgid "The draft could not be loaded"
 msgstr "Der Entwurf konnte nicht geladen werden"
 
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "The free rules of every rule system. You find other books in the campaigns that unlock them."
+msgstr "Die freien Regeln aller Regelsysteme. Andere Bücher findest du in den Kampagnen, die sie freischalten."
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "The free rules of every rule system. You find the content of books in the campaigns that unlock them."
 msgstr "Die freien Regeln aller Regelsysteme. Inhalte aus Büchern findest du in den Kampagnen, die sie freischalten."
@@ -5642,6 +5644,14 @@ msgstr "Dann bekommt er die Felder eines NSC. Frühere NSC-Angaben sind dann wie
 msgid "There are changes that are not finished yet"
 msgstr "Es gibt Änderungen, die noch nicht abgeschlossen sind"
 
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "There are no free rules with text for this rule system. Other books appear here once a game master has unlocked them in the campaign settings."
+msgstr "Für dieses Regelsystem gibt es keine freien Regeln mit Text. Andere Bücher erscheinen hier, sobald eine Spielleitung sie in den Kampagneneinstellungen freigeschaltet hat."
+
+#: src/packages/shared/src/pages/compendium/books-page.tsx
+msgid "There are no free rules with text for this rule system. You find other books in the campaigns that unlock them."
+msgstr "Für dieses Regelsystem gibt es keine freien Regeln mit Text. Andere Bücher findest du in den Kampagnen, die sie freischalten."
+
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "There are no sessions yet."
 msgstr "Es gibt noch keine Sessions."
@@ -5672,10 +5682,6 @@ msgstr "Hier gibt es nichts zu wählen."
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "There is room for at most {maxItems} items."
 msgstr "Es haben höchstens {maxItems} Einträge Platz."
-
-#: src/packages/shared/src/pages/admin/admin-book.tsx
-msgid "These are open rules. Nobody needs an assignment to read them."
-msgstr "Das sind offene Regeln. Niemand braucht eine Zuweisung, um sie zu lesen."
 
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "These campaigns play single sessions in this world."
@@ -5971,6 +5977,10 @@ msgstr "Versuche eine andere Suche oder einen anderen Typ."
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "Try another word."
 msgstr "Versuche ein anderes Wort."
+
+#: src/packages/shared/src/books/book-search-results.tsx
+msgid "Try another word. Without a campaign only the free rules are searched."
+msgstr "Versuche ein anderes Wort. Ohne Kampagne werden nur die freien Regeln durchsucht."
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts

@@ -111,6 +111,9 @@ Also check these cases:
 | `node tooling/check-packed-studio.ts <path to the .app or to the Linux folder>` | Starts a terminal through the packed `node-pty`, without a window |
 | `npm run dist --workspace=@lorewyrm/studio` | `.dmg` and `.zip`, signed with the certificate from the keychain. Stops on macOS without a certificate |
 
+After an update of `electron`, `electron-builder` or `node-pty`, or a change of `electron-builder.yml`, run `pack:check` on a Mac or start the
+workflow **Studio on macOS**. Pull requests check only Linux.
+
 `dist` notarizes only when `APPLE_API_KEY` (path to the `.p8`), `APPLE_API_KEY_ID` and `APPLE_API_ISSUER` are set.
 
 To see the update UI in development, start the Studio with `DM_STUDIO_UPDATE_FAKE=9.9.0` (or `none`, `error`). The fake

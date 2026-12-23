@@ -4,7 +4,7 @@ A content pack brings compendium entries, book text and images for one rule syst
 packs is in [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md).
 
 Book content never goes into this repository or the container image. A server in the cluster gets it by upload. A local server can also
-import packs from a folder at start (`Compendium:PackPath`, see [AGENTS.md](../AGENTS.md)).
+import packs from a folder at start (`Compendium:PackPath`, see [08-development.md](08-development.md#run)).
 
 ## 1. Get the role (once)
 

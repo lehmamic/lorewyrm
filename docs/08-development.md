@@ -1,0 +1,90 @@
+# Development
+
+## Set up
+
+You need Node 24, the .NET 10 SDK, Docker and the Aspire CLI.
+
+```bash
+npm install
+npx playwright install --only-shell chromium
+dotnet user-secrets set "Parameters:web-client-secret" <secret> --project src/DmTool.AppHost
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
+The secret is the key `local` of `terraform output -json web_client_secrets` in `infrastructure/`. Do not use `aspire secret set`: it writes to a place
+this AppHost does not read, and logs the value.
+
+## Run
+
+| Command | What it starts |
+|---|---|
+| `aspire run` in `src/` | MongoDB, Mailpit (http://localhost:8025), server and web app (http://localhost:5173) |
+| `npm run dev:web`, `npm run dev:studio` | Only the web app or the Studio |
+| `npm run showcase` | Tokens and components of the design system on http://localhost:6006 |
+| `node tooling/verify/verify.ts --help` | An isolated app of this checkout that a script or an agent can drive, see its [README](../tooling/verify/README.md) |
+| `npm run import:seed` | Fills the running local server with sample content |
+
+Two optional settings of the local server, set with `dotnet user-secrets set <key> <value> --project src/DmTool.AppHost`:
+
+- `Compendium:PackPath`: folder whose content packs are imported at start. The books stay closed until they are
+  [assigned and unlocked](03-content-packs.md#6-assign-and-unlock-the-books).
+- `RulePlugins:PreferPrereleases` = `true`: lets campaigns use prereleases of plugins, for `lorewyrm plugin dev --target local`. Works only in the
+  environment Development.
+
+## Check
+
+| Command | What it checks |
+|---|---|
+| `npm run check` | Types, lint, dependency rules, format, translations, file names, links in the docs and the decision log |
+| `npm test` | All tests in TypeScript. One workspace: `npm test --workspace=@lorewyrm/shared` |
+| `npm run build:systems` | Builds the rule plugins and checks them. `dotnet test` and the server need it first |
+| `dotnet test src/DmTool.slnx` | All tests in .NET. The integration tests need Docker |
+| `npm run build`, then `npm run smoke` | The built web app and the built Studio without a backend |
+| `npm run packages:check` | Whether the npm packages need a new version |
+
+Pull requests run all of them except the smoke tests, in `.github/workflows/build.yml`.
+
+`npm run lint:fix` and `npm run format` repair what can be repaired. The package `typescript` is only for ESLint and the editor, the type check runs
+TypeScript 7. So never call a bare `tsc`.
+
+## Regenerate
+
+A test or check fails when one of these is stale.
+
+| After a change of | Run |
+|---|---|
+| A visible text | `npm run lingui:extract`, then translate `de.po` |
+| The GraphQL API | `npm run schema:export` |
+| The JSON Schema of the plugin API | `npm run schema:types` |
+| A GraphQL fragment or query | `npm run relay` (`dev`, `build`, `typecheck` and `test` do it themselves) |
+| The logo | `npm run build:brand` |
+
+## Smoke tests
+
+They run without a window and fail on an empty page, an error in the console or an API call without a stub. `SMOKE_WEB_PORT` overrides the port.
+
+- A new route is one line in `smoke/smoke-routes.ts`. A route that loads data also needs its stub in `smoke/stub-api.ts` (web) and in
+  `smoke/studio.smoke.ts` (Studio).
+- A page for printing goes into `smoke/print-views.ts`.
+- The flows in `smoke/flow.ts` and `smoke/character-flow.ts` run in both apps against `smoke/smoke-graphql-store.ts`. Keep that file free of imports,
+  because the Studio injects its source into `main`.
+- The agents are the fake CLIs in `smoke/fake-agents/`.
+
+## Publish the npm packages
+
+`@lorewyrm/plugin-api` and `@lorewyrm/cli` are published by the workflow `publish-packages.yml` after every deploy of `main`, each version once.
+Never publish or tag by hand.
+
+- Raise the version in `package.json` when the built content changes. The README belongs to it, and for the CLI also `browser-sign-in`.
+- The CLI allows the plugin API by a range. A new major of the API needs a new range.
+- Started by hand, the workflow publishes a preview with the npm tag `next`.
+
+## Skills in the Studio
+
+The Studio ships skills for its agents from `src/studio/skills/`.
+
+- **Own ones** (`autor`, `dungeon-master`, `charakter`): edit them with the skill `skill-creator`. Each is one self-contained `SKILL.md`, because an
+  agent without files cannot open a second one. Run the evals in `src/studio/skills/evals/` again after a change.
+- **Those of others** (in `skills-lock.json`): never edit them. Update them with `npm run skills:update` and read the diff.
+- **A new one of others:** in `src/studio/skills/` run
+  `npx --no-workspaces skills@<version of the script> add <source> --skill <name> -a codex -y` and add its license to `THIRD-PARTY-NOTICES.md`.

@@ -1,0 +1,60 @@
+import { join } from 'node:path';
+
+import { ESLint } from 'eslint';
+import tseslint from 'typescript-eslint';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+const repositoryRoot = join(import.meta.dirname, '../..');
+const eslint = new ESLint({ cwd: repositoryRoot, overrideConfig: tseslint.configs.disableTypeChecked });
+
+const component = 'src/packages/shared/src/app/app-root.tsx';
+const styled = 'src/packages/shared/src/app/app-root.styled.tsx';
+const mutationHook = 'src/packages/shared/src/preferences/use-update-my-preferences-mutation.ts';
+const plugin = 'src/systems/dnd-2024/src/system.ts';
+const studioMain = 'src/studio/src/main/index.ts';
+
+async function messagesFor(file: string, code: string): Promise<string[]> {
+  const [result] = await eslint.lintText(code, { filePath: join(repositoryRoot, file) });
+  return result!.messages.map(({ ruleId, message }) => `${ruleId}: ${message}`);
+}
+
+describe('the lint rules of this repository', () => {
+  beforeAll(() => messagesFor(component, ''), 60_000);
+
+  it.each([
+    ['Date', component, 'export const now = new Date();', 'js-joda'],
+    ['search parameters', component, "export { useSearchParams } from 'react-router';", 'useUrlState'],
+    ['fetching past Relay', component, "void fetch('/graphql');", 'through Relay'],
+    ['asking before deleting', component, "confirm('Delete?');", 'useUndoToast'],
+    ['a stored query policy', component, "useLazyLoadQuery(q, {}, { fetchPolicy: 'network-only' });", 'useFreshQuery'],
+    ['a preloaded query', component, 'usePreloadedQuery(q, r);', 'useLazyLoadQuery'],
+    ['a TypeScript enum', component, 'export enum Size { Small }', 'Build an enum'],
+    ['an inline style', component, 'export const a = <p style={{ gap: 1 }} />;', 'inline styles'],
+    ['a native select', component, 'export const a = <select />;', 'Select or Combobox'],
+    ['a native date input', component, 'export const a = <input type="date" />;', 'DatePicker'],
+    ['a styled component beside its file', component, "export { styled } from 'next-yak';", 'styled.tsx'],
+    ['a mutation without its hook', component, 'useMutation(m);', 'use<Name>Mutation'],
+    ['an abbreviated name', styled, 'export const IconBtn = 1;', 'abbreviate'],
+    ['a raw color', styled, 'export const color = `color: #ff0000;`;', 'color token'],
+    ['a random number in a plugin', plugin, 'export const roll = Math.random();', 'host.dice'],
+    ['a renderer with Node', studioMain, 'export const a = { nodeIntegration: true };', 'nodeIntegration off'],
+    [
+      'a renderer without isolation',
+      studioMain,
+      'export const a = { contextIsolation: false };',
+      'contextIsolation on',
+    ],
+    ['JSDoc', component, '/** Adds. */\nexport const a = 1;', 'No JSDoc'],
+    ['a long comment', component, '// First line\n// second line\nexport const a = 1;', 'one short line'],
+  ])('reject %s', async (_, file, code, message) => {
+    expect((await messagesFor(file, code)).join('\n')).toContain(message);
+  });
+
+  it('allow a mutation in its hook, a styled component in its file and one short comment', async () => {
+    expect(
+      await messagesFor(mutationHook, 'export const useSaveMutation = () => useMutation(m);\n'),
+    ).not.toContainEqual(expect.stringContaining('use<Name>Mutation'));
+    expect(await messagesFor(styled, "export { styled } from 'next-yak';\n")).toEqual([]);
+    expect(await messagesFor(component, '// Why: one line\nexport const a = 1;\n')).toEqual([]);
+  });
+});

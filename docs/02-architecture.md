@@ -4,8 +4,6 @@ This document describes the structure of the system: its parts, their boundaries
 works is in the code. Why the structure is like this is in the [decision log](14-decision-log/index.md), how it runs in production
 in [07-deployment.md](07-deployment.md).
 
-The template is the repository `world-builder`. Its rules apply unless this repository says otherwise.
-
 ## Overview
 
 | Container | Technology | Purpose |

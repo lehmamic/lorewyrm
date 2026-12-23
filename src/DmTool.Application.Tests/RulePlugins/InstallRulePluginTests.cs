@@ -1,6 +1,8 @@
 using DmTool.Application.Authorization;
 using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
+using DmTool.Domain.RulePlugins;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
@@ -30,12 +32,12 @@ public sealed class InstallRulePluginTests
         var response = await Handler().Handle(Install(), Token);
 
         Assert.True(response.Installed);
-        Assert.Equal("dnd-2024@1.0.0", response.Plugin.Id);
-        Assert.Equal("dnd-2024", response.Plugin.SystemId);
-        Assert.Equal("1.0", response.Plugin.Api);
-        Assert.Equal(["en", "de"], response.Plugin.Languages);
-        Assert.Equal(Script, response.Plugin.Script);
-        Assert.Equal(_context.Clock.GetCurrentInstant(), response.Plugin.InstalledAt);
+        Assert.Equal("dnd-2024@1.0.0", response.Plugin!.Id);
+        Assert.Equal("dnd-2024", response.Plugin!.SystemId);
+        Assert.Equal("1.0", response.Plugin!.Api);
+        Assert.Equal(["en", "de"], response.Plugin!.Languages);
+        Assert.Equal(Script, response.Plugin!.Script);
+        Assert.Equal(_context.Clock.GetCurrentInstant(), response.Plugin!.InstalledAt);
         Assert.Equal(1, _context.RulePlugins.AddCount);
     }
 
@@ -117,7 +119,7 @@ public sealed class InstallRulePluginTests
         var response = await Handler().Handle(new InstallRulePluginCommand(Manifest(id: "chess"), Script, pack), Token);
 
         Assert.True(response.Installed);
-        Assert.Equal("chess", response.Plugin.SystemId);
+        Assert.Equal("chess", response.Plugin!.SystemId);
     }
 
     [Fact]
@@ -256,6 +258,97 @@ public sealed class InstallRulePluginTests
     [Fact]
     public async Task RejectsAnEmptyScript() =>
         await Assert.ThrowsAsync<RulePluginRejectedException>(async () => await Handler().Handle(Install(script: " "), Token));
+
+    [Fact]
+    public async Task DeletesTheReplacedVersionsAndLogsThem()
+    {
+        await Handler().Handle(Install("1.0.0"), Token);
+        await Handler().Handle(Install("2.0.0"), Token);
+        Assert.Empty(_context.InstallerLog.Entries);
+
+        await Handler().Handle(Install("1.1.0"), Token);
+
+        Assert.Equal(["2.0.0", "1.1.0"], await InstalledVersions());
+        var removed = Assert.Single(_context.RulePlugins.Removed);
+        Assert.Equal(("dnd-2024@1.0.0", "dnd-2024@1.1.0"), (removed.Id.Value, removed.ReplacedBy.Value));
+        Assert.Equal(_context.Clock.GetCurrentInstant(), removed.RemovedAt);
+        Assert.Equal(
+            (LogLevel.Information, "Rule plugin dnd-2024@1.0.0 was deleted, dnd-2024@1.1.0 replaces it."),
+            Assert.Single(_context.InstallerLog.Entries));
+    }
+
+    [Fact]
+    public async Task KeepsTheHighestVersionForAnOlderApi()
+    {
+        await Handler().Handle(Install("1.0.0", api: "1.1"), Token);
+        await Handler().Handle(Install("1.1.0", api: "1.1"), Token);
+        await Handler().Handle(Install("1.2.0", api: "1.2"), Token);
+
+        Assert.Equal(["1.1.0", "1.2.0"], await InstalledVersions());
+    }
+
+    [Fact]
+    public async Task DeletesNothingWhenTheInstallFails()
+    {
+        _context.RulePlugins.Seed(Plugin("1.0.0"));
+        _context.RulePlugins.Seed(Plugin("1.1.0"));
+
+        await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(Install("1.2.0", script: " "), Token));
+        await Assert.ThrowsAsync<PackageConflictException>(async () =>
+            await Handler().Handle(Install("1.1.0", script: Script + " "), Token));
+        _context.RulePlugins.FailsToAdd = true;
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await Handler().Handle(Install("1.2.0"), Token));
+
+        Assert.Equal(["1.0.0", "1.1.0"], await InstalledVersions());
+        Assert.Empty(_context.RulePlugins.Removed);
+    }
+
+    [Fact]
+    public async Task CleansUpWhenTheVersionIsAlreadyInstalled()
+    {
+        _context.RulePlugins.Seed(Plugin("1.0.0"));
+        _context.RulePlugins.Seed(Plugin("1.1.0"));
+
+        var response = await Handler().Handle(Install("1.1.0"), Token);
+
+        Assert.False(response.Installed);
+        Assert.Equal(["1.1.0"], await InstalledVersions());
+    }
+
+    [Fact]
+    public async Task AFailedDeletionIsLoggedAndStopsNeitherTheInstallNorTheOthers()
+    {
+        _context.RulePlugins.Seed(Plugin("1.0.0"));
+        _context.RulePlugins.Seed(Plugin("1.1.0"));
+        _context.RulePlugins.FailsToRemove = RulePluginId.From("dnd-2024@1.0.0");
+
+        var response = await Handler().Handle(Install("1.2.0"), Token);
+
+        Assert.True(response.Installed);
+        Assert.Equal(["1.0.0", "1.2.0"], await InstalledVersions());
+        Assert.Equal([LogLevel.Error, LogLevel.Information], _context.InstallerLog.Entries.Select(entry => entry.Level));
+        Assert.Contains("dnd-2024@1.0.0", _context.InstallerLog.Entries[0].Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ADeletedVersionDoesNotComeBack()
+    {
+        await Handler().Handle(Install("1.0.0"), Token);
+        await Handler().Handle(Install("1.1.0"), Token);
+
+        var again = await Handler().Handle(Install("1.0.0"), Token);
+        var conflict = await Assert.ThrowsAsync<PackageConflictException>(async () =>
+            await Handler().Handle(Install("1.0.0", script: Script + " "), Token));
+
+        Assert.Equal(("dnd-2024@1.0.0", false), (again.PluginId, again.Installed));
+        Assert.Null(again.Plugin);
+        Assert.Contains("replaced by dnd-2024@1.1.0", conflict.Message, StringComparison.Ordinal);
+        Assert.Equal(["1.1.0"], await InstalledVersions());
+    }
+
+    private async Task<IEnumerable<string>> InstalledVersions() =>
+        (await _context.RulePlugins.ListAsync(Token)).Select(plugin => plugin.Manifest.Version.Value);
 
     private InstallRulePluginCommandHandler Handler() => new(_context.Policy, _context.RulePluginInstaller);
 }

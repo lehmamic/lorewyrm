@@ -49,8 +49,8 @@ can run.
 
 ## Status
 
-Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host` and the versions in the calculation. A changed
-order of the books does not lead to a new calculation yet.
+Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host`, the versions in the calculation and
+the deletion of replaced plugin versions. A changed order of the books does not lead to a new calculation yet.
 
 ## Consequences
 
@@ -58,7 +58,8 @@ order of the books does not lead to a new calculation yet.
   highest version in the major, so they have to be updated before the first plugin with a newer API minor is installed.
 - The server may calculate with a newer plugin version than an old Studio, so values can differ until the Studio is updated.
 - The database does not fill up with old plugin versions. There is no way back to a deleted one, only a new and higher version.
-- A client that asks for a deleted version has to load the current one.
+- A client that asks for a deleted version gets the current one of the same major line that it can run, or the highest one. The
+  server chooses it, so Studios that are already installed need no update for this.
 - A correction in a content pack reaches characters. Until now only a new plugin version did.
 - A calculation without pack versions counts as outdated and is made again once.
 - API majors and all their minors stay supported as long as an installed plugin needs them.

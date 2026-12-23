@@ -90,7 +90,9 @@ internal sealed class HandlerContext
 
     public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, RuleSystems, Clock);
 
-    public RulePluginInstaller RulePluginInstaller => new(RulePlugins, Clock);
+    public RecordingLogger<RulePluginInstaller> InstallerLog { get; } = new();
+
+    public RulePluginInstaller RulePluginInstaller => new(RulePlugins, Clock, InstallerLog);
 
     public FacetCatalog FacetCatalog => new(ContentPacks);
 

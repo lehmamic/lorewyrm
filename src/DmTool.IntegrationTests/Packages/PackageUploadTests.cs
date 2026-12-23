@@ -69,6 +69,34 @@ public sealed class PackageUploadTests : IAsyncLifetime
         Assert.Equal(before, await Counts());
     }
 
+    [Fact]
+    public async Task ANewVersionReplacesTheOldOne()
+    {
+        using var client = _factory.CreateAdministratorClient();
+        await client.UploadPackageAsync(Plugin());
+
+        var (status, body) = await client.UploadPackageAsync(Plugin(version: "9.1.0"));
+
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
+        var data = (await client.GraphQLAsync(
+            """{ rulePlugins { id } rulePlugin(systemId: "mausritter", version: "9.0.0") { id } }""")).GetProperty("data");
+        Assert.Equal(
+            "mausritter@9.1.0",
+            Assert.Single(
+                data.GetProperty("rulePlugins").EnumerateArray().Select(plugin => plugin.GetProperty("id").GetString()),
+                id => id!.StartsWith("mausritter@9.", StringComparison.Ordinal)));
+        Assert.Equal("mausritter@9.1.0", data.GetProperty("rulePlugin").GetProperty("id").GetString());
+
+        var before = await Counts();
+        (status, body) = await client.UploadPackageAsync(Plugin());
+        Assert.Equal((HttpStatusCode.OK, "unchanged"), (status, body.GetProperty("status").GetString()));
+        Assert.Contains("mausritter@9.1.0", body.GetProperty("warnings")[0].GetString(), StringComparison.Ordinal);
+
+        (status, _) = await client.UploadPackageAsync(Plugin(script => script + "\n"));
+        Assert.Equal(HttpStatusCode.Conflict, status);
+        Assert.Equal(before, await Counts());
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("?dryRun=true")]
@@ -137,10 +165,10 @@ public sealed class PackageUploadTests : IAsyncLifetime
         return client;
     }
 
-    private static byte[] Plugin(Func<string, string>? change = null)
+    private static byte[] Plugin(Func<string, string>? change = null, string version = "9.0.0")
     {
         var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(Fixture, "dist", "manifest.json")))!;
-        manifest["version"] = "9.0.0";
+        manifest["version"] = version;
         var script = File.ReadAllText(Path.Combine(Fixture, "dist", "system.js"));
         var sample = SampleContentPack.Load(SampleContentPack.Mausritter);
         var pack = JsonNode.Parse(sample.Pack)!;
@@ -164,7 +192,7 @@ public sealed class PackageUploadTests : IAsyncLifetime
     {
         _ = _factory.Services;
         var counts = new Dictionary<string, long>(StringComparer.Ordinal);
-        foreach (var name in new[] { "rulePlugins", "contentPacks", "compendiumEntries", "bookSections", "images.files" })
+        foreach (var name in new[] { "rulePlugins", "removedRulePlugins", "contentPacks", "compendiumEntries", "bookSections", "images.files" })
         {
             counts[name] = await _factory.Database.GetCollection<BsonDocument>(name)
                 .CountDocumentsAsync(_ => true, cancellationToken: Token);

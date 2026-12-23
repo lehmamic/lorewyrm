@@ -11,4 +11,6 @@ internal sealed class RulePluginCache
         _plugins.TryGetValue(id, out var plugin) && plugin.ContentHash == contentHash ? plugin : null;
 
     public void Keep(RulePlugin plugin) => _plugins[plugin.Id.Value] = plugin;
+
+    public void Remove(string id) => _plugins.TryRemove(id, out _);
 }

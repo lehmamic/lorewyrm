@@ -21,8 +21,9 @@ internal static class RulePluginBundles
         {"id":"{{id}}","version":"{{version}}","api":"{{api}}","name":{"en":"D&D","de":"D&D"},"languages":{{languages}},"license":"proprietary"}
         """;
 
-    public static InstallRulePluginCommand Install(string version = "1.0.0", string script = Script, string pack = Pack) =>
-        new(Manifest(version), script, pack);
+    public static InstallRulePluginCommand Install(
+        string version = "1.0.0", string script = Script, string pack = Pack, string api = "1.0") =>
+        new(Manifest(version, api), script, pack);
 
     public static RulePlugin Plugin(
         string version, string script = Script, string pack = Pack, string api = "1.0") =>

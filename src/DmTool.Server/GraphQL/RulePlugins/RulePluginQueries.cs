@@ -3,6 +3,7 @@ using DmTool.Application.RulePlugins.Queries.GetRulePlugin;
 using DmTool.Application.RulePlugins.Queries.ListRulePlugins;
 using DmTool.Application.RulePlugins.Queries.RateEncounter;
 using DmTool.Domain.Campaigns;
+using DmTool.Server.RulePlugins;
 using Mediator;
 
 namespace DmTool.Server.GraphQL.RulePlugins;
@@ -14,10 +15,16 @@ internal static partial class RulePluginQueries
         [Service] IMediator mediator, CancellationToken cancellationToken) =>
         [.. (await mediator.Send(new ListRulePluginsQuery(), cancellationToken)).Select(RulePluginModel.From)];
 
-    [GraphQLDescription("One version of a rule plugin. A version never changes, so clients can keep it.")]
+    [GraphQLDescription(
+        "One version of a rule plugin. A version never changes, so clients can keep it. "
+        + "For a deleted version the answer is the current one of its major line that the client can run.")]
     public static async Task<RulePluginModel?> GetRulePluginAsync(
-        string systemId, string version, [Service] IMediator mediator, CancellationToken cancellationToken) =>
-        await mediator.Send(new GetRulePluginQuery(systemId, version), cancellationToken) is { } plugin
+        string systemId,
+        string version,
+        [Service] IMediator mediator,
+        [Service] ClientPluginApi client,
+        CancellationToken cancellationToken) =>
+        await mediator.Send(new GetRulePluginQuery(systemId, version, client.Compatibility), cancellationToken) is { } plugin
             ? RulePluginModel.From(plugin)
             : null;
 

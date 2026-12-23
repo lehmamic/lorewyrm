@@ -307,6 +307,51 @@ public sealed class UploadPackageTests
             async () => await Upload(plugin with { Script = Script + " " }, dryRun: true));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AReplacedVersionIsUnchangedAndWritesNothing(bool dryRun)
+    {
+        await Upload(Plugin());
+        await Upload(Plugin() with { Manifest = Manifest("1.1.0") });
+
+        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]), dryRun);
+
+        Assert.Equal(("dnd-2024", "1.0.0", ImportStatus.Unchanged), (response.Id, response.Version, response.Status));
+        Assert.Equal(
+            "The rule plugin dnd-2024@1.0.0 was replaced by dnd-2024@1.1.0, so nothing was installed. "
+            + "Its compendium packs were not checked or imported, a change to them needs a higher plugin version.",
+            Assert.Single(response.Warnings));
+        Assert.Empty(response.Details.ContentPacks);
+        Assert.Equal((0, 2), (_context.ContentPacks.SavedCount, _context.RulePlugins.AddCount));
+        await Assert.ThrowsAsync<PackageConflictException>(
+            async () => await Upload(Plugin() with { Script = Script + " " }, dryRun));
+    }
+
+    [Fact]
+    public async Task AReplacedVersionWithoutCompendiumPacksDoesNotMentionThem()
+    {
+        await Upload(Plugin());
+        await Upload(Plugin() with { Manifest = Manifest("1.1.0") });
+
+        var response = await Upload(Plugin());
+
+        Assert.Equal(
+            "The rule plugin dnd-2024@1.0.0 was replaced by dnd-2024@1.1.0, so nothing was installed.",
+            Assert.Single(response.Warnings));
+    }
+
+    [Fact]
+    public async Task ADryRunDeletesNoVersion()
+    {
+        await Upload(Plugin());
+
+        await Upload(Plugin() with { Manifest = Manifest("1.1.0") }, dryRun: true);
+
+        Assert.Equal("dnd-2024@1.0.0", Assert.Single(await _context.RulePlugins.ListAsync(Token)).Id.Value);
+        Assert.Empty(_context.RulePlugins.Removed);
+    }
+
     [Fact]
     public async Task ASecondUploadWaitsForTheFirstEvenWhenThatFails()
     {

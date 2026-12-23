@@ -14,4 +14,8 @@ public interface IRulePluginRepository
     Task<IReadOnlyList<InstalledRulePlugin>> ListInstalledAsync(CancellationToken cancellationToken);
 
     Task AddAsync(RulePlugin plugin, CancellationToken cancellationToken);
+
+    Task<RemovedRulePlugin?> FindRemovedAsync(RulePluginId id, CancellationToken cancellationToken);
+
+    Task RemoveAsync(RemovedRulePlugin removed, CancellationToken cancellationToken);
 }

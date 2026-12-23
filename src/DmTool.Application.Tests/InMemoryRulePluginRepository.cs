@@ -7,8 +7,15 @@ namespace DmTool.Application.Tests;
 internal sealed class InMemoryRulePluginRepository : IRulePluginRepository
 {
     private readonly List<RulePlugin> _plugins = [];
+    private readonly Dictionary<RulePluginId, RemovedRulePlugin> _removed = [];
 
     public int AddCount { get; private set; }
+
+    public bool FailsToAdd { get; set; }
+
+    public RulePluginId? FailsToRemove { get; set; }
+
+    public IReadOnlyCollection<RemovedRulePlugin> Removed => _removed.Values;
 
     public RulePlugin Seed(RulePlugin plugin)
     {
@@ -34,8 +41,28 @@ internal sealed class InMemoryRulePluginRepository : IRulePluginRepository
 
     public Task AddAsync(RulePlugin plugin, CancellationToken cancellationToken)
     {
+        if (FailsToAdd)
+        {
+            throw new InvalidOperationException("The database is gone.");
+        }
+
         _plugins.Add(plugin);
         AddCount++;
+        return Task.CompletedTask;
+    }
+
+    public Task<RemovedRulePlugin?> FindRemovedAsync(RulePluginId id, CancellationToken cancellationToken) =>
+        Task.FromResult(_removed.GetValueOrDefault(id));
+
+    public Task RemoveAsync(RemovedRulePlugin removed, CancellationToken cancellationToken)
+    {
+        if (removed.Id == FailsToRemove)
+        {
+            throw new InvalidOperationException("The database is gone.");
+        }
+
+        _removed[removed.Id] = removed;
+        _plugins.RemoveAll(plugin => plugin.Id == removed.Id);
         return Task.CompletedTask;
     }
 }

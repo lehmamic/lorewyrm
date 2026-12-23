@@ -62,7 +62,7 @@ override the addresses of the target.
 |---|---|
 | `imported` | The pack is new |
 | `updated` | Only changed entries were written; entries left out of the pack are marked as removed |
-| `unchanged` | The server already has exactly this pack |
+| `unchanged` | The server already has exactly this pack, or had exactly this rule plugin until a newer version replaced it (see `warnings`). The compendium packs of a replaced version are not imported |
 
 `imported` and `updated` are also what a dry run answers: `?dryRun=true` runs every check and writes nothing.
 
@@ -71,7 +71,7 @@ For a pack with books the result also counts the changed and removed sections.
 | Error | What to do |
 |---|---|
 | 403, or "no realm role" | Assign the role, then run the command again |
-| 409 | The server has this version with other content. Raise `manifest.version` and upload again |
+| 409 | The server has, or had until a newer version replaced it, this version with other content. Raise `manifest.version` and upload again |
 | 413 | The archive is larger than 90 MB |
 | 422 | The pack or the zip is invalid. Every problem is listed and nothing was written |
 | 504, 524 or a lost connection | The import may still be running. Run the command again later, it should report `unchanged` |

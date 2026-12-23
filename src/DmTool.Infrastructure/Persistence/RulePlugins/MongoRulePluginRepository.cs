@@ -11,6 +11,9 @@ internal sealed class MongoRulePluginRepository(IMongoDatabase database, RulePlu
     private readonly IMongoCollection<RulePluginDocument> _plugins =
         database.GetCollection<RulePluginDocument>(RulePluginDocument.CollectionName);
 
+    private readonly IMongoCollection<RemovedRulePluginDocument> _removed =
+        database.GetCollection<RemovedRulePluginDocument>(RemovedRulePluginDocument.CollectionName);
+
     public async Task<RulePlugin?> FindByIdAsync(RulePluginId id, CancellationToken cancellationToken) =>
         (await LoadAsync(plugin => plugin.Id == id.Value, cancellationToken)).SingleOrDefault();
 
@@ -36,7 +39,28 @@ internal sealed class MongoRulePluginRepository(IMongoDatabase database, RulePlu
     public Task AddAsync(RulePlugin plugin, CancellationToken cancellationToken) =>
         _plugins.InsertOneAsync(RulePluginDocument.From(plugin), cancellationToken: cancellationToken);
 
+    public async Task<RemovedRulePlugin?> FindRemovedAsync(RulePluginId id, CancellationToken cancellationToken) =>
+        (await _removed.Find(removed => removed.Id == id.Value).SingleOrDefaultAsync(cancellationToken))?.ToRemovedRulePlugin();
+
+    public async Task RemoveAsync(RemovedRulePlugin removed, CancellationToken cancellationToken)
+    {
+        var document = RemovedRulePluginDocument.From(removed);
+        await _removed.ReplaceOneAsync(
+            existing => existing.Id == document.Id, document, new ReplaceOptions { IsUpsert = true }, cancellationToken);
+        await _plugins.DeleteOneAsync(plugin => plugin.Id == document.Id, cancellationToken);
+        cache.Remove(document.Id);
+    }
+
     private async Task<IReadOnlyList<RulePlugin>> LoadAsync(
+        Expression<Func<RulePluginDocument, bool>> filter, CancellationToken cancellationToken)
+    {
+        var (plugins, isComplete) = await TryLoadAsync(filter, cancellationToken);
+
+        // Why: a version deleted between the two reads was replaced by one that the first read may not have seen.
+        return isComplete ? plugins : (await TryLoadAsync(filter, cancellationToken)).Plugins;
+    }
+
+    private async Task<(IReadOnlyList<RulePlugin> Plugins, bool IsComplete)> TryLoadAsync(
         Expression<Func<RulePluginDocument, bool>> filter, CancellationToken cancellationToken)
     {
         var keys = await _plugins.Find(filter)
@@ -52,11 +76,13 @@ internal sealed class MongoRulePluginRepository(IMongoDatabase database, RulePlu
             cache.Keep(plugin);
         }
 
-        return
+        RulePlugin[] found =
         [
             .. keys
                 .Select(key => plugins.GetValueOrDefault(key.Id) ?? cache.Find(key.Id, key.ContentHash))
                 .OfType<RulePlugin>(),
         ];
+
+        return (found, found.Length == keys.Count);
     }
 }

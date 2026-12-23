@@ -17,6 +17,8 @@ internal sealed class MigratingRuleEngine : IRuleEngine
 
     public string? FailsOn { get; set; }
 
+    public bool FailsAlways { get; set; }
+
     public bool DropsPlay { get; set; }
 
     public Action? BeforeMigrate { get; set; }
@@ -37,7 +39,7 @@ internal sealed class MigratingRuleEngine : IRuleEngine
         CancellationToken cancellationToken)
     {
         Calls.Add(operation);
-        if (operation == FailsOn)
+        if (FailsAlways || operation == FailsOn)
         {
             throw new RuleEngineException(RuleEngineFailure.ScriptError, plugin.Id, operation, "It is broken.");
         }

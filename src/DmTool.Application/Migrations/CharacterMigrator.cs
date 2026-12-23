@@ -32,8 +32,18 @@ public sealed partial class CharacterMigrator(
     public async Task MigrateOpenedAsync(Character character, Campaign? campaign, CancellationToken cancellationToken)
     {
         var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).Plugin;
-        if (plugin is null || !character.NeedsMigrationTo(plugin.Manifest.Version))
+        if (plugin is null)
         {
+            return;
+        }
+
+        if (!character.NeedsMigrationTo(plugin.Manifest.Version))
+        {
+            if (character.ReviseHold(plugin.Manifest.Version))
+            {
+                await characters.UpdateAsync(character, cancellationToken);
+            }
+
             return;
         }
 
@@ -117,9 +127,30 @@ public sealed partial class CharacterMigrator(
             migration.Target,
             cancellationToken);
 
-        // Before the character, so that no change is ever stored without its backup
-        await runs.RecordAsync(Change(character, migration, joined), cancellationToken);
-        await characters.UpdateAsync(character, cancellationToken);
+        var item = Change(character, migration, joined);
+        var hasBackup = item.Outcome == MigrationOutcome.Migrated;
+        if (hasBackup)
+        {
+            // Before the character, so that no change is ever stored without its backup
+            await runs.RecordAsync(item, cancellationToken);
+        }
+
+        try
+        {
+            await characters.UpdateAsync(character, cancellationToken);
+        }
+        catch (ConcurrentChangeException) when (run is null)
+        {
+            // The recorded item has no expiry, and nobody else sets it when the run has already finished
+            await runs.LeaveAsync(joined, cancellationToken);
+            throw;
+        }
+
+        if (!hasBackup)
+        {
+            // After the character, so that it never replaces the backup of a faster attempt
+            await runs.RecordAsync(item, cancellationToken);
+        }
 
         if (run is null)
         {
@@ -145,6 +176,20 @@ public sealed partial class CharacterMigrator(
     private async Task WaitAsync(
         Character character, CharacterMigration migration, MigrationRun? run, CancellationToken cancellationToken)
     {
+        var hold = new MigrationHold(
+            migration.Target, MigrationHoldReason.WaitingForBook, clock.GetCurrentInstant(), run?.Id);
+        var isNew = !hold.IsSameAs(character.MigrationHold);
+        if (isNew)
+        {
+            character.HoldMigration(hold);
+        }
+
+        if (isNew || run is not null)
+        {
+            // Also for an unchanged hold, because a run must notice that a faster attempt has migrated the character
+            await characters.UpdateAsync(character, cancellationToken);
+        }
+
         if (run is not null)
         {
             await runs.RecordAsync(
@@ -155,14 +200,6 @@ public sealed partial class CharacterMigrator(
                     character.Name,
                     string.Join(", ", NamesOf(migration.Locked ?? []))),
                 cancellationToken);
-        }
-
-        var hold = new MigrationHold(
-            migration.Target, MigrationHoldReason.WaitingForBook, clock.GetCurrentInstant(), run?.Id);
-        if (!hold.IsSameAs(character.MigrationHold))
-        {
-            character.HoldMigration(hold);
-            await characters.UpdateAsync(character, cancellationToken);
         }
     }
 

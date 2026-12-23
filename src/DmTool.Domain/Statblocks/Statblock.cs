@@ -112,7 +112,7 @@ public sealed class Statblock : Entity<StatblockId>
     }
 
     public bool NeedsMigrationTo(PluginVersion target) =>
-        !IsDeleted && StateVersion < target && (MigrationHold?.Allows(target) ?? true);
+        !IsDeleted && StateVersion < target && !(MigrationHold?.Refuses(target) ?? false);
 
     public void KeepDataFor(PluginVersion version)
     {
@@ -134,10 +134,11 @@ public sealed class Statblock : Entity<StatblockId>
 
         Data = backup.Data;
         StateVersion = backup.StateVersion;
-        MigrationHold = hold;
+        HoldMigration(hold);
     }
 
-    public void HoldMigration(MigrationHold hold) => MigrationHold = hold;
+    public void HoldMigration(MigrationHold hold) =>
+        MigrationHold = hold.KeepHigherTargetOf(MigrationHold);
 
     public void BaseOn(CompendiumEntryId entryId, bool isUsedAsBase)
     {

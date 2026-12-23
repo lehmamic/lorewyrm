@@ -36,11 +36,12 @@ function isSame(left: SavedDraft, right: SavedDraft): boolean {
 }
 
 export function useWorkflowDraft(
-  { characterId, stateVersion }: { characterId: string; stateVersion: string },
+  { characterId, stateVersion: loadedStateVersion }: { characterId: string; stateVersion: string },
   initial: WorkflowDraftState,
   savedStepId: string,
   find: FindEntry,
 ) {
+  const [stateVersion] = useState(loadedStateVersion);
   const [state, dispatch] = useReducer(
     (current: WorkflowDraftState, action: WorkflowDraftAction) => reduceWithEntries(current, action, find),
     initial,

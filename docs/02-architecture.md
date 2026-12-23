@@ -335,7 +335,8 @@ Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app
   with it, through the hooks `migrate` and `migrateStatblock`. An install and a confirmed major also create a `MigrationRun`, which the
   `MigrationRunDispatcher` works off in the background with a lease, so that another replica goes on after a restart. A run keeps a
   backup of everything the hook changed (collection `migrationItems`, deleted by a TTL index after 30 days). What failed or was
-  taken back has a `MigrationHold`: playable with stored values, no other changes, and only another version tries again. What waits
+  taken back has a `MigrationHold`: playable with stored values, no other changes, and only a higher version tries again.
+  `Character.RefusedMigrations` remembers that per major line, also when the hold ends with a change of campaign. What waits
   for a locked book has one too, and is tried again when it is opened with the book open. Administrators see and take back runs under `/admin/migrations`. See
   [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 - **Update hint.** When a plugin is installed but the client can run none, `rulePluginNeedsClientUpdate` is true and `RulesBoundary`

@@ -13,6 +13,8 @@ internal sealed class InMemoryMigrationRunRepository(IClock clock) : IMigrationR
 
     public IReadOnlyCollection<MigrationItem> Items => _items.Values;
 
+    public Action<MigrationRun>? BeforeUpdate { get; set; }
+
     public Task<bool> AddIfMissingAsync(MigrationRun run, CancellationToken cancellationToken)
     {
         if (_runs.Exists(known => known.Key == run.Key))
@@ -33,7 +35,11 @@ internal sealed class InMemoryMigrationRunRepository(IClock clock) : IMigrationR
     public Task<IReadOnlyList<MigrationRun>> ListNewestAsync(int limit, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<MigrationRun>>([.. _runs.OrderByDescending(run => run.CreatedAt).Take(limit)]);
 
-    public Task UpdateAsync(MigrationRun run, CancellationToken cancellationToken) => Task.CompletedTask;
+    public Task UpdateAsync(MigrationRun run, CancellationToken cancellationToken)
+    {
+        BeforeUpdate?.Invoke(run);
+        return Task.CompletedTask;
+    }
 
     public Task<MigrationRun?> ClaimDueAsync(Duration lease, CancellationToken cancellationToken)
     {

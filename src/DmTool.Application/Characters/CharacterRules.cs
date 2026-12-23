@@ -30,7 +30,7 @@ public sealed class CharacterRules(RulePluginSelection plugins)
     public async Task<RulePlugin?> FindUpgradeAsync(Character character, CancellationToken cancellationToken) =>
         await plugins.FindUpgradeAsync(character.RuleSystemId, character.StateVersion.MajorLine, cancellationToken)
             is { } upgrade
-        && (character.MigrationHold?.Allows(upgrade.Manifest.Version) ?? true)
+        && !character.RefusedMigrations.Refuses(upgrade.Manifest.Version)
             ? upgrade
             : null;
 

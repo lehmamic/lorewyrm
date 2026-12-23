@@ -130,16 +130,14 @@ public sealed partial class MigrationRunExecutor(
         return
         [
             .. staleCharacters
-                .Where(candidate => IsOpen(candidate.StateVersion, candidate.Hold, run.Target))
+                .Where(candidate => candidate.StateVersion < run.Target && !candidate.Refused.Refuses(run.Target))
                 .Select(candidate => MigrationSubject.Of(candidate.Id)),
             .. staleStatblocks
-                .Where(candidate => IsOpen(candidate.StateVersion, candidate.Hold, run.Target))
+                .Where(candidate => candidate.StateVersion < run.Target
+                                    && !(candidate.Hold?.Refuses(run.Target) ?? false))
                 .Select(candidate => MigrationSubject.Of(candidate.Id)),
         ];
     }
-
-    private static bool IsOpen(PluginVersion stateVersion, MigrationHold? hold, PluginVersion target) =>
-        stateVersion < target && (hold?.Allows(target) ?? true);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "{Kind} {SubjectId} was skipped by the migration run {Run}.")]
     private partial void LogSkipped(Exception exception, MigrationSubjectKind kind, Guid subjectId, string run);

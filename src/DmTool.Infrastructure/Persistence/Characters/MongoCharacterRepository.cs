@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -56,7 +57,7 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
                                && character.RuleSystemId == system
                                && character.StateVersion != version
                                && (campaignId == null || character.CampaignId == campaignId))
-            .Project(character => new { character.Id, character.StateVersion, character.MigrationHold })
+            .Project(character => new { character.Id, character.StateVersion, character.MigrationHold, character.RefusedMigrations })
             .ToListAsync(cancellationToken);
 
         return
@@ -64,7 +65,8 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
             .. documents.Select(document => new CharacterMigrationCandidate(
                 document.Id,
                 PluginVersion.From(document.StateVersion ?? FormerStateVersion.Value),
-                document.MigrationHold?.ToHold())),
+                RefusedMigrations.Of(
+                    document.RefusedMigrations?.Select(hold => hold.ToHold()), document.MigrationHold?.ToHold()))),
         ];
     }
 

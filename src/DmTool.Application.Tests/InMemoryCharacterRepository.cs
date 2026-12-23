@@ -40,7 +40,7 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
                                     && character.StateVersion != target
                                     && (campaignId is null || character.CampaignId == campaignId))
                 .Select(character => new CharacterMigrationCandidate(
-                    character.Id, character.StateVersion, character.MigrationHold)),
+                    character.Id, character.StateVersion, character.RefusedMigrations)),
         ]);
 
     public Task AddAsync(Character character, CancellationToken cancellationToken)

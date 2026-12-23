@@ -22,10 +22,17 @@ public sealed class RevertMigrationRunCommandHandler(
             ?? throw new ResourceNotFoundException("migration run");
 
         run.TakeBack(currentUser.Id, clock.GetCurrentInstant());
-        await runs.UpdateAsync(run, cancellationToken);
-
-        // The backups must not expire while the run is being taken back
-        await runs.SetExpiryAsync(run.Id, null, cancellationToken);
+        try
+        {
+            // Before the run, because the dispatcher may finish it at once and set the expiry again
+            await runs.SetExpiryAsync(run.Id, null, cancellationToken);
+            await runs.UpdateAsync(run, cancellationToken);
+        }
+        catch
+        {
+            await runs.SetExpiryAsync(run.Id, run.BackupsUntil, CancellationToken.None);
+            throw;
+        }
 
         return (await responses.CreateAsync([run], cancellationToken))[0];
     }

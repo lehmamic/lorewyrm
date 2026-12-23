@@ -79,6 +79,42 @@ public sealed class ConfirmCharacterRuleSystemUpgradeTests
         await Assert.ThrowsAsync<ConflictException>(() => ConfirmAsync(character));
     }
 
+    [Fact]
+    public async Task AFailedMajorDoesNotBringBackTheVersionThatWasTakenBack()
+    {
+        var character = _scenario.Finished(inCampaign: false);
+        await _scenario.RevertAsync(await _scenario.InstallAsync());
+        _scenario.Context.Has(Plugin("2.0.0", pack: MigrationScenario.Pack));
+        _scenario.Engine.FailsOn = PluginOperation.Migrate;
+        await ConfirmAsync(character);
+        _scenario.Engine.FailsOn = null;
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal((MigrationScenario.Former, "2.0.0"), (character.StateVersion, character.MigrationHold!.Target.Value));
+
+        await _scenario.InstallAsync("1.2.0");
+        Assert.Equal(("1.2.0", null), (character.StateVersion.Value, character.MigrationHold));
+        await Assert.ThrowsAsync<ConflictException>(() => ConfirmAsync(character));
+
+        _scenario.Context.Has(Plugin("2.0.1", pack: MigrationScenario.Pack));
+        Assert.Equal("2.0.1", (await ConfirmAsync(character)).StateVersion);
+    }
+
+    [Fact]
+    public async Task TakingBackAMajorDoesNotBringBackTheVersionThatWasTakenBackBefore()
+    {
+        var character = _scenario.Finished(inCampaign: false);
+        await _scenario.RevertAsync(await _scenario.InstallAsync());
+        _scenario.Context.Has(Plugin("2.0.0", pack: MigrationScenario.Pack));
+        await ConfirmAsync(character);
+        await _scenario.RevertAsync(_scenario.Runs.Single(run => run.Trigger == MigrationTrigger.CharacterUpgrade));
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal((MigrationScenario.Former, "2.0.0"), (character.StateVersion, character.MigrationHold!.Target.Value));
+    }
+
     private async Task<CharacterResponse> ConfirmAsync(Character character) =>
         await new ConfirmCharacterRuleSystemUpgradeCommandHandler(
                 _scenario.Context.CharacterLoader(_scenario.Engine),

@@ -70,7 +70,7 @@ public sealed class MigrationRunReverter(
         var current = CharacterBackup.Of(character).Fingerprint;
         if (current != item.Fingerprint)
         {
-            return IsAlreadyReverted(run, current, backup.Fingerprint, character.MigrationHold);
+            return IsAlreadyReverted(run, current, backup.Fingerprint, character.RefusedMigrations.Find(run.Target.MajorLine));
         }
 
         character.TakeMigrationBack(backup, TakenBack(run));
@@ -99,7 +99,7 @@ public sealed class MigrationRunReverter(
     }
 
     private static bool IsAlreadyReverted(MigrationRun run, string current, string backup, MigrationHold? hold) =>
-        current == backup && hold is { Reason: MigrationHoldReason.TakenBack } && hold.Target == run.Target;
+        current == backup && (hold?.HasTakenBack(run.Target) ?? false);
 
     private MigrationHold TakenBack(MigrationRun run) =>
         new(run.Target, MigrationHoldReason.TakenBack, clock.GetCurrentInstant(), run.Id);

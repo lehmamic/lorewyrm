@@ -14,6 +14,7 @@ public sealed class CharacterMigrationTests
     private static readonly PluginVersion Former = PluginVersion.From("1.0.0");
     private static readonly PluginVersion Current = PluginVersion.From("1.1.0");
     private static readonly PluginVersion Next = PluginVersion.From("1.1.1");
+    private static readonly PluginVersion NextMajor = PluginVersion.From("2.0.0");
 
     [Fact]
     public void ChangesOfTheUserKeepTheStateVersion()
@@ -82,6 +83,54 @@ public sealed class CharacterMigrationTests
     }
 
     [Fact]
+    public void ARefusedVersionStaysRefusedWhenALowerOneIsTakenBack()
+    {
+        var character = Finished();
+        var backup = CharacterBackup.Of(character);
+        character.HoldMigration(Hold(MigrationHoldReason.Failed, Next));
+
+        character.TakeMigrationBack(backup, Hold(MigrationHoldReason.TakenBack));
+
+        Assert.Equal((Next, MigrationHoldReason.TakenBack), (character.MigrationHold!.Target, character.MigrationHold.Reason));
+        Assert.Equal((false, false, true),
+            (character.NeedsMigrationTo(Current), character.NeedsMigrationTo(Next), character.NeedsMigrationTo(PluginVersion.From("1.2.0"))));
+    }
+
+    [Fact]
+    public void EachMajorLineRemembersWhatItRefused()
+    {
+        var character = Finished();
+        character.HoldMigration(Hold(MigrationHoldReason.TakenBack));
+        character.HoldMigration(Hold(MigrationHoldReason.Failed, NextMajor));
+
+        Assert.False(character.NeedsMigrationTo(Current));
+
+        character.Migrate(CharacterBackup.Of(character) with { StateVersion = Next });
+
+        Assert.Null(character.MigrationHold);
+        Assert.Equal((false, true),
+            (character.NeedsMigrationTo(NextMajor), character.NeedsMigrationTo(PluginVersion.From("2.0.1"))));
+    }
+
+    [Theory]
+    [InlineData(MigrationHoldReason.Failed)]
+    [InlineData(MigrationHoldReason.WaitingForBook)]
+    public void AHoldForTheMajorOfTheFormerCampaignEndsWithTheCampaign(MigrationHoldReason reason)
+    {
+        var former = Finished();
+        former.HoldMigration(Hold(reason, NextMajor));
+        var copy = former.TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, 1, Now);
+        former.LeaveCampaign(Now);
+
+        Assert.All([former, copy], character =>
+        {
+            Assert.Null(character.MigrationHold);
+            Assert.Equal(reason == MigrationHoldReason.WaitingForBook, character.NeedsMigrationTo(NextMajor));
+            character.StartWorkflow("level-up", "points", "{}", Now);
+        });
+    }
+
+    [Fact]
     public void ACampaignOfAnOlderMajorDoesNotTakeTheCharacter()
     {
         var character = Finished(PluginVersion.From("2.0.0"));
@@ -107,7 +156,8 @@ public sealed class CharacterMigrationTests
         Assert.NotEqual(before, CharacterBackup.Of(character).Fingerprint);
     }
 
-    private static MigrationHold Hold(MigrationHoldReason reason) => new(Current, reason, Now);
+    private static MigrationHold Hold(MigrationHoldReason reason, PluginVersion? target = null) =>
+        new(target ?? Current, reason, Now);
 
     private static Character Finished(PluginVersion? version = null)
     {

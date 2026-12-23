@@ -3,6 +3,7 @@ using DmTool.Application.Characters.Queries.GetCharacter;
 using DmTool.Application.Migrations;
 using DmTool.Application.Migrations.Commands.ExecuteMigrationRun;
 using DmTool.Application.Migrations.Commands.RevertMigrationRun;
+using DmTool.Application.RulePlugins.Commands.ConfirmRuleSystemUpgrade;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
@@ -106,6 +107,16 @@ internal sealed class MigrationScenario
         return Runs.Single(run => run.Key == MigrationRun.InstallKey(RuleSystemCatalog.DnD2024, plugin.Manifest.Version));
     }
 
+    public async Task ConfirmCampaignAsync() =>
+        await new ConfirmRuleSystemUpgradeCommandHandler(
+                Context.Campaigns,
+                Context.RulePluginSelection,
+                Context.MigrationRuns,
+                Context.Policy,
+                Context.CampaignResponses,
+                Context.Clock)
+            .Handle(new ConfirmRuleSystemUpgradeCommand(Campaign.Id), Token);
+
     public async Task WorkAsync()
     {
         while (await Context.MigrationRunRepository.ClaimDueAsync(MigrationRuns.Lease, Token) is { } run)
@@ -129,6 +140,39 @@ internal sealed class MigrationScenario
     }
 
     public void SignInAsAdministrator() => Context.CurrentUser.IsAdministrator.Returns(true);
+
+    public static Statblock MigratedCopy(Statblock source) =>
+        new(
+            source.Id,
+            source.CampaignId,
+            source.Name,
+            source.Data,
+            Current,
+            source.Notes,
+            source.Base,
+            source.CopiedFromEntryId,
+            source.SourceKey,
+            source.CreatedAt,
+            updatedAt: null,
+            deletedAt: null);
+
+    public static Character Copy(Character character) =>
+        new(
+            character.Id,
+            character.OwnerId,
+            character.RuleSystemId,
+            character.Name,
+            character.Status,
+            character.State,
+            character.Draft,
+            character.StateVersion,
+            character.Assignments,
+            character.Origin,
+            character.CreatedForCampaignId,
+            character.CreatedAt,
+            updatedAt: null,
+            deletedAt: null,
+            play: character.Play);
 
     private MigrationRunExecutor Executor =>
         new(

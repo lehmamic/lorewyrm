@@ -35,6 +35,13 @@ We will make migration part of the plugin contract, replace entry ids through da
   level-up and changes of the choices wait for the next plugin version. Opening it does not try again. A result that the plugin cannot
   calculate, or that lost the play values, is a failure too. A stat block can be edited all the same, which ends the hold. A character that needs a locked book is no failure: it
   is migrated once the book is open.
+- **A refused version stays refused.** A character remembers per major line the highest version that failed or was taken back. Only a
+  higher version of that line is tried or offered, so a failed 2.0 does not bring back a 1.6 that was taken back, and taking back 1.2 and
+  then 1.1 does not lead to 1.2 again. This memory outlives a successful migration, because that one can be taken back too. A stat block
+  needs only its last hold, since its campaign never goes back to an older major.
+- **A hold belongs to a major.** When a character leaves a campaign, joins one or is copied into one, a hold for another major than the
+  one that applies there ends, and its choices are open again. Back in a campaign on the refused major the hold returns, without another
+  attempt. A confirmation by the owner that failed or was taken back stays visible until then.
 - **Backup.** Every run that changes data keeps a backup. Only an administrator takes a run back. Characters and
   stat blocks changed since then are left alone and named. Without the hook only `stateVersion` moves, so there is no backup.
 

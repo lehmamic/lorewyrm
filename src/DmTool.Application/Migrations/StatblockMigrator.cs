@@ -123,9 +123,30 @@ public sealed partial class StatblockMigrator(
             migration.Target,
             cancellationToken);
 
-        // Before the stat block, so that no change is ever stored without its backup
-        await runs.RecordAsync(Change(statblock, migration, joined), cancellationToken);
-        await statblocks.UpdateAsync(statblock, cancellationToken);
+        var item = Change(statblock, migration, joined);
+        var hasBackup = item.Outcome == MigrationOutcome.Migrated;
+        if (hasBackup)
+        {
+            // Before the stat block, so that no change is ever stored without its backup
+            await runs.RecordAsync(item, cancellationToken);
+        }
+
+        try
+        {
+            await statblocks.UpdateAsync(statblock, cancellationToken);
+        }
+        catch (ConcurrentChangeException) when (run is null)
+        {
+            // The recorded item has no expiry, and nobody else sets it when the run has already finished
+            await runs.LeaveAsync(joined, cancellationToken);
+            throw;
+        }
+
+        if (!hasBackup)
+        {
+            // After the stat block, so that it never replaces the backup of a faster attempt
+            await runs.RecordAsync(item, cancellationToken);
+        }
 
         if (run is null)
         {

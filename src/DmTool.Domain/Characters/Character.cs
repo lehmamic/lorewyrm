@@ -38,7 +38,8 @@ public sealed class Character : Entity<CharacterId>
         CharacterCalculation? calculation = null,
         ArticleId? npcArticleId = null,
         IReadOnlyList<string>? aliases = null,
-        MigrationHold? migrationHold = null)
+        MigrationHold? migrationHold = null,
+        IEnumerable<MigrationHold>? refusedMigrations = null)
     {
         Id = id;
         OwnerId = ownerId;
@@ -60,6 +61,7 @@ public sealed class Character : Entity<CharacterId>
         NpcArticleId = npcArticleId;
         Aliases = aliases ?? [];
         MigrationHold = migrationHold;
+        RefusedMigrations = RefusedMigrations.Of(refusedMigrations, migrationHold);
     }
 
     public UserId? OwnerId { get; private set; }
@@ -79,6 +81,8 @@ public sealed class Character : Entity<CharacterId>
     public PluginVersion StateVersion { get; private set; }
 
     public MigrationHold? MigrationHold { get; private set; }
+
+    public RefusedMigrations RefusedMigrations { get; }
 
     public string? Play { get; private set; }
 
@@ -270,6 +274,8 @@ public sealed class Character : Entity<CharacterId>
             CreatedForCampaignId = null;
         }
 
+        MigrationHold = HoldIn(ruleSystemMajor);
+
         UpdatedAt = now;
     }
 
@@ -280,6 +286,7 @@ public sealed class Character : Entity<CharacterId>
         RequireCampaign();
 
         EndAssignment(now);
+        MigrationHold = HoldIn(StateVersion.MajorLine);
         UpdatedAt = now;
     }
 
@@ -330,7 +337,8 @@ public sealed class Character : Entity<CharacterId>
             play: Play,
             calculation: Calculation,
             aliases: Aliases,
-            migrationHold: MigrationHold);
+            migrationHold: HoldIn(ruleSystemMajor),
+            refusedMigrations: RefusedMigrations.All);
     }
 
     public void Delete(Instant now)
@@ -353,7 +361,21 @@ public sealed class Character : Entity<CharacterId>
     }
 
     public bool NeedsMigrationTo(PluginVersion target) =>
-        !IsDeleted && StateVersion < target && (MigrationHold?.Allows(target) ?? true);
+        !IsDeleted && StateVersion < target && !RefusedMigrations.Refuses(target);
+
+    public bool ReviseHold(PluginVersion target)
+    {
+        if (NeedsMigrationTo(target))
+        {
+            return false;
+        }
+
+        var before = MigrationHold;
+        MigrationHold = before is { IsRefusal: true } ? before
+            : StateVersion < target ? RefusedMigrations.Find(target.MajorLine)
+            : null;
+        return MigrationHold != before;
+    }
 
     public void KeepStateFor(PluginVersion version)
     {
@@ -377,10 +399,11 @@ public sealed class Character : Entity<CharacterId>
     {
         EnsureNotDeleted();
         Apply(backup);
-        MigrationHold = hold;
+        HoldMigration(hold);
     }
 
-    public void HoldMigration(MigrationHold hold) => MigrationHold = hold;
+    public void HoldMigration(MigrationHold hold) =>
+        MigrationHold = hold.IsRefusal ? RefusedMigrations.Add(hold) : hold;
 
     public WorkflowDraft RequireDraft() => Draft ?? throw new DomainException("This character has no open workflow.");
 
@@ -464,6 +487,9 @@ public sealed class Character : Entity<CharacterId>
         Calculation = values.Calculation;
         StateVersion = values.StateVersion;
     }
+
+    private MigrationHold? HoldIn(int majorLine) =>
+        MigrationHold?.Target.MajorLine == majorLine ? MigrationHold : null;
 
     private void EnsureNotOnHold()
     {

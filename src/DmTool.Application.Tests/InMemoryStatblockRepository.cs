@@ -9,6 +9,8 @@ internal sealed class InMemoryStatblockRepository : IStatblockRepository
 {
     private readonly List<Statblock> _statblocks = [];
 
+    public Queue<Statblock> CompetingSaves { get; } = [];
+
     public IReadOnlyList<Statblock> All => _statblocks;
 
     public Task<Statblock?> FindByIdAsync(StatblockId id, CancellationToken cancellationToken) =>
@@ -40,5 +42,14 @@ internal sealed class InMemoryStatblockRepository : IStatblockRepository
         return Task.CompletedTask;
     }
 
-    public Task UpdateAsync(Statblock statblock, CancellationToken cancellationToken) => Task.CompletedTask;
+    public Task UpdateAsync(Statblock statblock, CancellationToken cancellationToken)
+    {
+        if (!CompetingSaves.TryDequeue(out var winner))
+        {
+            return Task.CompletedTask;
+        }
+
+        _statblocks[_statblocks.FindIndex(known => known.Id == winner.Id)] = winner;
+        throw new ConcurrentChangeException();
+    }
 }

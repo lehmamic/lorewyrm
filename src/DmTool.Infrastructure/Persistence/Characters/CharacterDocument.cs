@@ -29,7 +29,8 @@ internal sealed record CharacterDocument(
     ArticleId? NpcArticleId = null,
     IReadOnlyList<string>? Aliases = null,
     string? StateVersion = null,
-    MigrationHoldDocument? MigrationHold = null)
+    MigrationHoldDocument? MigrationHold = null,
+    IReadOnlyList<MigrationHoldDocument>? RefusedMigrations = null)
 {
     public const string CollectionName = "characters";
 
@@ -57,7 +58,8 @@ internal sealed record CharacterDocument(
             character.NpcArticleId,
             character.Aliases,
             character.StateVersion.Value,
-            MigrationHoldDocument.From(character.MigrationHold));
+            MigrationHoldDocument.From(character.MigrationHold),
+            [.. character.RefusedMigrations.All.Select(hold => MigrationHoldDocument.From(hold)!)]);
 
     public Character ToCharacter() =>
         new(
@@ -80,7 +82,8 @@ internal sealed record CharacterDocument(
             Calculation?.ToCalculation(),
             NpcArticleId,
             Aliases,
-            MigrationHold?.ToHold());
+            MigrationHold?.ToHold(),
+            RefusedMigrations?.Select(hold => hold.ToHold()));
 
     private IEnumerable<CampaignAssignment> AssignmentsBeforeHistory() =>
         CampaignId is { } campaign ? [new CampaignAssignment(campaign, CreatedAt, EndedAt: null)] : [];

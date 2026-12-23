@@ -420,7 +420,7 @@
 
 - A new major: the game master sees and confirms it in the campaign, the owner of a character without a campaign confirms it at the character. Until then both keep the former major ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 - An administrator takes a run back from the list of runs in the administration. What was changed since the run stays untouched and is named ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
-- After a failure or a run that was taken back, a character stays playable with its stored values. Level-up and other changes are locked and the sheet says why. Only another plugin version tries again, not every opening ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
+- After a failure or a run that was taken back, a character stays playable with its stored values. Level-up and other changes are locked and the sheet says why. Only a higher version of the same major tries again, not every opening. A refused major stays refused when the character changes its campaign, but its hold ends outside of it ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 - A character that needs a locked book waits and is not a failure ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 - The backups of a run are deleted 30 days after it, an exception to "never automatic" ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 

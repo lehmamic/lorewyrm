@@ -4,4 +4,5 @@ using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.Abstractions.Persistence;
 
-public sealed record CharacterMigrationCandidate(CharacterId Id, PluginVersion StateVersion, MigrationHold? Hold);
+public sealed record CharacterMigrationCandidate(
+    CharacterId Id, PluginVersion StateVersion, RefusedMigrations Refused);

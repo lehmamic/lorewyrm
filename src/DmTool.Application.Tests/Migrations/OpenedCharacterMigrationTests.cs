@@ -4,6 +4,7 @@ using DmTool.Domain;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Migrations;
 using DmTool.Testing;
+using NodaTime;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Migrations;
@@ -150,7 +151,7 @@ public sealed class OpenedCharacterMigrationTests
     public async Task AChangeInTheMeantimeIsNotLost()
     {
         var character = _scenario.Finished();
-        var winner = Copy(character);
+        var winner = MigrationScenario.Copy(character);
         winner.ChangePlay("""{"notes":"Meanwhile"}""", WorldFactory.CreatedAt);
         _scenario.Context.Characters.CompetingSaves.Enqueue(winner);
 
@@ -159,6 +160,41 @@ public sealed class OpenedCharacterMigrationTests
         var stored = Assert.Single(_scenario.Context.Characters.All);
         Assert.Equal((MigrationScenario.Current, """{"notes":"Meanwhile"}"""), (stored.StateVersion, stored.Play));
         Assert.Equal("""{"notes":"Meanwhile"}""", Assert.Single(_scenario.Items).Character!.Play);
+    }
+
+    [Fact]
+    public async Task ABackupRecordedAfterTheRunHasFinishedStillExpires()
+    {
+        var character = _scenario.Finished();
+        var faster = MigrationScenario.Copy(character);
+        faster.Migrate(CharacterBackup.Of(faster) with { StateVersion = MigrationScenario.Current });
+        var run = MigrationRun.ForSubject(
+            MigrationTrigger.Opened,
+            MigrationSubject.Of(character.Id),
+            character.CampaignId,
+            character.RuleSystemId,
+            MigrationScenario.Current,
+            Duration.FromMinutes(2),
+            _scenario.Context.Clock.Now);
+        run.Finish(new MigrationCounts(Migrated: 1), _scenario.Context.Clock.Now);
+        await _scenario.Context.MigrationRunRepository.AddIfMissingAsync(run, Token);
+        _scenario.Context.Characters.CompetingSaves.Enqueue(faster);
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal(run.BackupsUntil, Assert.Single(_scenario.Items).ExpiresAt);
+    }
+
+    [Fact]
+    public async Task AStatblockBackupRecordedAfterTheRunHasFinishedStillExpires()
+    {
+        var statblock = _scenario.Statblock();
+        _scenario.Context.Statblocks.CompetingSaves.Enqueue(MigrationScenario.MigratedCopy(statblock));
+
+        await _scenario.Context.StatblockMigrator(_scenario.Engine).LoadMigratedAsync(statblock, _scenario.Campaign, Token);
+
+        Assert.All(_scenario.Items, item => Assert.NotNull(item.ExpiresAt));
+        Assert.Single(_scenario.Items);
     }
 
     [Fact]
@@ -173,22 +209,4 @@ public sealed class OpenedCharacterMigrationTests
         Assert.Same(run, Assert.Single(_scenario.Runs));
         Assert.Equal(run.Id, Assert.Single(_scenario.Items).RunId);
     }
-
-    private static Character Copy(Character character) =>
-        new(
-            character.Id,
-            character.OwnerId,
-            character.RuleSystemId,
-            character.Name,
-            character.Status,
-            character.State,
-            character.Draft,
-            character.StateVersion,
-            character.Assignments,
-            character.Origin,
-            character.CreatedForCampaignId,
-            character.CreatedAt,
-            updatedAt: null,
-            deletedAt: null,
-            play: character.Play);
 }

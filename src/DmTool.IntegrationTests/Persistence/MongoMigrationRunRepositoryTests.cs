@@ -157,7 +157,7 @@ public sealed class MongoMigrationRunRepositoryTests : IClassFixture<MongoFixtur
 
         var candidate = Assert.Single(
             await characters.ListMigrationCandidatesAsync(RuleSystemCatalog.DnD2024, null, Target, Token));
-        Assert.Equal((former.Id, StateVersions.Current, hold), (candidate.Id, candidate.StateVersion, candidate.Hold));
+        Assert.Equal((former.Id, StateVersions.Current, hold), (candidate.Id, candidate.StateVersion, candidate.Refused.Find(1)));
         Assert.Equal(hold, (await characters.FindByIdAsync(former.Id, Token))!.MigrationHold);
         Assert.Single(await characters.ListMigrationCandidatesAsync(
             RuleSystemCatalog.DnD2024, former.CampaignId, Target, Token));
@@ -169,6 +169,34 @@ public sealed class MongoMigrationRunRepositoryTests : IClassFixture<MongoFixtur
         await statblocks.AddAsync(statblock, Token);
         Assert.Single(await statblocks.ListMigrationCandidatesAsync([statblock.CampaignId], Target, Token));
         Assert.Empty(await statblocks.ListMigrationCandidatesAsync([CampaignId.New()], Target, Token));
+    }
+
+    [Fact]
+    public async Task RefusedVersionsAreKeptPerMajorLineAlsoWithoutTheField()
+    {
+        var characters = new MongoCharacterRepository(_database);
+        var character = Ready();
+        var failed = new MigrationHold(Target, MigrationHoldReason.Failed, Now, MigrationRunId.New());
+        var takenBack = new MigrationHold(
+            PluginVersion.From("2.0.0"), MigrationHoldReason.TakenBack, Now, MigrationRunId.New());
+        character.HoldMigration(failed);
+        character.HoldMigration(takenBack);
+        await characters.AddAsync(character, Token);
+
+        var stored = (await characters.FindByIdAsync(character.Id, Token))!;
+        Assert.Equal((takenBack, failed, takenBack),
+            (stored.MigrationHold, stored.RefusedMigrations.Find(1), stored.RefusedMigrations.Find(2)));
+
+        await _database.GetCollection<BsonDocument>(CharacterDocument.CollectionName).UpdateOneAsync(
+            FilterDefinition<BsonDocument>.Empty,
+            Builders<BsonDocument>.Update.Unset("refusedMigrations"),
+            cancellationToken: Token);
+
+        stored = (await characters.FindByIdAsync(character.Id, Token))!;
+        Assert.Equal((null, takenBack), (stored.RefusedMigrations.Find(1), stored.RefusedMigrations.Find(2)));
+        var candidate = Assert.Single(
+            await characters.ListMigrationCandidatesAsync(RuleSystemCatalog.DnD2024, null, Target, Token));
+        Assert.Equal((null, takenBack), (candidate.Refused.Find(1), candidate.Refused.Find(2)));
     }
 
     private static MigrationRun Install() => MigrationRun.ForInstall(RuleSystemCatalog.DnD2024, Target, Now);

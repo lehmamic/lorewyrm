@@ -25,4 +25,5 @@ dist-showcase/
 *.tfstate.*
 
 smoke/test-results/
+.verify/
 playwright-report/

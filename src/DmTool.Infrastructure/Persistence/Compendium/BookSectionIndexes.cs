@@ -20,6 +20,10 @@ internal sealed class BookSectionIndexes : ICollectionIndexes
                     keys.Ascending(section => section.PackId), new CreateIndexOptions { Name = "pack" }),
                 new CreateIndexModel<BookSectionDocument>(
                     keys.Ascending("images.imageId"), new CreateIndexOptions { Name = "image" }),
+                new CreateIndexModel<BookSectionDocument>(
+                    keys.Ascending("layers.packId"), new CreateIndexOptions { Name = "layer_pack" }),
+                new CreateIndexModel<BookSectionDocument>(
+                    keys.Ascending("layers.images.imageId"), new CreateIndexOptions { Name = "layer_image" }),
             ],
             cancellationToken);
     }

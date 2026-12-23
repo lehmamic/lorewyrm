@@ -78,12 +78,25 @@ set `LOREWYRM_PUBLISHER_SECRET` ([Package publisher](../infrastructure/README.md
 | Status | Meaning |
 |---|---|
 | `imported` | The pack is new |
-| `updated` | Only changed entries were written; entries left out of the pack are marked as removed |
+| `updated` | Only changed entries were written; entries left out of the pack are marked as removed. An entry that another pack still has stays |
 | `unchanged` | The server already has exactly this pack, or had exactly this rule plugin until a newer version replaced it (see `warnings`). The compendium packs of a replaced version are not imported |
 
 `imported` and `updated` are also what a dry run answers: it runs every check and writes nothing.
 
 For a pack with books the result also counts the changed and removed sections.
+
+A pack may bring entries and chapters that another pack already has. It adds its own layer and never changes the other one. `extendedIds` in
+the result names the entries of other packs that got a layer with this import; the command prints the first ten. A book of several packs is
+shown once, with the chapters of the pack that was imported first (for an `srd` source the one of the plugin). So after uploading
+`dnd-2024-phb` next to `dnd-2024-core` the reader still shows the chapters of `dnd-2024-core`, until that pack is retired (not built yet).
+
+Do not upload packs while a new version of the server is being deployed, for two reasons:
+
+- The old version does not know the layers of chapters.
+- Two servers run at that time, and uploads wait for each other only within one server. Two uploads at the same moment can drop the layer
+  of one pack from an entry or chapter that both packs have. Uploading that pack again without a new version answers `unchanged` and repairs nothing.
+
+If it happened, upload the packs that share the entries or the book once more, one after the other, each with a new version.
 
 | Error | What to do |
 |---|---|

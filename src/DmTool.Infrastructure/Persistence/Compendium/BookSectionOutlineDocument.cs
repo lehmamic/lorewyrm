@@ -4,20 +4,17 @@ namespace DmTool.Infrastructure.Persistence.Compendium;
 
 internal sealed record BookSectionOutlineDocument(
     string Id,
+    string PackId,
     SourceKind Kind,
     int Position,
     Dictionary<string, string> ChapterTitle,
     Dictionary<string, string> Title,
     int? Page,
-    string OriginalLanguage)
+    List<BookSectionImageDocument> Images,
+    string OriginalLanguage,
+    IEnumerable<BookSectionOutlineLayerDocument>? Layers)
 {
-    public BookSectionOutline ToOutline() =>
-        new(
-            BookSectionId.From(Id),
-            Kind,
-            Position,
-            LocalizedTexts.FromDocument(ChapterTitle)!,
-            LocalizedTexts.FromDocument(Title)!,
-            Page,
-            OriginalLanguage);
+    public IEnumerable<BookSectionOutlineLayerDocument> ReadLayers() =>
+        Layers
+        ?? [new BookSectionOutlineLayerDocument(PackId, Kind, Position, ChapterTitle, Title, Page, Images, OriginalLanguage)];
 }

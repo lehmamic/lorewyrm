@@ -167,6 +167,43 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     }
 
     [Theory]
+    [InlineData("/admin/content-packs")]
+    [InlineData("/admin/packages")]
+    public async Task ASecondPackAddsLayersAndTheBookStaysThatOfTheFirst(string address)
+    {
+        await using var own = new ApiFactory { PackPath = string.Empty };
+        await own.InitializeAsync();
+        using var client = own.CreateAdministratorClient();
+        await Upload(client, ContentPackArchive.Of(Sample(SampleContentPack.Dnd)));
+        var pack = JsonNode.Parse(Sample(SampleContentPack.Dnd).Pack)!;
+        pack["manifest"]!["id"] = "a-second-pack";
+        pack["entries"]![1]!["id"] = "dnd-2024:spell:only-second";
+        pack["books"]![1]!["chapters"]![0]!["sections"]![0]!["title"]!["en"] = "Second casting";
+        var archive = ContentPackArchive.Of(new SampleContentPack(pack.ToJsonString(), Sample(SampleContentPack.Dnd).Images));
+
+        var (dryStatus, dry) = await Upload(client, archive, $"{address}?dryRun=true");
+        Assert.Equal(HttpStatusCode.OK, dryStatus);
+        Assert.All(await Entries(own), entry => Assert.Single(entry.Layers!));
+        var (status, body) = await Upload(client, archive, address);
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal(ExtendedIds(dry), ExtendedIds(body));
+        Assert.Equal(4, ExtendedIds(body).Length);
+        Assert.DoesNotContain("dnd-2024:spell:only-second", ExtendedIds(body));
+        Assert.Equal(6, (await Entries(own)).Count);
+
+        var result = await client.GraphQLAsync(
+            """
+            {
+              readableBooks(systemId: "dnd-2024", locale: "en") { bookId chapters { sections { title } } }
+            }
+            """);
+        var books = result.GetProperty("data").GetProperty("readableBooks").EnumerateArray().ToArray();
+        Assert.Equal(2, books.Length);
+        Assert.DoesNotContain("Second casting", result.ToString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(40, HttpStatusCode.UnprocessableEntity)]
     [InlineData(91, HttpStatusCode.RequestEntityTooLarge)]
     public async Task KestrelReadsArchivesUpToTheLimit(int megabytes, HttpStatusCode expected)
@@ -193,14 +230,21 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
 
     private static SampleContentPack Sample(string name) => SampleContentPack.Load(name);
 
-    private static async Task<(HttpStatusCode Status, JsonElement Body)> Upload(HttpClient client, byte[] archive)
+    private static async Task<(HttpStatusCode Status, JsonElement Body)> Upload(
+        HttpClient client, byte[] archive, string address = "/admin/content-packs")
     {
         using var content = new ByteArrayContent(archive);
         content.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
-        using var response = await client.PostAsync("/admin/content-packs", content, Token);
+        using var response = await client.PostAsync(address, content, Token);
         var text = await response.Content.ReadAsStringAsync(Token);
 
         return (response.StatusCode, text.Length == 0 ? default : JsonDocument.Parse(text).RootElement.Clone());
+    }
+
+    private static string[] ExtendedIds(JsonElement body)
+    {
+        var pack = body.TryGetProperty("details", out var details) ? details.GetProperty("contentPacks")[0] : body;
+        return [.. pack.GetProperty("extendedIds").EnumerateArray().Select(id => id.GetString()!)];
     }
 
     private static async Task<List<CompendiumEntryDocument>> Entries(ApiFactory api) =>

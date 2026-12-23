@@ -1,0 +1,119 @@
+{
+  "manifest": {
+    "id": "dnd-2024-second-sample",
+    "system": "dnd-2024",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Second sample compendium",
+      "de": "Zweites Beispiel-Kompendium"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "sample-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Sample Reference Document",
+          "de": "Beispiel-Referenzdokument"
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented test content."
+      },
+      {
+        "id": "sample-book",
+        "kind": "book",
+        "name": {
+          "en": "Sample Handbook",
+          "de": "Beispiel-Handbuch"
+        },
+        "license": "proprietary"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "dnd-2024:spell:ember-dart",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Ember Dart",
+        "de": "Glutpfeil"
+      },
+      "description": {
+        "en": "The second pack tells of the same spark in other words.",
+        "de": "Das zweite Pack beschreibt denselben Funken mit anderen Worten."
+      },
+      "sources": [
+        {
+          "source": "sample-srd"
+        }
+      ],
+      "data": {
+        "level": 0,
+        "school": "evocation"
+      }
+    },
+    {
+      "id": "dnd-2024:spell:lantern-hum",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Lantern Hum",
+        "de": "Laternensummen"
+      },
+      "description": {
+        "en": "A lantern hums while danger is near.",
+        "de": "Eine Laterne summt, solange Gefahr in der Nähe ist."
+      },
+      "sources": [
+        {
+          "source": "sample-srd"
+        }
+      ],
+      "data": {
+        "level": 0,
+        "school": "divination"
+      }
+    }
+  ],
+  "books": [
+    {
+      "source": "sample-book",
+      "chapters": [
+        {
+          "id": "magic",
+          "title": {
+            "en": "Magic",
+            "de": "Magie"
+          },
+          "sections": [
+            {
+              "id": "casting",
+              "title": {
+                "en": "Casting in the second pack",
+                "de": "Zaubern im zweiten Pack"
+              },
+              "text": {
+                "en": "The second pack has a chapter of the same name.",
+                "de": "Das zweite Pack hat ein Kapitel mit demselben Namen."
+              }
+            },
+            {
+              "id": "only-second",
+              "title": {
+                "en": "Only in the second pack",
+                "de": "Nur im zweiten Pack"
+              },
+              "text": {
+                "en": "Nobody reads this moonlit page while the first pack shows the book.",
+                "de": "Niemand liest diese mondhelle Seite, solange das erste Pack das Buch zeigt."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

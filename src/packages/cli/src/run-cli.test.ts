@@ -42,6 +42,7 @@ describe('runCli', () => {
     [['upload', 'one', '--force'], 'Usage: lorewyrm upload'],
     [['upload', 'one', '--target'], 'Usage: lorewyrm upload'],
     [['plugin', 'build'], 'Usage: lorewyrm plugin build'],
+    [['plugin', 'release'], 'Usage: lorewyrm plugin release <folder…>'],
     [['pack', 'validate'], 'Usage: lorewyrm pack validate'],
     [['pack', 'check-options', contentPack], '--plugin <folder> is missing'],
   ])('explains the wrong usage %j', async (args, message) => {

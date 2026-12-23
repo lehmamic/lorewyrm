@@ -1,6 +1,6 @@
 {
   "name": "@lorewyrm/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Build, test, check and upload rule plugins and content packs for Lorewyrm",
   "license": "MIT",
@@ -19,7 +19,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@lorewyrm/plugin-api": "^1.11.1",
+    "@lorewyrm/plugin-api": "^1.11.3",
     "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.2"

@@ -8,3 +8,11 @@ export {
   type FakeHostOptions,
 } from './fake-host.ts';
 export { type GoldenOutcome, runGoldenCase, runGoldenCases } from './golden.ts';
+export {
+  type CharacterSnapshot,
+  type MigratedSnapshot,
+  type MigrationOptions,
+  type MigrationResult,
+  readCharacterSnapshots,
+  verifyPluginMigrations,
+} from './migrations.ts';

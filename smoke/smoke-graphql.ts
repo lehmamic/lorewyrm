@@ -621,6 +621,20 @@ const book = {
   ownerNames: ['Smoke Test'],
 };
 
+const openBookId = 'dnd-2024:smoke-free-rules';
+
+const readableChapters = [
+  {
+    __typename: 'ReadableChapter',
+    chapterId: 'basics',
+    title: 'Basics',
+    sections: [
+      { __typename: 'ReadableSection', sectionId: 'rolling', title: 'Rolling dice', page: 1 },
+      { __typename: 'ReadableSection', sectionId: 'legal', title: 'Legal', page: 2 },
+    ],
+  },
+];
+
 const campaignBook = {
   __typename: 'CampaignBook',
   id: `${campaign.id}:${book.id}`,
@@ -649,6 +663,7 @@ const sectionLink = {
 export const smokeIds = {
   entry: compendiumEntry.id,
   book: book.id,
+  openBook: openBookId,
   world: world.id,
   campaign: campaign.id,
   session: session.id,
@@ -809,17 +824,18 @@ export const smokeGraphQLData = {
       bookId: book.id,
       name: book.name,
       isLicensed: true,
-      chapters: [
-        {
-          __typename: 'ReadableChapter',
-          chapterId: 'basics',
-          title: 'Basics',
-          sections: [
-            { __typename: 'ReadableSection', sectionId: 'rolling', title: 'Rolling dice', page: 1 },
-            { __typename: 'ReadableSection', sectionId: 'legal', title: 'Legal', page: 2 },
-          ],
-        },
-      ],
+      license: 'proprietary',
+      attribution: null,
+      chapters: readableChapters,
+    },
+    {
+      __typename: 'ReadableBook',
+      bookId: openBookId,
+      name: 'Smoke Free Rules',
+      isLicensed: false,
+      license: 'CC-BY-4.0',
+      attribution: 'Invented for the [smoke tests](https://example.com/smoke-rules) and available under CC BY 4.0.',
+      chapters: readableChapters,
     },
   ],
   bookSection: {

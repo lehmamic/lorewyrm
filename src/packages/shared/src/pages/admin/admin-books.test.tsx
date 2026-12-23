@@ -10,7 +10,6 @@ import { renderApp } from '../../test/render-app';
 const handbookId = 'dnd-2024:phb-2024';
 const handbookPath = `/admin/books/${encodeURIComponent(handbookId)}`;
 const handbook = bookFixture({ ownerCount: 5, ownerNames: ['Ada', 'Bob', 'Cleo'] });
-const srd = bookFixture({ id: 'dnd-2024:srd', name: 'SRD 5.2', isLicensed: false });
 const ada = bookOwnerFixture({ bookIds: [handbookId] });
 const bob = bookOwnerFixture({ id: 'owner-2', displayName: 'Bob', email: 'bob@example.com' });
 
@@ -19,7 +18,7 @@ function renderAdmin(path: string, options: FixtureApiOptions = {}) {
     path,
     fetchGraphQL: createFixtureApi({
       isAdministrator: true,
-      books: [handbook, bookFixture({ id: 'dnd-2024:mm-2024', name: 'Monster Manual' }), srd],
+      books: [handbook, bookFixture({ id: 'dnd-2024:mm-2024', name: 'Monster Manual' })],
       bookOwners: [ada, bob],
       ...options,
     }),
@@ -27,8 +26,8 @@ function renderAdmin(path: string, options: FixtureApiOptions = {}) {
 }
 
 describe('AdminBooks', () => {
-  it('lists every source with its pack and who has it', async () => {
-    const { container, router } = renderAdmin('/admin');
+  it('lists every licensed book with its pack and who has it', async () => {
+    const { container, router, fetchGraphQL } = renderAdmin('/admin');
 
     const table = within(await screen.findByRole('table', { name: 'Books' }));
     expect(router.state.location.pathname).toBe('/admin/books');
@@ -39,16 +38,18 @@ describe('AdminBooks', () => {
     expect(row).toHaveTextContent('1,200');
     expect(row).toHaveTextContent('Ada, Bob, Cleo and 2 more');
     expect(table.getByRole('row', { name: /Monster Manual/ })).toHaveTextContent('Nobody');
-    expect(table.getByRole('row', { name: /SRD 5.2/ })).toHaveTextContent('Open to everyone');
+    expect(fetchGraphQL).not.toHaveBeenCalledWith(
+      expect.objectContaining({ query: expect.stringContaining('includeOpen') as unknown }),
+    );
     await expectNoAxeViolations(container);
   });
 
-  it('says how to import a book when only the open rules are there', async () => {
-    renderAdmin('/admin/books', { books: [srd] });
+  it('says how to import a book when there is none', async () => {
+    renderAdmin('/admin/books', { books: [] });
 
     expect(await screen.findByText('No book imported')).toBeInTheDocument();
     expect(screen.getByText(/packs:upload/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'SRD 5.2' })).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Books' })).not.toBeInTheDocument();
   });
 });
 
@@ -113,17 +114,11 @@ describe('AdminBook', () => {
     expect(screen.queryByRole('link', { name: 'Read the book' })).not.toBeInTheDocument();
   });
 
-  it('assigns nothing for open rules', async () => {
+  it('assigns nothing when the book is not imported or open to everyone', async () => {
     renderAdmin('/admin/books/dnd-2024%3Asrd');
 
-    expect(await screen.findByText('Open to everyone')).toBeInTheDocument();
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-  });
-
-  it('says when the book is not imported', async () => {
-    renderAdmin('/admin/books/dnd-2024%3Agone');
-
     expect(await screen.findByText('This book is not imported')).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
 
   it('restores who is shown and the search from the URL', async () => {

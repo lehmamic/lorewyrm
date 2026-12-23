@@ -90,6 +90,8 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
         var outline = await repository.ListOutlineAsync(Dnd, WithBook, Token);
         Assert.Equal(["shared", "only-first", "last", "rules"], outline.Select(section => section.Id.Section));
         Assert.Equal("Plugin rules", outline[^1].Title.Texts["en"]);
+        Assert.Equal(
+            ["first-pack", "first-pack", "first-pack", "dnd-2024-srd"], outline.Select(section => section.PackId.Value));
 
         Assert.Equal("first-pack", (await FindAsync("dnd-2024:sample-book:magic:shared"))!.PackId.Value);
         Assert.Equal("dnd-2024-srd", (await FindAsync("dnd-2024:srd:basics:rules"))!.PackId.Value);

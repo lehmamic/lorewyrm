@@ -128,7 +128,11 @@ export function BookSearchResults({
         icon={<SearchX />}
         title={t`Nothing found`}
         description={
-          isAdministrator ? t`Try another word.` : t`Only books that are unlocked in this campaign are searched.`
+          isAdministrator || bookId
+            ? t`Try another word.`
+            : campaignId === null
+              ? t`Try another word. Without a campaign only the free rules are searched.`
+              : t`Only the free rules and the books that are unlocked in this campaign are searched.`
         }
       />
     );

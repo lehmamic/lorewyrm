@@ -14,7 +14,8 @@ We will let an administrator assign books to users, let game masters unlock thei
 one place in the application layer which books are open for a request.
 
 - **Book.** `BookId` is `<system>:<source>`, such as `dnd-2024:phb-2024`, because packs of two systems may use the same
-  source id. The available books are the `book` sources of the imported packs; there is no list in the code.
+  source id. The available books are the `book` sources of the imported packs; there is no list in the code. Open rules (`srd`) are readable
+  for everyone, but cannot be assigned or unlocked and are not in the book administration.
 - **License holder.** The user to whom an administrator (ADR-003) assigned the book. The assignment replaces a checkbox
   and a proof of purchase.
 - **Storage.** `BookLicense` (user, book) and `BookUnlock` (campaign, book, game master) are small collections of their

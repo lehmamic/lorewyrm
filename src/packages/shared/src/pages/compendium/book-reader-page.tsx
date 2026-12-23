@@ -15,6 +15,7 @@ import {
   WorkspaceSubtitle,
 } from '@lorewyrm/design-system';
 
+import { BookAttribution } from '../../books/book-attribution';
 import { BookOutline } from '../../books/book-outline';
 import { type BookPosition, useBookPosition } from '../../books/book-position';
 import { BookSearchResults, minimumBookSearchLength } from '../../books/book-search-results';
@@ -26,7 +27,7 @@ import { pagedSearchSchema, UrlHistory, urlSearchOf, useSearchField, useUrlState
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { bookReaderPageQuery } from './__generated__/bookReaderPageQuery.graphql';
-import { ReaderPanel } from './book-reader-page.styled';
+import { ReaderAttribution, ReaderPanel } from './book-reader-page.styled';
 
 type ReaderProps = { campaignId: string | null; bookId: string; chapterId?: string; sectionId?: string };
 
@@ -55,6 +56,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
             }
           }
           ...bookOutline_book
+          ...bookAttribution_book
         }
       }
     `,
@@ -133,6 +135,9 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
             moveFocus={hasMoved}
             linkSearch={linkSearch}
           />
+          <ReaderAttribution>
+            <BookAttribution book={book} />
+          </ReaderAttribution>
         </PageQueryBoundary>
       </WorkspaceContent>
     </WorkspaceLayout>

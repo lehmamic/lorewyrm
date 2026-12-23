@@ -123,7 +123,9 @@ export function BookSectionView({
         description={
           isAdministrator
             ? t`It does not exist, or its book is no longer imported.`
-            : t`It does not exist, or its book is not unlocked in this campaign.`
+            : campaignId === null
+              ? t`It does not exist, or its book can only be read in a campaign that unlocks it.`
+              : t`It does not exist, or its book is not unlocked in this campaign.`
         }
         action={
           <Button asChild>

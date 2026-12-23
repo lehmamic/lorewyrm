@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, LockOpen, UserPlus } from 'lucide-react';
+import { BookOpen, UserPlus } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
@@ -80,11 +80,10 @@ function BookDetail({ bookId }: { bookId: string }) {
   const data = useLazyLoadQuery<adminBookQuery>(
     graphql`
       query adminBookQuery($systemId: String!, $locale: String!) {
-        books(locale: $locale, includeOpen: true) {
+        books(locale: $locale) {
           id
           name
           ruleSystemName
-          isLicensed
           version
           entryCount
         }
@@ -103,7 +102,7 @@ function BookDetail({ bookId }: { bookId: string }) {
       <EmptyState
         icon={<BookOpen />}
         title={t`This book is not imported`}
-        description={t`No content pack on this server has it.`}
+        description={t`No content pack on this server has it, or it is open to everyone and needs no assignment.`}
         action={
           <Button asChild>
             <Link to={adminBooksPath}>{t`Back to the books`}</Link>
@@ -142,15 +141,7 @@ function BookDetail({ bookId }: { bookId: string }) {
           )}
         </SettingsSectionBody>
       </SettingsSection>
-      {book.isLicensed ? (
-        <BookPeople book={book} />
-      ) : (
-        <EmptyState
-          icon={<LockOpen />}
-          title={t`Open to everyone`}
-          description={t`These are open rules. Nobody needs an assignment to read them.`}
-        />
-      )}
+      <BookPeople book={book} />
     </>
   );
 }

@@ -57,6 +57,12 @@ It lists the entries per type with source and languages, the relations (class, s
 differences to a reference, another version or the server. The report of a book pack holds names from the book: never publish it. Reasons and options:
 [ADR-045](14-decision-log/adr-045-inspecting-packages-with-the-cli.md) and the [README of the CLI](../src/packages/cli/README.md#inspect-a-package).
 
+### Open rules as a book
+
+A source of the kind `srd` with chapters in `books` is a readable book for everyone, with and without a campaign. The shelf and the reader
+show its `license` (`CC-BY-4.0` and `CC-BY-SA-4.0` with a link) and its `attribution`, which may contain Markdown and is not translated. An
+`srd` source without chapters is not on the shelf. It is never assigned or unlocked, so it is not in the administration of the books.
+
 ## 4. Upload
 
 ```bash

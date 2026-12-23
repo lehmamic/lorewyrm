@@ -12,6 +12,12 @@ public sealed class BookCatalog(IContentPackRepository packs)
     internal Task<IReadOnlyList<CatalogBook>> ListWithOpenSourcesAsync(CancellationToken cancellationToken) =>
         ListAsync(_ => true, cancellationToken);
 
+    internal async Task<IReadOnlyDictionary<(BookId BookId, ContentPackId PackId), CatalogBook>> ListByPackAsync(
+        CancellationToken cancellationToken) =>
+        (await packs.ListAsync(cancellationToken))
+            .SelectMany(pack => pack.Sources.Select(source => (PackId: pack.Id, Book: ToBook(pack, source))))
+            .ToDictionary(source => (source.Book.Id, source.PackId), source => source.Book);
+
     internal async Task EnsureKnownAsync(BookId id, CancellationToken cancellationToken)
     {
         if ((await ListAsync(cancellationToken)).All(book => book.Id != id))
@@ -31,12 +37,19 @@ public sealed class BookCatalog(IContentPackRepository packs)
             .SelectMany(pack => pack.Sources
                 .Where(isListed)
                 .Select(source => (
-                    Book: PackBook.Of(BookId.Of(pack.SystemId, source.Id), pack.Id, source.Kind, pack),
-                    source.Name,
-                    Pack: pack)))
-            .GroupBy(source => source.Book.BookId)
-            .Select(sources => sources.MinBy(source => source.Book, PackBook.Precedence))
-            .Select(source => new CatalogBook(
-                source.Book.BookId, source.Book.Kind, source.Name, source.Pack.OriginalLanguage, source.Pack.Version)),
+                    PackBook: PackBook.Of(BookId.Of(pack.SystemId, source.Id), pack.Id, source.Kind, pack),
+                    Book: ToBook(pack, source))))
+            .GroupBy(source => source.Book.Id)
+            .Select(sources => sources.MinBy(source => source.PackBook, PackBook.Precedence).Book),
     ];
+
+    private static CatalogBook ToBook(ContentPack pack, ContentSource source) =>
+        new(
+            BookId.Of(pack.SystemId, source.Id),
+            source.Kind,
+            source.Name,
+            pack.OriginalLanguage,
+            pack.Version,
+            source.License,
+            source.Attribution);
 }

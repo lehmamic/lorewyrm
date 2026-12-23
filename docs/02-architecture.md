@@ -410,9 +410,9 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   `IBookContentRepository` takes `ICompendiumSourceAccess` (architecture test), and a locked book answers like an unknown
   one. `bookSections` has one document per section with a layer per pack. The repository shows every book with the
   chapters of exactly one pack (`PackBook`): for an `srd` source that of the plugin, otherwise the pack imported first, then the
-  lower pack id. Only packs whose chapters are open count. Reasons: [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
+  lower pack id. Only packs whose chapters are open count. The name, `license` and `attribution` of the book come from the same pack. Reasons: [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
 - **UI.** `src/compendium` in `@lorewyrm/shared` holds the entry views and rolls, `src/books` the reader. The
-  routes are below `/campaigns/:campaignId/compendium`, and for everyone below `/compendium` without a campaign: the free rules, for administrators everything. The books below `/compendium/books` stay with the administrators. Markdown links `entry:<id>` open the side panel everywhere (see [Links between entries](#links-between-entries)). The
+  routes are below `/campaigns/:campaignId/compendium`, and for everyone below `/compendium` without a campaign: the free rules, for administrators everything. The same holds for the books below `/compendium/books`: everyone reads the `srd` sources with chapters there. Markdown links `entry:<id>` open the side panel everywhere (see [Links between entries](#links-between-entries)). The
   commands `compendium.open` and `book.open` make entries and readable books findable in `⌘P` with `#`.
 - **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
   `CompendiumEntry.resolvedRolls(campaignId, character, slotLevel, locale)` and `characterRolls(campaignId, character)`,

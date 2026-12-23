@@ -15,13 +15,16 @@ public sealed class GetPluginHostTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Theory]
-    [InlineData(true, true, true)]
-    [InlineData(true, false, false)]
-    [InlineData(false, false, false)]
-    public async Task OnlyAdministratorsSeeThePacks(bool isAuthenticated, bool isAdministrator, bool seesPacks)
+    [InlineData(true, true, false, true)]
+    [InlineData(true, false, true, true)]
+    [InlineData(true, false, false, false)]
+    [InlineData(false, false, false, false)]
+    public async Task OnlyAdministratorsAndPackagePublishersSeeThePacks(
+        bool isAuthenticated, bool isAdministrator, bool isPackagePublisher, bool seesPacks)
     {
         _context.CurrentUser.IsAuthenticated.Returns(isAuthenticated);
         _context.CurrentUser.IsAdministrator.Returns(isAdministrator);
+        _context.CurrentUser.IsPackagePublisher.Returns(isPackagePublisher);
         await _context.ContentPacks.SaveAsync(
             new ContentPack(
                 ContentPackId.From("marsh-book"), RuleSystemCatalog.DnD2024, "1.2.0", "en", ["en"],

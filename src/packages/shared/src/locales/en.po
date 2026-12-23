@@ -1838,6 +1838,7 @@ msgstr "equipped"
 
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+#: src/packages/shared/src/characters/stored-character-values.tsx
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "Equipped"
 msgstr "Equipped"
@@ -4461,12 +4462,28 @@ msgid "Saved"
 msgstr "Saved"
 
 #: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved conditions"
+msgstr "Saved conditions"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved inventory"
+msgstr "Saved inventory"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved notes"
+msgstr "Saved notes"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
 msgid "Saved resources"
 msgstr "Saved resources"
 
 #: src/packages/shared/src/characters/stored-character-values.tsx
 msgid "Saved rolls"
 msgstr "Saved rolls"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved tracked values"
+msgstr "Saved tracked values"
 
 #: src/packages/shared/src/characters/stored-character-values.tsx
 msgid "Saved values"

@@ -27,10 +27,13 @@ public sealed class PluginHostApiTests(ApiFactory factory) : IClassFixture<ApiFa
         }
     }
 
-    [Fact]
-    public async Task AnAdministratorAlsoReadsThePacks()
+    [Theory]
+    [InlineData("administrator")]
+    [InlineData("package-publisher")]
+    public async Task AdministratorsAndPackagePublishersAlsoReadThePacks(string role)
     {
-        using var client = factory.CreateAdministratorClient();
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RealmRoleHeader, role);
 
         var packs = (await GetAsync(client)).GetProperty("packs").EnumerateArray().ToList();
 

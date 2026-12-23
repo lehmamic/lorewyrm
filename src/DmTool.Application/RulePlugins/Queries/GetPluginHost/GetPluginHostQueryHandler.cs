@@ -18,7 +18,7 @@ public sealed class GetPluginHostQueryHandler(
                     .Select(plugin => new PluginHostPluginResponse(
                         plugin.SystemId.Value, plugin.Version.Value, plugin.Api.Value)),
             ],
-            policy.IsAdministrator ? await ListPacksAsync(cancellationToken) : null);
+            policy.IsPackagePublisher ? await ListPacksAsync(cancellationToken) : null);
 
     private async Task<IReadOnlyList<PluginHostPackResponse>> ListPacksAsync(CancellationToken cancellationToken) =>
     [

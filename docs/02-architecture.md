@@ -315,8 +315,8 @@ Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app
 - **Update hint.** When a plugin is installed but the client can run none, `rulePluginNeedsClientUpdate` is true and `RulesBoundary`
   shows `RulesNeedUpdate` instead of sheet and workflows. `Platform.clientUpdate` says how: reload the page (web) or open the update
   settings (Studio). The character page shows the stored calculation below the hint.
-- **`GET /api/plugin-host`** answers without sign-in with `apiVersions`, `buildId` (the commit) and `plugins`. Only administrators
-  also get `packs`.
+- **`GET /api/plugin-host`** answers without sign-in with `apiVersions`, `buildId` (the commit) and `plugins`. Only
+  `administrator` and `package-publisher` also get `packs`.
 
 ### Planned: plugins and packs outside the app
 

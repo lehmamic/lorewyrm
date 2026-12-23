@@ -1838,6 +1838,7 @@ msgstr "ausgerüstet"
 
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+#: src/packages/shared/src/characters/stored-character-values.tsx
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "Equipped"
 msgstr "Ausgerüstet"
@@ -4461,12 +4462,28 @@ msgid "Saved"
 msgstr "Gespeichert"
 
 #: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved conditions"
+msgstr "Gespeicherte Zustände"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved inventory"
+msgstr "Gespeichertes Inventar"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved notes"
+msgstr "Gespeicherte Notizen"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
 msgid "Saved resources"
 msgstr "Gespeicherte Ressourcen"
 
 #: src/packages/shared/src/characters/stored-character-values.tsx
 msgid "Saved rolls"
 msgstr "Gespeicherte Würfe"
+
+#: src/packages/shared/src/characters/stored-character-values.tsx
+msgid "Saved tracked values"
+msgstr "Gespeicherte Spielwerte"
 
 #: src/packages/shared/src/characters/stored-character-values.tsx
 msgid "Saved values"

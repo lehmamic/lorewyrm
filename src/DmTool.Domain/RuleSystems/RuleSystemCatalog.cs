@@ -23,13 +23,4 @@ public static class RuleSystemCatalog
 
     public static RuleSystem Get(RuleSystemId id) =>
         Find(id) ?? throw new DomainException($"The rule system '{id}' is unknown.");
-
-    public static RuleSystem RequireActive(RuleSystemId id)
-    {
-        var system = Get(id);
-
-        return system.IsActive
-            ? system
-            : throw new DomainException($"The rule system '{system.Name}' is not available yet.");
-    }
 }

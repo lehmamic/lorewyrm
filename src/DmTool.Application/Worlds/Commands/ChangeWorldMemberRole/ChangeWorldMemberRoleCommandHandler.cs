@@ -10,6 +10,7 @@ public sealed class ChangeWorldMemberRoleCommandHandler(
     IWorldRepository worlds,
     IUserRepository users,
     IAuthorizationPolicy policy,
+    WorldResponses responses,
     IClock clock)
     : ICommandHandler<ChangeWorldMemberRoleCommand, WorldResponse>
 {
@@ -22,6 +23,6 @@ public sealed class ChangeWorldMemberRoleCommandHandler(
         world.ChangeMemberRole(command.UserId, command.Role, changed.SingleOrDefault()?.Email, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
 
-        return world.ToResponse(policy);
+        return await responses.CreateAsync(world, cancellationToken);
     }
 }

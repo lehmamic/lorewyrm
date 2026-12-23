@@ -8,7 +8,12 @@ using NodaTime;
 
 namespace DmTool.Application.Worlds;
 
-public sealed class WorldDrafts(IWorldRepository worlds, CoverImages coverImages, ICurrentUser currentUser, IClock clock)
+public sealed class WorldDrafts(
+    IWorldRepository worlds,
+    RuleSystemDirectory ruleSystems,
+    CoverImages coverImages,
+    ICurrentUser currentUser,
+    IClock clock)
 {
     public async Task<(World World, bool IsNew)> CreateAsync(WorldDraft draft, CancellationToken cancellationToken)
     {
@@ -31,8 +36,10 @@ public sealed class WorldDrafts(IWorldRepository worlds, CoverImages coverImages
             return (existing, false);
         }
 
+        var ruleSystem = (await ruleSystems.LoadAsync(cancellationToken)).Get(ruleSystemId);
+
         return (
-            World.CreateOfficialSetting(currentUser.Id, ruleSystemId, settingName, draft.Description, appearance, now),
+            World.CreateOfficialSetting(currentUser.Id, ruleSystem, settingName, draft.Description, appearance, now),
             true);
     }
 }

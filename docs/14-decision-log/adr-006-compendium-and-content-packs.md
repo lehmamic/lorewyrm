@@ -29,7 +29,7 @@ command, and select the text per request from the unlocked sources.
   ([ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md)); a pack writes and removes only its own layers
   ([ADR-040](adr-040-compendium-entries-with-layers.md)); removed entries can be cleaned up
   ([ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md)).*
-  `ImportContentPackCommand` parses and validates the whole pack (schema, catalog system, ids, sources,
+  `ImportContentPackCommand` parses and validates the whole pack (schema, known system, ids, sources,
   languages, images) and writes nothing if anything is wrong; the rejection lists every problem. A pack hash equal to
   the stored one returns `unchanged` without writes. Otherwise only entries whose own hash changed are upserted in bulk,
   and entries left out are marked removed (still resolvable by id). We do not use transactions: Atlas and the local

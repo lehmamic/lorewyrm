@@ -11,6 +11,7 @@ public sealed class RestoreCampaignCommandHandler(
     ICampaignRepository campaigns,
     IWorldRepository worlds,
     IAuthorizationPolicy policy,
+    CampaignResponses responses,
     IClock clock)
     : ICommandHandler<RestoreCampaignCommand, CampaignResponse>
 {
@@ -23,6 +24,6 @@ public sealed class RestoreCampaignCommandHandler(
         campaign.Restore(world, clock.GetCurrentInstant());
         await campaigns.UpdateAsync(campaign, cancellationToken);
 
-        return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);
+        return await responses.CreateAsync(campaign, cancellationToken);
     }
 }

@@ -5,11 +5,11 @@ using Mediator;
 
 namespace DmTool.Application.Campaigns.Queries.ListMyCampaigns;
 
+[AllowWithoutResourceAuthorization("Lists only the campaigns the caller is a member of.")]
 public sealed class ListMyCampaignsQueryHandler(
     ICampaignRepository campaigns,
-    IWorldRepository worlds,
-    ICurrentUser currentUser,
-    IAuthorizationPolicy policy)
+    CampaignResponses responses,
+    ICurrentUser currentUser)
     : IQueryHandler<ListMyCampaignsQuery, IReadOnlyList<CampaignResponse>>
 {
     public async ValueTask<IReadOnlyList<CampaignResponse>> Handle(
@@ -17,6 +17,6 @@ public sealed class ListMyCampaignsQueryHandler(
     {
         var mine = await campaigns.ListForMemberAsync(currentUser.Id, cancellationToken);
 
-        return await mine.ToResponsesAsync(worlds, policy, cancellationToken);
+        return await responses.CreateAsync(mine, cancellationToken);
     }
 }

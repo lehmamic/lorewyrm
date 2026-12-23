@@ -90,7 +90,7 @@ public sealed class CharacterStateVersionTests
                 _context.Campaigns, _context.Characters, _context.CharacterRules, _context.CharacterResponses, _context.CurrentUser, _context.Policy, _context.Clock)
             .Handle(new StartCharacterCommand(_campaign.Id, "create"), Token);
         await new StartOwnCharacterCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterResponses, _context.CurrentUser, _context.Clock)
+                _context.Characters, _context.CharacterRules, _context.RuleSystems, _context.CharacterResponses, _context.CurrentUser, _context.Clock)
             .Handle(new StartOwnCharacterCommand("dnd-2024"), Token);
         await new StartCampaignCharacterCommandHandler(
                 _context.Campaigns, _context.Characters, _context.CharacterRules, _context.CharacterResponses, _context.Policy, _context.Clock)

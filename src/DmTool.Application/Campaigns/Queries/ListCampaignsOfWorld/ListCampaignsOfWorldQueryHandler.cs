@@ -9,7 +9,8 @@ namespace DmTool.Application.Campaigns.Queries.ListCampaignsOfWorld;
 public sealed class ListCampaignsOfWorldQueryHandler(
     ICampaignRepository campaigns,
     IWorldRepository worlds,
-    IAuthorizationPolicy policy)
+    IAuthorizationPolicy policy,
+    CampaignResponses responses)
     : IQueryHandler<ListCampaignsOfWorldQuery, IReadOnlyList<CampaignResponse>>
 {
     public async ValueTask<IReadOnlyList<CampaignResponse>> Handle(
@@ -21,6 +22,6 @@ public sealed class ListCampaignsOfWorldQueryHandler(
         var inWorld = await campaigns.ListByWorldAsync(world.Id, cancellationToken);
         var visible = inWorld.Where(campaign => policy.Can(campaign.Members, CampaignPermission.View)).ToList();
 
-        return await visible.ToResponsesAsync(worlds, policy, cancellationToken);
+        return await responses.CreateAsync(visible, cancellationToken);
     }
 }

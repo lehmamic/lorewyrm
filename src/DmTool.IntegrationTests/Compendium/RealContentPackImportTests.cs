@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.RuleSystems;
 using DmTool.Infrastructure.Compendium;
 using DmTool.Infrastructure.Images;
 using DmTool.Infrastructure.Persistence.Compendium;
+using DmTool.Infrastructure.Persistence.RulePlugins;
 using DmTool.IntegrationTests.Persistence;
 using Microsoft.Extensions.Logging.Abstractions;
 using NodaTime;
@@ -23,7 +25,8 @@ public sealed class RealContentPackImportTests(MongoFixture mongo) : IClassFixtu
         await new CompendiumEntryIndexes().CreateAsync(database, token);
         var handler = new ImportContentPackCommandHandler(new ContentPackImporter(
             new MongoCompendiumRepository(database), new MongoBookContentRepository(database), new MongoContentPackRepository(database),
-            new GridFsImageStore(database), SystemClock.Instance));
+            new GridFsImageStore(database), new RuleSystemDirectory(new MongoRulePluginRepository(database, new RulePluginCache())),
+            SystemClock.Instance));
         var reader = new ContentPackFolderReader(
             new CompendiumOptions { PackPath = path }, NullLogger<ContentPackFolderReader>.Instance);
         var packs = await reader.ListAsync(token);

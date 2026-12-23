@@ -153,8 +153,16 @@ public sealed class CampaignRulePluginTests
 
         var world = _context.Has(WorldFactory.Own(_context.SignedIn));
         var response = await new CreateCampaignCommandHandler(
-                _context.Worlds, _context.Campaigns, _context.RulePlugins, _context.Policy, _context.Drafts,
-                _context.CoverImages, _context.CurrentUser, _context.Clock)
+                _context.Worlds,
+                _context.Campaigns,
+                _context.RulePlugins,
+                _context.RuleSystems,
+                _context.Policy,
+                _context.Drafts,
+                _context.CoverImages,
+                _context.CampaignResponses,
+                _context.CurrentUser,
+                _context.Clock)
             .Handle(
                 new CreateCampaignCommand(
                     world.Id, null, CampaignKind.Campaign, "Crown", null, "dnd-2024", 1, new PartyData(null, []),
@@ -189,5 +197,5 @@ public sealed class CampaignRulePluginTests
     private static PluginCompatibility Client(string api) => new([ApiVersion.From(api)]);
 
     private ConfirmRuleSystemUpgradeCommandHandler ConfirmHandler() =>
-        new(_context.Campaigns, _context.Worlds, _context.RulePlugins, _context.Policy, _context.Clock);
+        new(_context.Campaigns, _context.RulePlugins, _context.Policy, _context.CampaignResponses, _context.Clock);
 }

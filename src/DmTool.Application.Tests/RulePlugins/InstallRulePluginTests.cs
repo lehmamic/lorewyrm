@@ -110,12 +110,14 @@ public sealed class InstallRulePluginTests
     }
 
     [Fact]
-    public async Task RejectsASystemOutsideTheCatalog()
+    public async Task InstallsASystemOutsideTheCatalog()
     {
-        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
-            await Handler().Handle(new InstallRulePluginCommand(Manifest(id: "v2-demo"), Script, Pack), Token));
+        var pack = Pack.Replace("dnd-2024:", "chess:", StringComparison.Ordinal);
 
-        Assert.Contains("not in the catalog", exception.Message, StringComparison.Ordinal);
+        var response = await Handler().Handle(new InstallRulePluginCommand(Manifest(id: "chess"), Script, pack), Token);
+
+        Assert.True(response.Installed);
+        Assert.Equal("chess", response.Plugin.SystemId);
     }
 
     [Fact]

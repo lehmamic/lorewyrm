@@ -6,7 +6,11 @@ using NodaTime;
 
 namespace DmTool.Application.Worlds.Commands.TransferWorldOwnership;
 
-public sealed class TransferWorldOwnershipCommandHandler(IWorldRepository worlds, IAuthorizationPolicy policy, IClock clock)
+public sealed class TransferWorldOwnershipCommandHandler(
+    IWorldRepository worlds,
+    IAuthorizationPolicy policy,
+    WorldResponses responses,
+    IClock clock)
     : ICommandHandler<TransferWorldOwnershipCommand, WorldResponse>
 {
     public async ValueTask<WorldResponse> Handle(TransferWorldOwnershipCommand command, CancellationToken cancellationToken)
@@ -17,6 +21,6 @@ public sealed class TransferWorldOwnershipCommandHandler(IWorldRepository worlds
         world.TransferOwnership(command.NewOwnerId, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
 
-        return world.ToResponse(policy);
+        return await responses.CreateAsync(world, cancellationToken);
     }
 }

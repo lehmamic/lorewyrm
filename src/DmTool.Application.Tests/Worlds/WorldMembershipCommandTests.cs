@@ -200,7 +200,12 @@ public sealed class WorldMembershipCommandTests
     }
 
     private Task<WorldResponse> ChangeRoleAsync(UserId user, WorldRole role) =>
-        new ChangeWorldMemberRoleCommandHandler(_context.Worlds, _context.Users, _context.Policy, _context.Clock)
+        new ChangeWorldMemberRoleCommandHandler(
+            _context.Worlds,
+            _context.Users,
+            _context.Policy,
+            _context.WorldResponses,
+            _context.Clock)
             .Handle(new ChangeWorldMemberRoleCommand(_world.Id, user, role), Token).AsTask();
 
     private Task<WorldMembershipResponse> MembershipAsync() =>
@@ -212,6 +217,7 @@ public sealed class WorldMembershipCommandTests
                 _context.Worlds,
                 _context.Invitees,
                 _context.InvitationMailer,
+                _context.WorldResponses,
                 _context.CurrentUser,
                 _context.Policy,
                 _context.Clock)
@@ -221,16 +227,37 @@ public sealed class WorldMembershipCommandTests
         action switch
         {
             "invite" => InviteAsync(new InviteeData(null, null, "Dora")),
-            "withdraw" => new WithdrawWorldInvitationCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+            "withdraw" => new WithdrawWorldInvitationCommandHandler(
+                _context.Worlds,
+                _context.Policy,
+                _context.WorldResponses,
+                _context.Clock)
                 .Handle(new WithdrawWorldInvitationCommand(_world.Id, _invitation.Id), Token).AsTask(),
-            "restoreInvitation" => new RestoreWorldInvitationCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+            "restoreInvitation" => new RestoreWorldInvitationCommandHandler(
+                _context.Worlds,
+                _context.Policy,
+                _context.WorldResponses,
+                _context.Clock)
                 .Handle(new RestoreWorldInvitationCommand(_world.Id, _invitation.Id), Token).AsTask(),
-            "remove" => new RemoveWorldContributorCommandHandler(_context.Worlds, _context.Users, _context.Policy, _context.Clock)
+            "remove" => new RemoveWorldContributorCommandHandler(
+                _context.Worlds,
+                _context.Users,
+                _context.Policy,
+                _context.WorldResponses,
+                _context.Clock)
                 .Handle(new RemoveWorldContributorCommand(_world.Id, _contributor.Id), Token).AsTask(),
-            "restoreContributor" => new RestoreWorldContributorCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+            "restoreContributor" => new RestoreWorldContributorCommandHandler(
+                _context.Worlds,
+                _context.Policy,
+                _context.WorldResponses,
+                _context.Clock)
                 .Handle(new RestoreWorldContributorCommand(_world.Id, _contributor.Id), Token).AsTask(),
             "changeRole" => ChangeRoleAsync(_contributor.Id, WorldRole.Reader),
-            "transfer" => new TransferWorldOwnershipCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+            "transfer" => new TransferWorldOwnershipCommandHandler(
+                _context.Worlds,
+                _context.Policy,
+                _context.WorldResponses,
+                _context.Clock)
                 .Handle(new TransferWorldOwnershipCommand(_world.Id, _contributor.Id), Token).AsTask(),
             _ => throw new ArgumentOutOfRangeException(nameof(action)),
         };

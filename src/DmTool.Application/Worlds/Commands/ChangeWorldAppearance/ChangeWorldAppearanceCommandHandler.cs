@@ -11,6 +11,7 @@ public sealed class ChangeWorldAppearanceCommandHandler(
     IWorldRepository worlds,
     IAuthorizationPolicy policy,
     CoverImages coverImages,
+    WorldResponses responses,
     IClock clock)
     : ICommandHandler<ChangeWorldAppearanceCommand, WorldResponse>
 {
@@ -24,6 +25,6 @@ public sealed class ChangeWorldAppearanceCommandHandler(
         world.ChangeAppearance(appearance, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
 
-        return world.ToResponse(policy);
+        return await responses.CreateAsync(world, cancellationToken);
     }
 }

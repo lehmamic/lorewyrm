@@ -5,7 +5,7 @@ using DmTool.Application.Worlds;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Images;
-using DmTool.Domain.RuleSystems;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Worlds;
 using Riok.Mapperly.Abstractions;
 
@@ -14,8 +14,10 @@ namespace DmTool.Application.Campaigns;
 [Mapper]
 internal static partial class CampaignMapper
 {
-    public static CampaignResponse ToResponse(this Campaign campaign, World world, IAuthorizationPolicy policy) =>
+    public static CampaignResponse ToResponse(
+        this Campaign campaign, World world, InstalledRuleSystems systems, IAuthorizationPolicy policy) =>
         campaign.ToResponse(
+            systems.Describe(campaign.RuleSystemId).ToResponse(),
             world.ToSummary(policy.Can(world.Members, WorldPermission.View)),
             policy.RoleIn(campaign.Members),
             policy.Can(campaign.Members, CampaignPermission.EditContent),
@@ -28,9 +30,10 @@ internal static partial class CampaignMapper
     [MapperIgnoreSource(nameof(Campaign.IsDeleted))]
     [MapperIgnoreSource(nameof(Campaign.Version))]
     [MapperIgnoreSource(nameof(Campaign.WorldId))]
-    [MapProperty(nameof(Campaign.RuleSystemId), nameof(CampaignResponse.RuleSystem))]
+    [MapperIgnoreSource(nameof(Campaign.RuleSystemId))]
     public static partial CampaignResponse ToResponse(
         this Campaign campaign,
+        RuleSystemResponse ruleSystem,
         WorldSummaryResponse world,
         CampaignRole? viewerRole,
         bool viewerCanEdit,
@@ -49,8 +52,6 @@ internal static partial class CampaignMapper
 
     private static AppearanceResponse MapAppearance(DmTool.Domain.Appearances.Appearance appearance) =>
         appearance.ToResponse();
-
-    private static RuleSystemResponse MapRuleSystem(RuleSystemId id) => id.ToResponse();
 
     private static Guid MapCampaignId(CampaignId id) => id.Value;
 

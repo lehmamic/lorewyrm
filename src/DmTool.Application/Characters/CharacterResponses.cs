@@ -4,12 +4,17 @@ using DmTool.Application.RuleSystems;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
 
 namespace DmTool.Application.Characters;
 
 public sealed class CharacterResponses(
-    ICampaignRepository campaigns, IUserRepository users, CharacterAccess access, IAuthorizationPolicy policy)
+    ICampaignRepository campaigns,
+    IUserRepository users,
+    RuleSystemDirectory ruleSystems,
+    CharacterAccess access,
+    IAuthorizationPolicy policy)
 {
     public async Task<CharacterResponse> CreateAsync(Character character, CancellationToken cancellationToken) =>
         (await CreateAsync([character], cancellationToken))[0];
@@ -33,11 +38,14 @@ public sealed class CharacterResponses(
             ? []
             : (await users.FindByIdsAsync(ownerIds, cancellationToken)).ToDictionary(user => user.Id);
 
-        return [.. characters.Select(character => Create(character, campaignsById, ownersById))];
+        var systems = await ruleSystems.LoadAsync(cancellationToken);
+
+        return [.. characters.Select(character => Create(character, systems, campaignsById, ownersById))];
     }
 
     private CharacterResponse Create(
         Character character,
+        InstalledRuleSystems systems,
         Dictionary<CampaignId, Campaign> campaignsById,
         Dictionary<UserId, User> ownersById)
     {
@@ -45,7 +53,7 @@ public sealed class CharacterResponses(
         var current = character.CampaignId is { } id ? campaignsById.GetValueOrDefault(id) : null;
 
         return character.ToResponse(
-            character.RuleSystemId.ToResponse(),
+            systems.Describe(character.RuleSystemId).ToResponse(),
             CharacterState.LevelOf(character.State),
             character.OwnerId is { } owner ? ownersById.GetValueOrDefault(owner)?.DisplayName : null,
             character.CampaignId is { } currentId ? Reference(currentId) : null,

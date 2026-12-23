@@ -13,7 +13,9 @@ public sealed class UpdateCampaignBasicsCommandHandler(
     ICampaignRepository campaigns,
     IWorldRepository worlds,
     IRulePluginRepository rulePlugins,
+    RuleSystemDirectory ruleSystems,
     IAuthorizationPolicy policy,
+    CampaignResponses responses,
     IClock clock)
     : ICommandHandler<UpdateCampaignBasicsCommand, CampaignResponse>
 {
@@ -24,18 +26,22 @@ public sealed class UpdateCampaignBasicsCommandHandler(
         policy.EnsureCan(campaign.Members, CampaignPermission.EditContent);
         var world = await worlds.LoadAsync(campaign.WorldId, cancellationToken);
         var ruleSystemId = RuleSystemMapper.ParseRuleSystemId(command.RuleSystemId);
+        var systems = await ruleSystems.LoadAsync(cancellationToken);
+        var ruleSystem = ruleSystemId == campaign.RuleSystemId
+            ? systems.Describe(ruleSystemId)
+            : systems.Get(ruleSystemId);
 
         campaign.UpdateBasics(
             world,
             command.Kind,
             command.Name,
             command.Pitch,
-            ruleSystemId,
+            ruleSystem,
             await rulePlugins.LatestMajorAsync(ruleSystemId, cancellationToken),
             command.StartLevel,
             clock.GetCurrentInstant());
         await campaigns.UpdateAsync(campaign, cancellationToken);
 
-        return campaign.ToResponse(world, policy);
+        return await responses.CreateAsync(campaign, world, cancellationToken);
     }
 }

@@ -25,7 +25,8 @@ public sealed class GetCompendiumEntriesQueryHandler(
 
         var found = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
 
-        var labels = await facetCatalog.LoadAsync(query.Locale, cancellationToken);
+        var labels = await facetCatalog.LoadAsync(
+            found.Values.Select(entry => entry.SystemId), query.Locale, cancellationToken);
         var rarities = await rarityCatalog.LoadAsync(found.Values, query.CampaignId, query.Locale, cancellationToken);
 
         return

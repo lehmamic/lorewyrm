@@ -7,7 +7,10 @@ using DmTool.Application.Compendium.Queries.SearchCompendium;
 using DmTool.Application.Exceptions;
 using DmTool.Domain;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 using DmTool.Testing;
+using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Compendium;
 
@@ -259,6 +262,85 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
 
         Assert.Equal(["1/4", "1/2", "2", "10"], filters.Facets.Single().Values.Select(value => value.Value));
     }
+
+    [Theory]
+    [InlineData(false, "Second")]
+    [InlineData(true, "Preview")]
+    public async Task TheFacetsOfTheHighestInstalledReleaseCount(bool prefersPrereleases, string label)
+    {
+        _context.Updates = new PluginUpdatePolicy(prefersPrereleases);
+        foreach (var (version, name) in new[] { ("1.0.0", "First"), ("2.0.0", "Second"), ("3.0.0-beta.1", "Preview") })
+        {
+            _context.Has(Plugin(version, pack: FacetPack(Facet("spell", "level", name))));
+        }
+
+        Assert.Equal(label, (await Filters("spell")).Facets.Single(facet => facet.Key == "level").Label);
+    }
+
+    [Fact]
+    public async Task ThePluginWinsOverThePackThatOnlyAddsLabels()
+    {
+        _context.Has(Plugin("1.0.0", pack: FacetPack(
+            Facet("spell", "school", "School of magic", """{"abjuration":{"en":"Warding"}}"""),
+            Facet("spell", "level", "Spell level", """{"1":{"en":"First"}}"""))));
+
+        var filters = await Filters("spell");
+        var dart = (await ByIds("dnd-2024:spell:ember-dart")).Single();
+
+        Assert.Equal(["School of magic", "Spell level"], filters.Facets.Select(facet => facet.Label));
+        Assert.Equal(["Warding", "Evocation"], filters.Facets[0].Values.Select(value => value.Label));
+        Assert.Equal(["Cantrip", "First"], filters.Facets[1].Values.Select(value => value.Label));
+        Assert.Equal(["Evocation", "Cantrip"], dart.Facets.Select(facet => Assert.Single(facet.Values)));
+    }
+
+    [Fact]
+    public async Task TheLabelsOfSeveralPacksForTheSameFacetAreAllKept()
+    {
+        await SeedPack("a-pack", new FacetDefinition(
+            "spell",
+            "school",
+            CompendiumEntryFactory.Text("Other"),
+            [new("illusion", CompendiumEntryFactory.Text("Trickery")), new("evocation", CompendiumEntryFactory.Text("Force"))]));
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(
+            "dnd-2024:spell:mirage", "a-pack", [new EntrySource("sample-srd", SourceKind.Srd, null)], facets: [new EntryFacet("school", "illusion")]));
+
+        var school = (await Filters("spell")).Facets.Single(facet => facet.Key == "school");
+
+        Assert.Equal("Other", school.Label);
+        Assert.Equal(["Trickery", "Force", "Abjuration"], school.Values.Select(value => value.Label));
+    }
+
+    [Fact]
+    public async Task ChallengeRatingsAreSortedAsNumbersWhenOnlyFractionsHaveALabel()
+    {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+        _context.Has(Plugin("1.0.0", pack: FacetPack(Facet(
+            "monster", "cr", "Challenge", """{"0.5":{"en":"1/2"},"0.125":{"en":"1/8"}}"""))));
+        foreach (var rating in new[] { "10", "0.5", "2", "0", "0.125" })
+        {
+            _context.Compendium.Seed(CompendiumEntryFactory.Entry(
+                $"dnd-2024:monster:cr-{rating.Replace('.', '-')}", facets: [new EntryFacet("cr", rating)]));
+        }
+
+        var ratings = (await Filters("monster")).Facets.Single();
+
+        Assert.Equal(["0", "1/8", "1/4", "1/2", "2", "10"], ratings.Values.Select(value => value.Label));
+    }
+
+    private Task SeedPack(string id, params FacetDefinition[] facets) =>
+        _context.ContentPacks.SaveAsync(
+            new ContentPack(
+                ContentPackId.From(id),
+                RuleSystemCatalog.DnD2024,
+                "1.0.0",
+                "en",
+                ["en"],
+                [new ContentSource("sample-srd", SourceKind.Srd, CompendiumEntryFactory.Text("SRD"), "CC-BY-4.0", null)],
+                "hash",
+                1,
+                WorldFactory.CreatedAt,
+                facets),
+            Token);
 
     private static SearchCompendiumQuery Spells(params SearchCompendiumFacet[] facets) =>
         new("dnd-2024", Types: ["spell"], Facets: facets);

@@ -381,7 +381,8 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   for rule plugins and content packs, `POST /admin/content-packs` is its alias for content packs. It checks the realm role, then every
   part of the package (`ContentPackImporter`, `RulePluginInstaller`, `GoldenCaseRunner`), and writes only when all are valid, the plugin
   last. The same version with other content is refused; only the import at start overwrites it. How to: [Content packs](03-content-packs.md).
-  Test packs: `src/packages/plugin-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
+  After every install of a plugin `FacetRefresh` calculates the filter values of the stored entries of its system again.
+  Test packs: `src/packages/plugin-api/fixtures/content-packs/`, imported at the start of a test server, and `upload-packs/`, which are not; the D&D 2024 pack is built in `dnd-books`.
 - **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
   `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP
   `search_compendium`, `get_compendium_entries` and `check_prerequisites`. Images of entries are served by
@@ -390,8 +391,8 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   it. `onlyUnlocked: true` leaves out what only the caller may read; pickers of campaign content send it.
   `onlyAssigned: true` opens unlocked and assigned books only, also for administrators; the character of someone else sends
   it (ADR-008).
-- **Books.** A pack can carry the text of its books (`BookSection`, collection `bookSections`) and the filters of its entry
-  types (facets). GraphQL `readableBooks(campaignId, systemId, locale)`, `bookSection(campaignId, bookId, chapterId, sectionId,
+- **Books.** A pack can carry the text of its books (`BookSection`, collection `bookSections`). The filters of the entry types (facets) come
+  from the plugin, a pack adds labels. GraphQL `readableBooks(campaignId, systemId, locale)`, `bookSection(campaignId, bookId, chapterId, sectionId,
   locale)` and `searchBooks(campaignId, systemId, search, bookId, locale, first, after)`. `campaignId` is optional;
   without it `readableBooks` and `searchBooks` need the `systemId`. Every use case that reads
   `IBookContentRepository` takes `ICompendiumSourceAccess` (architecture test), and a locked book answers like an unknown
@@ -416,7 +417,7 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 ### Planned: layers
 
 Packs write their own layers of entries and chapters. Not built yet: the SRD layer from the plugin, which is always open, and
-retiring a pack. Between two books the newest one will win, unless the game master orders the books of the campaign. Facets move from the content packs into the plugin. See
+retiring a pack. Between two books the newest one will win, unless the game master orders the books of the campaign. See
 [ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md).
 
 ## Articles

@@ -10,9 +10,9 @@ reprint an entry of another. The plugin and the book pack also hold two copies o
 This was decided on 2026-12-21 and 2026-12-22 and is built step by step in the releases 0.3.0 to 0.6.0. Until a part is built,
 the older ADRs describe the running system.
 
-Built: the layers, the choice per request, the rule for the same source in two layers, the search and the rewrite of every document
-(step 1 below), and packs that write only their own layers of entries and chapters. Not built: the
-SRD layer of the plugin, `published` and the order of the books, the warning, and facets of the plugin.
+Built: the layers, the choice per request, the rule for the same source in two layers, the search, the rewrite of every document
+(step 1 below), packs that write only their own layers of entries and chapters, and the facets of the plugin. Not built: the
+SRD layer of the plugin, `published` and the order of the books, and the warning.
 
 ## Decision
 
@@ -48,6 +48,13 @@ We will store one document per entry id with one layer per pack, and choose the 
   several sources.
 - **Facets belong to the plugin.** Which `data` key is a filter is knowledge of the system, so it moves into the plugin pack. A
   content pack only adds labels for values the plugin does not name. Facets in existing packs count until the plugin has them.
+  - `PluginPack.facets` (API 1.13) of the highest installed release counts for every entry of the system, also in a campaign pinned to an
+    older major, because the values are stored once per entry.
+  - An entry gets the facets of the plugin and those only its own pack declares. A value that is no scalar is ignored at a key that only the
+    plugin declares, and a reason to reject the pack at one the pack declares.
+  - After every install of a plugin, also an unchanged one at start, `FacetRefresh` calculates the values from the stored rule data and writes
+    the entries that differ. An interrupted run is finished by the next install. The hash of a layer covers only the facets of its pack.
+  - Values that are all numbers or fractions are sorted as numbers, because JSON does not keep the order of keys that look like integers.
 - **The SRD as a book.** Shelf, reader and book search also show `srd` sources with chapters, for everyone and with the
   attribution. The chapters of the D&D SRD come after version 1.0.0 of the plugin.
 - **Search** looks only at open sources. One layer can hold a closed book name next to the open SRD text, so the search text, the sort

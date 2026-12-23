@@ -3,6 +3,7 @@ using System.Text.Json;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Packages;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Domain.Compendium;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
@@ -59,7 +60,7 @@ public sealed class CompendiumTests
     public void EveryTypeThatReadsTheCompendiumAsksWhichBooksAreOpen()
     {
         var violations = UseCases.OwnTypes(ApplicationAssembly)
-            .Where(type => type is { IsClass: true } && type != typeof(ContentPackImporter))
+            .Where(type => type is { IsClass: true } && type != typeof(ContentPackImporter) && type != typeof(FacetRefresh))
             .Where(type => Takes(type, typeof(ICompendiumRepository)) || Takes(type, typeof(IBookContentRepository)))
             .Where(type => !Takes(type, typeof(ICompendiumSourceAccess)))
             .Select(type => type.FullName)

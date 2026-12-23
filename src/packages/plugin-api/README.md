@@ -68,6 +68,6 @@ of the state, a carried over one does not know it.
 
 ## Versions
 
-Major and minor are the version of the host API: `1.12.x` describes API `1.12`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.13.x` describes API `1.13`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

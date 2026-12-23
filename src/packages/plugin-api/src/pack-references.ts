@@ -108,6 +108,9 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     }
   }
 
+  const facets = (pack.facets ?? []).map(({ type, key }) => `${type}.${key}`);
+  errors.push(...duplicates(facets).map((facet) => `facet '${facet}' is declared twice`));
+
   const fields = pack.statblock?.fields ?? [];
   requireUnique(
     'stat block field',

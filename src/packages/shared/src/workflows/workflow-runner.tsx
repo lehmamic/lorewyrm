@@ -297,6 +297,7 @@ export function WorkflowRunner({
               <StepInput
                 key={step.id}
                 workflow={workflow}
+                steps={steps}
                 step={step}
                 label={label}
                 state={state}
@@ -306,6 +307,7 @@ export function WorkflowRunner({
                 pluginId={pluginId}
                 sheet={sheet}
                 nameInputRef={nameInputRef}
+                openStep={moveTo}
                 dispatch={dispatch}
               />
             ) : (

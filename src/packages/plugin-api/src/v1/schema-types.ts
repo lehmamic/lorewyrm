@@ -1188,6 +1188,9 @@ export interface WorkflowStep {
    * @minItems 1
    */
   choices?: Choice[];
+  /**
+   * Kind values: the inputs. Kind review: the most important values, shown read-only.
+   */
   values?: ValueKey[];
   /**
    * Text fields of a step of kind text, stored in CharacterDraft.data.details.<id>.

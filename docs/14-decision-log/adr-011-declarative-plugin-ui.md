@@ -66,4 +66,6 @@ Accepted
   and size, bound with `texts.<key>`). See ADR-026.
 - API 1.11 adds the pack field `rarity` (level and name of the rarity of an entry). See ADR-036.
 - "Next" in a workflow never blocks. A step with open points is marked, and only "Finish" needs all of them.
+- The `review` step is a summary, not the sheet: what was chosen in each step with a way back, and the values the plugin
+  lists in `values` of that step, as plain text. Without `values` it shows the choices only.
 - Theme errors are found at import, not by a player who cannot read a button.

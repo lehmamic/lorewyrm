@@ -7,6 +7,7 @@ import type { WorkflowDraftAction, WorkflowDraftState } from '../workflow-draft'
 
 export type StepProps = {
   workflow: Workflow;
+  steps: readonly WorkflowStep[];
   step: WorkflowStep;
   label: string;
   state: WorkflowDraftState;
@@ -16,5 +17,6 @@ export type StepProps = {
   pluginId: string;
   sheet: CharacterSheetData | null;
   nameInputRef?: Ref<HTMLInputElement>;
+  openStep: (stepId: string) => void;
   dispatch: Dispatch<WorkflowDraftAction>;
 };

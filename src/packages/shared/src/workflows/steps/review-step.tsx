@@ -1,12 +1,63 @@
-import { CharacterSheet } from '../../character-sheet/character-sheet';
+import { useLingui } from '@lingui/react/macro';
+
+import { Spinner } from '@lorewyrm/design-system';
+
+import { useMeasures } from '../../measures/use-measures';
+import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
+import { useFindEntry } from '../../rule-engine/use-find-entry';
+import { useLocalize } from '../../rule-engine/use-localize';
+import { KeyValues } from '../summary/key-values';
+import { StepSummary } from '../summary/step-summary';
+import { summaryEntryIds } from '../summary/summary-lines';
+import { useOptionsByStep } from '../summary/use-options-by-step';
 import { NameField } from './name-field';
 import type { StepProps } from './step-props';
 
-export function ReviewStep({ state, issues, pack, pluginId, nameInputRef, dispatch }: StepProps) {
+export function ReviewStep({
+  workflow,
+  steps,
+  step,
+  state,
+  issues,
+  pack,
+  pluginId,
+  sheet,
+  nameInputRef,
+  openStep,
+  dispatch,
+}: StepProps) {
+  const { t } = useLingui();
+  const localize = useLocalize();
+  const measures = useMeasures();
+  const find = useFindEntry(pack);
+  const { character } = state;
+  const context = { workflow, character, pack, find, localize, measures };
+  const shownSteps = steps.filter(({ kind }) => kind !== 'review');
+  const optionsByStep = useOptionsByStep(
+    pluginId,
+    workflow.id,
+    shownSteps.map(({ id }) => id),
+    character,
+  );
+  useLoadRuleEntries(optionsByStep ? summaryEntryIds(shownSteps, optionsByStep, context) : []);
+
   return (
     <>
       <NameField state={state} issues={issues} nameInputRef={nameInputRef} dispatch={dispatch} />
-      <CharacterSheet pack={pack} pluginId={pluginId} character={state.character} headingLevel={3} />
+      {step.values && <KeyValues keys={step.values} character={character} pack={pack} sheet={sheet} />}
+      {optionsByStep ? (
+        shownSteps.map((shown) => (
+          <StepSummary
+            key={shown.id}
+            step={shown}
+            options={optionsByStep[shown.id]!}
+            context={context}
+            onChange={() => openStep(shown.id)}
+          />
+        ))
+      ) : (
+        <Spinner label={t`Loading your choices`} />
+      )}
     </>
   );
 }

@@ -665,6 +665,7 @@ msgid "Assigned to"
 msgstr "Zugewiesen an"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/workflows/summary/key-values.tsx
 msgid "At a glance"
 msgstr "Auf einen Blick"
 
@@ -873,6 +874,7 @@ msgstr "K"
 msgid "Calculated values are missing until the character is complete."
 msgstr "Berechnete Werte fehlen, bis der Charakter vollständig ist."
 
+#: src/packages/shared/src/workflows/summary/key-values.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Calculating the values"
 msgstr "Die Werte werden berechnet"
@@ -960,7 +962,12 @@ msgstr "Cha"
 msgid "Challenge rating"
 msgstr "Herausforderungsgrad"
 
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
+msgid "Change"
+msgstr "Ändern"
+
 #: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Change {label}"
 msgstr "{label} ändern"
 
@@ -2579,6 +2586,10 @@ msgstr "Statblock wird geladen"
 msgid "Loading the step"
 msgstr "Der Schritt wird geladen"
 
+#: src/packages/shared/src/workflows/steps/review-step.tsx
+msgid "Loading your choices"
+msgstr "Deine Auswahl wird geladen"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Located in"
 msgstr "Liegt in"
@@ -2680,6 +2691,7 @@ msgid "Material component"
 msgstr "Materialkomponente"
 
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
+#: src/packages/shared/src/workflows/summary/key-values.tsx
 msgid "Maximum"
 msgstr "Maximum"
 
@@ -2771,6 +2783,7 @@ msgid "More encounters of this session"
 msgstr "Weitere Begegnungen dieser Session"
 
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "More equipment"
 msgstr "Weitere Ausrüstung"
 
@@ -3301,6 +3314,10 @@ msgstr "Nicht mehr verfügbar oder in einem gesperrten Buch: {who}."
 msgid "Not chosen"
 msgstr "Nicht gewählt"
 
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
+msgid "Not everything here can be shown right now."
+msgstr "Hier kann gerade nicht alles angezeigt werden."
+
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "Not found"
 msgstr "Nicht gefunden"
@@ -3364,6 +3381,10 @@ msgstr "Notizen dieser Session"
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 msgid "Notes on the way"
 msgstr "Notizen unterwegs"
+
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
+msgid "Nothing chosen"
+msgstr "Nichts gewählt"
 
 #: src/packages/shared/src/side-tools/details/details-tool.tsx
 msgid "Nothing chosen yet"
@@ -5341,6 +5362,7 @@ msgstr "Der Statblock konnte nicht angezeigt werden"
 msgid "The values appear here after your first choice."
 msgstr "Die Werte erscheinen hier nach deiner ersten Auswahl."
 
+#: src/packages/shared/src/workflows/summary/key-values.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "The values cannot be calculated yet."
 msgstr "Die Werte können noch nicht berechnet werden."
@@ -5390,6 +5412,7 @@ msgstr "Für diese Begegnung gibt es keine Bewertung."
 
 #: src/packages/shared/src/workflows/offer-state.tsx
 #: src/packages/shared/src/workflows/steps/choices-step.tsx
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "There is nothing to choose here."
 msgstr "Hier gibt es nichts zu wählen."
 
@@ -5852,6 +5875,7 @@ msgid "What you entered is kept."
 msgstr "Deine Eingaben bleiben erhalten."
 
 #: src/packages/shared/src/workflows/gains-list.tsx
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "What you gain"
 msgstr "Was du erhältst"
 

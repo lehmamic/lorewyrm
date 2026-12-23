@@ -30,6 +30,8 @@ internal sealed class ContentPackReader
         _images = new ContentPackImages(command.Images, now, _problems);
     }
 
+    private PackOrigin Origin => _rules is null ? PackOrigin.ContentPack : PackOrigin.Plugin;
+
     public static string CurrentDerivation => DerivationVersions[^1];
 
     public static ParsedContentPack Read(
@@ -86,7 +88,8 @@ internal sealed class ContentPackReader
             PackHash(CurrentDerivation),
             entries.Count,
             _now,
-            facets);
+            facets,
+            Origin);
 
         return new ParsedContentPack(pack, entries, sections, _images.Stored, [.. DerivationVersions.Select(PackHash)]);
     }
@@ -176,9 +179,10 @@ internal sealed class ContentPackReader
 
             try
             {
-                result.Add(new CompendiumEntry(
-                    entryId,
+                var layer = new EntryLayer(
                     packId,
+                    Origin,
+                    _now,
                     name,
                     description,
                     originalLanguage,
@@ -196,6 +200,7 @@ internal sealed class ContentPackReader
                         Raw(element, "prerequisites"),
                         Raw(element, "params"),
                         Raw(element, "capacity")),
+                    facets,
                     Optional(element, "schemaVersion")?.GetInt32() ?? CompendiumEntry.CurrentSchemaVersion,
                     Hash(
                     [
@@ -207,8 +212,8 @@ internal sealed class ContentPackReader
                         .. variants.Select(variant => $"{variant.Source}={variant.Kind}"),
                         .. facets.Select(facet => $"{facet.Key}={facet.Value}"),
                     ]),
-                    null,
-                    facets));
+                    RemovedAt: null);
+                result.Add(new CompendiumEntry(entryId, [layer]));
             }
             catch (DomainException exception)
             {

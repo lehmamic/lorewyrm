@@ -29,7 +29,7 @@ public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compend
         [
             .. ids.Select(id =>
             {
-                if (!found.TryGetValue(id, out var entry) || entry.IsLocked(access))
+                if (found.GetValueOrDefault(id)?.Read(access) is not { Restricted: false } entry)
                 {
                     return new PrerequisiteCheckResponse(id.Value, false, false, []);
                 }

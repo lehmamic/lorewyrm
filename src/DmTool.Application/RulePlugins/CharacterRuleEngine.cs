@@ -34,8 +34,9 @@ public sealed class CharacterRuleEngine(
         ];
 
         return (await compendium.FindByIdsAsync(wanted, cancellationToken))
-            .Where(entry => !entry.IsRemoved && !entry.IsLocked(access))
-            .ToDictionary(
-                entry => entry.Id.Value, entry => (entry.ToRuleEntry(access), entry.PackId), StringComparer.Ordinal);
+            .Where(entry => !entry.IsRemoved)
+            .Select(entry => entry.Read(access))
+            .Where(entry => !entry.Restricted)
+            .ToDictionary(entry => entry.Id.Value, entry => (entry.ToRuleEntry(), entry.PackId), StringComparer.Ordinal);
     }
 }

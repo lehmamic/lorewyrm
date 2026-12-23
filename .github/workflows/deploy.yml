@@ -156,6 +156,14 @@ jobs:
         working-directory: src
         run: aspire deploy --non-interactive
 
+      # The server migrates its data before it answers /health. The logs of a run are public, and the ones of the pod name entries of books
+      - name: Wait for the new server
+        run: |
+          if ! kubectl -n lorewyrm rollout status deployment/server-deployment --timeout=300s; then
+            echo "::error::The new server is not ready after 5 minutes, the old one keeps running. See: kubectl -n lorewyrm logs -l app.kubernetes.io/component=server --prefix --tail=200"
+            exit 1
+          fi
+
       - name: Show rollout
         if: always()
         run: kubectl -n lorewyrm get deployments,pods,ingress || true

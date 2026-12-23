@@ -1,3 +1,4 @@
+using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
 using NodaTime;
 
@@ -7,109 +8,115 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
 {
     public const int CurrentSchemaVersion = 1;
 
-    public CompendiumEntry(
-        CompendiumEntryId id,
-        ContentPackId packId,
-        LocalizedText name,
-        LocalizedText? description,
-        string originalLanguage,
-        IReadOnlyList<string> tags,
-        IReadOnlyList<EntrySource> sources,
-        IReadOnlyList<EntryVariant> variants,
-        EntryImage? image,
-        IReadOnlyList<string> untranslated,
-        EntryRules rules,
-        int schemaVersion,
-        string contentHash,
-        Instant? removedAt,
-        IReadOnlyList<EntryFacet>? facets = null)
+    public CompendiumEntry(CompendiumEntryId id, IReadOnlyList<EntryLayer> layers)
     {
-        if (sources.Count == 0)
+        if (layers.Count == 0)
+        {
+            throw new DomainException($"The compendium entry {id} needs a layer.");
+        }
+
+        if (layers.Any(layer => layer.Sources.Count == 0))
         {
             throw new DomainException($"The compendium entry {id} needs a source.");
         }
 
-        Id = id;
-        PackId = packId;
-        Name = name;
-        Description = description;
-        OriginalLanguage = originalLanguage;
-        Tags = tags;
-        Sources = sources;
-        Variants = variants;
-        Image = image;
-        Untranslated = untranslated;
-        Rules = rules;
-        SchemaVersion = schemaVersion;
-        ContentHash = contentHash;
-        RemovedAt = removedAt;
-        Facets = facets ?? [];
-    }
+        if (layers.DistinctBy(layer => layer.PackId).Count() != layers.Count)
+        {
+            throw new DomainException($"The compendium entry {id} has two layers of the same content pack.");
+        }
 
-    public ContentPackId PackId { get; }
+        Id = id;
+        Layers = layers;
+        Views =
+        [
+            .. EffectiveLayers
+                .SelectMany(layer => layer.Views)
+                .OrderByDescending(view => view.Kind == SourceKind.Book)
+                .ThenByDescending(view => view.Kind == SourceKind.Srd && view.Layer.Origin == PackOrigin.Plugin)
+                .ThenBy(view => view.Layer.FirstImportedAt)
+                .ThenBy(view => view.Layer.PackId.Value, StringComparer.Ordinal),
+        ];
+    }
 
     public RuleSystemId SystemId => Id.SystemId;
 
     public string Type => Id.Type;
 
-    public LocalizedText Name { get; }
+    public IReadOnlyList<EntryLayer> Layers { get; }
 
-    public LocalizedText? Description { get; }
+    public IReadOnlyList<EntryView> Views { get; }
 
-    public string OriginalLanguage { get; }
+    public EntryLayer MainLayer => Views[0].Layer;
 
-    public IReadOnlyList<string> Tags { get; }
+    public IReadOnlyList<EntrySource> Sources => SourcesFrom(MainLayer);
 
-    public IReadOnlyList<EntrySource> Sources { get; }
+    public bool IsRemoved => Layers.All(layer => layer.IsRemoved);
 
-    public IReadOnlyList<EntryVariant> Variants { get; }
+    public Instant? RemovedAt => IsRemoved ? Layers.Max(layer => layer.RemovedAt) : null;
 
-    public EntryImage? Image { get; }
+    private IEnumerable<EntryLayer> EffectiveLayers => IsRemoved ? Layers : Layers.Where(layer => !layer.IsRemoved);
 
-    public IReadOnlyList<string> Untranslated { get; }
+    public EntryLayer? LayerOf(ContentPackId packId) => Layers.FirstOrDefault(layer => layer.PackId == packId);
 
-    public EntryRules Rules { get; }
+    public CompendiumEntry WithLayer(EntryLayer layer) =>
+        new(Id, [.. Layers.Where(existing => existing.PackId != layer.PackId), layer]);
 
-    public IReadOnlyList<EntryFacet> Facets { get; }
+    public bool IsLocked(SourceAccess access) => FindOpen(access) is null;
 
-    public int SchemaVersion { get; }
-
-    public string ContentHash { get; }
-
-    public Instant? RemovedAt { get; private set; }
-
-    public bool IsRemoved => RemovedAt is not null;
-
-    public EntrySource PrimarySource => Sources[0];
-
-    public CompendiumText SelectText(SourceAccess access)
+    public EntryReading Read(SourceAccess access)
     {
-        var source = SourceSelection.Select(
-            SystemId,
-            Sources.Select(candidate => (candidate.Source, candidate.Kind))
-                .Concat(Variants.Select(candidate => (candidate.Source, candidate.Kind))),
-            access);
-
-        if (source is null)
+        if (FindOpen(access) is not { } view)
         {
-            return new CompendiumText(null, Name, null);
+            return new EntryReading(
+                Id,
+                MainLayer.PackId,
+                TextSource: null,
+                MainLayer.Name,
+                Description: null,
+                MainLayer.OriginalLanguage,
+                Sources,
+                Tags: [],
+                EntryRules.None,
+                Facets: [],
+                Image: null,
+                MainLayer.SchemaVersion);
         }
 
-        var variant = Variants.FirstOrDefault(candidate => candidate.Source == source);
-
-        return variant is null
-            ? new CompendiumText(source, Name, Description)
-            : new CompendiumText(source, variant.Name ?? Name, variant.Description);
+        var layer = view.Layer;
+        return new EntryReading(
+            Id,
+            layer.PackId,
+            view.Source,
+            view.Name,
+            view.Description,
+            layer.OriginalLanguage,
+            SourcesFrom(layer),
+            layer.Tags,
+            layer.Rules,
+            layer.Facets,
+            OpensImage(layer, access) ? layer.Image : null,
+            layer.SchemaVersion);
     }
 
-    public bool IsLocked(SourceAccess access) => SelectText(access).Restricted;
+    public bool ShowsImage(ImageId imageId, SourceAccess access) =>
+        EffectiveLayers.Any(layer => layer.Image?.ImageId == imageId && OpensImage(layer, access));
 
-    public EntryRules SelectRules(SourceAccess access) => IsLocked(access) ? EntryRules.None : Rules;
+    private EntryView? FindOpen(SourceAccess access) =>
+        Views.FirstOrDefault(view => access.IsUnlocked(SystemId, view.Source, view.Kind));
 
-    public IReadOnlyList<EntryFacet> SelectFacets(SourceAccess access) => IsLocked(access) ? [] : Facets;
+    private bool OpensImage(EntryLayer layer, SourceAccess access) =>
+        access.IsUnlocked(SystemId, layer.PrimarySource.Source, layer.PrimarySource.Kind);
 
-    public bool ShowsImage(SourceAccess access) =>
-        Image is not null && access.IsUnlocked(SystemId, PrimarySource.Source, PrimarySource.Kind);
-
-    public void MarkRemoved(Instant now) => RemovedAt ??= now;
+    private IReadOnlyList<EntrySource> SourcesFrom(EntryLayer first)
+    {
+        var known = first.Sources.Select(source => source.Source).ToHashSet(StringComparer.Ordinal);
+        return
+        [
+            .. first.Sources,
+            .. Views.Select(view => view.Layer)
+                .Distinct()
+                .SelectMany(layer => layer.Sources)
+                .Where(source => known.Add(source.Source)),
+        ];
+    }
 }

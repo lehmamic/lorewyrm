@@ -47,7 +47,7 @@ public sealed class GetImageQueryHandler(
         var sections = await books.ListByImageAsync(image.Id, cancellationToken);
 
         bool IsShown(SourceAccess access) =>
-            entries.Any(entry => entry.ShowsImage(access)) || sections.Any(section => section.IsOpen(access));
+            entries.Any(entry => entry.ShowsImage(image.Id, access)) || sections.Any(section => section.IsOpen(access));
 
         if (IsShown(SourceAccess.OnlyOpen))
         {

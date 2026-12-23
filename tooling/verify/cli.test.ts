@@ -68,6 +68,8 @@ describe('a wrong call', () => {
     [['do', 'info', '--feature', 'a/b'], /cannot name the evidence folder/, /my-change/],
     [['journey', 'create-campain'], /Did you mean "create-campaign"/, /Journeys: /],
     [['do', 'info', '--on', 'phone'], /does not run on "phone"/, /--on studio/],
+    [['do', 'info', '--update', '9.9.0'], /Only the Studio has updates/, /--on studio/],
+    [['do', 'info', '--on', 'studio', '--update', 'soon'], /"soon" is not a version/, /9\.9\.0/],
     [['do', 'mcp get_viewer {nope'], /not JSON.*Expected: mcp <tool>/, /Nothing was run/],
     [['smoke', 'studo', '--dry-run'], /Did you mean "studio"/, /web, studio, inspect-report/],
     [['logs', 'server', '--lines', 'all'], /not a number of lines/, /--lines 80/],
@@ -104,6 +106,11 @@ describe('--dry-run', () => {
       'nothing was run:\nas gm\n  signin\n  info',
     );
     expect((await json('journey', 'create-campaign', '--dry-run')).answer).toMatchObject({ ok: true, dryRun: true });
+  });
+
+  it('reads an update of the Studio', async () => {
+    const { stdout } = await cli('do', 'info', '--on', 'studio', '--update', '9.9.0', '--dry-run');
+    expect(stdout).toContain('as gm with update 9.9.0\n  info');
   });
 
   it('says what the smoke tests would run', async () => {

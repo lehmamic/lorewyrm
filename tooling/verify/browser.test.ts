@@ -29,6 +29,23 @@ const html = `<!doctype html><title>Test page</title><h1>Camp</h1>
   <ol>${['One', 'Two', 'Three'].map((name) => `<li ondragover="event.preventDefault()" ondrop="const box = this.getBoundingClientRect(); result.textContent = event.dataTransfer.getData('text') + (event.clientY > box.top + box.height / 2 ? ' after ' : ' before ') + '${name}'"><span draggable="true" ondragstart="event.dataTransfer.setData('text', '${name}')">::</span> <button>${name}</button></li>`).join('')}</ol>
   <p id="result" role="status"></p>`;
 
+const paper = (
+  content: string,
+) => `<style>body { background: white } @media print { nav, button { display: none } }</style>
+  <nav>App</nav><button>Print</button><div data-print-paper><section style="width: 300px; ${content}</section></div>`;
+
+const pages: Record<string, string> = {
+  '/fine': '<main><h1>Fine</h1></main>',
+  '/wide': `<style>@media (max-width: 400px) { .map { width: 500px } }</style>
+    <main><h1>Wide</h1><div class="map">Map</div></main>`,
+  '/loud': '<main><h1>Loud</h1></main><script>console.error("the bell broke")</script>',
+  '/untitled': '<main><p>No heading</p></main>',
+  '/gone': '<main><h1>Not found</h1></main>',
+  '/sheet': paper('height: 100px">Bruna Wick'),
+  '/cut-off': paper('height: 20px; overflow: hidden"><p>Strength</p><p>Dexterity</p><p>Wisdom</p>'),
+  '/stray-button': paper('height: 100px"><a role="button" href="#">Back</a>'),
+};
+
 let browser: Browser;
 let server: Server;
 let webUrl: string;
@@ -47,7 +64,8 @@ beforeAll(async () => {
     if (request.url === '/slow') {
       setTimeout(() => response.end('{}'), 700);
     } else {
-      response.writeHead(request.url === '/broken' ? 500 : 200, { 'content-type': 'text/html' }).end(html);
+      const body = pages[request.url ?? ''] ?? html;
+      response.writeHead(request.url === '/broken' ? 500 : 200, { 'content-type': 'text/html' }).end(body);
     }
   });
   await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
@@ -72,8 +90,12 @@ afterEach(async () => {
 });
 
 async function run(...lines: string[]) {
+  return runOn(surface, ...lines);
+}
+
+async function runOn(on: Surface, ...lines: string[]) {
   const context = {
-    surface,
+    surface: on,
     api: createApi(webUrl, () => ''),
     memory: { kept: new Map() },
     person: 'gm' as const,
@@ -209,5 +231,68 @@ describe('steps in a browser', () => {
     expect(output).not.toContain('FAIL');
     expect(readFileSync(join(folder, 'page.aria.txt'), 'utf8')).toContain('heading "Camp"');
     expect(existsSync(join(folder, 'flow.zip'))).toBe(true);
+  });
+
+  it('passes a page with a heading that fits every width, and leaves the window as it was', async () => {
+    const { isOk, output } = await run('page /fine', 'eval "innerWidth"');
+    expect(output).not.toContain('FAIL');
+    expect(output).toContain('\n1280\n');
+    expect(isOk).toBe(true);
+  }, 20_000);
+
+  it('names every broken page with its problem, goes on to the next and keeps a picture of each', async () => {
+    const { isOk, steps } = await run('page /wide', 'page /loud', 'page /gone', 'page /fine', 'eval "innerWidth"');
+    expect(steps.map(({ ok }) => ok)).toEqual([false, false, false, true, true]);
+    expect(isOk).toBe(false);
+    expect(steps[0]?.error).toMatch(/^\/wide\n- scrolls sideways at 375 px: \d+ px, <div class="map">/);
+    expect(steps[0]?.error).not.toContain('640 px');
+    expect(steps[1]?.error).toMatch(/^\/loud\n- Console error: the bell broke/);
+    expect(steps[2]?.error).toMatch(/^\/gone\n- shows "Not found"/);
+    expect(steps[4]?.text).toBe('1280');
+    for (const number of [1, 2, 3]) {
+      expect(steps[number - 1]?.error).toContain(`failure-${number}.png`);
+      expect(existsSync(join(folder, `failure-${number}.png`))).toBe(true);
+    }
+  }, 30_000);
+
+  it('fails a page without a heading', async () => {
+    const { steps } = await run('page /untitled');
+    expect(steps[0]).toMatchObject({ ok: false, error: expect.stringContaining('- no visible h1') });
+  }, 30_000);
+
+  it('reports an error that was there before the page', async () => {
+    const { steps } = await run('goto /', 'click button "Break"', 'settle', 'page /fine');
+    expect(steps.at(-1)?.error).toMatch(/- already there before this page: Console error: .*500/);
+  }, 20_000);
+
+  it('counts the pages of a print view and shows the screen again afterwards', async () => {
+    const { output } = await run('goto /sheet', 'paper', 'paper 1', 'see button "Print"');
+    expect(output).not.toContain('FAIL');
+  }, 20_000);
+
+  it.each([
+    ['/sheet', 'paper 2', /Pages on A4: 1, not 2/],
+    ['/cut-off', 'paper', /Cut off on the paper:[\s\S]*Wisdom/],
+    ['/stray-button', 'paper', /nothing to click is printed/],
+  ])(
+    'refuses the print view %s with "%s"',
+    async (path, step, error) => {
+      const { steps } = await run(`goto ${path}`, step);
+      expect(steps.at(-1)).toMatchObject({ ok: false, error: expect.stringMatching(error) });
+    },
+    20_000,
+  );
+
+  it('says that it did not count the pages where there is no PDF', async () => {
+    const studio: Surface = { ...surface, name: 'studio', countPrintedPages: undefined };
+    const { isOk, output } = await runOn(studio, 'goto /sheet', 'paper 2');
+    expect(output).toContain('pages not counted: there is no PDF with --on studio');
+    expect(isOk).toBe(true);
+  }, 20_000);
+
+  it('cuts the connection and gives it back', async () => {
+    const reach = `eval "fetch('/fast').then(() => 'reached', () => 'cut')"`;
+    const { steps } = await run('goto /', 'offline', 'eval "navigator.onLine"', reach, 'online', reach);
+    expect(steps.map(({ text }) => text)).toEqual([undefined, undefined, 'false', '"cut"', undefined, '"reached"']);
   });
 });

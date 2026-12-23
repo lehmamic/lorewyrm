@@ -11,7 +11,7 @@ import { addresses, buildStudio, buildWeb, cleanup, launch, planCleanup, readLog
 import { type DriveReport, renderReport } from './report.ts';
 import { setup } from './setup.ts';
 import { planSmoke, runSmoke } from './smoke-tests.ts';
-import { parseSurface } from './surface.ts';
+import { parseSurface, parseUpdate } from './surface.ts';
 
 const done = (text: string, data: object = {}): Result => ({ ok: true, text, data });
 
@@ -33,12 +33,16 @@ async function driveBlocks(
     return {
       person: parsePerson(block.person),
       surface,
+      update: parseUpdate(block.update, surface),
       script: block.script,
       steps: parseSteps(block.script, surface),
     };
   });
   if (isDryRun) {
-    const lines = parsed.flatMap(({ person, steps }) => [`as ${person}`, ...steps.map(({ line }) => `  ${line}`)]);
+    const lines = parsed.flatMap(({ person, update, steps }) => [
+      `as ${person}${update ? ` with update ${update}` : ''}`,
+      ...steps.map(({ line }) => `  ${line}`),
+    ]);
     return { ok: true, text: `Every step can be read, nothing was run:\n${lines.join('\n')}`, drives: [] };
   }
   const instance = requireInstance();
@@ -50,8 +54,8 @@ async function driveBlocks(
     await buildStudio(instance);
   }
   const drives: DriveReport[] = [];
-  for (const { person, surface, script: steps } of parsed) {
-    const report = await drive(instance, { feature, person, surface, script: steps });
+  for (const { person, surface, update, script: steps } of parsed) {
+    const report = await drive(instance, { feature, person, surface, update, script: steps });
     drives.push(report);
     if (!report.ok) {
       break;
@@ -61,7 +65,8 @@ async function driveBlocks(
 }
 
 const asOne = async (feature: string, steps: string, options: Options): Promise<Result> => {
-  const { ok, text, drives } = await driveBlocks(feature, [{ person: options.as, script: steps }], options);
+  const block = { person: options.as, update: options.update, script: steps };
+  const { ok, text, drives } = await driveBlocks(feature, [block], options);
   return { ok, text, data: drives[0] ?? { dryRun: true } };
 };
 
@@ -215,27 +220,29 @@ export const commands: Record<string, Command> = {
   do: {
     group: 'Drive',
     summary: 'runs single steps, to look around',
-    usage: "do '<step>'… [--as <person>] [--on studio] [--feature <name>] [--dry-run]",
+    usage: "do '<step>'… [--as <person>] [--on studio] [--update <version>] [--feature <name>] [--dry-run]",
     help: `Each step is one argument in single quotes. The window of a person stays open between calls. All steps are read before the
-first one runs. --dry-run only reads them and needs no instance.
+first one runs. --dry-run only reads them and needs no instance. The Studio knows its update from its start on, so a call with another
+--update than the open window, or with none, opens it again. Sign-in and settings stay.
 
 Examples
   do signin settle info
   do 'click link /^The Dimming Lamps/' settle 'aria main'
   do network 'click button "Save"' settle network --json
   do signin info --on studio
+  do signin 'goto /settings/updates' 'click button "Check for updates"' --on studio --update 9.9.0
   do 'mcp list_campaigns' 'graphql { myCampaigns { name } }' --as player`,
     args: [1, Infinity],
-    options: ['as', 'on', 'feature', 'dry-run'],
+    options: ['as', 'on', 'update', 'feature', 'dry-run'],
     run: (steps, options) => asOne(options.feature, steps.join('\n'), options),
   },
   drive: {
     group: 'Drive',
     summary: 'runs steps from stdin, for a proof',
-    usage: "drive <feature> [--as <person>] [--on studio] [--dry-run] <<'STEPS'",
-    help: 'One step per line, <feature> names the folder of the evidence. Fails at the first step that fails, and when the page logs an error\nalthough every step passed. --dry-run only reads the steps and needs no instance.',
+    usage: "drive <feature> [--as <person>] [--on studio] [--update <version>] [--dry-run] <<'STEPS'",
+    help: 'One step per line, <feature> names the folder of the evidence. Fails at the first step that fails, after a failed "page" only when the\nrest has run, and when the page logs an error although every step passed. --dry-run only reads the steps and needs no instance.',
     args: [1, 1],
-    options: ['as', 'on', 'dry-run'],
+    options: ['as', 'on', 'update', 'dry-run'],
     run: ([feature], options) => {
       if (process.stdin.isTTY) {
         throw new CliError(
@@ -253,7 +260,7 @@ Examples
     group: 'Drive',
     summary: 'runs a feature of the map from top to bottom',
     usage: 'journey <feature> [--on studio] [--dry-run]',
-    help: 'Runs every steps block of features/<feature>.md, in the web app or with --on studio in the Studio. A block can name its own surface. A journey changes data and runs once per launch. --dry-run only reads the steps and\nneeds no instance.',
+    help: 'Runs every steps block of features/<feature>.md, in the web app or with --on studio in the Studio. A block can name its own surface and update. A journey changes data and runs once per launch. --dry-run only reads the steps and\nneeds no instance.',
     args: [1, 1],
     options: ['on', 'dry-run'],
     run: async ([feature], options) => {

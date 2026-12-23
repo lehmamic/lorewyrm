@@ -5,7 +5,7 @@ const { basename, join } = require('node:path');
 
 const { clipboard, dialog, Notification, safeStorage, shell } = require('electron');
 
-const { issuer, person, downloads } = JSON.parse(process.env.VERIFY_STUDIO);
+const { issuer, serverUrl, person, downloads } = JSON.parse(process.env.VERIFY_STUDIO);
 const report = (event) => console.debug(`verify:${JSON.stringify(event)}`);
 const say = (text) => report({ kind: 'message', text });
 
@@ -52,6 +52,10 @@ globalThis.fetch = async (input, init) => {
   const body = typeof init?.body === 'string' ? init.body : '';
   report({ kind: 'request', id, method: init?.method ?? 'GET', url, body: body.slice(0, 2_000) });
   try {
+    // Set for the step "offline".
+    if (globalThis.verifyOffline && url.startsWith(`${serverUrl}/`)) {
+      throw new TypeError('the connection is cut');
+    }
     const response = await originalFetch(input, init);
     report({ kind: 'response', id, result: String(response.status) });
     return response;

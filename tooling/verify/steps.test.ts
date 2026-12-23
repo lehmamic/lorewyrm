@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { parsePerson } from './issuer.ts';
-import { listJourneys, readJourney } from './journeys.ts';
+import { listJourneys, parseBlocks, readJourney } from './journeys.ts';
 import { parseSteps } from './steps.ts';
-import { parseSurface } from './surface.ts';
+import { parseSurface, parseUpdate } from './surface.ts';
 
 describe('the feature map', () => {
   it.each(listJourneys())('%s has only steps and people that exist', (feature) => {
-    for (const { person, on, script } of readJourney(feature)) {
+    for (const { person, on, update, script } of readJourney(feature)) {
       expect(() => parseSurface(on ?? 'web')).not.toThrow();
+      expect(() => parseUpdate(update, parseSurface(on ?? 'web'))).not.toThrow();
       expect(() => parsePerson(person)).not.toThrow();
       expect(() => parseSteps(script, parseSurface(on ?? 'web'))).not.toThrow();
       expect(() => parseSteps(script, parseSurface(on ?? 'studio')), 'with --on studio').not.toThrow();
@@ -19,6 +20,39 @@ describe('the feature map', () => {
     expect(() => readJourney('nothing')).toThrow(
       expect.objectContaining({ next: expect.stringContaining('create-campaign') }),
     );
+  });
+});
+
+describe('a steps block', () => {
+  const block = (head: string) => parseBlocks(`Text\n\n\`\`\`steps${head}\nsignin\n\`\`\`\n`, 'features/x.md');
+
+  it('says who, and may say on which surface and with which update', () => {
+    expect(block(' gm')).toEqual([{ person: 'gm', script: 'signin\n' }]);
+    expect(block(' gm on studio with update 9.9.0')).toEqual([
+      { person: 'gm', on: 'studio', update: '9.9.0', script: 'signin\n' },
+    ]);
+  });
+
+  it.each([' gm on studio wiht update 9.9.0', ' gm on studio with update', ' gm studio', ''])(
+    'with the head "%s" is an error and not skipped',
+    (head) => {
+      expect(() => block(head)).toThrow(
+        expect.objectContaining({
+          message: expect.stringContaining(`features/x.md has a block head that cannot be read`),
+          next: expect.stringContaining('with update <version>'),
+        }),
+      );
+    },
+  );
+});
+
+describe('an update', () => {
+  it('is a version and only for the Studio', () => {
+    expect(parseUpdate('9.9.0', 'studio')).toBe('9.9.0');
+    expect(parseUpdate('2.0.0-next.1', 'studio')).toBe('2.0.0-next.1');
+    expect(parseUpdate(undefined, 'web')).toBeUndefined();
+    expect(() => parseUpdate('9.9.0', 'web')).toThrow(expect.objectContaining({ exitCode: 2 }));
+    expect(() => parseUpdate('none', 'studio')).toThrow(/not a version/);
   });
 });
 
@@ -43,8 +77,19 @@ describe('parseSteps', () => {
     ['shot ../escape', /letters, digits/],
     ['trace stop', /missing its last value/],
     ['trace pause', /neither start nor stop.*trace stop <name>/],
+    ['page', /missing its last value.*page <path>/],
+    ['page / /characters', /Not understood at the end/],
+    ['paper two', /whole number.*paper \[<pages>\]/],
+    ['paper 0', /whole number/],
+    ['paper 1 2', /Not understood at the end/],
+    ['offline now', /Not understood at the end/],
   ])('refuses "%s"', (line, message) => {
     expect(() => parseSteps(line)).toThrow(message);
+  });
+
+  it('goes on after a failed page and after no other step', () => {
+    const steps = parseSteps('page /\npaper\npaper 2\noffline\nonline');
+    expect(steps.map(({ goesOn }) => goesOn)).toEqual([true, undefined, undefined, undefined, undefined]);
   });
 
   it('reports every problem at once and says that nothing was run', () => {

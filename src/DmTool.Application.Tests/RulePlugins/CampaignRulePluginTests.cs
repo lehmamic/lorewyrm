@@ -10,6 +10,7 @@ using DmTool.Application.Worlds;
 using DmTool.Domain.Appearances;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Testing;
@@ -54,10 +55,38 @@ public sealed class CampaignRulePluginTests
     }
 
     [Fact]
+    public async Task AClientGetsTheHighestVersionItCanRun()
+    {
+        var campaign = OwnCampaign();
+        _context.Has(Plugin("1.0.0", api: "1.0"));
+        _context.Has(Plugin("1.1.0", api: "1.4"));
+        _context.Has(Plugin("2.0.0", api: "1.4"));
+
+        var resolved = await GetRulePlugin(campaign, Client("1.3"));
+
+        Assert.Equal("1.0.0", resolved.Plugin!.Version);
+        Assert.False(resolved.NeedsClientUpdate);
+        Assert.Equal("1.1.0", resolved.PendingUpgrade!.FromVersion);
+    }
+
+    [Fact]
+    public async Task AClientThatCanRunNoVersionNeedsAnUpdate()
+    {
+        var campaign = OwnCampaign();
+        _context.Has(Plugin("1.1.0", api: "1.4"));
+
+        var resolved = await GetRulePlugin(campaign, Client("1.3"));
+
+        Assert.Null(resolved.Plugin);
+        Assert.True(resolved.NeedsClientUpdate);
+    }
+
+    [Fact]
     public async Task HasNoPluginWhenNothingIsInstalled()
     {
-        var resolved = await GetRulePlugin(OwnCampaign());
+        var resolved = await GetRulePlugin(OwnCampaign(), Client("1.3"));
 
+        Assert.False(resolved.NeedsClientUpdate);
         Assert.Null(resolved.Plugin);
         Assert.Null(resolved.PendingUpgrade);
     }
@@ -152,9 +181,12 @@ public sealed class CampaignRulePluginTests
         return _context.Has(CampaignFactory.Start(world, _context.SignedIn));
     }
 
-    private async Task<Application.RulePlugins.CampaignRulePluginResponse> GetRulePlugin(Campaign campaign) =>
+    private async Task<Application.RulePlugins.CampaignRulePluginResponse> GetRulePlugin(
+        Campaign campaign, PluginCompatibility? client = null) =>
         await new GetCampaignRulePluginQueryHandler(_context.Campaigns, _context.RulePlugins, _context.Policy)
-            .Handle(new GetCampaignRulePluginQuery(campaign.Id), Token);
+            .Handle(new GetCampaignRulePluginQuery(campaign.Id, client), Token);
+
+    private static PluginCompatibility Client(string api) => new([ApiVersion.From(api)]);
 
     private ConfirmRuleSystemUpgradeCommandHandler ConfirmHandler() =>
         new(_context.Campaigns, _context.Worlds, _context.RulePlugins, _context.Policy, _context.Clock);

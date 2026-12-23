@@ -38,11 +38,11 @@ export function CharacterPlaySheet({
         id
         state
         play
+        isCalculationOutdated
         currentCampaign {
           campaignId
         }
         calculation {
-          pluginVersion
           stats
           rolls(locale: $locale)
         }
@@ -50,14 +50,13 @@ export function CharacterPlaySheet({
     `,
     characterRef,
   );
-  const { id, state, calculation } = character;
+  const { id, state, calculation, isCalculationOutdated: isOutdated } = character;
   const locked = useLockedOptions(id, character.currentCampaign?.campaignId ?? null);
   const isFrozen = locked.length > 0;
   const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
   const draft = useCharacterState(state, values);
   const stored = useStoredCalculation(calculation, isFrozen);
 
-  const isOutdated = calculation?.pluginVersion !== pluginId.split('@')[1];
   const hasRefreshed = useRef(false);
   useEffect(() => {
     if (isPlayable && isOutdated && !isFrozen && !hasRefreshed.current) {

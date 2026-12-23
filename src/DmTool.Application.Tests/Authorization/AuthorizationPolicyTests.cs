@@ -93,6 +93,15 @@ public sealed class AuthorizationPolicyTests
     }
 
     [Fact]
+    public void AdministratorsCountAsPackagePublishers()
+    {
+        Assert.True(PolicyFor(Stranger, isAdministrator: true).IsPackagePublisher);
+        Assert.True(PolicyFor(Stranger, isPackagePublisher: true).IsPackagePublisher);
+        Assert.False(PolicyFor(GameMaster).IsPackagePublisher);
+        Assert.False(AnonymousPolicy().IsPackagePublisher);
+    }
+
+    [Fact]
     public void PackagePublishersAreNoAdministrators()
     {
         var policy = PolicyFor(Stranger, isPackagePublisher: true);

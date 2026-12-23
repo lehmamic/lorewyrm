@@ -25,6 +25,13 @@ internal sealed class InMemoryRulePluginRepository : IRulePluginRepository
     public Task<IReadOnlyList<RulePlugin>> ListBySystemAsync(RuleSystemId systemId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<RulePlugin>>([.. _plugins.Where(plugin => plugin.Manifest.SystemId == systemId)]);
 
+    public Task<IReadOnlyList<InstalledRulePlugin>> ListInstalledAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<InstalledRulePlugin>>(
+        [
+            .. _plugins.Select(plugin => new InstalledRulePlugin(
+                plugin.Manifest.SystemId, plugin.Manifest.Version, plugin.Manifest.Api)),
+        ]);
+
     public Task AddAsync(RulePlugin plugin, CancellationToken cancellationToken)
     {
         _plugins.Add(plugin);

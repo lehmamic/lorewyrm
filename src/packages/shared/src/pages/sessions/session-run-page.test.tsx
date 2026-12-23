@@ -500,6 +500,15 @@ describe('SessionRunPage, initiative', () => {
     expect(await screen.findByRole('button', { name: 'Start the fight' })).toBeInTheDocument();
   });
 
+  it('keeps a fight usable and says when the client needs an update', async () => {
+    const { user } = openRun({ rulePlugin: null, rulePluginNeedsClientUpdate: true });
+
+    await user.click(await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' }));
+
+    expect(await screen.findByText('Reload the page to use this rule system')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start the fight' })).toBeInTheDocument();
+  });
+
   it('rolls once for equal monsters, runs turns and rounds and ends the fight with undo', async () => {
     const roll = vi.spyOn(dice, 'rollDice').mockReturnValueOnce(10).mockReturnValueOnce(15);
     const { user, calls, container } = await startFight();

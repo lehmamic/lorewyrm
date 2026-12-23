@@ -41,6 +41,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
           rulePlugin {
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
           currentCampaign {
             campaignId
             viewerCanOpen
@@ -73,7 +74,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
           {campaign && campaign.ruleSystem.id !== character.ruleSystem.id ? (
             <RuleSystemChanged />
           ) : (
-            <RulesBoundary plugin={character.rulePlugin}>
+            <RulesBoundary plugin={character.rulePlugin} needsClientUpdate={character.rulePluginNeedsClientUpdate}>
               {(rules) =>
                 values && (
                   <RuleEntriesProvider

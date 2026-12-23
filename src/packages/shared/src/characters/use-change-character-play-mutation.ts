@@ -9,6 +9,7 @@ const mutation = graphql`
       character {
         id
         play
+        isCalculationOutdated
         calculation {
           pluginVersion
           stats

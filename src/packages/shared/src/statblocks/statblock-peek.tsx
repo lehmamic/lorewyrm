@@ -19,6 +19,7 @@ export function StatblockPeek({ id, campaignId }: { id: string; campaignId: stri
           rulePlugin {
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
         }
         statblock(id: $id) {
           id
@@ -52,7 +53,7 @@ export function StatblockPeek({ id, campaignId }: { id: string; campaignId: stri
           baseStatblockId={statblock.baseStatblockId ?? null}
           copiedFromEntryId={statblock.copiedFromEntryId ?? null}
         />
-        <RulesBoundary plugin={campaign?.rulePlugin}>
+        <RulesBoundary plugin={campaign?.rulePlugin} needsClientUpdate={campaign?.rulePluginNeedsClientUpdate ?? false}>
           {({ pluginId }) => <StatblockReading statblock={statblock} pluginId={pluginId} />}
         </RulesBoundary>
       </PeekStatblock>

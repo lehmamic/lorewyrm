@@ -576,7 +576,10 @@ type Campaign implements Node {
   "The compendium entries that texts of the campaign can link to. Entries of locked books are left out."
   compendiumLinkTargets(locale: String! = "en"): [CompendiumLinkTarget!]!
     @cost(weight: "10")
+  "The highest version the client (header X-Plugin-Api) can run in the major of the campaign."
   rulePlugin: RulePlugin @cost(weight: "10")
+  "True when a plugin is installed but the client (header X-Plugin-Api) supports none of its versions."
+  rulePluginNeedsClientUpdate: Boolean! @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
   sessions: [Session!]! @cost(weight: "10")
   "The next dates of the rhythm on days without a session. Empty when the group plays by arrangement."
@@ -725,6 +728,10 @@ type Character implements Node {
   lockedOptions(locale: String! = "en"): [LockedOption!]! @cost(weight: "10")
   "The rule plugin the character is played with. Large, so do not select it in lists."
   rulePlugin: RulePlugin @cost(weight: "10")
+  "True when a plugin is installed but the client (header X-Plugin-Api) supports none of its versions."
+  rulePluginNeedsClientUpdate: Boolean! @cost(weight: "10")
+  "True when the stored calculation does not come from the version the server calculates with."
+  isCalculationOutdated: Boolean! @cost(weight: "10")
   campaignId: ID!
     @deprecated(
       reason: "Use currentCampaign. Fails for a character without a campaign."

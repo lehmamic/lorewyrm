@@ -51,5 +51,6 @@ export function createWebPlatform(target: Window = window): Platform {
       copy: (path) => target.navigator.clipboard.writeText(new URL(path, target.location.origin).href),
     },
     studioDownloadUrl: studioDownloadUrlFor(target.navigator),
+    clientUpdate: { reload: () => target.location.reload() },
   };
 }

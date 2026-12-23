@@ -7,6 +7,9 @@ import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import type { rulesBoundary_plugin$key } from './__generated__/rulesBoundary_plugin.graphql';
 import type { useRules_plugin$key } from './__generated__/useRules_plugin.graphql';
+import { PluginError } from './plugin-error';
+import { PluginErrorKind } from './plugin-error-kind';
+import { RulesNeedUpdate } from './rules-need-update';
 import { RulesRequestBoundary } from './rules-request-boundary';
 import { RulePluginStatus } from './use-rule-plugin-bundle';
 import { useRules } from './use-rules';
@@ -15,17 +18,31 @@ export type LoadedRules = { pack: PluginPack; pluginId: string };
 
 type RulesBoundaryProps = {
   plugin: rulesBoundary_plugin$key | null | undefined;
+  needsClientUpdate: boolean;
+  storedValues?: ReactNode;
   children: (rules: LoadedRules) => ReactNode;
 };
 
-type LoadedRulesScopeProps = Pick<RulesBoundaryProps, 'children'> & { plugin: useRules_plugin$key };
+type LoadedRulesScopeProps = Pick<RulesBoundaryProps, 'children' | 'storedValues'> & { plugin: useRules_plugin$key };
 
-function LoadedRulesScope({ plugin, children }: LoadedRulesScopeProps) {
+function UpdateHint({ storedValues }: Pick<RulesBoundaryProps, 'storedValues'>) {
+  return (
+    <>
+      <RulesNeedUpdate />
+      {storedValues}
+    </>
+  );
+}
+
+function LoadedRulesScope({ plugin, storedValues, children }: LoadedRulesScopeProps) {
   const { t } = useLingui();
-  const { status, pack, pluginId } = useRules(plugin);
+  const { status, pack, pluginId, error } = useRules(plugin);
 
   if (status === RulePluginStatus.Loading) {
     return <Spinner label={t`Loading the rule system`} />;
+  }
+  if (error instanceof PluginError && error.kind === PluginErrorKind.UnsupportedApi) {
+    return <UpdateHint storedValues={storedValues} />;
   }
   if (status !== RulePluginStatus.Ready || !pack || !pluginId) {
     return (
@@ -39,7 +56,7 @@ function LoadedRulesScope({ plugin, children }: LoadedRulesScopeProps) {
   return children({ pack, pluginId });
 }
 
-export function RulesBoundary({ plugin, children }: RulesBoundaryProps) {
+export function RulesBoundary({ plugin, needsClientUpdate, storedValues, children }: RulesBoundaryProps) {
   const { t } = useLingui();
   const version = useFragment(
     graphql`
@@ -52,6 +69,9 @@ export function RulesBoundary({ plugin, children }: RulesBoundaryProps) {
     plugin,
   );
 
+  if (needsClientUpdate) {
+    return <UpdateHint storedValues={storedValues} />;
+  }
   if (!version) {
     return (
       <Alert
@@ -64,7 +84,9 @@ export function RulesBoundary({ plugin, children }: RulesBoundaryProps) {
 
   return (
     <RulesRequestBoundary plugin={version}>
-      <LoadedRulesScope plugin={version}>{children}</LoadedRulesScope>
+      <LoadedRulesScope plugin={version} storedValues={storedValues}>
+        {children}
+      </LoadedRulesScope>
     </RulesRequestBoundary>
   );
 }

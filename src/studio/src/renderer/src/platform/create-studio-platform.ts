@@ -1,6 +1,7 @@
-import { NotificationPermission, type Platform } from '@lorewyrm/shared';
+import { NotificationPermission, type Platform, settingsPath } from '@lorewyrm/shared';
 
 import type { StudioApi } from '../../../preload/studio-api';
+import { updateSettingsId } from '../updates/update-settings-id';
 
 function pickFile(accept: string[] = []): Promise<File | null> {
   return new Promise((resolve) => {
@@ -37,5 +38,6 @@ export function createStudioPlatform(studio: StudioApi, storage: Storage = windo
     },
     links: { copy: (path) => studio.copyLink(path) },
     studioDownloadUrl: null,
+    clientUpdate: { settingsPath: settingsPath(updateSettingsId) },
   };
 }

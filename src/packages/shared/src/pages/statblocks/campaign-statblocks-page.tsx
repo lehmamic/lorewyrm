@@ -27,6 +27,7 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
           rulePlugin {
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
           ...statblocksWorkspace_campaign
         }
       }
@@ -51,7 +52,7 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
   }
 
   return (
-    <RulesBoundary plugin={campaign.rulePlugin}>
+    <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
       {({ pack, pluginId }) =>
         pack.statblock ? (
           <StatblocksWorkspace

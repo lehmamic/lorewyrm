@@ -55,6 +55,7 @@ function StatblockPrint({ campaignId, statblockId }: { campaignId: string; statb
           rulePlugin {
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
         }
       }
     `,
@@ -69,7 +70,7 @@ function StatblockPrint({ campaignId, statblockId }: { campaignId: string; statb
     return <PrintMessage icon={<Lock />} title={t`Only the game masters see the stat blocks`} />;
   }
   return (
-    <RulesBoundary plugin={campaign.rulePlugin}>
+    <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
       {(rules) => <StatblockCards {...rules} campaignId={campaignId} statblockId={statblockId} />}
     </RulesBoundary>
   );

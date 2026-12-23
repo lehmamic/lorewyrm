@@ -4,6 +4,7 @@ using DmTool.Application.Characters.Queries.GetCharacterRulePlugin;
 using DmTool.Application.Characters.Queries.ListLockedOptions;
 using DmTool.Domain.Characters;
 using DmTool.Server.GraphQL.RulePlugins;
+using DmTool.Server.RulePlugins;
 using Mediator;
 
 namespace DmTool.Server.GraphQL.Characters;
@@ -36,8 +37,27 @@ internal static partial class CharacterNode
 
     [GraphQLDescription("The rule plugin the character is played with. Large, so do not select it in lists.")]
     public static async Task<RulePluginModel?> GetRulePluginAsync(
-        [Parent] CharacterModel character, [Service] IMediator mediator, CancellationToken cancellationToken) =>
-        await mediator.Send(new GetCharacterRulePluginQuery(character.Id), cancellationToken) is { } plugin
+        [Parent] CharacterModel character,
+        [Service] IMediator mediator,
+        [Service] ClientPluginApi client,
+        CancellationToken cancellationToken) =>
+        (await mediator.Send(new GetCharacterRulePluginQuery(character.Id, client.Compatibility), cancellationToken))
+        .Plugin is { } plugin
             ? RulePluginModel.From(plugin)
             : null;
+
+    [GraphQLDescription("True when a plugin is installed but the client (header X-Plugin-Api) supports none of its versions.")]
+    public static async Task<bool> GetRulePluginNeedsClientUpdateAsync(
+        [Parent] CharacterModel character,
+        [Service] IMediator mediator,
+        [Service] ClientPluginApi client,
+        CancellationToken cancellationToken) =>
+        (await mediator.Send(new GetCharacterRulePluginQuery(character.Id, client.Compatibility), cancellationToken))
+        .NeedsClientUpdate;
+
+    [GraphQLDescription("True when the stored calculation does not come from the version the server calculates with.")]
+    [GraphQLName("isCalculationOutdated")]
+    public static async Task<bool> GetIsCalculationOutdatedAsync(
+        [Parent] CharacterModel character, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        (await mediator.Send(new GetCharacterRulePluginQuery(character.Id), cancellationToken)).IsCalculationOutdated;
 }

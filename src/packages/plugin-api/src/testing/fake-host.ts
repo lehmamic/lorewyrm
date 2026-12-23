@@ -1,6 +1,6 @@
-import { createScriptHost, type HostScripts, hostScripts } from '../host';
-import type { HostApiV1, PluginBundle } from '../v1/contract';
-import type { Entry, PluginOperation } from '../v1/schema-types';
+import { createScriptHost, type HostScripts, hostScripts } from '../host/index.ts';
+import type { HostApiV1, PluginBundle } from '../v1/contract.ts';
+import type { Entry, PluginOperation } from '../v1/schema-types.ts';
 
 export type FakeHostOptions = {
   entries?: Entry[];

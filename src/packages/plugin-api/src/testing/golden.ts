@@ -1,6 +1,6 @@
-import type { PluginBundle } from '../v1/contract';
-import type { GoldenCase } from '../v1/schema-types';
-import { createFakeHost, type FakeHost } from './fake-host';
+import type { PluginBundle } from '../v1/contract.ts';
+import type { GoldenCase } from '../v1/schema-types.ts';
+import { createFakeHost, type FakeHost } from './fake-host.ts';
 
 export type GoldenOutcome = {
   name: string;

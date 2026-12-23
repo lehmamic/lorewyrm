@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { repositoryRoot } from '../../src/packages/plugin-api/src/testing/index.ts';
+import { repositoryRoot } from '../../src/packages/plugin-api/src/testing/repository.ts';
 import { toDndStatblock } from './dnd-statblock.ts';
 
 type Option = { id: string; label: { de: string; en: string } };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { meetsPrerequisite } from './prerequisites';
-import type { CharacterDraft, Prerequisite } from './v1/schema-types';
+import { meetsPrerequisite } from './prerequisites.ts';
+import type { CharacterDraft, Prerequisite } from './v1/schema-types.ts';
 
 const character: CharacterDraft = {
   systemId: 'x',

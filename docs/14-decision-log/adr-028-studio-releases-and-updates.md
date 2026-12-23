@@ -17,7 +17,8 @@ from there.
 - **One universal app.** One `.dmg` to download and one `.zip` for the updater, for Apple silicon and Intel. `node-pty` brings
   binaries for both, so nothing is compiled.
 - **GitHub as the feed.** No server and no token in the app. A test version is a pre-release, and the channel in the settings
-  decides who gets it. Both use `latest-mac.yml`.
+  decides who gets it. Both use `latest-mac.yml`. The feed also lists tags without a release, such as `plugin-api@1.11.0`, so
+  the updater always gets a channel: only then it skips tags that are no version.
 - **Same rhythm as Ibis Tutor.** Check 10 seconds after the start and every 4 hours, download in the background, install on a
   click or when the person quits.
 - **Download and install are two steps.** The restart always follows the click directly, so what blocks it is checked at the

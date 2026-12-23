@@ -253,7 +253,8 @@ flowchart LR
 - **Contract.** `@lorewyrm/plugin-api`: the JSON Schema `schema/v1/system-api.schema.json` (single source; TS types
   generated into `src/v1/schema-types.ts`, C# validation embeds the same file), `definePlugin` and the `HostApiV1`
   type. `./host` holds the host scripts (`host/primitives.js`, `host/shim-v1.js`) and `createScriptHost`;
-  `./testing` holds the fake host, the golden runner and the contract check.
+  `./testing` holds the fake host, the golden runner and the contract check. Published on npm for plugins outside this
+  repository ([ADR-043](14-decision-log/adr-043-publishing-npm-packages.md)).
 - **Server.** Domain `RulePlugins` (`RulePlugin` aggregate, `PluginVersion`, `ApiVersion`, compatibility and update
   policy), Application use cases (install, list, resolve for a campaign, derive stats, resolve a roll, confirm a major
   upgrade) and the port `IRuleEngine`. Infrastructure has only the thin Jint adapter (fresh engine per call, bounded

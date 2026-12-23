@@ -29,6 +29,9 @@
     "packs:upload": "node tooling/upload-content-pack.ts",
     "import": "node tooling/import/import-content.ts",
     "import:seed": "node tooling/import/import-content.ts --target local --wiki seed/wiki --prototype seed/prototype --campaign camp:wiederkehr --campaign camp:kornkammer",
+    "packages:check": "node tooling/npm-packages.ts check",
+    "packages:publish": "node tooling/npm-packages.ts publish",
+    "packages:publish-next": "node tooling/npm-packages.ts publish-next",
     "skills:update": "npm run skills:update --workspace=@lorewyrm/studio",
     "schema:types": "node tooling/generate-schema-types.ts",
     "deps": "depcruise --config .dependency-cruiser.cjs src smoke tooling && node tooling/check-workspace-dependencies.ts"

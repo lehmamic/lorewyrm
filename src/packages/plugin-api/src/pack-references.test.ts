@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { packReferenceErrors } from './pack-references';
-import { findPluginDirectories } from './testing';
-import type { SheetField, SheetSection, Workflow } from './v1/schema-types';
+import { packReferenceErrors } from './pack-references.ts';
+import { findPluginDirectories } from './testing/repository.ts';
+import type { SheetField, SheetSection, Workflow } from './v1/schema-types.ts';
 
 const label = { en: 'Label' };
 const field: SheetField = { id: 'str', widget: 'stat', bind: 'values.str' };

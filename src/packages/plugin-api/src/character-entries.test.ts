@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { characterEntryIds, matchesFilter, openChoices, traceEntries } from './character-entries';
-import type { CharacterDraft, Entry } from './v1/schema-types';
+import { characterEntryIds, matchesFilter, openChoices, traceEntries } from './character-entries.ts';
+import type { CharacterDraft, Entry } from './v1/schema-types.ts';
 
 const entries: Entry[] = [
   {

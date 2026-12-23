@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createFakeHost, findPluginDirectories, testShims, verifyPluginContract } from './testing';
+import { createFakeHost, verifyPluginContract } from './testing/index.ts';
+import { findPluginDirectories, testShims } from './testing/repository.ts';
 
 const plugins = findPluginDirectories();
 

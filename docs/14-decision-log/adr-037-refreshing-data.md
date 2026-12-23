@@ -16,6 +16,8 @@ mounted `useLazyLoadQuery`. `refresh()` loads them all again; no page has to do 
 - **The commit runs in `startTransition`.** New data can make a component load something else. The old view stays until that is there.
 - **An answer with errors or without data is not written.** It would empty fields and could take away an open editor.
 - **Mutations win.** When one starts during the refresh, the answers are dropped and loaded again, at most three times.
+  The same holds for every single query: Relay joins a refetch to the same query that is still running, so a deleted entry would stay
+  in its list when the list was asked for just before the deletion.
 - **Loaded pages stay.** `useRefreshLoadedPages` replaces the first page by all loaded ones, in requests of the allowed size. When
   "Load more" adds rows during the refresh, the answers are dropped and loaded again, as after a mutation.
 - **A view that failed to load is tried again.** Relay keeps the error of a query per environment object for minutes. `QueryBoundary`

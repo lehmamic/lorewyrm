@@ -77,6 +77,60 @@ describe('createRelayEnvironment', () => {
     });
   });
 
+  it('loads a query again that a mutation has overtaken', async () => {
+    const answers: ((name: string) => void)[] = [];
+    let finishMutation = () => {};
+    const environment = createRelayEnvironment(({ query }) =>
+      query.startsWith('mutation')
+        ? new Promise((resolve) => {
+            finishMutation = () =>
+              resolve({ data: { deleteCharacter: { __typename: 'DeleteCharacterPayload', id: 'character-1' } } });
+          })
+        : new Promise((resolve) => {
+            answers.push((name) =>
+              resolve({ data: { character: { __typename: 'Character', id: 'character-1', name } } }),
+            );
+          }),
+    );
+    const loaded = fetchQuery<createRelayEnvironmentTestCharacterQuery>(environment, characterQuery, {}).toPromise();
+    commitMutation<createRelayEnvironmentTestDeleteMutation>(environment, {
+      mutation: deleteMutation,
+      variables: { input: { id: 'character-1' } },
+    });
+
+    answers[0]!('Before');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(answers).toHaveLength(1);
+    finishMutation();
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    answers[1]!('After');
+
+    expect((await loaded)?.character?.name).toBe('After');
+  });
+
+  it('shows the third answer even when mutations keep overtaking the query', async () => {
+    let queries = 0;
+    const environment = createRelayEnvironment(async ({ query }) => {
+      if (query.startsWith('mutation')) {
+        return { data: { deleteCharacter: { __typename: 'DeleteCharacterPayload', id: 'character-1' } } };
+      }
+      queries += 1;
+      commitMutation<createRelayEnvironmentTestDeleteMutation>(environment, {
+        mutation: deleteMutation,
+        variables: { input: { id: 'character-1' } },
+      });
+      return { data: { character: { __typename: 'Character', id: 'character-1', name: `Answer ${queries}` } } };
+    });
+
+    const data = await fetchQuery<createRelayEnvironmentTestCharacterQuery>(
+      environment,
+      characterQuery,
+      {},
+    ).toPromise();
+
+    expect(data?.character?.name).toBe('Answer 3');
+  });
+
   it('keeps the same entry of two campaigns apart', async () => {
     const environment = createRelayEnvironment(entryApi);
     const read = (campaignId: string) => {

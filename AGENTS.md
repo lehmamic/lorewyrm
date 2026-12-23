@@ -53,7 +53,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   (generated, never edit by hand). `node tooling/check-character-options.ts <folder>`: plays every class and subclass of
   a content pack to level 20. See `docs/03-content-packs.md`, step 7.
 - `npm run packs:upload -- <folder> --target local|production`: checks a content pack and uploads it to a running server.
-  Signs in through the browser, needs the realm role `administrator`. See `docs/03-content-packs.md`.
+  Signs in through the browser, needs the realm role `administrator` or `package-publisher`. See `docs/03-content-packs.md`.
 - `npm run import -- --target local|production --wiki <folder> --prototype <folder> [--dry-run]`: imports a Markdown wiki
   and prototype campaigns through the GraphQL endpoint; the source overwrites. `npm run import:seed` fills a local server
   from `seed/`. A new type is one importer in `tooling/import/`. See `docs/04-import.md`.

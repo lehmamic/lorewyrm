@@ -16,7 +16,7 @@ public sealed class UploadContentPackCommandHandler(
     public async ValueTask<ImportContentPackResponse> Handle(
         UploadContentPackCommand command, CancellationToken cancellationToken)
     {
-        policy.EnsureAdministrator();
+        policy.EnsurePackagePublisher();
 
         await OneAtATime.WaitAsync(cancellationToken);
         try

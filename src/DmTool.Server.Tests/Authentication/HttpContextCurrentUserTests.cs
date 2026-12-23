@@ -56,6 +56,32 @@ public sealed class HttpContextCurrentUserTests
     }
 
     [Theory]
+    [InlineData("""{"roles":["offline_access","package-publisher"]}""", true)]
+    [InlineData("""{"roles":["administrator"]}""", false)]
+    [InlineData("""{"roles":"package-publisher"}""", false)]
+    [InlineData("package-publisher", false)]
+    [InlineData(null, false)]
+    public void ReadsThePackagePublisherRoleOfTheRealm(string? realmAccess, bool expected)
+    {
+        var context = AuthenticatedContext();
+        if (realmAccess is not null)
+        {
+            ((ClaimsIdentity)context.User.Identity!).AddClaim(new Claim("realm_access", realmAccess));
+        }
+
+        Assert.Equal(expected, CurrentUser(context).IsPackagePublisher);
+    }
+
+    [Fact]
+    public void APackagePublisherIsNoAdministrator()
+    {
+        var context = AuthenticatedContext();
+        ((ClaimsIdentity)context.User.Identity!).AddClaim(new Claim("realm_access", """{"roles":["package-publisher"]}"""));
+
+        Assert.False(CurrentUser(context).IsAdministrator);
+    }
+
+    [Theory]
     [InlineData("true", true)]
     [InlineData("True", true)]
     [InlineData("false", false)]

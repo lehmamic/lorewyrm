@@ -60,6 +60,31 @@ assign it by hand, so that no user is named in this repository: Keycloak admin c
 (user) → Role mapping → Assign role → administrator*. It applies from the next sign-in.
 Without the role the app shows no **Administration** area, and nobody can assign books.
 
+## Package publisher
+
+CI of the repositories `lorewyrm.plugins.dnd2024` and `lorewyrm.packs.dnd2024` uploads packages without a user. It signs in with
+the confidential client `lorewyrm-publisher` (client credentials), whose service account has the realm role `package-publisher`.
+Of what an administrator may do, the role allows only the upload. Apart from that, the service account has the rights of an ordinary
+user: whoever holds the secret can also create own data through the API, such as worlds, but has no access to the data of others or to
+administration. Terraform creates client, role and secret in both realms.
+
+The client secret of production is the **repository** secret `LOREWYRM_PUBLISHER_SECRET` in both repositories (*Settings → Secrets
+and variables → Actions → Repository secrets*), not a secret of a GitHub environment. Once `terraform.yml` is green on `main`, copy it
+from this folder, without showing it:
+
+```bash
+for repo in plugins packs; do
+  terraform output -json publisher_client_secrets | jq -rj .prd |
+    gh secret set LOREWYRM_PUBLISHER_SECRET --repo lehmamic/lorewyrm.$repo.dnd2024
+done
+```
+
+`gh secret list --repo lehmamic/lorewyrm.plugins.dnd2024` shows the name and the date, never the value. Do not print the output or
+write it to a file.
+
+To replace the secret, run `terraform apply -replace='random_password.publisher_client_secret["prd"]'` and copy it again. The
+old one stops working at once.
+
 ## Agents
 
 Agents outside the Studio sign in with the client `lorewyrm-mcp` or with a Client ID Metadata Document (`keycloak-cimd.tf`).
@@ -77,6 +102,8 @@ Trusting another vendor, and what users see: [`docs/06-connect-agents.md`](../do
 - `terraform output issuers`
 - `terraform output -json web_client_secrets`: `local` for `dotnet user-secrets set "Parameters:web-client-secret"` (see `AGENTS.md`), `prd`
   for the deployment
+- `terraform output -json publisher_client_secrets`: same keys, `prd` for CI of the plugin and pack repositories (see
+  [Package publisher](#package-publisher))
 - `terraform output -raw local_test_user_password`: user `test@lorewyrm.local` in `lorewyrm-local`
 - `terraform output -raw mongodb_connection_string`: the deploy parameter `dmtool`
 

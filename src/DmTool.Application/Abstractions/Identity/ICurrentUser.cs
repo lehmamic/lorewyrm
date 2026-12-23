@@ -17,4 +17,6 @@ public interface ICurrentUser
     string? DisplayName { get; }
 
     bool IsAdministrator { get; }
+
+    bool IsPackagePublisher { get; }
 }

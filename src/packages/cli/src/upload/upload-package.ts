@@ -16,6 +16,7 @@ type ContentPackResult = {
   removed: number;
   sectionsChanged?: number;
   sectionsRemoved?: number;
+  extendedIds?: string[];
 };
 
 type PackageResult = {
@@ -26,6 +27,8 @@ type PackageResult = {
   warnings?: string[];
   details?: { goldenCases?: number; contentPacks?: ContentPackResult[] };
 };
+
+const shownExtendedIds = 10;
 
 const uploadRoles = ['administrator', 'package-publisher'];
 const uploadRoleNames = uploadRoles.map((role) => `"${role}"`).join(' or ');
@@ -94,13 +97,22 @@ function successMessage({ kind, id, version, status, warnings, details }: Packag
 
 function contentPackMessage(result: ContentPackResult): string {
   const { packId, version, status, added, changed, unchanged, removed } = result;
-  return `content pack ${packId} ${version}: ${status} (${added} added, ${changed} changed, ${unchanged} unchanged, ${removed} removed${sectionCounts(result)})`;
+  return `content pack ${packId} ${version}: ${status} (${added} added, ${changed} changed, ${unchanged} unchanged, ${removed} removed${sectionCounts(result)})${extendedEntries(result)}`;
 }
 
 function sectionCounts({ sectionsChanged, sectionsRemoved }: ContentPackResult): string {
   return sectionsChanged === undefined || sectionsRemoved === undefined
     ? ''
     : `; book sections: ${sectionsChanged} changed, ${sectionsRemoved} removed`;
+}
+
+function extendedEntries({ extendedIds = [] }: ContentPackResult): string {
+  if (extendedIds.length === 0) {
+    return '';
+  }
+  const shown = extendedIds.slice(0, shownExtendedIds).join(', ');
+  const hidden = extendedIds.length - shownExtendedIds;
+  return `\n  Extends ${extendedIds.length} ${extendedIds.length === 1 ? 'entry' : 'entries'} of other packs: ${shown}${hidden > 0 ? ` and ${hidden} more` : ''}`;
 }
 
 function failureMessage(status: number, body: string, isDryRun: boolean): string {

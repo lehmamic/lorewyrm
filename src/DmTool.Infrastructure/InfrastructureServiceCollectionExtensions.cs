@@ -80,6 +80,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionMigration, CompendiumLayerMigration>();
         builder.Services.AddScoped<IBookContentRepository, MongoBookContentRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, BookSectionIndexes>();
+        builder.Services.AddSingleton<ICollectionMigration, BookSectionLayerMigration>();
         builder.Services.AddScoped<IContentPackRepository, MongoContentPackRepository>();
         builder.Services.AddScoped<IBookLicenseRepository, MongoBookLicenseRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, BookLicenseIndexes>();

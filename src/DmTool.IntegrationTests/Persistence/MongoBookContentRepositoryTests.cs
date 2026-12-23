@@ -4,6 +4,8 @@ using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Testing;
+using MongoDB.Driver;
+using NodaTime;
 using static DmTool.Testing.BookSectionFactory;
 using static DmTool.Testing.CompendiumEntryFactory;
 
@@ -14,6 +16,8 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
     private static readonly RuleSystemId Dnd = RuleSystemId.From("dnd-2024");
 
     private static readonly SourceAccess WithBook = new(new HashSet<BookId> { BookId.Of(Dnd, Book) });
+
+    private readonly IMongoDatabase _database = mongo.NewDatabase();
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -26,7 +30,7 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
 
         await repository.SaveAsync([section], Token);
         await repository.SaveAsync([section], Token);
-        var loaded = await repository.FindAsync(section.Id, Token);
+        var loaded = await repository.FindAsync(section.Id, WithBook, Token);
 
         Assert.NotNull(loaded);
         Assert.Equal(section.Text.Texts, loaded.Text.Texts);
@@ -35,11 +39,13 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
         Assert.Equal(image, Assert.Single(loaded.Images));
         Assert.Equal(section.Id, Assert.Single(await repository.ListByImageAsync(image.ImageId, Token)).Id);
         Assert.Equal(
-            new BookSectionVersion(section.Id, section.PackId, section.ContentHash),
-            Assert.Single(await repository.ListVersionsAsync(ContentPackId.From("other-pack"), [section.Id], Token)));
+            new BookSectionVersion(section.Id, section.ContentHash),
+            Assert.Single(await repository.ListVersionsAsync(section.PackId, Token)));
+        Assert.Empty(await repository.ListVersionsAsync(ContentPackId.From("other-pack"), Token));
+        Assert.Null(await repository.FindAsync(section.Id, SourceAccess.OnlyOpen, Token));
 
-        await repository.DeleteAsync([section.Id], Token);
-        Assert.Null(await repository.FindAsync(section.Id, Token));
+        await repository.DeleteAsync(section.PackId, [section.Id], Token);
+        Assert.Null(await repository.FindAsync(section.Id, WithBook, Token));
     }
 
     [Fact]
@@ -76,6 +82,152 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
         Assert.Empty(await Search("la.tern"));
     }
 
+    [Fact]
+    public async Task EveryBookIsReadFromOnePackOnly()
+    {
+        var repository = await SeedTwoPacksAsync();
+
+        var outline = await repository.ListOutlineAsync(Dnd, WithBook, Token);
+        Assert.Equal(["shared", "only-first", "last", "rules"], outline.Select(section => section.Id.Section));
+        Assert.Equal("Plugin rules", outline[^1].Title.Texts["en"]);
+
+        Assert.Equal("first-pack", (await FindAsync("dnd-2024:sample-book:magic:shared"))!.PackId.Value);
+        Assert.Equal("dnd-2024-srd", (await FindAsync("dnd-2024:srd:basics:rules"))!.PackId.Value);
+        Assert.Null(await FindAsync("dnd-2024:sample-book:magic:only-second"));
+
+        Task<BookSection?> FindAsync(string id) => repository.FindAsync(BookSectionId.From(id), WithBook, Token);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("dnd-2024:sample-book")]
+    public async Task SearchCountsAndPagesOnlyTheShownPack(string? book)
+    {
+        var repository = await SeedTwoPacksAsync();
+
+        Assert.Empty((await SearchAsync("hidden", 0, 10)).Sections);
+        var first = await SearchAsync("lantern", 0, 2);
+        var second = await SearchAsync("lantern", 2, 2);
+
+        Assert.Equal((3, 3), (first.TotalCount, second.TotalCount));
+        Assert.Equal(["shared", "only-first"], first.Sections.Select(section => section.Id.Section));
+        Assert.Equal(["last"], second.Sections.Select(section => section.Id.Section));
+        Assert.All(first.Sections.Concat(second.Sections), section => Assert.Equal("first-pack", section.PackId.Value));
+
+        Task<BookContentPage> SearchAsync(string text, int skip, int take) => repository.SearchAsync(
+            new BookContentSearch(Dnd, WithBook, book is null ? null : BookId.From(book), text, "en", skip, take), Token);
+    }
+
+    [Fact]
+    public async Task ABookOpenInOnlyOnePackIsReadFromThatPack()
+    {
+        var repository = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Section(pack: "a-closed", text: Text("A closed lantern.")),
+                Section(kind: SourceKind.Srd, pack: "b-open", text: Text("An open lantern.")),
+            ],
+            Token);
+
+        Assert.Equal(SourceKind.Srd, Assert.Single(await repository.ListOutlineAsync(Dnd, SourceAccess.OnlyOpen, Token)).Kind);
+        var hits = await repository.SearchAsync(
+            new BookContentSearch(Dnd, SourceAccess.OnlyOpen, null, "lantern", "en", 0, 10), Token);
+        Assert.Equal("b-open", Assert.Single(hits.Sections).PackId.Value);
+    }
+
+    [Fact]
+    public async Task SavingAndDeletingTouchOnlyTheLayerOfThePack()
+    {
+        var repository = await CreateAsync();
+        var image = new BookSectionImage("map.png", ImageId.New());
+        var first = Section(pack: "first-pack", images: [image], hash: "first");
+        var second = Section(pack: "second-pack", kind: SourceKind.Srd, images: [image], hash: "second");
+        await repository.SaveAsync([first], Token);
+        await repository.SaveAsync([second], Token);
+        await repository.SaveAsync([Section(pack: "second-pack", kind: SourceKind.Srd, images: [image], hash: "changed")], Token);
+
+        Assert.Equal("first", Assert.Single(await repository.ListVersionsAsync(first.PackId, Token)).ContentHash);
+        Assert.Equal("changed", Assert.Single(await repository.ListVersionsAsync(second.PackId, Token)).ContentHash);
+        Assert.Equal(
+            [SourceKind.Srd, SourceKind.Book],
+            (await repository.ListByImageAsync(image.ImageId, Token)).Select(section => section.Kind).Order());
+
+        await repository.DeleteAsync(first.PackId, [first.Id], Token);
+
+        Assert.Empty(await repository.ListVersionsAsync(first.PackId, Token));
+        Assert.Equal("second-pack", (await repository.FindAsync(first.Id, WithBook, Token))!.PackId.Value);
+        var document = Assert.Single(await Documents().Find(_ => true).ToListAsync(Token));
+        Assert.Equal(("second-pack", "changed"), (document.PackId, document.ContentHash));
+
+        await repository.DeleteAsync(second.PackId, [first.Id], Token);
+        Assert.Empty(await Documents().Find(_ => true).ToListAsync(Token));
+    }
+
+    [Fact]
+    public async Task ADocumentWithoutLayersReadsAsOneLayerOfItsPack()
+    {
+        var repository = await CreateAsync();
+        var image = new BookSectionImage("map.png", ImageId.New());
+        var section = Section(images: [image], text: Text("The lantern."));
+        await repository.SaveAsync([section], Token);
+        await Documents().UpdateManyAsync(
+            _ => true, Builders<BookSectionDocument>.Update.Unset(document => document.Layers), cancellationToken: Token);
+
+        Assert.Equal(section.Id, Assert.Single(await repository.ListOutlineAsync(Dnd, WithBook, Token)).Id);
+        Assert.Empty(await repository.ListOutlineAsync(Dnd, SourceAccess.OnlyOpen, Token));
+        Assert.Equal(section.PackId, (await repository.FindAsync(section.Id, WithBook, Token))!.PackId);
+        Assert.Equal(section.Id, Assert.Single(await repository.ListByImageAsync(image.ImageId, Token)).Id);
+        Assert.Equal(section.ContentHash, Assert.Single(await repository.ListVersionsAsync(section.PackId, Token)).ContentHash);
+        var hits = await repository.SearchAsync(new BookContentSearch(Dnd, WithBook, null, "lantern", "en", 0, 10), Token);
+        Assert.Equal((1, section.Id), (hits.TotalCount, Assert.Single(hits.Sections).Id));
+
+        await repository.SaveAsync([Section(pack: "second-pack")], Token);
+        Assert.Equal(
+            [section.PackId.Value, "second-pack"],
+            Assert.Single(await Documents().Find(_ => true).ToListAsync(Token)).Layers!.Select(layer => layer.PackId));
+    }
+
+    private async Task<IBookContentRepository> SeedTwoPacksAsync()
+    {
+        var repository = await CreateAsync();
+        var packs = new MongoContentPackRepository(_database);
+        await packs.SaveAsync(ContentPackFactory.Pack("1.0.0", "first-pack"), Token);
+        await packs.SaveAsync(
+            ContentPackFactory.Pack("1.0.0", "a-second-pack", WorldFactory.CreatedAt + Duration.FromDays(1)), Token);
+        await packs.SaveAsync(
+            new ContentPack(
+                ContentPackId.From("dnd-2024-srd"),
+                Dnd,
+                "1.0.0",
+                "en",
+                ["en"],
+                [new ContentSource("srd", SourceKind.Srd, Text("SRD"), "CC-BY-4.0", null)],
+                "hash",
+                0,
+                WorldFactory.CreatedAt + Duration.FromDays(2),
+                origin: PackOrigin.Plugin),
+            Token);
+        await repository.SaveAsync(
+            [
+                Section("dnd-2024:sample-book:magic:shared", pack: "a-second-pack", position: 9, text: Text("A hidden lantern.")),
+                Section("dnd-2024:sample-book:magic:only-second", pack: "a-second-pack", position: 1, text: Text("A hidden lantern.")),
+                Section("dnd-2024:srd:basics:rules", SourceKind.Srd, pack: "first-pack", title: Text("Pack rules")),
+            ],
+            Token);
+        await repository.SaveAsync(
+            [
+                Section("dnd-2024:sample-book:magic:last", pack: "first-pack", position: 2, text: Text("The last lantern.")),
+                Section("dnd-2024:sample-book:magic:shared", pack: "first-pack", position: 0, text: Text("A lantern.")),
+                Section("dnd-2024:sample-book:magic:only-first", pack: "first-pack", position: 1, text: Text("One more lantern.")),
+                Section("dnd-2024:srd:basics:rules", SourceKind.Srd, pack: "dnd-2024-srd", title: Text("Plugin rules")),
+            ],
+            Token);
+        return repository;
+    }
+
+    private IMongoCollection<BookSectionDocument> Documents() =>
+        _database.GetCollection<BookSectionDocument>(BookSectionDocument.CollectionName);
+
     private async Task<IBookContentRepository> SeedAsync()
     {
         var repository = await CreateAsync();
@@ -96,8 +248,7 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
 
     private async Task<IBookContentRepository> CreateAsync()
     {
-        var database = mongo.NewDatabase();
-        await new BookSectionIndexes().CreateAsync(database, Token);
-        return new MongoBookContentRepository(database);
+        await new BookSectionIndexes().CreateAsync(_database, Token);
+        return new MongoBookContentRepository(_database);
     }
 }

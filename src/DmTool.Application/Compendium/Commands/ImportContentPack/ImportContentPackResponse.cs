@@ -9,4 +9,7 @@ public sealed record ImportContentPackResponse(
     int Unchanged,
     int Removed,
     int SectionsChanged = 0,
-    int SectionsRemoved = 0);
+    int SectionsRemoved = 0)
+{
+    public IReadOnlyList<string> ExtendedIds { get; init; } = [];
+}

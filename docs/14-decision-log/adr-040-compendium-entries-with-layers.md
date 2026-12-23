@@ -11,8 +11,8 @@ This was decided on 2026-12-21 and 2026-12-22 and is built step by step in the r
 the older ADRs describe the running system.
 
 Built: the layers, the choice per request, the rule for the same source in two layers, the search and the rewrite of every document
-(step 1 below). Not built: a second pack adding a layer (the import still refuses an id of another pack), the SRD layer of the plugin,
-`published` and the order of the books, the warning, and facets of the plugin.
+(step 1 below), and packs that write only their own layers of entries and chapters. Not built: the
+SRD layer of the plugin, `published` and the order of the books, the warning, and facets of the plugin.
 
 ## Decision
 
@@ -40,7 +40,8 @@ We will store one document per entry id with one layer per pack, and choose the 
   both books open sees both versions.
 - **The same source in two layers.** For the SRD the layer of the plugin wins, otherwise the pack that was imported first. This
   happens while a pack is replaced by others. Each layer and pack keeps the date of the first import. Equal dates are decided by the
-  id of the pack.
+  id of the pack. Chapters follow the same rule per book, not per section, so a book never mixes two packs. A pack whose first import has
+  not finished comes last.
 - **Identical entries are not merged across packs.** A merged layer would have several owners and would have to be split when one of
   its packs changes or goes, and page, image and import date exist per pack. Instead an answer lists the sources of the chosen
   layer first and then those of the other live layers. Within one pack, an entry printed in several books stays one layer with

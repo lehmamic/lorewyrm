@@ -105,6 +105,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `smoke/print-views.ts`, not in `signedInRoutes`. Once per Playwright
   version: `npx playwright install --only-shell chromium`. The preview port is derived from the
   worktree path, so parallel worktrees do not collide; `SMOKE_WEB_PORT` overrides it.
+- `node .claude/skills/played-encounters/scripts/check.ts`: checks a TLA+ model of the "Played" mark of an encounter against overlapping
+  requests. **MUST** run after a change to ending or reopening a fight, `PlayedEncounters` or `SessionEditor`; see the skill there.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.
 - `npm run build:brand`: regenerates logo SVGs, favicons and Studio icons from `logo-paths.ts`.
 - `npm run dev:web`, `npm run dev:studio`.

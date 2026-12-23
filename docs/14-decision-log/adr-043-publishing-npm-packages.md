@@ -1,4 +1,4 @@
-# ADR-039: Publishing npm packages
+# ADR-043: Publishing npm packages
 
 ## Context
 

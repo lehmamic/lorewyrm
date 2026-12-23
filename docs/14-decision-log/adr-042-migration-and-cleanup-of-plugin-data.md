@@ -1,0 +1,77 @@
+# ADR-042: Migration and cleanup of plugin data
+
+## Context
+
+Characters, stat blocks, encounters and texts refer to data of plugins and packs. With releases of their own
+([ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md)) these change more often, and existing content must survive every
+version. The hook `migrate` has been in the contract since API 1.0, but nothing calls it, and a character does not know which
+plugin version wrote its state. A renamed entry id breaks references silently. Removed entries, old plugin versions and images
+stay forever, and nobody can see where they are still used.
+
+This was decided on 2026-12-21 and 2026-12-22 and is built step by step in the releases 0.3.0 to 0.6.0. Until a part is built,
+the older ADRs describe the running system.
+
+## Decision
+
+We will make migration part of the plugin contract, replace entry ids through data, and leave the cleanup to an administrator.
+
+### Migration
+
+- **`stateVersion`.** Characters and stat blocks of NPCs store the plugin version that wrote their state. Existing data takes
+  it from the stored calculation, otherwise `0.9.1`.
+- **Every version migrates every earlier one**, also across majors. `migrate` is mandatory when the shape of the state changes.
+  Without the hook the state stays as it is and only `stateVersion` moves on. The optional hook `migrateStatblock` does the
+  same for stat blocks and comes with the next free API minor.
+- **Checked in the CI of the plugin.** `migrations/fixtures/<version>/` holds invented characters of every release. The test kit
+  migrates them to the current version and checks `validateStep` and `deriveStats`.
+- **Trial before the release.** `lorewyrm upload --dry-run` migrates all affected characters and stat blocks in memory and writes
+  nothing. A failure stops the release. The report has only ids, numbers and error messages, because the CI logs are public.
+- **Run after the install.** A patch or minor migrates its major line in the background, and a character that is opened earlier is
+  migrated then. A new major migrates a campaign with `confirmRuleSystemUpgrade`; for a character without a campaign its owner
+  confirms.
+- **Failure loses nothing.** The old state stays and the character is marked. It can be played with its stored values, but
+  level-up and changes of the choices wait for the next plugin version. A character that needs a locked book is no failure: it
+  is migrated once the book is open.
+- **Backup.** Every run that changes data keeps a backup. Only an administrator takes a run back, and characters changed since
+  then are left alone.
+
+### Replaced ids
+
+- An entry may name the ids it replaces in `replaces`. The old id resolves to the new entry at once, unless it is still an
+  entry (see below). A run, with the same backup, then rewrites the references:
+
+  | Where | What it refers to | Changed by |
+  |---|---|---|
+  | Character: `state`, `draft`, `play` | entry ids and keys of choices, values and resources | `migrate`, replaced ids |
+  | Character: `calculation` | plugin and pack versions, derived values | new calculation |
+  | Stat block of an NPC, loot | stat block data, entry ids | `migrateStatblock`, replaced ids |
+  | Encounter | ids of the opponents | replaced ids |
+  | Articles, session logs, notes | `entry:<id>` links | replaced ids |
+  | Chapters of other packs | `entry:<id>` links | not rewritten, the old id keeps resolving |
+
+- Chains lead to the last entry. The import refuses circles, two entries that replace the same id and a change of the type.
+- **An old id that is still an entry.** In the same pack the import refuses it. If another active pack still has the entry, that
+  entry stays valid under its id, and the import warns.
+
+### Cleanup
+
+- **Never automatic.** An administrator sees removed entries and layers, retired packs, majors without a campaign and orphaned
+  images, with the number of references per place. What has no reference can be deleted. For the rest the administrator chooses a
+  replacement or keeps it. Every deletion is logged.
+- **Two exceptions.** Superseded minor and patch versions of a plugin are deleted on upload
+  ([ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md)), and backups of runs 30 days after the run.
+- **Retiring a pack** marks all its layers and chapters as removed; licenses and unlocks stay. It can be undone until the
+  cleanup. A new upload does not bring the pack back, and packs that come with a plugin cannot be retired.
+
+## Status
+
+Accepted
+
+## Consequences
+
+- A plugin that changes the shape of its state has to bring the migration, or its release fails.
+- After 30 days a run can no longer be taken back.
+- The plugin version that wrote a state may be deleted already, so neither a migration nor taking it back may need it.
+- Every new place that stores an entry id has to be added to the rewriting run and to the count of references. Otherwise a cleanup
+  can break it.
+- Chapters of other packs are not rewritten, so their links depend on the old id staying resolvable.

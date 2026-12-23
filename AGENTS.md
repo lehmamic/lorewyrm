@@ -70,7 +70,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   version that is not on npm yet it runs `npm publish --dry-run`, for one that is it fails when the content differs. Also in CI.
 - Publishing the npm packages: workflow `.github/workflows/publish-packages.yml`, after every successful deploy of `main`. It publishes
   each version that is not on npm yet and sets the tag `<package>@<version>`. Started by hand it publishes `<version>-next.<n>` with the npm
-  tag `next`. **NEVER** publish or tag by hand. See `docs/14-decision-log/adr-039-publishing-npm-packages.md`.
+  tag `next`. **NEVER** publish or tag by hand. See `docs/14-decision-log/adr-043-publishing-npm-packages.md`.
 - Release of the Studio: workflow `.github/workflows/release.yml`, started by hand with the version of
   `src/studio/package.json`. Needs `docs/releases/<version>.md`. See `docs/05-studio-release.md`.
 - `npm run pack:check --workspace=@lorewyrm/studio` packs the Studio for macOS without a certificate,

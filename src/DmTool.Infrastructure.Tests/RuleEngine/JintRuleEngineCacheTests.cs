@@ -51,6 +51,19 @@ public sealed class JintRuleEngineCacheTests
         Assert.Equal(RuleEngineFailure.ScriptError, exception.Failure);
     }
 
+    [Theory]
+    [InlineData("migrating", PluginOperation.Migrate, true)]
+    [InlineData("migrating", PluginOperation.MigrateStatblock, true)]
+    [InlineData("mausritter", PluginOperation.MigrateStatblock, false)]
+    [InlineData("v2-demo", PluginOperation.MigrateStatblock, false)]
+    public async Task KnowsWhichOptionalHooksAPluginHas(string id, string hook, bool expected)
+    {
+        var engine = new JintRuleEngine(SystemApiFiles.WithTestShims(new RuleEngineOptions()));
+
+        Assert.Equal(expected, await engine.HasHookAsync(SystemApiFiles.Bundle(id).Script, hook, Token));
+        Assert.Equal(expected, await engine.HasHookAsync(SystemApiFiles.Bundle(id).Script, hook, Token));
+    }
+
     private static RulePluginScript Plugin(string key) =>
         new(key, "1.0.0", "1.0", $$"""definePlugin({ deriveStats() { return { values: { {{key}}: 1 } }; }, resolveRoll() { return null; } });""");
 

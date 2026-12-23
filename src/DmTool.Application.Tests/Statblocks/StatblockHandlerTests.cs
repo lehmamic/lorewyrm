@@ -157,21 +157,33 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("1.3", "1.0.0", "1.0.0")]
-    [InlineData("1.4", "1.1.0", "1.1.0")]
-    [InlineData(null, "1.1.0", "1.1.0")]
-    [InlineData("2.0", "1.1.0", "0.9.5")]
-    public async Task DataIsSavedWithTheVersionOfTheClient(string? client, string created, string updated)
+    [InlineData("1.3", "1.0.0")]
+    [InlineData("1.4", "1.1.0")]
+    [InlineData(null, "1.1.0")]
+    [InlineData("2.0", "1.1.0")]
+    public async Task NewDataIsSavedWithTheVersionOfTheClient(string? client, string created)
+    {
+        InstallTwoVersions();
+
+        var statblock = await CreateAsync(data: """{"ac":14}""", client: client);
+
+        Assert.Equal(created, StateVersionOf(statblock));
+    }
+
+    [Fact]
+    public async Task AnEditBasedOnAnOlderVersionIsRefused()
     {
         InstallTwoVersions();
         var former = Statblock.Create(
             _campaign.Id, "Former", "{}", null, PluginVersion.From("0.9.5"), WorldFactory.CreatedAt);
         await _context.Statblocks.AddAsync(former, Token);
+        var opened = former.ToResponse();
 
-        var statblock = await CreateAsync(data: """{"ac":14}""", client: client);
-        await UpdateAsync(former.ToResponse(), """{"ac":15}""", client: client);
+        await Assert.ThrowsAsync<ConflictException>(() =>
+            UpdateAsync(opened, """{"ac":15}""", stateVersion: "0.9.5"));
+        await UpdateAsync(opened, """{"ac":15}""", stateVersion: "1.1.0");
 
-        Assert.Equal((created, updated), (StateVersionOf(statblock), former.StateVersion.Value));
+        Assert.Equal(("1.1.0", """{"ac":15}"""), (former.StateVersion.Value, former.Data));
     }
 
     [Fact]
@@ -360,8 +372,8 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
             .Handle(new CopyCompendiumEntryCommand(_campaign.Id, entryId, null, locale), Token)
             .AsTask();
 
-    private Task<StatblockResponse> UpdateAsync(StatblockResponse statblock, string data, string? baseEntryId = null, string? client = null) =>
-        new UpdateStatblockCommandHandler(_context.Statblocks, Access, Rules, Bases, _context.Policy, _context.Clock)
+    private Task<StatblockResponse> UpdateAsync(StatblockResponse statblock, string data, string? baseEntryId = null, string? stateVersion = null) =>
+        new UpdateStatblockCommandHandler(_context.Statblocks, _context.StatblockMigrator(_engine), Access, Rules, Bases, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateStatblockCommand(
                     StatblockId.From(statblock.Id),
@@ -370,7 +382,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
                     statblock.Notes,
                     baseEntryId ?? statblock.BaseEntryId,
                     statblock.BaseStatblockId is { } id ? StatblockId.From(id) : null,
-                    Client(client)),
+                    stateVersion),
                 Token)
             .AsTask();
 
@@ -385,7 +397,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
             .AsTask();
 
     private Task<StatblockResponse> GetAsync(StatblockResponse statblock) =>
-        new GetStatblockQueryHandler(_context.Statblocks, Access, _context.Policy)
+        new GetStatblockQueryHandler(_context.Statblocks, Access, _context.StatblockMigrator(_engine), _context.Policy)
             .Handle(new GetStatblockQuery(StatblockId.From(statblock.Id)), Token)
             .AsTask();
 

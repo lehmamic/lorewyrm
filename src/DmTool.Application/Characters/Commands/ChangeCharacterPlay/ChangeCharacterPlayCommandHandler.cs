@@ -8,10 +8,10 @@ namespace DmTool.Application.Characters.Commands.ChangeCharacterPlay;
 
 public sealed class ChangeCharacterPlayCommandHandler(
     ICharacterRepository characters,
+    CharacterLoader loader,
     CharacterRules rules,
     CharacterOptions options,
     CharacterCalculator calculator,
-    CharacterAccess access,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -35,8 +35,7 @@ public sealed class ChangeCharacterPlayCommandHandler(
 
     private async Task<CharacterResponse> ChangeAsync(ChangeCharacterPlayCommand command, CancellationToken cancellationToken)
     {
-        var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
         character.RequireFinishedState();
 
         var before = CharacterPlay.Read(character.Play);
@@ -56,11 +55,10 @@ public sealed class ChangeCharacterPlayCommandHandler(
             && await IsFrozenAsync())
         {
             throw new InvalidInputException(
-                "Equipment and overridden values cannot change while an option of this character is not available.");
+                "Equipment and overridden values cannot change while an option of this character is not available or its migration is open.");
         }
 
-        var stateVersion = await rules.StateVersionForClientAsync(character, campaign, command.Client, cancellationToken);
-        character.ChangePlay(after.ToJsonString(), stateVersion, clock.GetCurrentInstant());
+        character.ChangePlay(after.ToJsonString(), clock.GetCurrentInstant());
         if (CharacterPlay.ChangesCalculation(before, after) && !await IsFrozenAsync())
         {
             await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
@@ -71,6 +69,7 @@ public sealed class ChangeCharacterPlayCommandHandler(
         return await responses.CreateAsync(character, cancellationToken);
 
         async Task<bool> IsFrozenAsync() =>
-            (await options.FindLockedInAsync(character, ruleSet.Plugin, bookAccess, cancellationToken)).Count > 0;
+            character.MigrationHold is not null
+            || (await options.FindLockedInAsync(character, ruleSet.Plugin, bookAccess, cancellationToken)).Count > 0;
     }
 }

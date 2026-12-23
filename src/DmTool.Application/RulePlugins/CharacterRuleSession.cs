@@ -15,6 +15,7 @@ public sealed class CharacterRuleSession
     private readonly PluginPackEntrySource _pack;
     private readonly Dictionary<string, JsonElement?> _known = new(StringComparer.Ordinal);
     private readonly HashSet<ContentPackId> _usedPacks = [];
+    private readonly HashSet<string> _lockedEntries = new(StringComparer.Ordinal);
 
     internal CharacterRuleSession(IRuleEngine engine, RulePlugin plugin, LoadOpenEntries loadOpen)
     {
@@ -24,10 +25,12 @@ public sealed class CharacterRuleSession
         _pack = PluginPackEntrySource.Of(plugin);
     }
 
-    internal delegate Task<IReadOnlyDictionary<string, (JsonElement Entry, ContentPackId Pack)>> LoadOpenEntries(
+    internal delegate Task<LoadedRuleEntries> LoadOpenEntries(
         IReadOnlyCollection<string> ids, CancellationToken cancellationToken);
 
     public IReadOnlyCollection<ContentPackId> UsedPacks => _usedPacks;
+
+    public IReadOnlyCollection<string> LockedEntries => _lockedEntries;
 
     public async Task<RuleResultResponse> InvokeAsync(
         string operation,
@@ -69,7 +72,8 @@ public sealed class CharacterRuleSession
 
     private async Task LoadAsync(IReadOnlyCollection<string> ids, CancellationToken cancellationToken)
     {
-        var open = await _loadOpen(ids, cancellationToken);
+        var (open, locked) = await _loadOpen(ids, cancellationToken);
+        _lockedEntries.UnionWith(locked);
         foreach (var id in ids)
         {
             if (open.TryGetValue(id, out var found))

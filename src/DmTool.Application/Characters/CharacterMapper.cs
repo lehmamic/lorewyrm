@@ -1,6 +1,9 @@
+using DmTool.Application.Migrations;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Migrations;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using Riok.Mapperly.Abstractions;
@@ -11,7 +14,6 @@ namespace DmTool.Application.Characters;
 internal static partial class CharacterMapper
 {
     [MapperIgnoreSource(nameof(Character.Version))]
-    [MapperIgnoreSource(nameof(Character.StateVersion))]
     [MapperIgnoreSource(nameof(Character.DeletedAt))]
     [MapperIgnoreSource(nameof(Character.IsDeleted))]
     [MapperIgnoreSource(nameof(Character.CampaignId))]
@@ -34,6 +36,10 @@ internal static partial class CharacterMapper
 
     [MapperIgnoreSource(nameof(CharacterCalculation.ContentPacks))]
     private static partial CharacterCalculationResponse MapCalculation(CharacterCalculation calculation);
+
+    private static string MapVersion(PluginVersion version) => version.Value;
+
+    private static MigrationHoldResponse? MapHold(MigrationHold? hold) => MigrationHoldResponse.From(hold);
 
     private static Guid MapArticleId(ArticleId id) => id.Value;
 

@@ -8,9 +8,9 @@ namespace DmTool.Application.Characters.Commands.StartCharacterWorkflow;
 
 public sealed class StartCharacterWorkflowCommandHandler(
     ICharacterRepository characters,
+    CharacterLoader loader,
     CharacterRules rules,
     CharacterOptions options,
-    CharacterAccess access,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -18,8 +18,7 @@ public sealed class StartCharacterWorkflowCommandHandler(
 {
     public async ValueTask<CharacterResponse> Handle(StartCharacterWorkflowCommand command, CancellationToken cancellationToken)
     {
-        var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
         var state = character.RequireFinishedState();
 
         var finished = CharacterState.Read(state, character.RuleSystemId);
@@ -45,7 +44,6 @@ public sealed class StartCharacterWorkflowCommandHandler(
             workflow.Id,
             workflow.FirstStep.Id,
             CharacterState.ForWorkflow(state, workflow),
-            plugin.Manifest.Version,
             clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 

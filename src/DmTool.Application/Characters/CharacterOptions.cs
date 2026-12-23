@@ -30,6 +30,28 @@ public sealed class CharacterOptions(
             : await sourceAccess.GetAsync(null, scope, cancellationToken);
     }
 
+    internal async Task<SourceAccess> AccessForMigrationAsync(
+        Character character, Campaign? campaign, CancellationToken cancellationToken)
+    {
+        var access = await sourceAccess.GetForOwnerAsync(
+            character.OwnerId, CharacterRules.PlaysBy(character, campaign) ? campaign : null, cancellationToken);
+
+        return characterAccess.IsOwner(character)
+            ? new SourceAccess(access.OpenBooks
+                .Union((await AccessAsync(character, campaign, cancellationToken)).OpenBooks)
+                .ToHashSet())
+            : access;
+    }
+
+    internal async Task<IReadOnlyList<LockedEntry>> FindInLockedBooksAsync(
+        IReadOnlyCollection<string> ids, RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken) =>
+    [
+        .. (await FindKnownAsync(ids, systemId, cancellationToken)).Values
+            .Where(entry => !entry.IsRemoved && entry.IsLocked(access))
+            .Select(entry => new LockedEntry(entry.Id.Value, entry))
+            .OrderBy(entry => entry.Id, StringComparer.Ordinal),
+    ];
+
     public async Task EnsureOpenAsync(
         Character character, JsonElement state, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)
     {
@@ -117,10 +139,7 @@ public sealed class CharacterOptions(
             return [];
         }
 
-        var known = (await compendium.FindByIdsAsync(
-                [.. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)], cancellationToken))
-            .Where(entry => entry.SystemId == systemId)
-            .ToDictionary(entry => entry.Id.Value, StringComparer.Ordinal);
+        var known = await FindKnownAsync(ids, systemId, cancellationToken);
         var pack = plugin is null ? null : PluginPackEntrySource.Of(plugin);
 
         return
@@ -133,4 +152,13 @@ public sealed class CharacterOptions(
                 .OrderBy(entry => entry.Id, StringComparer.Ordinal),
         ];
     }
+
+    private async Task<Dictionary<string, CompendiumEntry>> FindKnownAsync(
+        IReadOnlyCollection<string> ids, RuleSystemId systemId, CancellationToken cancellationToken) =>
+        ids.Count == 0
+            ? []
+            : (await compendium.FindByIdsAsync(
+                    [.. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)], cancellationToken))
+                .Where(entry => entry.SystemId == systemId)
+                .ToDictionary(entry => entry.Id.Value, StringComparer.Ordinal);
 }

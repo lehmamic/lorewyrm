@@ -3,6 +3,7 @@ using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
+using DmTool.Infrastructure.Persistence.Migrations;
 using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Characters;
@@ -27,7 +28,8 @@ internal sealed record CharacterDocument(
     CharacterCalculationDocument? Calculation = null,
     ArticleId? NpcArticleId = null,
     IReadOnlyList<string>? Aliases = null,
-    string? StateVersion = null)
+    string? StateVersion = null,
+    MigrationHoldDocument? MigrationHold = null)
 {
     public const string CollectionName = "characters";
 
@@ -54,7 +56,8 @@ internal sealed record CharacterDocument(
             character.Calculation is { } calculation ? CharacterCalculationDocument.From(calculation) : null,
             character.NpcArticleId,
             character.Aliases,
-            character.StateVersion.Value);
+            character.StateVersion.Value,
+            MigrationHoldDocument.From(character.MigrationHold));
 
     public Character ToCharacter() =>
         new(
@@ -76,7 +79,8 @@ internal sealed record CharacterDocument(
             Play,
             Calculation?.ToCalculation(),
             NpcArticleId,
-            Aliases);
+            Aliases,
+            MigrationHold?.ToHold());
 
     private IEnumerable<CampaignAssignment> AssignmentsBeforeHistory() =>
         CampaignId is { } campaign ? [new CampaignAssignment(campaign, CreatedAt, EndedAt: null)] : [];

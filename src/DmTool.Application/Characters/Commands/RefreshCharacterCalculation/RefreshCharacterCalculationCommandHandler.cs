@@ -6,10 +6,10 @@ namespace DmTool.Application.Characters.Commands.RefreshCharacterCalculation;
 
 public sealed class RefreshCharacterCalculationCommandHandler(
     ICharacterRepository characters,
+    CharacterLoader loader,
     CharacterRules rules,
     CharacterOptions options,
     CharacterCalculator calculator,
-    CharacterAccess access,
     CharacterResponses responses,
     IAuthorizationPolicy policy)
     : ICommandHandler<RefreshCharacterCalculationCommand, CharacterResponse>
@@ -17,9 +17,13 @@ public sealed class RefreshCharacterCalculationCommandHandler(
     public async ValueTask<CharacterResponse> Handle(
         RefreshCharacterCalculationCommand command, CancellationToken cancellationToken)
     {
-        var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
         character.RequireFinishedState();
+
+        if (character.MigrationHold is not null)
+        {
+            return await responses.CreateAsync(character, cancellationToken);
+        }
 
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
         var bookAccess = await options.AccessAsync(character, campaign, cancellationToken);

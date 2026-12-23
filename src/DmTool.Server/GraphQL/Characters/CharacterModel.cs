@@ -3,6 +3,7 @@ using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
+using DmTool.Server.GraphQL.Migrations;
 using DmTool.Server.GraphQL.RuleSystems;
 using NodaTime;
 
@@ -35,7 +36,10 @@ public sealed record CharacterModel(
     [property: GraphQLDescription("The article of the NPC this character belongs to.")]
     ArticleId? NpcArticleId,
     Instant CreatedAt,
-    Instant? UpdatedAt)
+    Instant? UpdatedAt,
+    [property: GraphQLDescription("The version of the rule plugin the values belong to. Send it back when saving an edit.")]
+    string StateVersion,
+    MigrationHoldModel? MigrationHold)
 {
     public static CharacterModel From(CharacterResponse character) =>
         new(
@@ -58,7 +62,9 @@ public sealed record CharacterModel(
             character.Calculation is { } calculation ? CharacterCalculationModel.From(calculation) : null,
             character.NpcArticleId is { } article ? ArticleId.From(article) : null,
             character.CreatedAt,
-            character.UpdatedAt);
+            character.UpdatedAt,
+            character.StateVersion,
+            MigrationHoldModel.From(character.MigrationHold));
 
     [ID("Campaign")]
     [GraphQLDeprecated("Use currentCampaign. Fails for a character without a campaign.")]

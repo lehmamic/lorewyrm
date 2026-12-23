@@ -1,6 +1,8 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using MongoDB.Driver;
 
@@ -43,6 +45,27 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
             .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToCharacter())];
+    }
+
+    public async Task<IReadOnlyList<CharacterMigrationCandidate>> ListMigrationCandidatesAsync(
+        RuleSystemId systemId, CampaignId? campaignId, PluginVersion target, CancellationToken cancellationToken)
+    {
+        var (system, version) = (systemId.Value, target.Value);
+        var documents = await _characters
+            .Find(character => character.DeletedAt == null
+                               && character.RuleSystemId == system
+                               && character.StateVersion != version
+                               && (campaignId == null || character.CampaignId == campaignId))
+            .Project(character => new { character.Id, character.StateVersion, character.MigrationHold })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. documents.Select(document => new CharacterMigrationCandidate(
+                document.Id,
+                PluginVersion.From(document.StateVersion ?? FormerStateVersion.Value),
+                document.MigrationHold?.ToHold())),
+        ];
     }
 
     public Task AddAsync(Character character, CancellationToken cancellationToken) =>

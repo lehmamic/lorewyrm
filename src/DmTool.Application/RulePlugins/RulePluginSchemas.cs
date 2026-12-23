@@ -24,6 +24,8 @@ internal static class RulePluginSchemas
     public const string StatblockData = "StatblockData";
     public const string StatblockDescribeRequest = "StatblockDescribeRequest";
     public const string StatblockView = "StatblockView";
+    public const string MigrateRequest = "MigrateRequest";
+    public const string MigrateStatblockRequest = "MigrateStatblockRequest";
     public const string GoldenCases = "GoldenCases";
 
     private const string ResourceName = "DmTool.Application.RulePlugins.system-api.schema.json";

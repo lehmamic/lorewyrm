@@ -1,3 +1,4 @@
+using DmTool.Application.Migrations;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Characters;
 using NodaTime;
@@ -26,4 +27,6 @@ public sealed record CharacterResponse(
     CharacterCalculationResponse? Calculation,
     Guid? NpcArticleId,
     Instant CreatedAt,
-    Instant? UpdatedAt);
+    Instant? UpdatedAt,
+    string StateVersion,
+    MigrationHoldResponse? MigrationHold);

@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Statblocks;
 using MongoDB.Driver;
 
@@ -31,6 +32,26 @@ internal sealed class MongoStatblockRepository(IMongoDatabase database) : IStatb
             .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToStatblock())];
+    }
+
+    public async Task<IReadOnlyList<StatblockMigrationCandidate>> ListMigrationCandidatesAsync(
+        IReadOnlyCollection<CampaignId> campaignIds, PluginVersion target, CancellationToken cancellationToken)
+    {
+        var version = target.Value;
+        var documents = await _statblocks
+            .Find(statblock => statblock.DeletedAt == null
+                               && statblock.StateVersion != version
+                               && campaignIds.Contains(statblock.CampaignId))
+            .Project(statblock => new { statblock.Id, statblock.StateVersion, statblock.MigrationHold })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. documents.Select(document => new StatblockMigrationCandidate(
+                document.Id,
+                PluginVersion.From(document.StateVersion ?? FormerStateVersion.Value),
+                document.MigrationHold?.ToHold())),
+        ];
     }
 
     public Task AddAsync(Statblock statblock, CancellationToken cancellationToken) =>

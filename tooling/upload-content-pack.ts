@@ -25,7 +25,8 @@ type ImportResult = {
 
 export const maxArchiveBytes = 90 * 1024 * 1024;
 
-const administratorRole = 'administrator';
+const uploadRoles = ['administrator', 'package-publisher'];
+const uploadRoleNames = uploadRoles.map((role) => `"${role}"`).join(' or ');
 
 export function packArchive(directory: string): Uint8Array<ArrayBuffer> {
   const files: Zippable = { 'pack.json': readFileSync(join(directory, 'pack.json')) };
@@ -45,12 +46,12 @@ export function packArchive(directory: string): Uint8Array<ArrayBuffer> {
   return archive;
 }
 
-export function isAdministrator(accessToken: string): boolean {
+export function mayUpload(accessToken: string): boolean {
   try {
     const payload = JSON.parse(Buffer.from(accessToken.split('.')[1] ?? '', 'base64url').toString('utf8')) as {
       realm_access?: { roles?: string[] };
     };
-    return payload.realm_access?.roles?.includes(administratorRole) ?? false;
+    return payload.realm_access?.roles?.some((role) => uploadRoles.includes(role)) ?? false;
   } catch {
     return false;
   }
@@ -103,7 +104,7 @@ function failureMessage(status: number, body: string): string {
     case 401:
       return 'The server did not accept the sign-in (401).';
     case 403:
-      return `Only users with the realm role "${administratorRole}" may upload content packs (403).`;
+      return `Only users with the realm role ${uploadRoleNames} may upload content packs (403).`;
     case 504:
     case 524:
       return `The gateway stopped waiting (${status}), but the import goes on. Run the command again later, it should report "unchanged".`;
@@ -148,9 +149,9 @@ async function run(): Promise<void> {
 
   const archive = packArchive(directory);
   const accessToken = await signIn(target.issuer);
-  if (!isAdministrator(accessToken)) {
+  if (!mayUpload(accessToken)) {
     throw new Error(
-      `Your user has no realm role "${administratorRole}" in ${target.issuer}. See docs/03-content-packs.md.`,
+      `Your user has no realm role ${uploadRoleNames} in ${target.issuer}. See docs/03-content-packs.md.`,
     );
   }
 

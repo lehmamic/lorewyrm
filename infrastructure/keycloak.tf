@@ -235,6 +235,72 @@ resource "keycloak_client_scope_assignments" "clients" {
   optional_scopes = ["offline_access"]
 }
 
+# May upload packages and nothing else of what an administrator may do
+resource "keycloak_role" "package_publisher" {
+  for_each = local.realms
+
+  realm_id    = keycloak_realm.realm[each.key].id
+  name        = "package-publisher"
+  description = "Uploads packages to the DM Tool"
+}
+
+resource "random_password" "publisher_client_secret" {
+  for_each = local.realms
+
+  length  = 48
+  special = false
+}
+
+# CI of the plugin and pack repositories: signs in with client credentials, without a user
+resource "keycloak_openid_client" "publisher" {
+  for_each = local.realms
+
+  realm_id      = keycloak_realm.realm[each.key].id
+  client_id     = "lorewyrm-publisher"
+  name          = "Lorewyrm package publisher"
+  enabled       = true
+  access_type   = "CONFIDENTIAL"
+  client_secret = random_password.publisher_client_secret[each.key].result
+
+  service_accounts_enabled     = true
+  standard_flow_enabled        = false
+  direct_access_grants_enabled = false
+  implicit_flow_enabled        = false
+  full_scope_allowed           = false
+}
+
+resource "keycloak_openid_client_service_account_realm_role" "publisher" {
+  for_each = local.realms
+
+  realm_id                = keycloak_realm.realm[each.key].id
+  service_account_user_id = keycloak_openid_client.publisher[each.key].service_account_user_id
+  role                    = keycloak_role.package_publisher[each.key].name
+}
+
+# Without full scope the token carries only roles mapped to the client
+resource "keycloak_generic_role_mapper" "publisher" {
+  for_each = local.realms
+
+  realm_id  = keycloak_realm.realm[each.key].id
+  client_id = keycloak_openid_client.publisher[each.key].id
+  role_id   = keycloak_role.package_publisher[each.key].id
+}
+
+resource "keycloak_client_scope_assignments" "publisher" {
+  for_each = local.realms
+
+  realm_id  = keycloak_realm.realm[each.key].id
+  client_id = keycloak_openid_client.publisher[each.key].id
+
+  default_scopes = [
+    "basic",
+    "profile",
+    "roles",
+    keycloak_openid_client_scope.api[each.key].name,
+  ]
+  optional_scopes = []
+}
+
 # Test user for local development: terraform output -raw local_test_user_password
 resource "random_password" "local_test_user" {
   length  = 24

@@ -27,10 +27,13 @@ architecture tests.
   gets `ResourceNotFoundException`, so an id does not reveal that the campaign exists; a member without the
   permission gets `AccessDeniedException`. GraphQL maps them to the codes `NOT_FOUND` and `FORBIDDEN`, MCP to a tool
   error ("Not found: …", "Not allowed: …").
-- One role is global: the Keycloak realm role `administrator`, for actions on the whole installation such as uploading
+- Two roles are global. The first is the Keycloak realm role `administrator`, for actions on the whole installation such as uploading
   content packs and assigning books (ADR-008). The server reads it from the token (`ICurrentUser.IsAdministrator`), a handler asks
   `IAuthorizationPolicy.EnsureAdministrator()`; `IsAdministrator` only tells the viewer what to show. The role gives no
   access to campaigns or worlds. It opens all books for reading, decided only in `ICompendiumSourceAccess` (ADR-008).
+  The second is `package-publisher` for the service account of CI: it adds only the upload of packages, which asks
+  `IAuthorizationPolicy.EnsurePackagePublisher()`. Administrators pass that check too. Apart from the upload, the service account has
+  the rights of an ordinary user: it can create own data, but has no access to the data of others or to administration.
 - A secret field is a `GameMasterSecret<T>`. It reaches a response only through `IAuthorizationPolicy.Reveal`, which
   returns `null` for everyone but game masters.
 - Every handler takes `IAuthorizationPolicy` or is marked with `[AllowWithoutResourceAuthorization(reason)]` when it

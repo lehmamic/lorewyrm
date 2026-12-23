@@ -80,7 +80,7 @@ public sealed class CompendiumTests
     public void TheServerImportsContentPacksOnlyThroughTheCheckedUpload() =>
         Types().That().ResideInAssembly(ServerAssembly)
             .Should().NotDependOnAny(typeof(ImportContentPackCommand))
-            .Because("UploadContentPackCommand checks the administrator, ImportContentPackCommand does not")
+            .Because("UploadContentPackCommand checks the realm role, ImportContentPackCommand does not")
             .Check(Instance);
 
     private static bool Takes(Type type, Type dependency) =>

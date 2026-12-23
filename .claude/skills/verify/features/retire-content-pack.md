@@ -183,7 +183,8 @@ click button "Retire dnd-2024-second-sample"
 click in alertdialog button "Retire pack"
 text row /dnd-2024-second-sample/ "Retired"
 click in navigation "Administration sections" link "Books"
-see h1 "Administration"
+see h2 "Books"
+see table "Books"
 gone link "Sample Handbook"
 shot no-book
 refused "is in no content pack" graphql mutation { assignBook(input: { userId: "<greta>", bookId: "dnd-2024:sample-book" }) { bookOwner { id } errors { ... on Error { message } } } }
@@ -198,11 +199,13 @@ click in navigation "Campaign modes" link "Compendium"
 click in main link "Books"
 see h1 "Books"
 reload
+see text "No books to read"
 gone link /Sample Handbook/
 click in navigation "Campaign modes" link "Overview"
 click link "Campaign settings"
 see h1 "Settings of The Dimming Lamps"
 reload
+see in region "Books" text "No book for this rule system"
 gone in region "Books" switch "Sample Handbook"
 ```
 

@@ -20,6 +20,12 @@ public sealed class RulePluginSelection(IRulePluginRepository plugins, PluginUpd
             updates.PendingUpgrade(installed, campaign.RuleSystemMajor));
     }
 
+    internal async Task<RulePlugin?> ResolveAsync(
+        RuleSystemId systemId, Campaign? campaign, CancellationToken cancellationToken) =>
+        campaign?.RuleSystemId == systemId
+            ? (await ResolveForAsync(campaign, cancellationToken)).Current
+            : (await ResolveLatestForSystemAsync(systemId, cancellationToken)).Plugin;
+
     internal async Task<(ClientRulePlugin Current, RulePlugin? Pending)> ResolveForClientAsync(
         Campaign campaign, PluginCompatibility? client, CancellationToken cancellationToken)
     {

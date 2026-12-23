@@ -13,6 +13,7 @@ A game master creates a world of their own, then a campaign in it with a rule sy
 
 - Dashboard: the links `New world` and `New campaign`.
 - `Worlds` and `Campaigns` in the navigation `Areas`, each with its own "New" link.
+- `New campaign in this world` on a world. `New world` and `New campaign` in the menus `Switch world` and `Switch campaign`.
 - Command bar (⌘P), then `>` and the name of the command.
 
 ## Driving it with verify.ts
@@ -72,11 +73,22 @@ gone link /The Sunken Crown/
 shot other-person
 ```
 
-- **Second view.** The answer lists `The Sunken Crown` with the world `Aerthos`:
-  `node tooling/verify/verify.ts graphql create-campaign '{ myCampaigns { name world { name } } }'`
+- **Stored.** The API returns the campaign with its world to the owner only.
+
+```steps gm
+graphql { myCampaigns { name world { name } } }
+answer "The Sunken Crown"
+answer "Aerthos"
+```
+
+```steps admin
+graphql { myCampaigns { name } }
+lacks "The Sunken Crown"
+```
 
 ## Gotchas
 
+- Not driven: a new world inside the wizard, an official setting, a one-shot.
 - Only `D&D 5.5e (2024)` can be chosen. The other rule systems are planned and have no plugin.
 - The journey creates new data each time. Run it once per launch, otherwise `Aerthos` matches twice.
 - The entry points in `Areas` and the command bar are not driven by the journey. Drive them when a change touches them.

@@ -414,6 +414,12 @@
 - Measures: metric or imperial is a preference of the user (default by language). Only the display converts, stored data stays ([ADR-044](14-decision-log/adr-044-measures-are-converted-for-display.md)).
 - Inspecting packages: `lorewyrm inspect` writes a local HTML report instead of an admin view, so that it works before an upload and book content stays private ([ADR-045](14-decision-log/adr-045-inspecting-packages-with-the-cli.md)).
 - Facets belong to the plugin, and the search looks only at open layers ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Search text: one per source of a layer, without the slug, so that a search never finds the name of a closed book ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Identical entries of two packs stay two layers, because a pack owns its layers alone. The answer lists the sources of all live layers ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Same source in two layers: the plugin wins for the SRD, otherwise the pack imported first; the date of the first import is stored ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- An entry with only removed layers still resolves by id ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Rewriting entries into layers: the migration compares every answer and aborts the start on a difference, without writing. The former fields stay until a later release ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Deploy: the workflow waits until the new server is ready and fails after 5 minutes, the old one keeps running ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
 - Migration: a dry run before the release of a plugin stops it on a failure. A failed migration loses nothing, the old state stays and the character is marked ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 
 2026-12-23 (migration of characters and stat blocks):

@@ -2,24 +2,35 @@ import { useLingui } from '@lingui/react/macro';
 
 import { MarkdownView, PrintCard, PrintCardSize } from '@lorewyrm/design-system';
 
+import type { EntryBadge } from '../../compendium/entry-badge';
 import type { EntryFact } from '../../compendium/entry-fact';
+import type { EntryScore } from '../../compendium/entry-score';
 import { formatModifier } from '../../compendium/format-modifier';
-import type { MonsterAbility } from '../../compendium/parse-monster-data';
 import { useAbilityNames } from '../../compendium/use-ability-names';
 import { plainMarkdown } from '../print-markdown';
 import { PrintCardAbilities, PrintCardAbilityName } from './print-card-content.styled';
 import { PrintCardFacts } from './print-card-facts';
+import { printCardNote } from './print-card-note';
 
 export type PrintMonsterCardProps = {
   title: string;
   subtitle?: string | null;
+  badges?: readonly EntryBadge[];
   facts: readonly EntryFact[];
-  abilities: readonly MonsterAbility[];
+  abilities: readonly EntryScore[];
   sections: readonly { id: string; label?: string; text: string }[];
   source?: string | null;
 };
 
-export function PrintMonsterCard({ title, subtitle, facts, abilities, sections, source }: PrintMonsterCardProps) {
+export function PrintMonsterCard({
+  title,
+  subtitle,
+  badges = [],
+  facts,
+  abilities,
+  sections,
+  source,
+}: PrintMonsterCardProps) {
   const { t } = useLingui();
   const names = useAbilityNames();
 
@@ -27,7 +38,7 @@ export function PrintMonsterCard({ title, subtitle, facts, abilities, sections, 
     <PrintCard
       title={title}
       size={PrintCardSize.Wide}
-      subtitle={subtitle}
+      subtitle={printCardNote(subtitle, badges)}
       footer={source}
       facts={
         <>

@@ -30,13 +30,8 @@ internal sealed class MongoContentPackRepository(IMongoDatabase database) : ICon
     public async Task<IReadOnlyDictionary<BookId, int>> CountEntriesBySourceAsync(CancellationToken cancellationToken)
     {
         var counts = await _entries.AsQueryable()
-            .Where(entry => entry.RemovedAt == null)
-            .Select(entry => new
-            {
-                entry.SystemId,
-                Sources = entry.Sources.Select(source => source.Source)
-                    .Union(entry.Variants.Select(variant => variant.Source)),
-            })
+            .Where(entry => entry.SearchViews!.Any())
+            .Select(entry => new { entry.SystemId, Sources = entry.SearchViews!.Select(view => view.Source).Distinct() })
             .SelectMany(entry => entry.Sources, (entry, source) => new { entry.SystemId, Source = source })
             .GroupBy(entry => entry)
             .Select(group => new { group.Key.SystemId, group.Key.Source, Count = group.Count() })

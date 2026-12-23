@@ -4,27 +4,38 @@ import { stripVTControlCharacters } from 'node:util';
 
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import {
+  type ApiContext,
+  type ApiRun,
+  checkAnswer,
+  describeTools,
+  insertKept,
+  keepValue,
+  parseCall,
+  parseRefused,
+  type PathPart,
+} from './api-steps.ts';
 import { CliError, didYouMean, script as cliScript } from './cli.ts';
 import { repository } from './instance.ts';
-import { people, type Person } from './issuer.ts';
+import { people } from './issuer.ts';
 import { type Recorder, renderRequest } from './recorder.ts';
 import type { StepResult } from './report.ts';
+import type { Surface, SurfaceName } from './surface.ts';
 
-export type StepContext = {
-  page: Page;
-  recorder: Recorder;
-  person: Person;
-  webUrl: string;
-  mailUrl: string;
-  folder: string;
-};
+// Without a surface no step may need a page.
+export type StepContext = ApiContext & { surface?: Surface; mailUrl: string };
+type PageContext = StepContext & { surface: Surface; page: Page; recorder: Recorder };
 type Role = Parameters<Page['getByRole']>[0];
 type Name = { name?: string | RegExp; exact?: boolean };
 type Target = (page: Page) => Locator;
 type StepOutput = { text: string; data?: unknown };
-type Run = (context: StepContext) => Promise<StepOutput | void>;
-type Verb = { group: string; usage: string; summary: string; parse: (tokens: string[]) => Run };
-export type Step = { line: string; run: Run };
+type Run = (context: PageContext) => Promise<StepOutput | void>;
+type Verb = { group: string; usage: string; summary: string } & (
+  | { only?: SurfaceName; parse: (tokens: string[]) => Run }
+  // Needs no page. Gets the rest of the line as it is, because GraphQL and JSON have quotes of their own.
+  | { only?: SurfaceName; parseApi: (rest: string) => ApiRun }
+);
+export type Step = { line: string; needsPage: boolean; run: Run };
 
 const timeout = Number(process.env.VERIFY_STEP_TIMEOUT ?? 10_000);
 
@@ -105,7 +116,16 @@ function takeFileName(tokens: string[]): string {
   return name;
 }
 
-async function capture({ page, folder }: StepContext, name: string): Promise<StepOutput> {
+function takeOnly<Value>(rest: string, take: (tokens: string[]) => Value): Value {
+  const tokens = tokenize(rest);
+  const value = take(tokens);
+  if (tokens.length > 0) {
+    throw new Error(`Not understood at the end of the step: ${tokens.join(' ')}.`);
+  }
+  return value;
+}
+
+async function capture({ page, folder }: PageContext, name: string): Promise<StepOutput> {
   mkdirSync(folder, { recursive: true });
   const path = join(folder, name);
   await page.screenshot({ path: `${path}.png`, animations: 'disabled' });
@@ -118,19 +138,20 @@ async function waitUntilLoaded(page: Page) {
   await expect(page.getByRole('status', { name: /^Loading/ })).toHaveCount(0, { timeout });
 }
 
-async function signIn({ page, person, webUrl }: StepContext) {
-  await page.goto(webUrl);
+async function signIn({ page, surface }: PageContext) {
+  await surface.open('/');
   const button = page.getByRole('button', { name: 'Sign in' });
   const navigation = page.getByRole('navigation', { name: 'Areas' });
   await expect(button.or(navigation)).toBeVisible({ timeout });
   if (await button.isVisible()) {
+    await surface.prepareSignIn();
     await button.click();
-    await page.getByRole('button', { name: people[person].name }).click({ timeout });
+    await surface.chooseIdentity();
   }
   await expect(navigation).toBeVisible({ timeout });
 }
 
-async function openMail({ page, person, mailUrl }: StepContext, subject: string): Promise<StepOutput> {
+async function openMail({ page, person, mailUrl }: PageContext, subject: string): Promise<StepOutput> {
   const query = encodeURIComponent(`to:"${people[person].email}" subject:"${subject}"`);
   let id: string | undefined;
   await expect
@@ -152,20 +173,20 @@ async function openMail({ page, person, mailUrl }: StepContext, subject: string)
   return { text: text.trimEnd(), data: { mail: text, link } };
 }
 
-async function settle({ page, recorder }: StepContext) {
+async function settle({ page, recorder }: PageContext) {
   await waitUntilLoaded(page);
   await recorder.waitUntilQuiet(timeout);
   await waitUntilLoaded(page);
 }
 
-async function describePage({ page, person }: StepContext): Promise<StepOutput> {
+async function describePage({ page, person }: PageContext): Promise<StepOutput> {
   const h1 = await page.getByRole('heading', { level: 1 }).allInnerTexts();
   const openDialogs = await page.getByRole('dialog').count();
-  const size = page.viewportSize();
+  const size = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
   const data = { person, name: people[person].name, url: page.url(), title: await page.title(), h1, openDialogs, size };
   return {
     text: `${data.name} (${person}) at ${data.url}
-title "${data.title}", h1 ${JSON.stringify(h1)}, ${openDialogs} open dialogs, ${size?.width} x ${size?.height}`,
+title "${data.title}", h1 ${JSON.stringify(h1)}, ${openDialogs} open dialogs, ${size.width} x ${size.height}`,
     data,
   };
 }
@@ -192,7 +213,7 @@ function onTargetWith<Value>(
   };
 }
 
-function withValue(act: (context: StepContext, value: string) => Promise<StepOutput | void>) {
+function withValue(act: (context: PageContext, value: string) => Promise<StepOutput | void>) {
   return (tokens: string[]): Run => {
     const value = takeValue(tokens);
     return (context) => act(context, value);
@@ -211,22 +232,22 @@ export const verbs: Record<string, Verb> = {
     group: 'Go',
     usage: 'goto <path>',
     summary: 'opens a path of the web app, such as /characters',
-    parse: withValue(async ({ page, webUrl }, path) => {
-      await page.goto(new URL(path, webUrl).href);
-    }),
+    parse: withValue(({ surface, memory }, path) => surface.open(insertKept(memory, path))),
   },
   reload: {
     group: 'Go',
     usage: 'reload',
-    summary: 'loads the page again, to prove that something was stored',
+    summary: 'waits until the page has saved, then loads it again, to prove that something was stored',
     parse:
       () =>
-      async ({ page }) => {
+      async ({ page, recorder }) => {
+        await recorder.waitUntilQuiet(timeout);
         await page.reload();
       },
   },
   mail: {
     group: 'Go',
+    only: 'web',
     usage: 'mail "<subject>"',
     summary: 'waits for the newest mail to this person, prints it and opens its link',
     parse: withValue(openMail),
@@ -240,7 +261,7 @@ export const verbs: Record<string, Verb> = {
       if (!(width > 0 && height > 0)) {
         throw new Error('The size needs two numbers.');
       }
-      return ({ page }) => page.setViewportSize({ width, height });
+      return ({ surface }) => surface.resize(width, height);
     },
   },
   click: {
@@ -322,6 +343,76 @@ export const verbs: Record<string, Verb> = {
       const expected = takeExpected(tokens);
       const pattern = typeof expected === 'string' ? new RegExp(RegExp.escape(expected)) : expected;
       return ({ page }) => expect.poll(() => page.url(), { timeout }).toMatch(pattern);
+    },
+  },
+  graphql: {
+    group: 'Call the server',
+    usage: 'graphql <query> [variables <json>]',
+    summary: 'asks the API as this person. src/schema.graphql lists the fields',
+    parseApi: parseCall('graphql'),
+  },
+  tools: {
+    group: 'Call the server',
+    usage: 'tools [<tool>]',
+    summary: 'lists the MCP tools, or describes one with its input',
+    parseApi: (rest) => (context) => describeTools(context, rest.trim() || undefined),
+  },
+  mcp: {
+    group: 'Call the server',
+    usage: 'mcp <tool> [<json>]',
+    summary: 'calls an MCP tool of the server, like an agent outside the Studio',
+    parseApi: parseCall('mcp'),
+  },
+  agent: {
+    group: 'Call the server',
+    only: 'studio',
+    usage: 'agent <tool> [<json>]',
+    summary: 'calls a tool as the running agent of the Studio, also those that steer the app',
+    parseApi: parseCall('agent'),
+  },
+  http: {
+    group: 'Call the server',
+    usage: 'http <METHOD> <path> [<json>|@<folder>]',
+    summary: 'any other endpoint. @ sends a rule plugin or content pack as a zip',
+    parseApi: parseCall('http'),
+  },
+  refused: {
+    group: 'Call the server',
+    usage: 'refused <expected> <call>',
+    summary: 'passes only when graphql, mcp or http is refused with this message',
+    parseApi: (rest) => {
+      const [expected] = tokenize(rest);
+      if (!isName(expected)) {
+        throw new Error('The step is missing why the call is refused.');
+      }
+      return parseRefused(parseName(expected).name!, rest.trim().slice(expected!.length));
+    },
+  },
+  answer: {
+    group: 'Call the server',
+    usage: 'answer <expected>',
+    summary: 'the last answer contains it',
+    parseApi: (rest) => checkAnswer(takeOnly(rest, takeExpected), true),
+  },
+  lacks: {
+    group: 'Call the server',
+    usage: 'lacks <expected>',
+    summary: 'the last answer does not contain it',
+    parseApi: (rest) => checkAnswer(takeOnly(rest, takeExpected), false),
+  },
+  keep: {
+    group: 'Call the server',
+    usage: 'keep <name> <field>…',
+    summary: 'keeps a value of the last answer as <name> for later calls and goto',
+    parseApi: (rest) => {
+      const [name, ...path] = tokenize(rest);
+      if (!name || !/^[a-z][\w-]*$/.test(name)) {
+        throw new Error('The name starts with a small letter.');
+      }
+      return keepValue(
+        name,
+        path.map((token): PathPart => (token.startsWith('"') ? { entry: unquote(token) } : { key: token })),
+      );
     },
   },
   shot: {
@@ -420,7 +511,7 @@ export function describeSteps(): string {
   const groups = Map.groupBy(Object.values(verbs), ({ group }) => group);
   const lines = [...groups].map(
     ([group, entries]) =>
-      `${group}\n${entries.map(({ usage, summary }) => `  ${usage.padEnd(33)}${summary}`).join('\n')}`,
+      `${group}\n${entries.map(({ usage, summary }) => `  ${usage.padEnd(41)}${summary}`).join('\n')}`,
   );
   return `Steps for do (one argument each), drive (one line each) and the journeys. # starts a comment.
 
@@ -433,28 +524,39 @@ Expected    "part of the text" or /a regular expression/, always the last part o
 
 Examples    click in navigation "Campaign modes" link "Plan"
             text in region "I lead" link /The Sunken Crown/ "Aerthos"
-            text status "Saved"          the only status on the page contains "Saved"`;
+            text status "Saved"          the only status on the page contains "Saved"
+            mcp list_campaigns
+            keep campaign "The Dimming Lamps" id      the entry with this value in one of its fields, its id
+            mcp get_campaign {"campaignId":"<campaign>"}
+            refused "Not found" mcp get_campaign {"campaignId":"<campaign>"}`;
 }
 
-export function parseStep(line: string): Step {
+export function parseStep(line: string, surface: SurfaceName = 'web'): Step {
   const [name = '', ...tokens] = tokenize(line);
   if (!Object.hasOwn(verbs, name)) {
     const known = Object.keys(verbs);
     throw new Error(`Unknown step "${name}".${didYouMean(name, known)} Steps: ${known.join(', ')}.`);
   }
-  const { usage, parse } = verbs[name]!;
+  const verb = verbs[name]!;
+  const { usage } = verb;
+  if (verb.only && verb.only !== surface) {
+    throw new Error(`"${name}" only works with --on ${verb.only}.`);
+  }
   try {
-    const run = parse(tokens);
+    if ('parseApi' in verb) {
+      return { line, needsPage: verb.only !== undefined, run: verb.parseApi(line.slice(name.length).trim()) };
+    }
+    const run = verb.parse(tokens);
     if (tokens.length > 0) {
       throw new Error(`Not understood at the end of the step: ${tokens.join(' ')}`);
     }
-    return { line, run };
+    return { line, needsPage: true, run };
   } catch (error) {
     throw new Error(`${(error as Error).message} Expected: ${usage}`, { cause: error });
   }
 }
 
-export function parseSteps(script: string): Step[] {
+export function parseSteps(script: string, surface: SurfaceName = 'web'): Step[] {
   const problems: { step: string; error: string }[] = [];
   const steps = script
     .split('\n')
@@ -462,7 +564,7 @@ export function parseSteps(script: string): Step[] {
     .filter((line) => line && !line.startsWith('#'))
     .flatMap((line) => {
       try {
-        return [parseStep(line)];
+        return [parseStep(line, surface)];
       } catch (error) {
         problems.push({ step: line, error: (error as Error).message });
         return [];
@@ -487,23 +589,38 @@ const advice: [RegExp, string][] = [
   [/still loads data|Loading/, 'Look at "network" and "console", and at: logs server'],
   [/start tracing|Tracing has/, 'Record with "trace start" first and end each recording with one "trace stop <name>".'],
   [/ERR_CONNECTION|ECONNREFUSED/, `The app does not answer. Run: ${cliScript} doctor`],
+  [/Port 47813/, 'Wait a few seconds and run it again. Close the other sign-in when it stays open.'],
   [/filechooser/, 'The element opens no file dialog. Name the button that does.'],
   [/ENOENT/, 'The file does not exist. Paths are relative to the root of the repository.'],
   [/page\.evaluate/, 'The expression is not valid JavaScript or threw an error in the page.'],
   [/no mail to/, 'Look at "network" for the step that sends it, and at: logs server'],
 ];
+const apiOtherwise = `Not expected. Look at: ${cliScript} logs server, and: ${cliScript} help steps`;
 const otherwise =
   'Read failure.aria.txt in the evidence folder for the roles and names on the page, or run "aria". When the page was still changing, "see" what you wait for first.';
 
-export async function runSteps(context: StepContext, steps: Step[]): Promise<StepResult[]> {
+export async function runSteps(stepContext: StepContext, steps: Step[]): Promise<StepResult[]> {
+  const { surface } = stepContext;
+  // The caller opens a surface as soon as one step needs a page.
+  const context = {
+    ...stepContext,
+    agent: surface?.agent,
+    page: surface?.page,
+    recorder: surface?.recorder,
+  } as PageContext;
   const results: StepResult[] = [];
-  for (const { line, run } of steps) {
+  for (const { line, needsPage, run } of steps) {
     try {
       results.push({ step: line, ok: true, ...(await run(context)) });
     } catch (failure) {
       const error = stripVTControlCharacters((failure as Error).message);
-      const next = advice.find(([pattern]) => pattern.test(error))?.[1] ?? otherwise;
-      const { data } = await capture(context, 'failure');
+      const known = failure instanceof CliError ? failure.next : undefined;
+      const next =
+        known ??
+        (needsPage ? undefined : apiOtherwise) ??
+        advice.find(([pattern]) => pattern.test(error))?.[1] ??
+        otherwise;
+      const { data } = surface ? await capture(context, 'failure') : {};
       results.push({ step: line, ok: false, error, next, data });
       break;
     }

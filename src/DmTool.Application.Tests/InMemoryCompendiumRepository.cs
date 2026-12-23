@@ -19,17 +19,20 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
     public Task<CompendiumPage> SearchAsync(CompendiumSearch search, CancellationToken cancellationToken)
     {
-        var matches = _entries.Values
-            .Where(entry => entry.SystemId == search.SystemId && !entry.IsRemoved && !entry.IsLocked(search.Access))
+        var matches = Open(search.SystemId, search.Access)
             .Where(entry => search.Types.Count == 0 || search.Types.Contains(entry.Type))
             .Where(entry => search.Text is null
-                            || entry.Name.Texts.Values.Any(name => name.Contains(search.Text, StringComparison.OrdinalIgnoreCase)))
+                            || _entries[entry.Id].Views
+                                .Where(view => search.Access.IsUnlocked(entry.SystemId, view.Source, view.Kind))
+                                .SelectMany(view => view.Name.Texts.Values)
+                                .Any(name => name.Contains(search.Text, StringComparison.OrdinalIgnoreCase)))
             .Where(entry => (search.Facets ?? []).All(facet =>
                 entry.Facets.Any(value => value.Key == facet.Key && facet.Values.Contains(value.Value))))
             .Where(entry => (search.Tags ?? []).All(entry.Tags.Contains))
             .Where(entry => search.AnyTags is not { Count: > 0 } || search.AnyTags.Any(entry.Tags.Contains))
-            .OrderBy(entry => entry.Name.Resolve(search.Locale, entry.OriginalLanguage).Text, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(entry => entry.NameIn(search.Locale), StringComparer.OrdinalIgnoreCase)
             .ThenBy(entry => entry.Id.Value, StringComparer.Ordinal)
+            .Select(entry => _entries[entry.Id])
             .ToArray();
 
         return Task.FromResult(new CompendiumPage([.. matches.Skip(search.Skip).Take(search.Take)], matches.Length));
@@ -38,9 +41,7 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
     public Task<CompendiumCounts> CountAsync(
         RuleSystemId systemId, SourceAccess access, string? facetType, CancellationToken cancellationToken)
     {
-        var open = _entries.Values
-            .Where(entry => entry.SystemId == systemId && !entry.IsRemoved && !entry.IsLocked(access))
-            .ToArray();
+        var open = Open(systemId, access).ToArray();
         return Task.FromResult(new CompendiumCounts(
             open.CountBy(entry => entry.Type).ToDictionary(),
             open.Where(entry => entry.Type == facetType).SelectMany(entry => entry.Facets).CountBy(facet => facet).ToDictionary()));
@@ -50,14 +51,7 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntryName>>(
         [
-            .. _entries.Values
-                .Where(entry => entry.SystemId == systemId && !entry.IsRemoved && !entry.IsLocked(access))
-                .Select(entry => new CompendiumEntryName(
-                    entry.Id,
-                    entry.Name,
-                    entry.OriginalLanguage,
-                    entry.Sources,
-                    [.. entry.Variants.Select(variant => new VariantName(variant.Source, variant.Kind, variant.Name))])),
+            .. Open(systemId, access).Select(entry => new CompendiumEntryName(entry.Id, entry.Name, entry.OriginalLanguage)),
         ]);
 
     public Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
@@ -65,10 +59,10 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. ids.Where(_entries.ContainsKey).Select(id => _entries[id])]);
 
     public Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.PackId == packId)]);
+        Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.LayerOf(packId) is not null)]);
 
     public Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.Image?.ImageId == imageId)]);
+        Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.Layers.Any(layer => layer.Image?.ImageId == imageId))]);
 
     public Task SaveAsync(IReadOnlyCollection<CompendiumEntry> entries, CancellationToken cancellationToken)
     {
@@ -85,4 +79,10 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
         return Task.CompletedTask;
     }
+
+    private IEnumerable<EntryReading> Open(RuleSystemId systemId, SourceAccess access) =>
+        _entries.Values
+            .Where(entry => entry.SystemId == systemId && !entry.IsRemoved)
+            .Select(entry => entry.Read(access))
+            .Where(entry => !entry.Restricted);
 }

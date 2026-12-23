@@ -166,6 +166,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     imageAlt: null,
     imageCredit: null,
     data: null,
+    view: null,
     choices: null,
     grants: null,
     progression: null,

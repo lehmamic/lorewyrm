@@ -16,7 +16,6 @@ public sealed partial class ContenderLoader(
     RulePluginSelection plugins,
     CombatantSourceLoader sourceLoader,
     StatblockRules statblockRules,
-    StatblockResolver statblockResolver,
     ILogger<ContenderLoader> logger)
 {
     internal async Task<IReadOnlyList<Contender>> LoadAsync(
@@ -35,8 +34,7 @@ public sealed partial class ContenderLoader(
             {
                 values = sources.FindCharacterId(combatant) is { } id
                     ? ValuesOf(await characters.FindByIdAsync(id, cancellationToken), initiative)
-                    : await DescribeAsync(
-                        campaign, combatant, sources, rules, initiative, locale, cancellationToken);
+                    : await DescribeAsync(combatant, sources, rules, initiative, locale, cancellationToken);
                 known[combatant.Source] = values;
             }
 
@@ -70,7 +68,6 @@ public sealed partial class ContenderLoader(
     }
 
     private async Task<FighterValues> DescribeAsync(
-        Campaign campaign,
         Combatant combatant,
         CombatantSources sources,
         StatblockRuleSet? rules,
@@ -88,7 +85,7 @@ public sealed partial class ContenderLoader(
             var (entry, statblock) = sources.Find(combatant);
             var data = entry is null
                 ? statblock
-                : (await statblockResolver.ReadEntryAsync(campaign, rules, entry, locale, cancellationToken)).Data;
+                : await rules.ReadAsync(entry, locale, cancellationToken);
 
             return data is null
                 ? FighterValues.Unknown

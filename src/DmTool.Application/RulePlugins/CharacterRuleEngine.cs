@@ -34,11 +34,12 @@ public sealed class CharacterRuleEngine(
         ];
         var existing = (await compendium.FindByIdsAsync(wanted, cancellationToken))
             .Where(entry => !entry.IsRemoved)
-            .ToLookup(entry => entry.IsLocked(access));
+            .Select(entry => entry.Read(access))
+            .ToLookup(entry => entry.Restricted);
 
         return new LoadedRuleEntries(
             existing[false].ToDictionary(
-                entry => entry.Id.Value, entry => (entry.ToRuleEntry(access), entry.PackId), StringComparer.Ordinal),
+                entry => entry.Id.Value, entry => (entry.ToRuleEntry(), entry.PackId), StringComparer.Ordinal),
             [.. existing[true].Select(entry => entry.Id.Value)]);
     }
 }

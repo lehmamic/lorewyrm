@@ -7,9 +7,12 @@ import { join } from 'node:path';
 import { type Browser, chromium, type Page } from '@playwright/test';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { createRecorder, type Recorder } from './recorder.ts';
+import { createApi } from './api.ts';
+import type { Recorder } from './recorder.ts';
 import { renderReport } from './report.ts';
 import { parseSteps, runSteps } from './steps.ts';
+import type { Surface } from './surface.ts';
+import { createWebSurface } from './web-surface.ts';
 
 const html = `<!doctype html><title>Test page</title><h1>Camp</h1>
   <section aria-label="Left"><button onclick="result.textContent = 'left'">Open</button></section>
@@ -18,6 +21,7 @@ const html = `<!doctype html><title>Test page</title><h1>Camp</h1>
   <button onclick="file.click()">Choose</button><input id="file" type="file" hidden onchange="result.textContent = file.files[0].name">
   <button onclick="fetch('/slow', { method: 'POST', body: JSON.stringify({ query: 'query slowQuery { a }' }) }).then(() => { result.textContent = 'loaded' })">Load</button>
   <button onclick="setTimeout(() => fetch('/slow').then(() => { result.textContent = 'late' }), 200)">Later</button>
+  <button onclick="result.textContent = 'saved'; fetch('/slow').then(() => fetch('/save'))">Save</button>
   <button onclick="setInterval(() => fetch('/fast'), 100)">Loop</button>
   <button onclick="console.warn('careful')">Warn</button>
   <button onclick="fetch('/broken')">Break</button>
@@ -30,10 +34,15 @@ let webUrl: string;
 let folder: string;
 let page: Page;
 let recorder: Recorder;
+let surface: Surface;
+let saves = 0;
 
 beforeAll(async () => {
   browser = await chromium.launch();
   server = createServer((request, response) => {
+    if (request.url === '/save') {
+      saves += 1;
+    }
     if (request.url === '/slow') {
       setTimeout(() => response.end('{}'), 700);
     } else {
@@ -52,7 +61,8 @@ afterAll(async () => {
 beforeEach(async () => {
   folder = mkdtempSync(join(tmpdir(), 'verify-steps-'));
   page = await (await browser.newContext()).newPage();
-  recorder = createRecorder(page);
+  surface = createWebSurface(page, 'gm', webUrl);
+  recorder = surface.recorder;
 });
 
 afterEach(async () => {
@@ -61,10 +71,26 @@ afterEach(async () => {
 });
 
 async function run(...lines: string[]) {
-  const context = { page, recorder, person: 'gm' as const, webUrl, mailUrl: '', folder };
+  const context = {
+    surface,
+    api: createApi(webUrl, () => ''),
+    memory: { kept: new Map() },
+    person: 'gm' as const,
+    mailUrl: '',
+    folder,
+  };
   const steps = await runSteps(context, parseSteps(lines.join('\n')));
   const ok = steps.every((step) => step.ok);
-  const report = { ok, person: 'gm', feature: 'test', evidence: folder, url: page.url(), steps, pageErrors: [] };
+  const report = {
+    ok,
+    person: 'gm',
+    surface: 'web',
+    feature: 'test',
+    evidence: folder,
+    url: page.url(),
+    steps,
+    pageErrors: [],
+  };
   return { isOk: ok, steps, output: renderReport(report) };
 }
 
@@ -124,6 +150,12 @@ describe('steps in a browser', () => {
     await run('goto /', 'settle');
     await page.waitForTimeout(600);
     expect((await run('click button "Later"', 'settle', 'eval "result.textContent"')).output).toContain('"late"');
+  });
+
+  it('reloads only after everything is stored that the page already shows', async () => {
+    const { isOk } = await run('goto /', 'click button "Save"', 'see text "saved"', 'reload');
+    expect(isOk).toBe(true);
+    expect(saves).toBe(1);
   });
 
   it('does not settle on a page that never stops loading', async () => {

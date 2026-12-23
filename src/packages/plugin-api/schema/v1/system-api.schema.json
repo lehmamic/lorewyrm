@@ -125,7 +125,8 @@
           "description": "Markdown. Names the source and the license of the entries, shown with the character."
         },
         "initiative": { "$ref": "#/$defs/Initiative" },
-        "rarity": { "$ref": "#/$defs/Rarity" }
+        "rarity": { "$ref": "#/$defs/Rarity" },
+        "entryViews": { "$ref": "#/$defs/EntryViews" }
       }
     },
     "Entry": {
@@ -1667,6 +1668,113 @@
           "maximum": 6
         },
         "name": { "$ref": "#/$defs/LocalizedText" }
+      }
+    },
+    "EntryViews": {
+      "description": "How the entries of a type are shown, by entry type. A type without a view shows its description and facets.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/Slug" },
+      "additionalProperties": { "$ref": "#/$defs/EntryView" }
+    },
+    "EntryView": {
+      "description": "Which values in the data of an entry the app shows. A view with scores looks like a stat block, one without like a card. Facts at the head of the description win over the facts of the view.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subtitle": {
+          "description": "Shown when the description has no subtitle.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": {
+            "path": { "$ref": "#/$defs/DataPath" },
+            "format": { "$ref": "#/$defs/EntryViewFormat" }
+          }
+        },
+        "facts": { "type": "array", "items": { "$ref": "#/$defs/EntryViewFact" } },
+        "badges": { "type": "array", "items": { "$ref": "#/$defs/EntryViewBadge" } },
+        "scores": { "type": "array", "items": { "$ref": "#/$defs/EntryViewScore" } }
+      }
+    },
+    "DataPath": {
+      "description": "Path into the data of the entry, such as components.material.",
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*([.][a-zA-Z0-9][a-zA-Z0-9_-]*)*$",
+      "maxLength": 200
+    },
+    "EntryViewFormat": {
+      "description": "text (default): a string or a number as it is. signed: a number with its sign. fraction: 0.125, 0.25 and 0.5 as 1/8, 1/4 and 1/2. flags: the labels of the flags that are true. An app that does not know a format shows nothing.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "EntryViewId": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$", "maxLength": 64 },
+    "EntryViewFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "path"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntryViewId",
+          "description": "The spell table of a printed sheet reads the facts level, castingTime, range and duration."
+        },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "path": { "$ref": "#/$defs/DataPath" },
+        "format": { "$ref": "#/$defs/EntryViewFormat" },
+        "flags": {
+          "description": "For the format flags: the keys of the object at the path, in the order they are shown.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/EntryViewFlag" }
+        },
+        "detail": {
+          "$ref": "#/$defs/DataPath",
+          "description": "A text shown in parentheses after the value."
+        },
+        "listOnly": {
+          "description": "Shown only where an entry is one line of a list, not in its own view.",
+          "type": "boolean"
+        }
+      }
+    },
+    "EntryViewFlag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "label": { "$ref": "#/$defs/LocalizedText" }
+      }
+    },
+    "EntryViewBadge": {
+      "description": "Shown when the value at the path is true.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "path"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntryViewId",
+          "description": "The spell table of a printed sheet reads the badges concentration, ritual and material."
+        },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "path": { "$ref": "#/$defs/DataPath" },
+        "listOnly": {
+          "description": "Shown only where an entry is one line of a list, not in its own view.",
+          "type": "boolean"
+        }
+      }
+    },
+    "EntryViewScore": {
+      "description": "An attribute. It is left out when there is no number at the path of the score.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "score"],
+      "properties": {
+        "id": { "$ref": "#/$defs/EntryViewId" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "score": { "$ref": "#/$defs/DataPath" },
+        "modifier": { "$ref": "#/$defs/DataPath" },
+        "save": { "$ref": "#/$defs/DataPath" }
       }
     },
     "Initiative": {

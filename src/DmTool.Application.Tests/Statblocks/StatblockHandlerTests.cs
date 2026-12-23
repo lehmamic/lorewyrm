@@ -157,6 +157,28 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData(false, "Free Toad", 1)]
+    [InlineData(true, "Book Toad", 2)]
+    public async Task AMonsterWithTwoLayersIsCopiedAndDerivedFromTheOneThatIsShown(bool isBookOpen, string name, int armorClass)
+    {
+        const string id = "dnd-2024:monster:layered-toad";
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            id,
+            CompendiumEntryFactory.SrdLayer(name: CompendiumEntryFactory.Text("Free Toad"), data: """{"ac":1,"cr":"2"}"""),
+            CompendiumEntryFactory.Layer(name: CompendiumEntryFactory.Text("Book Toad"), data: """{"ac":2,"cr":"2"}""")));
+        if (!isBookOpen)
+        {
+            _context.SourceAccess.UnlockedBooks.Clear();
+        }
+
+        var copy = await CopyAsync(id);
+        var derived = await DescribeAsync(await CreateAsync(baseEntryId: id));
+
+        Assert.Equal((name, armorClass), (copy.Name, ParseJson(copy.Data).GetProperty("ac").GetInt32()));
+        Assert.Equal(armorClass, ParseJson(derived.Data).GetProperty("ac").GetInt32());
+    }
+
+    [Theory]
     [InlineData("1.3", "1.0.0")]
     [InlineData("1.4", "1.1.0")]
     [InlineData(null, "1.1.0")]

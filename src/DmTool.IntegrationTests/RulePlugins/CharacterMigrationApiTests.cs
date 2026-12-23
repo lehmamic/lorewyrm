@@ -186,7 +186,7 @@ public sealed class CharacterMigrationApiTests : IAsyncLifetime
     private async Task UploadCurrentAsync(string version) =>
         await UploadAsync(
             version,
-            "1.12",
+            "1.13",
             await File.ReadAllBytesAsync(Path.Combine(Fixture, "system.js"), Token),
             await File.ReadAllBytesAsync(Path.Combine(Fixture, "pack.json"), Token));
 

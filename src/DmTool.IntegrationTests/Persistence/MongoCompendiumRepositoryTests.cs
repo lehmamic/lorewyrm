@@ -4,6 +4,7 @@ using DmTool.Domain.RuleSystems;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Testing;
 using MongoDB.Driver;
+using NodaTime;
 using static DmTool.Testing.CompendiumEntryFactory;
 
 namespace DmTool.IntegrationTests.Persistence;
@@ -30,16 +31,19 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         await repository.SaveAsync([entry], Token);
         var loaded = Assert.Single(await repository.FindByIdsAsync([entry.Id], Token));
 
-        Assert.Equal(entry.Name.Texts, loaded.Name.Texts);
-        Assert.Equal(entry.Description!.Texts, loaded.Description!.Texts);
-        Assert.Equal(entry.Sources, loaded.Sources);
-        Assert.Equal("Offen.", Assert.Single(loaded.Variants).Description.Texts["de"]);
-        Assert.Equal(entry.Image!.ImageId, loaded.Image!.ImageId);
-        Assert.Equal(entry.Image.Alt!.Texts, loaded.Image.Alt!.Texts);
-        Assert.Equal(entry.Rules, loaded.Rules);
-        Assert.Equal(entry.Tags, loaded.Tags);
-        Assert.Equal((entry.SchemaVersion, entry.ContentHash, entry.PackId), (loaded.SchemaVersion, loaded.ContentHash, loaded.PackId));
-        Assert.Equal(entry.Id, Assert.Single(await repository.ListByImageAsync(entry.Image.ImageId, Token)).Id);
+        var (expected, actual) = (entry.MainLayer, loaded.MainLayer);
+        Assert.Equal(expected.Name.Texts, actual.Name.Texts);
+        Assert.Equal(expected.Description!.Texts, actual.Description!.Texts);
+        Assert.Equal(expected.Sources, actual.Sources);
+        Assert.Equal("Offen.", Assert.Single(actual.Variants).Description.Texts["de"]);
+        Assert.Equal(expected.Image!.ImageId, actual.Image!.ImageId);
+        Assert.Equal(expected.Image.Alt!.Texts, actual.Image.Alt!.Texts);
+        Assert.Equal(expected.Rules, actual.Rules);
+        Assert.Equal(expected.Tags, actual.Tags);
+        Assert.Equal(
+            (expected.SchemaVersion, expected.ContentHash, expected.PackId, expected.Origin, expected.FirstImportedAt),
+            (actual.SchemaVersion, actual.ContentHash, actual.PackId, actual.Origin, actual.FirstImportedAt));
+        Assert.Equal(entry.Id, Assert.Single(await repository.ListByImageAsync(expected.Image.ImageId, Token)).Id);
     }
 
     [Fact]
@@ -95,7 +99,8 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
 
             var names = await repository.ListNamesAsync(Dnd, access, Token);
             Assert.Equal(expected, names.Select(name => name.Id.Value).Order(StringComparer.Ordinal));
-            Assert.All(names, name => Assert.NotNull(name.Select(access)));
+            Assert.All(names, name => Assert.Equal(
+                entries.Single(entry => entry.Id == name.Id).Read(access).Name.Texts, name.Name.Texts));
         }
     }
 
@@ -139,10 +144,10 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             Token);
 
         var open = Assert.Single(await repository.ListNamesAsync(Dnd, SourceAccess.OnlyOpen, Token));
+        var withBook = await repository.ListNamesAsync(Dnd, WithBook, Token);
 
-        Assert.Equal("Offener Pfeil", open.Select(SourceAccess.OnlyOpen)!.Texts["de"]);
-        Assert.Equal("Glutpfeil", open.Select(WithBook)!.Texts["de"]);
-        Assert.Equal(2, (await repository.ListNamesAsync(Dnd, WithBook, Token)).Count);
+        Assert.Equal("Offener Pfeil", open.Name.Texts["de"]);
+        Assert.Equal(["Glutpfeil", "Glutpfeil"], withBook.Select(entry => entry.Name.Texts["de"]));
     }
 
     [Fact]
@@ -166,6 +171,27 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         Assert.Equal("adcb", await Order("en"));
         Assert.Equal("cbda", await Order("de"));
         Assert.Equal("cbda", await Order("de-CH"));
+    }
+
+    [Fact]
+    public async Task SortsAVariantWithoutTheRequestedLanguageByItsShownName()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Entry("dnd-2024:spell:a", name: Text("Alarm", "Anfang"), sources: [Source(Srd)]),
+                Entry(
+                    "dnd-2024:spell:b",
+                    name: Text("Secret Flame", "Geheime Flamme"),
+                    variants: [new EntryVariant(Srd, SourceKind.Srd, Text("Mirror"), Text("Open."))]),
+                Entry("dnd-2024:spell:c", name: Text("Zone", "Zone"), sources: [Source(Srd)]),
+            ],
+            Token);
+
+        var page = await repository.SearchAsync(
+            new CompendiumSearch(Dnd, SourceAccess.OnlyOpen, [], null, 0, 10, Locale: "de"), Token);
+
+        Assert.Equal("abc", string.Concat(page.Entries.Select(entry => entry.Id.Slug)));
     }
 
     [Fact]
@@ -222,34 +248,128 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
-    public async Task EntriesStoredBeforeFacetsAndSortNamesStillLoad()
+    public async Task ADocumentAnOldServerWroteIsReadAsOneLayer()
     {
         var (repository, database) = await CreateAsync();
-        await repository.SaveAsync([Entry("dnd-2024:spell:b"), Entry("dnd-2024:spell:a")], Token);
-        var update = Builders<CompendiumEntryDocument>.Update.Unset(entry => entry.FacetValues).Unset(entry => entry.SortNames);
-        await database.GetCollection<CompendiumEntryDocument>(CompendiumEntryDocument.CollectionName)
-            .UpdateManyAsync(_ => true, update, cancellationToken: Token);
+        var entry = Entry(facets: [new EntryFacet("level", "0")]);
+        await repository.SaveAsync([entry], Token);
+        await RemoveLayersAsync(database);
 
-        var page = await repository.SearchAsync(new CompendiumSearch(Dnd, WithBook, [], null, 0, 10), Token);
+        var loaded = Assert.Single(await repository.FindByIdsAsync([entry.Id], Token));
 
-        Assert.Equal(["a", "b"], page.Entries.Select(entry => entry.Id.Slug));
-        Assert.All(page.Entries, entry => Assert.Empty(entry.Facets));
-        Assert.Equal(2, (await repository.CountAsync(Dnd, WithBook, "spell", Token)).Types["spell"]);
+        var layer = Assert.Single(loaded.Layers);
+        Assert.Equal(entry.MainLayer.PackId, layer.PackId);
+        Assert.Equal(entry.MainLayer.Facets, layer.Facets);
+        Assert.Equal(0, (await repository.SearchAsync(new CompendiumSearch(Dnd, WithBook, [], null, 0, 10), Token)).TotalCount);
+    }
+
+    [Fact]
+    public async Task SearchCountsAndSortsByTheLayerThatIsShown()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Layered(
+                    "dnd-2024:spell:a",
+                    SrdLayer(name: Text("Alpha"), tags: ["free"], facets: [new EntryFacet("level", "1")]),
+                    Layer(name: Text("Zeta"), tags: ["printed"], facets: [new EntryFacet("level", "2")])),
+                Layered("dnd-2024:spell:b", SrdLayer(name: Text("Middle"), tags: ["free"], facets: [new EntryFacet("level", "1")])),
+            ],
+            Token);
+
+        async Task<string> Find(SourceAccess access, string? level = null, string? tag = null, string? text = null)
+        {
+            var page = await repository.SearchAsync(
+                new CompendiumSearch(
+                    Dnd, access, [], text, 0, 10,
+                    level is null ? null : [new FacetFilter("level", [level])],
+                    Tags: tag is null ? null : [tag]),
+                Token);
+            Assert.Equal(page.Entries.Count, page.TotalCount);
+            return string.Concat(page.Entries.Select(entry => entry.Id.Slug));
+        }
+
+        Assert.Equal(("ab", "ba"), (await Find(SourceAccess.OnlyOpen), await Find(WithBook)));
+        Assert.Equal(("ab", "b"), (await Find(SourceAccess.OnlyOpen, level: "1"), await Find(WithBook, level: "1")));
+        Assert.Equal(("", "a"), (await Find(SourceAccess.OnlyOpen, level: "2"), await Find(WithBook, level: "2")));
+        Assert.Equal(("", "a"), (await Find(SourceAccess.OnlyOpen, tag: "printed"), await Find(WithBook, tag: "printed")));
+        Assert.Equal(("ab", "b"), (await Find(SourceAccess.OnlyOpen, tag: "free"), await Find(WithBook, tag: "free")));
+        Assert.Equal(("", "a"), (await Find(SourceAccess.OnlyOpen, text: "zeta"), await Find(WithBook, text: "zeta")));
+        Assert.Equal(("a", "a"), (await Find(SourceAccess.OnlyOpen, text: "alpha"), await Find(WithBook, text: "alpha")));
+
+        var closed = await repository.CountAsync(Dnd, SourceAccess.OnlyOpen, "spell", Token);
+        var open = await repository.CountAsync(Dnd, WithBook, "spell", Token);
+        Assert.Equal(2, closed.Facets[new("level", "1")]);
+        Assert.Equal((1, 1), (open.Facets[new("level", "1")], open.Facets[new("level", "2")]));
+        Assert.Equal(
+            ["Middle", "Zeta"],
+            (await repository.ListNamesAsync(Dnd, WithBook, Token)).Select(entry => entry.Name.Texts["en"]).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task SearchDoesNotFindTheNameOrTheSlugOfAClosedBook()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Entry(
+                    "dnd-2024:spell:secret-flame",
+                    name: Text("Secret Flame", "Geheime Flamme"),
+                    variants: [new EntryVariant(Srd, SourceKind.Srd, Text("Plain Flame", "Schlichte Flamme"), Text("Open."))]),
+            ],
+            Token);
+
+        async Task<int> Count(SourceAccess access, string text) =>
+            (await repository.SearchAsync(new CompendiumSearch(Dnd, access, [], text, 0, 10), Token)).TotalCount;
+
+        foreach (var hidden in new[] { "secret flame", "geheime", "secret-flame" })
+        {
+            Assert.Equal(0, await Count(SourceAccess.OnlyOpen, hidden));
+        }
+
+        Assert.Equal((1, 1), (await Count(SourceAccess.OnlyOpen, "plain"), await Count(SourceAccess.OnlyOpen, "schlichte")));
+        Assert.Equal((1, 1), (await Count(WithBook, "geheime"), await Count(WithBook, "plain")));
+    }
+
+    [Fact]
+    public async Task ListsByPackAndImageAcrossTheLayers()
+    {
+        var (repository, _) = await CreateAsync();
+        var (srdImage, bookImage) = (Image(), Image());
+        var entry = Layered("dnd-2024:spell:a", SrdLayer(image: srdImage), Layer(image: bookImage));
+        await repository.SaveAsync([entry, Entry("dnd-2024:spell:b")], Token);
+
+        Assert.Equal(entry.Id, Assert.Single(await repository.ListByPackAsync(entry.Layers[0].PackId, Token)).Id);
+        Assert.Equal(2, (await repository.ListByPackAsync(entry.Layers[1].PackId, Token)).Count);
+        Assert.Equal(entry.Id, Assert.Single(await repository.ListByImageAsync(srdImage.ImageId, Token)).Id);
+        Assert.Equal(entry.Id, Assert.Single(await repository.ListByImageAsync(bookImage.ImageId, Token)).Id);
+    }
+
+    [Fact]
+    public async Task ListsADocumentAnOldServerWroteByPackAndImage()
+    {
+        var (repository, database) = await CreateAsync();
+        var image = Image();
+        var entry = Entry("dnd-2024:spell:a", image: image);
+        await repository.SaveAsync(
+            [entry, Entry("dnd-2024:spell:b", pack: "other-pack", image: Image())], Token);
+        await RemoveLayersAsync(database);
+
+        Assert.Equal(entry.Id, Assert.Single(await repository.ListByPackAsync(entry.MainLayer.PackId, Token)).Id);
+        Assert.Equal(entry.Id, Assert.Single(await repository.ListByImageAsync(image.ImageId, Token)).Id);
     }
 
     [Fact]
     public async Task SavingAgainReplacesTheEntry()
     {
         var (repository, database) = await CreateAsync();
-        var entry = Entry();
-        await repository.SaveAsync([entry], Token);
-        entry.MarkRemoved(WorldFactory.CreatedAt);
+        await repository.SaveAsync([Entry()], Token);
 
-        await repository.SaveAsync([entry], Token);
+        await repository.SaveAsync([Entry(removedAt: WorldFactory.CreatedAt)], Token);
 
         var entries = database.GetCollection<CompendiumEntryDocument>(CompendiumEntryDocument.CollectionName);
         Assert.Equal(1, await entries.CountDocumentsAsync(_ => true, cancellationToken: Token));
-        Assert.True(Assert.Single(await repository.ListByPackAsync(entry.PackId, Token)).IsRemoved);
+        Assert.True(Assert.Single(await repository.ListByPackAsync(ContentPackId.From("dnd-2024-sample"), Token)).IsRemoved);
     }
 
     [Fact]
@@ -261,7 +381,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             .Indexes.ListAsync(Token)).ToListAsync(Token);
 
         Assert.Superset(
-            new HashSet<string> { "system_type", "pack", "image" },
+            new HashSet<string> { "system_type", "pack", "image", "layer_pack", "layer_image" },
             indexes.Select(index => index["name"].AsString).ToHashSet());
     }
 
@@ -280,7 +400,9 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             "hash",
             5,
             WorldFactory.CreatedAt,
-            [new FacetDefinition("spell", "level", Text("Level", "Grad"), [new FacetValueLabel("0", Text("Cantrip", "Zaubertrick"))])]);
+            [new FacetDefinition("spell", "level", Text("Level", "Grad"), [new FacetValueLabel("0", Text("Cantrip", "Zaubertrick"))])],
+            PackOrigin.Plugin,
+            WorldFactory.CreatedAt - Duration.FromDays(1));
 
         await repository.SaveAsync(pack, Token);
         await repository.SaveAsync(pack, Token);
@@ -289,6 +411,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
 
         Assert.NotNull(loaded);
         Assert.Equal((pack.Version, pack.ContentHash, pack.EntryCount), (loaded.Version, loaded.ContentHash, loaded.EntryCount));
+        Assert.Equal((pack.Origin, pack.FirstImportedAt), (loaded.Origin, loaded.FirstImportedAt));
         Assert.Equal(SourceKind.Book, Assert.Single(loaded.Sources).Kind);
         var facet = Assert.Single(loaded.Facets);
         Assert.Equal(("spell", "level", "Zaubertrick"), (facet.Type, facet.Key, Assert.Single(facet.Values).Label.Texts["de"]));
@@ -299,6 +422,12 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     private static SourceKind KindOf(string source) => source == Srd ? SourceKind.Srd : SourceKind.Book;
 
     private static EntrySource Source(string source) => new(source, KindOf(source), null);
+
+    private static Task RemoveLayersAsync(IMongoDatabase database) =>
+        database.GetCollection<CompendiumEntryDocument>(CompendiumEntryDocument.CollectionName).UpdateManyAsync(
+            _ => true,
+            Builders<CompendiumEntryDocument>.Update.Unset(stored => stored.Layers).Unset(stored => stored.SearchViews),
+            cancellationToken: Token);
 
     private async Task<(ICompendiumRepository Repository, IMongoDatabase Database)> CreateAsync()
     {

@@ -374,13 +374,15 @@ flowchart LR
 
 ## Compendium
 
-Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md). Decided but not built yet:
-[ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md), see
+Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md). Layers:
+[ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md), partly built, see
 [Planned: layers](#planned-layers).
 
-- **Model.** Domain `Compendium`: `CompendiumEntry` (`<system>:<type>:<slug>`, localized text, sources, variants,
-  image, raw rule data, `schemaVersion`), `ContentPack`, `SourceAccess` and the text selection (D5), and the
-  prerequisite specifications in `Compendium.Prerequisites`.
+- **Model.** Domain `Compendium`: `CompendiumEntry` (`<system>:<type>:<slug>`) with one `EntryLayer` per pack (localized text, sources,
+  variants, image, raw rule data, facets, `schemaVersion`), `ContentPack`, `SourceAccess`, and the prerequisite specifications in `Compendium.Prerequisites`.
+- **Reading.** `CompendiumEntry.Read(SourceAccess)` returns an `EntryReading`: text, image, tags, facets and rule data of the open layer that
+  wins, or only the name. A book wins over the SRD, for the SRD the layer of a plugin wins, then the pack imported first. The document
+  stores the same order as `searchViews`, one per source, and search, counts and link names use the first open one.
 - **Import.** `ImportContentPackCommand` validates the whole pack before writing, skips an unchanged pack, upserts
   changed entries and marks removed ones. `CompendiumPackStartup` imports every folder under `Compendium:PackPath`.
   In the cluster an administrator or CI (role `package-publisher`) uploads a zip: `POST /admin/packages` sends `UploadPackageCommand`
@@ -419,9 +421,9 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 
 ### Planned: layers
 
-Not built yet. An entry gets one layer per pack instead of belonging to one pack. The SRD layer comes from the plugin and is
-always open, books lie above it, and each request takes the best open layer. Between two books the newest one wins, unless the
-game master orders the books of the campaign. Facets move from the content packs into the plugin. See
+Entries have layers, but every entry still has only one: the import refuses an id of another pack. Not built yet: packs that add a
+layer to an entry of another pack, and the SRD layer from the plugin, which is always open. Between two books the newest one will
+win, unless the game master orders the books of the campaign. Facets move from the content packs into the plugin. See
 [ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md).
 
 ## Articles
@@ -814,6 +816,9 @@ determines where the databases run:
 
 ### Rolling updates
 
+- Built: the server has `maxUnavailable: 0`, `maxSurge: 1` and a readiness probe on `/health`, which answers only after the migrations.
+  The deploy workflow waits up to 5 minutes for the new pod and fails when it does not get ready; the old one keeps serving. The
+  rest of this list is the target.
 - Every deployment: `RollingUpdate` with `maxUnavailable: 0`, `maxSurge: 1`, at least two replicas,
   `PodDisruptionBudget`.
 - Readiness via `/health`, liveness via `/alive`. Graceful shutdown: `preStop` pause, so that the ingress removes the

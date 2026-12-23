@@ -3,12 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { parsePerson } from './issuer.ts';
 import { listJourneys, readJourney } from './journeys.ts';
 import { parseSteps } from './steps.ts';
+import { parseSurface } from './surface.ts';
 
 describe('the feature map', () => {
   it.each(listJourneys())('%s has only steps and people that exist', (feature) => {
-    for (const { person, script } of readJourney(feature)) {
+    for (const { person, on, script } of readJourney(feature)) {
+      expect(() => parseSurface(on ?? 'web')).not.toThrow();
       expect(() => parsePerson(person)).not.toThrow();
-      expect(() => parseSteps(script)).not.toThrow();
+      expect(() => parseSteps(script, parseSurface(on ?? 'web'))).not.toThrow();
+      expect(() => parseSteps(script, parseSurface(on ?? 'studio')), 'with --on studio').not.toThrow();
     }
   });
 
@@ -51,6 +54,11 @@ describe('parseSteps', () => {
         next: expect.stringContaining('Nothing was run'),
       }),
     );
+  });
+
+  it('refuses a mail in the Studio, where its link does not open', () => {
+    expect(() => parseSteps('mail "Hello"', 'studio')).toThrow(/--on web/);
+    expect(() => parseSteps('agent current_view')).toThrow(/--on studio/);
   });
 
   it('refuses a script without a step', () => {

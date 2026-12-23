@@ -13,7 +13,9 @@ A game master invites a person by email. The person gets a mail with a link, acc
 
 - Game master: campaign, `Members` in the navigation `Campaign modes`, or `Invite players` under "Next steps" of the overview.
 - Invited person: the link in the mail, or the same link copied with `Copy link for <email>`.
-- Worlds have the same page: world, `Members`.
+- Invited person without the mail: section `Invitations` on the dashboard, see `manage-members.md`.
+- Command bar: `Go to campaign members`.
+- Worlds have a similar page: see `manage-world.md`.
 
 ## Driving it with verify.ts
 
@@ -37,7 +39,7 @@ shot invited
 
 - **Accept it from the mail.** `mail` waits for the mail in Mailpit, prints it into the transcript and opens its link.
 
-```steps player
+```steps player on web
 signin
 gone link /The Dimming Lamps/
 mail "The Dimming Lamps"
@@ -71,8 +73,14 @@ click button "Withdraw the invitation for nobody@verify.example"
 see text "No open invitations"
 ```
 
-- **Second view.** The player gets the campaign from the API and no email of others:
-  `node tooling/verify/verify.ts graphql invite-players '{ myCampaigns { name membership { viewerCanManage members { displayName email } } } }' --as player`
+- **Stored.** The player gets the campaign from the API, but no right to manage it and no email of others.
+
+```steps player
+graphql { myCampaigns { name membership { viewerCanManage members { displayName email } } } }
+answer "The Dimming Lamps"
+answer "\"viewerCanManage\": false"
+lacks "gm@verify.example"
+```
 
 ## Gotchas
 

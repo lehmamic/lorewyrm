@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 
 import type { StatblockData, StatblockView } from '@lorewyrm/plugin-api';
 
-import type { MonsterAbility } from '../compendium/parse-monster-data';
+import type { EntryScore } from '../compendium/entry-score';
 import { useLocale } from '../i18n/locale-provider';
 import { type Measures, useMeasures } from '../measures/use-measures';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 
 export type StatblockViewState = { view: StatblockView | null; hasFailed: boolean };
 
-export function abilitiesOf({ scores }: StatblockView): MonsterAbility[] {
+export function abilitiesOf({ scores }: StatblockView): EntryScore[] {
   return scores.map(({ id, label, score, modifier, save }) => ({
     key: id,
     label,

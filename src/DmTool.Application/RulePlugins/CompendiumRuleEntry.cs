@@ -6,7 +6,7 @@ namespace DmTool.Application.RulePlugins;
 
 internal static class CompendiumRuleEntry
 {
-    public static JsonElement ToRuleEntry(this CompendiumEntry entry, SourceAccess access)
+    public static JsonElement ToRuleEntry(this EntryReading entry)
     {
         using var stream = new MemoryStream();
         using (var json = new Utf8JsonWriter(stream))
@@ -15,14 +15,14 @@ internal static class CompendiumRuleEntry
             json.WriteString("id", entry.Id.Value);
             json.WriteString("type", entry.Type);
             json.WritePropertyName("name");
-            JsonSerializer.Serialize(json, entry.SelectText(access).Name.Texts);
+            JsonSerializer.Serialize(json, entry.Name.Texts);
             if (entry.Tags.Count > 0)
             {
                 json.WritePropertyName("tags");
                 JsonSerializer.Serialize(json, entry.Tags);
             }
 
-            var rules = entry.SelectRules(access);
+            var rules = entry.Rules;
             WriteRaw(json, "data", rules.Data);
             WriteRaw(json, "choices", rules.Choices);
             WriteRaw(json, "grants", rules.Grants);

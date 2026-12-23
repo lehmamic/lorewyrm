@@ -3,7 +3,7 @@ import { BookLock } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
 import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@lorewyrm/design-system';
-import type { Entry, LocalizedText } from '@lorewyrm/plugin-api';
+import type { Entry, EntryViews, LocalizedText } from '@lorewyrm/plugin-api';
 
 import { EntryContentKind } from '../../compendium/entry-content-kind';
 import { useEntryContent } from '../../compendium/use-entry-content';
@@ -24,6 +24,7 @@ type PrintEntryCardsProps = {
   title: string;
   requestedCount: number;
   packEntries?: readonly Entry[];
+  packViews?: EntryViews;
   attribution: LocalizedText | null | undefined;
 };
 
@@ -32,6 +33,7 @@ export function PrintEntryCards({
   title,
   requestedCount,
   packEntries = [],
+  packViews,
   attribution,
 }: PrintEntryCardsProps) {
   const { t } = useLingui();
@@ -54,6 +56,7 @@ export function PrintEntryCards({
           page
         }
         data
+        view
         facets {
           label
           values
@@ -71,6 +74,7 @@ export function PrintEntryCards({
       name: localize(name),
       description: description ? localize(description) : null,
       data: data ? JSON.stringify(data) : null,
+      view: packViews?.[type] ? JSON.stringify(packViews[type]) : null,
       facets: [],
       sources: [],
     }));
@@ -96,12 +100,12 @@ export function PrintEntryCards({
   }
 
   const spells = open.flatMap(({ entry, content, source }) =>
-    content.kind === EntryContentKind.Spell
+    content.kind === EntryContentKind.Card
       ? [<PrintSpellCard key={entry.id} title={entry.name} content={content} source={source} />]
       : [],
   );
   const others = open.flatMap(({ entry, content, source }) =>
-    content.kind === EntryContentKind.Spell
+    content.kind === EntryContentKind.Card
       ? []
       : [
           <PrintMonsterCard
@@ -109,7 +113,8 @@ export function PrintEntryCards({
             title={entry.name}
             subtitle={content.subtitle}
             facts={content.facts}
-            abilities={content.kind === EntryContentKind.Monster ? content.abilities : []}
+            badges={content.kind === EntryContentKind.Statblock ? content.badges : []}
+            abilities={content.kind === EntryContentKind.Statblock ? content.abilities : []}
             sections={[{ id: entry.id, text: content.body }]}
             source={source}
           />,

@@ -24,6 +24,10 @@ internal sealed class CompendiumEntryIndexes : ICollectionIndexes
                         Name = "image",
                         PartialFilterExpression = Builders<CompendiumEntryDocument>.Filter.Exists(entry => entry.ImageId),
                     }),
+                new CreateIndexModel<CompendiumEntryDocument>(
+                    keys.Ascending("layers.packId"), new CreateIndexOptions { Name = "layer_pack" }),
+                new CreateIndexModel<CompendiumEntryDocument>(
+                    keys.Ascending("layers.image.imageId"), new CreateIndexOptions { Name = "layer_image" }),
             ],
             cancellationToken);
     }

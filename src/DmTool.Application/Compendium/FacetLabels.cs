@@ -6,22 +6,18 @@ namespace DmTool.Application.Compendium;
 
 internal sealed class FacetLabels(IReadOnlyList<CatalogFacet> facets, string locale)
 {
-    public IReadOnlyList<EntryFacetResponse> Of(CompendiumEntry entry, SourceAccess access)
-    {
-        var values = entry.SelectFacets(access);
-        return
+    public IReadOnlyList<EntryFacetResponse> Of(EntryReading entry) =>
         [
             .. Of(entry.SystemId, entry.Type)
                 .Select(facet => new EntryFacetResponse(
                     facet.Definition.Key,
                     facet.Label(locale),
                     [
-                        .. values.Where(value => value.Key == facet.Definition.Key)
+                        .. entry.Facets.Where(value => value.Key == facet.Definition.Key)
                             .Select(value => facet.ValueLabel(value.Value, locale)),
                     ]))
                 .Where(facet => facet.Values.Count > 0),
         ];
-    }
 
     public IReadOnlyList<CompendiumFacetResponse> Filters(
         RuleSystemId systemId, string type, IReadOnlyDictionary<EntryFacet, int> counts) =>

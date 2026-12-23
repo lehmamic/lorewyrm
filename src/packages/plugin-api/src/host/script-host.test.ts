@@ -51,8 +51,8 @@ describe('host scripts', () => {
 
     expect(() => host.load(scriptBundle('current', passThrough, '1.0'))).not.toThrow();
     expect(() => host.load(scriptBundle('previous', passThrough, '1.6'))).not.toThrow();
-    expect(() => host.load(scriptBundle('latest', passThrough, '1.12'))).not.toThrow();
-    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.13')))).toMatch(/^UNSUPPORTED_API/);
+    expect(() => host.load(scriptBundle('latest', passThrough, '1.13'))).not.toThrow();
+    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.14')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('future', passThrough, '9.0')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('beta', passThrough, 'beta')))).toMatch(/^UNSUPPORTED_API/);
   });
@@ -102,7 +102,7 @@ describe('host scripts', () => {
     expect(host.call('plain', 'migrateStatblock', { data: { hp: 3 }, fromVersion: '0.1.0' })).toEqual({ hp: 3 });
   });
 
-  it('migrate a stat block through the optional hook of API 1.12', () => {
+  it('migrate a stat block through the optional hook of API 1.13', () => {
     const host = createFakeHost();
     host.load(
       scriptBundle(
@@ -112,7 +112,7 @@ describe('host scripts', () => {
           resolveRoll() { return null; },
           migrateStatblock(data, from) { return from === '1.0.0' ? { health: data.hp } : null; },
         });`,
-        '1.12',
+        '1.13',
       ),
     );
 

@@ -38,6 +38,20 @@ public sealed class MigrationRunTests
     }
 
     [Fact]
+    public async Task AStatblockMigrationReadsTheOpenLayers()
+    {
+        const string id = "dnd-2024:monster:free-toad";
+        _scenario.Context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            id, CompendiumEntryFactory.SrdLayer(name: CompendiumEntryFactory.Text("Free Toad"))));
+        _scenario.Engine.AsksFor = id;
+        _scenario.Statblock();
+
+        await _scenario.InstallAsync();
+
+        Assert.Equal("Free Toad", _scenario.Engine.Found!.Value.GetProperty("name").GetProperty("en").GetString());
+    }
+
+    [Fact]
     public async Task ANewMajorTouchesNothingUntilTheCampaignConfirms()
     {
         var inCampaign = _scenario.Finished();

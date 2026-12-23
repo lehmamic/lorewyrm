@@ -23,6 +23,8 @@ internal sealed class MigratingRuleEngine : IRuleEngine
 
     public Action? BeforeMigrate { get; set; }
 
+    public JsonElement? Found { get; private set; }
+
     public Task WarmUpAsync(IEnumerable<RulePluginScript> plugins, CancellationToken cancellationToken) =>
         Task.CompletedTask;
 
@@ -47,7 +49,7 @@ internal sealed class MigratingRuleEngine : IRuleEngine
         return Task.FromResult(JsonSerializer.SerializeToElement(operation switch
         {
             PluginOperation.Migrate => Migrate(entries, input),
-            PluginOperation.MigrateStatblock => MigrateStatblock(input),
+            PluginOperation.MigrateStatblock => MigrateStatblock(entries, input),
             PluginOperation.DeriveStats => new JsonObject { ["values"] = new JsonObject() },
             _ => new JsonArray(),
         }));
@@ -71,8 +73,13 @@ internal sealed class MigratingRuleEngine : IRuleEngine
         return character;
     }
 
-    private static JsonObject MigrateStatblock(JsonElement input)
+    private JsonObject MigrateStatblock(IRuleEntrySource entries, JsonElement input)
     {
+        if (AsksFor is { } id)
+        {
+            Found = entries.Find(id);
+        }
+
         var data = JsonNode.Parse(input.GetProperty("data").GetRawText())!.AsObject();
         data["from"] = input.GetProperty("fromVersion").GetString();
         return data;

@@ -8,6 +8,7 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 - `package-upload` installs it. The same version with the same content changes nothing.
 - `package-facets` lets existing entries be filtered by what a new plugin declares, without importing their pack again.
 - `pack-layers` adds a second content pack that shares an entry and a book with an installed one.
+- `plugin-compendium` brings the free rules of a plugin into the compendium, for everyone.
 - `package-rights` refuses everybody who is neither administrator nor package publisher.
 
 ## How to get to it (user POV)
@@ -95,6 +96,26 @@ graphql { bookSection(bookId: "dnd-2024:sample-book", chapterId: "magic", sectio
 answer "\"bookSection\": null"
 graphql { searchBooks(systemId: "dnd-2024", search: "moonlit") { totalCount } }
 answer "\"totalCount\": 0"
+```
+
+- **A plugin with its own compendium.** Its free rules are open to a player, also without a campaign.
+
+```steps admin
+http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/mausritter
+answer "\"packId\": \"mausritter-srd\""
+```
+
+```steps player
+signin
+goto /compendium?system=mausritter
+see h1 "Compendium"
+see text /^The free rules of every rule system/
+click link "Acorn Helmet"
+see h1 "Acorn Helmet"
+see text "The cap of an acorn"
+shot free-rules
+mcp search_compendium {"systemId":"mausritter","search":"Eichelhelm"}
+answer "Acorn Helmet"
 ```
 
 - **Proof.** A game master can choose it for a new campaign.

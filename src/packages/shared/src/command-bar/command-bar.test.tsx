@@ -410,8 +410,8 @@ describe('CommandBar', () => {
     await user.click(await option(/^Tome of Tides/));
     await waitFor(() => expect(router.state.location.pathname).toBe('/compendium/books/dnd-2024%3Atides'));
 
-    await user.keyboard('{Control>}p{/Control}>go to the full');
-    await option('Go to the full compendium');
+    await user.keyboard('{Control>}p{/Control}>go to the compendium of');
+    await option('Go to the compendium of all rule systems');
     await user.keyboard('{Enter}');
     await waitFor(() => expect(router.state.location.pathname).toBe('/compendium'));
 
@@ -419,6 +419,16 @@ describe('CommandBar', () => {
     await option('Go to administration');
     await user.keyboard('{Enter}');
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/books'));
+  });
+
+  it('opens the compendium of all rule systems for everyone', async () => {
+    const { user, router } = await openBar({ fetchGraphQL: createFixtureApi({ ...content, campaigns: [] }) });
+
+    await user.keyboard('>go to the compendium of');
+    await option('Go to the compendium of all rule systems');
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/compendium'));
   });
 
   it('offers no administration to others', async () => {

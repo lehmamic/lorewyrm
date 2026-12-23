@@ -19,6 +19,7 @@ public sealed partial class StatblockMigrator(
     IStatblockRepository statblocks,
     RulePluginSelection plugins,
     IRuleEngine engine,
+    CharacterRuleEngine ruleEngine,
     MigrationRuns runs,
     IClock clock,
     ILogger<StatblockMigrator> logger)
@@ -55,12 +56,12 @@ public sealed partial class StatblockMigrator(
             return;
         }
 
-        var migration = await PrepareAsync(statblock, plugin, cancellationToken);
+        var migration = await PrepareAsync(statblock, campaign, plugin, cancellationToken);
         await ApplyAsync(statblock, campaign, migration, run, cancellationToken);
     }
 
     private async Task<StatblockMigration> PrepareAsync(
-        Statblock statblock, RulePlugin plugin, CancellationToken cancellationToken)
+        Statblock statblock, Campaign campaign, RulePlugin plugin, CancellationToken cancellationToken)
     {
         var target = plugin.Manifest.Version;
 
@@ -73,9 +74,8 @@ public sealed partial class StatblockMigrator(
 
             var before = JsonNode.Parse(statblock.Data);
             var request = new JsonObject { ["data"] = before!.DeepClone(), ["fromVersion"] = statblock.StateVersion.Value };
-            var result = (await engine.InvokeAsync(
-                plugin,
-                PluginPackEntrySource.Of(plugin),
+            var session = await ruleEngine.OpenForCampaignAsync(campaign, plugin, cancellationToken);
+            var result = (await session.InvokeAsync(
                 PluginOperation.MigrateStatblock,
                 (RulePluginSchemas.MigrateStatblockRequest, JsonSerializer.SerializeToElement(request)),
                 RulePluginSchemas.StatblockData,

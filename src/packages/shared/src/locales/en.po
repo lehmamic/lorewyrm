@@ -2265,13 +2265,13 @@ msgstr "Go to settings"
 msgid "Go to stat blocks"
 msgstr "Go to stat blocks"
 
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to the compendium of all rule systems"
+msgstr "Go to the compendium of all rule systems"
+
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Go to the encounters"
 msgstr "Go to the encounters"
-
-#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
-msgid "Go to the full compendium"
-msgstr "Go to the full compendium"
 
 #: src/packages/shared/src/session-run/use-run-tab-commands.tsx
 msgid "Go to the initiative"
@@ -5404,6 +5404,10 @@ msgstr "The date is fixed."
 msgid "The draft could not be loaded"
 msgstr "The draft could not be loaded"
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "The free rules of every rule system. You find the content of books in the campaigns that unlock them."
+msgstr "The free rules of every rule system. You find the content of books in the campaigns that unlock them."
+
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "The group reads your changes as soon as you save."
 msgstr "The group reads your changes as soon as you save."
@@ -5900,6 +5904,10 @@ msgstr "Try another search or fewer filters."
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Try another search or fewer filters. Books that are not unlocked in this campaign are not searched."
 msgstr "Try another search or fewer filters. Books that are not unlocked in this campaign are not searched."
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Try another search or fewer filters. Without a campaign only the free rules are searched."
+msgstr "Try another search or fewer filters. Without a campaign only the free rules are searched."
 
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
 msgid "Try another search or type."

@@ -9,6 +9,7 @@ import { PrintMessage } from '../../print/print-message';
 import { PrintStatblock } from '../../print/print-statblock';
 import { useFreshQuery } from '../../relay/use-fresh-query';
 import { AppPath, campaignStatblocksPath } from '../../routing/app-path';
+import { RuleEntriesProvider } from '../../rule-engine/rule-entries/rule-entries-provider';
 import { type LoadedRules, RulesBoundary } from '../../rule-engine/rules-boundary';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import type { printStatblockPageCampaignQuery } from './__generated__/printStatblockPageCampaignQuery.graphql';
@@ -70,7 +71,11 @@ function StatblockPrint({ campaignId, statblockId }: { campaignId: string; statb
   }
   return (
     <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
-      {(rules) => <StatblockCards {...rules} campaignId={campaignId} statblockId={statblockId} />}
+      {(rules) => (
+        <RuleEntriesProvider systemId={rules.systemId} campaignId={campaignId} onlyUnlocked pack={rules.pack}>
+          <StatblockCards {...rules} campaignId={campaignId} statblockId={statblockId} />
+        </RuleEntriesProvider>
+      )}
     </RulesBoundary>
   );
 }

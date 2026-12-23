@@ -12,6 +12,7 @@ type RuleEntriesProviderProps = {
   systemId: string;
   campaignId: string | null;
   onlyAssigned?: boolean;
+  onlyUnlocked?: boolean;
   pack: PluginPack;
   children: ReactNode;
 };
@@ -20,18 +21,19 @@ export function RuleEntriesProvider({
   systemId,
   campaignId,
   onlyAssigned = false,
+  onlyUnlocked = false,
   pack,
   children,
 }: RuleEntriesProviderProps) {
   const environment = useRelayEnvironment();
   const { locale } = useLocale();
   const entries = useMemo(() => {
-    const scope = { systemId, campaignId, onlyAssigned, locale };
+    const scope = { systemId, campaignId, onlyAssigned, onlyUnlocked, locale };
     return createRuleEntries(pack, {
       byFilter: (filter) => loadRuleEntries(environment, scope, filter),
       byIds: (ids) => loadRuleEntriesByIds(environment, scope, ids),
     });
-  }, [campaignId, environment, locale, onlyAssigned, pack, systemId]);
+  }, [campaignId, environment, locale, onlyAssigned, onlyUnlocked, pack, systemId]);
 
   return <RuleEntriesContext value={entries}>{children}</RuleEntriesContext>;
 }

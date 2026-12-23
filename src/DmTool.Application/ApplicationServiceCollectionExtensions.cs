@@ -11,6 +11,7 @@ using DmTool.Application.Encounters;
 using DmTool.Application.Invitations;
 using DmTool.Application.Notifications;
 using DmTool.Application.Migrations;
+using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
 using DmTool.Application.Sessions;
@@ -80,6 +81,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<FacetRefresh>();
         services.AddScoped<RarityCatalog>();
         services.AddScoped<ContentPackImporter>();
+        services.AddScoped<PluginCompendium>();
         services.AddScoped<RulePluginInstaller>();
         services.AddScoped<RulePluginSelection>();
         services.AddScoped<GoldenCaseRunner>();

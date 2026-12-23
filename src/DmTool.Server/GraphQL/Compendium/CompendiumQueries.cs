@@ -85,10 +85,14 @@ internal static partial class CompendiumQueries
         [GraphQLDescription("Includes the books assigned to the viewer, as for an own character.")] bool includeOwnBooks = false,
         [GraphQLDescription(
             "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. "
-            + "Without it administrators get every book.")]
-        bool onlyAssigned = false)
+            + "Without it administrators get every book. onlyUnlocked wins over it.")]
+        bool onlyAssigned = false,
+        [GraphQLDescription(
+            "Only what is open to everyone in the campaign, such as for a stat block. "
+            + "Leaves out what only the viewer may read; includeOwnBooks then has no effect.")]
+        bool onlyUnlocked = false)
     {
-        var scope = ScopeOf(includeOwnBooks, onlyAssigned);
+        var scope = onlyUnlocked ? SourceScope.Campaign : ScopeOf(includeOwnBooks, onlyAssigned);
         var entries = await mediator.Send(new GetCompendiumEntriesQuery(ids, locale, campaignId, scope), cancellationToken);
 
         return [.. entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, scope))];

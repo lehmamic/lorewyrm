@@ -16,7 +16,8 @@ A member of a campaign finds spells, monsters and rules, opens an entry, rolls f
 - `Compendium` in the navigation `Tools` beside every page: see `use-tools-beside-the-page.md`.
 - Command bar: `#` and a name, or `Go to compendium`.
 - `Peek at <name>` in a row of the list.
-- Administrators: `/compendium` for everything, without a campaign.
+- Without a campaign: `/compendium` or `Go to the compendium of all rule systems` in the command bar. Everyone finds the free rules there,
+  administrators everything.
 
 ## Driving it with verify.ts
 
@@ -96,7 +97,8 @@ lacks "Cave Toad"
 
 ## Gotchas
 
-- The compendium holds only the sample pack: 3 entries without the book, 5 with it. The free rules of D&D belong to the plugin and are not in here, so there is no `Fire Bolt`.
+- The compendium holds only the sample pack: 3 entries without the book, 5 with it. The free rules of D&D are
+  still in the plugin pack and not in here, so there is no `Fire Bolt`. A plugin with its own `compendium/` is in `install-rule-system.md`.
 - Filters such as `School` appear only after a type is chosen. They come from the D&D plugin, the pack only adds labels.
 - Never click `Print`: it opens the dialog of the system.
 - At most 200 cards are printed, and only spells and monsters.

@@ -1,13 +1,27 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { StatblockData, StatblockView } from '@lorewyrm/plugin-api';
 
 import type { EntryScore } from '../compendium/entry-score';
 import { useLocale } from '../i18n/locale-provider';
 import { type Measures, useMeasures } from '../measures/use-measures';
+import { PluginError } from '../rule-engine/plugin-error';
+import { PluginErrorKind } from '../rule-engine/plugin-error-kind';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
+import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
+import { StatblockFailure } from './statblock-failure';
 
-export type StatblockViewState = { view: StatblockView | null; hasFailed: boolean };
+type LoadedView = { view: StatblockView | null; failure: StatblockFailure | null };
+
+export type StatblockViewState = LoadedView & { retry: () => void };
+
+const loading: LoadedView = { view: null, failure: null };
+
+function failureOf(error: unknown): StatblockFailure {
+  return error instanceof PluginError && error.kind === PluginErrorKind.MissingEntry
+    ? StatblockFailure.Loading
+    : StatblockFailure.Rules;
+}
 
 export function abilitiesOf({ scores }: StatblockView): EntryScore[] {
   return scores.map(({ id, label, score, modifier, save }) => ({
@@ -32,18 +46,24 @@ export function useStatblockView(pluginId: string, data: StatblockData): Statblo
   const host = usePluginHost();
   const { locale } = useLocale();
   const { text } = useMeasures();
-  const [state, setState] = useState<StatblockViewState>({ view: null, hasFailed: false });
+  const entries = useRuleEntries() ?? undefined;
+  const [state, setState] = useState(loading);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => {
+    setState(loading);
+    setAttempt((current) => current + 1);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    host.describeStatblock(pluginId, { data }, { locale }).then(
-      (view) => active && setState({ view, hasFailed: false }),
-      () => active && setState({ view: null, hasFailed: true }),
+    host.describeStatblock(pluginId, { data }, { locale, entries }).then(
+      (view) => active && setState({ view, failure: null }),
+      (error: unknown) => active && setState({ view: null, failure: failureOf(error) }),
     );
     return () => {
       active = false;
     };
-  }, [data, host, locale, pluginId]);
+  }, [attempt, data, entries, host, locale, pluginId]);
 
-  return useMemo(() => ({ ...state, view: state.view && withMeasures(state.view, text) }), [state, text]);
+  return useMemo(() => ({ ...state, view: state.view && withMeasures(state.view, text), retry }), [retry, state, text]);
 }

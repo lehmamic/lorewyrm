@@ -28,7 +28,8 @@
     "statblockReadRequest": { "$ref": "#/$defs/StatblockReadRequest" },
     "statblockData": { "$ref": "#/$defs/StatblockData" },
     "statblockDescribeRequest": { "$ref": "#/$defs/StatblockDescribeRequest" },
-    "statblockView": { "$ref": "#/$defs/StatblockView" }
+    "statblockView": { "$ref": "#/$defs/StatblockView" },
+    "migrateStatblockRequest": { "$ref": "#/$defs/MigrateStatblockRequest" }
   },
   "$defs": {
     "Slug": {
@@ -1043,6 +1044,15 @@
         "fromVersion": { "$ref": "#/$defs/SemanticVersion" }
       }
     },
+    "MigrateStatblockRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "fromVersion"],
+      "properties": {
+        "data": { "$ref": "#/$defs/StatblockData" },
+        "fromVersion": { "$ref": "#/$defs/SemanticVersion" }
+      }
+    },
     "RollDescriptionRequest": {
       "description": "Rolls to describe as resolved expressions without rolling: the given rolls of an entry, or without rolls the character's own rolls.",
       "type": "object",
@@ -1943,7 +1953,8 @@
         "validateStep",
         "readStatblock",
         "describeStatblock",
-        "describeOptions"
+        "describeOptions",
+        "migrateStatblock"
       ]
     },
     "GoldenCase": {

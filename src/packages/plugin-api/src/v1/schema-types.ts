@@ -376,7 +376,8 @@ export type PluginOperation =
   | 'validateStep'
   | 'readStatblock'
   | 'describeStatblock'
-  | 'describeOptions';
+  | 'describeOptions'
+  | 'migrateStatblock';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -438,6 +439,7 @@ export interface SystemApiV1 {
   statblockData?: StatblockData;
   statblockDescribeRequest?: StatblockDescribeRequest;
   statblockView?: StatblockView;
+  migrateStatblockRequest?: MigrateStatblockRequest;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1959,6 +1961,14 @@ export interface StatblockSection {
 export interface StatblockSuggestion {
   proficient: number;
   expert?: number;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "MigrateStatblockRequest".
+ */
+export interface MigrateStatblockRequest {
+  data: StatblockData;
+  fromVersion: SemanticVersion;
 }
 /**
  * The entries a player can choose from.

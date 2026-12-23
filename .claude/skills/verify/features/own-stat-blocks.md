@@ -77,8 +77,10 @@ click link "Print card"
 see h1 "Print view"
 see button ="Print"
 see first text "Cellar Toad"
+paper
 click radio "Deutsch"
 see heading "Merkmale"
+paper
 shot print
 click link "Back"
 see h2 "Cellar Toad"

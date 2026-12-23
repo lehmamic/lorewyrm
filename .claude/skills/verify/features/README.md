@@ -16,7 +16,7 @@ The maintained description of how a user reaches each feature and what proves th
 - **Web and Studio are the same map.** A journey runs in the web app, and with `--on studio` in the Studio. A block marked
   `steps <person> on web` or `on studio` always runs there, such as a link in a mail or the agent panel.
 - A block mixes clicks with `graphql`, `mcp`, `agent` and `http`. A block with calls only opens no window.
-- A journey changes data and runs once per launch, on one of the two. All pass on one launch in the order below, in about five minutes.
+- A journey changes data and runs once per launch, on one of the two. All pass on one launch in the order below.
 - Each person has a window of their own. Journeys for different people can run at the same time.
 - When a journey fails because the app changed on purpose, change the map in the same commit. Never remove a check to make it pass.
 
@@ -59,18 +59,21 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 20 | [Run a world with others](manage-world.md) | settings, wiki, readers, new owner | |
 | 21 | [Find and do things with the command bar](find-with-command-bar.md) | find, run, copy link | |
 | 22 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
-| 23 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
-| 24 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, sessions, steering the app | |
-| 25 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard | |
-| 26 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
+| 23 | [Lose the connection](lose-the-connection.md) | offline notice, old data, newest data once back | |
+| 24 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
+| 25 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, sessions, steering the app | |
+| 26 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
+| 27 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard | |
+| 28 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
+| 29 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
 
-All of them run in the web app and with `--on studio`. Each checks what is stored over GraphQL or MCP, except where nothing is stored, and
-what another person may not see, where rights matter.
+All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
+MCP, except where nothing is stored, and what another person may not see, where rights matter.
 
 Not mapped, and why:
 
-- Offline notice, update of the Studio, menus and notifications of the system: no step reaches them. `verify.ts smoke` covers the first two.
+- Menus and notifications of the system: no step reaches them.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".
-- Migration runs (`/admin/migrations`) and the confirmation of a new major: they need a second version of a plugin with a hook `migrate`, and no
-  journey installs one yet. The specs in `smoke/` contain handles for the pages.
+- What a migration run changes, and the confirmation of a new major: they need a second version of a plugin with a hook `migrate`, and no
+  journey installs one yet. `open-every-page` opens the pages of the runs.

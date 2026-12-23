@@ -23,6 +23,24 @@ A member of a campaign finds spells, monsters and rules, opens an entry, rolls f
 
 Preconditions: a fresh launch. The book of the sample pack is locked, so before `unlock-books` or after it.
 
+- **On a phone** the last entry type is reached as well.
+
+```steps gm on web
+signin
+goto /
+click link /^The Dimming Lamps/
+click in navigation "Campaign modes" link "Compendium"
+see text ="3 entries"
+size 375 800
+click in tablist "Entry types" last tab
+see tabpanel /^Spells/
+see text ="2 entries"
+shot types-on-a-phone
+click in tablist "Entry types" first tab
+see tabpanel /^All/
+size 1440 900
+```
+
 - **Search and filter.** An entry of the locked book is not found.
 
 ```steps gm
@@ -58,8 +76,10 @@ see h1 "Print view"
 see button ="Print"
 see article "Ember Dart"
 gone article "Frost Veil"
+paper
 click radio "Deutsch"
 see article "Glutpfeil"
+paper
 shot cards
 click radio "English"
 click link "Back"

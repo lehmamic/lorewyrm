@@ -7,7 +7,7 @@ A person looks something up beside the page without leaving it, and fetches the 
 - `tool-compendium` searches and opens entries in the panel.
 - `tool-details` shows what was chosen on the page.
 - `tool-kept` stays open on the next page and after a reload.
-- `tool-phone` opens as a dialog on a phone.
+- `tool-phone` opens as a dialog on a phone, with the navigation still usable.
 - `view-refresh` fetches new data and keeps input.
 
 ## How to get to it (user POV)
@@ -73,7 +73,7 @@ graphql { myCampaigns { articles { name } } }
 answer "The rope ladder"
 ```
 
-- **On a phone.**
+- **On a phone.** The tools are a dialog, and the navigation of the campaign and of the planning can still be clicked.
 
 ```steps gm on web
 signin
@@ -82,6 +82,18 @@ click button ="Tools"
 see dialog "Compendium"
 press Escape
 gone dialog "Compendium"
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "NPCs"
+see h1 "NPCs"
+click in list "NPCs" link /^Tallow/
+see h2 "Tallow"
+click in navigation "Planning" link "Encounters"
+see h1 "Encounters"
+click in navigation "Campaign modes" link "Sessions"
+see h1 "Sessions"
+shot phone-navigation
 size 1440 900
 ```
 

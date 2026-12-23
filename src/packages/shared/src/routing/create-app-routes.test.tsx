@@ -1,7 +1,24 @@
 import { screen } from '@testing-library/react';
+import { isValidElement } from 'react';
+import { matchRoutes, Navigate, type RouteObject } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
+import journey from '../../../../../.claude/skills/verify/features/open-every-page.md?raw';
 import { renderApp } from '../test/render-app';
+import { createAppRoutes } from './create-app-routes';
+
+type PageRoute = { pattern: string; route: RouteObject };
+
+function pageRoutes(routes: RouteObject[], base = ''): PageRoute[] {
+  return routes.flatMap((route) => {
+    const pattern = route.path ? `${base}/${route.path}` : base;
+    if (route.children) {
+      return pageRoutes(route.children, pattern);
+    }
+    const isRedirect = isValidElement(route.element) && route.element.type === Navigate;
+    return isRedirect || route.path === '*' ? [] : [{ pattern: pattern || '/', route }];
+  });
+}
 
 describe('createAppRoutes', () => {
   it.each([
@@ -60,5 +77,16 @@ describe('createAppRoutes', () => {
     expect(await screen.findByRole('region', { name: 'Profile' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Agent' })).not.toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/settings/profile');
+  });
+
+  it('has a line in the journey "open-every-page" for every page', () => {
+    const routes = createAppRoutes();
+    const opened = new Set(
+      [...journey.matchAll(/^(?:page|goto) (\S+)$/gm)].map(([, path]) => matchRoutes(routes, path!)?.at(-1)?.route),
+    );
+
+    const missing = pageRoutes(routes).filter(({ route }) => !opened.has(route));
+
+    expect(missing.map(({ pattern }) => pattern)).toEqual([]);
   });
 });

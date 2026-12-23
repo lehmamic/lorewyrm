@@ -9,6 +9,9 @@ internal sealed class FakeDifficultyEngine : IRuleEngine
 
     public RuleEngineFailure? FailureWithOpponents { get; set; }
 
+    public Task<bool> HasHookAsync(RulePluginScript plugin, string operation, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
+
     public Task WarmUpAsync(IEnumerable<RulePluginScript> plugins, CancellationToken cancellationToken) =>
         Task.CompletedTask;
 

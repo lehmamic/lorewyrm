@@ -7,7 +7,7 @@ namespace DmTool.Application.Characters.Commands.DiscardCharacterWorkflow;
 
 public sealed class DiscardCharacterWorkflowCommandHandler(
     ICharacterRepository characters,
-    CharacterAccess access,
+    CharacterLoader loader,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -16,8 +16,7 @@ public sealed class DiscardCharacterWorkflowCommandHandler(
     public async ValueTask<CharacterResponse> Handle(
         DiscardCharacterWorkflowCommand command, CancellationToken cancellationToken)
     {
-        var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        var (character, _) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
 
         character.DiscardWorkflow(clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);

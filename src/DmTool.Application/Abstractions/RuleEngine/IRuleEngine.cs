@@ -13,5 +13,7 @@ public interface IRuleEngine
         string locale,
         CancellationToken cancellationToken);
 
+    Task<bool> HasHookAsync(RulePluginScript plugin, string operation, CancellationToken cancellationToken);
+
     Task WarmUpAsync(IEnumerable<RulePluginScript> plugins, CancellationToken cancellationToken);
 }

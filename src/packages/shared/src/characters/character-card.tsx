@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
+import { TriangleAlert } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, Card, CardContent, ControlSize, Heading } from '@lorewyrm/design-system';
+import { Badge, Button, Card, CardContent, ControlSize, Heading, Tone } from '@lorewyrm/design-system';
 
 import { characterPath, characterWorkflowPath } from '../routing/app-path';
 import type { characterCard_character$key } from './__generated__/characterCard_character.graphql';
@@ -33,6 +34,9 @@ export function CharacterCard({ character: characterRef, campaignId, actions }: 
         draft {
           workflowId
         }
+        migrationHold {
+          reason
+        }
         ...characterFacts_character
         ...characterMenu_character
       }
@@ -55,13 +59,21 @@ export function CharacterCard({ character: characterRef, campaignId, actions }: 
         <CharacterFacts character={character} inCampaign={campaignId !== null} />
         <CharacterFooter>
           <CharacterStatusBadge status={character.status} />
-          {character.draft && character.viewerCanEdit && !isFormerCharacter(character.status) && (
-            <Button asChild size={ControlSize.Small}>
-              <Link to={characterWorkflowPath(campaignId, character.id)} aria-label={t`Continue ${name}`}>
-                {t`Continue`}
-              </Link>
-            </Button>
+          {character.migrationHold && (
+            <Badge tone={Tone.Warning} icon={<TriangleAlert aria-hidden />}>
+              {t`Former rules version`}
+            </Badge>
           )}
+          {character.draft &&
+            character.viewerCanEdit &&
+            !character.migrationHold &&
+            !isFormerCharacter(character.status) && (
+              <Button asChild size={ControlSize.Small}>
+                <Link to={characterWorkflowPath(campaignId, character.id)} aria-label={t`Continue ${name}`}>
+                  {t`Continue`}
+                </Link>
+              </Button>
+            )}
         </CharacterFooter>
       </CardContent>
     </Card>

@@ -12,6 +12,7 @@ using DmTool.Application.Characters.Commands.StartNpcCharacter;
 using DmTool.Application.Characters.Commands.StartOwnCharacter;
 using DmTool.Application.Characters.Commands.TransferCharacter;
 using DmTool.Application.Characters.Queries.GetCharacterRulePlugin;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -76,14 +77,6 @@ public sealed class CharacterStateVersionTests
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    public static TheoryData<string?, string> Clients => new()
-    {
-        { "1.3", "1.0.0" },
-        { "1.4", "1.1.0" },
-        { null, "1.1.0" },
-        { "2.0", "0.9.5" },
-    };
-
     [Fact]
     public async Task ANewCharacterHasTheVersionThatBuiltItsState()
     {
@@ -114,55 +107,60 @@ public sealed class CharacterStateVersionTests
         Assert.Equal("1.1.0", character.StateVersion.Value);
     }
 
-    [Theory]
-    [MemberData(nameof(Clients))]
-    public async Task ADraftIsSavedWithTheVersionOfTheClient(string? client, string expected)
+    [Fact]
+    public async Task ADraftIsSavedAfterTheCharacterReachedTheVersionOfTheServer()
     {
         var character = Draft();
 
-        await new SaveCharacterDraftCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
-            .Handle(new SaveCharacterDraftCommand(character.Id, "class", State, "Mira", Client(client)), Token);
+        await SaveAsync(character, stateVersion: null);
 
-        Assert.Equal(expected, character.StateVersion.Value);
+        Assert.Equal("1.1.0", character.StateVersion.Value);
     }
 
-    [Theory]
-    [MemberData(nameof(Clients))]
-    public async Task AWorkflowIsCompletedWithTheVersionOfTheClientButCalculatedByTheServer(string? client, string expected)
+    [Fact]
+    public async Task AnEditBasedOnAnOlderVersionIsRefused()
+    {
+        var character = Draft();
+
+        await Assert.ThrowsAsync<ConflictException>(() => SaveAsync(character, Former.Value));
+
+        Assert.Equal("1.1.0", (await SaveAsync(character, "1.1.0")).StateVersion);
+    }
+
+    [Fact]
+    public async Task AWorkflowIsCompletedWithTheVersionOfTheServer()
     {
         var character = Draft();
 
         await new CompleteCharacterWorkflowCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.CharacterCalculator(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
-            .Handle(new CompleteCharacterWorkflowCommand(character.Id, "en", Client(client)), Token);
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
+            .Handle(new CompleteCharacterWorkflowCommand(character.Id, "en"), Token);
 
-        Assert.Equal((expected, "1.1.0"), (character.StateVersion.Value, character.Calculation!.PluginVersion));
+        Assert.Equal(("1.1.0", "1.1.0"), (character.StateVersion.Value, character.Calculation!.PluginVersion));
     }
 
-    [Theory]
-    [MemberData(nameof(Clients))]
-    public async Task PlayValuesAreSavedWithTheVersionOfTheClient(string? client, string expected)
+    [Fact]
+    public async Task PlayValuesAreSavedAfterTheCharacterReachedTheVersionOfTheServer()
     {
         var character = Finished();
 
         await new ChangeCharacterPlayCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
-            .Handle(new ChangeCharacterPlayCommand(character.Id, """{"notes":"Hurt"}""", Client(client)), Token);
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
+            .Handle(new ChangeCharacterPlayCommand(character.Id, """{"notes":"Hurt"}"""), Token);
 
-        Assert.Equal(expected, character.StateVersion.Value);
+        Assert.Equal("1.1.0", character.StateVersion.Value);
     }
 
     [Fact]
-    public async Task ATransferredCopyKeepsTheVersionOfItsSource()
+    public async Task ATransferredCopyHasTheVersionOfItsMigratedSource()
     {
         var character = Finished();
 
         var copy = await new TransferCharacterCommandHandler(
-                _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Campaigns, _context.Characters, _context.CharacterLoader(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new TransferCharacterCommand(character.Id, _target.Id), Token);
 
-        Assert.Equal(Former, _context.Characters.All.Single(known => known.Id.Value == copy.Id).StateVersion);
+        Assert.Equal("1.1.0", _context.Characters.All.Single(known => known.Id.Value == copy.Id).StateVersion.Value);
     }
 
     [Fact]
@@ -175,7 +173,6 @@ public sealed class CharacterStateVersionTests
         await RefreshAsync(character);
 
         Assert.Equal(new Dictionary<ContentPackId, string> { [Sample] = "1.1.0" }, character.Calculation!.ContentPacks);
-        Assert.Equal(Former, character.StateVersion);
         Assert.False(await IsOutdatedAsync(character));
 
         await InstallPacksAsync("1.1.1");
@@ -252,14 +249,11 @@ public sealed class CharacterStateVersionTests
         Assert.False(await IsOutdatedAsync(character));
     }
 
-    private static PluginCompatibility? Client(string? api) =>
-        api is null ? null : new PluginCompatibility([ApiVersion.From(api)]);
-
     private Character Draft()
     {
         var character = Character.Start(
             _campaign.Id, _user, RuleSystemCatalog.DnD2024, "create", "class", State, Former, WorldFactory.CreatedAt);
-        character.SaveDraft("class", State, "Mira", Former, WorldFactory.CreatedAt);
+        character.SaveDraft("class", State, "Mira", WorldFactory.CreatedAt);
         _context.Characters.AddAsync(character, Token);
         return character;
     }
@@ -267,7 +261,7 @@ public sealed class CharacterStateVersionTests
     private Character Finished()
     {
         var character = Draft();
-        character.CompleteWorkflow(Former, WorldFactory.CreatedAt);
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
         return character;
     }
 
@@ -292,18 +286,23 @@ public sealed class CharacterStateVersionTests
         string entry, string operation = PluginOperation.DeriveStats, string result = """{"values":{}}""") =>
         Answer(operation, result, entry);
 
+    private async Task<CharacterResponse> SaveAsync(Character character, string? stateVersion) =>
+        await new SaveCharacterDraftCommandHandler(
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterResponses, _context.Policy, _context.Clock)
+            .Handle(new SaveCharacterDraftCommand(character.Id, "class", State, "Mira", stateVersion), Token);
+
     private async Task<CharacterResponse> StartWorkflowAsync(Character character) =>
         await new StartCharacterWorkflowCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new StartCharacterWorkflowCommand(character.Id, "change"), Token);
 
     private async Task<CharacterResponse> RefreshAsync(Character character) =>
         await new RefreshCharacterCalculationCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy)
             .Handle(new RefreshCharacterCalculationCommand(character.Id), Token);
 
     private async Task<bool> IsOutdatedAsync(Character character) =>
         (await new GetCharacterRulePluginQueryHandler(
-                _context.Characters, _context.ContentPacks, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
+                _context.CharacterLoader(_engine), _context.ContentPacks, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
             .Handle(new GetCharacterRulePluginQuery(character.Id), Token)).IsCalculationOutdated;
 }

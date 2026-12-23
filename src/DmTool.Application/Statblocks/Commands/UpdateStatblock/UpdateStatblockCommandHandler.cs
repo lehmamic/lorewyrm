@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Migrations;
 using DmTool.Domain.Authorization;
 using Mediator;
 using NodaTime;
@@ -8,6 +9,7 @@ namespace DmTool.Application.Statblocks.Commands.UpdateStatblock;
 
 public sealed class UpdateStatblockCommandHandler(
     IStatblockRepository statblocks,
+    StatblockMigrator migrator,
     StatblockAccess access,
     StatblockRules rules,
     StatblockBases bases,
@@ -20,16 +22,17 @@ public sealed class UpdateStatblockCommandHandler(
         var statblock = await statblocks.LoadLiveAsync(command.StatblockId, cancellationToken);
         var campaign = await access.AuthorizeAsync(
             statblock.CampaignId, CampaignPermission.EditContent, policy, cancellationToken);
+        statblock = await migrator.LoadMigratedAsync(statblock, campaign, cancellationToken);
+        statblock.StateVersion.EnsureIsStill(command.StateVersion);
         var ruleSet = await rules.RequireAsync(campaign, cancellationToken);
 
         await bases.ChangeAsync(
             statblock, campaign, ruleSet, (command.BaseEntryId, command.BaseStatblockId), cancellationToken);
-        var clientVersion = await rules.FindClientVersionAsync(campaign, command.Client, cancellationToken);
         statblock.Update(
             command.Name,
             ruleSet.Normalize(command.Data),
             command.Notes,
-            clientVersion ?? statblock.StateVersion,
+            ruleSet.PluginVersion,
             clock.GetCurrentInstant());
         await statblocks.UpdateAsync(statblock, cancellationToken);
 

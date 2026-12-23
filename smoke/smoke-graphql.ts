@@ -113,6 +113,8 @@ const campaign = {
   membership: campaignMembership,
   rulePlugin: smokeRulePlugin,
   rulePluginNeedsClientUpdate: false,
+  ruleSystemMajor: 1,
+  pendingRuleSystemUpgrade: { __typename: 'RuleSystemUpgrade', fromVersion: '1.0.0', toVersion: '2.0.0' },
 };
 
 const sessionCampaign = { __typename: 'SessionCampaign', campaignId: campaign.id, name: campaign.name };
@@ -187,6 +189,9 @@ const character = {
   rulePlugin: smokeRulePlugin,
   rulePluginNeedsClientUpdate: false,
   isCalculationOutdated: true,
+  stateVersion: '1.0.0',
+  migrationHold: null,
+  pendingRuleSystemUpgrade: null,
   owner: { __typename: 'CharacterOwner', userId: 'smoke-user-id', displayName: 'Smoke Test' },
   currentCampaign: characterCampaign,
   assignments: [
@@ -242,6 +247,8 @@ const statblock = {
   name: 'Harbour Guard',
   data: statblockData,
   notes: 'Knows the *captain*.',
+  stateVersion: '1.0.0',
+  migrationHold: null,
   copiedFromEntryId: null,
   baseEntryId: null,
   baseStatblockId: null,
@@ -654,12 +661,30 @@ export const smokeIds = {
   plot: plot.id,
   arrivalScene: arrivalScene.id,
   invitation: invitation.token,
+  migrationRun: 'smoke-migration-run',
 };
 
 campaignArticle.appearsIn = {
   __typename: 'NpcAppearances',
   articles: [summary(arrivalScene)],
   encounters: [{ __typename: 'NpcEncounter', encounterId: encounter.id, title: encounter.title }],
+};
+
+const migrationRun = {
+  __typename: 'MigrationRun',
+  id: 'smoke-migration-run',
+  ruleSystemId: ruleSystem.id,
+  ruleSystemName: ruleSystem.name,
+  targetVersion: '1.1.0',
+  trigger: 'INSTALL',
+  status: 'COMPLETED',
+  campaignName: null,
+  counts: { __typename: 'MigrationCounts', migrated: 12, failed: 1, waiting: 0, reverted: 0, changedSince: 0 },
+  createdAt: '2026-12-01T09:00:00Z',
+  finishedAt: '2026-12-01T09:01:00Z',
+  backupsUntil: '2026-12-31T09:01:00Z',
+  revertedAt: null,
+  canBeTakenBack: true,
 };
 
 const compendiumTypes = [
@@ -704,6 +729,21 @@ export const smokeGraphQLData = {
     locale: null,
     studioHintDismissed: null,
     measurementSystem: null,
+  },
+  migrationRuns: [migrationRun],
+  migrationRun: {
+    __typename: 'MigrationRunDetail',
+    run: migrationRun,
+    items: [
+      {
+        __typename: 'MigrationItem',
+        kind: 'CHARACTER',
+        subjectId: character.id,
+        outcome: 'FAILED',
+        name: character.name,
+        message: 'The hook "migrate" failed.',
+      },
+    ],
   },
   books: [book],
   bookOwners: {

@@ -35,6 +35,8 @@ export const signedInRoutes = [
   `/admin/books/${encodeURIComponent(smokeIds.book)}`,
   `/admin/books/${encodeURIComponent(smokeIds.book)}?people=everyone`,
   '/admin/users',
+  '/admin/migrations',
+  `/admin/migrations/${smokeIds.migrationRun}`,
   '/compendium',
   `/compendium/entries/${encodeURIComponent(smokeIds.entry)}`,
   '/compendium?type=spell&q=e',

@@ -1,0 +1,237 @@
+[
+  {
+    "name": "values with an override",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "migrating",
+      "level": 1,
+      "values": {
+        "strength": 9
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "migrating:origin:hills"
+        }
+      ],
+      "data": {
+        "origins": 1
+      },
+      "play": {
+        "used": {
+          "health": 2
+        },
+        "overrides": {
+          "strength": 12
+        }
+      }
+    },
+    "expected": {
+      "values": {
+        "strength": 12
+      },
+      "resources": {
+        "health": {
+          "max": 9
+        }
+      }
+    }
+  },
+  {
+    "name": "a state of the former version has no strength",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "migrating",
+      "level": 1,
+      "values": {
+        "might": 9
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "migrating:origin:hills"
+        }
+      ],
+      "play": {
+        "used": {
+          "wounds": 2
+        },
+        "overrides": {
+          "might": 12
+        }
+      }
+    },
+    "error": "The character has no strength."
+  },
+  {
+    "name": "answers a roll",
+    "operation": "resolveRoll",
+    "seed": 0,
+    "input": {
+      "roll": {
+        "id": "check",
+        "type": "check",
+        "stat": "strength"
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 1,
+      "dice": [],
+      "outcome": null
+    }
+  },
+  {
+    "name": "describes no rolls",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "migrating",
+        "level": 1,
+        "values": {
+          "strength": 9
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "migrating:origin:hills"
+          }
+        ],
+        "data": {
+          "origins": 1
+        },
+        "play": {
+          "used": {
+            "health": 2
+          },
+          "overrides": {
+            "strength": 12
+          }
+        }
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "migrates state and play values",
+    "operation": "migrate",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "migrating",
+        "level": 1,
+        "values": {
+          "might": 9
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "migrating:origin:hills"
+          }
+        ],
+        "play": {
+          "used": {
+            "wounds": 2
+          },
+          "overrides": {
+            "might": 12
+          }
+        }
+      },
+      "fromVersion": "1.0.0"
+    },
+    "expected": {
+      "systemId": "migrating",
+      "level": 1,
+      "values": {
+        "strength": 9
+      },
+      "choices": {},
+      "entries": [
+        {
+          "id": "migrating:origin:hills"
+        }
+      ],
+      "data": {
+        "origins": 1
+      },
+      "play": {
+        "used": {
+          "health": 2
+        },
+        "overrides": {
+          "strength": 12
+        }
+      }
+    }
+  },
+  {
+    "name": "refuses a marked character",
+    "operation": "migrate",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "migrating",
+        "level": 1,
+        "values": {
+          "might": 9
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "migrating:origin:hills"
+          }
+        ],
+        "play": {
+          "used": {
+            "wounds": 2
+          },
+          "overrides": {
+            "might": 12
+          }
+        },
+        "data": {
+          "unmigratable": true
+        }
+      },
+      "fromVersion": "1.0.0"
+    },
+    "error": "This character cannot be migrated."
+  },
+  {
+    "name": "describes a stat block",
+    "operation": "describeStatblock",
+    "seed": 0,
+    "input": {
+      "data": {
+        "health": 4
+      }
+    },
+    "expected": {
+      "summary": "Health 4",
+      "facts": [],
+      "scores": [],
+      "sections": [],
+      "values": {}
+    }
+  },
+  {
+    "name": "renames a field of a stat block",
+    "operation": "migrateStatblock",
+    "seed": 0,
+    "input": {
+      "data": {
+        "toughness": 7,
+        "traits": "Slow."
+      },
+      "fromVersion": "1.0.0"
+    },
+    "expected": {
+      "traits": "Slow.",
+      "health": 7
+    }
+  }
+]

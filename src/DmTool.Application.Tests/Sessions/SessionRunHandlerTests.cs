@@ -394,7 +394,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     {
         var character = Character.StartForNpc(
             npc.Id, _campaign.Id, _campaign.RuleSystemId, npc.Name, "create", "review", "{}", StateVersions.Current, WorldFactory.CreatedAt);
-        character.CompleteWorkflow(StateVersions.Current, WorldFactory.CreatedAt);
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
         character.RecordCalculation(Calculation(stats));
         return character;
     }

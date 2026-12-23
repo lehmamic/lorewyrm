@@ -5,5 +5,5 @@ using Mediator;
 namespace DmTool.Application.Characters.Commands.SaveCharacterDraft;
 
 public sealed record SaveCharacterDraftCommand(
-    CharacterId CharacterId, string StepId, string State, string? Name, PluginCompatibility? Client = null)
+    CharacterId CharacterId, string StepId, string State, string? Name, string? StateVersion = null)
     : ICommand<CharacterResponse>;

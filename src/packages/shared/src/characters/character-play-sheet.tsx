@@ -39,6 +39,9 @@ export function CharacterPlaySheet({
         state
         play
         isCalculationOutdated
+        migrationHold {
+          reason
+        }
         currentCampaign {
           campaignId
         }
@@ -52,7 +55,7 @@ export function CharacterPlaySheet({
   );
   const { id, state, calculation, isCalculationOutdated: isOutdated } = character;
   const locked = useLockedOptions(id, character.currentCampaign?.campaignId ?? null);
-  const isFrozen = locked.length > 0;
+  const isFrozen = locked.length > 0 || Boolean(character.migrationHold);
   const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
   const draft = useCharacterState(state, values);
   const stored = useStoredCalculation(calculation, isFrozen);

@@ -1,5 +1,7 @@
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 
 namespace DmTool.Application.Abstractions.Persistence;
@@ -14,6 +16,9 @@ public interface ICharacterRepository
     Task<IReadOnlyList<Character>> ListByCampaignAsync(CampaignId campaignId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Character>> ListByOwnerAsync(UserId ownerId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<CharacterMigrationCandidate>> ListMigrationCandidatesAsync(
+        RuleSystemId systemId, CampaignId? campaignId, PluginVersion target, CancellationToken cancellationToken);
 
     Task AddAsync(Character character, CancellationToken cancellationToken);
 

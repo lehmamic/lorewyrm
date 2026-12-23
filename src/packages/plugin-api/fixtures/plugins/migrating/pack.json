@@ -1,0 +1,51 @@
+{
+  "entries": [
+    {
+      "id": "migrating:origin:hills",
+      "type": "origin",
+      "name": { "en": "Hills", "de": "Hügel" },
+      "data": { "bonus": 1 }
+    }
+  ],
+  "values": {
+    "strength": { "label": { "en": "Strength", "de": "Stärke" }, "default": 8 }
+  },
+  "sheet": {
+    "sections": [
+      {
+        "id": "values",
+        "label": { "en": "Values", "de": "Werte" },
+        "layout": "grid",
+        "fields": [
+          { "id": "strength", "widget": "stat", "bind": "values.strength" },
+          { "id": "health", "widget": "resource", "bind": "resources.health" }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Create", "de": "Erstellen" },
+      "steps": [
+        { "id": "values", "kind": "values", "label": { "en": "Values", "de": "Werte" }, "values": ["strength"] }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": { "en": "Level up", "de": "Stufenaufstieg" },
+      "steps": [
+        { "id": "values", "kind": "values", "label": { "en": "Values", "de": "Werte" }, "values": ["strength"] }
+      ]
+    }
+  ],
+  "statblock": {
+    "entryTypes": ["creature"],
+    "fields": [
+      { "id": "health", "label": { "en": "Health", "de": "Gesundheit" }, "widget": "number", "min": 0, "default": 3 },
+      { "id": "traits", "label": { "en": "Traits", "de": "Merkmale" }, "widget": "markdown" }
+    ]
+  }
+}

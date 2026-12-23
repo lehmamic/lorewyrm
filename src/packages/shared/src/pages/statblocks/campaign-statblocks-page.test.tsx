@@ -179,6 +179,23 @@ describe('CampaignStatblocksPage', () => {
     expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument();
     expect(calls.map(({ name }) => name)).toEqual(['updateStatblock']);
     expect(savedData(calls)).toEqual({ ...guardData, cr: '5', ac: 17, saves: ['str'] });
+    expect(calls[0]!.variables).toMatchObject({ stateVersion: '1.0.0' });
+  });
+
+  it('says when a stat block could not be converted to the new version', async () => {
+    const migrationHold = {
+      __typename: 'MigrationHold',
+      reason: 'FAILED',
+      targetVersion: '1.1.0',
+      since: '2026-12-01T09:00:00Z',
+    };
+    const { container } = setUp(page, [statblockFixture({ data: JSON.stringify(guardData), migrationHold })]);
+
+    expect(
+      await screen.findByText('This stat block is not converted to version 1.1.0 of the rules'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 
   it('edits skills as rows with suggested bonuses', async () => {

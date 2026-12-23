@@ -20,6 +20,7 @@ const outputDefinition = {
   readStatblock: 'StatblockData',
   describeStatblock: 'StatblockView',
   describeOptions: 'OptionDescriptions',
+  migrateStatblock: 'StatblockData',
 } as const;
 
 const inputDefinition = {
@@ -35,6 +36,7 @@ const inputDefinition = {
   readStatblock: 'StatblockReadRequest',
   describeStatblock: 'StatblockDescribeRequest',
   describeOptions: 'OptionDescriptionRequest',
+  migrateStatblock: 'MigrateStatblockRequest',
 } as const;
 
 function readSource(directory: string, file: string): unknown {

@@ -17,6 +17,8 @@ import { CharacterPlaySheet } from '../../characters/character-play-sheet';
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { CharacterStatus, isFormerCharacter } from '../../characters/character-status';
 import { CharacterStatusBadge } from '../../characters/character-status-badge';
+import { CharacterUpgradeAlert } from '../../characters/character-upgrade-alert';
+import { MigrationHoldAlert } from '../../characters/migration-hold-alert';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { StoredCharacterValues } from '../../characters/stored-character-values';
 import { useCharacterActions } from '../../characters/use-character-actions';
@@ -73,7 +75,8 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const isFormer = isFormerCharacter(character.status);
   const state = character.state ?? character.draft?.state;
   const values = useMemo(() => (state ? (JSON.parse(state) as CharacterDraft) : null), [state]);
-  const canStart = character.viewerCanEdit && !isDraft && !isFormer && !character.draft && isSameSystem;
+  const isHeld = Boolean(character.migrationHold);
+  const canStart = character.viewerCanEdit && !isDraft && !isFormer && !character.draft && !isHeld && isSameSystem;
   const workflowPath = characterWorkflowPath(campaignId, character.id);
 
   usePrintCommand({
@@ -132,6 +135,8 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
         <RuleSystemChanged />
       ) : (
         <>
+          <MigrationHoldAlert hold={character.migrationHold} />
+          <CharacterUpgradeAlert character={character} />
           {character.draft && !isFormer && (
             <Alert
               tone={Tone.Info}
@@ -149,9 +154,11 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                         {t`Discard`}
                       </Button>
                     )}
-                    <Button asChild variant={ButtonVariant.Primary}>
-                      <Link to={workflowPath}>{t`Continue`}</Link>
-                    </Button>
+                    {!isHeld && (
+                      <Button asChild variant={ButtonVariant.Primary}>
+                        <Link to={workflowPath}>{t`Continue`}</Link>
+                      </Button>
+                    )}
                   </AlertButtons>
                 )
               }
@@ -228,6 +235,9 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
             ...rulesBoundary_plugin
           }
           rulePluginNeedsClientUpdate
+          migrationHold {
+            ...migrationHoldAlert_hold
+          }
           currentCampaign {
             campaignId
             viewerCanOpen
@@ -238,6 +248,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
             state
           }
           ...characterAliases_character
+          ...characterUpgradeAlert_character
           ...characterFacts_character
           ...characterFlows_character
           ...characterPlaySheet_character

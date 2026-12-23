@@ -1,0 +1,71 @@
+# ADR-040: Compendium entries with layers
+
+## Context
+
+A compendium entry belongs to exactly one content pack, and the import refuses an id of another pack
+([ADR-006](adr-006-compendium-and-content-packs.md)). The SRD text is a variant inside the book pack. So the compendium is empty
+without a book pack, although the plugin knows the whole SRD, the pack cannot be split into one per book, and a book cannot
+reprint an entry of another. The plugin and the book pack also hold two copies of the SRD.
+
+This was decided on 2026-12-21 and 2026-12-22 and is built step by step in the releases 0.3.0 to 0.6.0. Until a part is built,
+the older ADRs describe the running system.
+
+## Decision
+
+We will store one document per entry id with one layer per pack, and choose the layer per request from the open sources.
+
+- **Layer.** `CompendiumEntry.layers[]`. A layer holds its pack, sources, texts, variants, image, rule data, prerequisites,
+  facets, search text, hash and whether it is removed.
+- **A pack owns its layers only.** An import adds a layer to an entry of another pack instead of refusing it, and the result names
+  these ids. Leaving an entry out removes the layer of this pack. The entry is removed when all its layers are, and stays
+  resolvable by id as today. Chapters of books belong to a pack in the same way; the shelf shows each book once, with the chapters
+  of one pack.
+- **Choice per request.** `ICompendiumSourceAccess` ([ADR-008](adr-008-book-licenses-per-user-and-campaign.md)) says which sources
+  are open. A book wins over the SRD, and the SRD is always open and always the fallback. Text, image, rule data, prerequisites
+  and rolls come from the chosen layer. Without an open layer only the name is shown, as today.
+- **The SRD comes from the plugin.** The plugin package brings the pack `dnd-2024-srd`
+  ([ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md)). The highest installed release version of the system provides
+  the layer, because the compendium has no campaign and so no pinned major. SRD data changes only compatibly within a system; an
+  edition with another data shape is a new system id. Rule calculations use the open layers first and then the plugin pack, which
+  old plugin versions still need.
+- **Books that contradict each other.** The newest source wins. A book source may name its date in `published`; without one it
+  counts as the oldest. A game master can order the unlocked books of a campaign, and this order wins over the date. It is stored
+  on the campaign, per book.
+- **A warning instead of a silent choice.** The import result and the books of the campaign name the entries whose rule data
+  differs between two books. A hash over the rule data decides, not the text, so another translation does not warn. Only who has
+  both books open sees both versions.
+- **The same source in two layers.** For the SRD the layer of the plugin wins, otherwise the pack that was imported first. This
+  happens while a pack is replaced by others.
+- **Facets belong to the plugin.** Which `data` key is a filter is knowledge of the system, so it moves into the plugin pack. A
+  content pack only adds labels for values the plugin does not name. Facets in existing packs count until the plugin has them.
+- **The SRD as a book.** Shelf, reader and book search also show `srd` sources with chapters, for everyone and with the
+  attribution. The chapters of the D&D SRD come after version 1.0.0 of the plugin.
+- **Search** looks only at open layers.
+
+Production is switched in this order, so that nobody loses the SRD in between:
+
+1. Rewrite every document into one layer of its pack. Answers stay the same, except for the search.
+2. Install `dnd-2024@1.0.0`, which adds the SRD layer.
+3. Upload the packs per book next to `dnd-2024-core`.
+4. Retire `dnd-2024-core`, once it is shown that the plugin has each of its SRD entries.
+
+Ids of systems, entries and sources stay the same, so licenses, unlocks, characters and links are not touched.
+
+We rejected a priority in the pack, because its author does not know the other packs. We also rejected a choice per entry: it
+is state per campaign and entry that gets stale with every pack update. We come back to it if the order per book turns out to
+be too coarse.
+
+## Status
+
+Accepted
+
+## Consequences
+
+- Everyone can look up the free rules without a book, a license or a campaign.
+- A search no longer finds the name of a closed book variant. That closes the leak named in the consequences of ADR-008.
+- There is one copy of the SRD. Clients no longer load about 2 MB of it with every plugin version.
+- A changed order of the books changes characters. They are calculated again when the sheet is opened, by the rules in
+  [ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md).
+- Entry ids are a contract between plugin and packs: layers find each other only by the id. Renaming one needs `replaces`
+  ([ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md)).
+- Two majors of a plugin share one SRD layer. If that is not enough, the layer can be kept per major later.

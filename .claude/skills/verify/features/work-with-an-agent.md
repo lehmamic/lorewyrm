@@ -178,8 +178,14 @@ scroll h2 "Sunday"
 shot scrolled-1024
 click in navigation "Planning" link "Encounters"
 see h1 "Encounters"
+goto /campaigns/<gid>/npcs/<gnpc>
+see h2 "Old Ferrand"
+scroll h2 "Sunday"
 click in navigation "Campaign modes" link "Sessions"
 see h1 "Sessions"
+goto /campaigns/<gid>/npcs/<gnpc>
+see h2 "Old Ferrand"
+scroll h2 "Sunday"
 click in navigation "Campaign modes" link "Members"
 see h1 "Members"
 click in navigation "Campaign modes" link "Plan"
@@ -208,8 +214,14 @@ scroll h2 "Sunday"
 shot scrolled-800
 click in navigation "Planning" link "Encounters"
 see h1 "Encounters"
+goto /campaigns/<gid>/npcs/<gnpc>
+see h2 "Old Ferrand"
+scroll h2 "Sunday"
 click in navigation "Campaign modes" link "Sessions"
 see h1 "Sessions"
+goto /campaigns/<gid>/npcs/<gnpc>
+see h2 "Old Ferrand"
+scroll h2 "Sunday"
 click in navigation "Campaign modes" link "Members"
 see h1 "Members"
 click in navigation "Campaign modes" link "Plan"

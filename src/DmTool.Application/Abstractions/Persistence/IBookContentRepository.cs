@@ -1,6 +1,7 @@
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
+using NodaTime;
 
 namespace DmTool.Application.Abstractions.Persistence;
 
@@ -16,6 +17,10 @@ public interface IBookContentRepository
     Task<IReadOnlyList<BookSectionOutline>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(ContentPackId packId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<BookSectionId>> ListDependingOnAsync(ContentPackId packId, CancellationToken cancellationToken);
+
+    Task SetRetiredAsync(ContentPackId packId, Instant? retiredAt, CancellationToken cancellationToken);
 
     Task SaveAsync(IReadOnlyCollection<BookSection> sections, CancellationToken cancellationToken);
 

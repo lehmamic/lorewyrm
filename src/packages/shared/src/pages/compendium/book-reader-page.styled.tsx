@@ -13,3 +13,11 @@ export const ReaderPanel = styled.div`
     max-height: var(--popover-max-height);
   }
 `;
+
+export const ReaderAttribution = styled.div`
+  margin-top: var(--space-6);
+
+  &:empty {
+    display: none;
+  }
+`;

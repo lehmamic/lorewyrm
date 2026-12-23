@@ -421,6 +421,21 @@ describe('CommandBar', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/books'));
   });
 
+  it('opens a book of the free rules without a campaign and without a role', async () => {
+    const book = { __typename: 'ReadableBook', bookId: 'dnd-2024:tides', name: 'Tome of Tides' };
+    const fetchGraphQL = createFixtureApi({
+      ...content,
+      campaigns: [],
+      onQuery: (name) => (name === 'loadReadableBooksQuery' ? { readableBooks: [book] } : {}),
+    });
+    const { user, router } = await openBar({ fetchGraphQL });
+
+    await user.keyboard('#tides');
+    await user.click(await option(/^Tome of Tides/));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/compendium/books/dnd-2024%3Atides'));
+  });
+
   it('opens the compendium of all rule systems for everyone', async () => {
     const { user, router } = await openBar({ fetchGraphQL: createFixtureApi({ ...content, campaigns: [] }) });
 

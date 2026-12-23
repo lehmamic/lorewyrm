@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
+using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
@@ -18,6 +19,7 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
     PluginCompendium compendium,
     IRulePluginRepository plugins,
     PluginUpdatePolicy updates,
+    ContentPackWriteLock writeLock,
     ILogger<InstallBundledRulePluginsCommandHandler> logger)
     : ICommandHandler<InstallBundledRulePluginsCommand, InstallBundledRulePluginsResponse>
 {
@@ -43,6 +45,7 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
 
     private async Task InstallAsync(RulePluginBundle bundle, CancellationToken cancellationToken)
     {
+        using var held = await writeLock.AcquireAsync(cancellationToken);
         var install = new InstallRulePluginCommand(bundle.Manifest, bundle.Script, bundle.Pack);
         await ImportCompendiumAsync(bundle, install, cancellationToken);
 
@@ -93,6 +96,10 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
             LogImported(
                 manifest.SystemId.Value, import.PackId, import.Version, import.Status,
                 import.Added, import.Changed, import.Unchanged, import.Removed);
+            foreach (var warning in import.Warnings)
+            {
+                LogWarned(manifest.SystemId.Value, warning);
+            }
         }
     }
 
@@ -121,6 +128,9 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
         Level = LogLevel.Information,
         Message = "Rule plugin {SystemId}: content pack {PackId} {Version} not imported, {InstalledVersion} is installed and higher.")]
     private partial void LogKept(string systemId, string packId, string version, string installedVersion);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Rule plugin {SystemId}: {Warning}")]
+    private partial void LogWarned(string systemId, string warning);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The bundled rule plugin {Bundle} could not be installed.")]
     private partial void LogInstallFailed(Exception exception, string bundle);

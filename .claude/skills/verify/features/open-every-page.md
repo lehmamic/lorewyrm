@@ -115,6 +115,8 @@ page /compendium
 page /compendium?type=spell&q=e
 page /compendium?type=nothing&f.unknown=1&page=abc&system=nothing
 page /compendium/entries/dnd-2024%3Aspell%3Aember-dart
+page /compendium/books
+page /compendium/books/dnd-2024%3Asample-srd/basics/legal
 page /campaigns/<every>/compendium
 page /campaigns/<every>/compendium/entries/dnd-2024%3Aspell%3Aember-dart
 page /campaigns/<every>/compendium/books
@@ -181,6 +183,7 @@ page /admin/books
 page /admin/books/dnd-2024%3Asample-book
 page /admin/books/dnd-2024%3Asample-book?people=everyone
 page /admin/users
+page /admin/packs
 page /admin/migrations
 page /admin/migrations/<run>
 shot migration

@@ -364,6 +364,21 @@ public sealed class ImportContentPackTests
         Assert.Empty((await Import(Almanac(published))).RuleConflicts);
     }
 
+    [Fact]
+    public async Task ARetiredPackDoesNotDateTheBookOfTheOneThatReplacesIt()
+    {
+        var sample = Sample();
+        SetPublished(sample, "sample-book", "2030-01");
+        await Import(sample);
+        var retired = (await _context.ContentPacks.FindByIdAsync(ContentPackId.From("dnd-2024-sample"), Token))!.Retire(_context.Clock.Now);
+        await _context.ContentPacks.SaveAsync(retired, Token);
+        await Import(SecondPack());
+
+        var conflict = Assert.Single((await Import(Almanac("2025-01"))).RuleConflicts);
+
+        Assert.Equal(("almanac", "sample-book"), (conflict.ShownSource, conflict.ReplacedSource));
+    }
+
     [Theory]
     [InlineData("2025-02-30")]
     [InlineData("2025-13")]
@@ -716,5 +731,5 @@ public sealed class ImportContentPackTests
         _context.ContentPackImporter.PrepareAsync(Command(pack), rules: null, Token);
 
     private static ImportContentPackCommandHandler Handler(HandlerContext context) =>
-        new(context.ContentPackImporter);
+        new(context.ContentPackImporter, context.WriteLock);
 }

@@ -2,7 +2,7 @@
   "manifest": {
     "id": "mausritter-srd",
     "system": "mausritter",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "schemaVersion": 1,
     "originalLanguage": "en",
     "languages": ["en", "de"],
@@ -14,7 +14,8 @@
           "en": "Free rules (fixture)",
           "de": "Freie Regeln (Fixture)"
         },
-        "license": "CC-BY-4.0"
+        "license": "CC-BY-4.0",
+        "attribution": "Invented rules of the test plugin, written for [Lorewyrm](https://lorewyrm.lehmamic.ch) and available under CC BY 4.0."
       }
     ]
   },
@@ -75,6 +76,64 @@
           "id": "damage",
           "type": "damage",
           "dice": "1d6"
+        }
+      ]
+    }
+  ],
+  "books": [
+    {
+      "source": "mausritter-srd",
+      "chapters": [
+        {
+          "id": "burrows",
+          "title": {
+            "en": "Life in the burrow",
+            "de": "Leben im Bau"
+          },
+          "sections": [
+            {
+              "id": "light",
+              "title": {
+                "en": "Light underground",
+                "de": "Licht unter der Erde"
+              },
+              "text": {
+                "en": "Every tunnel is dark. A [Torch](entry:mausritter:item:torch) lights the next bend.\n\nWhoever walks without light follows the rules in [Resting](section:journeys/resting).",
+                "de": "Jeder Gang ist dunkel. Eine [Fackel](entry:mausritter:item:torch) erhellt die nächste Biegung.\n\nWer ohne Licht geht, folgt den Regeln unter [Rasten](section:journeys/resting)."
+              }
+            },
+            {
+              "id": "neighbours",
+              "title": {
+                "en": "Neighbours",
+                "de": "Nachbarn"
+              },
+              "text": {
+                "en": "Ask the beetles first. They know every root.",
+                "de": "Frage zuerst die Käfer. Sie kennen jede Wurzel."
+              }
+            }
+          ]
+        },
+        {
+          "id": "journeys",
+          "title": {
+            "en": "Journeys",
+            "de": "Reisen"
+          },
+          "sections": [
+            {
+              "id": "resting",
+              "title": {
+                "en": "Resting",
+                "de": "Rasten"
+              },
+              "text": {
+                "en": "A party rests under a dandelion. The whiskerbell rings when an owl is near.",
+                "de": "Eine Gruppe rastet unter einem Löwenzahn. Die Schnurrglocke läutet, wenn eine Eule nah ist."
+              }
+            }
+          ]
         }
       ]
     }

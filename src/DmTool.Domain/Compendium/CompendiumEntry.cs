@@ -52,7 +52,7 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
 
     public bool IsRemoved => Layers.All(layer => layer.IsRemoved);
 
-    public Instant? RemovedAt => IsRemoved ? Layers.Max(layer => layer.RemovedAt) : null;
+    public Instant? RemovedAt => IsRemoved ? Layers.Max(layer => layer.RemovedAt ?? layer.RetiredAt) : null;
 
     private IEnumerable<EntryLayer> EffectiveLayers => IsRemoved ? Layers : Layers.Where(layer => !layer.IsRemoved);
 
@@ -60,6 +60,14 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
 
     public CompendiumEntry WithLayer(EntryLayer layer) =>
         new(Id, [.. Layers.Where(existing => existing.PackId != layer.PackId), layer]);
+
+    public CompendiumEntry WithRetired(ContentPackId packId, Instant? retiredAt) =>
+        LayerOf(packId) is { } layer
+            ? WithLayer(layer with { RetiredAt = retiredAt is null ? null : layer.RetiredAt ?? retiredAt })
+            : this;
+
+    public bool DependsOn(ContentPackId packId) =>
+        LayerOf(packId) is not null && Layers.All(layer => layer.PackId == packId || layer.IsRemoved);
 
     public bool IsLocked(SourceAccess access) => FindOpen(access) is null;
 

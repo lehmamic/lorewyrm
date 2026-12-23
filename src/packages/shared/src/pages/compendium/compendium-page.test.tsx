@@ -317,7 +317,7 @@ describe('CompendiumPage without a campaign', () => {
     expect(await screen.findByRole('link', { name: 'Cave Toad' })).toBeInTheDocument();
     expect(screen.getByText(/^The free rules of every rule system/)).toBeInTheDocument();
     expect(screen.queryByText(/^Everything on the server/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Books' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Books' })).toHaveAttribute('href', '/compendium/books');
     await expectNoAxeViolations(container);
 
     await user.type(screen.getByRole('searchbox', { name: 'Search the compendium' }), 'nothing');

@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Books;
@@ -27,6 +28,7 @@ namespace DmTool.Application.Tests.Books;
 public sealed class BookHandlerTests : IAsyncLifetime
 {
     private const string Book = "dnd-2024:sample-book";
+    private const string Srd = "dnd-2024:sample-srd";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -36,7 +38,7 @@ public sealed class BookHandlerTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
-        await new ImportContentPackCommandHandler(_context.ContentPackImporter)
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock)
             .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
         _context.Users.FindByIdAsync(_user.Id, Arg.Any<CancellationToken>()).Returns(_user);
         _context.Users.SearchAsync(Arg.Any<string?>(), Arg.Any<IReadOnlyCollection<UserId>?>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
@@ -44,6 +46,57 @@ public sealed class BookHandlerTests : IAsyncLifetime
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task ABookThatOnlyRetiredPacksBringIsInNoListUntilTheRestore()
+    {
+        _context.CurrentUser.IsAdministrator.Returns(true);
+        var campaign = OwnCampaign();
+        await Assign(Book);
+        await Unlock(campaign, Book);
+        await RetireSamplePack();
+
+        Assert.Empty(await ListBooks(includeOpen: true));
+        Assert.Empty(await CampaignBooks(campaign));
+        Assert.False(await HasImportedBooks(campaign));
+        Assert.Empty(Assert.Single((await SearchOwners(new SearchBookOwnersQuery())).Owners).BookIds);
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(async () => await Assign(Book));
+        Assert.Equal(2, _context.BookLicenses.All.Count);
+        Assert.Single(_context.BookUnlocks.All);
+
+        await _context.ContentPacks.SaveAsync((await SamplePack()).Restore(_context.Clock.Now), Token);
+
+        Assert.Equal(Book, Assert.Single(await ListBooks()).Id);
+        Assert.True(Assert.Single(await CampaignBooks(campaign)).IsOpen);
+        Assert.Equal([Book], Assert.Single((await SearchOwners(new SearchBookOwnersQuery())).Owners).BookIds);
+    }
+
+    [Fact]
+    public async Task OwnersKeepTheBooksThatNoPackKnowsAndCanLoseAHiddenOne()
+    {
+        _context.CurrentUser.IsAdministrator.Returns(true);
+        await Assign(Book);
+        await _context.BookLicenses.AddAsync(
+            BookLicense.Assign(_user.Id, BookId.From("dnd-2024:lost-book"), _context.SignedIn, _context.Clock.Now), Token);
+        await RetireSamplePack();
+
+        Assert.Equal(["dnd-2024:lost-book"], Assert.Single((await SearchOwners(new SearchBookOwnersQuery())).Owners).BookIds);
+        Assert.Equal(["dnd-2024:lost-book"], (await Revoke(Book)).BookIds);
+        Assert.Single(_context.BookLicenses.All);
+    }
+
+    [Fact]
+    public async Task AnAdministratorKeepsAccessToTheBooksOfRetiredPacks()
+    {
+        _context.CurrentUser.IsAdministrator.Returns(true);
+        await RetireSamplePack();
+
+        var access = await new CompendiumSourceAccess(
+                _context.Campaigns, _context.BookUnlocks, _context.BookLicenses, Catalog(), _context.Policy, _context.CurrentUser)
+            .GetAsync(null, SourceScope.Character, Token);
+
+        Assert.Contains(BookId.From(Book), access.OpenBooks);
+    }
 
     [Fact]
     public async Task OnlyAdministratorsReachTheLicenses()
@@ -233,6 +286,19 @@ public sealed class BookHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OpenRulesAreNoBookOfACampaignAndCannotBeUnlocked()
+    {
+        Administrate();
+        var campaign = OwnCampaign();
+
+        Assert.DoesNotContain(await CampaignBooks(campaign), book => book.BookId == Srd);
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(async () => await Unlock(campaign, Srd));
+
+        Assert.Empty(_context.BookLicenses.All);
+        Assert.Empty(_context.BookUnlocks.All);
+    }
+
+    [Fact]
     public async Task TheCampaignKnowsWhetherTheServerHasBooksForItsSystem()
     {
         var campaign = OwnCampaign();
@@ -349,14 +415,20 @@ public sealed class BookHandlerTests : IAsyncLifetime
         await new HasImportedBooksQueryHandler(_context.Campaigns, Catalog(), _context.Policy)
             .Handle(new HasImportedBooksQuery(campaign.Id), Token);
 
+    private async Task<ContentPack> SamplePack() =>
+        (await _context.ContentPacks.FindByIdAsync(ContentPackId.From(SampleContentPack.Dnd), Token))!;
+
+    private async Task RetireSamplePack() =>
+        await _context.ContentPacks.SaveAsync((await SamplePack()).Retire(_context.Clock.Now), Token);
+
     private async Task<BookOwnerPageResponse> SearchOwners(SearchBookOwnersQuery query) =>
-        await new SearchBookOwnersQueryHandler(_context.Users, _context.BookLicenses, _context.Policy).Handle(query, Token);
+        await new SearchBookOwnersQueryHandler(_context.Users, _context.BookLicenses, Catalog(), _context.Policy).Handle(query, Token);
 
     private async Task<BookOwnerResponse> Assign(string book) =>
         await AssignHandler().Handle(new AssignBookCommand(_user.Id, book), Token);
 
     private async Task<BookOwnerResponse> Revoke(string book) =>
-        await new RevokeBookCommandHandler(_context.Users, _context.BookLicenses, _context.Policy)
+        await new RevokeBookCommandHandler(_context.Users, _context.BookLicenses, Catalog(), _context.Policy)
             .Handle(new RevokeBookCommand(_user.Id, book), Token);
 
     private async Task Unlock(Campaign campaign, string book) =>

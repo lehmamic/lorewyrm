@@ -22,19 +22,28 @@ public sealed class ListReadableBooksQueryHandler(
 
         var access = await sourceAccess.GetForReaderAsync(campaign, cancellationToken);
         var sections = await books.ListOutlineAsync(systemId, access, cancellationToken);
-        var names = (await catalog.ListWithOpenSourcesAsync(cancellationToken))
-            .ToDictionary(book => book.Id, book => book.NameIn(query.Locale));
+        var catalogBooks = await catalog.ListByPackAsync(cancellationToken);
 
         return
         [
             .. sections.GroupBy(section => section.Id.BookId)
-                .Select(book => new ReadableBookResponse(
-                    book.Key.Value,
-                    names.GetValueOrDefault(book.Key, book.Key.Source),
-                    book.Any(section => section.Kind == SourceKind.Book),
-                    Chapters(book, query.Locale)))
+                .Select(book => ToResponse(
+                    [.. book], catalogBooks.GetValueOrDefault((book.Key, book.First().PackId)), query.Locale))
                 .OrderBy(book => book.Name, StringComparer.OrdinalIgnoreCase),
         ];
+    }
+
+    private static ReadableBookResponse ToResponse(
+        IReadOnlyList<BookSectionOutline> sections, CatalogBook? catalogBook, string locale)
+    {
+        var id = sections[0].Id.BookId;
+        return new ReadableBookResponse(
+            id.Value,
+            catalogBook?.NameIn(locale) ?? id.Source,
+            sections.Any(section => section.Kind == SourceKind.Book),
+            catalogBook?.License,
+            catalogBook?.Attribution,
+            Chapters(sections, locale));
     }
 
     private static IReadOnlyList<ReadableChapterResponse> Chapters(IEnumerable<BookSectionOutline> sections, string locale) =>

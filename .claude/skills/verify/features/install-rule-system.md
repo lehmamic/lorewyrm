@@ -9,6 +9,7 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 - `package-facets` lets existing entries be filtered by what a new plugin declares, without importing their pack again.
 - `pack-layers` adds a second content pack that shares an entry and a book with an installed one.
 - `plugin-compendium` brings the free rules of a plugin into the compendium, for everyone.
+- `plugin-book` puts the chapters of these rules on the shelf, with their attribution.
 - `package-rights` refuses everybody who is neither administrator nor package publisher.
 
 ## How to get to it (user POV)
@@ -21,8 +22,8 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 
 ## Driving it with verify.ts
 
-Preconditions: none. `@<folder>` builds and zips the package with the code of `lorewyrm upload` and sends it as `admin`. Run this journey after all others but
-`open-every-page` and `order-books`: it adds a rule system to the wizard.
+Preconditions: none. `@<folder>` builds and zips the package with the code of `lorewyrm upload` and sends it as `admin`. Run this journey after the others, only
+`retire-content-pack`, `open-every-page` and `order-books` come after it: it adds a rule system to the wizard.
 
 - **Only for administrators.**
 
@@ -116,6 +117,31 @@ see text "The cap of an acorn"
 shot free-rules
 mcp search_compendium {"systemId":"mausritter","search":"Eichelhelm"}
 answer "Acorn Helmet"
+```
+
+- **The free rules as a book.** The same player reads and searches it without a campaign, but cannot see the licensed books.
+
+```steps player
+goto /compendium?system=mausritter
+click in main link "Books"
+see h1 "Books"
+see text /^The free rules of every rule system/
+see link "CC BY 4.0"
+see text /^Invented rules of the test plugin/
+shot free-shelf
+click link /^Free rules \(fixture\)/
+see h1 "Light underground"
+see link "CC BY 4.0"
+click link "Resting"
+see h1 "Resting"
+shot free-reader
+click link "All books"
+fill searchbox "Search in all books" "whiskerbell"
+click in list "Search results" link "Resting"
+see h1 "Resting"
+graphql { readableBooks(systemId: "dnd-2024") { bookId } }
+answer "dnd-2024:sample-srd"
+lacks "dnd-2024:sample-book"
 ```
 
 - **Proof.** A game master can choose it for a new campaign.

@@ -73,7 +73,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run typecheck` runs TypeScript 7 (package `typescript-7`). The package `typescript` is 6.0, only for
   typescript-eslint and the editor. Never call a bare `tsc` in a script: both packages ship one.
 - CI: `.github/workflows/build.yml` runs `typecheck`, `lint`, `deps`, `format:check` and `test` on every pull
-  request, in a second job `build:systems` and `dotnet test src/DmTool.slnx`, and on macOS `pack:check` with the check below.
+  request, in a second job `build:systems` and `dotnet test src/DmTool.slnx`, and in a third `pack:check:linux` with the check below.
 - `npm run packages:check`: builds the npm packages in `tooling/npm-packages.ts` (script `build:package` of each, into its `dist/`). For a
   version that is not on npm yet it runs `npm publish --dry-run`, for one that is it fails when the content differs. Also in CI.
 - **MUST** raise the version of `src/packages/cli/package.json` when its built content changes, also after a change of `browser-sign-in`. It
@@ -85,6 +85,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `src/studio/package.json`. Needs `docs/releases/<version>.md`. See `docs/05-studio-release.md`.
 - `npm run pack:check --workspace=@lorewyrm/studio` packs the Studio for macOS without a certificate,
   `node tooling/check-packed-studio.ts <path to the .app>` starts a terminal through its packed `node-pty` (no window).
+  Pull requests do the same for Linux (`pack:check:linux`), because GitHub often has no free Mac. After an update of `electron`,
+  `electron-builder` or `node-pty`, or a change of `electron-builder.yml`: run `pack:check` on a Mac or start the workflow **Studio on macOS**.
   `DM_STUDIO_UPDATE_FAKE=<version>|none|error` fakes the update server in an app that is not packed.
 - `npm run skills:update`: updates the skills of others in `src/studio/skills/` (those in `skills-lock.json`) with the `skills` CLI;
   read the diff before the commit, never edit them by hand. A new one: in that folder `npx --no-workspaces skills@<version of the script> add <source> --skill <name> -a codex -y`,

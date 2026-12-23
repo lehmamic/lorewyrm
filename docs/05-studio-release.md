@@ -121,8 +121,9 @@ change to the updater, the signing or Electron. The versions are examples.
 
 | Command | Result |
 |---|---|
-| `npm run pack:check --workspace=@lorewyrm/studio` | App folder with an ad hoc signature in `src/studio/release/mac-universal`, also in CI |
-| `node tooling/check-packed-studio.ts <path to the .app>` | Starts a terminal through the packed `node-pty`, without a window |
+| `npm run pack:check --workspace=@lorewyrm/studio` | App folder with an ad hoc signature in `src/studio/release/mac-universal`, also in the workflow **Studio on macOS** (by hand) |
+| `npm run pack:check:linux --workspace=@lorewyrm/studio` | Folder `src/studio/release/linux-unpacked` (`linux-arm64-unpacked` on ARM), on Linux only. Runs on every pull request, is never published |
+| `node tooling/check-packed-studio.ts <path to the .app or to the Linux folder>` | Starts a terminal through the packed `node-pty`, without a window |
 | `npm run dist --workspace=@lorewyrm/studio` | `.dmg` and `.zip`, signed with the certificate from the keychain. Stops on macOS without a certificate |
 
 `dist` notarizes only when `APPLE_API_KEY` (path to the `.p8`), `APPLE_API_KEY_ID` and `APPLE_API_ISSUER` are set.

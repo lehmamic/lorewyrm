@@ -16,11 +16,13 @@ We will store what happens in play apart from the choices, and keep the last cal
 - **Merge patch.** `changeCharacterPlay` takes a JSON merge patch (RFC 7386). The server merges it onto the stored value
   and checks the result against the schema, so a player and a game master can change different things at the same time. After
   a conflict the patch is applied again to the newer character, at most three times.
-- **Stored calculation.** `Character.Calculation` holds the derived stats and the described rolls per language, with the
-  version of the plugin. The server writes it when a workflow is completed and when inventory or overrides change. While
-  something is locked, only completing a workflow writes it, and that is possible only when the locked entries are
-  merely granted by an open option. A character without one, or with one of another plugin version, is calculated when an editor opens
-  the sheet (`refreshCharacterCalculation`).
+- **Stored calculation.** `Character.Calculation` holds the derived stats and the described rolls per language, with
+  the version of the plugin and of every content pack whose entries it used. The server writes it when a workflow is
+  completed and when inventory or overrides change. While something is locked, only completing a workflow writes it,
+  and that is possible only when the locked entries are merely granted by an open option. A character without one, or
+  with one that is outdated, is calculated when an editor opens the sheet (`refreshCharacterCalculation`). A
+  calculation is outdated when the version of the plugin or of one of these packs differs from the installed one, or
+  when it does not name its packs yet.
 - **Locked options.** `Character.lockedOptions` names what the character uses and cannot open now, with its books: chosen
   options (`isChosen`), carried items (`isItem`) and entries that came with an open option. A granted entry that no
   longer exists is ignored, because no book could bring it back. While

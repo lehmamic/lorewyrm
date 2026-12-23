@@ -43,7 +43,7 @@ public sealed class LinkTargetTests
         AddCharacter(_gameMaster, "Tarn");
         AddCharacter(_player, null);
         _context.Statblocks.AddAsync(
-            Statblock.Create(_campaign.Id, "Dock Guard", "{}", null, WorldFactory.CreatedAt), Token);
+            Statblock.Create(_campaign.Id, "Dock Guard", "{}", null, StateVersions.Current, WorldFactory.CreatedAt), Token);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -146,8 +146,8 @@ public sealed class LinkTargetTests
     private Character AddCharacter(UserId owner, string? name)
     {
         var character = Character.Start(
-            _campaign.Id, owner, _campaign.RuleSystemId, "creation", "class", "{}", WorldFactory.CreatedAt);
-        character.SaveDraft("class", "{}", name, WorldFactory.CreatedAt);
+            _campaign.Id, owner, _campaign.RuleSystemId, "creation", "class", "{}", StateVersions.Current, WorldFactory.CreatedAt);
+        character.SaveDraft("class", "{}", name, StateVersions.Current, WorldFactory.CreatedAt);
         _context.Characters.AddAsync(character, Token);
         return character;
     }

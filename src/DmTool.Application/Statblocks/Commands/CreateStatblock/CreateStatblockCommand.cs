@@ -1,4 +1,5 @@
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Statblocks;
 using Mediator;
 
@@ -11,4 +12,5 @@ public sealed record CreateStatblockCommand(
     string? Notes = null,
     string? BaseEntryId = null,
     StatblockId? BaseStatblockId = null,
-    string? SourceKey = null) : ICommand<StatblockResponse>;
+    string? SourceKey = null,
+    PluginCompatibility? Client = null) : ICommand<StatblockResponse>;

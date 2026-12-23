@@ -37,6 +37,7 @@ public sealed class StartNpcCharacterCommandHandler(
             workflow.Id,
             workflow.FirstStep.Id,
             CharacterState.New(campaign.RuleSystemId, campaign.StartLevel, plugin.Pack),
+            plugin.Manifest.Version,
             now);
         article.ChangeNpc(
             (article.Npc ?? NpcDetails.Empty).WithStatblock(NpcStatblock.OfCharacter(character.Id)), now);

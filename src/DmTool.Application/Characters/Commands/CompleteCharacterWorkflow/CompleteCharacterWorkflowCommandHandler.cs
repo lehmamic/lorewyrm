@@ -60,7 +60,8 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
             throw new CharacterIncompleteException([.. messages.Distinct(StringComparer.Ordinal)]);
         }
 
-        character.CompleteWorkflow(clock.GetCurrentInstant());
+        var stateVersion = await rules.StateVersionForClientAsync(character, campaign, command.Client, cancellationToken);
+        character.CompleteWorkflow(stateVersion, clock.GetCurrentInstant());
         await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
         await characters.UpdateAsync(character, cancellationToken);
 

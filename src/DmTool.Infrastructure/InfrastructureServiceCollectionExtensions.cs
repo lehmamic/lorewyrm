@@ -57,6 +57,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionMigration, ArticleStatusMigration>();
         builder.Services.AddScoped<ICharacterRepository, MongoCharacterRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, CharacterIndexes>();
+        builder.Services.AddSingleton<ICollectionMigration, CharacterStateVersionMigration>();
         builder.Services.AddScoped<ISessionRepository, MongoSessionRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, SessionIndexes>();
         builder.Services.AddScoped<ISessionLogRepository, MongoSessionLogRepository>();
@@ -65,6 +66,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, NotificationIndexes>();
         builder.Services.AddScoped<IStatblockRepository, MongoStatblockRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, StatblockIndexes>();
+        builder.Services.AddSingleton<ICollectionMigration, StatblockStateVersionMigration>();
         builder.Services.AddScoped<IEncounterRepository, MongoEncounterRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, EncounterIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, EncounterPlayedMigration>();

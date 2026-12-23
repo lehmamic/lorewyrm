@@ -1,5 +1,6 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using NodaTime;
@@ -24,6 +25,7 @@ public sealed class Character : Entity<CharacterId>
         CharacterStatus status,
         string? state,
         WorkflowDraft? draft,
+        PluginVersion stateVersion,
         IEnumerable<CampaignAssignment> assignments,
         CharacterOrigin? origin,
         CampaignId? createdForCampaignId,
@@ -43,6 +45,7 @@ public sealed class Character : Entity<CharacterId>
         Status = status;
         State = state;
         Draft = draft;
+        StateVersion = stateVersion;
         _assignments = [.. assignments];
         Origin = origin;
         CreatedForCampaignId = createdForCampaignId;
@@ -69,6 +72,8 @@ public sealed class Character : Entity<CharacterId>
     public string? State { get; private set; }
 
     public WorkflowDraft? Draft { get; private set; }
+
+    public PluginVersion StateVersion { get; private set; }
 
     public string? Play { get; private set; }
 
@@ -104,8 +109,9 @@ public sealed class Character : Entity<CharacterId>
         string workflowId,
         string stepId,
         string state,
+        PluginVersion stateVersion,
         Instant now) =>
-        StartDraft(campaignId, ownerId, createdForCampaignId: null, ruleSystemId, workflowId, stepId, state, now);
+        StartDraft(campaignId, ownerId, createdForCampaignId: null, ruleSystemId, workflowId, stepId, state, stateVersion, now);
 
     public static Character StartForCampaign(
         CampaignId campaignId,
@@ -114,8 +120,9 @@ public sealed class Character : Entity<CharacterId>
         string workflowId,
         string stepId,
         string state,
+        PluginVersion stateVersion,
         Instant now) =>
-        StartDraft(campaignId, ownerId, campaignId, ruleSystemId, workflowId, stepId, state, now);
+        StartDraft(campaignId, ownerId, campaignId, ruleSystemId, workflowId, stepId, state, stateVersion, now);
 
     public static Character StartForNpc(
         ArticleId articleId,
@@ -125,6 +132,7 @@ public sealed class Character : Entity<CharacterId>
         string workflowId,
         string stepId,
         string state,
+        PluginVersion stateVersion,
         Instant now) =>
         StartDraft(
             campaignId,
@@ -134,20 +142,22 @@ public sealed class Character : Entity<CharacterId>
             workflowId,
             stepId,
             state,
+            stateVersion,
             now,
             Text.Optional(name?[..Math.Min(name.Length, NameMaxLength)], NameMaxLength, "name of a character"),
             articleId);
 
-    public void SaveDraft(string stepId, string state, string? name, Instant now)
+    public void SaveDraft(string stepId, string state, string? name, PluginVersion stateVersion, Instant now)
     {
         EnsureNotDeleted();
 
         Draft = RequireDraft() with { StepId = stepId, State = RequireState(state), UpdatedAt = now };
         Name = Text.Optional(name, NameMaxLength, "name of a character");
+        StateVersion = stateVersion;
         UpdatedAt = now;
     }
 
-    public void StartWorkflow(string workflowId, string stepId, string state, Instant now)
+    public void StartWorkflow(string workflowId, string stepId, string state, PluginVersion stateVersion, Instant now)
     {
         EnsureNotDeleted();
 
@@ -160,16 +170,18 @@ public sealed class Character : Entity<CharacterId>
         EnsureNotDeadOrRetired();
 
         Draft = new WorkflowDraft(workflowId, stepId, RequireState(state), now);
+        StateVersion = stateVersion;
         UpdatedAt = now;
     }
 
-    public void CompleteWorkflow(Instant now)
+    public void CompleteWorkflow(PluginVersion stateVersion, Instant now)
     {
         EnsureNotDeleted();
 
         var draft = RequireDraft();
         Name = Text.Required(Name, NameMaxLength, "name of a character");
         State = draft.State;
+        StateVersion = stateVersion;
         Draft = null;
         Status = Status == CharacterStatus.Draft ? CharacterStatus.Active : Status;
         UpdatedAt = now;
@@ -185,12 +197,13 @@ public sealed class Character : Entity<CharacterId>
         UpdatedAt = now;
     }
 
-    public void ChangePlay(string play, Instant now)
+    public void ChangePlay(string play, PluginVersion stateVersion, Instant now)
     {
         EnsureNotDeleted();
         RequireFinishedState();
 
         Play = Text.Required(play, PlayMaxLength, "play values of a character");
+        StateVersion = stateVersion;
         UpdatedAt = now;
     }
 
@@ -299,6 +312,7 @@ public sealed class Character : Entity<CharacterId>
             CharacterStatus.Active,
             state,
             draft: null,
+            StateVersion,
             [new CampaignAssignment(campaignId, now, EndedAt: null)],
             new CharacterOrigin(Id, current, now),
             OwnerId is null ? campaignId : null,
@@ -343,6 +357,7 @@ public sealed class Character : Entity<CharacterId>
         string workflowId,
         string stepId,
         string state,
+        PluginVersion stateVersion,
         Instant now,
         string? name = null,
         ArticleId? npcArticleId = null) =>
@@ -354,6 +369,7 @@ public sealed class Character : Entity<CharacterId>
             CharacterStatus.Draft,
             state: null,
             new WorkflowDraft(workflowId, stepId, RequireState(state), now),
+            stateVersion,
             campaignId is { } campaign ? [new CampaignAssignment(campaign, now, EndedAt: null)] : [],
             origin: null,
             createdForCampaignId,

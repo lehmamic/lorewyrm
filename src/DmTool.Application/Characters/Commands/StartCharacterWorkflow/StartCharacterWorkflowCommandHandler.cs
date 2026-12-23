@@ -45,6 +45,7 @@ public sealed class StartCharacterWorkflowCommandHandler(
             workflow.Id,
             workflow.FirstStep.Id,
             CharacterState.ForWorkflow(state, workflow),
+            plugin.Manifest.Version,
             clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 

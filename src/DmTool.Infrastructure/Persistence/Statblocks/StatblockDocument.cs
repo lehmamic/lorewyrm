@@ -1,5 +1,6 @@
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Statblocks;
 using NodaTime;
 
@@ -18,7 +19,8 @@ internal sealed record StatblockDocument(
     Instant CreatedAt,
     Instant? UpdatedAt,
     Instant? DeletedAt,
-    long? Version = null)
+    long? Version = null,
+    string? StateVersion = null)
 {
     public const string CollectionName = "statblocks";
 
@@ -36,7 +38,8 @@ internal sealed record StatblockDocument(
             statblock.CreatedAt,
             statblock.UpdatedAt,
             statblock.DeletedAt,
-            statblock.Version);
+            statblock.Version,
+            statblock.StateVersion.Value);
 
     public Statblock ToStatblock() =>
         new(
@@ -44,6 +47,7 @@ internal sealed record StatblockDocument(
             CampaignId,
             Name,
             Data,
+            PluginVersion.From(StateVersion ?? FormerStateVersion.Value),
             Notes,
             BaseEntryId is { } entryId ? StatblockBase.OfEntry(CompendiumEntryId.From(entryId))
             : BaseStatblockId is { } statblockId ? StatblockBase.OfStatblock(statblockId)

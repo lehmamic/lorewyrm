@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.RulePlugins;
@@ -13,6 +14,7 @@ public sealed class CharacterRuleSession
     private readonly LoadOpenEntries _loadOpen;
     private readonly PluginPackEntrySource _pack;
     private readonly Dictionary<string, JsonElement?> _known = new(StringComparer.Ordinal);
+    private readonly HashSet<ContentPackId> _usedPacks = [];
 
     internal CharacterRuleSession(IRuleEngine engine, RulePlugin plugin, LoadOpenEntries loadOpen)
     {
@@ -22,8 +24,10 @@ public sealed class CharacterRuleSession
         _pack = PluginPackEntrySource.Of(plugin);
     }
 
-    internal delegate Task<IReadOnlyDictionary<string, JsonElement>> LoadOpenEntries(
+    internal delegate Task<IReadOnlyDictionary<string, (JsonElement Entry, ContentPackId Pack)>> LoadOpenEntries(
         IReadOnlyCollection<string> ids, CancellationToken cancellationToken);
+
+    public IReadOnlyCollection<ContentPackId> UsedPacks => _usedPacks;
 
     public async Task<RuleResultResponse> InvokeAsync(
         string operation,
@@ -68,7 +72,15 @@ public sealed class CharacterRuleSession
         var open = await _loadOpen(ids, cancellationToken);
         foreach (var id in ids)
         {
-            _known[id] = open.TryGetValue(id, out var entry) ? entry : _pack.Find(id);
+            if (open.TryGetValue(id, out var found))
+            {
+                _known[id] = found.Entry;
+                _usedPacks.Add(found.Pack);
+            }
+            else
+            {
+                _known[id] = _pack.Find(id);
+            }
         }
     }
 }

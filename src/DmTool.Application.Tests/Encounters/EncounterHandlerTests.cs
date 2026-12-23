@@ -185,7 +185,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
     public async Task RefusesSourcesThatAreNotAvailable()
     {
         var id = EncounterId.From((await CreateAsync()).Id);
-        var foreign = Statblock.Create(_other.Id, "Guard", "{}", null, WorldFactory.CreatedAt);
+        var foreign = Statblock.Create(_other.Id, "Guard", "{}", null, StateVersions.Current, WorldFactory.CreatedAt);
         await _context.Statblocks.AddAsync(foreign, Token);
         var place = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign));
         var foreignNpc = _context.Articles.Seed(ArticleFactory.InCampaign(_other, "Vex", ArticleCategory.Person));
@@ -377,7 +377,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
 
     private Statblock Guard()
     {
-        var guard = Statblock.Create(_campaign.Id, "Guard", """{"cr":"2"}""", null, WorldFactory.CreatedAt);
+        var guard = Statblock.Create(_campaign.Id, "Guard", """{"cr":"2"}""", null, StateVersions.Current, WorldFactory.CreatedAt);
         _context.Statblocks.AddAsync(guard, CancellationToken.None);
         return guard;
     }

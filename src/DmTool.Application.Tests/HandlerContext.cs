@@ -137,7 +137,7 @@ internal sealed class HandlerContext
     public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, Compendium, SourceAccess);
 
     public CharacterCalculator CharacterCalculator(IRuleEngine engine) =>
-        new(CharacterRuleEngine(engine), Clock, NullLogger<CharacterCalculator>.Instance);
+        new(CharacterRuleEngine(engine), ContentPacks, Clock, NullLogger<CharacterCalculator>.Instance);
 
     public KnownPeople KnownPeople { get; }
 

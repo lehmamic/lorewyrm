@@ -86,6 +86,28 @@ describe('useEntryContent', () => {
     });
   });
 
+  it('shows the facets when a view finds nothing in the data', async () => {
+    const view = JSON.stringify({
+      facts: [{ id: 'armorClass', label: label('Armor class'), path: 'armor.value' }],
+      scores: [{ id: 'str', label: label('Strength'), score: 'abilities.str.score' }],
+    });
+
+    expect(await contentOf({ type: 'monster', view, data: '{"creatureType":"beast","ac":12}', facets })).toEqual({
+      kind: 'other',
+      subtitle: null,
+      facts: [{ label: 'Kind', value: 'Tool, Toy' }],
+      body: '',
+    });
+  });
+
+  it.each(['{"rank":2}', '{"heavy":true}'])('keeps a card when only a list value is found in %s', async (data) => {
+    expect(await contentOf({ view: cardView, data, facets })).toMatchObject({
+      kind: 'card',
+      facts: [{ label: 'Kind', value: 'Tool, Toy' }],
+      badges: [],
+    });
+  });
+
   it('takes the view instead of the parser of a known type', async () => {
     const data = '{"level":1,"castingTime":"Action","reach":"5 feet"}';
 

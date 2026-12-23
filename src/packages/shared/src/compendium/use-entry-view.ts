@@ -16,6 +16,10 @@ function present(facts: readonly FallbackFact[]): ViewFact[] {
   return facts.flatMap((fact) => (fact.value === null ? [] : [{ ...fact, value: String(fact.value) }]));
 }
 
+function isEmpty({ subtitle, facts, badges, scores }: EntryViewValues): boolean {
+  return subtitle === null && facts.length === 0 && badges.length === 0 && scores.length === 0;
+}
+
 export function useEntryView() {
   const { t } = useLingui();
   const localize = useLocalize();
@@ -72,7 +76,8 @@ export function useEntryView() {
 
   return (type: string, view: EntryView | null | undefined, data: unknown): EntryViewValues | null => {
     if (view) {
-      return isJsonObject(data) ? readEntryView(view, data, localize) : null;
+      const values = isJsonObject(data) ? readEntryView(view, data, localize) : null;
+      return values && !isEmpty(values) ? values : null;
     }
     switch (type) {
       case EntryType.Spell:

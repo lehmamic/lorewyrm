@@ -11,7 +11,7 @@ place where the app knew the data of a rule system, so another system got such a
   badges and scores, each with a label and a path into `data`. It is data like the sheet, not a hook: a list of cards needs no script
   call per entry.
 - **Formats are a fixed list of the app** (`text`, `signed`, `fraction`, `flags`). In the schema `format` is an open string. An unknown
-  format, a missing path or a value of another type shows nothing and breaks nothing.
+  format, a missing path or a value of another type shows nothing and breaks nothing. A view that finds no value at all leaves the entry as a plain one with its facets.
 - **The layout follows the definition.** A view with `scores` looks like a stat block, one without like a card.
 - **The head of the description still wins** over subtitle and facts of the view, because it is localized (ADR-010).
 - **The server selects, the client interprets.** `CompendiumEntry.view` is the definition for the type of the entry, from the plugin

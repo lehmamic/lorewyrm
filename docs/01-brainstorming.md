@@ -314,7 +314,7 @@
 - Multi-line texts are Markdown throughout the whole system.
 - The encounter difficulty follows the DMG 2024 and calculates with the characters taking part in the encounter.
 - Article categories as in the Elarion wiki, the same for world and campaign.
-- The agent app is for all campaign members, not only for the game master. What someone sees and may do depends on their role in the respective campaign, also for the agent.
+- The agent app is for all campaign members, not only for the game master. What someone sees and may do depends on their role in the respective campaign, also for the agent. Since 2026-12-22 the access of an agent to files and web no longer follows the role ([ADR-024](14-decision-log/adr-024-local-agents-in-the-studio.md)).
 
 - Articles are the basic structure for world and campaign: category plus parent, as in Elarion. Plot, location and note are categories. This also settles the question of whether "article" replaces the type "location": yes.
 
@@ -383,6 +383,39 @@
 - The book packs live in the private repository `lorewyrm.packs.dnd2024` ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
 - The SRD as a readable book comes after version 1.0.0 of the plugin ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
 
+2026-12-22 (tidying up, release 0.2.0):
+
+- World members: every member of a live campaign is a reader of its world, derived on every read and not stored, so that joining a campaign is enough to see its world ([ADR-029](14-decision-log/adr-029-inherited-world-members.md)).
+- Layout: the design system owns the layout and four breakpoints. Pages query the main area, not the window, and use the full width, so that they also fit beside the agent panel ([ADR-030](14-decision-log/adr-030-layout-breakpoints-and-container-queries.md)).
+- Person fields: `residence` is now `location`, `affiliation` is `faction`, and the role is free text, because the old names said less than they meant and a role needed an article of its own. The former names are still accepted ([ADR-031](14-decision-log/adr-031-fields-of-a-person.md)).
+- View state: tab, search, filters, loaded pages and the selected detail are in the URL, so that a view can be sent as a link and Back undoes a filter ([ADR-032](14-decision-log/adr-032-view-state-in-the-url.md)).
+- Theme and language are preferences of the user, saved on the server, so that nobody has to choose them again in every browser and in the Studio ([ADR-033](14-decision-log/adr-033-user-preferences.md)).
+- Agents outside the Studio sign in at the data MCP with a client ID metadata document (trusted vendors) or the fixed client `lorewyrm-mcp` (agents on the user's computer), always with consent. Dynamic client registration stays closed ([ADR-034](14-decision-log/adr-034-agents-outside-the-studio.md)).
+- Publishing: one status `Published` replaces "Canon" and the release of NPCs; it decides what players and world readers see. The migration published nothing ([ADR-035](14-decision-log/adr-035-published-articles-are-what-players-see.md)).
+- Rarity: the plugin declares the scale, the platform owns the colors, so that rarity looks the same in every system ([ADR-036](14-decision-log/adr-036-rarity-of-entries.md)).
+- Refreshing: a view loads its data again on demand, when the window comes back and when the connection returns, without losing input. Live updates are a task of their own ([ADR-037](14-decision-log/adr-037-refreshing-data.md)).
+- Tool panel: linked entries and the compendium open in a panel beside the page instead of a modal sheet, so that the game master can read and go on working ([ADR-038](14-decision-log/adr-038-tool-panel.md)).
+- NPC secrets: motivation, relationships and rumours are for game masters only, like the secret ([ADR-017](14-decision-log/adr-017-npcs-are-articles.md), [ADR-035](14-decision-log/adr-035-published-articles-are-what-players-see.md)).
+- Agents in the Studio: all sessions share the workspace `~/.lorewyrm`. Files (off, read, read and write) and web are a setting per agent, off at first, and no longer follow the campaign role, because it is the person's own computer ([ADR-024](14-decision-log/adr-024-local-agents-in-the-studio.md)).
+- Studio skills: the app ships skills for the agents (`brainstorming`, and our own `autor`, `dungeon-master`, `charakter`). The person's own skills and agent settings stay out ([ADR-024](14-decision-log/adr-024-local-agents-in-the-studio.md)).
+- Plugin sandbox: a gap that let a plugin reach the network from the web worker is closed, and CI checks it. A plugin can still ask the host for a compendium entry by id, on purpose ([ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md)).
+
+2026-12-23 (plugin foundation, release 0.3.0; what is not built yet is noted in the ADRs):
+
+- CI access: the Keycloak client `lorewyrm-publisher` with the role `package-publisher` may upload packages and nothing else ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- Upload is all or nothing: every part is checked first and the plugin is written last. A failed golden case refuses the package, a missing `golden.json` only warns ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- A system with an installed release plugin is active without a catalog entry, a prerelease activates nothing ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- The image will no longer contain the D&D plugin. A CI job will run the golden cases of the plugins in production against the app, so that a rule fix needs no app deploy and an app change does not silently break a plugin ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
+- `requires` of a content pack only warns on import; the CI of the packs checks it strictly ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- `GET /api/plugin-host` needs no sign-in, so that the CI of a plugin can check its release; content packs are listed only for `administrator` and `package-publisher` ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- Replaced plugin versions: if the new one needs a newer API, the highest version per older API minor stays. Number and checksum of a deleted version are kept, so it cannot come back ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- Prereleases are chosen, and their packs imported, only with `RulePlugins:PreferPrereleases` in the environment Development ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
+- npm packages: a higher version in a pull request is the release, the same version with other content fails CI, previews (`-next`) are published by hand ([ADR-043](14-decision-log/adr-043-publishing-npm-packages.md)).
+- Measures: metric or imperial is a preference of the user (default by language). Only the display converts, stored data stays ([ADR-044](14-decision-log/adr-044-measures-are-converted-for-display.md)).
+- Inspecting packages: `lorewyrm inspect` writes a local HTML report instead of an admin view, so that it works before an upload and book content stays private ([ADR-045](14-decision-log/adr-045-inspecting-packages-with-the-cli.md)).
+- Facets belong to the plugin, and the search looks only at open layers ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Migration: a dry run before the release of a plugin stops it on a failure. A failed migration loses nothing, the old state stays and the character is marked ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
+
 ## Open questions
 
 - May a world have several rule systems (Elarion with D&D and Mausritter)? Campaigns already pick their own system; the question is about world content such as stat blocks.
@@ -391,17 +424,17 @@
 - Server architecture (later, when it becomes concrete): what lives locally, what on the server? How does that fit with files as the source of truth (local files + sync, or server as the source and a local cache)? How does it work offline at the gaming table?
 - Agent app for players: do players need their own agent CLI (Claude Code, Codex, Gemini) with their own subscription, or is the agent optional for them and everything also works by hand? Does the app have to run on Windows?
 - World change: only per session, or also per arc or phase? And can items, NPCs or notes from the guest world be "taken along" into the home world?
-- How does content get from the agent app into the WebApp: release per entry (like `status: canon`), sync via Git, or a shared database?
+- How does content get from the agent app into the WebApp: release per entry (like `status: canon`), sync via Git, or a shared database? **Answered:** the server is the source, and players see an article once it is published ([ADR-035](14-decision-log/adr-035-published-articles-are-what-players-see.md)).
 - What does a player need during the session: only their own character, or also a shared view (e.g. initiative order, handouts, map)? If the agent app is also for players, that belongs there and not in the WebApp.
 - Which questions may the WebApp assistant answer, and who bears the costs?
 - History and undo: is Git history enough (with files as the source), or is a version view in the interface needed?
-- Contributors: may they publish directly (`canon`), or is approval by the owner needed (review like a pull request)?
+- Contributors: may they publish directly (`canon`), or is approval by the owner needed (review like a pull request)? **Answered 2026-12-22 ([ADR-035](14-decision-log/adr-035-published-articles-are-what-players-see.md)):** publishing is an explicit action without an approval step; whoever may edit an article may publish it.
 - Player logs: may the game master comment on player logs or mark them as "canonical"? Their visibility was decided on 2026-12-19, see "Session logs" under "Decisions".
 - Co-DM: do two game masters share one campaign with all its secrets? **Answered 2026-12-19 for session logs ([ADR-027](14-decision-log/adr-027-session-logs.md)):** yes, they read each other's logs with the secret part, but each changes only their own.
 - Which official settings belong in the starting list for D&D 5.5e, and which are meant by "the new settings" (e.g. those newly republished in 2024/2025)?
 - Images: are AI-generated images allowed?
 - Characters: may a character play in several campaigns at the same time (e.g. a one-shot alongside the main campaign)? Is "assign" enough for continuing to play, or should it be the same character with a shared history across several campaigns? And what if the new campaign has a different system (conversion)? Who may kill a character or send it into retirement (player, game master, both)? Multiclassing from the start? **Answered 2026-12 ([ADR-013](14-decision-log/adr-013-characters-belong-to-users.md)):** one campaign at a time, the earlier ones stay as history. Continuing to play is an assignment; a copy that remembers its origin is for a second campaign. Only campaigns of the same system. The player and the game masters of the current campaign change the status. Still open: conversion between systems and multiclassing.
-- Members: are there "readers" for worlds (read only, not write)? May a campaign have several game masters with equal rights?
+- Members: are there "readers" for worlds (read only, not write)? May a campaign have several game masters with equal rights? **Partly answered 2026-12-22 ([ADR-029](14-decision-log/adr-029-inherited-world-members.md)):** yes, members of a campaign read its world. Still open: several game masters.
 - Licence: what happens to content an agent has written from book content (e.g. an NPC with a book stat block) when someone without an unlock sees it?
 - App MCP: which commands are really needed (navigation, side panel, highlighting, initiative)? May the agent prefill forms, or only show? One server for both or two separate ones? **Answered 2026-12-19 ([ADR-025](14-decision-log/adr-025-steering-the-app-through-its-commands.md)):** no list of its own, the agent uses the commands of ⌘P that only show something or move the position in a running session. It may open the editor of the open article with a draft; saving stays with the person. Two separate servers: the data MCP on the server and `lorewyrm-app` in the Studio.
 - ~~Agents in the chat panel (headless, structured) or as a real terminal like in Magpie (full agent interface, follow-up questions, approvals)?~~
@@ -410,6 +443,6 @@
 - Stat blocks: only per campaign, or also at world level, so that several campaigns of the same world can share them?
 - Campaign articles and world articles: when is a campaign article (e.g. a faction that only appears in this campaign) promoted to a world article?
 - Further reference fields: should relationships (NPC to NPC) and the category-specific fields from Elarion (ruler, capital, seat, homeland …) also become references?
-- Codex and Gemini for players: there, file access cannot yet be blocked, so for now only Claude Code. With a real architecture (server as the source, local copy only with the released data) this resolves itself, because a player's machine does not have the secrets in the first place.
+- Codex and Gemini for players: there, file access cannot yet be blocked, so for now only Claude Code. With a real architecture (server as the source, local copy only with the released data) this resolves itself, because a player's machine does not have the secrets in the first place. **Answered 2026-12-22 ([ADR-024](14-decision-log/adr-024-local-agents-in-the-studio.md)):** file access is a setting per agent for every CLI, off at first and independent of the role; with files off, Codex and Antigravity run in a sandbox on macOS and are refused on Windows.
 - Scene graph: will states instead of text conditions (clue found, NPC dead) be needed later, so that the graph shows which paths are still open? Should scene positions in the graph be movable by hand, or is the automatic layout enough?
 - Hierarchy: must a scene always be a child of a plot, or may it hang loose in the campaign (allowed today)? Side plots are possible (plot with a plot as parent); the scene graph of a plot also shows the scenes of its side plots.

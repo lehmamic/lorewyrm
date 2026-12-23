@@ -1,11 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import { MailX } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { Button, ContentWidth, EmptyState } from '@lorewyrm/design-system';
 
 import { InvitationCard } from '../../members/invitation-card';
+import { useFreshQuery } from '../../relay/use-fresh-query';
 import { AppPath } from '../../routing/app-path';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -14,7 +15,7 @@ import type { invitationPageQuery } from './__generated__/invitationPageQuery.gr
 function InvitationContent({ token }: { token: string }) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const data = useLazyLoadQuery<invitationPageQuery>(
+  const data = useFreshQuery<invitationPageQuery>(
     graphql`
       query invitationPageQuery($token: String!) {
         invitation(token: $token) {
@@ -23,7 +24,6 @@ function InvitationContent({ token }: { token: string }) {
       }
     `,
     { token },
-    { fetchPolicy: 'network-only' },
   );
 
   if (!data.invitation) {

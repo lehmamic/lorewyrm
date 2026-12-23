@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { ScrollText } from 'lucide-react';
 import { useMemo } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useParams } from 'react-router';
 
 import { ContentArea, ContentWidth } from '@lorewyrm/design-system';
@@ -15,6 +15,7 @@ import { PrintCharacterSpells } from '../../print/print-character-spells';
 import { PrintLayout } from '../../print/print-layout';
 import { PrintMessage } from '../../print/print-message';
 import { PrintCharacterSheet } from '../../print/sheet/print-character-sheet';
+import { useFreshQuery } from '../../relay/use-fresh-query';
 import { characterPath, charactersPath } from '../../routing/app-path';
 import { RuleEntriesProvider } from '../../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
@@ -27,7 +28,7 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
   const { t } = useLingui();
   const { locale } = useLocale();
   const { characterName } = useCharacterLabels();
-  const { campaign, character } = useLazyLoadQuery<printCharacterPageQuery>(
+  const { campaign, character } = useFreshQuery<printCharacterPageQuery>(
     graphql`
       query printCharacterPageQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!, $locale: String!) {
         campaign(id: $campaignId) @include(if: $inCampaign) {
@@ -64,7 +65,6 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
       }
     `,
     { campaignId: campaignId ?? '', characterId, inCampaign: campaignId !== null, locale },
-    { fetchPolicy: 'network-only' },
   );
   const savedPlay = character?.play;
   const play = useMemo(() => parsePlay(savedPlay), [savedPlay]);

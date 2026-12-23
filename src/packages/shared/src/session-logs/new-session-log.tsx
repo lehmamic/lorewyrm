@@ -1,10 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { Alert, Button, Card, Spinner, Tone } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
+import { useFreshQuery } from '../relay/use-fresh-query';
 import type { newSessionLogQuery } from './__generated__/newSessionLogQuery.graphql';
 import { createSessionLogDraft } from './session-log-draft';
 import { SessionLogEditor } from './session-log-editor';
@@ -30,7 +31,7 @@ function DraftedSessionLog({
 }: NewSessionLogProps & { request: string }) {
   const { t } = useLingui();
   const { execute, isProcessing } = useAddSessionLogMutation(sessionId);
-  const { node } = useLazyLoadQuery<newSessionLogQuery>(
+  const { node } = useFreshQuery<newSessionLogQuery>(
     graphql`
       query newSessionLogQuery($id: ID!) {
         node(id: $id) {
@@ -47,7 +48,7 @@ function DraftedSessionLog({
       }
     `,
     { id: sessionId },
-    { fetchPolicy: 'network-only', fetchKey: request },
+    { fetchKey: request },
   );
   const { text, secret } = createSessionLogDraft(node?.run ?? { path: [], notes: '' }, {
     scenes: t`Scenes`,

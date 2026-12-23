@@ -160,7 +160,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md`.
 - **NEVER** load API data outside Relay. Fragments live with the component that renders them.
 - **MUST** load the data of a view with `useLazyLoadQuery`, so that a refresh finds the query. A list that loads more pages also
-  calls `useRefreshLoadedPages`, and a form that is always open keeps its input with `useSavedDraft`. See
+  calls `useRefreshLoadedPages`, and a form that is always open keeps its input with `useSavedDraft`. A view that must not start with
+  stored data uses `useFreshQuery`, never the policy `network-only`. See
   `docs/14-decision-log/adr-037-refreshing-data.md`.
 - **MUST** route every visible text through Lingui macros (`useLingui().t`, `<Trans>`) and translate it to German in
   the `de.po` of its package (`npm run lingui:extract` shows no missing entries).

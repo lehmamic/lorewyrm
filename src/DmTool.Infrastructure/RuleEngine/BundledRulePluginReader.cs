@@ -9,7 +9,6 @@ internal sealed partial class BundledRulePluginReader(RulePluginOptions options,
     private const string ManifestFile = "manifest.json";
     private const string ScriptFile = "system.js";
     private const string PackFile = "pack.json";
-    private const string EmptyPack = """{"entries":[]}""";
 
     public async Task<IReadOnlyList<RulePluginBundle>> ListAsync(CancellationToken cancellationToken)
     {
@@ -36,7 +35,7 @@ internal sealed partial class BundledRulePluginReader(RulePluginOptions options,
                 Path.GetFileName(directory),
                 await File.ReadAllTextAsync(manifest, cancellationToken),
                 await File.ReadAllTextAsync(script, cancellationToken),
-                File.Exists(pack) ? await File.ReadAllTextAsync(pack, cancellationToken) : EmptyPack));
+                File.Exists(pack) ? await File.ReadAllTextAsync(pack, cancellationToken) : RulePluginBundle.EmptyPack));
         }
 
         return bundles;

@@ -1,5 +1,7 @@
+using DmTool.Application.Authorization;
+using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
-using DmTool.Domain;
+using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.RulePlugins;
@@ -9,6 +11,18 @@ public sealed class InstallRulePluginTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private readonly HandlerContext _context = new();
+
+    public InstallRulePluginTests() => _context.CurrentUser.IsPackagePublisher.Returns(true);
+
+    [Fact]
+    public async Task RefusesAnyoneWithoutAnUploadRole()
+    {
+        _context.CurrentUser.IsPackagePublisher.Returns(false);
+
+        await Assert.ThrowsAsync<AccessDeniedException>(async () => await Handler().Handle(Install(), Token));
+
+        Assert.Equal(0, _context.RulePlugins.AddCount);
+    }
 
     [Fact]
     public async Task InstallsAValidPlugin()
@@ -41,7 +55,7 @@ public sealed class InstallRulePluginTests
     {
         await Handler().Handle(Install(), Token);
 
-        var exception = await Assert.ThrowsAsync<DomainException>(async () =>
+        var exception = await Assert.ThrowsAsync<PackageConflictException>(async () =>
             await Handler().Handle(Install(script: Script + " "), Token));
 
         Assert.Contains("already installed with other content", exception.Message, StringComparison.Ordinal);
@@ -56,6 +70,18 @@ public sealed class InstallRulePluginTests
             await Handler().Handle(new InstallRulePluginCommand(Manifest(api: api), Script, Pack), Token));
 
         Assert.Contains(message, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ReportsVersionNumbersThatAreTooLargeTogether()
+    {
+        var manifest = Manifest(version: "1.0.20261223120000", api: "1.99999999999");
+
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(new InstallRulePluginCommand(manifest, Script, Pack), Token));
+
+        Assert.Contains("'1.99999999999' is not a host API version", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("'1.0.20261223120000' is not a semantic version", exception.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -229,5 +255,5 @@ public sealed class InstallRulePluginTests
     public async Task RejectsAnEmptyScript() =>
         await Assert.ThrowsAsync<RulePluginRejectedException>(async () => await Handler().Handle(Install(script: " "), Token));
 
-    private InstallRulePluginCommandHandler Handler() => new(_context.RulePlugins, _context.Clock);
+    private InstallRulePluginCommandHandler Handler() => new(_context.Policy, _context.RulePluginInstaller);
 }

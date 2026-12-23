@@ -58,14 +58,8 @@ public sealed class RulePlugin : Entity<RulePluginId>
             now);
     }
 
-    public void EnsureSameContent(string manifestJson, string script, string pack)
-    {
-        if (ContentHash != HashOf(manifestJson, script, pack))
-        {
-            throw new DomainException(
-                $"The rule plugin {Id} is already installed with other content. Publish a new version instead.");
-        }
-    }
+    public bool HasSameContent(string manifestJson, string script, string pack) =>
+        ContentHash == HashOf(manifestJson, script, pack);
 
     public static string HashOf(string manifestJson, string script, string pack)
     {

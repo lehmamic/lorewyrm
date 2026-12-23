@@ -1,4 +1,4 @@
-using DmTool.Server.Compendium;
+using DmTool.Server.Packages;
 using Microsoft.Net.Http.Headers;
 
 namespace DmTool.Server.Authentication;
@@ -26,7 +26,7 @@ internal sealed class CsrfHeaderMiddleware(RequestDelegate next)
 
     private static bool IsProtectedPath(HttpRequest request) =>
         request.Path.StartsWithSegments("/graphql")
-        || (request.Path.StartsWithSegments(ContentPackEndpoints.Prefix) && !IsPageRequest(request));
+        || (request.Path.StartsWithSegments(PackageEndpoints.Prefix) && !IsPageRequest(request));
 
     private static bool IsPageRequest(HttpRequest request) =>
         HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method);

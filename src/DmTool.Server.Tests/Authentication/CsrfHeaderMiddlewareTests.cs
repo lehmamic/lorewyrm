@@ -11,6 +11,7 @@ public sealed class CsrfHeaderMiddlewareTests
     [InlineData("GET", "/graphql")]
     [InlineData("POST", "/graphql")]
     [InlineData("POST", "/admin/content-packs")]
+    [InlineData("POST", "/admin/packages")]
     [InlineData("DELETE", "/admin/books")]
     public async Task RejectsCookieRequestsWithoutTheHeader(string method, string path)
     {
@@ -33,6 +34,7 @@ public sealed class CsrfHeaderMiddlewareTests
     [Theory]
     [InlineData("/admin/content-packs", CsrfHeaderMiddleware.HeaderName, "1")]
     [InlineData("/admin/content-packs", "Authorization", "Bearer token")]
+    [InlineData("/admin/packages", "Authorization", "Bearer token")]
     [InlineData("/images/1", "Accept", "image/png")]
     public async Task LetsOtherRequestsPass(string path, string header, string value)
     {

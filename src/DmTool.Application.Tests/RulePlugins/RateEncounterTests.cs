@@ -57,6 +57,30 @@ public sealed class RateEncounterTests : IAsyncLifetime
         Assert.Equal("1/4", opponent.GetProperty("data").GetProperty("cr").GetString());
     }
 
+    [Theory]
+    [InlineData(true, "Cave Toad")]
+    [InlineData(false, "Pack Toad")]
+    public async Task ThePluginReadsTheOpenLayerAndOtherwiseItsOwnPack(bool isOpen, string name)
+    {
+        _context.Has(Plugin(
+            "1.1.0", pack: $$$"""{"entries":[{"id":"{{{CaveToad}}}","type":"monster","name":{"en":"Pack Toad"}}]}"""));
+        if (!isOpen)
+        {
+            _context.SourceAccess.UnlockedBooks.Clear();
+        }
+
+        JsonElement? seen = null;
+        _engine.InvokeAsync(null!, null!, null!, default, 0, null!, Token).ReturnsForAnyArgs(call =>
+        {
+            seen = call.Arg<IRuleEntrySource>().Find(CaveToad);
+            return ParseJson("""{"rating":"low","value":100}""");
+        });
+
+        await Handler().Handle(new RateEncounterQuery(OwnCampaign().Id, [1], []), Token);
+
+        Assert.Equal(name, seen!.Value.GetProperty("name").GetProperty("en").GetString());
+    }
+
     [Fact]
     public async Task RejectsAnUnknownOpponent()
     {
@@ -102,6 +126,6 @@ public sealed class RateEncounterTests : IAsyncLifetime
             _context.Campaigns,
             _context.RulePluginSelection,
             _context.OpponentLoader(_engine),
-            _engine,
+            _context.CharacterRuleEngine(_engine),
             _context.Policy);
 }

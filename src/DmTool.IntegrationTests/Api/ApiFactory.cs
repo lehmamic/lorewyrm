@@ -16,6 +16,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string PackPath { get; init; } = SampleContentPack.Folder;
 
+    public string? BundlePath { get; init; }
+
     public IMongoDatabase Database => new MongoClient(ConnectionString).GetDatabase(_databaseName);
 
     private string ConnectionString =>
@@ -39,6 +41,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Authentication:Keycloak:Authority", "https://auth.example.com/realms/test");
         builder.UseSetting("Authentication:Keycloak:WebClientSecret", "test-secret");
         builder.UseSetting("Compendium:PackPath", PackPath);
+        if (BundlePath is not null)
+        {
+            builder.UseSetting("RulePlugins:BundlePath", BundlePath);
+        }
 
         builder.ConfigureServices(services =>
         {

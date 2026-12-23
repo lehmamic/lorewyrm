@@ -7,6 +7,7 @@ using DmTool.Application.Campaigns;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Users;
 
 namespace DmTool.Application.Compendium;
 
@@ -41,6 +42,14 @@ internal sealed class CompendiumSourceAccess(
             await ListForCallerAsync(scope, cancellationToken),
             cancellationToken);
     }
+
+    public async Task<SourceAccess> GetForOwnerAsync(
+        UserId? owner, Campaign? campaign, CancellationToken cancellationToken) =>
+        await AccessToAsync(
+            campaign is null ? [] : await ListUnlockedAsync(campaign, cancellationToken),
+            campaign?.BookOrder ?? [],
+            owner is { } id ? await ListLicensedAsync(id, cancellationToken) : [],
+            cancellationToken);
 
     private async Task<SourceAccess> AccessToAsync(
         IReadOnlyCollection<BookId> unlocked,
@@ -77,11 +86,11 @@ internal sealed class CompendiumSourceAccess(
             return [.. (await catalog.ListAsync(cancellationToken)).Select(book => book.Id)];
         }
 
-        return scope is SourceScope.Character or SourceScope.OthersCharacter ? await ListOwnAsync(cancellationToken) : [];
+        return scope is SourceScope.Character or SourceScope.OthersCharacter ? await ListLicensedAsync(currentUser.Id, cancellationToken) : [];
     }
 
-    private async Task<BookId[]> ListOwnAsync(CancellationToken cancellationToken) =>
-        [.. (await licenses.ListByUsersAsync([currentUser.Id], cancellationToken)).Select(license => license.BookId)];
+    private async Task<BookId[]> ListLicensedAsync(UserId owner, CancellationToken cancellationToken) =>
+        [.. (await licenses.ListByUsersAsync([owner], cancellationToken)).Select(license => license.BookId)];
 
     private async Task<BookId[]> ListUnlockedAsync(Campaign campaign, CancellationToken cancellationToken)
     {

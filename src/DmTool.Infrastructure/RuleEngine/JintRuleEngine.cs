@@ -31,6 +31,8 @@ internal sealed class JintRuleEngine(RuleEngineOptions options) : IRuleEngine
     private readonly ConcurrentDictionary<string, Prepared<Script>> _hostScripts = new();
     private readonly PreparedScriptCache<PreparedPluginKey, Prepared<Script>> _pluginScripts = new(options.MaxPreparedPlugins);
 
+    private readonly PreparedScriptCache<(PreparedPluginKey Plugin, string Operation), bool> _hooks = new(options.MaxPreparedPlugins * 2);
+
     internal int PreparedPluginCount => _pluginScripts.Count;
 
     internal bool IsPrepared(RulePluginScript plugin) => _pluginScripts.Contains(PreparedPluginKey.Of(plugin));
@@ -62,6 +64,12 @@ internal sealed class JintRuleEngine(RuleEngineOptions options) : IRuleEngine
             return document.RootElement.Clone();
         }));
     }
+
+    public Task<bool> HasHookAsync(RulePluginScript plugin, string operation, CancellationToken cancellationToken) =>
+        Task.FromResult(_hooks.GetOrAdd(
+            (PreparedPluginKey.Of(plugin), operation),
+            _ => Run(plugin, NoEntries, operation, cancellationToken, engine =>
+                engine.Invoke("__hasHook", plugin.Id, operation).AsBoolean())));
 
     public Task WarmUpAsync(IEnumerable<RulePluginScript> plugins, CancellationToken cancellationToken)
     {

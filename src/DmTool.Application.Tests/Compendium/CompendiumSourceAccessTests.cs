@@ -259,6 +259,23 @@ public sealed class CompendiumSourceAccessTests
     }
 
     [Fact]
+    public async Task TheBooksOfAnOwnerFollowTheOrderOfTheCampaignToo()
+    {
+        var own = BookId.From("dnd-2024:own");
+        var campaign = await CampaignWith(Phb);
+        await License(_gameMaster, Mm);
+        await _context.BookUnlocks.AddAsync(Unlock(campaign, Mm, _gameMaster), Token);
+        await License(_player, own);
+        await Import((Phb, "2024-09"), (Mm, "2025-02-18"), (own, "2026-01"));
+
+        Assert.Equal([Mm, Phb, own], Ranked(await Access().GetForOwnerAsync(_player, campaign, Token)));
+
+        campaign.OrderBooks([Phb, Mm], WorldFactory.CreatedAt);
+
+        Assert.Equal([Phb, Mm, own], Ranked(await Access().GetForOwnerAsync(_player, campaign, Token)));
+    }
+
+    [Fact]
     public async Task WithoutACampaignOnlyTheDateCountsAndUnknownBooksAreTheOldest()
     {
         var gone = BookId.From("dnd-2024:gone");

@@ -14,7 +14,7 @@ import { RulesRequestBoundary } from './rules-request-boundary';
 import { RulePluginStatus } from './use-rule-plugin-bundle';
 import { useRules } from './use-rules';
 
-export type LoadedRules = { pack: PluginPack; pluginId: string };
+export type LoadedRules = { pack: PluginPack; pluginId: string; systemId: string };
 
 type RulesBoundaryProps = {
   plugin: rulesBoundary_plugin$key | null | undefined;
@@ -23,7 +23,10 @@ type RulesBoundaryProps = {
   children: (rules: LoadedRules) => ReactNode;
 };
 
-type LoadedRulesScopeProps = Pick<RulesBoundaryProps, 'children' | 'storedValues'> & { plugin: useRules_plugin$key };
+type LoadedRulesScopeProps = Pick<RulesBoundaryProps, 'children' | 'storedValues'> & {
+  plugin: useRules_plugin$key;
+  systemId: string;
+};
 
 function UpdateHint({ storedValues }: Pick<RulesBoundaryProps, 'storedValues'>) {
   return (
@@ -34,7 +37,7 @@ function UpdateHint({ storedValues }: Pick<RulesBoundaryProps, 'storedValues'>) 
   );
 }
 
-function LoadedRulesScope({ plugin, storedValues, children }: LoadedRulesScopeProps) {
+function LoadedRulesScope({ plugin, systemId, storedValues, children }: LoadedRulesScopeProps) {
   const { t } = useLingui();
   const { status, pack, pluginId, error } = useRules(plugin);
 
@@ -53,7 +56,7 @@ function LoadedRulesScope({ plugin, storedValues, children }: LoadedRulesScopePr
       />
     );
   }
-  return children({ pack, pluginId });
+  return children({ pack, pluginId, systemId });
 }
 
 export function RulesBoundary({ plugin, needsClientUpdate, storedValues, children }: RulesBoundaryProps) {
@@ -84,7 +87,7 @@ export function RulesBoundary({ plugin, needsClientUpdate, storedValues, childre
 
   return (
     <RulesRequestBoundary plugin={version}>
-      <LoadedRulesScope plugin={version} storedValues={storedValues}>
+      <LoadedRulesScope plugin={version} systemId={version.systemId} storedValues={storedValues}>
         {children}
       </LoadedRulesScope>
     </RulesRequestBoundary>

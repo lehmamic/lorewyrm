@@ -277,7 +277,8 @@ flowchart LR
   eight rounds. `RuleEntriesProvider` holds them per system, campaign and locale
   ([ADR-019](14-decision-log/adr-019-compendium-entries-in-rule-plugins.md)).
 - **Versions.** A campaign pins the plugin major; patch and minor apply automatically, a new major needs
-  `confirmRuleSystemUpgrade`. The host runs several API majors side by side; minors are additive.
+  `confirmRuleSystemUpgrade`. A character without a campaign keeps its major until the owner confirms with
+  `confirmCharacterRuleSystemUpgrade`. The host runs several API majors side by side; minors are additive.
 - **Rules for plugin code.** Results contain only integers; no time, no network, no `Math.random` (use `host.dice`
   and `host.random`); no `import()` and no code from text; everything system specific lives in an entry's `data`.
 - **Sandbox.** A plugin cannot send requests to the backend and knows no GraphQL types. The web worker keeps only the
@@ -327,9 +328,17 @@ Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app
 - **The server calculates with the highest version**, whatever the header says. `Character.isCalculationOutdated` compares the stored
   calculation with that version, so an older client does not ask for a new calculation again and again. It also compares the used
   content packs with the installed ones, so a correction in a pack reaches the characters.
-- **`stateVersion`** of a character and of an own stat block is the plugin version that wrote its data (not in the API): the version the
-  client runs for what the client sends, the highest one for what the server builds itself. A copy keeps the version of its source.
-  When the client can run no installed version, the known one stays. Every new way to write this data has to set it.
+- **`stateVersion`** of a character and of an own stat block is the plugin version whose shape its data has. A new one takes
+  the version of the client that made it, a copy that of its source. After that only a migration moves it, or saving a stat block.
+  An edit may send the version it is based on; when a migration came in between it is refused instead of writing the old shape.
+- **Migration.** `CharacterLoader` and `StatblockMigrator` migrate what is older than the plugin in use before a use case works
+  with it, through the hooks `migrate` and `migrateStatblock`. An install and a confirmed major also create a `MigrationRun`, which the
+  `MigrationRunDispatcher` works off in the background with a lease, so that another replica goes on after a restart. A run keeps a
+  backup of everything the hook changed (collection `migrationItems`, deleted by a TTL index after 30 days). What failed or was
+  taken back has a `MigrationHold`: playable with stored values, no other changes, and only a higher version tries again.
+  `Character.RefusedMigrations` remembers that per major line, also when the hold ends with a change of campaign. What waits
+  for a locked book has one too, and is tried again when it is opened with the book open. Administrators see and take back runs under `/admin/migrations`. See
+  [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 - **Update hint.** When a plugin is installed but the client can run none, `rulePluginNeedsClientUpdate` is true and `RulesBoundary`
   shows `RulesNeedUpdate` instead of sheet and workflows. `Platform.clientUpdate` says how: reload the page (web) or open the update
   settings (Studio). The character page shows the stored calculation below the hint.
@@ -359,7 +368,7 @@ flowchart LR
 - **Repositories.** One repository per system and automatic releases through the upload endpoint, without a deploy of the app: [ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md).
 - **Versions.** App, plugin API, plugins and packs have versions of their own:
   [ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md).
-- **Migration and cleanup.** Every plugin version migrates the characters of all earlier ones. Obsolete entries, images and majors
+- **Migration and cleanup.** Every plugin version migrates the characters of all earlier ones (built). Obsolete entries, images and majors
   are deleted only by an administrator:
   [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 
@@ -382,6 +391,9 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 - **Import.** `ImportContentPackCommand` validates the whole pack before writing, skips an unchanged pack, writes the layers
   of changed entries and marks the layers of dropped ones as removed. It never touches the layer of another pack; `extendedIds`
   in the result names the entries of other packs that got a layer. An entry is removed when all its layers are. `CompendiumPackStartup` imports every folder under `Compendium:PackPath`.
+  A rule plugin brings the free rules in `compendium/<pack-id>/`: only sources of the kind `srd` and only its own system. `PluginCompendium`
+  imports them on upload and at start, before the plugin, and only for the highest installed version the server chooses
+  (`PluginUpdatePolicy.BringsCompendium`; a prerelease only with `RulePlugins:PreferPrereleases`).
   In the cluster an administrator or CI (role `package-publisher`) uploads a zip: `POST /admin/packages` sends `UploadPackageCommand`
   for rule plugins and content packs, `POST /admin/content-packs` is its alias for content packs. It checks the realm role, then every
   part of the package (`ContentPackImporter`, `RulePluginInstaller`, `GoldenCaseRunner`), and writes only when all are valid, the plugin
@@ -405,7 +417,7 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   chapters of exactly one pack (`PackBook`): for an `srd` source that of the plugin, otherwise the pack imported first, then the
   lower pack id. Only packs whose chapters are open count. Reasons: [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
 - **UI.** `src/compendium` in `@lorewyrm/shared` holds the entry views and rolls, `src/books` the reader. The
-  routes are below `/campaigns/:campaignId/compendium`, and for administrators also below `/compendium` without a campaign. Markdown links `entry:<id>` open the side panel everywhere (see [Links between entries](#links-between-entries)). The
+  routes are below `/campaigns/:campaignId/compendium`, and for everyone below `/compendium` without a campaign: the free rules, for administrators everything. The books below `/compendium/books` stay with the administrators. Markdown links `entry:<id>` open the side panel everywhere (see [Links between entries](#links-between-entries)). The
   commands `compendium.open` and `book.open` make entries and readable books findable in `⌘P` with `#`.
 - **Rolls and encounters.** The rule plugin resolves rolls into expressions (`describeRolls`): GraphQL
   `CompendiumEntry.resolvedRolls(campaignId, character, slotLevel, locale)` and `characterRolls(campaignId, character)`,
@@ -422,8 +434,8 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 
 ### Planned: layers
 
-Packs write their own layers of entries and chapters. Not built yet: the SRD layer from the plugin, which is always open, and
-retiring a pack. See
+Packs write their own layers of entries and chapters. A plugin can bring the SRD as a layer that is
+always open. Not built yet: retiring a pack. See
 [ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md).
 
 ## Articles
@@ -844,8 +856,8 @@ determines where the databases run:
 - Every document carries a `schemaVersion`.
 - Indexes are created idempotently, never renamed or replaced in a single step.
 - Renaming is always: add the new field, migrate, remove the old field later.
-- Planned: the same promise for the state a plugin writes and for the ids of entries, through `migrate` and `replaces`. The
-  `stateVersion` they start from is stored already. See
+- The state a plugin writes has the same promise through the hooks `migrate` and `migrateStatblock`. Planned: the ids of entries,
+  through `replaces`. See
   [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 
 **API (GraphQL, MCP): additive only**

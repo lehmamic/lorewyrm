@@ -24,6 +24,23 @@ public sealed class BundledRulePluginReaderTests : IDisposable
     }
 
     [Fact]
+    public async Task ReadsTheCompendiumPacksOfABundle()
+    {
+        Write("alpha", ("manifest.json", "{}"), ("system.js", "definePlugin({});"));
+        Write(Path.Combine("alpha", "compendium", "alpha-srd"), ("pack.json", "{\"entries\":[2]}"));
+        Write(Path.Combine("alpha", "compendium", "alpha-srd", "images"), ("toad.webp", "toad"));
+        Write(Path.Combine("alpha", "compendium", "without-pack"), ("notes.txt", "notes"));
+        Write("beta", ("manifest.json", "{}"), ("system.js", "definePlugin({});"));
+
+        var bundles = await Reader(_root).ListAsync(Token);
+
+        var pack = Assert.Single(bundles[0].Compendium);
+        Assert.Equal(("alpha-srd", "{\"entries\":[2]}"), (pack.Name, pack.Pack));
+        Assert.Equal("toad"u8.ToArray(), Assert.Single(pack.Images, image => image.Key == "toad.webp").Value);
+        Assert.Empty(bundles[1].Compendium);
+    }
+
+    [Fact]
     public async Task ReturnsNothingWhenTheFolderIsMissing() =>
         Assert.Empty(await Reader(Path.Combine(_root, "missing")).ListAsync(Token));
 

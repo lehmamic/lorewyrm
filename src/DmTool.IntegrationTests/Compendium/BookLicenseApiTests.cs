@@ -125,6 +125,16 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
         Assert.Equal(SrdEntries, await SearchUnlocked(administrator, campaignId));
         Assert.Equal(SrdEntries, await Search(player, campaignId));
         Assert.Equal(SrdEntries, await SearchUnlocked(administrator, null));
+        var read = (await administrator.GraphQLAsync(
+            """
+            query($ids: [String!]!, $campaignId: ID) {
+              all: compendiumEntriesByIds(ids: $ids, campaignId: $campaignId) { restricted }
+              unlocked: compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: true, onlyUnlocked: true) { restricted }
+            }
+            """,
+            new { ids = new[] { InFirst }, campaignId })).GetProperty("data");
+        Assert.False(read.GetProperty("all")[0].GetProperty("restricted").GetBoolean());
+        Assert.True(read.GetProperty("unlocked")[0].GetProperty("restricted").GetBoolean());
 
         var refused = await administrator.TryCallToolAsync(
             "create_statblock", new { campaignId = BookClient.ToGuid(campaignId), name = "Den mother", baseEntryId = InFirst });

@@ -40,6 +40,7 @@ public sealed class AggregateTests
             .Or().ImplementInterface(typeof(INotificationRepository))
             .Or().ImplementInterface(typeof(IStatblockRepository))
             .Or().ImplementInterface(typeof(IRulePluginRepository))
+            .Or().ImplementInterface(typeof(IMigrationRunRepository))
             .Or().ImplementInterface(typeof(ICompendiumRepository))
             .Or().ImplementInterface(typeof(IBookContentRepository))
             .Or().ImplementInterface(typeof(IContentPackRepository))

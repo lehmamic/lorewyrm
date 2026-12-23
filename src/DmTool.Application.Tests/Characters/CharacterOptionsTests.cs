@@ -146,8 +146,8 @@ public sealed class CharacterOptionsTests
     private Character Finished(string state)
     {
         var character = Draft();
-        character.SaveDraft("class", state, "Mira", StateVersions.Current, WorldFactory.CreatedAt);
-        character.CompleteWorkflow(StateVersions.Current, WorldFactory.CreatedAt);
+        character.SaveDraft("class", state, "Mira", WorldFactory.CreatedAt);
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
         return character;
     }
 

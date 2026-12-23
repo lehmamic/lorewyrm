@@ -8,10 +8,11 @@ import type { RollResult } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { QueryBoundary } from '../relay/query-boundary';
-import type { useCampaignRulePlugin_campaign$key } from '../rule-engine/__generated__/useCampaignRulePlugin_campaign.graphql';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
-import { useCampaignRulePlugin } from '../rule-engine/use-campaign-rule-plugin';
+import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
+import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulePluginStatus } from '../rule-engine/use-rule-plugin-bundle';
+import { useRules } from '../rule-engine/use-rules';
 import type { entryRollsPluginQuery } from './__generated__/entryRollsPluginQuery.graphql';
 import type { entryRollsQuery } from './__generated__/entryRollsQuery.graphql';
 import { RollExpressions, RollLabel, RollList, RollRow, RollSection, RollTotal } from './entry-rolls.styled';
@@ -106,24 +107,18 @@ function RollResultText({ state }: { state: RollState }) {
   );
 }
 
-function PluginRolls({
-  campaign,
-  rolls,
-}: {
-  campaign: useCampaignRulePlugin_campaign$key;
-  rolls: readonly EntryRoll[];
-}) {
+function PluginRolls({ pluginId, rolls }: { pluginId: string; rolls: readonly EntryRoll[] }) {
   const { locale } = useLocale();
   const host = usePluginHost();
-  const { status, pluginId } = useCampaignRulePlugin(campaign);
+  const entries = useRuleEntries() ?? undefined;
   const [state, setState] = useState<RollState | null>(null);
 
   const roll: RollHandler = ({ request, text }, label) => {
-    if (!pluginId || !request) {
+    if (!request) {
       return;
     }
 
-    host.resolveRoll(pluginId, { roll: request }, randomSeed(), { locale }).then(
+    host.resolveRoll(pluginId, { roll: request }, randomSeed(), { locale, entries }).then(
       (result) => setState({ status: 'result', label, text, result }),
       () => setState({ status: 'failed', label }),
     );
@@ -131,27 +126,46 @@ function PluginRolls({
 
   return (
     <>
-      <RollRows rolls={rolls} onRoll={status === RulePluginStatus.Ready ? roll : undefined} />
+      <RollRows rolls={rolls} onRoll={roll} />
       <div role="status">{state && <RollResultText state={state} />}</div>
     </>
   );
 }
 
 function CampaignRolls({ rolls, campaignId }: { rolls: readonly EntryRoll[]; campaignId: string }) {
-  const data = useLazyLoadQuery<entryRollsPluginQuery>(
+  const { campaign } = useLazyLoadQuery<entryRollsPluginQuery>(
     graphql`
       query entryRollsPluginQuery($id: ID!) {
         campaign(id: $id) {
           id
-          ...useCampaignRulePlugin_campaign
+          rulePlugin {
+            systemId
+            ...useRules_plugin
+          }
         }
       }
     `,
     { id: campaignId },
     { fetchPolicy: 'store-or-network' },
   );
+  const plugin = campaign?.rulePlugin;
+  const { status, pluginId, pack } = useRules(plugin);
+  const hasEntries = useRuleEntries() !== null;
+  const includeOwnBooks = useIncludeOwnBooks();
 
-  return data.campaign ? <PluginRolls campaign={data.campaign} rolls={rolls} /> : <RollRows rolls={rolls} />;
+  if (!plugin || status !== RulePluginStatus.Ready || !pluginId || !pack) {
+    return <RollRows rolls={rolls} />;
+  }
+
+  const pluginRolls = <PluginRolls pluginId={pluginId} rolls={rolls} />;
+
+  return hasEntries ? (
+    pluginRolls
+  ) : (
+    <RuleEntriesProvider systemId={plugin.systemId} campaignId={campaignId} onlyUnlocked={!includeOwnBooks} pack={pack}>
+      {pluginRolls}
+    </RuleEntriesProvider>
+  );
 }
 
 function RollsWithHost({ rolls, campaignId }: { rolls: readonly EntryRoll[]; campaignId: string | null }) {

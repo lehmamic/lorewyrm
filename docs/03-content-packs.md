@@ -146,6 +146,12 @@ above, with all problems of all parts in `problems`. A plugin without golden cas
 belong to its system, have only sources of the kind `srd` and lie in a folder named like their id. Plugin and packs have versions of
 their own: a pack can get a new version while the plugin stays the same, the status is then `updated`.
 
+Only the highest installed version of a system brings its compendium packs, in any major. The packs of a lower version are checked but not
+imported, and `warnings` says so. The same goes for a prerelease, unless the server prefers prereleases (`RulePlugins:PreferPrereleases`).
+At start the server treats the plugins it ships with by the same rules. A pack with other content under the same version is then logged
+and not overwritten; only the folders in `Compendium:PackPath` overwrite. A higher version of a pack that was uploaded for a plugin stays:
+the start does not put the lower one it ships with over it.
+
 ## 6. Assign and unlock the books
 
 Uploading unlocks nothing: entries that are only in sources of the kind `book` do not appear in the search, and by id

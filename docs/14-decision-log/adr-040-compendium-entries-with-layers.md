@@ -12,7 +12,8 @@ the older ADRs describe the running system.
 
 Built: the layers, the choice per request, the rule for the same source in two layers, the search, the rewrite of every document
 (step 1 below), packs that write only their own layers of entries and chapters, the facets of the plugin, `published`, the order of
-the books and the warning. Not built: the SRD layer of the plugin.
+the books and the warning, and the SRD layer of the plugin: its packs in `compendium/` are imported on upload and at start, and
+every plugin call reads the open layers first and the plugin pack second. The D&D plugin still holds the SRD in its pack until 0.5.0.
 
 ## Decision
 

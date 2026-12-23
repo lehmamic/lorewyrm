@@ -47,6 +47,9 @@ public sealed class SourceAccess(IReadOnlyList<IReadOnlySet<BookId>> tiers)
             : new SourceAccess([preferred, .. Tiers.Select(IReadOnlySet<BookId> (tier) => tier.Except(preferred).ToHashSet())]);
     }
 
+    public SourceAccess FollowedBy(SourceAccess other) =>
+        new([.. Tiers, .. other.Tiers.Select(IReadOnlySet<BookId> (tier) => tier.Except(OpenBooks).ToHashSet())]);
+
     public IReadOnlyList<string> OpenSourcesOf(RuleSystemId system) => [.. OpenTiersOf(system).SelectMany(tier => tier)];
 
     public IReadOnlyList<IReadOnlyList<string>> OpenTiersOf(RuleSystemId system) =>

@@ -8,7 +8,7 @@ const plugins = findPluginDirectories();
 describe('plugin contract on the script host', () => {
   it('finds our own plugins and the fixtures', () => {
     expect(plugins.map((plugin) => plugin.bundle.manifest.id).sort()).toEqual(
-      expect.arrayContaining(['daggerheart', 'dnd-2024', 'mausritter', 'shadowrun-6', 'v2-demo']),
+      expect.arrayContaining(['daggerheart', 'dnd-2024', 'mausritter', 'migrating', 'shadowrun-6', 'v2-demo']),
     );
   });
 

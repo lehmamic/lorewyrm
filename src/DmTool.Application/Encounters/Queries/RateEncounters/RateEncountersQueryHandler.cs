@@ -6,9 +6,7 @@ using DmTool.Application.Characters;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Authorization;
-using DmTool.Domain.Campaigns;
 using DmTool.Domain.Encounters;
-using DmTool.Domain.RulePlugins;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
@@ -20,7 +18,7 @@ public sealed partial class RateEncountersQueryHandler(
     RulePluginSelection plugins,
     EncounterAccess access,
     CombatantSourceLoader sourceLoader,
-    IRuleEngine engine,
+    CharacterRuleEngine engine,
     IAuthorizationPolicy policy,
     ILogger<RateEncountersQueryHandler> logger)
     : IQueryHandler<RateEncountersQuery, IReadOnlyList<EncounterRatingResponse>>
@@ -37,6 +35,7 @@ public sealed partial class RateEncountersQueryHandler(
             var campaign = await access.AuthorizeAsync(group.Key, CampaignPermission.ViewSecrets, policy, cancellationToken);
             var party = await characters.ListByCampaignAsync(campaign.Id, cancellationToken);
             var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
+            var session = plugin is null ? null : await engine.OpenForCampaignAsync(campaign, plugin, cancellationToken);
             var sources = await sourceLoader.LoadAsync(
                 campaign, group.SelectMany(encounter => encounter.Opponents), query.Locale, cancellationToken);
 
@@ -47,7 +46,7 @@ public sealed partial class RateEncountersQueryHandler(
                     .. encounter.ParticipantsAmong(party).Select(character => CharacterState.LevelOf(character.State)),
                 ];
                 ratings.Add(await RateAsync(
-                    encounter, campaign, plugin, levels, sources, query.Locale, cancellationToken));
+                    encounter, session, levels, sources, query.Locale, cancellationToken));
             }
         }
 
@@ -72,14 +71,13 @@ public sealed partial class RateEncountersQueryHandler(
 
     private async Task<EncounterRatingResponse> RateAsync(
         Encounter encounter,
-        Campaign campaign,
-        RulePlugin? plugin,
+        CharacterRuleSession? session,
         int[] levels,
         CombatantSources sources,
         string locale,
         CancellationToken cancellationToken)
     {
-        if (plugin is null)
+        if (session is null)
         {
             return NotRated(encounter, EncounterRatingIssue.NotSupported);
         }
@@ -105,8 +103,8 @@ public sealed partial class RateEncountersQueryHandler(
 
         try
         {
-            var difficulty = await engine.RateAsync(
-                campaign, plugin, levels, resolved.Select(entry => entry.Data!), locale, cancellationToken);
+            var difficulty = await session.RateAsync(
+                levels, resolved.Select(entry => entry.Data!), locale, cancellationToken);
 
             return new EncounterRatingResponse(encounter.Id.Value, difficulty, Issue: null, []);
         }

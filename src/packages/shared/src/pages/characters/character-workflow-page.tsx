@@ -48,6 +48,7 @@ function DraftRunner({ character, draft, pack, pluginId }: DraftProps & LoadedRu
   return (
     <WorkflowRunner
       characterId={character.id}
+      stateVersion={character.stateVersion}
       workflow={workflow}
       pack={pack}
       pluginId={pluginId}
@@ -121,6 +122,10 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
           name
           viewerCanEdit
           state
+          stateVersion
+          migrationHold {
+            reason
+          }
           draft {
             workflowId
             stepId
@@ -139,7 +144,7 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
   if (campaignId && character.currentCampaign?.campaignId !== campaignId) {
     return <Navigate to={characterWorkflowPath(null, characterId)} replace />;
   }
-  if (!character.draft || !character.viewerCanEdit) {
+  if (!character.draft || !character.viewerCanEdit || character.migrationHold) {
     return <Navigate to={characterPath(campaignId, characterId)} replace />;
   }
   return (

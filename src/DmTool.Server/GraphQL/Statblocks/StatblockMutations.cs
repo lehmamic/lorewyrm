@@ -49,11 +49,11 @@ internal static partial class StatblockMutations
         string? notes,
         string? baseEntryId,
         [ID("Statblock")] StatblockId? baseStatblockId,
+        [GraphQLDescription("The stateVersion the edit is based on. Refused when the stat block was migrated since.")] string? stateVersion,
         [Service] IMediator mediator,
-        [Service] ClientPluginApi client,
         CancellationToken cancellationToken) =>
         StatblockModel.From(await mediator.Send(
-            new UpdateStatblockCommand(id, name, data, notes, baseEntryId, baseStatblockId, client.Compatibility),
+            new UpdateStatblockCommand(id, name, data, notes, baseEntryId, baseStatblockId, stateVersion),
             cancellationToken));
 
     [Error<ValidationError>]

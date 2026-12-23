@@ -36,11 +36,12 @@ function isSame(left: SavedDraft, right: SavedDraft): boolean {
 }
 
 export function useWorkflowDraft(
-  characterId: string,
+  { characterId, stateVersion: loadedStateVersion }: { characterId: string; stateVersion: string },
   initial: WorkflowDraftState,
   savedStepId: string,
   find: FindEntry,
 ) {
+  const [stateVersion] = useState(loadedStateVersion);
   const [state, dispatch] = useReducer(
     (current: WorkflowDraftState, action: WorkflowDraftAction) => reduceWithEntries(current, action, find),
     initial,
@@ -63,7 +64,9 @@ export function useWorkflowDraft(
       sent.current = draft;
       setStatus(SaveStatus.Saving);
     }
-    return enqueue(() => (isUnchanged ? Promise.resolve() : execute({ input: { id: characterId, ...draft } }))).then(
+    return enqueue(() =>
+      isUnchanged ? Promise.resolve() : execute({ input: { id: characterId, stateVersion, ...draft } }),
+    ).then(
       () => {
         setSaved(draft);
         if (sent.current === draft) {
@@ -81,7 +84,7 @@ export function useWorkflowDraft(
         return false;
       },
     );
-  }, [characterId, enqueue, execute]);
+  }, [characterId, enqueue, execute, stateVersion]);
 
   useEffect(() => {
     if (state.isCleanupPending) {

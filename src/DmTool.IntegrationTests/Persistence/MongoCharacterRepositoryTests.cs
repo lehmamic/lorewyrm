@@ -27,7 +27,7 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         var character = Start(CampaignId.New());
         await repository.AddAsync(character, Token);
 
-        character.SaveDraft("abilities", """{"level":1}""", "Mira", StateVersions.Current, Now);
+        character.SaveDraft("abilities", """{"level":1}""", "Mira", Now);
         await repository.UpdateAsync(character, Token);
         var resumed = (await repository.FindByIdAsync(character.Id, Token))!;
 
@@ -35,7 +35,7 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         Assert.Equal((character.OwnerId, character.CampaignId), (resumed.OwnerId, resumed.CampaignId));
         Assert.Equal(CharacterStatus.Draft, resumed.Status);
 
-        resumed.CompleteWorkflow(StateVersions.Current, Now);
+        resumed.CompleteWorkflow(Now);
         await repository.UpdateAsync(resumed, Token);
         var completed = (await repository.FindByIdAsync(character.Id, Token))!;
 
@@ -104,11 +104,11 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     {
         var repository = await CreateAsync();
         var original = ForCampaign();
-        original.SaveDraft("review", "{}", "Mira", StateVersions.Current, Now);
-        original.CompleteWorkflow(StateVersions.Current, Now);
-        var copy = original.TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Now);
+        original.SaveDraft("review", "{}", "Mira", Now);
+        original.CompleteWorkflow(Now);
+        var copy = original.TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, 1, Now);
         copy.ChangeOwner(UserId.New(), Now);
-        copy.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Now.Plus(Duration.FromDays(1)));
+        copy.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, 1, Now.Plus(Duration.FromDays(1)));
         copy.ChangeStatus(CharacterStatus.Retired, Now);
         await repository.AddAsync(original, Token);
         await repository.AddAsync(copy, Token);
@@ -129,8 +129,8 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         var article = ArticleId.New();
         var character = Character.StartForNpc(
             article, CampaignId.New(), RuleSystemCatalog.DnD2024, "Vex", "create", "class", "{}", StateVersions.Current, Now);
-        character.CompleteWorkflow(StateVersions.Current, Now);
-        character.ChangePlay("""{"used":{"hitPoints":4}}""", StateVersions.Current, Now);
+        character.CompleteWorkflow(Now);
+        character.ChangePlay("""{"used":{"hitPoints":4}}""", Now);
         character.RecordCalculation(new CharacterCalculation(
             "0.6.0", Now, """{"values":{}}""", new Dictionary<string, string> { ["en"] = "[]" }));
         await repository.AddAsync(character, Token);
@@ -151,8 +151,9 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         foreach (var packs in calculated)
         {
             var character = Start(CampaignId.New());
-            character.SaveDraft("review", "{}", "Mira", PluginVersion.From("1.2.0"), Now);
-            character.CompleteWorkflow(PluginVersion.From("1.2.0"), Now);
+            character.SaveDraft("review", "{}", "Mira", Now);
+            character.CompleteWorkflow(Now);
+            character.KeepStateFor(PluginVersion.From("1.2.0"));
             character.RecordCalculation(new CharacterCalculation(
                 "1.3.0",
                 Now,
@@ -210,9 +211,9 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         var first = (await repository.FindByIdAsync(character.Id, Token))!;
         var stale = (await repository.FindByIdAsync(character.Id, Token))!;
 
-        first.SaveDraft("background", "{}", "First", StateVersions.Current, Now);
+        first.SaveDraft("background", "{}", "First", Now);
         await repository.UpdateAsync(first, Token);
-        stale.SaveDraft("class", "{}", "Stale", StateVersions.Current, Now);
+        stale.SaveDraft("class", "{}", "Stale", Now);
 
         await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         Assert.Equal("First", (await repository.FindByIdAsync(character.Id, Token))!.Name);

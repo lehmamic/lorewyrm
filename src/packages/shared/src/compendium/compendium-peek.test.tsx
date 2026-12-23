@@ -20,16 +20,27 @@ import { findDetails, queryDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
 import { createTestPluginHost } from '../test/test-plugin-host';
 
-async function openPeek(entry: EntryFixture, options: { pluginHost?: PluginHost; hasPlugin?: boolean } = {}) {
+async function openPeek(
+  entry: EntryFixture,
+  {
+    pluginHost,
+    hasPlugin = true,
+    pack = rulePluginFixture.pack,
+    others = [],
+  }: { pluginHost?: PluginHost; hasPlugin?: boolean; pack?: string; others?: EntryFixture[] } = {},
+) {
   const user = userEvent.setup();
   const campaign = campaignFixture({
     pitch: `Look at [this entry](entry:${entry.id}).`,
-    rulePlugin: (options.hasPlugin ?? true) ? rulePluginFixture : null,
+    rulePlugin: hasPlugin ? { ...rulePluginFixture, pack } : null,
   });
   const app = renderApp({
     path: '/campaigns/campaign-1',
-    pluginHost: options.pluginHost,
-    fetchGraphQL: createFixtureApi({ campaigns: [campaign], onQuery: compendiumQueries([entry, emberDart]) }),
+    pluginHost,
+    fetchGraphQL: createFixtureApi({
+      campaigns: [campaign],
+      onQuery: compendiumQueries([entry, emberDart, ...others]),
+    }),
   });
   await user.click(await screen.findByRole('link', { name: 'this entry' }));
   const peek = within(await findDetails(entry.name));
@@ -97,7 +108,7 @@ describe('compendium peek', () => {
       'dnd-2024@1.0.0',
       { roll: expect.objectContaining({ id: 'attack', stat: 'spellAttack' }) },
       expect.any(Number),
-      { locale: 'en' },
+      expect.objectContaining({ locale: 'en' }),
     );
 
     await user.click(peek.getByRole('button', { name: 'Roll Attack damage: 1d10 Fire' }));
@@ -106,7 +117,29 @@ describe('compendium peek', () => {
       'dnd-2024@1.0.0',
       { roll: expect.objectContaining({ id: 'fire', dice: '1d10' }) },
       expect.any(Number),
-      { locale: 'en' },
+      expect.objectContaining({ locale: 'en' }),
+    );
+  });
+
+  it('gives the rule plugin the open entry and otherwise the one of its pack', async () => {
+    const resolveRoll = vi.fn<PluginHost['resolveRoll']>().mockResolvedValue({ ...attack, outcome: 'success' });
+    const skill = (id: string, name: string) => ({ id: `dnd-2024:skill:${id}`, type: 'skill', name: { en: name } });
+    const pack = JSON.stringify({ entries: [skill('stealth', 'Packed'), skill('arcana', 'Packed')] });
+    const { peek, user, fetchGraphQL } = await openPeek(emberDart, {
+      pluginHost: createTestPluginHost({ resolveRoll }),
+      pack,
+      others: [entryFixture({ id: 'dnd-2024:skill:stealth', type: 'skill', name: 'Open' })],
+    });
+
+    await user.click(await peek.findByRole('button', { name: 'Roll Attack: 1d20' }));
+    const { entries } = resolveRoll.mock.lastCall![3]!;
+    const found = await entries!.resolve(['dnd-2024:skill:stealth', 'dnd-2024:skill:arcana']);
+
+    expect(Object.values(found).map((entry) => entry?.name.en)).toEqual(['Open', 'Packed']);
+    expect(fetchGraphQL).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: expect.objectContaining({ campaignId: 'campaign-1', onlyUnlocked: true }) as unknown,
+      }),
     );
   });
 

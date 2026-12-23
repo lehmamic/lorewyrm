@@ -71,3 +71,5 @@ Not mapped, and why:
 - Offline notice, update of the Studio, menus and notifications of the system: no step reaches them. `verify.ts smoke` covers the first two.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".
+- Migration runs (`/admin/migrations`) and the confirmation of a new major: they need a second version of a plugin with a hook `migrate`, and no
+  journey installs one yet. The specs in `smoke/` contain handles for the pages.

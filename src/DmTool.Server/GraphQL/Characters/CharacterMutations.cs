@@ -4,6 +4,7 @@ using DmTool.Application.Characters.Commands.ChangeCharacterOwner;
 using DmTool.Application.Characters.Commands.ChangeCharacterPlay;
 using DmTool.Application.Characters.Commands.ChangeCharacterStatus;
 using DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
+using DmTool.Application.Characters.Commands.ConfirmCharacterRuleSystemUpgrade;
 using DmTool.Application.Characters.Commands.DeleteCharacter;
 using DmTool.Application.Characters.Commands.DiscardCharacterWorkflow;
 using DmTool.Application.Characters.Commands.RefreshCharacterCalculation;
@@ -21,7 +22,6 @@ using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
 using DmTool.Server.GraphQL.Errors;
-using DmTool.Server.RulePlugins;
 using Mediator;
 
 namespace DmTool.Server.GraphQL.Characters;
@@ -43,11 +43,11 @@ internal static partial class CharacterMutations
         string stepId,
         string state,
         string? name,
+        [GraphQLDescription("The stateVersion the edit is based on. Refused when the character was migrated since.")] string? stateVersion,
         [Service] IMediator mediator,
-        [Service] ClientPluginApi client,
         CancellationToken cancellationToken) =>
         CharacterModel.From(await mediator.Send(
-            new SaveCharacterDraftCommand(id, stepId, state, name, client.Compatibility), cancellationToken));
+            new SaveCharacterDraftCommand(id, stepId, state, name, stateVersion), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> StartCharacterWorkflowAsync(
@@ -61,11 +61,10 @@ internal static partial class CharacterMutations
     public static async Task<CharacterModel> CompleteCharacterWorkflowAsync(
         [ID("Character")] CharacterId id,
         [Service] IMediator mediator,
-        [Service] ClientPluginApi client,
         CancellationToken cancellationToken,
         string locale = "en") =>
         CharacterModel.From(await mediator.Send(
-            new CompleteCharacterWorkflowCommand(id, locale, client.Compatibility), cancellationToken));
+            new CompleteCharacterWorkflowCommand(id, locale), cancellationToken));
 
     [Error<ValidationError>]
     [ID("Character")]
@@ -146,10 +145,8 @@ internal static partial class CharacterMutations
         [ID("Character")] CharacterId id,
         string patch,
         [Service] IMediator mediator,
-        [Service] ClientPluginApi client,
         CancellationToken cancellationToken) =>
-        CharacterModel.From(await mediator.Send(
-            new ChangeCharacterPlayCommand(id, patch, client.Compatibility), cancellationToken));
+        CharacterModel.From(await mediator.Send(new ChangeCharacterPlayCommand(id, patch), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> RefreshCharacterCalculationAsync(
@@ -157,6 +154,14 @@ internal static partial class CharacterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         CharacterModel.From(await mediator.Send(new RefreshCharacterCalculationCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Moves a character without a campaign to the newest major version of its rule system. Only for its player.")]
+    public static async Task<CharacterModel> ConfirmCharacterRuleSystemUpgradeAsync(
+        [ID("Character")] CharacterId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new ConfirmCharacterRuleSystemUpgradeCommand(id), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> DiscardCharacterWorkflowAsync(

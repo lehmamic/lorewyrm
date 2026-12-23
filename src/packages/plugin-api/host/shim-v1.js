@@ -53,6 +53,7 @@ __shims['1'] = (function () {
     'readStatblock',
     'describeStatblock',
     'describeOptions',
+    'migrateStatblock',
   ];
 
   function validate(pluginId, plugin) {
@@ -162,6 +163,11 @@ __shims['1'] = (function () {
       },
       describeOptions: function (plugin, request) {
         return plugin.describeOptions ? requireData(plugin.describeOptions(request, host), 'describeOptions') : {};
+      },
+      migrateStatblock: function (plugin, request) {
+        return plugin.migrateStatblock
+          ? requireData(plugin.migrateStatblock(request.data, request.fromVersion, host), 'migrateStatblock')
+          : request.data;
       },
     },
   };

@@ -45,11 +45,15 @@ public sealed class RulePluginSelection(IRulePluginRepository plugins, PluginUpd
         return (updates.Resolve(installed, major), major);
     }
 
-    internal async Task<ClientRulePlugin> ResolveLatestForClientAsync(
-        RuleSystemId systemId, PluginCompatibility? client, CancellationToken cancellationToken)
-    {
-        var installed = await plugins.ListBySystemAsync(systemId, cancellationToken);
+    internal async Task<RulePlugin?> ResolveMajorAsync(
+        RuleSystemId systemId, int major, CancellationToken cancellationToken) =>
+        updates.Resolve(await plugins.ListBySystemAsync(systemId, cancellationToken), major);
 
-        return ClientRulePlugin.Resolve(updates, installed, updates.LatestMajor(installed), client);
-    }
+    internal async Task<ClientRulePlugin> ResolveMajorForClientAsync(
+        RuleSystemId systemId, int major, PluginCompatibility? client, CancellationToken cancellationToken) =>
+        ClientRulePlugin.Resolve(updates, await plugins.ListBySystemAsync(systemId, cancellationToken), major, client);
+
+    internal async Task<RulePlugin?> FindUpgradeAsync(
+        RuleSystemId systemId, int major, CancellationToken cancellationToken) =>
+        updates.PendingUpgrade(await plugins.ListBySystemAsync(systemId, cancellationToken), major);
 }

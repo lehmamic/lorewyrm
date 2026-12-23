@@ -60,6 +60,7 @@ export function StatblockEditor({ statblock, definition, pluginId, onCancel, onS
     draft: draftOf(statblock),
     hasBase: Boolean(base.entryId ?? base.statblockId),
   }));
+  const [stateVersion] = useState(statblock.stateVersion);
   const [draft, setDraft] = useState(initial.draft);
   const [hasBase, setHasBase] = useState(initial.hasBase);
   const data = useMemo(() => resolveDraft(draft), [draft]);
@@ -83,6 +84,7 @@ export function StatblockEditor({ statblock, definition, pluginId, onCancel, onS
         notes: notes || null,
         baseEntryId: hasBase ? base.entryId : null,
         baseStatblockId: hasBase ? base.statblockId : null,
+        stateVersion,
         locale,
       });
       onSaved();

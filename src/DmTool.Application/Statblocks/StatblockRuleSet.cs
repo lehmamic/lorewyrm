@@ -10,10 +10,8 @@ using DmTool.Domain.RulePlugins;
 namespace DmTool.Application.Statblocks;
 
 internal sealed class StatblockRuleSet(
-    IRuleEngine engine, Campaign campaign, RulePlugin plugin, StatblockDefinition definition)
+    CharacterRuleSession session, Campaign campaign, RulePlugin plugin, StatblockDefinition definition)
 {
-    private readonly PluginPackEntrySource _entries = PluginPackEntrySource.Of(plugin);
-
     public PluginVersion PluginVersion => plugin.Manifest.Version;
 
     public string DefaultData() => definition.DefaultData();
@@ -97,9 +95,7 @@ internal sealed class StatblockRuleSet(
         string outputDefinition,
         string locale,
         CancellationToken cancellationToken) =>
-        (await engine.InvokeAsync(
-            plugin,
-            _entries,
+        (await session.InvokeAsync(
             operation,
             (input.Definition, JsonSerializer.SerializeToElement(input.Value)),
             outputDefinition,

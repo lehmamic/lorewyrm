@@ -74,6 +74,25 @@ public sealed class PluginUpdatePolicyTests
         Assert.Equal(1, Releases.LatestMajor(installed));
     }
 
+    [Theory]
+    [InlineData("nothing installed", "1.0.0", "", false, true)]
+    [InlineData("an equal version", "1.0.0", "1.0.0", false, true)]
+    [InlineData("a lower release", "1.1.0", "1.0.0", false, true)]
+    [InlineData("a higher release", "1.0.0", "1.1.0", false, false)]
+    [InlineData("a higher release of another major", "1.0.0", "2.0.0", false, false)]
+    [InlineData("a higher prerelease", "1.0.0", "1.1.0-beta.1", false, true)]
+    [InlineData("a higher preferred prerelease", "1.0.0", "1.1.0-beta.1", true, false)]
+    [InlineData("a prerelease", "1.1.0-beta.1", "1.0.0", false, false)]
+    [InlineData("a preferred prerelease", "1.1.0-beta.1", "1.0.0", true, true)]
+    public void OnlyTheHighestAcceptedVersionBringsTheCompendium(
+        string name, string version, string installed, bool prefersPrereleases, bool expected)
+    {
+        RulePlugin[] plugins = [.. installed.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(other => Plugin(other))];
+
+        Assert.True(
+            expected == new PluginUpdatePolicy(prefersPrereleases).BringsCompendium(PluginVersion.From(version), plugins), name);
+    }
+
     [Fact]
     public void ResolvesNothingWhenOnlyPrereleasesAreInstalled() =>
         Assert.Null(Releases.Resolve([Plugin("1.0.0-beta.1"), Plugin("1.0.0-rc.1")], 1));

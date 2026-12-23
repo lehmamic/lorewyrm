@@ -4,7 +4,7 @@
 
 Characters, stat blocks, encounters and texts refer to data of plugins and packs. With releases of their own
 ([ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md)) these change more often, and existing content must survive every
-version. The hook `migrate` has been in the contract since API 1.0, but nothing calls it, and a character does not know which
+version. The hook `migrate` has been in the contract since API 1.0, but nothing called it, and a character did not know which
 plugin version wrote its state. A renamed entry id breaks references silently. Removed entries, old plugin versions and images
 stay forever, and nobody can see where they are still used.
 
@@ -21,19 +21,29 @@ We will make migration part of the plugin contract, replace entry ids through da
   it from the stored calculation, otherwise `0.9.1`.
 - **Every version migrates every earlier one**, also across majors. `migrate` is mandatory when the shape of the state changes.
   Without the hook the state stays as it is and only `stateVersion` moves on. The optional hook `migrateStatblock` does the
-  same for stat blocks and comes with the next free API minor.
+  same for stat blocks since API 1.14.
 - **Checked in the CI of the plugin.** `migrations/fixtures/<version>/` holds invented characters of every release. The test kit
   migrates them to the current version and checks `validateStep` and `deriveStats`.
 - **Trial before the release.** `lorewyrm upload --dry-run` migrates all affected characters and stat blocks in memory and writes
   nothing. A failure stops the release. The report has only ids, numbers and error messages, because the CI logs are public.
 - **Run after the install.** A patch or minor migrates its major line in the background, and a character that is opened earlier is
   migrated then. A new major migrates a campaign with `confirmRuleSystemUpgrade`; for a character without a campaign its owner
-  confirms.
+  confirms. Until then the former major applies to both.
+- **Only a migration moves `stateVersion`**, never an ordinary write. Otherwise an older client would label a new state as old, and a
+  failed character would look migrated. The exception is a stat block that is saved: the plugin has just accepted its data.
 - **Failure loses nothing.** The old state stays and the character is marked. It can be played with its stored values, but
-  level-up and changes of the choices wait for the next plugin version. A character that needs a locked book is no failure: it
+  level-up and changes of the choices wait for the next plugin version. Opening it does not try again. A result that the plugin cannot
+  calculate, or that lost the play values, is a failure too. A stat block can be edited all the same, which ends the hold. A character that needs a locked book is no failure: it
   is migrated once the book is open.
-- **Backup.** Every run that changes data keeps a backup. Only an administrator takes a run back, and characters changed since
-  then are left alone.
+- **A refused version stays refused.** A character remembers per major line the highest version that failed or was taken back. Only a
+  higher version of that line is tried or offered, so a failed 2.0 does not bring back a 1.6 that was taken back, and taking back 1.2 and
+  then 1.1 does not lead to 1.2 again. This memory outlives a successful migration, because that one can be taken back too. A stat block
+  needs only its last hold, since its campaign never goes back to an older major.
+- **A hold belongs to a major.** When a character leaves a campaign, joins one or is copied into one, a hold for another major than the
+  one that applies there ends, and its choices are open again. Back in a campaign on the refused major the hold returns, without another
+  attempt. A confirmation by the owner that failed or was taken back stays visible until then.
+- **Backup.** Every run that changes data keeps a backup. Only an administrator takes a run back. Characters and
+  stat blocks changed since then are left alone and named. Without the hook only `stateVersion` moves, so there is no backup.
 
 ### Replaced ids
 
@@ -66,7 +76,9 @@ We will make migration part of the plugin contract, replace entry ids through da
 ## Status
 
 Accepted. Built: `stateVersion` of characters and stat blocks, and the migration fixtures in the test kit with
-`lorewyrm plugin release`, which writes the snapshots of a new version. The server does not call `migrate` yet.
+`lorewyrm plugin release`, which writes the snapshots of a new version. Also built: the migration in the server with holds, runs,
+backups and taking back, `migrateStatblock` and the confirmation of a new major. Not built: the trial before the release, replaced ids
+and the cleanup of obsolete data.
 
 ## Consequences
 

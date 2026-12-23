@@ -131,6 +131,8 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     bookConflicts: [] as unknown[],
     rulePlugin: null as Record<string, unknown> | null,
     rulePluginNeedsClientUpdate: false,
+    ruleSystemMajor: 1,
+    pendingRuleSystemUpgrade: null as Record<string, unknown> | null,
     characters: [] as CharacterFixture[],
     sessions: [] as SessionFixture[],
     freeSessionDates: [] as string[],
@@ -310,6 +312,8 @@ export function statblockFixture(overrides: Partial<Record<string, unknown>> = {
     name: 'Harbour Guard',
     data,
     notes: null as string | null,
+    stateVersion: '1.0.0',
+    migrationHold: null as Record<string, unknown> | null,
     copiedFromEntryId: null as string | null,
     baseEntryId: null as string | null,
     baseStatblockId: null as string | null,
@@ -368,6 +372,9 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'D&D 2024' },
     rulePlugin: null as Record<string, unknown> | null,
     rulePluginNeedsClientUpdate: false,
+    stateVersion: '1.0.0',
+    migrationHold: null as Record<string, unknown> | null,
+    pendingRuleSystemUpgrade: null as Record<string, unknown> | null,
     isCalculationOutdated: false,
     owner: ownerFixture() as ReturnType<typeof ownerFixture> | null,
     currentCampaign: characterCampaignFixture() as ReturnType<typeof characterCampaignFixture> | null,
@@ -430,6 +437,25 @@ export function campaignBookFixture(overrides: Partial<Record<string, unknown>> 
     isOpen: false,
     unlockedByViewer: false,
     viewerCanUnlock: true,
+    ...overrides,
+  };
+}
+
+export function migrationRunFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'MigrationRun',
+    id: 'run-1',
+    ruleSystemName: 'D&D 2024',
+    targetVersion: '1.1.0',
+    trigger: 'INSTALL',
+    status: 'COMPLETED',
+    campaignName: null as string | null,
+    counts: { __typename: 'MigrationCounts', migrated: 12, failed: 1, waiting: 0, reverted: 0, changedSince: 0 },
+    createdAt: '2026-12-01T09:00:00Z',
+    finishedAt: '2026-12-01T09:01:00Z' as string | null,
+    backupsUntil: '2026-12-31T09:01:00Z' as string | null,
+    revertedAt: null as string | null,
+    canBeTakenBack: true,
     ...overrides,
   };
 }

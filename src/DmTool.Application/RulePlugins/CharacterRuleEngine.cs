@@ -19,24 +19,34 @@ public sealed class CharacterRuleEngine(
             plugin,
             await sourceAccess.GetForAsync(campaign, SourceScope.Character, cancellationToken));
 
+    public async Task<CharacterRuleSession> OpenForCampaignAsync(
+        Campaign campaign, RulePlugin? plugin, CancellationToken cancellationToken) =>
+        Open(
+            (campaign.RuleSystemId, campaign.RuleSystemMajor),
+            plugin,
+            await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken));
+
     public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
         new(
             engine,
             plugin ?? throw new RulePluginMissingException(system.Id, system.Major),
             (ids, cancellationToken) => LoadOpenAsync(ids, system.Id, access, cancellationToken));
 
-    private async Task<IReadOnlyDictionary<string, (JsonElement Entry, ContentPackId Pack)>> LoadOpenAsync(
+    private async Task<LoadedRuleEntries> LoadOpenAsync(
         IReadOnlyCollection<string> ids, RuleSystemId system, SourceAccess access, CancellationToken cancellationToken)
     {
         CompendiumEntryId[] wanted =
         [
             .. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From).Where(id => id.SystemId == system),
         ];
-
-        return (await compendium.FindByIdsAsync(wanted, cancellationToken))
+        var existing = (await compendium.FindByIdsAsync(wanted, cancellationToken))
             .Where(entry => !entry.IsRemoved)
             .Select(entry => entry.Read(access))
-            .Where(entry => !entry.Restricted)
-            .ToDictionary(entry => entry.Id.Value, entry => (entry.ToRuleEntry(), entry.PackId), StringComparer.Ordinal);
+            .ToLookup(entry => entry.Restricted);
+
+        return new LoadedRuleEntries(
+            existing[false].ToDictionary(
+                entry => entry.Id.Value, entry => (entry.ToRuleEntry(), entry.PackId), StringComparer.Ordinal),
+            [.. existing[true].Select(entry => entry.Id.Value)]);
     }
 }

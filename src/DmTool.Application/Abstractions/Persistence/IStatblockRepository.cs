@@ -1,4 +1,5 @@
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Statblocks;
 
 namespace DmTool.Application.Abstractions.Persistence;
@@ -11,6 +12,9 @@ public interface IStatblockRepository
         IReadOnlyCollection<StatblockId> ids, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Statblock>> ListByCampaignAsync(CampaignId campaignId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<StatblockMigrationCandidate>> ListMigrationCandidatesAsync(
+        IReadOnlyCollection<CampaignId> campaignIds, PluginVersion target, CancellationToken cancellationToken);
 
     Task AddAsync(Statblock statblock, CancellationToken cancellationToken);
 

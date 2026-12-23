@@ -197,5 +197,5 @@ public sealed class CampaignRulePluginTests
     private static PluginCompatibility Client(string api) => new([ApiVersion.From(api)]);
 
     private ConfirmRuleSystemUpgradeCommandHandler ConfirmHandler() =>
-        new(_context.Campaigns, _context.RulePluginSelection, _context.Policy, _context.CampaignResponses, _context.Clock);
+        new(_context.Campaigns, _context.RulePluginSelection, _context.MigrationRuns, _context.Policy, _context.CampaignResponses, _context.Clock);
 }

@@ -6,6 +6,7 @@ import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { PluginBundle } from '@lorewyrm/plugin-api';
 
 import { Locale } from '../../i18n/locale';
+import type { PluginHost } from '../../rule-engine/plugin-host';
 import {
   campaignFixture,
   createFixtureApi,
@@ -13,7 +14,7 @@ import {
   type StatblockFixture,
   statblockFixture,
 } from '../../test/api-fixtures';
-import { caveToad } from '../../test/compendium-fixtures';
+import { caveToad, entryFixture } from '../../test/compendium-fixtures';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
 
@@ -122,6 +123,77 @@ describe('CampaignStatblocksPage', () => {
     expect(items[0]).toHaveAttribute('href', `${list}/statblock-2?q=eye`);
   });
 
+  it('gives the rule plugin the open entry and otherwise the one of its pack', async () => {
+    const describeStatblock = vi
+      .fn<PluginHost['describeStatblock']>()
+      .mockResolvedValue({ summary: '', facts: [], scores: [], sections: [], values: {} });
+    const { fetchGraphQL } = renderApp({
+      path: page,
+      pluginHost: createTestPluginHost({ describeStatblock }),
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture({ rulePlugin: rulePluginFixture(dnd), statblocks: [guard()] })],
+        compendium: [entryFixture({ id: 'dnd-2024:skill:stealth', type: 'skill', name: 'Sneaking' })],
+      }),
+    });
+
+    await waitFor(() => expect(describeStatblock).toHaveBeenCalled());
+    const { entries } = describeStatblock.mock.lastCall![2]!;
+    const found = await entries!.resolve(['dnd-2024:skill:stealth', 'dnd-2024:skill:arcana']);
+
+    expect(Object.values(found).map((entry) => entry?.name.en)).toEqual(['Sneaking', 'Arcana']);
+    expect(fetchGraphQL).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: expect.objectContaining({ campaignId: 'campaign-1', onlyUnlocked: true }) as unknown,
+      }),
+    );
+  });
+
+  it('offers a retry when the rules cannot be loaded', async () => {
+    const user = userEvent.setup();
+    const failures = { left: 1 };
+    const { container } = renderApp({
+      path: page,
+      createPluginHost: () => createTestPluginHost([]),
+      fetchGraphQL: createFixtureApi({
+        campaigns: [
+          campaignFixture({
+            rulePlugin: rulePluginFixture(dnd),
+            statblocks: [
+              statblockFixture({ data: JSON.stringify({ ...guardData, skills: [{ id: 'stealth', bonus: 5 }] }) }),
+            ],
+          }),
+        ],
+        onQuery: (name): Record<string, unknown> => {
+          if (name === 'loadRuleEntriesByIdsQuery' && failures.left-- > 0) {
+            throw new Error('offline');
+          }
+          return {};
+        },
+      }),
+    });
+
+    expect(await screen.findByText('The rule system could not be loaded')).toBeInTheDocument();
+    expect(screen.queryByText('The stat block could not be shown')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('1/2 (100 XP; PB +2)')).toBeInTheDocument();
+    expect(screen.queryByText('The rule system could not be loaded')).not.toBeInTheDocument();
+  });
+
+  it('tells a failure of the rules apart from a failed load', async () => {
+    renderApp({
+      path: page,
+      pluginHost: createTestPluginHost({ describeStatblock: () => Promise.reject(new Error('broken')) }),
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture({ rulePlugin: rulePluginFixture(dnd), statblocks: [guard()] })],
+      }),
+    });
+
+    expect(await screen.findByText('The stat block could not be shown')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
   it('shows only the stat block in read mode', async () => {
     const { container } = setUp(page, [guard()]);
 
@@ -179,6 +251,23 @@ describe('CampaignStatblocksPage', () => {
     expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument();
     expect(calls.map(({ name }) => name)).toEqual(['updateStatblock']);
     expect(savedData(calls)).toEqual({ ...guardData, cr: '5', ac: 17, saves: ['str'] });
+    expect(calls[0]!.variables).toMatchObject({ stateVersion: '1.0.0' });
+  });
+
+  it('says when a stat block could not be converted to the new version', async () => {
+    const migrationHold = {
+      __typename: 'MigrationHold',
+      reason: 'FAILED',
+      targetVersion: '1.1.0',
+      since: '2026-12-01T09:00:00Z',
+    };
+    const { container } = setUp(page, [statblockFixture({ data: JSON.stringify(guardData), migrationHold })]);
+
+    expect(
+      await screen.findByText('This stat block is not converted to version 1.1.0 of the rules'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 
   it('edits skills as rows with suggested bonuses', async () => {

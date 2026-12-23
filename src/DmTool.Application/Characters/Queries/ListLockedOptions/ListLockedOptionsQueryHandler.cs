@@ -7,19 +7,17 @@ using Mediator;
 namespace DmTool.Application.Characters.Queries.ListLockedOptions;
 
 public sealed class ListLockedOptionsQueryHandler(
-    ICharacterRepository characters,
+    CharacterLoader loader,
     CharacterRules rules,
     CharacterOptions options,
     BookCatalog books,
-    CharacterAccess access,
     IAuthorizationPolicy policy)
     : IQueryHandler<ListLockedOptionsQuery, IReadOnlyList<LockedOptionResponse>>
 {
     public async ValueTask<IReadOnlyList<LockedOptionResponse>> Handle(
         ListLockedOptionsQuery query, CancellationToken cancellationToken)
     {
-        var character = await characters.LoadLiveAsync(query.CharacterId, cancellationToken);
-        var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadAsync(query.CharacterId, policy, cancellationToken);
         if (character.State is null)
         {
             return [];

@@ -238,7 +238,8 @@ describe('Printing a stat block', () => {
     }),
   });
 
-  function renderStatblock(campaign: Partial<Record<string, unknown>> = {}) {
+  function renderStatblock(campaign: Partial<Record<string, unknown>> = {}, failedLoads = 0) {
+    const failures = { left: failedLoads };
     return renderApp({
       path,
       createPluginHost: () => createTestPluginHost([dnd]),
@@ -251,6 +252,12 @@ describe('Printing a stat block', () => {
             ...campaign,
           }),
         ],
+        onQuery: (name): Record<string, unknown> => {
+          if (name === 'loadRuleEntriesByIdsQuery' && failures.left-- > 0) {
+            throw new Error('offline');
+          }
+          return {};
+        },
       }),
     });
   }
@@ -264,6 +271,21 @@ describe('Printing a stat block', () => {
     expect(screen.queryByText('Takes bribes.')).not.toBeInTheDocument();
     expect(screen.getByText(/System Reference Document 5\.2\.1/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('offers a retry when the rules cannot be loaded', async () => {
+    const user = userEvent.setup();
+    const skilled = statblockFixture({
+      name: 'Harbour Guard',
+      data: JSON.stringify({ ...(JSON.parse(guard.data as string) as object), skills: [{ id: 'stealth', bonus: 5 }] }),
+    });
+    renderStatblock({ statblocks: [skilled] }, 1);
+
+    expect(await screen.findByText('The rule system could not be loaded')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('article', { name: 'Harbour Guard' })).toBeInTheDocument();
   });
 
   it('does not show it to a player', async () => {

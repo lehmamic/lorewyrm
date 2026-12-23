@@ -4,6 +4,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
 import {
+  Alert,
   Badge,
   Button,
   ButtonVariant,
@@ -24,6 +25,7 @@ import {
   HeadingSize,
   Text,
   TextColor,
+  Tone,
 } from '@lorewyrm/design-system';
 
 import { toCoverColor } from '../../appearance/appearance-color';
@@ -66,6 +68,9 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
           viewerCanEdit
           ruleSystem {
             name
+          }
+          pendingRuleSystemUpgrade {
+            toVersion
           }
           world {
             worldId
@@ -112,6 +117,8 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
   }
 
   const campaign = data.campaign;
+  const systemName = campaign.ruleSystem.name;
+  const newVersion = campaign.viewerCanEdit ? campaign.pendingRuleSystemUpgrade?.toVersion : undefined;
   const role = roleLabel(campaign.viewerRole);
   const settings = campaignSettingsPath(campaign.id);
   const stepTitles: Record<NextStepId, string> = {
@@ -186,6 +193,19 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
           </Button>
         )}
       </OverviewActions>
+
+      {newVersion && (
+        <Alert
+          tone={Tone.Info}
+          title={t`${systemName} ${newVersion} is available`}
+          description={t`This campaign keeps the former version of the rules until you change it in the settings.`}
+          action={
+            <Button asChild>
+              <Link to={settings}>{t`View the change`}</Link>
+            </Button>
+          }
+        />
+      )}
 
       {campaign.pitch && <MarkdownText>{campaign.pitch}</MarkdownText>}
 

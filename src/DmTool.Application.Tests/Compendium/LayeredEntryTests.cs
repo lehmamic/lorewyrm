@@ -145,7 +145,8 @@ public sealed class LayeredEntryTests
         Returns(PluginOperation.Difficulty, """{"rating":"low","value":100,"thresholds":{"low":200,"moderate":300,"high":400}}""");
 
         await new RateEncounterQueryHandler(
-                _context.Campaigns, _context.RulePluginSelection, _context.OpponentLoader(_engine), _engine, _context.Policy)
+                _context.Campaigns, _context.RulePluginSelection, _context.OpponentLoader(_engine),
+                _context.CharacterRuleEngine(_engine), _context.Policy)
             .Handle(new RateEncounterQuery(_campaign.Id, [1], [new EncounterOpponent(Toad, 1)]), Token);
 
         Assert.Equal(rating, Sent().GetProperty("opponents")[0].GetProperty("data").GetProperty("cr").GetString());

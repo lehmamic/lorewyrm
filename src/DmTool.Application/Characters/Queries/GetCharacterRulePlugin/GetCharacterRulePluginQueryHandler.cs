@@ -9,7 +9,7 @@ using Mediator;
 namespace DmTool.Application.Characters.Queries.GetCharacterRulePlugin;
 
 public sealed class GetCharacterRulePluginQueryHandler(
-    ICharacterRepository characters,
+    CharacterLoader loader,
     IContentPackRepository packs,
     CharacterOptions options,
     CharacterRules rules,
@@ -20,16 +20,26 @@ public sealed class GetCharacterRulePluginQueryHandler(
     public async ValueTask<CharacterRulePluginResponse> Handle(
         GetCharacterRulePluginQuery query, CancellationToken cancellationToken)
     {
-        var character = await characters.LoadLiveAsync(query.CharacterId, cancellationToken);
-        var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadAsync(query.CharacterId, policy, cancellationToken);
 
         var plugin = await rules.ResolveForClientAsync(character, campaign, query.Client, cancellationToken);
+
+        var upgrade = campaign is null && access.IsOwner(character)
+            ? await rules.FindUpgradeAsync(character, cancellationToken)
+            : null;
 
         return new CharacterRulePluginResponse(
             plugin.ForClient?.ToResponse(),
             plugin.NeedsClientUpdate,
-            plugin.Latest is { } latest
-            && await IsOutdatedAsync(character, campaign, latest, cancellationToken));
+            character.MigrationHold is null
+            && plugin.Latest is { } latest
+            && await IsOutdatedAsync(character, campaign, latest, cancellationToken),
+            upgrade is null
+                ? null
+                : new RuleSystemUpgradeResponse(
+                    plugin.Latest?.Manifest.Version.Value,
+                    upgrade.Manifest.Version.Value,
+                    upgrade.Manifest.Version.MajorLine));
     }
 
     private async Task<bool> IsOutdatedAsync(

@@ -394,7 +394,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     {
         var character = Character.StartForNpc(
             npc.Id, _campaign.Id, _campaign.RuleSystemId, npc.Name, "create", "review", "{}", StateVersions.Current, WorldFactory.CreatedAt);
-        character.CompleteWorkflow(StateVersions.Current, WorldFactory.CreatedAt);
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
         character.RecordCalculation(Calculation(stats));
         return character;
     }
@@ -452,7 +452,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
                     _context.Characters,
                     _context.RulePluginSelection,
                     new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
-                    new StatblockRules(_context.RulePluginSelection, _engine),
+                    new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
                     NullLogger<ContenderLoader>.Instance),
                 _context.Policy),
             new StartSessionFightCommand(_session.Id, id));

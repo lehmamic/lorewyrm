@@ -14,18 +14,25 @@ public sealed class CharacterRules(RulePluginSelection plugins)
         Character character, Campaign? campaign, CancellationToken cancellationToken) =>
         PlaysBy(character, campaign)
             ? await ResolveAsync(campaign, cancellationToken)
-            : await ResolveAsync(character.RuleSystemId, cancellationToken);
+            : new CharacterRuleSet(
+                character.RuleSystemId,
+                character.StateVersion.MajorLine,
+                await plugins.ResolveMajorAsync(
+                    character.RuleSystemId, character.StateVersion.MajorLine, cancellationToken));
 
     public async Task<ClientRulePlugin> ResolveForClientAsync(
         Character character, Campaign? campaign, PluginCompatibility? client, CancellationToken cancellationToken) =>
         PlaysBy(character, campaign)
             ? (await plugins.ResolveForClientAsync(campaign, client, cancellationToken)).Current
-            : await plugins.ResolveLatestForClientAsync(character.RuleSystemId, client, cancellationToken);
+            : await plugins.ResolveMajorForClientAsync(
+                character.RuleSystemId, character.StateVersion.MajorLine, client, cancellationToken);
 
-    public async Task<PluginVersion> StateVersionForClientAsync(
-        Character character, Campaign? campaign, PluginCompatibility? client, CancellationToken cancellationToken) =>
-        (await ResolveForClientAsync(character, campaign, client, cancellationToken)).ForClient?.Manifest.Version
-        ?? character.StateVersion;
+    public async Task<RulePlugin?> FindUpgradeAsync(Character character, CancellationToken cancellationToken) =>
+        await plugins.FindUpgradeAsync(character.RuleSystemId, character.StateVersion.MajorLine, cancellationToken)
+            is { } upgrade
+        && !character.RefusedMigrations.Refuses(upgrade.Manifest.Version)
+            ? upgrade
+            : null;
 
     public async Task<CharacterRuleSet> ResolveAsync(Campaign campaign, CancellationToken cancellationToken)
     {
@@ -39,6 +46,6 @@ public sealed class CharacterRules(RulePluginSelection plugins)
         return new CharacterRuleSet(systemId, major, plugin);
     }
 
-    private static bool PlaysBy(Character character, [NotNullWhen(true)] Campaign? campaign) =>
+    internal static bool PlaysBy(Character character, [NotNullWhen(true)] Campaign? campaign) =>
         campaign is not null && campaign.RuleSystemId == character.RuleSystemId;
 }

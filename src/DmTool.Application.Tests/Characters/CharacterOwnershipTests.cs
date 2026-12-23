@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters;
 using DmTool.Application.Characters.Commands.AssignCharacter;
@@ -21,6 +22,7 @@ using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Testing;
+using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Characters;
@@ -344,12 +346,14 @@ public sealed class CharacterOwnershipTests
     }
 
     [Fact]
-    public async Task InACampaignItsMajorCountsOtherwiseTheLatest()
+    public async Task WithoutACampaignTheFormerMajorCountsUntilTheOwnerConfirms()
     {
         _context.Has(Plugin("2.0.0", pack: WorkflowPack));
 
         Assert.Equal("1.0.0", (await GetPluginAsync(Seed(_player, _campaign.Id)))!.Version);
-        Assert.Equal("2.0.0", (await GetPluginAsync(Seed(_player, null)))!.Version);
+
+        var (plugin, _, _, upgrade) = await ResolvePluginAsync(Seed(_player, null));
+        Assert.Equal(("1.0.0", "1.0.0", "2.0.0"), (plugin!.Version, upgrade!.FromVersion, upgrade.ToVersion));
     }
 
     [Theory]
@@ -399,8 +403,8 @@ public sealed class CharacterOwnershipTests
         var character = forCampaign
             ? Character.StartForCampaign(campaign!.Value, owner, RuleSystemCatalog.DnD2024, "creation", "class", "{}", StateVersions.Current, now)
             : Character.Start(campaign, owner!.Value, RuleSystemCatalog.DnD2024, "creation", "class", "{}", StateVersions.Current, now);
-        character.SaveDraft("class", """{"level":1}""", "Mira", StateVersions.Current, now);
-        character.CompleteWorkflow(StateVersions.Current, now);
+        character.SaveDraft("class", """{"level":1}""", "Mira", now);
+        character.CompleteWorkflow(now);
         _context.Characters.AddAsync(character, Token);
         return character;
     }
@@ -442,14 +446,14 @@ public sealed class CharacterOwnershipTests
 
     private async Task<CharacterResponse> TransferAsync(Character character, Campaign campaign) =>
         await new TransferCharacterCommandHandler(
-                _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Campaigns, _context.Characters, _context.CharacterLoader(Substitute.For<IRuleEngine>()), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new TransferCharacterCommand(character.Id, campaign.Id), Token);
 
     private Task<CharacterResponse> GetAsync(Character character) => GetAsync(character.Id);
 
     private async Task<CharacterResponse> GetAsync(CharacterId id) =>
         await new GetCharacterQueryHandler(
-                _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy)
+                _context.CharacterLoader(Substitute.For<IRuleEngine>()), _context.CharacterResponses, _context.Policy)
             .Handle(new GetCharacterQuery(id), Token);
 
     private async Task<RulePluginResponse?> GetPluginAsync(Character character) =>
@@ -457,7 +461,7 @@ public sealed class CharacterOwnershipTests
 
     private async Task<CharacterRulePluginResponse> ResolvePluginAsync(Character character, string? client = null) =>
         await new GetCharacterRulePluginQueryHandler(
-                _context.Characters, _context.ContentPacks, _context.CharacterOptions, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
+                _context.CharacterLoader(Substitute.For<IRuleEngine>()), _context.ContentPacks, _context.CharacterOptions, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
             .Handle(new GetCharacterRulePluginQuery(
                 character.Id, client is null ? null : new PluginCompatibility([ApiVersion.From(client)])), Token);
 

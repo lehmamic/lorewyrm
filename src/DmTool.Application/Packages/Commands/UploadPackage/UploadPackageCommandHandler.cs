@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.Packages;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
+using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
@@ -20,30 +21,22 @@ public sealed class UploadPackageCommandHandler(
     GoldenCaseRunner goldenCases,
     IRulePluginRepository plugins,
     PluginUpdatePolicy updates,
+    ContentPackWriteLock writeLock,
     ISender sender)
     : ICommandHandler<UploadPackageCommand, UploadPackageResponse>
 {
     private const string NoGoldenCases = "The package has no golden cases (golden.json), so the server could not test its rules.";
 
-    private static readonly SemaphoreSlim OneAtATime = new(1, 1);
-
     public async ValueTask<UploadPackageResponse> Handle(UploadPackageCommand command, CancellationToken cancellationToken)
     {
         policy.EnsurePackagePublisher();
 
-        await OneAtATime.WaitAsync(cancellationToken);
-        try
-        {
-            var content = await archives.ReadAsync(command.Archive, cancellationToken);
+        using var held = await writeLock.AcquireAsync(cancellationToken);
+        var content = await archives.ReadAsync(command.Archive, cancellationToken);
 
-            return KindOf(content, command.ContentPacksOnly) == PackageKind.Plugin
-                ? await UploadPluginAsync(content, command.DryRun, cancellationToken)
-                : await UploadContentPackAsync(content, command.DryRun, cancellationToken);
-        }
-        finally
-        {
-            OneAtATime.Release();
-        }
+        return KindOf(content, command.ContentPacksOnly) == PackageKind.Plugin
+            ? await UploadPluginAsync(content, command.DryRun, cancellationToken)
+            : await UploadContentPackAsync(content, command.DryRun, cancellationToken);
     }
 
     private static PackageKind KindOf(PackageContent content, bool contentPacksOnly)
@@ -110,7 +103,12 @@ public sealed class UploadPackageCommandHandler(
 
         var response = import.Response;
         return new UploadPackageResponse(
-            PackageKind.ContentPack, response.PackId, response.Version, response.Status, [], new UploadPackageDetails(0, [response]));
+            PackageKind.ContentPack,
+            response.PackId,
+            response.Version,
+            response.Status,
+            response.Warnings,
+            new UploadPackageDetails(0, [response]));
     }
 
     private async Task<UploadPackageResponse> UploadPluginAsync(
@@ -165,7 +163,7 @@ public sealed class UploadPackageCommandHandler(
             manifest.SystemId.Value,
             manifest.Version.Value,
             StatusOf(plugin, imports),
-            warnings,
+            [.. warnings, .. imports.SelectMany(import => import.Response.Warnings)],
             new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)]));
     }
 

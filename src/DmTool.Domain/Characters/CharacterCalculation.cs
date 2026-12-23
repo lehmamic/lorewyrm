@@ -17,7 +17,8 @@ public sealed record CharacterCalculation(
         PluginVersion != plugin.Manifest.Version.Value
         || (plugin.Manifest.Version.IsDevelopment && CalculatedAt < plugin.InstalledAt)
         || ContentPacks is null
-        || ContentPacks.Any(used => IsOutdated(used.Value, installedPacks.FirstOrDefault(pack => pack.Id == used.Key)));
+        || ContentPacks.Any(used => IsOutdated(used.Value, installedPacks.FirstOrDefault(pack => pack.Id == used.Key)))
+        || installedPacks.Any(pack => pack.SystemId == plugin.Manifest.SystemId && pack.Retirement?.ChangedAt > CalculatedAt);
 
     private bool IsOutdated(string usedVersion, ContentPack? installed) =>
         usedVersion != (installed?.Version ?? MissingPackVersion)

@@ -3,6 +3,7 @@ using DmTool.Domain.Compendium;
 using DmTool.Domain.RuleSystems;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Testing;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using NodaTime;
 using static DmTool.Testing.CompendiumEntryFactory;
@@ -16,6 +17,35 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     private static readonly SourceAccess WithBook = new(new HashSet<BookId> { BookId.Of(Dnd, Book) });
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task ARetiredLayerIsStoredAndOneWithoutTheFieldReadsAsLive()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCompendiumRepository(database);
+        var entry = Entry();
+        var pack = ContentPackId.From("dnd-2024-sample");
+        await repository.SaveAsync([entry.WithRetired(pack, WorldFactory.CreatedAt)], Token);
+
+        var retired = Assert.Single(await repository.FindByIdsAsync([entry.Id], Token));
+        Assert.Equal(WorldFactory.CreatedAt, retired.LayerOf(pack)!.RetiredAt);
+        Assert.Empty(await repository.ListNamesAsync(Dnd, WithBook, Token));
+
+        await repository.SaveAsync([entry], Token);
+        await database.GetCollection<BsonDocument>(CompendiumEntryDocument.CollectionName).UpdateManyAsync(
+            new BsonDocument(),
+            new BsonDocument("$unset", new BsonDocument("layers.$[].retiredAt", string.Empty)),
+            cancellationToken: Token);
+
+        Assert.False(Assert.Single(await repository.FindByIdsAsync([entry.Id], Token)).IsRemoved);
+
+        var packs = new MongoContentPackRepository(database);
+        await packs.SaveAsync(ContentPackFactory.Pack("1.0.0").Retire(WorldFactory.CreatedAt), Token);
+        Assert.True((await packs.FindByIdAsync(pack, Token))!.IsRetired);
+        await database.GetCollection<BsonDocument>(ContentPackDocument.CollectionName).UpdateManyAsync(
+            new BsonDocument(), new BsonDocument("$unset", new BsonDocument("retirement", string.Empty)), cancellationToken: Token);
+        Assert.Null((await packs.FindByIdAsync(pack, Token))!.Retirement);
+    }
 
     [Fact]
     public async Task StoresAndLoadsAnEntryWithAllItsParts()

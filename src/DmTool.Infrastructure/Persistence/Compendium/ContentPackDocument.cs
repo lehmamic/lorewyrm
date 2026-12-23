@@ -17,7 +17,8 @@ internal sealed record ContentPackDocument(
     int SchemaVersion,
     List<FacetDefinitionDocument>? Facets = null,
     PackOrigin? Origin = null,
-    Instant? FirstImportedAt = null)
+    Instant? FirstImportedAt = null,
+    PackRetirementDocument? Retirement = null)
 {
     public const string CollectionName = "contentPacks";
 
@@ -37,7 +38,8 @@ internal sealed record ContentPackDocument(
             CurrentSchemaVersion,
             [.. pack.Facets.Select(FacetDefinitionDocument.From)],
             pack.Origin,
-            pack.FirstImportedAt);
+            pack.FirstImportedAt,
+            pack.Retirement is null ? null : PackRetirementDocument.From(pack.Retirement));
 
     public ContentPack ToPack() =>
         new(
@@ -52,5 +54,6 @@ internal sealed record ContentPackDocument(
             ImportedAt,
             [.. (Facets ?? []).Select(facet => facet.ToFacet())],
             Origin ?? PackOrigin.ContentPack,
-            FirstImportedAt);
+            FirstImportedAt,
+            Retirement?.ToRetirement());
 }

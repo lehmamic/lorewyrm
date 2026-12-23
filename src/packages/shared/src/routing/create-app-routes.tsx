@@ -4,6 +4,7 @@ import { Navigate, type RouteObject } from 'react-router';
 import { CampaignThemeScope } from '../campaign-theme/campaign-theme-scope';
 import { AdminBook } from '../pages/admin/admin-book';
 import { AdminBooks } from '../pages/admin/admin-books';
+import { AdminContentPacks } from '../pages/admin/admin-content-packs';
 import { AdminMigration } from '../pages/admin/admin-migration';
 import { AdminMigrations } from '../pages/admin/admin-migrations';
 import { AdminPage } from '../pages/admin/admin-page';
@@ -137,6 +138,7 @@ export function createAppRoutes({
                 { path: 'users', element: <AdminUsers /> },
                 { path: 'migrations', element: <AdminMigrations /> },
                 { path: 'migrations/:runId', element: <AdminMigration /> },
+                { path: 'packs', element: <AdminContentPacks /> },
               ],
             },
             { path: 'compendium', element: <CompendiumPage /> },

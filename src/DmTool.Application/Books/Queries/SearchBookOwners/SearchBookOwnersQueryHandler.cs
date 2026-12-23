@@ -8,6 +8,7 @@ namespace DmTool.Application.Books.Queries.SearchBookOwners;
 public sealed class SearchBookOwnersQueryHandler(
     IUserRepository users,
     IBookLicenseRepository licenses,
+    BookCatalog catalog,
     IAuthorizationPolicy policy)
     : IQueryHandler<SearchBookOwnersQuery, BookOwnerPageResponse>
 {
@@ -21,7 +22,7 @@ public sealed class SearchBookOwnersQueryHandler(
         var page = await users.SearchAsync(text, await ListOwnersAsync(query.BookId, cancellationToken), offset, limit, cancellationToken);
 
         return new BookOwnerPageResponse(
-            await licenses.ToOwnersAsync(page.Users, cancellationToken),
+            await licenses.ToOwnersAsync(page.Users, catalog, cancellationToken),
             page.TotalCount,
             offset,
             offset + page.Users.Count < page.TotalCount);

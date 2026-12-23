@@ -60,7 +60,8 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 21 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
 | 22 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
 | 23 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, steering the app | |
-| 24 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard | last |
+| 24 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard | after 1 to 23 |
+| 25 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 24, last |
 
 All of them run in the web app and with `--on studio`. Each checks what is stored over GraphQL or MCP, except where nothing is stored, and
 what another person may not see, where rights matter.

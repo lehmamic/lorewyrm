@@ -236,6 +236,20 @@ public sealed class CharacterStateVersionTests
     }
 
     [Fact]
+    public async Task ACalculationThatUsedNoPackIsOutdatedAfterAPackWasRetired()
+    {
+        var character = Finished();
+        character.RecordCalculation(new CharacterCalculation(
+            "1.1.0", _context.Clock.Now, "{}", new Dictionary<string, string>(), new Dictionary<ContentPackId, string>()));
+        Assert.False(await IsOutdatedAsync(character));
+
+        await _context.ContentPacks.SaveAsync(
+            ContentPackFactory.Pack("1.0.0", "dnd-2024-other").Retire(_context.Clock.Now + Duration.FromSeconds(1)), Token);
+
+        Assert.True(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
     public async Task ACalculationWithoutPackVersionsIsMadeAgainOnce()
     {
         var character = Finished();

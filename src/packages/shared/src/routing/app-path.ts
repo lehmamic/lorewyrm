@@ -26,6 +26,7 @@ export type AppPath =
 export const adminBooksPath = `${AppPath.Admin}/books`;
 export const adminUsersPath = `${AppPath.Admin}/users`;
 export const adminMigrationsPath = `${AppPath.Admin}/migrations`;
+export const adminContentPacksPath = `${AppPath.Admin}/packs`;
 
 export function adminBookPath(bookId: string): string {
   return `${adminBooksPath}/${encodeURIComponent(bookId)}`;

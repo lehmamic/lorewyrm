@@ -28,6 +28,6 @@ public sealed class AssignBookCommandHandler(
         await licenses.AddAsync(
             BookLicense.Assign(user.Id, book, currentUser.Id, clock.GetCurrentInstant()), cancellationToken);
 
-        return (await licenses.ToOwnersAsync([user], cancellationToken))[0];
+        return (await licenses.ToOwnersAsync([user], catalog, cancellationToken))[0];
     }
 }

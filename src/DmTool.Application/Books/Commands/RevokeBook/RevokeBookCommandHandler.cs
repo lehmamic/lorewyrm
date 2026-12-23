@@ -7,6 +7,7 @@ namespace DmTool.Application.Books.Commands.RevokeBook;
 public sealed class RevokeBookCommandHandler(
     IUserRepository users,
     IBookLicenseRepository licenses,
+    BookCatalog catalog,
     IAuthorizationPolicy policy)
     : ICommandHandler<RevokeBookCommand, BookOwnerResponse>
 {
@@ -20,6 +21,6 @@ public sealed class RevokeBookCommandHandler(
 
         await licenses.RemoveAsync(user.Id, book, cancellationToken);
 
-        return (await licenses.ToOwnersAsync([user], cancellationToken))[0];
+        return (await licenses.ToOwnersAsync([user], catalog, cancellationToken))[0];
     }
 }

@@ -11,8 +11,9 @@ This was decided on 2026-12-21 and 2026-12-22 and is built step by step in the r
 the older ADRs describe the running system.
 
 Built: the layers, the choice per request, the rule for the same source in two layers, the search, the rewrite of every document
-(step 1 below), packs that write only their own layers of entries and chapters, and the facets of the plugin. Not built: the
-SRD layer of the plugin, `published` and the order of the books, and the warning.
+(step 1 below), packs that write only their own layers of entries and chapters, the facets of the plugin, and retiring a pack
+([ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md)). Not built: the SRD layer of the plugin, `published` and the order of
+the books, and the warning.
 
 ## Decision
 

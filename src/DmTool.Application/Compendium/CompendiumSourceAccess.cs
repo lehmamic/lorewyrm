@@ -63,7 +63,7 @@ internal sealed class CompendiumSourceAccess(
 
         if (policy.IsAdministrator && scope is not SourceScope.OthersCharacter)
         {
-            return [.. (await catalog.ListAsync(cancellationToken)).Select(book => book.Id)];
+            return [.. (await catalog.ListIncludingRetiredAsync(cancellationToken)).Select(book => book.Id)];
         }
 
         return scope is SourceScope.Character or SourceScope.OthersCharacter ? await ListLicensedAsync(currentUser.Id, cancellationToken) : [];

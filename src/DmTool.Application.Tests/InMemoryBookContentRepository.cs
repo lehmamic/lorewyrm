@@ -2,12 +2,15 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
+using NodaTime;
 
 namespace DmTool.Application.Tests;
 
 internal sealed class InMemoryBookContentRepository(IContentPackRepository packs) : IBookContentRepository
 {
     private readonly Dictionary<(BookSectionId Id, ContentPackId PackId), BookSection> _sections = [];
+
+    private readonly HashSet<(BookSectionId Id, ContentPackId PackId)> _retired = [];
 
     public int SavedCount { get; private set; }
 
@@ -32,21 +35,49 @@ internal sealed class InMemoryBookContentRepository(IContentPackRepository packs
 
     public Task<IReadOnlyList<BookSectionOutline>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<BookSectionOutline>>(
-            [.. _sections.Values.Where(section => section.Images.Any(image => image.ImageId == imageId)).Select(Outline)]);
+            [.. Live.Where(section => section.Images.Any(image => image.ImageId == imageId)).Select(Outline)]);
 
     public Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(
         ContentPackId packId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<BookSectionVersion>>(
             [
                 .. _sections.Values.Where(section => section.PackId == packId)
-                    .Select(section => new BookSectionVersion(section.Id, section.ContentHash)),
+                    .Select(section => new BookSectionVersion(
+                        section.Id, section.ContentHash, _retired.Contains((section.Id, section.PackId)))),
             ]);
+
+    public Task<IReadOnlyList<BookSectionId>> ListDependingOnAsync(
+        ContentPackId packId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<BookSectionId>>(
+            [
+                .. _sections.Values.Where(section => section.PackId == packId)
+                    .Select(section => section.Id)
+                    .Where(id => Live.All(other => other.Id != id || other.PackId == packId)),
+            ]);
+
+    public Task SetRetiredAsync(ContentPackId packId, Instant? retiredAt, CancellationToken cancellationToken)
+    {
+        foreach (var key in _sections.Keys.Where(key => key.PackId == packId))
+        {
+            if (retiredAt is null)
+            {
+                _retired.Remove(key);
+            }
+            else
+            {
+                _retired.Add(key);
+            }
+        }
+
+        return Task.CompletedTask;
+    }
 
     public Task SaveAsync(IReadOnlyCollection<BookSection> sections, CancellationToken cancellationToken)
     {
         foreach (var section in sections)
         {
             _sections[(section.Id, section.PackId)] = section;
+            _retired.Remove((section.Id, section.PackId));
             SavedCount++;
         }
 
@@ -59,22 +90,26 @@ internal sealed class InMemoryBookContentRepository(IContentPackRepository packs
         foreach (var id in ids)
         {
             _sections.Remove((id, packId));
+            _retired.Remove((id, packId));
         }
 
         return Task.CompletedTask;
     }
+
+    private IEnumerable<BookSection> Live =>
+        _sections.Where(section => !_retired.Contains(section.Key)).Select(section => section.Value);
 
     private async Task<IReadOnlyList<BookSection>> OpenAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken)
     {
         var installed = (await packs.ListAsync(cancellationToken)).ToDictionary(pack => pack.Id);
         var shown = PackBook.Shown(
-            _sections.Values.Select(section => PackBook.Of(
+            Live.Select(section => PackBook.Of(
                 section.Id.BookId, section.PackId, section.Kind, installed.GetValueOrDefault(section.PackId))),
             access);
         return
         [
-            .. _sections.Values
+            .. Live
                 .Where(section => section.Id.BookId.SystemId == systemId
                     && section.IsOpen(access)
                     && shown[section.Id.BookId] == section.PackId)

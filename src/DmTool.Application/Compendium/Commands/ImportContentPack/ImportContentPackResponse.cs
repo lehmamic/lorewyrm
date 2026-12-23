@@ -12,4 +12,6 @@ public sealed record ImportContentPackResponse(
     int SectionsRemoved = 0)
 {
     public IReadOnlyList<string> ExtendedIds { get; init; } = [];
+
+    public IReadOnlyList<string> Warnings { get; init; } = [];
 }

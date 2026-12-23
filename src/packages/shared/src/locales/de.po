@@ -55,6 +55,10 @@ msgstr "{amount} EP"
 msgid "{changedSince} changed since"
 msgstr "{changedSince} seither geändert"
 
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "{chapterCount, plural, =0 {No book chapter loses sections.} one {# book chapter loses sections that no other pack has.} other {# book chapters lose sections that no other pack has.}}"
+msgstr "{chapterCount, plural, =0 {Kein Buchkapitel verliert Abschnitte.} one {# Buchkapitel verliert Abschnitte, die kein anderes Paket hat.} other {# Buchkapitel verlieren Abschnitte, die kein anderes Paket hat.}}"
+
 #: src/packages/shared/src/print/cards/too-many-cards.tsx
 msgid "{count, plural, one {# card is too many to print at once} other {# cards are too many to print at once}}"
 msgstr "{count, plural, one {# Karte ist zu viel für einen Druck} other {# Karten sind zu viele für einen Druck}}"
@@ -96,6 +100,10 @@ msgstr "{days} T."
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "{diceLabel} to spend"
 msgstr "{diceLabel} einsetzen"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "{entryCount, plural, =0 {No entry disappears from the compendium.} one {# entry disappears from the compendium, because no other pack has it.} other {# entries disappear from the compendium, because no other pack has them.}}"
+msgstr "{entryCount, plural, =0 {Kein Eintrag verschwindet aus dem Kompendium.} one {# Eintrag verschwindet aus dem Kompendium, weil ihn kein anderes Paket hat.} other {# Einträge verschwinden aus dem Kompendium, weil sie kein anderes Paket hat.}}"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "{expression}, average {average}"
@@ -378,6 +386,10 @@ msgstr "4."
 msgid "A character plays in one campaign at a time."
 msgstr "Ein Charakter spielt immer nur in einer Kampagne."
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "A content pack appears here when it is uploaded to the server."
+msgstr "Ein Inhaltspaket erscheint hier, sobald es auf den Server hochgeladen ist."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "A homebrew world you build yourself."
 msgstr "Eine eigene Welt, die du selbst baust."
@@ -424,6 +436,7 @@ msgstr "Angenommen"
 msgid "Account"
 msgstr "Konto"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Actions"
 msgstr "Aktionen"
@@ -434,6 +447,7 @@ msgstr "Aktionen für {name}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/use-character-labels.ts
+#: src/packages/shared/src/content-packs/content-pack-state-badge.tsx
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Active"
@@ -977,6 +991,7 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
@@ -1277,6 +1292,10 @@ msgstr "Farbe und Cover-Bild, jederzeit änderbar."
 msgid "Comes from"
 msgstr "Kommt von"
 
+#: src/packages/shared/src/content-packs/content-pack-state-badge.tsx
+msgid "Comes with the plugin"
+msgstr "Kommt mit dem Plugin"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "coming soon"
 msgstr "folgt bald"
@@ -1368,6 +1387,11 @@ msgstr "Konflikt"
 msgid "Content"
 msgstr "Inhalt"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "Content packs"
+msgstr "Inhaltspakete"
+
 #: src/packages/shared/src/books/book-outline.tsx
 msgid "Contents"
 msgstr "Inhalt"
@@ -1452,6 +1476,10 @@ msgstr "Konnte nicht speichern."
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Could not save. Your input is kept and saved with the next change."
 msgstr "Speichern fehlgeschlagen. Deine Eingaben bleiben und werden mit der nächsten Änderung gespeichert."
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Counting what disappears"
+msgstr "Zählt, was verschwindet"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Country"
@@ -1901,6 +1929,7 @@ msgstr "Genug für das nächste Level."
 #: src/packages/shared/src/links/use-reference-completion.ts
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 msgid "Entries"
 msgstr "Einträge"
 
@@ -1955,6 +1984,10 @@ msgstr "Alle aktiven Charaktere nehmen teil, auch solche, die später dazukommen
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "Every book and open rule set on this server. Open a book to assign it to people."
 msgstr "Alle Bücher und offenen Regeln auf diesem Server. Öffne ein Buch, um es Personen zuzuweisen."
+
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it."
+msgstr "Alle Inhaltspakete auf diesem Server. Lege eines still, das andere ersetzen: Nichts wird gelöscht, und du kannst es wiederherstellen."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
@@ -2541,6 +2574,10 @@ msgstr "Gegenstände"
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Its book is not unlocked for this character. Choose something else to go on."
 msgstr "Das Buch dazu ist für diesen Charakter nicht freigeschaltet. Wähle etwas anderes, um weiterzumachen."
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Its entries and book chapters are marked as removed. Nothing is deleted: licenses and unlocks stay, and you can restore the pack on this page."
+msgstr "Seine Einträge und Buchkapitel werden als entfernt markiert. Nichts wird gelöscht: Lizenzen und Freischaltungen bleiben, und du kannst das Paket auf dieser Seite wiederherstellen."
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Jump to a scene"
@@ -3199,6 +3236,10 @@ msgstr "Kein Zustand gefunden"
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "No content pack on this server has it."
 msgstr "Kein Inhaltspaket auf diesem Server enthält es."
+
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "No content packs"
+msgstr "Keine Inhaltspakete"
 
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "No email"
@@ -3888,6 +3929,10 @@ msgstr "Eigene Welt"
 msgid "Owner"
 msgstr "Besitzer"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Pack"
+msgstr "Paket"
+
 #. placeholder {0}: hit.page
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "page {0}"
@@ -4436,6 +4481,14 @@ msgstr "Suche zurücksetzen"
 msgid "Rest"
 msgstr "Rasten"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Restore {packId}"
+msgstr "{packId} wiederherstellen"
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Result"
@@ -4445,9 +4498,34 @@ msgstr "Ergebnis"
 msgid "Results"
 msgstr "Ergebnisse"
 
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Retire"
+msgstr "Stilllegen"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Retire {packId}"
+msgstr "{packId} stilllegen"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Retire {packId}?"
+msgstr "{packId} stilllegen?"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Retire pack"
+msgstr "Paket stilllegen"
+
 #: src/packages/shared/src/characters/use-character-labels.ts
 msgid "Retired"
 msgstr "Im Ruhestand"
+
+#: src/packages/shared/src/content-packs/content-pack-state-badge.tsx
+msgctxt "state of a content pack"
+msgid "Retired"
+msgstr "Stillgelegt"
+
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Retired {packId}"
+msgstr "{packId} stillgelegt"
 
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "Revoked {bookName} from {name}"
@@ -4570,6 +4648,7 @@ msgstr "Regel"
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
@@ -5095,6 +5174,10 @@ msgstr "Etwas ist schiefgelaufen."
 msgid "Source: {sources}"
 msgstr "Quelle: {sources}"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Sources"
+msgstr "Quellen"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Species"
@@ -5204,6 +5287,7 @@ msgstr "Statblöcke"
 
 #: src/packages/shared/src/articles/article-status-control.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Status"
@@ -5349,13 +5433,13 @@ msgstr "Die Backups bleiben bis {until} erhalten."
 msgid "The base of this stat block is not available"
 msgstr "Die Basis dieses Statblocks ist nicht verfügbar"
 
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "The books and content packs on this server, who may use the books, and the conversions to new versions of the rules."
+msgstr "Die Bücher und Inhaltspakete auf diesem Server, wer die Bücher nutzen darf, und die Umstellungen auf neue Versionen der Regeln."
+
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The books could not be loaded. Reload the page to try again."
 msgstr "Die Bücher konnten nicht geladen werden. Lade die Seite neu, um es nochmals zu versuchen."
-
-#: src/packages/shared/src/pages/admin/admin-page.tsx
-msgid "The books on this server, who may use them, and the conversions to new versions of the rules."
-msgstr "Die Bücher auf diesem Server, wer sie nutzen darf, und die Umstellungen auf neue Versionen der Regeln."
 
 #: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
@@ -5717,6 +5801,10 @@ msgstr "Diesen Charakterbogen gibt es nicht mehr"
 msgid "This character still uses the former version of the rules, and it stays like that until you change. The change converts the character. You cannot go back yourself."
 msgstr "Dieser Charakter nutzt noch die frühere Version der Regeln, und das bleibt so, bis du wechselst. Der Wechsel stellt den Charakter um. Du kannst nicht selbst zurück."
 
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "This content pack cannot be retired."
+msgstr "Dieses Inhaltspaket lässt sich nicht stilllegen."
+
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "This could not be finished"
 msgstr "Das konnte nicht abgeschlossen werden"
@@ -5883,6 +5971,7 @@ msgstr "Die Welt an {name} übertragen?"
 msgid "Transition removed"
 msgstr "Übergang entfernt"
 
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
@@ -6045,6 +6134,7 @@ msgstr "Fahrzeug"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Version"
 msgstr "Version"
@@ -6101,6 +6191,10 @@ msgstr "Willkommen, {name}"
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "What {name} brings"
 msgstr "Was {name} mitbringt"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "What disappears could not be counted."
+msgstr "Was verschwindet, konnte nicht gezählt werden."
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "What happens in this scene"

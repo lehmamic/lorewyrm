@@ -150,7 +150,7 @@ internal sealed class HandlerContext
         new(
             Statblocks,
             new StatblockRules(RulePluginSelection, CharacterRuleEngine(Substitute.For<IRuleEngine>())),
-            new StatblockResolver(Statblocks, Compendium, SourceAccess),
+            StatblockResolver(Substitute.For<IRuleEngine>()),
             Characters,
             LootReferences);
 
@@ -200,6 +200,9 @@ internal sealed class HandlerContext
             Clock,
             NullLogger<StatblockMigrator>.Instance);
 
+    public StatblockResolver StatblockResolver(IRuleEngine engine) =>
+        new(Statblocks, StatblockMigrator(engine), Compendium, SourceAccess);
+
     public KnownPeople KnownPeople { get; }
 
     public Invitees Invitees { get; }
@@ -218,7 +221,7 @@ internal sealed class HandlerContext
             SourceAccess,
             Statblocks,
             new StatblockRules(RulePluginSelection, CharacterRuleEngine(engine)),
-            new StatblockResolver(Statblocks, Compendium, SourceAccess));
+            StatblockResolver(engine));
 
     public User Has(User user)
     {

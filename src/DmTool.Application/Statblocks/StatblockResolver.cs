@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Exceptions;
+using DmTool.Application.Migrations;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Statblocks;
@@ -9,7 +10,10 @@ using DmTool.Domain.Statblocks;
 namespace DmTool.Application.Statblocks;
 
 public sealed class StatblockResolver(
-    IStatblockRepository statblocks, ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
+    IStatblockRepository statblocks,
+    StatblockMigrator migrator,
+    ICompendiumRepository compendium,
+    ICompendiumSourceAccess sourceAccess)
 {
     internal async Task<CompendiumEntry> LoadEntryAsync(
         Campaign campaign, StatblockRuleSet rules, string entryId, CancellationToken cancellationToken)
@@ -48,13 +52,16 @@ public sealed class StatblockResolver(
         string locale,
         CancellationToken cancellationToken)
     {
-        var entries = await ReadBaseEntriesAsync(campaign, rules, targets, locale, cancellationToken);
-        StatblockId[] baseIds = [.. targets.Select(target => target.Base?.StatblockId).OfType<StatblockId>().Distinct()];
-        var own = (await statblocks.FindLiveInAsync(campaign, baseIds, cancellationToken))
+        var current = await migrator.LoadMigratedAsync(targets, campaign, cancellationToken);
+        var entries = await ReadBaseEntriesAsync(campaign, rules, current, locale, cancellationToken);
+        StatblockId[] baseIds = [.. current.Select(target => target.Base?.StatblockId).OfType<StatblockId>().Distinct()];
+        var bases = (await statblocks.FindLiveInAsync(campaign, baseIds, cancellationToken))
             .Where(statblock => statblock.Base is null)
+            .ToArray();
+        var own = (await migrator.LoadMigratedAsync(bases, campaign, cancellationToken))
             .ToDictionary(statblock => statblock.Id, statblock => (statblock.Name, statblock.Data));
 
-        return [.. targets.Select(target => Resolve(target, entries, own))];
+        return [.. current.Select(target => Resolve(target, entries, own))];
     }
 
     private static ResolvedStatblock Resolve(

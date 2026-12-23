@@ -3,7 +3,9 @@
 Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspaces and a .NET solution.
 **All agent instructions live in this file.** `CLAUDE.md` contains nothing but `@AGENTS.md`.
 
-- Architecture: `docs/02-architecture.md`. Decisions: `docs/14-decision-log/index.md`.
+- Architecture: `docs/02-architecture.md`. Deployment: `docs/07-deployment.md`. Decisions: `docs/14-decision-log/index.md`.
+- `docs/02-architecture.md` holds only what shapes the system across features: parts, boundaries, aggregates and shared mechanisms. **NEVER**
+  describe a feature, its routes, API fields or classes there.
 - The template is `world-builder` (`~/Data/Repositories/world-builder`). Where nothing is said here, its `AGENTS.md`
   and decision log apply, except for its rules about writing ADRs (see "Decision log" below), with the deviations from
   `docs/02-architecture.md` (MongoDB instead of Marten, Vite instead of Next.js).
@@ -144,8 +146,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - An ADR is only for a decision that shapes the structure of the system, affects several parts of it, had real alternatives and is expensive to
   reverse. Examples: rule systems as plugins, authorization in the application layer, images in GridFS.
 - An ADR is not documentation of code or features. **NEVER** record how something works, the behavior of a feature, UI, fields, API versions,
-  coding conventions, tool settings or the progress of a build there. Conventions go into this file, how something works into the documentation in `docs/`,
-  the rest is in the code and the pull request.
+  coding conventions, tool settings or the progress of a build there. Conventions go into this file, the structure of the system into
+  `docs/02-architecture.md`, the rest is in the code and the pull request.
 - **NEVER** edit an accepted ADR because details changed. Only a new decision replaces it: write a new ADR and set the status of the old one to
   `Superseded by ADR-NNN`.
 - Numbers are sequential and never used again, also those of removed records. Add every new record to `docs/14-decision-log/index.md`.

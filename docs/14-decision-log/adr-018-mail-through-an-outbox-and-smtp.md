@@ -7,7 +7,7 @@ Accepted
 ## Context
 
 The server sends invitations by mail, and Keycloak confirms addresses and resets passwords. The mail provider, Mailtrap, can be
-unreachable, and at least two replicas of the server run at the same time. Mailtrap also has an HTTP API, but Keycloak speaks only SMTP.
+unreachable, and several instances of the server can run at the same time, at least during a deploy. Mailtrap also has an HTTP API, but Keycloak speaks only SMTP.
 
 ## Decision
 

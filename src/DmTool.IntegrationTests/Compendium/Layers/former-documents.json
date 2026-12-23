@@ -1,0 +1,1139 @@
+{
+  "contentPacks": [
+    {
+      "_id": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "version": "1.0.0",
+      "originalLanguage": "en",
+      "languages": [
+        "en",
+        "de"
+      ],
+      "sources": [
+        {
+          "_id": "book-one",
+          "kind": "Book",
+          "name": {
+            "en": "First Book",
+            "de": "Erstes Buch"
+          },
+          "license": "proprietary",
+          "attribution": null
+        },
+        {
+          "_id": "book-two",
+          "kind": "Book",
+          "name": {
+            "en": "Second Book",
+            "de": "Zweites Buch"
+          },
+          "license": "proprietary",
+          "attribution": null
+        },
+        {
+          "_id": "open-rules",
+          "kind": "Srd",
+          "name": {
+            "en": "Open Rules",
+            "de": "Offene Regeln"
+          },
+          "license": "CC-BY-4.0",
+          "attribution": null
+        }
+      ],
+      "contentHash": "pack-dnd-2024-former",
+      "entryCount": 18,
+      "importedAt": {
+        "$date": "2026-01-02T03:04:05Z"
+      },
+      "schemaVersion": 1,
+      "facets": [
+        {
+          "type": "spell",
+          "key": "level",
+          "label": {
+            "en": "Level",
+            "de": "Grad"
+          },
+          "values": [
+            {
+              "value": "0",
+              "label": {
+                "en": "Cantrip",
+                "de": "Zaubertrick"
+              }
+            }
+          ]
+        },
+        {
+          "type": "spell",
+          "key": "school",
+          "label": {
+            "en": "School",
+            "de": "Schule"
+          },
+          "values": [
+            {
+              "value": "evocation",
+              "label": {
+                "en": "Evocation",
+                "de": "Hervorrufung"
+              }
+            }
+          ]
+        },
+        {
+          "type": "monster",
+          "key": "cr",
+          "label": {
+            "en": "Challenge rating",
+            "de": "Herausforderungsgrad"
+          },
+          "values": []
+        }
+      ]
+    },
+    {
+      "_id": "mausritter-former",
+      "systemId": "mausritter",
+      "version": "1.0.0",
+      "originalLanguage": "en",
+      "languages": [
+        "en",
+        "de"
+      ],
+      "sources": [
+        {
+          "_id": "book-one",
+          "kind": "Book",
+          "name": {
+            "en": "Mouse Book",
+            "de": "Mausbuch"
+          },
+          "license": "proprietary",
+          "attribution": null
+        }
+      ],
+      "contentHash": "pack-mausritter-former",
+      "entryCount": 1,
+      "importedAt": {
+        "$date": "2026-01-02T03:04:05Z"
+      },
+      "schemaVersion": 1,
+      "facets": []
+    }
+  ],
+  "compendiumEntries": [
+    {
+      "_id": "dnd-2024:rule:open-rule",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "rule",
+      "name": {
+        "en": "Open Rule",
+        "de": "Offene Regel"
+      },
+      "description": {
+        "en": "An open rule.",
+        "de": "Eine offene Regel."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "basics"
+      ],
+      "sources": [
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "page": null
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": null,
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-open-rule",
+      "searchText": "open rule\noffene regel\nbasics\nopen-rule",
+      "removedAt": null,
+      "facetValues": [],
+      "sortNames": {
+        "en": "open rule",
+        "de": "offene regel"
+      }
+    },
+    {
+      "_id": "dnd-2024:monster:open-toad",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "monster",
+      "name": {
+        "en": "Open Toad",
+        "de": "Offene Kröte"
+      },
+      "description": {
+        "en": "A free toad.",
+        "de": "Eine freie Kröte."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "beast"
+      ],
+      "sources": [
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "page": 3
+        }
+      ],
+      "variants": [],
+      "image": {
+        "imageId": {
+          "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f01"
+        },
+        "alt": {
+          "en": "A free toad",
+          "de": "Eine freie Kröte"
+        },
+        "credit": "Invented"
+      },
+      "imageId": {
+        "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f01"
+      },
+      "untranslated": [],
+      "data": "{\"ac\":10,\"hp\":5,\"cr\":\"1/4\"}",
+      "choices": null,
+      "grants": null,
+      "rolls": "[{\"id\":\"bite\",\"type\":\"attack\",\"stat\":\"str\",\"bonus\":3,\"damage\":[{\"id\":\"bite-damage\",\"type\":\"damage\",\"dice\":\"1d6+1\",\"damageType\":\"piercing\"}]}]",
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-open-toad",
+      "searchText": "open toad\noffene kröte\nbeast\nopen-toad",
+      "removedAt": null,
+      "facetValues": [
+        "cr=1/4"
+      ],
+      "sortNames": {
+        "en": "open toad",
+        "de": "offene kröte"
+      }
+    },
+    {
+      "_id": "dnd-2024:monster:cave-toad",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "monster",
+      "name": {
+        "en": "Cave Toad",
+        "de": "Höhlenkröte"
+      },
+      "description": {
+        "en": "A pale toad.",
+        "de": "Eine bleiche Kröte."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "beast"
+      ],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 40
+        }
+      ],
+      "variants": [],
+      "image": {
+        "imageId": {
+          "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f02"
+        },
+        "alt": {
+          "en": "A pale toad",
+          "de": "Eine bleiche Kröte"
+        },
+        "credit": null
+      },
+      "imageId": {
+        "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f02"
+      },
+      "untranslated": [],
+      "data": "{\"ac\":11,\"hp\":9,\"cr\":\"1\",\"rarity\":[\"legendary\",\"rare\"]}",
+      "choices": null,
+      "grants": null,
+      "rolls": "[{\"id\":\"bite\",\"type\":\"attack\",\"stat\":\"str\",\"bonus\":3,\"damage\":[{\"id\":\"bite-damage\",\"type\":\"damage\",\"dice\":\"1d6+1\",\"damageType\":\"piercing\"}]}]",
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-cave-toad",
+      "searchText": "cave toad\nhöhlenkröte\nbeast\ncave-toad",
+      "removedAt": null,
+      "facetValues": [
+        "cr=1"
+      ],
+      "sortNames": {
+        "en": "cave toad",
+        "de": "höhlenkröte"
+      }
+    },
+    {
+      "_id": "dnd-2024:monster:shadow-toad",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "monster",
+      "name": {
+        "en": "Shadow Toad",
+        "de": "Schattenkröte"
+      },
+      "description": {
+        "en": "A dark toad.",
+        "de": "Eine dunkle Kröte."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "beast"
+      ],
+      "sources": [
+        {
+          "source": "book-two",
+          "kind": "Book",
+          "page": 41
+        }
+      ],
+      "variants": [],
+      "image": {
+        "imageId": {
+          "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f01"
+        },
+        "alt": null,
+        "credit": null
+      },
+      "imageId": {
+        "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f01"
+      },
+      "untranslated": [],
+      "data": "{\"ac\":12,\"hp\":19,\"cr\":\"2\"}",
+      "choices": null,
+      "grants": null,
+      "rolls": "[{\"id\":\"bite\",\"type\":\"attack\",\"stat\":\"str\",\"bonus\":3,\"damage\":[{\"id\":\"bite-damage\",\"type\":\"damage\",\"dice\":\"1d6+1\",\"damageType\":\"piercing\"}]}]",
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-shadow-toad",
+      "searchText": "shadow toad\nschattenkröte\nbeast\nshadow-toad",
+      "removedAt": null,
+      "facetValues": [
+        "cr=2"
+      ],
+      "sortNames": {
+        "en": "shadow toad",
+        "de": "schattenkröte"
+      }
+    },
+    {
+      "_id": "dnd-2024:spell:ember-dart",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "spell",
+      "name": {
+        "en": "Ember Dart",
+        "de": "Glutpfeil"
+      },
+      "description": {
+        "en": "You hurl a mote.",
+        "de": "Du schleuderst einen Funken."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "evocation",
+        "cantrip"
+      ],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 12
+        },
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "page": null
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": "{\"level\":0,\"school\":\"evocation\"}",
+      "choices": null,
+      "grants": null,
+      "rolls": "[{\"id\":\"save\",\"type\":\"save\",\"stat\":\"con\",\"difficulty\":13,\"onSuccess\":\"half\"}]",
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-ember-dart",
+      "searchText": "ember dart\nglutpfeil\nevocation\ncantrip\nember-dart",
+      "removedAt": null,
+      "facetValues": [
+        "level=0",
+        "school=evocation"
+      ],
+      "sortNames": {
+        "en": "ember dart",
+        "de": "glutpfeil"
+      }
+    },
+    {
+      "_id": "dnd-2024:spell:frost-veil",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "spell",
+      "name": {
+        "en": "Frost Veil",
+        "de": "Frostschleier"
+      },
+      "description": {
+        "en": "Book wording.",
+        "de": "Buchtext."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "abjuration"
+      ],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 13
+        }
+      ],
+      "variants": [
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "name": {
+            "en": "Cold Veil",
+            "de": "Kälteschleier"
+          },
+          "description": {
+            "en": "Open wording.",
+            "de": "Offener Text."
+          }
+        }
+      ],
+      "image": {
+        "imageId": {
+          "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f03"
+        },
+        "alt": {
+          "en": "A veil"
+        },
+        "credit": null
+      },
+      "imageId": {
+        "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f03"
+      },
+      "untranslated": [],
+      "data": "{\"level\":1,\"school\":\"abjuration\"}",
+      "choices": null,
+      "grants": null,
+      "rolls": "[{\"id\":\"save\",\"type\":\"save\",\"stat\":\"con\",\"difficulty\":13,\"onSuccess\":\"half\"}]",
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-frost-veil",
+      "searchText": "frost veil\nfrostschleier\ncold veil\nkälteschleier\nabjuration\nfrost-veil",
+      "removedAt": null,
+      "facetValues": [
+        "level=1",
+        "school=abjuration"
+      ],
+      "sortNames": {
+        "en": "frost veil",
+        "de": "frostschleier"
+      }
+    },
+    {
+      "_id": "dnd-2024:spell:mist-veil",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "spell",
+      "name": {
+        "en": "Mist Veil",
+        "de": "Nebelschleier"
+      },
+      "description": {
+        "en": "Book mist.",
+        "de": "Buchnebel."
+      },
+      "originalLanguage": "en",
+      "tags": [],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 14
+        }
+      ],
+      "variants": [
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "name": null,
+          "description": {
+            "en": "Open mist.",
+            "de": "Offener Nebel."
+          }
+        }
+      ],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": "{\"level\":2,\"school\":\"abjuration\"}",
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-mist-veil",
+      "searchText": "mist veil\nnebelschleier\nmist-veil",
+      "removedAt": null,
+      "facetValues": [
+        "level=2",
+        "school=abjuration"
+      ],
+      "sortNames": {
+        "en": "mist veil",
+        "de": "nebelschleier"
+      }
+    },
+    {
+      "_id": "dnd-2024:monster:twin-toad",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "monster",
+      "name": {
+        "en": "Twin Toad",
+        "de": "Zwillingskröte"
+      },
+      "description": {
+        "en": "Two toads.",
+        "de": "Zwei Kröten."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "beast"
+      ],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 42
+        },
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 99
+        },
+        {
+          "source": "book-two",
+          "kind": "Book",
+          "page": 7
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": "{\"ac\":13,\"hp\":11,\"cr\":\"1/2\"}",
+      "choices": null,
+      "grants": null,
+      "rolls": "[{\"id\":\"bite\",\"type\":\"attack\",\"stat\":\"str\",\"bonus\":3,\"damage\":[{\"id\":\"bite-damage\",\"type\":\"damage\",\"dice\":\"1d6+1\",\"damageType\":\"piercing\"}]}]",
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-twin-toad",
+      "searchText": "twin toad\nzwillingskröte\nbeast\ntwin-toad",
+      "removedAt": null,
+      "facetValues": [
+        "cr=1/2"
+      ],
+      "sortNames": {
+        "en": "twin toad",
+        "de": "zwillingskröte"
+      }
+    },
+    {
+      "_id": "dnd-2024:feat:keen-caster",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "feat",
+      "name": {
+        "en": "Keen Caster",
+        "de": "Scharfer Zauberer"
+      },
+      "description": {
+        "en": "Book feat.",
+        "de": "Buchtalent."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "general"
+      ],
+      "sources": [
+        {
+          "source": "book-two",
+          "kind": "Book",
+          "page": 5
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": "{\"level\":4}",
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": "{\"value\":\"int\",\"min\":13}",
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-keen-caster",
+      "searchText": "keen caster\nscharfer zauberer\ngeneral\nkeen-caster",
+      "removedAt": null,
+      "facetValues": [],
+      "sortNames": {
+        "en": "keen caster",
+        "de": "scharfer zauberer"
+      }
+    },
+    {
+      "_id": "dnd-2024:feat:open-caster",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "feat",
+      "name": {
+        "en": "Open Caster",
+        "de": "Offener Zauberer"
+      },
+      "description": {
+        "en": "Open feat.",
+        "de": "Offenes Talent."
+      },
+      "originalLanguage": "en",
+      "tags": [],
+      "sources": [
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "page": null
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": "{\"level\":4}",
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": "{\"value\":\"int\",\"min\":13}",
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-open-caster",
+      "searchText": "open caster\noffener zauberer\nopen-caster",
+      "removedAt": null,
+      "facetValues": [],
+      "sortNames": {
+        "en": "open caster",
+        "de": "offener zauberer"
+      }
+    },
+    {
+      "_id": "dnd-2024:item:old-relic",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "item",
+      "name": {
+        "en": "Old Relic",
+        "de": "Altes Relikt"
+      },
+      "description": {
+        "en": "Second wording.",
+        "de": "Zweiter Text."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "wondrous"
+      ],
+      "sources": [
+        {
+          "source": "book-two",
+          "kind": "Book",
+          "page": 60
+        }
+      ],
+      "variants": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "name": {
+            "en": "First Relic",
+            "de": "Erstes Relikt"
+          },
+          "description": {
+            "en": "First wording.",
+            "de": "Erster Text."
+          }
+        },
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "name": {
+            "en": "Open Relic"
+          },
+          "description": {
+            "en": "Open relic."
+          }
+        }
+      ],
+      "image": {
+        "imageId": {
+          "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f05"
+        },
+        "alt": null,
+        "credit": null
+      },
+      "imageId": {
+        "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f05"
+      },
+      "untranslated": [],
+      "data": "{\"rarity\":[\"legendary\",\"rare\"]}",
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-old-relic",
+      "searchText": "old relic\naltes relikt\nfirst relic\nerstes relikt\nopen relic\nwondrous\nold-relic",
+      "removedAt": null,
+      "facetValues": [],
+      "sortNames": {
+        "en": "old relic",
+        "de": "altes relikt"
+      }
+    },
+    {
+      "_id": "dnd-2024:item:twice-told",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "item",
+      "name": {
+        "en": "Twice Told",
+        "de": "Doppelt erzählt"
+      },
+      "description": {
+        "en": "Main wording."
+      },
+      "originalLanguage": "en",
+      "tags": [],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 61
+        }
+      ],
+      "variants": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "name": {
+            "en": "Told Again"
+          },
+          "description": {
+            "en": "Variant wording."
+          }
+        }
+      ],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": null,
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-twice-told",
+      "searchText": "twice told\ndoppelt erzählt\ntold again\ntwice-told",
+      "removedAt": null,
+      "facetValues": [],
+      "sortNames": {
+        "en": "twice told",
+        "de": "doppelt erzählt"
+      }
+    },
+    {
+      "_id": "dnd-2024:item:srd-first",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "item",
+      "name": {
+        "en": "Srd First",
+        "de": "Srd zuerst"
+      },
+      "description": {
+        "en": "Shared wording."
+      },
+      "originalLanguage": "en",
+      "tags": [],
+      "sources": [
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "page": 1
+        },
+        {
+          "source": "book-two",
+          "kind": "Book",
+          "page": 62
+        }
+      ],
+      "variants": [],
+      "image": {
+        "imageId": {
+          "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f05"
+        },
+        "alt": null,
+        "credit": "Someone"
+      },
+      "imageId": {
+        "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f05"
+      },
+      "untranslated": [],
+      "data": null,
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-srd-first",
+      "searchText": "srd first\nsrd zuerst\nsrd-first",
+      "removedAt": null,
+      "facetValues": [],
+      "sortNames": {
+        "en": "srd first",
+        "de": "srd zuerst"
+      }
+    },
+    {
+      "_id": "dnd-2024:item:plain-word",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "item",
+      "name": {
+        "en": "Plain Word"
+      },
+      "description": null,
+      "originalLanguage": "en",
+      "tags": [],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": null
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [
+        "de"
+      ],
+      "data": "{\"weight\":1}",
+      "choices": "[]",
+      "grants": "[]",
+      "rolls": null,
+      "progression": "[]",
+      "prerequisites": null,
+      "params": "{}",
+      "capacity": "{}",
+      "schemaVersion": 1,
+      "contentHash": "hash-plain-word",
+      "searchText": "plain word\nplain-word",
+      "removedAt": null,
+      "facetValues": [],
+      "sortNames": {
+        "en": "plain word",
+        "de": "plain word"
+      }
+    },
+    {
+      "_id": "dnd-2024:item:schattenglas",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "item",
+      "name": {
+        "de": "Schattenglas"
+      },
+      "description": {
+        "de": "Nur auf Deutsch."
+      },
+      "originalLanguage": "de",
+      "tags": [],
+      "sources": [
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "page": null
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [
+        "en"
+      ],
+      "data": null,
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-schattenglas",
+      "searchText": "schattenglas\nschattenglas",
+      "removedAt": null,
+      "facetValues": [],
+      "sortNames": {
+        "de": "schattenglas",
+        "en": "schattenglas"
+      }
+    },
+    {
+      "_id": "dnd-2024:spell:old-shape",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "spell",
+      "name": {
+        "en": "Old Shape",
+        "de": "Alte Form"
+      },
+      "description": {
+        "en": "Stored before facets.",
+        "de": "Vor den Facetten gespeichert."
+      },
+      "originalLanguage": "en",
+      "tags": [],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 15
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": "{\"level\":3}",
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-old-shape",
+      "searchText": "old shape\nalte form\nold-shape",
+      "removedAt": null
+    },
+    {
+      "_id": "dnd-2024:monster:gone-toad",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "monster",
+      "name": {
+        "en": "Gone Toad",
+        "de": "Verschwundene Kröte"
+      },
+      "description": {
+        "en": "It left.",
+        "de": "Sie ging."
+      },
+      "originalLanguage": "en",
+      "tags": [
+        "beast"
+      ],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 43
+        }
+      ],
+      "variants": [],
+      "image": {
+        "imageId": {
+          "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f04"
+        },
+        "alt": null,
+        "credit": null
+      },
+      "imageId": {
+        "$uuid": "0193d0c8-f4a0-7d3e-8f1a-2b3c4d5e6f04"
+      },
+      "untranslated": [],
+      "data": "{\"ac\":14,\"hp\":21,\"cr\":\"3\"}",
+      "choices": null,
+      "grants": null,
+      "rolls": "[{\"id\":\"bite\",\"type\":\"attack\",\"stat\":\"str\",\"bonus\":3,\"damage\":[{\"id\":\"bite-damage\",\"type\":\"damage\",\"dice\":\"1d6+1\",\"damageType\":\"piercing\"}]}]",
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-gone-toad",
+      "searchText": "gone toad\nverschwundene kröte\nbeast\ngone-toad",
+      "removedAt": {
+        "$date": "2026-02-03T04:05:06Z"
+      },
+      "facetValues": [
+        "cr=3"
+      ],
+      "sortNames": {
+        "en": "gone toad",
+        "de": "verschwundene kröte"
+      }
+    },
+    {
+      "_id": "dnd-2024:spell:gone-spark",
+      "packId": "dnd-2024-former",
+      "systemId": "dnd-2024",
+      "type": "spell",
+      "name": {
+        "en": "Gone Spark",
+        "de": "Erloschener Funke"
+      },
+      "description": {
+        "en": "It went out.",
+        "de": "Er erlosch."
+      },
+      "originalLanguage": "en",
+      "tags": [],
+      "sources": [
+        {
+          "source": "open-rules",
+          "kind": "Srd",
+          "page": null
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": "{\"level\":0}",
+      "choices": null,
+      "grants": null,
+      "rolls": "[{\"id\":\"save\",\"type\":\"save\",\"stat\":\"con\",\"difficulty\":13,\"onSuccess\":\"half\"}]",
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-gone-spark",
+      "searchText": "gone spark\nerloschener funke\ngone-spark",
+      "removedAt": {
+        "$date": "2026-02-03T04:05:06Z"
+      },
+      "facetValues": [
+        "level=0"
+      ],
+      "sortNames": {
+        "en": "gone spark",
+        "de": "erloschener funke"
+      }
+    },
+    {
+      "_id": "mausritter:item:twig-spear",
+      "packId": "mausritter-former",
+      "systemId": "mausritter",
+      "type": "item",
+      "name": {
+        "en": "Twig Spear"
+      },
+      "description": {
+        "en": "A twig."
+      },
+      "originalLanguage": "en",
+      "tags": [],
+      "sources": [
+        {
+          "source": "book-one",
+          "kind": "Book",
+          "page": 1
+        }
+      ],
+      "variants": [],
+      "image": null,
+      "imageId": null,
+      "untranslated": [],
+      "data": "{\"d\":6}",
+      "choices": null,
+      "grants": null,
+      "rolls": null,
+      "progression": null,
+      "prerequisites": null,
+      "params": null,
+      "capacity": null,
+      "schemaVersion": 1,
+      "contentHash": "hash-twig-spear",
+      "searchText": "twig spear\ntwig-spear",
+      "removedAt": null,
+      "facetValues": [],
+      "sortNames": {
+        "en": "twig spear"
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+# Use tools beside the page
+
+A person looks something up beside the page without leaving it, and fetches the newest data without a reload.
+
+## Sub-features
+
+- `tool-compendium` searches and opens entries in the panel.
+- `tool-details` shows what was chosen on the page.
+- `tool-kept` stays open on the next page and after a reload.
+- `tool-phone` opens as a dialog on a phone.
+- `view-refresh` fetches new data and keeps input.
+
+## How to get to it (user POV)
+
+- Navigation `Tools`: `Compendium` and `Details`. On a phone the button `Tools`.
+- Command bar: `Open tool: Compendium`, `Close the tool panel`.
+- A linked name in a text, or a hit from the compendium in the command bar.
+- Refresh: the button, ⌘R or Ctrl R, or the command.
+
+## Driving it with verify.ts
+
+Preconditions: a fresh launch.
+
+- **Look something up.** The search stays when the tool changes.
+
+```steps gm
+signin
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
+click in navigation "Tools" button "Compendium"
+fill in complementary "Tool: Compendium" searchbox "Search the compendium" "ember"
+click in complementary "Tool: Compendium" button /Ember Dart/
+see in complementary "Tool: Compendium" h2 "Ember Dart"
+url /tool=compendium&entry=/
+click in complementary "Tool: Compendium" button "Back"
+value in complementary "Tool: Compendium" searchbox "Search the compendium" "ember"
+click in navigation "Tools" button "Details"
+see in complementary "Tool: Details" text "Nothing chosen yet"
+click in navigation "Tools" button "Compendium"
+value in complementary "Tool: Compendium" searchbox "Search the compendium" "ember"
+```
+
+- **Refresh.** Somebody else writes over MCP. The search text that is still there proves that the page was not loaded again.
+
+```steps gm
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "Articles"
+see treeitem "The wax cellar"
+mcp list_campaigns
+keep campaign "The Dimming Lamps" id
+mcp create_article {"campaignId":"<campaign>","name":"The harbour bell","category":"Item"}
+gone treeitem "The harbour bell"
+click button ="Refresh"
+see treeitem "The harbour bell"
+mcp create_article {"campaignId":"<campaign>","name":"The rope ladder","category":"Item"}
+press "ControlOrMeta+r"
+see treeitem "The rope ladder"
+value in complementary "Tool: Compendium" searchbox "Search the compendium" "ember"
+shot refreshed
+```
+
+- **After a reload** the panel is still open, and once closed it stays closed.
+
+```steps gm
+reload
+see complementary "Tool: Compendium"
+click in navigation "Tools" button "Compendium"
+gone complementary "Tool: Compendium"
+reload
+see treeitem "The wax cellar"
+gone complementary "Tool: Compendium"
+graphql { myCampaigns { articles { name } } }
+answer "The rope ladder"
+```
+
+- **On a phone.**
+
+```steps gm on web
+signin
+size 375 800
+click button ="Tools"
+see dialog "Compendium"
+press Escape
+gone dialog "Compendium"
+size 1440 900
+```
+
+## Gotchas
+
+- The open tool is kept on the device. Close it at the end, otherwise the next journey starts with a panel.
+- The search text does not survive a reload.
+- Changing the width is not driven: no step can move the edge.

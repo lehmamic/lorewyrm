@@ -1,51 +1,92 @@
-// Started by "verify.ts launch": serves the local sign-in and keeps one browser context per person open between drives.
-import { appendFileSync, mkdirSync } from 'node:fs';
+// Started by "verify.ts launch": serves the local sign-in and keeps one window per person open between drives.
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 
-import { type Browser, chromium, type Page } from '@playwright/test';
+import { type Browser, chromium, type ElectronApplication } from '@playwright/test';
 
-import { localUrl } from './instance.ts';
+import { createApi } from './api.ts';
+import type { Memory } from './api-steps.ts';
+import { localUrl, runFolder, studioPids } from './instance.ts';
 import { createIssuer, parsePerson, type Person, readBody } from './issuer.ts';
-import { createRecorder, type Recorder } from './recorder.ts';
 import { type DriveReport, renderReport } from './report.ts';
 import { parseSteps, runSteps } from './steps.ts';
+import { openStudioSurface } from './studio-surface.ts';
+import { parseSurface, type Surface, type SurfaceName } from './surface.ts';
+import { openWebSurface } from './web-surface.ts';
 
-type Session = { page: Page; recorder: Recorder };
-type DriveRequest = { person: string; feature: string; script: string };
+type DriveRequest = { person: string; surface: string; feature: string; script: string };
 
-const [port, webPort, mailPort] = process.argv.slice(2, 5).map(Number) as [number, number, number];
-const evidence = process.argv[5]!;
+const [port, webPort, mailPort, serverPort] = process.argv.slice(2, 6).map(Number) as [number, number, number, number];
+const evidence = process.argv[6]!;
 const webUrl = localUrl(webPort);
 const mailUrl = localUrl(mailPort);
 const issuer = createIssuer(localUrl(port));
-const sessions = new Map<Person, Promise<Session>>();
+const api = createApi(localUrl(serverPort), issuer.accessToken);
+const memories = new Map<string, Memory>();
+const surfaces = new Map<string, Promise<Surface>>();
+const studios = new Set<ElectronApplication>();
 let browser: Promise<Browser> | undefined;
 
-async function openSession(): Promise<Session> {
-  browser ??= chromium.launch({ handleSIGTERM: true });
-  const context = await (await browser).newContext({ locale: 'en-US', viewport: { width: 1440, height: 900 } });
-  const page = await context.newPage();
-  return { page, recorder: createRecorder(page) };
+// Electron leads a process group of its own, so "cleanup" needs its pid when this process dies without closing it.
+const recordStudios = () =>
+  writeFileSync(studioPids, JSON.stringify([...studios].map((studio) => studio.process().pid)));
+
+async function openSurface(name: SurfaceName, person: Person): Promise<Surface> {
+  if (name === 'web') {
+    browser ??= chromium.launch({ handleSIGTERM: true });
+    return openWebSurface(await browser, person, webUrl);
+  }
+  const { app, surface } = await openStudioSurface({
+    person,
+    issuer: localUrl(port),
+    serverUrl: localUrl(serverPort),
+    webUrl,
+    userData: join(runFolder, 'studio', person),
+    downloads: join(evidence, 'studio-files'),
+    log: join(evidence, 'logs', 'studio.log'),
+  });
+  studios.add(app);
+  recordStudios();
+  app.on('close', () => {
+    studios.delete(app);
+    surfaces.delete(`studio:${person}`);
+    recordStudios();
+  });
+  return surface;
 }
 
-async function drive({ person: name, feature, script }: DriveRequest) {
-  const person = parsePerson(name);
-  const steps = parseSteps(script);
-  const session = sessions.get(person) ?? openSession();
-  sessions.set(person, session);
-  const { page, recorder } = await session;
+const closeStudios = () => Promise.all([...studios].map((studio) => studio.close()));
 
-  const folder = join(evidence, feature);
+async function findSurface(name: SurfaceName, person: Person): Promise<Surface> {
+  const key = `${name}:${person}`;
+  const opening = surfaces.get(key) ?? openSurface(name, person);
+  surfaces.set(key, opening);
+  return opening.catch((error: Error) => {
+    surfaces.delete(key);
+    throw error;
+  });
+}
+
+async function drive(request: DriveRequest) {
+  const person = parsePerson(request.person);
+  const name = parseSurface(request.surface);
+  const steps = parseSteps(request.script, name);
+  const surface = steps.some(({ needsPage }) => needsPage) ? await findSurface(name, person) : undefined;
+  const memory = memories.get(request.feature) ?? { kept: new Map() };
+  memories.set(request.feature, memory);
+
+  const folder = join(evidence, request.feature, name === 'web' ? '' : name);
   mkdirSync(folder, { recursive: true });
-  const results = await runSteps({ page, recorder, person, webUrl, mailUrl, folder }, steps);
-  const pageErrors = recorder.takeErrors();
+  const results = await runSteps({ surface, api, memory, person, mailUrl, folder }, steps);
+  const pageErrors = surface?.recorder.takeErrors() ?? [];
   const report: DriveReport = {
     ok: results.every(({ ok }) => ok) && pageErrors.length === 0,
     person,
-    feature,
+    surface: surface?.name ?? null,
+    feature: request.feature,
     evidence: folder,
-    url: page.url(),
+    url: surface?.page.url() ?? null,
     steps: results,
     pageErrors,
   };
@@ -53,7 +94,7 @@ async function drive({ person: name, feature, script }: DriveRequest) {
   return report;
 }
 
-// Why: two drives as the same person share one page, so they run one after the other.
+// Why: two drives as the same person share one window, so they run one after the other.
 const queues = new Map<string, Promise<unknown>>();
 
 const server = createServer((request, response) => {
@@ -63,12 +104,16 @@ const server = createServer((request, response) => {
       response.end(issuer.accessToken(parsePerson(url.searchParams.get('person') ?? '')));
     } else if (url.pathname === '/verify/drive' && request.method === 'POST') {
       const body = JSON.parse(await readBody(request)) as DriveRequest;
-      const result = (queues.get(body.person) ?? Promise.resolve()).then(() => drive(body));
+      const queue = `${body.surface}:${body.person}`;
+      const result = (queues.get(queue) ?? Promise.resolve()).then(() => drive(body));
       queues.set(
-        body.person,
+        queue,
         result.catch(() => undefined),
       );
       response.end(JSON.stringify(await result));
+    } else if (url.pathname === '/verify/close-studios' && request.method === 'POST') {
+      await closeStudios();
+      response.end();
     } else if (!(await issuer.handle(request, response))) {
       response.writeHead(404).end();
     }
@@ -81,7 +126,7 @@ const server = createServer((request, response) => {
 server.listen(port, 'localhost', () => console.log(`Harness on ${localUrl(port)}`));
 
 process.on('SIGTERM', () => {
-  void Promise.resolve(browser)
-    .then((opened) => opened?.close())
-    .finally(() => process.exit(0));
+  void Promise.allSettled([closeStudios(), Promise.resolve(browser).then((opened) => opened?.close())]).finally(() =>
+    process.exit(0),
+  );
 });

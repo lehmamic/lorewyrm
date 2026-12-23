@@ -37,7 +37,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run preview --workspace=@lorewyrm/web -- --port ${webPort} --strictPort`,
+    command: `npm run preview --workspace=@lorewyrm/web -- --port ${webPort} --strictPort --bypass-lock`,
     url: `http://localhost:${webPort}`,
     reuseExistingServer: false,
     timeout: 30_000,

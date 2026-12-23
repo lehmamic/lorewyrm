@@ -1,11 +1,12 @@
-import { execFile, execFileSync, spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import { aspire, findAppHost, readResourceLog, startAppHost, waitForResource } from './aspire.ts';
 import { CliError, didYouMean, script } from './cli.ts';
-import { accessToken, drive } from './client.ts';
+import { accessToken, closeStudios, drive } from './client.ts';
 import {
   type Instance,
   isRunning,
@@ -14,6 +15,7 @@ import {
   repository,
   runFolder,
   type StartedProcess,
+  studioPids,
   verifyFolder,
   webBuildFolder,
   writeInstance,
@@ -23,11 +25,12 @@ const run = promisify(execFile);
 const maxBuffer = 64 * 1024 * 1024;
 const progress = (text: string) => console.error(text);
 
-export const addresses = ({ ports, evidence }: Instance) => ({
+export const addresses = ({ ports, evidence, dashboard }: Instance) => ({
   web: localUrl(ports.web),
   server: localUrl(ports.server),
   mailpit: localUrl(ports.mailpit),
-  mongo: `mongodb://127.0.0.1:${ports.mongo}/dmtool`,
+  mongo: `mongodb://admin:verify@127.0.0.1:${ports.mongo}/dmtool?authSource=admin`,
+  dashboard: dashboard ?? 'not started',
   evidence,
 });
 
@@ -42,6 +45,20 @@ async function freePorts(count: number): Promise<number[]> {
   const ports = servers.map((server) => (server.address() as { port: number }).port);
   await Promise.all(servers.map((server) => new Promise((resolve) => server.close(resolve))));
   return ports;
+}
+
+// A process that has died is reported at once with the end of its log, not after the whole wait.
+async function waitForProcess(instance: Instance, name: string, what: string, isReady: () => Promise<boolean>) {
+  const process = instance.processes.findLast((entry) => entry.name === name)!;
+  let hasDied = false;
+  await waitFor(what, async () => {
+    hasDied = !isRunning(process);
+    return hasDied || isReady();
+  });
+  if (hasDied) {
+    const { path, lines } = await readLog(instance, name, 15);
+    throw new CliError(`${what} has stopped:\n${lines.join('\n')}`, `The whole log: ${path}`);
+  }
 }
 
 async function waitFor(what: string, isReady: () => Promise<boolean>, seconds = 60): Promise<void> {
@@ -103,38 +120,36 @@ export async function buildWeb(instance: Instance) {
   writeInstance(instance);
 }
 
-async function buildServer(instance: Instance) {
+export async function buildStudio(instance: Instance) {
+  await closeStudios(instance);
   const startedAt = Date.now();
-  // The server copies the built rule plugins, so they come first.
-  await build(instance, 'systems', 'npm', ['run', 'build:systems']);
-  await build(instance, 'server', 'dotnet', ['build', 'src/DmTool.Server', '-clp:ErrorsOnly']);
-  instance.serverBuiltAt = startedAt;
+  await build(instance, 'studio', 'npm', ['run', 'build', '--workspace=@lorewyrm/studio']);
+  instance.studioBuiltAt = startedAt;
   writeInstance(instance);
 }
 
-function startServer(instance: Instance) {
+// The server copies the built rule plugins, so they come first.
+const buildSystems = (instance: Instance) => build(instance, 'systems', 'npm', ['run', 'build:systems']);
+
+async function startStack(instance: Instance) {
   const { ports } = instance;
-  const issuer = localUrl(ports.harness);
-  const serverFolder = join(repository, 'src/DmTool.Server');
-  start(instance, 'server', {
-    file: 'dotnet',
-    args: [join(serverFolder, 'bin/Debug/net10.0/DmTool.Server.dll')],
-    cwd: serverFolder,
-    env: {
-      ASPNETCORE_ENVIRONMENT: 'Development',
-      ASPNETCORE_URLS: localUrl(ports.server),
-      ConnectionStrings__dmtool: `mongodb://127.0.0.1:${ports.mongo}/dmtool`,
-      ConnectionStrings__mail: `Endpoint=smtp://localhost:${ports.smtp};From=noreply@lorewyrm.local`,
-      App__PublicUrl: localUrl(ports.web),
-      Compendium__PackPath: join(repository, 'src/packages/plugin-api/fixtures/content-packs'),
-      Authentication__Keycloak__Authority: issuer,
-      Authentication__Keycloak__WebClientSecret: 'verify',
-      Authentication__Schemes__Bearer__RequireHttpsMetadata: 'false',
-      Authentication__Schemes__Bearer__ValidIssuer: issuer,
-      Authentication__Schemes__Bearer__ValidAudiences__0: 'lorewyrm-api',
-      Authentication__Schemes__OpenIdConnect__RequireHttpsMetadata: 'false',
-    },
+  instance.serverBuiltAt = Date.now();
+  const { appHostPid, dashboardUrl } = await startAppHost({
+    'Parameters:web-client-secret': 'verify',
+    'Parameters:mongo-password': 'verify',
+    'Compendium:PackPath': join(repository, 'src/packages/plugin-api/fixtures/content-packs'),
+    'Verify:Issuer': localUrl(ports.harness),
+    'Verify:WebFolder': webBuildFolder,
+    'Verify:WebPort': ports.web,
+    'Verify:ServerPort': ports.server,
+    'Verify:MongoPort': ports.mongo,
+    'Verify:SmtpPort': ports.smtp,
+    'Verify:MailpitPort': ports.mailpit,
   });
+  instance.appHostPid = appHostPid;
+  instance.dashboard = dashboardUrl;
+  writeInstance(instance);
+  await Promise.all(['server', 'web', 'mailpit'].map(waitForResource));
 }
 
 async function stopProcesses(processes: StartedProcess[]) {
@@ -149,14 +164,6 @@ async function stopProcesses(processes: StartedProcess[]) {
   });
 }
 
-async function startContainer(instance: Instance, name: string, args: string[]) {
-  const container = `lorewyrm-verify-${instance.id}-${name}`;
-  // Recorded before it exists, so that cleanup also finds it after an interrupted launch.
-  instance.containers.push(container);
-  writeInstance(instance);
-  await run('docker', ['run', '--detach', '--name', container, ...args]);
-}
-
 export async function launch(): Promise<Instance> {
   if (readInstance()) {
     throw new CliError(
@@ -167,12 +174,24 @@ export async function launch(): Promise<Instance> {
   if (!existsSync(join(repository, 'node_modules'))) {
     throw new CliError('node_modules is missing.', `Run: ${script} setup`);
   }
-  await run('docker', ['info']).catch(() => {
+  await Promise.all([
+    run('docker', ['info']).catch(() => {
+      throw new CliError(
+        'Docker does not answer. MongoDB and Mailpit run in containers.',
+        'Start Docker, then launch again.',
+      );
+    }),
+    run('aspire', ['--version']).catch(() => {
+      throw new CliError('The Aspire CLI is missing.', `Run: ${script} setup`);
+    }),
+  ]);
+  const running = await findAppHost();
+  if (running) {
     throw new CliError(
-      'Docker does not answer. MongoDB and Mailpit run in containers.',
-      'Start Docker, then launch again.',
+      `The AppHost of this checkout already runs (process ${running}), started by somebody else.`,
+      'It may hold data of the person. Ask them to stop it, or launch in another worktree.',
     );
-  });
+  }
 
   const id = new Date().toISOString().replaceAll(/[-:]/g, '').slice(0, 15).replace('T', '-');
   const [harness, server, web, mongo, smtp, mailpit] = (await freePorts(6)) as [
@@ -194,7 +213,6 @@ export async function launch(): Promise<Instance> {
     evidence,
     ports,
     processes: [],
-    containers: [],
   };
   mkdirSync(join(evidence, 'logs'), { recursive: true });
   writeInstance(instance);
@@ -225,68 +243,20 @@ async function startEverything(instance: Instance) {
       String(ports.harness),
       String(ports.web),
       String(ports.mailpit),
+      String(ports.server),
       instance.evidence,
     ],
   });
 
   progress('Building …');
-  const results = await Promise.allSettled([
-    buildServer(instance),
+  await Promise.all([
+    buildSystems(instance),
     buildWeb(instance),
-    startContainer(instance, 'mongo', [
-      '--publish',
-      `127.0.0.1:${ports.mongo}:27017`,
-      '--tmpfs',
-      '/data/db',
-      'mongo:8',
-    ]),
-    startContainer(instance, 'mailpit', [
-      '--publish',
-      `127.0.0.1:${ports.smtp}:1025`,
-      '--publish',
-      `127.0.0.1:${ports.mailpit}:8025`,
-      'axllent/mailpit:v1.21',
-    ]),
-  ]);
-  const failed = results.find((result) => result.status === 'rejected');
-  if (failed) {
-    throw failed.reason;
-  }
-
-  progress('Starting …');
-  const ping = [
-    'exec',
-    `lorewyrm-verify-${instance.id}-mongo`,
-    'mongosh',
-    '--quiet',
-    '--eval',
-    'db.adminCommand("ping")',
-  ];
-  await Promise.all([
-    waitFor('MongoDB', async () => (await run('docker', ping)).stdout.includes('ok: 1')),
-    waitFor('Mailpit', answersOk(`${localUrl(ports.mailpit)}/api/v1/messages`)),
-    waitFor('The harness', answersOk(`${issuer}/.well-known/openid-configuration`)),
+    waitForProcess(instance, 'harness', 'The harness', answersOk(`${issuer}/.well-known/openid-configuration`)),
   ]);
 
-  startServer(instance);
-  start(instance, 'web', {
-    file: process.execPath,
-    args: [
-      join(repository, 'node_modules/vite/bin/vite.js'),
-      'preview',
-      '--outDir',
-      webBuildFolder,
-      '--port',
-      String(ports.web),
-      '--strictPort',
-    ],
-    cwd: join(repository, 'src/web'),
-    env: { services__server__http__0: localUrl(ports.server) },
-  });
-  await Promise.all([
-    waitFor('The server', answersOk(`${localUrl(ports.server)}/health`)),
-    waitFor('The web app', answersOk(localUrl(ports.web))),
-  ]);
+  progress('Starting with Aspire …');
+  await startStack(instance);
 
   progress('Seeding and opening the sign-in page …');
   const seed = async () => {
@@ -299,7 +269,12 @@ async function startEverything(instance: Instance) {
     appendFileSync(join(instance.evidence, 'logs', 'seed.log'), stdout);
   };
   const openSignIn = async () => {
-    const { ok, steps, pageErrors } = await drive(instance, 'launch', 'gm', 'goto /\nsee button "Sign in"');
+    const { ok, steps, pageErrors } = await drive(instance, {
+      feature: 'launch',
+      person: 'gm',
+      surface: 'web',
+      script: 'goto /\nsee button "Sign in"',
+    });
     if (!ok) {
       throw new Error(`The sign-in page does not open: ${steps.at(-1)?.error ?? pageErrors.join('\n')}`);
     }
@@ -308,45 +283,59 @@ async function startEverything(instance: Instance) {
 }
 
 export async function rebuildServer(instance: Instance) {
-  // Stopped before the build, because the build replaces the files the server has loaded.
-  await stopProcesses(instance.processes.filter(({ name }) => name === 'server'));
-  instance.processes = instance.processes.filter(({ name }) => name !== 'server');
+  await buildSystems(instance);
+  const startedAt = Date.now();
+  await aspire(['resource', 'server', 'rebuild']).catch((error: Error) => {
+    throw new CliError(
+      `The build of the server failed.\n${error.message.slice(-2000)}`,
+      'Correct the code and run the command again. The server is stopped until the build passes.',
+    );
+  });
+  await waitForResource('server');
+  instance.serverBuiltAt = startedAt;
   writeInstance(instance);
-  await buildServer(instance).catch((error: CliError) => {
-    throw new CliError(`${error.message}\nThe server is stopped until the build passes.`, error.next, {
-      data: error.data,
-    });
-  });
-  startServer(instance);
-  await waitFor('The server', answersOk(`${localUrl(instance.ports.server)}/health`)).catch((error: Error) => {
-    throw new CliError(error.message, `Look at: ${script} logs server`);
-  });
+}
+
+// Usually closed by the harness. They only outlive it when it was killed.
+function studioProcesses(): StartedProcess[] {
+  const pids = existsSync(studioPids) ? (JSON.parse(readFileSync(studioPids, 'utf8')) as number[]) : [];
+  return pids.map((pid) => ({ name: 'studio', pid, command: join(runFolder, 'studio') }));
 }
 
 export function planCleanup(instance: Instance) {
   return {
-    processes: instance.processes.filter(isRunning).map(({ name, pid }) => ({ name, pid })),
-    containers: instance.containers,
+    processes: [...instance.processes, ...studioProcesses()].filter(isRunning).map(({ name, pid }) => ({ name, pid })),
+    appHost: instance.appHostPid,
     deletes: runFolder,
     keeps: instance.evidence,
   };
 }
 
 export async function cleanup(instance: Instance) {
-  await stopProcesses(instance.processes);
-  if (instance.containers.length > 0) {
-    execFileSync('docker', ['rm', '--force', '--volumes', ...instance.containers], { stdio: 'ignore' });
+  await stopProcesses([...instance.processes, ...studioProcesses()]);
+  const running = await findAppHost();
+  // One that was started after ours by somebody else has another pid.
+  if (running && (running === instance.appHostPid || !instance.appHostPid)) {
+    const telemetry = join(instance.evidence, 'logs', 'aspire.zip');
+    await aspire(['export', '--output', telemetry]).catch((error: Error) => progress(`No telemetry: ${error.message}`));
+    await aspire(['stop', '--pid', String(running)]);
   }
   rmSync(runFolder, { recursive: true });
 }
 
-export function readLog(instance: Instance, name: string, lines: number) {
+const resourceLogs = ['server', 'web', 'mongo', 'mailpit'];
+
+export async function readLog(instance: Instance, name: string, lines: number) {
   const folder = join(instance.evidence, 'logs');
-  const names = readdirSync(folder).map((file) => file.replace(/\.log$/, ''));
+  const files = readdirSync(folder).map((file) => file.replace(/\.log$/, ''));
+  const names = [...resourceLogs, ...files];
   if (!names.includes(name)) {
     throw new CliError(`There is no log "${name}".${didYouMean(name, names)}`, `Logs: ${names.join(', ')}`, {
       exitCode: 2,
     });
+  }
+  if (resourceLogs.includes(name)) {
+    return { path: null, lines: (await readResourceLog(name, lines)).split('\n') };
   }
   const path = join(folder, `${name}.log`);
   return { path, lines: readFileSync(path, 'utf8').trimEnd().split('\n').slice(-lines) };

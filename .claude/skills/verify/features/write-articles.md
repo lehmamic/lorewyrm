@@ -1,6 +1,6 @@
 # Write and publish articles
 
-A game master writes articles in a tree. A draft is visible to game masters only, and publishing shows the whole article to the players.
+A game master writes articles in a tree. A draft is visible to game masters only, and publishing shows it to the players.
 
 ## Sub-features
 
@@ -14,7 +14,8 @@ A game master writes articles in a tree. A draft is visible to game masters only
 - Campaign, `Plan`, then `Articles` in the navigation `Planning`. The overview also links `Articles`.
 - Players: campaign, `Articles` in `Campaign modes`.
 - The world wiki has the same editor: world, `Wiki`.
-- Command bar (⌘P) with the name of the article.
+- `New sub-article` on an article.
+- Command bar (⌘P) with the name of the article, or `New article`, `Edit article`, `Publish article`, `Hide article from players`.
 
 ## Driving it with verify.ts
 
@@ -84,11 +85,23 @@ gone treeitem "The old sluice"
 shot player-after
 ```
 
-- **Second view.** As `player` the API returns only the published article:
-  `node tooling/verify/verify.ts graphql write-articles '{ myCampaigns { articles { name status } } }' --as player`
+- **Stored.** The API and MCP give the player the published article only.
+
+```steps player
+graphql { myCampaigns { articles { name status } } }
+answer "The wax cellar"
+lacks "The old sluice"
+mcp list_campaigns
+keep campaign "The Dimming Lamps" id
+mcp list_articles {"campaignId":"<campaign>"}
+answer "The wax cellar"
+lacks "The old sluice"
+```
 
 ## Gotchas
 
+- An article about a person keeps its secret part after publishing, and players find it under `NPCs`: see `manage-npcs.md`.
+- Not driven: taking an article back, `Delete` with `Undo`, aliases and the order in the tree.
 - `fill` replaces the whole text of the editor.
 - A treeitem contains its children in its accessible text. Use an article without children for `text treeitem`.
 - The import never publishes. After the launch every article is a draft.

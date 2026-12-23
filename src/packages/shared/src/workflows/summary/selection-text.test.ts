@@ -20,6 +20,7 @@ function textOf(choice: Choice, selection?: ChoiceSelection, values: CharacterDr
     pack,
     find: (id) => entries[id] ?? null,
     localize: (text) => text.en,
+    measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
   });
 }
 

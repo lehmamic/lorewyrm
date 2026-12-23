@@ -6,9 +6,13 @@ import { Theme, toast, Tone, useTheme } from '@lorewyrm/design-system';
 
 import { isLocale, type Locale } from '../i18n/locale';
 import { useLocale } from '../i18n/locale-provider';
+import { isMeasurementSystem, type MeasurementSystem } from '../measures/measurement-system';
 import { usePlatform } from '../platform/platform-context';
 import { useMutationQueue } from '../relay/use-mutation-queue';
-import type { UserTheme } from './__generated__/useUpdateMyPreferencesMutation.graphql';
+import type {
+  MeasurementSystem as SavedMeasurementSystem,
+  UserTheme,
+} from './__generated__/useUpdateMyPreferencesMutation.graphql';
 import {
   forgetUnsavedPreferences,
   markPreferencesSaved,
@@ -19,11 +23,23 @@ import {
 import { useUpdateMyPreferencesMutation } from './use-update-my-preferences-mutation';
 import { type SavedPreferences, type UserPreferences, UserPreferencesContext } from './user-preferences-context';
 
-type PreferencesInput = { theme?: UserTheme; locale?: Locale; studioHintDismissed?: true };
+type PreferencesInput = {
+  theme?: UserTheme;
+  locale?: Locale;
+  studioHintDismissed?: true;
+  measurementSystem?: SavedMeasurementSystem;
+};
 
 const studioHintStorageKey = 'dm-tool-studio-hint-dismissed';
 
+const measurementSystemStorageKey = 'dm-tool-measurement-system';
+
 const savedThemes: Record<Theme, UserTheme> = { dark: 'DARK', light: 'LIGHT', system: 'SYSTEM' };
+
+const savedMeasurementSystems: Record<MeasurementSystem, SavedMeasurementSystem> = {
+  metric: 'METRIC',
+  imperial: 'IMPERIAL',
+};
 
 export function UserPreferencesProvider({ userKey, children }: { userKey: string; children: ReactNode }) {
   const { i18n } = useLingui();
@@ -32,15 +48,19 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
   const { locale, setLocale: applyLocale } = useLocale();
   const { execute } = useUpdateMyPreferencesMutation();
   const { enqueue } = useMutationQueue();
-  const changes = useRef<Record<PreferenceField, number>>({ theme: 0, locale: 0 });
-  const latest = useRef({ theme, locale });
+  const changes = useRef<Record<PreferenceField, number>>({ theme: 0, locale: 0, measurementSystem: 0 });
+  const [measurementSystem, setMeasurementSystemHere] = useState<MeasurementSystem | null>(() => {
+    const cached = storage.get(measurementSystemStorageKey);
+    return isMeasurementSystem(cached) ? cached : null;
+  });
+  const latest = useRef({ theme, locale, measurementSystem });
   const [wasHintDismissedAtStart] = useState(() => storage.get(studioHintStorageKey) === 'true');
   const [isHintDismissed, setIsHintDismissed] = useState(wasHintDismissedAtStart);
   const [isSavedKnown, setIsSavedKnown] = useState(false);
 
   useEffect(() => {
-    latest.current = { theme, locale };
-  }, [locale, theme]);
+    latest.current = { theme, locale, measurementSystem };
+  }, [locale, measurementSystem, theme]);
 
   const noteChange = useCallback(
     (field: PreferenceField) => {
@@ -91,6 +111,27 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
     [applyLocale, noteChange, saveChange],
   );
 
+  const applyMeasurementSystem = useCallback(
+    (next: MeasurementSystem | null) => {
+      if (next) {
+        storage.set(measurementSystemStorageKey, next);
+      } else {
+        storage.remove(measurementSystemStorageKey);
+      }
+      setMeasurementSystemHere(next);
+    },
+    [storage],
+  );
+
+  const setMeasurementSystem = useCallback(
+    (next: MeasurementSystem) => {
+      noteChange(PreferenceField.MeasurementSystem);
+      applyMeasurementSystem(next);
+      saveChange({ measurementSystem: savedMeasurementSystems[next] });
+    },
+    [applyMeasurementSystem, noteChange, saveChange],
+  );
+
   const dismissHintHere = useCallback(() => {
     storage.set(studioHintStorageKey, 'true');
     setIsHintDismissed(true);
@@ -134,6 +175,17 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
         }
       }
 
+      if (unsaved.includes(PreferenceField.MeasurementSystem) && latest.current.measurementSystem) {
+        outgoing.measurementSystem = savedMeasurementSystems[latest.current.measurementSystem];
+      } else if (changes.current.measurementSystem === 0) {
+        const savedSystem = saved.measurementSystem?.toLowerCase();
+        if (isMeasurementSystem(savedSystem)) {
+          applyMeasurementSystem(savedSystem);
+        } else if (!savedSystem) {
+          applyMeasurementSystem(null);
+        }
+      }
+
       setIsSavedKnown(true);
       if (saved.studioHintDismissed) {
         dismissHintHere();
@@ -147,7 +199,17 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
         save(outgoing).catch(() => undefined);
       }
     },
-    [applyLocale, applyTheme, dismissHintHere, noteChange, save, storage, userKey, wasHintDismissedAtStart],
+    [
+      applyLocale,
+      applyMeasurementSystem,
+      applyTheme,
+      dismissHintHere,
+      noteChange,
+      save,
+      storage,
+      userKey,
+      wasHintDismissedAtStart,
+    ],
   );
 
   const value = useMemo<UserPreferences>(
@@ -156,11 +218,24 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
       setTheme,
       locale,
       setLocale,
+      measurementSystem,
+      setMeasurementSystem,
       isStudioHintVisible: isSavedKnown && !isHintDismissed,
       dismissStudioHint,
       adoptSaved,
     }),
-    [adoptSaved, dismissStudioHint, isHintDismissed, isSavedKnown, locale, setLocale, setTheme, theme],
+    [
+      adoptSaved,
+      dismissStudioHint,
+      isHintDismissed,
+      isSavedKnown,
+      locale,
+      measurementSystem,
+      setLocale,
+      setMeasurementSystem,
+      setTheme,
+      theme,
+    ],
   );
 
   return <UserPreferencesContext.Provider value={value}>{children}</UserPreferencesContext.Provider>;

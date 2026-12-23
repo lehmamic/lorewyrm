@@ -4,7 +4,12 @@ using NodaTime;
 namespace DmTool.Infrastructure.Persistence.Users;
 
 internal sealed record UserPreferencesDocument(
-    UserId Id, UserTheme? Theme, string? Locale, bool? StudioHintDismissed, Instant? UpdatedAt)
+    UserId Id,
+    UserTheme? Theme,
+    string? Locale,
+    bool? StudioHintDismissed,
+    MeasurementSystem? MeasurementSystem,
+    Instant? UpdatedAt)
 {
     public const string CollectionName = "userPreferences";
 
@@ -14,7 +19,9 @@ internal sealed record UserPreferencesDocument(
             preferences.Theme,
             preferences.Locale,
             preferences.StudioHintDismissed,
+            preferences.MeasurementSystem,
             preferences.UpdatedAt);
 
-    public UserPreferences ToUserPreferences() => new(Id, Theme, Locale, StudioHintDismissed, UpdatedAt);
+    public UserPreferences ToUserPreferences() =>
+        new(Id, Theme, Locale, StudioHintDismissed, MeasurementSystem, UpdatedAt);
 }

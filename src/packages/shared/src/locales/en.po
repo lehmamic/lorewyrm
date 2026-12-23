@@ -2292,6 +2292,10 @@ msgstr "I lead"
 msgid "I play in"
 msgstr "I play in"
 
+#: src/packages/shared/src/measures/use-measurement-system-options.ts
+msgid "Imperial"
+msgstr "Imperial"
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Improvised…"
 msgstr "Improvised…"
@@ -2488,6 +2492,10 @@ msgstr "Leaves {0} and keeps it as history."
 #: src/packages/shared/src/session-run/scene-tab.tsx
 msgid "Left {name}"
 msgstr "Left {name}"
+
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Lengths and weights in rule texts are converted for display."
+msgstr "Lengths and weights in rule texts are converted for display."
 
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
@@ -2715,6 +2723,10 @@ msgstr "Message"
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 msgid "Message of the agent"
 msgstr "Message of the agent"
+
+#: src/packages/shared/src/measures/use-measurement-system-options.ts
+msgid "Metric"
+msgstr "Metric"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Military"
@@ -5103,6 +5115,10 @@ msgstr "Switch language"
 msgid "Switch theme"
 msgstr "Switch theme"
 
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Switch units"
+msgstr "Switch units"
+
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Switch world"
 msgstr "Switch world"
@@ -5703,6 +5719,15 @@ msgstr "Undo"
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Unique opponent"
 msgstr "Unique opponent"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Units"
+msgstr "Units"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Units: {label}"
+msgstr "Units: {label}"
 
 #: src/packages/shared/src/members/use-person-name.ts
 msgid "Unknown person"

@@ -1,5 +1,6 @@
 import type { CharacterDraft, FindEntry, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
+import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { grantedIds } from '../option-contents';
@@ -17,6 +18,7 @@ export type SummaryContext = {
   pack: PluginPack;
   find: FindEntry;
   localize: Localize;
+  measures: Measures;
 };
 
 export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOptionsState, context: SummaryContext) {
@@ -40,14 +42,18 @@ export function choiceLines(step: WorkflowStep, options: StepOptionsState, conte
   });
 }
 
-export function valueLines(step: WorkflowStep, { character, pack, localize }: SummaryContext): SummaryLine[] {
+export function valueLines(step: WorkflowStep, { character, pack, localize, measures }: SummaryContext): SummaryLine[] {
   return (step.values ?? []).flatMap((key) => {
     const value = character.values[key];
-    return value === undefined ? [] : [{ id: key, label: valueLabel(pack, key, localize), text: String(value) }];
+    if (value === undefined) {
+      return [];
+    }
+    const shown = measures.labelled({ label: valueLabel(pack, key, localize), value: String(value) });
+    return [{ id: key, label: shown.label, text: shown.value }];
   });
 }
 
-export function fieldLines(step: WorkflowStep, { character, localize }: SummaryContext): SummaryLine[] {
+export function fieldLines(step: WorkflowStep, { character, localize, measures }: SummaryContext): SummaryLine[] {
   const details = (character.data?.details ?? {}) as Record<string, unknown>;
   return (step.fields ?? []).flatMap((field) => {
     const value = details[field.id];
@@ -55,7 +61,9 @@ export function fieldLines(step: WorkflowStep, { character, localize }: SummaryC
       return [];
     }
     const option = field.options?.find(({ id }) => id === value);
-    return [{ id: field.id, label: localize(field.label), text: option ? localize(option.label) : value }];
+    return [
+      { id: field.id, label: localize(field.label), text: option ? measures.text(localize(option.label)) : value },
+    ];
   });
 }
 

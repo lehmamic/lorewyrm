@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
+import { useMeasures } from '../measures/use-measures';
 import { EntryContentKind } from './entry-content-kind';
 import type { EntryFact } from './entry-fact';
 import { EntryType } from './entry-type';
@@ -10,6 +11,7 @@ import { splitDescription } from './split-description';
 
 export type EntryContentSource = {
   readonly type: string;
+  readonly language?: string;
   readonly description: string | null | undefined;
   readonly data: string | null | undefined;
   readonly facets: readonly { readonly label: string; readonly values: readonly string[] }[];
@@ -31,6 +33,7 @@ function present(facts: Array<[string, string | number | null]>): EntryFact[] {
 
 export function useEntryContent() {
   const { t } = useLingui();
+  const measures = useMeasures();
 
   const monsterFacts = (monster: MonsterData) =>
     present([
@@ -51,7 +54,7 @@ export function useEntryContent() {
       [t`Duration`, spell.duration],
     ]);
 
-  return (entry: EntryContentSource): EntryContent => {
+  const contentOf = (entry: EntryContentSource): EntryContent => {
     const description = entry.description ?? '';
     const monster = entry.type === EntryType.Monster ? parseMonsterData(entry.data) : null;
     const spell = entry.type === EntryType.Spell ? parseSpellData(entry.data) : null;
@@ -76,5 +79,16 @@ export function useEntryContent() {
       };
     }
     return { kind: EntryContentKind.Other, subtitle: null, facts: facetFacts(entry), body: description };
+  };
+
+  return (entry: EntryContentSource): EntryContent => {
+    const content = contentOf(entry);
+    const text = (value: string) => measures.text(value, entry.language);
+    return {
+      ...content,
+      subtitle: content.subtitle && text(content.subtitle),
+      facts: content.facts.map(({ label, value }) => ({ label, value: text(value) })),
+      body: text(content.body),
+    };
   };
 }

@@ -29,6 +29,7 @@ import {
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
 import { useSelectedSystem } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
+import { useMeasures } from '../../measures/use-measures';
 import { isPrintableType } from '../../print/cards/printable-types';
 import { PrintLink } from '../../print/print-link';
 import { useRefreshLoadedPages } from '../../relay/use-refresh-loaded-pages';
@@ -229,6 +230,7 @@ function EntryResults({
 
 function CompendiumBrowser({ scope }: { scope: Scope }) {
   const { t } = useLingui();
+  const measures = useMeasures();
   const { locale } = useLocale();
   const { typePluralLabel } = useEntryTypeLabels();
   const { filters, deferred, draft, setDraft, setType, setFacet, setPage, reset } = useCompendiumFilters();
@@ -307,7 +309,7 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
                         { value: anyValue, label: t`Any ${label}` },
                         ...facet.values.map((option) => ({
                           value: option.value,
-                          label: option.label,
+                          label: measures.text(option.label),
                           description: String(option.count),
                         })),
                       ]}

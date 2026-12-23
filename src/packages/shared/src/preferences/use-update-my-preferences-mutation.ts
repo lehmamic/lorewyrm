@@ -10,6 +10,7 @@ const mutation = graphql`
         theme
         locale
         studioHintDismissed
+        measurementSystem
       }
       errors {
         ... on Error {

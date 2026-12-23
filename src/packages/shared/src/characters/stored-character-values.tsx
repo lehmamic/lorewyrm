@@ -16,6 +16,7 @@ import { ConditionList } from '../character-sheet/condition-list';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
+import { useMeasures } from '../measures/use-measures';
 import { PageSection } from '../pages/page';
 import { packOf } from '../rule-engine/parse-pack';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
@@ -106,6 +107,7 @@ function StoredBelongings({ inventory, conditions, pack }: StoredBelongingsProps
 export function StoredCharacterValues({ character: characterRef }: { character: storedCharacterValues_character$key }) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const measures = useMeasures();
   const { id, ruleSystem, currentCampaign, viewerIsOwner, play, calculation } = useFragment(
     graphql`
       fragment storedCharacterValues_character on Character {
@@ -150,9 +152,13 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
     const left = Math.max(0, max - (used[key] ?? 0));
     return { key, label: labelOf(key), text: t`${left} of ${max}` };
   });
+  const storedValue = (key: string, value: string): StoredValue => {
+    const shown = measures.labelled({ label: labelOf(key), value });
+    return { key, label: shown.label, text: shown.value };
+  };
   const values = [
-    ...Object.entries(stats?.values ?? {}).map(([key, value]) => ({ key, label: labelOf(key), text: String(value) })),
-    ...Object.entries(stats?.texts ?? {}).map(([key, text]) => ({ key, label: labelOf(key), text: localize(text) })),
+    ...Object.entries(stats?.values ?? {}).map(([key, value]) => storedValue(key, String(value))),
+    ...Object.entries(stats?.texts ?? {}).map(([key, text]) => storedValue(key, localize(text))),
   ];
 
   return (
@@ -171,7 +177,7 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
       )}
       <StoredValues
         title={t`Saved tracked values`}
-        values={Object.entries(tracked).map(([key, value]) => ({ key, label: labelOf(key), text: String(value) }))}
+        values={Object.entries(tracked).map(([key, value]) => storedValue(key, String(value)))}
       />
       <StoredBelongings inventory={inventory} conditions={conditions} pack={pack ?? emptyPack} />
       <StoredValues title={t`Saved resources`} values={resources} />

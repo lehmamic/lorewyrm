@@ -165,6 +165,9 @@ Theme and language are saved per user (`myPreferences`, `updateMyPreferences`, c
 storage is only their cache for the start. Change them through `useUserPreferences()`, never through `useTheme` or
 `useLocale`. The dismissed hint about the Studio lives there too. See [ADR-033](14-decision-log/adr-033-user-preferences.md).
 
+The choice of metric or imperial units is one of these preferences too. Rule texts are converted only for display, in `measures/` of
+`shared`. See [ADR-044](14-decision-log/adr-044-measures-are-converted-for-display.md).
+
 ### Studio
 
 - Electron `main` finds, installs, updates, logs in and starts the local agent CLIs (Claude Code, Codex, Antigravity for

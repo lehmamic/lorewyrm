@@ -196,6 +196,7 @@ describe('Printing a character sheet', () => {
 
     expect(await screen.findByRole('region', { name: 'Seite 1' })).toBeInTheDocument();
     expect(frame('Stärke')).toHaveTextContent('Rettungswurf');
+    expect(frame('Bewegungsrate')).toHaveTextContent('9 Meter');
     expect(screen.getByText('3W8')).toBeInTheDocument();
     expect(router.state.location.search).toBe('?lang=de');
     expect(await screen.findByRole('button', { name: 'Print' })).toBeInTheDocument();
@@ -203,6 +204,17 @@ describe('Printing a character sheet', () => {
 
     await user.click(screen.getByRole('radio', { name: 'English' }));
     expect(router.state.location.search).toBe('');
+  });
+
+  it.each([
+    ['the print layout', dnd],
+    ['the sections of the sheet', { ...dnd, pack: { ...dnd.pack, print: undefined } }],
+  ])('keeps the measures a player wrote in %s', async (_, bundle) => {
+    const state = { ...hero, data: { details: { backstory: 'I am 6 feet tall' } } };
+    setUp({ at: `${path}?lang=de`, bundle, character: { state: JSON.stringify(state) } });
+
+    expect((await screen.findAllByText('I am 6 feet tall')).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/1[.,]8 meters/)).not.toBeInTheDocument();
   });
 
   it('continues attacks and spells that do not fit on another page', async () => {

@@ -80,6 +80,7 @@ export async function expectCharacterPrints(page: Page, inspectSheet: () => Prom
   await inspectSheet();
   await page.getByRole('radio', { name: 'Deutsch' }).click();
   await expectPrintable(page, 'Rettungswurf');
+  await expect(page.locator('[data-print-paper]')).toContainText('Bewegungsrate9 Meter');
   await inspectSheet();
   await page.getByRole('link', { name: 'Back' }).click();
 

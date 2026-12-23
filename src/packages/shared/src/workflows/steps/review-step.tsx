@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 
 import { Spinner } from '@lorewyrm/design-system';
 
+import { useMeasures } from '../../measures/use-measures';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -27,9 +28,10 @@ export function ReviewStep({
 }: StepProps) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const measures = useMeasures();
   const find = useFindEntry(pack);
   const { character } = state;
-  const context = { workflow, character, pack, find, localize };
+  const context = { workflow, character, pack, find, localize, measures };
   const shownSteps = steps.filter(({ kind }) => kind !== 'review');
   const optionsByStep = useOptionsByStep(
     pluginId,

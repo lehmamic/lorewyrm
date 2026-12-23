@@ -16,6 +16,7 @@ import type { CharacterDraft, PluginPack } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import { missingValue } from '../../character-sheet/widgets/widget-props';
+import { useMeasures } from '../../measures/use-measures';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { keyValue } from './key-value';
@@ -31,6 +32,7 @@ type KeyValuesProps = {
 function KeyValueList({ keys, character, pack, sheet }: KeyValuesProps) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const measures = useMeasures();
 
   if (!sheet) {
     return <Spinner label={t`Calculating the values`} />;
@@ -43,11 +45,12 @@ function KeyValueList({ keys, character, pack, sheet }: KeyValuesProps) {
       {keys.map((key) => {
         const { text, modifier, isMaximum } = keyValue(key, character, sheet.stats, localize);
         const hint = isMaximum ? t`Maximum` : modifier;
+        const shown = measures.labelled({ label: valueLabel(pack, key, localize), value: text ?? missingValue });
         return (
           <DescriptionItem key={key}>
-            <DescriptionTerm>{valueLabel(pack, key, localize)}</DescriptionTerm>
+            <DescriptionTerm>{shown.label}</DescriptionTerm>
             <DescriptionDetails>
-              {text ?? missingValue}
+              {shown.value}
               {hint && <ValueHint> ({hint})</ValueHint>}
             </DescriptionDetails>
           </DescriptionItem>

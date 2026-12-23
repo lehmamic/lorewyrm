@@ -1,8 +1,9 @@
 import { Tag, Text } from '@lorewyrm/design-system';
 
 import { MarkdownText } from '../../markdown/markdown-text';
+import { useMeasures } from '../../measures/use-measures';
 import { bindValue } from '../bind-value';
-import { detailText } from '../detail-text';
+import { detailText, isPlayerText } from '../detail-text';
 import { TagRow } from '../sheet-field.styled';
 import { Labelled } from './labelled';
 import { missingValue, type WidgetProps } from './widget-props';
@@ -32,8 +33,10 @@ function textOf({ field, source, pack, localize }: WidgetProps): string {
 }
 
 export function TextWidget(props: WidgetProps) {
-  const { field, label } = props;
-  const text = textOf(props);
+  const { field } = props;
+  const measures = useMeasures();
+  const original = { label: props.label, value: textOf(props) };
+  const { label, value: text } = isPlayerText(field.bind) ? original : measures.labelled(original);
 
   return (
     <Labelled label={label}>

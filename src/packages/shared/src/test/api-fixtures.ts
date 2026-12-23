@@ -535,7 +535,12 @@ export type FixtureApiOptions = {
   books?: ReturnType<typeof bookFixture>[];
   bookOwners?: BookOwnerFixture[];
   isAdministrator?: boolean;
-  preferences?: { theme: string | null; locale: string | null; studioHintDismissed: boolean | null };
+  preferences?: {
+    theme: string | null;
+    locale: string | null;
+    studioHintDismissed: boolean | null;
+    measurementSystem: string | null;
+  };
   onMutation?: MutationHandler;
   onQuery?: (name: string, variables: Record<string, unknown>) => Record<string, unknown>;
 };
@@ -561,7 +566,7 @@ export function createFixtureApi({
   books = booksFixture,
   bookOwners = [],
   isAdministrator = false,
-  preferences = { theme: 'DARK', locale: 'en', studioHintDismissed: null },
+  preferences = { theme: 'DARK', locale: 'en', studioHintDismissed: null, measurementSystem: null },
   onMutation,
   onQuery,
 }: FixtureApiOptions = {}) {

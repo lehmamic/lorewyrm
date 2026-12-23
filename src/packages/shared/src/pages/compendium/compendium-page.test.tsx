@@ -221,6 +221,16 @@ describe('CompendiumEntryPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows the measures of an entry in the units of the user', async () => {
+    window.localStorage.setItem('dm-tool-measurement-system', 'metric');
+    renderCompendium('/entries/dnd-2024%3Amonster%3Acave-toad', [
+      { ...caveToad, description: `${caveToad.description}\n\n***Croak.*** A 60-foot Cone, 1,000 pounds.` },
+    ]);
+
+    expect(await screen.findByText(/Darkvision 18 m/)).toBeInTheDocument();
+    expect(screen.getByText(/An 18-meter Cone, 500 kilograms\./)).toBeInTheDocument();
+  });
+
   it('puts the rolls of an entry in a second column', async () => {
     const spell = renderCompendium('/entries/dnd-2024%3Aspell%3Aember-dart');
     expect(await screen.findByRole('heading', { name: 'Rolls' })).toBeInTheDocument();

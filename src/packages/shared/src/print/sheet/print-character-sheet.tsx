@@ -6,6 +6,7 @@ import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { usedEntries } from '../../character-sheet/sheet-content';
 import { type CharacterSheetData, useCharacterSheet } from '../../character-sheet/use-character-sheet';
+import { useMeasures } from '../../measures/use-measures';
 import { LoadStatus } from '../../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import type { LoadedRules } from '../../rule-engine/rules-boundary';
@@ -27,6 +28,7 @@ type PrintCharacterSheetProps = LoadedRules & {
 export function PrintCharacterSheet({ name, character, stored, pack, pluginId }: PrintCharacterSheetProps) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const measures = useMeasures();
   const find = useFindEntry(pack);
   const data = useCharacterSheet(pluginId, character, true, stored);
   const status = useLoadRuleEntries(usedEntries(character, data));
@@ -57,7 +59,7 @@ export function PrintCharacterSheet({ name, character, stored, pack, pluginId }:
     return <Spinner label={t`Loading the character sheet`} />;
   }
 
-  const content = { name, character, data, find, pack, localize };
+  const content = { name, character, data, find, pack, localize, measures };
   return (
     <PrintPaper>
       {pack.sheet.print ? (

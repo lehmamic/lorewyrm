@@ -5,6 +5,7 @@ import { PrintMark, PrintMarkFill, PrintMarkShape } from '@lorewyrm/design-syste
 import type { ShownEntry } from '../../character-sheet/sheet-content';
 import { readSpellData } from '../../compendium/parse-spell-data';
 import { splitDescription } from '../../compendium/split-description';
+import { useMeasures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { PrintTable } from './print-table';
 import { PrintMarkedLetter } from './print-table.styled';
@@ -30,6 +31,7 @@ function factsOf({ entry }: ShownEntry, localize: Localize) {
 
 export function PrintSpells({ label, spells, localize, ...size }: PrintSpellsProps) {
   const { t } = useLingui();
+  const measures = useMeasures();
   const marks = (isFilled: boolean | undefined, letter: string, name: string) => (
     <PrintMarkedLetter key={name}>
       <PrintMark
@@ -63,7 +65,7 @@ export function PrintSpells({ label, spells, localize, ...size }: PrintSpellsPro
         shown.level ?? spell?.level,
         shown.entry ? localize(shown.entry.name) : shown.id,
         castingTime,
-        range,
+        range && measures.text(range),
         requirements(spell),
         duration,
       ],

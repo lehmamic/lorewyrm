@@ -1819,6 +1819,7 @@ type UserPreferences {
   theme: UserTheme
   locale: String
   studioHintDismissed: Boolean
+  measurementSystem: MeasurementSystem
 }
 
 type ValidationError implements Error {
@@ -2773,6 +2774,7 @@ input UpdateMyPreferencesInput {
   theme: UserTheme
   locale: String
   studioHintDismissed: Boolean
+  measurementSystem: MeasurementSystem
 }
 
 input UpdateSessionLogInput {
@@ -2951,6 +2953,11 @@ enum LinkTargetKind {
   ARTICLE
   CHARACTER
   STATBLOCK
+}
+
+enum MeasurementSystem {
+  METRIC
+  IMPERIAL
 }
 
 enum MonthWeek {

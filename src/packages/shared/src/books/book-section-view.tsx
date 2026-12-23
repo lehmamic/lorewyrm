@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, ArrowRight, BookLock } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
@@ -11,6 +11,7 @@ import { systemIdOf, systemSearch } from '../compendium/use-selected-system';
 import { useLocale } from '../i18n/locale-provider';
 import { useImageUrl } from '../images/image-url-context';
 import { MarkdownText } from '../markdown/markdown-text';
+import { useMeasures } from '../measures/use-measures';
 import { bookSectionPath, booksPath } from '../routing/app-path';
 import type { bookSectionViewQuery } from './__generated__/bookSectionViewQuery.graphql';
 import { transformBookUrl } from './book-link';
@@ -45,6 +46,7 @@ export function BookSectionView({
 }: BookSectionViewProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const measures = useMeasures();
   const imageUrl = useImageUrl();
   const isAdministrator = useIsAdministrator();
   const { savePosition } = useBookPosition(campaignId, bookId);
@@ -98,6 +100,7 @@ export function BookSectionView({
     { fetchPolicy: 'store-or-network' },
   );
   const exists = section != null;
+  const shownText = useMemo(() => (section ? measures.text(section.text, section.language) : ''), [measures, section]);
 
   useEffect(() => {
     if (!exists) {
@@ -155,8 +158,8 @@ export function BookSectionView({
             {section.title}
           </Heading>
         </SectionHeader>
-        <SectionText key={section.language} ref={readText}>
-          <MarkdownText urlTransform={(url) => transformBookUrl(url, context)}>{section.text}</MarkdownText>
+        <SectionText key={`${section.language}-${measures.system}`} ref={readText}>
+          <MarkdownText urlTransform={(url) => transformBookUrl(url, context)}>{shownText}</MarkdownText>
         </SectionText>
         <SectionNavigation aria-label={t`Sections`}>
           {previous && (

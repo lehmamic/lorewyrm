@@ -232,6 +232,40 @@ describe('CharacterSheet', () => {
     expect(screen.getByRole('region', { name: 'Übersicht' })).toBeInTheDocument();
   });
 
+  it('shows measures in metric units', async () => {
+    const bundle = withFields(testBundle('dnd-2024'), [
+      { id: 'speed', widget: 'stat', bind: 'values.speed.walk' },
+      { id: 'speeds', widget: 'value-list', bind: 'values.speed', label: { en: 'Speeds', de: 'Tempo' } },
+      { id: 'attacks', widget: 'attacks', bind: 'rolls' },
+    ]);
+    const character: CharacterDraft = {
+      ...fighter,
+      entries: [...fighter.entries, { id: 'dnd-2024:species:human' }, { id: 'dnd-2024:weapon:dagger', as: 'equipped' }],
+    };
+    renderSheet(bundle, character, { locale: Locale.German });
+
+    expect(await screen.findAllByText('Bewegungsrate (m)')).toHaveLength(2);
+    expect(screen.getAllByText('9')).toHaveLength(2);
+    expect(screen.getByRole('table')).toHaveTextContent('Wurfwaffe (6/18 Meter)');
+    expect(screen.queryByText(/Fuß/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the measures a player wrote', async () => {
+    const bundle = withFields(testBundle('dnd-2024'), [
+      { id: 'speed', widget: 'stat', bind: 'values.speed.walk' },
+      { id: 'backstory', widget: 'text', bind: 'data.details.backstory', label: { en: 'Backstory' } },
+    ]);
+    const character: CharacterDraft = {
+      ...fighter,
+      entries: [...fighter.entries, { id: 'dnd-2024:species:human' }],
+      data: { details: { backstory: 'I am 6 feet tall' } },
+    };
+    renderSheet(bundle, character, { locale: Locale.German });
+
+    expect(await screen.findByText('Bewegungsrate (m)')).toBeInTheDocument();
+    expect(screen.getByText('I am 6 feet tall')).toBeInTheDocument();
+  });
+
   it('shows the slots of a mouse and marks overfull ones', async () => {
     const { container } = renderSheet(testBundle('mausritter'), mouse);
 

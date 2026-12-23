@@ -9,6 +9,7 @@ import { EntryFacts } from '../compendium/entry-facts';
 import { useIncludeOwnBooks } from '../compendium/own-books-context';
 import { splitDescription } from '../compendium/split-description';
 import { useLocale } from '../i18n/locale-provider';
+import { useMeasures } from '../measures/use-measures';
 import type { entrySummaryArticleQuery } from './__generated__/entrySummaryArticleQuery.graphql';
 import type { entrySummaryCharacterQuery } from './__generated__/entrySummaryCharacterQuery.graphql';
 import type { entrySummaryCompendiumQuery } from './__generated__/entrySummaryCompendiumQuery.graphql';
@@ -107,6 +108,7 @@ function StatblockSummaryBody({ id }: SummaryProps) {
 }
 
 function CompendiumSummaryBody({ id, campaignId }: SummaryProps) {
+  const measures = useMeasures();
   const { locale } = useLocale();
   const includeOwnBooks = useIncludeOwnBooks();
   const { compendiumEntriesByIds } = useLazyLoadQuery<entrySummaryCompendiumQuery>(
@@ -119,6 +121,7 @@ function CompendiumSummaryBody({ id, campaignId }: SummaryProps) {
       ) {
         compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: $includeOwnBooks, locale: $locale) {
           restricted
+          language
           description
           facets {
             label
@@ -136,19 +139,23 @@ function CompendiumSummaryBody({ id, campaignId }: SummaryProps) {
     return <NotAvailable />;
   }
 
+  const text = (value: string) => measures.text(value, entry.language);
   const { subtitle, facts, body } = splitDescription(entry.description ?? '', { dropTables: true });
   const facets = entry.facets.map(({ label, values }) => ({ label, value: values.join(', ') }));
-  const shown = (facts.length > 0 ? facts : facets).slice(0, maximumFacts);
+  const shown = (facts.length > 0 ? facts : facets).slice(0, maximumFacts).map(({ label, value }) => ({
+    label,
+    value: text(value),
+  }));
 
   return (
     <>
       {subtitle && (
         <Text size={TextSize.Small} color={TextColor.Muted}>
-          {subtitle}
+          {text(subtitle)}
         </Text>
       )}
       <EntryFacts facts={shown} />
-      {(body || shown.length === 0) && <SummaryText>{excerptOf(body)}</SummaryText>}
+      {(body || shown.length === 0) && <SummaryText>{excerptOf(text(body))}</SummaryText>}
     </>
   );
 }

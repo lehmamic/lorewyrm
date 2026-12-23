@@ -158,6 +158,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   the `de.po` of its package (`npm run lingui:extract` shows no missing entries).
 - **MUST** define routes once in `@lorewyrm/shared` (`createAppRoutes`). The apps only pick the router (browser in
   the web, hash in the Studio) and pass extras like the Studio settings section `agent`.
+- **MUST** show texts and values of plugins, the compendium and books through `useMeasures()` from `measures/` in `@lorewyrm/shared`,
+  never convert units elsewhere and never save or send a converted value. See
+  `docs/14-decision-log/adr-044-measures-are-converted-for-display.md`.
 - **MUST** keep tab, search, filter, loaded pages and a selected detail in the URL with `useUrlState` from
   `routing/url-state` in `@lorewyrm/shared`, never in component state. Open dialogs, menus and input stay out of it, and so do
   search and filters inside a side tool. See `docs/14-decision-log/adr-032-view-state-in-the-url.md`.

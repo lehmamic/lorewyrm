@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Button, ButtonVariant, Checkbox, ControlSize } from '@lorewyrm/design-system';
 import { type ChoiceOption, countRange, type FindEntry } from '@lorewyrm/plugin-api';
 
+import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { OfferStatus, useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
@@ -59,6 +60,7 @@ type Offer = { options: StepOption[]; status: OfferStatus; retry: () => void };
 function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
   const { t } = useLingui();
   const localize = useLocalize();
+  const measures = useMeasures();
   const find = useFindEntry(pack);
   const entries = useRuleEntries();
   const imageOf = useRuleEntryImage();
@@ -71,7 +73,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
 
   if (choice.options) {
     const options = choice.options.map((option) => {
-      const label = option.label ? localize(option.label) : option.id;
+      const label = option.label ? measures.text(localize(option.label)) : option.id;
       const contents = contentsOf(option, find, localize);
       return {
         id: option.id,

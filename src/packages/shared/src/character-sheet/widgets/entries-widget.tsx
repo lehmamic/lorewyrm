@@ -6,6 +6,7 @@ import type { Entry } from '@lorewyrm/plugin-api';
 
 import type { EntryFact } from '../../compendium/entry-fact';
 import { splitDescription } from '../../compendium/split-description';
+import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import type { Localize } from '../../rule-engine/use-localize';
 import { EntryDetailsButton } from '../../workflows/entry-details-button';
@@ -36,6 +37,7 @@ function columnsOf(facts: readonly EntryFact[][]): string[] {
 export function EntriesWidget(props: WidgetProps) {
   const { t } = useLingui();
   const { field, isDense, label, character, data, localize } = props;
+  const measures = useMeasures();
   const ruleEntries = useRuleEntries();
   const entries = shownEntries(field, props);
 
@@ -61,7 +63,11 @@ export function EntriesWidget(props: WidgetProps) {
   };
 
   const list = (shown: readonly ShownEntry[], name: string) => {
-    const facts = shown.map(({ entry }) => (field.facts && !isDense ? factsOf(entry, field.facts, localize) : []));
+    const facts = shown.map(({ entry }) =>
+      field.facts && !isDense
+        ? factsOf(entry, field.facts, localize).map(({ label, value }) => ({ label, value: measures.text(value) }))
+        : [],
+    );
     const columns = columnsOf(facts);
     if (columns.length > 0) {
       return (

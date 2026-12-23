@@ -244,6 +244,30 @@ describe('Playing a character', () => {
     expect(overview).not.toHaveTextContent('Changed by hand');
   });
 
+  it('shows a value in the units of the user but edits and saves the original', async () => {
+    window.localStorage.setItem('dm-tool-measurement-system', 'metric');
+    const withSpeed = { ...stats, values: { ...stats.values, 'speed.walk': 30 } };
+    const { user, patches } = setUp(
+      {},
+      {},
+      {
+        deriveStats: vi.fn(() => Promise.resolve(withSpeed)),
+        describeRolls: vi.fn(() => Promise.resolve(rolls)),
+      },
+    );
+
+    const overview = await screen.findByRole('region', { name: 'Overview' });
+    expect(within(overview).getByText('Speed (m)')).toBeInTheDocument();
+    await user.click(within(overview).getByRole('button', { name: 'Change Speed (ft.)' }));
+    const input = await screen.findByRole('spinbutton', { name: 'Speed (ft.)' });
+    expect(input).toHaveValue('30');
+    await user.clear(input);
+    await user.type(input, '40');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(patches()).toEqual([{ overrides: { 'speed.walk': 40 } }]));
+  });
+
   it('spends hit dice in a short rest and takes the rest back', async () => {
     const before = { used: { hitPoints: 20, 'class.surge': 1 } };
     const { container, user, characters } = setUp({}, before);

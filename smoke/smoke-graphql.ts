@@ -112,6 +112,7 @@ const campaign = {
   appearance: appearance('INDIGO'),
   membership: campaignMembership,
   rulePlugin: smokeRulePlugin,
+  rulePluginNeedsClientUpdate: false,
 };
 
 const sessionCampaign = { __typename: 'SessionCampaign', campaignId: campaign.id, name: campaign.name };
@@ -184,6 +185,8 @@ const character = {
   id: 'smoke-character',
   ruleSystem,
   rulePlugin: smokeRulePlugin,
+  rulePluginNeedsClientUpdate: false,
+  isCalculationOutdated: true,
   owner: { __typename: 'CharacterOwner', userId: 'smoke-user-id', displayName: 'Smoke Test' },
   currentCampaign: characterCampaign,
   assignments: [

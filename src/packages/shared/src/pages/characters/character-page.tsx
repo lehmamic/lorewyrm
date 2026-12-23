@@ -18,6 +18,7 @@ import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { CharacterStatus, isFormerCharacter } from '../../characters/character-status';
 import { CharacterStatusBadge } from '../../characters/character-status-badge';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
+import { StoredCharacterValues } from '../../characters/stored-character-values';
 import { useCharacterActions } from '../../characters/use-character-actions';
 import { useCharacterLabels } from '../../characters/use-character-labels';
 import { useDiscardWorkflow } from '../../characters/use-discard-workflow';
@@ -156,7 +157,11 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
               }
             />
           )}
-          <RulesBoundary plugin={character.rulePlugin}>
+          <RulesBoundary
+            plugin={character.rulePlugin}
+            needsClientUpdate={character.rulePluginNeedsClientUpdate}
+            storedValues={<StoredCharacterValues character={character} />}
+          >
             {(rules) =>
               values && (
                 <CharacterRulesScope
@@ -222,6 +227,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
             ...useRulePack_plugin
             ...rulesBoundary_plugin
           }
+          rulePluginNeedsClientUpdate
           currentCampaign {
             campaignId
             viewerCanOpen
@@ -236,6 +242,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           ...characterFlows_character
           ...characterPlaySheet_character
           ...characterMenu_character
+          ...storedCharacterValues_character
           ...characterHistory_character
         }
       }

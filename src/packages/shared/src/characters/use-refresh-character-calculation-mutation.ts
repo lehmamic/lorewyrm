@@ -8,6 +8,7 @@ const mutation = graphql`
     refreshCharacterCalculation(input: $input) {
       character {
         id
+        isCalculationOutdated
         calculation {
           pluginVersion
           stats

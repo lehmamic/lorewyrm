@@ -298,6 +298,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       ruleSystem,
       ruleSystemMajor: 1,
       rulePlugin: rulePluginOf(ruleSystem.id),
+      rulePluginNeedsClientUpdate: false,
       party: {
         __typename: 'Party',
         name: input.party.name ?? null,
@@ -348,6 +349,8 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       id: `smoke-character-${characters.length + 1}`,
       ruleSystem: ruleSystemRef(ruleSystemId),
       rulePlugin,
+      rulePluginNeedsClientUpdate: false,
+      isCalculationOutdated: true,
       owner: { __typename: 'CharacterOwner', userId: 'smoke-user-id', displayName: 'Smoke Test' },
       currentCampaign: null,
       assignments: [],
@@ -393,6 +396,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     );
 
   const calculate = (character: Character) => {
+    character.isCalculationOutdated = false;
     character.calculation = {
       __typename: 'CharacterCalculation',
       pluginVersion: character.rulePlugin?.version ?? '',

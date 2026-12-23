@@ -11,6 +11,7 @@ export type Rules = {
   status: RulePluginStatus;
   pluginId: string | null;
   pack: PluginPack | null;
+  error: Error | null;
 };
 
 export function useRules(plugin: useRules_plugin$key | null | undefined): Rules {
@@ -24,7 +25,7 @@ export function useRules(plugin: useRules_plugin$key | null | undefined): Rules 
     plugin,
   );
   const source = usePluginSource(data);
-  const { status, pluginId } = useRulePluginBundle(source);
+  const { status, pluginId, error } = useRulePluginBundle(source);
 
-  return { status, pluginId, pack: packOf(source) };
+  return { status, pluginId, pack: packOf(source), error };
 }

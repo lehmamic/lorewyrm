@@ -93,4 +93,18 @@ describe('createWebPlatform', () => {
     expect(click).toHaveBeenCalledOnce();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:export');
   });
+
+  it('is updated by loading the page again', () => {
+    const reload = vi.fn();
+    const { clientUpdate } = createWebPlatform({
+      ...fakeWindow(null).target,
+      location: { reload },
+    } as unknown as Window);
+
+    if ('reload' in clientUpdate) {
+      clientUpdate.reload();
+    }
+
+    expect(reload).toHaveBeenCalledOnce();
+  });
 });

@@ -23,6 +23,7 @@
   "devDependencies": {
     "@lorewyrm/browser-sign-in": "*",
     "@lorewyrm/design-system": "*",
+    "@lorewyrm/plugin-api": "*",
     "@lorewyrm/plugin-host-worker": "*",
     "@lorewyrm/shared": "*",
     "@lingui/core": "^6.12.0",

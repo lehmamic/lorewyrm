@@ -1,3 +1,4 @@
+import { supportedApiVersions } from '@lorewyrm/plugin-api';
 import type { FetchGraphQL } from '@lorewyrm/shared';
 
 import { loginUrl } from '../auth/login-url';
@@ -13,7 +14,11 @@ export const fetchGraphQL: FetchGraphQL = async (request) => {
   const response = await fetch('/graphql', {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF': '1' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF': '1',
+      'X-Plugin-Api': supportedApiVersions.join(', '),
+    },
     body,
     keepalive: outlivesThePage(body),
   });

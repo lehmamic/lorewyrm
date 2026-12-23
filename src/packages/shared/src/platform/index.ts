@@ -1,4 +1,5 @@
 export {
+  type ClientUpdate,
   NotificationPermission,
   type PickFileOptions,
   type Platform,

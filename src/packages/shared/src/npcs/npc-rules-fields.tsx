@@ -41,6 +41,7 @@ function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
             ...rulesBoundary_plugin
             ...useRules_plugin
           }
+          rulePluginNeedsClientUpdate
           statblocks {
             id
             name
@@ -75,7 +76,7 @@ function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
         <Heading level={3} size={HeadingSize.Small}>
           {t`Stat block`}
         </Heading>
-        <RulesBoundary plugin={campaign.rulePlugin}>
+        <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
           {(rules) =>
             rules.pack.statblock ? (
               <NpcStatblockField

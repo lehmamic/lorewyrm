@@ -78,6 +78,7 @@ answer "\"kind\": \"app\""
 click in complementary "Agent" tabpanel /^Running/
 type "Open the campaign"
 press Enter
+text in complementary "Agent" tabpanel "heard: Open the campaign"
 agent search_commands {"text":"Dimming","command":"campaign.switch"}
 keep target hits 0 parameters campaignId
 agent run_command {"command":"campaign.switch","parameters":{"campaignId":"<target>"}}
@@ -191,6 +192,7 @@ fill in complementary "Tool: Compendium" searchbox "Search the compendium" "embe
 click in complementary "Tool: Compendium" button /Ember Dart/
 see in complementary "Tool: Compendium" h2 "Ember Dart"
 shot tool-1024
+click in complementary "Agent" tabpanel /^Running/
 click in complementary "Tool: Compendium" button "Close"
 gone complementary "Tool: Compendium"
 ```

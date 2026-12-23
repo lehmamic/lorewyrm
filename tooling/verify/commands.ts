@@ -10,7 +10,6 @@ import { type Block, readJourney } from './journeys.ts';
 import { addresses, buildStudio, buildWeb, cleanup, launch, planCleanup, readLog, rebuildServer } from './lifecycle.ts';
 import { type DriveReport, renderReport } from './report.ts';
 import { setup } from './setup.ts';
-import { planSmoke, runSmoke } from './smoke-tests.ts';
 import { parseSurface, parseUpdate } from './surface.ts';
 
 const done = (text: string, data: object = {}): Result => ({ ok: true, text, data });
@@ -269,26 +268,6 @@ Examples
         ? ''
         : `\nJourney "${feature}" ${ok ? `passed: ${drives.length} blocks.` : 'failed.'}`;
       return { ok, text: text + end, data: { feature, dryRun: options['dry-run'], drives } };
-    },
-  },
-  smoke: {
-    group: 'Every page',
-    summary: 'opens every page of the web app and the Studio with a stubbed API',
-    usage: 'smoke [web] [studio] [inspect-report] [--only "<text>"] [--dry-run]',
-    help: `Builds everything and runs the tests in smoke/. Needs no launched app, takes some minutes. Finds pages that crash, log errors or scroll
-sideways, also those the map does not cover, and drives the agent panel and the update of the Studio. The API is a stub, so it never
-proves that something works with the server. Closes the windows of the Studio of a running instance.
-
-Example
-  smoke studio --only "agent"`,
-    args: [0, 3],
-    options: ['only', 'dry-run'],
-    run: async (projects, { only, 'dry-run': isDryRun }) => {
-      const plan = planSmoke(projects, only);
-      if (isDryRun) {
-        return done(`Would run: ${plan.build.join(' ')}\nWould run: ${plan.test.join(' ')}`, { dryRun: true, ...plan });
-      }
-      return runSmoke(plan);
     },
   },
   token: {

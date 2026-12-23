@@ -157,6 +157,16 @@ describe('CampaignPlanPage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/plan/harbour'));
   });
 
+  it('opens a scene from the graph with the keyboard', async () => {
+    const { router } = renderPlan('/act-one');
+    const scene = await screen.findByRole('button', { name: 'Harbour, Other plot: Act two' });
+
+    act(() => scene.focus());
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/plan/harbour'));
+  });
+
   it('shows where a scene comes from and what happens next, also across plots', async () => {
     renderPlan('/road');
 

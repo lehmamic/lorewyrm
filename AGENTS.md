@@ -94,23 +94,15 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - Own skills (`autor`, `dungeon-master`, `charakter`) lie in the same folder without a lock entry and are edited there with the
   `skill-creator` skill. Each is one self-contained `SKILL.md`, because an agent without files cannot open a second one. Their evals
   are in `src/studio/skills/evals/` and are not shipped; run them again after a change of a skill.
-- `npm run smoke`: starts the **built** web app (`vite preview`, headless Chromium) and the **built** Studio
-  (`src/studio/out`, Playwright `_electron`, temporary user data, `DM_STUDIO_HIDDEN=1`: no window, no Dock icon, never
-  takes the focus) without a backend, and fails on an empty `#root`,
-  an uncaught error, a console error or an API call that is not stubbed. Run `npm run build` before; it builds
-  nothing. Specs live in `smoke/`; a new route is one line in `smoke/smoke-routes.ts`, a route that loads data stubs
-  it in `smoke/stub-api.ts` (web) and the `studio:graphql` handler in `smoke/studio.smoke.ts`. The create flow (world,
-  campaign with a rule system, dashboard, session, encounter, running the session with scenes and initiative) lives in `smoke/flow.ts` and runs in both apps against the stateful stub
-  `smoke/smoke-graphql-store.ts`; keep that file free of imports, since the Studio injects its source into `main`, and
-  add a
-  mutation a flow needs there. `smoke/character-flow.ts` builds a D&D character through every step, assigns it to a
-  campaign, plays it and levels it up, with invented compendium entries in the same store.
-  `smoke/srd-character-flow.ts` builds a cleric with the free rules only. Print routes have no app shell: check them in
-  `smoke/print-views.ts`, not in `signedInRoutes`. Once per Playwright
-  version: `npx playwright install --only-shell chromium`. The preview port is derived from the
-  worktree path, so parallel worktrees do not collide; `SMOKE_WEB_PORT` overrides it.
+- `npm run smoke`: checks of the **built** packages that no person can click through, without a backend: every rule plugin with its golden cases
+  in the built worker of the web app (`vite preview`, headless Chromium) and of the Studio under its CSP (`src/studio/out`, Playwright
+  `_electron`, temporary user data, `DM_STUDIO_HIDDEN=1`: no window, no Dock icon, never takes the focus), and the report of `lorewyrm inspect`.
+  Run `npm run build` before; it builds nothing. Specs live in `smoke/`. Once per Playwright version:
+  `npx playwright install --only-shell chromium`. The preview port is derived from the worktree path, so parallel worktrees do not collide;
+  `SMOKE_WEB_PORT` overrides it. Everything else is proven by the journeys of the skill `verify`. A new route is one `page` line in
+  `.claude/skills/verify/features/open-every-page.md`, a print view a `goto` and a `paper` line; `create-app-routes.test.tsx` fails without it.
 - `node tooling/verify/verify.ts --help`: starts the real app of this checkout (server, MongoDB, mail, local sign-in) and drives it in the web app,
-  in the Studio (`--on studio`), over MCP and over the API, without a window. `verify.ts smoke` builds and runs the smoke tests. See `tooling/verify/README.md`. The skill `verify` (`.claude/skills/verify/`) says how to prove a change with it. **MUST** keep its
+  in the Studio (`--on studio`), over MCP and over the API, without a window. See `tooling/verify/README.md`. The skill `verify` (`.claude/skills/verify/`) says how to prove a change with it. **MUST** keep its
   feature map in `features/` in step with a change of a mapped feature. A step that is missing goes into `tooling/verify/steps.ts`, not into a
   throwaway script. `npm run test:tooling` tests it and needs the headless Chromium.
 - `npm run showcase`: all design system tokens and components on http://localhost:6006.
@@ -207,8 +199,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **ALWAYS** use kebab-case file names.
 - **MUST** keep every flag and path of an agent CLI in its folder `src/studio/src/main/agents/<id>/`, take the access to
   files and web only from the settings of the agent (`cleanAccess` in `agent-settings.ts`, decided in `main`) and send the
-  CLI only the secret of the MCP proxy, never the access token. The smoke tests use the fake CLI in `smoke/fake-agents/`
-  (`DM_STUDIO_AGENT_PATH`) and a workspace of their own (`DM_STUDIO_AGENT_WORKSPACE`), never a real CLI or `~/.lorewyrm`.
+  CLI only the secret of the MCP proxy, never the access token. Tools and tests point the Studio at the fake CLI in
+  `tooling/verify/fake-agents/` or at an empty folder (`DM_STUDIO_AGENT_PATH`) and at a workspace of their own (`DM_STUDIO_AGENT_WORKSPACE`),
+  never at a real CLI or `~/.lorewyrm`.
 - **MUST** keep `contextIsolation` on and `nodeIntegration` off in the Studio. The renderer talks to `main` only
   through the typed API in `src/studio/src/preload/`. Tokens stay in the `main` process.
 - **MUST** design every UI change (new or changed component, page, layout or styling, in the design system,

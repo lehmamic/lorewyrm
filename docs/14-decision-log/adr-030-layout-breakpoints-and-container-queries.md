@@ -31,4 +31,5 @@ Accepted
 - `breakpoint.test.ts` fails when a media query or a query on `main` contains a width of its own.
 - A query on `main` never matches in a portal. A component used in both places needs `viewport` or its own container.
 - An element with its own container must not take its width from its content, such as a hover card: it collapses to zero.
-- Nothing hides sideways overflow. The smoke tests open every route from 375 to 1920 px and in the Studio at 1024 px.
+- Nothing hides sideways overflow. The journey `open-every-page` of the skill `verify` opens every route from 375 to 1920 px and in the Studio at
+  1024 px.

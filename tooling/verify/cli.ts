@@ -21,7 +21,6 @@ export type Options = {
   on: string;
   update?: string;
   feature: string;
-  only: string;
   lines: string;
   'dry-run': boolean;
 };
@@ -41,7 +40,6 @@ const optionHelp: Record<keyof Options | 'json' | 'help', string> = {
   on: '--on <surface>      where: web (default) or studio',
   update: '--update <version>  the Studio finds this version as an update, only with --on studio',
   feature: '--feature <name>    folder of the evidence, "scratch" by default',
-  only: '--only "<text>"     only the tests with this text in their name',
   lines: '--lines <number>    how many lines, 40 by default',
   'dry-run': '--dry-run           checks and says what would happen, changes nothing',
   json: '--json              prints one JSON object on stdout, always with "ok"',
@@ -52,7 +50,6 @@ const definitions = {
   on: { type: 'string' },
   update: { type: 'string' },
   feature: { type: 'string' },
-  only: { type: 'string' },
   lines: { type: 'string' },
   'dry-run': { type: 'boolean' },
   json: { type: 'boolean' },
@@ -165,7 +162,6 @@ async function dispatch(argv: string[], commands: Record<string, Command>, topic
     as: 'gm',
     on: 'web',
     feature: 'scratch',
-    only: '',
     lines: '40',
     'dry-run': false,
     ...values,

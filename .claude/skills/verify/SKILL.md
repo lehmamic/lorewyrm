@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Drives the real Lorewyrm app (DM Tool) to prove that a change works, in the web app, in the Electron Studio, over MCP and over the GraphQL and HTTP API - starts an isolated server, MongoDB, mail and sign-in from this checkout, clicks through a feature as game master, player or administrator, calls the same server like an agent, runs the smoke tests over every page, and keeps screenshots, transcripts and answers as evidence. Use after a change to the web app, the Studio, its agent panel, @lorewyrm/shared, the design system, the server, GraphQL, MCP tools, permissions, mail, package upload or a rule plugin, when asked to verify, smoke test, run, start, try, screenshot or demo the app, and before you say that a feature works.
+description: Drives the real Lorewyrm app (DM Tool) to prove that a change works, in the web app, in the Electron Studio, over MCP and over the GraphQL and HTTP API - starts an isolated server, MongoDB, mail and sign-in from this checkout, clicks through a feature as game master, player or administrator, calls the same server like an agent, opens every page in every width, and keeps screenshots, transcripts and answers as evidence. Use after a change to the web app, the Studio, its agent panel, @lorewyrm/shared, the design system, the server, GraphQL, MCP tools, permissions, mail, package upload or a rule plugin, when asked to verify, smoke test, run, start, try, screenshot or demo the app, and before you say that a feature works.
 ---
 
 # Verify Lorewyrm
@@ -21,11 +21,10 @@ node tooling/verify/verify.ts journey create-campaign --on studio
 node tooling/verify/verify.ts do signin 'click link /^The Dimming Lamps/' settle info
 node tooling/verify/verify.ts do 'mcp list_campaigns' 'graphql { myCampaigns { name } }' --as player
 node tooling/verify/verify.ts cleanup
-node tooling/verify/verify.ts smoke                     # every page with a stubbed API, needs no launch
 ```
 
 **Start with the map:** [`features/README.md`](features/README.md) says how to reach and prove each feature. Run the journeys that
-your change touches, then drive what is new in your change with `drive`.
+your change touches ([Which journeys to run](#which-journeys-to-run)), then drive what is new in your change with `drive`.
 
 ## What to drive
 
@@ -39,8 +38,42 @@ One server, four ways in. Prove a change on every one that it reaches.
 | GraphQL, HTTP | steps `graphql`, `http` | the server, permissions, package upload |
 
 - A handler is shared by all of them. When you change who may do something, show it in the app **and** with `refused` over MCP or GraphQL.
-- `smoke` is the wide net: every page of the web app and the Studio, some minutes, no server. Run it after a change in the shell, routing, the
-  design system or the Studio. It never proves that something works with the server, a journey does.
+
+## Which journeys to run
+
+From the diff to the journeys:
+
+1. List the changed files: `git diff --stat main...HEAD`, and `git status` for what is not committed.
+2. Name the pages and the ways of a user that each file reaches. A page in `src/packages/shared/src/pages/` has its route in
+   `routing/create-app-routes.tsx`. A handler, resolver or MCP tool is reached by the pages and tools that call it.
+3. For shared code (a component, a hook, a use case, an entity, the domain) search for its callers and follow them until you are at pages and
+   tools.
+4. Read the index of the map and take every journey that uses one of these pages or ways. When in doubt, take it.
+5. Run them on one launch, in the order of the index, together with those in the column "Needs". A change that reaches the Studio runs again
+   with `--on studio` on a launch of its own, see [What to drive](#what-to-drive).
+
+After a change in the shell (`src/packages/shared/src/shell/`), the routing (`src/packages/shared/src/routing/`), the design system
+(`src/packages/design-system/`) or the plugin API (`src/packages/plugin-api/`) the callers are everywhere. Then run this fixed set, in this
+order, and add what step 4 finds:
+
+```sh
+node tooling/verify/verify.ts launch
+node tooling/verify/verify.ts journey create-character
+node tooling/verify/verify.ts journey create-campaign
+node tooling/verify/verify.ts journey run-session
+node tooling/verify/verify.ts journey use-tools-beside-the-page
+node tooling/verify/verify.ts journey open-every-page
+node tooling/verify/verify.ts cleanup
+```
+
+Then run the whole block a second time, with `--on studio` behind each `journey`.
+
+`open-every-page` needs `create-character`. A new route needs its `page` line there: `create-app-routes.test.tsx`, part of `npm test`,
+fails without it. A new feature needs its journey in the map.
+
+After a change in the plugin API, the plugin worker (`src/packages/plugin-host-worker/`), a rule system (`src/systems/`) or `lorewyrm inspect`
+also run `npm run build` and `npm run smoke`: the golden cases of every plugin in the built worker of the web app and the Studio, and the report
+of `inspect`. It needs no launch.
 
 ## The command line
 
@@ -48,13 +81,12 @@ One server, four ways in. Prove a change on every one that it reaches.
 |---|---|
 | Instance | `setup`, `launch`, `doctor`, `rebuild-web`, `rebuild-studio`, `rebuild-server`, `logs`, `traces`, `cleanup` |
 | Drive | `do` (single steps), `drive` (steps from stdin), `journey` (a feature of the map) |
-| Every page | `smoke` |
 | Other clients | `token` |
 
 - `--help` gives the overview, `<command> --help` arguments and examples, `help steps` the steps. Read them there, not in the source.
 - `--json` prints one JSON object with `ok` on stdout for every command. Progress goes to stderr.
-- `--dry-run` says what would happen and changes nothing: for `setup`, `rebuild-server`, `cleanup`, `smoke`, and for `do`, `drive` and
-  `journey`, where it reads the steps without an instance.
+- `--dry-run` says what would happen and changes nothing: for `setup`, `rebuild-server`, `cleanup`, and for `do`, `drive` and `journey`,
+  where it reads the steps without an instance.
 - An error ends with `→` and what to do (`next` in JSON). Do that before you try something else. Exit 1 is a failure, 2 a wrong call.
 
 ## Launch
@@ -120,6 +152,9 @@ see h1 "The Dimming Lamps"                          text region "I lead" /Sunken
 aria main                                           shot overview
 ```
 
+For whole pages and the network: `page <path>` opens a page and checks heading, errors and every width, `paper` checks a print view,
+`offline` and `online` cut the connection of the window and give it back.
+
 An element is `[in <role> <name>]… [first|last] <role> [<name>]`. A role is an ARIA role, `h1` to `h6`, or `text`. A name is
 `"part of the name"`, `="the exact name"` or `/a regular expression/`. Find them with `aria`.
 
@@ -169,26 +204,16 @@ server from its main process. `network` shows those requests too, and `console` 
 - Kept away from this computer: the key chain, clipboard, browser, file dialog, notifications, `~/.lorewyrm` and the real agents. The agent
   in the panel is `tooling/verify/fake-agents/claude`, which prints what it hears. The step `agent <tool>` calls the tools with its access.
 - `mail` works in the web app only.
+- `--update 9.9.0` for `do` and `drive`, or `with update 9.9.0` in the head of a block, starts the Studio with a stand-in for the update server
+  that offers this version.
 - The sign-in uses the fixed port 47813, so two Studios on this computer cannot sign in at the same moment. A drive waits up to two
   minutes for the other one.
-
-## Smoke tests
-
-`smoke` builds everything, opens every page of the web app and the Studio with a stubbed API and reports each failure with its trace. It
-fails on an empty page, an error in the console, a call that is not stubbed or sideways scrolling. It also covers the update of the Studio
-and the sandbox of rule plugins.
-
-```sh
-node tooling/verify/verify.ts smoke studio --only "agent"
-```
-
-The specs live in `smoke/`, `AGENTS.md` says how to add a route. A new page needs its line there, a new feature needs its journey here.
 
 ## Evidence
 
 Everything goes to `.verify/evidence/<start>/<feature>/`, which git ignores and `cleanup` keeps: `transcript.txt` with every step,
-`<shot>.png` with `<shot>.aria.txt`, long answers in `answers/`, and `failure.png` of the last failed step. What the Studio
-did is in the folder `studio/` in there. The smoke tests write to `.verify/evidence/smoke-<start>/`. The logs of the builds are in `logs/`, those of the
+`<shot>.png` with `<shot>.aria.txt`, long answers in `answers/`, `failure.png` of the last failed step and `failure-<n>.png` of each failed `page`. What the Studio
+did is in the folder `studio/` in there. The logs of the builds are in `logs/`, those of the
 server, MongoDB, Mailpit and the web app with all traces in `logs/aspire.zip`, written by `cleanup`. `<trace>.zip` is there when you recorded one.
 
 A proof

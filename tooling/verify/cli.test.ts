@@ -71,7 +71,6 @@ describe('a wrong call', () => {
     [['do', 'info', '--update', '9.9.0'], /Only the Studio has updates/, /--on studio/],
     [['do', 'info', '--on', 'studio', '--update', 'soon'], /"soon" is not a version/, /9\.9\.0/],
     [['do', 'mcp get_viewer {nope'], /not JSON.*Expected: mcp <tool>/, /Nothing was run/],
-    [['smoke', 'studo', '--dry-run'], /Did you mean "studio"/, /web, studio, inspect-report/],
     [['logs', 'server', '--lines', 'all'], /not a number of lines/, /--lines 80/],
     [['help', 'nothing'], /no help for "nothing"/, /Topics: steps/],
   ])('%j says what is wrong and what to do', async (argv, message, next) => {
@@ -111,12 +110,6 @@ describe('--dry-run', () => {
   it('reads an update of the Studio', async () => {
     const { stdout } = await cli('do', 'info', '--on', 'studio', '--update', '9.9.0', '--dry-run');
     expect(stdout).toContain('as gm with update 9.9.0\n  info');
-  });
-
-  it('says what the smoke tests would run', async () => {
-    const { answer } = await json('smoke', 'web', '--only', 'plan mode', '--dry-run');
-    expect(answer).toMatchObject({ ok: true, dryRun: true, build: ['npm', 'run', 'build'] });
-    expect(answer.test).toContain('--project=web');
   });
 
   it('is there for every command that stops, deletes, installs or writes', () => {

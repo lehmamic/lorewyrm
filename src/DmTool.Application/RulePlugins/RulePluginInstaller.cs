@@ -73,6 +73,7 @@ public sealed partial class RulePluginInstaller(
 
         if (installation.Removed is { } removed)
         {
+            await facets.RunAsync(manifest.SystemId, cancellationToken);
             return new InstallRulePluginResponse(removed.Id.Value, Plugin: null, Installed: false);
         }
 

@@ -95,6 +95,24 @@ public sealed class FacetRefreshTests
         Assert.Equal(2, _context.Compendium.SavedCount);
     }
 
+    [Fact]
+    public async Task InstallingAReplacedVersionAgainFinishesTheInterruptedRefreshOfTheNewerOne()
+    {
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry("dnd-2024:spell:a", data: Data));
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry("dnd-2024:spell:b", data: Data));
+        await InstallAsync(pack: LevelPack);
+        _context.Compendium.FailAfter = 1;
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => InstallAsync("1.1.0", FacetPack(Facet("spell", "school", "School"))));
+        _context.Compendium.FailAfter = null;
+
+        var response = await InstallAsync(pack: LevelPack);
+
+        Assert.False(response.Installed);
+        Assert.Null(response.Plugin);
+        Assert.All(_context.Compendium.All, entry => Assert.Equal([new("school", "illusion")], entry.MainLayer.Facets));
+    }
+
     private CompendiumEntry Entry(string id) => _context.Compendium.All.Single(entry => entry.Id.Value == id);
 
     private async Task<InstallRulePluginResponse> InstallAsync(string version = "1.0.0", string pack = Pack) =>

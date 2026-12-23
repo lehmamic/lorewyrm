@@ -40,3 +40,7 @@
 | [ADR-036](adr-036-rarity-of-entries.md) | Rarity of entries | Accepted |
 | [ADR-037](adr-037-refreshing-data.md) | Refreshing the data of a view | Accepted |
 | [ADR-038](adr-038-tool-panel.md) | Tool panel beside the page | Accepted |
+| [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md) | Plugins and content packs outside the app | Accepted |
+| [ADR-040](adr-040-compendium-entries-with-layers.md) | Compendium entries with layers | Accepted |
+| [ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md) | Separate versions of app, API, plugins and packs | Accepted |
+| [ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md) | Migration and cleanup of plugin data | Accepted |

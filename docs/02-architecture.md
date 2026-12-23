@@ -236,7 +236,11 @@ Adopted from the template:
 
 ## Rule systems as plugins
 
-Decision and reasons: [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md).
+Decision and reasons: [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md). Decided but not built yet:
+[ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md),
+[ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md) and
+[ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md), see
+[Planned: plugins and packs outside the app](#planned-plugins-and-packs-outside-the-app).
 
 ```mermaid
 flowchart LR
@@ -299,9 +303,33 @@ Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md
 - **Character pages.** `/characters` ("My characters") and `/campaigns/:campaignId/characters` share the cards, the
   sheet and the workflow. The rules come from `Character.rulePlugin`, so a character works without a campaign.
 
+### Planned: plugins and packs outside the app
+
+Not built yet. The sections above describe the running system; this is the target for the releases 0.3.0 to 0.6.0.
+
+```mermaid
+flowchart LR
+    Plugin["lorewyrm.plugins.dnd2024 (public)<br/>rules, SRD"] --> Cli["@lorewyrm/cli<br/>in the CI of each repository"]
+    Packs["lorewyrm.packs.dnd2024 (private)<br/>one pack per book"] --> Cli
+    Cli -- "POST /admin/packages" --> Server["Server<br/>checks, golden cases, import"]
+    Server --> Plugins[("rulePlugins")]
+    Server --> Entries[("compendium entries<br/>one layer per pack")]
+```
+
+- **Repositories and upload.** One repository per system, one upload endpoint for plugins and content packs, automatic releases
+  without a deploy of the app: [ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md).
+- **Versions.** App, plugin API, plugins and packs have versions of their own. The server picks the plugin version the client can
+  run and deletes superseded minor and patch versions:
+  [ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md).
+- **Migration and cleanup.** Every plugin version migrates the characters of all earlier ones. Obsolete entries, images and majors
+  are deleted only by an administrator:
+  [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
+
 ## Compendium
 
-Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md).
+Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md). Decided but not built yet:
+[ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md), see
+[Planned: layers](#planned-layers).
 
 - **Model.** Domain `Compendium`: `CompendiumEntry` (`<system>:<type>:<slug>`, localized text, sources, variants,
   image, raw rule data, `schemaVersion`), `ContentPack`, `SourceAccess` and the text selection (D5), and the
@@ -339,6 +367,13 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   `Campaign.hasImportedBooks`, `unlockCampaignBook`, `lockCampaignBook` for game masters. The admin area
   (`/admin`, `src/pages/admin`) shows books and people and assigns from both sides. Reasons:
   [ADR-008](14-decision-log/adr-008-book-licenses-per-user-and-campaign.md).
+
+### Planned: layers
+
+Not built yet. An entry gets one layer per pack instead of belonging to one pack. The SRD layer comes from the plugin and is
+always open, books lie above it, and each request takes the best open layer. Between two books the newest one wins, unless the
+game master orders the books of the campaign. Facets move from the content packs into the plugin. See
+[ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md).
 
 ## Articles
 
@@ -754,6 +789,8 @@ determines where the databases run:
 - Every document carries a `schemaVersion`.
 - Indexes are created idempotently, never renamed or replaced in a single step.
 - Renaming is always: add the new field, migrate, remove the old field later.
+- Planned: the same promise for the state a plugin writes and for the ids of entries, through `migrate` and `replaces`. See
+  [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 
 **API (GraphQL, MCP): additive only**
 

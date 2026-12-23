@@ -1,5 +1,6 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -36,7 +37,8 @@ public sealed class Character : Entity<CharacterId>
         string? play = null,
         CharacterCalculation? calculation = null,
         ArticleId? npcArticleId = null,
-        IReadOnlyList<string>? aliases = null)
+        IReadOnlyList<string>? aliases = null,
+        MigrationHold? migrationHold = null)
     {
         Id = id;
         OwnerId = ownerId;
@@ -57,6 +59,7 @@ public sealed class Character : Entity<CharacterId>
         Calculation = calculation;
         NpcArticleId = npcArticleId;
         Aliases = aliases ?? [];
+        MigrationHold = migrationHold;
     }
 
     public UserId? OwnerId { get; private set; }
@@ -74,6 +77,8 @@ public sealed class Character : Entity<CharacterId>
     public WorkflowDraft? Draft { get; private set; }
 
     public PluginVersion StateVersion { get; private set; }
+
+    public MigrationHold? MigrationHold { get; private set; }
 
     public string? Play { get; private set; }
 
@@ -147,19 +152,20 @@ public sealed class Character : Entity<CharacterId>
             Text.Optional(name?[..Math.Min(name.Length, NameMaxLength)], NameMaxLength, "name of a character"),
             articleId);
 
-    public void SaveDraft(string stepId, string state, string? name, PluginVersion stateVersion, Instant now)
+    public void SaveDraft(string stepId, string state, string? name, Instant now)
     {
         EnsureNotDeleted();
+        EnsureNotOnHold();
 
         Draft = RequireDraft() with { StepId = stepId, State = RequireState(state), UpdatedAt = now };
         Name = Text.Optional(name, NameMaxLength, "name of a character");
-        StateVersion = stateVersion;
         UpdatedAt = now;
     }
 
-    public void StartWorkflow(string workflowId, string stepId, string state, PluginVersion stateVersion, Instant now)
+    public void StartWorkflow(string workflowId, string stepId, string state, Instant now)
     {
         EnsureNotDeleted();
+        EnsureNotOnHold();
 
         if (Draft is not null)
         {
@@ -170,18 +176,17 @@ public sealed class Character : Entity<CharacterId>
         EnsureNotDeadOrRetired();
 
         Draft = new WorkflowDraft(workflowId, stepId, RequireState(state), now);
-        StateVersion = stateVersion;
         UpdatedAt = now;
     }
 
-    public void CompleteWorkflow(PluginVersion stateVersion, Instant now)
+    public void CompleteWorkflow(Instant now)
     {
         EnsureNotDeleted();
+        EnsureNotOnHold();
 
         var draft = RequireDraft();
         Name = Text.Required(Name, NameMaxLength, "name of a character");
         State = draft.State;
-        StateVersion = stateVersion;
         Draft = null;
         Status = Status == CharacterStatus.Draft ? CharacterStatus.Active : Status;
         UpdatedAt = now;
@@ -197,13 +202,12 @@ public sealed class Character : Entity<CharacterId>
         UpdatedAt = now;
     }
 
-    public void ChangePlay(string play, PluginVersion stateVersion, Instant now)
+    public void ChangePlay(string play, Instant now)
     {
         EnsureNotDeleted();
         RequireFinishedState();
 
         Play = Text.Required(play, PlayMaxLength, "play values of a character");
-        StateVersion = stateVersion;
         UpdatedAt = now;
     }
 
@@ -237,7 +241,7 @@ public sealed class Character : Entity<CharacterId>
         UpdatedAt = now;
     }
 
-    public void AssignTo(CampaignId campaignId, RuleSystemId ruleSystemId, Instant now)
+    public void AssignTo(CampaignId campaignId, RuleSystemId ruleSystemId, int ruleSystemMajor, Instant now)
     {
         EnsureNotDeleted();
         EnsureHasOwner();
@@ -247,6 +251,8 @@ public sealed class Character : Entity<CharacterId>
         {
             return;
         }
+
+        EnsureMajorIsNotNewerThan(ruleSystemMajor);
 
         if (CanReopen(campaignId, now))
         {
@@ -290,7 +296,7 @@ public sealed class Character : Entity<CharacterId>
         UpdatedAt = now;
     }
 
-    public Character TransferTo(CampaignId campaignId, RuleSystemId ruleSystemId, Instant now)
+    public Character TransferTo(CampaignId campaignId, RuleSystemId ruleSystemId, int ruleSystemMajor, Instant now)
     {
         EnsureNotDeleted();
         EnsureNoNpc();
@@ -303,6 +309,8 @@ public sealed class Character : Entity<CharacterId>
         {
             throw new DomainException("The character already plays in this campaign.");
         }
+
+        EnsureMajorIsNotNewerThan(ruleSystemMajor);
 
         return new Character(
             CharacterId.New(),
@@ -321,7 +329,8 @@ public sealed class Character : Entity<CharacterId>
             deletedAt: null,
             play: Play,
             calculation: Calculation,
-            aliases: Aliases);
+            aliases: Aliases,
+            migrationHold: MigrationHold);
     }
 
     public void Delete(Instant now)
@@ -342,6 +351,36 @@ public sealed class Character : Entity<CharacterId>
         DeletedAt = null;
         UpdatedAt = now;
     }
+
+    public bool NeedsMigrationTo(PluginVersion target) =>
+        !IsDeleted && StateVersion < target && (MigrationHold?.Allows(target) ?? true);
+
+    public void KeepStateFor(PluginVersion version)
+    {
+        StateVersion = version;
+        MigrationHold = null;
+    }
+
+    public void Migrate(CharacterBackup migrated)
+    {
+        EnsureNotDeleted();
+        Apply(migrated with
+        {
+            State = migrated.State is { } state ? RequireState(state) : null,
+            Draft = migrated.Draft is { } draft ? draft with { State = RequireState(draft.State) } : null,
+            Play = Text.Optional(migrated.Play, PlayMaxLength, "play values of a character"),
+        });
+        MigrationHold = null;
+    }
+
+    public void TakeMigrationBack(CharacterBackup backup, MigrationHold hold)
+    {
+        EnsureNotDeleted();
+        Apply(backup);
+        MigrationHold = hold;
+    }
+
+    public void HoldMigration(MigrationHold hold) => MigrationHold = hold;
 
     public WorkflowDraft RequireDraft() => Draft ?? throw new DomainException("This character has no open workflow.");
 
@@ -414,6 +453,33 @@ public sealed class Character : Entity<CharacterId>
         if (OwnerId is null)
         {
             throw new DomainException("A character without a player belongs to its campaign. Give it to a player first.");
+        }
+    }
+
+    private void Apply(CharacterBackup values)
+    {
+        State = values.State;
+        Draft = values.Draft;
+        Play = values.Play;
+        Calculation = values.Calculation;
+        StateVersion = values.StateVersion;
+    }
+
+    private void EnsureNotOnHold()
+    {
+        if (MigrationHold is not null)
+        {
+            throw new DomainException(
+                "This character has not been migrated to the current version of its rule system, so its choices are locked.");
+        }
+    }
+
+    private void EnsureMajorIsNotNewerThan(int ruleSystemMajor)
+    {
+        if (StateVersion.MajorLine > ruleSystemMajor)
+        {
+            throw new DomainException(
+                $"This character uses major version {StateVersion.MajorLine} of its rule system, the campaign still uses {ruleSystemMajor}.");
         }
     }
 

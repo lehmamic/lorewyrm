@@ -1,5 +1,6 @@
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using NodaTime;
 
@@ -25,7 +26,8 @@ public sealed class Statblock : Entity<StatblockId>
         Instant createdAt,
         Instant? updatedAt,
         Instant? deletedAt,
-        long? version = null)
+        long? version = null,
+        MigrationHold? migrationHold = null)
     {
         Id = id;
         CampaignId = campaignId;
@@ -40,6 +42,7 @@ public sealed class Statblock : Entity<StatblockId>
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
         Version = version;
+        MigrationHold = migrationHold;
     }
 
     public CampaignId CampaignId { get; }
@@ -49,6 +52,8 @@ public sealed class Statblock : Entity<StatblockId>
     public string Data { get; private set; }
 
     public PluginVersion StateVersion { get; private set; }
+
+    public MigrationHold? MigrationHold { get; private set; }
 
     public string? Notes { get; private set; }
 
@@ -91,16 +96,48 @@ public sealed class Statblock : Entity<StatblockId>
             updatedAt: null,
             deletedAt: null);
 
-    public void Update(string name, string data, string? notes, PluginVersion stateVersion, Instant now)
+    public void Update(string name, string data, string? notes, PluginVersion validatedWith, Instant now)
     {
         EnsureNotDeleted();
 
         Name = RequireName(name);
         Data = RequireData(data);
-        StateVersion = stateVersion;
         Notes = OptionalNotes(notes);
         UpdatedAt = now;
+
+        if (StateVersion < validatedWith)
+        {
+            KeepDataFor(validatedWith);
+        }
     }
+
+    public bool NeedsMigrationTo(PluginVersion target) =>
+        !IsDeleted && StateVersion < target && (MigrationHold?.Allows(target) ?? true);
+
+    public void KeepDataFor(PluginVersion version)
+    {
+        StateVersion = version;
+        MigrationHold = null;
+    }
+
+    public void Migrate(StatblockBackup migrated)
+    {
+        EnsureNotDeleted();
+
+        Data = RequireData(migrated.Data);
+        KeepDataFor(migrated.StateVersion);
+    }
+
+    public void TakeMigrationBack(StatblockBackup backup, MigrationHold hold)
+    {
+        EnsureNotDeleted();
+
+        Data = backup.Data;
+        StateVersion = backup.StateVersion;
+        MigrationHold = hold;
+    }
+
+    public void HoldMigration(MigrationHold hold) => MigrationHold = hold;
 
     public void BaseOn(CompendiumEntryId entryId, bool isUsedAsBase)
     {

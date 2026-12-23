@@ -1,10 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookLock, LibraryBig, RefreshCw, Users } from 'lucide-react';
+import { BookLock, LibraryBig, Package, RefreshCw, Users } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
 
 import { Button, NavItem, NavList, SettingsLayout } from '@lorewyrm/design-system';
 
-import { adminBooksPath, adminMigrationsPath, adminUsersPath, AppPath } from '../../routing/app-path';
+import {
+  adminBooksPath,
+  adminContentPacksPath,
+  adminMigrationsPath,
+  adminUsersPath,
+  AppPath,
+} from '../../routing/app-path';
 import { Page } from '../page';
 
 export function AdminPage() {
@@ -13,7 +19,7 @@ export function AdminPage() {
   return (
     <Page
       title={t`Administration`}
-      description={t`The books on this server, who may use them, and the conversions to new versions of the rules.`}
+      description={t`The books and content packs on this server, who may use the books, and the conversions to new versions of the rules.`}
       actions={
         <Button asChild iconStart={<LibraryBig aria-hidden />}>
           <Link to={AppPath.Compendium}>{t`Open the full compendium`}</Link>
@@ -31,6 +37,9 @@ export function AdminPage() {
             </NavItem>
             <NavItem asChild icon={<RefreshCw aria-hidden />}>
               <NavLink to={adminMigrationsPath}>{t`Migrations`}</NavLink>
+            </NavItem>
+            <NavItem asChild icon={<Package aria-hidden />}>
+              <NavLink to={adminContentPacksPath}>{t`Content packs`}</NavLink>
             </NavItem>
           </NavList>
         }

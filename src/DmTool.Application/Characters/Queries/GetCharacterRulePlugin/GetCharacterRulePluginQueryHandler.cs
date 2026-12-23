@@ -50,7 +50,7 @@ public sealed class GetCharacterRulePluginQueryHandler(
             return true;
         }
 
-        var dependsOnPacks = calculation.PluginVersion == plugin.Manifest.Version.Value && calculation.ContentPacks is { Count: > 0 };
+        var dependsOnPacks = calculation.PluginVersion == plugin.Manifest.Version.Value && calculation.ContentPacks is not null;
         return calculation.IsOutdated(plugin, dependsOnPacks ? await packs.ListAsync(cancellationToken) : [])
             || await options.UsesOtherLayersAsync(character, campaign, calculation, cancellationToken);
     }

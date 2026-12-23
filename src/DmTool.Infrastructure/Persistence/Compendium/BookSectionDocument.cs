@@ -1,4 +1,5 @@
 using DmTool.Domain.Compendium;
+using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
 
@@ -27,7 +28,7 @@ internal sealed record BookSectionDocument(
 
     public static BookSectionDocument Of(BookSectionId id, IReadOnlyList<BookSectionLayerDocument> layers)
     {
-        var first = layers[0];
+        var first = layers.FirstOrDefault(layer => layer.RetiredAt is null) ?? layers[0];
         return new BookSectionDocument(
             id.Value,
             first.PackId,
@@ -66,6 +67,19 @@ internal sealed record BookSectionDocument(
                 SearchTexts,
                 ContentHash),
         ];
+
+    public BookSectionLayerDocument? LiveLayerOf(string packId) =>
+        ReadLayers().FirstOrDefault(layer => layer.PackId == packId && layer.RetiredAt is null);
+
+    public BookSectionDocument? WithRetired(string packId, Instant? retiredAt)
+    {
+        var layers = ReadLayers();
+        return layers.Any(layer => layer.PackId == packId && layer.RetiredAt is null == retiredAt is not null)
+            ? Of(
+                BookSectionId.From(Id),
+                [.. layers.Select(layer => layer.PackId == packId ? layer with { RetiredAt = retiredAt } : layer)])
+            : null;
+    }
 
     public BookSectionDocument WithLayer(BookSectionLayerDocument layer)
     {

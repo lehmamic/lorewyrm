@@ -34,7 +34,7 @@ public sealed class ListLockedOptionsQueryHandler(
             return [];
         }
 
-        var catalog = (await books.ListAsync(cancellationToken)).ToDictionary(book => book.Id);
+        var catalog = (await books.ListIncludingRetiredAsync(cancellationToken)).ToDictionary(book => book.Id);
 
         return
         [

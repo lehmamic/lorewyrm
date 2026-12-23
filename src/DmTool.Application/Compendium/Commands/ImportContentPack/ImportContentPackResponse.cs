@@ -13,5 +13,7 @@ public sealed record ImportContentPackResponse(
 {
     public IReadOnlyList<string> ExtendedIds { get; init; } = [];
 
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+
     public IReadOnlyList<RuleConflictResponse> RuleConflicts { get; init; } = [];
 }

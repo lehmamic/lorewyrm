@@ -66,6 +66,38 @@ public sealed class UploadPackageTests
         AssertNothingWritten();
     }
 
+    [Theory]
+    [InlineData("1.0.0", false, false)]
+    [InlineData("1.0.0", true, false)]
+    [InlineData("2.0.0", false, false)]
+    [InlineData("2.0.0", true, false)]
+    [InlineData("2.0.0", false, true)]
+    public async Task AnUploadDoesNotReviveARetiredPack(string version, bool dryRun, bool contentPacksOnly)
+    {
+        await RetireAfterUploadAsync();
+        var saved = (_context.Compendium.SavedCount, _context.BookContent.SavedCount, _context.ContentPacks.SavedCount);
+
+        var response = await Upload(ContentPack(Versioned(Sample(), version)), dryRun, contentPacksOnly);
+
+        Assert.Equal(ImportStatus.Unchanged, response.Status);
+        Assert.Contains("is retired", Assert.Single(response.Warnings), StringComparison.Ordinal);
+        Assert.Equal(response.Warnings, Assert.Single(response.Details.ContentPacks).Warnings);
+        Assert.Equal(saved, (_context.Compendium.SavedCount, _context.BookContent.SavedCount, _context.ContentPacks.SavedCount));
+    }
+
+    [Fact]
+    public async Task APluginLeavesARetiredPackOfItsCompendiumAlone()
+    {
+        await RetireAfterUploadAsync();
+        var saved = _context.ContentPacks.SavedCount;
+
+        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+
+        Assert.Contains(response.Warnings, warning => warning.Contains("is retired", StringComparison.Ordinal));
+        Assert.Equal(saved, _context.ContentPacks.SavedCount);
+        Assert.All(_context.Compendium.All, entry => Assert.True(entry.IsRemoved));
+    }
+
     [Fact]
     public async Task InstallsAPluginAfterItsCompendiumPacks()
     {
@@ -644,6 +676,12 @@ public sealed class UploadPackageTests
         return pack;
     }
 
+    private async Task RetireAfterUploadAsync()
+    {
+        await Upload(ContentPack(Sample()));
+        await _context.ContentPackRetirements.RetireAsync(SampleContentPack.Dnd, "en", Token);
+    }
+
     private void AssertNothingWritten()
     {
         Assert.Equal(
@@ -664,6 +702,6 @@ public sealed class UploadPackageTests
         await new UploadPackageCommandHandler(
                 _context.Policy, _archives, _context.ContentPackImporter, _context.PluginCompendium,
                 _context.RulePluginInstaller, new GoldenCaseRunner(_engine), _context.RulePlugins,
-                _context.Updates, _sender)
+                _context.Updates, _context.WriteLock, _sender)
             .Handle(command, Token);
 }

@@ -34,6 +34,10 @@ internal sealed partial class CompendiumPackStartup(
                 LogImported(
                     result.PackId, result.Version, result.Status, result.Added, result.Changed, result.Unchanged, result.Removed,
                     result.ExtendedIds.Count, watch.Elapsed.TotalMilliseconds);
+                foreach (var warning in result.Warnings)
+                {
+                    LogWarned(warning);
+                }
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -57,6 +61,9 @@ internal sealed partial class CompendiumPackStartup(
         int removed,
         int extended,
         double elapsedMs);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Warning}")]
+    private partial void LogWarned(string warning);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The content pack {Pack} could not be imported.")]
     private partial void LogImportFailed(Exception exception, string pack);

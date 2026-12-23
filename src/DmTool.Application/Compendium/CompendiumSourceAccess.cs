@@ -63,7 +63,7 @@ internal sealed class CompendiumSourceAccess(
             return open.Count == 0 ? SourceAccess.OnlyOpen : new SourceAccess(open);
         }
 
-        var known = (await catalog.ListAsync(cancellationToken)).ToDictionary(book => book.Id, book => book.Dated);
+        var known = (await catalog.ListIncludingRetiredAsync(cancellationToken)).ToDictionary(book => book.Id, book => book.Dated);
 
         DatedBook Dated(BookId book) => known.GetValueOrDefault(book) ?? DatedBook.WithoutPack(book);
 
@@ -83,7 +83,7 @@ internal sealed class CompendiumSourceAccess(
 
         if (policy.IsAdministrator && scope is not SourceScope.OthersCharacter)
         {
-            return [.. (await catalog.ListAsync(cancellationToken)).Select(book => book.Id)];
+            return [.. (await catalog.ListIncludingRetiredAsync(cancellationToken)).Select(book => book.Id)];
         }
 
         return scope is SourceScope.Character or SourceScope.OthersCharacter ? await ListLicensedAsync(currentUser.Id, cancellationToken) : [];

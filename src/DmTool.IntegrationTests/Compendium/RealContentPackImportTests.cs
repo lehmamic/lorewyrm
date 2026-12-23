@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Mail;
 using DmTool.Application.RuleSystems;
@@ -31,7 +32,8 @@ public sealed class RealContentPackImportTests(MongoFixture mongo) : IClassFixtu
             new RuleSystemDirectory(
                 new MongoRulePluginRepository(database, new RulePluginCache()), new PluginUpdatePolicy(PreferPrereleases: false)),
             new PublicAddress("https://lorewyrm.example"),
-            SystemClock.Instance));
+            SystemClock.Instance),
+            new ContentPackWriteLock());
         var reader = new ContentPackFolderReader(
             new CompendiumOptions { PackPath = path }, NullLogger<ContentPackFolderReader>.Instance);
         var packs = await reader.ListAsync(token);

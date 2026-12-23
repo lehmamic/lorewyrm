@@ -28,10 +28,23 @@ public sealed class ContentPackImporter(
         var installed = await packs.FindByIdAsync(parsed.Pack.Id, cancellationToken);
         if (installed is not null)
         {
-            parsed = parsed with { Pack = parsed.Pack.WithFirstImportedAt(installed.FirstImportedAt) };
+            parsed = parsed with { Pack = parsed.Pack.Continuing(installed) };
         }
 
         var pack = parsed.Pack;
+        if (installed is { IsRetired: true })
+        {
+            return new ContentPackImport(
+                parsed, installed, NoLayers, NoLayers, [], [], null,
+                new ImportContentPackResponse(pack.Id.Value, pack.Version, ImportStatus.Unchanged, 0, 0, 0, 0)
+                {
+                    Warnings =
+                    [
+                        $"The content pack {pack.Id} is retired, so nothing was imported. Restore it under Administration > Content packs and upload it again.",
+                    ],
+                });
+        }
+
         if (installed?.ContentHash == pack.ContentHash && installed.Origin == pack.Origin)
         {
             return new ContentPackImport(
@@ -53,14 +66,15 @@ public sealed class ContentPackImporter(
             .Select(entry => KeyValuePair.Create(entry.Id, layers[entry.Id]))
             .ToArray();
         var removed = existing.Values
-            .Where(entry => !layers.ContainsKey(entry.Id) && entry.LayerOf(pack.Id) is { IsRemoved: false })
-            .ToDictionary(entry => entry.Id, entry => entry.LayerOf(pack.Id)! with { RemovedAt = now });
+            .Where(entry => !layers.ContainsKey(entry.Id) && entry.LayerOf(pack.Id) is { RemovedAt: null })
+            .ToDictionary(entry => entry.Id, entry => entry.LayerOf(pack.Id)! with { RemovedAt = now, RetiredAt = null });
 
-        var sectionHashes = storedSections.ToDictionary(section => section.Id, section => section.ContentHash);
+        var sectionHashes = storedSections.Where(section => !section.IsRetired)
+            .ToDictionary(section => section.Id, section => section.ContentHash);
         var changedSections = parsed.Sections
             .Where(section => sectionHashes.GetValueOrDefault(section.Id) != section.ContentHash)
             .ToArray();
-        var removedSections = sectionHashes.Keys.Where(id => !sectionIds.Contains(id)).ToArray();
+        var removedSections = storedSections.Select(section => section.Id).Where(id => !sectionIds.Contains(id)).ToArray();
 
         return new ContentPackImport(
             parsed,
@@ -93,7 +107,7 @@ public sealed class ContentPackImporter(
         IReadOnlyDictionary<CompendiumEntryId, EntryLayer> layers,
         CancellationToken cancellationToken)
     {
-        ContentPack[] installed = [.. (await packs.ListAsync(cancellationToken)).Where(other => other.Id != pack.Id), pack];
+        ContentPack[] installed = [.. (await packs.ListAsync(cancellationToken)).Where(other => other.Id != pack.Id && !other.IsRetired), pack];
         var access = new SourceAccess(BookRanking.ByDate(BookCatalog.BooksOf(installed).Select(book => book.Dated)));
 
         return

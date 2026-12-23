@@ -21,7 +21,7 @@ public sealed class RateEncounterTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var import = new ImportContentPackCommandHandler(_context.ContentPackImporter);
+        var import = new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock);
         foreach (var name in new[] { SampleContentPack.Dnd, SampleContentPack.Mausritter })
         {
             var sample = SampleContentPack.Load(name);

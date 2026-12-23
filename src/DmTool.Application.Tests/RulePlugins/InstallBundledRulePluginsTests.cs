@@ -1,10 +1,12 @@
 using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.RulePlugins.Commands.InstallBundledRulePlugins;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using DmTool.Testing;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
@@ -137,6 +139,23 @@ public sealed class InstallBundledRulePluginsTests
         Assert.Equal(expected == uploaded, _log.Entries.Any(entry => entry.Message.Contains($"{uploaded} is installed and higher")));
     }
 
+    [Fact]
+    public async Task AStartLeavesARetiredPackAloneAndLogsAWarning()
+    {
+        var sample = SampleContentPack.Load(SampleContentPack.Dnd);
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock)
+            .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
+        await _context.RulePluginInstaller.InstallAsync(Install(), Token);
+        await _context.ContentPackRetirements.RetireAsync(SampleContentPack.Dnd, "en", Token);
+        var saved = (_context.ContentPacks.SavedCount, _context.Compendium.SavedCount);
+
+        await StartAsync(Bundle());
+
+        Assert.Equal(saved, (_context.ContentPacks.SavedCount, _context.Compendium.SavedCount));
+        Assert.All(_context.Compendium.All, entry => Assert.True(entry.IsRemoved));
+        Assert.Contains(_log.Entries, entry => entry.Level == LogLevel.Warning && entry.Message.Contains("is retired", StringComparison.Ordinal));
+    }
+
     private static RulePluginBundle BundleWithPack(string version, string plugin = "1.0.0") =>
         Bundle(plugin, pack => pack["manifest"]!["version"] = version);
 
@@ -165,7 +184,8 @@ public sealed class InstallBundledRulePluginsTests
         bundles.ListAsync(Token).Returns(available);
 
         return await new InstallBundledRulePluginsCommandHandler(
-                bundles, _context.RulePluginInstaller, _context.PluginCompendium, _context.RulePlugins, _context.Updates, _log)
+                bundles, _context.RulePluginInstaller, _context.PluginCompendium, _context.RulePlugins, _context.Updates,
+                _context.WriteLock, _log)
             .Handle(new InstallBundledRulePluginsCommand(), Token);
     }
 }

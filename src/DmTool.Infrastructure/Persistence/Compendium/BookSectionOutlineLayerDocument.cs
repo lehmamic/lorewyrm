@@ -1,4 +1,5 @@
 using DmTool.Domain.Compendium;
+using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
 
@@ -10,7 +11,8 @@ internal sealed record BookSectionOutlineLayerDocument(
     Dictionary<string, string> Title,
     int? Page,
     List<BookSectionImageDocument> Images,
-    string OriginalLanguage)
+    string OriginalLanguage,
+    Instant? RetiredAt = null)
 {
     public BookSectionOutline ToOutline(string id) =>
         new(

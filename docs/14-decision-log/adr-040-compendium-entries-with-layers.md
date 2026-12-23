@@ -12,10 +12,10 @@ the older ADRs describe the running system.
 
 Built: the layers, the choice per request, the rule for the same source in two layers, the search, the rewrite of every document
 (step 1 below), packs that write only their own layers of entries and chapters, the facets of the plugin, `published`, the order of
-the books and the warning, and the SRD layer of the plugin: its packs in `compendium/` are imported on upload and at start, and
-every plugin call reads the open layers first and the plugin pack second. Also the SRD as a book: shelf, reader and book search
-show `srd` sources with chapters to everyone, with license and attribution. The D&D plugin still holds the SRD in its pack until
-0.5.0. Not built: the chapters of the D&D SRD.
+the books and the warning, retiring a pack ([ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md)), and the SRD layer of the
+plugin: its packs in `compendium/` are imported on upload and at start, and every plugin call reads the open layers first and the
+plugin pack second. Also the SRD as a book: shelf, reader and book search show `srd` sources with chapters to everyone, with license
+and attribution. The D&D plugin still holds the SRD in its pack until 0.5.0. Not built: the chapters of the D&D SRD.
 
 ## Decision
 
@@ -39,7 +39,7 @@ We will store one document per entry id with one layer per pack, and choose the 
   counts as the oldest. A game master can order the unlocked books of a campaign, and this order wins over the date. It is stored
   on the campaign, per book.
   - `published` (API 1.15) is `YYYY-MM` or `YYYY-MM-DD`; a month counts as its first day. When several packs have the book, the date comes
-    from the first of them that has one. Books with the same date, or without any, are decided by the rule for the same source below.
+    from the first of them that has one; a retired pack counts only when no active one has the book. Books with the same date, or without any, are decided by the rule for the same source below.
   - A book unlocked after the game master set the order goes before the first book it beats by date, otherwise to the end. A locked book
     loses its place with the next change of the order.
   - The books of the campaign come before those that only the caller has open. Otherwise a newer book of a player would beat the order

@@ -4,6 +4,7 @@ using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
 using MongoDB.Driver;
+using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
 
@@ -30,7 +31,8 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
                 layer.Title,
                 layer.Page,
                 layer.Images,
-                layer.OriginalLanguage)));
+                layer.OriginalLanguage,
+                layer.RetiredAt)));
 
     private readonly IMongoCollection<BookSectionDocument> _sections =
         database.GetCollection<BookSectionDocument>(BookSectionDocument.CollectionName);
@@ -43,7 +45,9 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
     {
         var documents = await _sections.Find(OpenIn(systemId, access)).Project(ToOutline).ToListAsync(cancellationToken);
         var layers = documents
-            .SelectMany(document => document.ReadLayers().Select(layer => (layer.PackId, Section: layer.ToOutline(document.Id))))
+            .SelectMany(document => document.ReadLayers()
+                .Where(layer => layer.RetiredAt is null)
+                .Select(layer => (layer.PackId, Section: layer.ToOutline(document.Id))))
             .ToArray();
         var shown = await ChooseAsync(
             layers.Select(layer => (layer.Section.Id.BookId, layer.PackId, layer.Section.Kind)), access, cancellationToken);
@@ -69,7 +73,7 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
 
         var shown = await ShownAsync(id.BookId.SystemId, id.BookId, access, cancellationToken);
         return shown.TryGetValue(id.BookId, out var pack)
-            && document.ReadLayers().FirstOrDefault(layer => layer.PackId == pack.Value)?.ToSection(document.Id) is { } section
+            && document.LiveLayerOf(pack.Value)?.ToSection(document.Id) is { } section
             && section.IsOpen(access)
                 ? section
                 : null;
@@ -116,8 +120,7 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
         return new BookContentPage(
             [
                 .. page
-                    .Select(hit => documents.GetValueOrDefault(hit.Id)?.ReadLayers()
-                        .FirstOrDefault(layer => layer.PackId == hit.PackId)?.ToSection(hit.Id))
+                    .Select(hit => documents.GetValueOrDefault(hit.Id)?.LiveLayerOf(hit.PackId)?.ToSection(hit.Id))
                     .OfType<BookSection>(),
             ],
             hits.Count);
@@ -134,7 +137,7 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
         return
         [
             .. documents.SelectMany(document => document.ReadLayers()
-                .Where(layer => layer.Images.Any(candidate => candidate.ImageId == image))
+                .Where(layer => layer.RetiredAt is null && layer.Images.Any(candidate => candidate.ImageId == image))
                 .Select(layer => layer.ToOutline(document.Id))),
         ];
     }
@@ -142,22 +145,60 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
     public async Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(ContentPackId packId, CancellationToken cancellationToken)
     {
         var pack = packId.Value;
-        var documents = await _sections.Find(section =>
-                section.Layers!.Any(layer => layer.PackId == pack)
-                || (section.Layers == null && section.PackId == pack))
+        var documents = await _sections.Find(HasLayerOf(pack))
             .Project(section => new
             {
                 section.Id,
                 section.ContentHash,
-                Layers = section.Layers!.Select(layer => new { layer.PackId, layer.ContentHash }),
+                Layers = section.Layers!.Select(layer => new { layer.PackId, layer.ContentHash, layer.RetiredAt }),
             })
             .ToListAsync(cancellationToken);
         return
         [
-            .. documents.Select(document => new BookSectionVersion(
-                BookSectionId.From(document.Id),
-                document.Layers?.First(layer => layer.PackId == pack).ContentHash ?? document.ContentHash)),
+            .. documents.Select(document =>
+            {
+                var layer = document.Layers?.First(candidate => candidate.PackId == pack);
+                return new BookSectionVersion(
+                    BookSectionId.From(document.Id), layer?.ContentHash ?? document.ContentHash, layer?.RetiredAt is not null);
+            }),
         ];
+    }
+
+    public async Task<IReadOnlyList<BookSectionId>> ListDependingOnAsync(
+        ContentPackId packId, CancellationToken cancellationToken)
+    {
+        var pack = packId.Value;
+        var documents = await _sections.Find(HasLayerOf(pack))
+            .Project(section => new
+            {
+                section.Id,
+                Layers = section.Layers!.Select(layer => new { layer.PackId, layer.RetiredAt }),
+            })
+            .ToListAsync(cancellationToken);
+        return
+        [
+            .. documents
+                .Where(document => document.Layers?.All(layer => layer.PackId == pack || layer.RetiredAt is not null) ?? true)
+                .Select(document => BookSectionId.From(document.Id)),
+        ];
+    }
+
+    public async Task SetRetiredAsync(ContentPackId packId, Instant? retiredAt, CancellationToken cancellationToken)
+    {
+        var pack = packId.Value;
+        var ids = await _sections.Find(HasLayerOf(pack)).Project(section => section.Id).ToListAsync(cancellationToken);
+        foreach (var batch in ids.Chunk(WriteBatchSize))
+        {
+            var writes = (await _sections.Find(section => batch.Contains(section.Id)).ToListAsync(cancellationToken))
+                .Select(document => document.WithRetired(pack, retiredAt))
+                .OfType<BookSectionDocument>()
+                .Select(Replace)
+                .ToArray();
+            if (writes.Length > 0)
+            {
+                await _sections.BulkWriteAsync(writes, new BulkWriteOptions { IsOrdered = false }, cancellationToken);
+            }
+        }
     }
 
     public async Task SaveAsync(IReadOnlyCollection<BookSection> sections, CancellationToken cancellationToken)
@@ -197,6 +238,11 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
         }
     }
 
+    private static FilterDefinition<BookSectionDocument> HasLayerOf(string pack) =>
+        Builders<BookSectionDocument>.Filter.Where(section =>
+            section.Layers!.Any(layer => layer.PackId == pack)
+            || (section.Layers == null && section.PackId == pack));
+
     private static WriteModel<BookSectionDocument> Replace(BookSectionDocument document) =>
         new ReplaceOneModel<BookSectionDocument>(
             Builders<BookSectionDocument>.Filter.Where(section => section.Id == document.Id), document)
@@ -216,6 +262,7 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
             && section.Source == source
             && (section.Layers!.Any(layer =>
                     layer.PackId == pack
+                    && layer.RetiredAt == null
                     && kinds.Contains(layer.Kind)
                     && (layer.SearchTexts[language].Contains(text)
                         || (layer.SearchTexts[language] == null && layer.SearchTexts[LocalizedText.Fallback].Contains(text))))
@@ -233,7 +280,7 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
         return Builders<BookSectionDocument>.Filter.Where(section =>
             section.SystemId == system
             && (books.Contains(section.Source)
-                || section.Layers!.Any(layer => layer.Kind == SourceKind.Srd)
+                || section.Layers!.Any(layer => layer.Kind == SourceKind.Srd && layer.RetiredAt == null)
                 || (section.Layers == null && section.Kind == SourceKind.Srd)));
     }
 
@@ -253,11 +300,12 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
                 section.Source,
                 section.PackId,
                 section.Kind,
-                Layers = section.Layers!.Select(layer => new { layer.PackId, layer.Kind }),
+                Layers = section.Layers!.Select(layer => new { layer.PackId, layer.Kind, layer.RetiredAt }),
             })
             .ToListAsync(cancellationToken);
         var candidates = sections.SelectMany(section =>
-            (section.Layers ?? [new { section.PackId, section.Kind }])
+            (section.Layers ?? [new { section.PackId, section.Kind, RetiredAt = (Instant?)null }])
+                .Where(layer => layer.RetiredAt is null)
                 .Select(layer => (BookId.Of(systemId, section.Source), layer.PackId, layer.Kind)));
 
         return await ChooseAsync(candidates, access, cancellationToken);

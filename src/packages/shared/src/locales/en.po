@@ -55,6 +55,10 @@ msgstr "{amount} XP"
 msgid "{changedSince} changed since"
 msgstr "{changedSince} changed since"
 
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "{chapterCount, plural, =0 {No book chapter loses sections.} one {# book chapter loses sections that no other pack has.} other {# book chapters lose sections that no other pack has.}}"
+msgstr "{chapterCount, plural, =0 {No book chapter loses sections.} one {# book chapter loses sections that no other pack has.} other {# book chapters lose sections that no other pack has.}}"
+
 #: src/packages/shared/src/print/cards/too-many-cards.tsx
 msgid "{count, plural, one {# card is too many to print at once} other {# cards are too many to print at once}}"
 msgstr "{count, plural, one {# card is too many to print at once} other {# cards are too many to print at once}}"
@@ -100,6 +104,10 @@ msgstr "{days} d"
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "{diceLabel} to spend"
 msgstr "{diceLabel} to spend"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "{entryCount, plural, =0 {No entry disappears from the compendium.} one {# entry disappears from the compendium, because no other pack has it.} other {# entries disappear from the compendium, because no other pack has them.}}"
+msgstr "{entryCount, plural, =0 {No entry disappears from the compendium.} one {# entry disappears from the compendium, because no other pack has it.} other {# entries disappear from the compendium, because no other pack has them.}}"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "{expression}, average {average}"
@@ -391,6 +399,10 @@ msgstr "4th"
 msgid "A character plays in one campaign at a time."
 msgstr "A character plays in one campaign at a time."
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "A content pack appears here when it is uploaded to the server."
+msgstr "A content pack appears here when it is uploaded to the server."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "A homebrew world you build yourself."
 msgstr "A homebrew world you build yourself."
@@ -437,6 +449,7 @@ msgstr "Accepted"
 msgid "Account"
 msgstr "Account"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Actions"
 msgstr "Actions"
@@ -447,6 +460,7 @@ msgstr "Actions for {name}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/use-character-labels.ts
+#: src/packages/shared/src/content-packs/content-pack-state-badge.tsx
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Active"
@@ -986,6 +1000,7 @@ msgstr "Campaigns"
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
@@ -1286,6 +1301,10 @@ msgstr "Colour and cover image, changeable at any time."
 msgid "Comes from"
 msgstr "Comes from"
 
+#: src/packages/shared/src/content-packs/content-pack-state-badge.tsx
+msgid "Comes with the plugin"
+msgstr "Comes with the plugin"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "coming soon"
 msgstr "coming soon"
@@ -1377,6 +1396,11 @@ msgstr "Conflict"
 msgid "Content"
 msgstr "Content"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "Content packs"
+msgstr "Content packs"
+
 #: src/packages/shared/src/books/book-outline.tsx
 msgid "Contents"
 msgstr "Contents"
@@ -1461,6 +1485,10 @@ msgstr "Could not save."
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Could not save. Your input is kept and saved with the next change."
 msgstr "Could not save. Your input is kept and saved with the next change."
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Counting what disappears"
+msgstr "Counting what disappears"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Country"
@@ -1910,6 +1938,7 @@ msgstr "Enough for the next level."
 #: src/packages/shared/src/links/use-reference-completion.ts
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 msgid "Entries"
 msgstr "Entries"
 
@@ -1960,6 +1989,10 @@ msgstr "every {weeks} {day} of the month at {time}"
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "Every active character takes part, also the ones that join later."
 msgstr "Every active character takes part, also the ones that join later."
+
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it."
+msgstr "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it."
 
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "Every licensed book on this server. Open a book to assign it to people."
@@ -2557,6 +2590,10 @@ msgstr "Items"
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Its book is not unlocked for this character. Choose something else to go on."
 msgstr "Its book is not unlocked for this character. Choose something else to go on."
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Its entries and book chapters are marked as removed. Nothing is deleted: licenses and unlocks stay, and you can restore the pack on this page."
+msgstr "Its entries and book chapters are marked as removed. Nothing is deleted: licenses and unlocks stay, and you can restore the pack on this page."
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Jump to a scene"
@@ -3217,6 +3254,10 @@ msgstr "No condition found"
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "No content pack on this server has it, or it is open to everyone and needs no assignment."
 msgstr "No content pack on this server has it, or it is open to everyone and needs no assignment."
+
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "No content packs"
+msgstr "No content packs"
 
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "No email"
@@ -3909,6 +3950,10 @@ msgstr "Own world"
 msgid "Owner"
 msgstr "Owner"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Pack"
+msgstr "Pack"
+
 #. placeholder {0}: hit.page
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "page {0}"
@@ -4461,6 +4506,14 @@ msgstr "Reset the search"
 msgid "Rest"
 msgstr "Rest"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Restore"
+msgstr "Restore"
+
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Restore {packId}"
+msgstr "Restore {packId}"
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Result"
@@ -4470,9 +4523,34 @@ msgstr "Result"
 msgid "Results"
 msgstr "Results"
 
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Retire"
+msgstr "Retire"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Retire {packId}"
+msgstr "Retire {packId}"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Retire {packId}?"
+msgstr "Retire {packId}?"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "Retire pack"
+msgstr "Retire pack"
+
 #: src/packages/shared/src/characters/use-character-labels.ts
 msgid "Retired"
 msgstr "Retired"
+
+#: src/packages/shared/src/content-packs/content-pack-state-badge.tsx
+msgctxt "state of a content pack"
+msgid "Retired"
+msgstr "Retired"
+
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Retired {packId}"
+msgstr "Retired {packId}"
 
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "Revoked {bookName} from {name}"
@@ -4595,6 +4673,7 @@ msgstr "Rule"
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
@@ -5124,6 +5203,10 @@ msgstr "Something went wrong."
 msgid "Source: {sources}"
 msgstr "Source: {sources}"
 
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+msgid "Sources"
+msgstr "Sources"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Species"
@@ -5233,6 +5316,7 @@ msgstr "Stat blocks"
 
 #: src/packages/shared/src/articles/article-status-control.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Status"
@@ -5378,13 +5462,13 @@ msgstr "The backups are kept until {until}."
 msgid "The base of this stat block is not available"
 msgstr "The base of this stat block is not available"
 
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "The books and content packs on this server, who may use the books, and the conversions to new versions of the rules."
+msgstr "The books and content packs on this server, who may use the books, and the conversions to new versions of the rules."
+
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The books could not be loaded. Reload the page to try again."
 msgstr "The books could not be loaded. Reload the page to try again."
-
-#: src/packages/shared/src/pages/admin/admin-page.tsx
-msgid "The books on this server, who may use them, and the conversions to new versions of the rules."
-msgstr "The books on this server, who may use them, and the conversions to new versions of the rules."
 
 #: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
@@ -5774,6 +5858,10 @@ msgstr "This character sheet no longer exists"
 msgid "This character still uses the former version of the rules, and it stays like that until you change. The change converts the character. You cannot go back yourself."
 msgstr "This character still uses the former version of the rules, and it stays like that until you change. The change converts the character. You cannot go back yourself."
 
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "This content pack cannot be retired."
+msgstr "This content pack cannot be retired."
+
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "This could not be finished"
 msgstr "This could not be finished"
@@ -5948,6 +6036,7 @@ msgstr "Transfer the world to {name}?"
 msgid "Transition removed"
 msgstr "Transition removed"
 
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
@@ -6122,6 +6211,7 @@ msgstr "Vehicle"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Version"
 msgstr "Version"
@@ -6178,6 +6268,10 @@ msgstr "Welcome, {name}"
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "What {name} brings"
 msgstr "What {name} brings"
+
+#: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+msgid "What disappears could not be counted."
+msgstr "What disappears could not be counted."
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "What happens in this scene"

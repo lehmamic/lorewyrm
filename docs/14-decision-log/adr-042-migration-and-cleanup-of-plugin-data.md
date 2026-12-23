@@ -77,8 +77,8 @@ We will make migration part of the plugin contract, replace entry ids through da
 
 Accepted. Built: `stateVersion` of characters and stat blocks, and the migration fixtures in the test kit with
 `lorewyrm plugin release`, which writes the snapshots of a new version. Also built: the migration in the server with holds, runs,
-backups and taking back, `migrateStatblock` and the confirmation of a new major. Not built: the trial before the release, replaced ids
-and the cleanup of obsolete data.
+backups and taking back, `migrateStatblock` and the confirmation of a new major. Also built: retiring and restoring a content pack under
+Administration > Content packs. Not built: the trial before the release, replaced ids and the cleanup of obsolete data.
 
 ## Consequences
 

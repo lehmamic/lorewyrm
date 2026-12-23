@@ -3,11 +3,13 @@ import { Skull } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@lorewyrm/design-system';
+import { ContentArea, ContentWidth, PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@lorewyrm/design-system';
 import type { LocalizedText } from '@lorewyrm/plugin-api';
 
+import { RulesLoadError } from '../rule-engine/rules-load-error';
 import { BaseMissingAlert } from '../statblocks/base-missing-alert';
 import { parseStatblockData } from '../statblocks/statblock-data';
+import { StatblockFailure } from '../statblocks/statblock-failure';
 import { abilitiesOf, useStatblockView } from '../statblocks/use-statblock-view';
 import type { printStatblock_statblock$key } from './__generated__/printStatblock_statblock.graphql';
 import { CardsAttribution } from './cards/cards-attribution';
@@ -44,7 +46,14 @@ export function PrintStatblock({ statblock: statblockKey, pluginId, attribution 
     useMemo(() => parseStatblockData(source), [source]),
   );
 
-  if (state.hasFailed) {
+  if (state.failure === StatblockFailure.Loading) {
+    return (
+      <ContentArea width={ContentWidth.Form}>
+        <RulesLoadError onRetry={state.retry} />
+      </ContentArea>
+    );
+  }
+  if (state.failure) {
     return (
       <PrintMessage
         icon={<Skull />}

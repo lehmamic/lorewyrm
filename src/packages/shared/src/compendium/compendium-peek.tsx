@@ -32,6 +32,9 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
             level
             name
           }
+          sources {
+            kind
+          }
           ...compendiumEntryView_entry
         }
       }
@@ -57,10 +60,12 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
     return <PeekMessage title={t`Entry not found`} description={t`The compendium has no such entry.`} />;
   }
 
+  const hasPage = campaignId !== null || isAdministrator || entry.sources.some(({ kind }) => kind === 'srd');
+
   return (
     <PeekFrame
       title={<EntryRarityName rarity={entry.rarity}>{entry.name}</EntryRarityName>}
-      path={campaignId || isAdministrator ? compendiumEntryPath(campaignId, id) : null}
+      path={hasPage ? compendiumEntryPath(campaignId, id) : null}
     >
       <CompendiumEntryView entry={entry} campaignId={campaignId} />
     </PeekFrame>

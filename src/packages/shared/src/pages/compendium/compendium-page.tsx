@@ -148,7 +148,9 @@ function EntryList({
             description={
               isAdministrator
                 ? t`Try another search or fewer filters.`
-                : t`Try another search or fewer filters. Books that are not unlocked in this campaign are not searched.`
+                : campaignId === null
+                  ? t`Try another search or fewer filters. Without a campaign only the free rules are searched.`
+                  : t`Try another search or fewer filters. Books that are not unlocked in this campaign are not searched.`
             }
             action={<Button onClick={onReset}>{t`Reset the search`}</Button>}
           />
@@ -367,6 +369,7 @@ function CampaignCompendium({ campaignId }: { campaignId: string }) {
 
 function FullCompendium() {
   const { t } = useLingui();
+  const isAdministrator = useIsAdministrator();
   const { ruleSystems } = useLazyLoadQuery<compendiumPageSystemsQuery>(
     graphql`
       query compendiumPageSystemsQuery {
@@ -386,7 +389,11 @@ function FullCompendium() {
   return (
     <Page
       title={t`Compendium`}
-      description={t`Everything on the server. Players see only what is unlocked in their campaign.`}
+      description={
+        isAdministrator
+          ? t`Everything on the server. Players see only what is unlocked in their campaign.`
+          : t`The free rules of every rule system. You find the content of books in the campaigns that unlock them.`
+      }
       actions={
         <>
           <RuleSystemSelect
@@ -395,9 +402,11 @@ function FullCompendium() {
             value={systemId}
             onValueChange={selectSystem}
           />
-          <Button asChild iconStart={<LibraryBig aria-hidden />}>
-            <Link to={booksPath(null, linkSearch)}>{t`Books`}</Link>
-          </Button>
+          {isAdministrator && (
+            <Button asChild iconStart={<LibraryBig aria-hidden />}>
+              <Link to={booksPath(null, linkSearch)}>{t`Books`}</Link>
+            </Button>
+          )}
         </>
       }
     >

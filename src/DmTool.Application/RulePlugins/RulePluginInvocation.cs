@@ -9,48 +9,6 @@ namespace DmTool.Application.RulePlugins;
 
 internal static class RulePluginInvocation
 {
-    public static Task<RuleResultResponse> InvokeAsync(
-        this IRuleEngine engine,
-        Campaign campaign,
-        RulePlugin? plugin,
-        string operation,
-        (string Definition, JsonElement Value) input,
-        string outputDefinition,
-        int seed,
-        string locale,
-        CancellationToken cancellationToken) =>
-        engine.InvokeAsync(
-            (campaign.RuleSystemId, campaign.RuleSystemMajor),
-            plugin,
-            operation,
-            input,
-            outputDefinition,
-            seed,
-            locale,
-            cancellationToken);
-
-    public static Task<RuleResultResponse> InvokeAsync(
-        this IRuleEngine engine,
-        (RuleSystemId SystemId, int Major) system,
-        RulePlugin? plugin,
-        string operation,
-        (string Definition, JsonElement Value) input,
-        string outputDefinition,
-        int seed,
-        string locale,
-        CancellationToken cancellationToken) =>
-        plugin is null
-            ? throw new RulePluginMissingException(system.SystemId, system.Major)
-            : engine.InvokeAsync(
-                plugin,
-                PluginPackEntrySource.Of(plugin),
-                operation,
-                input,
-                outputDefinition,
-                seed,
-                locale,
-                cancellationToken);
-
     public static async Task<RuleResultResponse> InvokeAsync(
         this IRuleEngine engine,
         RulePlugin plugin,

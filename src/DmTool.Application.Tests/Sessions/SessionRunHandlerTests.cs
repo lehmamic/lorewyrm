@@ -452,7 +452,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
                     _context.Characters,
                     _context.RulePluginSelection,
                     new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
-                    new StatblockRules(_context.RulePluginSelection, _engine),
+                    new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
                     NullLogger<ContenderLoader>.Instance),
                 _context.Policy),
             new StartSessionFightCommand(_session.Id, id));

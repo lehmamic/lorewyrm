@@ -1,0 +1,82 @@
+{
+  "manifest": {
+    "id": "mausritter-srd",
+    "system": "mausritter",
+    "version": "0.4.0",
+    "schemaVersion": 1,
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "mausritter-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Free rules (fixture)",
+          "de": "Freie Regeln (Fixture)"
+        },
+        "license": "CC-BY-4.0"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "mausritter:item:torch",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Torch",
+        "de": "Fackel"
+      },
+      "description": {
+        "en": "A splinter dipped in resin. It lights a tunnel for a while.",
+        "de": "Ein in Harz getauchter Span. Er erhellt einen Gang für eine Weile."
+      },
+      "tags": ["light"],
+      "sources": [{ "source": "mausritter-srd" }],
+      "capacity": {
+        "size": 1
+      }
+    },
+    {
+      "id": "mausritter:item:acorn-helmet",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Acorn Helmet",
+        "de": "Eichelhelm"
+      },
+      "description": {
+        "en": "The cap of an acorn with a strap of grass.",
+        "de": "Der Hut einer Eichel mit einem Riemen aus Gras."
+      },
+      "sources": [{ "source": "mausritter-srd" }],
+      "capacity": {
+        "size": 1
+      }
+    },
+    {
+      "id": "mausritter:item:thorn-dagger",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Thorn Dagger",
+        "de": "Dornendolch"
+      },
+      "description": {
+        "en": "A rose thorn on a handle of bark.",
+        "de": "Ein Rosendorn an einem Griff aus Rinde."
+      },
+      "sources": [{ "source": "mausritter-srd" }],
+      "capacity": {
+        "size": 1
+      },
+      "rolls": [
+        {
+          "id": "damage",
+          "type": "damage",
+          "dice": "1d6"
+        }
+      ]
+    }
+  ]
+}

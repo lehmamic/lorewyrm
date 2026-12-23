@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Infrastructure.Compendium;
 using Microsoft.Extensions.Logging;
 
 namespace DmTool.Infrastructure.RuleEngine;
@@ -9,6 +10,7 @@ internal sealed partial class BundledRulePluginReader(RulePluginOptions options,
     private const string ManifestFile = "manifest.json";
     private const string ScriptFile = "system.js";
     private const string PackFile = "pack.json";
+    private const string CompendiumFolder = "compendium";
 
     public async Task<IReadOnlyList<RulePluginBundle>> ListAsync(CancellationToken cancellationToken)
     {
@@ -35,7 +37,10 @@ internal sealed partial class BundledRulePluginReader(RulePluginOptions options,
                 Path.GetFileName(directory),
                 await File.ReadAllTextAsync(manifest, cancellationToken),
                 await File.ReadAllTextAsync(script, cancellationToken),
-                File.Exists(pack) ? await File.ReadAllTextAsync(pack, cancellationToken) : RulePluginBundle.EmptyPack));
+                File.Exists(pack) ? await File.ReadAllTextAsync(pack, cancellationToken) : RulePluginBundle.EmptyPack)
+            {
+                Compendium = await ContentPackFolders.ReadAsync(Path.Combine(directory, CompendiumFolder), cancellationToken),
+            });
         }
 
         return bundles;

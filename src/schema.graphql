@@ -122,8 +122,10 @@ type Query {
     locale: String! = "en"
     "Includes the books assigned to the viewer, as for an own character."
     includeOwnBooks: Boolean! = false
-    "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. Without it administrators get every book."
+    "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. Without it administrators get every book. onlyUnlocked wins over it."
     onlyAssigned: Boolean! = false
+    "Only what is open to everyone in the campaign, such as for a stat block. Leaves out what only the viewer may read; includeOwnBooks then has no effect."
+    onlyUnlocked: Boolean! = false
   ): [CompendiumEntry!]! @cost(weight: "10")
   "Checks the prerequisites of compendium entries against a character draft given as JSON."
   checkPrerequisites(entryIds: [String!]!, character: String!, campaignId: ID): [PrerequisiteCheck!]!

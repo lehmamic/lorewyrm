@@ -19,6 +19,13 @@ public sealed class CharacterRuleEngine(
             plugin,
             await sourceAccess.GetForAsync(campaign, SourceScope.Character, cancellationToken));
 
+    public async Task<CharacterRuleSession> OpenForCampaignAsync(
+        Campaign campaign, RulePlugin? plugin, CancellationToken cancellationToken) =>
+        Open(
+            (campaign.RuleSystemId, campaign.RuleSystemMajor),
+            plugin,
+            await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken));
+
     public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
         new(
             engine,

@@ -23,6 +23,12 @@ public sealed record PluginUpdatePolicy(bool PreferPrereleases)
     public RulePlugin? Latest(IEnumerable<RulePlugin> installed) =>
         Candidates(installed).MaxBy(plugin => plugin.Manifest.Version);
 
+    public PluginVersion? HigherThan(PluginVersion version, IEnumerable<RulePlugin> installed) =>
+        Latest(installed)?.Manifest.Version is { } latest && latest > version ? latest : null;
+
+    public bool BringsCompendium(PluginVersion version, IEnumerable<RulePlugin> installed) =>
+        Accepts(version) && HigherThan(version, installed) is null;
+
     public static IReadOnlyList<RulePluginReplacement> Superseded(IReadOnlyCollection<RulePlugin> installed, RulePlugin by) =>
     [
         .. installed

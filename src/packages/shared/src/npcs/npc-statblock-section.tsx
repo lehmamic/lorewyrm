@@ -9,6 +9,7 @@ import { CompendiumEntryLink } from '../compendium/compendium-entry-link';
 import { CompendiumEntryView } from '../compendium/compendium-entry-view';
 import { useLocale } from '../i18n/locale-provider';
 import { campaignStatblocksPath } from '../routing/app-path';
+import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { BaseMissingAlert } from '../statblocks/base-missing-alert';
 import { StatblockBody } from '../statblocks/statblock-body';
@@ -104,7 +105,11 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
       </Text>
       {statblock.view?.isBaseAvailable === false && <BaseMissingAlert />}
       <RulesBoundary plugin={campaign?.rulePlugin} needsClientUpdate={campaign?.rulePluginNeedsClientUpdate ?? false}>
-        {({ pluginId }) => <OwnStatblockBody pluginId={pluginId} source={statblock.view?.data ?? statblock.data} />}
+        {({ pack, pluginId, systemId }) => (
+          <RuleEntriesProvider systemId={systemId} campaignId={campaignId} onlyUnlocked pack={pack}>
+            <OwnStatblockBody pluginId={pluginId} source={statblock.view?.data ?? statblock.data} />
+          </RuleEntriesProvider>
+        )}
       </RulesBoundary>
     </>
   );

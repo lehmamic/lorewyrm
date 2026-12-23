@@ -307,6 +307,44 @@ describe('CompendiumPage without a campaign', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows the free rules to a person without a campaign', async () => {
+    const user = userEvent.setup();
+    const { container } = renderApp({
+      path: '/compendium',
+      fetchGraphQL: createFixtureApi({ campaigns: [], onQuery: compendiumQueries([caveToad, emberDart]) }),
+    });
+
+    expect(await screen.findByRole('link', { name: 'Cave Toad' })).toBeInTheDocument();
+    expect(screen.getByText(/^The free rules of every rule system/)).toBeInTheDocument();
+    expect(screen.queryByText(/^Everything on the server/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Books' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search the compendium' }), 'nothing');
+
+    expect(await screen.findByText(/Without a campaign only the free rules are searched/)).toBeInTheDocument();
+  });
+
+  it.each([
+    { kind: 'srd', links: 1 },
+    { kind: 'book', links: 0 },
+  ])('links a peek without a campaign to $links page(s) for a source of the kind $kind', async ({ kind, links }) => {
+    const user = userEvent.setup();
+    const sources = [{ __typename: 'CompendiumEntrySource', source: 'sample', kind, page: null }];
+    renderApp({
+      path: '/compendium',
+      fetchGraphQL: createFixtureApi({
+        campaigns: [],
+        onQuery: compendiumQueries([entryFixture({ ...caveToad, sources })]),
+      }),
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Peek at Cave Toad' }));
+
+    const peek = within(await findDetails('Cave Toad'));
+    expect(peek.queryAllByRole('link', { name: 'Open' })).toHaveLength(links);
+  });
+
   it('keeps the rule system when the search is reset', async () => {
     const user = userEvent.setup();
     const { router } = renderFull('?system=dnd-2024&type=spell&q=nothing');

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
@@ -128,6 +129,17 @@ public sealed class CharacterRuleEngineTests
         await DeriveAsync(session);
 
         Assert.Equal([ContentPackId.From("dnd-2024-core")], session.UsedPacks);
+    }
+
+    [Fact]
+    public async Task AResultForTheWholeCampaignUsesOnlyTheBooksOfTheCampaign()
+    {
+        var campaign = _context.Has(
+            CampaignFactory.Start(_context.Has(WorldFactory.Own(_context.SignedIn)), _context.SignedIn));
+
+        await _context.CharacterRuleEngine(_engine).OpenForCampaignAsync(campaign, Plugin("1.0.0"), Token);
+
+        Assert.Equal([SourceScope.Campaign], _context.SourceAccess.CampaignScopes);
     }
 
     [Fact]

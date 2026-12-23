@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Persistence;
-using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Exceptions;
@@ -16,7 +15,7 @@ public sealed class RateEncounterQueryHandler(
     ICampaignRepository campaigns,
     RulePluginSelection plugins,
     OpponentLoader opponents,
-    IRuleEngine engine,
+    CharacterRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<RateEncounterQuery, EncounterDifficultyResponse>
 {
@@ -30,9 +29,9 @@ public sealed class RateEncounterQueryHandler(
         var own = await LoadStatblocksAsync(campaign, query, cancellationToken);
         var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
 
-        return await engine.RateAsync(
-            campaign,
-            plugin,
+        var session = await engine.OpenForCampaignAsync(campaign, plugin, cancellationToken);
+
+        return await session.RateAsync(
             query.PartyLevels,
             query.Opponents.Select(opponent => Opponent(opponent, entries, own)),
             query.Locale,

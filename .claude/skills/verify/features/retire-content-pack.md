@@ -10,6 +10,7 @@ An administrator takes a content pack out of use that others replace. Other pack
 - `pack-restore` brings it back.
 - `pack-no-revival` keeps it retired when it is uploaded again.
 - `pack-book-gone` takes a book out of every list when no active pack brings it.
+- `pack-of-plugin` keeps a pack that came with a plugin.
 - `pack-retire-rights` refuses everybody who is no administrator.
 
 ## How to get to it (user POV)
@@ -19,7 +20,7 @@ An administrator takes a content pack out of use that others replace. Other pack
 
 ## Driving it with verify.ts
 
-Preconditions: `install-rule-system` has passed on this launch. It adds the second pack, which shares the spell `Ember Dart`, the book
+Preconditions: `install-rule-system` has passed on this launch. It adds a plugin with a pack of its own and the second pack, which shares the spell `Ember Dart`, the book
 `Sample Handbook` and its section `Casting` with the first sample pack.
 
 - **The start.** The game master has the book open in the campaign.
@@ -91,6 +92,18 @@ click in alertdialog button "Cancel"
 gone alertdialog
 reload
 text row /dnd-2024-sample/ "Active"
+```
+
+- **A pack that came with a plugin** has no way to retire it, and the server refuses it.
+
+```steps admin
+text row /mausritter-srd/ "Comes with the plugin"
+gone button "Retire mausritter-srd"
+graphql { contentPacks { id packId isFromPlugin } }
+keep bundled contentPacks "mausritter-srd" id
+graphql { contentPackRetirement(id: "<bundled>") { entryCount } }
+answer "\"contentPackRetirement\": null"
+refused "came with a plugin" graphql mutation { retireContentPack(input: { id: "<bundled>" }) { contentPack { id } errors { ... on Error { message } } } }
 ```
 
 - **Retire, and take it back with the notice.**
@@ -234,5 +247,4 @@ graphql mutation { revokeBook(input: { userId: "<greta>", bookId: "dnd-2024:samp
 
 - The two sample packs have the same sources and version. Rows, buttons and the dialog name a pack by its id.
 - An administrator sees every book everywhere. Prove with `gm` what is gone.
-- Not driven: a pack that came with a plugin (no way to retire it is offered), the import at server start and the recalculation of
-  characters. The integration tests cover them.
+- Not driven: the import at server start and the recalculation of characters. Tests of the server cover them.

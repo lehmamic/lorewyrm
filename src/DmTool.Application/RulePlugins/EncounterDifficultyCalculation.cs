@@ -1,18 +1,14 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.RuleEngine;
-using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
-using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.RulePlugins;
 
 internal static class EncounterDifficultyCalculation
 {
     public static async Task<EncounterDifficultyResponse> RateAsync(
-        this IRuleEngine engine,
-        Campaign campaign,
-        RulePlugin? plugin,
+        this CharacterRuleSession session,
         IEnumerable<int> partyLevels,
         IEnumerable<JsonObject> opponents,
         string locale,
@@ -23,9 +19,7 @@ internal static class EncounterDifficultyCalculation
             ["party"] = new JsonArray([.. partyLevels.Select(level => (JsonNode)new JsonObject { ["level"] = level })]),
             ["opponents"] = new JsonArray([.. opponents]),
         };
-        var result = await engine.InvokeAsync(
-            campaign,
-            plugin,
+        var result = await session.InvokeAsync(
             PluginOperation.Difficulty,
             (RulePluginSchemas.DifficultyRequest, JsonSerializer.SerializeToElement(request)),
             RulePluginSchemas.DifficultyResult,

@@ -81,7 +81,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
             _context.Articles,
             _sessions,
             _context.Statblocks,
-            new StatblockRules(_context.RulePluginSelection, _engine),
+            new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
             _context.UsableEntries,
             _context.LootReferences);
 
@@ -428,7 +428,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
                 _context.RulePluginSelection,
                 Access,
                 new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
-                _engine,
+                _context.CharacterRuleEngine(_engine),
                 _context.Policy,
                 NullLogger<RateEncountersQueryHandler>.Instance)
             .Handle(new RateEncountersQuery(ids), Token);

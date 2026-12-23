@@ -127,8 +127,7 @@ styled.div`
   agent panel. It never matches outside of `main`.
 - `viewport` (with `@media`) measures the window. Use it for the shell and for content of dialogs, sheets and hover cards.
 - A threshold of a single component is an unnamed container query on its own container.
-- `src/styles/breakpoint.test.ts` rejects every other width, also in `@lorewyrm/shared`, the web app and the Studio. Reasons:
-  [ADR-030](../../../docs/14-decision-log/adr-030-layout-breakpoints-and-container-queries.md).
+- `src/styles/breakpoint.test.ts` rejects every other width, also in `@lorewyrm/shared`, the web app and the Studio.
 
 ## Conventions
 

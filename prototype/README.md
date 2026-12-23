@@ -1,6 +1,6 @@
 # DM Tool – Prototyp
 
-Klickbarer Prototyp zum Verfeinern der Ideen aus `docs/01-brainstorming.md`. Wegwerfcode, kein Fundament.
+Klickbarer Prototyp zum Verfeinern der Ideen. Wegwerfcode, kein Fundament.
 
 ## Starten
 

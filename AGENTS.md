@@ -3,10 +3,10 @@
 Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspaces and a .NET solution.
 **All agent instructions live in this file.** `CLAUDE.md` contains nothing but `@AGENTS.md`.
 
-- Architecture: `docs/02-architecture.md`. Brainstorming: `docs/01-brainstorming.md`.
+- Architecture: `docs/02-architecture.md`. Decisions: `docs/14-decision-log/index.md`.
 - The template is `world-builder` (`~/Data/Repositories/world-builder`). Where nothing is said here, its `AGENTS.md`
-  and decision log apply, with the deviations from `docs/02-architecture.md` (MongoDB instead of Marten, Vite
-  instead of Next.js).
+  and decision log apply, except for its rules about writing ADRs (see "Decision log" below), with the deviations from
+  `docs/02-architecture.md` (MongoDB instead of Marten, Vite instead of Next.js).
 - `prototype/` is the clickable throwaway prototype with its own rules (`prototype/AGENTS.md`). Do not take code
   from there without adapting it to the rules here.
 - Write code, documentation and commit messages in English.
@@ -57,7 +57,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   (generated, never edit by hand). `npm run packs:check-options -- <folder>`: plays every class and subclass of
   a content pack to level 20. See `docs/03-content-packs.md`, step 7.
 - `node tooling/lorewyrm.ts inspect <folder|zip>`: HTML report of what a plugin or content pack contains, its gaps, and the differences to a
-  reference, another version or a server. Of a book pack it is private. See `docs/14-decision-log/adr-045-inspecting-packages-with-the-cli.md`.
+  reference, another version or a server. Of a book pack it is private.
 - `npm run packs:upload -- <folder|zip> --target local|production [--dry-run]`: checks a rule plugin or content pack and uploads it to a
   running server. Signs in through the browser, or with `LOREWYRM_PUBLISHER_SECRET` as the client `lorewyrm-publisher`; needs the realm role `administrator` or `package-publisher`. See `docs/03-content-packs.md`.
 - `POST /admin/packages` takes rule plugins and content packs as a zip (`?dryRun=true` only checks), `/admin/content-packs` content packs
@@ -68,8 +68,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `npm run schema:types`: regenerates `src/packages/plugin-api/src/v1/schema-types.ts` from the JSON Schema. A test
   fails when it is stale.
 - Once per clone, for `git blame` without the formatting commit: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
-- `npm run format` (Prettier writes), `npm run format:check` (CI). Rules and reasons:
-  `docs/14-decision-log/adr-001-eslint-and-prettier.md`.
+- `npm run format` (Prettier writes), `npm run format:check` (CI).
 - `npm run typecheck` runs TypeScript 7 (package `typescript-7`). The package `typescript` is 6.0, only for
   typescript-eslint and the editor. Never call a bare `tsc` in a script: both packages ship one.
 - CI: `.github/workflows/build.yml` runs `typecheck`, `lint`, `deps`, `format:check` and `test` on every pull
@@ -80,7 +79,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   allows `@lorewyrm/plugin-api` by a range: a new major of the API needs a new range.
 - Publishing the npm packages: workflow `.github/workflows/publish-packages.yml`, after every successful deploy of `main`. It publishes
   each version that is not on npm yet and sets the tag `<package>@<version>`. Started by hand it publishes `<version>-next.<n>` with the npm
-  tag `next`. **NEVER** publish or tag by hand. See `docs/14-decision-log/adr-043-publishing-npm-packages.md`.
+  tag `next`. **NEVER** publish or tag by hand.
 - Release of the Studio: workflow `.github/workflows/release.yml`, started by hand with the version of
   `src/studio/package.json`. Needs `docs/releases/<version>.md`. See `docs/05-studio-release.md`.
 - `npm run pack:check --workspace=@lorewyrm/studio` packs the Studio for macOS without a certificate,
@@ -136,6 +135,21 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `TERRAFORM_ENABLED=false` the Terraform workflow is skipped and the deploy reads the first two values
   from environment secrets instead (see "Terraform off in CI" in `infrastructure/README.md`).
 
+## Decision log
+
+- **MUST** write every ADR with the skill `007-architecture:adr`. Without that skill keep its format: Status, Context, Decision (`We will ...`, at
+  most three sentences), Consequences (3 to 6 bullets), nothing else, and the whole record on one screen.
+- **NEVER** write an ADR on your own initiative, also not as part of a feature or because a plan or template asks for one. When a decision seems to
+  need one, ask the user once. Write it only after the user confirmed the decision (`Accepted`) or wants to propose it (`Proposed`).
+- An ADR is only for a decision that shapes the structure of the system, affects several parts of it, had real alternatives and is expensive to
+  reverse. Examples: rule systems as plugins, authorization in the application layer, images in GridFS.
+- An ADR is not documentation of code or features. **NEVER** record how something works, the behavior of a feature, UI, fields, API versions,
+  coding conventions, tool settings or the progress of a build there. Conventions go into this file, how something works into the documentation in `docs/`,
+  the rest is in the code and the pull request.
+- **NEVER** edit an accepted ADR because details changed. Only a new decision replaces it: write a new ADR and set the status of the old one to
+  `Superseded by ADR-NNN`.
+- Numbers are sequential and never used again, also those of removed records. Add every new record to `docs/14-decision-log/index.md`.
+
 ## Before every commit
 
 - **MUST** run `npm run lint` and `npm run format` before every commit. Both must pass.
@@ -153,8 +167,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **NEVER** use raw colors, spacing or fonts, always the tokens from
   `src/packages/design-system/src/tokens/`. Dark mode first.
 - **MUST** build pages on `Page` or `WorkspaceLayout` and take every breakpoint from the design system: `mainArea` inside a page,
-  `viewport` in the shell and in portals. **NEVER** hide sideways overflow, fix the element that is too wide. See
-  `docs/14-decision-log/adr-030-layout-breakpoints-and-container-queries.md`.
+  `viewport` in the shell and in portals. **NEVER** hide sideways overflow, fix the element that is too wide.
 - **MUST** build UI from `@lorewyrm/design-system` (see its `README.md`) before writing own styled elements. Its
   components follow shadcn/ui on Radix primitives. **NEVER** use native `<select>` or date/time inputs: use
   `Select`, `Combobox`, `DatePicker`, `TimePicker`, `DateTimePicker`.
@@ -167,20 +180,18 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **NEVER** load API data outside Relay. Fragments live with the component that renders them.
 - **MUST** load the data of a view with `useLazyLoadQuery`, so that a refresh finds the query. A list that loads more pages also
   calls `useRefreshLoadedPages`, and a form that is always open keeps its input with `useSavedDraft`. A view that must not start with
-  stored data uses `useFreshQuery`, never the policy `network-only`. See
-  `docs/14-decision-log/adr-037-refreshing-data.md`.
+  stored data uses `useFreshQuery`, never the policy `network-only`.
 - **MUST** route every visible text through Lingui macros (`useLingui().t`, `<Trans>`) and translate it to German in
   the `de.po` of its package (`npm run lingui:extract` shows no missing entries).
 - **MUST** define routes once in `@lorewyrm/shared` (`createAppRoutes`). The apps only pick the router (browser in
   the web, hash in the Studio) and pass extras like the Studio settings section `agent`.
 - **MUST** show texts and values of plugins, the compendium and books through `useMeasures()` from `measures/` in `@lorewyrm/shared`,
-  never convert units elsewhere and never save or send a converted value. See
-  `docs/14-decision-log/adr-044-measures-are-converted-for-display.md`.
+  never convert units elsewhere and never save or send a converted value.
 - **MUST** keep tab, search, filter, loaded pages and a selected detail in the URL with `useUrlState` from
   `routing/url-state` in `@lorewyrm/shared`, never in component state. Open dialogs, menus and input stay out of it, and so do
-  search and filters inside a side tool. See `docs/14-decision-log/adr-032-view-state-in-the-url.md`.
+  search and filters inside a side tool.
 - **MUST** add a new tool of the side panel as one `SideTool` in the registry (`src/packages/shared/src/side-tools/core-side-tools.tsx`),
-  never in the shell. See `docs/14-decision-log/adr-038-tool-panel.md`.
+  never in the shell.
 - **MUST** register every new app-wide action and every entity that can be opened as a command with
   `useRegisterAppCommands` (memoized list, `src/packages/shared/src/app-commands/`). The command bar ⌘P and the
   agent read only this registry; never add entities to the bar itself.
@@ -191,7 +202,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **MUST** announce unsaved input of every editor outside a dialog with `useAnnounceUnsavedInput`, also when it saves by
   itself with a delay. The update of the Studio and the agent wait for it.
 - **MUST** list a library of the Studio under `dependencies` only when `main` loads it at runtime. What Vite bundles is a
-  `devDependency`. See `docs/14-decision-log/adr-028-studio-releases-and-updates.md`.
+  `devDependency`.
 - **MUST** wrap every mutation in a `use<Name>Mutation` hook returning `{ execute, isProcessing }`.
 - **ALWAYS** build string enums with this pattern and compare against the constants:
 
@@ -249,8 +260,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **MUST** register services in the layer that owns them (`AddApplication`, `AddInfrastructure`). `Program.cs`
   only composes.
 - **NEVER** throw `DomainException` outside `DmTool.Domain`. Other layers throw a `UseCaseException` such as
-  `InvalidInputException`; a rule an aggregate can decide moves into the domain. See
-  `docs/14-decision-log/adr-012-exceptions-per-layer.md`.
+  `InvalidInputException`; a rule an aggregate can decide moves into the domain.
 - **MUST** add a constructor to `ValidationError` for every new `UseCaseException`: Hot Chocolate matches the exact type.
 - **NEVER** return domain entities from the application layer, always map them onto response records (Mapperly).
 - **MUST** declare package versions in `src/Directory.Packages.props`, not in the project files.

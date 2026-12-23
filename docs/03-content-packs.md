@@ -1,7 +1,7 @@
 # Content packs: build, check, upload
 
 A content pack brings compendium entries and their images for one rule system. The way is the same for every pack and
-every system. Model and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md).
+every system. Reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md).
 
 Book content never goes into this repository or the container image. Locally the server can import packs from a folder at
 start (`Compendium:PackPath`, see `AGENTS.md`); a server in the cluster gets them by upload.
@@ -25,7 +25,7 @@ layout; samples are in `src/packages/plugin-api/fixtures/content-packs/`.
 
 ### Filters and book text
 
-Both are optional, see [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
+Both are optional.
 
 - `manifest.facets`: labels for values of a filter that the plugin does not name. Which `data` keys can be filtered is declared by the plugin
   (`facets` in its `pack.json`), and its labels win. A key the plugin does not declare can be filtered for the entries of this pack only.
@@ -56,8 +56,8 @@ node tooling/lorewyrm.ts inspect <folder> --compare production
 ```
 
 It lists the entries per type with source and languages, the relations (class, subclasses, features per level, spell lists), gaps, and the
-differences to a reference, another version or the server. The report of a book pack holds names from the book: never publish it. Reasons and options:
-[ADR-045](14-decision-log/adr-045-inspecting-packages-with-the-cli.md) and the [README of the CLI](../src/packages/cli/README.md#inspect-a-package).
+differences to a reference, another version or the server. The report of a book pack holds names from the book: never publish it. See the
+[README of the CLI](../src/packages/cli/README.md#inspect-a-package).
 
 ### Open rules as a book
 
@@ -173,8 +173,8 @@ The content is then open for everyone in that campaign, and only there. Administ
 
 ## 7. Free rules in the D&D 2024 plugin
 
-The plugin `src/systems/dnd-2024` ships the whole SRD 5.2.1, so characters work without a content pack
-([ADR-019](14-decision-log/adr-019-compendium-entries-in-rule-plugins.md)). The files in `src/systems/dnd-2024/srd/` are
+The plugin `src/systems/dnd-2024` ships the whole SRD 5.2.1, so characters work without a content pack.
+The files in `src/systems/dnd-2024/srd/` are
 generated from the pack of step 2. Never edit them by hand:
 
 ```bash

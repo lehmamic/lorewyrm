@@ -106,7 +106,7 @@ export default defineConfig(
         {
           name: 'react-router',
           importNames: ['useSearchParams'],
-          message: 'Use useUrlState, see docs/14-decision-log/adr-032-view-state-in-the-url.md.',
+          message: 'Use useUrlState, see AGENTS.md.',
         },
       ],
       'no-restricted-syntax': [
@@ -114,7 +114,7 @@ export default defineConfig(
         {
           selector:
             "CallExpression[callee.name='useLazyLoadQuery'] Property[key.name='fetchPolicy'][value.value='network-only']",
-          message: 'Use useFreshQuery, see docs/14-decision-log/adr-037-refreshing-data.md.',
+          message: 'Use useFreshQuery, see AGENTS.md.',
         },
       ],
     },

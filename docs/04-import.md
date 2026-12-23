@@ -1,8 +1,7 @@
 # Import: wiki and prototype campaigns
 
 One command brings the content of a Markdown wiki (Elarion) and campaigns of the prototype into a running server. It
-signs in as you and uses the GraphQL endpoint, so everything belongs to you and all rules of the server apply. Reasons:
-[ADR-007](14-decision-log/adr-007-import-through-the-api-with-source-keys.md).
+signs in as you and uses the GraphQL endpoint, so everything belongs to you and all rules of the server apply.
 
 Private world and campaign content never goes into this repository. The command reads it from local folders.
 

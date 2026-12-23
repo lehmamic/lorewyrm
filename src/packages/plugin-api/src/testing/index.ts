@@ -1,11 +1,10 @@
+export { type PluginDirectory, readPluginDirectory } from './bundles.ts';
+export { type ContractRun, verifyPluginContract } from './contract.ts';
 export {
-  findPluginDirectories,
-  type PluginDirectory,
-  pluginRoots,
-  readPluginDirectory,
-  repositoryRoot,
-} from './bundles';
-export { type ContractRun, verifyPluginContract } from './contract';
-export { type CallOptions, createFakeHost, createTestHostApi, type FakeHost, type FakeHostOptions } from './fake-host';
-export { hostileBundles, scriptBundle, testShims } from './fixtures';
-export { type GoldenOutcome, runGoldenCase, runGoldenCases } from './golden';
+  type CallOptions,
+  createFakeHost,
+  createTestHostApi,
+  type FakeHost,
+  type FakeHostOptions,
+} from './fake-host.ts';
+export { type GoldenOutcome, runGoldenCase, runGoldenCases } from './golden.ts';

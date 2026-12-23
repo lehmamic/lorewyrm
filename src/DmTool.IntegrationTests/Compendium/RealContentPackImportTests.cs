@@ -21,9 +21,9 @@ public sealed class RealContentPackImportTests(MongoFixture mongo) : IClassFixtu
                    ?? throw new InvalidOperationException($"Set {PackPathVariable} to a folder of content packs.");
         var database = mongo.NewDatabase();
         await new CompendiumEntryIndexes().CreateAsync(database, token);
-        var handler = new ImportContentPackCommandHandler(
+        var handler = new ImportContentPackCommandHandler(new ContentPackImporter(
             new MongoCompendiumRepository(database), new MongoBookContentRepository(database), new MongoContentPackRepository(database),
-            new GridFsImageStore(database), SystemClock.Instance);
+            new GridFsImageStore(database), SystemClock.Instance));
         var reader = new ContentPackFolderReader(
             new CompendiumOptions { PackPath = path }, NullLogger<ContentPackFolderReader>.Instance);
         var packs = await reader.ListAsync(token);

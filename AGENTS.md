@@ -18,7 +18,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | `infrastructure/` | Terraform: Keycloak realms and clients (mail through Mailtrap), MongoDB Atlas (HCP workspace `lorewyrm`) |
 | `src/packages/design-system/` | `@lorewyrm/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
 | `src/packages/shared/` | `@lorewyrm/shared`: pages and domain components for web app and Studio, Relay environment, i18n, ports (`PluginHost`, `Platform`) |
-| `src/packages/plugin-api/` | `@lorewyrm/plugin-api`: rule plugin contract (JSON Schema, generated types, `definePlugin`), host scripts (`./host`), test kit (`./testing`), fixture plugins. No runtime dependencies |
+| `src/packages/plugin-api/` | `@lorewyrm/plugin-api`, published on npm: rule plugin contract (JSON Schema, generated types, `definePlugin`), host scripts (`./host`), test kit (`./testing`), fixture plugins. No runtime dependencies |
 | `src/packages/plugin-host-worker/` | `@lorewyrm/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
 | `src/systems/<id>/` | Own rule system plugins (`@lorewyrm/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json` |
 | `src/web/` | `@lorewyrm/web`: Vite app, a thin shell around `@lorewyrm/shared` |
@@ -54,6 +54,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   a content pack to level 20. See `docs/03-content-packs.md`, step 7.
 - `npm run packs:upload -- <folder> --target local|production`: checks a content pack and uploads it to a running server.
   Signs in through the browser, needs the realm role `administrator` or `package-publisher`. See `docs/03-content-packs.md`.
+- `POST /admin/packages` takes rule plugins and content packs as a zip (`?dryRun=true` only checks), `/admin/content-packs` content packs
+  only. Every change needs a new version. A new part of a package is checked in `UploadPackageCommandHandler` before anything is written.
 - `npm run import -- --target local|production --wiki <folder> --prototype <folder> [--dry-run]`: imports a Markdown wiki
   and prototype campaigns through the GraphQL endpoint; the source overwrites. `npm run import:seed` fills a local server
   from `seed/`. A new type is one importer in `tooling/import/`. See `docs/04-import.md`.
@@ -66,6 +68,11 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   typescript-eslint and the editor. Never call a bare `tsc` in a script: both packages ship one.
 - CI: `.github/workflows/build.yml` runs `typecheck`, `lint`, `deps`, `format:check` and `test` on every pull
   request, in a second job `build:systems` and `dotnet test src/DmTool.slnx`, and on macOS `pack:check` with the check below.
+- `npm run packages:check`: builds the npm packages in `tooling/npm-packages.ts` (script `build:package` of each, into its `dist/`). For a
+  version that is not on npm yet it runs `npm publish --dry-run`, for one that is it fails when the content differs. Also in CI.
+- Publishing the npm packages: workflow `.github/workflows/publish-packages.yml`, after every successful deploy of `main`. It publishes
+  each version that is not on npm yet and sets the tag `<package>@<version>`. Started by hand it publishes `<version>-next.<n>` with the npm
+  tag `next`. **NEVER** publish or tag by hand. See `docs/14-decision-log/adr-043-publishing-npm-packages.md`.
 - Release of the Studio: workflow `.github/workflows/release.yml`, started by hand with the version of
   `src/studio/package.json`. Needs `docs/releases/<version>.md`. See `docs/05-studio-release.md`.
 - `npm run pack:check --workspace=@lorewyrm/studio` packs the Studio for macOS without a certificate,
@@ -206,6 +213,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   `src/systems/*`. A new network API goes into `plugin-api/src/host/network-apis.ts` and `fixtures/hostile/network-access.js`.
 - **MUST** cover every hook a plugin implements with cases in its `golden.json`; they run in every host.
 - Change the schema only additively within a major (a new minor of the API); then run `npm run schema:types`.
+- **MUST** raise the version of `src/packages/plugin-api/package.json` when the content of the package changes: major and minor are the
+  API version (`HostApiVersions`), everything else is a patch. Helpers that need this repository go into `./testing/repository`, which
+  is not published.
 
 ## Backend (.NET)
 

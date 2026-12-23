@@ -8,6 +8,7 @@ using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
+using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Invitations;
 using DmTool.Application.Mail;
 using DmTool.Application.RulePlugins;
@@ -78,6 +79,10 @@ internal sealed class HandlerContext
     public InMemoryContentPackRepository ContentPacks { get; } = new();
 
     public InMemoryBookContentRepository BookContent { get; } = new();
+
+    public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, Clock);
+
+    public RulePluginInstaller RulePluginInstaller => new(RulePlugins, Clock);
 
     public FacetCatalog FacetCatalog => new(ContentPacks);
 

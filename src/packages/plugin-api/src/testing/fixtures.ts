@@ -3,7 +3,7 @@ import infiniteLoop from '../../fixtures/hostile/infinite-loop.js?raw';
 import memoryBomb from '../../fixtures/hostile/memory-bomb.js?raw';
 import networkAccess from '../../fixtures/hostile/network-access.js?raw';
 import shimV2 from '../../fixtures/shims/shim-v2.js?raw';
-import type { PluginBundle } from '../v1/contract';
+import type { PluginBundle } from '../v1/contract.ts';
 
 export const testShims = { v2: shimV2 };
 

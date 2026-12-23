@@ -1,4 +1,4 @@
-import type { CharacterDraft, CharacterEntry, Prerequisite } from './v1/schema-types';
+import type { CharacterDraft, CharacterEntry, Prerequisite } from './v1/schema-types.ts';
 
 function hasEntry(entries: readonly CharacterEntry[], id: string): boolean {
   return entries.some((entry) => entry.id === id || hasEntry(entry.children ?? [], id));

@@ -52,7 +52,8 @@ npm run packs:upload -- <folder> --target production
 ```
 
 The command checks the pack again, opens the browser for the sign-in, and sends the pack as a zip to
-`POST /admin/content-packs`. Close a Studio sign-in first: both use the port 47813. `DMTOOL_ISSUER` and `DMTOOL_API_URL`
+`POST /admin/content-packs`, the alias of `POST /admin/packages` that takes content packs only. Every change of a pack needs a new
+`manifest.version`, also a small one. Close a Studio sign-in first: both use the port 47813. `DMTOOL_ISSUER` and `DMTOOL_API_URL`
 override the addresses of the target.
 
 ## 5. Read the result
@@ -63,18 +64,50 @@ override the addresses of the target.
 | `updated` | Only changed entries were written; entries left out of the pack are marked as removed |
 | `unchanged` | The server already has exactly this pack |
 
+`imported` and `updated` are also what a dry run answers: `?dryRun=true` runs every check and writes nothing.
+
 For a pack with books the result also counts the changed and removed sections.
 
 | Error | What to do |
 |---|---|
 | 403, or "no realm role" | Assign the role, then run the command again |
+| 409 | The server has this version with other content. Raise `manifest.version` and upload again |
 | 413 | The archive is larger than 90 MB |
 | 422 | The pack or the zip is invalid. Every problem is listed and nothing was written |
 | 504, 524 or a lost connection | The import may still be running. Run the command again later, it should report `unchanged` |
 
-Further limits: 5,000 files and 256 MB unpacked. The import uses no transaction: if the server stops in the middle, run
+Further limits: 5,000 files and 256 MB unpacked, and 15 MB for the `manifest.json`, `system.js` and `pack.json` of a rule plugin
+together, because they are stored as one MongoDB document. The import uses no transaction: if the server stops in the middle, run
 the same upload again and it completes the rest. Uploading the previous version instead goes back to it. Uploads run one
 after the other: a second one waits until the first is done.
+
+### The endpoint for packages
+
+`POST /admin/packages` takes content packs and rule plugins as `application/zip` and recognizes the kind by the content:
+
+| Files at the root of the zip | Kind |
+|---|---|
+| `manifest.json` and `system.js`, optional `pack.json`, `golden.json` and `compendium/<pack-id>/` (each a content pack) | `plugin` |
+| `pack.json` with a `manifest`, optional `images/`, no `system.js` | `contentPack` |
+
+Both kinds get the same answer. For a content pack `goldenCases` is 0 and `contentPacks` has one element. The alias answers with
+that element alone.
+
+```json
+{
+  "kind": "plugin",
+  "id": "dnd-2024",
+  "version": "1.4.0",
+  "status": "imported",
+  "warnings": [],
+  "details": { "goldenCases": 98, "contentPacks": [{ "packId": "dnd-2024-srd", "version": "1.0.0", "status": "imported", "added": 900 }] }
+}
+```
+
+The server checks every part first, runs the golden cases of a plugin and then writes, the plugin last. The errors are those of the table
+above, with all problems of all parts in `problems`. A plugin without golden cases is accepted with a warning. Its compendium packs
+belong to its system, have only sources of the kind `srd` and lie in a folder named like their id. Plugin and packs have versions of
+their own: a pack can get a new version while the plugin stays the same, the status is then `updated`.
 
 ## 6. Assign and unlock the books
 

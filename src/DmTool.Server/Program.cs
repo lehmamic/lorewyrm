@@ -3,11 +3,11 @@ using DmTool.Application.Mail;
 using DmTool.Infrastructure;
 using DmTool.Server.Authentication;
 using DmTool.Server.Bff;
-using DmTool.Server.Compendium;
 using DmTool.Server.DataProtection;
 using DmTool.Server.GraphQL;
 using DmTool.Server.Images;
 using DmTool.Server.Mcp;
+using DmTool.Server.Packages;
 using DmTool.Server.RulePlugins;
 using ModelContextProtocol.AspNetCore;
 
@@ -70,7 +70,7 @@ app.MapMcpEndpoints();
 
 app.MapImages();
 
-app.MapContentPacks();
+app.MapPackages();
 
 app.MapPluginHost();
 

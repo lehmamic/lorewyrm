@@ -19,13 +19,12 @@ public sealed class RulePluginTests
     }
 
     [Fact]
-    public void AnInstalledVersionKeepsItsContent()
+    public void KnowsWhetherItHasTheSameContent()
     {
         var plugin = Plugin("1.0.0");
 
-        plugin.EnsureSameContent(plugin.ManifestJson, plugin.Script, plugin.Pack);
-        Assert.Throws<DomainException>(() =>
-            plugin.EnsureSameContent(plugin.ManifestJson, plugin.Script + " ", plugin.Pack));
+        Assert.True(plugin.HasSameContent(plugin.ManifestJson, plugin.Script, plugin.Pack));
+        Assert.False(plugin.HasSameContent(plugin.ManifestJson, plugin.Script + " ", plugin.Pack));
     }
 
     [Fact]

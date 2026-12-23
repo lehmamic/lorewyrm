@@ -10,22 +10,26 @@ namespace DmTool.Application.Compendium.Commands.ImportContentPack;
 
 internal sealed class ContentPackReader
 {
-    public const string DerivationVersion = "derivation-2";
+    private static readonly string[] DerivationVersions = ["derivation-2"];
 
     private readonly ImportContentPackCommand _command;
+    private readonly PluginPackRules? _rules;
     private readonly Instant _now;
     private readonly List<string> _problems = [];
     private readonly ContentPackImages _images;
 
-    private ContentPackReader(ImportContentPackCommand command, Instant now)
+    private ContentPackReader(ImportContentPackCommand command, PluginPackRules? rules, Instant now)
     {
         _command = command;
+        _rules = rules;
         _now = now;
         _images = new ContentPackImages(command.Images, now, _problems);
     }
 
-    public static ParsedContentPack Read(ImportContentPackCommand command, Instant now) =>
-        new ContentPackReader(command, now).Read();
+    public static string CurrentDerivation => DerivationVersions[^1];
+
+    public static ParsedContentPack Read(ImportContentPackCommand command, PluginPackRules? rules, Instant now) =>
+        new ContentPackReader(command, rules, now).Read();
 
     private ParsedContentPack Read()
     {
@@ -54,6 +58,7 @@ internal sealed class ContentPackReader
         }
 
         var sources = ReadSources(manifest);
+        _problems.AddRange(_rules?.Problems(packId, systemId, sources.Values) ?? []);
         var facets = FacetReader.ReadDefinitions(manifest, _problems);
         var entries = ReadEntries(
             root.Value.GetProperty("entries"), packId, systemId, originalLanguage, languages, sources, facets);
@@ -72,12 +77,12 @@ internal sealed class ContentPackReader
             originalLanguage,
             languages,
             [.. sources.Values],
-            PackHash(),
+            PackHash(CurrentDerivation),
             entries.Count,
             _now,
             facets);
 
-        return new ParsedContentPack(pack, entries, sections, _images.Stored);
+        return new ParsedContentPack(pack, entries, sections, _images.Stored, [.. DerivationVersions.Select(PackHash)]);
     }
 
     private JsonElement? Parse()
@@ -188,7 +193,7 @@ internal sealed class ContentPackReader
                     Optional(element, "schemaVersion")?.GetInt32() ?? CompendiumEntry.CurrentSchemaVersion,
                     Hash(
                     [
-                        DerivationVersion,
+                        CurrentDerivation,
                         element.GetRawText(),
                         imageHash ?? string.Empty,
                         originalLanguage,
@@ -300,7 +305,7 @@ internal sealed class ContentPackReader
             stored.Hash);
     }
 
-    private string PackHash() => Hash([DerivationVersion, _command.Pack, .. _images.Hashes]);
+    private string PackHash(string derivation) => Hash([derivation, _command.Pack, .. _images.Hashes]);
 
     private ContentPackRejectedException Rejected() => new(_problems);
 }

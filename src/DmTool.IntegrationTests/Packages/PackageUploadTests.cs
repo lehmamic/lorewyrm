@@ -1,0 +1,175 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using DmTool.IntegrationTests.Api;
+using DmTool.IntegrationTests.Compendium;
+using DmTool.Testing;
+using MongoDB.Bson;
+using MongoDB.Driver;
+
+namespace DmTool.IntegrationTests.Packages;
+
+public sealed class PackageUploadTests : IAsyncLifetime
+{
+    private static readonly string Fixture =
+        Path.Combine(Repository.Root, "src", "packages", "plugin-api", "fixtures", "plugins", "mausritter");
+
+    private readonly ApiFactory _factory = new() { PackPath = string.Empty };
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync() => await _factory.InitializeAsync();
+
+    public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
+
+    [Fact]
+    public async Task InstallsAPluginWithItsCompendiumPackFromCi()
+    {
+        using var client = PackagePublisher();
+
+        var (status, body) = await client.UploadPackageAsync(Plugin());
+
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
+        Assert.Equal(["kind", "id", "version", "status", "warnings", "details"], body.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(("plugin", "mausritter", "9.0.0", "imported"), Summary(body));
+        Assert.Empty(body.GetProperty("warnings").EnumerateArray());
+        Assert.True(body.GetProperty("details").GetProperty("goldenCases").GetInt32() > 0);
+        var pack = Assert.Single(body.GetProperty("details").GetProperty("contentPacks").EnumerateArray());
+        Assert.Equal(("mausritter-sample", "imported"), (pack.GetProperty("packId").GetString(), pack.GetProperty("status").GetString()));
+
+        (status, body) = await client.UploadPackageAsync(Plugin());
+
+        Assert.Equal((HttpStatusCode.OK, "unchanged"), (status, body.GetProperty("status").GetString()));
+    }
+
+    [Fact]
+    public async Task ImportsAContentPackWithTheSameAnswer()
+    {
+        using var client = _factory.CreateAdministratorClient();
+
+        var (status, body) = await client.UploadPackageAsync(ContentPackArchive.Of(SampleContentPack.Load(SampleContentPack.Dnd)));
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal(("contentPack", "dnd-2024-sample", "1.0.0", "imported"), Summary(body));
+        Assert.Equal(5, body.GetProperty("details").GetProperty("contentPacks")[0].GetProperty("added").GetInt32());
+    }
+
+    [Fact]
+    public async Task RefusesOtherContentUnderTheSameVersion()
+    {
+        using var client = _factory.CreateAdministratorClient();
+        await client.UploadPackageAsync(Plugin());
+        var before = await Counts();
+
+        var (status, body) = await client.UploadPackageAsync(Plugin(script => script + "\n"));
+
+        Assert.Equal(HttpStatusCode.Conflict, status);
+        Assert.Contains("mausritter@9.0.0", body.GetProperty("problems")[0].GetString(), StringComparison.Ordinal);
+        Assert.Equal(before, await Counts());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("?dryRun=true")]
+    public async Task AFailedGoldenCaseRefusesTheWholePackage(string query)
+    {
+        using var client = _factory.CreateAdministratorClient();
+        var before = await Counts();
+
+        var (status, body) = await client.UploadPackageAsync(
+            Plugin(script => "definePlugin({ deriveStats() { return { values: {} }; }, resolveRoll() { return null; } });"), query);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, status);
+        Assert.Contains(
+            body.GetProperty("problems").EnumerateArray(),
+            problem => problem.GetString()!.StartsWith("golden.json: ", StringComparison.Ordinal));
+        Assert.Equal(before, await Counts());
+    }
+
+    [Fact]
+    public async Task ADryRunSaysWhatWouldHappenAndWritesNothing()
+    {
+        using var client = _factory.CreateAdministratorClient();
+        var before = await Counts();
+
+        var (status, body) = await client.UploadPackageAsync(Plugin(), "?dryRun=true");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal(("plugin", "mausritter", "9.0.0", "imported"), Summary(body));
+        Assert.Equal(before, await Counts());
+    }
+
+    [Fact]
+    public async Task ChecksTheSignInTheRoleAndTheContentType()
+    {
+        using var anonymous = _factory.CreateClient();
+        using var user = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var publisher = PackagePublisher();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.UploadPackageAsync(Plugin())).Status);
+        Assert.Equal(HttpStatusCode.Forbidden, (await user.UploadPackageAsync(Plugin())).Status);
+        Assert.Equal(
+            HttpStatusCode.UnsupportedMediaType,
+            (await publisher.UploadPackageAsync(Plugin(), contentType: "application/json")).Status);
+    }
+
+    [Fact]
+    public async Task KestrelRefusesAnArchiveAboveTheLimit()
+    {
+        _factory.UseKestrel(0);
+        using var client = _factory.CreateAdministratorClient();
+        client.DefaultRequestHeaders.ExpectContinue = true;
+
+        var (status, _) = await client.UploadPackageAsync(new byte[91 * 1024 * 1024]);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, status);
+    }
+
+    private static (string?, string?, string?, string?) Summary(JsonElement body) =>
+        (body.GetProperty("kind").GetString(), body.GetProperty("id").GetString(), body.GetProperty("version").GetString(),
+            body.GetProperty("status").GetString());
+
+    private HttpClient PackagePublisher()
+    {
+        var client = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RealmRoleHeader, "package-publisher");
+        return client;
+    }
+
+    private static byte[] Plugin(Func<string, string>? change = null)
+    {
+        var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(Fixture, "dist", "manifest.json")))!;
+        manifest["version"] = "9.0.0";
+        var script = File.ReadAllText(Path.Combine(Fixture, "dist", "system.js"));
+        var sample = SampleContentPack.Load(SampleContentPack.Mausritter);
+        var pack = JsonNode.Parse(sample.Pack)!;
+        foreach (var source in pack["manifest"]!["sources"]!.AsArray())
+        {
+            source!["kind"] = "srd";
+        }
+
+        return ContentPackArchive.Of(
+        [
+            ("manifest.json", Encoding.UTF8.GetBytes(manifest.ToJsonString())),
+            ("system.js", Encoding.UTF8.GetBytes(change?.Invoke(script) ?? script)),
+            ("pack.json", File.ReadAllBytes(Path.Combine(Fixture, "dist", "pack.json"))),
+            ("golden.json", File.ReadAllBytes(Path.Combine(Fixture, "golden.json"))),
+            ("compendium/mausritter-sample/pack.json", Encoding.UTF8.GetBytes(pack.ToJsonString())),
+            .. sample.Images.Select(image => ($"compendium/mausritter-sample/images/{image.Key}", image.Value)),
+        ]);
+    }
+
+    private async Task<Dictionary<string, long>> Counts()
+    {
+        _ = _factory.Services;
+        var counts = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var name in new[] { "rulePlugins", "contentPacks", "compendiumEntries", "bookSections", "images.files" })
+        {
+            counts[name] = await _factory.Database.GetCollection<BsonDocument>(name)
+                .CountDocumentsAsync(_ => true, cancellationToken: Token);
+        }
+
+        return counts;
+    }
+}

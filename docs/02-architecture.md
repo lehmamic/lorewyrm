@@ -253,7 +253,8 @@ flowchart LR
 - **Contract.** `@lorewyrm/plugin-api`: the JSON Schema `schema/v1/system-api.schema.json` (single source; TS types
   generated into `src/v1/schema-types.ts`, C# validation embeds the same file), `definePlugin` and the `HostApiV1`
   type. `./host` holds the host scripts (`host/primitives.js`, `host/shim-v1.js`) and `createScriptHost`;
-  `./testing` holds the fake host, the golden runner and the contract check.
+  `./testing` holds the fake host, the golden runner and the contract check. Published on npm for plugins outside this
+  repository ([ADR-043](14-decision-log/adr-043-publishing-npm-packages.md)).
 - **Server.** Domain `RulePlugins` (`RulePlugin` aggregate, `PluginVersion`, `ApiVersion`, compatibility and update
   policy), Application use cases (install, list, resolve for a campaign, derive stats, resolve a roll, confirm a major
   upgrade) and the port `IRuleEngine`. Infrastructure has only the thin Jint adapter (fresh engine per call, bounded
@@ -320,7 +321,8 @@ Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app
 
 ### Planned: plugins and packs outside the app
 
-Not built yet. The sections above describe the running system; this is the target for the releases 0.3.0 to 0.6.0.
+The upload endpoint is built (see [Compendium](#compendium)), the rest is not. The sections above describe the running system; this is the
+target for the releases 0.3.0 to 0.6.0.
 
 ```mermaid
 flowchart LR
@@ -331,10 +333,9 @@ flowchart LR
     Server --> Entries[("compendium entries<br/>one layer per pack")]
 ```
 
-- **Repositories and upload.** One repository per system, one upload endpoint for plugins and content packs, automatic releases
-  without a deploy of the app: [ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md).
-- **Versions.** App, plugin API, plugins and packs have versions of their own, the npm packages are published, the calculation names
-  its packs, and the server deletes superseded minor and patch versions:
+- **Repositories.** One repository per system and automatic releases through the upload endpoint, without a deploy of the app: [ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md).
+- **Versions.** App, plugin API, plugins and packs have versions of their own, the calculation names its packs, and the server
+  deletes superseded minor and patch versions:
   [ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md).
 - **Migration and cleanup.** Every plugin version migrates the characters of all earlier ones. Obsolete entries, images and majors
   are deleted only by an administrator:
@@ -351,8 +352,10 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
   prerequisite specifications in `Compendium.Prerequisites`.
 - **Import.** `ImportContentPackCommand` validates the whole pack before writing, skips an unchanged pack, upserts
   changed entries and marks removed ones. `CompendiumPackStartup` imports every folder under `Compendium:PackPath`.
-  In the cluster an administrator or CI (role `package-publisher`) uploads a pack as a zip: `POST /admin/content-packs` sends `UploadContentPackCommand`,
-  which checks the realm role and passes the content to the same import. How to: [Content packs](03-content-packs.md).
+  In the cluster an administrator or CI (role `package-publisher`) uploads a zip: `POST /admin/packages` sends `UploadPackageCommand`
+  for rule plugins and content packs, `POST /admin/content-packs` is its alias for content packs. It checks the realm role, then every
+  part of the package (`ContentPackImporter`, `RulePluginInstaller`, `GoldenCaseRunner`), and writes only when all are valid, the plugin
+  last. The same version with other content is refused; only the import at start overwrites it. How to: [Content packs](03-content-packs.md).
   Test packs: `src/packages/plugin-api/fixtures/content-packs/`; the D&D 2024 pack is built in `dnd-books`.
 - **API.** GraphQL `compendiumEntries(systemId, types, search, facets, campaignId, locale, first, after)`,
   `compendiumFilters(systemId, type, campaignId, locale)` (counts of open entries only), `compendiumEntriesByIds(ids, campaignId, locale)` and `checkPrerequisites(entryIds, character, campaignId)`; MCP

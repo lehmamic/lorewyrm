@@ -1,2 +1,2 @@
-export * from './contract';
-export type * from './schema-types';
+export * from './contract.ts';
+export type * from './schema-types.ts';

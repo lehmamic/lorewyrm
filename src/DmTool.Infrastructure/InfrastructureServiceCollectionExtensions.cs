@@ -1,12 +1,14 @@
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Mail;
+using DmTool.Application.Abstractions.Packages;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Infrastructure.Compendium;
 using DmTool.Infrastructure.DataProtection;
 using DmTool.Infrastructure.Images;
 using DmTool.Infrastructure.Mail;
+using DmTool.Infrastructure.Packages;
 using DmTool.Infrastructure.Persistence;
 using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.Infrastructure.Persistence.Books;
@@ -103,8 +105,8 @@ public static class InfrastructureServiceCollectionExtensions
             PackPath = compendium[nameof(CompendiumOptions.PackPath)],
         });
         builder.Services.AddSingleton<IContentPackSource, ContentPackFolderReader>();
-        builder.Services.AddSingleton(new ContentPackArchiveLimits());
-        builder.Services.AddSingleton<IContentPackArchiveReader, ZipContentPackArchiveReader>();
+        builder.Services.AddSingleton(new PackageArchiveLimits());
+        builder.Services.AddSingleton<IPackageArchiveReader, ZipPackageArchiveReader>();
         builder.Services.AddHostedService<CompendiumPackStartup>();
 
         return builder;

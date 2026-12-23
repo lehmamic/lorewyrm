@@ -1,5 +1,5 @@
 import reference from '../../theme/theme-reference.json' with { type: 'json' };
-import type { Theme } from '../v1/schema-types';
+import type { Theme } from '../v1/schema-types.ts';
 import { channels, resolveColors, themeModes, type ThemeToken } from './resolve-theme.ts';
 
 type ContrastPair = {

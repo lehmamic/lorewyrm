@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { type PluginBundle, pluginKey } from '@lorewyrm/plugin-api';
-import { hostileBundles, scriptBundle } from '@lorewyrm/plugin-api/testing';
+import { hostileBundles, scriptBundle } from '@lorewyrm/plugin-api/testing/repository';
 import { PluginError, PluginErrorKind } from '@lorewyrm/shared/rule-engine';
 
 import { callOf, createTestRuntime } from './test/test-runtime';

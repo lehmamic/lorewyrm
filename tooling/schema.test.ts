@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { findPluginDirectories } from '../src/packages/plugin-api/src/testing/index.ts';
+import { findPluginDirectories } from '../src/packages/plugin-api/src/testing/repository.ts';
 import { schemaErrors } from './system-api-schema.ts';
 
 const plugins = findPluginDirectories();

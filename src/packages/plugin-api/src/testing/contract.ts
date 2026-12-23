@@ -1,7 +1,7 @@
-import type { PluginBundle } from '../v1/contract';
-import type { GoldenCase } from '../v1/schema-types';
-import { createFakeHost } from './fake-host';
-import { goldenEqual, runGoldenCases } from './golden';
+import type { PluginBundle } from '../v1/contract.ts';
+import type { GoldenCase } from '../v1/schema-types.ts';
+import { createFakeHost } from './fake-host.ts';
+import { goldenEqual, runGoldenCases } from './golden.ts';
 
 export type ContractRun = (bundle: PluginBundle, testCase: GoldenCase) => unknown;
 

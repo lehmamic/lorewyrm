@@ -404,6 +404,64 @@ public sealed class UploadPackageTests
         Assert.Equal(0, _context.ContentPacks.SavedCount);
     }
 
+    [Theory]
+    [InlineData("1.1.0", false)]
+    [InlineData("1.1.0", true)]
+    [InlineData("2.0.0", false)]
+    public async Task ALowerReleaseKeepsThePacksOfTheHigherOne(string higher, bool dryRun)
+    {
+        await Upload(
+            Plugin(compendium: [Compendium(Versioned(OpenSample(), higher))]) with { Manifest = Manifest(higher, api: "1.1") });
+
+        var response = await Upload(Plugin(compendium: [Compendium(Renamed(OpenSample()))]), dryRun);
+
+        Assert.Equal(ImportStatus.Imported, response.Status);
+        Assert.Empty(response.Details.ContentPacks);
+        Assert.Contains(
+            response.Warnings,
+            warning => warning.StartsWith($"{higher} is installed and higher than 1.0.0, so", StringComparison.Ordinal));
+        Assert.Equal((1, dryRun ? 1 : 2), (_context.ContentPacks.SavedCount, _context.RulePlugins.AddCount));
+        Assert.Equal(higher, Assert.Single(await _context.ContentPacks.ListAsync(Token)).Version);
+    }
+
+    [Fact]
+    public async Task AHigherPrereleaseDoesNotKeepAReleaseFromImportingItsPacks()
+    {
+        await Upload(Plugin() with { Manifest = Manifest("1.1.0-beta.1") });
+
+        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+
+        Assert.Empty(response.Warnings);
+        Assert.Single(response.Details.ContentPacks);
+    }
+
+    [Fact]
+    public async Task GoldenCasesReadTheCompendiumPacksAndThenThePluginPack()
+    {
+        const string both = "dnd-2024:monster:cave-toad";
+        const string onlyPlugin = "dnd-2024:class:fighter";
+        var seen = new Dictionary<string, string?>(StringComparer.Ordinal);
+        _engine.InvokeAsync(null!, null!, null!, default, 0, null!, Token).ReturnsForAnyArgs(call =>
+        {
+            foreach (var id in new[] { both, onlyPlugin, "dnd-2024:monster:unknown" })
+            {
+                seen[id] = call.Arg<IRuleEntrySource>().Find(id)?.GetProperty("name").GetProperty("en").GetString();
+            }
+
+            return ParseJson("""{"values":{}}""");
+        });
+
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]) with
+        {
+            Pack = Pack.Replace(
+                "\"entries\":[",
+                $$$""" "entries":[{"id":"{{{both}}}","type":"monster","name":{"en":"Pack Toad","de":"Pack Toad"}},""".TrimStart(),
+                StringComparison.Ordinal),
+        });
+
+        Assert.Equal(["Cave Toad", "Fighter", null], seen.Values);
+    }
+
     [Fact]
     public async Task ThePacksOfThePrereleaseWithTheHighestVersionAreImported()
     {
@@ -587,7 +645,8 @@ public sealed class UploadPackageTests
 
     private async Task<UploadPackageResponse> Send(UploadPackageCommand command) =>
         await new UploadPackageCommandHandler(
-                _context.Policy, _archives, _context.ContentPackImporter, _context.RulePluginInstaller, new GoldenCaseRunner(_engine),
-                _context.RulePlugins, _context.Updates, _sender)
+                _context.Policy, _archives, _context.ContentPackImporter, _context.PluginCompendium,
+                _context.RulePluginInstaller, new GoldenCaseRunner(_engine), _context.RulePlugins,
+                _context.Updates, _sender)
             .Handle(command, Token);
 }

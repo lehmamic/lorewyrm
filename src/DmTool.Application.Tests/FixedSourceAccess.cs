@@ -13,6 +13,8 @@ internal sealed class FixedSourceAccess : ICompendiumSourceAccess
 
     public bool OwnsBooks { get; set; }
 
+    public List<SourceScope> CampaignScopes { get; } = [];
+
     public bool ReadsEverything { get; set; }
 
     private SourceAccess Open =>
@@ -22,5 +24,9 @@ internal sealed class FixedSourceAccess : ICompendiumSourceAccess
         Task.FromResult(campaignId == CampaignWithBooks || (scope is SourceScope.Character or SourceScope.OthersCharacter && OwnsBooks)
             || (scope is SourceScope.Reader or SourceScope.Character && ReadsEverything) ? Open : SourceAccess.OnlyOpen);
 
-    public Task<SourceAccess> GetForAsync(Campaign campaign, SourceScope scope, CancellationToken cancellationToken) => Task.FromResult(Open);
+    public Task<SourceAccess> GetForAsync(Campaign campaign, SourceScope scope, CancellationToken cancellationToken)
+    {
+        CampaignScopes.Add(scope);
+        return Task.FromResult(Open);
+    }
 }

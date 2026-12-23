@@ -7,14 +7,15 @@ using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.Statblocks;
 
-public sealed class StatblockRules(RulePluginSelection plugins, IRuleEngine engine)
+public sealed class StatblockRules(RulePluginSelection plugins, CharacterRuleEngine engine)
 {
     internal async Task<StatblockRuleSet?> FindAsync(Campaign campaign, CancellationToken cancellationToken)
     {
         var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
 
         return plugin is not null && StatblockDefinition.Find(plugin.Pack) is { } definition
-            ? new StatblockRuleSet(engine, campaign, plugin, definition)
+            ? new StatblockRuleSet(
+                await engine.OpenForCampaignAsync(campaign, plugin, cancellationToken), campaign, plugin, definition)
             : null;
     }
 
@@ -28,7 +29,8 @@ public sealed class StatblockRules(RulePluginSelection plugins, IRuleEngine engi
         var required = plugin.Require(campaign);
 
         return StatblockDefinition.Find(required.Pack) is { } definition
-            ? new StatblockRuleSet(engine, campaign, required, definition)
+            ? new StatblockRuleSet(
+                await engine.OpenForCampaignAsync(campaign, required, cancellationToken), campaign, required, definition)
             : throw new InvalidInputException($"The rule system {campaign.RuleSystemId} has no stat blocks.");
     }
 }

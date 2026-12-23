@@ -66,12 +66,7 @@ export function useNavigationCommands(): AppCommand[] {
       goTo('navigation.characters', t`Go to my characters`, UserRound, AppPath.Characters),
       goTo('navigation.settings', t`Go to settings`, Settings, AppPath.Settings),
       goTo('navigation.admin', t`Go to administration`, ShieldUser, isAdministrator ? AppPath.Admin : null),
-      goTo(
-        'navigation.compendium',
-        t`Go to the full compendium`,
-        LibraryBig,
-        isAdministrator ? AppPath.Compendium : null,
-      ),
+      goTo('navigation.compendium', t`Go to the compendium of all rule systems`, LibraryBig, AppPath.Compendium),
       goTo('campaign.overview', t`Go to campaign overview`, MapIcon, inCampaign(campaignPath)),
       goTo('campaign.sessions', t`Go to sessions`, CalendarDays, inCampaign(campaignSessionsPath)),
       goTo('campaign.compendium', t`Go to compendium`, LibraryBig, inCampaign(compendiumPath)),

@@ -1,6 +1,10 @@
+using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.RulePlugins.Commands.InstallBundledRulePlugins;
-using Microsoft.Extensions.Logging.Abstractions;
+using DmTool.Domain.Compendium;
+using DmTool.Domain.RulePlugins;
+using DmTool.Testing;
 using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
@@ -9,40 +13,159 @@ namespace DmTool.Application.Tests.RulePlugins;
 public sealed class InstallBundledRulePluginsTests
 {
     private readonly HandlerContext _context = new();
+    private readonly RecordingLogger<InstallBundledRulePluginsCommandHandler> _log = new();
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
     public async Task InstallsEveryValidBundleWithoutASignedInUser()
     {
         _context.CurrentUser.IsAuthenticated.Returns(false);
-        var bundles = Substitute.For<IRulePluginBundleSource>();
-        bundles.ListAsync(TestContext.Current.CancellationToken).Returns(
-        [
-            new RulePluginBundle("broken", "not json", Script, Pack),
-            new RulePluginBundle("dnd-2024", Manifest(), Script, Pack),
-        ]);
 
-        var response = await new InstallBundledRulePluginsCommandHandler(
-                bundles, _context.RulePluginInstaller, NullLogger<InstallBundledRulePluginsCommandHandler>.Instance)
-            .Handle(new InstallBundledRulePluginsCommand(), TestContext.Current.CancellationToken);
+        var response = await StartAsync(
+            new RulePluginBundle("broken", "not json", Script, Pack), new RulePluginBundle("dnd-2024", Manifest(), Script, Pack));
 
         Assert.Equal(2, response.Bundles);
-        var installed = Assert.Single(await _context.RulePlugins.ListAsync(TestContext.Current.CancellationToken));
-        Assert.Equal("dnd-2024@1.0.0", installed.Id.Value);
+        Assert.Equal(["dnd-2024@1.0.0"], await InstalledAsync());
     }
 
     [Fact]
     public async Task DoesNotBringBackABundledVersionThatWasReplaced()
     {
-        var token = TestContext.Current.CancellationToken;
+        await StartAsync(Bundle());
+        await _context.RulePluginInstaller.InstallAsync(Install("1.1.0"), Token);
+        var saved = _context.ContentPacks.SavedCount;
+
+        await StartAsync(Bundle(change: pack => pack["manifest"]!["version"] = "1.0.1"));
+
+        Assert.Equal(["dnd-2024@1.1.0"], await InstalledAsync());
+        Assert.Equal(saved, _context.ContentPacks.SavedCount);
+    }
+
+    [Fact]
+    public async Task ImportsTheCompendiumPacksAsLayersOfThePluginAndASecondStartChangesNothing()
+    {
+        await StartAsync(Bundle());
+
+        Assert.Equal(PackOrigin.Plugin, Assert.Single(await _context.ContentPacks.ListAsync(Token)).Origin);
+        Assert.Equal(5, _context.Compendium.All.Count);
+        var saved = (_context.ContentPacks.SavedCount, _context.Compendium.SavedCount, _context.RulePlugins.AddCount);
+
+        await StartAsync(Bundle());
+
+        Assert.Equal(saved, (_context.ContentPacks.SavedCount, _context.Compendium.SavedCount, _context.RulePlugins.AddCount));
+    }
+
+    [Fact]
+    public async Task ImportsThePacksOfAPluginThatIsAlreadyInstalled()
+    {
+        await _context.RulePluginInstaller.InstallAsync(Install(), Token);
+
+        await StartAsync(Bundle());
+
+        Assert.Single(await _context.ContentPacks.ListAsync(Token));
+        Assert.Equal(1, _context.RulePlugins.AddCount);
+    }
+
+    [Theory]
+    [InlineData("1.0.0", "2.0.0", false, false)]
+    [InlineData("1.0.0", "1.1.0-beta.1", false, true)]
+    [InlineData("1.0.0-beta.1", null, false, false)]
+    [InlineData("1.0.0-beta.1", null, true, true)]
+    public async Task OnlyTheHighestAcceptedVersionBringsItsPacks(
+        string version, string? installed, bool preferPrereleases, bool isImported)
+    {
+        _context.Updates = new PluginUpdatePolicy(preferPrereleases);
+        if (installed is not null)
+        {
+            await _context.RulePluginInstaller.InstallAsync(Install(installed), Token);
+        }
+
+        await StartAsync(Bundle(version));
+
+        Assert.Equal(isImported ? 1 : 0, _context.ContentPacks.SavedCount);
+        Assert.Contains($"dnd-2024@{version}", await InstalledAsync());
+    }
+
+    [Theory]
+    [InlineData("kind")]
+    [InlineData("system")]
+    public async Task APackWithABookOrOfAnotherSystemWritesNothingAndTheNextBundleIsInstalled(string wrong)
+    {
+        var bundle = Bundle(change: pack =>
+        {
+            if (wrong == "kind")
+            {
+                pack["manifest"]!["sources"]![0]!["kind"] = "book";
+            }
+        });
+        var broken = wrong == "system" ? bundle with { Manifest = Manifest(id: "chess") } : bundle;
+
+        await StartAsync(broken, new RulePluginBundle("go", Manifest(id: "go"), Script, RulePluginBundle.EmptyPack));
+
+        Assert.Equal(["go@1.0.0"], await InstalledAsync());
+        Assert.Equal((0, 0), (_context.ContentPacks.SavedCount, _context.Compendium.SavedCount));
+    }
+
+    [Fact]
+    public async Task OtherContentUnderTheSamePackVersionIsNotOverwritten()
+    {
+        await StartAsync(Bundle());
+        var saved = _context.ContentPacks.SavedCount;
+
+        await StartAsync(Bundle("1.1.0", pack => pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss"));
+
+        Assert.Equal(["dnd-2024@1.0.0"], await InstalledAsync());
+        Assert.Equal(saved, _context.ContentPacks.SavedCount);
+    }
+
+    [Theory]
+    [InlineData("1.1.0", "1.0.0", false, "1.1.0")]
+    [InlineData("1.0.0", "1.1.0", false, "1.1.0")]
+    [InlineData("1.1.0-beta.1", "1.0.0", false, "1.0.0")]
+    [InlineData("1.1.0-beta.1", "1.0.0", true, "1.1.0-beta.1")]
+    public async Task AStartKeepsAHigherPackThatWasUploaded(
+        string uploaded, string bundled, bool preferPrereleases, string expected)
+    {
+        await StartAsync(BundleWithPack(uploaded));
+        _context.Updates = new PluginUpdatePolicy(preferPrereleases);
+
+        await StartAsync(BundleWithPack(bundled, plugin: "1.0.1"));
+
+        Assert.Equal(expected, Assert.Single(await _context.ContentPacks.ListAsync(Token)).Version);
+        Assert.Contains("dnd-2024@1.0.1", await InstalledAsync());
+        Assert.Equal(expected == uploaded, _log.Entries.Any(entry => entry.Message.Contains($"{uploaded} is installed and higher")));
+    }
+
+    private static RulePluginBundle BundleWithPack(string version, string plugin = "1.0.0") =>
+        Bundle(plugin, pack => pack["manifest"]!["version"] = version);
+
+    private static RulePluginBundle Bundle(string version = "1.0.0", Action<JsonNode>? change = null)
+    {
+        var sample = SampleContentPack.Load(SampleContentPack.Dnd);
+        var pack = JsonNode.Parse(sample.Pack)!;
+        foreach (var source in pack["manifest"]!["sources"]!.AsArray())
+        {
+            source!["kind"] = "srd";
+        }
+
+        change?.Invoke(pack);
+        return new RulePluginBundle("dnd-2024", Manifest(version), Script, Pack)
+        {
+            Compendium = [new ContentPackBundle(SampleContentPack.Dnd, pack.ToJsonString(), sample.Images)],
+        };
+    }
+
+    private async Task<IEnumerable<string>> InstalledAsync() =>
+        (await _context.RulePlugins.ListAsync(Token)).Select(plugin => plugin.Id.Value);
+
+    private async Task<InstallBundledRulePluginsResponse> StartAsync(params RulePluginBundle[] available)
+    {
         var bundles = Substitute.For<IRulePluginBundleSource>();
-        bundles.ListAsync(token).Returns([new RulePluginBundle("dnd-2024", Manifest(), Script, Pack)]);
-        var handler = new InstallBundledRulePluginsCommandHandler(
-            bundles, _context.RulePluginInstaller, NullLogger<InstallBundledRulePluginsCommandHandler>.Instance);
-        await handler.Handle(new InstallBundledRulePluginsCommand(), token);
-        await _context.RulePluginInstaller.InstallAsync(Install("1.1.0"), token);
+        bundles.ListAsync(Token).Returns(available);
 
-        await handler.Handle(new InstallBundledRulePluginsCommand(), token);
-
-        Assert.Equal("dnd-2024@1.1.0", Assert.Single(await _context.RulePlugins.ListAsync(token)).Id.Value);
+        return await new InstallBundledRulePluginsCommandHandler(
+                bundles, _context.RulePluginInstaller, _context.PluginCompendium, _context.RulePlugins, _context.Updates, _log)
+            .Handle(new InstallBundledRulePluginsCommand(), Token);
     }
 }

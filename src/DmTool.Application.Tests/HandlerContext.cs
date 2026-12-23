@@ -12,6 +12,7 @@ using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Invitations;
 using DmTool.Application.Mail;
+using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
 using DmTool.Application.Statblocks;
@@ -95,6 +96,8 @@ internal sealed class HandlerContext
 
     public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, RuleSystems, Clock);
 
+    public PluginCompendium PluginCompendium => new(ContentPackImporter);
+
     public RecordingLogger<RulePluginInstaller> InstallerLog { get; } = new();
 
     public RulePluginInstaller RulePluginInstaller => new(RulePlugins, Clock, InstallerLog);
@@ -124,7 +127,7 @@ internal sealed class HandlerContext
     public NpcReferences NpcReferences =>
         new(
             Statblocks,
-            new StatblockRules(RulePluginSelection, Substitute.For<IRuleEngine>()),
+            new StatblockRules(RulePluginSelection, CharacterRuleEngine(Substitute.For<IRuleEngine>())),
             new StatblockResolver(Statblocks, Compendium, SourceAccess),
             Characters,
             LootReferences);
@@ -163,7 +166,7 @@ internal sealed class HandlerContext
             Compendium,
             SourceAccess,
             Statblocks,
-            new StatblockRules(RulePluginSelection, engine),
+            new StatblockRules(RulePluginSelection, CharacterRuleEngine(engine)),
             new StatblockResolver(Statblocks, Compendium, SourceAccess));
 
     public User Has(User user)

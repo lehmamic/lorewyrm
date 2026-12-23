@@ -11,8 +11,9 @@ This was decided on 2026-12-21 and 2026-12-22 and is built step by step in the r
 the older ADRs describe the running system.
 
 Built: the layers, the choice per request, the rule for the same source in two layers, the search and the rewrite of every document
-(step 1 below), and packs that write only their own layers of entries and chapters. Not built: the
-SRD layer of the plugin, `published` and the order of the books, the warning, and facets of the plugin.
+(step 1 below), packs that write only their own layers of entries and chapters, and the SRD layer of the plugin: its packs in
+`compendium/` are imported on upload and at start, and every plugin call reads the open layers first and the plugin pack second. The
+D&D plugin still holds the SRD in its pack until 0.5.0. Not built: `published` and the order of the books, the warning, and facets of the plugin.
 
 ## Decision
 

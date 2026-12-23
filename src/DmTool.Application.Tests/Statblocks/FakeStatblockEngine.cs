@@ -8,6 +8,10 @@ internal sealed class FakeStatblockEngine : IRuleEngine
 {
     public List<(string Operation, JsonElement Input)> Calls { get; } = [];
 
+    public string? Asks { get; set; }
+
+    public JsonElement? LastSeen { get; private set; }
+
     public Task WarmUpAsync(IEnumerable<RulePluginScript> plugins, CancellationToken cancellationToken) =>
         Task.CompletedTask;
 
@@ -20,6 +24,7 @@ internal sealed class FakeStatblockEngine : IRuleEngine
         string locale,
         CancellationToken cancellationToken)
     {
+        LastSeen = Asks is null ? null : entries.Find(Asks);
         Calls.Add((operation, input.Clone()));
         var data = input.TryGetProperty("data", out var values) ? JsonNode.Parse(values.GetRawText())!.AsObject() : [];
 

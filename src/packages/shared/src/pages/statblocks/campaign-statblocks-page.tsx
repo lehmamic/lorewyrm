@@ -8,6 +8,7 @@ import { ContentArea, EmptyState } from '@lorewyrm/design-system';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { AppPath, campaignPath } from '../../routing/app-path';
+import { RuleEntriesProvider } from '../../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -53,16 +54,18 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
 
   return (
     <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
-      {({ pack, pluginId }) =>
+      {({ pack, pluginId, systemId }) =>
         pack.statblock ? (
-          <StatblocksWorkspace
-            campaign={campaign}
-            definition={pack.statblock}
-            pluginId={pluginId}
-            activeId={statblockId}
-            fetchKey={fetchKey}
-            onChanged={refresh}
-          />
+          <RuleEntriesProvider systemId={systemId} campaignId={campaign.id} onlyUnlocked pack={pack}>
+            <StatblocksWorkspace
+              campaign={campaign}
+              definition={pack.statblock}
+              pluginId={pluginId}
+              activeId={statblockId}
+              fetchKey={fetchKey}
+              onChanged={refresh}
+            />
+          </RuleEntriesProvider>
         ) : (
           <ContentArea>
             <EmptyState

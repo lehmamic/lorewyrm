@@ -7,7 +7,6 @@ using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 using DmTool.Domain.RulePlugins;
-using DmTool.Domain.RuleSystems;
 using Mediator;
 
 namespace DmTool.Application.Packages.Commands.UploadPackage;
@@ -16,6 +15,7 @@ public sealed class UploadPackageCommandHandler(
     IAuthorizationPolicy policy,
     IPackageArchiveReader archives,
     ContentPackImporter importer,
+    PluginCompendium compendium,
     RulePluginInstaller installer,
     GoldenCaseRunner goldenCases,
     IRulePluginRepository plugins,
@@ -93,12 +93,15 @@ public sealed class UploadPackageCommandHandler(
     private async Task<UploadPackageResponse> UploadContentPackAsync(
         PackageContent content, bool dryRun, CancellationToken cancellationToken)
     {
-        var problems = new List<string>();
-        var import = await PrepareAsync(
-            new ImportContentPackCommand(content.Pack!, content.Images), rules: null, string.Empty, problems, cancellationToken);
-        if (import is null)
+        ContentPackImport import;
+        try
         {
-            throw new PackageRejectedException(problems);
+            import = await importer.PrepareAsync(
+                new ImportContentPackCommand(content.Pack!, content.Images), rules: null, cancellationToken);
+        }
+        catch (ContentPackRejectedException exception)
+        {
+            throw new PackageRejectedException(exception.Problems);
         }
 
         EnsureNoConflicts([import.Conflict]);
@@ -131,32 +134,25 @@ public sealed class UploadPackageCommandHandler(
 
         var problems = plugin.Problems.ToList();
 
-        var golden = await RunGoldenCasesAsync(plugin, install, content.GoldenCases, cancellationToken);
+        var (prepared, packProblems) = await compendium.PrepareAsync(content.Compendium, plugin.Manifest?.SystemId, cancellationToken);
+        var golden = await RunGoldenCasesAsync(plugin, install, content.GoldenCases, prepared, cancellationToken);
         problems.AddRange(golden.Problems);
-
-        var prepared = await PrepareCompendiumAsync(content, plugin.Manifest?.SystemId, problems, cancellationToken);
+        problems.AddRange(packProblems);
 
         if (problems.Count > 0 || plugin.Manifest is not { } manifest)
         {
             throw new PackageRejectedException(problems);
         }
 
-        var installed = manifest.Version.IsPrerelease
-            ? await plugins.ListBySystemAsync(manifest.SystemId, cancellationToken)
-            : [];
-        var importsPacks = updates.Accepts(manifest.Version) && HigherVersion(updates.Latest(installed), manifest) is null;
-        IReadOnlyList<ContentPackImport> imports = importsPacks ? prepared : [];
+        var installed = await plugins.ListBySystemAsync(manifest.SystemId, cancellationToken);
+        IReadOnlyList<ContentPackImport> imports = updates.BringsCompendium(manifest.Version, installed) ? prepared : [];
         EnsureNoConflicts([plugin.Conflict, .. imports.Select(import => import.Conflict)]);
 
         var warnings = Warnings(manifest, installed, golden.Cases, skippedPacks: prepared.Count - imports.Count);
 
         if (!dryRun)
         {
-            foreach (var import in imports)
-            {
-                await importer.ApplyAsync(import, cancellationToken);
-            }
-
+            await compendium.ApplyAsync(imports, cancellationToken);
             await sender.Send(install, cancellationToken);
         }
 
@@ -191,7 +187,7 @@ public sealed class UploadPackageCommandHandler(
 
         if (skippedPacks > 0)
         {
-            warnings.Add(updates.Accepts(manifest.Version) && HigherVersion(updates.Latest(installed), manifest) is { } higher
+            warnings.Add(updates.Accepts(manifest.Version) && updates.HigherThan(manifest.Version, installed) is { } higher
                 ? $"{higher} is installed and higher than {manifest.Version}, so this server did not import the {skippedPacks} compendium pack(s)."
                 : $"{manifest.Version} is a prerelease, so this server did not import its {skippedPacks} compendium pack(s).");
         }
@@ -210,7 +206,11 @@ public sealed class UploadPackageCommandHandler(
     }
 
     private async Task<GoldenCaseReport> RunGoldenCasesAsync(
-        RulePluginInstallation plugin, InstallRulePluginCommand install, string? golden, CancellationToken cancellationToken)
+        RulePluginInstallation plugin,
+        InstallRulePluginCommand install,
+        string? golden,
+        IReadOnlyList<ContentPackImport> packs,
+        CancellationToken cancellationToken)
     {
         if (plugin.Manifest is not { } manifest || !plugin.CanRun)
         {
@@ -219,58 +219,9 @@ public sealed class UploadPackageCommandHandler(
 
         return await goldenCases.RunAsync(
             new RulePluginScript(manifest.SystemId.Value, manifest.Version.Value, manifest.Api.Value, install.Script),
-            PluginPackEntrySource.Parse(install.Pack),
+            new PackageEntrySource(packs.SelectMany(import => import.Parsed.Entries), PluginPackEntrySource.Parse(install.Pack)),
             golden,
             cancellationToken);
-    }
-
-    private async Task<IReadOnlyList<ContentPackImport>> PrepareCompendiumAsync(
-        PackageContent content, RuleSystemId? systemId, List<string> problems, CancellationToken cancellationToken)
-    {
-        var imports = new List<ContentPackImport>();
-        var owners = new Dictionary<string, string>(StringComparer.Ordinal);
-
-        foreach (var bundle in content.Compendium)
-        {
-            var folder = $"compendium/{bundle.Name}";
-            var import = await PrepareAsync(
-                new ImportContentPackCommand(bundle.Pack, bundle.Images),
-                new PluginPackRules(bundle.Name, systemId),
-                $"{folder}: ",
-                problems,
-                cancellationToken);
-            if (import is null)
-            {
-                continue;
-            }
-
-            imports.Add(import);
-            var ids = import.Parsed.Entries.Select(entry => entry.Id.Value)
-                .Concat(import.Parsed.Sections.Select(section => section.Id.Value));
-            problems.AddRange(ids
-                .Where(id => !owners.TryAdd(id, folder))
-                .Select(id => $"{folder}: {id}: the id is also used in {owners[id]}"));
-        }
-
-        return imports;
-    }
-
-    private async Task<ContentPackImport?> PrepareAsync(
-        ImportContentPackCommand command,
-        PluginPackRules? rules,
-        string prefix,
-        List<string> problems,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            return await importer.PrepareAsync(command, rules, cancellationToken);
-        }
-        catch (ContentPackRejectedException exception)
-        {
-            problems.AddRange(exception.Problems.Select(problem => prefix + problem));
-            return null;
-        }
     }
 
     private static ImportStatus StatusOf(RulePluginInstallation plugin, IReadOnlyList<ContentPackImport> imports)

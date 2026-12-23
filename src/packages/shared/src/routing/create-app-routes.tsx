@@ -122,6 +122,8 @@ export function createAppRoutes({
           ],
         },
         { path: 'invitations/:token', element: <InvitationPage /> },
+        { path: 'compendium', element: <CompendiumPage /> },
+        { path: 'compendium/entries/:entryId', element: <CompendiumEntryPage /> },
         {
           element: <AdministratorArea />,
           children: [
@@ -135,8 +137,6 @@ export function createAppRoutes({
                 { path: 'users', element: <AdminUsers /> },
               ],
             },
-            { path: 'compendium', element: <CompendiumPage /> },
-            { path: 'compendium/entries/:entryId', element: <CompendiumEntryPage /> },
             { path: 'compendium/books', element: <BooksPage /> },
             { path: 'compendium/books/:bookId/:chapterId?/:sectionId?', element: <BookReaderPage /> },
           ],

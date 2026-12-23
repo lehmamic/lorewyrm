@@ -10,6 +10,7 @@ const scope: RuleEntryScope = {
   systemId: 'demo',
   campaignId: 'campaign-1',
   onlyAssigned: false,
+  onlyUnlocked: false,
   locale: Locale.German,
 };
 
@@ -86,6 +87,23 @@ describe('loadRuleEntries', () => {
     await loadRuleEntriesByIds(environment, ofSomeoneElse, ['demo:spell:0']);
 
     expect(requests.map(({ onlyAssigned }) => onlyAssigned)).toEqual([true, true]);
+  });
+
+  it('asks for the content of a campaign only with the books that are open to everyone in it', async () => {
+    const { environment, requests } = environmentOf(() => ({
+      compendiumEntries: {
+        __typename: 'CompendiumEntriesConnection',
+        nodes: [],
+        pageInfo: { __typename: 'PageInfo', endCursor: null, hasNextPage: false },
+      },
+      compendiumEntriesByIds: [],
+    }));
+    const ofTheCampaign = { ...scope, onlyUnlocked: true };
+
+    await loadRuleEntries(environment, ofTheCampaign, { types: ['class'] });
+    await loadRuleEntriesByIds(environment, ofTheCampaign, ['demo:spell:0']);
+
+    expect(requests.map(({ onlyUnlocked }) => onlyUnlocked)).toEqual([true, true]);
   });
 
   it('reads ids in batches and marks locked and removed entries', async () => {

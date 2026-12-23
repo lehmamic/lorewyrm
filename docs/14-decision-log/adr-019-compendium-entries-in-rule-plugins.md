@@ -12,8 +12,9 @@ locked text must never reach a client.
 
 We will give the plugin the compendium entries that are open for the character, and check the license on every save.
 
-- **Lookup order.** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: the SRD is an open layer of the
-  compendium, and the plugin pack is the fallback only for old plugin versions.*
+- **Lookup order.** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md): a plugin can bring the SRD as an open layer of the
+  compendium, and its pack is the fallback for plugin versions that hold the SRD there.* This order applies to every plugin call, also
+  for stat blocks, the difficulty and rolls. What a whole campaign sees is calculated only with the books unlocked in it.
   The open compendium entry first, then the plugin pack. An entry the compendium knows but that is
   locked is never offered from the pack. An option that is in both appears once, with the content of the book.
 - **The pack holds the whole SRD.** *Superseded by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: the SRD entries are

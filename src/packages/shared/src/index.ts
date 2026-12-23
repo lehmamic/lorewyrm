@@ -102,7 +102,6 @@ export {
   type RollResult,
 } from './rule-engine';
 export { PluginHostProvider, usePluginHost } from './rule-engine/plugin-host-context';
-export { useCampaignRulePlugin } from './rule-engine/use-campaign-rule-plugin';
 export {
   type RulePluginSource,
   type RulePluginState,

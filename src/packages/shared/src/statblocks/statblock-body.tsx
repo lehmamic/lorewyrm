@@ -4,13 +4,18 @@ import { Alert, Heading, HeadingSize, Spinner, Tone } from '@lorewyrm/design-sys
 
 import { MonsterStatblock } from '../compendium/monster-statblock';
 import { MarkdownText } from '../markdown/markdown-text';
+import { RulesLoadError } from '../rule-engine/rules-load-error';
 import { StatblockSection } from './statblock-body.styled';
+import { StatblockFailure } from './statblock-failure';
 import { abilitiesOf, type StatblockViewState } from './use-statblock-view';
 
-export function StatblockBody({ view, hasFailed }: StatblockViewState) {
+export function StatblockBody({ view, failure, retry }: StatblockViewState) {
   const { t } = useLingui();
 
-  if (hasFailed) {
+  if (failure === StatblockFailure.Loading) {
+    return <RulesLoadError onRetry={retry} />;
+  }
+  if (failure) {
     return (
       <Alert
         tone={Tone.Danger}

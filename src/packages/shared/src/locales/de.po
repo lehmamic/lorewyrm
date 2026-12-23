@@ -2165,13 +2165,13 @@ msgstr "Gehe zu Einstellungen"
 msgid "Go to stat blocks"
 msgstr "Zu den Statblöcken"
 
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to the compendium of all rule systems"
+msgstr "Zum Kompendium aller Regelsysteme"
+
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Go to the encounters"
 msgstr "Zu den Begegnungen"
-
-#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
-msgid "Go to the full compendium"
-msgstr "Zum ganzen Kompendium"
 
 #: src/packages/shared/src/session-run/use-run-tab-commands.tsx
 msgid "Go to the initiative"
@@ -5206,6 +5206,10 @@ msgstr "Der Termin steht fest."
 msgid "The draft could not be loaded"
 msgstr "Der Entwurf konnte nicht geladen werden"
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "The free rules of every rule system. You find the content of books in the campaigns that unlock them."
+msgstr "Die freien Regeln aller Regelsysteme. Inhalte aus Büchern findest du in den Kampagnen, die sie freischalten."
+
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "The group reads your changes as soon as you save."
 msgstr "Die Gruppe liest deine Änderungen, sobald du speicherst."
@@ -5670,6 +5674,10 @@ msgstr "Versuche eine andere Suche oder weniger Filter."
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Try another search or fewer filters. Books that are not unlocked in this campaign are not searched."
 msgstr "Versuche eine andere Suche oder weniger Filter. Bücher, die in dieser Kampagne nicht freigeschaltet sind, werden nicht durchsucht."
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "Try another search or fewer filters. Without a campaign only the free rules are searched."
+msgstr "Versuch eine andere Suche oder weniger Filter. Ohne Kampagne werden nur die freien Regeln durchsucht."
 
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
 msgid "Try another search or type."

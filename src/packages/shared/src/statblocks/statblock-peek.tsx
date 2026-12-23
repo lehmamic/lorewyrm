@@ -3,6 +3,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocale } from '../i18n/locale-provider';
 import { PeekFrame, PeekNotFound } from '../links/peek-frame';
 import { campaignStatblocksPath } from '../routing/app-path';
+import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import type { statblockPeekQuery } from './__generated__/statblockPeekQuery.graphql';
 import { StatblockOrigin } from './statblock-origin';
@@ -54,7 +55,11 @@ export function StatblockPeek({ id, campaignId }: { id: string; campaignId: stri
           copiedFromEntryId={statblock.copiedFromEntryId ?? null}
         />
         <RulesBoundary plugin={campaign?.rulePlugin} needsClientUpdate={campaign?.rulePluginNeedsClientUpdate ?? false}>
-          {({ pluginId }) => <StatblockReading statblock={statblock} pluginId={pluginId} />}
+          {({ pack, pluginId, systemId }) => (
+            <RuleEntriesProvider systemId={systemId} campaignId={statblock.campaignId} onlyUnlocked pack={pack}>
+              <StatblockReading statblock={statblock} pluginId={pluginId} />
+            </RuleEntriesProvider>
+          )}
         </RulesBoundary>
       </PeekStatblock>
     </PeekFrame>

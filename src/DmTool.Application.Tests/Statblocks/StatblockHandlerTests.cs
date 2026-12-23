@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
@@ -68,7 +69,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
 
     private StatblockAccess Access => new(_context.Campaigns);
 
-    private StatblockRules Rules => new(_context.RulePluginSelection, _engine);
+    private StatblockRules Rules => new(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine));
 
     private StatblockResolver Resolver => new(_context.Statblocks, _context.Compendium, _context.SourceAccess);
 
@@ -122,6 +123,27 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
         _context.Has(Plugin("1.1.0"));
 
         await Assert.ThrowsAsync<InvalidInputException>(() => CreateAsync());
+    }
+
+    [Theory]
+    [InlineData(true, "Cave Toad")]
+    [InlineData(false, "Pack Toad")]
+    public async Task ThePluginReadsTheOpenLayerAndOtherwiseItsOwnPack(bool isOpen, string name)
+    {
+        var toad = $$$"""{"id":"{{{CaveToad}}}","type":"monster","name":{"en":"Pack Toad"}}""";
+        _context.Has(Plugin(
+            "1.1.0", pack: StatblockPack.Replace("\"entries\": []", $"\"entries\": [{toad}]", StringComparison.Ordinal)));
+        _engine.Asks = CaveToad;
+        if (!isOpen)
+        {
+            _context.SourceAccess.UnlockedBooks.Clear();
+        }
+
+        var rules = await Rules.RequireAsync(_campaign, Token);
+        await rules.DescribeAsync("{}", "en", Token);
+
+        Assert.Equal(name, _engine.LastSeen!.Value.GetProperty("name").GetProperty("en").GetString());
+        Assert.DoesNotContain(SourceScope.Character, _context.SourceAccess.CampaignScopes);
     }
 
     [Fact]
@@ -425,7 +447,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
                 _context.Campaigns,
                 _context.RulePluginSelection,
                 _context.OpponentLoader(_engine),
-                _engine,
+                _context.CharacterRuleEngine(_engine),
                 _context.Policy)
             .Handle(new RateEncounterQuery(_campaign.Id, [1], opponents), Token);
 }

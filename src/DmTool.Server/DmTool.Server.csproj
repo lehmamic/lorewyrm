@@ -30,9 +30,9 @@
 
     <Target Name="IncludeRulePluginBundles" BeforeTargets="AssignTargetPaths">
         <ItemGroup>
-            <_RulePluginBundleFile Include="..\systems\*\dist\*"/>
+            <_RulePluginBundleFile Include="..\systems\*\dist\**\*"/>
             <None Include="@(_RulePluginBundleFile)"
-                  Link="rule-plugins\$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName($([System.IO.Path]::GetDirectoryName('%(_RulePluginBundleFile.FullPath)'))))))\%(Filename)%(Extension)"
+                  Link="rule-plugins\$([System.Text.RegularExpressions.Regex]::Replace('%(_RulePluginBundleFile.RecursiveDir)', '^([^\\/]+)[\\/]dist[\\/]', '$1/'))%(Filename)%(Extension)"
                   CopyToOutputDirectory="PreserveNewest"
                   CopyToPublishDirectory="PreserveNewest"/>
         </ItemGroup>

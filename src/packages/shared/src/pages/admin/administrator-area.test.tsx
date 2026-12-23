@@ -8,7 +8,7 @@ import { createFixtureApi } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
 
 describe('AdministratorArea', () => {
-  it.each(['/admin', '/admin/users', '/settings/books', '/compendium', '/compendium/books'])(
+  it.each(['/admin', '/admin/users', '/settings/books', '/compendium/books'])(
     'explains the missing role on %s and requests no data',
     async (path) => {
       const fetchGraphQL = createFixtureApi();

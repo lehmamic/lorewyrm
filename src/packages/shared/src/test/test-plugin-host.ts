@@ -4,6 +4,8 @@ import { type Entry, type PluginBundle, pluginKey, type PluginOperation } from '
 import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testing';
 import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
+import { PluginError } from '../rule-engine/plugin-error';
+import { PluginErrorKind } from '../rule-engine/plugin-error-kind';
 import type { PluginCallOptions, PluginHost } from '../rule-engine/plugin-host';
 
 const directories = {
@@ -73,7 +75,9 @@ export function createTestPluginHost(
         }
         return result as T;
       }
-      const resolved = await entries.resolve([...missing]);
+      const resolved = await entries.resolve([...missing]).catch((error: unknown) => {
+        throw new PluginError(PluginErrorKind.MissingEntry, pluginId, operation, String(error), [...missing]);
+      });
       missing.forEach((id) => found.set(id, resolved[id] ?? null));
     }
   };

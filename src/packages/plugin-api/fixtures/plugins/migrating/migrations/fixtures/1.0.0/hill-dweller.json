@@ -1,0 +1,8 @@
+{
+  "systemId": "migrating",
+  "level": 1,
+  "values": { "might": 9 },
+  "choices": {},
+  "entries": [{ "id": "migrating:origin:hills" }],
+  "play": { "used": { "wounds": 2 }, "overrides": { "might": 12 } }
+}

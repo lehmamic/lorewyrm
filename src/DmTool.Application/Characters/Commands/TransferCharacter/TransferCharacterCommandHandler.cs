@@ -10,6 +10,7 @@ namespace DmTool.Application.Characters.Commands.TransferCharacter;
 public sealed class TransferCharacterCommandHandler(
     ICampaignRepository campaigns,
     ICharacterRepository characters,
+    CharacterLoader loader,
     CharacterAccess access,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
@@ -18,15 +19,15 @@ public sealed class TransferCharacterCommandHandler(
 {
     public async ValueTask<CharacterResponse> Handle(TransferCharacterCommand command, CancellationToken cancellationToken)
     {
-        var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        var (character, _) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
 
         var target = await campaigns.LoadLiveAsync(command.CampaignId, cancellationToken);
         policy.EnsureCan(
             target.Members, access.IsOwner(character) ? CampaignPermission.View : CampaignPermission.EditContent);
         target.EnsureMember(character.OwnerId);
 
-        var copy = character.TransferTo(target.Id, target.RuleSystemId, clock.GetCurrentInstant());
+        var copy = character.TransferTo(
+            target.Id, target.RuleSystemId, target.RuleSystemMajor, clock.GetCurrentInstant());
         await characters.AddAsync(copy, cancellationToken);
 
         return await responses.CreateAsync(copy, cancellationToken);

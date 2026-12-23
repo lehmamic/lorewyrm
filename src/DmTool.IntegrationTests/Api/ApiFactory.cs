@@ -1,39 +1,38 @@
 using DmTool.Infrastructure;
+using DmTool.IntegrationTests.Persistence;
 using DmTool.Testing;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
-using Testcontainers.MongoDb;
 
 namespace DmTool.IntegrationTests.Api;
 
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private const string DatabaseName = "dmtool";
-
-    private readonly MongoDbContainer _container = new MongoDbBuilder("mongo:8").Build();
+    private readonly string _databaseName = MongoServer.NewDatabaseName();
+    private string _serverConnectionString = string.Empty;
 
     public string PackPath { get; init; } = SampleContentPack.Folder;
 
     public string? BundlePath { get; init; }
 
-    public IMongoDatabase Database => new MongoClient(ConnectionString).GetDatabase(DatabaseName);
+    public IMongoDatabase Database => new MongoClient(ConnectionString).GetDatabase(_databaseName);
 
     private string ConnectionString =>
-        new MongoUrlBuilder(_container.GetConnectionString())
+        new MongoUrlBuilder(_serverConnectionString)
         {
-            DatabaseName = DatabaseName,
+            DatabaseName = _databaseName,
             AuthenticationSource = "admin",
         }.ToMongoUrl().Url;
 
-    public async ValueTask InitializeAsync() => await _container.StartAsync();
+    public async ValueTask InitializeAsync() => _serverConnectionString = await MongoServer.StartAsync();
 
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-        await _container.DisposeAsync();
+        await MongoServer.DropAsync(_databaseName);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

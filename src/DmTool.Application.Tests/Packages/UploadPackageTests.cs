@@ -526,6 +526,23 @@ public sealed class UploadPackageTests
             async () => await Upload(plugin with { Script = Script + " " }, dryRun: true));
     }
 
+    [Fact]
+    public async Task OnlyARealUploadOfAPluginUpdatesTheFilterValuesOfExistingEntries()
+    {
+        var pack = Sample();
+        pack["manifest"]!.AsObject().Remove("facets");
+        await Upload(ContentPack(pack));
+        var saved = _context.Compendium.SavedCount;
+        var plugin = Plugin() with { Pack = FacetPack(Facet("spell", "school", "School")) };
+
+        await Upload(plugin, dryRun: true);
+        Assert.Equal(saved, _context.Compendium.SavedCount);
+        Assert.All(_context.Compendium.All, entry => Assert.Empty(entry.MainLayer.Facets));
+
+        await Upload(plugin);
+        Assert.Equal(2, _context.Compendium.All.Count(entry => entry.MainLayer.Facets.Count > 0));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

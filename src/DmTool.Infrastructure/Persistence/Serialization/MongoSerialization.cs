@@ -5,6 +5,7 @@ using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Images;
 using DmTool.Domain.Invitations;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Statblocks;
@@ -52,6 +53,7 @@ internal static class MongoSerialization
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<EncounterId>(EncounterId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<CombatantId>(CombatantId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<NotificationId>(NotificationId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<MigrationRunId>(MigrationRunId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new LocalTimeSerializer());
             BsonSerializer.TryRegisterSerializer(new LocalDateTimeSerializer());
 

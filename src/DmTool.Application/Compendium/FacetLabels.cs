@@ -10,10 +10,10 @@ internal sealed class FacetLabels(IReadOnlyList<CatalogFacet> facets, string loc
         [
             .. Of(entry.SystemId, entry.Type)
                 .Select(facet => new EntryFacetResponse(
-                    facet.Definition.Key,
+                    facet.Key,
                     facet.Label(locale),
                     [
-                        .. entry.Facets.Where(value => value.Key == facet.Definition.Key)
+                        .. entry.Facets.Where(value => value.Key == facet.Key)
                             .Select(value => facet.ValueLabel(value.Value, locale)),
                     ]))
                 .Where(facet => facet.Values.Count > 0),
@@ -24,23 +24,25 @@ internal sealed class FacetLabels(IReadOnlyList<CatalogFacet> facets, string loc
         [
             .. Of(systemId, type)
                 .Select(facet => new CompendiumFacetResponse(
-                    facet.Definition.Key, facet.Label(locale), Values(facet, counts)))
+                    facet.Key, facet.Label(locale), Values(facet, counts)))
                 .Where(facet => facet.Values.Count > 0),
         ];
 
     private IEnumerable<CatalogFacet> Of(RuleSystemId systemId, string type) =>
-        facets.Where(facet => facet.SystemId == systemId && facet.Definition.Type == type);
+        facets.Where(facet => facet.SystemId == systemId && facet.Type == type);
 
     private IReadOnlyList<CompendiumFacetValueResponse> Values(
         CatalogFacet facet, IReadOnlyDictionary<EntryFacet, int> counts)
     {
-        var labelled = facet.Definition.Values.Select(value => value.Value).ToList();
+        var counted = counts.Where(count => count.Key.Key == facet.Key).ToArray();
+        var isNumeric = counted.All(count => Number(count.Key.Value) is not null);
+        var labelled = facet.LabelledValues.Index().ToDictionary(value => value.Item, value => value.Index, StringComparer.Ordinal);
         return
         [
-            .. counts.Where(count => count.Key.Key == facet.Definition.Key)
+            .. counted
                 .Select(count => new CompendiumFacetValueResponse(
                     count.Key.Value, facet.ValueLabel(count.Key.Value, locale), count.Value))
-                .OrderBy(value => labelled.IndexOf(value.Value) is var index && index < 0 ? int.MaxValue : index)
+                .OrderBy(value => isNumeric ? 0 : labelled.GetValueOrDefault(value.Value, int.MaxValue))
                 .ThenBy(value => Number(value.Value) ?? double.MaxValue)
                 .ThenBy(value => value.Label, StringComparer.OrdinalIgnoreCase),
         ];

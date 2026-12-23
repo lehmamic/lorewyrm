@@ -54,6 +54,10 @@ throw. Without the hook `migrate` the character stays as it is and is checked al
 [`@lorewyrm/cli`](https://www.npmjs.com/package/@lorewyrm/cli) writes the snapshots of a new version. Add a character for every new part
 of the state, a carried over one does not know it.
 
+The server calls `migrate` once per character with the finished state and its `play` values, and once with the state of an open workflow.
+`migrateStatblock` (API `1.14`) does the same for the values of a stat block. Keep `play` in the answer, a character
+that loses it is not saved. Throw when a state cannot be migrated: the old one stays and the next version tries again.
+
 ## What is inside
 
 | Import | Content |
@@ -68,6 +72,6 @@ of the state, a carried over one does not know it.
 
 ## Versions
 
-Major and minor are the version of the host API: `1.12.x` describes API `1.12`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.14.x` describes API `1.14`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

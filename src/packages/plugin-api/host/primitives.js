@@ -146,6 +146,11 @@ function __register(manifest, factory) {
   __plugins[manifest.id] = { manifest: manifest, shim: shim, plugin: definition };
 }
 
+function __hasHook(pluginId, hook) {
+  var entry = __plugins[pluginId];
+  return !!entry && typeof entry.plugin[hook] === 'function';
+}
+
 function __dispatch(pluginId, operation, inputJson, seed, locale) {
   var entry = __plugins[pluginId];
   if (!entry) {

@@ -55,6 +55,13 @@ internal static partial class CharacterNode
         (await mediator.Send(new GetCharacterRulePluginQuery(character.Id, client.Compatibility), cancellationToken))
         .NeedsClientUpdate;
 
+    [GraphQLDescription("A newer major version of the rule system the viewer can confirm for a character without a campaign.")]
+    public static async Task<RuleSystemUpgradeModel?> GetPendingRuleSystemUpgradeAsync(
+        [Parent] CharacterModel character, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        (await mediator.Send(new GetCharacterRulePluginQuery(character.Id), cancellationToken)).PendingUpgrade is { } upgrade
+            ? RuleSystemUpgradeModel.From(upgrade)
+            : null;
+
     [GraphQLDescription(
         "True when the stored calculation does not come from the plugin version the server calculates with or from the installed versions of its content packs.")]
     [GraphQLName("isCalculationOutdated")]

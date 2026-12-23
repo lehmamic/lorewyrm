@@ -51,6 +51,7 @@ const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>
 
 export type WorkflowRunnerProps = {
   characterId: string;
+  stateVersion: string;
   workflow: Workflow;
   pack: PluginPack;
   pluginId: string;
@@ -70,6 +71,7 @@ function startValuesOf(pack: PluginPack): Record<string, number> {
 
 export function WorkflowRunner({
   characterId,
+  stateVersion,
   workflow,
   pack,
   pluginId,
@@ -84,7 +86,7 @@ export function WorkflowRunner({
   const complete = useCompleteCharacterWorkflowMutation();
   const find = useFindEntry(pack);
   const { state, dispatch, goTo, flush, status, refusal } = useWorkflowDraft(
-    characterId,
+    { characterId, stateVersion },
     {
       stepId: currentStep(visibleSteps(workflow, character), savedStepId).id,
       name: name ?? '',

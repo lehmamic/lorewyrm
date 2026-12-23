@@ -147,7 +147,7 @@ public sealed class LinkTargetTests
     {
         var character = Character.Start(
             _campaign.Id, owner, _campaign.RuleSystemId, "creation", "class", "{}", StateVersions.Current, WorldFactory.CreatedAt);
-        character.SaveDraft("class", "{}", name, StateVersions.Current, WorldFactory.CreatedAt);
+        character.SaveDraft("class", "{}", name, WorldFactory.CreatedAt);
         _context.Characters.AddAsync(character, Token);
         return character;
     }

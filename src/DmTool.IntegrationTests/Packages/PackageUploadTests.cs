@@ -59,6 +59,45 @@ public sealed class PackageUploadTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task APluginMakesTheEntriesOfAnInstalledPackFilterable()
+    {
+        const string facets =
+            """[{"type":"item","key":"weight","label":{"en":"Weight"},"values":{"heavy":{"en":"Two paws"}}}]""";
+        using var client = _factory.CreateAdministratorClient();
+        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        var pack = JsonNode.Parse(SampleContentPack.Load(SampleContentPack.Mausritter).Pack)!;
+        pack["entries"]![0]!["data"] = new JsonObject { ["weight"] = "heavy" };
+        await client.UploadPackageAsync(ContentPackArchive.Of(new SampleContentPack(pack.ToJsonString(), new Dictionary<string, byte[]>())));
+        var plugin = Plugin(version: "9.2.0", facets: facets);
+
+        var (refused, _) = await player.UploadPackageAsync(plugin);
+        await client.UploadPackageAsync(plugin, "?dryRun=true");
+        var (facetsBefore, foundBefore) = await FilterAsync();
+        var (status, body) = await client.UploadPackageAsync(plugin);
+        var (facetsAfter, foundAfter) = await FilterAsync();
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused);
+        Assert.Equal(("[]", 0), (facetsBefore, foundBefore));
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
+        Assert.Contains("Two paws", facetsAfter, StringComparison.Ordinal);
+        Assert.Equal(1, foundAfter);
+
+        async Task<(string Facets, int Found)> FilterAsync()
+        {
+            var data = (await client.GraphQLAsync(
+                """
+                {
+                  compendiumFilters(systemId: "mausritter", type: "item") { facets { label values { value label count } } }
+                  compendiumEntries(systemId: "mausritter", facets: [{ key: "weight", values: ["heavy"] }]) { nodes { id } }
+                }
+                """)).GetProperty("data");
+            return (
+                data.GetProperty("compendiumFilters").GetProperty("facets").GetRawText(),
+                data.GetProperty("compendiumEntries").GetProperty("nodes").GetArrayLength());
+        }
+    }
+
+    [Fact]
     public async Task RefusesOtherContentUnderTheSameVersion()
     {
         using var client = _factory.CreateAdministratorClient();
@@ -188,7 +227,7 @@ public sealed class PackageUploadTests : IAsyncLifetime
         return client;
     }
 
-    private static byte[] Plugin(Func<string, string>? change = null, string version = "9.0.0")
+    private static byte[] Plugin(Func<string, string>? change = null, string version = "9.0.0", string? facets = null)
     {
         var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(Fixture, "dist", "manifest.json")))!;
         manifest["version"] = version;
@@ -200,14 +239,25 @@ public sealed class PackageUploadTests : IAsyncLifetime
             source!["kind"] = "srd";
         }
 
+        var pluginPack = JsonNode.Parse(File.ReadAllText(Path.Combine(Fixture, "dist", "pack.json")))!;
+        (string, byte[])[] compendium =
+        [
+            ("compendium/mausritter-sample/pack.json", Encoding.UTF8.GetBytes(pack.ToJsonString())),
+            .. sample.Images.Select(image => ($"compendium/mausritter-sample/images/{image.Key}", image.Value)),
+        ];
+        if (facets is not null)
+        {
+            pluginPack["facets"] = JsonNode.Parse(facets);
+            compendium = [];
+        }
+
         return ContentPackArchive.Of(
         [
             ("manifest.json", Encoding.UTF8.GetBytes(manifest.ToJsonString())),
             ("system.js", Encoding.UTF8.GetBytes(change?.Invoke(script) ?? script)),
-            ("pack.json", File.ReadAllBytes(Path.Combine(Fixture, "dist", "pack.json"))),
+            ("pack.json", Encoding.UTF8.GetBytes(pluginPack.ToJsonString())),
             ("golden.json", File.ReadAllBytes(Path.Combine(Fixture, "golden.json"))),
-            ("compendium/mausritter-sample/pack.json", Encoding.UTF8.GetBytes(pack.ToJsonString())),
-            .. sample.Images.Select(image => ($"compendium/mausritter-sample/images/{image.Key}", image.Value)),
+            .. compendium,
         ]);
     }
 

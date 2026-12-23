@@ -12,6 +12,7 @@ using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Invitations;
 using DmTool.Application.Mail;
+using DmTool.Application.Migrations;
 using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
@@ -20,6 +21,7 @@ using DmTool.Application.Worlds;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Invitations;
 using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Testing;
@@ -35,6 +37,7 @@ internal sealed class HandlerContext
 
     public HandlerContext()
     {
+        MigrationRunRepository = new InMemoryMigrationRunRepository(Clock);
         BookContent = new InMemoryBookContentRepository(ContentPacks);
         CurrentUser.IsAuthenticated.Returns(true);
         CurrentUser.Id.Returns(_ => SignedIn);
@@ -47,6 +50,15 @@ internal sealed class HandlerContext
         CharacterResponses = new CharacterResponses(Campaigns, Users, RuleSystems, CharacterAccess, Policy);
         Campaigns.FindByIdsAsync(Arg.Any<IReadOnlyCollection<CampaignId>>(), Arg.Any<CancellationToken>())
             .Returns(call => [.. _campaigns.Where(campaign => call.Arg<IReadOnlyCollection<CampaignId>>().Contains(campaign.Id))]);
+        Campaigns.ListIdsByRuleSystemAsync(RuleSystemCatalog.DnD2024, 1, CancellationToken.None)
+            .ReturnsForAnyArgs(call =>
+            [
+                .. _campaigns
+                    .Where(campaign => !campaign.IsDeleted
+                                       && campaign.RuleSystemId == call.Arg<RuleSystemId>()
+                                       && campaign.RuleSystemMajor == call.Arg<int>())
+                    .Select(campaign => campaign.Id),
+            ]);
         Campaigns.ListByWorldAsync(WorldId.New(), CancellationToken.None).ReturnsForAnyArgs([]);
         KnownPeople = new KnownPeople(Campaigns, Worlds, CurrentUser);
         Invitees = new Invitees(Users, KnownPeople);
@@ -100,9 +112,12 @@ internal sealed class HandlerContext
 
     public RecordingLogger<RulePluginInstaller> InstallerLog { get; } = new();
 
-    public RulePluginInstaller RulePluginInstaller => new(RulePlugins, Clock, InstallerLog);
+    public RulePluginInstaller RulePluginInstaller =>
+        new(RulePlugins, MigrationRuns, FacetRefresh, Clock, InstallerLog);
 
-    public FacetCatalog FacetCatalog => new(ContentPacks);
+    public FacetRefresh FacetRefresh => new(Compendium, ContentPacks, RulePluginSelection, NullLogger<FacetRefresh>.Instance);
+
+    public FacetCatalog FacetCatalog => new(ContentPacks, RulePluginSelection);
 
     public RarityCatalog RarityCatalog => new(RulePluginSelection, Campaigns);
 
@@ -148,6 +163,35 @@ internal sealed class HandlerContext
 
     public CharacterCalculator CharacterCalculator(IRuleEngine engine) =>
         new(CharacterRuleEngine(engine), ContentPacks, Clock, NullLogger<CharacterCalculator>.Instance);
+
+    public InMemoryMigrationRunRepository MigrationRunRepository { get; }
+
+    public MigrationRuns MigrationRuns => new(MigrationRunRepository, RulePluginSelection, Clock);
+
+    public CharacterMigrator CharacterMigrator(IRuleEngine engine) =>
+        new(
+            Characters,
+            CharacterRules,
+            CharacterOptions,
+            CharacterRuleEngine(engine),
+            CharacterCalculator(engine),
+            engine,
+            MigrationRuns,
+            Clock,
+            NullLogger<CharacterMigrator>.Instance);
+
+    public CharacterLoader CharacterLoader(IRuleEngine engine) =>
+        new(Characters, CharacterAccess, CharacterMigrator(engine));
+
+    public StatblockMigrator StatblockMigrator(IRuleEngine engine) =>
+        new(
+            Statblocks,
+            RulePluginSelection,
+            engine,
+            CharacterRuleEngine(engine),
+            MigrationRuns,
+            Clock,
+            NullLogger<StatblockMigrator>.Instance);
 
     public KnownPeople KnownPeople { get; }
 

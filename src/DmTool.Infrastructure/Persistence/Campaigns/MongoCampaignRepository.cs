@@ -2,6 +2,8 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Images;
 using DmTool.Domain.Invitations;
+using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using MongoDB.Driver;
@@ -42,6 +44,23 @@ internal sealed class MongoCampaignRepository(IMongoDatabase database) : ICampai
             .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToCampaign())];
+    }
+
+    public async Task<IReadOnlyList<CampaignId>> ListIdsByRuleSystemAsync(
+        RuleSystemId systemId, int major, CancellationToken cancellationToken)
+    {
+        var system = systemId.Value;
+        var campaigns = await _campaigns
+            .Find(campaign => campaign.DeletedAt == null && campaign.RuleSystemId == system)
+            .Project(campaign => new { campaign.Id, campaign.RuleSystemMajor })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. campaigns
+                .Where(campaign => (campaign.RuleSystemMajor ?? PluginUpdatePolicy.DefaultMajor) == major)
+                .Select(campaign => campaign.Id),
+        ];
     }
 
     public Task<long> CountByWorldAsync(WorldId worldId, CancellationToken cancellationToken) =>

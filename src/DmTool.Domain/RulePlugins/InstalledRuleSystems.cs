@@ -40,11 +40,11 @@ public sealed class InstalledRuleSystems
 
     public bool AcceptsContent(RuleSystemId id) => RuleSystemCatalog.Find(id) is not null || _plugins.Contains(id);
 
+    public RulePlugin? ActiveOf(RuleSystemId id) => _updates.Latest(_plugins[id]);
+
     public string NameIn(RuleSystemId id, string locale) =>
         ActiveOf(id)?.Manifest.NameIn(locale)
         ?? RuleSystemCatalog.Find(id)?.Name
         ?? _plugins[id].MaxBy(plugin => plugin.Manifest.Version)?.Manifest.NameIn(locale)
         ?? id.Value;
-
-    private RulePlugin? ActiveOf(RuleSystemId id) => _updates.Latest(_plugins[id]);
 }

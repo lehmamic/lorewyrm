@@ -2,6 +2,7 @@ using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Statblocks;
+using DmTool.Infrastructure.Persistence.Migrations;
 using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Statblocks;
@@ -20,7 +21,8 @@ internal sealed record StatblockDocument(
     Instant? UpdatedAt,
     Instant? DeletedAt,
     long? Version = null,
-    string? StateVersion = null)
+    string? StateVersion = null,
+    MigrationHoldDocument? MigrationHold = null)
 {
     public const string CollectionName = "statblocks";
 
@@ -39,7 +41,8 @@ internal sealed record StatblockDocument(
             statblock.UpdatedAt,
             statblock.DeletedAt,
             statblock.Version,
-            statblock.StateVersion.Value);
+            statblock.StateVersion.Value,
+            MigrationHoldDocument.From(statblock.MigrationHold));
 
     public Statblock ToStatblock() =>
         new(
@@ -57,5 +60,6 @@ internal sealed record StatblockDocument(
             CreatedAt,
             UpdatedAt,
             DeletedAt,
-            Version);
+            Version,
+            MigrationHold?.ToHold());
 }

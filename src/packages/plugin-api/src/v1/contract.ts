@@ -60,13 +60,14 @@ export type PluginV1 = {
   readStatblock?: (request: StatblockReadRequest, host: HostApiV1) => StatblockData;
   describeStatblock?: (request: StatblockDescribeRequest, host: HostApiV1) => StatblockView;
   describeOptions?: (request: OptionDescriptionRequest, host: HostApiV1) => OptionDescriptions;
+  migrateStatblock?: (data: StatblockData, fromVersion: string, host: HostApiV1) => StatblockData;
 };
 
 export function definePlugin<T extends PluginV1>(plugin: T): T {
   return plugin;
 }
 
-export const supportedApiVersions = ['1.12'] as const;
+export const supportedApiVersions = ['1.14'] as const;
 
 export type PluginBundle = {
   manifest: PluginManifest;

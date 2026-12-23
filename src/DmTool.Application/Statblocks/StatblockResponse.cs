@@ -1,3 +1,4 @@
+using DmTool.Application.Migrations;
 using NodaTime;
 
 namespace DmTool.Application.Statblocks;
@@ -13,4 +14,6 @@ public sealed record StatblockResponse(
     Guid? BaseStatblockId,
     string? SourceKey,
     Instant CreatedAt,
-    Instant? UpdatedAt);
+    Instant? UpdatedAt,
+    string StateVersion,
+    MigrationHoldResponse? MigrationHold);

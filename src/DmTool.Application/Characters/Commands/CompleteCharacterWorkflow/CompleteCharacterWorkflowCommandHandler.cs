@@ -11,11 +11,11 @@ namespace DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
 
 public sealed class CompleteCharacterWorkflowCommandHandler(
     ICharacterRepository characters,
+    CharacterLoader loader,
     CharacterRules rules,
     CharacterOptions options,
     CharacterRuleEngine engine,
     CharacterCalculator calculator,
-    CharacterAccess access,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -23,8 +23,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
 {
     public async ValueTask<CharacterResponse> Handle(CompleteCharacterWorkflowCommand command, CancellationToken cancellationToken)
     {
-        var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
         var draft = character.RequireDraft();
 
         var state = CharacterState.Read(draft.State, character.RuleSystemId);
@@ -60,8 +59,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
             throw new CharacterIncompleteException([.. messages.Distinct(StringComparer.Ordinal)]);
         }
 
-        var stateVersion = await rules.StateVersionForClientAsync(character, campaign, command.Client, cancellationToken);
-        character.CompleteWorkflow(stateVersion, clock.GetCurrentInstant());
+        character.CompleteWorkflow(clock.GetCurrentInstant());
         await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
         await characters.UpdateAsync(character, cancellationToken);
 

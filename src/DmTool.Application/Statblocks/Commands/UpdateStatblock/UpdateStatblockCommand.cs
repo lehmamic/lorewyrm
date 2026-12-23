@@ -11,4 +11,4 @@ public sealed record UpdateStatblockCommand(
     string? Notes,
     string? BaseEntryId,
     StatblockId? BaseStatblockId,
-    PluginCompatibility? Client = null) : ICommand<StatblockResponse>;
+    string? StateVersion = null) : ICommand<StatblockResponse>;

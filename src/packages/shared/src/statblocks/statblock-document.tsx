@@ -48,6 +48,7 @@ export function StatblockDocument({
         name
         data
         notes
+        stateVersion
         copiedFromEntryId
         baseEntryId
         baseStatblockId

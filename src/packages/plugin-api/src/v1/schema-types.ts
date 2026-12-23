@@ -395,7 +395,8 @@ export type PluginOperation =
   | 'validateStep'
   | 'readStatblock'
   | 'describeStatblock'
-  | 'describeOptions';
+  | 'describeOptions'
+  | 'migrateStatblock';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -457,6 +458,7 @@ export interface SystemApiV1 {
   statblockData?: StatblockData;
   statblockDescribeRequest?: StatblockDescribeRequest;
   statblockView?: StatblockView;
+  migrateStatblockRequest?: MigrateStatblockRequest;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -511,6 +513,12 @@ export interface PluginPack {
   initiative?: Initiative;
   rarity?: Rarity;
   entryViews?: EntryViews;
+  /**
+   * The data values of a type a reader can filter by, in display order. They count for every entry of the system, also for those of content packs.
+   *
+   * @maxItems 100
+   */
+  facets?: FacetDefinition[];
 }
 /**
  * A rule element: a class, background, item, spell, skill, augmentation and so on.
@@ -1489,6 +1497,29 @@ export interface EntryViewScore {
   save?: DataPath;
 }
 /**
+ * Makes one key of the data of an entry type filterable. Its values are strings, numbers, booleans or lists of strings.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "FacetDefinition".
+ */
+export interface FacetDefinition {
+  /**
+   * The entry type, such as spell.
+   */
+  type: string;
+  /**
+   * The key in the data of the entry, such as level.
+   */
+  key: string;
+  label: LocalizedText;
+  /**
+   * Labels of the values, in display order. A value without label is shown as it is. When all values are numbers or fractions, they are sorted as numbers.
+   */
+  values?: {
+    [k: string]: LocalizedText;
+  };
+}
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CharacterDraft".
  */
@@ -1724,7 +1755,7 @@ export interface ContentPackManifest {
    */
   sources: ContentSource[];
   /**
-   * The data values of a type a reader can filter by, in display order.
+   * Labels for values the plugin of the system does not name. A facet the plugin does not declare at all counts for the entries of this pack.
    *
    * @maxItems 100
    */
@@ -1748,29 +1779,6 @@ export interface ContentSource {
    */
   license: string;
   attribution?: string;
-}
-/**
- * Makes one key of the data of an entry type filterable. Its values are strings, numbers, booleans or lists of strings.
- *
- * This interface was referenced by `SystemApiV1`'s JSON-Schema
- * via the `definition` "FacetDefinition".
- */
-export interface FacetDefinition {
-  /**
-   * The entry type, such as spell.
-   */
-  type: string;
-  /**
-   * The key in the data of the entry, such as level.
-   */
-  key: string;
-  label: LocalizedText;
-  /**
-   * Labels of the values, in display order. A value without label is shown as it is.
-   */
-  values?: {
-    [k: string]: LocalizedText;
-  };
 }
 /**
  * The readable text of one source, in reading order.
@@ -2072,6 +2080,14 @@ export interface StatblockSection {
 export interface StatblockSuggestion {
   proficient: number;
   expert?: number;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "MigrateStatblockRequest".
+ */
+export interface MigrateStatblockRequest {
+  data: StatblockData;
+  fromVersion: SemanticVersion;
 }
 /**
  * The entries a player can choose from.

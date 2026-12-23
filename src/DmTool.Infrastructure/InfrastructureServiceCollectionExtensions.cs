@@ -9,6 +9,7 @@ using DmTool.Infrastructure.Compendium;
 using DmTool.Infrastructure.DataProtection;
 using DmTool.Infrastructure.Images;
 using DmTool.Infrastructure.Mail;
+using DmTool.Infrastructure.Migrations;
 using DmTool.Infrastructure.Packages;
 using DmTool.Infrastructure.Persistence;
 using DmTool.Infrastructure.Persistence.Articles;
@@ -19,6 +20,7 @@ using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Infrastructure.Persistence.Compendium.Migration;
 using DmTool.Infrastructure.Persistence.Encounters;
 using DmTool.Infrastructure.Persistence.Mail;
+using DmTool.Infrastructure.Persistence.Migrations;
 using DmTool.Infrastructure.Persistence.Notifications;
 using DmTool.Infrastructure.Persistence.RulePlugins;
 using DmTool.Infrastructure.Persistence.Serialization;
@@ -72,6 +74,8 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddScoped<IEncounterRepository, MongoEncounterRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, EncounterIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, EncounterPlayedMigration>();
+        builder.Services.AddScoped<IMigrationRunRepository, MongoMigrationRunRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, MigrationIndexes>();
         builder.Services.AddSingleton<RulePluginCache>();
         builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
@@ -110,6 +114,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton(new PackageArchiveLimits());
         builder.Services.AddSingleton<IPackageArchiveReader, ZipPackageArchiveReader>();
         builder.Services.AddHostedService<CompendiumPackStartup>();
+        builder.Services.AddHostedService<MigrationRunDispatcher>();
 
         return builder;
     }

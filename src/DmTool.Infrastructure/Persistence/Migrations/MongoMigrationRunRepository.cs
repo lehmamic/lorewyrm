@@ -1,0 +1,138 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Migrations;
+using MongoDB.Driver;
+using NodaTime;
+
+namespace DmTool.Infrastructure.Persistence.Migrations;
+
+internal sealed class MongoMigrationRunRepository(IMongoDatabase database, IClock clock) : IMigrationRunRepository
+{
+    private static readonly MigrationRunStatus[] Unfinished =
+        [MigrationRunStatus.Pending, MigrationRunStatus.Running, MigrationRunStatus.Reverting];
+
+    private readonly IMongoCollection<MigrationRunDocument> _runs =
+        database.GetCollection<MigrationRunDocument>(MigrationRunDocument.CollectionName);
+
+    private readonly IMongoCollection<MigrationItemDocument> _items =
+        database.GetCollection<MigrationItemDocument>(MigrationItemDocument.CollectionName);
+
+    public async Task<bool> AddIfMissingAsync(MigrationRun run, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _runs.InsertOneAsync(
+                MigrationRunDocument.From(run) with { Version = 1 }, cancellationToken: cancellationToken);
+        }
+        catch (MongoWriteException exception) when (exception.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        {
+            return false;
+        }
+
+        run.MarkSaved(1);
+        return true;
+    }
+
+    public async Task<MigrationRun?> FindByIdAsync(MigrationRunId id, CancellationToken cancellationToken) =>
+        (await _runs.Find(run => run.Id == id).FirstOrDefaultAsync(cancellationToken))?.ToRun();
+
+    public async Task<MigrationRun?> FindByKeyAsync(string key, CancellationToken cancellationToken) =>
+        (await _runs.Find(run => run.Key == key).FirstOrDefaultAsync(cancellationToken))?.ToRun();
+
+    public async Task<IReadOnlyList<MigrationRun>> ListNewestAsync(int limit, CancellationToken cancellationToken)
+    {
+        var documents = await _runs.Find(_ => true)
+            .SortByDescending(run => run.CreatedAt)
+            .Limit(limit)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToRun())];
+    }
+
+    public async Task UpdateAsync(MigrationRun run, CancellationToken cancellationToken)
+    {
+        var loaded = run.Version;
+        var next = (loaded ?? 0) + 1;
+        var result = await _runs.ReplaceOneAsync(
+            document => document.Id == run.Id && document.Version == loaded,
+            MigrationRunDocument.From(run) with { Version = next },
+            cancellationToken: cancellationToken);
+
+        ConcurrentChange.ThrowIfNotMatched(result);
+        run.MarkSaved(next);
+    }
+
+    public async Task<MigrationRun?> ClaimDueAsync(Duration lease, CancellationToken cancellationToken)
+    {
+        var now = clock.GetCurrentInstant();
+        var claimed = await _runs.FindOneAndUpdateAsync<MigrationRunDocument>(
+            run => Unfinished.Contains(run.Status) && (run.LeasedUntil == null || run.LeasedUntil <= now),
+            Builders<MigrationRunDocument>.Update
+                .Set(run => run.LeasedUntil, now + lease)
+                .Inc(run => run.Version, 1),
+            new FindOneAndUpdateOptions<MigrationRunDocument>
+            {
+                Sort = Builders<MigrationRunDocument>.Sort.Ascending(run => run.CreatedAt),
+                ReturnDocument = ReturnDocument.After,
+            },
+            cancellationToken);
+
+        return claimed?.ToRun();
+    }
+
+    public Task SaveItemAsync(MigrationItem item, CancellationToken cancellationToken)
+    {
+        var document = MigrationItemDocument.From(item);
+
+        return _items.ReplaceOneAsync(
+            existing => existing.Id == document.Id, document, new ReplaceOptions { IsUpsert = true }, cancellationToken);
+    }
+
+    public async Task<MigrationItem?> FindItemAsync(
+        MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken)
+    {
+        var id = MigrationItemDocument.IdOf(runId, subject);
+
+        return (await _items.Find(item => item.Id == id).FirstOrDefaultAsync(cancellationToken))?.ToItem();
+    }
+
+    public async Task<IReadOnlyList<MigrationItemSummary>> ListItemsAsync(
+        MigrationRunId runId, CancellationToken cancellationToken)
+    {
+        var items = await _items.Find(item => item.RunId == runId)
+            .Project(item => new { item.Subject, item.Outcome, item.Name, item.Message })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. items.Select(item => new MigrationItemSummary(
+                item.Subject.ToSubject(), item.Outcome, item.Name, item.Message)),
+        ];
+    }
+
+    public async Task<IReadOnlyDictionary<MigrationRunId, MigrationCounts>> CountItemsAsync(
+        IReadOnlyCollection<MigrationRunId> runIds, CancellationToken cancellationToken)
+    {
+        var groups = await _items.Aggregate()
+            .Match(item => runIds.Contains(item.RunId))
+            .Group(item => new { item.RunId, item.Outcome }, group => new { group.Key, Count = group.Count() })
+            .ToListAsync(cancellationToken);
+
+        return groups
+            .GroupBy(group => group.Key.RunId, group => (group.Key.Outcome, group.Count))
+            .ToDictionary(run => run.Key, run => ToCounts(run.ToDictionary(count => count.Outcome, count => count.Count)));
+    }
+
+    public Task SetExpiryAsync(MigrationRunId runId, Instant? expiresAt, CancellationToken cancellationToken) =>
+        _items.UpdateManyAsync(
+            item => item.RunId == runId,
+            Builders<MigrationItemDocument>.Update.Set(item => item.ExpiresAt, expiresAt),
+            cancellationToken: cancellationToken);
+
+    private static MigrationCounts ToCounts(Dictionary<MigrationOutcome, int> counts) =>
+        new(
+            counts.GetValueOrDefault(MigrationOutcome.Migrated),
+            counts.GetValueOrDefault(MigrationOutcome.Failed),
+            counts.GetValueOrDefault(MigrationOutcome.Waiting),
+            counts.GetValueOrDefault(MigrationOutcome.Reverted),
+            counts.GetValueOrDefault(MigrationOutcome.ChangedSince));
+}

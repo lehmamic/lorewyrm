@@ -1,0 +1,212 @@
+using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Characters.Commands.StartCharacterWorkflow;
+using DmTool.Domain;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Migrations;
+using DmTool.Testing;
+using NodaTime;
+using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
+
+namespace DmTool.Application.Tests.Migrations;
+
+public sealed class OpenedCharacterMigrationTests
+{
+    private const string Surveyor = "dnd-2024:background:surveyor";
+
+    private readonly MigrationScenario _scenario = new();
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task OpeningACharacterMigratesAndKeepsABackup()
+    {
+        var character = _scenario.Finished();
+
+        var opened = await _scenario.OpenAsync(character);
+
+        Assert.Equal(("1.1.0", null), (opened.StateVersion, opened.MigrationHold));
+        Assert.Contains("\"from\":\"1.0.0\"", character.State, StringComparison.Ordinal);
+        Assert.DoesNotContain("play", character.State, StringComparison.Ordinal);
+        Assert.Equal(MigrationScenario.Play, character.Play);
+        Assert.Equal("1.1.0", character.Calculation!.PluginVersion);
+        var run = Assert.Single(_scenario.Runs);
+        Assert.Equal((MigrationTrigger.Opened, MigrationRunStatus.Completed, 1), (run.Trigger, run.Status, run.Counts!.Migrated));
+        var item = Assert.Single(_scenario.Items);
+        Assert.Equal((MigrationScenario.State, MigrationScenario.Former), (item.Character!.State, item.Character.StateVersion));
+        Assert.Equal(_scenario.Context.Clock.GetCurrentInstant() + MigrationRun.BackupRetention, item.ExpiresAt);
+    }
+
+    [Fact]
+    public async Task AMigratedCharacterIsNotMigratedAgain()
+    {
+        var character = _scenario.Finished();
+        await _scenario.OpenAsync(character);
+        _scenario.Engine.Calls.Clear();
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Empty(_scenario.Engine.Calls);
+    }
+
+    [Fact]
+    public async Task WithoutTheHookOnlyTheVersionMoves()
+    {
+        _scenario.Engine.Hooks.Clear();
+        var character = _scenario.Finished();
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal((MigrationScenario.Current, MigrationScenario.State), (character.StateVersion, character.State));
+        Assert.Empty(_scenario.Runs);
+        Assert.Empty(_scenario.Items);
+    }
+
+    [Theory]
+    [InlineData(PluginOperation.Migrate)]
+    [InlineData(PluginOperation.DeriveStats)]
+    public async Task AFailureKeepsTheOldStateAndIsNotTriedAgainByOpening(string failing)
+    {
+        _scenario.Engine.FailsOn = failing;
+        var character = _scenario.Finished();
+
+        var opened = await _scenario.OpenAsync(character);
+
+        Assert.Equal((MigrationScenario.State, MigrationScenario.Play), (character.State, character.Play));
+        Assert.Equal(("1.0.0", MigrationHoldReason.Failed, "1.1.0"),
+            (opened.StateVersion, opened.MigrationHold!.Reason, opened.MigrationHold.TargetVersion));
+        Assert.Equal(MigrationOutcome.Failed, Assert.Single(_scenario.Items).Outcome);
+
+        _scenario.Engine.Calls.Clear();
+        _scenario.Engine.FailsOn = null;
+        await _scenario.OpenAsync(character);
+        Assert.Empty(_scenario.Engine.Calls);
+    }
+
+    [Fact]
+    public async Task TheNextVersionTriesAFailedCharacterAgain()
+    {
+        _scenario.Engine.FailsOn = PluginOperation.Migrate;
+        var character = _scenario.Finished();
+        await _scenario.OpenAsync(character);
+        _scenario.Engine.FailsOn = null;
+        _scenario.Context.Has(Plugin("1.1.1", pack: MigrationScenario.Pack));
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal(("1.1.1", null), (character.StateVersion.Value, character.MigrationHold));
+    }
+
+    [Fact]
+    public async Task ACharacterOnHoldPlaysOnButCannotChangeItsChoices()
+    {
+        _scenario.Engine.FailsOn = PluginOperation.Migrate;
+        var character = _scenario.Finished();
+        await _scenario.OpenAsync(character);
+
+        character.ChangePlay("""{"used":{"hitPoints":9}}""", WorldFactory.CreatedAt);
+
+        Assert.Equal("""{"used":{"hitPoints":9}}""", character.Play);
+        await Assert.ThrowsAsync<DomainException>(async () => await new StartCharacterWorkflowCommandHandler(
+                _scenario.Context.Characters,
+                _scenario.Context.CharacterLoader(_scenario.Engine),
+                _scenario.Context.CharacterRules,
+                _scenario.Context.CharacterOptions,
+                _scenario.Context.CharacterResponses,
+                _scenario.Context.Policy,
+                _scenario.Context.Clock)
+            .Handle(new StartCharacterWorkflowCommand(character.Id, "change"), Token));
+    }
+
+    [Fact]
+    public async Task LosingThePlayValuesIsAFailure()
+    {
+        _scenario.Engine.DropsPlay = true;
+        var character = _scenario.Finished();
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal((MigrationHoldReason.Failed, MigrationScenario.Play), (character.MigrationHold!.Reason, character.Play));
+    }
+
+    [Fact]
+    public async Task ALockedBookMakesTheCharacterWaitUntilItIsOpen()
+    {
+        _scenario.Context.Compendium.Seed(CompendiumEntryFactory.Entry(Surveyor));
+        _scenario.Engine.AsksFor = Surveyor;
+        var character = _scenario.Finished();
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal(MigrationHoldReason.WaitingForBook, character.MigrationHold!.Reason);
+        Assert.Equal((MigrationScenario.Former, MigrationScenario.State), (character.StateVersion, character.State));
+        Assert.Empty(_scenario.Runs);
+
+        _scenario.Context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal((MigrationScenario.Current, null), (character.StateVersion, character.MigrationHold));
+    }
+
+    [Fact]
+    public async Task AChangeInTheMeantimeIsNotLost()
+    {
+        var character = _scenario.Finished();
+        var winner = MigrationScenario.Copy(character);
+        winner.ChangePlay("""{"notes":"Meanwhile"}""", WorldFactory.CreatedAt);
+        _scenario.Context.Characters.CompetingSaves.Enqueue(winner);
+
+        await _scenario.OpenAsync(character);
+
+        var stored = Assert.Single(_scenario.Context.Characters.All);
+        Assert.Equal((MigrationScenario.Current, """{"notes":"Meanwhile"}"""), (stored.StateVersion, stored.Play));
+        Assert.Equal("""{"notes":"Meanwhile"}""", Assert.Single(_scenario.Items).Character!.Play);
+    }
+
+    [Fact]
+    public async Task ABackupRecordedAfterTheRunHasFinishedStillExpires()
+    {
+        var character = _scenario.Finished();
+        var faster = MigrationScenario.Copy(character);
+        faster.Migrate(CharacterBackup.Of(faster) with { StateVersion = MigrationScenario.Current });
+        var run = MigrationRun.ForSubject(
+            MigrationTrigger.Opened,
+            MigrationSubject.Of(character.Id),
+            character.CampaignId,
+            character.RuleSystemId,
+            MigrationScenario.Current,
+            Duration.FromMinutes(2),
+            _scenario.Context.Clock.Now);
+        run.Finish(new MigrationCounts(Migrated: 1), _scenario.Context.Clock.Now);
+        await _scenario.Context.MigrationRunRepository.AddIfMissingAsync(run, Token);
+        _scenario.Context.Characters.CompetingSaves.Enqueue(faster);
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal(run.BackupsUntil, Assert.Single(_scenario.Items).ExpiresAt);
+    }
+
+    [Fact]
+    public async Task AStatblockBackupRecordedAfterTheRunHasFinishedStillExpires()
+    {
+        var statblock = _scenario.Statblock();
+        _scenario.Context.Statblocks.CompetingSaves.Enqueue(MigrationScenario.MigratedCopy(statblock));
+
+        await _scenario.Context.StatblockMigrator(_scenario.Engine).LoadMigratedAsync(statblock, _scenario.Campaign, Token);
+
+        Assert.All(_scenario.Items, item => Assert.NotNull(item.ExpiresAt));
+        Assert.Single(_scenario.Items);
+    }
+
+    [Fact]
+    public async Task ACharacterOpenedDuringAnInstallRunJoinsItsBackup()
+    {
+        var character = _scenario.Finished();
+        var run = MigrationRun.ForInstall(character.RuleSystemId, MigrationScenario.Current, _scenario.Context.Clock.Now);
+        await _scenario.Context.MigrationRunRepository.AddIfMissingAsync(run, Token);
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Same(run, Assert.Single(_scenario.Runs));
+        Assert.Equal(run.Id, Assert.Single(_scenario.Items).RunId);
+    }
+}

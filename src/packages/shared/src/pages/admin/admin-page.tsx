@@ -1,10 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookLock, LibraryBig, Users } from 'lucide-react';
+import { BookLock, LibraryBig, RefreshCw, Users } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
 
 import { Button, NavItem, NavList, SettingsLayout } from '@lorewyrm/design-system';
 
-import { adminBooksPath, adminUsersPath, AppPath } from '../../routing/app-path';
+import { adminBooksPath, adminMigrationsPath, adminUsersPath, AppPath } from '../../routing/app-path';
 import { Page } from '../page';
 
 export function AdminPage() {
@@ -13,7 +13,7 @@ export function AdminPage() {
   return (
     <Page
       title={t`Administration`}
-      description={t`The books on this server and who may use them.`}
+      description={t`The books on this server, who may use them, and the conversions to new versions of the rules.`}
       actions={
         <Button asChild iconStart={<LibraryBig aria-hidden />}>
           <Link to={AppPath.Compendium}>{t`Open the full compendium`}</Link>
@@ -28,6 +28,9 @@ export function AdminPage() {
             </NavItem>
             <NavItem asChild icon={<Users aria-hidden />}>
               <NavLink to={adminUsersPath}>{t`People`}</NavLink>
+            </NavItem>
+            <NavItem asChild icon={<RefreshCw aria-hidden />}>
+              <NavLink to={adminMigrationsPath}>{t`Migrations`}</NavLink>
             </NavItem>
           </NavList>
         }

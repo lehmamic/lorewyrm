@@ -20,7 +20,7 @@ public sealed class ClientPluginVersionTests(ApiFactory factory) : IClassFixture
 
     [Theory]
     [InlineData(null, false, false)]
-    [InlineData("1.12", false, false)]
+    [InlineData("1.14", false, false)]
     [InlineData("1.0", true, false)]
     [InlineData("2.0", false, true)]
     public async Task ACampaignAndItsCharactersGetTheVersionTheClientCanRun(
@@ -58,7 +58,7 @@ public sealed class ClientPluginVersionTests(ApiFactory factory) : IClassFixture
     }
 
     [Fact]
-    public async Task WhatAnOlderClientWritesHasItsPluginVersion()
+    public async Task ACharacterHasTheVersionOfTheServerAndANewStatblockThatOfTheClient()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaignId = await client.CreateCampaignAsync();
@@ -78,7 +78,7 @@ public sealed class ClientPluginVersionTests(ApiFactory factory) : IClassFixture
         var statblock = await factory.Database.GetCollection<StatblockDocument>(StatblockDocument.CollectionName)
             .Find(document => document.Id == statblockId)
             .SingleAsync(Token);
-        Assert.Equal((OlderVersion, latest), (character.StateVersion, character.Calculation!.PluginVersion));
+        Assert.Equal((latest, latest), (character.StateVersion, character.Calculation!.PluginVersion));
         Assert.NotNull(character.Calculation.ContentPacks);
         Assert.Equal(OlderVersion, statblock.StateVersion);
     }

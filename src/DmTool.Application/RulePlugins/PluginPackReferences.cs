@@ -55,6 +55,12 @@ internal static class PluginPackReferences
             errors.Add("only one workflow can be of kind create");
         }
 
+        errors.AddRange(Items(pack, "facets")
+            .Select(facet => $"{Text(facet, "type")}.{Text(facet, "key")}")
+            .GroupBy(facet => facet, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1)
+            .Select(group => $"facet '{group.Key}' is declared twice"));
+
         return errors;
     }
 

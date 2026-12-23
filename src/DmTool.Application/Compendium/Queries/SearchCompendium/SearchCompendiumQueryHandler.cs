@@ -38,7 +38,7 @@ public sealed class SearchCompendiumQueryHandler(
                 query.Tags,
                 query.AnyTags),
             cancellationToken);
-        var labels = await facetCatalog.LoadAsync(query.Locale, cancellationToken);
+        var labels = await facetCatalog.LoadAsync([systemId], query.Locale, cancellationToken);
         var rarities = await rarityCatalog.LoadAsync(page.Entries, query.CampaignId, query.Locale, cancellationToken);
 
         return new CompendiumPageResponse(

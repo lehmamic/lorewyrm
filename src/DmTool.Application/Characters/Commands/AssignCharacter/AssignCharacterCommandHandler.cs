@@ -28,7 +28,8 @@ public sealed class AssignCharacterCommandHandler(
         var campaign = await campaigns.LoadLiveAsync(command.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
-        character.AssignTo(campaign.Id, campaign.RuleSystemId, clock.GetCurrentInstant());
+        character.AssignTo(
+            campaign.Id, campaign.RuleSystemId, campaign.RuleSystemMajor, clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);

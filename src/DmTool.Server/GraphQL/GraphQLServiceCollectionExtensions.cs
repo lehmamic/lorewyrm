@@ -12,6 +12,7 @@ using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Invitations;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Statblocks;
@@ -53,6 +54,7 @@ public static class GraphQLServiceCollectionExtensions
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<CombatantId>(id => id.Value, CombatantId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<SessionPathStepId>(id => id.Value, SessionPathStepId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<FighterId>(id => id.Value, FighterId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<MigrationRunId>(id => id.Value, MigrationRunId.From))
             .AddInputObjectType<AppearanceData>(descriptor => descriptor.Name("AppearanceInput"))
             .AddInputObjectType<WorldDraft>(descriptor => descriptor.Name("WorldDraftInput"))
             .AddInputObjectType<PartyData>(descriptor => descriptor.Name("PartyInput"))

@@ -415,7 +415,7 @@ public sealed class CharacterPlayTests
         await StartAsync(character, "level-up");
 
         var kept = await new DiscardCharacterWorkflowCommandHandler(
-                _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new DiscardCharacterWorkflowCommand(character.Id), Token);
 
         Assert.Null(kept.Draft);
@@ -517,7 +517,7 @@ public sealed class CharacterPlayTests
             character.CreatedAt,
             character.UpdatedAt,
             character.DeletedAt);
-        saved.ChangePlay("""{"notes":"Meanwhile"}""", StateVersions.Current, WorldFactory.CreatedAt);
+        saved.ChangePlay("""{"notes":"Meanwhile"}""", WorldFactory.CreatedAt);
         return saved;
     }
 
@@ -532,8 +532,8 @@ public sealed class CharacterPlayTests
     {
         var state = State(level, entry);
         var character = Draft(state);
-        character.SaveDraft("class", state, "Mira", StateVersions.Current, WorldFactory.CreatedAt);
-        character.CompleteWorkflow(StateVersions.Current, WorldFactory.CreatedAt);
+        character.SaveDraft("class", state, "Mira", WorldFactory.CreatedAt);
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
         if (calculation is not null)
         {
             character.RecordCalculation(calculation);
@@ -557,32 +557,32 @@ public sealed class CharacterPlayTests
 
     private async Task<CharacterResponse> PatchAsync(Character character, string patch) =>
         await new ChangeCharacterPlayCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new ChangeCharacterPlayCommand(character.Id, patch), Token);
 
     private async Task<CharacterResponse> RefreshAsync(Character character) =>
         await new RefreshCharacterCalculationCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy)
             .Handle(new RefreshCharacterCalculationCommand(character.Id), Token);
 
     private async Task<IReadOnlyList<LockedOptionResponse>> LockedAsync(Character character) =>
         await new ListLockedOptionsQueryHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, new BookCatalog(_context.ContentPacks), _context.CharacterAccess, _context.Policy)
+                _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, new BookCatalog(_context.ContentPacks), _context.Policy)
             .Handle(new ListLockedOptionsQuery(character.Id, "en"), Token);
 
     private async Task<CharacterResponse> StartAsync(Character character, string workflow) =>
         await new StartCharacterWorkflowCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new StartCharacterWorkflowCommand(character.Id, workflow), Token);
 
     private async Task<CharacterResponse> SaveAsync(Character character, string state, string step = "class") =>
         await new SaveCharacterDraftCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new SaveCharacterDraftCommand(character.Id, step, state, "Mira"), Token);
 
     private async Task<CharacterResponse> CompleteAsync(Character character) =>
         await new CompleteCharacterWorkflowCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.CharacterCalculator(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new CompleteCharacterWorkflowCommand(character.Id, "en"), Token);
 
     private async Task<CharacterResponse> StartNpcAsync(Article article) =>

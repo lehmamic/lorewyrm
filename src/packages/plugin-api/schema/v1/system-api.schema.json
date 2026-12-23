@@ -28,7 +28,8 @@
     "statblockReadRequest": { "$ref": "#/$defs/StatblockReadRequest" },
     "statblockData": { "$ref": "#/$defs/StatblockData" },
     "statblockDescribeRequest": { "$ref": "#/$defs/StatblockDescribeRequest" },
-    "statblockView": { "$ref": "#/$defs/StatblockView" }
+    "statblockView": { "$ref": "#/$defs/StatblockView" },
+    "migrateStatblockRequest": { "$ref": "#/$defs/MigrateStatblockRequest" }
   },
   "$defs": {
     "Slug": {
@@ -125,7 +126,13 @@
         },
         "initiative": { "$ref": "#/$defs/Initiative" },
         "rarity": { "$ref": "#/$defs/Rarity" },
-        "entryViews": { "$ref": "#/$defs/EntryViews" }
+        "entryViews": { "$ref": "#/$defs/EntryViews" },
+        "facets": {
+          "description": "The data values of a type a reader can filter by, in display order. They count for every entry of the system, also for those of content packs.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/FacetDefinition" },
+          "maxItems": 100
+        }
       }
     },
     "Entry": {
@@ -278,7 +285,7 @@
         },
         "sources": { "type": "array", "items": { "$ref": "#/$defs/ContentSource" }, "minItems": 1 },
         "facets": {
-          "description": "The data values of a type a reader can filter by, in display order.",
+          "description": "Labels for values the plugin of the system does not name. A facet the plugin does not declare at all counts for the entries of this pack.",
           "type": "array",
           "items": { "$ref": "#/$defs/FacetDefinition" },
           "maxItems": 100
@@ -300,7 +307,7 @@
         },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "values": {
-          "description": "Labels of the values, in display order. A value without label is shown as it is.",
+          "description": "Labels of the values, in display order. A value without label is shown as it is. When all values are numbers or fractions, they are sorted as numbers.",
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/LocalizedText" }
         }
@@ -1041,6 +1048,15 @@
       "required": ["character", "fromVersion"],
       "properties": {
         "character": { "$ref": "#/$defs/CharacterDraft" },
+        "fromVersion": { "$ref": "#/$defs/SemanticVersion" }
+      }
+    },
+    "MigrateStatblockRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "fromVersion"],
+      "properties": {
+        "data": { "$ref": "#/$defs/StatblockData" },
         "fromVersion": { "$ref": "#/$defs/SemanticVersion" }
       }
     },
@@ -2051,7 +2067,8 @@
         "validateStep",
         "readStatblock",
         "describeStatblock",
-        "describeOptions"
+        "describeOptions",
+        "migrateStatblock"
       ]
     },
     "GoldenCase": {

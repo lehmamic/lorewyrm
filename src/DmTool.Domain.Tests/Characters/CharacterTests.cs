@@ -30,7 +30,7 @@ public sealed class CharacterTests
     {
         var character = Start();
 
-        character.SaveDraft("abilities", """{"level":1}""", "  Mira ", StateVersions.Current, Later);
+        character.SaveDraft("abilities", """{"level":1}""", "  Mira ", Later);
 
         Assert.Equal(new WorkflowDraft("creation", "abilities", """{"level":1}""", Later), character.Draft);
         Assert.Equal("Mira", character.Name);
@@ -52,7 +52,7 @@ public sealed class CharacterTests
     {
         var character = Start();
 
-        Assert.Throws<DomainException>(() => character.CompleteWorkflow(StateVersions.Current, Later));
+        Assert.Throws<DomainException>(() => character.CompleteWorkflow(Later));
         Assert.NotNull(character.Draft);
         Assert.Equal(CharacterStatus.Draft, character.Status);
     }
@@ -62,28 +62,28 @@ public sealed class CharacterTests
     {
         var character = Ready();
 
-        character.StartWorkflow("level-up", "points", """{"level":2}""", StateVersions.Current, Later);
+        character.StartWorkflow("level-up", "points", """{"level":2}""", Later);
 
         Assert.Equal(CharacterStatus.Active, character.Status);
         Assert.Equal("""{"level":1}""", character.State);
         Assert.Equal("level-up", character.Draft!.WorkflowId);
 
-        character.CompleteWorkflow(StateVersions.Current, Later);
+        character.CompleteWorkflow(Later);
 
         Assert.Equal("""{"level":2}""", character.State);
     }
 
     [Fact]
     public void OnlyOneWorkflowIsOpenAtATime() =>
-        Assert.Throws<DomainException>(() => Start().StartWorkflow("level-up", "points", "{}", StateVersions.Current, Later));
+        Assert.Throws<DomainException>(() => Start().StartWorkflow("level-up", "points", "{}", Later));
 
     [Fact]
     public void WithoutAnOpenWorkflowNothingIsSavedOrCompleted()
     {
         var character = Ready();
 
-        Assert.Throws<DomainException>(() => character.SaveDraft("class", "{}", "Mira", StateVersions.Current, Later));
-        Assert.Throws<DomainException>(() => character.CompleteWorkflow(StateVersions.Current, Later));
+        Assert.Throws<DomainException>(() => character.SaveDraft("class", "{}", "Mira", Later));
+        Assert.Throws<DomainException>(() => character.CompleteWorkflow(Later));
         Assert.Throws<DomainException>(() => character.RequireDraft());
     }
 
@@ -94,7 +94,7 @@ public sealed class CharacterTests
             CharacterId.New(), UserId.New(), RuleSystemCatalog.DnD2024, null, CharacterStatus.Draft, null, null, StateVersions.Current, [], null, null, Now, null, null);
 
         Assert.Throws<DomainException>(() => unfinished.RequireFinishedState());
-        Assert.Throws<DomainException>(() => unfinished.StartWorkflow("level-up", "points", "{}", StateVersions.Current, Later));
+        Assert.Throws<DomainException>(() => unfinished.StartWorkflow("level-up", "points", "{}", Later));
         Assert.Equal("""{"level":1}""", Ready().RequireFinishedState());
     }
 
@@ -104,9 +104,9 @@ public sealed class CharacterTests
         var character = Start();
 
         Assert.Throws<DomainException>(() =>
-            character.SaveDraft("class", "{}", new string('a', Character.NameMaxLength + 1), StateVersions.Current, Later));
+            character.SaveDraft("class", "{}", new string('a', Character.NameMaxLength + 1), Later));
         Assert.Throws<DomainException>(() =>
-            character.SaveDraft("class", new string('a', Character.StateMaxLength + 1), null, StateVersions.Current, Later));
+            character.SaveDraft("class", new string('a', Character.StateMaxLength + 1), null, Later));
     }
 
     [Fact]
@@ -117,10 +117,10 @@ public sealed class CharacterTests
         character.Delete(Later);
 
         Assert.True(character.IsDeleted);
-        Assert.Throws<DomainException>(() => character.SaveDraft("class", "{}", null, StateVersions.Current, Later));
+        Assert.Throws<DomainException>(() => character.SaveDraft("class", "{}", null, Later));
 
         character.Restore(Later);
-        character.SaveDraft("background", "{}", null, StateVersions.Current, Later);
+        character.SaveDraft("background", "{}", null, Later);
 
         Assert.False(character.IsDeleted);
         Assert.Equal("background", character.Draft!.StepId);
@@ -154,17 +154,17 @@ public sealed class CharacterTests
         var character = Ready();
         character.ChangeStatus(CharacterStatus.Dead, Later);
 
-        Assert.Throws<DomainException>(() => character.StartWorkflow("level-up", "points", "{}", StateVersions.Current, Later));
+        Assert.Throws<DomainException>(() => character.StartWorkflow("level-up", "points", "{}", Later));
     }
 
     [Fact]
     public void FinishingAnOpenWorkflowKeepsTheStatus()
     {
         var character = Ready();
-        character.StartWorkflow("level-up", "points", "{}", StateVersions.Current, Later);
+        character.StartWorkflow("level-up", "points", "{}", Later);
         character.ChangeStatus(CharacterStatus.Retired, Later);
 
-        character.CompleteWorkflow(StateVersions.Current, Later);
+        character.CompleteWorkflow(Later);
 
         Assert.Equal(CharacterStatus.Retired, character.Status);
     }
@@ -185,7 +185,7 @@ public sealed class CharacterTests
         var first = character.CampaignId!.Value;
         var second = CampaignId.New();
 
-        character.AssignTo(second, RuleSystemCatalog.DnD2024, Later);
+        character.AssignTo(second, RuleSystemCatalog.DnD2024, 1, Later);
 
         Assert.Equal(second, character.CampaignId);
         Assert.Equal(
@@ -198,7 +198,7 @@ public sealed class CharacterTests
     {
         var character = Ready();
 
-        character.AssignTo(character.CampaignId!.Value, RuleSystemCatalog.DnD2024, Later);
+        character.AssignTo(character.CampaignId!.Value, RuleSystemCatalog.DnD2024, 1, Later);
 
         Assert.Equal(Now, Assert.Single(character.Assignments).AssignedAt);
         Assert.Equal(Now, character.UpdatedAt);
@@ -217,7 +217,7 @@ public sealed class CharacterTests
         Assert.Null(character.CampaignId);
         Assert.Equal(Later, Assert.Single(character.Assignments).EndedAt);
 
-        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, Later);
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, 1, Later);
         Assert.Equal(new CampaignAssignment(campaign, Now, null), Assert.Single(character.Assignments));
     }
 
@@ -229,7 +229,7 @@ public sealed class CharacterTests
         character.LeaveCampaign(Later);
         var returned = Later.Plus(Character.ReopenPeriod).Plus(Duration.FromSeconds(1));
 
-        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, returned);
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, 1, returned);
 
         Assert.Equal(
             [new CampaignAssignment(campaign, Now, Later), new CampaignAssignment(campaign, returned, null)],
@@ -246,21 +246,21 @@ public sealed class CharacterTests
         var end = Later.Plus(Character.ReopenPeriod);
 
         Assert.Throws<DomainException>(() =>
-            character.AssignTo(campaign, RuleSystemCatalog.DnD2024, end.Plus(Duration.FromSeconds(1))));
+            character.AssignTo(campaign, RuleSystemCatalog.DnD2024, 1, end.Plus(Duration.FromSeconds(1))));
         Assert.Null(character.CampaignId);
 
-        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, end);
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, 1, end);
         Assert.Equal(campaign, character.CampaignId);
     }
 
     [Fact]
     public void RefusesAnAssignmentOfAnotherSystemOrOfADeadCharacter()
     {
-        Assert.Throws<DomainException>(() => Ready().AssignTo(CampaignId.New(), RuleSystemId.From("mausritter"), Later));
+        Assert.Throws<DomainException>(() => Ready().AssignTo(CampaignId.New(), RuleSystemId.From("mausritter"), 1, Later));
 
         var dead = Ready();
         dead.ChangeStatus(CharacterStatus.Dead, Later);
-        Assert.Throws<DomainException>(() => dead.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later));
+        Assert.Throws<DomainException>(() => dead.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, 1, Later));
         Assert.NotNull(dead.CampaignId);
     }
 
@@ -279,7 +279,7 @@ public sealed class CharacterTests
         var character = ForCampaign(null);
 
         Assert.Throws<DomainException>(() => character.LeaveCampaign(Later));
-        Assert.Throws<DomainException>(() => character.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later));
+        Assert.Throws<DomainException>(() => character.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, 1, Later));
     }
 
     [Fact]
@@ -299,7 +299,7 @@ public sealed class CharacterTests
     public void TheOwnerOfAPlayersOwnCharacterNeverChanges()
     {
         var moved = ForCampaign(UserId.New());
-        moved.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later);
+        moved.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, 1, Later);
 
         Assert.Throws<DomainException>(() => Ready().ChangeOwner(UserId.New(), Later));
         Assert.Throws<DomainException>(() => moved.ChangeOwner(UserId.New(), Later));
@@ -311,8 +311,8 @@ public sealed class CharacterTests
         var character = ForCampaign(UserId.New());
         var campaign = character.CampaignId!.Value;
 
-        character.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later);
-        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, Later);
+        character.AssignTo(CampaignId.New(), RuleSystemCatalog.DnD2024, 1, Later);
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, 1, Later);
 
         Assert.False(character.CanChangeOwner);
         Assert.Throws<DomainException>(() => character.ChangeOwner(UserId.New(), Later));
@@ -325,7 +325,7 @@ public sealed class CharacterTests
         var campaign = character.CampaignId!.Value;
 
         character.LeaveCampaign(Later);
-        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, Later.Plus(Duration.FromDays(30)));
+        character.AssignTo(campaign, RuleSystemCatalog.DnD2024, 1, Later.Plus(Duration.FromDays(30)));
 
         Assert.True(character.CanChangeOwner);
     }
@@ -336,10 +336,10 @@ public sealed class CharacterTests
         var character = Ready();
         var source = character.CampaignId!.Value;
         var target = CampaignId.New();
-        character.StartWorkflow("level-up", "points", """{"level":2}""", StateVersions.Current, Now);
+        character.StartWorkflow("level-up", "points", """{"level":2}""", Now);
         character.ChangeStatus(CharacterStatus.Dead, Now);
 
-        var copy = character.TransferTo(target, RuleSystemCatalog.DnD2024, Later);
+        var copy = character.TransferTo(target, RuleSystemCatalog.DnD2024, 1, Later);
 
         Assert.NotEqual(character.Id, copy.Id);
         Assert.Equal(("Mira", """{"level":1}""", CharacterStatus.Active), (copy.Name, copy.State, copy.Status));
@@ -359,17 +359,17 @@ public sealed class CharacterTests
         Finish(character);
         var target = CampaignId.New();
 
-        Assert.Equal(target, character.TransferTo(target, RuleSystemCatalog.DnD2024, Later).CreatedForCampaignId);
+        Assert.Equal(target, character.TransferTo(target, RuleSystemCatalog.DnD2024, 1, Later).CreatedForCampaignId);
     }
 
     [Fact]
     public void PlayValuesChangedDuringAWorkflowSurviveItsCompletion()
     {
         var character = Ready();
-        character.StartWorkflow("level-up", "hit-points", """{"level":2}""", StateVersions.Current, Now);
+        character.StartWorkflow("level-up", "hit-points", """{"level":2}""", Now);
 
-        character.ChangePlay("""{"used":{"hitPoints":4}}""", StateVersions.Current, Later);
-        character.CompleteWorkflow(StateVersions.Current, Later);
+        character.ChangePlay("""{"used":{"hitPoints":4}}""", Later);
+        character.CompleteWorkflow(Later);
 
         Assert.Equal("""{"level":2}""", character.State);
         Assert.Equal("""{"used":{"hitPoints":4}}""", character.Play);
@@ -380,17 +380,17 @@ public sealed class CharacterTests
     {
         var character = Start();
 
-        Assert.Throws<DomainException>(() => character.ChangePlay("{}", StateVersions.Current, Later));
+        Assert.Throws<DomainException>(() => character.ChangePlay("{}", Later));
         Assert.Throws<DomainException>(() => character.RecordCalculation(Calculation));
         Assert.Throws<DomainException>(() =>
-            Ready().ChangePlay(new string('x', Character.PlayMaxLength + 1), StateVersions.Current, Later));
+            Ready().ChangePlay(new string('x', Character.PlayMaxLength + 1), Later));
     }
 
     [Fact]
     public void DiscardingAWorkflowKeepsTheFinishedCharacter()
     {
         var character = Ready();
-        character.StartWorkflow("level-up", "hit-points", """{"level":2}""", StateVersions.Current, Now);
+        character.StartWorkflow("level-up", "hit-points", """{"level":2}""", Now);
 
         character.DiscardWorkflow(Later);
 
@@ -404,41 +404,13 @@ public sealed class CharacterTests
     public void ATransferCopiesPlayValuesAndCalculation()
     {
         var character = Ready();
-        character.ChangePlay("{}", StateVersions.Current, Later);
+        character.ChangePlay("{}", Later);
         character.RecordCalculation(Calculation);
 
-        var copy = character.TransferTo(CampaignId.New(), character.RuleSystemId, Later);
+        var copy = character.TransferTo(CampaignId.New(), character.RuleSystemId, 1, Later);
 
         Assert.Equal("{}", copy.Play);
         Assert.Equal(Calculation, copy.Calculation);
-    }
-
-    [Fact]
-    public void EveryChangeOfTheStateOrThePlayValuesSetsTheStateVersion()
-    {
-        var character = Character.Start(
-            CampaignId.New(), UserId.New(), RuleSystemCatalog.DnD2024, "creation", "class", "{}", Version(1), Now);
-        Assert.Equal(Version(1), character.StateVersion);
-        Assert.Equal(
-            Version(1),
-            Character.StartForCampaign(
-                CampaignId.New(), null, RuleSystemCatalog.DnD2024, "creation", "class", "{}", Version(1), Now).StateVersion);
-
-        character.SaveDraft("review", "{}", "Mira", Version(2), Later);
-        Assert.Equal(Version(2), character.StateVersion);
-        character.CompleteWorkflow(Version(3), Later);
-        Assert.Equal(Version(3), character.StateVersion);
-        character.StartWorkflow("level-up", "points", "{}", Version(4), Later);
-        Assert.Equal(Version(4), character.StateVersion);
-        character.ChangePlay("{}", Version(5), Later);
-        Assert.Equal(Version(5), character.StateVersion);
-
-        character.DiscardWorkflow(Later);
-        character.ChangeStatus(CharacterStatus.Retired, Later);
-        character.RecordCalculation(Calculation);
-        Assert.Equal(Version(5), character.StateVersion);
-        Assert.Equal(
-            Version(5), character.TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later).StateVersion);
     }
 
     [Fact]
@@ -453,12 +425,12 @@ public sealed class CharacterTests
         Assert.Null(character.OwnerId);
         Assert.False(character.CanChangeOwner);
         Assert.Throws<DomainException>(() => character.ChangeOwner(UserId.New(), Later));
-        Assert.Throws<DomainException>(() => character.AssignTo(CampaignId.New(), character.RuleSystemId, Later));
+        Assert.Throws<DomainException>(() => character.AssignTo(CampaignId.New(), character.RuleSystemId, 1, Later));
         Assert.Throws<DomainException>(() => character.LeaveCampaign(Later));
 
-        character.CompleteWorkflow(StateVersions.Current, Later);
+        character.CompleteWorkflow(Later);
 
-        Assert.Throws<DomainException>(() => character.TransferTo(CampaignId.New(), character.RuleSystemId, Later));
+        Assert.Throws<DomainException>(() => character.TransferTo(CampaignId.New(), character.RuleSystemId, 1, Later));
     }
 
     [Fact]
@@ -467,22 +439,20 @@ public sealed class CharacterTests
         var left = Ready();
         left.LeaveCampaign(Later);
 
-        Assert.Throws<DomainException>(() => Start().TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later));
-        Assert.Throws<DomainException>(() => left.TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, Later));
-        Assert.Throws<DomainException>(() => Ready().TransferTo(CampaignId.New(), RuleSystemId.From("mausritter"), Later));
+        Assert.Throws<DomainException>(() => Start().TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, 1, Later));
+        Assert.Throws<DomainException>(() => left.TransferTo(CampaignId.New(), RuleSystemCatalog.DnD2024, 1, Later));
+        Assert.Throws<DomainException>(() => Ready().TransferTo(CampaignId.New(), RuleSystemId.From("mausritter"), 1, Later));
         var ready = Ready();
-        Assert.Throws<DomainException>(() => ready.TransferTo(ready.CampaignId!.Value, RuleSystemCatalog.DnD2024, Later));
+        Assert.Throws<DomainException>(() => ready.TransferTo(ready.CampaignId!.Value, RuleSystemCatalog.DnD2024, 1, Later));
     }
-
-    private static PluginVersion Version(int minor) => PluginVersion.From($"1.{minor}.0");
 
     private static Character ForCampaign(UserId? owner) =>
         Character.StartForCampaign(CampaignId.New(), owner, RuleSystemCatalog.DnD2024, "creation", "class", "{}", StateVersions.Current, Now);
 
     private static void Finish(Character character)
     {
-        character.SaveDraft("review", """{"level":1}""", "Mira", StateVersions.Current, Now);
-        character.CompleteWorkflow(StateVersions.Current, Now);
+        character.SaveDraft("review", """{"level":1}""", "Mira", Now);
+        character.CompleteWorkflow(Now);
     }
 
     private static Character Start() =>

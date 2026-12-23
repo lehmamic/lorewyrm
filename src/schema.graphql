@@ -134,6 +134,10 @@ type Query {
   myInvitations: [Invitation!]! @cost(weight: "10")
   invitation(token: String!): Invitation @cost(weight: "10")
   knownPeople: [KnownPerson!]! @cost(weight: "10")
+  "The newest migration runs of characters and stat blocks. Only for administrators."
+  migrationRuns: [MigrationRun!]! @cost(weight: "10")
+  "One migration run. Only for administrators."
+  migrationRun(id: ID!): MigrationRunDetail @cost(weight: "10")
   "The newest notifications of the viewer, newest first."
   myNotifications: [Notification!]! @cost(weight: "10")
   rulePlugins: [RulePlugin!]! @cost(weight: "10")
@@ -246,6 +250,10 @@ type Mutation {
     @cost(weight: "10")
   refreshCharacterCalculation(input: RefreshCharacterCalculationInput!): RefreshCharacterCalculationPayload!
     @cost(weight: "10")
+  "Moves a character without a campaign to the newest major version of its rule system. Only for its player."
+  confirmCharacterRuleSystemUpgrade(
+    input: ConfirmCharacterRuleSystemUpgradeInput!
+  ): ConfirmCharacterRuleSystemUpgradePayload! @cost(weight: "10")
   discardCharacterWorkflow(input: DiscardCharacterWorkflowInput!): DiscardCharacterWorkflowPayload!
     @cost(weight: "10")
   startNpcCharacter(input: StartNpcCharacterInput!): StartNpcCharacterPayload!
@@ -272,6 +280,9 @@ type Mutation {
   acceptInvitation(input: AcceptInvitationInput!): AcceptInvitationPayload!
     @cost(weight: "10")
   declineInvitation(input: DeclineInvitationInput!): DeclineInvitationPayload!
+    @cost(weight: "10")
+  "Restores the backups of a run in the background. Only for administrators."
+  revertMigrationRun(input: RevertMigrationRunInput!): RevertMigrationRunPayload!
     @cost(weight: "10")
   "Marks the given notifications of the viewer as read, or all of them without ids."
   markNotificationsRead(input: MarkNotificationsReadInput!): MarkNotificationsReadPayload!
@@ -732,6 +743,8 @@ type Character implements Node {
   rulePlugin: RulePlugin @cost(weight: "10")
   "True when a plugin is installed but the client (header X-Plugin-Api) supports none of its versions."
   rulePluginNeedsClientUpdate: Boolean! @cost(weight: "10")
+  "A newer major version of the rule system the viewer can confirm for a character without a campaign."
+  pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
   "True when the stored calculation does not come from the plugin version the server calculates with or from the installed versions of its content packs."
   isCalculationOutdated: Boolean! @cost(weight: "10")
   campaignId: ID!
@@ -763,6 +776,9 @@ type Character implements Node {
   npcArticleId: ID
   createdAt: DateTime!
   updatedAt: DateTime
+  "The version of the rule plugin the values belong to. Send it back when saving an edit."
+  stateVersion: String!
+  migrationHold: MigrationHold
 }
 
 "The values of a character as the server calculated them last."
@@ -909,6 +925,11 @@ type CompendiumType {
 type CompleteCharacterWorkflowPayload {
   character: Character
   errors: [CompleteCharacterWorkflowError!]
+}
+
+type ConfirmCharacterRuleSystemUpgradePayload {
+  character: Character
+  errors: [ConfirmCharacterRuleSystemUpgradeError!]
 }
 
 type ConfirmRuleSystemUpgradePayload {
@@ -1193,6 +1214,53 @@ type MarkSessionPlayedPayload {
   errors: [MarkSessionPlayedError!]
 }
 
+type MigrationCounts {
+  migrated: Int!
+  failed: Int!
+  waiting: Int!
+  reverted: Int!
+  changedSince: Int!
+}
+
+"Why the values still belong to an older version of the rule plugin. Until it is resolved the choices are locked."
+type MigrationHold {
+  reason: MigrationHoldReason!
+  targetVersion: String!
+  since: DateTime!
+}
+
+type MigrationItem {
+  kind: MigrationSubjectKind!
+  "Id of the character or stat block, only to tell items apart."
+  subjectId: UUID!
+  outcome: MigrationOutcome!
+  name: String
+  message: String
+}
+
+type MigrationRun {
+  id: ID!
+  ruleSystemId: String!
+  ruleSystemName: String!
+  targetVersion: String!
+  trigger: MigrationTrigger!
+  status: MigrationRunStatus!
+  campaignName: String
+  counts: MigrationCounts!
+  createdAt: DateTime!
+  finishedAt: DateTime
+  "The backups are deleted then, and the run can no longer be taken back."
+  backupsUntil: DateTime
+  revertedAt: DateTime
+  canBeTakenBack: Boolean!
+}
+
+type MigrationRunDetail {
+  run: MigrationRun!
+  "What failed, waits for a book or was changed since the run. Deleted together with the backups."
+  items: [MigrationItem!]!
+}
+
 type Notification {
   id: ID!
   kind: NotificationKind!
@@ -1462,6 +1530,11 @@ type RestoreWorldInvitationPayload {
 type RestoreWorldPayload {
   world: World
   errors: [RestoreWorldError!]
+}
+
+type RevertMigrationRunPayload {
+  migrationRun: MigrationRun
+  errors: [RevertMigrationRunError!]
 }
 
 type RevokeBookPayload {
@@ -1744,6 +1817,9 @@ type Statblock implements Node {
   sourceKey: String
   createdAt: DateTime!
   updatedAt: DateTime
+  "The version of the rule plugin the values belong to. Send it back when saving an edit."
+  stateVersion: String!
+  migrationHold: MigrationHold
 }
 
 type StatblockView {
@@ -1973,6 +2049,8 @@ union ClearSessionDateError = ValidationError
 
 union CompleteCharacterWorkflowError = ValidationError
 
+union ConfirmCharacterRuleSystemUpgradeError = ValidationError
+
 union ConfirmRuleSystemUpgradeError = ValidationError
 
 union CopyCompendiumEntryToStatblockError = ValidationError
@@ -2078,6 +2156,8 @@ union RestoreWorldContributorError = ValidationError
 union RestoreWorldError = ValidationError
 
 union RestoreWorldInvitationError = ValidationError
+
+union RevertMigrationRunError = ValidationError
 
 union RevokeBookError = ValidationError
 
@@ -2298,6 +2378,10 @@ input CompendiumFacetInput {
 input CompleteCharacterWorkflowInput {
   id: ID!
   locale: String! = "en"
+}
+
+input ConfirmCharacterRuleSystemUpgradeInput {
+  id: ID!
 }
 
 input ConfirmRuleSystemUpgradeInput {
@@ -2634,6 +2718,10 @@ input RestoreWorldInvitationInput {
   invitationId: ID!
 }
 
+input RevertMigrationRunInput {
+  id: ID!
+}
+
 input RevokeBookInput {
   userId: ID!
   bookId: ID!
@@ -2655,6 +2743,8 @@ input SaveCharacterDraftInput {
   stepId: String!
   state: String!
   name: String
+  "The stateVersion the edit is based on. Refused when the character was migrated since."
+  stateVersion: String
 }
 
 input SceneTransitionInput {
@@ -2796,6 +2886,8 @@ input UpdateStatblockInput {
   notes: String
   baseEntryId: String
   baseStatblockId: ID
+  "The stateVersion the edit is based on. Refused when the stat block was migrated since."
+  stateVersion: String
 }
 
 input UpdateWorldInput {
@@ -2962,6 +3054,40 @@ enum LinkTargetKind {
 enum MeasurementSystem {
   METRIC
   IMPERIAL
+}
+
+enum MigrationHoldReason {
+  FAILED
+  TAKEN_BACK
+  WAITING_FOR_BOOK
+}
+
+enum MigrationOutcome {
+  MIGRATED
+  FAILED
+  WAITING
+  REVERTED
+  CHANGED_SINCE
+}
+
+enum MigrationRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  REVERTING
+  REVERTED
+}
+
+enum MigrationSubjectKind {
+  CHARACTER
+  STATBLOCK
+}
+
+enum MigrationTrigger {
+  INSTALL
+  CAMPAIGN_UPGRADE
+  CHARACTER_UPGRADE
+  OPENED
 }
 
 enum MonthWeek {

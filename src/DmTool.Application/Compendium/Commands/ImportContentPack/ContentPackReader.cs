@@ -67,7 +67,11 @@ internal sealed class ContentPackReader
 
         var sources = ReadSources(manifest);
         _problems.AddRange(_rules?.Problems(packId, systemId, sources.Values) ?? []);
-        var facets = FacetReader.ReadDefinitions(manifest, _problems);
+        var facets = FacetReader.ReadDefinitions(manifest);
+        _problems.AddRange(facets
+            .GroupBy(facet => (facet.Type, facet.Key))
+            .Where(group => group.Count() > 1)
+            .Select(group => $"the facet {group.Key.Type}.{group.Key.Key} is declared twice"));
         var entries = ReadEntries(
             root.Value.GetProperty("entries"), packId, systemId, originalLanguage, languages, sources, facets);
         var sections = new BookContentReader(packId, systemId, originalLanguage, languages, sources, _images, _problems)
@@ -136,8 +140,9 @@ internal sealed class ContentPackReader
         string originalLanguage,
         IReadOnlyList<string> languages,
         IReadOnlyDictionary<string, ContentSource> sources,
-        IReadOnlyList<FacetDefinition> definitions)
+        IReadOnlyList<FacetDefinition> ownDefinitions)
     {
+        var definitions = PluginFacets.Of(_ruleSystems.ActiveOf(systemId)).With(ownDefinitions);
         var result = new List<CompendiumEntry>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
 
@@ -170,7 +175,10 @@ internal sealed class ContentPackReader
             var entrySources = ReadEntrySources(id, element, sources);
             var variants = ReadVariants(id, element, sources);
             var (image, imageHash) = ReadImage(id, element);
-            var facets = FacetReader.ReadValues(id, entryId.Type, element, definitions, _problems);
+            var data = Raw(element, "data");
+            var ownFacets = FacetReader.ReadValues(entryId.Type, data, ownDefinitions);
+            _problems.AddRange(ownFacets.UnreadableKeys.Select(key =>
+                $"{id}: data.{key} is a facet and must be text, a number, a boolean or a list of them"));
 
             if (_problems.Count > problemsBefore)
             {
@@ -192,7 +200,7 @@ internal sealed class ContentPackReader
                     image,
                     untranslated,
                     new EntryRules(
-                        Raw(element, "data"),
+                        data,
                         Raw(element, "choices"),
                         Raw(element, "grants"),
                         Raw(element, "rolls"),
@@ -200,7 +208,7 @@ internal sealed class ContentPackReader
                         Raw(element, "prerequisites"),
                         Raw(element, "params"),
                         Raw(element, "capacity")),
-                    facets,
+                    FacetReader.ReadValues(entryId.Type, data, definitions).Facets,
                     Optional(element, "schemaVersion")?.GetInt32() ?? CompendiumEntry.CurrentSchemaVersion,
                     Hash(
                     [
@@ -210,7 +218,7 @@ internal sealed class ContentPackReader
                         originalLanguage,
                         .. entrySources.Select(source => $"{source.Source}={source.Kind}"),
                         .. variants.Select(variant => $"{variant.Source}={variant.Kind}"),
-                        .. facets.Select(facet => $"{facet.Key}={facet.Value}"),
+                        .. ownFacets.Facets.Select(facet => $"{facet.Key}={facet.Value}"),
                     ]),
                     RemovedAt: null);
                 result.Add(new CompendiumEntry(entryId, [layer]));

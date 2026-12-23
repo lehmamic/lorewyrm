@@ -1,7 +1,7 @@
 # The app as a command line
 
-Starts an isolated app from this checkout (server, MongoDB, mail and web app with .NET Aspire, and a sign-in of its own) and drives it in the web app, in the Studio, over MCP and over the API. Made for agents,
-useful for everybody: `node tooling/verify/verify.ts --help`. How to prove a change with it: `.claude/skills/verify/SKILL.md`.
+Starts an isolated app from this checkout (server, MongoDB, mail and web app with .NET Aspire, and a sign-in of its own) and drives it in the web app, in the Studio, over MCP and over the API. Start with
+`node tooling/verify/verify.ts --help`. How to prove a change with it: `.claude/skills/verify/SKILL.md`.
 
 | File | Content |
 |---|---|
@@ -16,11 +16,12 @@ useful for everybody: `node tooling/verify/verify.ts --help`. How to prove a cha
 | `api-steps.ts`, `api.ts` | The steps that call the server, and the clients for GraphQL, MCP and HTTP |
 | `smoke-tests.ts` | Runs `smoke/` and reads its result |
 | `recorder.ts` | Console and network of a page |
+| `report.ts` | The result of a drive and its steps |
 | `journeys.ts` | Reads the steps blocks of the feature map in `.claude/skills/verify/features/` |
 | `issuer.ts` | The stand-in for Keycloak and the three people |
 | `instance.ts` | What is running, `.verify/run/instance.json` |
 
-Rules
+## Rules
 
 - Every error says what to do next (`CliError`), every command has `--json`, and what stops, deletes, installs or writes has `--dry-run`.
 - `--help` and `setup` work before `npm ci`. So only `steps.ts`, `harness.ts` and the surfaces may load Playwright, and commands load `steps.ts` late.

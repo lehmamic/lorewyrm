@@ -1,13 +1,9 @@
 # @lorewyrm/design-system
 
-Tokens, components and theme for the web app and the Studio. Extracted from the clickable prototype
-(`prototype/web/styles.css`) and made consistent. The look is modern and clean (Linear, Notion, Raycast): dark
-slate surfaces, one blue accent, a blue → indigo → violet brand gradient for primary actions and a soft ambient
-glow behind the app. Dark mode first, light mode is complete.
+Tokens, components and theme for the web app and the Studio. Dark mode first, light mode is complete.
 
-Component APIs follow [shadcn/ui](https://ui.shadcn.com): compound components on [Radix](https://www.radix-ui.com)
-primitives (`radix-ui`), [cmdk](https://cmdk.paco.me) for command menus and comboboxes, and
-[lucide](https://lucide.dev) icons. Styling is `next-yak`.
+Component APIs follow [shadcn/ui](https://ui.shadcn.com): compound components on [Radix](https://www.radix-ui.com) primitives. Command menus and
+comboboxes use [cmdk](https://cmdk.paco.me), icons come from [lucide](https://lucide.dev), and styling is `next-yak`.
 
 ## Usage
 
@@ -29,18 +25,33 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 
 ## Components
 
+`npm run showcase` shows the components with their variants. `src/index.ts` is the full list of exports, with the parts of the compound components.
+
 | Group | Components |
 |---|---|
-| Core (`components/core`) | `Button` (primary, secondary, ghost, destructive, link; xs–lg; loading; `asChild`), `IconButton` (`isBusy` turns the icon), `Badge`, `Kbd`, `Separator`, `Avatar`, `AvatarGroup`, `Skeleton`, `Spinner`, `Heading`, `Text`, `VisuallyHidden`, `Logo` (full, mark, tile on `--surface`; simplified mark at `sm`), `IconTile`, `StatusDot`, `CountBadge` (unread count on an icon button), enums `ControlSize`, `Tone` |
-| Forms (`components/forms`) | `Label`, `Field` (+ `useFieldControl`), `Input`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select` (+ compound parts), `Combobox`, `SegmentedControl`, `ToggleChip`, `ToggleChipGroup`, `NumberInput`, `TagInput`, `MarkdownEditor` (CodeMirror 6, extra `extensions`), `markdownReferenceCompletion` (extension: `@` and `[[` open a list of references), `MarkdownField` (editor with write/preview toggle, own preview through `renderPreview`), enum `MarkdownFieldMode` |
-| Date & time (`components/date-time`) | `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, js-joda formatting helpers (`formatLocalDate`, `formatLocalDateTime`, …) |
-| Overlays (`components/overlays`) | `Dialog`, `AlertDialog`, `Sheet` (with `modal={false}` and `keepsFocus` on its content: opens next to the work, takes no focus and stays open; `SheetSide.Bottom` for phones), `Popover`, `DropdownMenu`, `HoverCard`, `Tooltip`, `Command`, `CommandDialog`, `CommandHighlight` |
-| Layout (`components/layout`) | `AppShell` (+ `AppShellHeader`, `AppShellBrand`, `AppShellNav`, `AppShellNavItem`, `AppShellActions`, `AppShellMain`, `AppShellAside`: resizable panel for the slots `aside` and `toolPanel`, enum `AppShellAsideKind`), `ToolRail` (+ `ToolRailButton`: icons at the right edge for the slot `toolRail`), `ToolPanel` (+ `ToolPanelHeader`, `ToolPanelTitle`, `ToolPanelBody`: content of a tool, `hidden` keeps it mounted), `ContentArea` (padding and width of a page, enum `ContentWidth`), `WorkspaceLayout` (+ `WorkspaceSidebar`, `WorkspaceHeader`, `WorkspaceSubtitle`, `WorkspaceContent`: a list beside its detail), `ContextBar` (+ `ContextBarLabel`, `ContextBarContent`, `ContextBarNav`, `ContextBarNavItem`, `ContextBarActions`), `DocumentLayout` (+ `DocumentMain`, `DocumentAside`, `DocumentFooter`; `isReading` keeps the text at reading width with the aside next to it), `Expandable`, `SettingsLayout`, `SettingsSection` (+ `SettingsSectionBody`, `SettingsSectionFooter`, `tone`: `SettingsSectionTone`), `SettingRow` |
-| Navigation (`components/navigation`) | `Tabs` (pill, underline; the list scrolls with a faded edge, with `isWrapping` it wraps from tablet width), `Breadcrumb`, `NavList`, `NavSection`, `NavItem`, `Stepper`, `Accordion` |
-| Feedback (`components/feedback`) | `ActivityPill` (says what happens on its own right now or, at the bottom, which state the app is in; takes no clicks), `Alert`, `Banner` (a hint with an action that can be closed for good), `Toaster`, `toast()`, `dismissToast()`, `useToasts()` |
-| Data display (`components/data-display`) | `Card`, `Table`, `EmptyState`, `MemberList` with `MemberRow`, `DescriptionList`, `Tag`, `Progress`, `Stat`, `ConditionMonitor`, `HitPointBar`, `Pips` (tick off uses), `ProficiencyMark` (none, half, proficient, expertise), `SlotGrid`, `SortableList` (rows to drag or to move with buttons, for keyboard and touch), `DicePool`, `RarityBadge` and `RarityName` (six levels of rarity; the badge always names it, never place it on `--surface-3`), enum `RarityLevel`, `MarkdownView` (`react-markdown` + GFM, no raw HTML, extra `remarkPlugins` and `components`); `FlowGraph` from the separate entry point `@lorewyrm/design-system/flow-graph`, so its libraries load on demand |
-| Print (`components/print`) | `PrintPaper` (black on white in both themes, around everything that is printed), `PrintPage` (a page in units of its own) with `PrintFrame` (panel, oval, shield, none), `PrintMark` (circle, diamond; empty, half, full, double), `PrintCardGrid` with `PrintCard` (small 63 × 88 mm, wide) |
-| Theme (`theme`) | `ThemeProvider`, `useTheme`, `ThemeToggle`, `Theme`, `ThemeScope`, `usePortalContainer`, enum `HeadingFont` |
+| Core | `Avatar`, `AvatarGroup`, `Badge`, `Button`, `CountBadge`, `Heading`, `IconButton`, `IconTile`, `Kbd`, `Logo`, `Separator`, `Skeleton`, `Spinner`, `StatusDot`, `Text`, `VisuallyHidden` |
+| Forms | `Checkbox`, `ChoiceCard`, `ColorSwatchPicker`, `Combobox`, `Field`, `ImagePicker`, `Input`, `Label`, `MarkdownEditor`, `MarkdownField`, `NumberInput`, `RadioGroup`, `SearchInput`, `SegmentedControl`, `Select`, `Switch`, `TagInput`, `Textarea`, `ToggleChip`, `ToggleChipGroup` |
+| Date and time | `Calendar`, `DatePicker`, `DateTimePicker`, `TimePicker` |
+| Overlays | `AlertDialog`, `Command`, `CommandDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip` |
+| Layout | `AppShell`, `ContentArea`, `ContextBar`, `DocumentLayout`, `Expandable`, `SettingRow`, `SettingsLayout`, `SettingsSection`, `ToolPanel`, `ToolRail`, `WorkspaceLayout` |
+| Navigation | `Accordion`, `Breadcrumb`, `NavList`, `Stepper`, `Tabs`, `Tree` |
+| Feedback | `ActivityPill`, `Alert`, `Banner`, `Toaster` with `toast()` |
+| Data display | `Card`, `Checklist`, `ConditionMonitor`, `Cover`, `DescriptionList`, `DicePool`, `EmptyState`, `HitPointBar`, `MarkdownView`, `MemberList`, `Pips`, `ProficiencyMark`, `Progress`, `RarityBadge`, `RarityName`, `SlotGrid`, `SortableList`, `Stat`, `Table`, `Tag` |
+| Print | `PrintPaper`, `PrintPage`, `PrintFrame`, `PrintMark`, `PrintCard`, `PrintCardGrid` |
+| Theme | `ThemeProvider`, `ThemeScope`, `ThemeToggle` |
+
+What the names do not say:
+
+- `FlowGraph` has its own entry point `@lorewyrm/design-system/flow-graph`, so that its libraries load on demand.
+- `Sheet` with `modal={false}` and `keepsFocus` on its content opens next to the work, takes no focus and stays open.
+- `ToolPanel` with `hidden` stays mounted.
+- `ActivityPill` shows what happens on its own right now and takes no clicks. `Banner` is a hint that can be closed for good.
+- `markdownReferenceCompletion` is an extension for `MarkdownEditor`: `@` and `[[` open a list of references.
+- Never place `RarityBadge` on `--surface-3`.
+- `PrintPaper` goes around everything that is printed. It is black on white in both themes.
+- `highlightElement(element)` scrolls to an element and outlines it for a moment.
+
+### Theme of a part of the page
 
 `ThemeScope` overrides the accent colors and the heading font for a part of the page (a campaign of a rule system). It takes
 resolved tokens (`ThemeScopeTokens`), or `null` for the neutral look. Surfaces, text and status colors are
@@ -48,15 +59,11 @@ inherited, and the scope paints no background. Overlays render into the scope th
 `usePortalContainer()`, so a new overlay component **must** pass it to its Radix portal. The scope must not create a
 stacking context, otherwise dialogs slip under the app header. New titles use `--font-heading`.
 
-`highlightElement(element)` scrolls to an element and outlines it for a moment.
+### Dates and Markdown
 
-Date and time values are js-joda types: `LocalDate`, `LocalTime` and `LocalDateTime` (`null` for none), formatted for
-display in English or German from the `locale` prop (see
-[ADR-002](../../../docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md)). Compare them with `equals`, never
-with `===`.
-
-Only two formats exist: a `locale` starting with `de` formats in German with a 24-hour clock, every other value and a
-missing `locale` format in English (US) with a 12-hour clock. Apps pass the active Lingui locale.
+Date and time values are js-joda types, `null` for none (see [ADR-002](../../../docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md)).
+Compare them with `equals`, never with `===`. A `locale` that starts with `de` formats in German with a 24-hour clock, every other value in English
+(US) with a 12-hour clock. Apps pass the active Lingui locale.
 
 Multi-line text is Markdown: edit it with `MarkdownField` (or `MarkdownEditor` alone) and show it with
 `MarkdownView`. The editor is a contenteditable, not a `<textarea>`: in tests, change its text through
@@ -70,7 +77,7 @@ npm run showcase                                  # all tokens and components, h
 npm test --workspace=@lorewyrm/design-system       # Vitest, Testing Library, axe
 ```
 
-Every component has a test next to it with behavior checks (keyboard included) and an axe accessibility check.
+Every new component needs a test of its behavior (keyboard included) with an axe check, and a place in the showcase.
 `src/tokens/tokens.test.ts` guards the rules below for the whole package: every `var(--…)` is defined, no raw
 colors, no inline styles, no native `<select>` or date/time inputs, and dark and light mode define the same tokens.
 
@@ -83,7 +90,7 @@ Sans converted to outlines; a new wordmark has to be converted again before it g
 
 ## Tokens
 
-All values live in `src/tokens/` as CSS custom properties, in three layers:
+All values live in `src/tokens/` as CSS custom properties:
 
 | Layer | File | Examples |
 |---|---|---|
@@ -101,8 +108,7 @@ Rules:
   themes, do not inline it.
 - Tones (`Tone` enum: neutral, accent, brand, success, warning, danger, info and the entity kinds) map to colors
   through `src/styles/tone.ts`.
-- Shared CSS lives in `src/styles/`: `breakpoint.ts` (see below), `focus.ts` (focus ring), `field.ts` (inputs and field triggers), `surface.ts`
-  (popover surface, list items, group labels), `motion.ts` (keyframes), `tone.ts`.
+- CSS that several components share lives in `src/styles/`.
 
 ## Breakpoints
 
@@ -131,14 +137,10 @@ styled.div`
 
 ## Conventions
 
-- One component per file, kebab-case, styled components in `<name>.styled.tsx` next to it. Interpolated mixins end
-  with `;` (`${focusRing};`), otherwise `next-yak` cannot resolve them.
-- Variants and sizes are string enums (`ButtonVariant`, `ControlSize`, `Tone`, …); compare against the constants.
-- No texts inside the design system. Visible texts and accessible names come through props. Optional affordances
-  appear only when their label is given (for example the close button of a dialog only with `closeLabel`).
-- No native `<select>`, `<input type="date|time|datetime-local">`: use `Select`, `Combobox`, `DatePicker`,
-  `TimePicker`, `DateTimePicker`.
+The frontend rules in [`AGENTS.md`](../../../AGENTS.md) apply. Also:
+
+- Interpolated mixins end with `;` (`${focusRing};`), otherwise `next-yak` cannot resolve them.
+- Visible texts and accessible names come through props. An optional control appears only when its label is given, for example the close
+  button of a dialog only with `closeLabel`.
 - Icon-only buttons are `IconButton` with a required `label` (accessible name and tooltip).
 - Links that look like buttons use `<Button asChild><a href="…">…</a></Button>`.
-- Dates are formatted with js-joda (`date-format.ts`), numbers with `Intl`; components take a `locale` prop where they
-  format.

@@ -2285,6 +2285,10 @@ msgstr "Ich leite"
 msgid "I play in"
 msgstr "Ich spiele mit"
 
+#: src/packages/shared/src/measures/use-measurement-system-options.ts
+msgid "Imperial"
+msgstr "Imperial"
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Improvised…"
 msgstr "Improvisiert…"
@@ -2481,6 +2485,10 @@ msgstr "Verlässt {0} und behält die Kampagne in der Historie."
 #: src/packages/shared/src/session-run/scene-tab.tsx
 msgid "Left {name}"
 msgstr "{name} verlassen"
+
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Lengths and weights in rule texts are converted for display."
+msgstr "Längen und Gewichte in Regeltexten werden für die Anzeige umgerechnet."
 
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
@@ -2703,6 +2711,10 @@ msgstr "Meldung"
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 msgid "Message of the agent"
 msgstr "Meldung des Agenten"
+
+#: src/packages/shared/src/measures/use-measurement-system-options.ts
+msgid "Metric"
+msgstr "Metrisch"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Military"
@@ -5082,6 +5094,10 @@ msgstr "Sprache wechseln"
 msgid "Switch theme"
 msgstr "Design wechseln"
 
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Switch units"
+msgstr "Einheiten wechseln"
+
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Switch world"
 msgstr "Welt wechseln"
@@ -5676,6 +5692,15 @@ msgstr "Rückgängig"
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Unique opponent"
 msgstr "Einzigartiger Gegner"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Units"
+msgstr "Einheiten"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Units: {label}"
+msgstr "Einheiten: {label}"
 
 #: src/packages/shared/src/members/use-person-name.ts
 msgid "Unknown person"

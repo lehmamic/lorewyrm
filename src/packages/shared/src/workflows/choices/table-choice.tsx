@@ -3,6 +3,7 @@ import { Dices } from 'lucide-react';
 
 import { Button, Field, Select } from '@lorewyrm/design-system';
 
+import { useMeasures } from '../../measures/use-measures';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { rollDice } from '../roll-dice';
 import { findRow, type TableRow } from '../table-row';
@@ -12,9 +13,10 @@ import type { ChoiceProps } from './choice-props';
 export function TableChoice({ choice, choiceKey, selection, dispatch }: ChoiceProps<'table'>) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const measures = useMeasures();
   const { dice, rows } = choice;
   const resultId = selection?.options?.[0];
-  const labelOf = ({ result }: TableRow) => (result.label ? localize(result.label) : result.id);
+  const labelOf = ({ result }: TableRow) => (result.label ? measures.text(localize(result.label)) : result.id);
   const current = rows.find((row) => row.result.id === resultId);
   const result = current ? labelOf(current) : '';
   const rolls = selection?.rolls?.join(', ');

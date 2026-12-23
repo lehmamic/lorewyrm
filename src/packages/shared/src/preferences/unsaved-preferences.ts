@@ -3,8 +3,9 @@ import type { PlatformStorage } from '../platform/platform';
 export const PreferenceField = {
   Theme: 'theme' as PreferenceField,
   Locale: 'locale' as PreferenceField,
+  MeasurementSystem: 'measurementSystem' as PreferenceField,
 };
-export type PreferenceField = 'theme' | 'locale';
+export type PreferenceField = 'theme' | 'locale' | 'measurementSystem';
 
 export const unsavedPreferencesStorageKey = 'dm-tool-unsaved-preferences';
 

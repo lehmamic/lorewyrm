@@ -15,8 +15,9 @@ internal static partial class UserPreferencesMutations
         UserTheme? theme,
         string? locale,
         bool? studioHintDismissed,
+        MeasurementSystem? measurementSystem,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         UserPreferencesModel.From(await mediator.Send(
-            new UpdateMyPreferencesCommand(theme, locale, studioHintDismissed), cancellationToken));
+            new UpdateMyPreferencesCommand(theme, locale, studioHintDismissed, measurementSystem), cancellationToken));
 }

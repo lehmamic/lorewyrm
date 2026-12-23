@@ -72,6 +72,7 @@ describe('Printing compendium cards', () => {
     expect(await screen.findByRole('article', { name: 'Ember Dart' })).toBeInTheDocument();
     expect(screen.getByRole('article', { name: 'Frost Veil' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Deutsch' })).toBeChecked();
+    expect(screen.getByRole('article', { name: 'Ember Dart' })).toHaveTextContent('18 m');
   });
 
   it('prints a monster with its values and without links', async () => {
@@ -80,6 +81,7 @@ describe('Printing compendium cards', () => {
     const card = await screen.findByRole('article', { name: 'Cave Toad' });
     expect(within(card).getByRole('list', { name: 'Abilities' })).toHaveTextContent('12');
     expect(card).toHaveTextContent('The toad bites. See Ember Dart.');
+    expect(card).toHaveTextContent('Darkvision 60 ft.');
     expect(within(card).queryByRole('link')).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
   });

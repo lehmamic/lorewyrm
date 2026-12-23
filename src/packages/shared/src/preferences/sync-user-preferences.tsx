@@ -10,6 +10,7 @@ const preferencesQuery = graphql`
       theme
       locale
       studioHintDismissed
+      measurementSystem
     }
   }
 `;

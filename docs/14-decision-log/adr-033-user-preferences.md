@@ -26,6 +26,8 @@ They must also be right before the first request is answered, or the wrong theme
   downloaded. It only ever goes from open to dismissed, so it counts as soon as the local storage or the account says so, and
   needs no mark in `dm-tool-unsaved-preferences`: a dismissal missing in the account is sent again at the next start. The hint
   stays hidden until the saved values are known, and a failed save shows no toast.
+- **`measurementSystem` stays empty until the user chooses.** Without a value the language decides, so the default is never saved, and
+  an empty saved value clears the cached one. See [ADR-044](adr-044-measures-are-converted-for-display.md).
 - **The login passes the language to Keycloak as `ui_locales`**: `/bff/login?locale=` for the web app, the authorization
   URL in the Studio. A value that is not a language tag is left out.
 

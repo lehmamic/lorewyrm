@@ -1,7 +1,7 @@
 import { type PluginPack, type PrintField, type PrintPart, rarityOf } from '@lorewyrm/plugin-api';
 
 import { bindValue } from '../../character-sheet/bind-value';
-import { detailText } from '../../character-sheet/detail-text';
+import { detailText, isPlayerText } from '../../character-sheet/detail-text';
 import {
   itemName,
   type SheetContent,
@@ -10,9 +10,15 @@ import {
   shownItems,
 } from '../../character-sheet/sheet-content';
 import { signed } from '../../character-sheet/signed';
+import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 
-export type PrintSheetContent = SheetContent & { name: string; pack: PluginPack; localize: Localize };
+export type PrintSheetContent = SheetContent & {
+  name: string;
+  pack: PluginPack;
+  localize: Localize;
+  measures: Measures;
+};
 
 export type PrintListItem = { key: string; text: string; isEquipped?: boolean };
 
@@ -54,7 +60,7 @@ export function inventoryItems(content: PrintSheetContent): PrintListItem[] {
 }
 
 export function fieldText(field: Pick<PrintField, 'bind' | 'signed'>, content: PrintSheetContent): string | null {
-  const { character, data, localize, name, pack } = content;
+  const { character, data, localize, measures, name, pack } = content;
   if (!field.bind) {
     return null;
   }
@@ -64,15 +70,18 @@ export function fieldText(field: Pick<PrintField, 'bind' | 'signed'>, content: P
   const bound = bindValue(field.bind, { character, stats: data.stats });
   switch (bound?.kind) {
     case 'text':
-      return localize(bound.text);
+      return measures.text(localize(bound.text));
     case 'entries':
       return entryItems({ kind: 'entries', bind: field.bind }, content)
         .map(({ text }) => text)
         .join(', ');
-    case 'value':
-      return typeof bound.value === 'number' && field.signed
-        ? signed(bound.value)
-        : detailText(field.bind, String(bound.value), pack, localize);
+    case 'value': {
+      if (typeof bound.value === 'number' && field.signed) {
+        return signed(bound.value);
+      }
+      const text = detailText(field.bind, String(bound.value), pack, localize);
+      return isPlayerText(field.bind) ? text : measures.text(text);
+    }
     default:
       return null;
   }

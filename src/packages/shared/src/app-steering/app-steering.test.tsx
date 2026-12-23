@@ -121,6 +121,7 @@ describe('commands for the agent', () => {
     expect(idsOf('change')).toEqual([
       'appearance.language',
       'appearance.theme',
+      'appearance.units',
       'article.create',
       'article.publish',
       'article.unpublish',

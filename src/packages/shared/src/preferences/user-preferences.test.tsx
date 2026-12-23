@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dismissToast, Theme, toast } from '@lorewyrm/design-system';
 
 import { Locale, localeStorageKey } from '../i18n/locale';
+import { MeasurementSystem } from '../measures/measurement-system';
 import { createRelayEnvironment } from '../relay/create-relay-environment';
 import { deferred } from '../test/deferred';
 import { Providers } from '../test/render-app';
@@ -20,9 +21,15 @@ vi.mock('@lorewyrm/design-system', async (importOriginal) => {
 });
 
 const themeStorageKey = 'dm-tool-theme';
+const measurementSystemKey = 'dm-tool-measurement-system';
 const studioHintKey = 'dm-tool-studio-hint-dismissed';
-const saved = (theme: string | null, locale: string | null, studioHintDismissed: boolean | null = null) => ({
-  myPreferences: { __typename: 'UserPreferences', theme, locale, studioHintDismissed },
+const saved = (
+  theme: string | null,
+  locale: string | null,
+  studioHintDismissed: boolean | null = null,
+  measurementSystem: string | null = null,
+) => ({
+  myPreferences: { __typename: 'UserPreferences', theme, locale, studioHintDismissed, measurementSystem },
 });
 
 const succeed = () => Promise.resolve({ updateMyPreferences: { preferences: null, errors: null } });
@@ -262,6 +269,50 @@ describe('user preferences', () => {
 
     expect(await screen.findByText('light de')).toBeInTheDocument();
     expect(saves).toEqual([]);
+  });
+
+  describe('measurement system', () => {
+    it('takes over the saved one and caches it', async () => {
+      const { saves, current } = await start({ load: () => Promise.resolve(saved('LIGHT', 'en', null, 'METRIC')) });
+      await screen.findByText('light en');
+
+      expect(current().measurementSystem).toBe(MeasurementSystem.Metric);
+      expect(window.localStorage.getItem(measurementSystemKey)).toBe('metric');
+      expect(saves).toEqual([]);
+    });
+
+    it('drops the cached one of another user and sends nothing when none is saved', async () => {
+      window.localStorage.setItem(measurementSystemKey, 'metric');
+      const { saves, current } = await start({ load: () => Promise.resolve(saved('LIGHT', 'en')) });
+      await screen.findByText('light en');
+
+      expect(current().measurementSystem).toBeNull();
+      expect(window.localStorage.getItem(measurementSystemKey)).toBeNull();
+      expect(saves).toEqual([]);
+    });
+
+    it('keeps a value it does not know', async () => {
+      window.localStorage.setItem(measurementSystemKey, 'metric');
+      const { saves, current } = await start({ load: () => Promise.resolve(saved('LIGHT', 'en', null, 'NAUTICAL')) });
+      await screen.findByText('light en');
+
+      expect(current().measurementSystem).toBe(MeasurementSystem.Metric);
+      expect(saves).toEqual([]);
+    });
+
+    it('keeps a change that was not saved and sends it again at the next start', async () => {
+      const first = await start({ load: () => Promise.resolve(saved('DARK', 'en')), save: fail });
+      act(() => first.current().setMeasurementSystem(MeasurementSystem.Metric));
+      await screen.findByText('Not saved to your account');
+      expect(unsaved()).toBe(marks(userKey, 'measurementSystem'));
+      first.unmount();
+
+      const { saves, current } = await start({ load: () => Promise.resolve(saved('DARK', 'en')) });
+
+      await waitFor(() => expect(saves).toEqual([{ measurementSystem: 'METRIC' }]));
+      expect(current().measurementSystem).toBe(MeasurementSystem.Metric);
+      await waitFor(() => expect(unsaved()).toBeNull());
+    });
   });
 
   describe('hint about the Studio', () => {

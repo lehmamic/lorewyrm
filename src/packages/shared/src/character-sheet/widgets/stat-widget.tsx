@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 
 import { ConditionMonitor, Stat } from '@lorewyrm/design-system';
 
+import { useMeasures } from '../../measures/use-measures';
 import { bindValue, boundKey, boundNumber } from '../bind-value';
 import { signed } from '../signed';
 import { isOverridden, ValueEditor } from './value-editor';
@@ -9,9 +10,11 @@ import { missingValue, type WidgetProps } from './widget-props';
 
 export function StatWidget({ field, label, source, character }: WidgetProps) {
   const { t } = useLingui();
+  const measures = useMeasures();
   const bound = bindValue(field.bind, source);
   const modifier = field.widget === 'stat' ? boundNumber(`${field.bind}Modifier`, source) : null;
   const valueKey = boundKey(field.bind);
+  const shown = measures.labelled({ label, value: bound?.kind === 'value' ? String(bound.value) : missingValue });
   const hints = [
     ...(modifier === null ? [] : [signed(modifier)]),
     ...(isOverridden(character, valueKey) ? [t`Changed by hand`] : []),
@@ -19,8 +22,8 @@ export function StatWidget({ field, label, source, character }: WidgetProps) {
 
   return (
     <Stat
-      label={label}
-      value={bound?.kind === 'value' ? String(bound.value) : missingValue}
+      label={shown.label}
+      value={shown.value}
       hint={hints.length > 0 ? hints.join(' · ') : undefined}
       action={
         field.edit && (

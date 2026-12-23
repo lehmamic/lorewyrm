@@ -47,6 +47,7 @@ export function PrintEntryCards({
         type
         name
         description
+        language
         restricted
         sources {
           source

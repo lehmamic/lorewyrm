@@ -7,6 +7,7 @@ import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
 import { PeekFrame, PeekMessage } from '../links/peek-frame';
 import { MarkdownText } from '../markdown/markdown-text';
+import { useMeasures } from '../measures/use-measures';
 import { compendiumEntryPath } from '../routing/app-path';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useLocalize } from '../rule-engine/use-localize';
@@ -20,6 +21,7 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
   const { locale } = useLocale();
   const isAdministrator = useIsAdministrator();
   const localize = useLocalize();
+  const measures = useMeasures();
   const includeOwnBooks = useIncludeOwnBooks();
   const data = useLazyLoadQuery<compendiumPeekQuery>(
     graphql`
@@ -47,7 +49,7 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
     return (
       <PeekFrame title={<EntryRarityName rarity={rarity}>{localize(packed.name)}</EntryRarityName>} path={null}>
         <EntryRarityBadge rarity={rarity} />
-        {packed.description && <MarkdownText>{localize(packed.description)}</MarkdownText>}
+        {packed.description && <MarkdownText>{measures.text(localize(packed.description))}</MarkdownText>}
       </PeekFrame>
     );
   }

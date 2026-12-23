@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { RollDescription } from '@lorewyrm/plugin-api';
 
 import { signed } from '../../character-sheet/signed';
+import { useMeasures } from '../../measures/use-measures';
 import { PrintTable } from './print-table';
 
 type PrintAttacksProps = {
@@ -14,6 +15,7 @@ type PrintAttacksProps = {
 
 export function PrintAttacks({ label, attacks, ...size }: PrintAttacksProps) {
   const { t } = useLingui();
+  const measures = useMeasures();
 
   return (
     <PrintTable
@@ -30,7 +32,7 @@ export function PrintAttacks({ label, attacks, ...size }: PrintAttacksProps) {
           attack.label ?? attack.id,
           attack.type === 'attack' && attack.modifier !== undefined ? signed(attack.modifier) : attack.text,
           attack.damage?.map(({ text }) => text).join(' + '),
-          attack.notes,
+          attack.notes && measures.text(attack.notes),
         ],
       }))}
       {...size}

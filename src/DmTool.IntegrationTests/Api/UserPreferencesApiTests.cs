@@ -4,12 +4,12 @@ namespace DmTool.IntegrationTests.Api;
 
 public sealed class UserPreferencesApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private const string Query = "{ myPreferences { theme locale studioHintDismissed } }";
+    private const string Query = "{ myPreferences { theme locale studioHintDismissed measurementSystem } }";
 
     private const string Mutation = """
         mutation ($input: UpdateMyPreferencesInput!) {
           updateMyPreferences(input: $input) {
-            preferences { theme locale studioHintDismissed }
+            preferences { theme locale studioHintDismissed measurementSystem }
             errors { ... on ValidationError { message } }
           }
         }
@@ -42,6 +42,21 @@ public sealed class UserPreferencesApiTests(ApiFactory factory) : IClassFixture<
         Assert.True(changed.GetProperty("preferences").GetProperty("studioHintDismissed").GetBoolean());
         Assert.True((await client.GraphQLAsync(Query)).GetProperty("data").GetProperty("myPreferences")
             .GetProperty("studioHintDismissed").GetBoolean());
+    }
+
+    [Fact]
+    public async Task StoresTheMeasurementSystemAndHasNoneWithoutAChoice()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+
+        var first = await UpdateAsync(client, new { theme = "DARK" });
+        Assert.Equal(JsonValueKind.Null, first.GetProperty("preferences").GetProperty("measurementSystem").ValueKind);
+
+        await UpdateAsync(client, new { measurementSystem = "METRIC" });
+        await UpdateAsync(client, new { theme = "LIGHT" });
+
+        Assert.Equal("METRIC", (await client.GraphQLAsync(Query)).GetProperty("data").GetProperty("myPreferences")
+            .GetProperty("measurementSystem").GetString());
     }
 
     [Fact]

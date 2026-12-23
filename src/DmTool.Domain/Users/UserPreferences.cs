@@ -8,12 +8,18 @@ public sealed partial class UserPreferences : Entity<UserId>
     public const int LocaleMaxLength = 10;
 
     public UserPreferences(
-        UserId id, UserTheme? theme, string? locale, bool? studioHintDismissed, Instant? updatedAt)
+        UserId id,
+        UserTheme? theme,
+        string? locale,
+        bool? studioHintDismissed,
+        MeasurementSystem? measurementSystem,
+        Instant? updatedAt)
     {
         Id = id;
         Theme = theme;
         Locale = locale;
         StudioHintDismissed = studioHintDismissed;
+        MeasurementSystem = measurementSystem;
         UpdatedAt = updatedAt;
     }
 
@@ -23,15 +29,22 @@ public sealed partial class UserPreferences : Entity<UserId>
 
     public bool? StudioHintDismissed { get; private set; }
 
+    public MeasurementSystem? MeasurementSystem { get; private set; }
+
     public Instant? UpdatedAt { get; private set; }
 
     public static UserPreferences For(UserId id) =>
-        new(id, theme: null, locale: null, studioHintDismissed: null, updatedAt: null);
+        new(id, theme: null, locale: null, studioHintDismissed: null, measurementSystem: null, updatedAt: null);
 
     public static bool IsLocale(string? value) =>
         value is { Length: <= LocaleMaxLength } && LanguageTagPattern().IsMatch(value);
 
-    public bool Change(UserTheme? theme, string? locale, bool? studioHintDismissed, Instant now)
+    public bool Change(
+        UserTheme? theme,
+        string? locale,
+        bool? studioHintDismissed,
+        MeasurementSystem? measurementSystem,
+        Instant now)
     {
         if (locale is not null && !IsLocale(locale))
         {
@@ -41,8 +54,12 @@ public sealed partial class UserPreferences : Entity<UserId>
         var newTheme = theme ?? Theme;
         var newLocale = locale ?? Locale;
         var newStudioHintDismissed = studioHintDismissed ?? StudioHintDismissed;
+        var newMeasurementSystem = measurementSystem ?? MeasurementSystem;
 
-        if (newTheme == Theme && newLocale == Locale && newStudioHintDismissed == StudioHintDismissed)
+        if (newTheme == Theme
+            && newLocale == Locale
+            && newStudioHintDismissed == StudioHintDismissed
+            && newMeasurementSystem == MeasurementSystem)
         {
             return false;
         }
@@ -50,6 +67,7 @@ public sealed partial class UserPreferences : Entity<UserId>
         Theme = newTheme;
         Locale = newLocale;
         StudioHintDismissed = newStudioHintDismissed;
+        MeasurementSystem = newMeasurementSystem;
         UpdatedAt = now;
 
         return true;

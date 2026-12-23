@@ -844,6 +844,123 @@ describe('CharacterWorkflowPage', () => {
   });
 });
 
+describe('The review of a workflow', () => {
+  const chosen: CharacterDraft = {
+    ...fighter,
+    choices: {
+      'dnd-2024:class:fighter#skills': { entries: ['dnd-2024:skill:perception', 'dnd-2024:skill:survival'] },
+    },
+    data: { details: { alignment: 'neutral-good', appearance: 'Tall, with a lantern' } },
+  };
+  const summaryOf = (name: string) => screen.findByRole('region', { name });
+  const expectNoSheet = () => {
+    for (const role of ['progressbar', 'switch', 'tab', 'spinbutton']) {
+      expect(screen.queryByRole(role)).not.toBeInTheDocument();
+    }
+    expect(screen.getAllByRole('textbox')).toEqual([screen.getByRole('textbox', { name: 'Character name' })]);
+    expect(
+      screen.queryByText(/Experience Points|Conditions|Death Saving Throws|Heroic Inspiration/i),
+    ).not.toBeInTheDocument();
+  };
+
+  it('sums up the choices of every step and leads back to them', async () => {
+    const { container, user } = setUp(workflow, [characterFixture({ draft: draftAt('review', chosen) })]);
+
+    expect(await summaryOf('Class')).toHaveTextContent('Fighter');
+    expect(await summaryOf('Origin: Background')).toHaveTextContent('Nothing chosen');
+    await waitFor(async () => expect(await summaryOf('Skills')).toHaveTextContent('Perception, Survival'));
+    const details = await summaryOf('Details');
+    expect(details).toHaveTextContent('Neutral Good');
+    expect(details).toHaveTextContent('Tall, with a lantern');
+    expectNoSheet();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Change Class' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Class' })).toHaveFocus();
+  });
+
+  it('shows the most important values as text', async () => {
+    setUp(workflow, [characterFixture({ draft: draftAt('review', chosen) })]);
+
+    const values = await summaryOf('At a glance');
+    await waitFor(() => expect(values).toHaveTextContent('Hit Dice1d10'));
+    expect(values).toHaveTextContent('Level1');
+    expect(values).toHaveTextContent('Hit Points10 (Maximum)');
+    expect(values).toHaveTextContent('Armor Class10');
+    for (const ability of ['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma']) {
+      expect(values).toHaveTextContent(`${ability}10 (+0)`);
+    }
+    expect(within(values).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('is translated', async () => {
+    setUp(workflow, [characterFixture({ draft: draftAt('review', chosen) })], { locale: Locale.German });
+
+    const values = await summaryOf('Auf einen Blick');
+    await waitFor(() => expect(values).toHaveTextContent('Trefferwürfel1W10'));
+    expect(values).toHaveTextContent('Stufe1');
+    expect(await screen.findByRole('button', { name: 'Klasse ändern' })).toHaveTextContent('Ändern');
+  });
+
+  it('sums up a level-up with the values of the new level', async () => {
+    const state = {
+      ...chosen,
+      level: 2,
+      choices: { ...chosen.choices, 'level-up#hit-points': { options: ['average'] } },
+    };
+    setUp(workflow, [characterFixture({ ...active, draft: draftAt('review', state, 'level-up') })]);
+
+    const values = await summaryOf('At a glance');
+    await waitFor(() => expect(values).toHaveTextContent('Hit Dice2d10'));
+    expect(values).toHaveTextContent('Level2');
+    expect(values).toHaveTextContent('Hit Points16 (Maximum)');
+    expect(await summaryOf('Hit Points')).toHaveTextContent('Average (6)');
+    expect(await summaryOf('Features')).toHaveTextContent('What you gain');
+    expect(screen.queryByRole('region', { name: 'Class' })).not.toBeInTheDocument();
+    expectNoSheet();
+  });
+
+  it('sums up changed choices', async () => {
+    setUp(workflow, [characterFixture({ ...active, draft: draftAt('review', chosen, 'change-choices') })]);
+
+    expect(await summaryOf('Class')).toHaveTextContent('Fighter');
+    expect(await summaryOf('At a glance')).toBeInTheDocument();
+    expectNoSheet();
+  });
+
+  it('shows only the choices when the plugin names no values', async () => {
+    const bundle: PluginBundle = {
+      ...dnd,
+      pack: {
+        ...dnd.pack,
+        workflows: dnd.pack.workflows!.map((flow) => ({
+          ...flow,
+          steps: flow.steps.map(({ values: _, ...step }) => step),
+        })),
+      },
+    };
+    setUp(workflow, [characterFixture({ draft: draftAt('review', chosen) })], { bundle });
+
+    expect(await summaryOf('Class')).toHaveTextContent('Fighter');
+    expect(screen.queryByRole('region', { name: 'At a glance' })).not.toBeInTheDocument();
+  });
+
+  it('keeps what it knows when the plugin fails', async () => {
+    const fail = () => Promise.reject(new Error('broken'));
+    setUp(workflow, [characterFixture({ draft: draftAt('review', { ...chosen, data: {} }) })], {
+      host: { options: fail, deriveStats: fail },
+    });
+
+    const incomplete = 'Not everything here can be shown right now.';
+    expect(await summaryOf('Class')).toHaveTextContent('Fighter');
+    expect(await summaryOf('Class')).toHaveTextContent(incomplete);
+    expect(await summaryOf('Skills')).toHaveTextContent(incomplete);
+    expect(await summaryOf('Details')).toHaveTextContent('Nothing chosen');
+    expect(await summaryOf('Details')).not.toHaveTextContent(incomplete);
+    expect(await summaryOf('At a glance')).toHaveTextContent('The values cannot be calculated yet.');
+  });
+});
+
 describe('the aliases of a character', () => {
   const ready = { ...active, aliases: ['Ari'] };
 

@@ -262,9 +262,9 @@ flowchart LR
 - **Contract.** `@lorewyrm/plugin-api`: the JSON Schema `schema/v1/system-api.schema.json` (single source; TS types
   generated into `src/v1/schema-types.ts`, C# validation embeds the same file), `definePlugin` and the `HostApiV1`
   type. `./host` holds the host scripts (`host/primitives.js`, `host/shim-v1.js`) and `createScriptHost`;
-  `./testing` holds the fake host, the golden runner and the contract check. Published on npm for plugins outside this
-  repository ([ADR-043](14-decision-log/adr-043-publishing-npm-packages.md)).
-- **Tools.** `@lorewyrm/cli` (`lorewyrm`) builds, tests, checks and uploads plugins and content packs, also outside this repository. It
+  `./testing` holds the fake host, the golden runner, the contract check and the check that characters of every release
+  can still be migrated. Published on npm for plugins outside this repository ([ADR-043](14-decision-log/adr-043-publishing-npm-packages.md)).
+- **Tools.** `@lorewyrm/cli` (`lorewyrm`) builds, tests, releases, checks and uploads plugins and content packs, also outside this repository. It
   uses the installed `@lorewyrm/plugin-api`, so an API change needs no release of the CLI. In this repository the npm scripts run its sources
   (`tooling/lorewyrm.ts`, `tooling/build-systems.ts`), and the rules for names in `src/systems` stay in `tooling/`.
 - **Server.** Domain `RulePlugins` (`RulePlugin` aggregate, `PluginVersion`, `ApiVersion`, compatibility and update
@@ -335,8 +335,8 @@ Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app
   settings (Studio). The character page shows the stored calculation below the hint.
 - **Replaced versions.** After an install, and at every server start for the bundled plugins, `RulePluginInstaller` deletes the older
   versions of the same major line (`PluginUpdatePolicy.Superseded`). The highest version per older API minor stays, and a prerelease
-  deletes no release. The collection `removedRulePlugins` keeps number and checksum, so a deleted version cannot come back. A failed
-  deletion is logged and tried again when this or a newer version is installed.
+  deletes no release. The collection `removedRulePlugins` keeps number and checksum, so a deleted version cannot come back; only a
+  `-dev` version takes other content again. A failed deletion is logged and tried again when this or a newer version is installed.
 - **Asking for a deleted version.** `rulePlugin(systemId, version)` answers with the current version of the same major line that the
   client can run. Clients take the version from the answer, not from their request.
 - **`GET /api/plugin-host`** answers without sign-in with `apiVersions`, `buildId` (the commit) and `plugins`. Only

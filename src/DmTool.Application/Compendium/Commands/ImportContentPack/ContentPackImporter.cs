@@ -88,12 +88,13 @@ public sealed class ContentPackImporter(
         await compendium.SaveAsync([.. import.Written, .. import.Removed], cancellationToken);
         await books.SaveAsync(import.WrittenSections, cancellationToken);
         await books.DeleteAsync(import.RemovedSections, cancellationToken);
-        await packs.SaveAsync(import.Parsed.Pack, cancellationToken);
+        await packs.SaveAsync(import.Parsed.Pack.WithImportedAt(clock.GetCurrentInstant()), cancellationToken);
     }
 
     internal static string? ConflictWith(ContentPack? installed, ParsedContentPack parsed) =>
         installed is { ContentHash.Length: > 0 }
         && installed.Version == parsed.Pack.Version
+        && !parsed.Pack.IsDevelopment
         && !parsed.HashesOfEveryDerivation.Contains(installed.ContentHash)
             ? $"The content pack {installed.Id} {installed.Version} is already installed with other content. Publish a new version instead."
             : null;

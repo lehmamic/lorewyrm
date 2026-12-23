@@ -19,7 +19,7 @@ public sealed class DescribeEntryRollsQueryHandler(
     ICompendiumRepository compendium,
     ICompendiumSourceAccess sourceAccess,
     ICampaignRepository campaigns,
-    IRulePluginRepository plugins,
+    RulePluginSelection plugins,
     CharacterRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<DescribeEntryRollsQuery, IReadOnlyList<RollDescriptionResponse>>

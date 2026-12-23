@@ -38,6 +38,17 @@ public sealed class GetRulePluginTests
         Assert.Null(await VersionFor("3.0.0", client: null));
     }
 
+    [Fact]
+    public async Task AnswersWithAPrereleaseOnlyWhenPrereleasesArePreferred()
+    {
+        _context.RulePlugins.Seed(Plugin("1.3.0-dev.2"));
+        await RemoveAsync("1.3.0-dev.1", by: "1.3.0-dev.2");
+
+        Assert.Equal("1.2.0", await VersionFor("1.3.0-dev.1", client: null));
+        _context.Updates = new PluginUpdatePolicy(PreferPrereleases: true);
+        Assert.Equal("1.3.0-dev.2", await VersionFor("1.3.0-dev.1", client: null));
+    }
+
     private Task RemoveAsync(string version, string by) =>
         _context.RulePlugins.RemoveAsync(
             RemovedRulePlugin.From(new RulePluginReplacement(Plugin(version), Plugin(by)), _context.Clock.GetCurrentInstant()),
@@ -46,7 +57,7 @@ public sealed class GetRulePluginTests
     private async Task<string?> VersionFor(string version, string? client)
     {
         var compatibility = client is null ? null : new PluginCompatibility([ApiVersion.From(client)]);
-        var plugin = await new GetRulePluginQueryHandler(_context.RulePlugins)
+        var plugin = await new GetRulePluginQueryHandler(_context.RulePlugins, _context.Updates)
             .Handle(new GetRulePluginQuery("dnd-2024", version, compatibility), TestContext.Current.CancellationToken);
         return plugin?.Version;
     }

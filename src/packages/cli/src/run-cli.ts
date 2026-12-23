@@ -6,6 +6,7 @@ import { checkOptions } from './pack/check-options.ts';
 import { requireValidContentPack } from './pack/content-pack-problems.ts';
 import { buildPlugin } from './plugin/build-plugin.ts';
 import { devPlugin } from './plugin/dev-plugin.ts';
+import { releasePlugin } from './plugin/release-plugin.ts';
 import { testPlugin } from './plugin/test-plugin.ts';
 import { displayPath } from './read-json.ts';
 import { uploadPackage } from './upload/upload-package.ts';
@@ -38,17 +39,32 @@ const commands: Record<string, Command> = {
   },
   'plugin test': {
     parameters: '<folder…>',
-    summary: 'Builds a rule plugin and runs its golden cases',
+    summary: 'Builds a rule plugin and runs its golden cases and migration snapshots',
     run: async (args) => {
       for (const folder of parse(args, {}, { min: 1 }).positionals) {
         console.log(await testPlugin(resolve(folder)));
       }
     },
   },
+  'plugin release': {
+    parameters: '<folder…>',
+    summary: 'Tests a rule plugin and writes the character snapshots of its version',
+    run: async (args) => {
+      for (const folder of parse(args, {}, { min: 1 }).positionals) {
+        console.log(await releasePlugin(resolve(folder)));
+      }
+    },
+  },
   'plugin dev': {
-    parameters: '[folder]',
-    summary: 'Builds and tests a rule plugin after every change',
-    run: (args) => devPlugin(resolve(parse(args, {}, { max: 1 }).positionals[0] ?? '.')),
+    parameters: '[folder] [--target local]',
+    summary: 'Builds and tests a rule plugin after every change, with --target local it uploads it too',
+    run: (args) => {
+      const { positionals, values } = parse(args, { target: { type: 'string' } }, { max: 1 });
+      if (values.target !== undefined && values.target !== 'local') {
+        throw new UsageError(`plugin dev uploads only to local, not to "${values.target}".`);
+      }
+      return devPlugin(resolve(positionals[0] ?? '.'), { target: values.target });
+    },
   },
   'pack validate': {
     parameters: '<folder>',

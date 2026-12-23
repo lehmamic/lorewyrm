@@ -10,7 +10,7 @@ namespace DmTool.Application.RulePlugins.Queries.DescribeCharacterRolls;
 
 public sealed class DescribeCharacterRollsQueryHandler(
     ICampaignRepository campaigns,
-    IRulePluginRepository plugins,
+    RulePluginSelection plugins,
     CharacterRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<DescribeCharacterRollsQuery, IReadOnlyList<RollDescriptionResponse>>

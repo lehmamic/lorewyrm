@@ -9,6 +9,7 @@ using DmTool.Application.Packages;
 using DmTool.Application.Packages.Commands.UploadPackage;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
+using DmTool.Domain.RulePlugins;
 using DmTool.Testing;
 using Mediator;
 using NSubstitute;
@@ -83,10 +84,11 @@ public sealed class UploadPackageTests
     }
 
     [Theory]
-    [InlineData("1.0.0")]
-    [InlineData("1.0.0-dev.1")]
-    public async Task InstallsASystemOutsideTheCatalogTogetherWithItsCompendiumPacks(string version)
+    [InlineData("1.0.0", false)]
+    [InlineData("1.0.0-dev.1", true)]
+    public async Task InstallsASystemOutsideTheCatalogTogetherWithItsCompendiumPacks(string version, bool preferPrereleases)
     {
+        _context.Updates = new PluginUpdatePolicy(preferPrereleases);
         var plugin = Plugin() with
         {
             Manifest = Manifest(version, id: "chess"),
@@ -281,6 +283,137 @@ public sealed class UploadPackageTests
             async () => await Upload(ContentPack(Renamed(Sample())), contentPacksOnly: contentPacksOnly));
     }
 
+    [Theory]
+    [InlineData("1.0.0-dev.1", true)]
+    [InlineData("1.0.0-beta.1", false)]
+    public async Task OnlyADevelopmentVersionIsOverwritten(string version, bool isOverwritten)
+    {
+        _context.Updates = new PluginUpdatePolicy(PreferPrereleases: true);
+        var plugin = Plugin(compendium: [Compendium(Versioned(OpenSample(), version))]) with { Manifest = Manifest(version) };
+        var changed = plugin with
+        {
+            Script = Script + " ",
+            Compendium = [Compendium(Renamed(Versioned(OpenSample(), version)))],
+        };
+        await Upload(plugin);
+
+        if (!isOverwritten)
+        {
+            var conflict = await Assert.ThrowsAsync<PackageConflictException>(async () => await Upload(changed));
+            Assert.Equal(2, conflict.Problems.Count);
+            return;
+        }
+
+        Assert.Equal(ImportStatus.Updated, (await Upload(changed, dryRun: true)).Status);
+        Assert.Equal(Script, Assert.Single(await _context.RulePlugins.ListAsync(Token)).Script);
+
+        var response = await Upload(changed);
+
+        Assert.Equal((ImportStatus.Updated, 1), (response.Status, Assert.Single(response.Details.ContentPacks).Changed));
+        Assert.Equal(Script + " ", Assert.Single(await _context.RulePlugins.ListAsync(Token)).Script);
+    }
+
+    [Fact]
+    public async Task AnOverwrittenScriptAloneIsAnUpdate()
+    {
+        _context.Updates = new PluginUpdatePolicy(PreferPrereleases: true);
+        var plugin = Plugin(compendium: [Compendium(OpenSample())]) with { Manifest = Manifest("1.0.0-dev.1") };
+        await Upload(plugin);
+
+        Assert.Equal(ImportStatus.Updated, (await Upload(plugin with { Script = Script + " " })).Status);
+        Assert.Equal(ImportStatus.Unchanged, (await Upload(plugin with { Script = Script + " " })).Status);
+    }
+
+    [Fact]
+    public async Task ThePacksOfAPrereleaseAreSkippedWithAWarningUnlessPrereleasesArePreferred()
+    {
+        var plugin = Plugin(compendium: [Compendium(OpenSample())]) with { Manifest = Manifest("1.0.0-beta.1") };
+
+        var response = await Upload(plugin);
+
+        Assert.Equal(ImportStatus.Imported, response.Status);
+        Assert.Empty(response.Details.ContentPacks);
+        Assert.Contains(response.Warnings, warning => warning.Contains("did not import its 1 compendium pack", StringComparison.Ordinal));
+        Assert.Contains(response.Warnings, warning => warning.Contains("chooses only releases", StringComparison.Ordinal));
+        Assert.Equal((0, 1), (_context.ContentPacks.SavedCount, _context.RulePlugins.AddCount));
+
+        _context.Updates = new PluginUpdatePolicy(PreferPrereleases: true);
+        response = await Upload(plugin);
+
+        Assert.Equal(ImportStatus.Updated, response.Status);
+        Assert.Empty(response.Warnings);
+        Assert.Equal(1, _context.ContentPacks.SavedCount);
+    }
+
+    [Theory]
+    [InlineData("1.0.0-dev.1")]
+    [InlineData("0.9.0-beta.1")]
+    public async Task ThePacksOfAPrereleaseBelowTheHighestVersionAreSkippedWithAWarning(string version)
+    {
+        _context.Updates = new PluginUpdatePolicy(PreferPrereleases: true);
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+
+        var response = await Upload(
+            Plugin(compendium: [Compendium(Renamed(Versioned(OpenSample(), version)))]) with { Manifest = Manifest(version) });
+
+        Assert.Empty(response.Details.ContentPacks);
+        Assert.Contains(
+            response.Warnings,
+            warning => warning.StartsWith($"1.0.0 is installed and higher than {version}, so this server did not import the 1", StringComparison.Ordinal));
+        Assert.Equal((1, 2), (_context.ContentPacks.SavedCount, _context.RulePlugins.AddCount));
+        Assert.Equal("1.0.0", Assert.Single(await _context.ContentPacks.ListAsync(Token)).Version);
+    }
+
+    [Fact]
+    public async Task AHigherVersionInAnotherMajorAlsoKeepsItsPacks()
+    {
+        _context.Updates = new PluginUpdatePolicy(PreferPrereleases: true);
+        await Upload(Plugin() with { Manifest = Manifest("2.0.0") });
+
+        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]) with { Manifest = Manifest("1.1.0-dev.1") });
+
+        Assert.StartsWith("2.0.0 is installed and higher", Assert.Single(response.Warnings), StringComparison.Ordinal);
+        Assert.Equal(0, _context.ContentPacks.SavedCount);
+    }
+
+    [Fact]
+    public async Task ThePacksOfThePrereleaseWithTheHighestVersionAreImported()
+    {
+        _context.Updates = new PluginUpdatePolicy(PreferPrereleases: true);
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+
+        var response = await Upload(
+            Plugin(compendium: [Compendium(Versioned(OpenSample(), "1.1.0-dev.1"))]) with { Manifest = Manifest("1.1.0-dev.1") });
+
+        Assert.Empty(response.Warnings);
+        Assert.Equal("1.1.0-dev.1", Assert.Single(response.Details.ContentPacks).Version);
+    }
+
+    [Fact]
+    public async Task TheSkippedPacksOfAPrereleaseAreStillChecked()
+    {
+        var pack = OpenSample();
+        pack["entries"]![1]!["sources"]![0]!["source"] = "unknown";
+
+        await Assert.ThrowsAsync<PackageRejectedException>(async () => await Upload(
+            Plugin(compendium: [Compendium(pack)]) with { Manifest = Manifest("1.0.0-dev.1") }));
+
+        AssertNothingWritten();
+    }
+
+    [Fact]
+    public async Task WarnsWhenAHigherVersionHidesThePrerelease()
+    {
+        _context.Updates = new PluginUpdatePolicy(PreferPrereleases: true);
+        await Upload(Plugin());
+
+        var hidden = await Upload(Plugin() with { Manifest = Manifest("1.0.0-dev.1") });
+        var chosen = await Upload(Plugin() with { Manifest = Manifest("1.1.0-dev.1") });
+
+        Assert.Contains("Campaigns keep 1.0.0", Assert.Single(hidden.Warnings), StringComparison.Ordinal);
+        Assert.Empty(chosen.Warnings);
+    }
+
     [Fact]
     public async Task AnInvalidPackageIsRejectedBeforeItIsAConflict()
     {
@@ -396,6 +529,12 @@ public sealed class UploadPackageTests
         return pack;
     }
 
+    private static JsonNode Versioned(JsonNode pack, string version)
+    {
+        pack["manifest"]!["version"] = version;
+        return pack;
+    }
+
     private static JsonNode Renamed(JsonNode pack)
     {
         pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
@@ -420,6 +559,7 @@ public sealed class UploadPackageTests
 
     private async Task<UploadPackageResponse> Send(UploadPackageCommand command) =>
         await new UploadPackageCommandHandler(
-                _context.Policy, _archives, _context.ContentPackImporter, _context.RulePluginInstaller, new GoldenCaseRunner(_engine), _sender)
+                _context.Policy, _archives, _context.ContentPackImporter, _context.RulePluginInstaller, new GoldenCaseRunner(_engine),
+                _context.RulePlugins, _context.Updates, _sender)
             .Handle(command, Token);
 }

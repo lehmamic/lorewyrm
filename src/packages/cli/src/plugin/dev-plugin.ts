@@ -1,15 +1,46 @@
-import { watch } from 'node:fs';
+import { accessSync, mkdtempSync, rmSync, watch } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { displayPath } from '../read-json.ts';
+import { signInForUploads } from '../upload/upload-package.ts';
+import { devSuffix } from './dev-version.ts';
 import { testPlugin } from './test-plugin.ts';
 
 const ignoredFolders = ['dist', 'node_modules', '.git'];
 const debounceMs = 100;
 
-export function devPlugin(directory: string, signal?: AbortSignal): Promise<void> {
+export async function devPlugin(
+  directory: string,
+  { target, signal }: { target?: string; signal?: AbortSignal } = {},
+): Promise<void> {
+  accessSync(directory);
+  if (!target) {
+    return runAfterEveryChange(directory, async () => console.log(await testPlugin(directory)), signal);
+  }
+
+  const upload = await signInForUploads(target);
+  const prerelease = devSuffix();
+  const output = mkdtempSync(join(tmpdir(), 'lorewyrm-plugin-dev-'));
+  try {
+    await runAfterEveryChange(
+      directory,
+      async () => {
+        console.log(await testPlugin(directory, { prerelease, output }));
+        await upload(output);
+      },
+      signal,
+    );
+  } finally {
+    rmSync(output, { recursive: true, force: true });
+  }
+}
+
+function runAfterEveryChange(directory: string, action: () => Promise<void>, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     let timer: NodeJS.Timeout | undefined;
     let isRunning = false;
+    let running = Promise.resolve();
     let hasChanged = false;
 
     const watcher = watch(directory, { recursive: true }, (_, file) => {
@@ -17,19 +48,22 @@ export function devPlugin(directory: string, signal?: AbortSignal): Promise<void
         return;
       }
       clearTimeout(timer);
-      timer = setTimeout(() => void run(), debounceMs);
+      timer = setTimeout(start, debounceMs);
     });
 
-    async function run() {
+    function start() {
       hasChanged = true;
-      if (isRunning) {
-        return;
+      if (!isRunning) {
+        isRunning = true;
+        running = run();
       }
-      isRunning = true;
+    }
+
+    async function run() {
       while (hasChanged && !signal?.aborted) {
         hasChanged = false;
         try {
-          console.log(await testPlugin(directory));
+          await action();
         } catch (error) {
           console.error((error as Error).message);
         }
@@ -40,15 +74,16 @@ export function devPlugin(directory: string, signal?: AbortSignal): Promise<void
     watcher.on('error', (error) => {
       clearTimeout(timer);
       watcher.close();
-      reject(error);
+      hasChanged = false;
+      void running.then(() => reject(error));
     });
     signal?.addEventListener('abort', () => {
       clearTimeout(timer);
       watcher.close();
-      resolve();
+      void running.then(resolve);
     });
 
     console.log(`Watching ${displayPath(directory)}, stop with Ctrl+C.`);
-    void run();
+    start();
   });
 }

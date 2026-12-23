@@ -76,7 +76,7 @@ For a pack with books the result also counts the changed and removed sections.
 | Error | What to do |
 |---|---|
 | 403, or "no realm role" | Assign the role, then run the command again |
-| 409 | The server has, or had until a newer version replaced it, this version with other content. Raise `manifest.version` and upload again |
+| 409 | The server has, or had until a newer version replaced it, this version with other content. Raise `manifest.version` and upload again. Only `-dev` versions such as `1.1.0-dev.1` may be overwritten |
 | 413 | The archive is larger than 90 MB |
 | 422 | The pack or the zip is invalid. Every problem is listed and nothing was written |
 | 504, 524 or a lost connection | The import may still be running. Run the command again later, it should report `unchanged` |

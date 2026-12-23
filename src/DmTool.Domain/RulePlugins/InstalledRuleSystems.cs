@@ -6,16 +6,18 @@ namespace DmTool.Domain.RulePlugins;
 public sealed class InstalledRuleSystems
 {
     private readonly ILookup<RuleSystemId, RulePlugin> _plugins;
+    private readonly PluginUpdatePolicy _updates;
 
-    public InstalledRuleSystems(IEnumerable<RulePlugin> installed)
+    public InstalledRuleSystems(IEnumerable<RulePlugin> installed, PluginUpdatePolicy updates)
     {
+        _updates = updates;
         _plugins = installed.ToLookup(plugin => plugin.Manifest.SystemId);
         All =
         [
             .. RuleSystemCatalog.All.Select(system => Describe(system.Id)),
             .. _plugins
                 .Select(plugins => plugins.Key)
-                .Where(id => RuleSystemCatalog.Find(id) is null && ReleaseOf(id) is not null)
+                .Where(id => RuleSystemCatalog.Find(id) is null && ActiveOf(id) is not null)
                 .OrderBy(id => id.Value, StringComparer.Ordinal)
                 .Select(Describe),
         ];
@@ -23,7 +25,7 @@ public sealed class InstalledRuleSystems
 
     public IReadOnlyList<RuleSystem> All { get; }
 
-    public RuleSystem Get(RuleSystemId id) => ReleaseOf(id) is null ? RuleSystemCatalog.Get(id) : Describe(id);
+    public RuleSystem Get(RuleSystemId id) => ActiveOf(id) is null ? RuleSystemCatalog.Get(id) : Describe(id);
 
     public RuleSystem Describe(RuleSystemId id)
     {
@@ -32,17 +34,17 @@ public sealed class InstalledRuleSystems
         return new RuleSystem(
             id,
             NameIn(id, LocalizedText.Fallback),
-            ReleaseOf(id) is null ? known?.Status ?? RuleSystemStatus.Planned : RuleSystemStatus.Active,
+            ActiveOf(id) is null ? known?.Status ?? RuleSystemStatus.Planned : RuleSystemStatus.Active,
             known?.OfficialSettings ?? []);
     }
 
     public bool AcceptsContent(RuleSystemId id) => RuleSystemCatalog.Find(id) is not null || _plugins.Contains(id);
 
     public string NameIn(RuleSystemId id, string locale) =>
-        ReleaseOf(id)?.Manifest.NameIn(locale)
+        ActiveOf(id)?.Manifest.NameIn(locale)
         ?? RuleSystemCatalog.Find(id)?.Name
         ?? _plugins[id].MaxBy(plugin => plugin.Manifest.Version)?.Manifest.NameIn(locale)
         ?? id.Value;
 
-    private RulePlugin? ReleaseOf(RuleSystemId id) => PluginUpdatePolicy.LatestRelease(_plugins[id]);
+    private RulePlugin? ActiveOf(RuleSystemId id) => _updates.Latest(_plugins[id]);
 }

@@ -65,4 +65,10 @@ internal sealed class InMemoryRulePluginRepository : IRulePluginRepository
         _plugins.RemoveAll(plugin => plugin.Id == removed.Id);
         return Task.CompletedTask;
     }
+
+    public Task ReplaceAsync(RulePlugin plugin, CancellationToken cancellationToken)
+    {
+        _plugins[_plugins.FindIndex(installed => installed.Id == plugin.Id)] = plugin;
+        return Task.CompletedTask;
+    }
 }

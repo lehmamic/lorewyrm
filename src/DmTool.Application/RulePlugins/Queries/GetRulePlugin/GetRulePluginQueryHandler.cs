@@ -7,7 +7,7 @@ using Mediator;
 namespace DmTool.Application.RulePlugins.Queries.GetRulePlugin;
 
 [AllowWithoutResourceAuthorization("The installed rule plugins are the same public list for everyone.")]
-public sealed class GetRulePluginQueryHandler(IRulePluginRepository plugins)
+public sealed class GetRulePluginQueryHandler(IRulePluginRepository plugins, PluginUpdatePolicy updates)
     : IQueryHandler<GetRulePluginQuery, RulePluginResponse?>
 {
     public async ValueTask<RulePluginResponse?> Handle(GetRulePluginQuery query, CancellationToken cancellationToken)
@@ -29,8 +29,8 @@ public sealed class GetRulePluginQueryHandler(IRulePluginRepository plugins)
         }
 
         var installed = await plugins.ListBySystemAsync(systemId, cancellationToken);
-        var current = PluginUpdatePolicy.Resolve(installed, version.MajorLine, query.Client)
-            ?? PluginUpdatePolicy.Resolve(installed, version.MajorLine);
+        var current = updates.Resolve(installed, version.MajorLine, query.Client)
+            ?? updates.Resolve(installed, version.MajorLine);
 
         return current?.ToResponse();
     }

@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Domain.Compendium;
 using DmTool.Testing;
+using NodaTime;
 using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
@@ -79,6 +80,34 @@ public sealed class ImportContentPackTests
 
         Assert.Equal(ImportStatus.Updated, (await Import(pack)).Status);
         Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").Name.Texts["de"]);
+    }
+
+    [Theory]
+    [InlineData("1.1.0-dev.20261223101500", false)]
+    [InlineData("1.1.0-beta.1", true)]
+    [InlineData("1.1.0", true)]
+    public async Task OnlyADevelopmentVersionTakesOtherContentWithoutAConflict(string version, bool isConflict)
+    {
+        var pack = Sample();
+        pack["manifest"]!["version"] = version;
+        await Import(pack);
+        pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
+
+        Assert.Equal(isConflict, (await Prepare(pack)).Conflict is not null);
+    }
+
+    [Fact]
+    public async Task ThePackHasTheTimeAtWhichItsEntriesWereWritten()
+    {
+        var checkedAt = _context.Clock.Now;
+        var import = await Prepare(Sample());
+        _context.Clock.Advance(Duration.FromMinutes(1));
+
+        await _context.ContentPackImporter.ApplyAsync(import, Token);
+
+        var installed = Assert.Single(await _context.ContentPacks.ListAsync(Token));
+        Assert.Equal(checkedAt + Duration.FromMinutes(1), installed.ImportedAt);
+        Assert.Equal(import.Parsed.Pack.ContentHash, installed.ContentHash);
     }
 
     [Fact]

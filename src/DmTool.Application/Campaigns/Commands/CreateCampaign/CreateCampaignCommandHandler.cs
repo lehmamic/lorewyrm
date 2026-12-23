@@ -17,7 +17,7 @@ namespace DmTool.Application.Campaigns.Commands.CreateCampaign;
 public sealed class CreateCampaignCommandHandler(
     IWorldRepository worlds,
     ICampaignRepository campaigns,
-    IRulePluginRepository rulePlugins,
+    RulePluginSelection rulePlugins,
     RuleSystemDirectory ruleSystems,
     IAuthorizationPolicy policy,
     WorldDrafts drafts,

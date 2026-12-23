@@ -13,7 +13,7 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -23,6 +23,18 @@ import { buildPluginApiPackage } from './build-plugin-api-package.ts';
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const sources = join(repositoryRoot, 'src/packages/cli');
 const fixtures = join(repositoryRoot, 'src/packages/plugin-api/fixtures');
+
+const finishedMouse = {
+  systemId: 'mausritter',
+  values: { str: 9, dex: 11, wil: 8, hp: 3, pips: 4 },
+  choices: {
+    'mausritter:body:mouse#attributes': { rolls: [9, 11, 8] },
+    'mausritter:body:mouse#background': { rolls: [1, 2], options: ['kitchen-forager'] },
+    'mausritter:body:mouse#hit-protection': { rolls: [3] },
+    'mausritter:body:mouse#pips': { rolls: [4] },
+  },
+  entries: [{ id: 'mausritter:body:mouse' }],
+};
 
 type PackageJson = { version: string; dependencies: Record<string, string> };
 
@@ -53,6 +65,7 @@ beforeAll(async () => {
     const folder = join(consumer, 'node_modules', dependency);
     if (!existsSync(folder)) {
       const installed = installedFolders.map((root) => join(root, dependency)).find((path) => existsSync(path))!;
+      mkdirSync(dirname(folder), { recursive: true });
       symlinkSync(installed, folder, 'junction');
     }
   }
@@ -84,7 +97,13 @@ describe('package @lorewyrm/cli', () => {
       bin: { lorewyrm: 'lib/main.js' },
       engines: { node: '>=22' },
     });
-    expect(Object.keys(packageJson.dependencies).sort()).toEqual(['@lorewyrm/plugin-api', 'ajv', 'esbuild', 'fflate']);
+    expect(Object.keys(packageJson.dependencies).sort()).toEqual([
+      '@js-joda/core',
+      '@lorewyrm/plugin-api',
+      'ajv',
+      'esbuild',
+      'fflate',
+    ]);
     expect(packageJson).not.toHaveProperty('private');
     expect(packageJson).not.toHaveProperty('scripts');
     expect(packageJson).not.toHaveProperty('devDependencies');
@@ -115,7 +134,7 @@ describe('package @lorewyrm/cli', () => {
     expect(lorewyrm('--version')).toEqual({ status: 0, output: readJson(join(sources, 'package.json')).version });
   });
 
-  it('builds and tests a plugin and checks a pack outside the repository', () => {
+  it('builds, tests and releases a plugin and checks a pack outside the repository', () => {
     expect(lorewyrm('plugin', 'build', 'my-plugin')).toMatchObject({
       status: 0,
       output: expect.stringMatching(/^built mausritter \S+ in my-plugin[\\/]dist$/) as string,
@@ -123,6 +142,14 @@ describe('package @lorewyrm/cli', () => {
     expect(lorewyrm('plugin', 'test', 'my-plugin')).toMatchObject({
       status: 0,
       output: expect.stringMatching(/golden cases passed$/) as string,
+    });
+    cpSync(join(fixtures, 'plugins/mausritter'), join(consumer, 'released-plugin'), { recursive: true });
+    const snapshots = join(consumer, 'released-plugin/migrations/fixtures');
+    mkdirSync(join(snapshots, '0.1.0'), { recursive: true });
+    writeFileSync(join(snapshots, '0.1.0/pip.json'), JSON.stringify(finishedMouse));
+    expect(lorewyrm('plugin', 'release', 'released-plugin')).toMatchObject({
+      status: 0,
+      output: expect.stringMatching(/^mausritter \S+: 1 snapshots written to released-plugin/) as string,
     });
     expect(lorewyrm('pack', 'validate', join(fixtures, 'content-packs/dnd-2024-sample')).status).toBe(0);
   });

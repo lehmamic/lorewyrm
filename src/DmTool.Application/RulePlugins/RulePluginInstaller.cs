@@ -13,35 +13,46 @@ public sealed partial class RulePluginInstaller(IRulePluginRepository plugins, I
         InstallRulePluginCommand command, CancellationToken cancellationToken)
     {
         var (manifest, canRun, problems) = InstallRulePluginValidator.Validate(command);
+        var installation = new RulePluginInstallation(manifest, canRun, problems);
         if (manifest is null)
         {
-            return new RulePluginInstallation(manifest, canRun, problems, Installed: null, Removed: null, Conflict: null);
+            return installation;
         }
 
         var id = RulePluginId.For(manifest.SystemId, manifest.Version);
         if (await plugins.FindByIdAsync(id, cancellationToken) is { } installed)
         {
-            var conflict = installed.HasSameContent(command.Manifest, command.Script, command.Pack)
-                ? null
-                : $"The rule plugin {id} is already installed with other content. Publish a new version instead.";
-            return new RulePluginInstallation(manifest, canRun, problems, installed, Removed: null, conflict);
+            installation = installation with { Installed = installed };
+            if (installed.HasSameContent(command.Manifest, command.Script, command.Pack))
+            {
+                return installation;
+            }
+
+            return manifest.Version.IsDevelopment
+                ? installation with { ReplacesContent = true }
+                : installation with
+                {
+                    Conflict = $"The rule plugin {id} is already installed with other content. Publish a new version instead.",
+                };
         }
 
-        if (await plugins.FindRemovedAsync(id, cancellationToken) is { } removed)
+        if (await plugins.FindRemovedAsync(id, cancellationToken) is not { } removed)
         {
-            return removed.HasSameContent(command.Manifest, command.Script, command.Pack)
-                ? new RulePluginInstallation(manifest, canRun, problems, Installed: null, removed, Conflict: null)
-                : new RulePluginInstallation(
-                    manifest,
-                    canRun,
-                    problems,
-                    Installed: null,
-                    Removed: null,
-                    $"The rule plugin {id} was installed with other content and replaced by {removed.ReplacedBy}. "
-                    + "Publish a new version instead.");
+            return installation;
         }
 
-        return new RulePluginInstallation(manifest, canRun, problems, Installed: null, Removed: null, Conflict: null);
+        if (removed.HasSameContent(command.Manifest, command.Script, command.Pack))
+        {
+            return installation with { Removed = removed };
+        }
+
+        return manifest.Version.IsDevelopment
+            ? installation
+            : installation with
+            {
+                Conflict = $"The rule plugin {id} was installed with other content and replaced by {removed.ReplacedBy}. "
+                    + "Publish a new version instead.",
+            };
     }
 
     internal async Task<InstallRulePluginResponse> InstallAsync(
@@ -63,16 +74,22 @@ public sealed partial class RulePluginInstaller(IRulePluginRepository plugins, I
             return new InstallRulePluginResponse(removed.Id.Value, Plugin: null, Installed: false);
         }
 
-        var plugin = installation.Installed;
-        if (plugin is null)
+        var isUnchanged = installation is { Installed: not null, ReplacesContent: false };
+        var plugin = isUnchanged
+            ? installation.Installed!
+            : RulePlugin.Install(manifest, command.Manifest, command.Script, command.Pack, clock.GetCurrentInstant());
+        if (installation.ReplacesContent)
         {
-            plugin = RulePlugin.Install(manifest, command.Manifest, command.Script, command.Pack, clock.GetCurrentInstant());
+            await plugins.ReplaceAsync(plugin, cancellationToken);
+        }
+        else if (!isUnchanged)
+        {
             await plugins.AddAsync(plugin, cancellationToken);
         }
 
         await RemoveSupersededAsync(plugin, cancellationToken);
 
-        return new InstallRulePluginResponse(plugin.Id.Value, plugin.ToResponse(), Installed: installation.Installed is null);
+        return new InstallRulePluginResponse(plugin.Id.Value, plugin.ToResponse(), Installed: !isUnchanged);
     }
 
     private async Task RemoveSupersededAsync(RulePlugin plugin, CancellationToken cancellationToken)

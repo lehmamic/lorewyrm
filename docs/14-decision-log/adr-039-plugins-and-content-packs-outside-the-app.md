@@ -58,6 +58,7 @@ without a deploy of the app.
   work, tests and the fixture plugins. A CI job runs the golden cases of the plugins in production against Jint, the worker and
   the smoke test. A system with an installed release plugin is active, also without an entry in `RuleSystemCatalog`.
   Its name comes from the manifest of the highest release. A prerelease activates nothing, but content packs are accepted for it.
+  The exception is a local server that prefers prereleases ([ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md)).
   The catalog stays for planned systems and for the official settings of a system.
 
 ## Status

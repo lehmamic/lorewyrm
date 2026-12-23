@@ -9,7 +9,7 @@ namespace DmTool.Application.RulePlugins.Queries.DeriveStats;
 
 public sealed class DeriveStatsQueryHandler(
     ICampaignRepository campaigns,
-    IRulePluginRepository plugins,
+    RulePluginSelection plugins,
     CharacterRuleEngine engine,
     IAuthorizationPolicy policy)
     : IQueryHandler<DeriveStatsQuery, RuleResultResponse>

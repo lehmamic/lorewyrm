@@ -8,7 +8,7 @@ namespace DmTool.Application.RulePlugins.Queries.GetCampaignRulePlugin;
 
 public sealed class GetCampaignRulePluginQueryHandler(
     ICampaignRepository campaigns,
-    IRulePluginRepository plugins,
+    RulePluginSelection plugins,
     IAuthorizationPolicy policy)
     : IQueryHandler<GetCampaignRulePluginQuery, CampaignRulePluginResponse>
 {

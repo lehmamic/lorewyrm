@@ -15,6 +15,8 @@ public interface IRulePluginRepository
 
     Task AddAsync(RulePlugin plugin, CancellationToken cancellationToken);
 
+    Task ReplaceAsync(RulePlugin plugin, CancellationToken cancellationToken);
+
     Task<RemovedRulePlugin?> FindRemovedAsync(RulePluginId id, CancellationToken cancellationToken);
 
     Task RemoveAsync(RemovedRulePlugin removed, CancellationToken cancellationToken);

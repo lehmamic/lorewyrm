@@ -10,6 +10,7 @@ import { themeContrastErrors } from '@lorewyrm/plugin-api/theme';
 import { requireValidContentPack } from '../pack/content-pack-problems.ts';
 import { displayPath, readJson } from '../read-json.ts';
 import { type SchemaDefinition, schemaErrors } from '../schema-errors.ts';
+import { withPrerelease } from './dev-version.ts';
 import { readPluginPack } from './read-plugin-pack.ts';
 
 const compendiumFolder = 'compendium';
@@ -45,6 +46,12 @@ function compendiumPacks(directory: string, system: string): string[] {
   return folders.map((entry) => entry.name);
 }
 
+function setPackPrerelease(file: string, prerelease: string): void {
+  const pack = readJson<ContentPack>(file);
+  const manifest = { ...pack.manifest, version: withPrerelease(pack.manifest.version, prerelease) };
+  writeFileSync(file, `${JSON.stringify({ ...pack, manifest })}\n`);
+}
+
 // Why: esbuild writes paths relative to this folder into the bundle, so the bytes must not depend on the current folder.
 function bundleRoot(directory: string): string {
   for (let folder = directory; ; folder = dirname(folder)) {
@@ -76,7 +83,12 @@ async function bundle(directory: string): Promise<string> {
   return result.outputFiles[0]!.text;
 }
 
-export async function buildPlugin(directory: string): Promise<PluginManifest> {
+export type BuildOptions = { prerelease?: string; output?: string };
+
+export async function buildPlugin(
+  directory: string,
+  { prerelease, output = join(directory, 'dist') }: BuildOptions = {},
+): Promise<PluginManifest> {
   const name = displayPath(directory);
   const manifest = readJson<PluginManifest>(join(directory, 'manifest.json'));
   requireValid('PluginManifest', manifest, `${name}/manifest.json`);
@@ -119,24 +131,27 @@ export async function buildPlugin(directory: string): Promise<PluginManifest> {
     throw new Error(`${name}: a plugin bundle must not load modules at runtime.`);
   }
 
-  const dist = join(directory, 'dist');
-  mkdirSync(dist, { recursive: true });
-  writeFileSync(join(dist, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  writeFileSync(join(dist, 'system.js'), script);
-  writeFileSync(join(dist, 'pack.json'), `${JSON.stringify(pack)}\n`);
+  const builtManifest = prerelease ? { ...manifest, version: withPrerelease(manifest.version, prerelease) } : manifest;
+  mkdirSync(output, { recursive: true });
+  writeFileSync(join(output, 'manifest.json'), `${JSON.stringify(builtManifest, null, 2)}\n`);
+  writeFileSync(join(output, 'system.js'), script);
+  writeFileSync(join(output, 'pack.json'), `${JSON.stringify(pack)}\n`);
 
-  rmSync(join(dist, 'golden.json'), { force: true });
+  rmSync(join(output, 'golden.json'), { force: true });
   if (hasGoldenCases) {
-    cpSync(goldenPath, join(dist, 'golden.json'));
+    cpSync(goldenPath, join(output, 'golden.json'));
   }
-  rmSync(join(dist, compendiumFolder), { recursive: true, force: true });
+  rmSync(join(output, compendiumFolder), { recursive: true, force: true });
   for (const pack of packs) {
     for (const part of ['pack.json', 'images']) {
       const source = join(directory, compendiumFolder, pack, part);
       if (existsSync(source)) {
-        cpSync(source, join(dist, compendiumFolder, pack, part), { recursive: true });
+        cpSync(source, join(output, compendiumFolder, pack, part), { recursive: true });
       }
     }
+    if (prerelease) {
+      setPackPrerelease(join(output, compendiumFolder, pack, 'pack.json'), prerelease);
+    }
   }
-  return manifest;
+  return builtManifest;
 }

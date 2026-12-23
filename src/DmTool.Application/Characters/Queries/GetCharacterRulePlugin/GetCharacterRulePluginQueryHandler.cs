@@ -1,9 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
-using DmTool.Application.Compendium;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Characters;
-using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using Mediator;
 
@@ -29,22 +27,19 @@ public sealed class GetCharacterRulePluginQueryHandler(
             plugin.ForClient?.ToResponse(),
             plugin.NeedsClientUpdate,
             plugin.Latest is { } latest
-            && await IsOutdatedAsync(character.Calculation, latest.Manifest.Version, cancellationToken));
+            && await IsOutdatedAsync(character.Calculation, latest, cancellationToken));
     }
 
     private async Task<bool> IsOutdatedAsync(
-        CharacterCalculation? calculation, PluginVersion plugin, CancellationToken cancellationToken)
+        CharacterCalculation? calculation, RulePlugin plugin, CancellationToken cancellationToken)
     {
         if (calculation is null)
         {
             return true;
         }
 
-        var dependsOnPacks = calculation.PluginVersion == plugin.Value && calculation.ContentPacks is { Count: > 0 };
-        var installed = dependsOnPacks
-            ? await packs.ListVersionsAsync(cancellationToken)
-            : new Dictionary<ContentPackId, string>();
+        var dependsOnPacks = calculation.PluginVersion == plugin.Manifest.Version.Value && calculation.ContentPacks is { Count: > 0 };
 
-        return calculation.IsOutdated(plugin, installed);
+        return calculation.IsOutdated(plugin, dependsOnPacks ? await packs.ListAsync(cancellationToken) : []);
     }
 }

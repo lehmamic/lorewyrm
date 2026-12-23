@@ -39,18 +39,22 @@ can run.
 - **Replaced plugin versions.** After a successful install the server deletes the older versions of the same major line, when the
   new one needs no newer API. Otherwise the highest version per older API minor stays for clients that are not updated.
   Other majors stay, and a prerelease deletes no release. Number and checksum of a deleted version are kept, so it cannot
-  come back, neither with the same nor with other content. Every deletion is logged.
+  come back, neither with the same nor with other content. Only a `-dev` version may be uploaded again with other content.
+  Every deletion is logged.
 - **The calculation knows its versions.** The stored calculation of a character
   ([ADR-022](adr-022-play-values-and-stored-calculation.md)) names the plugin version and also the content packs it used, with
   their versions. When one of them differs from the installed one, or the order of the books has changed, the character is
   calculated again when the sheet is opened. With locked options the old calculation stays, as in ADR-022.
 - **Prereleases** are chosen only with `RulePlugins:PreferPrereleases`, which counts only in the environment Development.
   `-dev` versions may be overwritten (ADR-039), so that `lorewyrm plugin dev` can upload with every change.
+  The compendium packs of a prerelease follow the same setting: without it they are checked but not imported. They are also not
+  imported when a higher version of the system is installed, because that version provides the entries (ADR-040). The answer to the
+  upload warns about both. A calculation is also outdated when a `-dev` plugin or a used `-dev` pack was overwritten after it.
 
 ## Status
 
-Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host`, the versions in the calculation and
-the deletion of replaced plugin versions. A changed order of the books does not lead to a new calculation yet.
+Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host`, the versions in the calculation, the
+deletion of replaced plugin versions and the prereleases. A changed order of the books does not lead to a new calculation yet.
 
 ## Consequences
 

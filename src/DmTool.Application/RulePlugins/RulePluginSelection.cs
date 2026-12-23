@@ -1,0 +1,49 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
+
+namespace DmTool.Application.RulePlugins;
+
+public sealed class RulePluginSelection(IRulePluginRepository plugins, PluginUpdatePolicy updates)
+{
+    internal async Task<int> LatestMajorAsync(RuleSystemId systemId, CancellationToken cancellationToken) =>
+        updates.LatestMajor(await plugins.ListBySystemAsync(systemId, cancellationToken));
+
+    internal async Task<(RulePlugin? Current, RulePlugin? Pending)> ResolveForAsync(
+        Campaign campaign, CancellationToken cancellationToken)
+    {
+        var installed = await plugins.ListBySystemAsync(campaign.RuleSystemId, cancellationToken);
+
+        return (
+            updates.Resolve(installed, campaign.RuleSystemMajor),
+            updates.PendingUpgrade(installed, campaign.RuleSystemMajor));
+    }
+
+    internal async Task<(ClientRulePlugin Current, RulePlugin? Pending)> ResolveForClientAsync(
+        Campaign campaign, PluginCompatibility? client, CancellationToken cancellationToken)
+    {
+        var installed = await plugins.ListBySystemAsync(campaign.RuleSystemId, cancellationToken);
+
+        return (
+            ClientRulePlugin.Resolve(updates, installed, campaign.RuleSystemMajor, client),
+            updates.PendingUpgrade(installed, campaign.RuleSystemMajor));
+    }
+
+    internal async Task<(RulePlugin? Plugin, int Major)> ResolveLatestForSystemAsync(
+        RuleSystemId systemId, CancellationToken cancellationToken)
+    {
+        var installed = await plugins.ListBySystemAsync(systemId, cancellationToken);
+        var major = updates.LatestMajor(installed);
+
+        return (updates.Resolve(installed, major), major);
+    }
+
+    internal async Task<ClientRulePlugin> ResolveLatestForClientAsync(
+        RuleSystemId systemId, PluginCompatibility? client, CancellationToken cancellationToken)
+    {
+        var installed = await plugins.ListBySystemAsync(systemId, cancellationToken);
+
+        return ClientRulePlugin.Resolve(updates, installed, updates.LatestMajor(installed), client);
+    }
+}

@@ -2,9 +2,12 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.RulePlugins;
 using DmTool.IntegrationTests.Api;
 using DmTool.IntegrationTests.Compendium;
 using DmTool.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -97,6 +100,26 @@ public sealed class PackageUploadTests : IAsyncLifetime
         Assert.Equal(before, await Counts());
     }
 
+    [Fact]
+    public async Task ReplacesADevelopmentVersionAndServesTheNewContent()
+    {
+        const string version = "9.1.0-dev.20261223101500";
+        using var client = _factory.CreateAdministratorClient();
+        await client.UploadPackageAsync(Plugin(version: version));
+        Assert.DoesNotContain("// changed", await InstalledScript(version), StringComparison.Ordinal);
+        var before = await Counts();
+
+        var (status, body) = await client.UploadPackageAsync(Plugin(script => script + "\n// changed", version));
+
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
+        Assert.Equal(("plugin", "mausritter", version, "updated"), Summary(body));
+        Assert.Contains(
+            body.GetProperty("warnings").EnumerateArray(),
+            warning => warning.GetString()!.Contains("prerelease", StringComparison.Ordinal));
+        Assert.EndsWith("// changed", await InstalledScript(version), StringComparison.Ordinal);
+        Assert.Equal(before, await Counts());
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("?dryRun=true")]
@@ -186,6 +209,15 @@ public sealed class PackageUploadTests : IAsyncLifetime
             ("compendium/mausritter-sample/pack.json", Encoding.UTF8.GetBytes(pack.ToJsonString())),
             .. sample.Images.Select(image => ($"compendium/mausritter-sample/images/{image.Key}", image.Value)),
         ]);
+    }
+
+    private async Task<string> InstalledScript(string version)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var plugin = await scope.ServiceProvider.GetRequiredService<IRulePluginRepository>()
+            .FindByIdAsync(RulePluginId.From($"mausritter@{version}"), Token);
+
+        return plugin!.Script;
     }
 
     private async Task<Dictionary<string, long>> Counts()

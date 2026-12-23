@@ -155,7 +155,7 @@ public sealed class CampaignRulePluginTests
         var response = await new CreateCampaignCommandHandler(
                 _context.Worlds,
                 _context.Campaigns,
-                _context.RulePlugins,
+                _context.RulePluginSelection,
                 _context.RuleSystems,
                 _context.Policy,
                 _context.Drafts,
@@ -191,11 +191,11 @@ public sealed class CampaignRulePluginTests
 
     private async Task<Application.RulePlugins.CampaignRulePluginResponse> GetRulePlugin(
         Campaign campaign, PluginCompatibility? client = null) =>
-        await new GetCampaignRulePluginQueryHandler(_context.Campaigns, _context.RulePlugins, _context.Policy)
+        await new GetCampaignRulePluginQueryHandler(_context.Campaigns, _context.RulePluginSelection, _context.Policy)
             .Handle(new GetCampaignRulePluginQuery(campaign.Id, client), Token);
 
     private static PluginCompatibility Client(string api) => new([ApiVersion.From(api)]);
 
     private ConfirmRuleSystemUpgradeCommandHandler ConfirmHandler() =>
-        new(_context.Campaigns, _context.RulePlugins, _context.Policy, _context.CampaignResponses, _context.Clock);
+        new(_context.Campaigns, _context.RulePluginSelection, _context.Policy, _context.CampaignResponses, _context.Clock);
 }

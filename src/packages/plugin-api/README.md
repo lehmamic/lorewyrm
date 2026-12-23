@@ -37,12 +37,29 @@ const failures = verifyPluginContract(bundle, golden);
 `readPluginDirectory` reads the built `dist/manifest.json`, `dist/pack.json` and `dist/system.js`, and the cases in
 `golden.json`. An empty list of failures means that the plugin fulfils the contract.
 
+### Characters of earlier versions
+
+Every version has to migrate the characters of all earlier ones. Keep finished characters of each release as
+`migrations/fixtures/<version>/<name>.json`, one `CharacterDraft` per file, and check them too:
+
+```ts
+import { readPluginDirectory, verifyPluginMigrations } from '@lorewyrm/plugin-api/testing';
+
+const { bundle, snapshots } = readPluginDirectory('.');
+const { failures, migrated } = verifyPluginMigrations(bundle, snapshots);
+```
+
+Each character goes through `migrate`, then `validateStep` must find no issue in the workflows of the kind `create` and `deriveStats` must not
+throw. Without the hook `migrate` the character stays as it is and is checked all the same. `lorewyrm plugin release` of
+[`@lorewyrm/cli`](https://www.npmjs.com/package/@lorewyrm/cli) writes the snapshots of a new version. Add a character for every new part
+of the state, a carried over one does not know it.
+
 ## What is inside
 
 | Import | Content |
 |---|---|
 | `@lorewyrm/plugin-api` | Types, `definePlugin`, helpers |
-| `@lorewyrm/plugin-api/testing` | Fake host, golden cases, contract check. Needs Node |
+| `@lorewyrm/plugin-api/testing` | Fake host, golden cases, contract check, migration of earlier characters. Needs Node |
 | `@lorewyrm/plugin-api/theme` | Resolves a theme to colors and checks its contrast |
 | `@lorewyrm/plugin-api/host` | Runs plugins the way the app does |
 | `@lorewyrm/plugin-api/schema/v1.json` | JSON Schema of manifest, pack and golden cases |

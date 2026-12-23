@@ -68,7 +68,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
 
     private StatblockAccess Access => new(_context.Campaigns);
 
-    private StatblockRules Rules => new(_context.RulePlugins, _engine);
+    private StatblockRules Rules => new(_context.RulePluginSelection, _engine);
 
     private StatblockResolver Resolver => new(_context.Statblocks, _context.Compendium, _context.SourceAccess);
 
@@ -401,7 +401,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
     private async Task RateAsync(params EncounterOpponent[] opponents) =>
         await new RateEncounterQueryHandler(
                 _context.Campaigns,
-                _context.RulePlugins,
+                _context.RulePluginSelection,
                 _context.OpponentLoader(_engine),
                 _engine,
                 _context.Policy)

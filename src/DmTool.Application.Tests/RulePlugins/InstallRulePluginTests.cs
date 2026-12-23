@@ -3,6 +3,7 @@ using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 using DmTool.Domain.RulePlugins;
 using Microsoft.Extensions.Logging;
+using NodaTime;
 using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
@@ -61,6 +62,33 @@ public sealed class InstallRulePluginTests
             await Handler().Handle(Install(script: Script + " "), Token));
 
         Assert.Contains("already installed with other content", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ReplacesADevelopmentVersionWithOtherContent()
+    {
+        var manifest = Manifest("1.1.0-dev.1");
+        await Handler().Handle(new InstallRulePluginCommand(manifest, Script, Pack), Token);
+        _context.Clock.Advance(Duration.FromMinutes(1));
+
+        var response = await Handler().Handle(new InstallRulePluginCommand(manifest, Script + " ", Pack), Token);
+        var again = await Handler().Handle(new InstallRulePluginCommand(manifest, Script + " ", Pack), Token);
+
+        Assert.Equal((true, false), (response.Installed, again.Installed));
+        var installed = Assert.Single(await _context.RulePlugins.ListAsync(Token));
+        Assert.Equal((Script + " ", _context.Clock.GetCurrentInstant()), (installed.Script, installed.InstalledAt));
+    }
+
+    [Theory]
+    [InlineData("1.1.0-beta.1")]
+    [InlineData("1.1.0-rc.1")]
+    [InlineData("1.1.0-development")]
+    public async Task RejectsOtherContentUnderAnyOtherPrerelease(string version)
+    {
+        await Handler().Handle(new InstallRulePluginCommand(Manifest(version), Script, Pack), Token);
+
+        await Assert.ThrowsAsync<PackageConflictException>(async () =>
+            await Handler().Handle(new InstallRulePluginCommand(Manifest(version), Script + " ", Pack), Token));
     }
 
     [Theory]
@@ -345,6 +373,31 @@ public sealed class InstallRulePluginTests
         Assert.Null(again.Plugin);
         Assert.Contains("replaced by dnd-2024@1.1.0", conflict.Message, StringComparison.Ordinal);
         Assert.Equal(["1.1.0"], await InstalledVersions());
+    }
+
+    [Fact]
+    public async Task ADeletedDevelopmentVersionTakesOtherContentAgain()
+    {
+        await Handler().Handle(Install("1.1.0-dev.1"), Token);
+        await Handler().Handle(Install("1.1.0-dev.2"), Token);
+        Assert.Equal(["1.1.0-dev.2"], await InstalledVersions());
+
+        var same = await Handler().Handle(Install("1.1.0-dev.1"), Token);
+        var changed = await Handler().Handle(Install("1.1.0-dev.1", script: Script + " "), Token);
+
+        Assert.Equal((false, true), (same.Installed, changed.Installed));
+        Assert.Equal(["1.1.0-dev.2", "1.1.0-dev.1"], await InstalledVersions());
+    }
+
+    [Fact]
+    public async Task OverwritingADevelopmentVersionCleansUpAsWell()
+    {
+        _context.RulePlugins.Seed(Plugin("1.1.0-dev.1"));
+        _context.RulePlugins.Seed(Plugin("1.1.0-dev.2"));
+
+        await Handler().Handle(Install("1.1.0-dev.2", script: Script + " "), Token);
+
+        Assert.Equal(["1.1.0-dev.2"], await InstalledVersions());
     }
 
     private async Task<IEnumerable<string>> InstalledVersions() =>

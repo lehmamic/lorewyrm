@@ -731,7 +731,8 @@ sequenceDiagram
 - Test data: Bogus. Fakers needed by more than one test project live in `DmTool.Testing`.
 - Mocking: NSubstitute with `NSubstitute.Analyzers.CSharp`. Auto-mocking via
   `AutoFixture.AutoNSubstitute`, only as a container for the system under test, the data comes from Bogus.
-- Testcontainers fixture as an xUnit collection (template `PostgresFixture`/`PostgresCollection`).
+- One MongoDB container for the whole run of `DmTool.IntegrationTests` (`MongoServer`, an xUnit assembly fixture). Every
+  `ApiFactory` and every `MongoFixture.NewDatabase()` gets a database of its own on it, dropped at the end of the class.
 - Frontend: Vitest and Testing Library in the packages and apps.
 
 ## Aspire (AppHost)

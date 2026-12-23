@@ -7,7 +7,7 @@ using NodaTime;
 
 namespace DmTool.Application.Compendium.Commands.ImportContentPack;
 
-[AllowWithoutResourceAuthorization("Sent by the server at start and by the upload, which checks the administrator before.")]
+[AllowWithoutResourceAuthorization("Sent by the server at start and by the upload, which checks the realm role before.")]
 public sealed class ImportContentPackCommandHandler(
     ICompendiumRepository compendium,
     IBookContentRepository books,

@@ -62,6 +62,16 @@ internal sealed class AuthorizationPolicy(ICurrentUser currentUser) : IAuthoriza
         }
     }
 
+    public void EnsurePackagePublisher()
+    {
+        RequireUser();
+
+        if (!IsAdministrator && !currentUser.IsPackagePublisher)
+        {
+            throw new AccessDeniedException("Only administrators and package publishers may do this.");
+        }
+    }
+
     public T? Reveal<T>(GameMasterSecret<T> secret, CampaignMembers members)
         where T : class =>
         secret.RevealTo(CurrentUserId() is { } user ? members.RoleOf(user) : null);

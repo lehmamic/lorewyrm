@@ -9,6 +9,7 @@ internal sealed class HttpContextCurrentUser(IHttpContextAccessor accessor) : IC
 {
     internal const string UserIdItemKey = "dmtool.user.id";
     internal const string AdministratorRole = "administrator";
+    internal const string PackagePublisherRole = "package-publisher";
 
     public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated == true;
 
@@ -31,6 +32,9 @@ internal sealed class HttpContextCurrentUser(IHttpContextAccessor accessor) : IC
     public string? DisplayName => Claim(KeycloakClaimNames.Name) ?? Claim(KeycloakClaimNames.PreferredUsername);
 
     public bool IsAdministrator => IsAuthenticated && HasRealmRole(Claim(KeycloakClaimNames.RealmAccess), AdministratorRole);
+
+    public bool IsPackagePublisher =>
+        IsAuthenticated && HasRealmRole(Claim(KeycloakClaimNames.RealmAccess), PackagePublisherRole);
 
     private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
 

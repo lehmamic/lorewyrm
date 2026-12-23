@@ -8,8 +8,9 @@ start (`Compendium:PackPath`, see `AGENTS.md`); a server in the cluster gets the
 
 ## 1. Get the role (once)
 
-Uploading needs the Keycloak realm role `administrator`. The local test user has it. In production assign it as described
-in [infrastructure/README.md](../infrastructure/README.md#administrators).
+Uploading needs the Keycloak realm role `administrator` or `package-publisher`. The local test user is an administrator. In
+production assign the role as described in [infrastructure/README.md](../infrastructure/README.md#administrators).
+`package-publisher` is for CI, see [Package publisher](../infrastructure/README.md#package-publisher).
 
 ## 2. Build
 

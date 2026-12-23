@@ -26,7 +26,7 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     [Theory]
     [InlineData(null)]
     [InlineData("offline_access")]
-    public async Task RefusesUsersWithoutTheAdministratorRole(string? role)
+    public async Task RefusesUsersWithoutAnUploadRole(string? role)
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
         if (role is not null)
@@ -37,6 +37,27 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
         var (status, _) = await Upload(client, [1, 2, 3]);
 
         Assert.Equal(HttpStatusCode.Forbidden, status);
+    }
+
+    [Fact]
+    public async Task AcceptsAPackagePublisher()
+    {
+        using var client = PackagePublisher();
+
+        var (status, body) = await Upload(client, ContentPackArchive.Of(Sample(SampleContentPack.Dnd)));
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("unchanged", body.GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task APackagePublisherHasNoOtherAdministratorRights()
+    {
+        using var client = PackagePublisher();
+
+        var result = await client.GraphQLAsync("{ books { id } }", allowErrors: true);
+
+        Assert.Equal("FORBIDDEN", result.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString());
     }
 
     [Theory]
@@ -147,6 +168,13 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     }
 
     private static Dictionary<string, byte[]> NoImages => [];
+
+    private HttpClient PackagePublisher()
+    {
+        var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RealmRoleHeader, "package-publisher");
+        return client;
+    }
 
     private static SampleContentPack Sample(string name) => SampleContentPack.Load(name);
 

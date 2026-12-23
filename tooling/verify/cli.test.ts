@@ -67,7 +67,9 @@ describe('a wrong call', () => {
     [['do', 'info', '--as', 'gmm'], /Unknown person "gmm"/, /--as gm/],
     [['do', 'info', '--feature', 'a/b'], /cannot name the evidence folder/, /my-change/],
     [['journey', 'create-campain'], /Did you mean "create-campaign"/, /Journeys: /],
-    [['graphql', 'x', '{ a }', '{nope'], /variables are not JSON/, /single quotes/],
+    [['do', 'info', '--on', 'phone'], /does not run on "phone"/, /--on studio/],
+    [['do', 'mcp get_viewer {nope'], /not JSON.*Expected: mcp <tool>/, /Nothing was run/],
+    [['smoke', 'studo', '--dry-run'], /Did you mean "studio"/, /web, studio, inspect-report/],
     [['logs', 'server', '--lines', 'all'], /not a number of lines/, /--lines 80/],
     [['help', 'nothing'], /no help for "nothing"/, /Topics: steps/],
   ])('%j says what is wrong and what to do', async (argv, message, next) => {
@@ -104,15 +106,15 @@ describe('--dry-run', () => {
     expect((await json('journey', 'create-campaign', '--dry-run')).answer).toMatchObject({ ok: true, dryRun: true });
   });
 
-  it('says whether a GraphQL call writes', async () => {
-    const mutation = await json('graphql', 'x', 'mutation { a }', '--dry-run');
-    expect(mutation.answer).toMatchObject({ dryRun: true, isMutation: true });
-    expect((await json('graphql', 'x', '{ a }', '--dry-run')).answer).toMatchObject({ isMutation: false });
+  it('says what the smoke tests would run', async () => {
+    const { answer } = await json('smoke', 'web', '--only', 'plan mode', '--dry-run');
+    expect(answer).toMatchObject({ ok: true, dryRun: true, build: ['npm', 'run', 'build'] });
+    expect(answer.test).toContain('--project=web');
   });
 
   it('is there for every command that stops, deletes, installs or writes', () => {
     const without = Object.keys(commands).filter((name) => !commands[name]!.options.includes('dry-run'));
-    expect(without).toEqual(['launch', 'doctor', 'rebuild-web', 'logs', 'token']);
+    expect(without).toEqual(['launch', 'doctor', 'rebuild-web', 'rebuild-studio', 'logs', 'traces', 'token']);
   });
 });
 

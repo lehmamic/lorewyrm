@@ -36,7 +36,11 @@ export async function setup(isDryRun: boolean) {
       next: 'Install the .NET 10 SDK: https://dotnet.microsoft.com/download',
     },
     { name: 'Docker', ok: await answers('docker', ['info'], /Server/), next: 'Start Docker.' },
-    { name: 'lsof', ok: await answers('which', ['lsof'], /lsof/), next: 'Install lsof, "doctor" needs it.' },
+    {
+      name: 'Aspire CLI',
+      ok: await answers('aspire', ['--version', '--nologo'], /^\d+\./m),
+      next: 'Install the Aspire CLI: dotnet tool install -g Aspire.Cli',
+    },
   ];
   const commands = [
     // Replaces the whole folder, so only when a version differs.

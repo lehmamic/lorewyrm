@@ -1,0 +1,135 @@
+# Write a session log
+
+After a session the log of the game master opens to the group, its secret part only when it is released. Players share their own diary entries when they want to.
+
+## Sub-features
+
+- `log-gm-write` writes a log with a secret part.
+- `log-after-session` shows it to the group once the session was played.
+- `log-secret-release` opens the secret part.
+- `log-player-private` keeps a diary entry to its author.
+- `log-player-release` shows it to the group.
+
+## How to get to it (user POV)
+
+- Page of the session, region `Session log`, `Write log`.
+- Command bar: `Write session log`.
+- MCP: `add_session_log`, `list_session_logs`, `release_session_log`, `release_session_log_secret`.
+
+## Driving it with verify.ts
+
+Preconditions: `run-session` and `invite-players` have passed on this launch.
+
+- **Write the log** before the session was played.
+
+```steps gm
+signin
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
+click in navigation "Campaign modes" link "Sessions"
+see h1 "Sessions"
+click button "New session"
+see button "Status: Scheduled"
+click button /^Rename Session \d+$/
+fill textbox "Title" "Log night"
+press "Enter"
+see h2 "Log night"
+click in region "Session log" button "Write log"
+fill in form "New game master log" textbox "Text" "The lamps went out."
+fill in form "New game master log" textbox "Secret part" "The keeper did it."
+click in form "New game master log" button "Save"
+text article "Game master log" "Visible after the session"
+see in article "Game master log" text "Only game masters"
+```
+
+- **Players** do not see it yet.
+
+```steps player
+signin
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
+click in navigation "Campaign modes" link "Sessions"
+click link /Log night/
+see h2 "Log night"
+see text "No log entry here yet."
+gone article "Game master log"
+```
+
+- **Mark the session as played.**
+
+```steps gm
+click button "Mark as played"
+see button "Status: Played"
+text article "Game master log" "Visible to the group"
+```
+
+- **The secret stays secret,** in the app and over MCP.
+
+```steps player
+reload
+text article "Game master log" "The lamps went out."
+gone region "Secret part"
+shot secret-hidden
+mcp list_campaigns
+keep campaign "The Dimming Lamps" id
+mcp list_sessions {"campaignId":"<campaign>"}
+keep session "Log night" id
+mcp list_session_logs {"sessionId":"<session>"}
+answer "The lamps went out."
+lacks "The keeper did it."
+```
+
+- **Release the secret part.**
+
+```steps gm
+click switch "Players may read the secret part after the session"
+gone in article "Game master log" text "Only game masters"
+settle
+reload
+see article "Game master log"
+gone in article "Game master log" text "Only game masters"
+```
+
+- **The player** reads it and writes a diary entry.
+
+```steps player
+reload
+text region "Secret part" "The keeper did it."
+click in region "Session log" button "Write log"
+fill in form "New entry" textbox "Text" "My torch is wet."
+click in form "New entry" button "Save"
+text article "Diary" "Only you"
+```
+
+- **The game master** does not see the entry
+
+```steps gm
+reload
+see article "Game master log"
+gone article "Diary"
+```
+
+- until the player shows it to the group.
+
+```steps player
+click switch "Show to the group"
+text article "Diary" "Visible to the group"
+settle
+```
+
+- **Proof.**
+
+```steps gm
+reload
+text article "Diary" "My torch is wet."
+shot released
+mcp list_session_logs {"sessionId":"<session>"}
+answer "My torch is wet."
+```
+
+## Gotchas
+
+- Only a session with a date can be marked as played, also one in the future.
+- A log with nothing but a secret part stays invisible until it is released.
+- Players write diary, summary and notes, a game master only the log.
+- After a `reload`, `see` something before `gone`, otherwise it passes on the empty page.

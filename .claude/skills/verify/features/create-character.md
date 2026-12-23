@@ -13,7 +13,9 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 
 - `My characters` in the navigation `Areas`, then `Create character`.
 - `Characters` in a campaign, which can also assign a finished character.
-- An unfinished draft continues from the list of characters.
+- An unfinished draft continues with `Continue <name>` in the list of characters.
+- `Create character sheet` on an NPC.
+- Command bar: `New character`.
 
 ## Driving it with verify.ts
 
@@ -47,7 +49,7 @@ see h2 "Origin: Species"
 see in list "Steps" button "Origin: Background open points"
 click in list "Steps" button /Background/
 see h2 "Origin: Background"
-see text "Ability Scores: make your choice."
+see first text "Ability Scores: make your choice."
 shot open-points
 click in group "Ability Scores" combobox "Strength"
 click first option "+2"
@@ -120,11 +122,15 @@ text region "Overview" /Armor Class\s*17/
 shot sheet
 ```
 
-- **Second view.** The API lists the character without a draft:
-  `node tooling/verify/verify.ts graphql create-character '{ myCharacters { name draft { stepId } } }' --as player`
+- **Stored.** The character is no draft any more.
+
+```steps player
+graphql { myCharacters { name draft { stepId } } }
+answer /"Bruna Wick",\s+"draft": null/
+```
 
 ## Gotchas
 
+- Not driven: continuing a draft, the step `Spells` of casters, and `Change choices` on a finished character.
 - The step `Equipment` has two choices called `Package A`: the first is the class, the second the background.
 - After `Next` wait for the `h2` of the step. The old step stays visible until the plugin has answered.
-- The flow never loads on `npm run dev:web`: the page asks for its data again and again. This is why the launch serves the built web app.

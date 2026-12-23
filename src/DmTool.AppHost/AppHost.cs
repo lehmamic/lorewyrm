@@ -104,4 +104,8 @@ if (isPublishing)
         .WithPath("/", server.GetEndpoint("http"));
 }
 
+#if DEBUG
+builder.UseVerificationSettings();
+#endif
+
 builder.Build().Run();

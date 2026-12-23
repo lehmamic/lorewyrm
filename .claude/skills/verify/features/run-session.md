@@ -14,6 +14,9 @@ A game master plans a session and an encounter, then runs the session: initiativ
 
 - Campaign, `Sessions`, then `New session`, `Without a date` or a date under "Next free dates".
 - Campaign, `Plan`, then `Encounters` in the navigation `Planning`.
+- Dashboard: `Upcoming sessions`. Overview: `Sessions`, or `Open sessions` under "Next steps".
+- Page of the session: `New encounter` and `Add an existing encounter`. A running session: tab `Initiative`.
+- Command bar: `New session`, `Run session`, `Open session`, `Next turn`.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
 
 ## Driving it with verify.ts
@@ -95,11 +98,18 @@ text in list "Encounters" link /Encounter 1/ "Played"
 shot played
 ```
 
-- **Second view.** The API returns the encounter with a `playedAt`:
-  `node tooling/verify/verify.ts graphql run-session '{ myCampaigns { encounters { title playedAt } } }'`
+- **Stored.** The encounter has the time it was played.
+
+```steps gm
+graphql { myCampaigns { encounters { title playedAt } } }
+answer /"Encounter 1",\s+"playedAt": "\d{4}-/
+```
 
 ## Gotchas
 
+- Not driven: the tab of the scene (next scene, path, live notes), healing, conditions and reopening a fight. `smoke/flow.ts` has handles for the scene.
 - The difficulty says `Not rated` because no finished character belongs to the campaign. That is no error.
 - All fighters of one group share an initiative, so with one group every `Next turn` starts a new round.
 - Initiative is random. Assert that there is a number, never which one.
+- The tracker shows a change at once and stores the changes one after the other. A reload within that moment loses the last one, so `reload`
+  waits for the requests first.

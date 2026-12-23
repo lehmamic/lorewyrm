@@ -14,6 +14,12 @@ internal static class SearchableText
         string.Concat(Normalize(text).Normalize(NormalizationForm.FormD)
             .Where(letter => CharUnicodeInfo.GetUnicodeCategory(letter) != UnicodeCategory.NonSpacingMark));
 
+    public static string Of(IEnumerable<string> texts) =>
+        Normalize(string.Join('\n', texts.Distinct(StringComparer.Ordinal)));
+
+    public static Dictionary<string, string> SortNames(LocalizedText name, string originalLanguage, IEnumerable<string> untranslated) =>
+        PerLanguage(name, originalLanguage, untranslated, language => SortKey(name.Resolve(language, originalLanguage).Text));
+
     public static Dictionary<string, string> PerLanguage(
         LocalizedText text, string originalLanguage, IEnumerable<string> untranslated, Func<string, string> value) =>
         text.Texts.Keys

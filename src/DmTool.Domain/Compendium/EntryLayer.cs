@@ -1,0 +1,34 @@
+using NodaTime;
+
+namespace DmTool.Domain.Compendium;
+
+public sealed record EntryLayer(
+    ContentPackId PackId,
+    PackOrigin Origin,
+    Instant FirstImportedAt,
+    LocalizedText Name,
+    LocalizedText? Description,
+    string OriginalLanguage,
+    IReadOnlyList<string> Tags,
+    IReadOnlyList<EntrySource> Sources,
+    IReadOnlyList<EntryVariant> Variants,
+    EntryImage? Image,
+    IReadOnlyList<string> Untranslated,
+    EntryRules Rules,
+    IReadOnlyList<EntryFacet> Facets,
+    int SchemaVersion,
+    string ContentHash,
+    Instant? RemovedAt)
+{
+    public bool IsRemoved => RemovedAt is not null;
+
+    public EntrySource PrimarySource => Sources[0];
+
+    internal IEnumerable<EntryView> Views =>
+        Sources.Select(source => (source.Source, source.Kind))
+            .Concat(Variants.Select(variant => (variant.Source, variant.Kind)))
+            .Distinct()
+            .Select(candidate => Variants.FirstOrDefault(variant => variant.Source == candidate.Source) is { } variant
+                ? new EntryView(this, candidate.Source, candidate.Kind, variant.Name ?? Name, variant.Description)
+                : new EntryView(this, candidate.Source, candidate.Kind, Name, Description));
+}

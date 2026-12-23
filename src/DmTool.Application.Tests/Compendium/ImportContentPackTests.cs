@@ -31,24 +31,24 @@ public sealed class ImportContentPackTests
     {
         await Import(Sample());
 
-        var veil = Entry("dnd-2024:spell:frost-veil");
+        var veil = Entry("dnd-2024:spell:frost-veil").MainLayer;
         Assert.Equal([new EntrySource("sample-book", SourceKind.Book, 13)], veil.Sources);
         Assert.Equal(SourceKind.Srd, Assert.Single(veil.Variants).Kind);
         Assert.Contains("\"save\"", veil.Rules.Rolls, StringComparison.Ordinal);
-        Assert.Contains("\"all\"", Entry("dnd-2024:feat:keen-caster").Rules.Prerequisites, StringComparison.Ordinal);
-        Assert.Equal(["de"], Entry("dnd-2024:rule:sample-rule").Untranslated);
+        Assert.Contains("\"all\"", Entry("dnd-2024:feat:keen-caster").MainLayer.Rules.Prerequisites, StringComparison.Ordinal);
+        Assert.Equal(["de"], Entry("dnd-2024:rule:sample-rule").MainLayer.Untranslated);
     }
 
     [Fact]
     public async Task StoresTheImageUnderAnIdDerivedFromItsContent()
     {
         await Import(Sample());
-        var first = Entry("dnd-2024:monster:cave-toad").Image!.ImageId;
+        var first = Entry("dnd-2024:monster:cave-toad").MainLayer.Image!.ImageId;
 
         var again = new HandlerContext();
         await Handler(again).Handle(Command(Sample()), Token);
 
-        Assert.Equal(first, again.Compendium.All.Single(entry => entry.Image is not null).Image!.ImageId);
+        Assert.Equal(first, again.Compendium.All.Single(entry => entry.MainLayer.Image is not null).MainLayer.Image!.ImageId);
         await _context.Images.Received(1).SaveAsync(
             Arg.Is<StoredImage>(image => image.Id == first && image.UploadedBy == null && image.ContentType == "image/png"),
             Token);
@@ -79,7 +79,7 @@ public sealed class ImportContentPackTests
         Assert.Contains("dnd-2024-sample 1.0.0 is already installed with other content", import.Conflict, StringComparison.Ordinal);
 
         Assert.Equal(ImportStatus.Updated, (await Import(pack)).Status);
-        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").Name.Texts["de"]);
+        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").MainLayer.Name.Texts["de"]);
     }
 
     [Theory]
@@ -177,7 +177,7 @@ public sealed class ImportContentPackTests
         Assert.Equal(ImportStatus.Updated, response.Status);
         Assert.Equal((0, 1, 4, 0), (response.Added, response.Changed, response.Unchanged, response.Removed));
         Assert.Equal(saved + 1, _context.Compendium.SavedCount);
-        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").Name.Texts["de"]);
+        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").MainLayer.Name.Texts["de"]);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class ImportContentPackTests
     public async Task GoingBackToTheOldVersionAfterAnInterruptedUpdateRestoresEveryEntry()
     {
         await Import(Sample());
-        var before = _context.Compendium.All.Select(entry => (entry.Id, entry.ContentHash)).ToHashSet();
+        var before = _context.Compendium.All.Select(entry => (entry.Id, entry.MainLayer.ContentHash)).ToHashSet();
         var pack = Sample();
         pack["manifest"]!["version"] = "1.1.0";
         pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
@@ -224,12 +224,12 @@ public sealed class ImportContentPackTests
         _context.Compendium.FailAfter = 1;
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await Import(pack));
         _context.Compendium.FailAfter = null;
-        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").Name.Texts["de"]);
+        Assert.Equal("Glutgeschoss", Entry("dnd-2024:spell:ember-dart").MainLayer.Name.Texts["de"]);
 
         var response = await Import(Sample());
 
         Assert.Equal(ImportStatus.Updated, response.Status);
-        Assert.Equal(before, _context.Compendium.All.Select(entry => (entry.Id, entry.ContentHash)).ToHashSet());
+        Assert.Equal(before, _context.Compendium.All.Select(entry => (entry.Id, entry.MainLayer.ContentHash)).ToHashSet());
         Assert.DoesNotContain(_context.Compendium.All, entry => entry.IsRemoved);
         Assert.Equal(ImportStatus.Unchanged, (await Import(Sample())).Status);
     }
@@ -320,13 +320,72 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task EveryLayerKeepsTheDateOfTheFirstImportOfItsPack()
+    {
+        var first = _context.Clock.Now;
+        await Import(Sample());
+        _context.Clock.Advance(Duration.FromDays(1));
+        var pack = Sample();
+        pack["manifest"]!["version"] = "1.1.0";
+        pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
+        pack["entries"]![1]!["id"] = "dnd-2024:spell:late-veil";
+
+        await Import(pack);
+
+        Assert.All(_context.Compendium.All, entry => Assert.Equal(first, entry.MainLayer.FirstImportedAt));
+        var installed = Assert.Single(await _context.ContentPacks.ListAsync(Token));
+        Assert.Equal((first, first + Duration.FromDays(1)), (installed.FirstImportedAt, installed.ImportedAt));
+    }
+
+    [Fact]
+    public async Task APackThatMovesIntoThePluginIsWrittenAgainWithItsNewOrigin()
+    {
+        await Import(OnlySrd());
+        Assert.Equal(PackOrigin.ContentPack, Entry("dnd-2024:spell:ember-dart").MainLayer.Origin);
+
+        var import = await _context.ContentPackImporter.PrepareAsync(
+            Command(OnlySrd()), new PluginPackRules(SampleContentPack.Dnd, null), Token);
+        await _context.ContentPackImporter.ApplyAsync(import, Token);
+
+        Assert.Equal((ImportStatus.Updated, 5), (import.Response.Status, import.Response.Changed));
+        Assert.All(_context.Compendium.All, entry => Assert.Equal(PackOrigin.Plugin, entry.MainLayer.Origin));
+        Assert.Equal(PackOrigin.Plugin, Assert.Single(await _context.ContentPacks.ListAsync(Token)).Origin);
+    }
+
+    [Fact]
+    public async Task AnUpdateTouchesOnlyTheLayerOfItsPack()
+    {
+        await Import(Sample());
+        var other = CompendiumEntryFactory.SrdLayer();
+        foreach (var id in new[] { "dnd-2024:spell:ember-dart", "dnd-2024:rule:sample-rule" })
+        {
+            _context.Compendium.Seed(Entry(id).WithLayer(other));
+        }
+
+        var pack = Sample();
+        pack["entries"]!.AsArray().RemoveAt(4);
+        pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
+        await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+        pack["entries"]!.AsArray().RemoveAt(0);
+        await Import(pack);
+
+        foreach (var id in new[] { "dnd-2024:spell:ember-dart", "dnd-2024:rule:sample-rule" })
+        {
+            var entry = Entry(id);
+            Assert.False(entry.IsRemoved);
+            Assert.Same(other, entry.LayerOf(other.PackId));
+            Assert.True(entry.LayerOf(ContentPackId.From(SampleContentPack.Dnd))!.IsRemoved);
+        }
+    }
+
+    [Fact]
     public async Task ReadsFacetsFromTheDeclaredDataValues()
     {
         await Import(Sample());
 
         Assert.Equal(
-            [new EntryFacet("level", "0"), new EntryFacet("school", "evocation")], Entry("dnd-2024:spell:ember-dart").Facets);
-        Assert.Equal([new EntryFacet("cr", "1/4")], Entry("dnd-2024:monster:cave-toad").Facets);
+            [new EntryFacet("level", "0"), new EntryFacet("school", "evocation")], Entry("dnd-2024:spell:ember-dart").MainLayer.Facets);
+        Assert.Equal([new EntryFacet("cr", "1/4")], Entry("dnd-2024:monster:cave-toad").MainLayer.Facets);
         var pack = Assert.Single(await _context.ContentPacks.ListAsync(Token));
         Assert.Equal(["level", "school", "cr"], pack.Facets.Select(facet => facet.Key));
     }
@@ -337,7 +396,7 @@ public sealed class ImportContentPackTests
         var pack = Sample();
         pack["entries"]![0]!["data"]!["school"] = new JsonArray("evocation", "illusion");
         await Import(pack);
-        Assert.Equal(["0", "evocation", "illusion"], Entry("dnd-2024:spell:ember-dart").Facets.Select(facet => facet.Value));
+        Assert.Equal(["0", "evocation", "illusion"], Entry("dnd-2024:spell:ember-dart").MainLayer.Facets.Select(facet => facet.Value));
 
         pack["entries"]![0]!["data"]!["school"] = new JsonObject { ["name"] = "evocation" };
         var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
@@ -357,7 +416,7 @@ public sealed class ImportContentPackTests
         var caves = Section("creatures:deep-caves");
         Assert.Equal((SourceKind.Book, 40, "Kreaturen"), (caves.Kind, caves.Page, caves.ChapterTitle.Texts["de"]));
         Assert.Equal("cave-toad.png", Assert.Single(caves.Images).File);
-        Assert.Equal(Entry("dnd-2024:monster:cave-toad").Image!.ImageId, caves.Images[0].ImageId);
+        Assert.Equal(Entry("dnd-2024:monster:cave-toad").MainLayer.Image!.ImageId, caves.Images[0].ImageId);
     }
 
     [Fact]
@@ -440,6 +499,13 @@ public sealed class ImportContentPackTests
     private CompendiumEntry Entry(string id) => _context.Compendium.All.Single(entry => entry.Id.Value == id);
 
     private static JsonNode Sample() => JsonNode.Parse(SampleContentPack.Load(SampleContentPack.Dnd).Pack)!;
+
+    private static JsonNode OnlySrd()
+    {
+        var pack = Sample();
+        pack["manifest"]!["sources"]![1]!["kind"] = "srd";
+        return pack;
+    }
 
     private static ImportContentPackCommand Command(JsonNode pack) =>
         new(pack.ToJsonString(), SampleContentPack.Load(SampleContentPack.Dnd).Images);

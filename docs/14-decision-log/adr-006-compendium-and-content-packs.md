@@ -14,7 +14,7 @@ unlocked source, keep a differing SRD text as a variant).
 We will store compendium entries in one MongoDB collection, fed by content packs that are imported through one
 command, and select the text per request from the unlocked sources.
 
-- **Entry.** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: an entry has one layer per pack, each
+- **Entry.** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md): an entry has one layer per pack, each
   with its own text, image and rule data.*
   The id is `<system>:<type>:<slug>` (`CompendiumEntryId`; the v1 schema calls the kind `type`). An entry
   has a localized name and Markdown description, `sources` (each a declared source of the pack with an optional page),
@@ -45,7 +45,7 @@ command, and select the text per request from the unlocked sources.
   role `administrator` or `package-publisher`, unpacks in memory and uses the same `ContentPackImporter` as the start. An upload instead of a volume:
   it needs no extra storage in the cluster, and plugins take the same way. REST instead of GraphQL,
   because a mutation would carry the archive as Base64.
-- **Text selection (D5).** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: the best open layer wins, the SRD
+- **Text selection (D5).** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md): the best open layer wins. Once built, the SRD
   layer comes from the plugin, and between two books the newest one or the order of the campaign decides.*
   The text of the best unlocked source wins: a book before the SRD, and a variant of that
   source before the main text. If no source is unlocked, only the name is shown and the entry is `restricted`:
@@ -58,8 +58,8 @@ command, and select the text per request from the unlocked sources.
   `{ has: <entry id> }`), evaluated by a specification in the domain (`And`, `Or`, `Not`, `Min`, `Has`) that returns
   the unmet conditions. The minimum uses `value` instead of `ability`, because the core knows no D&D terms. Special
   cases stay in `validateChoices` of the plugin.
-- **Search.** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: a search looks only at open layers.*
-  A lower-cased search text (names in all languages, tags, slug) on each document, filtered by system and
+- **Search.** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md): a search looks only at open sources.*
+  A lower-cased search text (names in all languages and tags, without the slug) for each source of a layer, filtered by system and
   types, sorted by id and paged by offset. About 1,500 entries per system need no text index.
 
 ## Consequences

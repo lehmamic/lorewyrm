@@ -8,7 +8,7 @@ namespace DmTool.Application.Encounters;
 
 internal sealed record CombatantSources(
     IReadOnlyDictionary<ArticleId, NpcStatblock?> Npcs,
-    IReadOnlyDictionary<CompendiumEntryId, CompendiumEntry> Entries,
+    IReadOnlyDictionary<CompendiumEntryId, EntryReading> Entries,
     IReadOnlyDictionary<StatblockId, string> Statblocks)
 {
     public bool IsNpcWithoutStatblock(Combatant combatant) =>
@@ -16,7 +16,7 @@ internal sealed record CombatantSources(
 
     public CharacterId? FindCharacterId(Combatant combatant) => FindNpc(combatant)?.CharacterId;
 
-    public (CompendiumEntry? Entry, string? Statblock) Find(Combatant combatant)
+    public (EntryReading? Entry, string? Statblock) Find(Combatant combatant)
     {
         var npc = FindNpc(combatant);
 

@@ -71,13 +71,13 @@ public sealed class RateEncounterQueryHandler(
 
     private static JsonObject Opponent(
         EncounterOpponent opponent,
-        IReadOnlyDictionary<CompendiumEntryId, CompendiumEntry> entries,
+        IReadOnlyDictionary<CompendiumEntryId, EntryReading> entries,
         IReadOnlyDictionary<StatblockId, string> own) =>
         opponent.StatblockId is { } statblockId
             ? EncounterDifficultyCalculation.ToOpponent(own[StatblockId.From(statblockId)], opponent.Quantity)
             : entries[CompendiumEntryId.From(opponent.EntryId!)].ToOpponent(opponent.Quantity);
 
-    private async Task<IReadOnlyDictionary<CompendiumEntryId, CompendiumEntry>> LoadEntriesAsync(
+    private async Task<IReadOnlyDictionary<CompendiumEntryId, EntryReading>> LoadEntriesAsync(
         Campaign campaign, RateEncounterQuery query, CancellationToken cancellationToken)
     {
         CompendiumEntryId[] ids =

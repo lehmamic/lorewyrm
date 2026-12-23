@@ -24,10 +24,8 @@ public sealed class ListCompendiumLinkTargetsQueryHandler(
         return
         [
             .. (await compendium.ListNamesAsync(campaign.RuleSystemId, access, cancellationToken))
-                .Select(entry => entry.Select(access)?.Resolve(query.Locale, entry.OriginalLanguage) is { } name
-                    ? new CompendiumLinkTargetResponse(entry.Id.Value, entry.Id.Type, name.Text)
-                    : null)
-                .OfType<CompendiumLinkTargetResponse>()
+                .Select(entry => new CompendiumLinkTargetResponse(
+                    entry.Id.Value, entry.Id.Type, entry.Name.Resolve(query.Locale, entry.OriginalLanguage).Text))
                 .OrderBy(target => target.EntryId, StringComparer.Ordinal),
         ];
     }

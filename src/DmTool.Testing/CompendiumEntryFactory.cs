@@ -31,7 +31,46 @@ public static class CompendiumEntryFactory
         string data = """{"level":0}""") =>
         new(
             CompendiumEntryId.From(id),
+            [
+                Layer(
+                    pack,
+                    sources,
+                    variants,
+                    name,
+                    description,
+                    tags,
+                    image,
+                    prerequisites,
+                    hash,
+                    removedAt,
+                    facets,
+                    untranslated,
+                    data),
+            ]);
+
+    public static CompendiumEntry Layered(string id, params EntryLayer[] layers) => new(CompendiumEntryId.From(id), layers);
+
+    public static EntryLayer Layer(
+        string pack = "dnd-2024-sample",
+        IReadOnlyList<EntrySource>? sources = null,
+        IReadOnlyList<EntryVariant>? variants = null,
+        LocalizedText? name = null,
+        LocalizedText? description = null,
+        IReadOnlyList<string>? tags = null,
+        EntryImage? image = null,
+        string? prerequisites = null,
+        string hash = "hash",
+        Instant? removedAt = null,
+        IReadOnlyList<EntryFacet>? facets = null,
+        IReadOnlyList<string>? untranslated = null,
+        string data = """{"level":0}""",
+        string? rolls = null,
+        PackOrigin origin = PackOrigin.ContentPack,
+        Instant? firstImportedAt = null) =>
+        new(
             ContentPackId.From(pack),
+            origin,
+            firstImportedAt ?? WorldFactory.CreatedAt,
             name ?? Text("Ember Dart", "Glutpfeil"),
             description ?? Text("Book text.", "Buchtext."),
             "en",
@@ -40,11 +79,39 @@ public static class CompendiumEntryFactory
             variants ?? [],
             image,
             untranslated ?? [],
-            new EntryRules(data, null, null, null, null, prerequisites, null, null),
+            new EntryRules(data, null, null, rolls, null, prerequisites, null, null),
+            facets ?? [],
             CompendiumEntry.CurrentSchemaVersion,
             hash,
-            removedAt,
-            facets);
+            removedAt);
+
+    public static EntryLayer SrdLayer(
+        string pack = "dnd-2024-srd",
+        LocalizedText? name = null,
+        LocalizedText? description = null,
+        IReadOnlyList<string>? tags = null,
+        EntryImage? image = null,
+        string? prerequisites = null,
+        Instant? removedAt = null,
+        IReadOnlyList<EntryFacet>? facets = null,
+        string data = """{"level":0}""",
+        string? rolls = null,
+        PackOrigin origin = PackOrigin.Plugin,
+        Instant? firstImportedAt = null) =>
+        Layer(
+            pack,
+            [new EntrySource(Srd, SourceKind.Srd, null)],
+            name: name,
+            description: description ?? Text("Open text.", "Offener Text."),
+            tags: tags,
+            image: image,
+            prerequisites: prerequisites,
+            removedAt: removedAt,
+            facets: facets,
+            data: data,
+            rolls: rolls,
+            origin: origin,
+            firstImportedAt: firstImportedAt);
 
     public static EntryImage Image() => new(ImageId.New(), Text("A toad", "Eine Kröte"), null);
 }

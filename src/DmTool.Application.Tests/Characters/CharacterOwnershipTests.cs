@@ -389,7 +389,8 @@ public sealed class CharacterOwnershipTests
                 WorldFactory.CreatedAt,
                 "{}",
                 new Dictionary<string, string>(),
-                new Dictionary<ContentPackId, string>()));
+                new Dictionary<ContentPackId, string>(),
+                new Dictionary<CompendiumEntryId, ContentPackId>()));
         }
 
         Assert.Equal(isOutdated, (await ResolvePluginAsync(character, "1.3")).IsCalculationOutdated);
@@ -460,7 +461,7 @@ public sealed class CharacterOwnershipTests
 
     private async Task<CharacterRulePluginResponse> ResolvePluginAsync(Character character, string? client = null) =>
         await new GetCharacterRulePluginQueryHandler(
-                _context.CharacterLoader(Substitute.For<IRuleEngine>()), _context.ContentPacks, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
+                _context.CharacterLoader(Substitute.For<IRuleEngine>()), _context.ContentPacks, _context.CharacterOptions, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
             .Handle(new GetCharacterRulePluginQuery(
                 character.Id, client is null ? null : new PluginCompatibility([ApiVersion.From(client)])), Token);
 

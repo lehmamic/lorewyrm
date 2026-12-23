@@ -8,10 +8,7 @@ const mutation = graphql`
   mutation useLockCampaignBookMutation($campaignId: ID!, $bookId: ID!, $locale: String!) {
     lockCampaignBook(input: { campaignId: $campaignId, bookId: $bookId }) {
       campaign {
-        id
-        books(locale: $locale) {
-          ...campaignBookRow_book
-        }
+        ...campaignBooksSection_campaign @arguments(locale: $locale)
       }
       errors {
         ... on Error {

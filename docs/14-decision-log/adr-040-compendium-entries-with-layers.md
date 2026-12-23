@@ -11,10 +11,10 @@ This was decided on 2026-12-21 and 2026-12-22 and is built step by step in the r
 the older ADRs describe the running system.
 
 Built: the layers, the choice per request, the rule for the same source in two layers, the search, the rewrite of every document
-(step 1 below), packs that write only their own layers of entries and chapters, the facets of the plugin, retiring a pack
-([ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md)), and the SRD layer of the plugin: its packs in `compendium/` are imported
-on upload and at start, and every plugin call reads the open layers first and the plugin pack second. The D&D plugin still holds the SRD
-in its pack until 0.5.0. Not built: `published` and the order of the books, and the warning.
+(step 1 below), packs that write only their own layers of entries and chapters, the facets of the plugin, `published`, the order of
+the books and the warning, retiring a pack ([ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md)), and the SRD layer of the
+plugin: its packs in `compendium/` are imported on upload and at start, and every plugin call reads the open layers first and the
+plugin pack second. The D&D plugin still holds the SRD in its pack until 0.5.0.
 
 ## Decision
 
@@ -37,9 +37,18 @@ We will store one document per entry id with one layer per pack, and choose the 
 - **Books that contradict each other.** The newest source wins. A book source may name its date in `published`; without one it
   counts as the oldest. A game master can order the unlocked books of a campaign, and this order wins over the date. It is stored
   on the campaign, per book.
+  - `published` (API 1.15) is `YYYY-MM` or `YYYY-MM-DD`; a month counts as its first day. When several packs have the book, the date comes
+    from the first of them that has one; a retired pack counts only when no active one has the book. Books with the same date, or without any, are decided by the rule for the same source below.
+  - A book unlocked after the game master set the order goes before the first book it beats by date, otherwise to the end. A locked book
+    loses its place with the next change of the order.
+  - The books of the campaign come before those that only the caller has open. Otherwise a newer book of a player would beat the order
+    of the game master, and the same character would have other values for the two.
 - **A warning instead of a silent choice.** The import result and the books of the campaign name the entries whose rule data
   differs between two books. A hash over the rule data decides, not the text, so another translation does not warn. Only who has
   both books open sees both versions.
+  - The hash covers `data`, `choices`, `grants`, `rolls`, `progression` and `prerequisites`, with sorted keys and without translated labels.
+    It is calculated when it is needed and not stored.
+  - A link names the wanted version by its source (`?version=<source>`). It is shown only when this book is open.
 - **The same source in two layers.** For the SRD the layer of the plugin wins, otherwise the pack that was imported first. This
   happens while a pack is replaced by others. Each layer and pack keeps the date of the first import. Equal dates are decided by the
   id of the pack. Chapters follow the same rule per book, not per section, so a book never mixes two packs. A pack whose first import has

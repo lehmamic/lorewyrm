@@ -43,8 +43,11 @@ can run.
   Every deletion is logged.
 - **The calculation knows its versions.** The stored calculation of a character
   ([ADR-022](adr-022-play-values-and-stored-calculation.md)) names the plugin version and also the content packs it used, with
-  their versions. When one of them differs from the installed one, or the order of the books has changed, the character is
+  their versions, and which pack each used entry came from. When one of the versions differs from the installed one, or the order of the books has changed, the character is
   calculated again when the sheet is opened. With locked options the old calculation stays, as in ADR-022.
+  The order counts only for the entries the character uses, and only while the version it was calculated with is still open. For the
+  owner of the character this is decided with the books of the campaign and their own books, for everyone else only with the books
+  of the campaign. Otherwise a game master who opens the sheet would replace the values of a player with those of a private book.
 - **Prereleases** are chosen only with `RulePlugins:PreferPrereleases`, which counts only in the environment Development.
   `-dev` versions may be overwritten (ADR-039), so that `lorewyrm plugin dev` can upload with every change.
   The compendium packs of a prerelease follow the same setting: without it they are checked but not imported. They are also not
@@ -54,7 +57,7 @@ can run.
 ## Status
 
 Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host`, the versions in the calculation, the
-deletion of replaced plugin versions and the prereleases. A changed order of the books does not lead to a new calculation yet.
+deletion of replaced plugin versions, the prereleases and the new calculation after a changed order of the books.
 
 ## Consequences
 
@@ -65,5 +68,5 @@ deletion of replaced plugin versions and the prereleases. A changed order of the
 - A client that asks for a deleted version gets the current one of the same major line that it can run, or the highest one. The
   server chooses it, so Studios that are already installed need no update for this.
 - A correction in a content pack reaches characters. Until now only a new plugin version did.
-- A calculation without pack versions counts as outdated and is made again once.
+- A calculation without pack versions, or without the packs of its entries, counts as outdated and is made again once.
 - API majors and all their minors stay supported as long as an installed plugin needs them.

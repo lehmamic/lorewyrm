@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Characters.Commands.StartCharacterWorkflow;
 using DmTool.Domain;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Testing;
 using NodaTime;
@@ -126,6 +127,22 @@ public sealed class OpenedCharacterMigrationTests
         await _scenario.OpenAsync(character);
 
         Assert.Equal((MigrationHoldReason.Failed, MigrationScenario.Play), (character.MigrationHold!.Reason, character.Play));
+    }
+
+    [Fact]
+    public async Task AMigrationCalculatesWithTheFirstBookInTheOrderOfTheCampaign()
+    {
+        _scenario.Context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            Surveyor,
+            CompendiumEntryFactory.Layer(),
+            CompendiumEntryFactory.Layer("almanac", [new EntrySource("almanac", SourceKind.Book, 1)])));
+        _scenario.Context.SourceAccess.Order = [CompendiumEntryFactory.Book, "almanac"];
+        _scenario.Engine.AsksFor = Surveyor;
+        var character = _scenario.Finished();
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal(ContentPackFactory.Sample, character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)].Value);
     }
 
     [Fact]

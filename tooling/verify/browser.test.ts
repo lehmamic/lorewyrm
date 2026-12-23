@@ -26,6 +26,7 @@ const html = `<!doctype html><title>Test page</title><h1>Camp</h1>
   <button onclick="console.warn('careful')">Warn</button>
   <button onclick="fetch('/broken')">Break</button>
   <button onmouseenter="result.textContent = 'hovered'">Hover</button>
+  <ol>${['One', 'Two', 'Three'].map((name) => `<li ondragover="event.preventDefault()" ondrop="const box = this.getBoundingClientRect(); result.textContent = event.dataTransfer.getData('text') + (event.clientY > box.top + box.height / 2 ? ' after ' : ' before ') + '${name}'"><span draggable="true" ondragstart="event.dataTransfer.setData('text', '${name}')">::</span> <button>${name}</button></li>`).join('')}</ol>
   <p id="result" role="status"></p>`;
 
 let browser: Browser;
@@ -108,6 +109,17 @@ describe('steps in a browser', () => {
     expect(output).toContain('strict mode violation');
     expect(output).not.toContain('ok   info');
     expect(existsSync(join(folder, 'failure.png'))).toBe(true);
+  });
+
+  it('drags a row by its handle to the far side of the other one', async () => {
+    const { output } = await run(
+      'goto /',
+      'drag button "One" onto button "Three"',
+      'text status "One after Three"',
+      'drag button "Three" onto button "One"',
+      'text status "Three before One"',
+    );
+    expect(output).not.toContain('FAIL');
   });
 
   it('fills, hovers and uploads', async () => {

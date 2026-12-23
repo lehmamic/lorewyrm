@@ -109,8 +109,44 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
     public bool ShowsImage(ImageId imageId, SourceAccess access) =>
         EffectiveLayers.Any(layer => layer.Image?.ImageId == imageId && OpensImage(layer, access));
 
+    public bool IsShownDifferently(ContentPackId usedPack, SourceAccess access) =>
+        FindOpen(access) is { } shown
+        && shown.Layer.PackId != usedPack
+        && LayerOf(usedPack) is { IsRemoved: false } used
+        && used.Views.Any(view => access.IsUnlocked(SystemId, view.Source, view.Kind));
+
+    public IReadOnlyList<EntryContradiction> FindContradictions(SourceAccess access, Func<EntryLayer, string> rulesHashOf) =>
+        FindOpen(access) is { Kind: SourceKind.Book } shown
+            ? [.. OtherRulesThan(shown, access, rulesHashOf).Select(replaced => new EntryContradiction(shown, replaced))]
+            : [];
+
+    public IReadOnlyList<EntryContradiction> FindContradictionsOf(
+        ContentPackId packId, SourceAccess access, Func<EntryLayer, string> rulesHashOf)
+    {
+        var own = access.Choose(SystemId, Views.Where(view => view.Layer.PackId == packId), view => (view.Source, view.Kind));
+        return own is { Kind: SourceKind.Book }
+            ?
+            [
+                .. OtherRulesThan(own, access, rulesHashOf).Select(other =>
+                    access.Choose(SystemId, Views.Where(view => view == own || view == other), view => (view.Source, view.Kind)) == own
+                        ? new EntryContradiction(own, other)
+                        : new EntryContradiction(other, own)),
+            ]
+            : [];
+    }
+
+    private IEnumerable<EntryView> OtherRulesThan(
+        EntryView view, SourceAccess access, Func<EntryLayer, string> rulesHashOf)
+    {
+        var sources = view.Layer.Views.Select(own => own.Source).ToHashSet(StringComparer.Ordinal);
+        return Views
+            .Where(other => other.Kind == SourceKind.Book && access.IsUnlocked(SystemId, other.Source, other.Kind))
+            .DistinctBy(other => other.Source)
+            .Where(other => !sources.Contains(other.Source) && rulesHashOf(other.Layer) != rulesHashOf(view.Layer));
+    }
+
     private EntryView? FindOpen(SourceAccess access) =>
-        Views.FirstOrDefault(view => access.IsUnlocked(SystemId, view.Source, view.Kind));
+        access.Choose(SystemId, Views, view => (view.Source, view.Kind));
 
     private bool OpensImage(EntryLayer layer, SourceAccess access) =>
         access.IsUnlocked(SystemId, layer.PrimarySource.Source, layer.PrimarySource.Kind);

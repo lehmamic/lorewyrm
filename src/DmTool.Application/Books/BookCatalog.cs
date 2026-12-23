@@ -12,14 +12,22 @@ public sealed class BookCatalog(IContentPackRepository packs)
     internal async Task<IReadOnlyList<CatalogBook>> ListWithOpenSourcesAsync(CancellationToken cancellationToken) =>
         List(await ListActiveAsync(cancellationToken), _ => true);
 
-    internal async Task<IReadOnlyList<CatalogBook>> ListIncludingRetiredAsync(CancellationToken cancellationToken) =>
-        List(await packs.ListAsync(cancellationToken), source => source.Kind == SourceKind.Book);
+    internal async Task<IReadOnlyList<CatalogBook>> ListIncludingRetiredAsync(CancellationToken cancellationToken)
+    {
+        var installed = await packs.ListAsync(cancellationToken);
+        return
+        [
+            .. BooksOf(installed.Where(pack => !pack.IsRetired))
+                .Concat(BooksOf(installed.Where(pack => pack.IsRetired)))
+                .DistinctBy(book => book.Id),
+        ];
+    }
 
     internal async Task<IReadOnlySet<BookId>> ListOnlyInRetiredPacksAsync(CancellationToken cancellationToken)
     {
         var installed = await packs.ListAsync(cancellationToken);
-        var hidden = BooksOf(installed.Where(pack => pack.IsRetired)).ToHashSet();
-        hidden.ExceptWith(BooksOf(installed.Where(pack => !pack.IsRetired)));
+        var hidden = SourcesOf(installed.Where(pack => pack.IsRetired)).ToHashSet();
+        hidden.ExceptWith(SourcesOf(installed.Where(pack => !pack.IsRetired)));
         return hidden;
     }
 
@@ -34,7 +42,10 @@ public sealed class BookCatalog(IContentPackRepository packs)
     internal static BookId Parse(string value) =>
         BookId.TryFrom(value, out var id) ? id : throw new InvalidInputException($"'{value}' is not a book id.");
 
-    private static IEnumerable<BookId> BooksOf(IEnumerable<ContentPack> installed) =>
+    internal static IReadOnlyList<CatalogBook> BooksOf(IEnumerable<ContentPack> installed) =>
+        List(installed, source => source.Kind == SourceKind.Book);
+
+    private static IEnumerable<BookId> SourcesOf(IEnumerable<ContentPack> installed) =>
         installed.SelectMany(pack => pack.Sources.Select(source => BookId.Of(pack.SystemId, source.Id)));
 
     private async Task<IEnumerable<ContentPack>> ListActiveAsync(CancellationToken cancellationToken) =>
@@ -48,11 +59,14 @@ public sealed class BookCatalog(IContentPackRepository packs)
                 .Where(isListed)
                 .Select(source => (
                     Book: PackBook.Of(BookId.Of(pack.SystemId, source.Id), pack.Id, source.Kind, pack),
-                    source.Name,
+                    Source: source,
                     Pack: pack)))
             .GroupBy(source => source.Book.BookId)
-            .Select(sources => sources.MinBy(source => source.Book, PackBook.Precedence))
-            .Select(source => new CatalogBook(
-                source.Book.BookId, source.Book.Kind, source.Name, source.Pack.OriginalLanguage, source.Pack.Version)),
+            .Select(sources => sources.OrderBy(source => source.Book, PackBook.Precedence).ToArray())
+            .Select(sources => new CatalogBook(
+                new DatedBook(sources[0].Book, sources.Select(source => source.Source.Published).FirstOrDefault(date => date is not null)),
+                sources[0].Source.Name,
+                sources[0].Pack.OriginalLanguage,
+                sources[0].Pack.Version)),
     ];
 }

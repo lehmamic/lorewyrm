@@ -240,7 +240,12 @@ public sealed class CharacterStateVersionTests
     {
         var character = Finished();
         character.RecordCalculation(new CharacterCalculation(
-            "1.1.0", _context.Clock.Now, "{}", new Dictionary<string, string>(), new Dictionary<ContentPackId, string>()));
+            "1.1.0",
+            _context.Clock.Now,
+            "{}",
+            new Dictionary<string, string>(),
+            new Dictionary<ContentPackId, string>(),
+            new Dictionary<CompendiumEntryId, ContentPackId>()));
         Assert.False(await IsOutdatedAsync(character));
 
         await _context.ContentPacks.SaveAsync(
@@ -263,10 +268,123 @@ public sealed class CharacterStateVersionTests
         Assert.False(await IsOutdatedAsync(character));
     }
 
-    private Character Draft()
+    [Fact]
+    public async Task AnotherOrderOfTheBooksMakesOnlyAnAffectedCalculationOutdated()
+    {
+        await InstallPacksAsync("1.1.0");
+        await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("1.0.0", "almanac"), Token);
+        _context.Compendium.Seed(Reprinted(Surveyor));
+        AskFor(Surveyor);
+        _context.SourceAccess.Order = [CompendiumEntryFactory.Book, "almanac"];
+        var character = Finished();
+        await RefreshAsync(character);
+        Assert.Equal(Sample, character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)]);
+        Assert.False(await IsOutdatedAsync(character));
+
+        _context.SourceAccess.Order = ["almanac", CompendiumEntryFactory.Book];
+        Assert.True(await IsOutdatedAsync(character));
+
+        await RefreshAsync(character);
+        Assert.Equal("almanac", character.Calculation.UsedEntries![CompendiumEntryId.From(Surveyor)].Value);
+        Assert.False(await IsOutdatedAsync(character));
+
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(Surveyor, "almanac", [new EntrySource("almanac", SourceKind.Book, 1)]));
+        _context.SourceAccess.Order = [CompendiumEntryFactory.Book, "almanac"];
+        Assert.False(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task ACalculationWithABookTheViewerDoesNotHaveIsNotOutdatedForThem()
+    {
+        await InstallPacksAsync("1.1.0");
+        _context.Compendium.Seed(Reprinted(Surveyor));
+        AskFor(Surveyor);
+        _context.SourceAccess.Order = [CompendiumEntryFactory.Book, "almanac"];
+        var character = Finished();
+        await RefreshAsync(character);
+
+        _context.SourceAccess.Order = ["almanac"];
+
+        Assert.False(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task ABookOnlyTheGameMasterOwnsDoesNotMakeTheCalculationOfAPlayerOutdated()
+    {
+        await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("1.0.0", "dnd-2024-srd"), Token);
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            Surveyor,
+            CompendiumEntryFactory.SrdLayer(),
+            CompendiumEntryFactory.Layer("almanac", [new EntrySource("almanac", SourceKind.Book, 1)], data: """{"level":1}""")));
+        AskFor(Surveyor);
+        var player = UserId.New();
+        var character = FinishedByPlayer(player);
+        _context.SignedIn = player;
+        await RefreshAsync(character);
+        Assert.Equal("dnd-2024-srd", character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)].Value);
+        _context.SourceAccess.OwnBooks = ["almanac"];
+
+        _context.SignedIn = _user;
+        Assert.False(await IsOutdatedAsync(character));
+
+        _context.SignedIn = player;
+        Assert.True(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task AnotherOrderOfTheBooksMakesTheCalculationOfAPlayerOutdatedForTheGameMasterToo()
+    {
+        await InstallPacksAsync("1.1.0");
+        await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("1.0.0", "almanac"), Token);
+        _context.Compendium.Seed(Reprinted(Surveyor));
+        AskFor(Surveyor);
+        _context.SourceAccess.Order = [CompendiumEntryFactory.Book, "almanac"];
+        var character = FinishedByPlayer(UserId.New());
+        await RefreshAsync(character);
+        Assert.False(await IsOutdatedAsync(character));
+
+        _context.SourceAccess.Order = ["almanac", CompendiumEntryFactory.Book];
+        Assert.True(await IsOutdatedAsync(character));
+
+        await RefreshAsync(character);
+        Assert.False(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task ACalculationWithoutItsEntriesIsMadeAgainOnce()
+    {
+        var character = Finished();
+        character.RecordCalculation(new CharacterCalculation(
+            "1.1.0", WorldFactory.CreatedAt, "{}", new Dictionary<string, string>(), new Dictionary<ContentPackId, string>()));
+        Assert.True(await IsOutdatedAsync(character));
+
+        await RefreshAsync(character);
+
+        Assert.False(await IsOutdatedAsync(character));
+    }
+
+    private static CompendiumEntry Reprinted(string id) =>
+        CompendiumEntryFactory.Layered(
+            id,
+            CompendiumEntryFactory.Layer(),
+            CompendiumEntryFactory.Layer("almanac", [new EntrySource("almanac", SourceKind.Book, 1)], data: """{"level":1}"""));
+
+    private static PluginCompatibility? Client(string? api) =>
+        api is null ? null : new PluginCompatibility([ApiVersion.From(api)]);
+
+    private Character FinishedByPlayer(UserId player)
+    {
+        _context.Has(CampaignFactory.With(
+            _campaign, CampaignMembers.StartedBy(_user).With(player, CampaignRole.Player)));
+        var character = Draft(player);
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
+        return character;
+    }
+
+    private Character Draft(UserId? owner = null)
     {
         var character = Character.Start(
-            _campaign.Id, _user, RuleSystemCatalog.DnD2024, "create", "class", State, Former, WorldFactory.CreatedAt);
+            _campaign.Id, owner ?? _user, RuleSystemCatalog.DnD2024, "create", "class", State, Former, WorldFactory.CreatedAt);
         character.SaveDraft("class", State, "Mira", WorldFactory.CreatedAt);
         _context.Characters.AddAsync(character, Token);
         return character;
@@ -317,6 +435,6 @@ public sealed class CharacterStateVersionTests
 
     private async Task<bool> IsOutdatedAsync(Character character) =>
         (await new GetCharacterRulePluginQueryHandler(
-                _context.CharacterLoader(_engine), _context.ContentPacks, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
+                _context.CharacterLoader(_engine), _context.ContentPacks, _context.CharacterOptions, _context.CharacterRules, _context.CharacterAccess, _context.Policy)
             .Handle(new GetCharacterRulePluginQuery(character.Id), Token)).IsCalculationOutdated;
 }

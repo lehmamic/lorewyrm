@@ -337,6 +337,69 @@ public sealed class ImportContentPackTests
         Assert.Empty((await Import(pack)).ExtendedIds);
     }
 
+    [Theory]
+    [InlineData("2025-01", "2014-08", "almanac", "sample-book")]
+    [InlineData("2014-08", "2025-01-02", "sample-book", "almanac")]
+    [InlineData(null, "2014-08", "sample-book", "almanac")]
+    [InlineData(null, null, "sample-book", "almanac")]
+    public async Task NamesTheEntriesWhoseRulesDifferFromAnotherBookWithTheNewestAsWinner(
+        string? published, string? samplePublished, string shown, string replaced)
+    {
+        var sample = Sample();
+        SetPublished(sample, "sample-book", samplePublished);
+        Assert.Empty((await Import(sample)).RuleConflicts);
+        _context.Clock.Advance(Duration.FromDays(1));
+
+        var dry = (await Prepare(Almanac(published))).Response;
+        Assert.Null(Entry("dnd-2024:monster:cave-toad").LayerOf(ContentPackId.From("almanac-pack")));
+        var response = await Import(Almanac(published));
+
+        var conflict = Assert.Single(response.RuleConflicts);
+        Assert.Equal(conflict, Assert.Single(dry.RuleConflicts));
+        Assert.Equal(("dnd-2024:monster:cave-toad", shown, replaced), (conflict.EntryId, conflict.ShownSource, conflict.ReplacedSource));
+        Assert.Equal("Cave Toad", conflict.Name);
+        Assert.Equal(
+            $"https://lorewyrm.example/compendium/entries/dnd-2024%3Amonster%3Acave-toad?version={shown}", conflict.ShownUrl);
+        Assert.EndsWith($"?version={replaced}", conflict.ReplacedUrl, StringComparison.Ordinal);
+        Assert.Empty((await Import(Almanac(published))).RuleConflicts);
+    }
+
+    [Fact]
+    public async Task ARetiredPackDoesNotDateTheBookOfTheOneThatReplacesIt()
+    {
+        var sample = Sample();
+        SetPublished(sample, "sample-book", "2030-01");
+        await Import(sample);
+        var retired = (await _context.ContentPacks.FindByIdAsync(ContentPackId.From("dnd-2024-sample"), Token))!.Retire(_context.Clock.Now);
+        await _context.ContentPacks.SaveAsync(retired, Token);
+        await Import(SecondPack());
+
+        var conflict = Assert.Single((await Import(Almanac("2025-01"))).RuleConflicts);
+
+        Assert.Equal(("almanac", "sample-book"), (conflict.ShownSource, conflict.ReplacedSource));
+    }
+
+    [Theory]
+    [InlineData("2025-02-30")]
+    [InlineData("2025-13")]
+    [InlineData("2025")]
+    public async Task RejectsAnImpossiblePublicationDate(string published)
+    {
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(Almanac(published)));
+
+        Assert.Contains(exception.Problems, problem => problem.Contains("published", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task KeepsThePublicationDateOfASource()
+    {
+        await Import(Almanac("2025-01"));
+
+        var pack = Assert.Single(await _context.ContentPacks.ListAsync(Token));
+        Assert.Equal("2025-01", pack.FindSource("almanac")!.Published?.Value);
+        Assert.Null(pack.FindSource("sample-srd")!.Published);
+    }
+
     [Fact]
     public async Task AnEntryIsRemovedWhenEveryPackHasLeftItOut()
     {
@@ -614,6 +677,28 @@ public sealed class ImportContentPackTests
         var pack = Sample();
         pack["manifest"]!.AsObject().Remove("facets");
         return pack;
+    }
+
+    private static JsonNode Almanac(string? published)
+    {
+        var pack = JsonNode.Parse(Sample().ToJsonString().Replace("sample-book", "almanac", StringComparison.Ordinal))!;
+        pack["manifest"]!["id"] = "almanac-pack";
+        SetPublished(pack, "almanac", published);
+        pack.AsObject().Remove("books");
+        var entries = pack["entries"]!.AsArray();
+        var toad = entries.Single(entry => (string?)entry!["id"] == "dnd-2024:monster:cave-toad")!;
+        toad.AsObject().Remove("image");
+        toad["data"]!["bonus"] = 7;
+        entries[0]!["description"]!["en"] = "Reworded.";
+        return pack;
+    }
+
+    private static void SetPublished(JsonNode pack, string source, string? published)
+    {
+        if (published is not null)
+        {
+            pack["manifest"]!["sources"]!.AsArray().Single(candidate => (string?)candidate!["id"] == source)!["published"] = published;
+        }
     }
 
     private static JsonNode SecondPack()

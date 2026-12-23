@@ -1,5 +1,6 @@
 using DmTool.Application.Books.Commands.AssignBook;
 using DmTool.Application.Books.Commands.LockCampaignBook;
+using DmTool.Application.Books.Commands.OrderCampaignBooks;
 using DmTool.Application.Books.Commands.RevokeBook;
 using DmTool.Application.Books.Commands.UnlockCampaignBook;
 using DmTool.Domain.Campaigns;
@@ -44,4 +45,13 @@ internal static partial class BookMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         CampaignModel.From(await mediator.Send(new LockCampaignBookCommand(campaignId, bookId), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Sets which of the unlocked books wins when two of them define an entry differently, best first. An empty list goes back to the order by date.")]
+    public static async Task<CampaignModel> OrderCampaignBooksAsync(
+        [ID("Campaign")] CampaignId campaignId,
+        [GraphQLType<NonNullType<ListType<NonNullType<IdType>>>>] IReadOnlyList<string> bookIds,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CampaignModel.From(await mediator.Send(new OrderCampaignBooksCommand(campaignId, bookIds), cancellationToken));
 }

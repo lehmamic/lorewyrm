@@ -63,7 +63,7 @@ internal sealed class HandlerContext
         KnownPeople = new KnownPeople(Campaigns, Worlds, CurrentUser);
         Invitees = new Invitees(Users, KnownPeople);
         InvitationMailer = new InvitationMailer(
-            Outbox, Users, new PublicAddress("https://lorewyrm.example"), NullLogger<InvitationMailer>.Instance);
+            Outbox, Users, Address, NullLogger<InvitationMailer>.Instance);
         Outbox.EnqueueAsync(Arg.Do<MailMessage>(Mails.Add), Arg.Any<CancellationToken>());
         Users.FindByIdAsync(SignedIn, CancellationToken.None)
             .ReturnsForAnyArgs(call => _people.Find(user => user.Id == call.Arg<UserId>()));
@@ -106,7 +106,9 @@ internal sealed class HandlerContext
 
     public InMemoryBookContentRepository BookContent { get; }
 
-    public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, RuleSystems, Clock);
+    public PublicAddress Address { get; } = new("https://lorewyrm.example");
+
+    public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, RuleSystems, Address, Clock);
 
     public ContentPackWriteLock WriteLock { get; } = new();
 

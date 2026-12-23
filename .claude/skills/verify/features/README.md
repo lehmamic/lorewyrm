@@ -16,7 +16,7 @@ The maintained description of how a user reaches each feature and what proves th
 - **Web and Studio are the same map.** A journey runs in the web app, and with `--on studio` in the Studio. A block marked
   `steps <person> on web` or `on studio` always runs there, such as a link in a mail or the agent panel.
 - A block mixes clicks with `graphql`, `mcp`, `agent` and `http`. A block with calls only opens no window.
-- A journey changes data and runs once per launch, on one of the two. All pass on one launch in the order below, in about four minutes.
+- A journey changes data and runs once per launch, on one of the two. All pass on one launch in the order below, in about five minutes.
 - Each person has a window of their own. Journeys for different people can run at the same time.
 - When a journey fails because the app changed on purpose, change the map in the same commit. Never remove a check to make it pass.
 
@@ -61,7 +61,8 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 22 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
 | 23 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, steering the app | |
 | 24 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard | after 1 to 23 |
-| 25 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 24, last |
+| 25 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 24 |
+| 26 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 6, last |
 
 All of them run in the web app and with `--on studio`. Each checks what is stored over GraphQL or MCP, except where nothing is stored, and
 what another person may not see, where rights matter.

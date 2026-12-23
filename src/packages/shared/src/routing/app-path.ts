@@ -59,8 +59,10 @@ export function compendiumPath(campaignId: string | null, search?: string): stri
   return withSearch(campaignId ? `${campaignPath(campaignId)}/compendium` : AppPath.Compendium, search);
 }
 
-export function compendiumEntryPath(campaignId: string | null, entryId: string): string {
-  return `${compendiumPath(campaignId)}/entries/${encodeURIComponent(entryId)}`;
+export function compendiumEntryPath(campaignId: string | null, entryId: string, version?: string): string {
+  const path = `${compendiumPath(campaignId)}/entries/${encodeURIComponent(entryId)}`;
+
+  return version ? `${path}?version=${encodeURIComponent(version)}` : path;
 }
 
 export function compendiumPrintPath(campaignId: string, search: string): string {

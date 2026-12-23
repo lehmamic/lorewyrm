@@ -135,6 +135,80 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task EveryAnswerFollowsTheOrderOfTheBooks()
+    {
+        var (repository, _) = await CreateAsync();
+        string[][] shapes = [["a"], ["b"], ["c"], ["a", "b"], ["b", "a"], ["a", "b", "c"], ["c", "b"], [Srd, "a", "b"], [Srd, "c"], [Srd]];
+        var entries = shapes
+            .Select(sources => Layered(
+                $"dnd-2024:spell:{string.Join('-', sources)}",
+                [
+                    .. sources.Select((source, index) => Layer(
+                        $"pack-{source}",
+                        [Source(source)],
+                        name: Text($"{source} {string.Join('-', sources)}"),
+                        tags: [source],
+                        facets: [new EntryFacet("book", source)],
+                        firstImportedAt: WorldFactory.CreatedAt + Duration.FromMinutes(index))),
+                ]))
+            .ToArray();
+        await repository.SaveAsync(entries, Token);
+
+        foreach (var tiers in new string[][][] { [["a", "b", "c"]], [["b"], ["a"]], [["a"], ["b"]], [["c"], ["a", "b"]], [["b", "c"], ["a"]], [["c"], ["b"], ["a"]] })
+        {
+            var access = new SourceAccess(
+                [.. tiers.Select(IReadOnlySet<BookId> (tier) => tier.Select(book => BookId.Of(Dnd, book)).ToHashSet())]);
+            var expected = entries.Where(entry => !entry.IsLocked(access)).Select(entry => entry.Read(access)).ToArray();
+
+            var all = await repository.SearchAsync(new CompendiumSearch(Dnd, access, [], null, 0, 100), Token);
+            Assert.Equal(
+                expected.OrderBy(entry => entry.Name.Texts["en"], StringComparer.Ordinal).Select(entry => entry.Id),
+                all.Entries.Select(entry => entry.Id));
+
+            foreach (var source in new[] { "a", "b", "c", Srd })
+            {
+                var ids = expected.Where(entry => entry.TextSource == source).Select(entry => entry.Id).ToHashSet();
+                var byFacet = await repository.SearchAsync(
+                    new CompendiumSearch(Dnd, access, [], null, 0, 100, [new FacetFilter("book", [source])]), Token);
+                var byTag = await repository.SearchAsync(new CompendiumSearch(Dnd, access, [], null, 0, 100, Tags: [source]), Token);
+                Assert.Equal(ids, byFacet.Entries.Select(entry => entry.Id).ToHashSet());
+                Assert.Equal(ids, byTag.Entries.Select(entry => entry.Id).ToHashSet());
+                Assert.Equal(ids.Count, byTag.TotalCount);
+            }
+
+            var counts = await repository.CountAsync(Dnd, access, "spell", Token);
+            Assert.Equal(
+                expected.CountBy(entry => entry.TextSource).ToDictionary(count => count.Key!, count => count.Value),
+                counts.Facets.ToDictionary(count => count.Key.Value, count => count.Value));
+
+            var names = await repository.ListNamesAsync(Dnd, access, Token);
+            Assert.Equal(
+                expected.ToDictionary(entry => entry.Id, entry => entry.Name.Texts["en"]),
+                names.ToDictionary(name => name.Id, name => name.Name.Texts["en"]));
+        }
+    }
+
+    [Fact]
+    public async Task ListsOnlyEntriesWithTwoOpenBooksInTwoPacks()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Layered("dnd-2024:spell:both", Layer("pack-a", [Source("a")]), Layer("pack-b", [Source("b")])),
+                Layered("dnd-2024:spell:same-book", Layer("pack-a", [Source("a")]), Layer("pack-b", [Source("a")])),
+                Layered("dnd-2024:spell:one-pack", Layer("pack-a", [Source("a"), Source("b")])),
+                Layered("dnd-2024:spell:srd", Layer("pack-a", [Source("a")]), SrdLayer()),
+                Layered("dnd-2024:spell:closed", Layer("pack-a", [Source("a")]), Layer("pack-c", [Source("c")])),
+                Layered("dnd-2024:spell:gone", Layer("pack-a", [Source("a")]), Layer("pack-b", [Source("b")], removedAt: WorldFactory.CreatedAt)),
+            ],
+            Token);
+
+        var access = new SourceAccess(new HashSet<BookId> { BookId.Of(Dnd, "a"), BookId.Of(Dnd, "b") });
+
+        Assert.Equal(["dnd-2024:spell:both"], (await repository.ListIdsInSeveralBooksAsync(Dnd, access, Token)).Select(id => id.Value));
+    }
+
+    [Fact]
     public async Task CountsEveryEntryOncePerSourceWithoutRemovedOnes()
     {
         var database = mongo.NewDatabase();

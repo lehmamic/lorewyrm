@@ -36,6 +36,7 @@ internal static partial class CharacterMapper
         bool viewerCanChangeOwner);
 
     [MapperIgnoreSource(nameof(CharacterCalculation.ContentPacks))]
+    [MapperIgnoreSource(nameof(CharacterCalculation.UsedEntries))]
     private static partial CharacterCalculationResponse MapCalculation(CharacterCalculation calculation);
 
     private static string MapVersion(PluginVersion version) => version.Value;

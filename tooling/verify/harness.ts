@@ -61,7 +61,6 @@ async function openWindow(name: SurfaceName, person: Person, update?: string): P
 
 const closeStudios = () => Promise.all([...studios].map((studio) => studio.close()));
 
-// The Studio reads at its start which update there is, so another one needs a new start. Sign-in and settings stay.
 async function findSurface(name: SurfaceName, person: Person, update?: string): Promise<Surface> {
   const key = `${name}:${person}`;
   const existing = await windows.get(key);
@@ -87,7 +86,6 @@ async function drive(request: DriveRequest) {
   const steps = parseSteps(request.script, name);
   const surface = steps.some(({ needsPage }) => needsPage) ? await findSurface(name, person, update) : undefined;
   if (surface) {
-    // Why: a window left offline would fail the next journey for no reason of its own.
     if (lastFeatures.get(surface) !== request.feature) {
       await surface.setOffline(false);
     }

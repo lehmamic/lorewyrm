@@ -14,7 +14,6 @@ export type Surface = {
   recorder: Recorder;
   open: (path: string) => Promise<void>;
   resize: (width: number, height: number) => Promise<void>;
-  // The widths at which "page" looks for sideways scrolling.
   layoutWidths: readonly number[];
   setOffline: (isOffline: boolean) => Promise<void>;
   countPrintedPages?: (format: 'A4' | 'Letter') => Promise<number>;

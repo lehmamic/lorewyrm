@@ -67,7 +67,6 @@ function isPortFree(port: number): Promise<boolean> {
   });
 }
 
-// Studios of other checkouts sign in one after the other, and a retry from outside would repeat half a journey.
 export async function waitForFreeSignInPort({ port = signInPort, timeout = 120_000 } = {}) {
   const deadline = Date.now() + timeout;
   while (!(await isPortFree(port))) {
@@ -78,7 +77,6 @@ export async function waitForFreeSignInPort({ port = signInPort, timeout = 120_0
   }
 }
 
-// An update is looked for by hand, so automatic updates are off while the Studio runs with one.
 function switchOffAutomaticUpdates(userData: string): () => void {
   const file = join(userData, 'updates.json');
   const before = existsSync(file) ? readFileSync(file) : undefined;
@@ -159,7 +157,6 @@ export async function openStudioSurface(
     },
     resize,
     layoutWidths: [1024],
-    // The window gets the state of the browser. Its requests leave the main process, where the stand-ins reject them.
     setOffline: async (isOffline) => {
       await app.evaluate((_, value) => {
         (globalThis as { verifyOffline?: boolean }).verifyOffline = value;

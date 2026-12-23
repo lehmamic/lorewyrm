@@ -30,7 +30,6 @@ type Name = { name?: string | RegExp; exact?: boolean };
 type Target = (page: Page) => Locator;
 type StepOutput = { text: string; data?: unknown };
 type Run = (context: PageContext) => Promise<StepOutput | void>;
-// With "goesOn" the drive runs the steps after a failed one, and still fails.
 type Verb = { group: string; usage: string; summary: string; goesOn?: true } & (
   | { only?: SurfaceName; parse: (tokens: string[]) => Run }
   // Needs no page. Gets the rest of the line as it is, because GraphQL and JSON have quotes of their own.
@@ -180,7 +179,6 @@ async function settle({ page, recorder }: PageContext) {
   await waitUntilLoaded(page);
 }
 
-// The first element that reaches beyond main is usually the one to fix.
 function measureSidewaysScroll(page: Page): Promise<string> {
   return page.evaluate(() => {
     const root = document.documentElement;
@@ -243,7 +241,6 @@ async function checkPage(context: PageContext, path: string) {
   } finally {
     await surface.resize(width, height);
   }
-  // A narrower layout can ask for more data, whose errors belong to this page.
   await attempt(() => recorder.waitUntilQuiet(timeout));
   problems.push(...recorder.takeErrors());
   if (problems.length > 0) {
@@ -279,7 +276,6 @@ function findCutOffContent(page: Page): Promise<{ containers: number; cutOff: st
   });
 }
 
-// Never clicks "Print": the dialog of the system would open.
 async function checkPaper(context: PageContext, pages: number | undefined): Promise<StepOutput | void> {
   const { page, surface } = context;
   await settle(context);
@@ -813,7 +809,6 @@ const advice: [RegExp, string][] = [
   [/page\.evaluate/, 'The expression is not valid JavaScript or threw an error in the page.'],
   [/no mail to/, 'Look at "network" for the step that sends it, and at: logs server'],
 ];
-// A drive with several failed pages keeps a picture of each.
 function freeFailureName(folder: string): string {
   let number = 1;
   while (existsSync(join(folder, `failure-${number}.png`))) {

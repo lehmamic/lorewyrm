@@ -6,7 +6,6 @@ import { collectErrors, expectSignInPage } from './collect-errors';
 import { webIndexPath } from './paths';
 import { expectPluginsRunInWorker, pluginWorkerAsset } from './plugin-worker';
 
-// The preview server passes these on to a server that may be running on this computer.
 const apiPaths = /^\/(graphql|mcp|bff|images|api|signin-oidc|signout-callback-oidc)\b/;
 
 test('web runs every rule plugin in the built plugin worker with the golden results', async ({ page }) => {

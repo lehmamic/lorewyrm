@@ -52,7 +52,6 @@ globalThis.fetch = async (input, init) => {
   const body = typeof init?.body === 'string' ? init.body : '';
   report({ kind: 'request', id, method: init?.method ?? 'GET', url, body: body.slice(0, 2_000) });
   try {
-    // Set for the step "offline".
     if (globalThis.verifyOffline && url.startsWith(`${serverUrl}/`)) {
       throw new TypeError('the connection is cut');
     }

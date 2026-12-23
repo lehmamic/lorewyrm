@@ -4,6 +4,9 @@ import { people, type Person } from './issuer.ts';
 import { createRecorder } from './recorder.ts';
 import type { Surface } from './surface.ts';
 
+const wrappingWidth = 640;
+const toolRailWidth = 48;
+
 export function createWebSurface(page: Page, person: Person, webUrl: string): Surface {
   return {
     name: 'web',
@@ -13,8 +16,7 @@ export function createWebSurface(page: Page, person: Person, webUrl: string): Su
       await page.goto(new URL(path, webUrl).href);
     },
     resize: (width, height) => page.setViewportSize({ width, height }),
-    // 688 is the width at which lists stop wrapping, 640, plus the rail of the tools.
-    layoutWidths: [375, 640, 688, 1024, 1440, 1920],
+    layoutWidths: [375, wrappingWidth, wrappingWidth + toolRailWidth, 1024, 1440, 1920],
     setOffline: (isOffline) => page.context().setOffline(isOffline),
     countPrintedPages: async (format) => {
       const pdf = await page.pdf({ format, printBackground: true });

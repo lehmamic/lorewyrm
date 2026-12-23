@@ -159,6 +159,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
     language: 'en',
     restricted: entry.isLocked,
     removed: false,
+    textSource: entry.isLocked ? null : 'smoke-srd',
     sources: [],
     imageId: null,
     imageCampaignId: null,

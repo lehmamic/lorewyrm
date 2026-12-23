@@ -1,5 +1,6 @@
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Worlds;
@@ -26,7 +27,8 @@ internal sealed record CampaignDocument(
     Instant? DeletedAt,
     IReadOnlyList<CampaignInvitationDocument>? Invitations = null,
     IReadOnlyList<RemovedCampaignMemberDocument>? RemovedMembers = null,
-    long? Version = null)
+    long? Version = null,
+    IReadOnlyList<string>? BookOrder = null)
 {
     public const string CollectionName = "campaigns";
 
@@ -51,7 +53,8 @@ internal sealed record CampaignDocument(
             campaign.DeletedAt,
             CampaignInvitationDocument.FromBook(campaign.Invitations),
             [.. campaign.RemovedMembers.Select(member => new RemovedCampaignMemberDocument(member.UserId, member.Role, member.RemovedAt))],
-            campaign.Version);
+            campaign.Version,
+            campaign.BookOrder.Count == 0 ? null : [.. campaign.BookOrder.Select(book => book.Value)]);
 
     public Campaign ToCampaign() =>
         new(
@@ -74,5 +77,6 @@ internal sealed record CampaignDocument(
             DeletedAt,
             CampaignInvitationDocument.ToBook(Invitations ?? []),
             RemovedMembers?.Select(member => new RemovedCampaignMember(member.UserId, member.Role, member.RemovedAt)),
-            Version);
+            Version,
+            BookOrder?.Select(BookId.From));
 }

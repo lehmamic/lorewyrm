@@ -431,6 +431,7 @@ const compendiumEntry = {
   language: 'en',
   restricted: false,
   removed: false,
+  textSource: 'SRD 5.2',
   sources: [{ __typename: 'CompendiumEntrySource', source: 'SRD 5.2', kind: 'srd', page: 344 }],
   imageId: null,
   imageCampaignId: null,
@@ -619,9 +620,27 @@ const campaignBook = {
   id: `${campaign.id}:${book.id}`,
   bookId: book.id,
   name: book.name,
+  published: '2024-09',
   isOpen: true,
   unlockedByViewer: true,
   viewerCanUnlock: true,
+};
+
+const newerCampaignBook = {
+  ...campaignBook,
+  id: `${campaign.id}:dnd-2024:smoke-almanac`,
+  bookId: 'dnd-2024:smoke-almanac',
+  name: 'Smoke Almanac',
+  published: '2025-03-04',
+};
+
+const bookConflict = {
+  __typename: 'BookConflict',
+  shownBookId: newerCampaignBook.bookId,
+  shownBookName: newerCampaignBook.name,
+  replacedBookId: campaignBook.bookId,
+  replacedBookName: campaignBook.name,
+  entries: [{ __typename: 'ConflictingEntry', entryId: compendiumEntry.id, name: compendiumEntry.name }],
 };
 
 const bookOwner = {
@@ -714,8 +733,10 @@ export const smokeGraphQLData = {
   },
   campaign: {
     ...campaign,
-    books: [campaignBook],
+    books: [newerCampaignBook, campaignBook],
     hasImportedBooks: true,
+    hasBookOrder: true,
+    bookConflicts: [bookConflict],
     sessions: [session],
     freeSessionDates: ['2099-01-16T19:00:00'],
     characters: [character],

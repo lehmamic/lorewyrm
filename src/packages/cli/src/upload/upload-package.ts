@@ -6,6 +6,15 @@ import { type UploadTarget, uploadTarget } from './upload-target.ts';
 
 export type UploadOutcome = { ok: boolean; message: string };
 
+type RuleConflict = {
+  entryId: string;
+  name: string;
+  shownSource: string;
+  shownUrl: string;
+  replacedSource: string;
+  replacedUrl: string;
+};
+
 type ContentPackResult = {
   packId: string;
   version: string;
@@ -17,6 +26,7 @@ type ContentPackResult = {
   sectionsChanged?: number;
   sectionsRemoved?: number;
   extendedIds?: string[];
+  ruleConflicts?: RuleConflict[];
 };
 
 type PackageResult = {
@@ -29,6 +39,7 @@ type PackageResult = {
 };
 
 const shownExtendedIds = 10;
+const shownConflictingEntries = 10;
 
 const uploadRoles = ['administrator', 'package-publisher'];
 const uploadRoleNames = uploadRoles.map((role) => `"${role}"`).join(' or ');
@@ -97,7 +108,7 @@ function successMessage({ kind, id, version, status, warnings, details }: Packag
 
 function contentPackMessage(result: ContentPackResult): string {
   const { packId, version, status, added, changed, unchanged, removed } = result;
-  return `content pack ${packId} ${version}: ${status} (${added} added, ${changed} changed, ${unchanged} unchanged, ${removed} removed${sectionCounts(result)})${extendedEntries(result)}`;
+  return `content pack ${packId} ${version}: ${status} (${added} added, ${changed} changed, ${unchanged} unchanged, ${removed} removed${sectionCounts(result)})${extendedEntries(result)}${ruleConflictList(result)}`;
 }
 
 function sectionCounts({ sectionsChanged, sectionsRemoved }: ContentPackResult): string {
@@ -113,6 +124,26 @@ function extendedEntries({ extendedIds = [] }: ContentPackResult): string {
   const shown = extendedIds.slice(0, shownExtendedIds).join(', ');
   const hidden = extendedIds.length - shownExtendedIds;
   return `\n  Extends ${extendedIds.length} ${extendedIds.length === 1 ? 'entry' : 'entries'} of other packs: ${shown}${hidden > 0 ? ` and ${hidden} more` : ''}`;
+}
+
+function ruleConflictList({ ruleConflicts = [] }: ContentPackResult): string {
+  if (ruleConflicts.length === 0) {
+    return '';
+  }
+  const entryIds = [...new Set(ruleConflicts.map(({ entryId }) => entryId))];
+  const shownIds = new Set(entryIds.slice(0, shownConflictingEntries));
+  const hidden = entryIds.length - shownIds.size;
+  return [
+    `\n  Warning: other rules than another book in ${entryIds.length} ${entryIds.length === 1 ? 'entry' : 'entries'}:`,
+    ...ruleConflicts
+      .filter(({ entryId }) => shownIds.has(entryId))
+      .flatMap(({ entryId, name, shownSource, shownUrl, replacedSource, replacedUrl }) => [
+        `  - ${name} (${entryId}): ${shownSource} replaces ${replacedSource}`,
+        `    ${shownSource}: ${shownUrl}`,
+        `    ${replacedSource}: ${replacedUrl}`,
+      ]),
+    ...(hidden > 0 ? [`  and ${hidden} more`] : []),
+  ].join('\n');
 }
 
 function failureMessage(status: number, body: string, isDryRun: boolean): string {

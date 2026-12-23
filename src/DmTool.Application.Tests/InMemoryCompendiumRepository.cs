@@ -58,6 +58,11 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. ids.Where(_entries.ContainsKey).Select(id => _entries[id])]);
 
+    public Task<IReadOnlyList<CompendiumEntryId>> ListIdsInSeveralBooksAsync(
+        RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<CompendiumEntryId>>(
+            [.. _entries.Values.Where(entry => entry.SystemId == systemId && !entry.IsRemoved).Select(entry => entry.Id)]);
+
     public Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.LayerOf(packId) is not null)]);
 

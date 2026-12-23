@@ -6,27 +6,43 @@ import { VisuallyHidden } from '@lorewyrm/design-system';
 
 import { CompendiumEntryView } from '../../compendium/compendium-entry-view';
 import { EntryRarityName } from '../../compendium/entry-rarity';
+import { EntryVersionNotice } from '../../compendium/entry-version-notice';
 import { systemIdOf, systemSearch } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { isPrintableType } from '../../print/cards/printable-types';
 import { PrintLink } from '../../print/print-link';
-import { compendiumEntryPrintPath, compendiumPath } from '../../routing/app-path';
+import { compendiumEntryPath, compendiumEntryPrintPath, compendiumPath } from '../../routing/app-path';
+import { optionalParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { compendiumEntryPageQuery } from './__generated__/compendiumEntryPageQuery.graphql';
 
+const entrySearchSchema: UrlSchema<{ version: string | null }> = { version: optionalParameter('version') };
+
 function EntryDetail({ campaignId, entryId }: { campaignId: string | null; entryId: string }) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const [{ version }] = useUrlState(entrySearchSchema);
   const listPath = compendiumPath(campaignId, campaignId ? undefined : systemSearch(systemIdOf(entryId)));
   const data = useLazyLoadQuery<compendiumEntryPageQuery>(
     graphql`
-      query compendiumEntryPageQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
-        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
+      query compendiumEntryPageQuery(
+        $ids: [String!]!
+        $campaignId: ID
+        $version: String
+        $hasVersion: Boolean!
+        $locale: String!
+      ) {
+        applyingEntries: compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale)
+          @include(if: $hasVersion) {
+          textSource
+        }
+        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, preferredSource: $version, locale: $locale) {
           name
           type
           restricted
+          textSource
           rarity {
             level
             name
@@ -35,10 +51,12 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string | null; entry
         }
       }
     `,
-    { ids: [entryId], campaignId, locale },
+    { ids: [entryId], campaignId, version, hasVersion: version !== null, locale },
     { fetchPolicy: 'store-or-network' },
   );
   const entry = data.compendiumEntriesByIds[0];
+  const applyingSource = data.applyingEntries?.[0]?.textSource;
+  const showsApplyingVersion = !version || entry?.textSource === applyingSource;
 
   if (!entry) {
     return <ResourceNotFound backTo={listPath} backLabel={t`Back to the compendium`} />;
@@ -51,6 +69,7 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string | null; entry
       actions={
         campaignId &&
         !entry.restricted &&
+        showsApplyingVersion &&
         isPrintableType(entry.type) && (
           <PrintLink
             id="compendium.print.entry"
@@ -63,7 +82,15 @@ function EntryDetail({ campaignId, entryId }: { campaignId: string | null; entry
       <VisuallyHidden asChild>
         <h2>{t`Details`}</h2>
       </VisuallyHidden>
-      <CompendiumEntryView entry={entry} campaignId={campaignId} hasSideColumn />
+      {version && entry.textSource && applyingSource && (
+        <EntryVersionNotice
+          version={version}
+          shownSource={entry.textSource}
+          applyingSource={applyingSource}
+          applyingPath={compendiumEntryPath(campaignId, entryId)}
+        />
+      )}
+      <CompendiumEntryView entry={entry} campaignId={campaignId} preferredSource={version} hasSideColumn />
     </Page>
   );
 }

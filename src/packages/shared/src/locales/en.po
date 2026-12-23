@@ -59,6 +59,10 @@ msgstr "{count, plural, one {# card is too many to print at once} other {# cards
 msgid "{count, plural, one {# die} other {# dice}}"
 msgstr "{count, plural, one {# die} other {# dice}}"
 
+#: src/packages/shared/src/books/campaign-book-conflicts.tsx
+msgid "{count, plural, one {# entry has different rules in two books} other {# entries have different rules in two books}}"
+msgstr "{count, plural, one {# entry has different rules in two books} other {# entries have different rules in two books}}"
+
 #: src/packages/shared/src/workflows/option-groups.tsx
 msgid "{count} chosen"
 msgstr "{count} chosen"
@@ -183,6 +187,10 @@ msgstr "{name} deleted"
 msgid "{name} from {list}"
 msgstr "{name} from {list}"
 
+#: src/packages/shared/src/books/campaign-book-conflicts.tsx
+msgid "{name} in {bookName}"
+msgstr "{name} in {bookName}"
+
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "{name} is no longer open here"
 msgstr "{name} is no longer open here"
@@ -208,6 +216,7 @@ msgid "{name} left"
 msgstr "{name} left"
 
 #: src/packages/shared/src/articles/article-tree-panel.tsx
+#: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "{name} moved to position {position} of {count}"
 msgstr "{name} moved to position {position} of {count}"
 
@@ -271,6 +280,10 @@ msgstr "{shown} of {total} entries"
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "{shown} of {total} users"
 msgstr "{shown} of {total} users"
+
+#: src/packages/shared/src/books/campaign-book-conflicts.tsx
+msgid "{shownBookName} replaces {replacedBookName} ({entryCount})"
+msgstr "{shownBookName} replaces {replacedBookName} ({entryCount})"
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "{source} leads to {target}"
@@ -2796,10 +2809,12 @@ msgstr "Most votes"
 msgid "Motivation"
 msgstr "Motivation"
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Move {name} down"
 msgstr "Move {name} down"
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Move {name} up"
 msgstr "Move {name} up"
@@ -3681,9 +3696,17 @@ msgstr "Optional. What is this world about?"
 msgid "Or pick a result"
 msgstr "Or pick a result"
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "Order by date"
+msgstr "Order by date"
+
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Order of initiative"
 msgstr "Order of initiative"
+
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "Order of the books"
+msgstr "Order of the books"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Organisation"
@@ -4074,6 +4097,10 @@ msgstr "Publish article"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Published"
 msgstr "Published"
+
+#: src/packages/shared/src/books/campaign-book-row.tsx
+msgid "Published {published}"
+msgstr "Published {published}"
 
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 msgid "Put monsters, stat blocks and NPCs together and see how hard it is for your party."
@@ -4851,6 +4878,10 @@ msgstr "Show message"
 msgid "Show more"
 msgstr "Show more"
 
+#: src/packages/shared/src/compendium/entry-version-notice.tsx
+msgid "Show the version that applies"
+msgstr "Show the version that applies"
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Show the whole graph"
 msgstr "Show the whole graph"
@@ -5238,6 +5269,10 @@ msgstr "The link may be outdated or mistyped."
 msgid "The list could not be loaded. Reload the page to try again."
 msgstr "The list could not be loaded. Reload the page to try again."
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "The newest book applies first again"
+msgstr "The newest book applies first again"
+
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "The options could not be loaded"
 msgstr "The options could not be loaded"
@@ -5358,6 +5393,10 @@ msgstr "The session plays in"
 msgid "The stat block could not be shown"
 msgstr "The stat block could not be shown"
 
+#: src/packages/shared/src/books/campaign-book-conflicts.tsx
+msgid "The upper book applies. Change the order if you want the other version."
+msgstr "The upper book applies. Change the order if you want the other version."
+
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "The values appear here after your first choice."
 msgstr "The values appear here after your first choice."
@@ -5366,6 +5405,14 @@ msgstr "The values appear here after your first choice."
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "The values cannot be calculated yet."
 msgstr "The values cannot be calculated yet."
+
+#: src/packages/shared/src/compendium/entry-version-notice.tsx
+msgid "The version from {applyingSource} applies here."
+msgstr "The version from {applyingSource} applies here."
+
+#: src/packages/shared/src/compendium/entry-version-notice.tsx
+msgid "The version from {version} is not available to you"
+msgstr "The version from {version} is not available to you"
 
 #: src/packages/shared/src/encounters/encounter-difficulty.tsx
 msgid "The XP of all enemies compared with the budget of the characters taking part. Their number adds nothing on top, and allies do not change it."
@@ -5542,6 +5589,14 @@ msgstr "This fight has ended"
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 msgid "This invitation is no longer open"
 msgstr "This invitation is no longer open"
+
+#: src/packages/shared/src/compendium/entry-version-notice.tsx
+msgid "This is the version from {version}"
+msgstr "This is the version from {version}"
+
+#: src/packages/shared/src/compendium/entry-version-notice.tsx
+msgid "This is the version from {version}. It applies here."
+msgstr "This is the version from {version}. It applies here."
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "This page does not exist"
@@ -5745,6 +5800,10 @@ msgstr "Unknown status"
 msgid "Unlocked"
 msgstr "Unlocked"
 
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "Unlocked books"
+msgstr "Unlocked books"
+
 #: src/packages/shared/src/books/campaign-book-row.tsx
 msgid "Unlocked by another game master."
 msgstr "Unlocked by another game master."
@@ -5886,6 +5945,14 @@ msgstr "WhatsApp group"
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "When does the group usually play?"
 msgstr "When does the group usually play?"
+
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "When two books define the same entry differently, the upper one applies. The newest book is at the top until you change the order."
+msgstr "When two books define the same entry differently, the upper one applies. The newest book is at the top until you change the order."
+
+#: src/packages/shared/src/books/campaign-books-section.tsx
+msgid "When two books define the same entry differently, the upper one applies. You set this order."
+msgstr "When two books define the same entry differently, the upper one applies. You set this order."
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
@@ -6091,6 +6158,10 @@ msgstr "You have released this part. Players read your changes too."
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "You see everything it offers in general."
 msgstr "You see everything it offers in general."
+
+#: src/packages/shared/src/compendium/entry-version-notice.tsx
+msgid "You see the version from {shownSource}."
+msgstr "You see the version from {shownSource}."
 
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "You sign in with your Lorewyrm account."

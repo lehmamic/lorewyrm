@@ -17,6 +17,9 @@ public interface ICompendiumRepository
     Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<CompendiumEntryId>> ListIdsInSeveralBooksAsync(
+        RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompendiumEntry>> ListBySystemAsync(RuleSystemId systemId, CancellationToken cancellationToken);

@@ -14,7 +14,7 @@ public sealed class CharacterRuleSession
     private readonly LoadOpenEntries _loadOpen;
     private readonly PluginPackEntrySource _pack;
     private readonly Dictionary<string, JsonElement?> _known = new(StringComparer.Ordinal);
-    private readonly HashSet<ContentPackId> _usedPacks = [];
+    private readonly Dictionary<CompendiumEntryId, ContentPackId> _usedEntries = [];
 
     internal CharacterRuleSession(IRuleEngine engine, RulePlugin plugin, LoadOpenEntries loadOpen)
     {
@@ -27,7 +27,9 @@ public sealed class CharacterRuleSession
     internal delegate Task<IReadOnlyDictionary<string, (JsonElement Entry, ContentPackId Pack)>> LoadOpenEntries(
         IReadOnlyCollection<string> ids, CancellationToken cancellationToken);
 
-    public IReadOnlyCollection<ContentPackId> UsedPacks => _usedPacks;
+    public IReadOnlyDictionary<CompendiumEntryId, ContentPackId> UsedEntries => _usedEntries;
+
+    public IReadOnlyCollection<ContentPackId> UsedPacks => [.. _usedEntries.Values.Distinct()];
 
     public async Task<RuleResultResponse> InvokeAsync(
         string operation,
@@ -75,7 +77,7 @@ public sealed class CharacterRuleSession
             if (open.TryGetValue(id, out var found))
             {
                 _known[id] = found.Entry;
-                _usedPacks.Add(found.Pack);
+                _usedEntries[CompendiumEntryId.From(id)] = found.Pack;
             }
             else
             {

@@ -43,5 +43,6 @@ public static class CampaignFactory
             campaign.DeletedAt,
             campaign.Invitations,
             campaign.RemovedMembers,
-            campaign.Version);
+            campaign.Version,
+            campaign.BookOrder);
 }

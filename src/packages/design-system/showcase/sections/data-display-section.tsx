@@ -43,6 +43,7 @@ import { ProficiencyMark } from '../../src/components/data-display/proficiency-m
 import { Progress } from '../../src/components/data-display/progress';
 import { ProgressSize } from '../../src/components/data-display/progress-size';
 import { SlotGrid } from '../../src/components/data-display/slot-grid';
+import { SortableList } from '../../src/components/data-display/sortable-list';
 import { Stat } from '../../src/components/data-display/stat';
 import {
   Table,
@@ -55,6 +56,7 @@ import {
   TableRowAction,
 } from '../../src/components/data-display/table';
 import { Tag } from '../../src/components/data-display/tag';
+import { SettingRow } from '../../src/components/layout/settings-layout';
 import { Example, ExampleTitle, Grid, Row, Section, SectionTitle, Stack } from '../showcase.styled';
 
 const monsters = [
@@ -141,6 +143,7 @@ export function DataDisplaySection() {
   const [selected, setSelected] = useState('Owlbear');
   const [usedSlots, setUsedSlots] = useState(1);
   const [dice, setDice] = useState<DicePoolDieData[]>([]);
+  const [books, setBooks] = useState(['Sample Almanac', 'Sample Handbook', 'Sample Atlas']);
   const [conditions, setConditions] = useState(initialConditions);
 
   return (
@@ -429,6 +432,20 @@ export function DataDisplaySection() {
               stateLabel: 'coming soon',
             },
           ]}
+        />
+      </Example>
+
+      <Example>
+        <ExampleTitle>Sortable List (drag or move with the buttons)</ExampleTitle>
+        <SortableList
+          label="Books"
+          items={books.map((book) => ({ id: book, label: book, content: <SettingRow label={book} /> }))}
+          onMove={(id, toIndex) =>
+            setBooks((current) => current.filter((book) => book !== id).toSpliced(toIndex, 0, id))
+          }
+          moveUpLabel={(book) => `Move ${book} up`}
+          moveDownLabel={(book) => `Move ${book} down`}
+          moveAnnouncement={(book, position, count) => `${book} moved to position ${position} of ${count}`}
         />
       </Example>
 

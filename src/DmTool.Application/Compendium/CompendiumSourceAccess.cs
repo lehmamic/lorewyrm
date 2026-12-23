@@ -27,7 +27,7 @@ internal sealed class CompendiumSourceAccess(
             return await GetForAsync(await campaigns.LoadLiveAsync(id, cancellationToken), scope, cancellationToken);
         }
 
-        return AccessTo(await ListForCallerAsync(scope, cancellationToken));
+        return await AccessToAsync([], order: [], await ListForCallerAsync(scope, cancellationToken), cancellationToken);
     }
 
     public async Task<SourceAccess> GetForAsync(
@@ -35,15 +35,35 @@ internal sealed class CompendiumSourceAccess(
     {
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
-        return AccessTo(
-        [
-            .. await ListUnlockedAsync(campaign, cancellationToken),
-            .. await ListForCallerAsync(scope, cancellationToken),
-        ]);
+        return await AccessToAsync(
+            await ListUnlockedAsync(campaign, cancellationToken),
+            campaign.BookOrder,
+            await ListForCallerAsync(scope, cancellationToken),
+            cancellationToken);
     }
 
-    private static SourceAccess AccessTo(IReadOnlyCollection<BookId> books) =>
-        books.Count == 0 ? SourceAccess.OnlyOpen : new SourceAccess(books.ToHashSet());
+    private async Task<SourceAccess> AccessToAsync(
+        IReadOnlyCollection<BookId> unlocked,
+        IReadOnlyList<BookId> order,
+        IReadOnlyCollection<BookId> callers,
+        CancellationToken cancellationToken)
+    {
+        var open = unlocked.Union(callers).ToHashSet();
+        if (open.Count < 2)
+        {
+            return open.Count == 0 ? SourceAccess.OnlyOpen : new SourceAccess(open);
+        }
+
+        var known = (await catalog.ListAsync(cancellationToken)).ToDictionary(book => book.Id, book => book.Dated);
+
+        DatedBook Dated(BookId book) => known.GetValueOrDefault(book) ?? DatedBook.WithoutPack(book);
+
+        return new SourceAccess(
+        [
+            .. BookRanking.InOrder([.. unlocked.Distinct().Select(Dated)], order),
+            .. BookRanking.ByDate(callers.Distinct().Except(unlocked).Select(Dated)),
+        ]);
+    }
 
     private async Task<BookId[]> ListForCallerAsync(SourceScope scope, CancellationToken cancellationToken)
     {

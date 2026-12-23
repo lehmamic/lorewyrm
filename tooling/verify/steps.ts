@@ -200,6 +200,30 @@ function onTarget(act: (target: Locator) => Promise<unknown>) {
   };
 }
 
+const nearestSortable = 'xpath=ancestor-or-self::*[@draggable="true" or .//*[@draggable="true"]][1]';
+
+async function dragOnto(source: Locator, target: Locator) {
+  const row = source.locator(nearestSortable);
+  const handle = row.locator('xpath=descendant-or-self::*[@draggable="true"][1]');
+  const targetRow = target.locator(nearestSortable);
+  await handle.scrollIntoViewIfNeeded({ timeout });
+  const [from, to] = [await row.boundingBox({ timeout }), await targetRow.boundingBox({ timeout })];
+  if (!from || !to) {
+    throw new Error('One of the two elements is not visible.');
+  }
+  const y = from.y < to.y ? to.height - 2 : 2;
+  await handle.dragTo(targetRow, { targetPosition: { x: to.width / 2, y }, timeout });
+}
+
+function parseDrag(tokens: string[]): Run {
+  const source = takeTarget(tokens);
+  if (tokens.shift() !== 'onto') {
+    throw new Error('The step needs "onto" between the two elements.');
+  }
+  const target = takeTarget(tokens);
+  return ({ page }) => dragOnto(source(page), target(page));
+}
+
 function onTargetWith<Value>(
   takeLast: (tokens: string[]) => Value,
   act: (target: Locator, value: Value) => Promise<unknown>,
@@ -275,6 +299,12 @@ export const verbs: Record<string, Verb> = {
     usage: 'hover <element>',
     summary: 'moves the mouse onto it',
     parse: onTarget((target) => target.hover({ timeout })),
+  },
+  drag: {
+    group: 'Act',
+    usage: 'drag <element> onto <element>',
+    summary: 'drags the row of the first element by its handle to the place of the second one',
+    parse: parseDrag,
   },
   scroll: {
     group: 'Act',

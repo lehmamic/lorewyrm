@@ -15,12 +15,21 @@ internal sealed class FixedSourceAccess : ICompendiumSourceAccess
 
     public bool ReadsEverything { get; set; }
 
-    private SourceAccess Open =>
-        new(UnlockedBooks.Select(source => BookId.Of(RuleSystemCatalog.DnD2024, source)).ToHashSet());
+    public IReadOnlyList<string> Order { get; set; } = [];
+
+    public IReadOnlyList<string> OwnBooks { get; set; } = [];
+
+    private SourceAccess Open => Order.Count > 0
+        ? new([.. Order.Select(IReadOnlySet<BookId> (source) => new HashSet<BookId> { BookId.Of(RuleSystemCatalog.DnD2024, source) })])
+        : new(UnlockedBooks.Select(source => BookId.Of(RuleSystemCatalog.DnD2024, source)).ToHashSet());
 
     public Task<SourceAccess> GetAsync(CampaignId? campaignId, SourceScope scope, CancellationToken cancellationToken) =>
         Task.FromResult(campaignId == CampaignWithBooks || (scope is SourceScope.Character or SourceScope.OthersCharacter && OwnsBooks)
             || (scope is SourceScope.Reader or SourceScope.Character && ReadsEverything) ? Open : SourceAccess.OnlyOpen);
 
-    public Task<SourceAccess> GetForAsync(Campaign campaign, SourceScope scope, CancellationToken cancellationToken) => Task.FromResult(Open);
+    public Task<SourceAccess> GetForAsync(Campaign campaign, SourceScope scope, CancellationToken cancellationToken) =>
+        Task.FromResult(scope is SourceScope.Campaign || OwnBooks.Count == 0
+            ? Open
+            : new SourceAccess(
+                [.. Open.Tiers, OwnBooks.Select(source => BookId.Of(RuleSystemCatalog.DnD2024, source)).ToHashSet()]));
 }

@@ -59,7 +59,8 @@ public sealed partial class CharacterCalculator(
                 rolls,
                 session.UsedPacks.ToDictionary(
                     pack => pack,
-                    pack => installedPacks.GetValueOrDefault(pack, CharacterCalculation.MissingPackVersion))));
+                    pack => installedPacks.GetValueOrDefault(pack, CharacterCalculation.MissingPackVersion)),
+                session.UsedEntries));
         }
         catch (RuleEngineException exception)
         {

@@ -16,7 +16,7 @@ public sealed class GetCompendiumEntriesQueryHandler(
     public async ValueTask<IReadOnlyList<CompendiumEntryResponse>> Handle(
         GetCompendiumEntriesQuery query, CancellationToken cancellationToken)
     {
-        var access = await sourceAccess.GetAsync(query.CampaignId, query.Scope, cancellationToken);
+        var access = (await sourceAccess.GetAsync(query.CampaignId, query.Scope, cancellationToken)).Preferring(query.PreferredSource);
         var ids = CompendiumEntryIds.Parse(query.Ids, GetCompendiumEntriesQuery.MaxIds);
         if (ids.Count == 0)
         {

@@ -86,12 +86,16 @@ internal static partial class CompendiumQueries
         [GraphQLDescription(
             "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. "
             + "Without it administrators get every book.")]
-        bool onlyAssigned = false)
+        bool onlyAssigned = false,
+        [GraphQLDescription(
+            "The source of a book, such as phb-2024, whose version of the entries is wanted. "
+            + "It changes nothing when this book is closed to the viewer or does not have the entry.")]
+        string? preferredSource = null)
     {
         var scope = ScopeOf(includeOwnBooks, onlyAssigned);
-        var entries = await mediator.Send(new GetCompendiumEntriesQuery(ids, locale, campaignId, scope), cancellationToken);
+        var entries = await mediator.Send(new GetCompendiumEntriesQuery(ids, locale, campaignId, scope, preferredSource), cancellationToken);
 
-        return [.. entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, scope))];
+        return [.. entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, scope, preferredSource))];
     }
 
     [GraphQLDescription("Checks the prerequisites of compendium entries against a character draft given as JSON.")]

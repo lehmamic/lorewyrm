@@ -230,13 +230,58 @@ public sealed class CompendiumSourceAccessTests
         Assert.Empty((await Access().GetAsync(null, SourceScope.Reader, Token)).OpenBooks);
     }
 
+    [Fact]
+    public async Task TheNewestBookComesFirstUntilTheGameMasterOrdersThem()
+    {
+        var campaign = await CampaignWith(Phb);
+        await License(_gameMaster, Mm);
+        await _context.BookUnlocks.AddAsync(Unlock(campaign, Mm, _gameMaster), Token);
+        await Import((Phb, "2024-09"), (Mm, "2025-02-18"));
+        _context.SignedIn = _player;
+
+        Assert.Equal([Mm, Phb], Ranked(await Access().GetForAsync(campaign, SourceScope.Campaign, Token)));
+
+        campaign.OrderBooks([Phb, Mm], WorldFactory.CreatedAt);
+
+        Assert.Equal([Phb, Mm], Ranked(await Access().GetForAsync(campaign, SourceScope.Campaign, Token)));
+    }
+
+    [Fact]
+    public async Task BooksOfTheCampaignComeBeforeANewerOwnBook()
+    {
+        var campaign = await CampaignWith(Phb);
+        await License(_player, Mm);
+        await Import((Phb, null), (Mm, "2025-02-18"));
+        _context.SignedIn = _player;
+
+        Assert.Equal([Phb, Mm], Ranked(await Access().GetForAsync(campaign, SourceScope.Character, Token)));
+        Assert.Equal([Phb], Ranked(await Access().GetForAsync(campaign, SourceScope.Campaign, Token)));
+    }
+
+    [Fact]
+    public async Task WithoutACampaignOnlyTheDateCountsAndUnknownBooksAreTheOldest()
+    {
+        var gone = BookId.From("dnd-2024:gone");
+        foreach (var book in new[] { gone, Phb, Mm })
+        {
+            await License(_player, book);
+        }
+
+        await Import((Phb, "2024-09"), (Mm, "2025-02-18"));
+        _context.SignedIn = _player;
+
+        Assert.Equal([Mm, Phb, gone], Ranked(await Access().GetAsync(null, SourceScope.Character, Token)));
+    }
+
     private void Administrate(UserId user)
     {
         _context.SignedIn = user;
         _context.CurrentUser.IsAdministrator.Returns(true);
     }
 
-    private Task Import(params BookId[] books) =>
+    private Task Import(params BookId[] books) => Import([.. books.Select(book => (book, (string?)null))]);
+
+    private Task Import(params (BookId Id, string? Published)[] books) =>
         _context.ContentPacks.SaveAsync(
             new ContentPack(
                 ContentPackId.From("books"),
@@ -245,11 +290,18 @@ public sealed class CompendiumSourceAccessTests
                 "en",
                 ["en"],
                 [.. books.Select(book => new ContentSource(
-                    book.Source, SourceKind.Book, new LocalizedText(new Dictionary<string, string> { ["en"] = book.Source }), "x", null))],
+                    book.Id.Source,
+                    SourceKind.Book,
+                    new LocalizedText(new Dictionary<string, string> { ["en"] = book.Id.Source }),
+                    "x",
+                    null,
+                    book.Published is null ? null : PublicationDate.From(book.Published)))],
                 "hash",
                 0,
                 WorldFactory.CreatedAt),
             Token);
+
+    private static IEnumerable<BookId> Ranked(SourceAccess access) => access.Tiers.Select(tier => Assert.Single(tier));
 
     private static IEnumerable<BookId> Sorted(SourceAccess access) =>
         access.OpenBooks.OrderBy(book => book.Value, StringComparer.Ordinal);

@@ -153,7 +153,13 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
             var character = Start(CampaignId.New());
             character.SaveDraft("review", "{}", "Mira", PluginVersion.From("1.2.0"), Now);
             character.CompleteWorkflow(PluginVersion.From("1.2.0"), Now);
-            character.RecordCalculation(new CharacterCalculation("1.3.0", Now, "{}", new Dictionary<string, string>(), packs));
+            character.RecordCalculation(new CharacterCalculation(
+                "1.3.0",
+                Now,
+                "{}",
+                new Dictionary<string, string>(),
+                packs,
+                packs?.ToDictionary(pack => CompendiumEntryId.From("dnd-2024:spell:ember-dart"), pack => pack.Key)));
             await repository.AddAsync(character, Token);
 
             var loaded = (await repository.FindByIdAsync(character.Id, Token))!;

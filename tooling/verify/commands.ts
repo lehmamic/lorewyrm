@@ -1,15 +1,17 @@
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 
+import { aspire } from './aspire.ts';
 import { CliError, type Command, type Options, type Result, script } from './cli.ts';
-import { accessToken, askApi, checkFeatureName, drive } from './client.ts';
+import { accessToken, checkFeatureName, drive } from './client.ts';
 import { examine } from './doctor.ts';
 import { readInstance, requireInstance } from './instance.ts';
 import { parsePerson } from './issuer.ts';
-import { readJourney } from './journeys.ts';
-import { addresses, buildWeb, cleanup, launch, planCleanup, readLog, rebuildServer } from './lifecycle.ts';
+import { type Block, readJourney } from './journeys.ts';
+import { addresses, buildStudio, buildWeb, cleanup, launch, planCleanup, readLog, rebuildServer } from './lifecycle.ts';
 import { type DriveReport, renderReport } from './report.ts';
 import { setup } from './setup.ts';
+import { planSmoke, runSmoke } from './smoke-tests.ts';
+import { parseSurface } from './surface.ts';
 
 const done = (text: string, data: object = {}): Result => ({ ok: true, text, data });
 
@@ -21,20 +23,35 @@ const loadSteps = () =>
 
 async function driveBlocks(
   feature: string,
-  blocks: { person: string; script: string }[],
-  { 'dry-run': isDryRun }: Options,
+  blocks: Block[],
+  { 'dry-run': isDryRun, on }: Options,
 ): Promise<{ ok: boolean; text: string; drives: DriveReport[] }> {
   const { parseSteps } = await loadSteps();
   checkFeatureName(feature);
-  const parsed = blocks.map(({ person, script: steps }) => ({ person: parsePerson(person), steps: parseSteps(steps) }));
+  const parsed = blocks.map((block) => {
+    const surface = parseSurface(block.on ?? on);
+    return {
+      person: parsePerson(block.person),
+      surface,
+      script: block.script,
+      steps: parseSteps(block.script, surface),
+    };
+  });
   if (isDryRun) {
     const lines = parsed.flatMap(({ person, steps }) => [`as ${person}`, ...steps.map(({ line }) => `  ${line}`)]);
     return { ok: true, text: `Every step can be read, nothing was run:\n${lines.join('\n')}`, drives: [] };
   }
   const instance = requireInstance();
+  const needsStudio = parsed.some(
+    ({ surface, steps }) => surface === 'studio' && steps.some(({ needsPage }) => needsPage),
+  );
+  if (needsStudio && instance.studioBuiltAt === undefined) {
+    console.error('Building the Studio …');
+    await buildStudio(instance);
+  }
   const drives: DriveReport[] = [];
-  for (const { person, script: steps } of blocks) {
-    const report = await drive(instance, feature, person, steps);
+  for (const { person, surface, script: steps } of parsed) {
+    const report = await drive(instance, { feature, person, surface, script: steps });
     drives.push(report);
     if (!report.ok) {
       break;
@@ -53,7 +70,7 @@ export const commands: Record<string, Command> = {
     group: 'Instance',
     summary: 'installs what a fresh clone or worktree is missing',
     usage: 'setup [--dry-run]',
-    help: 'Installs the npm packages (npm ci, only when a version differs) and the headless Chromium, and checks Node, .NET, Docker and\nlsof. Safe to repeat.',
+    help: 'Installs the npm packages (npm ci, only when a version differs) and the headless Chromium, and checks Node, .NET, Docker and\nthe Aspire CLI. Safe to repeat.',
     args: [0, 0],
     options: ['dry-run'],
     run: async (_, { 'dry-run': isDryRun }) => {
@@ -67,7 +84,7 @@ export const commands: Record<string, Command> = {
     group: 'Instance',
     summary: 'builds and starts an isolated app with the sample content',
     usage: 'launch',
-    help: 'Takes about 10 seconds. Uses free ports and containers of its own, one instance per checkout. When a step fails, everything is\nstopped again.',
+    help: 'Takes about 30 seconds. Aspire starts the server, MongoDB, Mailpit and the built web app from src/DmTool.AppHost, on free ports and with\nempty data, one instance per checkout. The Studio starts with the first drive that uses --on studio. When a step fails, everything is\nstopped again.',
     args: [0, 0],
     options: [],
     run: async () => {
@@ -79,7 +96,7 @@ export const commands: Record<string, Command> = {
     group: 'Instance',
     summary: 'is this instance worth driving? Changes nothing',
     usage: 'doctor',
-    help: 'Checks processes, ports, containers, health, sign-in, seed, and whether the running build is older than the code. Every problem\ncomes with what to do. Also prints the addresses.',
+    help: 'Checks the resources of Aspire, health, sign-in, seed, and whether the running build is older than the code. Every problem\ncomes with what to do. Also prints the addresses.',
     args: [0, 0],
     options: [],
     run: async () => {
@@ -109,21 +126,29 @@ export const commands: Record<string, Command> = {
       return done('Built. Start the next drive with "reload" or "goto".');
     },
   },
+  'rebuild-studio': {
+    group: 'Instance',
+    summary: 'after a change in src/studio or src/packages, for --on studio',
+    usage: 'rebuild-studio',
+    help: 'Closes the windows of the Studio and builds it again. The next drive with --on studio opens it. Sign-in and settings stay. The\nfirst drive with --on studio builds it by itself.',
+    args: [0, 0],
+    options: [],
+    run: async () => {
+      await buildStudio(requireInstance());
+      return done('Built. The next drive with --on studio opens the new Studio.');
+    },
+  },
   'rebuild-server': {
     group: 'Instance',
     summary: 'after a change in the .NET projects or src/systems',
     usage: 'rebuild-server [--dry-run]',
-    help: 'Stops the server, builds it and the rule plugins and starts it again, about six seconds. Data and sign-in stay. When the build\nfails, the server stays stopped until the next rebuild-server passes.',
+    help: 'Stops the server, builds it and the rule plugins and starts it again, about 15 seconds. Data and sign-in stay. When the build\nfails, the server stays stopped until the next rebuild-server passes.',
     args: [0, 0],
     options: ['dry-run'],
     run: async (_, { 'dry-run': isDryRun }) => {
       const instance = requireInstance();
       if (isDryRun) {
-        const stops = instance.processes
-          .filter(({ name }) => name === 'server')
-          .map(({ name, pid }) => ({ name, pid }));
-        const text = `Would stop the server (${stops.map(({ pid }) => pid).join() || 'not running'}), build it and start it again.`;
-        return done(text, { dryRun: true, stops });
+        return done('Would stop the server, build it and start it again.', { dryRun: true });
       }
       await rebuildServer(instance);
       return done('Built and restarted. Start the next drive with "reload" or "goto".');
@@ -131,7 +156,7 @@ export const commands: Record<string, Command> = {
   },
   logs: {
     group: 'Instance',
-    summary: 'end of a log: server, web, harness, seed, build-…',
+    summary: 'end of a log: server, web, mongo, mailpit, harness, studio, build-…',
     usage: 'logs <name> [--lines 40]',
     help: 'Example\n  logs server --lines 80',
     args: [1, 1],
@@ -142,24 +167,42 @@ export const commands: Record<string, Command> = {
           exitCode: 2,
         });
       }
-      const log = readLog(requireInstance(), name!, Number(lines));
+      const log = await readLog(requireInstance(), name!, Number(lines));
       return done(log.lines.join('\n'), log);
+    },
+  },
+  traces: {
+    group: 'Instance',
+    summary: 'what the server did for each request, with its MongoDB queries',
+    usage: 'traces [<trace id>] [--lines 40]',
+    help: 'Lists the newest traces of the server. With the id of one it prints its spans: duration and every query. Use it when something is\nslow or asks for data again and again.',
+    args: [0, 1],
+    options: ['lines'],
+    run: async ([id], { lines }) => {
+      requireInstance();
+      const text = id
+        ? await aspire(['otel', 'spans', 'server', '--trace-id', id])
+        : await aspire(['otel', 'traces', 'server', '--limit', lines]);
+      return done(text.trimEnd(), { traces: text });
     },
   },
   cleanup: {
     group: 'Instance',
     summary: 'stops what launch started, keeps the evidence',
     usage: 'cleanup [--dry-run]',
-    help: 'Stops only the processes and containers this instance has recorded and deletes .verify/run. The data of the instance is gone, the\nevidence stays. Safe to repeat.',
+    help: 'Stops only the AppHost and the processes this instance has recorded and deletes .verify/run. The data of the instance is gone, the\nevidence stays, with all logs and traces in logs/aspire.zip. Safe to repeat.',
     args: [0, 0],
     options: ['dry-run'],
     run: async (_, { 'dry-run': isDryRun }) => {
       const instance = readInstance();
       if (!instance) {
-        return done('Nothing to clean up.', { dryRun: isDryRun, processes: [], containers: [] });
+        return done('Nothing to clean up.', { dryRun: isDryRun, processes: [] });
       }
       const plan = planCleanup(instance);
-      const stops = [...plan.processes.map(({ name, pid }) => `${name} (${pid})`), ...plan.containers].join(', ');
+      const stops = [
+        ...plan.processes.map(({ name, pid }) => `${name} (${pid})`),
+        ...(plan.appHost ? [`AppHost (${plan.appHost})`] : []),
+      ].join(', ');
       if (!isDryRun) {
         await cleanup(instance);
       }
@@ -172,25 +215,27 @@ export const commands: Record<string, Command> = {
   do: {
     group: 'Drive',
     summary: 'runs single steps, to look around',
-    usage: "do '<step>'… [--as <person>] [--feature <name>] [--dry-run]",
-    help: `Each step is one argument in single quotes. The browser of a person stays open between calls. All steps are read before the first
-one runs. --dry-run only reads them and needs no instance.
+    usage: "do '<step>'… [--as <person>] [--on studio] [--feature <name>] [--dry-run]",
+    help: `Each step is one argument in single quotes. The window of a person stays open between calls. All steps are read before the
+first one runs. --dry-run only reads them and needs no instance.
 
 Examples
   do signin settle info
   do 'click link /^The Dimming Lamps/' settle 'aria main'
-  do network 'click button "Save"' settle network --json`,
+  do network 'click button "Save"' settle network --json
+  do signin info --on studio
+  do 'mcp list_campaigns' 'graphql { myCampaigns { name } }' --as player`,
     args: [1, Infinity],
-    options: ['as', 'feature', 'dry-run'],
+    options: ['as', 'on', 'feature', 'dry-run'],
     run: (steps, options) => asOne(options.feature, steps.join('\n'), options),
   },
   drive: {
     group: 'Drive',
     summary: 'runs steps from stdin, for a proof',
-    usage: "drive <feature> [--as <person>] [--dry-run] <<'STEPS'",
+    usage: "drive <feature> [--as <person>] [--on studio] [--dry-run] <<'STEPS'",
     help: 'One step per line, <feature> names the folder of the evidence. Fails at the first step that fails, and when the page logs an error\nalthough every step passed. --dry-run only reads the steps and needs no instance.',
     args: [1, 1],
-    options: ['as', 'dry-run'],
+    options: ['as', 'on', 'dry-run'],
     run: ([feature], options) => {
       if (process.stdin.isTTY) {
         throw new CliError(
@@ -207,10 +252,10 @@ Examples
   journey: {
     group: 'Drive',
     summary: 'runs a feature of the map from top to bottom',
-    usage: 'journey <feature> [--dry-run]',
-    help: 'Runs every steps block of features/<feature>.md. A journey changes data and runs once per launch. --dry-run only reads the steps and\nneeds no instance.',
+    usage: 'journey <feature> [--on studio] [--dry-run]',
+    help: 'Runs every steps block of features/<feature>.md, in the web app or with --on studio in the Studio. A block can name its own surface. A journey changes data and runs once per launch. --dry-run only reads the steps and\nneeds no instance.',
     args: [1, 1],
-    options: ['dry-run'],
+    options: ['on', 'dry-run'],
     run: async ([feature], options) => {
       const { ok, text, drives } = await driveBlocks(feature!, readJourney(feature!), options);
       const end = options['dry-run']
@@ -219,56 +264,29 @@ Examples
       return { ok, text: text + end, data: { feature, dryRun: options['dry-run'], drives } };
     },
   },
-  graphql: {
-    group: 'Second view',
-    summary: 'asks the API what was stored',
-    usage: "graphql <feature> '<query>' ['<variables as JSON>'] [--as <person>] [--dry-run]",
-    help: `Also writes the answer to graphql.txt in the evidence. src/schema.graphql lists the fields. A mutation writes data and never replaces
-the step you want to prove. --dry-run shows what would be sent.
+  smoke: {
+    group: 'Every page',
+    summary: 'opens every page of the web app and the Studio with a stubbed API',
+    usage: 'smoke [web] [studio] [inspect-report] [--only "<text>"] [--dry-run]',
+    help: `Builds everything and runs the tests in smoke/. Needs no launched app, takes some minutes. Finds pages that crash, log errors or scroll
+sideways, also those the map does not cover, and drives the agent panel and the update of the Studio. The API is a stub, so it never
+proves that something works with the server. Closes the windows of the Studio of a running instance.
 
 Example
-  graphql my-change '{ myCampaigns { name } }' --as player`,
-    args: [2, 3],
-    options: ['as', 'dry-run'],
-    run: async ([feature, query, json], { as: person, 'dry-run': isDryRun }) => {
-      checkFeatureName(feature!);
-      parsePerson(person);
-      let variables: object;
-      try {
-        variables = json ? (JSON.parse(json) as object) : {};
-      } catch (error) {
-        throw new CliError(
-          `The variables are not JSON: ${(error as Error).message}`,
-          `Pass them in single quotes, such as '{"id":"…"}'.`,
-          { exitCode: 2 },
-        );
-      }
+  smoke studio --only "agent"`,
+    args: [0, 3],
+    options: ['only', 'dry-run'],
+    run: async (projects, { only, 'dry-run': isDryRun }) => {
+      const plan = planSmoke(projects, only);
       if (isDryRun) {
-        const isMutation = /^\s*mutation\b/m.test(query!);
-        const text = `Would send as ${person}, ${isMutation ? 'WRITES data' : 'reads only'}:\n${query}\n${JSON.stringify(variables)}`;
-        return done(text, { dryRun: true, person, query, variables, isMutation });
+        return done(`Would run: ${plan.build.join(' ')}\nWould run: ${plan.test.join(' ')}`, { dryRun: true, ...plan });
       }
-      const instance = requireInstance();
-      const { answer, isOk } = await askApi(instance, person, query!, variables);
-      const text = JSON.stringify(answer, null, 2);
-      const folder = join(instance.evidence, feature!);
-      mkdirSync(folder, { recursive: true });
-      appendFileSync(join(folder, 'graphql.txt'), `--- as ${person}\n${query}\n${text}\n`);
-      if (!isOk) {
-        throw new CliError(
-          text,
-          `Compare the query with src/schema.graphql. When it is right, look at: ${script} logs server`,
-          {
-            data: { person, ...answer },
-          },
-        );
-      }
-      return done(text, { person, ...answer });
+      return runSmoke(plan);
     },
   },
   token: {
-    group: 'Second view',
-    summary: 'access token for MCP, the CLI or the import',
+    group: 'Other clients',
+    summary: 'access token for the import or an MCP client of your own',
     usage: 'token [--as <person>]',
     help: 'Valid for this instance only. Send it as "Authorization: Bearer <token>".',
     args: [0, 0],

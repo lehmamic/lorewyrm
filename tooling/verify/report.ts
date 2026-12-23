@@ -9,16 +9,23 @@ export type StepResult = {
 export type DriveReport = {
   ok: boolean;
   person: string;
+  surface: string | null;
   feature: string;
   evidence: string;
-  url: string;
+  url: string | null;
   steps: StepResult[];
   pageErrors: string[];
 };
 
-export function renderReport({ person, steps, pageErrors, url }: DriveReport): string {
+export function renderReport({ person, surface, steps, pageErrors, url }: DriveReport): string {
   const lines = steps.flatMap(({ step, ok, text, error, next }) =>
-    ok ? [...(text ? [text] : []), `ok   ${step}`] : [`FAIL ${step}\n${error}\n     at ${url}\n→ ${next}`],
+    ok
+      ? [...(text ? [text] : []), `ok   ${step}`]
+      : [`FAIL ${step}\n${error}${url ? `\n     at ${url}` : ''}\n→ ${next}`],
   );
-  return [`--- as ${person}`, ...lines, ...pageErrors.map((error) => `PAGE ERROR ${error}`)].join('\n');
+  return [
+    `--- as ${person}${surface === 'studio' ? ' in the Studio' : ''}`,
+    ...lines,
+    ...pageErrors.map((error) => `PAGE ERROR ${error}`),
+  ].join('\n');
 }

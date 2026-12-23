@@ -1,0 +1,134 @@
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { createServer } from 'node:net';
+import { join } from 'node:path';
+
+import { _electron as electron, type ElectronApplication } from '@playwright/test';
+
+import { createMcpClient, type McpClient } from './api.ts';
+import { repository, studioMain, studioRoot } from './instance.ts';
+import type { Person } from './issuer.ts';
+import { createRecorder } from './recorder.ts';
+import type { Surface } from './surface.ts';
+
+// Fixed in src/studio/src/main/studio-config.ts, because Keycloak only accepts known addresses.
+const signInPort = 47_813;
+
+type StudioOptions = {
+  person: Person;
+  issuer: string;
+  serverUrl: string;
+  webUrl: string;
+  userData: string;
+  downloads: string;
+  log: string;
+};
+type StudioEvent =
+  | { kind: 'message'; text: string }
+  | { kind: 'request'; id: number; method: string; url: string; body: string }
+  | { kind: 'response'; id: number; result: string };
+
+type McpConfiguration = { mcpServers: Record<string, { url: string; headers: Record<string, string> }> };
+
+// The same file the agent reads: the proxy to the server and the tools that steer the app.
+async function findAgent(userData: string): Promise<McpClient[]> {
+  const sessions = join(userData, 'agents/sessions');
+  const files = existsSync(sessions)
+    ? readdirSync(sessions)
+        .map((id) => join(sessions, id, 'mcp.json'))
+        .filter((file) => existsSync(file))
+        .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)
+    : [];
+  if (!files[0]) {
+    return [];
+  }
+  const { mcpServers } = JSON.parse(readFileSync(files[0], 'utf8')) as McpConfiguration;
+  return Object.values(mcpServers).map(({ url, headers }) =>
+    createMcpClient((init) => fetch(url, { ...init, headers: { ...init.headers, ...headers } })),
+  );
+}
+
+async function expectFreeSignInPort() {
+  await new Promise<void>((resolve, reject) => {
+    const probe = createServer();
+    probe.once('error', () =>
+      reject(new Error(`Port ${signInPort} is in use: another Studio on this computer is signing in at the moment.`)),
+    );
+    probe.listen(signInPort, '127.0.0.1', () => probe.close(() => resolve()));
+  });
+}
+
+export async function openStudioSurface(
+  options: StudioOptions,
+): Promise<{ app: ElectronApplication; surface: Surface }> {
+  const { person, issuer, serverUrl, webUrl, userData, downloads, log } = options;
+  mkdirSync(userData, { recursive: true });
+  const { ELECTRON_RENDERER_URL: _, DM_STUDIO_UPDATE_FAKE: __, ...environment } = process.env;
+  const app = await electron.launch({
+    executablePath: createRequire(join(studioRoot, 'package.json'))('electron') as string,
+    args: [
+      '-r',
+      join(import.meta.dirname, 'studio-stand-ins.cjs'),
+      studioMain,
+      `--user-data-dir=${userData}`,
+      '--lang=en-US',
+    ],
+    cwd: studioRoot,
+    env: {
+      ...(environment as Record<string, string>),
+      DMTOOL_ISSUER: issuer,
+      DMTOOL_API_URL: serverUrl,
+      DMTOOL_WEB_URL: webUrl,
+      DM_STUDIO_HIDDEN: '1',
+      // Never the real agents of this computer or ~/.lorewyrm.
+      DM_STUDIO_AGENT_PATH: join(repository, 'smoke/fake-agents'),
+      DM_STUDIO_AGENT_WORKSPACE: join(userData, 'agent-workspace'),
+      VERIFY_STUDIO: JSON.stringify({ issuer, person, downloads }),
+    },
+    timeout: 30_000,
+  });
+  app.process().stderr?.on('data', (chunk: Buffer) => appendFileSync(log, chunk));
+
+  const page = await app.firstWindow({ timeout: 30_000 });
+  const recorder = createRecorder(page);
+  // The Studio talks to the server in its main process, which the window does not see.
+  app.on('console', (message) => {
+    const text = message.text();
+    if (!text.startsWith('verify:')) {
+      recorder.addMessage({ type: message.type(), text, url: 'main process' });
+      return;
+    }
+    const event = JSON.parse(text.slice('verify:'.length)) as StudioEvent;
+    if (event.kind === 'message') {
+      recorder.addMessage({ type: 'studio', text: event.text });
+    } else if (event.kind === 'request') {
+      recorder.begin(event.id, event.method, event.url, event.body);
+    } else {
+      recorder.finish(event.id, event.result);
+    }
+  });
+
+  const resize = async (width: number, height: number) => {
+    await app.evaluate(
+      ({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0]?.setContentSize(size.width, size.height),
+      { width, height },
+    );
+    await page.waitForFunction((expected) => innerWidth === expected, width);
+  };
+  await resize(1440, 900);
+  const surface: Surface = {
+    name: 'studio',
+    page,
+    recorder,
+    open: async (path) => {
+      await page.goto(`${page.url().split('#')[0]}#${path}`);
+      await page.reload();
+    },
+    resize,
+    agent: () => findAgent(userData),
+    prepareSignIn: expectFreeSignInPort,
+    // Done by studio-stand-ins.cjs, when the Studio opens the browser.
+    chooseIdentity: async () => undefined,
+  };
+  return { app, surface };
+}

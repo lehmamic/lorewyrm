@@ -220,9 +220,9 @@ public sealed class CampaignMembershipCommandTests
     private Task<CampaignResponse> InviteAsync(InviteeData invitee, string? locale = null) =>
         new InviteToCampaignCommandHandler(
                 _context.Campaigns,
-                _context.Worlds,
                 _context.Invitees,
                 _context.InvitationMailer,
+                _context.CampaignResponses,
                 _context.CurrentUser,
                 _context.Policy,
                 _context.Clock)
@@ -233,19 +233,35 @@ public sealed class CampaignMembershipCommandTests
         {
             "invite" => InviteAsync(new InviteeData(null, "new@example.com", null)),
             "withdraw" => new WithdrawCampaignInvitationCommandHandler(
-                    _context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)
+                    _context.Campaigns,
+                    _context.Policy,
+                    _context.CampaignResponses,
+                    _context.Clock)
                 .Handle(new WithdrawCampaignInvitationCommand(_campaign.Id, _invitation.Id), Token).AsTask(),
             "restoreInvitation" => new RestoreCampaignInvitationCommandHandler(
-                    _context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)
+                    _context.Campaigns,
+                    _context.Policy,
+                    _context.CampaignResponses,
+                    _context.Clock)
                 .Handle(new RestoreCampaignInvitationCommand(_campaign.Id, _invitation.Id), Token).AsTask(),
             "changeRole" => new ChangeCampaignMemberRoleCommandHandler(
-                    _context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)
+                    _context.Campaigns,
+                    _context.Policy,
+                    _context.CampaignResponses,
+                    _context.Clock)
                 .Handle(new ChangeCampaignMemberRoleCommand(_campaign.Id, _player.Id, CampaignRole.GameMaster), Token).AsTask(),
             "remove" => new RemoveCampaignMemberCommandHandler(
-                    _context.Campaigns, _context.Worlds, _context.Users, _context.Policy, _context.Clock)
+                    _context.Campaigns,
+                    _context.Users,
+                    _context.Policy,
+                    _context.CampaignResponses,
+                    _context.Clock)
                 .Handle(new RemoveCampaignMemberCommand(_campaign.Id, _player.Id), Token).AsTask(),
             "restoreMember" => new RestoreCampaignMemberCommandHandler(
-                    _context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)
+                    _context.Campaigns,
+                    _context.Policy,
+                    _context.CampaignResponses,
+                    _context.Clock)
                 .Handle(new RestoreCampaignMemberCommand(_campaign.Id, _player.Id), Token).AsTask(),
             _ => throw new ArgumentOutOfRangeException(nameof(action)),
         };

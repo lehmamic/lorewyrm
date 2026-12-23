@@ -2,7 +2,6 @@ using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Invitations;
-using DmTool.Application.Worlds;
 using DmTool.Domain.Authorization;
 using Mediator;
 using NodaTime;
@@ -11,9 +10,9 @@ namespace DmTool.Application.Campaigns.Commands.InviteToCampaign;
 
 public sealed class InviteToCampaignCommandHandler(
     ICampaignRepository campaigns,
-    IWorldRepository worlds,
     Invitees invitees,
     InvitationMailer mailer,
+    CampaignResponses responses,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -29,6 +28,6 @@ public sealed class InviteToCampaignCommandHandler(
         await campaigns.UpdateAsync(campaign, cancellationToken);
         await mailer.SendAsync(invitation, campaign, command.Locale);
 
-        return campaign.ToResponse(await worlds.LoadAsync(campaign.WorldId, cancellationToken), policy);
+        return await responses.CreateAsync(campaign, cancellationToken);
     }
 }

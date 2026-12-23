@@ -10,6 +10,7 @@ public sealed class RemoveWorldContributorCommandHandler(
     IWorldRepository worlds,
     IUserRepository users,
     IAuthorizationPolicy policy,
+    WorldResponses responses,
     IClock clock)
     : ICommandHandler<RemoveWorldContributorCommand, WorldResponse>
 {
@@ -22,6 +23,6 @@ public sealed class RemoveWorldContributorCommandHandler(
         world.RemoveContributor(command.UserId, removed.SingleOrDefault()?.Email, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
 
-        return world.ToResponse(policy);
+        return await responses.CreateAsync(world, cancellationToken);
     }
 }

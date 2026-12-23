@@ -7,7 +7,11 @@ using Mediator;
 namespace DmTool.Application.Campaigns.Queries.ListGuestCampaignsOfWorld;
 
 public sealed class ListGuestCampaignsOfWorldQueryHandler(
-    ICampaignRepository campaigns, ISessionRepository sessions, IWorldRepository worlds, IAuthorizationPolicy policy)
+    ICampaignRepository campaigns,
+    ISessionRepository sessions,
+    IWorldRepository worlds,
+    IAuthorizationPolicy policy,
+    CampaignResponses responses)
     : IQueryHandler<ListGuestCampaignsOfWorldQuery, IReadOnlyList<CampaignResponse>>
 {
     public async ValueTask<IReadOnlyList<CampaignResponse>> Handle(
@@ -30,6 +34,6 @@ public sealed class ListGuestCampaignsOfWorldQueryHandler(
             .Where(campaign => !campaign.IsDeleted && policy.Can(campaign.Members, CampaignPermission.ViewSecrets))
             .ToList();
 
-        return await visible.ToResponsesAsync(worlds, policy, cancellationToken);
+        return await responses.CreateAsync(visible, cancellationToken);
     }
 }

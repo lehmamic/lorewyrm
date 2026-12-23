@@ -56,6 +56,8 @@ without a deploy of the app.
 - **The app without production plugins.** The image no longer contains the D&D plugin. `RulePlugins:BundlePath` stays for local
   work, tests and the fixture plugins. A CI job runs the golden cases of the plugins in production against Jint, the worker and
   the smoke test. A system with an installed release plugin is active, also without an entry in `RuleSystemCatalog`.
+  Its name comes from the manifest of the highest release. A prerelease activates nothing, but content packs are accepted for it.
+  The catalog stays for planned systems and for the official settings of a system.
 
 ## Status
 

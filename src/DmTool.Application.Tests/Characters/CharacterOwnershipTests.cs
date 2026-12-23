@@ -85,6 +85,24 @@ public sealed class CharacterOwnershipTests
         await Assert.ThrowsAsync(exception, () => StartOwnAsync(system));
 
     [Fact]
+    public async Task StartsAnOwnCharacterOfASystemThatHasOnlyAnInstalledRelease()
+    {
+        _context.Has(PluginOf("chess", pack: WorkflowPack));
+
+        var character = await StartOwnAsync("chess");
+
+        Assert.Equal(("chess", "Chess"), (character.RuleSystem.Id, character.RuleSystem.Name));
+    }
+
+    [Fact]
+    public async Task APrereleaseIsNotEnoughForAnOwnCharacter()
+    {
+        _context.Has(PluginOf("chess", "1.0.0-beta.1", pack: WorkflowPack));
+
+        await Assert.ThrowsAsync<DomainException>(() => StartOwnAsync("chess"));
+    }
+
+    [Fact]
     public async Task MyCharactersAreOnlyMine()
     {
         var mine = Seed(_player, _campaign.Id);
@@ -346,7 +364,12 @@ public sealed class CharacterOwnershipTests
 
     private async Task<CharacterResponse> StartOwnAsync(string system) =>
         await new StartOwnCharacterCommandHandler(
-                _context.Characters, _context.CharacterRules, _context.CharacterResponses, _context.CurrentUser, _context.Clock)
+                _context.Characters,
+                _context.CharacterRules,
+                _context.RuleSystems,
+                _context.CharacterResponses,
+                _context.CurrentUser,
+                _context.Clock)
             .Handle(new StartOwnCharacterCommand(system), Token);
 
     private async Task<CharacterResponse> StartForAsync(UserId? owner) =>

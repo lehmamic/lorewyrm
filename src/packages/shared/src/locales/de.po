@@ -5468,6 +5468,10 @@ msgstr "Dieses Regelsystem hat noch keinen Charakterbogen"
 msgid "This rule system has no plugin"
 msgstr "Dieses Regelsystem hat kein Plugin"
 
+#: src/packages/shared/src/worlds/world-form.tsx
+msgid "This rule system lists no settings. Enter the name of the setting."
+msgstr "Dieses Regelsystem listet keine Settings auf. Gib den Namen des Settings ein."
+
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "This scene has no text yet."
 msgstr "Diese Szene hat noch keinen Text."

@@ -6,7 +6,11 @@ using NodaTime;
 
 namespace DmTool.Application.Worlds.Commands.UpdateWorld;
 
-public sealed class UpdateWorldCommandHandler(IWorldRepository worlds, IAuthorizationPolicy policy, IClock clock)
+public sealed class UpdateWorldCommandHandler(
+    IWorldRepository worlds,
+    IAuthorizationPolicy policy,
+    WorldResponses responses,
+    IClock clock)
     : ICommandHandler<UpdateWorldCommand, WorldResponse>
 {
     public async ValueTask<WorldResponse> Handle(UpdateWorldCommand command, CancellationToken cancellationToken)
@@ -17,6 +21,6 @@ public sealed class UpdateWorldCommandHandler(IWorldRepository worlds, IAuthoriz
         world.Update(command.Name, command.Description, command.SettingNotes, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
 
-        return world.ToResponse(policy);
+        return await responses.CreateAsync(world, cancellationToken);
     }
 }

@@ -27,7 +27,7 @@ public sealed class CampaignTests
 
     [Fact]
     public void RejectsAPlannedRuleSystem() =>
-        Assert.Throws<DomainException>(() => Start(ruleSystem: RuleSystemId.From("daggerheart")));
+        Assert.Throws<DomainException>(() => Start(ruleSystem: RuleSystemCatalog.Get(RuleSystemId.From("daggerheart"))));
 
     [Theory]
     [InlineData(0)]
@@ -49,12 +49,31 @@ public sealed class CampaignTests
         var world = WorldFactory.Own(GameMaster);
         var campaign = CampaignFactory.Start(world, GameMaster);
 
-        campaign.UpdateBasics(world, CampaignKind.OneShot, "Night Heist", "Steal the crown", RuleSystemCatalog.DnD2024, 1, 5, Now);
+        campaign.UpdateBasics(world, CampaignKind.OneShot, "Night Heist", "Steal the crown", RuleSystemCatalog.Get(RuleSystemCatalog.DnD2024), 1, 5, Now);
 
         Assert.Equal(CampaignKind.OneShot, campaign.Kind);
         Assert.Equal("Night Heist", campaign.Name);
         Assert.Equal("Steal the crown", campaign.Pitch);
         Assert.Equal(5, campaign.StartLevel);
+    }
+
+    [Fact]
+    public void StartsWithAnActiveSystemOutsideTheCatalog() =>
+        Assert.Equal(Chess(RuleSystemStatus.Active).Id, Start(Chess(RuleSystemStatus.Active)).RuleSystemId);
+
+    [Fact]
+    public void ChecksTheRuleSystemOnUpdateOnlyWhenItChanges()
+    {
+        var world = WorldFactory.Own(GameMaster);
+        var started = CampaignFactory.Start(world, GameMaster);
+        var inactive = Chess(RuleSystemStatus.Planned);
+        var campaign = CampaignFactory.With(started, started.Members, inactive.Id);
+
+        campaign.UpdateBasics(world, CampaignKind.Campaign, "Renamed", null, inactive, 1, 1, Now);
+
+        Assert.Equal("Renamed", campaign.Name);
+        Assert.Throws<DomainException>(() =>
+            started.UpdateBasics(world, CampaignKind.Campaign, "Renamed", null, inactive, 1, 1, Now));
     }
 
     [Fact]
@@ -103,7 +122,7 @@ public sealed class CampaignTests
         var campaign = CampaignFactory.Start(world, GameMaster);
 
         Assert.Throws<DomainException>(() =>
-            campaign.UpdateBasics(world, (CampaignKind)42, "Name", null, RuleSystemCatalog.DnD2024, 1, 1, Now));
+            campaign.UpdateBasics(world, (CampaignKind)42, "Name", null, RuleSystemCatalog.Get(RuleSystemCatalog.DnD2024), 1, 1, Now));
     }
 
     [Fact]
@@ -150,14 +169,16 @@ public sealed class CampaignTests
             null, null));
     }
 
-    private static Campaign Start(RuleSystemId? ruleSystem = null, int startLevel = 1, CampaignKind kind = CampaignKind.Campaign) =>
+    private static RuleSystem Chess(RuleSystemStatus status) => new(RuleSystemId.From("chess"), "Chess", status, []);
+
+    private static Campaign Start(RuleSystem? ruleSystem = null, int startLevel = 1, CampaignKind kind = CampaignKind.Campaign) =>
         Campaign.Start(
             WorldFactory.Own(GameMaster),
             GameMaster,
             kind,
             "The Sunken Crown",
             null,
-            ruleSystem ?? RuleSystemCatalog.DnD2024,
+            ruleSystem ?? RuleSystemCatalog.Get(RuleSystemCatalog.DnD2024),
             1,
             startLevel,
             Party.Empty,

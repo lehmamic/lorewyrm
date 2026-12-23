@@ -6,11 +6,13 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
+using DmTool.Application.Campaigns;
 using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Invitations;
 using DmTool.Application.Mail;
 using DmTool.Application.RulePlugins;
+using DmTool.Application.RuleSystems;
 using DmTool.Application.Statblocks;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Campaigns;
@@ -35,11 +37,11 @@ internal sealed class HandlerContext
         CurrentUser.Id.Returns(_ => SignedIn);
         Policy = new AuthorizationPolicy(CurrentUser);
         CoverImages = new CoverImages(Images, CurrentUser);
-        Drafts = new WorldDrafts(Worlds, CoverImages, CurrentUser, Clock);
+        Drafts = new WorldDrafts(Worlds, RuleSystems, CoverImages, CurrentUser, Clock);
         Scopes = new ArticleScopes(Worlds, Campaigns);
         CharacterAccess = new CharacterAccess(Campaigns, CurrentUser);
         CharacterRules = new CharacterRules(RulePlugins);
-        CharacterResponses = new CharacterResponses(Campaigns, Users, CharacterAccess, Policy);
+        CharacterResponses = new CharacterResponses(Campaigns, Users, RuleSystems, CharacterAccess, Policy);
         Campaigns.FindByIdsAsync(Arg.Any<IReadOnlyCollection<CampaignId>>(), Arg.Any<CancellationToken>())
             .Returns(call => [.. _campaigns.Where(campaign => call.Arg<IReadOnlyCollection<CampaignId>>().Contains(campaign.Id))]);
         Campaigns.ListByWorldAsync(WorldId.New(), CancellationToken.None).ReturnsForAnyArgs([]);
@@ -66,6 +68,12 @@ internal sealed class HandlerContext
     public IUserRepository Users { get; } = Substitute.For<IUserRepository>();
 
     public InMemoryRulePluginRepository RulePlugins { get; } = new();
+
+    public RuleSystemDirectory RuleSystems => new(RulePlugins);
+
+    public WorldResponses WorldResponses => new(RuleSystems, Policy);
+
+    public CampaignResponses CampaignResponses => new(Worlds, RuleSystems, Policy);
 
     public InMemoryArticleRepository Articles { get; } = new();
 

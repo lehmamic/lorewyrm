@@ -13,6 +13,8 @@ internal static class RulePluginBundles
     public const string Pack =
         """{"entries":[{"id":"dnd-2024:class:fighter","type":"class","name":{"en":"Fighter","de":"Kämpfer"}}]}""";
 
+    private const string EmptyPack = """{"entries":[]}""";
+
     public static string Manifest(
         string version = "1.0.0", string api = "1.0", string id = "dnd-2024", string languages = """["en","de"]""") =>
         $$"""
@@ -33,6 +35,25 @@ internal static class RulePluginBundles
                 "proprietary"),
             Manifest(version),
             script,
+            pack,
+            WorldFactory.CreatedAt);
+
+    public static RulePlugin PluginOf(
+        string system,
+        string version = "1.0.0",
+        string name = "Chess",
+        string germanName = "Schach",
+        string pack = EmptyPack) =>
+        RulePlugin.Install(
+            PluginManifest.Create(
+                RuleSystemId.From(system),
+                PluginVersion.From(version),
+                ApiVersion.From("1.0"),
+                new Dictionary<string, string> { ["en"] = name, ["de"] = germanName },
+                ["en", "de"],
+                "proprietary"),
+            Manifest(version, id: system),
+            Script,
             pack,
             WorldFactory.CreatedAt);
 

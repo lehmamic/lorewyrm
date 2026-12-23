@@ -8,6 +8,7 @@ import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import type { PreparedImage } from '../images/prepare-image';
 import { createRelayEnvironment } from '../relay/create-relay-environment';
+import type { RuleSystemOption } from '../rule-systems/rule-system-option';
 import { createFixtureApi, ruleSystemsFixture } from '../test/api-fixtures';
 import { Providers } from '../test/render-app';
 import { emptyWorldDraft, isWorldDraftValid, toWorldDraftInput, type WorldDraft } from './world-draft';
@@ -22,18 +23,18 @@ vi.mock('../images/prepare-image', async (importOriginal) => ({
 
 let latest: WorldDraft = emptyWorldDraft('dnd-2024');
 
-function Harness() {
+function Harness({ ruleSystems }: { ruleSystems: ReadonlyArray<RuleSystemOption> }) {
   const [value, setValue] = useState(() => emptyWorldDraft('dnd-2024'));
   latest = value;
 
-  return <WorldForm value={value} onChange={setValue} ruleSystems={ruleSystemsFixture} />;
+  return <WorldForm value={value} onChange={setValue} ruleSystems={ruleSystems} />;
 }
 
-function renderForm(api = createFixtureApi()) {
+function renderForm(api = createFixtureApi(), ruleSystems: ReadonlyArray<RuleSystemOption> = ruleSystemsFixture) {
   return render(
     <Providers>
       <RelayEnvironmentProvider environment={createRelayEnvironment(api)}>
-        <Harness />
+        <Harness ruleSystems={ruleSystems} />
       </RelayEnvironmentProvider>
     </Providers>,
   );
@@ -74,6 +75,26 @@ describe('WorldForm', () => {
       ruleSystemId: 'dnd-2024',
       settingName: 'Eberron',
     });
+  });
+
+  it('asks for the name of the setting when the rule system lists none', async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm(createFixtureApi(), [
+      ...ruleSystemsFixture,
+      { id: 'chess', name: 'Chess', status: 'ACTIVE', officialSettings: [] },
+    ]);
+
+    await user.click(await screen.findByRole('radio', { name: /Official setting/ }));
+    await user.click(screen.getByRole('combobox', { name: /Rule system/ }));
+    await user.click(screen.getByRole('option', { name: 'Chess' }));
+
+    expect(isWorldDraftValid(latest)).toBe(false);
+
+    await user.type(screen.getByRole('textbox', { name: /Setting/ }), 'The Board');
+
+    expect(isWorldDraftValid(latest)).toBe(true);
+    expect(toWorldDraftInput(latest)).toMatchObject({ ruleSystemId: 'chess', settingName: 'The Board' });
+    await expectNoAxeViolations(container);
   });
 
   it('keeps edits made while the cover image uploads', async () => {

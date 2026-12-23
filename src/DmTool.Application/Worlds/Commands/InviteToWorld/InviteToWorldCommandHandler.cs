@@ -12,6 +12,7 @@ public sealed class InviteToWorldCommandHandler(
     IWorldRepository worlds,
     Invitees invitees,
     InvitationMailer mailer,
+    WorldResponses responses,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -28,6 +29,6 @@ public sealed class InviteToWorldCommandHandler(
         await worlds.UpdateAsync(world, cancellationToken);
         await mailer.SendAsync(invitation, world, command.Locale);
 
-        return world.ToResponse(policy);
+        return await responses.CreateAsync(world, cancellationToken);
     }
 }

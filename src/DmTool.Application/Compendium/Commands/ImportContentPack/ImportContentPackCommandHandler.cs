@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.RuleSystems;
 using DmTool.Domain.Compendium;
 using Mediator;
 using NodaTime;
@@ -13,6 +14,7 @@ public sealed class ImportContentPackCommandHandler(
     IBookContentRepository books,
     IContentPackRepository packs,
     IImageStore images,
+    RuleSystemDirectory ruleSystems,
     IClock clock)
     : ICommandHandler<ImportContentPackCommand, ImportContentPackResponse>
 {
@@ -20,7 +22,7 @@ public sealed class ImportContentPackCommandHandler(
         ImportContentPackCommand command, CancellationToken cancellationToken)
     {
         var now = clock.GetCurrentInstant();
-        var parsed = ContentPackReader.Read(command, now);
+        var parsed = ContentPackReader.Read(command, await ruleSystems.LoadAsync(cancellationToken), now);
         var pack = parsed.Pack;
 
         var installed = await packs.FindByIdAsync(pack.Id, cancellationToken);

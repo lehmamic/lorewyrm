@@ -20,6 +20,7 @@ using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Testing;
 using NSubstitute;
+using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Books;
 
@@ -36,7 +37,12 @@ public sealed class BookHandlerTests : IAsyncLifetime
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
         await new ImportContentPackCommandHandler(
-            _context.Compendium, _context.BookContent, _context.ContentPacks, _context.Images, _context.Clock)
+            _context.Compendium,
+            _context.BookContent,
+            _context.ContentPacks,
+            _context.Images,
+            _context.RuleSystems,
+            _context.Clock)
             .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
         _context.Users.FindByIdAsync(_user.Id, Arg.Any<CancellationToken>()).Returns(_user);
         _context.Users.SearchAsync(Arg.Any<string?>(), Arg.Any<IReadOnlyCollection<UserId>?>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
@@ -88,6 +94,16 @@ public sealed class BookHandlerTests : IAsyncLifetime
         Assert.NotEmpty(book.Version);
         Assert.Equal("D&D 5.5e (2024)", book.SystemName);
         Assert.Equal(["dnd-2024:sample-srd"], books.Where(candidate => !candidate.IsLicensed).Select(candidate => candidate.Id));
+    }
+
+    [Fact]
+    public async Task ABookNamesItsSystemInTheLanguageOfTheInstalledPlugin()
+    {
+        Administrate();
+        _context.Has(PluginOf("dnd-2024", name: "Dungeons", germanName: "Verliese"));
+
+        Assert.Equal("Verliese", Assert.Single(await ListBooks("de")).SystemName);
+        Assert.Equal("Dungeons", Assert.Single(await ListBooks("en")).SystemName);
     }
 
     [Fact]
@@ -327,7 +343,12 @@ public sealed class BookHandlerTests : IAsyncLifetime
 
     private async Task<IReadOnlyList<BookResponse>> ListBooks(string locale = "en", bool includeOpen = false) =>
         await new ListBooksQueryHandler(
-                Catalog(), _context.ContentPacks, _context.BookLicenses, _context.Users, _context.Policy)
+                Catalog(),
+                _context.ContentPacks,
+                _context.BookLicenses,
+                _context.Users,
+                _context.RuleSystems,
+                _context.Policy)
             .Handle(new ListBooksQuery(locale, includeOpen), Token);
 
     private async Task<bool> HasImportedBooks(Campaign campaign) =>
@@ -346,13 +367,23 @@ public sealed class BookHandlerTests : IAsyncLifetime
 
     private async Task Unlock(Campaign campaign, string book) =>
         await new UnlockCampaignBookCommandHandler(
-                _context.Campaigns, _context.Worlds, _context.BookLicenses, _context.BookUnlocks, Catalog(),
-                _context.Policy, _context.CurrentUser, _context.Clock)
+                _context.Campaigns,
+                _context.BookLicenses,
+                _context.BookUnlocks,
+                Catalog(),
+                _context.Policy,
+                _context.CampaignResponses,
+                _context.CurrentUser,
+                _context.Clock)
             .Handle(new UnlockCampaignBookCommand(campaign.Id, book), Token);
 
     private async Task Lock(Campaign campaign, string book) =>
         await new LockCampaignBookCommandHandler(
-                _context.Campaigns, _context.Worlds, _context.BookUnlocks, _context.Policy, _context.CurrentUser)
+                _context.Campaigns,
+                _context.BookUnlocks,
+                _context.Policy,
+                _context.CampaignResponses,
+                _context.CurrentUser)
             .Handle(new LockCampaignBookCommand(campaign.Id, book), Token);
 
     private async Task<IReadOnlyList<CampaignBookResponse>> CampaignBooks(Campaign campaign) =>

@@ -17,6 +17,9 @@ public static class PluginUpdatePolicy
     public static int LatestMajor(IEnumerable<RulePlugin> installed) =>
         Releases(installed).Select(plugin => plugin.Manifest.Version.MajorLine).DefaultIfEmpty(DefaultMajor).Max();
 
+    public static RulePlugin? LatestRelease(IEnumerable<RulePlugin> installed) =>
+        Releases(installed).MaxBy(plugin => plugin.Manifest.Version);
+
     private static IEnumerable<RulePlugin> Releases(IEnumerable<RulePlugin> installed) =>
         installed.Where(plugin => !plugin.Manifest.Version.IsPrerelease);
 }

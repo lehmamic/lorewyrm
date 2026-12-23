@@ -18,9 +18,11 @@ public sealed class CreateCampaignCommandHandler(
     IWorldRepository worlds,
     ICampaignRepository campaigns,
     IRulePluginRepository rulePlugins,
+    RuleSystemDirectory ruleSystems,
     IAuthorizationPolicy policy,
     WorldDrafts drafts,
     CoverImages coverImages,
+    CampaignResponses responses,
     ICurrentUser currentUser,
     IClock clock)
     : ICommandHandler<CreateCampaignCommand, CampaignResponse>
@@ -28,7 +30,8 @@ public sealed class CreateCampaignCommandHandler(
     public async ValueTask<CampaignResponse> Handle(CreateCampaignCommand command, CancellationToken cancellationToken)
     {
         var (world, isNewWorld) = await ResolveWorldAsync(command, cancellationToken);
-        var ruleSystemId = RuleSystemMapper.ParseRuleSystemId(command.RuleSystemId);
+        var ruleSystem = (await ruleSystems.LoadAsync(cancellationToken))
+            .Get(RuleSystemMapper.ParseRuleSystemId(command.RuleSystemId));
 
         var campaign = Campaign.Start(
             world,
@@ -36,8 +39,8 @@ public sealed class CreateCampaignCommandHandler(
             command.Kind,
             command.Name,
             command.Pitch,
-            ruleSystemId,
-            await rulePlugins.LatestMajorAsync(ruleSystemId, cancellationToken),
+            ruleSystem,
+            await rulePlugins.LatestMajorAsync(ruleSystem.Id, cancellationToken),
             command.StartLevel,
             command.Party.ToParty(),
             command.Rhythm.ToRhythm(),
@@ -59,7 +62,7 @@ public sealed class CreateCampaignCommandHandler(
             throw;
         }
 
-        return campaign.ToResponse(world, policy);
+        return await responses.CreateAsync(campaign, world, cancellationToken);
     }
 
     private async Task<(World World, bool IsNew)> ResolveWorldAsync(

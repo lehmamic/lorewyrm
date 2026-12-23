@@ -26,7 +26,7 @@ public sealed class WorldCommandTests
     [Fact]
     public async Task CreatesAnOwnWorldForTheCaller()
     {
-        var response = await new CreateWorldCommandHandler(_context.Worlds, _context.Policy, _context.Drafts).Handle(
+        var response = await new CreateWorldCommandHandler(_context.Worlds, _context.Drafts, _context.WorldResponses).Handle(
             new CreateWorldCommand(new WorldDraft(WorldKind.Own, "Aerthos", null, null, null, new AppearanceData(AppearanceColor.Teal, null))),
             Token);
 
@@ -43,7 +43,7 @@ public sealed class WorldCommandTests
         var existing = WorldFactory.Eberron(_context.SignedIn);
         _context.Worlds.FindOfficialSettingAsync(_context.SignedIn, RuleSystemCatalog.DnD2024, "eberron", Token).Returns(existing);
 
-        var response = await new CreateWorldCommandHandler(_context.Worlds, _context.Policy, _context.Drafts).Handle(
+        var response = await new CreateWorldCommandHandler(_context.Worlds, _context.Drafts, _context.WorldResponses).Handle(
             new CreateWorldCommand(
                 new WorldDraft(WorldKind.OfficialSetting, null, "dnd-2024", "eberron", null, new AppearanceData(AppearanceColor.Red, null))),
             Token);
@@ -63,7 +63,7 @@ public sealed class WorldCommandTests
         _context.Images.FindAsync(stored.Id, Arg.Any<CancellationToken>()).Returns(stored);
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
-            await new CreateWorldCommandHandler(_context.Worlds, _context.Policy, _context.Drafts).Handle(
+            await new CreateWorldCommandHandler(_context.Worlds, _context.Drafts, _context.WorldResponses).Handle(
                 new CreateWorldCommand(
                     new WorldDraft(WorldKind.Own, "Aerthos", null, null, null, new AppearanceData(AppearanceColor.Teal, imageId))),
                 Token));
@@ -75,7 +75,7 @@ public sealed class WorldCommandTests
         var world = _context.Has(WorldFactory.Own(UserId.New()));
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
-            await new GetWorldQueryHandler(_context.Worlds, _context.Policy).Handle(new GetWorldQuery(world.Id), Token));
+            await new GetWorldQueryHandler(_context.Worlds, _context.Policy, _context.WorldResponses).Handle(new GetWorldQuery(world.Id), Token));
     }
 
     [Fact]
@@ -88,7 +88,11 @@ public sealed class WorldCommandTests
                 world.Id, world.Name, world.Kind, world.Setting, world.Description, world.SettingNotes, world.Appearance,
                 world.Members.With(_context.SignedIn, WorldRole.Contributor), world.CreatedAt, null, null));
 
-        var updated = await new UpdateWorldCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+        var updated = await new UpdateWorldCommandHandler(
+            _context.Worlds,
+            _context.Policy,
+            _context.WorldResponses,
+            _context.Clock)
             .Handle(new UpdateWorldCommand(shared.Id, "Renamed", null, null), Token);
 
         Assert.Equal("Renamed", updated.Name);
@@ -115,9 +119,9 @@ public sealed class WorldCommandTests
         Assert.True(world.IsDeleted);
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
-            await new GetWorldQueryHandler(_context.Worlds, _context.Policy).Handle(new GetWorldQuery(world.Id), Token));
+            await new GetWorldQueryHandler(_context.Worlds, _context.Policy, _context.WorldResponses).Handle(new GetWorldQuery(world.Id), Token));
 
-        await new RestoreWorldCommandHandler(_context.Worlds, _context.Policy, _context.Clock)
+        await new RestoreWorldCommandHandler(_context.Worlds, _context.Policy, _context.WorldResponses, _context.Clock)
             .Handle(new RestoreWorldCommand(world.Id), Token);
         Assert.False(world.IsDeleted);
         await _context.Worlds.Received(2).UpdateAsync(world, Token);

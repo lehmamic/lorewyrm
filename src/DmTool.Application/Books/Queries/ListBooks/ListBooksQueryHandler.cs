@@ -1,7 +1,8 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.RuleSystems;
 using DmTool.Domain.Compendium;
-using DmTool.Domain.RuleSystems;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
 using Mediator;
 
@@ -12,6 +13,7 @@ public sealed class ListBooksQueryHandler(
     IContentPackRepository packs,
     IBookLicenseRepository licenses,
     IUserRepository users,
+    RuleSystemDirectory ruleSystems,
     IAuthorizationPolicy policy)
     : IQueryHandler<ListBooksQuery, IReadOnlyList<BookResponse>>
 {
@@ -30,8 +32,9 @@ public sealed class ListBooksQueryHandler(
         var names = (await users.FindByIdsAsync(
                 [.. owners.SelectMany(book => book).Distinct()], cancellationToken))
             .ToDictionary(user => user.Id, user => user.DisplayName ?? user.Email);
+        var systems = await ruleSystems.LoadAsync(cancellationToken);
 
-        return [.. books.Select(book => ToResponse(book, counts, [.. owners[book.Id]], names, query.Locale))];
+        return [.. books.Select(book => ToResponse(book, counts, [.. owners[book.Id]], names, systems, query.Locale))];
     }
 
     private static BookResponse ToResponse(
@@ -39,11 +42,12 @@ public sealed class ListBooksQueryHandler(
         IReadOnlyDictionary<BookId, int> counts,
         IReadOnlyCollection<UserId> owners,
         IReadOnlyDictionary<UserId, string?> names,
+        InstalledRuleSystems systems,
         string locale) =>
         new(
             book.Id.Value,
             book.Id.SystemId.Value,
-            RuleSystemCatalog.Find(book.Id.SystemId)?.Name ?? book.Id.SystemId.Value,
+            systems.NameIn(book.Id.SystemId, locale),
             book.NameIn(locale),
             book.Kind == SourceKind.Book,
             book.Version,

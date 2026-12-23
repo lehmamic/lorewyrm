@@ -1,3 +1,4 @@
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Domain.RulePlugins;
@@ -38,4 +39,6 @@ public sealed record PluginManifest(
 
         return new PluginManifest(systemId, version, api, name, languages, license.Trim());
     }
+
+    public string NameIn(string locale) => new LocalizedText(Name).Resolve(locale, LocalizedText.Fallback).Text;
 }

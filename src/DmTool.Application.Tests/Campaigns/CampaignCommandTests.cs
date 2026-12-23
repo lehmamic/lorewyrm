@@ -97,14 +97,21 @@ public sealed class CampaignCommandTests
                 started.Party, started.Rhythm, started.Appearance, started.Members.With(_context.SignedIn, CampaignRole.Player),
                 started.CreatedAt, null, null));
 
-        var viewed = await new GetCampaignQueryHandler(_context.Campaigns, _context.Worlds, _context.Policy)
+        var viewed = await new GetCampaignQueryHandler(_context.Campaigns, _context.Policy, _context.CampaignResponses)
             .Handle(new GetCampaignQuery(campaign.Id), Token);
 
         Assert.Equal(CampaignRole.Player, viewed.ViewerRole);
         Assert.False(viewed.ViewerCanEdit);
         Assert.False(viewed.World.ViewerCanView);
         await Assert.ThrowsAsync<AccessDeniedException>(async () =>
-            await new UpdateCampaignBasicsCommandHandler(_context.Campaigns, _context.Worlds, _context.RulePlugins, _context.Policy, _context.Clock)
+            await new UpdateCampaignBasicsCommandHandler(
+                _context.Campaigns,
+                _context.Worlds,
+                _context.RulePlugins,
+                _context.RuleSystems,
+                _context.Policy,
+                _context.CampaignResponses,
+                _context.Clock)
                 .Handle(new UpdateCampaignBasicsCommand(campaign.Id, CampaignKind.OneShot, "X", null, "dnd-2024", 1), Token));
         await Assert.ThrowsAsync<AccessDeniedException>(async () =>
             await new DeleteCampaignCommandHandler(_context.Campaigns, _context.Policy, _context.Clock)
@@ -117,7 +124,11 @@ public sealed class CampaignCommandTests
         var world = _context.Has(WorldFactory.Own(_context.SignedIn));
         var campaign = _context.Has(CampaignFactory.Start(world, _context.SignedIn));
 
-        var response = await new ChangeCampaignRhythmCommandHandler(_context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)
+        var response = await new ChangeCampaignRhythmCommandHandler(
+            _context.Campaigns,
+            _context.Policy,
+            _context.CampaignResponses,
+            _context.Clock)
             .Handle(
                 new ChangeCampaignRhythmCommand(
                     campaign.Id,
@@ -139,10 +150,15 @@ public sealed class CampaignCommandTests
         Assert.True(campaign.IsDeleted);
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
-            await new GetCampaignQueryHandler(_context.Campaigns, _context.Worlds, _context.Policy)
+            await new GetCampaignQueryHandler(_context.Campaigns, _context.Policy, _context.CampaignResponses)
                 .Handle(new GetCampaignQuery(campaign.Id), Token));
 
-        var restored = await new RestoreCampaignCommandHandler(_context.Campaigns, _context.Worlds, _context.Policy, _context.Clock)
+        var restored = await new RestoreCampaignCommandHandler(
+            _context.Campaigns,
+            _context.Worlds,
+            _context.Policy,
+            _context.CampaignResponses,
+            _context.Clock)
             .Handle(new RestoreCampaignCommand(campaign.Id), Token);
         Assert.Equal(campaign.Id.Value, restored.Id);
         Assert.False(campaign.IsDeleted);
@@ -156,7 +172,10 @@ public sealed class CampaignCommandTests
         var first = CampaignFactory.Start(world, _context.SignedIn, "Zephyr");
         _context.Campaigns.ListForMemberAsync(_context.SignedIn, Token).Returns([first, second]);
 
-        var listed = await new ListMyCampaignsQueryHandler(_context.Campaigns, _context.Worlds, _context.CurrentUser, _context.Policy)
+        var listed = await new ListMyCampaignsQueryHandler(
+            _context.Campaigns,
+            _context.CampaignResponses,
+            _context.CurrentUser)
             .Handle(new ListMyCampaignsQuery(), Token);
 
         Assert.Equal(["Ashes", "Zephyr"], listed.Select(campaign => campaign.Name));
@@ -164,7 +183,17 @@ public sealed class CampaignCommandTests
     }
 
     private CreateCampaignCommandHandler CreateHandler() =>
-        new(_context.Worlds, _context.Campaigns, _context.RulePlugins, _context.Policy, _context.Drafts, _context.CoverImages, _context.CurrentUser, _context.Clock);
+        new(
+            _context.Worlds,
+            _context.Campaigns,
+            _context.RulePlugins,
+            _context.RuleSystems,
+            _context.Policy,
+            _context.Drafts,
+            _context.CoverImages,
+            _context.CampaignResponses,
+            _context.CurrentUser,
+            _context.Clock);
 
     private static CreateCampaignCommand Create(WorldId? worldId, WorldDraft? draft) =>
         new(

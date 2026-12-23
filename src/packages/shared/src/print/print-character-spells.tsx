@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Sparkles } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { Spinner } from '@lorewyrm/design-system';
 import type { CharacterDraft, Entry, LocalizedText } from '@lorewyrm/plugin-api';
@@ -9,6 +9,7 @@ import type { CharacterSheetData } from '../character-sheet/use-character-sheet'
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { EntryType } from '../compendium/entry-type';
 import { useLocale } from '../i18n/locale-provider';
+import { useFreshQuery } from '../relay/use-fresh-query';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
 import type { printCharacterSpellsQuery } from './__generated__/printCharacterSpellsQuery.graphql';
 import { PrintEntryCards } from './cards/print-entry-cards';
@@ -32,7 +33,7 @@ type SpellCardsProps = {
 
 function SpellCards({ ids, title, campaignId, attribution, packEntries }: SpellCardsProps) {
   const { locale } = useLocale();
-  const { compendiumEntriesByIds } = useLazyLoadQuery<printCharacterSpellsQuery>(
+  const { compendiumEntriesByIds } = useFreshQuery<printCharacterSpellsQuery>(
     graphql`
       query printCharacterSpellsQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
         compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: true, locale: $locale) {
@@ -41,7 +42,6 @@ function SpellCards({ ids, title, campaignId, attribution, packEntries }: SpellC
       }
     `,
     { ids, campaignId, locale },
-    { fetchPolicy: 'network-only' },
   );
 
   return (

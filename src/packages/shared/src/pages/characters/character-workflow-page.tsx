@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, Navigate, useParams } from 'react-router';
 
 import { Alert, Tone } from '@lorewyrm/design-system';
@@ -8,6 +8,7 @@ import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
+import { useFreshQuery } from '../../relay/use-fresh-query';
 import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -93,7 +94,7 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
 
 function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: string | null; characterId: string }) {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<characterWorkflowPageQuery>(
+  const data = useFreshQuery<characterWorkflowPageQuery>(
     graphql`
       query characterWorkflowPageQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!) {
         campaign(id: $campaignId) @include(if: $inCampaign) {
@@ -129,7 +130,6 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
       }
     `,
     { campaignId: campaignId ?? '', characterId, inCampaign: campaignId !== null },
-    { fetchPolicy: 'network-only' },
   );
   const { campaign, character } = data;
 

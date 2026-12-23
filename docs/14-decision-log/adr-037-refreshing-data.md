@@ -20,6 +20,9 @@ mounted `useLazyLoadQuery`. `refresh()` loads them all again; no page has to do 
   "Load more" adds rows during the refresh, the answers are dropped and loaded again, as after a mutation.
 - **A view that failed to load is tried again.** Relay keeps the error of a query per environment object for minutes. `QueryBoundary`
   therefore gives its children a copy of the environment on the same store.
+- **A view that must not start with stored data** uses `useFreshQuery` instead of the policy `network-only`. Relay asks again whenever
+  the effects of a view run again, and `network-only` hides the view while it waits. In `StrictMode` React reruns the effects each time
+  the view comes back, so it never stops loading. `useFreshQuery` switches to `store-or-network` once the answer is shown.
 - **Forms that are always open** use `useSavedDraft`: without changes they follow the loaded values, changed input stays.
 
 A refresh starts with the button in the header, Cmd/Ctrl+R or the app command `app.refresh`; on its own when the window comes back

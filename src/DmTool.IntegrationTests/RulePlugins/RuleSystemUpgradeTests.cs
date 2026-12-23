@@ -1,9 +1,10 @@
+using System.Net;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 using DmTool.IntegrationTests.Api;
-using Mediator;
-using Microsoft.Extensions.DependencyInjection;
+using DmTool.IntegrationTests.Compendium;
+using DmTool.IntegrationTests.Packages;
 
 namespace DmTool.IntegrationTests.RulePlugins;
 
@@ -56,12 +57,12 @@ public sealed class RuleSystemUpgradeTests(ApiFactory factory) : IClassFixture<A
         var manifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(folder, "manifest.json"), Token))!;
         manifest["version"] = "2.0.0";
 
-        await using var scope = factory.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<ISender>().Send(
-            new InstallRulePluginCommand(
-                manifest.ToJsonString(),
-                await File.ReadAllTextAsync(Path.Combine(folder, "system.js"), Token),
-                await File.ReadAllTextAsync(Path.Combine(folder, "pack.json"), Token)),
-            Token);
+        using var administrator = factory.CreateAdministratorClient();
+        var (status, body) = await administrator.UploadPackageAsync(ContentPackArchive.Of(
+            ("manifest.json", Encoding.UTF8.GetBytes(manifest.ToJsonString())),
+            ("system.js", await File.ReadAllBytesAsync(Path.Combine(folder, "system.js"), Token)),
+            ("pack.json", await File.ReadAllBytesAsync(Path.Combine(folder, "pack.json"), Token))));
+
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
     }
 }

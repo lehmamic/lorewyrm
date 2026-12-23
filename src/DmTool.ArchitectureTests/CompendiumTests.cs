@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using DmTool.Application.Abstractions.Compendium;
+using DmTool.Application.Abstractions.Packages;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Domain.Compendium;
@@ -35,7 +36,7 @@ public sealed class CompendiumTests
     [Fact]
     public void ContentPacksAreAdapters() =>
         Classes().That().ImplementInterface(typeof(IContentPackSource))
-            .Or().ImplementInterface(typeof(IContentPackArchiveReader))
+            .Or().ImplementInterface(typeof(IPackageArchiveReader))
             .Should().Be(InfrastructureLayer)
             .AndShould().NotBePublic()
             .Because("where packs come from is decided outside the use cases")
@@ -58,7 +59,7 @@ public sealed class CompendiumTests
     public void EveryTypeThatReadsTheCompendiumAsksWhichBooksAreOpen()
     {
         var violations = UseCases.OwnTypes(ApplicationAssembly)
-            .Where(type => type is { IsClass: true } && type != typeof(ImportContentPackCommandHandler))
+            .Where(type => type is { IsClass: true } && type != typeof(ContentPackImporter))
             .Where(type => Takes(type, typeof(ICompendiumRepository)) || Takes(type, typeof(IBookContentRepository)))
             .Where(type => !Takes(type, typeof(ICompendiumSourceAccess)))
             .Select(type => type.FullName)
@@ -80,7 +81,7 @@ public sealed class CompendiumTests
     public void TheServerImportsContentPacksOnlyThroughTheCheckedUpload() =>
         Types().That().ResideInAssembly(ServerAssembly)
             .Should().NotDependOnAny(typeof(ImportContentPackCommand))
-            .Because("UploadContentPackCommand checks the realm role, ImportContentPackCommand does not")
+            .Because("UploadPackageCommand checks the realm role, ImportContentPackCommand does not")
             .Check(Instance);
 
     private static bool Takes(Type type, Type dependency) =>

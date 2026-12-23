@@ -113,6 +113,21 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     }
 
     [Fact]
+    public async Task RefusesOtherContentUnderTheSameVersion()
+    {
+        using var client = factory.CreateAdministratorClient();
+        var pack = JsonNode.Parse(Sample(SampleContentPack.Dnd).Pack)!;
+        pack["entries"]![0]!["name"]!["en"] = "Must not arrive";
+
+        var (status, body) = await Upload(
+            client, ContentPackArchive.Of(new SampleContentPack(pack.ToJsonString(), Sample(SampleContentPack.Dnd).Images)));
+
+        Assert.Equal(HttpStatusCode.Conflict, status);
+        Assert.Equal(1, body.GetProperty("problems").GetArrayLength());
+        Assert.DoesNotContain(await Entries(factory), entry => entry.Name["en"] == "Must not arrive");
+    }
+
+    [Fact]
     public async Task RejectsWhatIsNoArchive()
     {
         using var client = factory.CreateAdministratorClient();

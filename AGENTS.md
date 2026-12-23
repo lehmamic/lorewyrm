@@ -54,6 +54,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   a content pack to level 20. See `docs/03-content-packs.md`, step 7.
 - `npm run packs:upload -- <folder> --target local|production`: checks a content pack and uploads it to a running server.
   Signs in through the browser, needs the realm role `administrator` or `package-publisher`. See `docs/03-content-packs.md`.
+- `POST /admin/packages` takes rule plugins and content packs as a zip (`?dryRun=true` only checks), `/admin/content-packs` content packs
+  only. Every change needs a new version. A new part of a package is checked in `UploadPackageCommandHandler` before anything is written.
 - `npm run import -- --target local|production --wiki <folder> --prototype <folder> [--dry-run]`: imports a Markdown wiki
   and prototype campaigns through the GraphQL endpoint; the source overwrites. `npm run import:seed` fills a local server
   from `seed/`. A new type is one importer in `tooling/import/`. See `docs/04-import.md`.

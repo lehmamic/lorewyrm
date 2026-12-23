@@ -126,7 +126,7 @@ internal sealed partial class BookContentReader(
             untranslated,
             ContentPackJson.Hash(
             [
-                ContentPackReader.DerivationVersion,
+                ContentPackReader.CurrentDerivation,
                 element.GetRawText(),
                 $"{source.Kind}",
                 $"{position}",

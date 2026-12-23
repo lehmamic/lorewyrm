@@ -29,7 +29,8 @@ without a deploy of the app.
   `@lorewyrm/*` for this.
 - **One upload.** `POST /admin/packages` takes a zip and recognizes its kind by the content. `?dryRun=true` checks everything and
   writes nothing. `/admin/content-packs` stays as an alias that takes content packs only. Both kinds get the same answer:
-  `kind`, `id`, `version`, `status`, `warnings`, `details`. Errors are 409 (same version, other content), 413 (too large) and
+  `kind`, `id`, `version`, `status`, `warnings`, `details`. The alias keeps its old answer, the import result that is otherwise in
+  `details.contentPacks`, because existing clients read it. Errors are 409 (same version, other content), 413 (too large) and
   422 (invalid, with all problems).
 - **What a package may contain.**
 

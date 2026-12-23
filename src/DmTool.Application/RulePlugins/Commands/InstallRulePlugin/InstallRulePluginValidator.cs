@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using DmTool.Domain;
 using DmTool.Domain.RulePlugins;
@@ -7,7 +8,9 @@ namespace DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 
 internal static class InstallRulePluginValidator
 {
-    public static PluginManifest Validate(InstallRulePluginCommand command)
+    private const int MaxMegabytes = 15;
+
+    public static ValidatedRulePlugin Validate(InstallRulePluginCommand command)
     {
         var errors = new List<string>();
         var manifest = ValidateManifest(command.Manifest, errors);
@@ -17,15 +20,23 @@ internal static class InstallRulePluginValidator
             errors.Add("the script is empty");
         }
 
-        if (manifest is not null)
+        if (SizeOf(command) > MaxMegabytes * 1024L * 1024L)
         {
-            ValidatePack(command.Pack, manifest.SystemId, errors);
+            errors.Add($"manifest, script and pack together are larger than {MaxMegabytes} MB");
         }
 
-        return errors.Count == 0 && manifest is not null
-            ? manifest
-            : throw new RulePluginRejectedException(errors);
+        var hasReadablePack = manifest is not null && ValidatePack(command.Pack, manifest.SystemId, errors);
+
+        return new ValidatedRulePlugin(
+            manifest,
+            hasReadablePack && !string.IsNullOrWhiteSpace(command.Script) && HostApiVersions.Compatibility.IsSupported(manifest!.Api),
+            errors);
     }
+
+    private static long SizeOf(InstallRulePluginCommand command) =>
+        (long)Encoding.UTF8.GetByteCount(command.Manifest)
+        + Encoding.UTF8.GetByteCount(command.Script)
+        + Encoding.UTF8.GetByteCount(command.Pack);
 
     private static PluginManifest? ValidateManifest(string text, List<string> errors)
     {
@@ -42,25 +53,40 @@ internal static class InstallRulePluginValidator
         }
 
         var systemId = RuleSystemId.From(root.GetProperty("id").GetString()!);
-        var api = ApiVersion.From(root.GetProperty("api").GetString()!);
+        var api = ApiVersion.TryFrom(root.GetProperty("api").GetString()!);
+        var version = PluginVersion.TryFrom(root.GetProperty("version").GetString()!);
 
         if (RuleSystemCatalog.Find(systemId) is null)
         {
             errors.Add($"the rule system '{systemId}' is not in the catalog");
         }
 
-        if (!HostApiVersions.Compatibility.IsSupported(api))
+        if (!api.IsSuccess)
+        {
+            errors.Add(api.Error.ErrorMessage);
+        }
+        else if (!HostApiVersions.Compatibility.IsSupported(api.ValueObject))
         {
             errors.Add(
-                $"host API {api} is not supported (supported: {string.Join(", ", HostApiVersions.Supported)})");
+                $"host API {api.ValueObject} is not supported (supported: {string.Join(", ", HostApiVersions.Supported)})");
+        }
+
+        if (!version.IsSuccess)
+        {
+            errors.Add(version.Error.ErrorMessage);
+        }
+
+        if (!api.IsSuccess || !version.IsSuccess)
+        {
+            return null;
         }
 
         try
         {
             return PluginManifest.Create(
                 systemId,
-                PluginVersion.From(root.GetProperty("version").GetString()!),
-                api,
+                version.ValueObject,
+                api.ValueObject,
                 root.GetProperty("name").EnumerateObject()
                     .ToDictionary(property => property.Name, property => property.Value.GetString()!, StringComparer.Ordinal),
                 [.. root.GetProperty("languages").EnumerateArray().Select(language => language.GetString()!)],
@@ -73,18 +99,18 @@ internal static class InstallRulePluginValidator
         }
     }
 
-    private static void ValidatePack(string text, RuleSystemId systemId, List<string> errors)
+    private static bool ValidatePack(string text, RuleSystemId systemId, List<string> errors)
     {
         if (Parse(text, "pack", errors) is not { } root)
         {
-            return;
+            return false;
         }
 
         var schemaErrors = RulePluginSchemas.Errors(RulePluginSchemas.PluginPack, root);
         if (schemaErrors.Count > 0)
         {
             errors.AddRange(schemaErrors.Select(error => $"pack {error}"));
-            return;
+            return false;
         }
 
         errors.AddRange(PluginPackReferences.Errors(root));
@@ -104,6 +130,8 @@ internal static class InstallRulePluginValidator
         {
             errors.Add($"duplicate entry ids ({string.Join(", ", duplicates)})");
         }
+
+        return true;
     }
 
     private static JsonElement? Parse(string text, string what, List<string> errors)

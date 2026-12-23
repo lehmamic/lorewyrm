@@ -97,6 +97,17 @@ export function packReferenceErrors(pack: PluginPack): string[] {
   const lootTypes = pack.loot?.entryTypes ?? [];
   errors.push(...duplicates(lootTypes).map((type) => `loot entry type '${type}' is declared twice`));
 
+  for (const [type, view] of Object.entries(pack.entryViews ?? {})) {
+    requireUnique(`fact of the view of '${type}'`, view.facts ?? []);
+    requireUnique(`badge of the view of '${type}'`, view.badges ?? []);
+    requireUnique(`score of the view of '${type}'`, view.scores ?? []);
+    for (const fact of view.facts ?? []) {
+      if ((fact.format === 'flags') !== (fact.flags !== undefined)) {
+        errors.push(`fact '${fact.id}' of the view of '${type}' needs the format flags and flags together`);
+      }
+    }
+  }
+
   const fields = pack.statblock?.fields ?? [];
   requireUnique(
     'stat block field',

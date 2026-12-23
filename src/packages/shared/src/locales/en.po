@@ -627,7 +627,7 @@ msgstr "Areas"
 msgid "Armor"
 msgstr "Armor"
 
-#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Armor class"
 msgstr "Armor class"
 
@@ -943,7 +943,7 @@ msgstr "Cancel the poll"
 msgid "Cancelled the date poll of {title}"
 msgstr "Cancelled the date poll of {title}"
 
-#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Casting time"
 msgstr "Casting time"
@@ -958,7 +958,7 @@ msgstr "Category"
 msgid "Cha"
 msgstr "Cha"
 
-#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Challenge rating"
 msgstr "Challenge rating"
 
@@ -1238,7 +1238,7 @@ msgstr "Compendium entries"
 msgid "Compendium entry"
 msgstr "Compendium entry"
 
-#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Components"
 msgstr "Components"
 
@@ -1246,8 +1246,7 @@ msgstr "Components"
 msgid "Con"
 msgstr "Con"
 
-#: src/packages/shared/src/compendium/spell-card.tsx
-#: src/packages/shared/src/print/cards/print-spell-card.tsx
+#: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Concentration"
 msgstr "Concentration"
@@ -1711,7 +1710,7 @@ msgstr "Drop here to lead to this scene"
 msgid "Duality roll"
 msgstr "Duality roll"
 
-#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Duration"
 msgstr "Duration"
 
@@ -1907,7 +1906,7 @@ msgstr "Expected in this session"
 msgid "Expected scenes"
 msgstr "Expected scenes"
 
-#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Experience points"
 msgstr "Experience points"
 
@@ -2256,7 +2255,7 @@ msgstr "High"
 msgid "Higher level"
 msgstr "Higher level"
 
-#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Hit points"
 msgstr "Hit points"
 
@@ -2331,7 +2330,7 @@ msgstr "Indigo"
 msgid "Inherited"
 msgstr "Inherited"
 
-#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Initiative"
 msgstr "Initiative"
@@ -2505,6 +2504,7 @@ msgstr "Lengths and weights in rule texts are converted for display."
 msgid "Less"
 msgstr "Less"
 
+#: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Level"
 msgstr "Level"
@@ -2686,6 +2686,7 @@ msgstr "Marked {title} as played"
 msgid "Material"
 msgstr "Material"
 
+#: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Material component"
 msgstr "Material component"
@@ -4094,7 +4095,7 @@ msgstr "R"
 msgid "Raise {name}"
 msgstr "Raise {name}"
 
-#: src/packages/shared/src/compendium/use-entry-content.ts
+#: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Range"
 msgstr "Range"
@@ -4304,8 +4305,7 @@ msgstr "Revoked {bookName} from {name}"
 msgid "Rhythm"
 msgstr "Rhythm"
 
-#: src/packages/shared/src/compendium/spell-card.tsx
-#: src/packages/shared/src/print/cards/print-spell-card.tsx
+#: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Ritual"
 msgstr "Ritual"

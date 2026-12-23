@@ -445,6 +445,18 @@ const compendiumEntry = {
   params: null,
   capacity: null,
   data: JSON.stringify({ ac: 11, hp: 9, cr: 0.25, abilities: { str: { score: 12, mod: 1, save: 1 } } }),
+  view: JSON.stringify({
+    facts: [{ id: 'armorClass', label: { en: 'Armor class' }, path: 'ac' }],
+    scores: [
+      {
+        id: 'str',
+        label: { en: 'Str', de: 'Stä' },
+        score: 'abilities.str.score',
+        modifier: 'abilities.str.mod',
+        save: 'abilities.str.save',
+      },
+    ],
+  }),
   rolls: null,
   facets: [{ __typename: 'EntryFacet', key: 'cr', label: 'Challenge rating', values: ['1/4'] }],
   rarity: { __typename: 'EntryRarity', level: 3, name: 'Rare' },

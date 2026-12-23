@@ -3,9 +3,12 @@ import type { ReactNode } from 'react';
 
 import { Text, TextColor } from '@lorewyrm/design-system';
 
+import type { EntryBadge } from './entry-badge';
 import { EntryCard } from './entry-card.styled';
 import type { EntryFact } from './entry-fact';
 import { EntryFacts } from './entry-facts';
+import type { EntryScore } from './entry-score';
+import { EntryViewBadges } from './entry-view-badges';
 import { formatModifier } from './format-modifier';
 import {
   AbilityArea,
@@ -15,23 +18,24 @@ import {
   AbilityName,
   AbilityScore,
 } from './monster-statblock.styled';
-import type { MonsterAbility } from './parse-monster-data';
 import { useAbilityNames } from './use-ability-names';
 
 export type MonsterStatblockProps = {
   subtitle?: string | null;
   facts: readonly EntryFact[];
-  abilities: readonly MonsterAbility[];
+  badges?: readonly EntryBadge[];
+  abilities: readonly EntryScore[];
   children?: ReactNode;
 };
 
-export function MonsterStatblock({ subtitle, facts, abilities, children }: MonsterStatblockProps) {
+export function MonsterStatblock({ subtitle, facts, badges = [], abilities, children }: MonsterStatblockProps) {
   const { t } = useLingui();
   const names = useAbilityNames();
 
   return (
     <EntryCard>
       {subtitle && <Text color={TextColor.Secondary}>{subtitle}</Text>}
+      <EntryViewBadges badges={badges} />
       <EntryFacts facts={facts} />
       {abilities.length > 0 && (
         <AbilityArea>

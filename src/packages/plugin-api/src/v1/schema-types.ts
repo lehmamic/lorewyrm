@@ -313,6 +313,25 @@ export type StatblockFieldId = string;
  */
 export type StatblockOptionId = string;
 /**
+ * Path into the data of the entry, such as components.material.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "DataPath".
+ */
+export type DataPath = string;
+/**
+ * text (default): a string or a number as it is. signed: a number with its sign. fraction: 0.125, 0.25 and 0.5 as 1/8, 1/4 and 1/2. flags: the labels of the flags that are true. An app that does not know a format shows nothing.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryViewFormat".
+ */
+export type EntryViewFormat = string;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryViewId".
+ */
+export type EntryViewId = string;
+/**
  * An item from the compendium or one with its own name.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -491,6 +510,7 @@ export interface PluginPack {
   attribution?: LocalizedText2;
   initiative?: Initiative;
   rarity?: Rarity;
+  entryViews?: EntryViews;
 }
 /**
  * A rule element: a class, background, item, spell, skill, augmentation and so on.
@@ -1374,6 +1394,99 @@ export interface RarityValue {
    */
   level: number;
   name: LocalizedText;
+}
+/**
+ * How the entries of a type are shown, by entry type. A type without a view shows its description and facets.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryViews".
+ */
+export interface EntryViews {
+  [k: string]: EntryView;
+}
+/**
+ * Which values in the data of an entry the app shows. A view with scores looks like a stat block, one without like a card. Facts at the head of the description win over the facts of the view.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryView".
+ */
+export interface EntryView {
+  /**
+   * Shown when the description has no subtitle.
+   */
+  subtitle?: {
+    path: DataPath;
+    format?: EntryViewFormat;
+  };
+  facts?: EntryViewFact[];
+  badges?: EntryViewBadge[];
+  scores?: EntryViewScore[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryViewFact".
+ */
+export interface EntryViewFact {
+  /**
+   * The spell table of a printed sheet reads the facts level, castingTime, range and duration.
+   */
+  id: string;
+  label: LocalizedText;
+  path: DataPath;
+  format?: EntryViewFormat;
+  /**
+   * For the format flags: the keys of the object at the path, in the order they are shown.
+   *
+   * @minItems 1
+   */
+  flags?: EntryViewFlag[];
+  /**
+   * Path into the data of the entry, such as components.material.
+   */
+  detail?: string;
+  /**
+   * Shown only where an entry is one line of a list, not in its own view.
+   */
+  listOnly?: boolean;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryViewFlag".
+ */
+export interface EntryViewFlag {
+  key: string;
+  label: LocalizedText;
+}
+/**
+ * Shown when the value at the path is true.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryViewBadge".
+ */
+export interface EntryViewBadge {
+  /**
+   * The spell table of a printed sheet reads the badges concentration, ritual and material.
+   */
+  id: string;
+  label: LocalizedText;
+  path: DataPath;
+  /**
+   * Shown only where an entry is one line of a list, not in its own view.
+   */
+  listOnly?: boolean;
+}
+/**
+ * An attribute. It is left out when there is no number at the path of the score.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryViewScore".
+ */
+export interface EntryViewScore {
+  id: EntryViewId;
+  label: LocalizedText;
+  score: DataPath;
+  modifier?: DataPath;
+  save?: DataPath;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

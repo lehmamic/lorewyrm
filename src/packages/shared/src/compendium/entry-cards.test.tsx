@@ -14,6 +14,7 @@ describe('MonsterStatblock', () => {
         <MonsterStatblock
           subtitle="Small Beast"
           facts={[{ label: 'AC', value: '11' }]}
+          badges={[{ id: 'legendary', label: 'Legendary' }]}
           abilities={[{ key: 'dex', score: 8, modifier: -1, save: 2 }]}
         >
           <p>Bite</p>
@@ -25,6 +26,7 @@ describe('MonsterStatblock', () => {
     expect(abilities.getByText('Dex')).toBeInTheDocument();
     expect(abilities.getByText('8 (\u22121)')).toBeInTheDocument();
     expect(abilities.getByText('Save +2')).toBeInTheDocument();
+    expect(screen.getByText('Legendary')).toBeInTheDocument();
     expect(screen.getByText('Small Beast')).toBeInTheDocument();
     expect(screen.getByText('AC').nextElementSibling).toHaveTextContent('11');
     expect(screen.getByText('Bite')).toBeInTheDocument();
@@ -33,10 +35,16 @@ describe('MonsterStatblock', () => {
 });
 
 describe('SpellCard', () => {
-  it('marks concentration and rituals', async () => {
+  it('shows its badges', async () => {
     const { container } = render(
       <Providers>
-        <SpellCard facts={[{ label: 'Range', value: '60 ft' }]} isConcentration isRitual />
+        <SpellCard
+          facts={[{ label: 'Range', value: '60 ft' }]}
+          badges={[
+            { id: 'concentration', label: 'Concentration' },
+            { id: 'ritual', label: 'Ritual' },
+          ]}
+        />
       </Providers>,
     );
 

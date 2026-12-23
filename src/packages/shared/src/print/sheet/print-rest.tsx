@@ -46,7 +46,13 @@ function restOf({ part, key }: RestPart, content: PrintSheetContent, fits: Print
   if (part.kind === 'spells') {
     const rest = printedSpells(part, content).slice(rows);
     return rest.length === 0 ? null : (
-      <PrintSpells label={label} spells={rest} localize={content.localize} rowHeight={rowHeight} />
+      <PrintSpells
+        label={label}
+        spells={rest}
+        localize={content.localize}
+        entryViews={content.pack.entryViews}
+        rowHeight={rowHeight}
+      />
     );
   }
   return null;

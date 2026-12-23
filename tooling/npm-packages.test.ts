@@ -12,6 +12,7 @@ import {
 } from './npm-packages.ts';
 
 const pluginApi = npmPackages.find(({ id }) => id === 'plugin-api')!;
+const cli = npmPackages.find(({ id }) => id === 'cli')!;
 const head = 'a'.repeat(40);
 
 type Registry = {
@@ -22,6 +23,8 @@ type Registry = {
   difference?: string;
   failing?: string;
   lookup?: Partial<CommandResult>;
+  dependencies?: Record<string, string>;
+  dependencyLookup?: Partial<CommandResult>;
 };
 
 function createWorkspace(registry: Registry = {}) {
@@ -40,6 +43,9 @@ function createWorkspace(registry: Registry = {}) {
     if (command.endsWith('versions --json')) {
       const missing = { status: 1, stdout: JSON.stringify({ error: { code: 'E404' } }) };
       return registry.lookup ?? (published.length > 0 ? { stdout: JSON.stringify(published) } : missing);
+    }
+    if (command.endsWith(' version --json')) {
+      return registry.dependencyLookup ?? {};
     }
     if (command.endsWith('gitHead')) {
       return { stdout: `${gitHead}\n` };
@@ -60,6 +66,7 @@ function createWorkspace(registry: Registry = {}) {
       return { status: 0, stdout: '', stderr: '', ...answer(line) };
     },
     readVersion: () => version,
+    readDependencies: () => registry.dependencies ?? {},
     writeBuiltVersion: (_, next) => written.push(next),
     log: (message) => logs.push(message),
   };
@@ -67,6 +74,12 @@ function createWorkspace(registry: Registry = {}) {
     commands.filter((line) => /^(npm publish|git push)/.test(line)).map((line) => line.replace(/\S+\/dist/, 'dist'));
   return { workspace, commands, changes, logs, written };
 }
+
+describe('npmPackages', () => {
+  it('publishes the plugin API before the CLI that depends on it', () => {
+    expect(npmPackages.map(({ id }) => id)).toEqual(['plugin-api', 'cli']);
+  });
+});
 
 describe('publishPackage', () => {
   it('publishes a new version and tags it afterwards', () => {
@@ -155,6 +168,48 @@ describe('publishNextPackage', () => {
 
     expect(written).toEqual(['1.11.0-next.1']);
     expect(changes()).toEqual(['npm publish dist --access public --tag next']);
+  });
+
+  describe('of a package that depends on another one of this repository', () => {
+    const dependencies = { '@lorewyrm/plugin-api': '^1.11.1', ajv: '^8.20.0' };
+
+    it.each([{ status: 1, stdout: JSON.stringify({ error: { code: 'E404' } }) }, { stdout: '' }])(
+      'refuses it when npm has no fitting release: %j',
+      (dependencyLookup) => {
+        const { workspace, commands, changes } = createWorkspace({ version: '0.1.0', dependencies, dependencyLookup });
+
+        expect(() => publishNextPackage(workspace, cli)).toThrow('Publish @lorewyrm/plugin-api first');
+        expect(changes()).toEqual([]);
+        expect(commands.some((line) => line.startsWith('npm run'))).toBe(false);
+      },
+    );
+
+    it.each(['"1.11.1"', '["1.11.1","1.12.0"]'])('publishes it when npm has %s', (stdout) => {
+      const { workspace, commands, changes, written } = createWorkspace({
+        version: '0.1.0',
+        dependencies,
+        dependencyLookup: { stdout },
+      });
+
+      publishNextPackage(workspace, cli);
+
+      expect(commands.filter((line) => line.endsWith(' version --json'))).toEqual([
+        'npm view @lorewyrm/plugin-api@^1.11.1 version --json',
+      ]);
+      expect(written).toEqual(['0.1.0-next.0']);
+      expect(changes()).toEqual(['npm publish dist --access public --tag next']);
+    });
+
+    it('fails when npm cannot answer', () => {
+      const { workspace, changes } = createWorkspace({
+        version: '0.1.0',
+        dependencies,
+        dependencyLookup: { status: 1, stderr: 'getaddrinfo ENOTFOUND' },
+      });
+
+      expect(() => publishNextPackage(workspace, cli)).toThrow('npm could not look up @lorewyrm/plugin-api@^1.11.1');
+      expect(changes()).toEqual([]);
+    });
   });
 
   it('refuses a preview of a released version', () => {

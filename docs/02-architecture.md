@@ -54,6 +54,8 @@ src/
   packages/design-system/     tokens, components, theme (no domain logic, no Relay)
   packages/shared/            Relay environment, mutation hook base, i18n, ids, enums, formatting, ports
   packages/plugin-api/        rule plugin API: schema, types, definePlugin, host scripts, /testing
+  packages/cli/               @lorewyrm/cli: build, test, check and upload plugins and content packs
+  packages/browser-sign-in/   PKCE sign-in through the browser, bundled into the CLI and the Studio
   packages/plugin-host-worker/ web worker adapter of the PluginHost port
   systems/<id>/               own rule system plugins (@lorewyrm/system-<id>), built to dist/ bundles
   web/                        Vite app
@@ -84,12 +86,16 @@ flowchart TD
     Worker --> Api["@lorewyrm/plugin-api"]
     Shared --> Api
     Systems["src/systems/*"] --> Api
+    Cli["@lorewyrm/cli"] --> Api
+    Cli --> SignIn["@lorewyrm/browser-sign-in"]
+    Studio --> SignIn
 ```
 
 `npm run deps` (dependency-cruiser and `tooling/check-workspace-dependencies.ts`) enforces these arrows in CI:
 `plugin-api` and plugins import no React, Relay, design system or app code and have no runtime dependencies;
 `shared` imports no Electron, no worker adapter and no host scripts; the design system imports no Relay; only the
-composition roots import `@lorewyrm/plugin-host-worker`; no package imports or depends on `@lorewyrm/system-*`.
+composition roots import `@lorewyrm/plugin-host-worker`; no package imports or depends on `@lorewyrm/system-*`;
+the CLI and `browser-sign-in` import no app code, and only `tooling/` imports the CLI.
 
 ## Frontend (web app and Studio)
 
@@ -247,7 +253,7 @@ Decision and reasons: [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-
 
 ```mermaid
 flowchart LR
-    Pkg["src/systems/&lt;id&gt;<br/>manifest, pack, system.ts, golden"] -- "npm run build:systems<br/>(esbuild, schema check)" --> Bundle["dist/<br/>manifest.json, system.js, pack.json"]
+    Pkg["src/systems/&lt;id&gt;<br/>manifest, pack, system.ts, golden"] -- "npm run build:systems<br/>(esbuild, schema check)" --> Bundle["dist/<br/>manifest.json, system.js, pack.json, golden.json"]
     Bundle -- "copied into the server output,<br/>installed at start" --> Registry[("rulePlugins<br/>&lt;systemId&gt;@&lt;version&gt;")]
     Registry --> Jint["IRuleEngine<br/>JintRuleEngine"]
     Registry -- "Campaign.rulePlugin (GraphQL)" --> Client["PluginHost<br/>web worker"]
@@ -258,6 +264,9 @@ flowchart LR
   type. `./host` holds the host scripts (`host/primitives.js`, `host/shim-v1.js`) and `createScriptHost`;
   `./testing` holds the fake host, the golden runner and the contract check. Published on npm for plugins outside this
   repository ([ADR-043](14-decision-log/adr-043-publishing-npm-packages.md)).
+- **Tools.** `@lorewyrm/cli` (`lorewyrm`) builds, tests, checks and uploads plugins and content packs, also outside this repository. It
+  uses the installed `@lorewyrm/plugin-api`, so an API change needs no release of the CLI. In this repository the npm scripts run its sources
+  (`tooling/lorewyrm.ts`, `tooling/build-systems.ts`), and the rules for names in `src/systems` stay in `tooling/`.
 - **Server.** Domain `RulePlugins` (`RulePlugin` aggregate, `PluginVersion`, `ApiVersion`, compatibility and update
   policy), Application use cases (install, list, resolve for a campaign, derive stats, resolve a roll, confirm a major
   upgrade) and the port `IRuleEngine`. Infrastructure has only the thin Jint adapter (fresh engine per call, bounded
@@ -329,7 +338,7 @@ Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app
 
 ### Planned: plugins and packs outside the app
 
-The upload endpoint is built (see [Compendium](#compendium)), the rest is not. The sections above describe the running system; this is the
+The upload endpoint (see [Compendium](#compendium)) and the CLI are built, the rest is not. The sections above describe the running system; this is the
 target for the releases 0.3.0 to 0.6.0.
 
 ```mermaid

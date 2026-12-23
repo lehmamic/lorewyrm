@@ -70,10 +70,38 @@ module.exports = {
       to: { path: '^src/systems/', pathNot: '^src/systems/$1/' },
     },
     {
-      name: 'plugin-api-testing-only-in-tests',
+      name: 'plugin-api-testing-only-in-tests-and-cli',
       severity: 'error',
-      from: { pathNot: ['\\.test\\.tsx?$', '/src/test/', '^src/packages/plugin-api/'] },
+      from: { pathNot: ['\\.test\\.tsx?$', '/src/test/', '^src/packages/(plugin-api|cli)/'] },
       to: { path: '^src/packages/plugin-api/src/testing/' },
+    },
+    {
+      name: 'command-line-packages-stay-free-of-the-apps',
+      comment: 'The CLI is published and runs in plain Node. The sign-in is bundled into it and into the Studio.',
+      severity: 'error',
+      from: { path: '^src/packages/(cli|browser-sign-in)/' },
+      to: {
+        path: [
+          reactAndRelay,
+          graphqlOrRelay,
+          '^tooling/',
+          '(^|/)node_modules/electron/',
+          '^src/packages/(design-system|shared|plugin-host-worker)/',
+          '^src/(web|studio)/',
+        ],
+      },
+    },
+    {
+      name: 'only-tooling-imports-the-cli',
+      severity: 'error',
+      from: { pathNot: '^(tooling|src/packages/cli)/' },
+      to: { path: '^src/packages/cli/' },
+    },
+    {
+      name: 'only-cli-and-studio-main-sign-in-with-a-browser',
+      severity: 'error',
+      from: { pathNot: '^(tooling|src/packages/(cli|browser-sign-in)|src/studio/src/main)/' },
+      to: { path: '^src/packages/browser-sign-in/' },
     },
   ],
   options: {

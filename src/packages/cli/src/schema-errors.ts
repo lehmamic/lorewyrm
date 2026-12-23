@@ -1,6 +1,6 @@
 import { Ajv2020 } from 'ajv/dist/2020.js';
 
-import schema from '../src/packages/plugin-api/schema/v1/system-api.schema.json' with { type: 'json' };
+import schema from '@lorewyrm/plugin-api/schema/v1.json' with { type: 'json' };
 
 const ajv = new Ajv2020({
   allErrors: true,

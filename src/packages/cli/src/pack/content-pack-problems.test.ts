@@ -4,10 +4,10 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { schemaErrors } from './system-api-schema.ts';
-import { contentPackProblems } from './validate-content-pack.ts';
+import { schemaErrors } from '../schema-errors.ts';
+import { contentPackProblems } from './content-pack-problems.ts';
 
-const samples = join(import.meta.dirname, '../src/packages/plugin-api/fixtures', 'content-packs');
+const samples = join(import.meta.dirname, '../../../plugin-api/fixtures/content-packs');
 const copies: string[] = [];
 
 type Section = { id: string; title: Record<string, string>; text: Record<string, string>; untranslated?: string[] };
@@ -117,27 +117,5 @@ describe('content packs', () => {
     manifest.manifest.sources[0]!.kind = 'magazine';
 
     expect(schemaErrors('ContentPack', manifest)).not.toEqual([]);
-  });
-});
-
-describe('prerequisites', () => {
-  it('accepts nested all, any, not, value and has conditions', () => {
-    expect(
-      schemaErrors('Prerequisite', {
-        all: [
-          { value: 'str', min: 13 },
-          { any: [{ has: 'dnd-2024:feature:spellcasting' }, { not: { value: 'level', min: 5 } }] },
-        ],
-      }),
-    ).toEqual([]);
-  });
-
-  it.each([
-    ['an unknown key', { ability: 'str', min: 13 }],
-    ['an empty all', { all: [] }],
-    ['a has without entry id', { has: 'spellcasting' }],
-    ['two conditions in one object', { value: 'str', min: 13, has: 'dnd-2024:feat:alert' }],
-  ])('rejects %s', (_, prerequisite) => {
-    expect(schemaErrors('Prerequisite', prerequisite)).not.toEqual([]);
   });
 });

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p .",
-    "test": "node ../../../tooling/build-system-plugin.ts && vitest run"
+    "test": "node ../../../tooling/build-systems.ts && vitest run"
   },
   "dependencies": {
     "@lorewyrm/plugin-api": "*",

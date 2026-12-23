@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
+import { schemaErrors } from '../src/packages/cli/src/schema-errors.ts';
 import { findPluginDirectories } from '../src/packages/plugin-api/src/testing/repository.ts';
-import { schemaErrors } from './system-api-schema.ts';
 
 const plugins = findPluginDirectories();
 
@@ -269,5 +269,27 @@ describe('the v1 schema', () => {
     expect(schemaErrors('StepIssues', [{ code: 'missing', message: 'Choose a class.' }])).toEqual([]);
     expect(schemaErrors('StepIssues', [{ code: 'missing' }])).not.toEqual([]);
     expect(schemaErrors('StepOptions', { entries: ['x:class:a'], choices: [] })).toEqual([]);
+  });
+});
+
+describe('prerequisites', () => {
+  it('accepts nested all, any, not, value and has conditions', () => {
+    expect(
+      schemaErrors('Prerequisite', {
+        all: [
+          { value: 'str', min: 13 },
+          { any: [{ has: 'dnd-2024:feature:spellcasting' }, { not: { value: 'level', min: 5 } }] },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['an unknown key', { ability: 'str', min: 13 }],
+    ['an empty all', { all: [] }],
+    ['a has without entry id', { has: 'spellcasting' }],
+    ['two conditions in one object', { value: 'str', min: 13, has: 'dnd-2024:feat:alert' }],
+  ])('rejects %s', (_, prerequisite) => {
+    expect(schemaErrors('Prerequisite', prerequisite)).not.toEqual([]);
   });
 });

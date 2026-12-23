@@ -1,10 +1,10 @@
 import { Instant } from '@js-joda/core';
 import { shell } from 'electron';
 
+import { createPkcePair, createState, redirectUri, waitForAuthorizationCallback } from '@lorewyrm/browser-sign-in';
+
 import type { StudioConfig } from '../studio-config';
 import { isLanguageTag } from './is-language-tag';
-import { redirectUri, waitForAuthorizationCallback } from './loopback-callback';
-import { createPkcePair, createState } from './pkce';
 import { TokenRequestError } from './token-request-error';
 import { type TokenResponse, type TokenSet, toTokenSet } from './token-set';
 import { clearTokens, loadTokens, saveTokens } from './token-store';

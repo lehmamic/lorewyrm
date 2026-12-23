@@ -82,6 +82,9 @@ done
 `gh secret list --repo lehmamic/lorewyrm.plugins.dnd2024` shows the name and the date, never the value. Do not print the output or
 write it to a file.
 
+`@lorewyrm/cli` reads the secret from the environment variable `LOREWYRM_PUBLISHER_SECRET` and then signs in as this client, without a
+browser. See [`src/packages/cli/README.md`](../src/packages/cli/README.md#sign-in).
+
 To replace the secret, run `terraform apply -replace='random_password.publisher_client_secret["prd"]'` and copy it again. The
 old one stops working at once.
 

@@ -1,0 +1,142 @@
+import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+import { build } from 'esbuild';
+
+import { type ContentPack, packReferenceErrors, type PluginManifest } from '@lorewyrm/plugin-api';
+import { hasDynamicImport } from '@lorewyrm/plugin-api/host';
+import { themeContrastErrors } from '@lorewyrm/plugin-api/theme';
+
+import { requireValidContentPack } from '../pack/content-pack-problems.ts';
+import { displayPath, readJson } from '../read-json.ts';
+import { type SchemaDefinition, schemaErrors } from '../schema-errors.ts';
+import { readPluginPack } from './read-plugin-pack.ts';
+
+const compendiumFolder = 'compendium';
+
+function requireValid(definition: SchemaDefinition, data: unknown, file: string) {
+  const errors = schemaErrors(definition, data);
+  if (errors.length > 0) {
+    throw new Error(`${file} does not match the schema ${definition}:\n  ${errors.join('\n  ')}`);
+  }
+}
+
+function compendiumPacks(directory: string, system: string): string[] {
+  const root = join(directory, compendiumFolder);
+  if (!existsSync(root)) {
+    return [];
+  }
+  const folders = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory());
+  for (const { name } of folders) {
+    const folder = join(root, name);
+    requireValidContentPack(folder);
+    const { manifest } = readJson<ContentPack>(join(folder, 'pack.json'));
+    if (manifest.id !== name) {
+      throw new Error(`${displayPath(folder)}: the folder must be named like the id of the pack (${manifest.id}).`);
+    }
+    if (manifest.system !== system) {
+      throw new Error(`${displayPath(folder)}: the pack belongs to ${manifest.system}, the plugin is ${system}.`);
+    }
+    const books = manifest.sources.filter((source) => source.kind !== 'srd').map((source) => source.id);
+    if (books.length > 0) {
+      throw new Error(`${displayPath(folder)}: a plugin contains no books (${books.join(', ')}).`);
+    }
+  }
+  return folders.map((entry) => entry.name);
+}
+
+// Why: esbuild writes paths relative to this folder into the bundle, so the bytes must not depend on the current folder.
+function bundleRoot(directory: string): string {
+  for (let folder = directory; ; folder = dirname(folder)) {
+    if (existsSync(join(folder, '.git'))) {
+      return folder;
+    }
+    if (folder === dirname(folder)) {
+      return directory;
+    }
+  }
+}
+
+async function bundle(directory: string): Promise<string> {
+  const source = realpathSync(directory);
+  const result = await build({
+    absWorkingDir: bundleRoot(source),
+    entryPoints: [join(source, 'src/system.ts')],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    globalName: '__plugin',
+    platform: 'neutral',
+    target: 'es2022',
+    charset: 'utf8',
+    legalComments: 'none',
+    footer: { js: 'definePlugin(__plugin.default);' },
+    logLevel: 'silent',
+  });
+  return result.outputFiles[0]!.text;
+}
+
+export async function buildPlugin(directory: string): Promise<PluginManifest> {
+  const name = displayPath(directory);
+  const manifest = readJson<PluginManifest>(join(directory, 'manifest.json'));
+  requireValid('PluginManifest', manifest, `${name}/manifest.json`);
+
+  const packagePath = join(directory, 'package.json');
+  if (existsSync(packagePath)) {
+    const { version } = readJson<{ version?: string }>(packagePath);
+    if (version !== undefined && version !== manifest.version) {
+      throw new Error(`${name}: package version ${version} differs from plugin version ${manifest.version}.`);
+    }
+  }
+
+  const pack = readPluginPack(directory);
+  requireValid('PluginPack', pack, `${name}/pack.json`);
+  const { entries, theme } = pack;
+  const problems = [...packReferenceErrors(pack), ...themeContrastErrors(theme ?? {})];
+  if (problems.length > 0) {
+    throw new Error(`${name}/pack.json:\n  ${problems.join('\n  ')}`);
+  }
+  const entryIds = entries.map((entry) => entry.id);
+  const foreign = entryIds.filter((id) => !id.startsWith(`${manifest.id}:`));
+  if (foreign.length > 0) {
+    throw new Error(`${name}: entry ids must start with ${manifest.id}: (${foreign.join(', ')}).`);
+  }
+  const seen = new Set<string>();
+  const duplicates = entryIds.filter((id) => seen.size === seen.add(id).size);
+  if (duplicates.length > 0) {
+    throw new Error(`${name}: duplicate entry ids (${duplicates.join(', ')}).`);
+  }
+
+  const goldenPath = join(directory, 'golden.json');
+  const hasGoldenCases = existsSync(goldenPath);
+  if (hasGoldenCases) {
+    requireValid('GoldenCases', readJson(goldenPath), `${name}/golden.json`);
+  }
+  const packs = compendiumPacks(directory, manifest.id);
+
+  const script = await bundle(directory);
+  if (hasDynamicImport(script) || /\brequire\s*\(/.test(script)) {
+    throw new Error(`${name}: a plugin bundle must not load modules at runtime.`);
+  }
+
+  const dist = join(directory, 'dist');
+  mkdirSync(dist, { recursive: true });
+  writeFileSync(join(dist, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync(join(dist, 'system.js'), script);
+  writeFileSync(join(dist, 'pack.json'), `${JSON.stringify(pack)}\n`);
+
+  rmSync(join(dist, 'golden.json'), { force: true });
+  if (hasGoldenCases) {
+    cpSync(goldenPath, join(dist, 'golden.json'));
+  }
+  rmSync(join(dist, compendiumFolder), { recursive: true, force: true });
+  for (const pack of packs) {
+    for (const part of ['pack.json', 'images']) {
+      const source = join(directory, compendiumFolder, pack, part);
+      if (existsSync(source)) {
+        cpSync(source, join(dist, compendiumFolder, pack, part), { recursive: true });
+      }
+    }
+  }
+  return manifest;
+}

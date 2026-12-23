@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import { build, type Plugin } from 'esbuild';
+
+import { emptyTarget } from './empty-target.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const packageRoot = join(repositoryRoot, 'src/packages/plugin-api');
@@ -51,16 +53,8 @@ const rawText: Plugin = {
   },
 };
 
-function emptyTarget(target: string): void {
-  if (!relative(target, packageRoot).startsWith('..')) {
-    throw new Error(`${target} contains the sources of the package.`);
-  }
-  rmSync(target, { recursive: true, force: true });
-  mkdirSync(target, { recursive: true });
-}
-
 export async function buildPluginApiPackage(target = join(packageRoot, 'dist')): Promise<void> {
-  emptyTarget(target);
+  emptyTarget(target, packageRoot);
 
   execFileSync(
     process.execPath,

@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 
 type NpmPackage = { id: string; name: string; directory: string };
 
-type PackageJson = { name: string; version: string };
+type PackageJson = { name: string; version: string; dependencies?: Record<string, string> };
 
 export type CommandResult = { status: number; stdout: string; stderr: string };
 
@@ -13,6 +13,7 @@ export type RunCommand = (command: string, args: string[], options?: { showOutpu
 export type Workspace = {
   run: RunCommand;
   readVersion: (npmPackage: NpmPackage) => string;
+  readDependencies: (npmPackage: NpmPackage) => Record<string, string>;
   writeBuiltVersion: (npmPackage: NpmPackage, version: string) => void;
   log: (message: string) => void;
 };
@@ -21,6 +22,7 @@ const repositoryRoot = resolve(import.meta.dirname, '..');
 
 export const npmPackages: NpmPackage[] = [
   { id: 'plugin-api', name: '@lorewyrm/plugin-api', directory: 'src/packages/plugin-api' },
+  { id: 'cli', name: '@lorewyrm/cli', directory: 'src/packages/cli' },
 ];
 
 const builtDirectory = ({ directory }: NpmPackage) => join(repositoryRoot, directory, 'dist');
@@ -49,15 +51,19 @@ function errorCode(stdout: string): string | undefined {
   }
 }
 
-export function publishedVersions({ run }: Workspace, name: string): string[] {
-  const { status, stdout, stderr } = run('npm', ['view', name, 'versions', '--json']);
+function lookUpVersions({ run }: Workspace, name: string, field: 'version' | 'versions'): string[] {
+  const { status, stdout, stderr } = run('npm', ['view', name, field, '--json']);
   if (status === 0) {
-    return [JSON.parse(stdout) as string | string[]].flat();
+    return stdout.trim() === '' ? [] : [JSON.parse(stdout) as string | string[]].flat();
   }
   if (errorCode(stdout) === 'E404') {
     return [];
   }
   throw new Error(`npm could not look up ${name}:\n${stderr || stdout}`);
+}
+
+export function publishedVersions(workspace: Workspace, name: string): string[] {
+  return lookUpVersions(workspace, name, 'versions');
 }
 
 export function nextVersion(version: string, published: string[]): string {
@@ -134,6 +140,18 @@ export function publishPackage(workspace: Workspace, npmPackage: NpmPackage): vo
   pushTag(workspace, tagName(npmPackage, version));
 }
 
+function requireReleasedDependencies(workspace: Workspace, npmPackage: NpmPackage): void {
+  const dependencies = workspace.readDependencies(npmPackage);
+  for (const { name } of npmPackages) {
+    const range = dependencies[name];
+    if (range !== undefined && lookUpVersions(workspace, `${name}@${range}`, 'version').length === 0) {
+      throw new Error(
+        `${npmPackage.name} needs ${name}@${range}, and npm has no released version that fits. Publish ${name} first.`,
+      );
+    }
+  }
+}
+
 export function publishNextPackage(workspace: Workspace, npmPackage: NpmPackage): void {
   const { name } = npmPackage;
   const version = stableVersion(workspace, npmPackage);
@@ -143,6 +161,7 @@ export function publishNextPackage(workspace: Workspace, npmPackage: NpmPackage)
       `${name}@${version} is already on npm. Raise the version first, a preview comes before its release.`,
     );
   }
+  requireReleasedDependencies(workspace, npmPackage);
   const next = nextVersion(version, published);
   buildPackage(workspace, npmPackage);
   workspace.writeBuiltVersion(npmPackage, next);
@@ -158,6 +177,9 @@ function packageOf(id: string | undefined): NpmPackage {
   return npmPackage;
 }
 
+const readPackageJson = ({ directory }: NpmPackage) =>
+  JSON.parse(readFileSync(join(repositoryRoot, directory, 'package.json'), 'utf8')) as PackageJson;
+
 const localWorkspace: Workspace = {
   run: (command, args, { showOutput = false } = {}) => {
     const { status, stdout, stderr, error } = spawnSync(command, args, {
@@ -171,8 +193,8 @@ const localWorkspace: Workspace = {
     }
     return { status: status ?? 1, stdout: stdout ?? '', stderr: stderr ?? '' };
   },
-  readVersion: ({ directory }) =>
-    (JSON.parse(readFileSync(join(repositoryRoot, directory, 'package.json'), 'utf8')) as PackageJson).version,
+  readVersion: (npmPackage) => readPackageJson(npmPackage).version,
+  readDependencies: (npmPackage) => readPackageJson(npmPackage).dependencies ?? {},
   writeBuiltVersion: (npmPackage, version) => {
     const file = join(builtDirectory(npmPackage), 'package.json');
     const packageJson = JSON.parse(readFileSync(file, 'utf8')) as PackageJson;

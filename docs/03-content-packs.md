@@ -41,20 +41,25 @@ A pack may have no `entries`, so a large book can be a pack of its own and stay 
 ## 3. Check
 
 ```bash
-node tooling/validate-content-pack.ts <folder>
+npm run packs:validate -- <folder>
 ```
 
 ## 4. Upload
 
 ```bash
 npm run packs:upload -- <folder> --target local
+npm run packs:upload -- <folder> --target production --dry-run
 npm run packs:upload -- <folder> --target production
 ```
 
-The command checks the pack again, opens the browser for the sign-in, and sends the pack as a zip to
-`POST /admin/content-packs`, the alias of `POST /admin/packages` that takes content packs only. Every change of a pack needs a new
-`manifest.version`, also a small one. Close a Studio sign-in first: both use the port 47813. `DMTOOL_ISSUER` and `DMTOOL_API_URL`
-override the addresses of the target.
+The command checks the pack again, opens the browser for the sign-in, and sends the pack as a zip to `POST /admin/packages`. With
+`--dry-run` the server checks everything and writes nothing. The folder of a rule plugin or a finished zip works too. Every change of a pack needs a new
+`manifest.version`, also a small one. Close a Studio sign-in first: both use the port 47813. `LOREWYRM_ISSUER` and
+`LOREWYRM_API_URL` override the addresses of the target.
+
+Outside this repository the same commands come from npm: `npx @lorewyrm/cli pack validate <folder>` and `npx @lorewyrm/cli upload <folder>`. In CI
+set `LOREWYRM_PUBLISHER_SECRET` ([Package publisher](../infrastructure/README.md#package-publisher)), then nobody has to sign in. See
+[`src/packages/cli/README.md`](../src/packages/cli/README.md).
 
 ## 5. Read the result
 
@@ -64,7 +69,7 @@ override the addresses of the target.
 | `updated` | Only changed entries were written; entries left out of the pack are marked as removed |
 | `unchanged` | The server already has exactly this pack, or had exactly this rule plugin until a newer version replaced it (see `warnings`). The compendium packs of a replaced version are not imported |
 
-`imported` and `updated` are also what a dry run answers: `?dryRun=true` runs every check and writes nothing.
+`imported` and `updated` are also what a dry run answers: it runs every check and writes nothing.
 
 For a pack with books the result also counts the changed and removed sections.
 
@@ -137,5 +142,7 @@ Raise the version in `manifest.json` afterwards. Check that every option of a co
 and subclass played to level 20:
 
 ```bash
-node tooling/check-character-options.ts <folder>
+npm run packs:check-options -- <folder>
 ```
+
+This is `lorewyrm pack check-options`, which runs the script `check-options` of the plugin.

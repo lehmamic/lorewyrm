@@ -1,14 +1,12 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { Entry, PluginPack } from '../src/packages/plugin-api/src/v1/schema-types.ts';
+import type { Entry, PluginPack } from '@lorewyrm/plugin-api';
 
-export const srdFolder = 'srd';
+import { readJson } from '../read-json.ts';
+
+const srdFolder = 'srd';
 export const srdLists = ['names.json', 'untranslated.json'];
-
-function readJson<T>(path: string): T {
-  return JSON.parse(readFileSync(path, 'utf8')) as T;
-}
 
 export function readPluginPack(directory: string): PluginPack {
   const packPath = join(directory, 'pack.json');

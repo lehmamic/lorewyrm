@@ -108,6 +108,14 @@ export default defineConfig(
           message: 'Use useUrlState, see docs/14-decision-log/adr-032-view-state-in-the-url.md.',
         },
       ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.name='useLazyLoadQuery'] Property[key.name='fetchPolicy'][value.value='network-only']",
+          message: 'Use useFreshQuery, see docs/14-decision-log/adr-037-refreshing-data.md.',
+        },
+      ],
     },
   },
   {

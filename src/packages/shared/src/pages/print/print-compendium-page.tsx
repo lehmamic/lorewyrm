@@ -20,6 +20,7 @@ import { isPrintableType } from '../../print/cards/printable-types';
 import { maximumCards, TooManyCards } from '../../print/cards/too-many-cards';
 import { PrintLayout } from '../../print/print-layout';
 import { PrintMessage } from '../../print/print-message';
+import { useFreshQuery } from '../../relay/use-fresh-query';
 import { AppPath, compendiumEntryPath, compendiumPath } from '../../routing/app-path';
 import { optionalParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { RulesLoadError } from '../../rule-engine/rules-load-error';
@@ -49,7 +50,7 @@ type FilteredCardsProps = {
 function Cards({ campaignId, ids, title }: CardsProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { campaign, compendiumEntriesByIds } = useLazyLoadQuery<printCompendiumPageCardsQuery>(
+  const { campaign, compendiumEntriesByIds } = useFreshQuery<printCompendiumPageCardsQuery>(
     graphql`
       query printCompendiumPageCardsQuery($ids: [String!]!, $campaignId: ID!, $locale: String!) {
         campaign(id: $campaignId) {
@@ -66,7 +67,6 @@ function Cards({ campaignId, ids, title }: CardsProps) {
       }
     `,
     { ids, campaignId, locale },
-    { fetchPolicy: 'network-only' },
   );
   const pack = useRulePack(campaign?.rulePlugin);
   const { hasFailed, retry } = useRulePackFailure(campaign?.rulePlugin);
@@ -126,7 +126,7 @@ function FilteredCards({ campaignId, systemId, filters, listLocale }: FilteredCa
     { fetchPolicy: 'store-or-network' },
   );
   const { facets } = knownCompendiumFilters(filters, compendiumFilters);
-  const { compendiumEntries } = useLazyLoadQuery<printCompendiumPageListQuery>(
+  const { compendiumEntries } = useFreshQuery<printCompendiumPageListQuery>(
     graphql`
       query printCompendiumPageListQuery(
         $systemId: String!
@@ -164,7 +164,6 @@ function FilteredCards({ campaignId, systemId, filters, listLocale }: FilteredCa
       count: maximumCards,
       locale: listLocale,
     },
-    { fetchPolicy: 'network-only' },
   );
   const edges = compendiumEntries?.edges;
   const ids = useMemo(() => (edges ?? []).map(({ node }) => node.id), [edges]);
@@ -189,7 +188,7 @@ function CompendiumPrint({ campaignId, listLocale }: { campaignId: string; listL
   const { t } = useLingui();
   const [{ entryId, ...filters }] = useUrlState(printedSchema);
   const ids = useMemo(() => (entryId ? [entryId] : []), [entryId]);
-  const { campaign } = useLazyLoadQuery<printCompendiumPageCampaignQuery>(
+  const { campaign } = useFreshQuery<printCompendiumPageCampaignQuery>(
     graphql`
       query printCompendiumPageCampaignQuery($id: ID!) {
         campaign(id: $id) {
@@ -201,7 +200,6 @@ function CompendiumPrint({ campaignId, listLocale }: { campaignId: string; listL
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'network-only' },
   );
 
   if (!campaign) {

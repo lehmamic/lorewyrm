@@ -1,12 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import { Lock } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useParams } from 'react-router';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { PrintLayout } from '../../print/print-layout';
 import { PrintMessage } from '../../print/print-message';
 import { PrintStatblock } from '../../print/print-statblock';
+import { useFreshQuery } from '../../relay/use-fresh-query';
 import { AppPath, campaignStatblocksPath } from '../../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../../rule-engine/rules-boundary';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -24,7 +25,7 @@ function StatblockCards({
 }) {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { statblock } = useLazyLoadQuery<printStatblockPageQuery>(
+  const { statblock } = useFreshQuery<printStatblockPageQuery>(
     graphql`
       query printStatblockPageQuery($id: ID!, $locale: String!) {
         statblock(id: $id) {
@@ -35,7 +36,6 @@ function StatblockCards({
       }
     `,
     { id: statblockId, locale },
-    { fetchPolicy: 'network-only' },
   );
 
   if (statblock?.campaignId !== campaignId) {
@@ -46,7 +46,7 @@ function StatblockCards({
 
 function StatblockPrint({ campaignId, statblockId }: { campaignId: string; statblockId: string }) {
   const { t } = useLingui();
-  const { campaign } = useLazyLoadQuery<printStatblockPageCampaignQuery>(
+  const { campaign } = useFreshQuery<printStatblockPageCampaignQuery>(
     graphql`
       query printStatblockPageCampaignQuery($id: ID!) {
         campaign(id: $id) {
@@ -60,7 +60,6 @@ function StatblockPrint({ campaignId, statblockId }: { campaignId: string; statb
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'network-only' },
   );
 
   if (!campaign) {

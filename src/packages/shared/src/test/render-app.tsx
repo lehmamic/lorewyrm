@@ -36,6 +36,7 @@ type RenderAppOptions = AppRoutesOptions & {
   platform?: Platform;
   createPluginHost?: CreatePluginHost;
   syncPreferences?: boolean;
+  isStrict?: boolean;
 };
 
 export function renderApp({
@@ -48,6 +49,7 @@ export function renderApp({
   platform = createTestPlatform(),
   createPluginHost,
   syncPreferences = false,
+  isStrict = false,
   ...routeOptions
 }: RenderAppOptions = {}) {
   const router = createMemoryRouter(routes ?? createAppRoutes(routeOptions), { initialEntries: [path] });
@@ -70,6 +72,7 @@ export function renderApp({
         </UserPreferencesProvider>
       </RelayEnvironmentProvider>
     </Providers>,
+    { reactStrictMode: isStrict },
   );
 
   return { ...result, router, fetchGraphQL, signOut, platform };

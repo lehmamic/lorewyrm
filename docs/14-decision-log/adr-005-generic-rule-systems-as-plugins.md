@@ -58,7 +58,7 @@ on the server and in a web worker in the client, behind a versioned host API.
   `@lorewyrm/plugin-api` from npm.*
   Our own plugins are workspace packages `src/systems/<id>` (`@lorewyrm/system-<id>`), written in
   TypeScript against `@lorewyrm/plugin-api` and built with esbuild into a classic script (`npm run build:systems`,
-  `tooling/build-system-plugin.ts`, which also validates manifest, pack and golden cases). No package depends on a
+  `lorewyrm plugin build` of `@lorewyrm/cli`, which also validates manifest, pack and golden cases). No package depends on a
   plugin package. Server and client load only built bundles from the registry, our own plugins included, so they go
   the same way community plugins will.
 - **Registry and updates.** *Changed by [ADR-039](adr-039-plugins-and-content-packs-outside-the-app.md): plugins also arrive through

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { schemaErrors } from './system-api-schema.ts';
+import { schemaErrors } from '../src/packages/cli/src/schema-errors.ts';
 
 function packWith(values: unknown) {
   return { entries: [], rarity: { key: 'grade', values } };

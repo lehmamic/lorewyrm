@@ -23,8 +23,8 @@ npm run import -- --target local --dry-run \
 | `--campaign` | Campaign id in the prototype, repeatable. Default: `camp:wiederkehr` |
 | `--dry-run` | Signs in and compares, writes nothing |
 
-The browser opens for the sign-in; close a Studio sign-in first, both use the port 47813. `DMTOOL_ISSUER` and
-`DMTOOL_API_URL` override the addresses of the target, `DMTOOL_ACCESS_TOKEN` replaces the sign-in (tests).
+The browser opens for the sign-in; close a Studio sign-in first, both use the port 47813. `LOREWYRM_ISSUER` and
+`LOREWYRM_API_URL` override the addresses of the target, `DMTOOL_ACCESS_TOKEN` replaces the sign-in (tests).
 
 `npm run import:seed` fills a local server from `seed/`, a small invented world with one campaign. `SeedImportTests`
 imports the same files.

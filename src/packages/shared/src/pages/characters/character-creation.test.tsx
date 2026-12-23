@@ -267,7 +267,7 @@ describe('Creating a character with compendium entries', () => {
     fail.clear();
     await user.click(screen.getByRole('radio', { name: 'Reed Seer' }));
     expect(await screen.findByText('Saved', undefined, slow)).toBeInTheDocument();
-    expect(hasUnsavedInput()).toBe(false);
+    await waitFor(() => expect(hasUnsavedInput()).toBe(false));
     expect(screen.queryByText('Reed Guard is not open for this character.')).not.toBeInTheDocument();
   });
 

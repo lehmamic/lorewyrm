@@ -22,7 +22,7 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
             {
                 var result = await installer.InstallAsync(
                     new InstallRulePluginCommand(bundle.Manifest, bundle.Script, bundle.Pack), cancellationToken);
-                LogInstalled(result.Plugin.Id, result.Installed);
+                LogInstalled(result.PluginId, result.Installed);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {

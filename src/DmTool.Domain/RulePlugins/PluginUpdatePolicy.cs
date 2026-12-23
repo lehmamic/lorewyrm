@@ -23,6 +23,29 @@ public sealed record PluginUpdatePolicy(bool PreferPrereleases)
     public RulePlugin? Latest(IEnumerable<RulePlugin> installed) =>
         Candidates(installed).MaxBy(plugin => plugin.Manifest.Version);
 
+    public static IReadOnlyList<RulePluginReplacement> Superseded(IReadOnlyCollection<RulePlugin> installed, RulePlugin by) =>
+    [
+        .. installed
+            .Where(plugin => IsNewerInTheSameMajorLine(by, plugin))
+            .Where(plugin => plugin.Manifest.Version.IsPrerelease || !by.Manifest.Version.IsPrerelease)
+            .Select(plugin => (Plugin: plugin, By: installed
+                .Where(newer => Supersedes(newer, plugin))
+                .MaxBy(newer => newer.Manifest.Version)))
+            .Where(replacement => replacement.By is not null)
+            .Select(replacement => new RulePluginReplacement(replacement.Plugin, replacement.By!)),
+    ];
+
+    private static bool Supersedes(RulePlugin newer, RulePlugin older) =>
+        IsNewerInTheSameMajorLine(newer, older)
+        && (older.Manifest.Version.IsPrerelease || !newer.Manifest.Version.IsPrerelease)
+        && newer.Manifest.Api.Major == older.Manifest.Api.Major
+        && newer.Manifest.Api.Minor <= older.Manifest.Api.Minor;
+
+    private static bool IsNewerInTheSameMajorLine(RulePlugin newer, RulePlugin older) =>
+        newer.Manifest.SystemId == older.Manifest.SystemId
+        && newer.Manifest.Version.MajorLine == older.Manifest.Version.MajorLine
+        && newer.Manifest.Version > older.Manifest.Version;
+
     private IEnumerable<RulePlugin> Candidates(IEnumerable<RulePlugin> installed) =>
         installed.Where(plugin => Accepts(plugin.Manifest.Version));
 }

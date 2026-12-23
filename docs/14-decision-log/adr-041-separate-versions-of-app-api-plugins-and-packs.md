@@ -39,7 +39,8 @@ can run.
 - **Replaced plugin versions.** After a successful install the server deletes the older versions of the same major line, when the
   new one needs no newer API. Otherwise the highest version per older API minor stays for clients that are not updated.
   Other majors stay, and a prerelease deletes no release. Number and checksum of a deleted version are kept, so it cannot
-  come back, neither with the same nor with other content. Every deletion is logged.
+  come back, neither with the same nor with other content. Only a `-dev` version may be uploaded again with other content.
+  Every deletion is logged.
 - **The calculation knows its versions.** The stored calculation of a character
   ([ADR-022](adr-022-play-values-and-stored-calculation.md)) names the plugin version and also the content packs it used, with
   their versions. When one of them differs from the installed one, or the order of the books has changed, the character is
@@ -52,8 +53,8 @@ can run.
 
 ## Status
 
-Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host`, the versions in the calculation and the
-prereleases. A changed order of the books does not lead to a new calculation yet.
+Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host`, the versions in the calculation, the
+deletion of replaced plugin versions and the prereleases. A changed order of the books does not lead to a new calculation yet.
 
 ## Consequences
 
@@ -61,7 +62,8 @@ prereleases. A changed order of the books does not lead to a new calculation yet
   highest version in the major, so they have to be updated before the first plugin with a newer API minor is installed.
 - The server may calculate with a newer plugin version than an old Studio, so values can differ until the Studio is updated.
 - The database does not fill up with old plugin versions. There is no way back to a deleted one, only a new and higher version.
-- A client that asks for a deleted version has to load the current one.
+- A client that asks for a deleted version gets the current one of the same major line that it can run, or the highest one. The
+  server chooses it, so Studios that are already installed need no update for this.
 - A correction in a content pack reaches characters. Until now only a new plugin version did.
 - A calculation without pack versions counts as outdated and is made again once.
 - API majors and all their minors stay supported as long as an installed plugin needs them.

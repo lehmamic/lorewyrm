@@ -13,8 +13,13 @@ import { createTestPluginHost, rulePluginFixture, testBundle } from '../test/tes
 const list = '/campaigns/campaign-1/characters';
 const isPackRequest = ({ query }: GraphQLRequest) => query.includes('usePluginSourceQuery');
 
-function setUp(path: string, failures = 0) {
-  const rulePlugin = rulePluginFixture(testBundle('dnd-2024'));
+type Options = { failures?: number; deletedVersion?: string; needsClientUpdate?: boolean };
+
+function setUp(path: string, { failures = 0, deletedVersion, needsClientUpdate = false }: Options = {}) {
+  const current = rulePluginFixture(testBundle('dnd-2024'));
+  const rulePlugin = deletedVersion
+    ? { ...current, id: `dnd-2024@${deletedVersion}`, version: deletedVersion }
+    : current;
   const campaign = campaignFixture({
     ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
     rulePlugin,
@@ -22,18 +27,22 @@ function setUp(path: string, failures = 0) {
       characterFixture({
         name: 'Aria',
         status: 'ACTIVE',
-        rulePlugin,
+        rulePlugin: needsClientUpdate ? null : rulePlugin,
+        rulePluginNeedsClientUpdate: needsClientUpdate,
         state: JSON.stringify({ systemId: 'dnd-2024', level: 1, values: {}, choices: {}, entries: [] }),
         calculation: {
           __typename: 'CharacterCalculation',
           pluginVersion: rulePlugin.version,
-          stats: JSON.stringify({ values: {} }),
+          stats: JSON.stringify({ values: { armorClass: 17 } }),
           rolls: '[]',
         },
       }),
     ],
   });
-  const api = createFixtureApi({ campaigns: [campaign] });
+  const api = createFixtureApi({
+    campaigns: [campaign],
+    onQuery: (name) => (deletedVersion && name === 'usePluginSourceQuery' ? { rulePlugin: current } : {}),
+  });
   let left = failures;
   const fetchGraphQL = vi.fn<FetchGraphQL>((request) =>
     isPackRequest(request) && left-- > 0
@@ -69,7 +78,7 @@ describe('RulesBoundary', () => {
 
   it('tries again after the pack could not be loaded', async () => {
     const silence = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const { container, user, packRequests } = setUp(`${list}/character-1`, 1);
+    const { container, user, packRequests } = setUp(`${list}/character-1`, { failures: 1 });
 
     expect(await screen.findByText('The rule system could not be loaded')).toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -80,8 +89,22 @@ describe('RulesBoundary', () => {
     silence.mockRestore();
   });
 
+  it('runs the current version when the server has deleted the one of an open view', async () => {
+    setUp(`${list}/character-1`, { deletedVersion: '0.0.1' });
+
+    expect(await screen.findByRole('tab', { name: 'Inventory' })).toBeInTheDocument();
+    expect(screen.queryByText('The rule system could not be loaded')).not.toBeInTheDocument();
+  });
+
+  it('labels stored values of a deleted version with the current one', async () => {
+    setUp(`${list}/character-1`, { deletedVersion: '0.0.1', needsClientUpdate: true });
+
+    expect(await screen.findByText('Armor Class')).toBeInTheDocument();
+    expect(screen.queryByText('armorClass')).not.toBeInTheDocument();
+  });
+
   it('offers a new try where characters are created', async () => {
-    const { container, user, packRequests } = setUp(list, 1);
+    const { container, user, packRequests } = setUp(list, { failures: 1 });
 
     expect(await screen.findByText('The rule system could not be loaded')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Aria' })).toBeInTheDocument();

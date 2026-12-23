@@ -78,6 +78,41 @@ public sealed class PluginUpdatePolicyTests
     public void ResolvesNothingWhenOnlyPrereleasesAreInstalled() =>
         Assert.Null(Releases.Resolve([Plugin("1.0.0-beta.1"), Plugin("1.0.0-rc.1")], 1));
 
+    [Theory]
+    [InlineData("the same API", "1.0.0/1.2 1.1.0/1.2", "1.1.0", "1.0.0>1.1.0")]
+    [InlineData("an older API", "1.0.0/1.2 1.1.0/1.0", "1.1.0", "1.0.0>1.1.0")]
+    [InlineData("a newer API", "1.0.0/1.1 1.1.0/1.2", "1.1.0", "")]
+    [InlineData("the highest version per older API", "1.9.0/1.1 1.10.0/1.1 1.11.0/1.2 1.12.0/1.3", "1.12.0", "1.9.0>1.10.0")]
+    [InlineData("several APIs at once", "1.0.0/1.1 1.1.0/1.2 1.2.0/1.3 1.3.0/1.1", "1.3.0", "1.0.0>1.3.0 1.1.0>1.3.0 1.2.0>1.3.0")]
+    [InlineData("another major line", "1.0.0/1.0 1.1.0/1.0 2.0.0/1.0", "2.0.0", "")]
+    [InlineData("initial development", "0.1.0/1.0 1.0.0/1.0", "1.0.0", "0.1.0>1.0.0")]
+    [InlineData("another API major", "1.0.0/1.5 1.1.0/2.0", "1.1.0", "")]
+    [InlineData("a prerelease after a release", "1.0.0/1.0 1.1.0-beta.1/1.0", "1.1.0-beta.1", "")]
+    [InlineData("a prerelease after two releases", "1.0.0/1.0 1.1.0/1.0 1.2.0-beta.1/1.0", "1.2.0-beta.1", "")]
+    [InlineData("a release after a prerelease", "1.0.0-rc.1/1.0 1.0.0/1.0", "1.0.0", "1.0.0-rc.1>1.0.0")]
+    [InlineData("a prerelease after a prerelease", "1.0.0-rc.1/1.0 1.0.0-rc.2/1.0", "1.0.0-rc.2", "1.0.0-rc.1>1.0.0-rc.2")]
+    [InlineData("a lower version installed later", "1.2.0/1.0 1.1.0/1.0", "1.1.0", "")]
+    public void SupersedesOlderVersionsOfTheMajorLine(string name, string installed, string by, string expected)
+    {
+        RulePlugin[] plugins =
+        [
+            .. installed.Split(' ').Select(plugin => plugin.Split('/')).Select(parts => Plugin(parts[0], parts[1])),
+        ];
+
+        var superseded = PluginUpdatePolicy.Superseded(plugins, plugins.Single(plugin => plugin.Manifest.Version.Value == by));
+
+        var actual = superseded.Select(item => $"{item.Plugin.Manifest.Version.Value}>{item.By.Manifest.Version.Value}");
+        Assert.True(expected == string.Join(' ', actual), $"{name}: {string.Join(' ', actual)}");
+    }
+
+    [Fact]
+    public void SupersedesNothingOfAnotherSystem()
+    {
+        var by = Plugin("1.1.0");
+
+        Assert.Empty(PluginUpdatePolicy.Superseded([Plugin("1.0.0", system: "chess"), by], by));
+    }
+
     [Fact]
     public void ChoosesThePrereleaseWhenPrereleasesArePreferred()
     {

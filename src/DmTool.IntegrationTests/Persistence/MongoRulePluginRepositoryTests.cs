@@ -59,6 +59,36 @@ public sealed class MongoRulePluginRepositoryTests(MongoFixture mongo) : IClassF
                 .InsertOneAsync(copy, cancellationToken: Token));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RemovingAPluginKeepsOnlyNumberAndChecksum(bool isCached)
+    {
+        var (repository, database) = await CreateAsync();
+        var (old, current) = (Plugin("1.0.0"), Plugin("1.1.0"));
+        await repository.AddAsync(old, Token);
+        await repository.AddAsync(current, Token);
+        if (isCached)
+        {
+            await repository.ListAsync(Token);
+        }
+
+        Assert.Null(await repository.FindRemovedAsync(old.Id, Token));
+        var removed = RemovedRulePlugin.From(new RulePluginReplacement(old, current), WorldFactory.CreatedAt);
+        await repository.RemoveAsync(removed, Token);
+        await repository.RemoveAsync(removed, Token);
+
+        Assert.Null(await repository.FindByIdAsync(old.Id, Token));
+        Assert.Equal(current.Id, Assert.Single(await repository.ListBySystemAsync(RuleSystemCatalog.DnD2024, Token)).Id);
+        var found = await repository.FindRemovedAsync(old.Id, Token);
+        Assert.NotNull(found);
+        Assert.Equal(
+            (old.Id, old.ContentHash, current.Id, WorldFactory.CreatedAt),
+            (found.Id, found.ContentHash, found.ReplacedBy, found.RemovedAt));
+        Assert.Equal(1, await database.GetCollection<RemovedRulePluginDocument>(RemovedRulePluginDocument.CollectionName)
+            .CountDocumentsAsync(_ => true, cancellationToken: Token));
+    }
+
     [Fact]
     public async Task ReadsACampaignWithoutPinnedMajorAsMajorOne()
     {

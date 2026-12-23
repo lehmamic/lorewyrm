@@ -118,6 +118,17 @@ public sealed class UploadPackageCommandHandler(
     {
         var install = new InstallRulePluginCommand(content.Manifest!, content.Script!, content.Pack ?? RulePluginBundle.EmptyPack);
         var plugin = await installer.PrepareAsync(install, cancellationToken);
+        if (plugin is { Removed: { } removed, Manifest: { } replaced, Problems.Count: 0 })
+        {
+            return new UploadPackageResponse(
+                PackageKind.Plugin,
+                replaced.SystemId.Value,
+                replaced.Version.Value,
+                ImportStatus.Unchanged,
+                [ReplacedWarning(removed, content)],
+                new UploadPackageDetails(0, []));
+        }
+
         var problems = plugin.Problems.ToList();
 
         var golden = await RunGoldenCasesAsync(plugin, install, content.GoldenCases, cancellationToken);
@@ -156,6 +167,14 @@ public sealed class UploadPackageCommandHandler(
             StatusOf(plugin, imports),
             warnings,
             new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)]));
+    }
+
+    private static string ReplacedWarning(RemovedRulePlugin removed, PackageContent content)
+    {
+        var warning = $"The rule plugin {removed.Id} was replaced by {removed.ReplacedBy}, so nothing was installed.";
+        return content.Compendium.Count == 0
+            ? warning
+            : $"{warning} Its compendium packs were not checked or imported, a change to them needs a higher plugin version.";
     }
 
     private static PluginVersion? HigherVersion(RulePlugin? installed, PluginManifest manifest) =>

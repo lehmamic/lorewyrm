@@ -333,6 +333,12 @@ Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app
 - **Update hint.** When a plugin is installed but the client can run none, `rulePluginNeedsClientUpdate` is true and `RulesBoundary`
   shows `RulesNeedUpdate` instead of sheet and workflows. `Platform.clientUpdate` says how: reload the page (web) or open the update
   settings (Studio). The character page shows the stored calculation below the hint.
+- **Replaced versions.** After an install, and at every server start for the bundled plugins, `RulePluginInstaller` deletes the older
+  versions of the same major line (`PluginUpdatePolicy.Superseded`). The highest version per older API minor stays, and a prerelease
+  deletes no release. The collection `removedRulePlugins` keeps number and checksum, so a deleted version cannot come back; only a
+  `-dev` version takes other content again. A failed deletion is logged and tried again when this or a newer version is installed.
+- **Asking for a deleted version.** `rulePlugin(systemId, version)` answers with the current version of the same major line that the
+  client can run. Clients take the version from the answer, not from their request.
 - **`GET /api/plugin-host`** answers without sign-in with `apiVersions`, `buildId` (the commit) and `plugins`. Only
   `administrator` and `package-publisher` also get `packs`.
 
@@ -351,8 +357,7 @@ flowchart LR
 ```
 
 - **Repositories.** One repository per system and automatic releases through the upload endpoint, without a deploy of the app: [ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md).
-- **Versions.** App, plugin API, plugins and packs have versions of their own, and the server
-  deletes superseded minor and patch versions:
+- **Versions.** App, plugin API, plugins and packs have versions of their own:
   [ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md).
 - **Migration and cleanup.** Every plugin version migrates the characters of all earlier ones. Obsolete entries, images and majors
   are deleted only by an administrator:

@@ -189,7 +189,16 @@ export async function createAndAssignCharacter(page: Page) {
   await page.getByRole('textbox', { name: 'Appearance' }).fill('Tall, with a lantern');
 
   await next(page, 'Review');
-  await expect(page.getByRole('progressbar', { name: 'Hit Points' })).toHaveAttribute('aria-valuetext', '10 of 10');
+  const summary = page.getByRole('region', { name: 'At a glance' });
+  await expect(summary).toContainText(/Hit Points\s*10 \(Maximum\)/);
+  await expect(summary).toContainText(/Hit Dice\s*1d8/);
+  await expect(summary).toContainText(/Armor Class\s*13/);
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Class', exact: true })).toContainText('Reed Mage');
+  await expect(page.getByRole('region', { name: 'Equipment', exact: true })).toContainText(/Dagger ×2, 8 GP/);
+  await page.getByRole('button', { name: 'Change Details' }).click();
+  await expectStep(page, 'Details');
+  await next(page, 'Review');
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.getByRole('heading', { level: 1, name: characterName })).toBeVisible();
 

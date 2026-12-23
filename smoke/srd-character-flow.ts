@@ -117,6 +117,10 @@ export async function readSheetAndLevelUp(page: Page) {
   await next(page, 'Spells');
   await makeEveryChoice(page);
   await next(page, 'Review');
+  await expect(page.getByRole('region', { name: 'At a glance' })).toContainText(/Hit Dice\s*2d8/);
+  await expect(page.getByRole('region', { name: 'Hit Points', exact: true })).toContainText('Average');
+  await expect(page.getByRole('region', { name: 'Features', exact: true })).toContainText('Channel Divinity');
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
   await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: characterName })).toBeVisible();
   await expect(page.getByText('Level 2', { exact: true })).toBeVisible();

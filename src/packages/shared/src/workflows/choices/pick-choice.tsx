@@ -1,14 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { Button, ButtonVariant, Checkbox, ControlSize } from '@lorewyrm/design-system';
-import { type ChoiceOption, countRange, type FindEntry } from '@lorewyrm/plugin-api';
+import { type ChoiceOption, countRange } from '@lorewyrm/plugin-api';
 
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { OfferStatus, useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry-image';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
-import { type Localize, useLocalize } from '../../rule-engine/use-localize';
+import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { EntryDetailsButton } from '../entry-details-button';
 import { FixedOptions } from '../fixed-options';
@@ -16,6 +16,7 @@ import { nestedChoiceKeys } from '../nested-choice-keys';
 import { OfferState } from '../offer-state';
 import { OptionBonus } from '../option-bonus';
 import { OptionCards } from '../option-cards';
+import { grantedIds, optionContents } from '../option-contents';
 import { OptionGroups } from '../option-groups';
 import { OptionRow } from '../option-row.styled';
 import { rollOf } from '../roll-of';
@@ -26,32 +27,12 @@ import { useFixedOptions } from '../use-fixed-options';
 import { ChoiceActions, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 
-function grantedIds(options: readonly ChoiceOption[]): string[] {
-  return options.flatMap(({ grants = [] }) => grants.flatMap((grant) => (grant.type === 'entry' ? [grant.entry] : [])));
-}
-
 function budgetTargets(options: readonly ChoiceOption[]): string[] {
   return options
     .flatMap(({ grants = [] }) => grants)
     .flatMap((grant) =>
       grant.type === 'choice' && grant.choice.type === 'budget' ? grant.choice.items.map(({ target }) => target) : [],
     );
-}
-
-function contentsOf({ grants = [] }: ChoiceOption, find: FindEntry, localize: Localize): string {
-  return grants
-    .flatMap((grant) => {
-      if (grant.type === 'currency') {
-        return [`${grant.amount} ${grant.currency.toUpperCase()}`];
-      }
-      const entry = grant.type === 'entry' ? find(grant.entry) : null;
-      if (!entry || grant.type !== 'entry') {
-        return [];
-      }
-      const quantity = grant.quantity ?? 1;
-      return [quantity > 1 ? `${localize(entry.name)} ×${quantity}` : localize(entry.name)];
-    })
-    .join(', ');
 }
 
 type Offer = { options: StepOption[]; status: OfferStatus; retry: () => void };
@@ -72,7 +53,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
   if (choice.options) {
     const options = choice.options.map((option) => {
       const label = option.label ? localize(option.label) : option.id;
-      const contents = contentsOf(option, find, localize);
+      const contents = optionContents(option, find, localize);
       return {
         id: option.id,
         label,

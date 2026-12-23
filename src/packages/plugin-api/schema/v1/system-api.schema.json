@@ -1565,7 +1565,11 @@
           "items": { "$ref": "#/$defs/Choice" },
           "minItems": 1
         },
-        "values": { "type": "array", "items": { "$ref": "#/$defs/ValueKey" } },
+        "values": {
+          "description": "Kind values: the inputs. Kind review: the most important values, shown read-only.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ValueKey" }
+        },
         "fields": {
           "description": "Text fields of a step of kind text, stored in CharacterDraft.data.details.<id>.",
           "type": "array",

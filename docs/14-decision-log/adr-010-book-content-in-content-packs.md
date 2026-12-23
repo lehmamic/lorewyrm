@@ -10,8 +10,8 @@ spell level or challenge rating, but the app must not know what a level is: ever
 
 We will deliver the text of books and the definition of filters in the content pack, next to the entries.
 
-- **Books.** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md), once built: chapters belong to a pack, and `srd`
-  sources with chapters can be read by everyone.*
+- **Books.** *Changed by [ADR-040](adr-040-compendium-entries-with-layers.md): chapters belong to a pack, and a book is shown with
+  those of one pack. `srd` sources with chapters can be read by everyone.*
   `pack.books[]` holds chapters and sections. A section is localized GitHub Markdown without HTML, at most
   300,000 characters per language. `entries` may be empty, so every book can be a pack of its own.
 - **Links in the text.** `images/<file>`, `entry:<entry id>` and `section:<chapter>/<section>`. The import rejects a

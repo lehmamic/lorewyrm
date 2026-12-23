@@ -7,6 +7,7 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 - `package-check` checks a package without writing anything.
 - `package-upload` installs it. The same version with the same content changes nothing.
 - `package-facets` lets existing entries be filtered by what a new plugin declares, without importing their pack again.
+- `pack-layers` adds a second content pack that shares an entry and a book with an installed one.
 - `package-rights` refuses everybody who is neither administrator nor package publisher.
 
 ## How to get to it (user POV)
@@ -69,6 +70,33 @@ answer "Glass Warden"
 lacks "Ash Crawler"
 ```
 
+- **A second pack for the same book.** The result names the entry of the other pack that got a layer, also when it only checks.
+
+```steps admin
+http POST /admin/packages?dryRun=true @tooling/verify/fixtures/content-packs/dnd-2024-second-sample
+answer /"extendedIds": \[\s+"dnd-2024:spell:ember-dart"\s+\]/
+graphql { compendiumEntriesByIds(ids: ["dnd-2024:spell:lantern-hum"]) { name } }
+lacks "Lantern Hum"
+http POST /admin/packages @tooling/verify/fixtures/content-packs/dnd-2024-second-sample
+answer "\"status\": \"imported\""
+answer /"extendedIds": \[\s+"dnd-2024:spell:ember-dart"\s+\]/
+graphql { compendiumEntriesByIds(ids: ["dnd-2024:spell:lantern-hum"]) { name } }
+answer "Lantern Hum"
+```
+
+- **The book stays that of the first pack.** Shelf, reader and search do not know the chapters of the second one.
+
+```steps admin
+graphql { readableBooks(systemId: "dnd-2024") { bookId chapters { sections { sectionId title } } } }
+answer "\"sectionId\": \"deep-caves\""
+lacks "only-second"
+lacks "Casting in the second pack"
+graphql { bookSection(bookId: "dnd-2024:sample-book", chapterId: "magic", sectionId: "only-second") { title } }
+answer "\"bookSection\": null"
+graphql { searchBooks(systemId: "dnd-2024", search: "moonlit") { totalCount } }
+answer "\"totalCount\": 0"
+```
+
 - **Proof.** A game master can choose it for a new campaign.
 
 ```steps gm
@@ -91,4 +119,7 @@ shot chosen
 
 - `lorewyrm upload` itself is not driven: it signs in at Keycloak. The package and the endpoint are the same.
 - A changed package needs a new version. The same version with other content is refused with 409, except a `-dev` version, which is replaced.
+- Entries and chapters belong to a pack. A second pack never changes those of the first, and a book shows the pack imported first (for the
+  SRD the one of the plugin). The second pack is invented and lies in `tooling/verify/fixtures/content-packs/`, because the server imports
+  everything in `src/packages/plugin-api/fixtures/content-packs/` at its start.
 - A newer version replaces the older ones of its major version. Uploading an old one again answers `unchanged` with a warning.

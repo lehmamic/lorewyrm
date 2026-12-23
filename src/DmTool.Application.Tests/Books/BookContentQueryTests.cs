@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using DmTool.Application.Authorization;
 using DmTool.Application.Books;
 using DmTool.Application.Books.Queries.GetBookSection;
@@ -8,6 +9,7 @@ using DmTool.Application.Exceptions;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.RuleSystems;
 using DmTool.Testing;
+using NodaTime;
 
 namespace DmTool.Application.Tests.Books;
 
@@ -86,6 +88,27 @@ public sealed class BookContentQueryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ABookOfTwoPacksIsShownOnceWithTheChaptersOfThePackImportedFirst()
+    {
+        await ImportSecondPackAsync();
+        Unlock();
+
+        var books = await Books();
+
+        Assert.Equal([SampleBook, SampleSrd], books.Select(book => book.BookId));
+        Assert.Equal("Sample Handbook", books[0].Name);
+        Assert.Equal(
+            ["casting", "schools", "deep-caves"],
+            books[0].Chapters.SelectMany(chapter => chapter.Sections).Select(section => section.SectionId));
+
+        var schools = await Section("magic", "schools");
+        Assert.Equal(("casting", "deep-caves"), (schools!.Previous!.SectionId, schools.Next!.SectionId));
+        Assert.Null(await Section("magic", "only-second"));
+        Assert.Equal(0, (await Search("moonlit")).TotalCount);
+        Assert.Equal(1, (await Search("glimmerpond")).TotalCount);
+    }
+
+    [Fact]
     public async Task ACampaignOfAnotherSystemSeesNothing()
     {
         Unlock();
@@ -129,6 +152,22 @@ public sealed class BookContentQueryTests : IAsyncLifetime
         await Assert.ThrowsAsync<InvalidInputException>(() => Books(null, null));
         await Assert.ThrowsAsync<InvalidInputException>(() => Search("glimmerpond", null, null));
         await Assert.ThrowsAsync<InvalidInputException>(() => Books(null, "Not A System"));
+    }
+
+    private async Task ImportSecondPackAsync()
+    {
+        _context.Clock.Advance(Duration.FromDays(1));
+        var sample = SampleContentPack.Load(SampleContentPack.Dnd);
+        var pack = JsonNode.Parse(sample.Pack)!;
+        pack["manifest"]!["id"] = "a-second-pack";
+        pack["manifest"]!["sources"]![1]!["name"]!["en"] = "Second Handbook";
+        var sections = pack["books"]![1]!["chapters"]![0]!["sections"]!.AsArray();
+        var added = sections[0]!.DeepClone();
+        added["id"] = "only-second";
+        added["text"]!["en"] = "A moonlit chapter.";
+        sections.Insert(1, added);
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter)
+            .Handle(new ImportContentPackCommand(pack.ToJsonString(), sample.Images), Token);
     }
 
     private void Unlock() => _context.SourceAccess.UnlockedBooks.Add("sample-book");

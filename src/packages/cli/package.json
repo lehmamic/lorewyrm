@@ -1,6 +1,6 @@
 {
   "name": "@lorewyrm/cli",
-  "version": "0.4.2",
+  "version": "0.5.1",
   "private": true,
   "description": "Build, test, check, inspect and upload rule plugins and content packs for Lorewyrm",
   "license": "MIT",

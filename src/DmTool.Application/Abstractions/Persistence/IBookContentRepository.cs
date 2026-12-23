@@ -9,16 +9,16 @@ public interface IBookContentRepository
     Task<IReadOnlyList<BookSectionOutline>> ListOutlineAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken);
 
-    Task<BookSection?> FindAsync(BookSectionId id, CancellationToken cancellationToken);
+    Task<BookSection?> FindAsync(BookSectionId id, SourceAccess access, CancellationToken cancellationToken);
 
     Task<BookContentPage> SearchAsync(BookContentSearch search, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<BookSectionOutline>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(
-        ContentPackId packId, IReadOnlyCollection<BookSectionId> ids, CancellationToken cancellationToken);
+    Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(ContentPackId packId, CancellationToken cancellationToken);
 
     Task SaveAsync(IReadOnlyCollection<BookSection> sections, CancellationToken cancellationToken);
 
-    Task DeleteAsync(IReadOnlyCollection<BookSectionId> ids, CancellationToken cancellationToken);
+    Task DeleteAsync(
+        ContentPackId packId, IReadOnlyCollection<BookSectionId> ids, CancellationToken cancellationToken);
 }

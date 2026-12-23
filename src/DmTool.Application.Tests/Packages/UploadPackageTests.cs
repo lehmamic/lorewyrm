@@ -257,6 +257,34 @@ public sealed class UploadPackageTests
         AssertNothingWritten();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnEntryMovesFromOnePackToAnotherInOneUpload(bool isFormerOwnerFirst)
+    {
+        const string moved = "dnd-2024:rule:sample-rule";
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+        var former = Versioned(OpenSample(), "1.1.0");
+        former["entries"]!.AsArray().RemoveAt(4);
+        var next = OpenSample();
+        next["manifest"]!["id"] = "second";
+        next["books"] = new JsonArray();
+        while (next["entries"]!.AsArray().Count > 1)
+        {
+            next["entries"]!.AsArray().RemoveAt(0);
+        }
+
+        ContentPackBundle[] packs = [Compendium(former), Compendium(next, folder: "second")];
+        var response = await Upload(
+            Plugin(compendium: isFormerOwnerFirst ? packs : [.. packs.Reverse()]) with { Manifest = Manifest("1.1.0") });
+
+        var entry = _context.Compendium.All.Single(candidate => candidate.Id.Value == moved);
+        Assert.Equal(
+            [("dnd-2024-sample", true), ("second", false)],
+            entry.Layers.Select(layer => (layer.PackId.Value, layer.IsRemoved)).Order());
+        Assert.Equal([moved], response.Details.ContentPacks.Single(pack => pack.PackId == "second").ExtendedIds);
+    }
+
     [Fact]
     public async Task OtherContentUnderTheSameVersionIsAConflictForEveryPart()
     {

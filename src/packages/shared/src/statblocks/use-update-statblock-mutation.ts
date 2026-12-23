@@ -11,6 +11,7 @@ const mutation = graphql`
     $notes: String
     $baseEntryId: String
     $baseStatblockId: ID
+    $stateVersion: String
     $locale: String!
   ) {
     updateStatblock(
@@ -21,6 +22,7 @@ const mutation = graphql`
         notes: $notes
         baseEntryId: $baseEntryId
         baseStatblockId: $baseStatblockId
+        stateVersion: $stateVersion
       }
     ) {
       statblock {

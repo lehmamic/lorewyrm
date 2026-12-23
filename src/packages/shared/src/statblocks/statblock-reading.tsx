@@ -12,6 +12,7 @@ import { BaseMissingAlert } from './base-missing-alert';
 import { StatblockBody } from './statblock-body';
 import { StatblockNotes } from './statblock-card.styled';
 import { parseStatblockData } from './statblock-data';
+import { StatblockHoldAlert } from './statblock-hold-alert';
 import { useStatblockView } from './use-statblock-view';
 
 export type StatblockReadingProps = {
@@ -21,12 +22,15 @@ export type StatblockReadingProps = {
 
 export function StatblockReading({ statblock: statblockKey, pluginId }: StatblockReadingProps) {
   const { t } = useLingui();
-  const { id, data, notes, view } = useFragment(
+  const { id, data, notes, migrationHold, view } = useFragment(
     graphql`
       fragment statblockReading_statblock on Statblock {
         id
         data
         notes
+        migrationHold {
+          targetVersion
+        }
         view(locale: $locale) {
           data
           isBaseAvailable
@@ -44,6 +48,7 @@ export function StatblockReading({ statblock: statblockKey, pluginId }: Statbloc
   return (
     <LinkScope self={{ kind: LinkKind.Statblock, id }}>
       {view?.isBaseAvailable === false && <BaseMissingAlert />}
+      {migrationHold && <StatblockHoldAlert version={migrationHold.targetVersion} />}
       <StatblockBody {...state} />
       {notes && (
         <StatblockNotes>

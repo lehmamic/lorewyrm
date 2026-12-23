@@ -51,6 +51,10 @@ msgstr "{actor} started a date poll for {title}"
 msgid "{amount} XP"
 msgstr "{amount} XP"
 
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "{changedSince} changed since"
+msgstr "{changedSince} changed since"
+
 #: src/packages/shared/src/print/cards/too-many-cards.tsx
 msgid "{count, plural, one {# card is too many to print at once} other {# cards are too many to print at once}}"
 msgstr "{count, plural, one {# card is too many to print at once} other {# cards are too many to print at once}}"
@@ -96,6 +100,10 @@ msgstr "{diceLabel} to spend"
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "{expression}, average {average}"
 msgstr "{expression}, average {average}"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "{failed} failed"
+msgstr "{failed} failed"
 
 #: src/packages/shared/src/session-run/fight-group.tsx
 msgid "{groupName} acts earlier"
@@ -161,6 +169,14 @@ msgstr "{left} of {max} left"
 #: src/packages/shared/src/print/print-layout.tsx
 msgid "{lockedCount, plural, one {# locked entry is not printed} other {# locked entries are not printed}}"
 msgstr "{lockedCount, plural, one {# locked entry is not printed} other {# locked entries are not printed}}"
+
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
+msgid "{migrated, plural, one {# character or stat block goes back to the state before the run.} other {# characters and stat blocks go back to the state before the run.}}"
+msgstr "{migrated, plural, one {# character or stat block goes back to the state before the run.} other {# characters and stat blocks go back to the state before the run.}}"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "{migrated} converted"
+msgstr "{migrated} converted"
 
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
@@ -264,6 +280,10 @@ msgstr "{reached} XP"
 msgid "{remaining} of {budget} points left"
 msgstr "{remaining} of {budget} points left"
 
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "{reverted} taken back"
+msgstr "{reverted} taken back"
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "{shown} of {total} entries"
 msgstr "{shown} of {total} entries"
@@ -283,6 +303,18 @@ msgstr "{source} leads to {target}: {condition}"
 #: src/packages/shared/src/compendium/use-source-text.ts
 msgid "{source}, page {page}"
 msgstr "{source}, page {page}"
+
+#: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
+msgid "{system} {to} is available. This campaign still plays with version {from}."
+msgstr "{system} {to} is available. This campaign still plays with version {from}."
+
+#: src/packages/shared/src/characters/character-upgrade-alert.tsx
+msgid "{system} {version} is available"
+msgstr "{system} {version} is available"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "{systemName} {newVersion} is available"
+msgstr "{systemName} {newVersion} is available"
 
 #: src/packages/shared/src/notifications/use-notification-text.ts
 msgid "{title} takes place on {date}"
@@ -304,6 +336,10 @@ msgstr "{used} of {size}"
 #: src/packages/shared/src/character-sheet/widgets/stat-widget.tsx
 msgid "{value} of {max}"
 msgstr "{value} of {max}"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "{waiting} waiting"
+msgstr "{waiting} waiting"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "## Clues"
@@ -353,6 +389,10 @@ msgstr "A plot holds scenes and side plots. Arcs and phases are plots too."
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "A published setting of a rule system, like Eberron."
 msgstr "A published setting of a rule system, like Eberron."
+
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
+msgid "A run appears here when a new version of a rule system is installed or confirmed."
+msgstr "A run appears here when a new version of a rule system is installed or confirmed."
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "A summary before every session."
@@ -529,6 +569,10 @@ msgstr "All characters"
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "All encounters"
 msgstr "All encounters"
+
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "All migrations"
+msgstr "All migrations"
 
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "All NPCs"
@@ -739,6 +783,10 @@ msgstr "Back to the compendium"
 msgid "Back to the dashboard"
 msgstr "Back to the dashboard"
 
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "Back to the migrations"
+msgstr "Back to the migrations"
+
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Back to the NPC"
 msgstr "Back to the NPC"
@@ -788,6 +836,10 @@ msgstr "Basics"
 #: src/packages/shared/src/npcs/npc-secrets-group.tsx
 msgid "Behind the screen"
 msgstr "Behind the screen"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Being taken back"
+msgstr "Being taken back"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Beliefs and lore"
@@ -887,6 +939,7 @@ msgstr "Came from here"
 #: src/packages/shared/src/articles/article-reference-field.tsx
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/characters/transfer-character-dialog.tsx
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "Campaign"
 msgstr "Campaign"
@@ -925,6 +978,7 @@ msgstr "Campaigns"
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
@@ -995,6 +1049,14 @@ msgstr "Change the player of {name}"
 msgid "Change the stat block"
 msgstr "Change the stat block"
 
+#: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
+msgid "Change to version {to}"
+msgstr "Change to version {to}"
+
+#: src/packages/shared/src/characters/character-upgrade-alert.tsx
+msgid "Change to version {version}"
+msgstr "Change to version {version}"
+
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Changed"
 msgstr "Changed"
@@ -1003,6 +1065,10 @@ msgstr "Changed"
 #: src/packages/shared/src/character-sheet/widgets/stat-widget.tsx
 msgid "Changed by hand"
 msgstr "Changed by hand"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Changed since, left as it is"
+msgstr "Changed since, left as it is"
 
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Changed the player of {name}"
@@ -1016,6 +1082,7 @@ msgstr "Changed, base: {baseText}"
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/links/use-target-kind-label.ts
+#: src/packages/shared/src/migrations/use-migration-labels.ts
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Character"
 msgstr "Character"
@@ -1023,6 +1090,10 @@ msgstr "Character"
 #: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "Character name"
 msgstr "Character name"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Character or stat block opened"
+msgstr "Character or stat block opened"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/npcs/use-npc-statblock-name.ts
@@ -1035,6 +1106,10 @@ msgstr "Character sheet"
 #: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Characters"
 msgstr "Characters"
+
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
+msgid "Characters and stat blocks are converted to every new version of their rule system. Open a run to see what failed or to take it back within 30 days."
+msgstr "Characters and stat blocks are converted to every new version of their rule system. Open a run to see what failed or to take it back within 30 days."
 
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "Characters and stat blocks need a rule system with a plugin."
@@ -1277,6 +1352,14 @@ msgstr "Conditions of {name}"
 msgid "Confirm"
 msgstr "Confirm"
 
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Confirmed for a character"
+msgstr "Confirmed for a character"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Confirmed in a campaign"
+msgstr "Confirmed in a campaign"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Conflict"
 msgstr "Conflict"
@@ -1314,6 +1397,10 @@ msgstr "Contributor"
 #: src/packages/shared/src/members/world-members.tsx
 msgid "Contributors read and write the world wiki. Members of a campaign in this world read it without an invitation. Secrets of a campaign stay with its game masters."
 msgstr "Contributors read and write the world wiki. Members of a campaign in this world read it without an invitation. Secrets of a campaign stay with its game masters."
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Converted"
+msgstr "Converted"
 
 #. placeholder {0}: campaign.name
 #: src/packages/shared/src/characters/use-character-actions.tsx
@@ -1923,6 +2010,10 @@ msgstr "Expertise"
 msgid "Faction"
 msgstr "Faction"
 
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Failed"
+msgstr "Failed"
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Failure"
 msgstr "Failure"
@@ -1983,6 +2074,11 @@ msgstr "Finish"
 msgid "Finish it first, then you can print it."
 msgstr "Finish it first, then you can print it."
 
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "Finished"
+msgstr "Finished"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "first"
 msgstr "first"
@@ -2014,6 +2110,10 @@ msgstr "Formation"
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 msgid "Former characters"
 msgstr "Former characters"
+
+#: src/packages/shared/src/characters/character-card.tsx
+msgid "Former rules version"
+msgstr "Former rules version"
 
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
 msgid "Forward"
@@ -2410,6 +2510,14 @@ msgstr "It ended in round {0}. Reopen it to go on, or start again with fresh val
 msgid "It may have been deleted, or you are not a member."
 msgstr "It may have been deleted, or you are not a member."
 
+#: src/packages/shared/src/statblocks/statblock-hold-alert.tsx
+msgid "It shows the stored values. Check them, then edit and save the stat block to take over the new version."
+msgstr "It shows the stored values. Check them, then edit and save the stat block to take over the new version."
+
+#: src/packages/shared/src/characters/migration-hold-alert.tsx
+msgid "It uses content from a book that is locked here. You can go on playing with the stored values. Level-up and other changes are locked until the book is open again, then the character is converted when you open it."
+msgstr "It uses content from a book that is locked here. You can go on playing with the stored values. Level-up and other changes are locked until the book is open again, then the character is converted when you open it."
+
 #: src/packages/shared/src/pages/invitations/invitation-page.tsx
 msgid "It was already used, withdrawn or meant for another account. Ask for a new one."
 msgstr "It was already used, withdrawn or meant for another account. Ask for a new one."
@@ -2717,6 +2825,7 @@ msgid "Members"
 msgstr "Members"
 
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Message"
 msgstr "Message"
 
@@ -2727,6 +2836,11 @@ msgstr "Message of the agent"
 #: src/packages/shared/src/measures/use-measurement-system-options.ts
 msgid "Metric"
 msgstr "Metric"
+
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "Migrations"
+msgstr "Migrations"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Military"
@@ -2834,6 +2948,7 @@ msgstr "Myth"
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
@@ -2952,6 +3067,14 @@ msgstr "New sub-article"
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "New task"
 msgstr "New task"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "New version installed"
+msgstr "New version installed"
+
+#: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
+msgid "New version of the rules"
+msgstr "New version of the rules"
 
 #: src/packages/shared/src/app-commands/commands/use-create-commands.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
@@ -3181,6 +3304,10 @@ msgstr "No plot, scene or encounter names this NPC yet."
 msgid "No plots yet."
 msgstr "No plots yet."
 
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
+msgid "No runs yet"
+msgstr "No runs yet"
+
 #: src/packages/shared/src/encounters/encounter-builder.tsx
 msgid "No scene"
 msgstr "No scene"
@@ -3314,6 +3441,10 @@ msgstr "Not available any more, or in a locked book: {who}."
 msgid "Not chosen"
 msgstr "Not chosen"
 
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "Not converted"
+msgstr "Not converted"
+
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Not everything here can be shown right now."
 msgstr "Not everything here can be shown right now."
@@ -3406,13 +3537,25 @@ msgstr "Nothing found. Only books that are unlocked in this campaign are searche
 msgid "Nothing found. Try another name."
 msgstr "Nothing found. Try another name."
 
+#: src/packages/shared/src/characters/migration-hold-alert.tsx
+msgid "Nothing is lost. You can go on playing with the stored values. Level-up and other changes are locked until another version of the rules is installed, then the character is converted again."
+msgstr "Nothing is lost. You can go on playing with the stored values. Level-up and other changes are locked until another version of the rules is installed, then the character is converted again."
+
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing selected yet."
 msgstr "Nothing selected yet."
 
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Nothing to convert"
+msgstr "Nothing to convert"
+
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Nothing to preview"
 msgstr "Nothing to preview"
+
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "Nothing was left out"
+msgstr "Nothing was left out"
 
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/notifications/notification-bell.tsx
@@ -4086,6 +4229,10 @@ msgstr "Put monsters, stat blocks and NPCs together first."
 msgid "Quantity of {name}"
 msgstr "Quantity of {name}"
 
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Queued"
+msgstr "Queued"
+
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "R"
 msgstr "R"
@@ -4110,6 +4257,11 @@ msgstr "Read the book"
 #: src/packages/shared/src/worlds/use-world-role-label.ts
 msgid "Reader"
 msgstr "Reader"
+
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
+msgid "Reason"
+msgstr "Reason"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Recent"
@@ -4283,6 +4435,11 @@ msgstr "Reset the search"
 msgid "Rest"
 msgstr "Rest"
 
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
+msgid "Result"
+msgstr "Result"
+
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Results"
 msgstr "Results"
@@ -4446,6 +4603,10 @@ msgstr "Run session"
 #: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Run the session"
 msgstr "Run the session"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Running"
+msgstr "Running"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
@@ -5001,8 +5162,14 @@ msgstr "Start with a first stat block"
 msgid "Start your first campaign"
 msgstr "Start your first campaign"
 
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
+msgid "Started"
+msgstr "Started"
+
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/links/use-target-kind-label.ts
+#: src/packages/shared/src/migrations/use-migration-labels.ts
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/npcs/npc-view.tsx
@@ -5037,6 +5204,8 @@ msgstr "Stat blocks"
 
 #: src/packages/shared/src/articles/article-status-control.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Status"
 msgstr "Status"
 
@@ -5131,6 +5300,18 @@ msgstr "System"
 msgid "Take {label} out of the fight"
 msgstr "Take {label} out of the fight"
 
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
+msgid "Take back"
+msgstr "Take back"
+
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
+msgid "Take back the conversion to {title}?"
+msgstr "Take back the conversion to {title}?"
+
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
+msgid "Take back the run"
+msgstr "Take back the run"
+
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Take out of the campaign"
 msgstr "Take out of the campaign"
@@ -5138,6 +5319,11 @@ msgstr "Take out of the campaign"
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 msgid "Take over everything, then change it freely."
 msgstr "Take over everything, then change it freely."
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "Taken back"
+msgstr "Taken back"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Teal"
@@ -5155,6 +5341,10 @@ msgstr "Text"
 msgid "That did not work"
 msgstr "That did not work"
 
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "The backups are kept until {until}."
+msgstr "The backups are kept until {until}."
+
 #: src/packages/shared/src/statblocks/base-missing-alert.tsx
 msgid "The base of this stat block is not available"
 msgstr "The base of this stat block is not available"
@@ -5164,8 +5354,8 @@ msgid "The books could not be loaded. Reload the page to try again."
 msgstr "The books could not be loaded. Reload the page to try again."
 
 #: src/packages/shared/src/pages/admin/admin-page.tsx
-msgid "The books on this server and who may use them."
-msgstr "The books on this server and who may use them."
+msgid "The books on this server, who may use them, and the conversions to new versions of the rules."
+msgstr "The books on this server, who may use them, and the conversions to new versions of the rules."
 
 #: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "The campaign has changed its rule system. The character is kept but cannot be shown or edited here."
@@ -5175,6 +5365,10 @@ msgstr "The campaign has changed its rule system. The character is kept but cann
 msgid "The change applies on this device for now."
 msgstr "The change applies on this device for now."
 
+#: src/packages/shared/src/characters/migration-hold-alert.tsx
+msgid "The change to version {version} of the rules was taken back"
+msgstr "The change to version {version} of the rules was taken back"
+
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "The character belongs to you. You can assign it to a campaign at any time."
 msgstr "The character belongs to you. You can assign it to a campaign at any time."
@@ -5182,6 +5376,10 @@ msgstr "The character belongs to you. You can assign it to a campaign at any tim
 #: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "The character needs a name before you can finish."
 msgstr "The character needs a name before you can finish."
+
+#: src/packages/shared/src/characters/character-upgrade-alert.tsx
+msgid "The character now uses version {version}"
+msgstr "The character now uses version {version}"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
@@ -5397,6 +5595,10 @@ msgstr "There are changes that are not finished yet"
 msgid "There are no sessions yet."
 msgstr "There are no sessions yet."
 
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "There is no backup for this run, so it cannot be taken back."
+msgstr "There is no backup for this run, so it cannot be taken back."
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "There is no content for this rule system yet."
@@ -5473,13 +5675,29 @@ msgstr "This campaign has no scenes yet."
 msgid "This campaign has no scenes yet. Write them in the articles or in the plan."
 msgstr "This campaign has no scenes yet. Write them in the articles or in the plan."
 
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "This campaign keeps the former version of the rules until you change it in the settings."
+msgstr "This campaign keeps the former version of the rules until you change it in the settings."
+
+#: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
+msgid "This campaign now plays with version {to}"
+msgstr "This campaign now plays with version {to}"
+
 #: src/packages/shared/src/characters/rule-system-changed.tsx
 msgid "This character belongs to another rule system"
 msgstr "This character belongs to another rule system"
 
+#: src/packages/shared/src/characters/migration-hold-alert.tsx
+msgid "This character could not be converted to version {version} of the rules"
+msgstr "This character could not be converted to version {version} of the rules"
+
 #: src/packages/shared/src/print/print-character-spells.tsx
 msgid "This character has no spells"
 msgstr "This character has no spells"
+
+#: src/packages/shared/src/characters/migration-hold-alert.tsx
+msgid "This character is not converted to version {version} of the rules yet"
+msgstr "This character is not converted to version {version} of the rules yet"
 
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
@@ -5494,6 +5712,10 @@ msgstr "This character no longer exists"
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 msgid "This character sheet no longer exists"
 msgstr "This character sheet no longer exists"
+
+#: src/packages/shared/src/characters/character-upgrade-alert.tsx
+msgid "This character still uses the former version of the rules, and it stays like that until you change. The change converts the character. You cannot go back yourself."
+msgstr "This character still uses the former version of the rules, and it stays like that until you change. The change converts the character. You cannot go back yourself."
 
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "This could not be finished"
@@ -5564,6 +5786,10 @@ msgstr "This rule system has no plugin"
 msgid "This rule system lists no settings. Enter the name of the setting."
 msgstr "This rule system lists no settings. Enter the name of the setting."
 
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "This run was not found"
+msgstr "This run was not found"
+
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "This scene has no text yet."
 msgstr "This scene has no text yet."
@@ -5579,6 +5805,10 @@ msgstr "This section is not available"
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "This session no longer exists"
 msgstr "This session no longer exists"
+
+#: src/packages/shared/src/statblocks/statblock-hold-alert.tsx
+msgid "This stat block is not converted to version {version} of the rules"
+msgstr "This stat block is not converted to version {version} of the rules"
 
 #: src/packages/shared/src/npcs/npc-statblock-section.tsx
 msgid "This stat block no longer exists"
@@ -5685,6 +5915,7 @@ msgid "Tuesday"
 msgstr "Tuesday"
 
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Type"
 msgstr "Type"
 
@@ -5750,6 +5981,7 @@ msgid "Unlocked by another game master."
 msgstr "Unlocked by another game master."
 
 #: src/packages/shared/src/characters/use-character-labels.ts
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
 msgid "Unnamed character"
 msgstr "Unnamed character"
@@ -5761,6 +5993,10 @@ msgstr "Unnamed user"
 #: src/packages/shared/src/notifications/notification-bell.tsx
 msgid "unread"
 msgstr "unread"
+
+#: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
+msgid "Until then everything stays as it is."
+msgstr "Until then everything stays as it is."
 
 #: src/packages/shared/src/print/cards/too-many-cards.tsx
 msgid "Up to {maximumCards} cards can be printed. Go back and use a narrower filter."
@@ -5809,8 +6045,13 @@ msgstr "Vehicle"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Version"
 msgstr "Version"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+msgid "View the change"
+msgstr "View the change"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Violet"
@@ -5827,6 +6068,10 @@ msgstr "Visible to players."
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
 msgid "Visible to the group"
 msgstr "Visible to the group"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Waiting for a locked book"
+msgstr "Waiting for a locked book"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Weapon"
@@ -5866,9 +6111,17 @@ msgstr "What happens in this scene"
 msgid "What happens next?"
 msgstr "What happens next?"
 
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "What kept its former state in this run, and what was changed after it."
+msgstr "What kept its former state in this run, and what was changed after it."
+
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "What the person is or does, such as harbour master."
 msgstr "What the person is or does, such as harbour master."
+
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
+msgid "What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone."
+msgstr "What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone."
 
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
 msgid "What you entered is kept."
@@ -5886,6 +6139,10 @@ msgstr "WhatsApp group"
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "When does the group usually play?"
 msgstr "When does the group usually play?"
+
+#: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
+msgid "When you change, all characters and stat blocks of this campaign are converted in the background. What cannot be converted keeps its values and stays playable. You cannot go back yourself, only an administrator can take the conversion back within 30 days."
+msgstr "When you change, all characters and stat blocks of this campaign are converted in the background. What cannot be converted keeps its values and stays playable. You cannot go back yourself, only an administrator can take the conversion back within 30 days."
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/articles/scene-transitions-field.tsx

@@ -24,6 +24,7 @@ import { partyDraftOf, toPartyInput } from '../../campaigns/party-draft';
 import { PartyEditor } from '../../campaigns/party-editor';
 import { isRhythmValid, rhythmDraftOf, toRhythmInput } from '../../campaigns/rhythm-draft';
 import { RhythmEditor } from '../../campaigns/rhythm-editor';
+import { RuleSystemUpgradeSection } from '../../campaigns/rule-system-upgrade-section';
 import type { CampaignKind } from '../../campaigns/use-campaign-labels';
 import { useChangeCampaignAppearanceMutation } from '../../campaigns/use-change-campaign-appearance-mutation';
 import { useChangeCampaignPartyMutation } from '../../campaigns/use-change-campaign-party-mutation';
@@ -274,6 +275,7 @@ function CampaignSettings({ campaignId }: { campaignId: string }) {
             color
             coverImageId
           }
+          ...ruleSystemUpgradeSection_campaign
         }
         ruleSystems {
           id
@@ -296,6 +298,7 @@ function CampaignSettings({ campaignId }: { campaignId: string }) {
 
   return (
     <Page width={ContentWidth.Form} title={t`Settings of ${name}`}>
+      <RuleSystemUpgradeSection campaign={campaign} />
       <BasicsSection campaign={campaign} ruleSystems={data.ruleSystems} />
       <PartySection campaign={campaign} />
       <RhythmSection campaign={campaign} />

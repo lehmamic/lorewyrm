@@ -299,6 +299,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       ruleSystemMajor: 1,
       rulePlugin: rulePluginOf(ruleSystem.id),
       rulePluginNeedsClientUpdate: false,
+      pendingRuleSystemUpgrade: null,
       party: {
         __typename: 'Party',
         name: input.party.name ?? null,
@@ -351,6 +352,9 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       rulePlugin,
       rulePluginNeedsClientUpdate: false,
       isCalculationOutdated: true,
+      stateVersion: rulePlugin?.version ?? '1.0.0',
+      migrationHold: null,
+      pendingRuleSystemUpgrade: null,
       owner: { __typename: 'CharacterOwner', userId: 'smoke-user-id', displayName: 'Smoke Test' },
       currentCampaign: null,
       assignments: [],

@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
@@ -173,6 +173,11 @@ const undo = async (title: string) => {
 };
 const region = (name: string) => screen.getByRole('region', { name });
 const openInitiative = () => act(async () => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Initiative' })));
+const runInitiative = async (user: UserEvent) => {
+  const button = await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' });
+  // Why: the tab suspends, and React drops its retry when the click is not in an awaited act.
+  await act(() => user.click(button));
+};
 
 describe('SessionRunPage, view in the URL', () => {
   it('restores the tab and the encounter and goes back to the tab before', async () => {
@@ -468,7 +473,7 @@ describe('SessionRunPage, initiative', () => {
   ) {
     const app = openRun({}, {}, options);
     prepare(app.campaign);
-    await app.user.click(await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' }));
+    await runInitiative(app.user);
     expect(app.router.state.location.pathname).toBe(path);
     await app.user.click(await screen.findByRole('button', { name: 'Start the fight' }));
     await screen.findByRole('list', { name: 'Order of initiative' });
@@ -481,7 +486,7 @@ describe('SessionRunPage, initiative', () => {
     const { user, failQuery, container } = openRun();
     const recover = failQuery('usePluginSourceQuery');
 
-    await user.click(await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' }));
+    await runInitiative(user);
     expect(await screen.findByText('The rule system could not be loaded')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Scene' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -495,7 +500,7 @@ describe('SessionRunPage, initiative', () => {
   it('runs a fight without a rule system plugin', async () => {
     const { user } = openRun({ rulePlugin: null });
 
-    await user.click(await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' }));
+    await runInitiative(user);
 
     expect(await screen.findByRole('button', { name: 'Start the fight' })).toBeInTheDocument();
   });
@@ -503,7 +508,7 @@ describe('SessionRunPage, initiative', () => {
   it('keeps a fight usable and says when the client needs an update', async () => {
     const { user } = openRun({ rulePlugin: null, rulePluginNeedsClientUpdate: true });
 
-    await user.click(await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' }));
+    await runInitiative(user);
 
     expect(await screen.findByText('Reload the page to use this rule system')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Start the fight' })).toBeInTheDocument();

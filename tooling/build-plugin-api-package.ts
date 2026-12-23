@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
-import { build, type Plugin } from 'esbuild';
+import { build } from 'esbuild';
 
 import { emptyTarget } from './empty-target.ts';
+import { rawTextPlugin } from './raw-text-plugin.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const packageRoot = join(repositoryRoot, 'src/packages/plugin-api');
@@ -38,21 +39,6 @@ const publishedExports = {
 
 type SourcePackageJson = Record<'name' | 'version' | 'description' | 'license' | 'repository' | 'type', unknown>;
 
-// Why: esbuild writes module paths into the output, so an absolute path would differ on every machine.
-const rawText: Plugin = {
-  name: 'raw-text',
-  setup: ({ onResolve, onLoad }) => {
-    onResolve({ filter: /\?raw$/ }, ({ path, resolveDir }) => ({
-      path: relative(packageRoot, resolve(resolveDir, path.replace(/\?raw$/, ''))).replaceAll('\\', '/'),
-      namespace: 'raw',
-    }));
-    onLoad({ filter: /.*/, namespace: 'raw' }, ({ path }) => ({
-      contents: readFileSync(join(packageRoot, path), 'utf8'),
-      loader: 'text',
-    }));
-  },
-};
-
 export async function buildPluginApiPackage(target = join(packageRoot, 'dist')): Promise<void> {
   emptyTarget(target, packageRoot);
 
@@ -79,7 +65,7 @@ export async function buildPluginApiPackage(target = join(packageRoot, 'dist')):
     target: 'es2022',
     charset: 'utf8',
     external: ['node:*'],
-    plugins: [rawText],
+    plugins: [rawTextPlugin(packageRoot)],
     logLevel: 'warning',
   });
 

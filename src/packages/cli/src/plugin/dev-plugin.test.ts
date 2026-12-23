@@ -1,5 +1,5 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -104,6 +104,25 @@ describe('devPlugin', () => {
     expect(readdirSync(join(plugin, 'dist'))).toEqual(['manifest.json']);
     expect(readFileSync(join(plugin, 'dist/manifest.json'), 'utf8')).toBe('the release');
   }, 20_000);
+
+  it('writes the report after every green build into the same file', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const plugin = copyOfMausritter();
+    const stop = new AbortController();
+    const reports = () => log.mock.calls.flatMap(([text]) => /^Report: (.+)$/m.exec(String(text))?.[1] ?? []);
+
+    const watching = devPlugin(plugin, { withReport: true, signal: stop.signal });
+    await vi.waitFor(() => expect(reports()).toHaveLength(1), 10_000);
+    editJson<{ name: { en: string } }>(join(plugin, 'manifest.json'), (manifest) => {
+      manifest.name.en = 'Renamed Mice';
+    });
+    await vi.waitFor(() => expect(readFileSync(reports()[0]!, 'utf8')).toContain('Renamed Mice'), 10_000);
+    stop.abort();
+    await watching;
+
+    expect(new Set(reports()).size).toBe(1);
+    rmSync(dirname(reports()[0]!), { recursive: true });
+  }, 40_000);
 
   it('uploads nothing when a golden case fails', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);

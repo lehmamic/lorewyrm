@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
 
+import { inspectPackage } from './inspect/inspect-package.ts';
 import { checkOptions } from './pack/check-options.ts';
 import { requireValidContentPack } from './pack/content-pack-problems.ts';
 import { buildPlugin } from './plugin/build-plugin.ts';
@@ -25,6 +26,24 @@ const commands: Record<string, Command> = {
         { min: 1, max: 1 },
       );
       await uploadPackage(resolve(positionals[0]!), { target: values.target, isDryRun: values['dry-run'] });
+    },
+  },
+  inspect: {
+    parameters:
+      '<folder|zip> [--with <folder|zip>…] [--reference <file>] [--compare <folder|zip|local|production[@version]>] [--output <file>]',
+    summary: 'Writes an HTML report of what a rule plugin or content pack contains and what is missing',
+    run: async (args) => {
+      const { positionals, values } = parse(
+        args,
+        {
+          with: { type: 'string', multiple: true },
+          reference: { type: 'string' },
+          compare: { type: 'string' },
+          output: { type: 'string' },
+        },
+        { min: 1, max: 1 },
+      );
+      console.log(await inspectPackage(resolve(positionals[0]!), values));
     },
   },
   'plugin build': {
@@ -56,14 +75,19 @@ const commands: Record<string, Command> = {
     },
   },
   'plugin dev': {
-    parameters: '[folder] [--target local]',
-    summary: 'Builds and tests a rule plugin after every change, with --target local it uploads it too',
+    parameters: '[folder] [--target local] [--inspect]',
+    summary:
+      'Builds and tests a rule plugin after every change, with --target local it uploads it too, with --inspect it writes the report of inspect',
     run: (args) => {
-      const { positionals, values } = parse(args, { target: { type: 'string' } }, { max: 1 });
+      const { positionals, values } = parse(
+        args,
+        { target: { type: 'string' }, inspect: { type: 'boolean', default: false } },
+        { max: 1 },
+      );
       if (values.target !== undefined && values.target !== 'local') {
         throw new UsageError(`plugin dev uploads only to local, not to "${values.target}".`);
       }
-      return devPlugin(resolve(positionals[0] ?? '.'), { target: values.target });
+      return devPlugin(resolve(positionals[0] ?? '.'), { target: values.target, withReport: values.inspect });
     },
   },
   'pack validate': {

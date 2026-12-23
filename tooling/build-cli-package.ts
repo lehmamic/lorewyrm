@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { build } from 'esbuild';
 
 import { emptyTarget } from './empty-target.ts';
+import { rawTextPlugin } from './raw-text-plugin.ts';
 
 const packageRoot = resolve(import.meta.dirname, '../src/packages/cli');
 
@@ -31,6 +32,7 @@ export async function buildCliPackage(target = join(packageRoot, 'dist')): Promi
     charset: 'utf8',
     banner: { js: '#!/usr/bin/env node' },
     external: Object.keys(dependencies).flatMap((dependency) => [dependency, `${dependency}/*`]),
+    plugins: [rawTextPlugin(packageRoot)],
     logLevel: 'warning',
   });
   chmodSync(program, 0o755);

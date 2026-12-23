@@ -1,5 +1,6 @@
 import { connectionProblem } from '../connection-problem.ts';
 import { accessTokenSource } from '../sign-in/access-token.ts';
+import { hasRealmRole } from '../sign-in/realm-roles.ts';
 import { megabytes, packageArchive } from './package-archive.ts';
 import { type UploadTarget, uploadTarget } from './upload-target.ts';
 
@@ -30,14 +31,7 @@ const uploadRoles = ['administrator', 'package-publisher'];
 const uploadRoleNames = uploadRoles.map((role) => `"${role}"`).join(' or ');
 
 export function mayUpload(accessToken: string): boolean {
-  try {
-    const payload = JSON.parse(Buffer.from(accessToken.split('.')[1] ?? '', 'base64url').toString('utf8')) as {
-      realm_access?: { roles?: string[] };
-    };
-    return payload.realm_access?.roles?.some((role) => uploadRoles.includes(role)) ?? false;
-  } catch {
-    return false;
-  }
+  return hasRealmRole(accessToken, uploadRoles);
 }
 
 export async function uploadArchive(

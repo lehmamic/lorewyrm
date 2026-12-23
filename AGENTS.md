@@ -19,7 +19,7 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | `src/packages/design-system/` | `@lorewyrm/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
 | `src/packages/shared/` | `@lorewyrm/shared`: pages and domain components for web app and Studio, Relay environment, i18n, ports (`PluginHost`, `Platform`) |
 | `src/packages/plugin-api/` | `@lorewyrm/plugin-api`, published on npm: rule plugin contract (JSON Schema, generated types, `definePlugin`), host scripts (`./host`), test kit (`./testing`), fixture plugins. No runtime dependencies |
-| `src/packages/cli/` | `@lorewyrm/cli`, published on npm: `lorewyrm plugin build\|test\|release\|dev`, `pack validate\|check-options`, `upload`. Knows no rule system and no rule of this repository. In here run it from source with `node tooling/lorewyrm.ts` |
+| `src/packages/cli/` | `@lorewyrm/cli`, published on npm: `lorewyrm plugin build\|test\|release\|dev`, `pack validate\|check-options`, `inspect`, `upload`. Knows no rule system and no rule of this repository. In here run it from source with `node tooling/lorewyrm.ts` |
 | `src/packages/browser-sign-in/` | `@lorewyrm/browser-sign-in`, private: PKCE and loopback callback, bundled into the CLI and the Studio `main` |
 | `src/packages/plugin-host-worker/` | `@lorewyrm/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
 | `src/systems/<id>/` | Own rule system plugins (`@lorewyrm/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json`, `migrations/fixtures/<version>/` |
@@ -56,6 +56,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `node tooling/extract-srd.ts --pack <folder> --names <file>`: writes the SRD 5.2.1 to `src/systems/dnd-2024/srd/`
   (generated, never edit by hand). `npm run packs:check-options -- <folder>`: plays every class and subclass of
   a content pack to level 20. See `docs/03-content-packs.md`, step 7.
+- `node tooling/lorewyrm.ts inspect <folder|zip>`: HTML report of what a plugin or content pack contains, its gaps, and the differences to a
+  reference, another version or a server. Of a book pack it is private. See `docs/14-decision-log/adr-045-inspecting-packages-with-the-cli.md`.
 - `npm run packs:upload -- <folder|zip> --target local|production [--dry-run]`: checks a rule plugin or content pack and uploads it to a
   running server. Signs in through the browser, or with `LOREWYRM_PUBLISHER_SECRET` as the client `lorewyrm-publisher`; needs the realm role `administrator` or `package-publisher`. See `docs/03-content-packs.md`.
 - `POST /admin/packages` takes rule plugins and content packs as a zip (`?dryRun=true` only checks), `/admin/content-packs` content packs

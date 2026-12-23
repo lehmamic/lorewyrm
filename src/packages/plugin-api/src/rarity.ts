@@ -1,4 +1,4 @@
-import type { Entry, LocalizedText, PluginPack } from './v1/schema-types';
+import type { Entry, LocalizedText, PluginPack } from './v1/schema-types.ts';
 
 export type EntryRarity = { level: number; name: LocalizedText };
 

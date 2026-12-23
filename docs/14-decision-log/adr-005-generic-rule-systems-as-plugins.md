@@ -37,15 +37,14 @@ on the server and in a web worker in the client, behind a versioned host API.
   filter). A choice is always structured data, never a text such as "choose A or B"; character creation like D&D
   Beyond works on it. Everything system specific lives in `data`, which only the plugin script reads. Fixtures for
   Daggerheart, Mausritter and Shadowrun 6 validate against the core schema without any field of their own.
-- **Host API v1.** *Changed by [ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md), once built: the major.minor
-  of the npm package `@lorewyrm/plugin-api` is the API version.*
-  The plugin calls `definePlugin({ deriveStats, resolveRoll, validateChoices?, advanceCost?,
+- **Host API v1.** The plugin calls `definePlugin({ deriveStats, resolveRoll, validateChoices?, advanceCost?,
   migrate? })`; every hook gets the input and a `host` with `entries.get`, `dice.roll`, `random.int`, `localize`,
   `locale` and `apiVersion`. No time, no network, no `Math.random`. The host API is a JavaScript shim
   (`host/shim-v1.js`) over internal primitives (`host/primitives.js`: seeded random number generator, dice, entry
   lookup, integer check), so both hosts run the same code. Several majors run side by side (one shim per major); a
-  minor only adds, a plugin for `1.1` is refused by a `1.0` host. The library `@lorewyrm/plugin-api` has the major of
-  the API; a v2 comes first as the subpath `/v2`. Production hosts ship only shim v1; a test shim v2 proves the side
+  minor only adds, a plugin for `1.1` is refused by a `1.0` host. The library `@lorewyrm/plugin-api` has the major and
+  minor of the API ([ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md),
+  [ADR-043](adr-043-publishing-npm-packages.md)); a v2 comes first as the subpath `/v2`. Production hosts ship only shim v1; a test shim v2 proves the side
   by side. API 1.2 adds the optional hooks `describeRolls` (rolls as resolved expressions such as `1d20+7` or
   `DC 15 DEX`, for GraphQL and MCP) and `difficulty` (encounter rating; the host passes the data of each opponent's
   compendium entry, so the plugin needs no compendium access). API 1.4 adds the optional hooks `readStatblock` and

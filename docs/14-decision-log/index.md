@@ -44,3 +44,4 @@
 | [ADR-040](adr-040-compendium-entries-with-layers.md) | Compendium entries with layers | Accepted |
 | [ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md) | Separate versions of app, API, plugins and packs | Accepted |
 | [ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md) | Migration and cleanup of plugin data | Accepted |
+| [ADR-043](adr-043-publishing-npm-packages.md) | Publishing npm packages | Accepted |

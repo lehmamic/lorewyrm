@@ -8,7 +8,7 @@ import {
   type RollDescriptionRequest,
   type RollRequest,
 } from '@lorewyrm/plugin-api';
-import { findPluginDirectories, hostileBundles, scriptBundle } from '@lorewyrm/plugin-api/testing';
+import { findPluginDirectories, hostileBundles, scriptBundle } from '@lorewyrm/plugin-api/testing/repository';
 import {
   type CharacterDraft,
   type Entry,

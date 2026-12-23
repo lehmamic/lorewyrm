@@ -1,4 +1,4 @@
-import type { PluginPack, Prerequisite, SheetField } from './v1/schema-types';
+import type { PluginPack, Prerequisite, SheetField } from './v1/schema-types.ts';
 
 const boundWidgets: Partial<Record<SheetField['widget'], string>> = {
   'hit-points': 'resources',

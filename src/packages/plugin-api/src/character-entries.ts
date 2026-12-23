@@ -1,4 +1,4 @@
-import { choiceKey } from './helpers';
+import { choiceKey } from './helpers.ts';
 import type {
   CharacterDraft,
   CharacterEntry,
@@ -8,7 +8,7 @@ import type {
   Entry,
   EntryFilter,
   Grant,
-} from './v1/schema-types';
+} from './v1/schema-types.ts';
 
 export type OpenChoice = { key: string; choice: Choice };
 

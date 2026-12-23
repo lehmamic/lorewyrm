@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
 import { networkApis } from '@lorewyrm/plugin-api/host';
-import { findPluginDirectories, hostileBundles, scriptBundle } from '@lorewyrm/plugin-api/testing';
+import { findPluginDirectories, hostileBundles, scriptBundle } from '@lorewyrm/plugin-api/testing/repository';
 
 import { type BuiltWorker, startBuiltWorker } from './test/start-built-worker';
 

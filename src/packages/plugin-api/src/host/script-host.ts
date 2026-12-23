@@ -1,6 +1,6 @@
-import type { HostApiV1 } from '../v1/contract';
-import type { PluginManifest, PluginOperation } from '../v1/schema-types';
-import { hasDynamicImport } from './module-loading';
+import type { HostApiV1 } from '../v1/contract.ts';
+import type { PluginManifest, PluginOperation } from '../v1/schema-types.ts';
+import { hasDynamicImport } from './module-loading.ts';
 
 export type HostScripts = { primitives: string; shims: string[] };
 

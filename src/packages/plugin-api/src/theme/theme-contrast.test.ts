@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import vectors from '../../theme/contrast-vectors.json' with { type: 'json' };
-import { findPluginDirectories } from '../testing';
-import type { Theme } from '../v1/schema-types';
-import { mixColors } from './resolve-theme';
-import { contrastRatio, formatRatio, themeContrastErrors } from './theme-contrast';
+import { findPluginDirectories } from '../testing/repository.ts';
+import type { Theme } from '../v1/schema-types.ts';
+import { mixColors } from './resolve-theme.ts';
+import { contrastRatio, formatRatio, themeContrastErrors } from './theme-contrast.ts';
 
 describe('theme contrast', () => {
   it.each(vectors.ratios)('of $foreground on $background is $ratio', ({ foreground, background, ratio }) => {

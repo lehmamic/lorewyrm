@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { hasDynamicImport } from './module-loading';
+import { hasDynamicImport } from './module-loading.ts';
 
 describe('hasDynamicImport', () => {
   it.each([

@@ -406,10 +406,16 @@ export const verbs: Record<string, Verb> = {
     summary: 'any other endpoint. @ sends a rule plugin or content pack as a zip',
     parseApi: parseCall('http'),
   },
+  cli: {
+    group: 'Call the server',
+    usage: 'cli upload <folder|zip> [--dry-run]',
+    summary: 'runs the real lorewyrm command as the package publisher. Its output is the answer',
+    parseApi: parseCall('cli'),
+  },
   refused: {
     group: 'Call the server',
     usage: 'refused <expected> <call>',
-    summary: 'passes only when graphql, mcp or http is refused with this message',
+    summary: 'passes only when graphql, mcp, http or cli is refused with this message',
     parseApi: (rest) => {
       const [expected] = tokenize(rest);
       if (!isName(expected)) {

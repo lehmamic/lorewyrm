@@ -27,19 +27,29 @@ public sealed class CharacterRuleEngine(
             await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken));
 
     public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
+        Open(system, plugin, access, compendium);
+
+    internal CharacterRuleSession Open(
+        (RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access, ICompendiumEntryReader entries) =>
         new(
             engine,
             plugin ?? throw new RulePluginMissingException(system.Id, system.Major),
-            (ids, cancellationToken) => LoadOpenAsync(ids, system.Id, access, cancellationToken));
+            (ids, cancellationToken) => LoadOpenAsync(ids, system.Id, access, entries, cancellationToken));
 
-    private async Task<LoadedRuleEntries> LoadOpenAsync(
-        IReadOnlyCollection<string> ids, RuleSystemId system, SourceAccess access, CancellationToken cancellationToken)
+    internal ICompendiumEntryReader StoredEntries => compendium;
+
+    private static async Task<LoadedRuleEntries> LoadOpenAsync(
+        IReadOnlyCollection<string> ids,
+        RuleSystemId system,
+        SourceAccess access,
+        ICompendiumEntryReader entries,
+        CancellationToken cancellationToken)
     {
         CompendiumEntryId[] wanted =
         [
             .. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From).Where(id => id.SystemId == system),
         ];
-        var existing = (await compendium.FindByIdsAsync(wanted, cancellationToken))
+        var existing = (await entries.FindByIdsAsync(wanted, cancellationToken))
             .Where(entry => !entry.IsRemoved)
             .Select(entry => entry.Read(access))
             .ToLookup(entry => entry.Restricted);

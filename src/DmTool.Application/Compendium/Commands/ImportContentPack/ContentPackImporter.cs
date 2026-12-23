@@ -129,7 +129,7 @@ public sealed class ContentPackImporter(
         }
 
         await SaveImagesAsync(import, cancellationToken);
-        await SaveLayersAsync([.. import.Written, .. import.Removed], cancellationToken);
+        await SaveLayersAsync(import, cancellationToken);
         await books.SaveAsync(import.WrittenSections, cancellationToken);
         await books.DeleteAsync(import.Parsed.Pack.Id, import.RemovedSections, cancellationToken);
         await packs.SaveAsync(import.Parsed.Pack.WithImportedAt(clock.GetCurrentInstant()), cancellationToken);
@@ -150,18 +150,12 @@ public sealed class ContentPackImporter(
         || !old.Facets.SequenceEqual(current.Facets)
         || old.FirstImportedAt != current.FirstImportedAt;
 
-    private async Task SaveLayersAsync(
-        IReadOnlyCollection<KeyValuePair<CompendiumEntryId, EntryLayer>> layers, CancellationToken cancellationToken)
+    private async Task SaveLayersAsync(ContentPackImport import, CancellationToken cancellationToken)
     {
-        var stored = (await compendium.FindByIdsAsync([.. layers.Select(layer => layer.Key)], cancellationToken))
-            .ToDictionary(entry => entry.Id);
+        CompendiumEntryId[] ids = [.. import.Written.Keys, .. import.Removed.Keys];
+        var stored = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
         await compendium.SaveAsync(
-            [
-                .. layers.Select(layer => stored.TryGetValue(layer.Key, out var entry)
-                    ? entry.WithLayer(layer.Value)
-                    : new CompendiumEntry(layer.Key, [layer.Value])),
-            ],
-            cancellationToken);
+            [.. ids.Select(id => import.LayerOnto(id, stored.GetValueOrDefault(id))!)], cancellationToken);
     }
 
     private async Task SaveImagesAsync(ContentPackImport import, CancellationToken cancellationToken)

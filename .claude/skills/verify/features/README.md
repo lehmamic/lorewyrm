@@ -60,7 +60,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 21 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
 | 22 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
 | 23 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, steering the app | |
-| 24 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard | |
+| 24 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, trial migration | |
 | 25 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 6, last |
 
 All of them run in the web app and with `--on studio`. Each checks what is stored over GraphQL or MCP, except where nothing is stored, and
@@ -72,4 +72,4 @@ Not mapped, and why:
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".
 - Migration runs (`/admin/migrations`) and the confirmation of a new major: they need a second version of a plugin with a hook `migrate`, and no
-  journey installs one yet. The specs in `smoke/` contain handles for the pages.
+  journey installs one. `install-rule-system` only tries it in a dry run. The specs in `smoke/` contain handles for the pages.

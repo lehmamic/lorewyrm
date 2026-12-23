@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Mail;
@@ -6,6 +7,7 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
+using DmTool.Application.Books;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
@@ -42,6 +44,7 @@ internal sealed class HandlerContext
         CurrentUser.IsAuthenticated.Returns(true);
         CurrentUser.Id.Returns(_ => SignedIn);
         Policy = new AuthorizationPolicy(CurrentUser);
+        EngineSourceAccess = SourceAccess;
         CoverImages = new CoverImages(Images, CurrentUser);
         Drafts = new WorldDrafts(Worlds, RuleSystems, CoverImages, CurrentUser, Clock);
         Scopes = new ArticleScopes(Worlds, Campaigns);
@@ -56,7 +59,7 @@ internal sealed class HandlerContext
                 .. _campaigns
                     .Where(campaign => !campaign.IsDeleted
                                        && campaign.RuleSystemId == call.Arg<RuleSystemId>()
-                                       && campaign.RuleSystemMajor == call.Arg<int>())
+                                       && (call.ArgAt<int?>(1) is not { } major || campaign.RuleSystemMajor == major))
                     .Select(campaign => campaign.Id),
             ]);
         Campaigns.ListByWorldAsync(WorldId.New(), CancellationToken.None).ReturnsForAnyArgs([]);
@@ -125,6 +128,11 @@ internal sealed class HandlerContext
 
     public FixedSourceAccess SourceAccess { get; } = new();
 
+    public ICompendiumSourceAccess EngineSourceAccess { get; set; }
+
+    public CompendiumSourceAccess RealSourceAccess =>
+        new(Campaigns, BookUnlocks, BookLicenses, new BookCatalog(ContentPacks), Policy, CurrentUser);
+
     public InMemoryBookLicenseRepository BookLicenses { get; } = new();
 
     public InMemoryBookUnlockRepository BookUnlocks { get; } = new();
@@ -159,9 +167,9 @@ internal sealed class HandlerContext
 
     public CharacterResponses CharacterResponses { get; }
 
-    public CharacterOptions CharacterOptions => new(Compendium, SourceAccess, CharacterAccess, Policy);
+    public CharacterOptions CharacterOptions => new(Compendium, EngineSourceAccess, CharacterAccess, Policy);
 
-    public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, Compendium, SourceAccess);
+    public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, Compendium, EngineSourceAccess);
 
     public CharacterCalculator CharacterCalculator(IRuleEngine engine) =>
         new(CharacterRuleEngine(engine), ContentPacks, Clock, NullLogger<CharacterCalculator>.Instance);
@@ -191,9 +199,20 @@ internal sealed class HandlerContext
             RulePluginSelection,
             engine,
             CharacterRuleEngine(engine),
+            EngineSourceAccess,
             MigrationRuns,
             Clock,
             NullLogger<StatblockMigrator>.Instance);
+
+    public MigrationTrial MigrationTrial(IRuleEngine engine) =>
+        new(
+            Campaigns,
+            Characters,
+            Statblocks,
+            CharacterRuleEngine(engine),
+            CharacterMigrator(engine),
+            StatblockMigrator(engine),
+            NullLogger<MigrationTrial>.Instance);
 
     public KnownPeople KnownPeople { get; }
 

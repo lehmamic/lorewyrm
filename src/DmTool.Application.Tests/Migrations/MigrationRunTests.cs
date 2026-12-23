@@ -52,6 +52,18 @@ public sealed class MigrationRunTests
     }
 
     [Fact]
+    public async Task ARunWithoutASignedInUserMigratesAStatblockThroughTheHook()
+    {
+        var statblock = _scenario.Statblock();
+        _scenario.SignOut();
+
+        var run = await _scenario.InstallAsync();
+
+        Assert.Equal((MigrationScenario.Current, 1), (statblock.StateVersion, run.Counts!.Migrated));
+        Assert.Contains("\"from\":\"1.0.0\"", statblock.Data, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ANewMajorTouchesNothingUntilTheCampaignConfirms()
     {
         var inCampaign = _scenario.Finished();

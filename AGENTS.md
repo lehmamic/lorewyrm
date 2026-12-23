@@ -59,7 +59,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - `node tooling/lorewyrm.ts inspect <folder|zip>`: HTML report of what a plugin or content pack contains, its gaps, and the differences to a
   reference, another version or a server. Of a book pack it is private. See `docs/14-decision-log/adr-045-inspecting-packages-with-the-cli.md`.
 - `npm run packs:upload -- <folder|zip> --target local|production [--dry-run]`: checks a rule plugin or content pack and uploads it to a
-  running server. Signs in through the browser, or with `LOREWYRM_PUBLISHER_SECRET` as the client `lorewyrm-publisher`; needs the realm role `administrator` or `package-publisher`. See `docs/03-content-packs.md`.
+  running server. A dry run of a rule plugin also tries to migrate the stored characters and stat blocks and ends with exit code 1 when one
+  fails (ADR-042). Signs in through the browser, or with `LOREWYRM_PUBLISHER_SECRET` as the client `lorewyrm-publisher`; needs the realm role `administrator` or `package-publisher`. See `docs/03-content-packs.md`.
 - `POST /admin/packages` takes rule plugins and content packs as a zip (`?dryRun=true` only checks), `/admin/content-packs` content packs
   only. Every change needs a new version. A new part of a package is checked in `UploadPackageCommandHandler` before anything is written.
 - `npm run import -- --target local|production --wiki <folder> --prototype <folder> [--dry-run]`: imports a Markdown wiki

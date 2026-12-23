@@ -10,6 +10,12 @@ using DmTool.Application.Packages.Commands.UploadPackage;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 using DmTool.Domain.RulePlugins;
+using DmTool.Application.Migrations;
+using DmTool.Application.Tests.Migrations;
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
+using DmTool.Domain.RuleSystems;
+using DmTool.Domain.Users;
 using DmTool.Testing;
 using Mediator;
 using NSubstitute;
@@ -559,6 +565,7 @@ public sealed class UploadPackageTests
             + "Its compendium packs were not checked or imported, a change to them needs a higher plugin version.",
             Assert.Single(response.Warnings));
         Assert.Empty(response.Details.ContentPacks);
+        Assert.Null(response.Details.Migration);
         Assert.Equal((0, 2), (_context.ContentPacks.SavedCount, _context.RulePlugins.AddCount));
         await Assert.ThrowsAsync<PackageConflictException>(
             async () => await Upload(Plugin() with { Script = Script + " " }, dryRun));
@@ -576,6 +583,46 @@ public sealed class UploadPackageTests
             "The rule plugin dnd-2024@1.0.0 was replaced by dnd-2024@1.1.0, so nothing was installed.",
             Assert.Single(response.Warnings));
     }
+
+    [Fact]
+    public async Task TriesTheMigrationOnlyForADryRunOfAPlugin()
+    {
+        var tried = await Upload(Plugin(), dryRun: true);
+        var installed = await Upload(Plugin());
+        var again = await Upload(Plugin(), dryRun: true);
+        var pack = await Upload(ContentPack(Sample()), dryRun: true);
+
+        Assert.Equal(new CharacterTrialCounts(0, 0, 0), tried.Details.Migration!.Characters);
+        Assert.Equal((ImportStatus.Unchanged, true), (again.Status, again.Details.Migration is not null));
+        Assert.Null(installed.Details.Migration);
+        Assert.Null(pack.Details.Migration);
+    }
+
+    [Fact]
+    public async Task TheTrialReadsTheCompendiumPacksOfTheUpload()
+    {
+        var wanted = OpenSample()["entries"]![0]!["id"]!.GetValue<string>();
+        var character = Character.StartForCampaign(
+            CampaignId.New(), UserId.New(), RuleSystemCatalog.DnD2024, "create", "class", MigrationScenario.State,
+            PluginVersion.From("0.9.0"), WorldFactory.CreatedAt);
+        await _context.Characters.AddAsync(character, Token);
+        _engine.HasHookAsync(null!, null!, Token).ReturnsForAnyArgs(true);
+        _engine.InvokeAsync(null!, null!, null!, default, 0, null!, Token).ReturnsForAnyArgs(call =>
+            call.ArgAt<string>(2) switch
+            {
+                PluginOperation.Migrate => call.ArgAt<IRuleEntrySource>(1).Find(wanted) is null
+                    ? throw new RuleEngineException(
+                        RuleEngineFailure.ScriptError, "dnd-2024@1.0.0", PluginOperation.Migrate, "Unknown entry.")
+                    : ParsedElement(MigrationScenario.State),
+                _ => ParsedElement("""{"values":{}}"""),
+            });
+
+        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]), dryRun: true);
+
+        Assert.Equal(new CharacterTrialCounts(1, 0, 0), response.Details.Migration!.Characters);
+    }
+
+    private static JsonElement ParsedElement(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
     [Fact]
     public async Task ADryRunDeletesNoVersion()
@@ -664,6 +711,6 @@ public sealed class UploadPackageTests
         await new UploadPackageCommandHandler(
                 _context.Policy, _archives, _context.ContentPackImporter, _context.PluginCompendium,
                 _context.RulePluginInstaller, new GoldenCaseRunner(_engine), _context.RulePlugins,
-                _context.Updates, _sender)
+                _context.Updates, _context.MigrationTrial(_engine), _context.Clock, _sender)
             .Handle(command, Token);
 }

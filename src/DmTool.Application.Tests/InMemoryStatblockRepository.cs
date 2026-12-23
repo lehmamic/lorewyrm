@@ -42,8 +42,11 @@ internal sealed class InMemoryStatblockRepository : IStatblockRepository
         return Task.CompletedTask;
     }
 
+    public int UpdateCount { get; private set; }
+
     public Task UpdateAsync(Statblock statblock, CancellationToken cancellationToken)
     {
+        UpdateCount++;
         if (!CompetingSaves.TryDequeue(out var winner))
         {
             return Task.CompletedTask;

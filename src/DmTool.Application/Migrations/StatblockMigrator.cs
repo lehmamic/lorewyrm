@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Exceptions;
@@ -20,6 +21,7 @@ public sealed partial class StatblockMigrator(
     RulePluginSelection plugins,
     IRuleEngine engine,
     CharacterRuleEngine ruleEngine,
+    ICompendiumSourceAccess sourceAccess,
     MigrationRuns runs,
     IClock clock,
     ILogger<StatblockMigrator> logger)
@@ -56,12 +58,17 @@ public sealed partial class StatblockMigrator(
             return;
         }
 
-        var migration = await PrepareAsync(statblock, campaign, plugin, cancellationToken);
+        var reading = new MigrationReading(ruleEngine.StoredEntries, WithBooksOfCaller: false);
+        var migration = await PrepareAsync(statblock, campaign, plugin, reading, cancellationToken);
         await ApplyAsync(statblock, campaign, migration, run, cancellationToken);
     }
 
-    private async Task<StatblockMigration> PrepareAsync(
-        Statblock statblock, Campaign campaign, RulePlugin plugin, CancellationToken cancellationToken)
+    internal async Task<StatblockMigration> PrepareAsync(
+        Statblock statblock,
+        Campaign campaign,
+        RulePlugin plugin,
+        MigrationReading reading,
+        CancellationToken cancellationToken)
     {
         var target = plugin.Manifest.Version;
 
@@ -74,7 +81,9 @@ public sealed partial class StatblockMigrator(
 
             var before = JsonNode.Parse(statblock.Data);
             var request = new JsonObject { ["data"] = before!.DeepClone(), ["fromVersion"] = statblock.StateVersion.Value };
-            var session = await ruleEngine.OpenForCampaignAsync(campaign, plugin, cancellationToken);
+            var access = await sourceAccess.GetForOwnerAsync(owner: null, campaign, cancellationToken);
+            var session = ruleEngine.Open(
+                (campaign.RuleSystemId, campaign.RuleSystemMajor), plugin, access, reading.Entries);
             var result = (await session.InvokeAsync(
                 PluginOperation.MigrateStatblock,
                 (RulePluginSchemas.MigrateStatblockRequest, JsonSerializer.SerializeToElement(request)),

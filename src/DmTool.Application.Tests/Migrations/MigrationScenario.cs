@@ -85,10 +85,10 @@ internal sealed class MigrationScenario
         return character;
     }
 
-    public Statblock Statblock(string name = "Guard")
+    public Statblock Statblock(string name = "Guard", string data = """{"ac":14}""", PluginVersion? version = null)
     {
         var statblock = Domain.Statblocks.Statblock.Create(
-            Campaign.Id, name, """{"ac":14}""", null, Former, WorldFactory.CreatedAt);
+            Campaign.Id, name, data, null, version ?? Former, WorldFactory.CreatedAt);
         Context.Statblocks.AddAsync(statblock, Token);
         return statblock;
     }
@@ -140,6 +140,15 @@ internal sealed class MigrationScenario
     }
 
     public void SignInAsAdministrator() => Context.CurrentUser.IsAdministrator.Returns(true);
+
+    public void CheckBooksAsInProduction() => Context.EngineSourceAccess = Context.RealSourceAccess;
+
+    public void SignOut()
+    {
+        CheckBooksAsInProduction();
+        Context.CurrentUser.IsAuthenticated.Returns(false);
+        Context.CurrentUser.Id.Returns(_ => throw new InvalidOperationException("Nobody is signed in."));
+    }
 
     public static Statblock MigratedCopy(Statblock source) =>
         new(

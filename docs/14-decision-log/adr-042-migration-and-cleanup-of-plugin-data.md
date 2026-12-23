@@ -24,8 +24,13 @@ We will make migration part of the plugin contract, replace entry ids through da
   same for stat blocks since API 1.14.
 - **Checked in the CI of the plugin.** `migrations/fixtures/<version>/` holds invented characters of every release. The test kit
   migrates them to the current version and checks `validateStep` and `deriveStats`.
-- **Trial before the release.** `lorewyrm upload --dry-run` migrates all affected characters and stat blocks in memory and writes
-  nothing. A failure stops the release. The report has only ids, numbers and error messages, because the CI logs are public.
+- **Trial before the release.** `lorewyrm upload --dry-run` migrates all affected characters and stat blocks in memory, with the code of
+  the run and the compendium as it would be after the install, and writes nothing. Affected are those of the system that are not deleted
+  and have a lower `stateVersion` than the uploaded version, in every lower major, whether confirmed or not. A version that was refused or
+  taken back before is tried again. A character that needs a locked book is counted as waiting and is no failure. A failure stops the
+  release: the command ends with exit code 1. The report has only ids, state versions, numbers and error messages, because the CI logs are
+  public. The server replaces the name of the subject and the strings of its state in a message by `…`, keeps entry ids, and cuts it to one
+  line of 300 characters. This is best effort, so a plugin should throw messages without content.
 - **Run after the install.** A patch or minor migrates its major line in the background, and a character that is opened earlier is
   migrated then. A new major migrates a campaign with `confirmRuleSystemUpgrade`; for a character without a campaign its owner
   confirms. Until then the former major applies to both.
@@ -77,8 +82,8 @@ We will make migration part of the plugin contract, replace entry ids through da
 
 Accepted. Built: `stateVersion` of characters and stat blocks, and the migration fixtures in the test kit with
 `lorewyrm plugin release`, which writes the snapshots of a new version. Also built: the migration in the server with holds, runs,
-backups and taking back, `migrateStatblock` and the confirmation of a new major. Not built: the trial before the release, replaced ids
-and the cleanup of obsolete data.
+backups and taking back, `migrateStatblock`, the confirmation of a new major and the trial before the release. The release workflow of a
+plugin comes with its repository. Not built: replaced ids and the cleanup of obsolete data.
 
 ## Consequences
 

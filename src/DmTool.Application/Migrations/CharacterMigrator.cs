@@ -47,12 +47,18 @@ public sealed partial class CharacterMigrator(
             return;
         }
 
-        var migration = await PrepareAsync(character, campaign, plugin, cancellationToken);
+        var migration = await PrepareAsync(character, campaign, plugin, StoredReading, cancellationToken);
         await ApplyAsync(character, migration, MigrationTrigger.Opened, run: null, cancellationToken);
     }
 
+    internal MigrationReading StoredReading => new(ruleEngine.StoredEntries, WithBooksOfCaller: true);
+
     internal async Task<CharacterMigration> PrepareAsync(
-        Character character, Campaign? campaign, RulePlugin plugin, CancellationToken cancellationToken)
+        Character character,
+        Campaign? campaign,
+        RulePlugin plugin,
+        MigrationReading reading,
+        CancellationToken cancellationToken)
     {
         var target = plugin.Manifest.Version;
         CharacterRuleSession? session = null;
@@ -65,20 +71,21 @@ public sealed partial class CharacterMigrator(
                 return new CharacterMigration(target, MigrationResultKind.StateKept);
             }
 
-            access = await options.AccessForMigrationAsync(character, campaign, cancellationToken);
-            var locked = await options.FindInLockedBooksAsync(
-                ReferencesOf(character), character.RuleSystemId, access, cancellationToken);
+            access = await options.AccessForMigrationAsync(
+                character, campaign, reading.WithBooksOfCaller, cancellationToken);
+            var locked = await CharacterOptions.FindInLockedBooksAsync(
+                ReferencesOf(character), character.RuleSystemId, access, reading.Entries, cancellationToken);
             if (locked.Count > 0)
             {
                 return Waiting(target, locked);
             }
 
-            session = ruleEngine.Open((character.RuleSystemId, target.MajorLine), plugin, access);
+            session = ruleEngine.Open((character.RuleSystemId, target.MajorLine), plugin, access, reading.Entries);
             var before = CharacterBackup.Of(character);
             var migrated = await MigrateStatesAsync(character, before, session, target, cancellationToken);
             if (session.LockedEntries.Count > 0)
             {
-                return Waiting(target, await FindLockedAsync(character, session, access, cancellationToken));
+                return Waiting(target, await FindLockedAsync(character, session, access, reading, cancellationToken));
             }
 
             if (migrated with { StateVersion = before.StateVersion } == before)
@@ -94,7 +101,7 @@ public sealed partial class CharacterMigrator(
         catch (Exception exception) when (exception is RuleEngineException or InvalidInputException or JsonException)
         {
             return session is { LockedEntries.Count: > 0 }
-                ? Waiting(target, await FindLockedAsync(character, session, access!, cancellationToken))
+                ? Waiting(target, await FindLockedAsync(character, session, access!, reading, cancellationToken))
                 : Fail(character, target, exception);
         }
     }
@@ -308,9 +315,14 @@ public sealed partial class CharacterMigrator(
         }
     }
 
-    private Task<IReadOnlyList<LockedEntry>> FindLockedAsync(
-        Character character, CharacterRuleSession session, SourceAccess access, CancellationToken cancellationToken) =>
-        options.FindInLockedBooksAsync(session.LockedEntries, character.RuleSystemId, access, cancellationToken);
+    private static Task<IReadOnlyList<LockedEntry>> FindLockedAsync(
+        Character character,
+        CharacterRuleSession session,
+        SourceAccess access,
+        MigrationReading reading,
+        CancellationToken cancellationToken) =>
+        CharacterOptions.FindInLockedBooksAsync(
+            session.LockedEntries, character.RuleSystemId, access, reading.Entries, cancellationToken);
 
     private static HashSet<string> ReferencesOf(Character character)
     {

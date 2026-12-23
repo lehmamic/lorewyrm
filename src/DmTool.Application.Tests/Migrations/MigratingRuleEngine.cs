@@ -19,6 +19,10 @@ internal sealed class MigratingRuleEngine : IRuleEngine
 
     public bool FailsAlways { get; set; }
 
+    public string? FailsFor { get; set; }
+
+    public string Reason { get; set; } = "It is broken.";
+
     public bool DropsPlay { get; set; }
 
     public Action? BeforeMigrate { get; set; }
@@ -41,9 +45,10 @@ internal sealed class MigratingRuleEngine : IRuleEngine
         CancellationToken cancellationToken)
     {
         Calls.Add(operation);
-        if (FailsAlways || operation == FailsOn)
+        if (FailsAlways || operation == FailsOn
+            || (FailsFor is { } marker && input.GetRawText().Contains(marker, StringComparison.Ordinal)))
         {
-            throw new RuleEngineException(RuleEngineFailure.ScriptError, plugin.Id, operation, "It is broken.");
+            throw new RuleEngineException(RuleEngineFailure.ScriptError, plugin.Id, operation, Reason);
         }
 
         return Task.FromResult(JsonSerializer.SerializeToElement(operation switch

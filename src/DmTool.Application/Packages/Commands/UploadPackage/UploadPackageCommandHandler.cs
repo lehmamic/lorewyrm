@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.Packages;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
@@ -17,6 +18,8 @@ public sealed class UploadPackageCommandHandler(
     ContentPackImporter importer,
     RulePluginInstaller installer,
     GoldenCaseRunner goldenCases,
+    IRulePluginRepository plugins,
+    PluginUpdatePolicy updates,
     ISender sender)
     : ICommandHandler<UploadPackageCommand, UploadPackageResponse>
 {
@@ -120,14 +123,21 @@ public sealed class UploadPackageCommandHandler(
         var golden = await RunGoldenCasesAsync(plugin, install, content.GoldenCases, cancellationToken);
         problems.AddRange(golden.Problems);
 
-        var imports = await PrepareCompendiumAsync(content, plugin.Manifest?.SystemId, problems, cancellationToken);
+        var prepared = await PrepareCompendiumAsync(content, plugin.Manifest?.SystemId, problems, cancellationToken);
 
         if (problems.Count > 0 || plugin.Manifest is not { } manifest)
         {
             throw new PackageRejectedException(problems);
         }
 
+        var installed = manifest.Version.IsPrerelease
+            ? await plugins.ListBySystemAsync(manifest.SystemId, cancellationToken)
+            : [];
+        var importsPacks = updates.Accepts(manifest.Version) && HigherVersion(updates.Latest(installed), manifest) is null;
+        IReadOnlyList<ContentPackImport> imports = importsPacks ? prepared : [];
         EnsureNoConflicts([plugin.Conflict, .. imports.Select(import => import.Conflict)]);
+
+        var warnings = Warnings(manifest, installed, golden.Cases, skippedPacks: prepared.Count - imports.Count);
 
         if (!dryRun)
         {
@@ -144,8 +154,40 @@ public sealed class UploadPackageCommandHandler(
             manifest.SystemId.Value,
             manifest.Version.Value,
             StatusOf(plugin, imports),
-            golden.Cases == 0 ? [NoGoldenCases] : [],
+            warnings,
             new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)]));
+    }
+
+    private static PluginVersion? HigherVersion(RulePlugin? installed, PluginManifest manifest) =>
+        installed?.Manifest.Version is { } version && version > manifest.Version ? version : null;
+
+    private IReadOnlyList<string> Warnings(
+        PluginManifest manifest, IReadOnlyList<RulePlugin> installed, int goldenCaseCount, int skippedPacks)
+    {
+        var warnings = new List<string>();
+        if (goldenCaseCount == 0)
+        {
+            warnings.Add(NoGoldenCases);
+        }
+
+        if (skippedPacks > 0)
+        {
+            warnings.Add(updates.Accepts(manifest.Version) && HigherVersion(updates.Latest(installed), manifest) is { } higher
+                ? $"{higher} is installed and higher than {manifest.Version}, so this server did not import the {skippedPacks} compendium pack(s)."
+                : $"{manifest.Version} is a prerelease, so this server did not import its {skippedPacks} compendium pack(s).");
+        }
+
+        if (!updates.Accepts(manifest.Version))
+        {
+            warnings.Add($"{manifest.Version} is a prerelease, and this server chooses only releases for campaigns.");
+        }
+        else if (HigherVersion(updates.Resolve(installed, manifest.Version.MajorLine), manifest) is { } chosen)
+        {
+            warnings.Add(
+                $"Campaigns keep {chosen}, which is higher than {manifest.Version}. Raise the version in the manifest.");
+        }
+
+        return warnings;
     }
 
     private async Task<GoldenCaseReport> RunGoldenCasesAsync(
@@ -219,7 +261,9 @@ public sealed class UploadPackageCommandHandler(
             return ImportStatus.Imported;
         }
 
-        return imports.All(import => import.Response.Status == ImportStatus.Unchanged) ? ImportStatus.Unchanged : ImportStatus.Updated;
+        return !plugin.ReplacesContent && imports.All(import => import.Response.Status == ImportStatus.Unchanged)
+            ? ImportStatus.Unchanged
+            : ImportStatus.Updated;
     }
 
     private static void EnsureNoConflicts(IEnumerable<string?> conflicts)

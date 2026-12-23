@@ -8,7 +8,7 @@ using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Characters;
 
-public sealed class CharacterRules(IRulePluginRepository plugins)
+public sealed class CharacterRules(RulePluginSelection plugins)
 {
     public async Task<CharacterRuleSet> ResolveAsync(
         Character character, Campaign? campaign, CancellationToken cancellationToken) =>
@@ -17,13 +17,10 @@ public sealed class CharacterRules(IRulePluginRepository plugins)
             : await ResolveAsync(character.RuleSystemId, cancellationToken);
 
     public async Task<ClientRulePlugin> ResolveForClientAsync(
-        Character character, Campaign? campaign, PluginCompatibility? client, CancellationToken cancellationToken)
-    {
-        var installed = await plugins.ListBySystemAsync(character.RuleSystemId, cancellationToken);
-        var major = PlaysBy(character, campaign) ? campaign.RuleSystemMajor : PluginUpdatePolicy.LatestMajor(installed);
-
-        return ClientRulePlugin.Resolve(installed, major, client);
-    }
+        Character character, Campaign? campaign, PluginCompatibility? client, CancellationToken cancellationToken) =>
+        PlaysBy(character, campaign)
+            ? (await plugins.ResolveForClientAsync(campaign, client, cancellationToken)).Current
+            : await plugins.ResolveLatestForClientAsync(character.RuleSystemId, client, cancellationToken);
 
     public async Task<PluginVersion> StateVersionForClientAsync(
         Character character, Campaign? campaign, PluginCompatibility? client, CancellationToken cancellationToken) =>

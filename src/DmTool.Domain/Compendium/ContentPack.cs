@@ -1,3 +1,4 @@
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using NodaTime;
 
@@ -43,6 +44,8 @@ public sealed class ContentPack : Entity<ContentPackId>
 
     public string Version { get; }
 
+    public bool IsDevelopment => PluginVersion.TryFrom(Version, out var version) && version.IsDevelopment;
+
     public string OriginalLanguage { get; }
 
     public IReadOnlyList<string> Languages { get; }
@@ -59,6 +62,9 @@ public sealed class ContentPack : Entity<ContentPackId>
 
     public ContentPack WithoutContentHash() =>
         new(Id, SystemId, Version, OriginalLanguage, Languages, Sources, string.Empty, EntryCount, ImportedAt, Facets);
+
+    public ContentPack WithImportedAt(Instant importedAt) =>
+        new(Id, SystemId, Version, OriginalLanguage, Languages, Sources, ContentHash, EntryCount, importedAt, Facets);
 
     public ContentSource? FindSource(string id) => Sources.FirstOrDefault(source => source.Id == id);
 }

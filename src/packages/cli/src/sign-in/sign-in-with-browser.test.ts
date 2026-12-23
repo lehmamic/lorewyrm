@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAuthorizationCallback } from '@lorewyrm/browser-sign-in';
 
-import { signInWithBrowser } from './sign-in-with-browser.ts';
+import { renewBrowserSignIn, signInWithBrowser } from './sign-in-with-browser.ts';
 
 vi.mock('node:child_process', () => ({
   spawn: vi.fn(() => ({
@@ -22,7 +22,7 @@ vi.mock('@lorewyrm/browser-sign-in', async (importOriginal) => ({
 const request = vi.fn<typeof fetch>((url) =>
   Promise.resolve(
     url === 'https://auth.example.com/token'
-      ? Response.json({ access_token: 'token' })
+      ? Response.json({ access_token: 'token', refresh_token: 'refresh', expires_in: 300 })
       : Response.json({
           authorization_endpoint: 'https://auth.example.com/auth',
           token_endpoint: 'https://auth.example.com/token',
@@ -50,7 +50,10 @@ describe('signInWithBrowser', () => {
       return { code: 'code', state: openedAddress().searchParams.get('state')! };
     });
 
-    await expect(signInWithBrowser('https://auth.example.com')).resolves.toBe('token');
+    await expect(signInWithBrowser('https://auth.example.com')).resolves.toMatchObject({
+      accessToken: 'token',
+      refreshToken: 'refresh',
+    });
 
     expect(openedAddress().searchParams.get('code_challenge_method')).toBe('S256');
     expect(Object.fromEntries(request.mock.calls[1]![1]!.body as URLSearchParams)).toMatchObject({
@@ -65,5 +68,20 @@ describe('signInWithBrowser', () => {
 
     await expect(signInWithBrowser('https://auth.example.com')).rejects.toThrow('does not belong to this sign-in');
     expect(request).toHaveBeenCalledOnce();
+  });
+});
+
+describe('renewBrowserSignIn', () => {
+  it('exchanges the refresh token without a browser', async () => {
+    await expect(renewBrowserSignIn('https://auth.example.com', 'old')).resolves.toMatchObject({
+      accessToken: 'token',
+    });
+
+    expect(Object.fromEntries(request.mock.calls[1]![1]!.body as URLSearchParams)).toEqual({
+      client_id: 'lorewyrm-studio',
+      grant_type: 'refresh_token',
+      refresh_token: 'old',
+    });
+    expect(spawn).not.toHaveBeenCalled();
   });
 });

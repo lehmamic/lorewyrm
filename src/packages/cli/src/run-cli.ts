@@ -46,9 +46,15 @@ const commands: Record<string, Command> = {
     },
   },
   'plugin dev': {
-    parameters: '[folder]',
-    summary: 'Builds and tests a rule plugin after every change',
-    run: (args) => devPlugin(resolve(parse(args, {}, { max: 1 }).positionals[0] ?? '.')),
+    parameters: '[folder] [--target local]',
+    summary: 'Builds and tests a rule plugin after every change, with --target local it uploads it too',
+    run: (args) => {
+      const { positionals, values } = parse(args, { target: { type: 'string' } }, { max: 1 });
+      if (values.target !== undefined && values.target !== 'local') {
+        throw new UsageError(`plugin dev uploads only to local, not to "${values.target}".`);
+      }
+      return devPlugin(resolve(positionals[0] ?? '.'), { target: values.target });
+    },
   },
   'pack validate': {
     parameters: '<folder>',

@@ -11,12 +11,12 @@ public sealed class InstalledRuleSystemsTests
 
     [Fact]
     public void WithoutPluginsTheSystemsAreTheCatalog() =>
-        Assert.Equal(RuleSystemCatalog.All, new InstalledRuleSystems([]).All);
+        Assert.Equal(RuleSystemCatalog.All, Systems([]).All);
 
     [Fact]
     public void AReleaseActivatesASystemOutsideTheCatalog()
     {
-        var systems = new InstalledRuleSystems([Plugin("1.0.0", system: "go"), Plugin("1.0.0", system: "chess", name: "Chess")]);
+        var systems = Systems([Plugin("1.0.0", system: "go"), Plugin("1.0.0", system: "chess", name: "Chess")]);
 
         var chess = systems.Get(Chess);
         Assert.Equal(("Chess", RuleSystemStatus.Active), (chess.Name, chess.Status));
@@ -29,7 +29,7 @@ public sealed class InstalledRuleSystemsTests
     [Fact]
     public void AReleaseActivatesAPlannedSystemThatKeepsItsSettings()
     {
-        var systems = new InstalledRuleSystems([Plugin("1.0.0", system: "mausritter", name: "Mausritter 2")]);
+        var systems = Systems([Plugin("1.0.0", system: "mausritter", name: "Mausritter 2")]);
 
         var system = systems.Get(Mausritter);
         Assert.Equal(("Mausritter 2", RuleSystemStatus.Active), (system.Name, system.Status));
@@ -40,7 +40,7 @@ public sealed class InstalledRuleSystemsTests
     [Fact]
     public void APrereleaseActivatesNothing()
     {
-        var systems = new InstalledRuleSystems(
+        var systems = Systems(
             [Plugin("1.0.0-beta.1", system: "chess", name: "Chess"), Plugin("1.0.0-beta.1", system: "mausritter", name: "Beta")]);
 
         Assert.Equal(RuleSystemCatalog.All.Select(system => system.Id), systems.All.Select(system => system.Id));
@@ -52,7 +52,7 @@ public sealed class InstalledRuleSystemsTests
     [Fact]
     public void TheHighestReleaseOverAllMajorsNamesTheSystem()
     {
-        var systems = new InstalledRuleSystems(
+        var systems = Systems(
         [
             Plugin("2.0.0", system: "chess", name: "Second"),
             Plugin("1.10.0", system: "chess", name: "First"),
@@ -65,7 +65,7 @@ public sealed class InstalledRuleSystemsTests
     [Fact]
     public void DescribesAnUnknownSystemByItsId()
     {
-        var system = new InstalledRuleSystems([]).Describe(Chess);
+        var system = Systems([]).Describe(Chess);
 
         Assert.Equal(("chess", RuleSystemStatus.Planned), (system.Name, system.Status));
         Assert.Empty(system.OfficialSettings);
@@ -74,7 +74,7 @@ public sealed class InstalledRuleSystemsTests
     [Fact]
     public void AcceptsContentForTheCatalogAndForAnyInstalledPlugin()
     {
-        var systems = new InstalledRuleSystems([Plugin("1.0.0-beta.1", system: "chess")]);
+        var systems = Systems([Plugin("1.0.0-beta.1", system: "chess")]);
 
         Assert.True(systems.AcceptsContent(Mausritter));
         Assert.True(systems.AcceptsContent(Chess));
@@ -84,9 +84,22 @@ public sealed class InstalledRuleSystemsTests
     [Fact]
     public void NamesASystemInTheRequestedLanguageOrInEnglish()
     {
-        var systems = new InstalledRuleSystems([Plugin("1.0.0", system: "chess", name: "Chess", germanName: "Schach")]);
+        var systems = Systems([Plugin("1.0.0", system: "chess", name: "Chess", germanName: "Schach")]);
 
         Assert.Equal("Schach", systems.NameIn(Chess, "de-CH"));
         Assert.Equal("Chess", systems.NameIn(Chess, "fr"));
     }
+
+    [Fact]
+    public void APrereleaseActivatesASystemWhenPrereleasesArePreferred()
+    {
+        var systems = new InstalledRuleSystems(
+            [Plugin("1.0.0-dev.1", system: "chess", name: "Chess")], new PluginUpdatePolicy(PreferPrereleases: true));
+
+        Assert.Equal(("Chess", RuleSystemStatus.Active), (systems.Get(Chess).Name, systems.Get(Chess).Status));
+        Assert.Contains(systems.All, system => system.Id == Chess);
+    }
+
+    private static InstalledRuleSystems Systems(IEnumerable<RulePlugin> installed) =>
+        new(installed, new PluginUpdatePolicy(PreferPrereleases: false));
 }

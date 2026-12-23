@@ -13,7 +13,7 @@ namespace DmTool.Application.Encounters;
 
 public sealed partial class ContenderLoader(
     ICharacterRepository characters,
-    IRulePluginRepository plugins,
+    RulePluginSelection plugins,
     CombatantSourceLoader sourceLoader,
     StatblockRules statblockRules,
     StatblockResolver statblockResolver,

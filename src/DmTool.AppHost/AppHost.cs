@@ -63,6 +63,11 @@ if (!isPublishing && builder.Configuration["Compendium:PackPath"] is { Length: >
     server.WithEnvironment("Compendium__PackPath", packPath);
 }
 
+if (!isPublishing && builder.Configuration["RulePlugins:PreferPrereleases"] is { Length: > 0 } preferPrereleases)
+{
+    server.WithEnvironment("RulePlugins__PreferPrereleases", preferPrereleases);
+}
+
 var web = builder
     .AddViteApp("web", "../web")
     .WithEndpoint("http", endpoint =>

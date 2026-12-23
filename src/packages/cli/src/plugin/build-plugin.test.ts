@@ -84,6 +84,27 @@ describe('buildPlugin', () => {
     expect(readdirSync(join(plugin, 'dist')).sort()).toEqual(['manifest.json', 'pack.json', 'system.js']);
   });
 
+  it('gives only the built files the version of a prerelease', async () => {
+    const { plugin, pack } = withCompendium();
+    const read = (file: string) => readFileSync(file, 'utf8');
+    const versionOf = (file: string) => {
+      const { version, manifest } = JSON.parse(read(file)) as { version?: string; manifest?: { version: string } };
+      return version ?? manifest!.version;
+    };
+    const sources = [join(plugin, 'manifest.json'), join(pack, 'pack.json')];
+    writeFileSync(join(plugin, 'package.json'), JSON.stringify({ version: versionOf(sources[0]!) }));
+    const before = sources.map(read);
+
+    const { version } = await buildPlugin(plugin, { prerelease: 'dev.1' });
+
+    expect(version).toBe(`${versionOf(sources[0]!)}-dev.1`);
+    expect(versionOf(join(plugin, 'dist/manifest.json'))).toBe(version);
+    expect(versionOf(join(plugin, 'dist/compendium/mausritter-sample/pack.json'))).toBe(
+      `${versionOf(sources[1]!)}-dev.1`,
+    );
+    expect(sources.map(read)).toEqual(before);
+  });
+
   it('refuses compendium packs that the server would refuse', async () => {
     await expect(buildPlugin(withCompendium('other').plugin)).rejects.toThrow('must be named like the id of the pack');
 

@@ -1,7 +1,7 @@
 import { connectionProblem } from '../connection-problem.ts';
-import { accessTokenFor } from '../sign-in/access-token.ts';
+import { accessTokenSource } from '../sign-in/access-token.ts';
 import { megabytes, packageArchive } from './package-archive.ts';
-import { uploadTarget } from './upload-target.ts';
+import { type UploadTarget, uploadTarget } from './upload-target.ts';
 
 export type UploadOutcome = { ok: boolean; message: string };
 
@@ -138,22 +138,47 @@ function json<T>(text: string): T | null {
   }
 }
 
+async function send(
+  { issuer, apiUrl }: UploadTarget,
+  accessToken: string,
+  archive: Uint8Array<ArrayBuffer>,
+  isDryRun: boolean,
+): Promise<void> {
+  requireUploadRole(accessToken, issuer);
+  console.log(`${isDryRun ? 'Checking' : 'Uploading'} ${megabytes(archive.length)} MB on ${apiUrl} …`);
+  const outcome = await uploadArchive(apiUrl, accessToken, archive, isDryRun);
+  if (!outcome.ok) {
+    throw new Error(outcome.message);
+  }
+  console.log(outcome.message);
+}
+
+function requireUploadRole(accessToken: string, issuer: string): void {
+  if (!mayUpload(accessToken)) {
+    throw new Error(`The account has no realm role ${uploadRoleNames} in ${issuer}.`);
+  }
+}
+
 export async function uploadPackage(
   path: string,
   options: { target: string; isDryRun: boolean },
   environment: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
-  const { issuer, apiUrl } = uploadTarget(options.target, environment);
+  const target = uploadTarget(options.target, environment);
   const archive = await packageArchive(path);
-  const accessToken = await accessTokenFor(issuer, environment);
-  if (!mayUpload(accessToken)) {
-    throw new Error(`The account has no realm role ${uploadRoleNames} in ${issuer}.`);
-  }
+  await send(target, await accessTokenSource(target.issuer, environment)(), archive, options.isDryRun);
+}
 
-  console.log(`${options.isDryRun ? 'Checking' : 'Uploading'} ${megabytes(archive.length)} MB on ${apiUrl} …`);
-  const outcome = await uploadArchive(apiUrl, accessToken, archive, options.isDryRun);
-  if (!outcome.ok) {
-    throw new Error(outcome.message);
-  }
-  console.log(outcome.message);
+export async function signInForUploads(
+  targetName: string,
+  environment: NodeJS.ProcessEnv = process.env,
+): Promise<(path: string) => Promise<void>> {
+  const target = uploadTarget(targetName, environment);
+  const accessToken = accessTokenSource(target.issuer, environment);
+  requireUploadRole(await accessToken(), target.issuer);
+
+  return async (path) => {
+    const archive = await packageArchive(path);
+    await send(target, await accessToken(), archive, false);
+  };
 }

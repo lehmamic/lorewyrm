@@ -21,6 +21,7 @@ using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Testing;
+using NodaTime;
 using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
@@ -183,6 +184,29 @@ public sealed class CharacterStateVersionTests
         await RefreshAsync(character);
         Assert.Equal("1.1.1", character.Calculation.ContentPacks![Sample]);
         Assert.False(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task ADevelopmentPackOverwrittenDuringTheCalculationMakesItOutdated()
+    {
+        await InstallPacksAsync("1.1.0-dev.1");
+        AskFor(Surveyor);
+        var startedAt = _context.Clock.Now;
+        _engine
+            .When(engine => engine.InvokeAsync(
+                Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), PluginOperation.DeriveStats, Arg.Any<JsonElement>(),
+                Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>()))
+            .Do(_ => _context.Clock.Advance(Duration.FromSeconds(2)));
+        var character = Finished();
+
+        await RefreshAsync(character);
+
+        Assert.Equal(startedAt, character.Calculation!.CalculatedAt);
+        Assert.False(await IsOutdatedAsync(character));
+
+        await _context.ContentPacks.SaveAsync(
+            ContentPackFactory.Pack("1.1.0-dev.1", importedAt: startedAt + Duration.FromSeconds(1)), Token);
+        Assert.True(await IsOutdatedAsync(character));
     }
 
     [Fact]

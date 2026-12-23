@@ -49,6 +49,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   against the schema and the import rules. Test packs live in `src/packages/plugin-api/fixtures/content-packs/`.
   The server imports every pack folder under `Compendium:PackPath` at start; locally set it in the AppHost
   configuration (`dotnet user-secrets set "Compendium:PackPath" <dnd-books>/dist/compendium --project src/DmTool.AppHost`).
+  `RulePlugins:PreferPrereleases` (`true`, set the same way) lets the local server choose plugin prereleases and import their packs, for
+  `lorewyrm plugin dev --target local`. It counts only in the environment Development.
   Book content never goes into this repository. Books are closed until an administrator assigns them (Administration > Books or People)
   and a game master unlocks them in a campaign, also locally.
 - `node tooling/extract-srd.ts --pack <folder> --names <file>`: writes the SRD 5.2.1 to `src/systems/dnd-2024/srd/`

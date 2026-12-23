@@ -107,7 +107,7 @@ public sealed class CampaignCommandTests
             await new UpdateCampaignBasicsCommandHandler(
                 _context.Campaigns,
                 _context.Worlds,
-                _context.RulePlugins,
+                _context.RulePluginSelection,
                 _context.RuleSystems,
                 _context.Policy,
                 _context.CampaignResponses,
@@ -186,7 +186,7 @@ public sealed class CampaignCommandTests
         new(
             _context.Worlds,
             _context.Campaigns,
-            _context.RulePlugins,
+            _context.RulePluginSelection,
             _context.RuleSystems,
             _context.Policy,
             _context.Drafts,

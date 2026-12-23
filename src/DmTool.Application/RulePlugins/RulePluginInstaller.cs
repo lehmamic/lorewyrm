@@ -15,11 +15,13 @@ public sealed class RulePluginInstaller(IRulePluginRepository plugins, IClock cl
         var installed = manifest is null
             ? null
             : await plugins.FindByIdAsync(RulePluginId.For(manifest.SystemId, manifest.Version), cancellationToken);
-        var conflict = installed?.HasSameContent(command.Manifest, command.Script, command.Pack) == false
-            ? $"The rule plugin {installed.Id} is already installed with other content. Publish a new version instead."
+        var differs = installed?.HasSameContent(command.Manifest, command.Script, command.Pack) == false;
+        var replaces = differs && installed!.Manifest.Version.IsDevelopment;
+        var conflict = differs && !replaces
+            ? $"The rule plugin {installed!.Id} is already installed with other content. Publish a new version instead."
             : null;
 
-        return new RulePluginInstallation(manifest, canRun, problems, installed, conflict);
+        return new RulePluginInstallation(manifest, canRun, problems, installed, replaces, conflict);
     }
 
     internal async Task<InstallRulePluginResponse> InstallAsync(
@@ -36,13 +38,20 @@ public sealed class RulePluginInstaller(IRulePluginRepository plugins, IClock cl
             throw new PackageConflictException([conflict]);
         }
 
-        if (installation.Installed is { } installed)
+        if (installation is { Installed: { } installed, ReplacesContent: false })
         {
             return new InstallRulePluginResponse(installed.ToResponse(), Installed: false);
         }
 
         var plugin = RulePlugin.Install(manifest, command.Manifest, command.Script, command.Pack, clock.GetCurrentInstant());
-        await plugins.AddAsync(plugin, cancellationToken);
+        if (installation.ReplacesContent)
+        {
+            await plugins.ReplaceAsync(plugin, cancellationToken);
+        }
+        else
+        {
+            await plugins.AddAsync(plugin, cancellationToken);
+        }
 
         return new InstallRulePluginResponse(plugin.ToResponse(), Installed: true);
     }

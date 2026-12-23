@@ -120,7 +120,7 @@ public sealed class RuleEvaluationTests
         return _context.Has(CampaignFactory.Start(world, _context.SignedIn));
     }
 
-    private DeriveStatsQueryHandler DeriveHandler() => new(_context.Campaigns, _context.RulePlugins, _context.CharacterRuleEngine(_engine), _context.Policy);
+    private DeriveStatsQueryHandler DeriveHandler() => new(_context.Campaigns, _context.RulePluginSelection, _context.CharacterRuleEngine(_engine), _context.Policy);
 
-    private ResolveRollQueryHandler RollHandler() => new(_context.Campaigns, _context.RulePlugins, _context.CharacterRuleEngine(_engine), _context.Policy);
+    private ResolveRollQueryHandler RollHandler() => new(_context.Campaigns, _context.RulePluginSelection, _context.CharacterRuleEngine(_engine), _context.Policy);
 }

@@ -202,4 +202,17 @@ describe('packReferenceErrors', () => {
       "fact 'marks' of the view of 'spell' needs the format flags and flags together",
     ]);
   });
+
+  it('names a facet that is declared twice for the same type', () => {
+    expect(
+      packReferenceErrors({
+        entries: [],
+        facets: [
+          { type: 'spell', key: 'level', label },
+          { type: 'item', key: 'level', label },
+          { type: 'spell', key: 'level', label },
+        ],
+      }),
+    ).toEqual(["facet 'spell.level' is declared twice"]);
+  });
 });

@@ -1,0 +1,63 @@
+{
+  "manifest": {
+    "id": "daggerheart-sample",
+    "system": "daggerheart",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "daggerheart-sample-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Sample open rules",
+          "de": "Beispiel offene Regeln"
+        },
+        "license": "CC-BY-4.0"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "daggerheart:adversary:ash-crawler",
+      "type": "adversary",
+      "name": {
+        "en": "Ash Crawler",
+        "de": "Aschekriecher"
+      },
+      "description": {
+        "en": "A crawler made of warm ash.",
+        "de": "Ein Kriecher aus warmer Asche."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-sample-srd"
+        }
+      ],
+      "data": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "daggerheart:adversary:glass-warden",
+      "type": "adversary",
+      "name": {
+        "en": "Glass Warden",
+        "de": "Glashüter"
+      },
+      "description": {
+        "en": "It guards a hall of glass.",
+        "de": "Er bewacht eine Halle aus Glas."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-sample-srd"
+        }
+      ],
+      "data": {
+        "tier": 2
+      }
+    }
+  ]
+}

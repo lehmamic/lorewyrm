@@ -6,6 +6,7 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 
 - `package-check` checks a package without writing anything.
 - `package-upload` installs it. The same version with the same content changes nothing.
+- `package-facets` lets existing entries be filtered by what a new plugin declares, without importing their pack again.
 - `package-rights` refuses everybody who is neither administrator nor package publisher.
 
 ## How to get to it (user POV)
@@ -27,11 +28,22 @@ adds a rule system to the wizard.
 refused "403" http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/daggerheart
 ```
 
-- **Check only.** The server says what would happen, the rule system stays as it was.
+- **A pack before its plugin.** Its entries are there, but nothing says what they can be filtered by.
+
+```steps admin
+http POST /admin/packages @src/packages/plugin-api/fixtures/upload-packs/daggerheart-sample
+answer "\"status\": \"imported\""
+graphql { compendiumFilters(systemId: "daggerheart", type: "adversary") { types { type count } facets { label } } }
+answer /"facets": \[\]/
+```
+
+- **Check only.** The server says what would happen, the rule system and the filters stay as they were.
 
 ```steps admin
 http POST /admin/packages?dryRun=true @src/packages/plugin-api/fixtures/plugins/daggerheart
 answer "\"status\": \"imported\""
+graphql { compendiumFilters(systemId: "daggerheart", type: "adversary") { facets { label } } }
+answer /"facets": \[\]/
 graphql { ruleSystems { id status } }
 answer /"daggerheart",\s+"status": "PLANNED"/
 ```
@@ -45,6 +57,16 @@ http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/daggerheart
 answer "\"status\": \"unchanged\""
 graphql { ruleSystems { id status } }
 answer /"daggerheart",\s+"status": "ACTIVE"/
+```
+
+- **Filter what was there before.** The plugin declares the tier of an adversary, the pack does not.
+
+```steps admin
+graphql { compendiumFilters(systemId: "daggerheart", type: "adversary") { facets { label values { label count } } } }
+answer /"label": "Tier 1",\s+"count": 1/
+graphql { compendiumEntries(systemId: "daggerheart", facets: [{ key: "tier", values: ["2"] }]) { nodes { name } } }
+answer "Glass Warden"
+lacks "Ash Crawler"
 ```
 
 - **Proof.** A game master can choose it for a new campaign.

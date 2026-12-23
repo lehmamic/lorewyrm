@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createFakeHost, verifyPluginContract } from './testing/index.ts';
+import { createFakeHost, verifyPluginContract, verifyPluginMigrations } from './testing/index.ts';
 import { findPluginDirectories, testShims } from './testing/repository.ts';
 
 const plugins = findPluginDirectories();
@@ -23,6 +23,10 @@ describe('plugin contract on the script host', () => {
       }),
     );
 
-    expect(failures).toEqual([]);
+    const migrations = verifyPluginMigrations(plugin.bundle, plugin.snapshots, {
+      call: (operation, input) => host.call(plugin.bundle.manifest.id, operation, input),
+    });
+
+    expect([...failures, ...migrations.failures]).toEqual([]);
   });
 });

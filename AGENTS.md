@@ -19,10 +19,10 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 | `src/packages/design-system/` | `@lorewyrm/design-system`: tokens, components, theme. No domain logic, no Relay, texts only through props |
 | `src/packages/shared/` | `@lorewyrm/shared`: pages and domain components for web app and Studio, Relay environment, i18n, ports (`PluginHost`, `Platform`) |
 | `src/packages/plugin-api/` | `@lorewyrm/plugin-api`, published on npm: rule plugin contract (JSON Schema, generated types, `definePlugin`), host scripts (`./host`), test kit (`./testing`), fixture plugins. No runtime dependencies |
-| `src/packages/cli/` | `@lorewyrm/cli`, published on npm: `lorewyrm plugin build\|test\|dev`, `pack validate\|check-options`, `upload`. Knows no rule system and no rule of this repository. In here run it from source with `node tooling/lorewyrm.ts` |
+| `src/packages/cli/` | `@lorewyrm/cli`, published on npm: `lorewyrm plugin build\|test\|release\|dev`, `pack validate\|check-options`, `upload`. Knows no rule system and no rule of this repository. In here run it from source with `node tooling/lorewyrm.ts` |
 | `src/packages/browser-sign-in/` | `@lorewyrm/browser-sign-in`, private: PKCE and loopback callback, bundled into the CLI and the Studio `main` |
 | `src/packages/plugin-host-worker/` | `@lorewyrm/plugin-host-worker`: web worker adapter of `PluginHost`, imported only by the composition roots |
-| `src/systems/<id>/` | Own rule system plugins (`@lorewyrm/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json` |
+| `src/systems/<id>/` | Own rule system plugins (`@lorewyrm/system-<id>`): `manifest.json`, `pack.json`, `src/system.ts`, `golden.json`, `migrations/fixtures/<version>/` |
 | `src/web/` | `@lorewyrm/web`: Vite app, a thin shell around `@lorewyrm/shared` |
 | `src/studio/` | `@lorewyrm/studio`: Electron app (`main`, `preload`, `renderer`) with `electron-vite`, macOS and Windows. Local agents in `src/main/agents/` (ADR-024), skills shipped for them in `skills/` |
 | `src/DmTool.Domain/` | Aggregates, Vogen ids, rules. Only NodaTime and Vogen |
@@ -219,6 +219,9 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
 - **NEVER** give a plugin a way to the backend: no network API, GraphQL, Relay or `tooling/` import in `plugin-api` or
   `src/systems/*`. A new network API goes into `plugin-api/src/host/network-apis.ts` and `fixtures/hostile/network-access.js`.
 - **MUST** cover every hook a plugin implements with cases in its `golden.json`; they run in every host.
+- **MUST** run `node tooling/lorewyrm.ts plugin release <folder>` after raising the version of a plugin in `src/systems/`: it writes the
+  character snapshots of the new version to `migrations/fixtures/<version>/`. Add a character for every new part of the state. **NEVER**
+  edit the snapshots of a released version; `migrate` has to cope with them.
 - Change the schema only additively within a major (a new minor of the API); then run `npm run schema:types`.
 - **MUST** raise the version of `src/packages/plugin-api/package.json` when the content of the package changes: major and minor are the
   API version (`HostApiVersions`), everything else is a patch. Helpers that need this repository go into `./testing/repository`, which

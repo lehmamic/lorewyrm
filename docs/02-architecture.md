@@ -262,9 +262,9 @@ flowchart LR
 - **Contract.** `@lorewyrm/plugin-api`: the JSON Schema `schema/v1/system-api.schema.json` (single source; TS types
   generated into `src/v1/schema-types.ts`, C# validation embeds the same file), `definePlugin` and the `HostApiV1`
   type. `./host` holds the host scripts (`host/primitives.js`, `host/shim-v1.js`) and `createScriptHost`;
-  `./testing` holds the fake host, the golden runner and the contract check. Published on npm for plugins outside this
-  repository ([ADR-043](14-decision-log/adr-043-publishing-npm-packages.md)).
-- **Tools.** `@lorewyrm/cli` (`lorewyrm`) builds, tests, checks and uploads plugins and content packs, also outside this repository. It
+  `./testing` holds the fake host, the golden runner, the contract check and the check that characters of every release
+  can still be migrated. Published on npm for plugins outside this repository ([ADR-043](14-decision-log/adr-043-publishing-npm-packages.md)).
+- **Tools.** `@lorewyrm/cli` (`lorewyrm`) builds, tests, releases, checks and uploads plugins and content packs, also outside this repository. It
   uses the installed `@lorewyrm/plugin-api`, so an API change needs no release of the CLI. In this repository the npm scripts run its sources
   (`tooling/lorewyrm.ts`, `tooling/build-systems.ts`), and the rules for names in `src/systems` stay in `tooling/`.
 - **Server.** Domain `RulePlugins` (`RulePlugin` aggregate, `PluginVersion`, `ApiVersion`, compatibility and update

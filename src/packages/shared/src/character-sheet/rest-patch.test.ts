@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DerivedStats, SheetRest } from '@dm-tool/system-api';
+import type { DerivedStats, SheetRest } from '@lorewyrm/plugin-api';
 
 import { diceLeft, restPatch } from './rest-patch';
 

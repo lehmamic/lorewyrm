@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 
-import { ActivityPill } from '@dm-tool/design-system';
+import { ActivityPill } from '@lorewyrm/design-system';
 import {
   type AppCommand,
   AppCommandEffect,
@@ -9,7 +9,7 @@ import {
   createAppSteering,
   useAppCommands,
   useAppSteeringView,
-} from '@dm-tool/shared';
+} from '@lorewyrm/shared';
 
 import type { AppControlAction, StudioAppControlApi } from '../../../preload/app-control-api';
 import { agentPanelId } from '../agent/agent-panel-id';

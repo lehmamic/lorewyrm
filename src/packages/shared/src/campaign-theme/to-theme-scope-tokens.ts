@@ -1,5 +1,5 @@
-import type { ThemeScopeTokens } from '@dm-tool/design-system';
-import type { ResolvedTheme } from '@dm-tool/system-api/theme';
+import type { ThemeScopeTokens } from '@lorewyrm/design-system';
+import type { ResolvedTheme } from '@lorewyrm/plugin-api/theme';
 
 export function toThemeScopeTokens({ tokens, hasAccent }: ResolvedTheme): ThemeScopeTokens {
   return {

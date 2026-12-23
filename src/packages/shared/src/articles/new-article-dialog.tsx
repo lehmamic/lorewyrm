@@ -13,7 +13,7 @@ import {
   Field,
   Input,
   Select,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { ArticleCategory } from './article-category';

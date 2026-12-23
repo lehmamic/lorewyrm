@@ -20,7 +20,7 @@ const flowNpcName = 'Mother Fog';
 const flowEncounterTitle = 'Encounter 1';
 const flowLockedEntry = { id: 'mausritter:rule:owl-secret', name: 'Owl Secret' };
 
-const flowPlugin = readBuiltPlugin(join(repositoryRoot, 'src/packages/system-api/fixtures/plugins/mausritter'));
+const flowPlugin = readBuiltPlugin(join(repositoryRoot, 'src/packages/plugin-api/fixtures/plugins/mausritter'));
 
 export const flowSeed: SmokeGraphQLSeed = {
   ruleSystems: [

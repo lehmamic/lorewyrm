@@ -1,4 +1,4 @@
-import type { CurrentView, PlatformStorage } from '@dm-tool/shared';
+import type { CurrentView, PlatformStorage } from '@lorewyrm/shared';
 
 import {
   type AgentEvent,

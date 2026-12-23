@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Heading, HeadingSize, Text, TextColor } from '@dm-tool/design-system';
+import { Heading, HeadingSize, Text, TextColor } from '@lorewyrm/design-system';
 
 import { NpcLinkItem, NpcLinkList } from '../npcs/npc.styled';
 import { NpcBoundary } from '../npcs/npc-boundary';

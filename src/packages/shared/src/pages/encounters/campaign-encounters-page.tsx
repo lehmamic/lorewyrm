@@ -15,7 +15,7 @@ import {
   WorkspaceLayout,
   WorkspaceSidebar,
   WorkspaceSubtitle,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { EncounterBuilder } from '../../encounters/encounter-builder';
 import { EncounterList } from '../../encounters/encounter-list';

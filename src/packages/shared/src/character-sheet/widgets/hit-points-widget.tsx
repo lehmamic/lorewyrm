@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { HeartPlus, ShieldPlus, Swords } from 'lucide-react';
 import { useRef, useState } from 'react';
 
-import { Button, Field, HitPointBar, NumberInput, VisuallyHidden } from '@dm-tool/design-system';
+import { Button, Field, HitPointBar, NumberInput, VisuallyHidden } from '@lorewyrm/design-system';
 
 import { boundKey, boundNumber } from '../bind-value';
 import { damaged, healed, type HitPoints, hitPointsOf, hitPointsPatch } from '../hit-points';

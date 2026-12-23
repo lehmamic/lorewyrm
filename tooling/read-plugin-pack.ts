@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { Entry, PluginPack } from '../src/packages/system-api/src/v1/schema-types.ts';
+import type { Entry, PluginPack } from '../src/packages/plugin-api/src/v1/schema-types.ts';
 
 export const srdFolder = 'srd';
 export const srdLists = ['names.json', 'untranslated.json'];

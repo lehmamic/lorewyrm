@@ -3,8 +3,8 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { viewport } from '@dm-tool/design-system';
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { viewport } from '@lorewyrm/design-system';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import { articleFixture, campaignFixture, createFixtureApi, worldFixture } from '../test/api-fixtures';
 import {

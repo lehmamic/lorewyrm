@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useId, useMemo } from 'react';
 
-import { DocumentAside, DocumentLayout, DocumentMain, Heading, HeadingSize } from '@dm-tool/design-system';
+import { DocumentAside, DocumentLayout, DocumentMain, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import type { ArticleData } from '../articles/article-data';
 import { ArticleReading } from '../articles/article-reading';

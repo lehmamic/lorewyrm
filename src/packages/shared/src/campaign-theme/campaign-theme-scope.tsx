@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Outlet, useParams } from 'react-router';
 
-import { ThemeScope, useTheme } from '@dm-tool/design-system';
-import type { Theme } from '@dm-tool/system-api';
-import { resolveTheme, type ThemeMode } from '@dm-tool/system-api/theme';
+import { ThemeScope, useTheme } from '@lorewyrm/design-system';
+import type { Theme } from '@lorewyrm/plugin-api';
+import { resolveTheme, type ThemeMode } from '@lorewyrm/plugin-api/theme';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { type CampaignTheme, CampaignThemeReader } from './campaign-theme-reader';

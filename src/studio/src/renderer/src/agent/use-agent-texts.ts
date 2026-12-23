@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Tone } from '@dm-tool/design-system';
-import { type CurrentView, ViewKind } from '@dm-tool/shared';
+import { Tone } from '@lorewyrm/design-system';
+import { type CurrentView, ViewKind } from '@lorewyrm/shared';
 
 import {
   type AgentAccess,

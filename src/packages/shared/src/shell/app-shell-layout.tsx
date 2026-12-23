@@ -13,7 +13,7 @@ import {
   LogoVariant,
   useMediaQuery,
   viewport,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { AppCommandsProvider } from '../app-commands';
 import { CoreAppCommands } from '../app-commands/commands/core-app-commands';

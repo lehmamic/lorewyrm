@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { FileQuestion } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { EmptyState } from '@dm-tool/design-system';
+import { EmptyState } from '@lorewyrm/design-system';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { StatblockDocument, type StatblockDocumentProps } from '../../statblocks/statblock-document';

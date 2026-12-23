@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Text, TextColor, TextSize } from '@dm-tool/design-system';
-import type { DerivedStats } from '@dm-tool/system-api';
+import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
+import type { DerivedStats } from '@lorewyrm/plugin-api';
 
 import { ConditionList } from '../character-sheet/condition-list';
 import { damaged, healed, type HitPoints, hitPointsOf, hitPointsPatch } from '../character-sheet/hit-points';

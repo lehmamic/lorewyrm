@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Compass } from 'lucide-react';
 import { Link } from 'react-router';
 
-import { Button, ButtonVariant, ContentWidth, EmptyState } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ContentWidth, EmptyState } from '@lorewyrm/design-system';
 
 import { Page } from '../page';
 

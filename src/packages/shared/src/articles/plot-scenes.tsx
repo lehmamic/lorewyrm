@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { lazy, Suspense, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-import { Button, ControlSize, Heading, HeadingSize, Skeleton, Text, TextColor } from '@dm-tool/design-system';
+import { Button, ControlSize, Heading, HeadingSize, Skeleton, Text, TextColor } from '@lorewyrm/design-system';
 
 import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';

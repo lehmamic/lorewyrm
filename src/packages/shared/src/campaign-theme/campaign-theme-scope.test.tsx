@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { type ThemeMode } from '@dm-tool/system-api/theme';
+import { type ThemeMode } from '@lorewyrm/plugin-api/theme';
 
 import type { FetchGraphQL } from '../relay/create-relay-environment';
 import { campaignFixture, createFixtureApi } from '../test/api-fixtures';

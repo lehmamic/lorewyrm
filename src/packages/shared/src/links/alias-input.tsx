@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { TagInput } from '@dm-tool/design-system';
+import { TagInput } from '@lorewyrm/design-system';
 
 const maximumAliases = 20;
 

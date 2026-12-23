@@ -21,7 +21,7 @@ uv run tools/compendium/build_pack.py
 ```
 
 The result is the folder `dist/compendium/dnd-2024-core` with `pack.json` and `images/`. Any other pack has the same
-layout; samples are in `src/packages/system-api/fixtures/content-packs/`.
+layout; samples are in `src/packages/plugin-api/fixtures/content-packs/`.
 
 ### Filters and book text
 

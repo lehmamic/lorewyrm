@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { schemaErrors } from './system-api-schema.ts';
 import { contentPackProblems } from './validate-content-pack.ts';
 
-const samples = join(import.meta.dirname, '../src/packages/system-api/fixtures', 'content-packs');
+const samples = join(import.meta.dirname, '../src/packages/plugin-api/fixtures', 'content-packs');
 const copies: string[] = [];
 
 type Section = { id: string; title: Record<string, string>; text: Record<string, string>; untranslated?: string[] };

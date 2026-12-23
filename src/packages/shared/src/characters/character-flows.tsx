@@ -3,7 +3,7 @@ import { ArrowUpRight, ListChecks } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Button, ButtonVariant } from '@dm-tool/design-system';
+import { Button, ButtonVariant } from '@lorewyrm/design-system';
 import {
   type CharacterDraft,
   type CharacterPlay,
@@ -11,7 +11,7 @@ import {
   meetsPrerequisite,
   type PluginPack,
   type Workflow,
-} from '@dm-tool/system-api';
+} from '@lorewyrm/plugin-api';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';

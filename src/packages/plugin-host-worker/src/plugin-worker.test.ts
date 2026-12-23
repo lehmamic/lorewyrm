@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { type PluginBundle, pluginKey, type PluginOperation } from '@dm-tool/system-api';
-import { networkApis } from '@dm-tool/system-api/host';
-import { findPluginDirectories, hostileBundles, scriptBundle } from '@dm-tool/system-api/testing';
+import { type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
+import { networkApis } from '@lorewyrm/plugin-api/host';
+import { findPluginDirectories, hostileBundles, scriptBundle } from '@lorewyrm/plugin-api/testing';
 
 import { type BuiltWorker, startBuiltWorker } from './test/start-built-worker';
 

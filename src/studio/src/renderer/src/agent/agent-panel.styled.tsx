@@ -1,6 +1,6 @@
 import { styled } from 'next-yak';
 
-import { TabsContent, TabsList } from '@dm-tool/design-system';
+import { TabsContent, TabsList } from '@lorewyrm/design-system';
 
 export const PanelHeader = styled.header`
   display: flex;

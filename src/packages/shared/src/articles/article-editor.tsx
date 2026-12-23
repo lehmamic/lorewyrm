@@ -12,7 +12,7 @@ import {
   Input,
   Select,
   Tone,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';

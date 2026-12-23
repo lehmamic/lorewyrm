@@ -2,8 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
-import { type CharacterDraft, type Entry, type PluginBundle, pluginKey, type SheetField } from '@dm-tool/system-api';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
+import { type CharacterDraft, type Entry, type PluginBundle, pluginKey, type SheetField } from '@lorewyrm/plugin-api';
 
 import { Locale } from '../i18n/locale';
 import type { PluginHost } from '../rule-engine/plugin-host';

@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Globe, LayoutDashboard, ShieldUser, Swords, UserRound } from 'lucide-react';
 import { NavLink } from 'react-router';
 
-import { AppShellNav, AppShellNavItem } from '@dm-tool/design-system';
+import { AppShellNav, AppShellNavItem } from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { AppPath } from '../routing/app-path';

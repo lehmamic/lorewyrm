@@ -3,8 +3,8 @@ import { Dices } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Button, ControlSize, Heading, HeadingSize, Text, TextColor, TextElement } from '@dm-tool/design-system';
-import type { RollResult } from '@dm-tool/system-api';
+import { Button, ControlSize, Heading, HeadingSize, Text, TextColor, TextElement } from '@lorewyrm/design-system';
+import type { RollResult } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { QueryBoundary } from '../relay/query-boundary';

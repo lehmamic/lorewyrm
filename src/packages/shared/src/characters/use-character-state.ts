@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@dm-tool/system-api';
+import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 

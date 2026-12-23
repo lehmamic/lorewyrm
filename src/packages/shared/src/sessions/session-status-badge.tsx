@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { StatusDot, Tooltip } from '@dm-tool/design-system';
+import { StatusDot, Tooltip } from '@lorewyrm/design-system';
 
 import { sessionStatusTone } from './session-status';
 import { StatusButton } from './session-status-badge.styled';

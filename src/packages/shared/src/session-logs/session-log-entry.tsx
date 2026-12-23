@@ -15,7 +15,7 @@ import {
   TextColor,
   TextSize,
   Tone,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';

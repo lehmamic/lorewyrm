@@ -1,6 +1,6 @@
 import { graphql, useFragment } from 'react-relay';
 
-import { StatusDot, Tooltip } from '@dm-tool/design-system';
+import { StatusDot, Tooltip } from '@lorewyrm/design-system';
 
 import { useDateFormat } from '../i18n/format-date';
 import { parseLocalDateTime } from '../relay/scalars';

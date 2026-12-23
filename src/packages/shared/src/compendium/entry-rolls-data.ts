@@ -1,4 +1,4 @@
-import type { Roll } from '@dm-tool/system-api';
+import type { Roll } from '@lorewyrm/plugin-api';
 
 import { isJsonObject, parseJson } from './parse-json';
 

@@ -7,7 +7,7 @@ const packages = join(import.meta.dirname, '../../..');
 const tokens = join(packages, 'design-system/src/tokens');
 const primitives = declarations(readFileSync(join(tokens, 'primitives.css'), 'utf8'));
 const colors = readFileSync(join(tokens, 'colors.css'), 'utf8');
-const reference = JSON.parse(readFileSync(join(packages, 'system-api/theme/theme-reference.json'), 'utf8')) as {
+const reference = JSON.parse(readFileSync(join(packages, 'plugin-api/theme/theme-reference.json'), 'utf8')) as {
   neutral: Record<'dark' | 'light', Record<string, string>>;
 };
 

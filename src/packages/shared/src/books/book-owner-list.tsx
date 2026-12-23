@@ -3,7 +3,7 @@ import { BookLock, UserSearch } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
 
-import { Button, EmptyState, SettingsSectionBody, SettingsSectionFooter } from '@dm-tool/design-system';
+import { Button, EmptyState, SettingsSectionBody, SettingsSectionFooter } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 import { useRefreshLoadedPages } from '../relay/use-refresh-loaded-pages';

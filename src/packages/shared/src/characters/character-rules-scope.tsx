@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { PluginPack } from '@dm-tool/system-api';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { OwnBooksContext } from '../compendium/own-books-context';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';

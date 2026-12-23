@@ -3,8 +3,8 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, Navigate, useParams } from 'react-router';
 
-import { Alert, Tone } from '@dm-tool/design-system';
-import type { CharacterDraft } from '@dm-tool/system-api';
+import { Alert, Tone } from '@lorewyrm/design-system';
+import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';

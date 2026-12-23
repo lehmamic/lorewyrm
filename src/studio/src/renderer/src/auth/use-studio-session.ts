@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { AccountUser, AppSession, Locale } from '@dm-tool/shared';
+import type { AccountUser, AppSession, Locale } from '@lorewyrm/shared';
 
 export function useStudioSession(): AppSession {
   const [user, setUser] = useState<AccountUser | null>(null);

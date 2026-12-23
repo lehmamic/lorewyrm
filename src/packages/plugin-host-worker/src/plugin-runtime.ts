@@ -1,6 +1,6 @@
-import { PluginError, PluginErrorKind } from '@dm-tool/shared/rule-engine';
-import { type Entry, type PluginBundle, pluginKey } from '@dm-tool/system-api';
-import { createScriptHost, type HostScripts } from '@dm-tool/system-api/host';
+import { type Entry, type PluginBundle, pluginKey } from '@lorewyrm/plugin-api';
+import { createScriptHost, type HostScripts } from '@lorewyrm/plugin-api/host';
+import { PluginError, PluginErrorKind } from '@lorewyrm/shared/rule-engine';
 
 import type { CallRequest } from './worker-protocol';
 

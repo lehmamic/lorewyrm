@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { ContextBar, ContextBarContent, ContextBarLabel } from '@dm-tool/design-system';
+import { ContextBar, ContextBarContent, ContextBarLabel } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { ContextKind } from '../routing/context-kind';

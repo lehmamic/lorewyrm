@@ -1,6 +1,6 @@
 import { Archive, CircleCheck, PencilLine, Skull } from 'lucide-react';
 
-import { Badge, Tone } from '@dm-tool/design-system';
+import { Badge, Tone } from '@lorewyrm/design-system';
 
 import { CharacterStatus } from './character-status';
 import { useCharacterLabels } from './use-character-labels';

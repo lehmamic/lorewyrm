@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { RarityBadge, type RarityLevel, RarityName } from '@dm-tool/design-system';
+import { RarityBadge, type RarityLevel, RarityName } from '@lorewyrm/design-system';
 
 export type EntryRarity = { readonly level: number; readonly name: string };
 

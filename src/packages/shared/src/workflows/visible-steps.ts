@@ -1,4 +1,4 @@
-import { type CharacterDraft, meetsPrerequisite, type Workflow, type WorkflowStep } from '@dm-tool/system-api';
+import { type CharacterDraft, meetsPrerequisite, type Workflow, type WorkflowStep } from '@lorewyrm/plugin-api';
 
 export function visibleSteps(
   workflow: Workflow,

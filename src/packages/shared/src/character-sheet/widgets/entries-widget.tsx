@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { Lock } from 'lucide-react';
 
-import { Badge, Text, Tone } from '@dm-tool/design-system';
-import type { Entry } from '@dm-tool/system-api';
+import { Badge, Text, Tone } from '@lorewyrm/design-system';
+import type { Entry } from '@lorewyrm/plugin-api';
 
 import type { EntryFact } from '../../compendium/entry-fact';
 import { splitDescription } from '../../compendium/split-description';

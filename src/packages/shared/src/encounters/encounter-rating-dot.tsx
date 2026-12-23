@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useFragment } from 'react-relay';
 
-import { StatusDot, Tooltip } from '@dm-tool/design-system';
+import { StatusDot, Tooltip } from '@lorewyrm/design-system';
 
 import type { encounterRatingDot_encounter$key } from './__generated__/encounterRatingDot_encounter.graphql';
 import { ratingTone } from './encounter-rating';

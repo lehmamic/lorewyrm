@@ -3,7 +3,7 @@ import { MailX } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useNavigate, useParams } from 'react-router';
 
-import { Button, ContentWidth, EmptyState } from '@dm-tool/design-system';
+import { Button, ContentWidth, EmptyState } from '@lorewyrm/design-system';
 
 import { InvitationCard } from '../../members/invitation-card';
 import { AppPath } from '../../routing/app-path';

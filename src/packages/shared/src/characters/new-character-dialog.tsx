@@ -3,7 +3,7 @@ import { type FormEvent, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate } from 'react-router';
 
-import { Button, ButtonVariant, DialogBody, DialogFooter, Field } from '@dm-tool/design-system';
+import { Button, ButtonVariant, DialogBody, DialogFooter, Field } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { characterWorkflowPath } from '../routing/app-path';

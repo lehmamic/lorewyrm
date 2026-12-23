@@ -7,7 +7,7 @@ import type {
   ContentPack,
   Entry,
   LocalizedText,
-} from '../src/packages/system-api/src/v1/schema-types.ts';
+} from '../src/packages/plugin-api/src/v1/schema-types.ts';
 import { schemaErrors } from './system-api-schema.ts';
 
 const maxImageBytes = 2 * 1024 * 1024;

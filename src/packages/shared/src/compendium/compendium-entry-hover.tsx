@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { HoverCard, HoverCardContent, HoverCardTrigger, Spinner, Text } from '@dm-tool/design-system';
+import { HoverCard, HoverCardContent, HoverCardTrigger, Spinner, Text } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 import { LinkScopeKind } from '../links/can-link';

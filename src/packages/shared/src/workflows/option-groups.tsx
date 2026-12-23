@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Fragment, type ReactNode } from 'react';
 
-import { Heading, HeadingSize } from '@dm-tool/design-system';
+import { Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { ChoiceColumns, ChoiceHint } from './choices/choice-field.styled';
 import { OptionGroupHeader, OptionGroupRoot } from './option-row.styled';

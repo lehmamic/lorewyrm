@@ -1,4 +1,4 @@
-import type { PickFileOptions, SaveFileRequest } from '@dm-tool/shared';
+import type { PickFileOptions, SaveFileRequest } from '@lorewyrm/shared';
 
 export function pickFileWithInput(options: PickFileOptions = {}): Promise<File | null> {
   return new Promise((resolve) => {

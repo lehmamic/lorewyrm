@@ -3,7 +3,7 @@ import { MapPinned } from 'lucide-react';
 import { useCallback, useMemo, useRef } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { EmptyState, Heading, HeadingSize } from '@dm-tool/design-system';
+import { EmptyState, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { ArticleCategory } from '../articles/article-category';
 import { transitionsOf } from '../articles/scene-transitions';

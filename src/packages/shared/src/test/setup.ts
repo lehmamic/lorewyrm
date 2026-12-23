@@ -3,7 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 
-import { installCanvasTestPolyfill, installEditorTestPolyfills } from '@dm-tool/design-system/testing';
+import { installCanvasTestPolyfill, installEditorTestPolyfills } from '@lorewyrm/design-system/testing';
 
 class ResizeObserverStub {
   observe() {}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { type EntryFilter, matchesFilter, type PluginPack } from '@dm-tool/system-api';
+import { type EntryFilter, matchesFilter, type PluginPack } from '@lorewyrm/plugin-api';
 
 import { useLocalize } from '../use-localize';
 import type { RuleEntries } from './create-rule-entries';

@@ -3,7 +3,7 @@ import { Bell, CircleUserRound, Palette, ShieldCheck } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { Navigate, NavLink, useParams } from 'react-router';
 
-import { ContentWidth, NavItem, NavList, SettingsLayout } from '@dm-tool/design-system';
+import { ContentWidth, NavItem, NavList, SettingsLayout } from '@lorewyrm/design-system';
 
 import { settingsPath } from '../../routing/app-path';
 import { Page } from '../page';

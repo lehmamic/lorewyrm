@@ -8,7 +8,7 @@ export type PluginDirectory = { directory: string; bundle: PluginBundle; golden:
 
 export const repositoryRoot = resolve(import.meta.dirname, '../../../../..');
 
-export const pluginRoots = ['src/systems', 'src/packages/system-api/fixtures/plugins'];
+export const pluginRoots = ['src/systems', 'src/packages/plugin-api/fixtures/plugins'];
 
 function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, 'utf8')) as T;

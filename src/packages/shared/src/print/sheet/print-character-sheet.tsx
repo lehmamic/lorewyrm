@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { CloudOff, ScrollText } from 'lucide-react';
 
-import { MarkdownView, PrintPaper, Spinner } from '@dm-tool/design-system';
-import type { CharacterDraft } from '@dm-tool/system-api';
+import { MarkdownView, PrintPaper, Spinner } from '@lorewyrm/design-system';
+import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { usedEntries } from '../../character-sheet/sheet-content';
 import { type CharacterSheetData, useCharacterSheet } from '../../character-sheet/use-character-sheet';

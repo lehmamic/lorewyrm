@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { PrintMark, PrintMarkFill, PrintMarkShape } from '@dm-tool/design-system';
+import { PrintMark, PrintMarkFill, PrintMarkShape } from '@lorewyrm/design-system';
 
 import type { ShownEntry } from '../../character-sheet/sheet-content';
 import { readSpellData } from '../../compendium/parse-spell-data';

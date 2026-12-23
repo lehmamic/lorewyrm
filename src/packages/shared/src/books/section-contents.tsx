@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import { Heading, HeadingSize } from '@dm-tool/design-system';
+import { Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { ContentsButton, ContentsList, ContentsRoot } from './section-contents.styled';
 import type { SectionHeading } from './section-headings';

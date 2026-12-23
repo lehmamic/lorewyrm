@@ -3,7 +3,7 @@ import { RelayEnvironmentProvider } from 'react-relay';
 import type { GraphQLResponse } from 'relay-runtime';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { dismissToast, Theme, toast } from '@dm-tool/design-system';
+import { dismissToast, Theme, toast } from '@lorewyrm/design-system';
 
 import { Locale, localeStorageKey } from '../i18n/locale';
 import { createRelayEnvironment } from '../relay/create-relay-environment';
@@ -14,8 +14,8 @@ import { unsavedPreferencesStorageKey } from './unsaved-preferences';
 import { type UserPreferences, useUserPreferences } from './user-preferences-context';
 import { UserPreferencesProvider } from './user-preferences-provider';
 
-vi.mock('@dm-tool/design-system', async (importOriginal) => {
-  const original = await importOriginal<typeof import('@dm-tool/design-system')>();
+vi.mock('@lorewyrm/design-system', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@lorewyrm/design-system')>();
   return { ...original, toast: vi.fn(original.toast) };
 });
 

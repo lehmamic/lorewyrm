@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Button, ButtonVariant, Checkbox, ControlSize } from '@dm-tool/design-system';
-import { type ChoiceOption, countRange, type FindEntry } from '@dm-tool/system-api';
+import { Button, ButtonVariant, Checkbox, ControlSize } from '@lorewyrm/design-system';
+import { type ChoiceOption, countRange, type FindEntry } from '@lorewyrm/plugin-api';
 
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';

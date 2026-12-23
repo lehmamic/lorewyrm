@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
 
-import { ThemeProvider, Toaster } from '@dm-tool/design-system';
-import { AppCommandsProvider, Locale, LocaleProvider, PlatformProvider } from '@dm-tool/shared';
+import { ThemeProvider, Toaster } from '@lorewyrm/design-system';
+import { AppCommandsProvider, Locale, LocaleProvider, PlatformProvider } from '@lorewyrm/shared';
 
 import {
   type AgentEvent,

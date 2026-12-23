@@ -1,4 +1,4 @@
-import type { CharacterPlay, DerivedStats, SheetRest } from '@dm-tool/system-api';
+import type { CharacterPlay, DerivedStats, SheetRest } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from './merge-patch';
 

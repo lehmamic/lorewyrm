@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { EntryFilter, PluginPack } from '@dm-tool/system-api';
+import type { EntryFilter, PluginPack } from '@lorewyrm/plugin-api';
 
 import { createRuleEntries, type RuleEntryLoader } from './create-rule-entries';
 import type { RuleEntry } from './rule-entry';

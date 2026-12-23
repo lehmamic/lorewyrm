@@ -3,8 +3,8 @@ import { Skull } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@dm-tool/design-system';
-import type { LocalizedText } from '@dm-tool/system-api';
+import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@lorewyrm/design-system';
+import type { LocalizedText } from '@lorewyrm/plugin-api';
 
 import { BaseMissingAlert } from '../statblocks/base-missing-alert';
 import { parseStatblockData } from '../statblocks/statblock-data';

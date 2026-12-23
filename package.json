@@ -9,10 +9,10 @@
     "src/studio"
   ],
   "scripts": {
-    "dev:web": "npm run dev --workspace=@dm-tool/web",
-    "dev:studio": "npm run dev --workspace=@dm-tool/studio",
-    "showcase": "npm run showcase --workspace=@dm-tool/design-system",
-    "build:brand": "npm run build:brand --workspace=@dm-tool/design-system",
+    "dev:web": "npm run dev --workspace=@lorewyrm/web",
+    "dev:studio": "npm run dev --workspace=@lorewyrm/studio",
+    "showcase": "npm run showcase --workspace=@lorewyrm/design-system",
+    "build:brand": "npm run build:brand --workspace=@lorewyrm/design-system",
     "build:systems": "node tooling/build-system-plugin.ts",
     "build": "npm run build:systems && npm run build --workspaces --if-present",
     "typecheck": "node node_modules/typescript-7/bin/tsc -p . && npm run typecheck --workspaces --if-present && node node_modules/typescript-7/bin/tsc -p smoke",
@@ -29,7 +29,7 @@
     "packs:upload": "node tooling/upload-content-pack.ts",
     "import": "node tooling/import/import-content.ts",
     "import:seed": "node tooling/import/import-content.ts --target local --wiki seed/wiki --prototype seed/prototype --campaign camp:wiederkehr --campaign camp:kornkammer",
-    "skills:update": "npm run skills:update --workspace=@dm-tool/studio",
+    "skills:update": "npm run skills:update --workspace=@lorewyrm/studio",
     "schema:types": "node tooling/generate-schema-types.ts",
     "deps": "depcruise --config .dependency-cruiser.cjs src smoke tooling && node tooling/check-workspace-dependencies.ts"
   },

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { FilePlus2, Pencil, Trash2 } from 'lucide-react';
 
-import { Button, ButtonVariant, ControlSize } from '@dm-tool/design-system';
+import { Button, ButtonVariant, ControlSize } from '@lorewyrm/design-system';
 
 import { ArticleActions } from './article-view.styled';
 

@@ -3,8 +3,8 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Alert, Text, TextColor, TextSize, Tone } from '@dm-tool/design-system';
-import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@dm-tool/system-api';
+import { Alert, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
+import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 
 import { SheetSection } from '../character-sheet/sheet-section';
 import { CharacterStatus } from '../characters/character-status';

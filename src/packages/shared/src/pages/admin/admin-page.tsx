@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { BookLock, LibraryBig, Users } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
 
-import { Button, NavItem, NavList, SettingsLayout } from '@dm-tool/design-system';
+import { Button, NavItem, NavList, SettingsLayout } from '@lorewyrm/design-system';
 
 import { adminBooksPath, adminUsersPath, AppPath } from '../../routing/app-path';
 import { Page } from '../page';

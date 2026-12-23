@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from 'react';
 
-import { Heading, HeadingSize, Text, TextColor } from '@dm-tool/design-system';
+import { Heading, HeadingSize, Text, TextColor } from '@lorewyrm/design-system';
 
 import { ListGroupHeader, ListGroupRoot } from './list-controls.styled';
 

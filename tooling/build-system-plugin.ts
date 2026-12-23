@@ -3,15 +3,15 @@ import { join, relative, resolve } from 'node:path';
 
 import { build } from 'esbuild';
 
-import { hasDynamicImport } from '../src/packages/system-api/src/host/module-loading.ts';
-import { packReferenceErrors } from '../src/packages/system-api/src/pack-references.ts';
-import { themeContrastErrors } from '../src/packages/system-api/src/theme/index.ts';
+import { hasDynamicImport } from '../src/packages/plugin-api/src/host/module-loading.ts';
+import { packReferenceErrors } from '../src/packages/plugin-api/src/pack-references.ts';
+import { themeContrastErrors } from '../src/packages/plugin-api/src/theme/index.ts';
 import { readPluginPack } from './read-plugin-pack.ts';
 import { type SchemaDefinition, schemaErrors } from './system-api-schema.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 
-export const pluginRoots = ['src/systems', 'src/packages/system-api/fixtures/plugins'];
+export const pluginRoots = ['src/systems', 'src/packages/plugin-api/fixtures/plugins'];
 
 export function systemPluginDirectories(): string[] {
   return pluginRoots.flatMap((root) => {
@@ -46,8 +46,8 @@ export async function buildSystemPlugin(directory: string): Promise<void> {
   const packagePath = join(directory, 'package.json');
   if (existsSync(packagePath)) {
     const packageJson = readJson(packagePath) as { name: string; version: string };
-    if (packageJson.name !== `@dm-tool/system-${manifest.id}`) {
-      throw new Error(`${name}: the package must be named @dm-tool/system-${manifest.id}.`);
+    if (packageJson.name !== `@lorewyrm/system-${manifest.id}`) {
+      throw new Error(`${name}: the package must be named @lorewyrm/system-${manifest.id}.`);
     }
     if (packageJson.version !== manifest.version) {
       throw new Error(

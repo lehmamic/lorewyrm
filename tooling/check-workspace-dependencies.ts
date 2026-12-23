@@ -8,10 +8,12 @@ type PackageJson = {
   peerDependencies?: Record<string, string>;
 };
 
+export type WorkspacePackage = { path: string; packageJson: PackageJson };
+
 const repositoryRoot = join(import.meta.dirname, '..');
 const workspaceRoots = ['src/packages', 'src/systems'];
 const workspaceFolders = ['src/web', 'src/studio'];
-const pluginPackage = /^@dm-tool\/system-(?!api$)/;
+const pluginPackage = /^@lorewyrm\/system-/;
 
 function packageFiles(): string[] {
   const nested = workspaceRoots.flatMap((root) =>
@@ -26,18 +28,23 @@ function packageFiles(): string[] {
   ];
 }
 
-export function workspaceDependencyProblems(): string[] {
+function readWorkspacePackages(): WorkspacePackage[] {
+  return packageFiles().map((file) => ({
+    path: relative(repositoryRoot, file),
+    packageJson: JSON.parse(readFileSync(file, 'utf8')) as PackageJson,
+  }));
+}
+
+export function workspaceDependencyProblems(packages: WorkspacePackage[] = readWorkspacePackages()): string[] {
   const problems: string[] = [];
-  for (const file of packageFiles()) {
-    const packageJson = JSON.parse(readFileSync(file, 'utf8')) as PackageJson;
-    const name = relative(repositoryRoot, file);
+  for (const { path, packageJson } of packages) {
     const all = { ...packageJson.dependencies, ...packageJson.devDependencies, ...packageJson.peerDependencies };
     for (const dependency of Object.keys(all).filter((key) => pluginPackage.test(key))) {
-      problems.push(`${name} depends on the plugin ${dependency}; hosts load plugins only as bundles.`);
+      problems.push(`${path} depends on the plugin ${dependency}; hosts load plugins only as bundles.`);
     }
-    const isPluginApiOrPlugin = packageJson.name === '@dm-tool/system-api' || pluginPackage.test(packageJson.name);
+    const isPluginApiOrPlugin = packageJson.name === '@lorewyrm/plugin-api' || pluginPackage.test(packageJson.name);
     if (isPluginApiOrPlugin && Object.keys(packageJson.dependencies ?? {}).length > 0) {
-      problems.push(`${name} must have no runtime dependencies.`);
+      problems.push(`${path} must have no runtime dependencies.`);
     }
   }
   return problems;

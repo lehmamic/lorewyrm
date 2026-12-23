@@ -1,5 +1,5 @@
-import { pluginKey } from '@dm-tool/system-api';
-import { hostScripts } from '@dm-tool/system-api/host';
+import { pluginKey } from '@lorewyrm/plugin-api';
+import { hostScripts } from '@lorewyrm/plugin-api/host';
 
 import { lockWorkerScope } from './lock-worker-scope';
 import { createPluginRuntime, toPluginError } from './plugin-runtime';

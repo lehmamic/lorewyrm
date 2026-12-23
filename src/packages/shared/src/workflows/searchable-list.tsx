@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useState } from 'react';
 
-import { Input } from '@dm-tool/design-system';
+import { Input } from '@lorewyrm/design-system';
 
 import { ChoiceHint } from './choices/choice-field.styled';
 

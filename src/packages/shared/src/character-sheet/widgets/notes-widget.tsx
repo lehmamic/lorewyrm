@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
-import { Button, ButtonVariant, Field, Text, TextColor } from '@dm-tool/design-system';
+import { Button, ButtonVariant, Field, Text, TextColor } from '@lorewyrm/design-system';
 
 import { useAnnounceUnsavedInput } from '../../app-steering/unsaved-input-context';
 import { MarkdownInput } from '../../markdown/markdown-input';

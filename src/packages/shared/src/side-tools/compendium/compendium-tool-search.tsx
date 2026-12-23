@@ -3,7 +3,7 @@ import { LibraryBig } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { EmptyState, SearchInput, Select } from '@dm-tool/design-system';
+import { EmptyState, SearchInput, Select } from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../../account/use-is-administrator';
 import { searchableSystems } from '../../compendium/searchable-systems';

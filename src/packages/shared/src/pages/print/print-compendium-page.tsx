@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router';
 
-import { ContentArea, ContentWidth, Spinner } from '@dm-tool/design-system';
+import { ContentArea, ContentWidth, Spinner } from '@lorewyrm/design-system';
 
 import {
   compendiumFilterSchema,

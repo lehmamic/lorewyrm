@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { Sparkles } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Spinner } from '@dm-tool/design-system';
-import type { CharacterDraft, Entry, LocalizedText } from '@dm-tool/system-api';
+import { Spinner } from '@lorewyrm/design-system';
+import type { CharacterDraft, Entry, LocalizedText } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';

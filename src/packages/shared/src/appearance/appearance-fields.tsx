@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 
-import { ColorSwatchPicker, Field, ImagePicker, toast, Tone } from '@dm-tool/design-system';
+import { ColorSwatchPicker, Field, ImagePicker, toast, Tone } from '@lorewyrm/design-system';
 
 import { useCoverUrl } from '../images/image-url-context';
 import { prepareImage } from '../images/prepare-image';

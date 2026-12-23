@@ -38,7 +38,7 @@ export default defineConfig(
           'src/packages/design-system/scripts/tsconfig.json',
           'src/packages/plugin-host-worker/tsconfig.json',
           'src/packages/shared/tsconfig.json',
-          'src/packages/system-api/tsconfig.json',
+          'src/packages/plugin-api/tsconfig.json',
           'src/systems/*/tsconfig.json',
           'smoke/tsconfig.json',
         ],
@@ -47,7 +47,7 @@ export default defineConfig(
     },
     rules: {
       '@typescript-eslint/no-floating-promises': 'error',
-      // Why: the ambient *.po module type lives in @dm-tool/shared and is pulled in by path where it is needed.
+      // Why: the ambient *.po module type lives in @lorewyrm/shared and is pulled in by path where it is needed.
       '@typescript-eslint/triple-slash-reference': ['error', { path: 'always', types: 'prefer-import', lib: 'always' }],
       // Why: React ignores what an event handler returns, so an async onClick is fine.
       '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
@@ -63,7 +63,7 @@ export default defineConfig(
       ],
       'simple-import-sort/imports': [
         'error',
-        { groups: [['^\\u0000'], ['^node:'], ['^@(?!dm-tool/)\\w', '^\\w'], ['^@dm-tool/'], ['^'], ['^\\.']] },
+        { groups: [['^\\u0000'], ['^node:'], ['^@(?!lorewyrm/)\\w', '^\\w'], ['^@lorewyrm/'], ['^'], ['^\\.']] },
       ],
       'simple-import-sort/exports': 'error',
     },
@@ -141,7 +141,7 @@ export default defineConfig(
   },
   {
     // Why: host scripts and hostile fixtures are classic scripts evaluated by Jint and the plugin worker, not ES modules.
-    files: ['src/packages/system-api/{host,fixtures}/**/*.js'],
+    files: ['src/packages/plugin-api/{host,fixtures}/**/*.js'],
     languageOptions: {
       sourceType: 'script',
       globals: {

@@ -3,7 +3,7 @@ import { SearchX } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { Button, ControlSize, EmptyState, Spinner, ToolPanelBody } from '@dm-tool/design-system';
+import { Button, ControlSize, EmptyState, Spinner, ToolPanelBody } from '@lorewyrm/design-system';
 
 import { isPlainClick } from '../routing/is-plain-click';
 import { useSideToolFrame } from '../side-tools/side-tool-frame';

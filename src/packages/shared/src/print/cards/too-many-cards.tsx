@@ -1,7 +1,7 @@
 import { Plural, useLingui } from '@lingui/react/macro';
 import { Layers } from 'lucide-react';
 
-import { ContentArea, ContentWidth, EmptyState } from '@dm-tool/design-system';
+import { ContentArea, ContentWidth, EmptyState } from '@lorewyrm/design-system';
 
 export const maximumCards = 200;
 

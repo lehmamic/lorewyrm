@@ -1,4 +1,4 @@
-import { sum } from '@dm-tool/system-api';
+import { sum } from '@lorewyrm/plugin-api';
 
 const expressionPattern = /^(\d+)d(\d+)(?:(kh|kl)(\d+))?([+-]\d+)?$/;
 const range = 2 ** 32;

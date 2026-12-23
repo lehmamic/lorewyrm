@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { SettingsSection } from '@dm-tool/design-system';
+import { SettingsSection } from '@lorewyrm/design-system';
 
 import { BookOwnerSearch } from '../../books/book-owner-search';
 

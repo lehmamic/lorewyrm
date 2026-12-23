@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import type { Theme } from '@dm-tool/design-system';
+import type { Theme } from '@lorewyrm/design-system';
 
 import type { Locale } from '../i18n/locale';
 

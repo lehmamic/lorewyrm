@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import type { SelectOption } from '@dm-tool/design-system';
+import type { SelectOption } from '@lorewyrm/design-system';
 
 import { usePersonName } from '../members/use-person-name';
 import type { usePlayerOptionsQuery } from './__generated__/usePlayerOptionsQuery.graphql';

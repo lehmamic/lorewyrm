@@ -1,4 +1,4 @@
-import { definePlugin, type Entry, type HostApiV1, type RollResult } from '@dm-tool/system-api';
+import { definePlugin, type Entry, type HostApiV1, type RollResult } from '@lorewyrm/plugin-api';
 
 type ClassData = { evasion: number; hitPoints: number };
 type ArmorData = { score: number; major: number; severe: number };

@@ -3,14 +3,14 @@ import { join, relative, resolve, sep } from 'node:path';
 
 import ts from 'typescript';
 
-import { networkApis } from '../src/packages/system-api/src/host/network-apis.ts';
+import { networkApis } from '../src/packages/plugin-api/src/host/network-apis.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 
 const sandboxedFolders = [
-  'src/packages/system-api/src',
-  'src/packages/system-api/host',
-  'src/packages/system-api/fixtures/plugins',
+  'src/packages/plugin-api/src',
+  'src/packages/plugin-api/host',
+  'src/packages/plugin-api/fixtures/plugins',
   'src/systems',
 ];
 

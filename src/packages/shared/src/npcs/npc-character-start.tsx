@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { UserRoundPlus } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
-import { Button, ControlSize } from '@dm-tool/design-system';
-import type { PluginPack } from '@dm-tool/system-api';
+import { Button, ControlSize } from '@lorewyrm/design-system';
+import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { useStartNpcCharacterMutation } from '../characters/use-start-npc-character-mutation';
 import { useErrorToast } from '../feedback/use-error-toast';

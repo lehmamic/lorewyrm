@@ -14,7 +14,7 @@ import {
   StatusDot,
   Text,
   TextColor,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { ArticleStatus, articleStatuses, statusTone } from './article-status';
 import { StatusActions, StatusControl, StatusLabel } from './article-status-control.styled';

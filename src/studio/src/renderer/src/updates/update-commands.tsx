@@ -3,7 +3,7 @@ import { Download, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
-import { toast, Tone } from '@dm-tool/design-system';
+import { toast, Tone } from '@lorewyrm/design-system';
 import {
   type AppCommand,
   AppCommandEffect,
@@ -11,7 +11,7 @@ import {
   noParameters,
   settingsPath,
   useRegisterAppCommands,
-} from '@dm-tool/shared';
+} from '@lorewyrm/shared';
 
 import { UpdateState } from '../../../preload/update-api';
 import { updateSettingsId } from './update-settings-id';

@@ -13,7 +13,7 @@ import {
   WorkspaceLayout,
   WorkspaceSidebar,
   WorkspaceSubtitle,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { ArticleScopeKind } from '../../articles/article-scope';
 import { NewArticleDialog } from '../../articles/new-article-dialog';

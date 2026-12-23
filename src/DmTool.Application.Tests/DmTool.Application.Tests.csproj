@@ -10,7 +10,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Include="..\packages\system-api\theme\contrast-vectors.json" Link="contrast-vectors.json" CopyToOutputDirectory="PreserveNewest"/>
+        <None Include="..\packages\plugin-api\theme\contrast-vectors.json" Link="contrast-vectors.json" CopyToOutputDirectory="PreserveNewest"/>
         <None Include="..\packages\design-system\src\tokens\primitives.css" Link="primitives.css" CopyToOutputDirectory="PreserveNewest"/>
     </ItemGroup>
 

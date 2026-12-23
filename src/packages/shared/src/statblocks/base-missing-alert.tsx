@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Alert, Tone } from '@dm-tool/design-system';
+import { Alert, Tone } from '@lorewyrm/design-system';
 
 export function BaseMissingAlert() {
   const { t } = useLingui();

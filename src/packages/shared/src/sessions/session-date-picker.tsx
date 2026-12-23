@@ -1,7 +1,7 @@
 import type { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 
-import { DateTimePicker } from '@dm-tool/design-system';
+import { DateTimePicker } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 

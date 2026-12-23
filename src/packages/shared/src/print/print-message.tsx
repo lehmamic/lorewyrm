@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { ContentArea, ContentWidth, EmptyState } from '@dm-tool/design-system';
+import { ContentArea, ContentWidth, EmptyState } from '@lorewyrm/design-system';
 
 type PrintMessageProps = { icon: ReactNode; title: string; description?: string };
 

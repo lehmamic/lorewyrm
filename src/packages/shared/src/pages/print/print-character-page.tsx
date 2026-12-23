@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router';
 
-import { ContentArea, ContentWidth } from '@dm-tool/design-system';
+import { ContentArea, ContentWidth } from '@lorewyrm/design-system';
 
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { useCharacterLabels } from '../../characters/use-character-labels';

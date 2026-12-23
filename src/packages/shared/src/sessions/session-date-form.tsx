@@ -2,7 +2,7 @@ import type { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
-import { Button } from '@dm-tool/design-system';
+import { Button } from '@lorewyrm/design-system';
 
 import { SessionDatePicker } from './session-date-picker';
 import { DetailActions } from './session-detail.styled';

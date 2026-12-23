@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { GraphQLResponse } from 'relay-runtime';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import {
   type ArticleFixture,

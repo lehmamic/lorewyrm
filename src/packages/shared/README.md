@@ -1,4 +1,4 @@
-# @dm-tool/shared
+# @lorewyrm/shared
 
 Pages, domain components and the app frame that the web app and the Studio share: routing, Relay, Lingui, the app
 shell and the settings. The apps (`src/web`, `src/studio/src/renderer`) render `AppRoot` and add only what is theirs.
@@ -101,5 +101,5 @@ The toast stays 10 seconds. `onUndo` runs only when Undo is clicked, never on di
 
 ## Tests
 
-`npm test --workspace=@dm-tool/shared` (Vitest, Testing Library, axe). `src/test/render-app.tsx` renders the routes
+`npm test --workspace=@lorewyrm/shared` (Vitest, Testing Library, axe). `src/test/render-app.tsx` renders the routes
 with all providers, a memory router and a Relay environment with a mocked fetch.

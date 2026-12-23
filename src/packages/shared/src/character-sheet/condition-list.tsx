@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Minus, Plus, X } from 'lucide-react';
 
-import { Badge, Combobox, ControlSize, IconButton, Text, Tone } from '@dm-tool/design-system';
+import { Badge, Combobox, ControlSize, IconButton, Text, Tone } from '@lorewyrm/design-system';
 
 import { EntryDetailsButton } from '../workflows/entry-details-button';
 import { EntryList, EntryRow } from './sheet-field.styled';

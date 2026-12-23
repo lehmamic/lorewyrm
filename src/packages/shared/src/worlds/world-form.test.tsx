@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { describe, expect, it, vi } from 'vitest';
 
-import { expectNoAxeViolations } from '@dm-tool/design-system/testing';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import type { PreparedImage } from '../images/prepare-image';
 import { createRelayEnvironment } from '../relay/create-relay-environment';

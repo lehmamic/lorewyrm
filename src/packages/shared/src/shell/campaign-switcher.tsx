@@ -15,7 +15,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { toCoverColor } from '../appearance/appearance-color';
 import { groupByWorld } from '../campaigns/group-by-world';

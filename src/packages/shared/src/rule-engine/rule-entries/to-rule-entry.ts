@@ -1,7 +1,7 @@
 import { graphql } from 'react-relay';
 import { readInlineData } from 'relay-runtime';
 
-import type { Entry } from '@dm-tool/system-api';
+import type { Entry } from '@lorewyrm/plugin-api';
 
 import type { Locale } from '../../i18n/locale';
 import type { toRuleEntry_entry$key } from './__generated__/toRuleEntry_entry.graphql';

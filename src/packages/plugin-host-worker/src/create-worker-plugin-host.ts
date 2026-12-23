@@ -1,3 +1,4 @@
+import { type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
 import {
   type ChoiceIssue,
   type DerivedStats,
@@ -15,8 +16,7 @@ import {
   type StatblockView,
   type StepIssue,
   type StepOptions,
-} from '@dm-tool/shared/rule-engine';
-import { type PluginBundle, pluginKey, type PluginOperation } from '@dm-tool/system-api';
+} from '@lorewyrm/shared/rule-engine';
 
 import type { CallRequest, LoadRequest, WorkerMessage, WorkerRequest, WorkerResponse } from './worker-protocol';
 

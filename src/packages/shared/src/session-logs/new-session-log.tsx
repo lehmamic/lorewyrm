@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Alert, Button, Card, Spinner, Tone } from '@dm-tool/design-system';
+import { Alert, Button, Card, Spinner, Tone } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import type { newSessionLogQuery } from './__generated__/newSessionLogQuery.graphql';

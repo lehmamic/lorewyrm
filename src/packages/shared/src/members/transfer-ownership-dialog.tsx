@@ -14,7 +14,7 @@ import {
   Button,
   ButtonVariant,
   ControlSize,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 type TransferOwnershipDialogProps = {
   name: string;

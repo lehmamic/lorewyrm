@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
   TableRowAction,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { adminBookPath } from '../../routing/app-path';

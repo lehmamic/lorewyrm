@@ -19,7 +19,7 @@ import {
   StatusDot,
   Tone,
   VisuallyHidden,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useDateFormat } from '../i18n/format-date';

@@ -1,4 +1,4 @@
-import { type Choice, choiceKey, type ChoiceOption } from '@dm-tool/system-api';
+import { type Choice, choiceKey, type ChoiceOption } from '@lorewyrm/plugin-api';
 
 function nestedChoices(options: readonly ChoiceOption[]): Choice[] {
   return options

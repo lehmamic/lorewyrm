@@ -89,7 +89,7 @@ jobs:
         run: npm ci
 
       - name: Pack without a certificate
-        run: npm run pack:check --workspace=@dm-tool/studio
+        run: npm run pack:check --workspace=@lorewyrm/studio
 
       - name: Check the packed terminal
         run: node tooling/check-packed-studio.ts "src/studio/release/mac-universal/Lorewyrm Studio.app"

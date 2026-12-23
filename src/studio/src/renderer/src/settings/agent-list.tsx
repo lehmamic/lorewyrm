@@ -11,7 +11,7 @@ import {
   TextColor,
   TextSize,
   Tone,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import type { AgentId, AgentSettings, AgentsView } from '../../../preload/agent-api';
 import { useAccessText, useStateText } from '../agent/use-agent-texts';

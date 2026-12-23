@@ -16,7 +16,7 @@ import {
   TextSize,
   Tone,
   VisuallyHidden,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { UpdateState } from '../../../preload/update-api';
 import { InstallUpdateButton } from './install-update-button';

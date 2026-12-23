@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { CharacterDraft, Roll, RollResult } from '@dm-tool/system-api';
+import type { CharacterDraft, Roll, RollResult } from '@lorewyrm/plugin-api';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';

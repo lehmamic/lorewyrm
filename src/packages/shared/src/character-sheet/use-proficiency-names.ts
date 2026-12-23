@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import type { ProficiencyLevel } from '@dm-tool/design-system';
+import type { ProficiencyLevel } from '@lorewyrm/design-system';
 
 export function useProficiencyNames(): Record<ProficiencyLevel, string> {
   const { t } = useLingui();

@@ -1,4 +1,4 @@
-import type { Choice, Grant } from '@dm-tool/system-api';
+import type { Choice, Grant } from '@lorewyrm/plugin-api';
 
 import { type EntryFixture, entryFixture } from './compendium-fixtures';
 

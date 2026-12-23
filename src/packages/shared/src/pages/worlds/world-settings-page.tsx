@@ -14,7 +14,7 @@ import {
   SettingsSectionBody,
   SettingsSectionFooter,
   SettingsSectionTone,
-} from '@dm-tool/design-system';
+} from '@lorewyrm/design-system';
 
 import { useSavedDraft } from '../../app-steering/use-saved-draft';
 import { appearanceDraftOf, toAppearanceInput } from '../../appearance/appearance-draft';

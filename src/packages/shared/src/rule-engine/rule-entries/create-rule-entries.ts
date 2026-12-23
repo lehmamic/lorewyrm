@@ -1,4 +1,4 @@
-import { type Entry, type EntryFilter, type FindEntry, matchesFilter, type PluginPack } from '@dm-tool/system-api';
+import { type Entry, type EntryFilter, type FindEntry, matchesFilter, type PluginPack } from '@lorewyrm/plugin-api';
 
 import type { RuleEntrySource } from '../plugin-host';
 import type { RuleEntry } from './rule-entry';

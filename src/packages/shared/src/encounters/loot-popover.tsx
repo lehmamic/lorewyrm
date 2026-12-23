@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Gem } from 'lucide-react';
 
-import { Button, ControlSize, Popover, PopoverContent, PopoverTrigger } from '@dm-tool/design-system';
+import { Button, ControlSize, Popover, PopoverContent, PopoverTrigger } from '@lorewyrm/design-system';
 
 import { LootEditor, type LootEditorProps } from '../loot/loot-editor';
 import { LootPopoverBody } from './loot-popover.styled';

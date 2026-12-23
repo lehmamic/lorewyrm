@@ -1,4 +1,4 @@
-import type { RollDescription } from '@dm-tool/system-api';
+import type { RollDescription } from '@lorewyrm/plugin-api';
 
 import { RollList, RollRow, RollText } from '../sheet-field.styled';
 import { Labelled } from './labelled';

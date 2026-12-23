@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
-import type { CharacterPlay } from '@dm-tool/system-api';
+import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
 import { inversePatch, mergePatch, type PlayPatch } from '../character-sheet/merge-patch';
 import type { SheetPlay, UndoableChange } from '../character-sheet/sheet-play';

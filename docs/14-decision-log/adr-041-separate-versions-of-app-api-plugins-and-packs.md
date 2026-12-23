@@ -49,7 +49,8 @@ can run.
 
 ## Status
 
-Accepted. Built: the choice by the client API, the update hint and `GET /api/plugin-host`.
+Accepted. Built: the choice by the client API, the update hint, `GET /api/plugin-host` and the versions in the calculation. A changed
+order of the books does not lead to a new calculation yet.
 
 ## Consequences
 

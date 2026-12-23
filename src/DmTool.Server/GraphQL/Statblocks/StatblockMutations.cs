@@ -6,6 +6,7 @@ using DmTool.Application.Statblocks.Commands.UpdateStatblock;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Statblocks;
 using DmTool.Server.GraphQL.Errors;
+using DmTool.Server.RulePlugins;
 using Mediator;
 
 namespace DmTool.Server.GraphQL.Statblocks;
@@ -23,9 +24,10 @@ internal static partial class StatblockMutations
         [ID("Statblock")] StatblockId? baseStatblockId,
         string? sourceKey,
         [Service] IMediator mediator,
+        [Service] ClientPluginApi client,
         CancellationToken cancellationToken) =>
         StatblockModel.From(await mediator.Send(
-            new CreateStatblockCommand(campaignId, name, data, notes, baseEntryId, baseStatblockId, sourceKey),
+            new CreateStatblockCommand(campaignId, name, data, notes, baseEntryId, baseStatblockId, sourceKey, client.Compatibility),
             cancellationToken));
 
     [Error<ValidationError>]
@@ -48,9 +50,11 @@ internal static partial class StatblockMutations
         string? baseEntryId,
         [ID("Statblock")] StatblockId? baseStatblockId,
         [Service] IMediator mediator,
+        [Service] ClientPluginApi client,
         CancellationToken cancellationToken) =>
         StatblockModel.From(await mediator.Send(
-            new UpdateStatblockCommand(id, name, data, notes, baseEntryId, baseStatblockId), cancellationToken));
+            new UpdateStatblockCommand(id, name, data, notes, baseEntryId, baseStatblockId, client.Compatibility),
+            cancellationToken));
 
     [Error<ValidationError>]
     [ID("Statblock")]

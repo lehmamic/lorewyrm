@@ -114,6 +114,23 @@ public sealed class CharacterRuleEngineTests
     }
 
     [Fact]
+    public async Task NamesOnlyThePacksOfTheOpenEntriesItHandedOut()
+    {
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(Fighter, pack: "dnd-2024-core"));
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(
+            Blade, pack: "dnd-2024-locked", sources: [new EntrySource("other-book", SourceKind.Book, 1)]));
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(
+            Oath, pack: "dnd-2024-removed", removedAt: WorldFactory.CreatedAt));
+        _engine.Asks(Fighter, Blade, Oath, "dnd-2024:feature:unknown");
+        var session = _context.CharacterRuleEngine(_engine).Open((RuleSystemCatalog.DnD2024, 1), Plugin("1.0.0"), WithBook);
+        Assert.Empty(session.UsedPacks);
+
+        await DeriveAsync(session);
+
+        Assert.Equal([ContentPackId.From("dnd-2024-core")], session.UsedPacks);
+    }
+
+    [Fact]
     public void NeedsAnInstalledPlugin() =>
         Assert.Throws<RulePluginMissingException>(() =>
             _context.CharacterRuleEngine(_engine).Open((RuleSystemCatalog.DnD2024, 1), null, WithBook));

@@ -307,6 +307,7 @@ Decision and reasons: [ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md
   [ADR-022](14-decision-log/adr-022-play-values-and-stored-calculation.md). `Character.play` (hit points, slots,
   conditions, inventory, overrides, notes) changes with the merge patch of `changeCharacterPlay`;
   `Character.calculation` holds the last derived stats and rolls, `Character.lockedOptions(locale)` what is not open now.
+  The stored calculation also names the content packs whose entries it used, with their versions (not in the API).
   `refreshCharacterCalculation` and `discardCharacterWorkflow` complete it. `startNpcCharacter` creates the character of an
   NPC, which `NpcStatblock.characterId` refers to.
 - **Aliases.** `changeCharacterAliases` changes the other names of a character, by which texts link to it.
@@ -321,7 +322,11 @@ Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app
   request, separated by commas. `Campaign.rulePlugin` and `Character.rulePlugin` return the highest release in the pinned major that
   this client can run. Without a valid version in the header they return the highest one.
 - **The server calculates with the highest version**, whatever the header says. `Character.isCalculationOutdated` compares the stored
-  calculation with that version, so an older client does not ask for a new calculation again and again.
+  calculation with that version, so an older client does not ask for a new calculation again and again. It also compares the used
+  content packs with the installed ones, so a correction in a pack reaches the characters.
+- **`stateVersion`** of a character and of an own stat block is the plugin version that wrote its data (not in the API): the version the
+  client runs for what the client sends, the highest one for what the server builds itself. A copy keeps the version of its source.
+  When the client can run no installed version, the known one stays. Every new way to write this data has to set it.
 - **Update hint.** When a plugin is installed but the client can run none, `rulePluginNeedsClientUpdate` is true and `RulesBoundary`
   shows `RulesNeedUpdate` instead of sheet and workflows. `Platform.clientUpdate` says how: reload the page (web) or open the update
   settings (Studio). The character page shows the stored calculation below the hint.
@@ -343,7 +348,7 @@ flowchart LR
 ```
 
 - **Repositories.** One repository per system and automatic releases through the upload endpoint, without a deploy of the app: [ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md).
-- **Versions.** App, plugin API, plugins and packs have versions of their own, the calculation names its packs, and the server
+- **Versions.** App, plugin API, plugins and packs have versions of their own, and the server
   deletes superseded minor and patch versions:
   [ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md).
 - **Migration and cleanup.** Every plugin version migrates the characters of all earlier ones. Obsolete entries, images and majors
@@ -816,7 +821,8 @@ determines where the databases run:
 - Every document carries a `schemaVersion`.
 - Indexes are created idempotently, never renamed or replaced in a single step.
 - Renaming is always: add the new field, migrate, remove the old field later.
-- Planned: the same promise for the state a plugin writes and for the ids of entries, through `migrate` and `replaces`. See
+- Planned: the same promise for the state a plugin writes and for the ids of entries, through `migrate` and `replaces`. The
+  `stateVersion` they start from is stored already. See
   [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 
 **API (GraphQL, MCP): additive only**

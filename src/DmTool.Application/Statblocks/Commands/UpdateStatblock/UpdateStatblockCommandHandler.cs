@@ -24,7 +24,13 @@ public sealed class UpdateStatblockCommandHandler(
 
         await bases.ChangeAsync(
             statblock, campaign, ruleSet, (command.BaseEntryId, command.BaseStatblockId), cancellationToken);
-        statblock.Update(command.Name, ruleSet.Normalize(command.Data), command.Notes, clock.GetCurrentInstant());
+        var clientVersion = await rules.FindClientVersionAsync(campaign, command.Client, cancellationToken);
+        statblock.Update(
+            command.Name,
+            ruleSet.Normalize(command.Data),
+            command.Notes,
+            clientVersion ?? statblock.StateVersion,
+            clock.GetCurrentInstant());
         await statblocks.UpdateAsync(statblock, cancellationToken);
 
         return statblock.ToResponse();

@@ -25,7 +25,7 @@ public sealed class CharacterRuleEngine(
             plugin ?? throw new RulePluginMissingException(system.Id, system.Major),
             (ids, cancellationToken) => LoadOpenAsync(ids, system.Id, access, cancellationToken));
 
-    private async Task<IReadOnlyDictionary<string, JsonElement>> LoadOpenAsync(
+    private async Task<IReadOnlyDictionary<string, (JsonElement Entry, ContentPackId Pack)>> LoadOpenAsync(
         IReadOnlyCollection<string> ids, RuleSystemId system, SourceAccess access, CancellationToken cancellationToken)
     {
         CompendiumEntryId[] wanted =
@@ -35,6 +35,7 @@ public sealed class CharacterRuleEngine(
 
         return (await compendium.FindByIdsAsync(wanted, cancellationToken))
             .Where(entry => !entry.IsRemoved && !entry.IsLocked(access))
-            .ToDictionary(entry => entry.Id.Value, entry => entry.ToRuleEntry(access), StringComparer.Ordinal);
+            .ToDictionary(
+                entry => entry.Id.Value, entry => (entry.ToRuleEntry(access), entry.PackId), StringComparer.Ordinal);
     }
 }

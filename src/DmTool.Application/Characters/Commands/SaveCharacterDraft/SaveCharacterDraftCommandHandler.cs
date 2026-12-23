@@ -29,7 +29,8 @@ public sealed class SaveCharacterDraftCommandHandler(
         await options.EnsureOpenAsync(
             character, state, plugin, await options.AccessAsync(character, campaign, cancellationToken), cancellationToken);
 
-        character.SaveDraft(command.StepId, command.State, command.Name, clock.GetCurrentInstant());
+        var stateVersion = await rules.StateVersionForClientAsync(character, campaign, command.Client, cancellationToken);
+        character.SaveDraft(command.StepId, command.State, command.Name, stateVersion, clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);

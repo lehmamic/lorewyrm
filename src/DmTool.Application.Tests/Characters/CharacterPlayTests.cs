@@ -346,6 +346,19 @@ public sealed class CharacterPlayTests
     }
 
     [Fact]
+    public async Task AnOptionOfARetiredPackNamesTheBook()
+    {
+        await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("1.0.0"), Token);
+        var character = Finished(Surveyor);
+        await _context.ContentPackRetirements.RetireAsync(ContentPackFactory.Sample, "en", Token);
+
+        var locked = Assert.Single(await LockedAsync(character));
+
+        Assert.Equal(Surveyor, locked.Id);
+        Assert.Equal(["Sample"], locked.Books);
+    }
+
+    [Fact]
     public async Task ALockedOptionBlocksTheLevelUpUntilItIsReplaced()
     {
         var character = Finished(Surveyor, Calculation(Stats));

@@ -16,7 +16,7 @@ public static class CampaignFactory
             CampaignKind.Campaign,
             name,
             null,
-            RuleSystemCatalog.DnD2024,
+            RuleSystemCatalog.Get(RuleSystemCatalog.DnD2024),
             1,
             1,
             Party.Empty,

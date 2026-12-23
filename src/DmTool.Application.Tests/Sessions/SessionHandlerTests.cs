@@ -461,7 +461,11 @@ public sealed class SessionHandlerTests
         _context.Worlds.FindByIdsAsync(Arg.Any<IReadOnlyCollection<WorldId>>(), Arg.Any<CancellationToken>())
             .Returns([_home]);
         var handler = new ListGuestCampaignsOfWorldQueryHandler(
-            _context.Campaigns, _sessions, _context.Worlds, _context.Policy);
+            _context.Campaigns,
+            _sessions,
+            _context.Worlds,
+            _context.Policy,
+            _context.CampaignResponses);
         var found = handler.Handle(new ListGuestCampaignsOfWorldQuery(id), Token);
         return found;
     }

@@ -7,4 +7,12 @@ public sealed record RuleSystem(
     IReadOnlyList<string> OfficialSettings)
 {
     public bool IsActive => Status == RuleSystemStatus.Active;
+
+    public void EnsureActive()
+    {
+        if (!IsActive)
+        {
+            throw new DomainException($"The rule system '{Name}' is not available yet.");
+        }
+    }
 }

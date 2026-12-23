@@ -52,11 +52,21 @@ public sealed class WorldTests
         Assert.Throws<DomainException>(() =>
             World.CreateOfficialSetting(
                 Owner,
-                RuleSystemId.From("mausritter"),
+                RuleSystemCatalog.Get(RuleSystemId.From("mausritter")),
                 "The Mouse Kingdoms",
                 null,
                 Appearance.Default,
                 WorldFactory.CreatedAt));
+
+    [Fact]
+    public void AcceptsAnOfficialSettingOfAnActiveSystemOutsideTheCatalog()
+    {
+        var chess = new RuleSystem(RuleSystemId.From("chess"), "Chess", RuleSystemStatus.Active, []);
+
+        var world = World.CreateOfficialSetting(Owner, chess, "The Board", null, Appearance.Default, WorldFactory.CreatedAt);
+
+        Assert.Equal(new OfficialSetting(chess.Id, "The Board"), world.Setting);
+    }
 
     [Fact]
     public void OnlyOfficialSettingsHaveSettingNotes()

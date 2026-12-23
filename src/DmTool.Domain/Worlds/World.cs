@@ -91,20 +91,20 @@ public sealed class World : Entity<WorldId>
 
     public static World CreateOfficialSetting(
         UserId owner,
-        RuleSystemId ruleSystemId,
+        RuleSystem ruleSystem,
         string settingName,
         string? description,
         Appearance appearance,
         Instant now)
     {
-        var system = RuleSystemCatalog.RequireActive(ruleSystemId);
+        ruleSystem.EnsureActive();
         var name = Text.Required(settingName, NameMaxLength, "name of a setting");
 
         return new(
             WorldId.New(),
             name,
             WorldKind.OfficialSetting,
-            new OfficialSetting(system.Id, name),
+            new OfficialSetting(ruleSystem.Id, name),
             Text.Optional(description, DescriptionMaxLength, "description of a world"),
             settingNotes: null,
             appearance,

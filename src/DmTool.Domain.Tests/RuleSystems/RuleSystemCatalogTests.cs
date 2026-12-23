@@ -9,8 +9,8 @@ public sealed class RuleSystemCatalogTests
         Assert.Equal([RuleSystemCatalog.DnD2024], RuleSystemCatalog.All.Where(system => system.IsActive).Select(system => system.Id));
 
     [Fact]
-    public void RequireActiveRejectsPlannedSystems() =>
-        Assert.Throws<DomainException>(() => RuleSystemCatalog.RequireActive(RuleSystemId.From("mausritter")));
+    public void PlannedSystemsAreNotAvailableYet() =>
+        Assert.Throws<DomainException>(() => RuleSystemCatalog.Get(RuleSystemId.From("mausritter")).EnsureActive());
 
     [Fact]
     public void UnknownSystemsAreRejected() =>

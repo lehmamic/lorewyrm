@@ -19,7 +19,9 @@ type WorldFormProps = {
 export function WorldForm({ value, onChange, ruleSystems }: WorldFormProps) {
   const { t } = useLingui();
   const isOwn = value.kind === WorldDraftKind.Own;
-  const settings = ruleSystems.find((system) => system.id === value.ruleSystemId)?.officialSettings ?? [];
+  const ruleSystem = ruleSystems.find((system) => system.id === value.ruleSystemId);
+  const settings = ruleSystem?.officialSettings ?? [];
+  const hasNoListedSettings = ruleSystem !== undefined && settings.length === 0;
 
   return (
     <WorldFormRoot>
@@ -61,16 +63,30 @@ export function WorldForm({ value, onChange, ruleSystems }: WorldFormProps) {
               onValueChange={(ruleSystemId) => onChange({ ...value, ruleSystemId, settingName: '' })}
             />
           </Field>
-          <Field label={t`Setting`} required description={t`Only settings of the chosen rule system are listed.`}>
-            <Combobox
-              value={value.settingName || null}
-              onValueChange={(settingName) => onChange({ ...value, settingName })}
-              options={settings.map((setting) => ({ value: setting, label: setting }))}
-              placeholder={t`Choose a setting`}
-              searchPlaceholder={t`Search settings`}
-              emptyText={t`No setting found`}
-            />
-          </Field>
+          {hasNoListedSettings ? (
+            <Field
+              label={t`Setting`}
+              required
+              description={t`This rule system lists no settings. Enter the name of the setting.`}
+            >
+              <Input
+                value={value.settingName}
+                maxLength={120}
+                onChange={(event) => onChange({ ...value, settingName: event.target.value })}
+              />
+            </Field>
+          ) : (
+            <Field label={t`Setting`} required description={t`Only settings of the chosen rule system are listed.`}>
+              <Combobox
+                value={value.settingName || null}
+                onValueChange={(settingName) => onChange({ ...value, settingName })}
+                options={settings.map((setting) => ({ value: setting, label: setting }))}
+                placeholder={t`Choose a setting`}
+                searchPlaceholder={t`Search settings`}
+                emptyText={t`No setting found`}
+              />
+            </Field>
+          )}
         </>
       )}
 

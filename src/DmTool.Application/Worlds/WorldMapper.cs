@@ -4,6 +4,7 @@ using DmTool.Application.RuleSystems;
 using DmTool.Domain.Appearances;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Images;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Worlds;
 using Riok.Mapperly.Abstractions;
 
@@ -12,8 +13,9 @@ namespace DmTool.Application.Worlds;
 [Mapper]
 internal static partial class WorldMapper
 {
-    public static WorldResponse ToResponse(this World world, IAuthorizationPolicy policy) =>
+    public static WorldResponse ToResponse(this World world, InstalledRuleSystems systems, IAuthorizationPolicy policy) =>
         world.ToResponse(
+            world.Setting is { } setting ? systems.Describe(setting.RuleSystemId).ToResponse() : null,
             policy.RoleIn(world.Members),
             policy.Can(world.Members, WorldPermission.EditContent),
             policy.Can(world.Members, WorldPermission.Delete));
@@ -24,10 +26,9 @@ internal static partial class WorldMapper
     [MapperIgnoreSource(nameof(World.DeletedAt))]
     [MapperIgnoreSource(nameof(World.IsDeleted))]
     [MapperIgnoreSource(nameof(World.Version))]
-    [MapProperty(nameof(World.Setting), nameof(WorldResponse.RuleSystem), Use = nameof(MapSettingRuleSystem))]
     [MapProperty([nameof(World.Setting), nameof(OfficialSetting.Name)], nameof(WorldResponse.SettingName))]
     public static partial WorldResponse ToResponse(
-        this World world, WorldRole? viewerRole, bool viewerCanEdit, bool viewerCanDelete);
+        this World world, RuleSystemResponse? ruleSystem, WorldRole? viewerRole, bool viewerCanEdit, bool viewerCanDelete);
 
     [MapperIgnoreSource(nameof(World.Members))]
     [MapperIgnoreSource(nameof(World.Invitations))]
@@ -43,9 +44,6 @@ internal static partial class WorldMapper
     public static partial WorldSummaryResponse ToSummary(this World world, bool viewerCanView);
 
     public static partial AppearanceResponse ToResponse(this Appearance appearance);
-
-    private static RuleSystemResponse? MapSettingRuleSystem(OfficialSetting? setting) =>
-        setting?.RuleSystemId.ToResponse();
 
     private static Guid MapWorldId(WorldId id) => id.Value;
 

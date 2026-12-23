@@ -6,7 +6,11 @@ using NodaTime;
 
 namespace DmTool.Application.Worlds.Commands.RestoreWorldInvitation;
 
-public sealed class RestoreWorldInvitationCommandHandler(IWorldRepository worlds, IAuthorizationPolicy policy, IClock clock)
+public sealed class RestoreWorldInvitationCommandHandler(
+    IWorldRepository worlds,
+    IAuthorizationPolicy policy,
+    WorldResponses responses,
+    IClock clock)
     : ICommandHandler<RestoreWorldInvitationCommand, WorldResponse>
 {
     public async ValueTask<WorldResponse> Handle(RestoreWorldInvitationCommand command, CancellationToken cancellationToken)
@@ -17,6 +21,6 @@ public sealed class RestoreWorldInvitationCommandHandler(IWorldRepository worlds
         world.RestoreInvitation(command.InvitationId, clock.GetCurrentInstant());
         await worlds.UpdateAsync(world, cancellationToken);
 
-        return world.ToResponse(policy);
+        return await responses.CreateAsync(world, cancellationToken);
     }
 }

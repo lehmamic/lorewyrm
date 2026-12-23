@@ -4,7 +4,8 @@ using Mediator;
 
 namespace DmTool.Application.Worlds.Commands.CreateWorld;
 
-public sealed class CreateWorldCommandHandler(IWorldRepository worlds, IAuthorizationPolicy policy, WorldDrafts drafts)
+[AllowWithoutResourceAuthorization("The world belongs to the caller, who creates it.")]
+public sealed class CreateWorldCommandHandler(IWorldRepository worlds, WorldDrafts drafts, WorldResponses responses)
     : ICommandHandler<CreateWorldCommand, WorldResponse>
 {
     public async ValueTask<WorldResponse> Handle(CreateWorldCommand command, CancellationToken cancellationToken)
@@ -16,6 +17,6 @@ public sealed class CreateWorldCommandHandler(IWorldRepository worlds, IAuthoriz
             await worlds.AddAsync(world, cancellationToken);
         }
 
-        return world.ToResponse(policy);
+        return await responses.CreateAsync(world, cancellationToken);
     }
 }

@@ -6,13 +6,21 @@ namespace DmTool.Domain.Tests.RulePlugins;
 
 internal static class RulePluginFactory
 {
-    public static RulePlugin Plugin(string version, string api = "1.0", string script = "definePlugin({});") =>
+    public static RulePlugin Plugin(
+        string version,
+        string api = "1.0",
+        string script = "definePlugin({});",
+        string? system = null,
+        string name = "Test",
+        string? germanName = null) =>
         RulePlugin.Install(
             PluginManifest.Create(
-                RuleSystemCatalog.DnD2024,
+                system is null ? RuleSystemCatalog.DnD2024 : RuleSystemId.From(system),
                 PluginVersion.From(version),
                 ApiVersion.From(api),
-                new Dictionary<string, string> { ["en"] = "Test" },
+                germanName is null
+                    ? new Dictionary<string, string> { ["en"] = name }
+                    : new Dictionary<string, string> { ["en"] = name, ["de"] = germanName },
                 ["en", "de"],
                 "MIT"),
             "{}",

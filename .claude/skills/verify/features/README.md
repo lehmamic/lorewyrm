@@ -13,14 +13,16 @@ The maintained description of how a user reaches each feature and what proves th
 
 - `verify.ts journey <file name>` runs every block marked `steps <person>` of a file from top to bottom. The map is what is executed, so
   a journey that passes is a map that is right.
-- A journey changes data and runs once per launch. All five pass on one launch in the order below.
-- `gm` and `player` have browsers of their own. Journeys for different people can run at the same time.
+- **Web and Studio are the same map.** A journey runs in the web app, and with `--on studio` in the Studio. A block marked
+  `steps <person> on web` or `on studio` always runs there, such as a link in a mail or the agent panel.
+- A block mixes clicks with `graphql`, `mcp`, `agent` and `http`. A block with calls only opens no window.
+- A journey changes data and runs once per launch, on one of the two. All pass on one launch in the order below, in about four minutes.
+- Each person has a window of their own. Journeys for different people can run at the same time.
 - When a journey fails because the app changed on purpose, change the map in the same commit. Never remove a check to make it pass.
-- Commands under "Second view" are not part of the journey. Run them and read the answer.
 
 ## Reporting
 
-- Name the feature, the sub-features and the entry points you drove, with the folder of the evidence.
+- Name the feature, whether you drove the web app, the Studio, MCP or the API, the sub-features and the entry points you drove, with the folder of the evidence.
 - Name the entry points you did not drive. A journey takes one way in; the others are listed and stay unproven.
 - When something cannot be reached, report the step and the precondition that is missing.
 
@@ -31,12 +33,40 @@ An H1, a paragraph about what the user gets, then exactly four sections: `Sub-fe
 
 ## Features
 
-1. [Create a character](create-character.md): the D&D flow from class to sheet, calculated values, open points.
-2. [Run a session with a fight](run-session.md): session, encounter, initiative, damage, reload, end.
-3. [Create a world and a campaign](create-campaign.md): wizard, dashboard, invisible to others.
-4. [Invite players](invite-players.md): mail, acceptance, reduced rights, withdrawal.
-5. [Write and publish articles](write-articles.md): edit, drafts hidden from players, publish. Needs 4.
+Run them in this order when you run them all. "Needs" names the journeys that must have passed on the same launch.
 
-Not mapped yet: compendium and book licenses (`/admin/books`, unlocking in the campaign settings), NPCs, own stat blocks, scene graph, session
-logs, date polls and notifications, level up, print views, command bar, tool panel, preferences, MCP. The specs in `smoke/` contain handles for most
-of them.
+| | Feature | What it covers | Needs |
+|---|---|---|---|
+| 1 | [Create a character](create-character.md) | D&D from class to sheet, calculated values | |
+| 2 | [Play a character and level up](play-character.md) | damage, conditions, items, rest, level 2, status | 1 |
+| 3 | [Print a character](print-character.md) | sheet and spell cards, two languages | 1 |
+| 4 | [Run a session with a fight](run-session.md) | session, encounter, initiative, damage, end | |
+| 5 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
+| 6 | [Invite players](invite-players.md) | mail, acceptance, reduced rights, withdrawal | |
+| 7 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 6 |
+| 8 | [Write and publish articles](write-articles.md) | edit, drafts, publish | 6 |
+| 9 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, secrets | 6, 8 |
+| 10 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions | 6, 8 |
+| 11 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 6 |
+| 12 | [Find a date for a session](schedule-session.md) | date poll, votes, bell | 4, 6 |
+| 13 | [Prepare a session](prepare-session.md) | tasks, scenes, delete | 4, 6 |
+| 14 | [Write a session log](write-session-log.md) | log, secret part, diary | 4, 6 |
+| 15 | [Look something up in the compendium](browse-compendium.md) | search, filter, roll, print cards | |
+| 16 | [Assign, unlock and read a book](unlock-books.md) | licenses, reader, revoke | 6 |
+| 17 | [Change and delete a campaign](campaign-settings.md) | basics, party, rhythm, cover | |
+| 18 | [Change and remove members](manage-members.md) | decline, roles, remove | |
+| 19 | [Run a world with others](manage-world.md) | settings, wiki, readers, new owner | |
+| 20 | [Find and do things with the command bar](find-with-command-bar.md) | find, run, copy link | |
+| 21 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
+| 22 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
+| 23 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, steering the app | |
+| 24 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard | last |
+
+All of them run in the web app and with `--on studio`. Each checks what is stored over GraphQL or MCP, except where nothing is stored, and
+what another person may not see, where rights matter.
+
+Not mapped, and why:
+
+- Offline notice, update of the Studio, menus and notifications of the system: no step reaches them. `verify.ts smoke` covers the first two.
+- The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added.
+- Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".

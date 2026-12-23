@@ -7,6 +7,9 @@ import { CliError, script } from './cli.ts';
 export const repository = resolve(import.meta.dirname, '../..');
 export const verifyFolder = join(repository, '.verify');
 export const runFolder = join(verifyFolder, 'run');
+export const studioRoot = join(repository, 'src/studio');
+export const studioMain = join(studioRoot, 'out/main/index.js');
+export const studioPids = join(runFolder, 'studio-pids.json');
 export const webBuildFolder = join(runFolder, 'web');
 const statePath = join(runFolder, 'instance.json');
 
@@ -17,11 +20,14 @@ export type Instance = {
   launchedAt: number;
   serverBuiltAt: number;
   webBuiltAt: number;
+  studioBuiltAt?: number;
   ready: boolean;
   evidence: string;
   ports: { harness: number; server: number; web: number; mongo: number; smtp: number; mailpit: number };
+  // Started by this tool. Everything else belongs to the AppHost.
   processes: StartedProcess[];
-  containers: string[];
+  appHostPid?: number;
+  dashboard?: string;
 };
 
 export const localUrl = (port: number) => `http://localhost:${port}`;

@@ -1,74 +1,97 @@
 ---
 name: verify
-description: Drives the real Lorewyrm app (DM Tool) to prove that a change works - starts an isolated web app, .NET server, MongoDB, mail and sign-in from this checkout, clicks through a feature in a headless browser as game master, player or administrator, and keeps screenshots, transcripts and API answers as evidence. Use after a change to the web app, @lorewyrm/shared, the design system, the server, GraphQL, MCP, permissions, mail or a rule plugin, when asked to verify, run, start, try, screenshot or demo the app, and before you say that a feature works. Not for the Electron shell of the Studio (npm run smoke).
+description: Drives the real Lorewyrm app (DM Tool) to prove that a change works, in the web app, in the Electron Studio, over MCP and over the GraphQL and HTTP API - starts an isolated server, MongoDB, mail and sign-in from this checkout, clicks through a feature as game master, player or administrator, calls the same server like an agent, runs the smoke tests over every page, and keeps screenshots, transcripts and answers as evidence. Use after a change to the web app, the Studio, its agent panel, @lorewyrm/shared, the design system, the server, GraphQL, MCP tools, permissions, mail, package upload or a rule plugin, when asked to verify, smoke test, run, start, try, screenshot or demo the app, and before you say that a feature works.
 ---
 
 # Verify Lorewyrm
 
-One command line, `tooling/verify/verify.ts`, starts a complete app that belongs to this checkout only, and drives it like a person would. Run everything from
+One command line, `tooling/verify/verify.ts`, starts a complete app that belongs to this checkout only, and drives it the way people and
+agents do. Run everything from
 the root of the repository. In a fresh clone or worktree run `setup` first: it installs the npm packages and the headless Chromium and
-says what else is missing (Docker, the .NET 10 SDK).
+says what else is missing (Docker, the .NET 10 SDK, the Aspire CLI).
 
 **Use it, do not write your own.** Every click, look, wait and check has a step. When one is missing, add it to `tooling/verify/steps.ts`
 with a test, so that the next agent has it too.
 
 ```sh
-node tooling/verify/verify.ts launch                    # about 10 seconds
+node tooling/verify/verify.ts launch                    # about 30 seconds
 node tooling/verify/verify.ts doctor
-node tooling/verify/verify.ts journey create-campaign   # a feature of the map
+node tooling/verify/verify.ts journey create-campaign   # a feature of the map, in the web app
+node tooling/verify/verify.ts journey create-campaign --on studio
 node tooling/verify/verify.ts do signin 'click link /^The Dimming Lamps/' settle info
+node tooling/verify/verify.ts do 'mcp list_campaigns' 'graphql { myCampaigns { name } }' --as player
 node tooling/verify/verify.ts cleanup
+node tooling/verify/verify.ts smoke                     # every page with a stubbed API, needs no launch
 ```
 
 **Start with the map:** [`features/README.md`](features/README.md) says how to reach and prove each feature. Run the journeys that
 your change touches, then drive what is new in your change with `drive`.
 
+## What to drive
+
+One server, four ways in. Prove a change on every one that it reaches.
+
+| Way in | How | Drive it after a change in |
+|---|---|---|
+| Web app | the default | `src/web`, `src/packages` |
+| Studio | `--on studio` for `do`, `drive` and `journey` | `src/studio`, and `src/packages` when the shell, sign-in, links or files are involved |
+| MCP | steps `tools`, `mcp`; `agent` for the one inside the Studio | `Mcp/`, or a use case that a tool uses too |
+| GraphQL, HTTP | steps `graphql`, `http` | the server, permissions, package upload |
+
+- A handler is shared by all of them. When you change who may do something, show it in the app **and** with `refused` over MCP or GraphQL.
+- `smoke` is the wide net: every page of the web app and the Studio, some minutes, no server. Run it after a change in the shell, routing, the
+  design system or the Studio. It never proves that something works with the server, a journey does.
+
 ## The command line
 
 | | |
 |---|---|
-| Instance | `setup`, `launch`, `doctor`, `rebuild-web`, `rebuild-server`, `logs`, `cleanup` |
+| Instance | `setup`, `launch`, `doctor`, `rebuild-web`, `rebuild-studio`, `rebuild-server`, `logs`, `traces`, `cleanup` |
 | Drive | `do` (single steps), `drive` (steps from stdin), `journey` (a feature of the map) |
-| Second view | `graphql`, `token` |
+| Every page | `smoke` |
+| Other clients | `token` |
 
 - `--help` gives the overview, `<command> --help` arguments and examples, `help steps` the steps. Read them there, not in the source.
 - `--json` prints one JSON object with `ok` on stdout for every command. Progress goes to stderr.
-- `--dry-run` says what would happen and changes nothing: for `setup`, `rebuild-server`, `cleanup`, `graphql`, and for `do`, `drive` and
+- `--dry-run` says what would happen and changes nothing: for `setup`, `rebuild-server`, `cleanup`, `smoke`, and for `do`, `drive` and
   `journey`, where it reads the steps without an instance.
 - An error ends with `→` and what to do (`next` in JSON). Do that before you try something else. Exit 1 is a failure, 2 a wrong call.
 
 ## Launch
 
-`launch` builds the rule plugins, the server and the web app, starts everything on free ports, waits until it is usable, imports
+`launch` builds the rule plugins and the web app, lets .NET Aspire start `src/DmTool.AppHost` with the server, MongoDB, Mailpit and the web app
+on free ports, waits until it is usable, imports
 the invented sample content from `seed/` as the game master and opens the sign-in page. It prints `Ready: <url>`. When a step
 fails, it stops everything again and names the log.
 
 | Part | Real or stand-in |
 |---|---|
 | Web app | The production build, served by `vite preview`, which passes API calls to the server |
+| Studio | The production build in Electron without a window, started by the first drive with `--on studio` |
 | Server | `DmTool.Server` unchanged, environment Development |
-| MongoDB, Mailpit | Containers of this instance, empty at the start, data in memory |
+| MongoDB, Mailpit | Containers of this instance, empty at the start, gone after `cleanup` |
 | Compendium | The two sample packs in `src/packages/plugin-api/fixtures/content-packs/` |
 | Sign-in | A local OIDC issuer instead of Keycloak. The real code flow, cookie and token checks run against it |
 
 After a change, data and sign-in stay:
 
 - `rebuild-web` for `src/web` and `src/packages`, about two seconds.
-- `rebuild-server` for the .NET projects and `src/systems`, about six seconds. When the build fails, the server stays stopped.
+- `rebuild-studio` for `src/studio` and `src/packages`, when you use `--on studio`. It closes the Studio, the next drive opens it again.
+- `rebuild-server` for the .NET projects and `src/systems`, about 15 seconds. When the build fails, the server stays stopped.
 - `cleanup` and `launch` for a change in `tooling/verify/`, or for empty data.
 
 **Isolation.** Every checkout has its own instance, so worktrees run side by side. One checkout has one instance: `launch` refuses a
-second one. Never drive the app of the user (`aspire run`, http://localhost:5173, realm `lorewyrm-local`), it holds their data.
+second one. The AppHost is the one that `aspire run` uses, with other ports, no kept data and another sign-in. Never drive the app of the user (`aspire run`, http://localhost:5173, realm `lorewyrm-local`), it holds their data.
 
 ## Doctor
 
-`doctor` changes nothing and exits with 1 when a check fails: processes, ports, containers, health, sign-in, seed, and whether the
+`doctor` changes nothing and exits with 1 when a check fails: the resources of Aspire, health, sign-in, seed, and whether the
 running build is older than the code. Run it first when anything looks off. It also prints the addresses of the web app, server,
-Mailpit and MongoDB.
+Mailpit, MongoDB and the dashboard of Aspire.
 
 ## Drive
 
-The browser stays open between calls, one for each person, so you can look and go on. `do` runs single steps to find your way, each step
+The window stays open between calls, one for each person and each of web app and Studio, so you can look and go on. `do` runs single steps to find your way, each step
 one argument in single quotes. `drive` takes them from stdin, one per line, for a proof.
 
 ```sh
@@ -101,7 +124,8 @@ An element is `[in <role> <name>]… [first] <role> [<name>]`. A role is an ARIA
 `"part of the name"`, `="the exact name"` or `/a regular expression/`. Find them with `aria`.
 
 To debug: `info` says where you are, `network` and `console` print what happened since you last asked (call `network` before and after a
-click), `eval` reads a value, `trace start` and `trace stop <name>` record everything with timing. `logs server` shows the server.
+click), `eval` reads a value, `trace start` and `trace stop <name>` record everything with timing. `logs server` shows the server, and `traces` what it
+did for each request, with every query to MongoDB: use it when something is slow or loads too much.
 
 - Wait with `see` for the new page before `aria`, `shot` or `gone`. A click returns before the page has changed. `settle` is for looking
   around; a proof names what it waits for.
@@ -110,23 +134,61 @@ click), `eval` reads a value, `trace start` and `trace stop <name>` record every
   when any of them is right.
 - A drive fails (exit 1) at the first step that fails, and also when the page logs an error although every step passed.
 
-## A second view
+### Calls to the server
 
-What the page shows is not proof that it was stored. Ask the API as the same or another person:
+What the page shows is not proof that it was stored, and agents never see the page. These steps go to the server as the person of `--as`,
+need no window, and stand next to clicks in the same drive:
 
 ```sh
-node tooling/verify/verify.ts graphql my-change '{ myCampaigns { name } }' --as player
+node tooling/verify/verify.ts drive my-change <<'STEPS'
+mcp list_campaigns
+keep campaign "The Dimming Lamps" id
+mcp list_articles {"campaignId":"<campaign>"}
+answer "The wax cellar"
+graphql { myCampaigns { name articles { name status } } }
+STEPS
+node tooling/verify/verify.ts drive my-change --as player <<'STEPS'
+refused "Not found" mcp get_campaign {"campaignId":"<campaign>"}
+refused "403" http POST /admin/packages?dryRun=true @src/packages/plugin-api/fixtures/content-packs/mausritter-sample
+STEPS
 ```
 
-`src/schema.graphql` lists the fields. Other surfaces take the token of `verify.ts token --as gm` as `Authorization: Bearer`:
-`/mcp` on the server (`tools/list`, `tools/call`; send `accept: application/json, text/event-stream`), and the import with
-`LOREWYRM_API_URL=<server> DMTOOL_ACCESS_TOKEN=<token> npm run import:seed`. Mail is in Mailpit under `/api/v1/messages`.
+- `tools` lists the MCP tools, `tools <name>` shows the input of one. `src/schema.graphql` lists the fields of GraphQL.
+- A call fails when the server refuses it. To prove a refusal, write `refused "<part of the message>" <call>`: another reason fails, so a typo
+  does not pass for a missing right.
+- `answer` and `lacks` check the last answer. `keep` stores a value of it as `<name>`, for all people and calls with the same feature name.
+- A mutation has to select `errors { ... on Error { message } }`, because a refused one also answers 200.
+- `token` prints the access token for clients of your own, such as the import:
+  `LOREWYRM_API_URL=<server> DMTOOL_ACCESS_TOKEN=<token> npm run import:seed`. Mail is in Mailpit under `/api/v1/messages`.
+
+### The Studio
+
+`--on studio` opens the built Studio with a user folder of its own for each person. It signs in with its real flow and talks to the
+server from its main process. `network` shows those requests too, and `console` what it did outside its window: copied links, opened addresses, saved files.
+
+- Kept away from this computer: the key chain, clipboard, browser, file dialog, notifications, `~/.lorewyrm` and the real agents. The agent
+  in the panel is `smoke/fake-agents/claude`, which prints what it hears. The step `agent <tool>` calls the tools with its access.
+- `mail` works in the web app only.
+- The sign-in uses the fixed port 47813, so two Studios on this computer cannot sign in at the same moment.
+
+## Smoke tests
+
+`smoke` builds everything, opens every page of the web app and the Studio with a stubbed API and reports each failure with its trace. It
+fails on an empty page, an error in the console, a call that is not stubbed or sideways scrolling. It also covers the update of the Studio
+and the sandbox of rule plugins.
+
+```sh
+node tooling/verify/verify.ts smoke studio --only "agent"
+```
+
+The specs live in `smoke/`, `AGENTS.md` says how to add a route. A new page needs its line there, a new feature needs its journey here.
 
 ## Evidence
 
 Everything goes to `.verify/evidence/<start>/<feature>/`, which git ignores and `cleanup` keeps: `transcript.txt` with every step,
-`<shot>.png` with `<shot>.aria.txt`, `graphql.txt`, and `failure.png` of the last failed step. The logs of the builds and processes are
-in `logs/`. `<trace>.zip` is there when you recorded one.
+`<shot>.png` with `<shot>.aria.txt`, long answers in `answers/`, and `failure.png` of the last failed step. What the Studio
+did is in the folder `studio/` in there. The smoke tests write to `.verify/evidence/smoke-<start>/`. The logs of the builds are in `logs/`, those of the
+server, MongoDB, Mailpit and the web app with all traces in `logs/aspire.zip`, written by `cleanup`. `<trace>.zip` is there when you recorded one.
 
 A proof
 
@@ -138,15 +200,16 @@ A proof
 
 ## Cleanup
 
-`cleanup` stops the processes and containers that `launch` recorded in `.verify/run/instance.json` and deletes `.verify/run/`. Run it
+`cleanup` stops the AppHost and the processes that `launch` recorded in `.verify/run/instance.json` and deletes `.verify/run/`. Run it
 at the end and after every failed attempt. Never stop anything by name or port: port 5173 belongs to the user.
 
 ## Not covered
 
 - **Keycloak:** its login page, registration, realm roles, redirect URIs and client secrets. The local issuer accepts everybody.
 - **Production:** HTTPS cookies, the reverse proxy, the container image, real mail delivery, MongoDB Atlas with existing data.
-- **Studio:** same pages, own shell. `npm run build && npm run smoke` drives it with an API that is a stub.
-- **Development server:** `npm run dev:web` behaves differently from the build, see the gotchas of `features/create-character.md`.
+- **Studio:** the packed and signed app, its real update, Windows, real agents and their models. `npm run pack:check --workspace=@lorewyrm/studio`
+  covers a part of the packed app.
+- **Development server:** the launch serves the build. `npm run dev:web` also runs React in strict mode.
 
 ## What belongs to this skill
 

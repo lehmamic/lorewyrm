@@ -1,16 +1,15 @@
-import { execFile } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { promisify } from 'node:util';
 
+import { createApi } from './api.ts';
+import { describeResources } from './aspire.ts';
 import { script } from './cli.ts';
-import { askApi } from './client.ts';
+import { accessToken } from './client.ts';
 import { type Instance, isRunning, localUrl, repository } from './instance.ts';
 
 type Check = [name: string, next: string, findProblem: () => Promise<string | null>];
 export type CheckResult = { name: string; ok: boolean; problem?: string; next?: string };
 
-const run = promisify(execFile);
 const replace = `Run: ${script} cleanup, then: ${script} launch`;
 const followsServer = `Repair the FAIL above first. When there is none: ${replace}`;
 const serverLog = `Look at: ${script} logs server`;
@@ -42,29 +41,27 @@ function expectCurrentBuild(folders: string[], builtAt: number): string | null {
 }
 
 export async function examine(instance: Instance): Promise<CheckResult[]> {
-  const { ports, processes, containers } = instance;
+  const { ports, processes } = instance;
+  const resources = describeResources();
+  // Each check that needs it reports the error.
+  resources.catch(() => undefined);
+  const api = createApi(localUrl(ports.server), (person) => accessToken(instance, person));
   const checks: Check[] = [
     ['launch finished', replace, async () => (instance.ready ? null : 'it was interrupted')],
-    ...processes.map(({ name, pid, command }): Check => [
-      `${name} runs and owns its port`,
+    [
+      'harness runs',
+      replace,
+      async () => (processes.every(isRunning) ? null : 'its process is gone, see logs/harness.log'),
+    ],
+    ...['server', 'web', 'mongo', 'mailpit'].map((name): Check => [
+      `${name} runs in Aspire`,
       name === 'server' ? `Run: ${script} rebuild-server` : replace,
       async () => {
-        if (!isRunning({ name, pid, command })) {
-          return `process ${pid} is gone, see logs/${name}.log`;
-        }
-        const port = ports[name as 'harness' | 'server' | 'web'];
-        const { stdout } = await run('lsof', ['-nP', '-t', `-iTCP:${port}`, '-sTCP:LISTEN']);
-        return stdout.trim().split('\n').includes(String(pid)) ? null : `port ${port} belongs to ${stdout.trim()}`;
+        const resource = (await resources).find(({ displayName }) => displayName === name);
+        const state = `${resource?.state ?? 'missing'}, ${resource?.healthStatus ?? 'no health'}`;
+        return state === 'Running, Healthy' ? null : `it is ${state}`;
       },
     ]),
-    [
-      'containers run',
-      replace,
-      async () => {
-        const { stdout } = await run('docker', ['inspect', '--format', '{{.State.Running}}', ...containers]);
-        return containers.length === 2 && !stdout.includes('false') ? null : 'MongoDB or Mailpit has stopped';
-      },
-    ],
     [
       'server is healthy through the web app',
       serverLog,
@@ -87,15 +84,27 @@ export async function examine(instance: Instance): Promise<CheckResult[]> {
       'token works and the seed is there',
       followsServer,
       async () => {
-        const { answer, isOk } = await askApi(instance, 'gm', '{ myCampaigns { name } }');
-        return isOk && JSON.stringify(answer).includes('The Dimming Lamps') ? null : JSON.stringify(answer);
+        const { text } = await api.graphql('gm', '{ myCampaigns { name } }');
+        return text.includes('The Dimming Lamps') ? null : text;
       },
+    ],
+    [
+      'MCP answers and has tools',
+      followsServer,
+      async () => ((await api.mcp('gm').listTools()).length > 0 ? null : 'it lists no tool'),
     ],
     [
       'server is built from the current code',
       `Run: ${script} rebuild-server`,
       async () => {
-        const folders = ['DmTool.Domain', 'DmTool.Application', 'DmTool.Infrastructure', 'DmTool.Server', 'systems'];
+        const folders = [
+          'DmTool.Domain',
+          'DmTool.Application',
+          'DmTool.Infrastructure',
+          'DmTool.Server',
+          'DmTool.AppHost',
+          'systems',
+        ];
         return expectCurrentBuild(folders, instance.serverBuiltAt);
       },
     ],
@@ -103,9 +112,16 @@ export async function examine(instance: Instance): Promise<CheckResult[]> {
       'harness runs the current scripts',
       replace,
       async () => {
-        const changed = ['harness.ts', 'issuer.ts', 'recorder.ts', 'steps.ts'].find(
-          (file) => statSync(join(import.meta.dirname, file)).mtimeMs > instance.launchedAt,
-        );
+        const changed = [
+          'api-steps.ts',
+          'api.ts',
+          'harness.ts',
+          'issuer.ts',
+          'recorder.ts',
+          'steps.ts',
+          'studio-surface.ts',
+          'web-surface.ts',
+        ].find((file) => statSync(join(import.meta.dirname, file)).mtimeMs > instance.launchedAt);
         return changed ? `${changed} is newer than the instance` : null;
       },
     ],
@@ -113,6 +129,14 @@ export async function examine(instance: Instance): Promise<CheckResult[]> {
       'web app is built from the current code',
       `Run: ${script} rebuild-web`,
       async () => expectCurrentBuild(['web', 'packages'], instance.webBuiltAt),
+    ],
+    [
+      'Studio is built from the current code, or not used yet',
+      `Run: ${script} rebuild-studio`,
+      async () =>
+        instance.studioBuiltAt === undefined
+          ? null
+          : expectCurrentBuild(['studio', 'packages'], instance.studioBuiltAt),
     ],
   ];
 

@@ -9,7 +9,7 @@ import { Locale } from '../i18n/locale';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { PluginHostProvider } from '../rule-engine/plugin-host-context';
 import { Providers } from '../test/render-app';
-import { createTestPluginHost, testBundle } from '../test/test-plugin-host';
+import { createTestPluginHost, testBundle, testBundleWithPackEntries } from '../test/test-plugin-host';
 import { CharacterSheet } from './character-sheet';
 
 const fighter: CharacterDraft = {
@@ -58,7 +58,7 @@ function withFields(bundle: PluginBundle, fields: unknown[]): PluginBundle {
 describe('CharacterSheet', () => {
   it('shows the D&D sheet and switches its tabs with the keyboard', async () => {
     const user = userEvent.setup();
-    const { container } = renderSheet(testBundle('dnd-2024'), fighter);
+    const { container } = renderSheet(testBundleWithPackEntries('dnd-2024'), fighter);
 
     expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent(/Armor Class\D*16/);
     expect(screen.getByRole('group', { name: 'Strength' })).toHaveTextContent('+3Score 16');
@@ -88,7 +88,7 @@ describe('CharacterSheet', () => {
         { id: 'dnd-2024:skill:perception', as: 'expertise' },
       ],
     };
-    renderSheet(testBundle('dnd-2024'), trained);
+    renderSheet(testBundleWithPackEntries('dnd-2024'), trained);
     await screen.findByRole('group', { name: 'Strength' });
 
     const rows = (ability: string) =>
@@ -130,7 +130,7 @@ describe('CharacterSheet', () => {
   });
 
   it('leaves the mark out for a calculation that does not know the proficiency', async () => {
-    const { container } = renderSheet(testBundle('dnd-2024'), fighter, {
+    const { container } = renderSheet(testBundleWithPackEntries('dnd-2024'), fighter, {
       host: {
         describeRolls: () =>
           Promise.resolve([{ id: 'save-str', type: 'save', label: 'Strength Save', modifier: 5, text: '1d20+5' }]),
@@ -153,7 +153,7 @@ describe('CharacterSheet', () => {
         { id: 'dnd-2024:spell:bless', as: 'prepared' },
       ],
     };
-    const { container } = renderSheet(testBundle('dnd-2024'), cleric);
+    const { container } = renderSheet(testBundleWithPackEntries('dnd-2024'), cleric);
 
     const attacks = await screen.findByRole('table', { name: 'Attacks' });
     expect(
@@ -180,7 +180,7 @@ describe('CharacterSheet', () => {
         { id: 'dnd-2024:spell:light', as: 'cantrip' },
       ],
     };
-    renderSheet(testBundle('dnd-2024'), caster);
+    renderSheet(testBundleWithPackEntries('dnd-2024'), caster);
 
     await user.click(await screen.findByRole('tab', { name: 'Spells' }));
     const cantrips = screen.getByRole('table', { name: 'Cantrips' });
@@ -197,7 +197,7 @@ describe('CharacterSheet', () => {
 
   it('shows the label of a chosen detail and leaves out weapons known only by their mastery', async () => {
     const user = userEvent.setup();
-    const bundle = testBundle('dnd-2024');
+    const bundle = testBundleWithPackEntries('dnd-2024');
     const weapon = (id: string): Entry => ({ id: `dnd-2024:weapon:${id}`, type: 'weapon', name: { en: id } });
     const training: Entry = {
       id: 'dnd-2024:feat:drill',
@@ -226,14 +226,14 @@ describe('CharacterSheet', () => {
   });
 
   it('shows the labels in German', async () => {
-    renderSheet(testBundle('dnd-2024'), fighter, { locale: Locale.German });
+    renderSheet(testBundleWithPackEntries('dnd-2024'), fighter, { locale: Locale.German });
 
     expect(await screen.findByRole('group', { name: 'Geschicklichkeit' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Übersicht' })).toBeInTheDocument();
   });
 
   it('shows measures in metric units', async () => {
-    const bundle = withFields(testBundle('dnd-2024'), [
+    const bundle = withFields(testBundleWithPackEntries('dnd-2024'), [
       { id: 'speed', widget: 'stat', bind: 'values.speed.walk' },
       { id: 'speeds', widget: 'value-list', bind: 'values.speed', label: { en: 'Speeds', de: 'Tempo' } },
       { id: 'attacks', widget: 'attacks', bind: 'rolls' },
@@ -251,7 +251,7 @@ describe('CharacterSheet', () => {
   });
 
   it('keeps the measures a player wrote', async () => {
-    const bundle = withFields(testBundle('dnd-2024'), [
+    const bundle = withFields(testBundleWithPackEntries('dnd-2024'), [
       { id: 'speed', widget: 'stat', bind: 'values.speed.walk' },
       { id: 'backstory', widget: 'text', bind: 'data.details.backstory', label: { en: 'Backstory' } },
     ]);
@@ -291,7 +291,7 @@ describe('CharacterSheet', () => {
   });
 
   it('shows a dash for a missing value and skips an unknown widget', async () => {
-    const bundle = withFields(testBundle('dnd-2024'), [
+    const bundle = withFields(testBundleWithPackEntries('dnd-2024'), [
       { id: 'missing', widget: 'number', bind: 'values.unknownKey' },
       { id: 'future', widget: 'hologram', bind: 'values.str', label: { en: 'Hologram' } },
     ]);
@@ -304,7 +304,7 @@ describe('CharacterSheet', () => {
   });
 
   it('keeps the sheet when the plugin fails', async () => {
-    const { container } = renderSheet(testBundle('dnd-2024'), { ...fighter, entries: [] });
+    const { container } = renderSheet(testBundleWithPackEntries('dnd-2024'), { ...fighter, entries: [] });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('could not calculate this character');
     expect(screen.getByRole('region', { name: 'Abilities and Skills' })).toHaveTextContent('16');

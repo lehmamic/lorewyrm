@@ -1,0 +1,10 @@
+{
+  "plugins": [
+    {
+      "id": "dnd-2024",
+      "repository": "lehmamic/lorewyrm.plugins.dnd2024",
+      "version": "1.0.0",
+      "sha256": "dd334a3e8a126d7aeaa7d54bc1b3e07087d4914b487154e7cd87f8f0c4304841"
+    }
+  ]
+}

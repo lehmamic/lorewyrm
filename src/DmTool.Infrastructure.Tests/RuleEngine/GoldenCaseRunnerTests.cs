@@ -17,7 +17,7 @@ public sealed class GoldenCaseRunnerTests
     {
         var bundle = SystemApiFiles.Bundle(id);
 
-        var report = await _runner.RunAsync(bundle.Script, bundle.Entries, Golden(id), Token);
+        var report = await _runner.RunAsync(bundle.Script, bundle.Entries, SystemApiFiles.Golden(id), Token);
 
         Assert.Empty(report.Problems);
         Assert.Equal(bundle.Cases.Count, report.Cases);
@@ -44,11 +44,4 @@ public sealed class GoldenCaseRunnerTests
 
         Assert.StartsWith("system.js: ", Assert.Single(report.Problems), StringComparison.Ordinal);
     }
-
-    private static string Golden(string id) =>
-        new[] { "src/systems", "src/packages/plugin-api/fixtures/plugins" }
-            .Select(root => Path.Combine(SystemApiFiles.RepositoryRoot, root, id, "golden.json"))
-            .Where(File.Exists)
-            .Select(File.ReadAllText)
-            .First();
 }

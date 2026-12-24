@@ -10,6 +10,10 @@ import { createTestRuntime } from './test/test-runtime';
 const plugins = findPluginDirectories();
 
 describe('plugin contract in the worker runtime', () => {
+  it('has golden cases of dnd-2024', () => {
+    expect(plugins.find(({ bundle }) => bundle.manifest.id === 'dnd-2024')?.golden.length).toBeGreaterThan(0);
+  });
+
   it.each(plugins.map((plugin) => [plugin.bundle.manifest.id, plugin] as const))('holds for %s', (_, plugin) => {
     const runtime = createTestRuntime();
     runtime.load(plugin.bundle);

@@ -26,13 +26,20 @@ const dnd = findPluginDirectories().find((plugin) => plugin.bundle.manifest.id =
 const dndBundle = dnd.bundle;
 const keyOf = (bundle: PluginBundle) => pluginKey(bundle.manifest);
 const dndKey = keyOf(dndBundle);
-const derive = dnd.golden.find((testCase) => testCase.name.startsWith('PHB fighter level 1'))!;
+const derive = dnd.golden.find(
+  (testCase) =>
+    testCase.operation === 'deriveStats' &&
+    !testCase.locale &&
+    (testCase.input as CharacterDraft).entries.some(({ id }) => id === 'dnd-2024:class:fighter'),
+)!;
 const deriveInput = derive.input as CharacterDraft;
 const roll = dnd.golden.find((testCase) => testCase.operation === 'resolveRoll')!;
 const described = dnd.golden.find((testCase) => testCase.operation === 'describeRolls' && testCase.locale === 'de')!;
 const rated = dnd.golden.find((testCase) => testCase.operation === 'difficulty' && testCase.expected)!;
 const offered = dnd.golden.find((testCase) => testCase.operation === 'describeOptions' && !testCase.locale)!;
-const invalid = dnd.golden.find((testCase) => testCase.name.startsWith('acolyte reports a wrong assignment'))!;
+const invalid = dnd.golden.find(
+  (testCase) => testCase.operation === 'validateChoices' && (testCase.expected as unknown[]).length > 0,
+)!;
 
 const slowPlugin = scriptBundle(
   'slow',

@@ -7,8 +7,8 @@ description: Drives the real Lorewyrm app (DM Tool) to prove that a change works
 
 One command line, `tooling/verify/verify.ts`, starts a complete app that belongs to this checkout only, and drives it the way people and
 agents do. Run everything from
-the root of the repository. In a fresh clone or worktree run `setup` first: it installs the npm packages and the headless Chromium and
-says what else is missing (Docker, the .NET 10 SDK, the Aspire CLI).
+the root of the repository. In a fresh clone or worktree run `setup` first: it installs the npm packages and the headless Chromium,
+fetches the rule plugins and says what else is missing (Docker, the .NET 10 SDK, the Aspire CLI).
 
 **Use it, do not write your own.** Every click, look, wait and check has a step. When one is missing, add it to `tooling/verify/steps.ts`
 with a test, so that the next agent has it too.
@@ -71,7 +71,7 @@ Then run the whole block a second time, with `--on studio` behind each `journey`
 `open-every-page` needs `create-character`. A new route needs its `page` line there: `create-app-routes.test.tsx`, part of `npm test`,
 fails without it. A new feature needs its journey in the map.
 
-After a change in the plugin API, the plugin worker (`src/packages/plugin-host-worker/`), a rule system (`src/systems/`) or `lorewyrm inspect`
+After a change in the plugin API, the plugin worker (`src/packages/plugin-host-worker/`), a fixture plugin, `rule-plugins.json` or `lorewyrm inspect`
 also run `npm run build` and `npm run smoke`: the golden cases of every plugin in the built worker of the web app and the Studio, and the report
 of `inspect`. It needs no launch.
 
@@ -91,9 +91,8 @@ of `inspect`. It needs no launch.
 
 ## Launch
 
-`launch` builds the rule plugins and the web app, lets .NET Aspire start `src/DmTool.AppHost` with the server, MongoDB, Mailpit and the web app
-on free ports, waits until it is usable, imports
-the invented sample content from `seed/` as the game master and opens the sign-in page. It prints `Ready: <url>`. When a step
+`launch` fetches the pinned rule plugins, builds the fixture plugins and the web app, lets .NET Aspire start `src/DmTool.AppHost` with the
+server, MongoDB, Mailpit and the web app on free ports, waits until it is usable, imports the invented sample content from `seed/` as the game master and opens the sign-in page. It prints `Ready: <url>`. When a step
 fails, it stops everything again and names the log.
 
 | Part | Real or stand-in |
@@ -102,14 +101,14 @@ fails, it stops everything again and names the log.
 | Studio | The production build in Electron without a window, started by the first drive with `--on studio` |
 | Server | `DmTool.Server` unchanged, environment Development |
 | MongoDB, Mailpit | Containers of this instance, empty at the start, gone after `cleanup` |
-| Compendium | The two sample packs in `src/packages/plugin-api/fixtures/content-packs/` |
+| Compendium | The SRD of the pinned D&D plugin, as in production, and the two sample packs in `src/packages/plugin-api/fixtures/content-packs/` |
 | Sign-in | A local OIDC issuer instead of Keycloak. The real code flow, cookie and token checks run against it |
 
 After a change, data and sign-in stay:
 
 - `rebuild-web` for `src/web` and `src/packages`, about two seconds.
 - `rebuild-studio` for `src/studio` and `src/packages`, when you use `--on studio`. It closes the Studio, the next drive opens it again.
-- `rebuild-server` for the .NET projects and `src/systems`, about 15 seconds. When the build fails, the server stays stopped.
+- `rebuild-server` for the .NET projects and the rule plugins, about 15 seconds. When the build fails, the server stays stopped.
 - `cleanup` and `launch` for a change in `tooling/verify/`, or for empty data.
 
 **Isolation.** Every checkout has its own instance, so worktrees run side by side. One checkout has one instance: `launch` refuses a

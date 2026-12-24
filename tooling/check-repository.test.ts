@@ -21,11 +21,19 @@ We will use a database.
 - One more part to run.
 `;
 
+const pins = JSON.stringify({
+  plugins: [{ id: 'mausritter', repository: 'owner/mausritter', version: '1.0.0', sha256: 'a'.repeat(64) }],
+});
+
 const index = '| [ADR-001](adr-001-database.md) | Use a database | Accepted |';
 
 function repository(changes: Record<string, string> = {}): Repository {
   const contents: Record<string, string> = {
     'CLAUDE.md': '@AGENTS.md\n',
+    'rule-plugins.json': pins,
+    'src/DmTool.Server/DmTool.Server.csproj': '<Project/>',
+    '.github/workflows/deploy.yml': 'run: aspire deploy',
+    'src/web/Dockerfile': 'COPY src/packages src/packages',
     'docs/14-decision-log/index.md': index,
     'docs/14-decision-log/adr-001-database.md': adr,
     ...changes,
@@ -34,7 +42,6 @@ function repository(changes: Record<string, string> = {}): Repository {
     files: Object.keys(contents),
     read: (file) => contents[file]!,
     exists: (path) => path in contents,
-    changedSinceMain: [],
   };
 }
 
@@ -66,12 +73,14 @@ describe('repositoryProblems', () => {
     expect(repositoryProblems(repository(changes)).join('\n')).toContain(problem);
   });
 
-  it('reports a changed snapshot of a released plugin, but no other changed file', () => {
-    const snapshot = 'src/systems/dnd-2024/migrations/fixtures/0.12.0/fighter.json';
-    const changedSinceMain = [snapshot, 'src/systems/dnd-2024/golden.json'];
-
-    expect(repositoryProblems({ ...repository(), changedSinceMain })).toEqual([
-      expect.stringContaining(`${snapshot}: a released snapshot never changes`),
+  it.each([
+    ['src/DmTool.Server/DmTool.Server.csproj', '<None Include="..\\systems\\*\\dist\\**"/>', '..\\systems'],
+    ['.github/workflows/deploy.yml', 'run: node tooling/lorewyrm.ts plugin build src/systems/a', 'src/systems'],
+    ['src/web/Dockerfile', 'COPY src/systems src/systems', 'src/systems'],
+    ['src/web/Dockerfile', 'ADD https://example.com/mausritter-1.0.0.zip /app/', 'mausritter'],
+  ])('reports that %s ships a plugin with %j', (file, text, name) => {
+    expect(repositoryProblems(repository({ [file]: text }))).toEqual([
+      `${file}: names ${name}. Plugins are uploaded to a running server, not shipped with the app.`,
     ]);
   });
 

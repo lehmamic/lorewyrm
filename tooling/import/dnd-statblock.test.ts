@@ -9,7 +9,7 @@ import { toDndStatblock } from './dnd-statblock.ts';
 type Option = { id: string; label: { de: string; en: string } };
 type Pack = { statblock: { fields: { id: string; options?: Option[] }[] } };
 
-const pack = JSON.parse(readFileSync(join(repositoryRoot, 'src/systems/dnd-2024/pack.json'), 'utf8')) as Pack;
+const pack = JSON.parse(readFileSync(join(repositoryRoot, 'src/systems/dnd-2024/dist/pack.json'), 'utf8')) as Pack;
 const optionsOf = (id: string) => pack.statblock.fields.find((field) => field.id === id)!.options!;
 
 describe('toDndStatblock', () => {

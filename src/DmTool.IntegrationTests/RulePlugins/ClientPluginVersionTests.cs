@@ -13,6 +13,7 @@ namespace DmTool.IntegrationTests.RulePlugins;
 public sealed class ClientPluginVersionTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string OlderVersion = "0.0.1";
+    private const string ApiOfThePlugin = "plugin";
     private const string Fields =
         "rulePlugin { version api } rulePluginNeedsClientUpdate";
 
@@ -21,7 +22,7 @@ public sealed class ClientPluginVersionTests(ApiFactory factory) : IClassFixture
     [Theory]
     [InlineData(null, false, false)]
     [InlineData("1.14", true, false)]
-    [InlineData("1.16", false, false)]
+    [InlineData(ApiOfThePlugin, false, false)]
     [InlineData("1.0", true, false)]
     [InlineData("2.0", false, true)]
     public async Task ACampaignAndItsCharactersGetTheVersionTheClientCanRun(
@@ -33,7 +34,7 @@ public sealed class ClientPluginVersionTests(ApiFactory factory) : IClassFixture
         var latest = await InstallOlderVersionAsync();
         if (header is not null)
         {
-            client.DefaultRequestHeaders.Add("X-Plugin-Api", header);
+            client.DefaultRequestHeaders.Add("X-Plugin-Api", header == ApiOfThePlugin ? ApiFactory.DndPluginApi : header);
         }
 
         var result = await client.GraphQLAsync(

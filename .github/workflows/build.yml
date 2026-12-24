@@ -19,9 +19,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          # The released snapshots of the plugins are compared with main
-          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -69,7 +66,10 @@ jobs:
       - name: Install
         run: npm ci --ignore-scripts
 
-      - name: Build rule system plugins
+      - name: Fetch the rule plugins
+        run: npm run plugins:fetch
+
+      - name: Build the fixture plugins
         run: npm run build:systems
 
       - name: Setup .NET
@@ -79,6 +79,52 @@ jobs:
 
       - name: Test
         run: dotnet test src/DmTool.slnx
+
+  # No step may run npm test or npm run smoke: they would put the pinned versions back.
+  compatibility:
+    name: Compatibility with the plugins in production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Fetch the rule plugins that run in production
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run plugins:fetch -- --production
+
+      - name: Build the fixture plugins and the apps
+        run: npm run build
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Golden cases on Jint
+        run: >-
+          dotnet test src/DmTool.Infrastructure.Tests
+          --filter "FullyQualifiedName~RulePluginContractTests|FullyQualifiedName~GoldenCaseRunnerTests"
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+      - name: Golden cases in the worker runtime
+        run: npm exec --workspace=@lorewyrm/plugin-host-worker -- vitest run src/contract.test.ts
+
+      - name: Headless browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Golden cases in the built worker of the web app
+        run: npx playwright test -c smoke/playwright.config.ts --project web
 
   npm-packages:
     name: Check the npm packages

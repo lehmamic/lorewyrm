@@ -5,6 +5,15 @@ using DmTool.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+var isPublishing = builder.ExecutionContext.IsPublishMode;
+var repositoryRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", ".."));
+
+if (!isPublishing && FetchedPlugins.Problem(repositoryRoot) is { } problem)
+{
+    Console.Error.WriteLine(problem);
+    return 1;
+}
+
 var registry = builder.AddContainerRegistry("registry", "ghcr.io", "lehmamic/lorewyrm");
 
 var k8s = builder
@@ -13,8 +22,6 @@ var k8s = builder
     .WithHelm(helm => helm.WithNamespace("lorewyrm"));
 
 var webClientSecret = builder.AddParameter("web-client-secret", secret: true);
-
-var isPublishing = builder.ExecutionContext.IsPublishMode;
 
 IResourceBuilder<IResourceWithConnectionString> database;
 IResourceBuilder<IResourceWithConnectionString> mail;
@@ -68,6 +75,11 @@ if (!isPublishing && builder.Configuration["RulePlugins:PreferPrereleases"] is {
     server.WithEnvironment("RulePlugins__PreferPrereleases", preferPrereleases);
 }
 
+if (!isPublishing)
+{
+    server.WithEnvironment("RulePlugins__BundlePath", Path.Combine(repositoryRoot, "src", "systems"));
+}
+
 var web = builder
     .AddViteApp("web", "../web")
     .WithEndpoint("http", endpoint =>
@@ -84,7 +96,6 @@ server.PublishWithContainerFiles(web, "./wwwroot");
 if (isPublishing)
 {
     // The generated Dockerfile builds src/web on its own and misses the npm workspaces in src/packages.
-    var repositoryRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", ".."));
     web.WithAnnotation(
         new DockerfileBuildAnnotation(repositoryRoot, Path.Combine(repositoryRoot, "src", "web", "Dockerfile"), stage: null)
         {
@@ -112,3 +123,4 @@ builder.UseVerificationSettings();
 #endif
 
 builder.Build().Run();
+return 0;

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "relay-compiler --project shared && node ../../../node_modules/typescript-7/bin/tsc -p .",
-    "test": "relay-compiler --project shared && node ../../../tooling/build-systems.ts && vitest run",
+    "test": "relay-compiler --project shared && node ../../../tooling/fetch-plugins.ts && node ../../../tooling/build-systems.ts && vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {

@@ -12,8 +12,10 @@ using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.Compendium;
 
-public sealed class ContentPackRetirementApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class ContentPackRetirementApiTests(SamplePacksFixture fixture) : IClassFixture<SamplePacksFixture>
 {
+    private ApiFactory Api => fixture.Api;
+
     private const string Packs = "{ contentPacks { id packId ruleSystemName version sourceNames entryCount isFromPlugin retiredAt } }";
 
     private const string Catalog =
@@ -31,7 +33,7 @@ public sealed class ContentPackRetirementApiTests(ApiFactory factory) : IClassFi
     [Fact]
     public async Task AnAdministratorRetiresAPackAndRestoresIt()
     {
-        using var administrator = factory.CreateAdministratorClient();
+        using var administrator = Api.CreateAdministratorClient();
         var pack = await ReadPackAsync(administrator, SampleContentPack.Dnd);
         var id = pack.GetProperty("id").GetString();
         Assert.Equal(SampleContentPack.Dnd, pack.GetProperty("packId").GetString());
@@ -62,7 +64,7 @@ public sealed class ContentPackRetirementApiTests(ApiFactory factory) : IClassFi
         Assert.Equal("unchanged", answer.GetProperty("status").GetString());
         Assert.Contains("is retired", answer.GetProperty("warnings")[0].GetString(), StringComparison.Ordinal);
 
-        var start = factory.Services.GetServices<IHostedService>()
+        var start = Api.Services.GetServices<IHostedService>()
             .Single(service => service.GetType().Name == "CompendiumPackStartup");
         await start.StartAsync(Token);
         Assert.Equal(0, (await ReadAsync(administrator, Catalog)).GetProperty("compendiumEntries").GetProperty("totalCount").GetInt32());
@@ -77,7 +79,7 @@ public sealed class ContentPackRetirementApiTests(ApiFactory factory) : IClassFi
     public async Task AReplacedIdAnswersWithTheNewEntry()
     {
         const string former = "dnd-2024:monster:marsh-toad";
-        using var administrator = factory.CreateAdministratorClient();
+        using var administrator = Api.CreateAdministratorClient();
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
         var pack = JsonNode.Parse(sample.Pack)!;
         pack["manifest"]!["version"] = "9.0.0";
@@ -103,9 +105,9 @@ public sealed class ContentPackRetirementApiTests(ApiFactory factory) : IClassFi
     [InlineData("package-publisher")]
     public async Task RefusesEveryoneButAdministrators(string? role)
     {
-        using var administrator = factory.CreateAdministratorClient();
+        using var administrator = Api.CreateAdministratorClient();
         var id = (await ReadPackAsync(administrator, SampleContentPack.Mausritter)).GetProperty("id").GetString();
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
         if (role is not null)
         {
             client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RealmRoleHeader, role);
@@ -127,10 +129,10 @@ public sealed class ContentPackRetirementApiTests(ApiFactory factory) : IClassFi
     [Fact]
     public async Task AStaleIdAndAPackOfAPluginAreErrorsOfThePayload()
     {
-        using var administrator = factory.CreateAdministratorClient();
+        using var administrator = Api.CreateAdministratorClient();
         var id = (await ReadPackAsync(administrator, SampleContentPack.Mausritter)).GetProperty("id").GetString();
         var gone = Convert.ToBase64String("ContentPack:dnd-2024-gone"u8);
-        await factory.Database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName).UpdateOneAsync(
+        await Api.Database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName).UpdateOneAsync(
             pack => pack.Id == SampleContentPack.Mausritter,
             Builders<ContentPackDocument>.Update.Set(pack => pack.Origin, Domain.Compendium.PackOrigin.Plugin),
             cancellationToken: Token);
@@ -162,6 +164,6 @@ public sealed class ContentPackRetirementApiTests(ApiFactory factory) : IClassFi
         .GetProperty(mutation);
 
     private async Task<long> CountAsync(string collection, string field) =>
-        await factory.Database.GetCollection<BsonDocument>(collection)
+        await Api.Database.GetCollection<BsonDocument>(collection)
             .CountDocumentsAsync(new BsonDocument(field, SampleContentPack.Dnd), cancellationToken: Token);
 }

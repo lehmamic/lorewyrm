@@ -9,14 +9,16 @@ using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.Compendium;
 
-public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class ContentPackUploadTests(SamplePacksFixture fixture) : IClassFixture<SamplePacksFixture>
 {
+    private ApiFactory Api => fixture.Api;
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
     public async Task RequiresASignedInUser()
     {
-        using var client = factory.CreateClient();
+        using var client = Api.CreateClient();
 
         var (status, _) = await Upload(client, ContentPackArchive.Of(Sample(SampleContentPack.Dnd)));
 
@@ -28,7 +30,7 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     [InlineData("offline_access")]
     public async Task RefusesUsersWithoutAnUploadRole(string? role)
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
         if (role is not null)
         {
             client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RealmRoleHeader, role);
@@ -65,7 +67,7 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     [InlineData(SampleContentPack.Mausritter)]
     public async Task ReportsAPackImportedAtStartAsUnchanged(string name)
     {
-        using var client = factory.CreateAdministratorClient();
+        using var client = Api.CreateAdministratorClient();
 
         var (status, body) = await Upload(client, ContentPackArchive.Of(Sample(name)));
 
@@ -76,7 +78,7 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task ImportsAChangedPackAndTheOriginalAgain()
     {
-        using var client = factory.CreateAdministratorClient();
+        using var client = Api.CreateAdministratorClient();
         var pack = JsonNode.Parse(Sample(SampleContentPack.Mausritter).Pack)!;
         pack["manifest"]!["version"] = "9.0.0";
         pack["entries"]![0]!["name"]!["en"] = "Uploaded Spear";
@@ -85,23 +87,23 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal(("updated", 1), (body.GetProperty("status").GetString(), body.GetProperty("changed").GetInt32()));
-        Assert.Contains(await Entries(factory), entry => entry.Name["en"] == "Uploaded Spear");
+        Assert.Contains(await Entries(Api), entry => entry.Name["en"] == "Uploaded Spear");
 
         (_, body) = await Upload(client, ContentPackArchive.Of(Sample(SampleContentPack.Mausritter)));
 
         Assert.Equal("updated", body.GetProperty("status").GetString());
-        Assert.DoesNotContain(await Entries(factory), entry => entry.Name["en"] == "Uploaded Spear");
+        Assert.DoesNotContain(await Entries(Api), entry => entry.Name["en"] == "Uploaded Spear");
     }
 
     [Fact]
     public async Task RejectsAnInvalidPackWithAllProblemsAndWritesNothing()
     {
-        using var client = factory.CreateAdministratorClient();
+        using var client = Api.CreateAdministratorClient();
         var pack = JsonNode.Parse(Sample(SampleContentPack.Dnd).Pack)!;
         pack["manifest"]!["version"] = "9.0.0";
         pack["entries"]![0]!["name"]!["en"] = "Must not arrive";
         pack["entries"]![1]!["sources"]![0]!["source"] = "unknown-book";
-        var before = await Entries(factory);
+        var before = await Entries(Api);
 
         var (status, body) = await Upload(client, ContentPackArchive.Of(new SampleContentPack(pack.ToJsonString(), NoImages)));
 
@@ -109,13 +111,13 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(3, body.GetProperty("problems").GetArrayLength());
         Assert.Equal(
             before.Select(entry => (entry.Id, entry.ContentHash)),
-            (await Entries(factory)).Select(entry => (entry.Id, entry.ContentHash)));
+            (await Entries(Api)).Select(entry => (entry.Id, entry.ContentHash)));
     }
 
     [Fact]
     public async Task RefusesOtherContentUnderTheSameVersion()
     {
-        using var client = factory.CreateAdministratorClient();
+        using var client = Api.CreateAdministratorClient();
         var pack = JsonNode.Parse(Sample(SampleContentPack.Dnd).Pack)!;
         pack["entries"]![0]!["name"]!["en"] = "Must not arrive";
 
@@ -124,13 +126,13 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
 
         Assert.Equal(HttpStatusCode.Conflict, status);
         Assert.Equal(1, body.GetProperty("problems").GetArrayLength());
-        Assert.DoesNotContain(await Entries(factory), entry => entry.Name["en"] == "Must not arrive");
+        Assert.DoesNotContain(await Entries(Api), entry => entry.Name["en"] == "Must not arrive");
     }
 
     [Fact]
     public async Task RejectsWhatIsNoArchive()
     {
-        using var client = factory.CreateAdministratorClient();
+        using var client = Api.CreateAdministratorClient();
 
         var (status, body) = await Upload(client, [1, 2, 3]);
 
@@ -141,7 +143,7 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task ShowsOnlyOpenTextOfAnUploadedPackWhenNoBookIsUnlocked()
     {
-        await using var own = new ApiFactory { PackPath = string.Empty };
+        await using var own = new ApiFactory { PackPath = string.Empty, BundlesBringTheirCompendium = false };
         await own.InitializeAsync();
         using var client = own.CreateAdministratorClient();
         using var reader = own.CreateClientFor(Guid.NewGuid().ToString("N"));
@@ -171,7 +173,7 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     [InlineData("/admin/packages")]
     public async Task ASecondPackAddsLayersAndTheBookStaysThatOfTheFirst(string address)
     {
-        await using var own = new ApiFactory { PackPath = string.Empty };
+        await using var own = new ApiFactory { PackPath = string.Empty, BundlesBringTheirCompendium = false };
         await own.InitializeAsync();
         using var client = own.CreateAdministratorClient();
         await Upload(client, ContentPackArchive.Of(Sample(SampleContentPack.Dnd)));
@@ -208,7 +210,7 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
     [InlineData(91, HttpStatusCode.RequestEntityTooLarge)]
     public async Task KestrelReadsArchivesUpToTheLimit(int megabytes, HttpStatusCode expected)
     {
-        await using var own = new ApiFactory();
+        await using var own = new ApiFactory { BundlesBringTheirCompendium = false };
         await own.InitializeAsync();
         own.UseKestrel(0);
         using var client = own.CreateAdministratorClient();
@@ -223,7 +225,7 @@ public sealed class ContentPackUploadTests(ApiFactory factory) : IClassFixture<A
 
     private HttpClient PackagePublisher()
     {
-        var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var client = Api.CreateClientFor(Guid.NewGuid().ToString());
         client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RealmRoleHeader, "package-publisher");
         return client;
     }

@@ -17,7 +17,7 @@ public sealed class LicensedBooksFixture : IAsyncLifetime
     public const string SrdVariant = "dnd-2024:spell:frost-veil";
     public const string SrdAndFirst = "dnd-2024:spell:ember-dart";
 
-    public ApiFactory Api { get; } = new() { PackPath = string.Empty };
+    public ApiFactory Api { get; init; } = new() { PackPath = string.Empty, BundlesBringTheirCompendium = false };
 
     public async ValueTask InitializeAsync()
     {

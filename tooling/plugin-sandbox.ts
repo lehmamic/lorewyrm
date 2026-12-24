@@ -11,7 +11,6 @@ const sandboxedFolders = [
   'src/packages/plugin-api/src',
   'src/packages/plugin-api/host',
   'src/packages/plugin-api/fixtures/plugins',
-  'src/systems',
 ];
 
 const ignoredFolders = new Set(['node_modules', 'dist', '__generated__']);

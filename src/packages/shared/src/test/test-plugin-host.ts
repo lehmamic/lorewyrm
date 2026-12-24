@@ -14,8 +14,38 @@ const directories = {
   'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
 };
 
-export function testBundle(id: keyof typeof directories): PluginBundle {
-  return readPluginDirectory(join(repositoryRoot, directories[id])).bundle;
+type TestPluginId = keyof typeof directories;
+
+function readTestPlugin(id: TestPluginId) {
+  return readPluginDirectory(join(repositoryRoot, directories[id]));
+}
+
+export function testBundle(id: TestPluginId): PluginBundle {
+  return readTestPlugin(id).bundle;
+}
+
+export function testEntries(id: TestPluginId): Entry[] {
+  const { bundle, compendium } = readTestPlugin(id);
+  return [...bundle.pack.entries, ...compendium];
+}
+
+export function testBundleWithPackEntries(id: TestPluginId): PluginBundle {
+  const bundle = testBundle(id);
+  return { ...bundle, pack: { ...bundle.pack, entries: testEntries(id) } };
+}
+
+function isTestPlugin(id: string): id is TestPluginId {
+  return Object.hasOwn(directories, id);
+}
+
+function withCompendium(bundle: PluginBundle): PluginBundle {
+  const { id } = bundle.manifest;
+  if (!isTestPlugin(id)) {
+    return bundle;
+  }
+  const own = new Set(bundle.pack.entries.map((entry) => entry.id));
+  const added = readTestPlugin(id).compendium.filter((entry) => !own.has(entry.id));
+  return { ...bundle, pack: { ...bundle.pack, entries: [...bundle.pack.entries, ...added] } };
 }
 
 export function rulePluginFixture(bundle: PluginBundle) {
@@ -41,7 +71,8 @@ export function createTestPluginHost(
   const bundles = Array.isArray(bundlesOrOverrides) ? bundlesOrOverrides : [];
   const overrides = Array.isArray(bundlesOrOverrides) ? moreOverrides : bundlesOrOverrides;
   const host = createFakeHost();
-  bundles.forEach((bundle) => host.load(bundle));
+  const load = (bundle: PluginBundle) => host.load(withCompendium(bundle));
+  bundles.forEach(load);
   const call = async <T>(
     pluginId: string,
     operation: PluginOperation,
@@ -85,7 +116,7 @@ export function createTestPluginHost(
 
   return {
     load: (bundle) =>
-      Array.isArray(bundlesOrOverrides) ? Promise.resolve().then(() => host.load(bundle)) : Promise.resolve(),
+      Array.isArray(bundlesOrOverrides) ? Promise.resolve().then(() => load(bundle)) : Promise.resolve(),
     deriveStats: (id, character, options) => call(id, 'deriveStats', character, options),
     resolveRoll: (id, request, seed, options) => call(id, 'resolveRoll', request, { ...options, seed }),
     validateChoices: (id, draft, options) => call(id, 'validateChoices', draft, options),

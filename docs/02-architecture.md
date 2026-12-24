@@ -54,7 +54,6 @@ flowchart TD
     Worker --> Shared
     Worker --> Api["@lorewyrm/plugin-api"]
     Shared --> Api
-    Systems["src/systems/*"] --> Api
     Cli["@lorewyrm/cli"] --> Api
     Cli --> SignIn["@lorewyrm/browser-sign-in"]
     Studio --> SignIn
@@ -142,6 +141,9 @@ flowchart LR
   validates with the same file.
 - **Same result everywhere.** The client calculates for instant feedback, the server for everything it stores or returns. The golden cases of a plugin run
   in both hosts.
+- **Delivery.** The server image holds no plugin. Each rule system has a repository of its own and is uploaded to the running server
+  ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)). A local or test server installs the releases that
+  `npm run plugins:fetch` puts into the folder `RulePlugins:BundlePath`.
 - **Sandbox.** A plugin reaches no network, no time and no app code. It can only ask the host for a compendium entry by id.
 - **UI.** Sheet, workflows, theme and entry views are data that generic components render
   ([ADR-011](14-decision-log/adr-011-declarative-plugin-ui.md)).
@@ -194,7 +196,7 @@ tolerate both.
 
 ## Not built yet
 
-- The D&D 2024 plugin and the book packs still have to move into repositories of their own
+- The book packs still have to move into repositories of their own
   ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
 - Ids of entries cannot be replaced, and administrators cannot clean up obsolete plugin data yet
   ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).

@@ -45,11 +45,20 @@ function hostile(id: string, file: string): Bundle {
   };
 }
 
+function readCompendiumEntries(dist: string): unknown[] {
+  const root = join(dist, 'compendium');
+  return existsSync(root)
+    ? readdirSync(root).flatMap((pack) => readJson<Bundle['pack']>(join(root, pack, 'pack.json')).entries)
+    : [];
+}
+
 function readBuiltPlugin(directory: string): Bundle {
+  const dist = join(directory, 'dist');
+  const pack = readJson<Bundle['pack']>(join(dist, 'pack.json'));
   return {
-    manifest: readJson<Bundle['manifest']>(join(directory, 'dist/manifest.json')),
-    script: readFileSync(join(directory, 'dist/system.js'), 'utf8'),
-    pack: readJson<Bundle['pack']>(join(directory, 'dist/pack.json')),
+    manifest: readJson<Bundle['manifest']>(join(dist, 'manifest.json')),
+    script: readFileSync(join(dist, 'system.js'), 'utf8'),
+    pack: { ...pack, entries: [...pack.entries, ...readCompendiumEntries(dist)] },
   };
 }
 
@@ -64,7 +73,7 @@ function pluginWorkerRun(): WorkerRun & { expected: WorkerRun['cases'] } {
   }
   const plugins = directories.map((directory) => ({
     bundle: readBuiltPlugin(directory),
-    golden: readJson<GoldenCase[]>(join(directory, 'golden.json')),
+    golden: readJson<GoldenCase[]>(join(directory, 'dist/golden.json')),
   }));
   const cases = plugins
     .filter((plugin) => plugin.bundle.manifest.api.startsWith('1.'))
@@ -175,6 +184,7 @@ export async function expectPluginsRunInWorker(page: Page, workerUrl: string) {
 
   const report = await runInWorker(page, workerUrl, run);
 
+  expect(expected.filter(({ pluginId }) => pluginId.startsWith('dnd-2024@'))).not.toHaveLength(0);
   expect(report.loads['dnd-2024']).toEqual({ ok: true });
   expect(report.loads['v2-demo'], 'production hosts ship only API v1').toEqual({ ok: false, kind: 'unsupported-api' });
   for (const testCase of expected) {

@@ -6,6 +6,7 @@ You need Node 24, the .NET 10 SDK, Docker and the Aspire CLI.
 
 ```bash
 npm install
+npm run plugins:fetch
 npx playwright install --only-shell chromium
 dotnet user-secrets set "Parameters:web-client-secret" <secret> --project src/DmTool.AppHost
 git config blame.ignoreRevsFile .git-blame-ignore-revs
@@ -31,18 +32,33 @@ Two optional settings of the local server, set with `dotnet user-secrets set <ke
 - `RulePlugins:PreferPrereleases` = `true`: lets campaigns use prereleases of plugins, for `lorewyrm plugin dev --target local`. Works only in the
   environment Development.
 
+## Rule plugins
+
+The app ships no rule plugin. `rule-plugins.json` pins a release of each plugin that tests and the local app use, today only
+[`dnd-2024`](https://github.com/lehmamic/lorewyrm.plugins.dnd2024).
+
+- `npm run plugins:fetch` downloads the pinned releases, checks their SHA-256 and unpacks them to `src/systems/<id>/`. When they are there already, it
+  downloads nothing.
+- `npm test`, `npm run smoke` and `verify.ts launch` fetch by themselves. `aspire run` stops and names the command when a pinned release is missing,
+  and `dotnet test` fails. No build of the server is needed after a fetch, only a restart.
+- To raise a pin, change `version` and `sha256` in `rule-plugins.json`. The checksum is the one of the zip of the GitHub release.
+
 ## Check
 
 | Command | What it checks |
 |---|---|
-| `npm run check` | Types, lint, dependency rules, format, translations, file names, links in the docs and the decision log |
+| `npm run check` | Types, lint, dependency rules, format, translations, file names, links in the docs, the decision log and that no plugin is shipped |
 | `npm test` | All tests in TypeScript. One workspace: `npm test --workspace=@lorewyrm/shared` |
-| `npm run build:systems` | Builds the rule plugins and checks them. `dotnet test` and the server need it first |
+| `npm run build:systems` | Builds the fixture plugins and checks them. `dotnet test` needs them and the fetched plugins first |
 | `dotnet test src/DmTool.slnx` | All tests in .NET. The integration tests need Docker |
 | `npm run build`, then `npm run smoke` | The built packages without a backend: the rule plugins in the built worker and the report of `lorewyrm inspect` |
 | `npm run packages:check` | Whether the npm packages need a new version |
 
 Pull requests run all of them except the smoke tests, in `.github/workflows/build.yml`.
+
+Its job **Compatibility with the plugins in production** reads the plugin versions from `GET /api/plugin-host` of production, fetches those releases
+and runs their golden cases on Jint, in the worker runtime and in the built worker of the web app. When production cannot be reached, it takes the
+pinned versions and shows a warning. It is the only check that asks production.
 
 `npm run lint:fix` and `npm run format` repair what can be repaired. The package `typescript` is only for ESLint and the editor, the type check runs
 TypeScript 7. So never call a bare `tsc`.

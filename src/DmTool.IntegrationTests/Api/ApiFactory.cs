@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Infrastructure;
 using DmTool.IntegrationTests.Persistence;
 using DmTool.Testing;
@@ -11,28 +13,46 @@ namespace DmTool.IntegrationTests.Api;
 
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly string _databaseName = MongoServer.NewDatabaseName();
     private string _serverConnectionString = string.Empty;
+
+    public static string SystemsFolder { get; } = Path.Combine(Repository.Root, "src", "systems");
+
+    public static string DndPluginDist { get; } = Path.Combine(SystemsFolder, "dnd-2024", "dist");
+
+    public static string DndPluginApi => JsonNode.Parse(File.ReadAllText(Path.Combine(DndPluginDist, "manifest.json")))!["api"]!
+        .GetValue<string>();
+
+    public string DatabaseName { get; init; } = MongoServer.NewDatabaseName();
 
     public string PackPath { get; init; } = SampleContentPack.Folder;
 
-    public string? BundlePath { get; init; }
+    public string BundlePath { get; init; } = SystemsFolder;
 
-    public IMongoDatabase Database => new MongoClient(ConnectionString).GetDatabase(_databaseName);
+    public bool BundlesBringTheirCompendium { get; init; } = true;
+
+    public IMongoDatabase Database => new MongoClient(ConnectionString).GetDatabase(DatabaseName);
 
     private string ConnectionString =>
         new MongoUrlBuilder(_serverConnectionString)
         {
-            DatabaseName = _databaseName,
+            DatabaseName = DatabaseName,
             AuthenticationSource = "admin",
         }.ToMongoUrl().Url;
 
-    public async ValueTask InitializeAsync() => _serverConnectionString = await MongoServer.StartAsync();
+    public async ValueTask InitializeAsync()
+    {
+        if (BundlePath == SystemsFolder && !File.Exists(Path.Combine(DndPluginDist, "manifest.json")))
+        {
+            throw new InvalidOperationException("The rule plugins are not fetched, run npm run plugins:fetch.");
+        }
+
+        _serverConnectionString = await MongoServer.StartAsync();
+    }
 
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-        await MongoServer.DropAsync(_databaseName);
+        await MongoServer.DropAsync(DatabaseName);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -41,13 +61,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Authentication:Keycloak:Authority", "https://auth.example.com/realms/test");
         builder.UseSetting("Authentication:Keycloak:WebClientSecret", "test-secret");
         builder.UseSetting("Compendium:PackPath", PackPath);
-        if (BundlePath is not null)
-        {
-            builder.UseSetting("RulePlugins:BundlePath", BundlePath);
-        }
+        builder.UseSetting("RulePlugins:BundlePath", BundlePath);
 
         builder.ConfigureServices(services =>
         {
+            if (!BundlesBringTheirCompendium)
+            {
+                LeaveOutBundledCompendium(services);
+            }
+
             services.AddAuthentication()
                 .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(TestAuthenticationHandler.SchemeName, null);
             services.PostConfigure<AuthenticationOptions>(options =>
@@ -56,5 +78,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 options.DefaultChallengeScheme = TestAuthenticationHandler.SchemeName;
             });
         });
+    }
+
+    private static void LeaveOutBundledCompendium(IServiceCollection services)
+    {
+        var reader = services.Single(service => service.ServiceType == typeof(IRulePluginBundleSource));
+        services.Remove(reader);
+        services.AddSingleton<IRulePluginBundleSource>(provider => new BundlesWithoutCompendium(
+            (IRulePluginBundleSource)ActivatorUtilities.CreateInstance(provider, reader.ImplementationType!)));
+    }
+
+    private sealed class BundlesWithoutCompendium(IRulePluginBundleSource bundles) : IRulePluginBundleSource
+    {
+        public async Task<IReadOnlyList<RulePluginBundle>> ListAsync(CancellationToken cancellationToken) =>
+            [.. (await bundles.ListAsync(cancellationToken)).Select(bundle => bundle with { Compendium = [] })];
     }
 }

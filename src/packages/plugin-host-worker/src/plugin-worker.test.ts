@@ -78,6 +78,7 @@ describe('built plugin worker', () => {
     const dnd = findPluginDirectories().find((plugin) => plugin.bundle.manifest.id === 'dnd-2024')!;
     const cases = dnd.golden.filter((testCase) => testCase.error === undefined);
 
+    expect(cases.length).toBeGreaterThan(0);
     for (const testCase of cases) {
       const response = await call(dnd.bundle, testCase.operation, testCase.input, testCase.seed, testCase.locale);
       expect(response, testCase.name).toMatchObject({ ok: true, result: testCase.expected });

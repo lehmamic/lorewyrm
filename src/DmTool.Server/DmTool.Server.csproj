@@ -28,22 +28,4 @@
         <PackageReference Include="OpenTelemetry.Instrumentation.Runtime"/>
     </ItemGroup>
 
-    <Target Name="IncludeRulePluginBundles" BeforeTargets="AssignTargetPaths">
-        <ItemGroup>
-            <_RulePluginBundleFile Include="..\systems\*\dist\**\*"/>
-            <None Include="@(_RulePluginBundleFile)"
-                  Link="rule-plugins\$([System.Text.RegularExpressions.Regex]::Replace('%(_RulePluginBundleFile.RecursiveDir)', '^([^\\/]+)[\\/]dist[\\/]', '$1/'))%(Filename)%(Extension)"
-                  CopyToOutputDirectory="PreserveNewest"
-                  CopyToPublishDirectory="PreserveNewest"/>
-        </ItemGroup>
-    </Target>
-
-    <Target Name="RequireRulePluginBundles" BeforeTargets="PrepareForPublish">
-        <ItemGroup>
-            <_RulePluginManifest Include="..\systems\*\dist\manifest.json"/>
-        </ItemGroup>
-        <Error Condition="'@(_RulePluginManifest)' == ''"
-               Text="No rule plugin bundles found in src/systems/*/dist. Run npm run build:systems in the repository root before publishing the server."/>
-    </Target>
-
 </Project>

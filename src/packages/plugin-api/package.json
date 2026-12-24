@@ -24,7 +24,7 @@
   "scripts": {
     "build:package": "node ../../../tooling/build-plugin-api-package.ts",
     "typecheck": "node ../../../node_modules/typescript-7/bin/tsc -p .",
-    "test": "node ../../../tooling/build-systems.ts && vitest run"
+    "test": "node ../../../tooling/fetch-plugins.ts && node ../../../tooling/build-systems.ts && vitest run"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

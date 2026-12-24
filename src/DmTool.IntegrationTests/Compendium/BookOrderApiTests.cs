@@ -108,7 +108,7 @@ public sealed class BookOrderApiTests(BookOrderApiTests.TwoPacks fixture) : ICla
 
     public sealed class TwoPacks : IAsyncLifetime
     {
-        public ApiFactory Api { get; } = new() { PackPath = string.Empty };
+        public ApiFactory Api { get; } = new() { PackPath = string.Empty, BundlesBringTheirCompendium = false };
 
         public JsonElement Conflicts { get; private set; }
 

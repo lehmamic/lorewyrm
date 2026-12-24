@@ -144,9 +144,9 @@ export const commands: Record<string, Command> = {
   },
   'rebuild-server': {
     group: 'Instance',
-    summary: 'after a change in the .NET projects or src/systems',
+    summary: 'after a change in the .NET projects or the rule plugins',
     usage: 'rebuild-server [--dry-run]',
-    help: 'Stops the server, builds it and the rule plugins and starts it again, about 15 seconds. Data and sign-in stay. When the build\nfails, the server stays stopped until the next rebuild-server passes.',
+    help: 'Fetches the pinned rule plugins, stops the server, builds it and the fixture plugins and starts it again, about 15 seconds.\nData and sign-in stay. When the build fails, the server stays stopped until the next rebuild-server passes.',
     args: [0, 0],
     options: ['dry-run'],
     run: async (_, { 'dry-run': isDryRun }) => {

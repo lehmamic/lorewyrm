@@ -7,13 +7,12 @@ describe('plugin sandbox', () => {
     expect(networkUsesInSandbox()).toEqual([]);
   });
 
-  it('checks the plugin API, its host scripts, the fixtures and every plugin', () => {
+  it('checks the plugin API, its host scripts and the fixture plugins', () => {
     expect(sandboxedFiles()).toEqual(
       expect.arrayContaining([
         'src/packages/plugin-api/src/index.ts',
         'src/packages/plugin-api/host/primitives.js',
         'src/packages/plugin-api/fixtures/plugins/mausritter/src/system.ts',
-        'src/systems/dnd-2024/src/system.ts',
       ]),
     );
   });

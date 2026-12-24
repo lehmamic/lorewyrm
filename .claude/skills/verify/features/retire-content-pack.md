@@ -43,7 +43,7 @@ keep campaign myCampaigns "The Dimming Lamps" id
 graphql mutation { unlockCampaignBook(input: { campaignId: "<campaign>", bookId: "dnd-2024:sample-book" }) { campaign { id } errors { ... on Error { message } } } }
 click link /^The Dimming Lamps/
 click in navigation "Campaign modes" link "Compendium"
-see text ="6 entries"
+fill searchbox "Search the compendium" "Cave Toad"
 see link "Cave Toad"
 ```
 
@@ -138,9 +138,24 @@ goto /
 click link /^The Dimming Lamps/
 click in navigation "Campaign modes" link "Compendium"
 reload
-see text ="2 entries"
-gone link "Cave Toad"
-gone link "Frost Veil"
+fill searchbox "Search the compendium" "Lantern Hum"
+see link "Lantern Hum"
+fill searchbox "Search the compendium" "Cave Toad"
+see text "No entries found"
+fill searchbox "Search the compendium" "Ember Dart"
+see link "Ember Dart"
+fill searchbox "Search the compendium" "Frost Veil"
+see text "No entries found"
+fill searchbox "Search the compendium" "Lantern Hum"
+see link "Lantern Hum"
+fill searchbox "Search the compendium" "Keen Caster"
+see text "No entries found"
+fill searchbox "Search the compendium" "Ember Dart"
+see link "Ember Dart"
+fill searchbox "Search the compendium" "Sample Rule"
+see text "No entries found"
+fill searchbox "Search the compendium" "Ember Dart"
+see link "Ember Dart"
 click link "Ember Dart"
 see text "The second pack tells of the same spark in other words."
 shot other-layer
@@ -232,7 +247,17 @@ goto /
 click link /^The Dimming Lamps/
 click in navigation "Campaign modes" link "Compendium"
 reload
-see text ="6 entries"
+fill searchbox "Search the compendium" "Lantern Hum"
+see link "Lantern Hum"
+fill searchbox "Search the compendium" "Ember Dart"
+see link "Ember Dart"
+fill searchbox "Search the compendium" "Frost Veil"
+see link "Frost Veil"
+fill searchbox "Search the compendium" "Keen Caster"
+see link "Keen Caster"
+fill searchbox "Search the compendium" "Sample Rule"
+see link "Sample Rule"
+fill searchbox "Search the compendium" "Cave Toad"
 see link "Cave Toad"
 shot restored
 ```

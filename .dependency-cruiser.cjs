@@ -1,6 +1,7 @@
 const reactAndRelay = '(^|/)node_modules/(react|react-dom|react-relay|relay-runtime|react-router|next-yak|@lingui)/';
 
 const graphqlOrRelay = String.raw`(^|/)(graphql|@graphql-[^/]+/.+|relay-[^/]+|react-relay)(/|$)`;
+const rulePlugins = '^src/packages/plugin-api/fixtures/plugins/';
 const networkModule =
   '(^|/)(node:)?(http|https|http2|net|tls|dgram|undici|ws|axios)$|(^|/)node_modules/(undici|ws|axios)/';
 
@@ -11,7 +12,7 @@ module.exports = {
       comment:
         'The plugin API and the plugins run in Jint and in a web worker: no UI, GraphQL, Relay, network, tools or app code.',
       severity: 'error',
-      from: { path: '^src/(packages/plugin-api|systems)/' },
+      from: { path: '^src/packages/plugin-api/' },
       to: {
         path: [
           reactAndRelay,
@@ -60,14 +61,14 @@ module.exports = {
       name: 'nobody-imports-a-rule-system-plugin',
       comment: 'Hosts load plugins only as built bundles from the registry.',
       severity: 'error',
-      from: { pathNot: '^src/systems/' },
-      to: { path: '^src/systems/' },
+      from: { pathNot: rulePlugins },
+      to: { path: rulePlugins },
     },
     {
       name: 'plugins-do-not-import-each-other',
       severity: 'error',
-      from: { path: '^src/systems/([^/]+)/' },
-      to: { path: '^src/systems/', pathNot: '^src/systems/$1/' },
+      from: { path: `${rulePlugins}([^/]+)/` },
+      to: { path: rulePlugins, pathNot: `${rulePlugins}$1/` },
     },
     {
       name: 'plugin-api-testing-only-in-tests-and-cli',

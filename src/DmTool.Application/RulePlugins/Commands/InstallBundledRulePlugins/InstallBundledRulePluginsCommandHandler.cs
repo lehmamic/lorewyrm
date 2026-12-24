@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DmTool.Application.RulePlugins.Commands.InstallBundledRulePlugins;
 
-[AllowWithoutResourceAuthorization("Installs only the bundles the server ships with, at start and without a user; it takes no content.")]
+[AllowWithoutResourceAuthorization("Installs only the bundles of the folder the server is started with, at start and without a user; it takes no content.")]
 public sealed partial class InstallBundledRulePluginsCommandHandler(
     IRulePluginBundleSource bundles,
     RulePluginInstaller installer,

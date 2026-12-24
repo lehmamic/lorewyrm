@@ -7,7 +7,7 @@ namespace DmTool.Infrastructure.Tests.RuleEngine;
 
 internal static class SystemApiFiles
 {
-    public const string MissingBundles = "no plugin bundles found, run npm run build:systems";
+    public const string MissingBundles = "no plugin bundles found, run npm run plugins:fetch and npm run build:systems";
 
     private static readonly string[] PluginRoots = ["src/systems", "src/packages/plugin-api/fixtures/plugins"];
 
@@ -41,6 +41,13 @@ internal static class SystemApiFiles
     public static PluginBundle Bundle(string id) =>
         Bundles.TryGetValue(id, out var bundle) ? bundle : throw new InvalidOperationException($"{MissingBundles} ({id}).");
 
+    public static string Golden(string id) =>
+        PluginRoots.Select(root => Path.Combine(RepositoryRoot, root, id, "dist", "golden.json"))
+            .Where(File.Exists)
+            .Select(File.ReadAllText)
+            .FirstOrDefault()
+        ?? throw new InvalidOperationException($"{MissingBundles} ({id}).");
+
     public static RulePluginScript Hostile(string name) =>
         new($"hostile-{name}", "0.0.0", "1.0", Read($"src/packages/plugin-api/fixtures/hostile/{name}.js"));
 
@@ -61,8 +68,7 @@ internal static class SystemApiFiles
 
                 using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(dist, "manifest.json")));
                 var id = manifest.RootElement.GetProperty("id").GetString()!;
-                var pack = Path.Combine(dist, "pack.json");
-                var golden = Path.Combine(dist, "..", "golden.json");
+                var golden = Path.Combine(dist, "golden.json");
 
                 bundles[id] = new PluginBundle(
                     id,
@@ -71,12 +77,32 @@ internal static class SystemApiFiles
                         manifest.RootElement.GetProperty("version").GetString()!,
                         manifest.RootElement.GetProperty("api").GetString()!,
                         File.ReadAllText(Path.Combine(dist, "system.js"))),
-                    File.Exists(pack) ? PluginPackEntrySource.Parse(File.ReadAllText(pack)) : NoEntries,
+                    Entries(dist),
                     File.Exists(golden) ? JsonSerializer.Deserialize<GoldenCase[]>(File.ReadAllText(golden), Json)! : []);
             }
         }
 
         return bundles;
+    }
+
+    private static DictionaryRuleEntrySource Entries(string dist)
+    {
+        var compendium = Path.Combine(dist, "compendium");
+        var packs = Directory.Exists(compendium)
+            ? Directory.EnumerateDirectories(compendium).Select(pack => Path.Combine(pack, "pack.json"))
+            : [];
+        var entries = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+
+        foreach (var pack in packs.Prepend(Path.Combine(dist, "pack.json")).Where(File.Exists))
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(pack));
+            foreach (var entry in document.RootElement.GetProperty("entries").EnumerateArray())
+            {
+                entries[entry.GetProperty("id").GetString()!] = entry.Clone();
+            }
+        }
+
+        return new DictionaryRuleEntrySource(entries);
     }
 
     private static string FindRepositoryRoot()

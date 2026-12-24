@@ -30,18 +30,18 @@ signin
 goto /
 click link /^The Dimming Lamps/
 click in navigation "Campaign modes" link "Compendium"
-see text ="3 entries"
+see h1 "Compendium"
 size 375 800
-click in tablist "Entry types" last tab
-see tabpanel /^Spells/
-see text ="2 entries"
+click in tablist "Entry types" tab /^Weapons/
+see tabpanel /^Weapons/
 shot types-on-a-phone
 click in tablist "Entry types" first tab
 see tabpanel /^All/
 size 1440 900
 ```
 
-- **Search and filter.** An entry of the locked book is not found.
+- **Search and filter.** An entry of the locked book is not found. The compendium also holds the whole SRD, so each look is for an entry of
+  the sample pack by its name.
 
 ```steps gm
 signin
@@ -49,22 +49,27 @@ click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Compendium"
 see h1 "Compendium"
-see text ="3 entries"
 fill searchbox "Search the compendium" "Cave Toad"
 see text "No entries found"
 click button "Reset the search"
+value searchbox "Search the compendium" ""
+gone text "No entries found"
+fill searchbox "Search the compendium" "Sample Rule"
 see link "Sample Rule"
 click tab /^Spells/
-see text ="2 entries"
+fill searchbox "Search the compendium" "veil"
+see link "Frost Veil"
 click button "School"
 click option /^Evocation/
-see text ="1 entry"
-see link "Ember Dart"
-gone link "Frost Veil"
 url "f.school=evocation"
+gone link "Frost Veil"
+fill searchbox "Search the compendium" "Ember Dart"
+see link "Ember Dart"
+see text ="1 entry"
 reload
 see text ="1 entry"
-gone link "Frost Veil"
+see link "Ember Dart"
+url "f.school=evocation"
 shot filtered
 ```
 
@@ -110,15 +115,16 @@ gone text /^Attack damage 1d10 fire:/
 ```steps gm
 mcp search_compendium {"systemId":"dnd-2024","search":"Glutpfeil"}
 answer "Ember Dart"
-mcp search_compendium {"systemId":"dnd-2024"}
+mcp search_compendium {"systemId":"dnd-2024","search":"Sample Rule"}
 answer "Sample Rule"
-lacks "Cave Toad"
+mcp search_compendium {"systemId":"dnd-2024","search":"Cave Toad"}
+lacks "dnd-2024:monster:cave-toad"
 ```
 
 ## Gotchas
 
-- The compendium holds only the sample pack: 3 entries without the book, 5 with it. The free rules of D&D are
-  still in the plugin pack and not in here, so there is no `Fire Bolt`. A plugin with its own `compendium/` is in `install-rule-system.md`.
+- The compendium holds the SRD of the D&D plugin, as in production, and the sample pack. Never count all entries or expect an empty list:
+  search for an entry by its name first. `Ember Dart`, `Frost Veil` and `Sample Rule` are open, `Cave Toad` and `Keen Caster` are in the book.
 - Filters such as `School` appear only after a type is chosen. They come from the D&D plugin, the pack only adds labels.
 - Never click `Print`: it opens the dialog of the system.
 - At most 200 cards are printed, and only spells and monsters.

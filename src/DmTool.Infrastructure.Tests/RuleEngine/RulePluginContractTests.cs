@@ -25,8 +25,7 @@ public sealed class RulePluginContractTests
     [Fact]
     public void FindsTheBuiltPluginBundles()
     {
-        Assert.True(SystemApiFiles.Bundles.Count > 0, SystemApiFiles.MissingBundles);
-        Assert.Contains("dnd-2024", SystemApiFiles.Bundles.Keys);
+        Assert.True(SystemApiFiles.Bundles.ContainsKey("dnd-2024"), SystemApiFiles.MissingBundles);
         Assert.All(SystemApiFiles.Bundles.Values, bundle => Assert.NotEmpty(bundle.Cases));
     }
 

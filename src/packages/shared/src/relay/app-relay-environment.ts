@@ -11,6 +11,7 @@ import {
 
 import type { FetchGraphQL } from './create-relay-environment';
 import { invalidateStore } from './invalidate-store';
+import { isCompleteResponse } from './is-complete-response';
 import type { MutationTracker } from './mutation-tracker';
 import { RefreshResult } from './refresh-result';
 
@@ -154,7 +155,7 @@ export class AppRelayEnvironment extends Environment {
     const { node, variables } = operation.request;
     const response = await this.fetchGraphQL({ query: node.params.text ?? '', variables });
 
-    if (!('data' in response) || !response.data || ('errors' in response && response.errors?.length)) {
+    if (!isCompleteResponse(response)) {
       throw new Error(`The operation ${node.params.name} could not be refreshed.`);
     }
 

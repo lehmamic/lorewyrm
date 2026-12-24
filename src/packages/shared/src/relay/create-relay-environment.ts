@@ -1,6 +1,7 @@
 import { type GraphQLResponse, Network, RecordSource, Store, type Variables } from 'relay-runtime';
 
 import { AppRelayEnvironment } from './app-relay-environment';
+import { isCompleteResponse } from './is-complete-response';
 import { createMutationTracker, type MutationTracker } from './mutation-tracker';
 
 export type GraphQLRequest = {
@@ -24,16 +25,20 @@ function getDataID(fieldValue: { readonly id?: string | null }, typeName: string
 async function loadAfterMutations(
   load: () => Promise<GraphQLResponse>,
   mutations: MutationTracker,
-  attempts = maximumAttempts,
 ): Promise<GraphQLResponse> {
-  const startedMutations = mutations.started();
-  const response = await load();
+  let finishedMutations = mutations.finished();
+  let response = await load();
 
-  if (attempts === 1 || mutations.started() === startedMutations) {
-    return response;
+  for (let attempt = 1; attempt < maximumAttempts && mutations.finished() !== finishedMutations; attempt += 1) {
+    finishedMutations = mutations.finished();
+    const repeated = await load().catch(() => undefined);
+
+    if (!repeated || !isCompleteResponse(repeated)) {
+      return response;
+    }
+    response = repeated;
   }
-  await mutations.whenIdle();
-  return loadAfterMutations(load, mutations, attempts - 1);
+  return response;
 }
 
 export function createRelayEnvironment(fetchGraphQL: FetchGraphQL): AppRelayEnvironment {

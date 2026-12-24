@@ -35,13 +35,19 @@ const printView = (
   <nav>App</nav><button>Print</button><div data-print-paper>${content}</div>`;
 const paper = (content: string) => printView(`<section style="width: 300px; ${content}</section>`);
 
+const areas = '<nav aria-label="Areas">Campaigns</nav>';
+
 const pages: Record<string, string> = {
-  '/fine': '<main><h1>Fine</h1></main>',
+  '/fine': `${areas}<main><h1>Fine</h1></main>`,
   '/wide': `<style>@media (max-width: 400px) { .map { width: 500px } }</style>
-    <main><h1>Wide</h1><div class="map">Map</div></main>`,
-  '/loud': '<main><h1>Loud</h1></main><script>console.error("the bell broke")</script>',
-  '/untitled': '<main><p>No heading</p></main>',
-  '/gone': '<main><h1>Not found</h1></main>',
+    ${areas}<main><h1>Wide</h1><div class="map">Map</div></main>`,
+  '/loud': `${areas}<main><h1>Loud</h1></main><script>console.error("the bell broke")</script>`,
+  '/untitled': `${areas}<main><p>No heading</p></main>`,
+  '/gone': `${areas}<main><h1>Not found</h1></main>`,
+  '/sign-in': '<main><h1>Lorewyrm</h1><button>Sign in</button></main>',
+  '/refused': `${areas}<main><h1>Administration</h1><p>Only administrators can open this area</p></main>`,
+  '/hidden-areas': `<style>@media (max-width: 1000px) { nav { display: none } }</style>
+    ${areas}<main><h1>Hidden areas</h1></main>`,
   '/sheet': paper('height: 100px">Bruna Wick'),
   '/cut-off': paper('height: 20px; overflow: hidden"><p>Strength</p><p>Dexterity</p><p>Wisdom</p>'),
   '/stray-button': paper('height: 100px"><a role="button" href="#">Back</a>'),
@@ -139,6 +145,16 @@ describe('steps in a browser', () => {
     expect(output).toContain('strict mode violation');
     expect(output).not.toContain('ok   info');
     expect(existsSync(join(folder, 'failure.png'))).toBe(true);
+  });
+
+  it.each([
+    ['see h1 "Camp"', "getByRole('heading', { name: 'Camp'"],
+    ['page /fine', 'closed'],
+  ])('reports the failure of "%s" when the window is gone', async (step, error) => {
+    await page.close();
+    const { steps } = await run(step);
+    expect(steps).toMatchObject([{ step, ok: false, error: expect.stringContaining(error) }]);
+    expect(steps[0]?.error).not.toContain('picture:');
   });
 
   it('drags a row by its handle to the far side of the other one', async () => {
@@ -267,6 +283,24 @@ describe('steps in a browser', () => {
     const { steps } = await run('page /untitled');
     expect(steps[0]).toMatchObject({ ok: false, error: expect.stringContaining('- no visible h1') });
   }, 30_000);
+
+  it.each([
+    ['/sign-in', '- no navigation "Areas"'],
+    ['/refused', '- shows "Only administrators can open this area"'],
+  ])(
+    'fails the page %s that is not the one asked for',
+    async (path, problem) => {
+      const { steps } = await run(`page ${path}`);
+      expect(steps[0]).toMatchObject({ ok: false, error: expect.stringContaining(problem) });
+    },
+    30_000,
+  );
+
+  it('looks for the navigation only at the size the window has', async () => {
+    const { isOk, output } = await run('page /hidden-areas');
+    expect(output).not.toContain('FAIL');
+    expect(isOk).toBe(true);
+  }, 20_000);
 
   it('reports an error that was there before the page', async () => {
     const { steps } = await run('goto /', 'click button "Break"', 'settle', 'page /fine');

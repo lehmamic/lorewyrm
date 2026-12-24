@@ -204,6 +204,8 @@ async function findSidewaysScroll(page: Page): Promise<string> {
   return found;
 }
 
+const administratorsOnly = 'Only administrators can open this area';
+
 async function checkPage(context: PageContext, path: string) {
   const { page, surface, recorder } = context;
   const problems = recorder.takeErrors().map((error) => `already there before this page: ${error}`);
@@ -227,6 +229,19 @@ async function checkPage(context: PageContext, path: string) {
     await attempt(async () => {
       if ((await page.getByRole('heading', { name: 'Not found' }).count()) > 0) {
         problems.push('shows "Not found"');
+      }
+    });
+    await attempt(() =>
+      page
+        .getByRole('navigation', { name: 'Areas' })
+        .waitFor({ timeout })
+        .catch(() => {
+          throw new Error('no navigation "Areas": not signed in, or a page without the app around it');
+        }),
+    );
+    await attempt(async () => {
+      if (await page.getByText(administratorsOnly).isVisible()) {
+        problems.push(`shows "${administratorsOnly}"`);
       }
     });
     for (const layoutWidth of surface.layoutWidths) {
@@ -544,7 +559,7 @@ export const verbs: Record<string, Verb> = {
   page: {
     group: 'Check',
     usage: 'page <path>',
-    summary: 'opens it: h1, no "Not found", no errors, no sideways scroll',
+    summary: 'opens it: h1, "Areas", no "Not found", not refused, no errors, no sideways scroll',
     goesOn: true,
     parse: withValue((context, path) => checkPage(context, insertKept(context.memory, path))),
   },
@@ -843,9 +858,16 @@ export async function runSteps(stepContext: StepContext, steps: Step[]): Promise
         advice.find(([pattern]) => pattern.test(error))?.[1] ??
         otherwise;
       const name = goesOn ? freeFailureName(context.folder) : 'failure';
-      const { data } = surface ? await capture(context, name) : {};
-      const picture = goesOn ? `\n     picture: ${join(context.folder, name)}.png` : '';
-      results.push({ step: line, ok: false, error: `${error}${picture}`, next, url: surface?.page.url(), data });
+      const captured = surface && (await capture(context, name).catch(() => undefined));
+      const picture = goesOn && captured ? `\n     picture: ${join(context.folder, name)}.png` : '';
+      results.push({
+        step: line,
+        ok: false,
+        error: `${error}${picture}`,
+        next,
+        url: surface?.page.url(),
+        data: captured?.data,
+      });
       if (!goesOn) {
         break;
       }

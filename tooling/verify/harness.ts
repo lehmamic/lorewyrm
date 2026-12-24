@@ -109,7 +109,7 @@ async function drive(request: DriveRequest) {
     pageErrors,
   };
   if (!report.ok) {
-    await surface?.setOffline(false);
+    await surface?.setOffline(false).catch((error: Error) => console.error(error));
   }
   appendFileSync(join(folder, 'transcript.txt'), `${new Date().toISOString()}\n${renderReport(report)}\n`);
   return report;

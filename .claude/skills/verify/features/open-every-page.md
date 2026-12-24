@@ -241,6 +241,7 @@ lacks "Every page"
 
 ## Gotchas
 
-- `page` checks the heading, "Not found", errors and the width, not what the page is for. The other journeys prove that.
+- `page` checks the heading, the navigation "Areas", "Not found", "Only administrators can open this area", errors and the width, not what
+  the page is for. The other journeys prove that. It knows only the English names, and a print view has no navigation: use `goto` and `paper`.
 - Redirects and the page for an unknown address have no line: `create-app-routes.test.tsx` covers them.
 - The campaign `Every page` and its world `Every shore` of `player` stay.

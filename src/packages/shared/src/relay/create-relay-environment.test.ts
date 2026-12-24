@@ -1,4 +1,11 @@
-import { commitMutation, createOperationDescriptor, fetchQuery, getRequest, graphql } from 'relay-runtime';
+import {
+  commitMutation,
+  createOperationDescriptor,
+  fetchQuery,
+  getRequest,
+  graphql,
+  type GraphQLResponse,
+} from 'relay-runtime';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { createRelayEnvironmentTestCharacterQuery } from './__generated__/createRelayEnvironmentTestCharacterQuery.graphql';
@@ -52,6 +59,59 @@ const deleteMutation = graphql`
   }
 `;
 
+type HeldAnswer = {
+  promise: Promise<GraphQLResponse>;
+  resolve: (response: GraphQLResponse) => void;
+  reject: (error: Error) => void;
+};
+
+function holdAnswer(): HeldAnswer {
+  let resolve: HeldAnswer['resolve'] = () => {};
+  let reject: HeldAnswer['reject'] = () => {};
+  const promise = new Promise<GraphQLResponse>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
+
+const characterNamed = (name: string): GraphQLResponse => ({
+  data: { character: { __typename: 'Character', id: 'character-1', name } },
+});
+
+function setUpHeldApi() {
+  const queries: HeldAnswer[] = [];
+  const mutation = holdAnswer();
+  const environment = createRelayEnvironment(({ query }) => {
+    if (query.startsWith('mutation')) {
+      return mutation.promise;
+    }
+    const held = holdAnswer();
+    queries.push(held);
+    return held.promise;
+  });
+
+  return {
+    queries,
+    load: () => fetchQuery<createRelayEnvironmentTestCharacterQuery>(environment, characterQuery, {}).toPromise(),
+    startMutation: () => {
+      const completed = new Promise((resolve, reject) => {
+        commitMutation<createRelayEnvironmentTestDeleteMutation>(environment, {
+          mutation: deleteMutation,
+          variables: { input: { id: 'character-1' } },
+          onCompleted: resolve,
+          onError: reject,
+        });
+      });
+
+      return () => {
+        mutation.resolve({ data: { deleteCharacter: { __typename: 'DeleteCharacterPayload', id: 'character-1' } } });
+        return completed;
+      };
+    },
+  };
+}
+
 describe('createRelayEnvironment', () => {
   it('keeps the record of an entity whose id comes back from its deletion', async () => {
     const environment = createRelayEnvironment(async ({ query }) => ({
@@ -78,34 +138,61 @@ describe('createRelayEnvironment', () => {
   });
 
   it('loads a query again that a mutation has overtaken', async () => {
-    const answers: ((name: string) => void)[] = [];
-    let finishMutation = () => {};
-    const environment = createRelayEnvironment(({ query }) =>
-      query.startsWith('mutation')
-        ? new Promise((resolve) => {
-            finishMutation = () =>
-              resolve({ data: { deleteCharacter: { __typename: 'DeleteCharacterPayload', id: 'character-1' } } });
-          })
-        : new Promise((resolve) => {
-            answers.push((name) =>
-              resolve({ data: { character: { __typename: 'Character', id: 'character-1', name } } }),
-            );
-          }),
-    );
-    const loaded = fetchQuery<createRelayEnvironmentTestCharacterQuery>(environment, characterQuery, {}).toPromise();
-    commitMutation<createRelayEnvironmentTestDeleteMutation>(environment, {
-      mutation: deleteMutation,
-      variables: { input: { id: 'character-1' } },
-    });
+    const { queries, load, startMutation } = setUpHeldApi();
+    const loaded = load();
+    const finishMutation = startMutation();
 
-    answers[0]!('Before');
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(answers).toHaveLength(1);
-    finishMutation();
-    await vi.waitFor(() => expect(answers).toHaveLength(2));
-    answers[1]!('After');
+    await finishMutation();
+    queries[0]!.resolve(characterNamed('Before'));
+    await vi.waitFor(() => expect(queries).toHaveLength(2));
+    queries[1]!.resolve(characterNamed('After'));
 
     expect((await loaded)?.character?.name).toBe('After');
+  });
+
+  it('loads a query again that started during a mutation and is joined after it', async () => {
+    const { queries, load, startMutation } = setUpHeldApi();
+    const finishMutation = startMutation();
+    const loaded = load();
+
+    await finishMutation();
+    const joined = load();
+    expect(queries).toHaveLength(1);
+    queries[0]!.resolve(characterNamed('Before'));
+    await vi.waitFor(() => expect(queries).toHaveLength(2));
+    queries[1]!.resolve(characterNamed('After'));
+
+    expect((await loaded)?.character?.name).toBe('After');
+    expect((await joined)?.character?.name).toBe('After');
+  });
+
+  it('does not hold a query back while a mutation is still running', async () => {
+    const { queries, load, startMutation } = setUpHeldApi();
+    const onLoaded = vi.fn();
+    void load().then((data) => onLoaded(data?.character?.name));
+    startMutation();
+
+    queries[0]!.resolve(characterNamed('Aria'));
+
+    await vi.waitFor(() => expect(onLoaded).toHaveBeenCalledWith('Aria'));
+    expect(queries).toHaveLength(1);
+  });
+
+  it.each<[string, (query: HeldAnswer) => void]>([
+    ['is rejected', ({ reject }) => reject(new Error('Connection lost'))],
+    ['answers with errors', ({ resolve }) => resolve({ data: { character: null }, errors: [{ message: 'Broken' }] })],
+    ['answers without data', ({ resolve }) => resolve({ errors: [{ message: 'Broken' }] })],
+  ])('keeps the first answer when the repeated load %s', async (_, fail) => {
+    const { queries, load, startMutation } = setUpHeldApi();
+    const loaded = load();
+    const finishMutation = startMutation();
+
+    await finishMutation();
+    queries[0]!.resolve(characterNamed('Before'));
+    await vi.waitFor(() => expect(queries).toHaveLength(2));
+    fail(queries[1]!);
+
+    expect((await loaded)?.character?.name).toBe('Before');
   });
 
   it('shows the third answer even when mutations keep overtaking the query', async () => {

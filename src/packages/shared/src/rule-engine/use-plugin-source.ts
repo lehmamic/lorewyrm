@@ -19,7 +19,6 @@ type Loads = {
 };
 
 const loadsByStore = new WeakMap<ReturnType<IEnvironment['getStore']>, Loads>();
-const nothing = Promise.resolve(null);
 
 function loadsOf(environment: IEnvironment): Loads {
   const store = environment.getStore();
@@ -97,7 +96,7 @@ export function forgetPluginSource(environment: IEnvironment, plugin: PluginVers
 
 export function usePluginSource(plugin: PluginVersion | null | undefined): RulePluginSource | null {
   const environment = useRelayEnvironment();
-  return use(plugin ? loadPluginSource(environment, plugin) : nothing);
+  return plugin ? use(loadPluginSource(environment, plugin)) : null;
 }
 
 function useLoads(environment: IEnvironment) {

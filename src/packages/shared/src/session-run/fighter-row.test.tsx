@@ -33,6 +33,7 @@ const goblin: Fighter = {
   groupKey: 'goblin',
   initiative: 12,
   initiativeBonus: 1,
+  initiativeDice: null,
   maximumHitPoints: 7,
   damage: 0,
   conditions: [{ entryId: 'demo:condition:dizzy', level: 1 }],

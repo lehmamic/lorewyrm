@@ -2854,6 +2854,10 @@ msgstr "Markdown wird unterstützt"
 msgid "Marked {title} as played"
 msgstr "{title} als gespielt markiert"
 
+#: src/packages/shared/src/print/sheet/print-circumstances.tsx
+msgid "Marks"
+msgstr "Zeichen"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Material"
 msgstr "Material"

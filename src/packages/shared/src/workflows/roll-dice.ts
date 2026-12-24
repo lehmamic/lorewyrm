@@ -14,6 +14,10 @@ export const rollDie: RollDie = (sides) => {
   return (buffer[0]! % sides) + 1;
 };
 
+export function isDiceExpression(expression: string): boolean {
+  return expressionPattern.test(expression);
+}
+
 export function rollDice(expression: string, roll: RollDie = rollDie): number {
   const match = expressionPattern.exec(expression);
   if (!match) {

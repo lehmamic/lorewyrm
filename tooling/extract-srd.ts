@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 
 import { srdLists } from '../src/packages/cli/src/plugin/read-plugin-pack.ts';
 import type { ContentPack, Entry, LocalizedText } from '../src/packages/plugin-api/src/v1/schema-types.ts';
+import { type ArmorRules, serializeEntries, withArmorRules } from './srd-armor-rules.ts';
 
 const source = 'srd-5-2-1';
 const target = resolve(import.meta.dirname, '../src/systems/dnd-2024/srd');
@@ -55,7 +56,7 @@ function srdEntry(entry: Entry): Entry {
 }
 
 function writeEntries(file: string, values: unknown[]) {
-  writeFileSync(join(target, file), `[\n${values.map((value) => JSON.stringify(value)).join(',\n')}\n]\n`);
+  writeFileSync(join(target, file), serializeEntries(values));
 }
 
 const { values } = parseArgs({ options: { pack: { type: 'string' }, names: { type: 'string' } } });
@@ -65,12 +66,19 @@ if (!values.pack || !values.names) {
 }
 
 const pack = JSON.parse(readFileSync(join(resolve(values.pack), 'pack.json'), 'utf8')) as ContentPack;
+const armorRules = JSON.parse(readFileSync(join(target, '../armor-rules.json'), 'utf8')) as ArmorRules;
 const entries = pack.entries
   .filter(isWanted)
   .map(srdEntry)
+  .map((entry) => withArmorRules(entry, armorRules))
   .sort((a, b) => (a.id < b.id ? -1 : 1));
 
 const ids = new Set(entries.map((entry) => entry.id));
+const unused = Object.keys(armorRules).filter((id) => !ids.has(id));
+if (unused.length > 0) {
+  console.error(`armor-rules.json names entries the SRD does not have:\n${unused.join('\n')}`);
+  process.exit(1);
+}
 const missing = entries.flatMap((entry) =>
   [...JSON.stringify(entry).matchAll(references)]
     .map((match) => match[1]!)

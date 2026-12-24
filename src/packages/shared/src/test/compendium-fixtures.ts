@@ -55,6 +55,7 @@ export const emberDart = entryFixture({
       label: null,
       dice: '1d20',
       text: '1d20',
+      circumstance: null,
       damage: [{ __typename: 'ResolvedRoll', type: 'damage', label: null, dice: '1d10', text: '1d10 Fire' }],
     },
   ],

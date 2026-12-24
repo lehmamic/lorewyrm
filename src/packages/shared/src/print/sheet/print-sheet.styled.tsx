@@ -108,6 +108,7 @@ export const PrintFallbackFact = styled.div`
     margin: 0;
     font-weight: var(--font-weight-semibold);
     text-align: right;
+    white-space: pre-line;
     overflow-wrap: anywhere;
   }
 `;
@@ -116,4 +117,23 @@ export const PrintFallbackList = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
+`;
+
+export const PrintCircumstanceShort = styled.sup`
+  margin-left: calc(var(--print-unit) * 1);
+  font-size: 0.7em;
+  font-weight: var(--font-weight-bold);
+`;
+
+export const PrintCircumstanceList = styled.ul`
+  width: var(--print-sheet-width);
+  margin: var(--print-space-sm) 0;
+  padding: 0;
+  color: var(--print-ink);
+  font-size: var(--print-font-size-sm);
+  line-height: var(--line-height-tight);
+  list-style: none;
+  column-span: all;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
 `;

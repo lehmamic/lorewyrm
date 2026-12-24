@@ -59,7 +59,7 @@ We will make migration part of the plugin contract, replace entry ids through da
 ### Replaced ids
 
 - An entry may name the ids it replaces in `replaces`: in a content pack, a compendium pack of a plugin or the plugin's `pack.json`
-  (API 1.16). The old id resolves to the new entry at once, unless it is still an entry (see below). A run, with the same backup, then
+  (API 1.17). The old id resolves to the new entry at once, unless it is still an entry (see below). A run, with the same backup, then
   rewrites the references:
 
   | Where | What it refers to | Changed by |

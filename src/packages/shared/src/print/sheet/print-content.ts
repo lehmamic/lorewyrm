@@ -97,6 +97,14 @@ export function textItems(part: PrintPart, content: PrintSheetContent): PrintLis
   );
 }
 
+export function isAbsentText(part: PrintPart, content: PrintSheetContent): boolean {
+  return (
+    part.kind === 'text' &&
+    (part.fields ?? []).every(({ bind }) => bind?.startsWith('texts.')) &&
+    textItems(part, content).length === 0
+  );
+}
+
 export function listItems(part: PrintPart, content: PrintSheetContent): PrintListItem[] | null {
   switch (part.kind) {
     case 'entries':
@@ -120,4 +128,19 @@ export function printedAttacks(content: PrintSheetContent) {
 export function printedSpells(part: PrintPart, content: PrintSheetContent) {
   const entries = part.bind ? shownEntries({ ...part, bind: part.bind }, content) : [];
   return [...entries].sort((left, right) => (left.level ?? 0) - (right.level ?? 0));
+}
+
+type RollSource = { kind: string; rolls?: readonly string[] };
+
+export function printedRolls(sources: readonly RollSource[], content: PrintSheetContent) {
+  return sources.flatMap(({ kind, rolls = [] }) => {
+    switch (kind) {
+      case 'ability':
+        return rolls.flatMap((id) => content.data.rolls.find((roll) => roll.id === id) ?? []);
+      case 'attacks':
+        return printedAttacks(content);
+      default:
+        return [];
+    }
+  });
 }

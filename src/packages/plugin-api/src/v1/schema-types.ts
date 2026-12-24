@@ -1376,6 +1376,10 @@ export interface Initiative {
    */
   value: string;
   /**
+   * The id of the character's own roll that decides the initiative. Its dice replace dice and value for a character.
+   */
+  roll?: string;
+  /**
    * Key of a numeric value of a character, such as an attribute or a resource.
    */
   hitPoints?: string;
@@ -1896,6 +1900,28 @@ export interface RollDescription {
    */
   text: string;
   damage?: RollDescription[];
+  circumstance?: RollCircumstance;
+}
+/**
+ * Why a roll is not made as usual, in the words of the rule system.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollCircumstance".
+ */
+export interface RollCircumstance {
+  tone: 'favorable' | 'unfavorable' | 'impossible';
+  /**
+   * The localized name of the circumstance.
+   */
+  label: string;
+  /**
+   * The localized short form for where there is little space, such as on paper.
+   */
+  short: string;
+  /**
+   * The localized reason.
+   */
+  reason: string;
 }
 /**
  * A party and its opponents. The host passes the data of each opponent's entry.

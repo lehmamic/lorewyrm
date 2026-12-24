@@ -1182,6 +1182,8 @@ type Fighter {
   groupKey: String!
   initiative: Int
   initiativeBonus: Int
+  "What a character rolls for initiative, modifier included, such as 2d20kl1+3. Rolled instead of dice and bonus."
+  initiativeDice: String
   maximumHitPoints: Int
   damage: Int!
   conditions: [FighterCondition!]!
@@ -1543,6 +1545,7 @@ type ResolvedRoll {
   onSuccess: String
   text: String!
   damage: [ResolvedRoll!]!
+  circumstance: RollCircumstance
 }
 
 type RestoreArticlePayload {
@@ -1639,6 +1642,16 @@ type RhythmSlot {
   day: IsoDayOfWeek!
   time: LocalTime!
   weeks: [MonthWeek!]!
+}
+
+"Why a roll is not made as usual, in the words of the rule plugin."
+type RollCircumstance {
+  "favorable, unfavorable or impossible."
+  tone: String!
+  label: String!
+  "The short form of the label."
+  short: String!
+  reason: String!
 }
 
 type RulePlugin {

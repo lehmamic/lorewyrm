@@ -41,6 +41,7 @@ export function createSessionMutations(campaign: CampaignFixture, sceneNames: Re
       number: 1,
       initiative: null,
       initiativeBonus: 2,
+      initiativeDice: null,
       maximumHitPoints: null,
       damage: 0,
       conditions: [],

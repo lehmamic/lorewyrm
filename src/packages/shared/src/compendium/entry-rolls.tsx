@@ -6,6 +6,9 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Button, ControlSize, Heading, HeadingSize, Text, TextColor, TextElement } from '@lorewyrm/design-system';
 import type { RollResult } from '@lorewyrm/plugin-api';
 
+import { isImpossible } from '../character-sheet/roll-circumstance';
+import { RollMark } from '../character-sheet/roll-mark';
+import { missingValue } from '../character-sheet/widgets/widget-props';
 import { useLocale } from '../i18n/locale-provider';
 import { QueryBoundary } from '../relay/query-boundary';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
@@ -26,6 +29,14 @@ type RollHandler = (roll: EntryRoll, label: string) => void;
 function RollExpression({ roll, label, onRoll }: { roll: EntryRoll; label: string; onRoll?: RollHandler }) {
   const { t } = useLingui();
   const text = roll.text;
+
+  if (isImpossible(roll.circumstance)) {
+    return (
+      <Text as={TextElement.Span} color={TextColor.Secondary}>
+        {missingValue}
+      </Text>
+    );
+  }
 
   if (!onRoll || !roll.dice || !roll.request) {
     return (
@@ -61,7 +72,8 @@ function RollRows({ rolls, onRoll }: { rolls: readonly EntryRoll[]; onRoll?: Rol
             <RollLabel>{label}</RollLabel>
             <RollExpressions>
               <RollExpression roll={roll} label={label} onRoll={onRoll} />
-              {roll.damage.map((damage) => (
+              <RollMark circumstance={roll.circumstance} />
+              {(isImpossible(roll.circumstance) ? [] : roll.damage).map((damage) => (
                 <RollExpression
                   key={damage.key}
                   roll={damage}
@@ -217,6 +229,12 @@ function ResolvedRolls({ entryId, rolls, campaignId, preferredSource = null }: E
             label
             dice
             text
+            circumstance {
+              tone
+              label
+              short
+              reason
+            }
             damage {
               type
               label

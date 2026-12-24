@@ -76,7 +76,7 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
             ],
             Now);
         session.ChangeNotes("The baron lies", Now);
-        session.StartFight(encounterId, [Contender.Of(combatant, null, new FighterValues(2, 18))], Now);
+        session.StartFight(encounterId, [Contender.Of(combatant, null, new FighterValues(2, 18, "2d20kl1+2"))], Now);
         var fighters = session.Run.Value.Fights[0].Fighters;
         session.ChangeFight(
             encounterId,
@@ -111,6 +111,30 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Empty(run.Path);
         Assert.Empty(run.Fights);
         Assert.Empty(run.Notes);
+    }
+
+    [Fact]
+    public async Task ReadsAFighterStoredWithoutInitiativeDice()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var campaignId = CampaignId.New();
+        var session = Create(campaignId);
+        var character = CharacterFactory.InCampaign(campaignId, "Mira");
+        session.StartFight(EncounterId.New(), [Contender.Of(character, new FighterValues(3, null, "2d20kl1+3"))], Now);
+        await repository.AddAsync(session, Token);
+        var sessions = database.GetCollection<BsonDocument>(SessionDocument.CollectionName);
+        Assert.Equal(
+            "2d20kl1+3", (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Fights[0].Fighters[0].InitiativeDice);
+
+        var stored = await sessions.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+        Assert.True(stored["run"]["fights"][0]["fighters"][0].AsBsonDocument.Contains("initiativeDice"));
+        stored["run"]["fights"][0]["fighters"][0].AsBsonDocument.Remove("initiativeDice");
+        await sessions.ReplaceOneAsync(Builders<BsonDocument>.Filter.Empty, stored, cancellationToken: Token);
+
+        var fighter = (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Fights[0].Fighters[0];
+
+        Assert.Equal((3, null), (fighter.InitiativeBonus, fighter.InitiativeDice));
     }
 
     [Fact]

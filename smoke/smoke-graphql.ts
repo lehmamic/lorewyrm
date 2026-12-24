@@ -536,6 +536,7 @@ const fighter = {
   __typename: 'Fighter',
   number: null,
   initiativeBonus: 1,
+  initiativeDice: null,
   conditions: [],
   isOut: false,
 };

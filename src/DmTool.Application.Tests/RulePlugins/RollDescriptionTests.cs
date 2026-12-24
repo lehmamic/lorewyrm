@@ -2,6 +2,7 @@ using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Exceptions;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.RulePlugins.Queries.DescribeCharacterRolls;
 using DmTool.Domain;
 using DmTool.Domain.Campaigns;
@@ -31,7 +32,8 @@ public sealed class RollDescriptionTests
             """
             [{"id":"longsword","type":"attack","label":"Longsword","dice":"1d20+5","modifier":5,"text":"1d20+5",
               "damage":[{"id":"longsword-damage","type":"damage","dice":"1d8+3","modifier":3,"damageType":"slashing","text":"1d8+3 slashing"}]},
-             {"id":"save-dex","type":"save","difficulty":13,"stat":"DEX","onSuccess":"half","text":"DC 13 DEX"}]
+             {"id":"save-dex","type":"save","difficulty":13,"stat":"DEX","onSuccess":"half","text":"DC 13 DEX",
+              "circumstance":{"tone":"unfavorable","label":"Disadvantage","short":"D","reason":"No training with Leather Armor"}}]
             """);
 
         var rolls = await Handler().Handle(new DescribeCharacterRollsQuery(campaign.Id, Character, "de"), Token);
@@ -42,6 +44,10 @@ public sealed class RollDescriptionTests
         Assert.Equal(("damage", "slashing", "1d8+3 slashing"), (damage.Type, damage.DamageType, damage.Text));
         Assert.Equal((13, "DEX", "half", (int?)null), (rolls[1].Difficulty, rolls[1].Stat, rolls[1].OnSuccess, rolls[1].Modifier));
         Assert.Empty(rolls[1].Damage);
+        Assert.Null(rolls[0].Circumstance);
+        Assert.Equal(
+            new RollCircumstanceResponse("unfavorable", "Disadvantage", "D", "No training with Leather Armor"),
+            rolls[1].Circumstance);
         await _engine.Received(1).InvokeAsync(
             Arg.Any<RulePluginScript>(),
             Arg.Any<IRuleEntrySource>(),

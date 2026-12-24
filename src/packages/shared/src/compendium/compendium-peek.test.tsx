@@ -143,6 +143,22 @@ describe('compendium peek', () => {
     );
   });
 
+  it('marks a resolved roll and offers no dice for an impossible one', async () => {
+    const circumstance = {
+      __typename: 'RollCircumstance',
+      tone: 'impossible',
+      label: 'Cannot be made',
+      short: 'X',
+      reason: 'No training',
+    };
+    const [resolved] = emberDart.resolvedRolls as object[];
+    const { peek } = await openPeek({ ...emberDart, resolvedRolls: [{ ...resolved, circumstance }] });
+
+    expect(await peek.findByRole('button', { name: 'Cannot be made: No training' })).toBeInTheDocument();
+    expect(peek.queryByRole('button', { name: /^Roll/ })).not.toBeInTheDocument();
+    expect(peek.queryByText('1d10 Fire')).not.toBeInTheDocument();
+  });
+
   it('says when a roll failed', async () => {
     const resolveRoll = vi.fn<PluginHost['resolveRoll']>().mockRejectedValue(new Error('broken'));
     const { peek, user } = await openPeek(emberDart, { pluginHost: createTestPluginHost({ resolveRoll }) });

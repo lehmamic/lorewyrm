@@ -32,8 +32,8 @@ public sealed class EntryReferenceTraversalTests
     [
         "Article.Aliases", "Article.Name", "Article.SourceKey", "ArticleReference.Field", "Campaign.Name",
         "Character.Aliases", "Character.Name", "CharacterCalculation.PluginVersion", "CharacterCalculation.Rolls.Key",
-        "Combatant.Name", "Encounter.Title", "Fighter.Name", "Session.Title", "Statblock.Name", "Statblock.SourceKey",
-        "WorkflowDraft.StepId", "WorkflowDraft.WorkflowId", "World.Name", "OfficialSetting.Name", "Party.Name",
+        "Combatant.Name", "Encounter.Title", "Fighter.InitiativeDice", "Fighter.Name", "Session.Title", "Statblock.Name",
+        "Statblock.SourceKey", "WorkflowDraft.StepId", "WorkflowDraft.WorkflowId", "World.Name", "OfficialSetting.Name", "Party.Name",
         "Party.PlannedPlayers",
     ];
 
@@ -147,7 +147,7 @@ public sealed class EntryReferenceTraversalTests
 
     private static Fighter Fighter(string groupKey, int initiative) =>
         new(
-            FighterId.New(), CombatantId.New(), null, "Rat", 1, FighterSide.Enemy, groupKey, initiative, 0, 10, 0,
+            FighterId.New(), CombatantId.New(), null, "Rat", 1, FighterSide.Enemy, groupKey, initiative, 0, "2d20kl1", 10, 0,
             [new FighterCondition(OldId, 1)], IsOut: false);
 
     private static Session Session(params Fighter[] fighters) =>

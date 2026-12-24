@@ -72,7 +72,7 @@ that loses it is not saved. Throw when a state cannot be migrated: the old one s
 
 ## Rename an entry
 
-An entry whose id changes names its former ids in `replaces` (API 1.16). The app then leads every old id to the new entry and rewrites the
+An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
 stored references. Your plugin only sees the new id. `lorewyrm plugin test` and `verifyPluginMigrations` replace the old ids in the
 snapshots of `migrations/fixtures/` in the same way before `migrate`, so never edit those files.
 
@@ -89,6 +89,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.16.x` describes API `1.16`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.17.x` describes API `1.17`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

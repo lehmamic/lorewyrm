@@ -13,6 +13,7 @@ import {
 import type { DerivedStats, Inventory, PluginPack, RollDescription } from '@lorewyrm/plugin-api';
 
 import { ConditionList } from '../character-sheet/condition-list';
+import { isImpossible } from '../character-sheet/roll-circumstance';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
@@ -185,11 +186,11 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
       <StoredValues title={t`Saved values`} values={values} />
       <StoredValues
         title={t`Saved rolls`}
-        values={rolls.map(({ id, label, text, damage = [] }) => ({
-          key: id,
-          label: label ?? id,
-          text: [text, ...damage.map((part) => part.text)].join(' · '),
-        }))}
+        values={rolls.map(({ id, label, text, damage = [], circumstance }) => {
+          const hint = circumstance && `${circumstance.label}: ${measures.text(circumstance.reason)}`;
+          const dice = isImpossible(circumstance) ? [] : [text, ...damage.map((part) => part.text)];
+          return { key: id, label: label ?? id, text: [...dice, hint].filter(Boolean).join(' · ') };
+        })}
       />
     </CharacterRulesScope>
   );

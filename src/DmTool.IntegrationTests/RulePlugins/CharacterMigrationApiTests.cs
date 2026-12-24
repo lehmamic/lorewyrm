@@ -374,7 +374,7 @@ public sealed class CharacterMigrationApiTests : IAsyncLifetime
             : [];
         return await ArchiveAsync(
             "1.2.0",
-            "1.16",
+            "1.17",
             await File.ReadAllBytesAsync(Path.Combine(Fixture, "system.js"), Token),
             Encoding.UTF8.GetBytes(pack.ToJsonString()),
             compendium);

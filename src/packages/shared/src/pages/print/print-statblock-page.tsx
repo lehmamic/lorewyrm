@@ -72,7 +72,13 @@ function StatblockPrint({ campaignId, statblockId }: { campaignId: string; statb
   return (
     <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
       {(rules) => (
-        <RuleEntriesProvider systemId={rules.systemId} campaignId={campaignId} onlyUnlocked pack={rules.pack}>
+        <RuleEntriesProvider
+          systemId={rules.systemId}
+          campaignId={campaignId}
+          onlyUnlocked
+          pack={rules.pack}
+          replacedEntries={rules.replacedEntries}
+        >
           <StatblockCards {...rules} campaignId={campaignId} statblockId={statblockId} />
         </RuleEntriesProvider>
       )}

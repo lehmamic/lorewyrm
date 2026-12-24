@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Invitations;
 using DmTool.Domain.Users;
@@ -9,7 +10,7 @@ using NodaTime;
 
 namespace DmTool.Domain.Sessions;
 
-public sealed class Session : Entity<SessionId>
+public sealed class Session : Entity<SessionId>, IReferencesEntries
 {
     public const int TitleMaxLength = 120;
     public const int MaxGameMasterProposals = 10;
@@ -291,6 +292,12 @@ public sealed class Session : Entity<SessionId>
 
         DeletedAt = null;
         UpdatedAt = now;
+    }
+
+    public void MapEntryReferences(EntryReferenceMap map)
+    {
+        Plan = new GameMasterSecret<SessionPlan>(Plan.Value.WithEntryReferences(map));
+        Run = new GameMasterSecret<SessionRun>(Run.Value.WithEntryReferences(map));
     }
 
     public void MarkSaved(long version) => Version = version;

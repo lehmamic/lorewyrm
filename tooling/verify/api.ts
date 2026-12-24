@@ -1,5 +1,8 @@
+import { execFile } from 'node:child_process';
+
 import { CliError, didYouMean, script } from './cli.ts';
-import type { Person } from './issuer.ts';
+import { repository } from './instance.ts';
+import { type Person, publisher } from './issuer.ts';
 
 export type Answer = { text: string; value: unknown };
 export type Tool = { name: string; description?: string; inputSchema: { required?: string[] } };
@@ -85,7 +88,11 @@ export function createMcpClient(post: (init: Request) => Promise<Response>) {
 }
 export type McpClient = ReturnType<typeof createMcpClient>;
 
-export function createApi(serverUrl: string, tokenOf: (person: Person) => string | Promise<string>) {
+export function createApi(
+  serverUrl: string,
+  tokenOf: (person: Person) => string | Promise<string>,
+  issuerUrl?: string,
+) {
   async function send(person: Person, path: string, init: RequestInit & { headers?: Record<string, string> }) {
     const headers = { ...init.headers, authorization: `Bearer ${await tokenOf(person)}` };
     const response = await fetch(new URL(path, serverUrl), { ...init, headers, redirect: 'manual' }).catch(
@@ -149,6 +156,34 @@ export function createApi(serverUrl: string, tokenOf: (person: Person) => string
 
   const mcp = (person: Person) => createMcpClient((init) => send(person, '/mcp', init));
 
-  return { graphql, mcp, http };
+  function cli(args: string[]): Promise<Answer> {
+    if (!issuerUrl) {
+      return Promise.reject(new CliError('There is no issuer for the command.', `Run: ${script} doctor`));
+    }
+    const env = {
+      ...process.env,
+      LOREWYRM_API_URL: serverUrl,
+      LOREWYRM_ISSUER: issuerUrl,
+      LOREWYRM_PUBLISHER_SECRET: publisher.secret,
+    };
+    const options = { cwd: repository, env, timeout: 120_000 };
+    return new Promise((resolve, reject) => {
+      execFile(process.execPath, ['tooling/lorewyrm.ts', ...args], options, (error, stdout, stderr) => {
+        const exitCode = error ? error.code : 0;
+        if (typeof exitCode !== 'number') {
+          reject(new CliError(`The command did not end: ${error?.message}`, `Run: ${script} doctor`));
+          return;
+        }
+        const answer = answerOf(`${stdout}${stderr}exit code ${exitCode}`);
+        if (exitCode === 0) {
+          resolve(answer);
+        } else {
+          reject(new RefusedCall(answer.text, refusedNext));
+        }
+      });
+    });
+  }
+
+  return { graphql, mcp, http, cli };
 }
 export type Api = ReturnType<typeof createApi>;

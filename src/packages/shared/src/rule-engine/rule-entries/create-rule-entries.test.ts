@@ -99,3 +99,98 @@ describe('createRuleEntries', () => {
     await expect(entries.search(classes)).resolves.toHaveLength(3);
   });
 });
+
+describe('createRuleEntries with replaced entry ids', () => {
+  const renamed = { ...compendiumEntry('demo:class:sentinel'), replacedIds: ['demo:class:warden'] };
+
+  function setUpRenamed(packEntries: PluginPack['entries'], compendium: RuleEntry[] = [renamed]) {
+    const loader = {
+      byFilter: vi.fn<RuleEntryLoader['byFilter']>(() => Promise.resolve(compendium)),
+      byIds: vi.fn<RuleEntryLoader['byIds']>((ids) =>
+        Promise.resolve(
+          compendium.filter(({ entry, replacedIds }) =>
+            [entry.id, ...(replacedIds ?? [])].some((id) => ids.includes(id)),
+          ),
+        ),
+      ),
+    };
+    return createRuleEntries({ entries: packEntries }, loader);
+  }
+
+  it('answers a former id of a compendium entry with the new entry', async () => {
+    const entries = setUpRenamed([]);
+
+    const resolved = await entries.resolve(['demo:class:warden']);
+
+    expect(resolved['demo:class:warden']?.id).toBe('demo:class:sentinel');
+    expect(entries.find('demo:class:warden')).toBe(renamed);
+    expect(await entries.search({ ids: ['demo:class:warden', 'demo:class:sentinel'] })).toEqual([renamed]);
+  });
+
+  it('answers a former id of a pack entry before and after loading', async () => {
+    const entries = setUpRenamed(
+      [{ id: 'demo:class:keeper', type: 'class', name: { en: 'Keeper' }, replaces: ['demo:class:porter'] }],
+      [],
+    );
+
+    expect(entries.find('demo:class:porter')?.entry.id).toBe('demo:class:keeper');
+    expect((await entries.resolve(['demo:class:porter']))['demo:class:porter']?.id).toBe('demo:class:keeper');
+    expect((await entries.search({ types: ['class'] })).map(({ entry }) => entry.id)).toEqual(['demo:class:keeper']);
+  });
+
+  it('keeps the pack entry that another compendium entry claims', async () => {
+    const entries = setUpRenamed([{ id: 'demo:class:warden', type: 'class', name: { en: 'Warden' } }]);
+
+    expect((await entries.resolve(['demo:class:warden']))['demo:class:warden']?.name).toEqual({ en: 'Warden' });
+    await entries.search({ types: ['class'] });
+    expect(entries.find('demo:class:warden')?.entry.id).toBe('demo:class:warden');
+  });
+
+  it('rewrites the rules of pack and compendium entries with the replacements of the plugin', async () => {
+    const dart: RuleEntry = {
+      entry: {
+        id: 'demo:spell:dart',
+        type: 'spell',
+        name: { en: 'Dart' },
+        grants: [
+          { type: 'entry', entry: 'demo:class:warden' },
+          { type: 'entry', entry: 'demo:class:warden-elite' },
+        ],
+        prerequisites: { has: 'demo:class:warden' },
+        data: { picks: { 'demo:class:warden#skill': 1 } },
+      },
+      isOpen: true,
+      isInCompendium: true,
+    };
+    const keeper: PluginPack['entries'][number] = {
+      id: 'demo:class:sentinel',
+      type: 'class',
+      name: { en: 'Sentinel' },
+      replaces: ['demo:class:guardian'],
+      prerequisites: { not: { has: 'demo:class:warden' } },
+    };
+    const loader = { byFilter: () => Promise.resolve([dart]), byIds: () => Promise.resolve([dart]) };
+    const replaced = new Map([
+      ['demo:class:warden', 'demo:class:sentinel'],
+      ['demo:class:guardian', 'demo:class:sentinel'],
+    ]);
+    const entries = createRuleEntries({ entries: [keeper] }, loader, replaced);
+
+    const resolved = await entries.resolve(['demo:spell:dart', 'demo:class:warden']);
+
+    expect(resolved['demo:spell:dart']).toMatchObject({
+      grants: [{ entry: 'demo:class:sentinel' }, { entry: 'demo:class:warden-elite' }],
+      prerequisites: { has: 'demo:class:sentinel' },
+      data: { picks: { 'demo:class:sentinel#skill': 1 } },
+    });
+    expect(resolved['demo:class:warden']).toEqual({
+      ...keeper,
+      prerequisites: { not: { has: 'demo:class:sentinel' } },
+    });
+    expect(entries.find('demo:class:warden')?.entry).toBe(resolved['demo:class:warden']);
+    expect((await entries.search({ types: ['spell'] })).map(({ entry }) => entry)).toEqual([
+      resolved['demo:spell:dart'],
+    ]);
+    expect((await entries.search({ ids: ['demo:class:warden'] })).map(({ entry }) => entry.id)).toEqual([keeper.id]);
+  });
+});

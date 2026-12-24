@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 
@@ -12,13 +13,19 @@ public sealed class CharacterRuleSession
     private readonly IRuleEngine _engine;
     private readonly RulePlugin _plugin;
     private readonly LoadOpenEntries _loadOpen;
+    private readonly Func<CancellationToken, Task<EntryReplacements>> _loadReplacements;
     private readonly PluginPackEntrySource _pack;
     private readonly Dictionary<string, JsonElement?> _known = new(StringComparer.Ordinal);
     private readonly Dictionary<CompendiumEntryId, ContentPackId> _usedEntries = [];
     private readonly HashSet<string> _lockedEntries = new(StringComparer.Ordinal);
 
-    internal CharacterRuleSession(IRuleEngine engine, RulePlugin plugin, LoadOpenEntries loadOpen)
+    internal CharacterRuleSession(
+        IRuleEngine engine,
+        RulePlugin plugin,
+        LoadOpenEntries loadOpen,
+        Func<CancellationToken, Task<EntryReplacements>> loadReplacements)
     {
+        _loadReplacements = loadReplacements;
         _engine = engine;
         _plugin = plugin;
         _loadOpen = loadOpen;
@@ -42,6 +49,8 @@ public sealed class CharacterRuleSession
         string locale,
         CancellationToken cancellationToken)
     {
+        var replacements = await _loadReplacements(cancellationToken);
+        input = (input.Definition, replacements.InJson(input.Value));
         for (var round = 0; round < MaxRounds; round++)
         {
             var entries = new RecordingRuleEntrySource(_known, _pack);
@@ -62,7 +71,7 @@ public sealed class CharacterRuleSession
                 return result!;
             }
 
-            await LoadAsync(entries.Missed, cancellationToken);
+            await LoadAsync(entries.Missed, replacements, cancellationToken);
         }
 
         throw new RuleEngineException(
@@ -72,7 +81,8 @@ public sealed class CharacterRuleSession
             $"still asked for new entries after {MaxRounds} rounds.");
     }
 
-    private async Task LoadAsync(IReadOnlyCollection<string> ids, CancellationToken cancellationToken)
+    private async Task LoadAsync(
+        IReadOnlyCollection<string> ids, EntryReplacements replacements, CancellationToken cancellationToken)
     {
         var (open, locked) = await _loadOpen(ids, cancellationToken);
         _lockedEntries.UnionWith(locked);
@@ -81,11 +91,11 @@ public sealed class CharacterRuleSession
             if (open.TryGetValue(id, out var found))
             {
                 _known[id] = found.Entry;
-                _usedEntries[CompendiumEntryId.From(id)] = found.Pack;
+                _usedEntries[found.Id] = found.Pack;
             }
             else
             {
-                _known[id] = _pack.Find(id);
+                _known[id] = _pack.Find(replacements.InId(id)) is { } packed ? replacements.InJson(packed) : null;
             }
         }
     }

@@ -9,6 +9,8 @@ internal sealed class InMemorySessionRepository : ISessionRepository
 {
     private readonly Dictionary<SessionId, Session> _sessions = [];
 
+    public IReadOnlyCollection<Session> All => _sessions.Values;
+
     public int ConflictsAhead { get; set; }
 
     public Action<Session>? CompetingChange { get; set; }

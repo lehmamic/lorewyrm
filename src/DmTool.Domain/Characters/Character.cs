@@ -1,5 +1,6 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
@@ -8,7 +9,7 @@ using NodaTime;
 
 namespace DmTool.Domain.Characters;
 
-public sealed class Character : Entity<CharacterId>
+public sealed class Character : Entity<CharacterId>, IReferencesEntries
 {
     public const int NameMaxLength = 120;
     public const int StateMaxLength = 200_000;
@@ -375,6 +376,16 @@ public sealed class Character : Entity<CharacterId>
             : StateVersion < target ? RefusedMigrations.Find(target.MajorLine)
             : null;
         return MigrationHold != before;
+    }
+
+    public void MapEntryReferences(EntryReferenceMap map)
+    {
+        State = State is { } state ? map("state", EntryReferenceForm.Json, state, StateMaxLength) : null;
+        Draft = Draft is { } draft
+            ? draft with { State = map("draft", EntryReferenceForm.Json, draft.State, StateMaxLength) }
+            : null;
+        Play = Play is { } play ? map("play", EntryReferenceForm.Json, play, PlayMaxLength) : null;
+        Calculation = Calculation?.WithEntryReferences(map);
     }
 
     public void KeepStateFor(PluginVersion version)

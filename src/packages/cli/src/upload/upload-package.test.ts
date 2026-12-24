@@ -207,6 +207,133 @@ describe('uploadArchive', () => {
   });
 });
 
+describe('uploadArchive with a trial migration', () => {
+  const archive = new Uint8Array([1, 2, 3]);
+  const nobody = {
+    characters: { ok: 0, failed: 0, waitingForBook: 0 },
+    statblocks: { ok: 0, failed: 0 },
+    failures: [],
+  };
+  const pluginAnswer = (status: string, migration?: object) =>
+    answer(
+      200,
+      JSON.stringify({
+        kind: 'plugin',
+        id: 'migrating',
+        version: '1.1.0',
+        status,
+        warnings: [],
+        details: { goldenCases: 2, contentPacks: [], migration },
+      }),
+    );
+  const dryRun = () => uploadArchive(apiUrl, 'secret', archive, true);
+  const failure = (number: number, kind = 'character', message = 'Refused.') => ({
+    kind,
+    id: `id-${number}`,
+    stateVersion: '1.0.0',
+    message,
+  });
+
+  it('succeeds when everything can be migrated', async () => {
+    pluginAnswer('imported', {
+      ...nobody,
+      characters: { ok: 3, failed: 0, waitingForBook: 0 },
+      statblocks: { ok: 2, failed: 0 },
+    });
+
+    expect(await dryRun()).toEqual({
+      ok: true,
+      message: [
+        'plugin migrating 1.1.0: imported (2 golden cases passed)',
+        'Trial migration of what the server stores:',
+        '  Characters: 3 ok, 0 failed, 0 waiting for a book',
+        '  Stat blocks: 2 ok, 0 failed',
+        'Dry run: nothing was written.',
+      ].join('\n'),
+    });
+  });
+
+  it('fails and lists every failure', async () => {
+    const characters = Array.from({ length: 11 }, (_, index) => failure(index + 1));
+    pluginAnswer('imported', {
+      characters: { ok: 1, failed: 11, waitingForBook: 0 },
+      statblocks: { ok: 0, failed: 1 },
+      failures: [...characters, failure(12, 'statblock', 'No health.')],
+    });
+
+    const outcome = await dryRun();
+
+    expect(outcome.ok).toBe(false);
+    expect(outcome.message.split('\n')).toEqual([
+      'plugin migrating 1.1.0: imported (2 golden cases passed)',
+      'Trial migration of what the server stores:',
+      '  Characters: 1 ok, 11 failed, 0 waiting for a book',
+      '  Stat blocks: 0 ok, 1 failed',
+      ...characters.map(({ id }) => `  - Failed character ${id} (state version 1.0.0): Refused.`),
+      '  - Failed stat block id-12 (state version 1.0.0): No health.',
+      'Dry run: nothing was written.',
+    ]);
+  });
+
+  it.each([
+    ['characters', { characters: { ok: 0, failed: 1, waitingForBook: 0 } }],
+    ['stat blocks', { statblocks: { ok: 0, failed: 1 } }],
+  ])('fails for failed %s alone', async (_, counts) => {
+    pluginAnswer('imported', { ...nobody, ...counts });
+
+    expect((await dryRun()).ok).toBe(false);
+  });
+
+  it('succeeds when characters only wait for a book', async () => {
+    pluginAnswer('imported', { ...nobody, characters: { ok: 0, failed: 0, waitingForBook: 4 } });
+
+    const outcome = await dryRun();
+
+    expect(outcome.ok).toBe(true);
+    expect(outcome.message).toContain('4 waiting for a book');
+  });
+
+  it('counts the failures of a version that is already installed', async () => {
+    pluginAnswer('unchanged', { ...nobody, statblocks: { ok: 0, failed: 1 }, failures: [failure(1, 'statblock')] });
+
+    expect((await dryRun()).ok).toBe(false);
+  });
+
+  it('prints a message of a plugin on one line without control characters', async () => {
+    const message = 'first\r\n::error::second\u001b[31m third\u2028fourth\u202e';
+    pluginAnswer('imported', {
+      ...nobody,
+      characters: { ok: 0, failed: 1, waitingForBook: 0 },
+      failures: [failure(1, 'character', message)],
+    });
+
+    expect((await dryRun()).message).toContain(
+      '  - Failed character id-1 (state version 1.0.0): first ::error::second [31m third fourth \n',
+    );
+  });
+
+  it.each(['imported', 'updated'])('fails when the server answers %s without a trial', async (status) => {
+    pluginAnswer(status);
+
+    const outcome = await dryRun();
+
+    expect(outcome.ok).toBe(false);
+    expect(outcome.message).toContain('The server is too old for a trial migration');
+  });
+
+  it('accepts no trial for a version that a higher one has replaced', async () => {
+    pluginAnswer('unchanged');
+
+    expect((await dryRun()).ok).toBe(true);
+  });
+
+  it('expects no trial from a real upload', async () => {
+    pluginAnswer('imported');
+
+    expect((await uploadArchive(apiUrl, 'secret', archive)).ok).toBe(true);
+  });
+});
+
 describe('mayUpload', () => {
   it.each([
     [token({ realm_access: { roles: ['offline_access', 'administrator'] } }), true],

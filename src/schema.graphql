@@ -907,6 +907,8 @@ type CompendiumEntry {
   schemaVersion: Int!
   facets: [EntryFacet!]!
   rarity: EntryRarity
+  "The former ids of this entry that still lead to it."
+  replacedIds: [String!]!
   "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign (by default the one the entry was read in) its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
   resolvedRolls(
     campaignId: ID
@@ -945,6 +947,8 @@ type CompendiumLinkTarget {
   entryId: String!
   type: String!
   name: String!
+  "The former ids of this entry that still lead to it."
+  replacedIds: [String!]!
 }
 
 type CompendiumType {
@@ -1161,6 +1165,11 @@ type EntryRarity {
   name: String!
 }
 
+type EntryReplacement {
+  from: String!
+  to: String!
+}
+
 type Fighter {
   fighterId: ID!
   combatantId: ID
@@ -1173,6 +1182,8 @@ type Fighter {
   groupKey: String!
   initiative: Int
   initiativeBonus: Int
+  "What a character rolls for initiative, modifier included, such as 2d20kl1+3. Rolled instead of dice and bonus."
+  initiativeDice: String
   maximumHitPoints: Int
   damage: Int!
   conditions: [FighterCondition!]!
@@ -1309,6 +1320,10 @@ type MigrationRun {
   backupsUntil: DateTime
   revertedAt: DateTime
   canBeTakenBack: Boolean!
+  "The replaced ids of a run that rewrites references, empty for other runs."
+  replacements: [EntryReplacement!]!
+  "The content pack or rule system whose entries replaced the ids, null for other runs. Its version is the target version."
+  causeName: String
 }
 
 type MigrationRunDetail {
@@ -1530,6 +1545,7 @@ type ResolvedRoll {
   onSuccess: String
   text: String!
   damage: [ResolvedRoll!]!
+  circumstance: RollCircumstance
 }
 
 type RestoreArticlePayload {
@@ -1628,6 +1644,16 @@ type RhythmSlot {
   weeks: [MonthWeek!]!
 }
 
+"Why a roll is not made as usual, in the words of the rule plugin."
+type RollCircumstance {
+  "favorable, unfavorable or impossible."
+  tone: String!
+  label: String!
+  "The short form of the label."
+  short: String!
+  reason: String!
+}
+
 type RulePlugin {
   id: ID!
   systemId: String!
@@ -1640,6 +1666,8 @@ type RulePlugin {
   pack: String!
   "The theme of the plugin as JSON, or null when it has none."
   theme: String
+  "The former ids of entries and the entries they lead to with this plugin, from its pack and the compendium."
+  replacedEntries: [EntryReplacement!]! @cost(weight: "10")
 }
 
 type RuleSystem {
@@ -3175,6 +3203,12 @@ enum MigrationRunStatus {
 enum MigrationSubjectKind {
   CHARACTER
   STATBLOCK
+  ARTICLE
+  ENCOUNTER
+  SESSION
+  SESSION_LOG
+  WORLD
+  CAMPAIGN
 }
 
 enum MigrationTrigger {
@@ -3182,6 +3216,7 @@ enum MigrationTrigger {
   CAMPAIGN_UPGRADE
   CHARACTER_UPGRADE
   OPENED
+  REPLACED_ENTRIES
 }
 
 enum MonthWeek {

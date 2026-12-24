@@ -31,9 +31,12 @@ internal static partial class SessionMapper
     public static partial PrepTaskResponse ToResponse(this PrepTask task);
 
     [MapperIgnoreSource(nameof(SessionFight.IsEnded))]
-    public static partial SessionFightResponse ToResponse(this SessionFight fight);
+    [MapperIgnoreSource(nameof(SessionFight.Fighters))]
+    public static partial SessionFightResponse ToResponse(this SessionFight fight, IReadOnlyList<FighterResponse> fighters);
 
-    private static partial FighterResponse ToResponse(Fighter fighter);
+    [MapperIgnoreSource(nameof(Fighter.Name))]
+    [MapperIgnoreSource(nameof(Fighter.EntryId))]
+    public static partial FighterResponse ToResponse(this Fighter fighter, string name);
 
     private static Guid MapEncounterId(EncounterId id) => id.Value;
 

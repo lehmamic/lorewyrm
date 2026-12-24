@@ -9,7 +9,7 @@ using DmTool.Domain.Sessions;
 namespace DmTool.Application.Encounters;
 
 public sealed class EncounterResponses(
-    ICharacterRepository characters, IArticleRepository articles, ISessionRepository sessions)
+    ICharacterRepository characters, IArticleRepository articles, ISessionRepository sessions, OpponentNames opponentNames)
 {
     public async Task<EncounterResponse> CreateAsync(
         Encounter encounter, Campaign campaign, CancellationToken cancellationToken) =>
@@ -38,18 +38,28 @@ public sealed class EncounterResponses(
                 .Where(session => !session.IsDeleted && session.CampaignId == campaign.Id)
                 .ToDictionary(session => session.Id);
 
-        return [.. encounters.Select(encounter => Create(encounter, party, scenesById, sessionsById))];
+        var names = await opponentNames.LoadAsync(
+            encounters.SelectMany(encounter => encounter.Combatants)
+                .Select(combatant => new StoredOpponent(campaign, combatant.Source.EntryId)),
+            cancellationToken);
+
+        return [.. encounters.Select(encounter => Create(encounter, party, scenesById, sessionsById, names))];
     }
 
     private static EncounterResponse Create(
         Encounter encounter,
         IReadOnlyList<Character> characters,
         Dictionary<ArticleId, Article> scenesById,
-        Dictionary<SessionId, Session> sessionsById)
+        Dictionary<SessionId, Session> sessionsById,
+        ShownOpponentNames names)
     {
         var participants = encounter.ParticipantsAmong(characters).Select(character => character.Id).ToHashSet();
 
         return encounter.ToResponse(
+            [
+                .. encounter.Combatants.Select(combatant => combatant.ToResponse(
+                    names.Of(encounter.CampaignId, combatant.Source.EntryId, combatant.Name))),
+            ],
             [
                 .. encounter.PartyAmong(characters)
                     .OrderBy(character => character.Name, StringComparer.OrdinalIgnoreCase)

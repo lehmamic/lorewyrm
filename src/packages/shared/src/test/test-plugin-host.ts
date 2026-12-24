@@ -30,6 +30,7 @@ export function rulePluginFixture(bundle: PluginBundle) {
     script,
     pack: JSON.stringify(pack),
     theme: pack.theme ? JSON.stringify(pack.theme) : null,
+    replacedEntries: [],
   };
 }
 

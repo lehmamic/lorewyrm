@@ -1,4 +1,5 @@
 using DmTool.Domain.Compendium;
+using MongoDB.Bson.Serialization.Attributes;
 using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
@@ -27,7 +28,8 @@ internal sealed record EntryLayerDocument(
     int SchemaVersion,
     string ContentHash,
     Instant? RemovedAt,
-    Instant? RetiredAt = null)
+    Instant? RetiredAt = null,
+    [property: BsonIgnoreIfNull] List<string>? Replaces = null)
 {
     public static EntryLayerDocument From(EntryLayer layer) =>
         new(
@@ -54,7 +56,8 @@ internal sealed record EntryLayerDocument(
             layer.SchemaVersion,
             layer.ContentHash,
             layer.RemovedAt,
-            layer.RetiredAt);
+            layer.RetiredAt,
+            layer.Replaces.Count == 0 ? null : [.. layer.Replaces.Select(replaced => replaced.Value)]);
 
     public EntryLayer ToLayer() =>
         new(
@@ -74,5 +77,8 @@ internal sealed record EntryLayerDocument(
             SchemaVersion,
             ContentHash,
             RemovedAt,
-            RetiredAt);
+            RetiredAt)
+        {
+            Replaces = [.. (Replaces ?? []).Select(CompendiumEntryId.From)],
+        };
 }

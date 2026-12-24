@@ -197,6 +197,58 @@ public sealed class ContentPackRetirementTests : IAsyncLifetime
         Assert.Equal(saved, _context.Compendium.SavedCount);
     }
 
+    [Fact]
+    public async Task RefusesToRestoreAPackWhoseReplacementAnotherPackTookOver()
+    {
+        const string former = "dnd-2024:spell:cinder-dart";
+        var replacing = SamplePackJson("1.1.0");
+        replacing["entries"]![0]!["replaces"] = new JsonArray(former);
+        await Import(replacing);
+        await Retire();
+        var second = SecondPackJson();
+        second["entries"]![0]!["id"] = "dnd-2024:spell:other-dart";
+        second["entries"]![0]!["replaces"] = new JsonArray(former);
+        await Import(second);
+
+        var exception = await Assert.ThrowsAsync<InvalidInputException>(async () => await Restore());
+
+        Assert.Contains($"{former} is replaced by more than one entry", exception.Message, StringComparison.Ordinal);
+        Assert.All(_context.Compendium.All.Where(entry => entry.LayerOf(SamplePack) is not null),
+            entry => Assert.NotNull(entry.LayerOf(SamplePack)!.RetiredAt));
+    }
+
+    [Fact]
+    public async Task RetiringThePackThatStillHadTheFormerIdStartsTheRunOnce()
+    {
+        await Import(SecondPackJson());
+        var former = SecondPackJson()["entries"]![0]!["id"]!.GetValue<string>();
+        var renaming = SamplePackJson("1.1.0");
+        renaming["entries"]![0]!["id"] = "dnd-2024:spell:renamed-dart";
+        renaming["entries"]![0]!["replaces"] = new JsonArray(former);
+        await Import(renaming);
+        Assert.Empty(_context.MigrationRunRepository.Runs);
+
+        await Retire(Second);
+        await Restore(Second);
+        await Retire(Second);
+
+        var run = Assert.Single(_context.MigrationRunRepository.Runs);
+        Assert.Equal(
+            (former, "dnd-2024:spell:renamed-dart", Second),
+            (Assert.Single(run.Replacements).From.Value, run.Replacements[0].To.Value, run.Cause!.Name));
+    }
+
+    [Fact]
+    public async Task TheImportAtStartRejectsAWrongReplacement()
+    {
+        var pack = SamplePackJson("1.1.0");
+        pack["entries"]![0]!["replaces"] = new JsonArray(pack["entries"]![1]!["id"]!.GetValue<string>());
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Contains("still an entry of this pack", Assert.Single(exception.Problems), StringComparison.Ordinal);
+    }
+
     private static JsonNode SamplePackJson(string version = "1.0.0")
     {
         var pack = JsonNode.Parse(SampleContentPack.Load(Sample).Pack)!;
@@ -227,7 +279,7 @@ public sealed class ContentPackRetirementTests : IAsyncLifetime
     }
 
     private async Task<ImportContentPackResponse> Import(JsonNode pack) =>
-        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock)
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns)
             .Handle(new ImportContentPackCommand(pack.ToJsonString(), SampleContentPack.Load(Sample).Images), Token);
 
     private async Task<IReadOnlyList<ContentPackResponse>> List() =>

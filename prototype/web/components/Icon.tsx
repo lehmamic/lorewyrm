@@ -8,7 +8,7 @@ export const KIND_ICONS: Record<string, LucideIcon> = {
   spell: Sparkles, monster: Skull, item: Gem, rule: BookOpen, world: Globe, doc: FileText, npc: User, encounter: Swords, statblock: Shield,
 };
 
-/** icon per article category, the same Lucide icons as world-builder (`use-article-categories.ts`); scene and log are campaign-only */
+/** Lucide icon per article category; scene and log are campaign-only */
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   general: FileText, geography: Mountain, settlement: Castle, building: Building2, country: Flag, person: UserRound, organisation: Network,
   species: PawPrint, culture: Users, religion: Church, deity: Flame, myth: MoonStar, tradition: HandHeart, language: Languages, title: Award,

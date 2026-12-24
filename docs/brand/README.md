@@ -1,7 +1,7 @@
 # Lorewyrm brand
 
 The mark is a dragon head in profile, built from separate plates: two swept-back horns, upper and lower jaw with a
-fang, slit eye, nostril and a spiked neck. Below 24 px the detailed mark turns to noise, so small sizes use a
+fang, slit eye, nostril and a spiked neck. The details are not readable below 24 px, so small sizes use a
 simplified silhouette (one horn, one neck spike, eye).
 
 Colors come from the design system: app icon and favicon are a dark `--surface` tile with a `--border` frame and

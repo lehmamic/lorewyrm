@@ -57,6 +57,25 @@ internal static class RulePluginSchemas
         return errors.Length > 0 ? errors : [$"/: the document does not match {definition}"];
     }
 
+    public static IReadOnlySet<string> FixedPropertyLocations(string definition, JsonElement instance)
+    {
+        var results = Definition(definition).Evaluate(
+            instance, new EvaluationOptions { OutputFormat = OutputFormat.List, PreserveDroppedAnnotations = true });
+
+        return (results.Details ?? [])
+            .SelectMany(detail => NamesIn(detail.Annotations)
+                .Select(name => PropertyLocation(detail.InstanceLocation.ToString(), name)))
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    public static string PropertyLocation(string parent, string name) =>
+        $"{parent}/{name.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal)}";
+
+    private static IEnumerable<string> NamesIn(IReadOnlyDictionary<string, JsonElement>? annotations) =>
+        annotations is not null && annotations.TryGetValue("properties", out var names)
+            ? names.EnumerateArray().Select(name => name.GetString()!)
+            : [];
+
     private static string Location(EvaluationResults detail)
     {
         var location = detail.InstanceLocation.ToString();

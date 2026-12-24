@@ -1,0 +1,87 @@
+{
+  "manifest": {
+    "id": "daggerheart-curios",
+    "system": "daggerheart",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Sample curios",
+      "de": "Beispiel-Kuriositäten"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "daggerheart-curios-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Invented open rules",
+          "de": "Erfundene offene Regeln"
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented test content."
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "daggerheart:item:tin-whistle",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Tin Whistle",
+        "de": "Blechpfeife"
+      },
+      "description": {
+        "en": "A whistle that only gulls answer.",
+        "de": "Eine Pfeife, der nur Möwen antworten."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-curios-srd"
+        }
+      ],
+      "data": {}
+    },
+    {
+      "id": "daggerheart:item:brass-bell",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Brass Bell",
+        "de": "Messingglocke"
+      },
+      "description": {
+        "en": "A bell that rings once a day.",
+        "de": "Eine Glocke, die einmal am Tag läutet."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-curios-srd"
+        }
+      ],
+      "data": {}
+    },
+    {
+      "id": "daggerheart:adversary:ash-hound",
+      "type": "adversary",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Ash Hound",
+        "de": "Aschenhund"
+      },
+      "description": {
+        "en": "A hound that leaves warm prints.",
+        "de": "Ein Hund, der warme Spuren hinterlässt."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-curios-srd"
+        }
+      ],
+      "data": {
+        "tier": 1
+      }
+    }
+  ]
+}

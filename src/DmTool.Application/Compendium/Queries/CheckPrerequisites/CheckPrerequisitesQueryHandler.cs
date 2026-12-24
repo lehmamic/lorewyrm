@@ -1,14 +1,15 @@
 using DmTool.Application.Abstractions.Compendium;
-using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
+using DmTool.Domain.RuleSystems;
 using Mediator;
 
 namespace DmTool.Application.Compendium.Queries.CheckPrerequisites;
 
 [AllowWithoutResourceAuthorization("Checks a character the caller sends; ICompendiumSourceAccess checks the campaign and decides which books are open.")]
-public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
+public sealed class CheckPrerequisitesQueryHandler(
+    CompendiumEntryLookup lookup, EntryReplacementCatalog replacements, ICompendiumSourceAccess sourceAccess)
     : IQueryHandler<CheckPrerequisitesQuery, IReadOnlyList<PrerequisiteCheckResponse>>
 {
     public async ValueTask<IReadOnlyList<PrerequisiteCheckResponse>> Handle(
@@ -21,9 +22,11 @@ public sealed class CheckPrerequisitesQueryHandler(ICompendiumRepository compend
         }
 
         var ids = CompendiumEntryIds.Parse(query.EntryIds, CheckPrerequisitesQuery.MaxIds);
-        var found = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
+        var found = await lookup.FindAsync(ids, cancellationToken);
         var access = await sourceAccess.GetAsync(query.CampaignId, SourceScope.Character, cancellationToken);
-        var facts = CharacterFactsReader.Read(query.Character);
+        var system = RuleSystemId.From(query.Character.GetProperty("systemId").GetString()!);
+        var renamed = await replacements.LoadAsync(system, plugin: null, cancellationToken);
+        var facts = CharacterFactsReader.Read(renamed.InJson(query.Character));
 
         return
         [

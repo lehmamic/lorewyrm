@@ -2,8 +2,10 @@ using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Books;
 using DmTool.Application.Mail;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.RuleSystems;
 using NodaTime;
 
 namespace DmTool.Application.Compendium.Commands.ImportContentPack;
@@ -14,6 +16,7 @@ public sealed class ContentPackImporter(
     IContentPackRepository packs,
     IImageStore images,
     RuleSystemDirectory ruleSystems,
+    RulePluginSelection plugins,
     PublicAddress address,
     IClock clock)
 {
@@ -101,6 +104,34 @@ public sealed class ContentPackImporter(
             });
     }
 
+    internal async Task<ReplacementFindings> CheckReplacementsAsync(
+        RuleSystemId systemId,
+        IReadOnlyCollection<ReplacementEntry> incoming,
+        IReadOnlySet<ContentPackId> replacedPacks,
+        bool includeInstalledPlugin,
+        CancellationToken cancellationToken)
+    {
+        var plugin = includeInstalledPlugin
+            ? (await plugins.ResolveLatestForSystemAsync(systemId, cancellationToken)).Plugin
+            : null;
+        ReplacementEntry[] pluginEntries = plugin is null
+            ? []
+            : [.. ReplacementEntry.Of(PluginPackEntrySource.Of(plugin), plugin.Manifest)];
+        var stored = await compendium.ListReplacementsAsync(systemId, [], cancellationToken);
+
+        return stored.Claims.Count == 0 && incoming.Concat(pluginEntries).All(entry => entry.Replaces.Count == 0)
+            ? ReplacementFindings.None
+            : ReplacementRules.Check(
+                incoming, [.. pluginEntries, .. await ListActiveAsync(systemId, replacedPacks, cancellationToken)]);
+    }
+
+    private async Task<IEnumerable<ReplacementEntry>> ListActiveAsync(
+        RuleSystemId systemId, IReadOnlySet<ContentPackId> replacedPacks, CancellationToken cancellationToken) =>
+        (await compendium.ListBySystemAsync(systemId, cancellationToken))
+            .SelectMany(entry => entry.Layers
+                .Where(layer => !layer.IsRemoved && !replacedPacks.Contains(layer.PackId))
+                .Select(layer => new ReplacementEntry(entry.Id, $"the content pack {layer.PackId}", layer.Replaces)));
+
     private async Task<IReadOnlyList<RuleConflictResponse>> FindRuleConflictsAsync(
         ContentPack pack,
         IReadOnlyCollection<CompendiumEntry> stored,
@@ -143,7 +174,7 @@ public sealed class ContentPackImporter(
         }
 
         await SaveImagesAsync(import, cancellationToken);
-        await SaveLayersAsync([.. import.Written, .. import.Removed], cancellationToken);
+        await SaveLayersAsync(import, cancellationToken);
         await books.SaveAsync(import.WrittenSections, cancellationToken);
         await books.DeleteAsync(import.Parsed.Pack.Id, import.RemovedSections, cancellationToken);
         await packs.SaveAsync(import.Parsed.Pack.WithImportedAt(clock.GetCurrentInstant()), cancellationToken);
@@ -164,18 +195,12 @@ public sealed class ContentPackImporter(
         || !old.Facets.SequenceEqual(current.Facets)
         || old.FirstImportedAt != current.FirstImportedAt;
 
-    private async Task SaveLayersAsync(
-        IReadOnlyCollection<KeyValuePair<CompendiumEntryId, EntryLayer>> layers, CancellationToken cancellationToken)
+    private async Task SaveLayersAsync(ContentPackImport import, CancellationToken cancellationToken)
     {
-        var stored = (await compendium.FindByIdsAsync([.. layers.Select(layer => layer.Key)], cancellationToken))
-            .ToDictionary(entry => entry.Id);
+        CompendiumEntryId[] ids = [.. import.Written.Keys, .. import.Removed.Keys];
+        var stored = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
         await compendium.SaveAsync(
-            [
-                .. layers.Select(layer => stored.TryGetValue(layer.Key, out var entry)
-                    ? entry.WithLayer(layer.Value)
-                    : new CompendiumEntry(layer.Key, [layer.Value])),
-            ],
-            cancellationToken);
+            [.. ids.Select(id => import.LayerOnto(id, stored.GetValueOrDefault(id))!)], cancellationToken);
     }
 
     private async Task SaveImagesAsync(ContentPackImport import, CancellationToken cancellationToken)

@@ -20,7 +20,8 @@ public sealed class ClientPluginVersionTests(ApiFactory factory) : IClassFixture
 
     [Theory]
     [InlineData(null, false, false)]
-    [InlineData("1.14", false, false)]
+    [InlineData("1.14", true, false)]
+    [InlineData("1.16", false, false)]
     [InlineData("1.0", true, false)]
     [InlineData("2.0", false, true)]
     public async Task ACampaignAndItsCharactersGetTheVersionTheClientCanRun(

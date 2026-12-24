@@ -31,7 +31,7 @@ export const compendium: Entity[] = [...load('compendium.json'), ...mausritter.c
 export const COMPENDIUM_KINDS = new Set(['spell', 'monster', 'item', 'rule']);
 export const MAIN = 'camp:wiederkehr';
 export const ELARION = 'w:elarion';
-/** world-builder category keys; the Elarion wiki and older prototype data still use a few old ones */
+/** article category keys; the Elarion wiki and older prototype data still use a few old ones */
 const CATEGORY_ALIAS: Record<string, string> = { generic: 'general', character: 'person', naturallaw: 'natural-law', report: 'session-report' };
 const normCat = (c?: string) => (c ? CATEGORY_ALIAS[c] ?? c : c);
 const importedWorld: Entity[] = load('world.json').map((a: Entity) => ({ ...a, worldId: ELARION, meta: a.meta && { ...a.meta, category: normCat(a.meta.category) } }));

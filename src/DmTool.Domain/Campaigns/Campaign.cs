@@ -9,7 +9,7 @@ using NodaTime;
 
 namespace DmTool.Domain.Campaigns;
 
-public sealed class Campaign : Entity<CampaignId>
+public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
 {
     public const int NameMaxLength = 120;
     public const int PitchMaxLength = 2_000;
@@ -331,6 +331,8 @@ public sealed class Campaign : Entity<CampaignId>
         DeletedAt = null;
         UpdatedAt = now;
     }
+
+    public void MapEntryReferences(EntryReferenceMap map) => Pitch = map.Markdown("pitch", Pitch, PitchMaxLength);
 
     public void MarkSaved(long version) => Version = version;
 

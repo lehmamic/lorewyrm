@@ -63,7 +63,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 24 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
 | 25 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, sessions, steering the app | |
 | 26 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
-| 27 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard | after 1 to 26 |
+| 27 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 26 |
 | 28 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 27 |
 | 29 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
 | 30 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
@@ -77,4 +77,5 @@ Not mapped, and why:
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".
 - What a migration run changes, and the confirmation of a new major: they need a second version of a plugin with a hook `migrate`, and no
-  journey installs one yet. `open-every-page` opens the pages of the runs.
+  journey installs one yet. `install-rule-system` only tries it in a dry run. It does drive `/admin/migrations` with a run for replaced ids,
+  and `open-every-page` opens the pages of the runs.

@@ -17,6 +17,7 @@ export type Fighter = {
   groupKey: string;
   initiative: number | null;
   initiativeBonus: number | null;
+  initiativeDice: string | null;
   maximumHitPoints: number | null;
   damage: number;
   conditions: readonly FighterCondition[];

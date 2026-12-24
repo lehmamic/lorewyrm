@@ -119,7 +119,7 @@ click in complementary "Agent" button "Resume"
 text in complementary "Agent" status "No web, no files. F6 leaves the terminal."
 see in complementary "Agent" button ="End"
 click in complementary "Agent" button "Remove session"
-see text "Session removed"
+see text ="Session removed"
 gone in complementary "Agent" tab
 click button "Undo"
 see in complementary "Agent" tab /^Ended/

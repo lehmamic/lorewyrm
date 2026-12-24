@@ -20,6 +20,20 @@ internal sealed class MigrationIndexes : ICollectionIndexes
             ],
             cancellationToken);
 
+        var replacementRuns = database.GetCollection<ReplacementRunDocument>(ReplacementRunDocument.CollectionName);
+        var replacementKeys = Builders<ReplacementRunDocument>.IndexKeys;
+        await replacementRuns.Indexes.CreateManyAsync(
+            [
+                new CreateIndexModel<ReplacementRunDocument>(
+                    replacementKeys.Ascending(run => run.Key), new CreateIndexOptions { Name = "key", Unique = true }),
+                new CreateIndexModel<ReplacementRunDocument>(
+                    replacementKeys.Ascending(run => run.Status).Ascending(run => run.CreatedAt),
+                    new CreateIndexOptions { Name = "status_created" }),
+                new CreateIndexModel<ReplacementRunDocument>(
+                    replacementKeys.Ascending(run => run.SystemId), new CreateIndexOptions { Name = "system" }),
+            ],
+            cancellationToken);
+
         var items = database.GetCollection<MigrationItemDocument>(MigrationItemDocument.CollectionName);
         var itemKeys = Builders<MigrationItemDocument>.IndexKeys;
         await items.Indexes.CreateManyAsync(

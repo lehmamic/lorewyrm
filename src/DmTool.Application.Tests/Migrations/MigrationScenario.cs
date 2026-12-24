@@ -85,10 +85,10 @@ internal sealed class MigrationScenario
         return character;
     }
 
-    public Statblock Statblock(string name = "Guard")
+    public Statblock Statblock(string name = "Guard", string data = """{"ac":14}""", PluginVersion? version = null)
     {
         var statblock = Domain.Statblocks.Statblock.Create(
-            Campaign.Id, name, """{"ac":14}""", null, Former, WorldFactory.CreatedAt);
+            Campaign.Id, name, data, null, version ?? Former, WorldFactory.CreatedAt);
         Context.Statblocks.AddAsync(statblock, Token);
         return statblock;
     }
@@ -126,7 +126,7 @@ internal sealed class MigrationScenario
     }
 
     public async Task ExecuteAsync(MigrationRun run) =>
-        await new ExecuteMigrationRunCommandHandler(Context.MigrationRunRepository, Executor, Reverter)
+        await new ExecuteMigrationRunCommandHandler(Context.MigrationRunRepository, Executor, ReplacementExecutor, Reverter)
             .Handle(new ExecuteMigrationRunCommand(run.Id), Token);
 
     public async Task<MigrationRunResponse> RevertAsync(MigrationRun run)
@@ -140,6 +140,15 @@ internal sealed class MigrationScenario
     }
 
     public void SignInAsAdministrator() => Context.CurrentUser.IsAdministrator.Returns(true);
+
+    public void CheckBooksAsInProduction() => Context.EngineSourceAccess = Context.RealSourceAccess;
+
+    public void SignOut()
+    {
+        CheckBooksAsInProduction();
+        Context.CurrentUser.IsAuthenticated.Returns(false);
+        Context.CurrentUser.Id.Returns(_ => throw new InvalidOperationException("Nobody is signed in."));
+    }
 
     public static Statblock MigratedCopy(Statblock source) =>
         new(
@@ -184,8 +193,25 @@ internal sealed class MigrationScenario
             Context.CharacterMigrator(Engine),
             Context.StatblockMigrator(Engine),
             Context.MigrationRuns,
+            Context.EntryReplacementCatalog,
             NullLogger<MigrationRunExecutor>.Instance);
 
+    private ReplacementRunExecutor ReplacementExecutor =>
+        new(
+            Context.ReferencingDocuments,
+            Context.Campaigns,
+            Context.CharacterRules,
+            Context.RulePluginSelection,
+            Context.EntryReplacementCatalog,
+            Context.MigrationRuns,
+            NullLogger<ReplacementRunExecutor>.Instance);
+
     private MigrationRunReverter Reverter =>
-        new(Context.Characters, Context.Statblocks, Context.MigrationRunRepository, Context.MigrationRuns, Context.Clock);
+        new(
+            Context.Characters,
+            Context.Statblocks,
+            Context.MigrationRunRepository,
+            Context.MigrationRuns,
+            Context.ReferencingDocuments,
+            Context.Clock);
 }

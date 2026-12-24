@@ -36,6 +36,9 @@
     "packages:publish-next": "node tooling/npm-packages.ts publish-next",
     "skills:update": "npm run skills:update --workspace=@lorewyrm/studio",
     "schema:types": "node tooling/generate-schema-types.ts",
+    "check": "npm run typecheck && npm run lint && npm run deps && npm run format:check && npm run lingui:check && npm run repository:check",
+    "repository:check": "node tooling/check-repository.ts",
+    "lingui:check": "node tooling/check-translations.ts",
     "deps": "depcruise --config .dependency-cruiser.cjs src smoke tooling && node tooling/check-workspace-dependencies.ts"
   },
   "devDependencies": {

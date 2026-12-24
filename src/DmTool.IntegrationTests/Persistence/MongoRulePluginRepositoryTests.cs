@@ -1,3 +1,4 @@
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Infrastructure.Persistence.Campaigns;
@@ -74,7 +75,7 @@ public sealed class MongoRulePluginRepositoryTests(MongoFixture mongo) : IClassF
         }
 
         Assert.Null(await repository.FindRemovedAsync(old.Id, Token));
-        var removed = RemovedRulePlugin.From(new RulePluginReplacement(old, current), WorldFactory.CreatedAt);
+        var removed = RemovedRulePlugin.From(new RulePluginReplacement(old, current), [], WorldFactory.CreatedAt);
         await repository.RemoveAsync(removed, Token);
         await repository.RemoveAsync(removed, Token);
 
@@ -87,6 +88,30 @@ public sealed class MongoRulePluginRepositoryTests(MongoFixture mongo) : IClassF
             (found.Id, found.ContentHash, found.ReplacedBy, found.RemovedAt));
         Assert.Equal(1, await database.GetCollection<RemovedRulePluginDocument>(RemovedRulePluginDocument.CollectionName)
             .CountDocumentsAsync(_ => true, cancellationToken: Token));
+    }
+
+    [Fact]
+    public async Task ListsTheClaimsOfRemovedPluginsAndReadsADocumentWithoutThem()
+    {
+        var (repository, database) = await CreateAsync();
+        var (oldest, old, current) = (Plugin("1.0.0"), Plugin("1.0.1"), Plugin("1.0.2"));
+        var claim = new ReplacementClaim(
+            CompendiumEntryId.From("dnd-2024:item:second-lamp"), CompendiumEntryId.From("dnd-2024:item:first-lamp"), IsActive: true);
+        await repository.RemoveAsync(
+            RemovedRulePlugin.From(new RulePluginReplacement(old, current), [claim], WorldFactory.CreatedAt), Token);
+        await repository.RemoveAsync(
+            RemovedRulePlugin.From(new RulePluginReplacement(oldest, current), [claim], WorldFactory.CreatedAt), Token);
+        await database.GetCollection<RemovedRulePluginDocument>(RemovedRulePluginDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == oldest.Id.Value,
+            Builders<RemovedRulePluginDocument>.Update.Unset(document => document.Claims),
+            cancellationToken: Token);
+
+        var found = Assert.Single(await repository.ListRemovedWithClaimsAsync(RuleSystemCatalog.DnD2024, Token));
+
+        Assert.Equal(old.Id, found.Id);
+        Assert.Equal([claim with { IsActive = false }], found.Claims);
+        Assert.Empty((await repository.FindRemovedAsync(oldest.Id, Token))!.Claims);
+        Assert.Empty(await repository.ListRemovedWithClaimsAsync(RuleSystemId.From("dnd"), Token));
     }
 
     [Fact]

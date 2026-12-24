@@ -1,10 +1,14 @@
 # Infrastructure
 
-Terraform for what belongs to the DM Tool alone: the Keycloak realms `lorewyrm` (production) and `lorewyrm-local`
-(local development), their clients, their mail server (Mailtrap) and the local test user, and the MongoDB Atlas project `lorewyrm` with an
-M0 cluster, the database user of the server and the IP access list for the k3s node. HCP Terraform workspace `lorewyrm` (organization
-`lehmamic`, execution mode **local**). The cluster, Keycloak itself, DNS and the tunnel route `lorewyrm.lehmamic.ch`
-live in the repo `infrastructure-as-code`.
+Terraform for what belongs to Lorewyrm alone:
+
+- **Keycloak:** the realms `lorewyrm` (production) and `lorewyrm-local` (local development) with their clients, their mail server (Mailtrap)
+  and the local test user.
+- **MongoDB Atlas:** the project `lorewyrm` with an M0 cluster (free, without backups), the database user of the server and the IP access list for the
+  k3s node.
+
+The state is in the HCP Terraform workspace `lorewyrm` (organization `lehmamic`, execution mode **local**). The cluster,
+Keycloak itself, DNS and the tunnel route `lorewyrm.lehmamic.ch` live in the repo `infrastructure-as-code`.
 
 ## Access
 
@@ -64,9 +68,8 @@ Without the role the app shows no **Administration** area, and nobody can assign
 
 CI of the repositories `lorewyrm.plugins.dnd2024` and `lorewyrm.packs.dnd2024` uploads packages without a user. It signs in with
 the confidential client `lorewyrm-publisher` (client credentials), whose service account has the realm role `package-publisher`.
-Of what an administrator may do, the role allows only the upload. Apart from that, the service account has the rights of an ordinary
-user: whoever holds the secret can also create own data through the API, such as worlds, but has no access to the data of others or to
-administration. Terraform creates client, role and secret in both realms.
+The role allows only the upload. Whoever holds the secret can also do what an ordinary user can, such as create worlds, but
+cannot reach the data of others or the administration. Terraform creates client, role and secret in both realms.
 
 The client secret of production is the **repository** secret `LOREWYRM_PUBLISHER_SECRET` in both repositories (*Settings → Secrets
 and variables → Actions → Repository secrets*), not a secret of a GitHub environment. Once `terraform.yml` is green on `main`, copy it
@@ -103,7 +106,7 @@ Trusting another vendor, and what users see: [`docs/06-connect-agents.md`](../do
 ## Outputs
 
 - `terraform output issuers`
-- `terraform output -json web_client_secrets`: `local` for `dotnet user-secrets set "Parameters:web-client-secret"` (see `AGENTS.md`), `prd`
+- `terraform output -json web_client_secrets`: `local` for `dotnet user-secrets set "Parameters:web-client-secret"` (see `docs/08-development.md`), `prd`
   for the deployment
 - `terraform output -json publisher_client_secrets`: same keys, `prd` for CI of the plugin and pack repositories (see
   [Package publisher](#package-publisher))

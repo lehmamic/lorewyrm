@@ -46,7 +46,7 @@ see region "Dwarf"
 see in list "Steps" button "Class open points"
 click in list "Steps" button /Class/
 see h2 "Class"
-see text "Divine Order: make your choice."
+see in group "Divine Order" text "Divine Order: make your choice."
 shot open-points
 click radio "Protector"
 ```

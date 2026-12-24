@@ -1,7 +1,9 @@
 using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
+using DmTool.Application.Migrations;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Statblocks;
@@ -9,7 +11,10 @@ using DmTool.Domain.Statblocks;
 namespace DmTool.Application.Statblocks;
 
 public sealed class StatblockResolver(
-    IStatblockRepository statblocks, ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
+    IStatblockRepository statblocks,
+    StatblockMigrator migrator,
+    CompendiumEntryLookup lookup,
+    ICompendiumSourceAccess sourceAccess)
 {
     internal async Task<CompendiumEntry> LoadEntryAsync(
         Campaign campaign, StatblockRuleSet rules, string entryId, CancellationToken cancellationToken)
@@ -19,7 +24,8 @@ public sealed class StatblockResolver(
             throw new InvalidInputException($"'{entryId}' is no compendium entry id (<system>:<type>:<slug>).");
         }
 
-        var entry = (await compendium.FindByIdsAsync([CompendiumEntryId.From(entryId)], cancellationToken)).SingleOrDefault()
+        var id = CompendiumEntryId.From(entryId);
+        var entry = (await lookup.FindAsync([id], cancellationToken)).GetValueOrDefault(id)
             ?? throw new ReferenceNotFoundException($"The compendium entry {entryId} does not exist.");
         rules.EnsureUsable(entry);
 
@@ -48,13 +54,16 @@ public sealed class StatblockResolver(
         string locale,
         CancellationToken cancellationToken)
     {
-        var entries = await ReadBaseEntriesAsync(campaign, rules, targets, locale, cancellationToken);
-        StatblockId[] baseIds = [.. targets.Select(target => target.Base?.StatblockId).OfType<StatblockId>().Distinct()];
-        var own = (await statblocks.FindLiveInAsync(campaign, baseIds, cancellationToken))
+        var current = await migrator.LoadMigratedAsync(targets, campaign, cancellationToken);
+        var entries = await ReadBaseEntriesAsync(campaign, rules, current, locale, cancellationToken);
+        StatblockId[] baseIds = [.. current.Select(target => target.Base?.StatblockId).OfType<StatblockId>().Distinct()];
+        var bases = (await statblocks.FindLiveInAsync(campaign, baseIds, cancellationToken))
             .Where(statblock => statblock.Base is null)
+            .ToArray();
+        var own = (await migrator.LoadMigratedAsync(bases, campaign, cancellationToken))
             .ToDictionary(statblock => statblock.Id, statblock => (statblock.Name, statblock.Data));
 
-        return [.. targets.Select(target => Resolve(target, entries, own))];
+        return [.. current.Select(target => Resolve(target, entries, own))];
     }
 
     private static ResolvedStatblock Resolve(
@@ -100,10 +109,11 @@ public sealed class StatblockResolver(
         }
 
         var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
-        foreach (var entry in (await compendium.FindByIdsAsync(ids, cancellationToken)).Select(found => found.Read(access)))
+        foreach (var (requested, found) in await lookup.FindAsync(ids, cancellationToken))
         {
+            var entry = found.Read(access);
             var isReadable = rules is not null && entry.SystemId == campaign.RuleSystemId && !entry.Restricted;
-            read[entry.Id] = (
+            read[requested] = (
                 entry.NameIn(locale),
                 isReadable ? await rules!.ReadAsync(entry, locale, cancellationToken) : null);
         }

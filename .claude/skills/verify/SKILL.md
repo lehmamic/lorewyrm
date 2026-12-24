@@ -188,6 +188,8 @@ refused "403" http POST /admin/packages?dryRun=true @src/packages/plugin-api/fix
 STEPS
 ```
 
+- `cli upload <folder|zip> [--dry-run]` runs the real `lorewyrm` command against the instance, as the package publisher whoever `--as` is.
+  An exit code other than 0 counts as a refusal.
 - `tools` lists the MCP tools, `tools <name>` shows the input of one. `src/schema.graphql` lists the fields of GraphQL.
 - A call fails when the server refuses it. To prove a refusal, write `refused "<part of the message>" <call>`: another reason fails, so a typo
   does not pass for a missing right.

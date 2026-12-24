@@ -15,8 +15,7 @@ const maximumAttempts = 3;
 
 const viewScopedTypes = new Set(['CompendiumEntry']);
 
-// The same entry id has other content per campaign and locale, so those records are kept per query path.
-// A delete payload carries the id of the deleted entity and would overwrite its record.
+// Why: an entry differs per campaign and locale, and a payload would overwrite the record of the entity it names.
 function getDataID(fieldValue: { readonly id?: string | null }, typeName: string) {
   return viewScopedTypes.has(typeName) || typeName.endsWith('Payload') ? null : fieldValue.id;
 }

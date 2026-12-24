@@ -1,9 +1,18 @@
-import { existsSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { copyOfMausritter, editJson, temporaryFolder, writeSnapshot } from '../test/fixtures.ts';
+import type { ContentPack, PluginPack } from '@lorewyrm/plugin-api';
+
+import {
+  copyOfMausritter,
+  copyOfMigrating,
+  editJson,
+  mausritterPack,
+  temporaryFolder,
+  writeSnapshot,
+} from '../test/fixtures.ts';
 import { testPlugin } from './test-plugin.ts';
 
 type Cases = { name: string; expected?: unknown }[];
@@ -38,6 +47,37 @@ describe('testPlugin', () => {
     await expect(testPlugin(plugin)).resolves.toMatch(
       /: \d+ golden cases passed, 3 characters of 2 releases migrated$/,
     );
+  });
+
+  it('migrates snapshots with an entry that the plugin renamed', async () => {
+    const plugin = copyOfMigrating();
+    editJson<PluginPack>(join(plugin, 'pack.json'), ({ entries }) => {
+      const hills = entries.find(({ id }) => id === 'migrating:origin:hills')!;
+      Object.assign(hills, { id: 'migrating:origin:uplands', replaces: [hills.id] });
+    });
+    const golden = join(plugin, 'golden.json');
+    writeFileSync(golden, readFileSync(golden, 'utf8').replaceAll('origin:hills', 'origin:uplands'));
+
+    await expect(testPlugin(plugin)).resolves.toMatch(/characters of \d+ releases migrated$/);
+  });
+
+  it('migrates snapshots with an entry that a compendium pack renamed', async () => {
+    const plugin = copyOfMausritter();
+    const pack = join(plugin, 'compendium/mausritter-sample');
+    cpSync(mausritterPack, pack, { recursive: true });
+    editJson<ContentPack>(join(pack, 'pack.json'), ({ entries }) => {
+      const spear = entries.find(({ id }) => id === 'mausritter:item:twig-spear')!;
+      Object.assign(spear, { id: 'mausritter:item:reed-spear', replaces: [spear.id] });
+    });
+    const source = join(plugin, 'src/system.ts');
+    const hook = `migrate: (character) => {
+      if (character.data.weapon === 'mausritter:item:twig-spear') throw new Error('Unknown entry');
+      return character;
+    },`;
+    writeFileSync(source, readFileSync(source, 'utf8').replace('definePlugin({', `definePlugin({\n${hook}`));
+    writeSnapshot(plugin, '0.2.0', 'pip', { data: { weapon: 'mausritter:item:twig-spear' } });
+
+    await expect(testPlugin(plugin)).resolves.toMatch(/, 1 characters of 1 releases migrated$/);
   });
 
   it('migrates the snapshots to a prerelease in another output folder', async () => {

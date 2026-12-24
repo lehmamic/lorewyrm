@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using NodaTime;
@@ -25,6 +26,38 @@ public sealed record CharacterCalculation(
     public bool UsesOtherLayersThan(IEnumerable<CompendiumEntry> entries, SourceAccess access) =>
         UsedEntries is { } used
         && entries.Any(entry => used.TryGetValue(entry.Id, out var pack) && entry.IsShownDifferently(pack, access));
+
+    internal CharacterCalculation WithEntryReferences(EntryReferenceMap map)
+    {
+        var stats = map("calculation.stats", EntryReferenceForm.Json, Stats);
+        var rolls = Rolls.ToDictionary(
+            roll => roll.Key,
+            roll => map($"calculation.rolls.{roll.Key}", EntryReferenceForm.Json, roll.Value),
+            StringComparer.Ordinal);
+        var used = MapUsedEntries(map);
+
+        return stats == Stats && used == UsedEntries && rolls.All(roll => Rolls[roll.Key] == roll.Value)
+            ? this
+            : this with { Stats = stats, Rolls = rolls, UsedEntries = used };
+    }
+
+    private IReadOnlyDictionary<CompendiumEntryId, ContentPackId>? MapUsedEntries(EntryReferenceMap map)
+    {
+        if (UsedEntries is null)
+        {
+            return null;
+        }
+
+        var before = JsonSerializer.Serialize(UsedEntries
+            .OrderBy(used => used.Key.Value, StringComparer.Ordinal)
+            .ToDictionary(used => used.Key.Value, used => used.Value.Value, StringComparer.Ordinal));
+        var after = map("calculation.usedEntries", EntryReferenceForm.Json, before);
+
+        return after == before
+            ? UsedEntries
+            : JsonSerializer.Deserialize<Dictionary<string, string>>(after)!
+                .ToDictionary(used => CompendiumEntryId.From(used.Key), used => ContentPackId.From(used.Value));
+    }
 
     private bool IsOutdated(string usedVersion, ContentPack? installed) =>
         usedVersion != (installed?.Version ?? MissingPackVersion)

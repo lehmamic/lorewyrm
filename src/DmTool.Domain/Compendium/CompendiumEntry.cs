@@ -52,6 +52,9 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
 
     public bool IsRemoved => Layers.All(layer => layer.IsRemoved);
 
+    public IEnumerable<ReplacementClaim> ReplacementClaims =>
+        Layers.SelectMany(layer => layer.Replaces.Select(replaced => new ReplacementClaim(Id, replaced, !layer.IsRemoved)));
+
     public Instant? RemovedAt => IsRemoved ? Layers.Max(layer => layer.RemovedAt ?? layer.RetiredAt) : null;
 
     private IEnumerable<EntryLayer> EffectiveLayers => IsRemoved ? Layers : Layers.Where(layer => !layer.IsRemoved);

@@ -1,4 +1,5 @@
 using DmTool.Domain.Migrations;
+using DmTool.Domain.RuleSystems;
 using NodaTime;
 
 namespace DmTool.Application.Abstractions.Persistence;
@@ -13,6 +14,8 @@ public interface IMigrationRunRepository
 
     Task<IReadOnlyList<MigrationRun>> ListNewestAsync(int limit, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<MigrationRun>> ListReplacementRunsAsync(RuleSystemId systemId, CancellationToken cancellationToken);
+
     Task UpdateAsync(MigrationRun run, CancellationToken cancellationToken);
 
     Task<MigrationRun?> ClaimDueAsync(Duration lease, CancellationToken cancellationToken);
@@ -20,6 +23,8 @@ public interface IMigrationRunRepository
     Task SaveItemAsync(MigrationItem item, CancellationToken cancellationToken);
 
     Task<MigrationItem?> FindItemAsync(MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken);
+
+    Task DeleteItemAsync(MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<MigrationItemSummary>> ListItemsAsync(MigrationRunId runId, CancellationToken cancellationToken);
 

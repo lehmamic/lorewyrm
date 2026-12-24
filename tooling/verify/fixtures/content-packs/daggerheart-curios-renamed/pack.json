@@ -1,0 +1,89 @@
+{
+  "manifest": {
+    "id": "daggerheart-curios",
+    "system": "daggerheart",
+    "version": "1.1.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Sample curios",
+      "de": "Beispiel-Kuriositäten"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "daggerheart-curios-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Invented open rules",
+          "de": "Erfundene offene Regeln"
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented test content."
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "daggerheart:item:reed-flute",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Reed Flute",
+        "de": "Rohrflöte"
+      },
+      "description": {
+        "en": "A flute cut from marsh reed.",
+        "de": "Eine Flöte aus Sumpfrohr."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-curios-srd"
+        }
+      ],
+      "data": {},
+      "replaces": ["daggerheart:item:tin-whistle"]
+    },
+    {
+      "id": "daggerheart:item:brass-bell",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Brass Bell",
+        "de": "Messingglocke"
+      },
+      "description": {
+        "en": "A bell that rings once a day.",
+        "de": "Eine Glocke, die einmal am Tag läutet."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-curios-srd"
+        }
+      ],
+      "data": {}
+    },
+    {
+      "id": "daggerheart:adversary:cinder-hound",
+      "type": "adversary",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Cinder Hound",
+        "de": "Gluthund"
+      },
+      "description": {
+        "en": "A hound with embers in its fur.",
+        "de": "Ein Hund mit Glut im Fell."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-curios-srd"
+        }
+      ],
+      "data": {
+        "tier": 1
+      },
+      "replaces": ["daggerheart:adversary:ash-hound"]
+    }
+  ]
+}

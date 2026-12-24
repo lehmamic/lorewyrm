@@ -54,6 +54,14 @@ internal sealed class InMemoryRulePluginRepository : IRulePluginRepository
     public Task<RemovedRulePlugin?> FindRemovedAsync(RulePluginId id, CancellationToken cancellationToken) =>
         Task.FromResult(_removed.GetValueOrDefault(id));
 
+    public Task<IReadOnlyList<RemovedRulePlugin>> ListRemovedWithClaimsAsync(
+        RuleSystemId systemId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<RemovedRulePlugin>>(
+        [
+            .. _removed.Values.Where(removed =>
+                removed.Id == RulePluginId.For(systemId, removed.Id.Version) && removed.Claims.Count > 0),
+        ]);
+
     public Task RemoveAsync(RemovedRulePlugin removed, CancellationToken cancellationToken)
     {
         if (removed.Id == FailsToRemove)

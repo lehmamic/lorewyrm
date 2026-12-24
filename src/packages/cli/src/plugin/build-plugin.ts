@@ -8,6 +8,7 @@ import { hasDynamicImport } from '@lorewyrm/plugin-api/host';
 import { themeContrastErrors } from '@lorewyrm/plugin-api/theme';
 
 import { requireValidContentPack } from '../pack/content-pack-problems.ts';
+import { type EntryPack, replacementProblems } from '../pack/replacement-problems.ts';
 import { displayPath, readJson } from '../read-json.ts';
 import { type SchemaDefinition, schemaErrors } from '../schema-errors.ts';
 import { withPrerelease } from './dev-version.ts';
@@ -44,6 +45,13 @@ function compendiumPacks(directory: string, system: string): string[] {
     }
   }
   return folders.map((entry) => entry.name);
+}
+
+function compendiumEntries(directory: string, packs: readonly string[]): EntryPack[] {
+  return packs.map((name) => ({
+    name: `${compendiumFolder}/${name}`,
+    entries: readJson<ContentPack>(join(directory, compendiumFolder, name, 'pack.json')).entries,
+  }));
 }
 
 function setPackPrerelease(file: string, prerelease: string): void {
@@ -129,6 +137,10 @@ export async function buildPlugin(
     requireValid('GoldenCases', readJson(goldenPath), `${name}/golden.json`);
   }
   const packs = compendiumPacks(directory, manifest.id);
+  const replacements = replacementProblems([{ name: 'pack.json', entries }, ...compendiumEntries(directory, packs)]);
+  if (replacements.length > 0) {
+    throw new Error(`${name}:\n  ${replacements.join('\n  ')}`);
+  }
 
   const script = await bundlePlugin(directory);
 

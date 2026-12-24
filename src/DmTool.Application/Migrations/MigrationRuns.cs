@@ -1,6 +1,8 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
@@ -8,7 +10,11 @@ using NodaTime;
 
 namespace DmTool.Application.Migrations;
 
-public sealed class MigrationRuns(IMigrationRunRepository repository, RulePluginSelection plugins, IClock clock)
+public sealed class MigrationRuns(
+    IMigrationRunRepository repository,
+    RulePluginSelection plugins,
+    EntryReplacementCatalog replacements,
+    IClock clock)
 {
     public static readonly Duration Lease = Duration.FromMinutes(2);
 
@@ -22,6 +28,30 @@ public sealed class MigrationRuns(IMigrationRunRepository repository, RulePlugin
         {
             await repository.AddIfMissingAsync(
                 MigrationRun.ForInstall(systemId, version, clock.GetCurrentInstant()), cancellationToken);
+        }
+    }
+
+    internal async Task EnsureForReplacementsAsync(
+        RuleSystemId systemId, ReplacementCause cause, CancellationToken cancellationToken)
+    {
+        replacements.Invalidate();
+        var effective = new HashSet<EntryReplacement>(
+            (await replacements.LoadAsync(systemId, plugin: null, cancellationToken)).Effective);
+        foreach (var plugin in await plugins.ResolveEveryMajorAsync(systemId, cancellationToken))
+        {
+            effective.UnionWith((await replacements.LoadAsync(systemId, plugin, cancellationToken)).Effective);
+        }
+
+        foreach (var earlier in await repository.ListReplacementRunsAsync(systemId, cancellationToken))
+        {
+            effective.ExceptWith(earlier.Replacements);
+        }
+
+        if (effective.Count > 0)
+        {
+            await repository.AddIfMissingAsync(
+                MigrationRun.ForReplacements(systemId, [.. effective], cause, clock.GetCurrentInstant()),
+                cancellationToken);
         }
     }
 
@@ -55,6 +85,16 @@ public sealed class MigrationRuns(IMigrationRunRepository repository, RulePlugin
 
     internal Task RecordAsync(MigrationItem item, CancellationToken cancellationToken) =>
         repository.SaveItemAsync(item, cancellationToken);
+
+    internal Task<MigrationItem?> FindItemAsync(
+        MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken) =>
+        repository.FindItemAsync(runId, subject, cancellationToken);
+
+    internal Task ResetItemAsync(
+        MigrationRunId runId, MigrationSubject subject, MigrationItem? former, CancellationToken cancellationToken) =>
+        former is null
+            ? repository.DeleteItemAsync(runId, subject, cancellationToken)
+            : repository.SaveItemAsync(former, cancellationToken);
 
     internal async Task LeaveAsync(MigrationRun joined, CancellationToken cancellationToken)
     {

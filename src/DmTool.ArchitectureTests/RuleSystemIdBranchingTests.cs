@@ -8,9 +8,6 @@ public sealed partial class RuleSystemIdBranchingTests
 {
     private const string CatalogFile = "RuleSystemCatalog.cs";
 
-    private static readonly string[] ScannedProjects =
-        ["DmTool.Domain", "DmTool.Application", "DmTool.Infrastructure", "DmTool.Server"];
-
     private static readonly string[] SystemIds =
         [.. RuleSystemCatalog.All.Select(system => system.Id.Value), "shadowrun-6", "v2-demo"];
 
@@ -45,7 +42,7 @@ public sealed partial class RuleSystemIdBranchingTests
 
     private static IEnumerable<string> Violations(string file, string source)
     {
-        var name = Path.GetRelativePath(SourceRoot(), file);
+        var name = Path.GetRelativePath(BackendSources.Root, file);
 
         foreach (Match literal in StringLiteral().Matches(source))
         {
@@ -64,26 +61,7 @@ public sealed partial class RuleSystemIdBranchingTests
         }
     }
 
-    private static string[] Sources() =>
-    [
-        .. ScannedProjects
-            .Select(project => Path.Combine(SourceRoot(), project))
-            .SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
-            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")),
-    ];
-
-    private static string SourceRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "DmTool.slnx")))
-            {
-                return directory.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("DmTool.slnx not found above the test output directory.");
-    }
+    private static string[] Sources() => BackendSources.In(BackendSources.ProductionProjects);
 
     [GeneratedRegex("\"(?<text>(?:[^\"\\\\\\r\\n]|\\\\.)*)\"")]
     private static partial Regex StringLiteral();

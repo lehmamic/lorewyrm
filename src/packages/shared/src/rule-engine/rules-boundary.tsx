@@ -9,12 +9,18 @@ import type { rulesBoundary_plugin$key } from './__generated__/rulesBoundary_plu
 import type { useRules_plugin$key } from './__generated__/useRules_plugin.graphql';
 import { PluginError } from './plugin-error';
 import { PluginErrorKind } from './plugin-error-kind';
+import type { ReplacedEntry } from './rule-entries/rule-entry';
 import { RulesNeedUpdate } from './rules-need-update';
 import { RulesRequestBoundary } from './rules-request-boundary';
 import { RulePluginStatus } from './use-rule-plugin-bundle';
 import { useRules } from './use-rules';
 
-export type LoadedRules = { pack: PluginPack; pluginId: string; systemId: string };
+export type LoadedRules = {
+  pack: PluginPack;
+  replacedEntries: readonly ReplacedEntry[];
+  pluginId: string;
+  systemId: string;
+};
 
 type RulesBoundaryProps = {
   plugin: rulesBoundary_plugin$key | null | undefined;
@@ -39,7 +45,7 @@ function UpdateHint({ storedValues }: Pick<RulesBoundaryProps, 'storedValues'>) 
 
 function LoadedRulesScope({ plugin, systemId, storedValues, children }: LoadedRulesScopeProps) {
   const { t } = useLingui();
-  const { status, pack, pluginId, error } = useRules(plugin);
+  const { status, pack, replacedEntries, pluginId, error } = useRules(plugin);
 
   if (status === RulePluginStatus.Loading) {
     return <Spinner label={t`Loading the rule system`} />;
@@ -56,7 +62,7 @@ function LoadedRulesScope({ plugin, systemId, storedValues, children }: LoadedRu
       />
     );
   }
-  return children({ pack, pluginId, systemId });
+  return children({ pack, replacedEntries, pluginId, systemId });
 }
 
 export function RulesBoundary({ plugin, needsClientUpdate, storedValues, children }: RulesBoundaryProps) {

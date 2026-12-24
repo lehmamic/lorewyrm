@@ -1,10 +1,16 @@
+using DmTool.Domain.Compendium;
 using NodaTime;
 
 namespace DmTool.Domain.RulePlugins;
 
 public sealed class RemovedRulePlugin : Entity<RulePluginId>
 {
-    public RemovedRulePlugin(RulePluginId id, string contentHash, RulePluginId replacedBy, Instant removedAt)
+    public RemovedRulePlugin(
+        RulePluginId id,
+        string contentHash,
+        RulePluginId replacedBy,
+        Instant removedAt,
+        IEnumerable<ReplacementClaim> claims)
     {
         if (id == replacedBy)
         {
@@ -15,6 +21,7 @@ public sealed class RemovedRulePlugin : Entity<RulePluginId>
         ContentHash = contentHash;
         ReplacedBy = replacedBy;
         RemovedAt = removedAt;
+        Claims = [.. claims.Select(claim => claim with { IsActive = false })];
     }
 
     public string ContentHash { get; }
@@ -23,8 +30,11 @@ public sealed class RemovedRulePlugin : Entity<RulePluginId>
 
     public Instant RemovedAt { get; }
 
-    public static RemovedRulePlugin From(RulePluginReplacement replacement, Instant now) =>
-        new(replacement.Plugin.Id, replacement.Plugin.ContentHash, replacement.By.Id, now);
+    public IReadOnlyList<ReplacementClaim> Claims { get; }
+
+    public static RemovedRulePlugin From(
+        RulePluginReplacement replacement, IEnumerable<ReplacementClaim> claims, Instant now) =>
+        new(replacement.Plugin.Id, replacement.Plugin.ContentHash, replacement.By.Id, now, claims);
 
     public bool HasSameContent(string manifestJson, string script, string pack) =>
         ContentHash == RulePlugin.HashOf(manifestJson, script, pack);

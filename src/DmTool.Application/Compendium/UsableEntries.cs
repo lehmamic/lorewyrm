@@ -1,12 +1,11 @@
 using DmTool.Application.Abstractions.Compendium;
-using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Exceptions;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
 
 namespace DmTool.Application.Compendium;
 
-public sealed class UsableEntries(ICompendiumRepository compendium, ICompendiumSourceAccess sourceAccess)
+public sealed class UsableEntries(CompendiumEntryLookup lookup, ICompendiumSourceAccess sourceAccess)
 {
     internal async Task<IReadOnlyList<CompendiumEntry>> RequireAsync(
         Campaign campaign, IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken)
@@ -17,13 +16,13 @@ public sealed class UsableEntries(ICompendiumRepository compendium, ICompendiumS
         }
 
         var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
-        var entries = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
+        var entries = await lookup.FindAsync(ids, cancellationToken);
 
         return [.. ids.Select(id => Require(campaign, access, id, entries))];
     }
 
     private static CompendiumEntry Require(
-        Campaign campaign, SourceAccess access, CompendiumEntryId id, Dictionary<CompendiumEntryId, CompendiumEntry> entries)
+        Campaign campaign, SourceAccess access, CompendiumEntryId id, IReadOnlyDictionary<CompendiumEntryId, CompendiumEntry> entries)
     {
         if (!entries.TryGetValue(id, out var entry))
         {

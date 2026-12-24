@@ -30,7 +30,7 @@ public sealed class EntryRarityTests
         _context.Has(Plugin("1.0.0", pack: PackWith("Fine", "Fein")));
 
         var page = await new SearchCompendiumQueryHandler(
-                _context.Compendium, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
+                _context.Compendium, _context.CompendiumEntryLookup, _context.EntryReplacementCatalog, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
             .Handle(new SearchCompendiumQuery("dnd-2024", Locale: "de", CampaignId: _context.SourceAccess.CampaignWithBooks), Token);
 
         Assert.Equal(new EntryRarityResponse(2, "Fein"), Assert.Single(page.Entries).Rarity);
@@ -90,7 +90,7 @@ public sealed class EntryRarityTests
 
     private async Task<EntryRarityResponse?> RarityOf(string id, string locale = "en") =>
         (await new GetCompendiumEntriesQueryHandler(
-                _context.Compendium, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
+                _context.CompendiumEntryLookup, _context.EntryReplacementCatalog, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
             .Handle(new GetCompendiumEntriesQuery([id], locale, _context.SourceAccess.CampaignWithBooks), Token)).Single().Rarity;
 
     private static string PackWith(string en, string? de) =>

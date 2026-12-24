@@ -7,7 +7,12 @@ namespace DmTool.Application.Compendium;
 internal static partial class CompendiumMapper
 {
     public static CompendiumEntryResponse ToResponse(
-        this CompendiumEntry entry, SourceAccess access, string locale, FacetLabels labels, RarityLabels rarities)
+        this CompendiumEntry entry,
+        SourceAccess access,
+        string locale,
+        FacetLabels labels,
+        RarityLabels rarities,
+        IReadOnlyList<string> replacedIds)
     {
         var reading = entry.Read(access);
         var name = reading.Name.Resolve(locale, reading.OriginalLanguage);
@@ -40,7 +45,8 @@ internal static partial class CompendiumMapper
             reading.Rules.Capacity,
             reading.SchemaVersion,
             labels.Of(reading),
-            rarities.Of(reading));
+            rarities.Of(reading),
+            replacedIds);
     }
 
     public static partial CompendiumEntrySourceResponse ToResponse(this EntrySource source);

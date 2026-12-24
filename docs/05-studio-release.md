@@ -1,7 +1,7 @@
 # Studio: sign, release, update
 
 Lorewyrm Studio for macOS is built, signed, notarized and published by the workflow **Release**
-(`.github/workflows/release.yml`). Installed apps find the release on GitHub and update themselves. Reasons and limits:
+(`.github/workflows/release.yml`). Installed apps find the release on GitHub and update themselves. Reasons:
 [ADR-028](14-decision-log/adr-028-studio-releases-and-updates.md).
 
 Windows is not signed and does not update itself.
@@ -78,44 +78,29 @@ instead.
 
 ## 3. Check a real update (by hand)
 
-Only two signed versions show that the update itself works. Do this once after the first two releases, and again after a
-change to the updater, the signing or Electron. The versions are examples.
+Only two signed versions show that the update works. Repeat this check after a change to the updater, the signing or Electron. You need an installed
+older version and a newer release.
 
-### First version
-
-1. Release `0.1.0` (its notes exist already).
-2. Download `Lorewyrm-Studio-0.1.0-mac-universal.dmg` from the release in the browser, open it and drag the app to
-   **Applications**. It must run from there, macOS does not update an app inside the `.dmg` or in Downloads.
-3. Start it. It opens without a warning about an unknown developer. This also has to be true:
+1. Install the older version from its `.dmg` into **Applications**. macOS does not update an app that runs from another place. It has to open without a
+   warning about an unknown developer, and this command has to accept it:
 
    ```sh
    spctl --assess --type execute -vv "/Applications/Lorewyrm Studio.app"
    # accepted, source=Notarized Developer ID
    ```
 
-4. Sign in, open the agent panel and start a session. The terminal answers.
-5. Settings > Updates shows version 0.1.0 and, after a check, "You have the newest version."
-
-### Update on a click
-
-1. Release `0.1.1` as described above.
-2. In the running 0.1.0: Settings > Updates > **Check for updates**. The download starts, and afterwards **Update** appears at
-   the top right. Without a click the app finds it 10 seconds after the start or within 4 hours.
-3. Start an agent session and click Update > **Restart and update**. The app refuses, because an agent is working. End the
-   session.
-4. Open an article, change its text without saving and try again. The app refuses because of unsaved changes. Save it.
+2. Sign in and open Settings > Updates > **Check for updates**. The download starts, and afterwards **Update** appears at the top right. Without a
+   click the app checks 10 seconds after the start and every 4 hours.
+3. Start an agent session and click Update > **Restart and update**. The app refuses, because an agent is working. End the session.
+4. Change the text of an article without saving and try again. The app refuses because of unsaved changes. Save it.
 5. Click **Restart and update**. The app closes and opens again by itself, which can take up to a minute.
-6. Settings > Updates shows version 0.1.1, you are still signed in, and a terminal still starts.
+6. Settings > Updates shows the new version, you are still signed in, and a terminal still starts.
 
-### Update on quit
+Also check these cases:
 
-1. Release `0.1.2`, let 0.1.1 download it, and quit with ⌘Q instead of the button.
-2. Wait a moment and start the app. It is version 0.1.2.
-
-### Switch and channel
-
-1. Switch off **Automatic updates** and release `0.1.3`. Check by hand: the app offers **Download** and loads nothing on its own.
-2. Release `0.2.0-beta.1`. With the channel "Stable versions" the app does not find it. With "Test versions" it does.
+- **On quit:** let the app download the update and quit with ⌘Q. The next start runs the new version.
+- **Automatic updates off:** the app offers **Download** and loads nothing on its own.
+- **Channel:** a test version is found only with "Test versions".
 
 ## 4. Pack locally
 
@@ -125,6 +110,9 @@ change to the updater, the signing or Electron. The versions are examples.
 | `npm run pack:check:linux --workspace=@lorewyrm/studio` | Folder `src/studio/release/linux-unpacked` (`linux-arm64-unpacked` on ARM), on Linux only. Runs on every pull request, is never published |
 | `node tooling/check-packed-studio.ts <path to the .app or to the Linux folder>` | Starts a terminal through the packed `node-pty`, without a window |
 | `npm run dist --workspace=@lorewyrm/studio` | `.dmg` and `.zip`, signed with the certificate from the keychain. Stops on macOS without a certificate |
+
+After an update of `electron`, `electron-builder` or `node-pty`, or a change of `electron-builder.yml`, run `pack:check` on a Mac or start the
+workflow **Studio on macOS**. Pull requests check only Linux.
 
 `dist` notarizes only when `APPLE_API_KEY` (path to the `.p8`), `APPLE_API_KEY_ID` and `APPLE_API_ISSUER` are set.
 

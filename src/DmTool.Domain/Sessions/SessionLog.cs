@@ -1,12 +1,13 @@
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Users;
 using NodaTime;
 
 namespace DmTool.Domain.Sessions;
 
-public sealed class SessionLog : Entity<SessionLogId>
+public sealed class SessionLog : Entity<SessionLogId>, IReferencesEntries
 {
     public const int TextMaxLength = 50_000;
     public const int SecretMaxLength = 100_000;
@@ -159,6 +160,13 @@ public sealed class SessionLog : Entity<SessionLogId>
 
         DeletedAt = null;
         UpdatedAt = now;
+    }
+
+    public void MapEntryReferences(EntryReferenceMap map)
+    {
+        Text = map("text", EntryReferenceForm.Markdown, Text, TextMaxLength);
+        Secret = new GameMasterSecret<string>(
+            map("secret", EntryReferenceForm.Markdown, Secret.Value, SecretMaxLength));
     }
 
     public void MarkSaved(long version) => Version = version;

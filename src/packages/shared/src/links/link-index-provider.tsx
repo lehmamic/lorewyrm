@@ -67,6 +67,7 @@ const compendiumQuery = graphql`
       }
       compendiumLinkTargets(locale: $locale) {
         entryId
+        replacedIds
         type
         name
       }
@@ -177,9 +178,10 @@ export function LinkIndexProvider({ campaignId, worldId, children }: LinkIndexPr
       worldId: campaign?.world.worldId ?? routeWorldId,
       targets: [
         ...loaded.linkTargets.flatMap(toTarget),
-        ...(compendium?.compendiumLinkTargets ?? []).map(({ entryId, type, name }) => ({
+        ...(compendium?.compendiumLinkTargets ?? []).map(({ entryId, replacedIds, type, name }) => ({
           kind: LinkKind.Compendium,
           id: entryId,
+          replacedIds,
           name,
           aliases: [],
           category: type,

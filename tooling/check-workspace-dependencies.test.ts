@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { workspaceDependencyProblems } from './check-workspace-dependencies.ts';
+import { studioDependencyProblems, workspaceDependencyProblems } from './check-workspace-dependencies.ts';
 
 describe('workspaceDependencyProblems', () => {
   it('finds no problems in the repository', () => {
@@ -27,5 +27,19 @@ describe('workspaceDependencyProblems', () => {
     expect(workspaceDependencyProblems([{ path: 'package.json', packageJson }])).toEqual([
       'package.json must have no runtime dependencies.',
     ]);
+  });
+});
+
+describe('studioDependencyProblems', () => {
+  it('finds no problems in the repository', () => {
+    expect(studioDependencyProblems()).toEqual([]);
+  });
+
+  it('reports a library that main does not load', () => {
+    const packageJson = { name: '@lorewyrm/studio', dependencies: { react: '*', 'node-pty': '*' } };
+
+    expect(
+      studioDependencyProblems({ path: 'src/studio/package.json', packageJson }, "import { spawn } from 'node-pty';"),
+    ).toEqual(['src/studio/package.json: main does not load react, so it belongs to the devDependencies.']);
   });
 });

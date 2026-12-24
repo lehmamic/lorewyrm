@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "migrating:origin:hills",
+      "type": "origin",
+      "name": { "en": "Hills", "de": "Hügel" },
+      "data": { "bonus": 1 }
+    }
+  ],
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Create", "de": "Erstellen" },
+      "steps": [{ "id": "values", "kind": "text", "label": { "en": "Values", "de": "Werte" } }]
+    }
+  ],
+  "statblock": {
+    "entryTypes": ["creature"],
+    "fields": [
+      { "id": "toughness", "label": { "en": "Toughness", "de": "Zähigkeit" }, "widget": "number", "default": 3 }
+    ]
+  }
+}

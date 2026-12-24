@@ -1,4 +1,5 @@
 using DmTool.Domain.Articles;
+using DmTool.Domain.Compendium;
 
 namespace DmTool.Domain.Encounters;
 
@@ -55,4 +56,16 @@ public sealed record Combatant
     public int Quantity { get; }
 
     public IReadOnlyList<LootItem> Loot { get; }
+
+    internal Combatant WithEntryReferences(EntryReferenceMap map)
+    {
+        var path = $"combatants.{Id.Value:N}";
+        var source = Source.EntryId is { } entryId
+                     && map.Entry($"{path}.source", entryId) is var mapped && mapped != entryId
+            ? CombatantSource.OfEntry(mapped)
+            : Source;
+        var loot = map.Loot($"{path}.loot", Loot);
+
+        return source == Source && ReferenceEquals(loot, Loot) ? this : new Combatant(Id, Name, source, Side, Quantity, loot);
+    }
 }

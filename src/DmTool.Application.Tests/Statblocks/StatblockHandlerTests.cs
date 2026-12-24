@@ -71,13 +71,13 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
 
     private StatblockRules Rules => new(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine));
 
-    private StatblockResolver Resolver => new(_context.Statblocks, _context.Compendium, _context.SourceAccess);
+    private StatblockResolver Resolver => _context.StatblockResolver(_engine);
 
-    private StatblockBases Bases => new(_context.Statblocks, Resolver);
+    private StatblockBases Bases => new(_context.Statblocks, Resolver, _context.EntryReplacementCatalog);
 
     public async ValueTask InitializeAsync()
     {
-        var import = new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock);
+        var import = new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns);
         foreach (var name in new[] { SampleContentPack.Dnd, SampleContentPack.Mausritter })
         {
             var sample = SampleContentPack.Load(name);
@@ -436,7 +436,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
             .AsTask();
 
     private Task<StatblockResponse> RestoreAsync(StatblockResponse statblock) =>
-        new RestoreStatblockCommandHandler(_context.Statblocks, Access, _context.Policy, _context.Clock)
+        new RestoreStatblockCommandHandler(_context.Statblocks, _context.StatblockMigrator(_engine), Access, _context.Policy, _context.Clock)
             .Handle(new RestoreStatblockCommand(StatblockId.From(statblock.Id)), Token)
             .AsTask();
 
@@ -446,7 +446,7 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
             .AsTask();
 
     private Task<IReadOnlyList<StatblockResponse>> ListAsync() =>
-        new ListCampaignStatblocksQueryHandler(_context.Campaigns, _context.Statblocks, _context.Policy)
+        new ListCampaignStatblocksQueryHandler(_context.Campaigns, _context.Statblocks, _context.StatblockMigrator(_engine), _context.Policy)
             .Handle(new ListCampaignStatblocksQuery(_campaign.Id), Token)
             .AsTask();
 

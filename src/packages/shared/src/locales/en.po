@@ -186,6 +186,10 @@ msgstr "{lockedCount, plural, one {# locked entry is not printed} other {# locke
 msgid "{migrated, plural, one {# character or stat block goes back to the state before the run.} other {# characters and stat blocks go back to the state before the run.}}"
 msgstr "{migrated, plural, one {# character or stat block goes back to the state before the run.} other {# characters and stat blocks go back to the state before the run.}}"
 
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
+msgid "{migrated, plural, one {# document gets its old ids back.} other {# documents get their old ids back.}}"
+msgstr "{migrated, plural, one {# document gets its old ids back.} other {# documents get their old ids back.}}"
+
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "{migrated} converted"
 msgstr "{migrated} converted"
@@ -416,8 +420,8 @@ msgid "A published setting of a rule system, like Eberron."
 msgstr "A published setting of a rule system, like Eberron."
 
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
-msgid "A run appears here when a new version of a rule system is installed or confirmed."
-msgstr "A run appears here when a new version of a rule system is installed or confirmed."
+msgid "A run appears here when a new version of a rule system is installed or confirmed, or when entries get new ids."
+msgstr "A run appears here when a new version of a rule system is installed or confirmed, or when entries get new ids."
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "A summary before every session."
@@ -704,6 +708,7 @@ msgstr "Armor class"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
+#: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Article"
 msgstr "Article"
 
@@ -962,6 +967,7 @@ msgstr "Came from here"
 #: src/packages/shared/src/articles/article-reference-field.tsx
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/characters/transfer-character-dialog.tsx
+#: src/packages/shared/src/migrations/use-migration-labels.ts
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/shell/shell-context-bar.tsx
 msgid "Campaign"
@@ -1132,8 +1138,8 @@ msgid "Characters"
 msgstr "Characters"
 
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
-msgid "Characters and stat blocks are converted to every new version of their rule system. Open a run to see what failed or to take it back within 30 days."
-msgstr "Characters and stat blocks are converted to every new version of their rule system. Open a run to see what failed or to take it back within 30 days."
+msgid "Characters and stat blocks are converted to every new version of their rule system, and references are rewritten when entries get new ids. Open a run to see what failed or to take it back within 30 days."
+msgstr "Characters and stat blocks are converted to every new version of their rule system, and references are rewritten when entries get new ids. Open a run to see what failed or to take it back within 30 days."
 
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "Characters and stat blocks need a rule system with a plugin."
@@ -1897,6 +1903,7 @@ msgid "Empty"
 msgstr "Empty"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
+#: src/packages/shared/src/migrations/use-migration-labels.ts
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Encounter"
 msgstr "Encounter"
@@ -1941,6 +1948,10 @@ msgstr "Enough for the next level."
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 msgid "Entries"
 msgstr "Entries"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Entry ids replaced"
+msgstr "Entry ids replaced"
 
 #: src/packages/shared/src/compendium/compendium-peek.tsx
 #: src/packages/shared/src/links/peek-frame.tsx
@@ -2843,6 +2854,10 @@ msgstr "Markdown supported"
 msgid "Marked {title} as played"
 msgstr "Marked {title} as played"
 
+#: src/packages/shared/src/print/sheet/print-circumstances.tsx
+msgid "Marks"
+msgstr "Marks"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Material"
 msgstr "Material"
@@ -3088,6 +3103,10 @@ msgstr "New entry"
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 msgid "New game master log"
 msgstr "New game master log"
+
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "New id"
+msgstr "New id"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
@@ -3664,6 +3683,10 @@ msgstr "Official setting"
 #: src/packages/shared/src/refresh/offline-notice.tsx
 msgid "Offline – data may be outdated"
 msgstr "Offline – data may be outdated"
+
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "Old id"
+msgstr "Old id"
 
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 #: src/packages/shared/src/books/section-contents.tsx
@@ -4342,6 +4365,10 @@ msgstr "Recent"
 msgid "Red"
 msgstr "Red"
 
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
+msgid "References changed since stay as they are and are listed in the run. The old ids still lead to the new entries, and this run does not start again. This cannot be undone."
+msgstr "References changed since stay as they are and are listed in the run. The old ids still lead to the new entries, and this run does not start again. This cannot be undone."
+
 #: src/packages/shared/src/app-commands/commands/use-refresh-command.tsx
 #: src/packages/shared/src/refresh/refresh-button.tsx
 msgid "Refresh"
@@ -4489,6 +4516,10 @@ msgstr "Replace image"
 #: src/packages/shared/src/characters/locked-options-alert.tsx
 msgid "Replace option"
 msgstr "Replace option"
+
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "Replaced ids"
+msgstr "Replaced ids"
 
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Reset"
@@ -4674,6 +4705,7 @@ msgstr "Rule"
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
@@ -5000,6 +5032,7 @@ msgstr "Sequence"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Session"
 msgstr "Session"
 
@@ -5007,6 +5040,7 @@ msgstr "Session"
 msgid "Session {number}"
 msgstr "Session {number}"
 
+#: src/packages/shared/src/migrations/use-migration-labels.ts
 #: src/packages/shared/src/session-logs/session-logs.tsx
 msgid "Session log"
 msgstr "Session log"
@@ -5422,6 +5456,10 @@ msgid "Take back the conversion to {title}?"
 msgstr "Take back the conversion to {title}?"
 
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
+msgid "Take back the replaced ids of {title}?"
+msgstr "Take back the replaced ids of {title}?"
+
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 msgid "Take back the run"
 msgstr "Take back the run"
 
@@ -5655,6 +5693,10 @@ msgstr "The rule system of this campaign does not rate encounters."
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "The rule system of this campaign has no stat blocks yet"
+
+#: src/packages/shared/src/pages/admin/admin-migration.tsx
+msgid "The run writes the new id wherever a reference still names the old one."
+msgstr "The run writes the new id wherever a reference still names the old one."
 
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "The server did not accept your last choice"
@@ -6408,6 +6450,7 @@ msgstr "Working…"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+#: src/packages/shared/src/migrations/use-migration-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/sessions/guest-world-field.tsx

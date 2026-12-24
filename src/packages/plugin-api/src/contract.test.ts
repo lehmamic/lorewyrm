@@ -5,6 +5,16 @@ import { findPluginDirectories, testShims } from './testing/repository.ts';
 
 const plugins = findPluginDirectories();
 
+function hooksWithoutGoldenCase({ bundle, golden }: (typeof plugins)[number]): string[] {
+  let hooks: string[] = [];
+  const definePlugin = (plugin: object) => {
+    hooks = Object.keys(plugin);
+  };
+  new Function('definePlugin', bundle.script)(definePlugin);
+  const covered = new Set<string>(golden.map((testCase) => testCase.operation));
+  return hooks.filter((hook) => !covered.has(hook));
+}
+
 describe('plugin contract on the script host', () => {
   it('finds our own plugins and the fixtures', () => {
     expect(plugins.map((plugin) => plugin.bundle.manifest.id).sort()).toEqual(
@@ -24,9 +34,26 @@ describe('plugin contract on the script host', () => {
     );
 
     const migrations = verifyPluginMigrations(plugin.bundle, plugin.snapshots, {
+      compendium: plugin.compendium,
       call: (operation, input) => host.call(plugin.bundle.manifest.id, operation, input),
     });
 
     expect([...failures, ...migrations.failures]).toEqual([]);
+  });
+
+  // Why: v2 names its hooks differently from the operations
+  it.each(
+    plugins
+      .filter((plugin) => plugin.bundle.manifest.api.startsWith('1.'))
+      .map((plugin) => [plugin.bundle.manifest.id, plugin] as const),
+  )('has a golden case for every hook of %s', (_, plugin) => {
+    expect(hooksWithoutGoldenCase(plugin), 'Add a case for these hooks to golden.json').toEqual([]);
+  });
+
+  it('notices a hook without a golden case', () => {
+    const plugin = plugins.find(({ bundle }) => bundle.manifest.id === 'dnd-2024')!;
+    const golden = plugin.golden.filter((testCase) => testCase.operation !== 'difficulty');
+
+    expect(hooksWithoutGoldenCase({ ...plugin, golden })).toEqual(['difficulty']);
   });
 });

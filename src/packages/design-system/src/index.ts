@@ -51,6 +51,7 @@ export {
 export { DescriptionListLayout } from './components/data-display/description-list-layout';
 export { DicePool, type DicePoolDieData, type DicePoolProps } from './components/data-display/dice-pool';
 export { EmptyState, type EmptyStateProps } from './components/data-display/empty-state';
+export { HintMark, type HintMarkProps } from './components/data-display/hint-mark';
 export { HitPointBar, type HitPointBarProps } from './components/data-display/hit-point-bar';
 export {
   defaultMarkdownUrlTransform,

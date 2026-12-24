@@ -189,6 +189,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           label,
           dice,
           text: dice,
+          circumstance: null,
           damage: [],
         })),
   });
@@ -711,6 +712,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       groupKey: fighterId,
       initiative: null,
       initiativeBonus: 0,
+      initiativeDice: null,
       maximumHitPoints: null,
       damage: 0,
       conditions: [],

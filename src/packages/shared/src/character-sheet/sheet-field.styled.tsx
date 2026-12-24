@@ -7,6 +7,11 @@ export const FieldBlock = styled.div`
   min-width: 0;
 `;
 
+export const FullRow = styled.div`
+  grid-column: 1 / -1;
+  min-width: 0;
+`;
+
 export const FieldLabel = styled.p`
   margin: 0;
   color: var(--muted);
@@ -49,6 +54,13 @@ export const RollText = styled.span`
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+`;
+
+export const RollOutcome = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
 `;
 
 export const EntryList = styled.ul<{ $isCompact?: boolean }>`

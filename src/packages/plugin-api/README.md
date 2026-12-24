@@ -72,6 +72,6 @@ that loses it is not saved. Throw when a state cannot be migrated: the old one s
 
 ## Versions
 
-Major and minor are the version of the host API: `1.15.x` describes API `1.15`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.16.x` describes API `1.16`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

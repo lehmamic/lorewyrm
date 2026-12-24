@@ -19,7 +19,15 @@ internal static class RollDescriptionReader
             Text(description, "damageType"),
             Text(description, "onSuccess"),
             description.GetProperty("text").GetString()!,
-            description.TryGetProperty("damage", out var damage) ? ReadAll(damage) : []);
+            description.TryGetProperty("damage", out var damage) ? ReadAll(damage) : [],
+            description.TryGetProperty("circumstance", out var circumstance) ? ReadCircumstance(circumstance) : null);
+
+    private static RollCircumstanceResponse ReadCircumstance(JsonElement circumstance) =>
+        new(
+            circumstance.GetProperty("tone").GetString()!,
+            circumstance.GetProperty("label").GetString()!,
+            circumstance.GetProperty("short").GetString()!,
+            circumstance.GetProperty("reason").GetString()!);
 
     private static string? Text(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) ? value.GetString() : null;

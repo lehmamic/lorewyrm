@@ -15,7 +15,8 @@ public sealed record ResolvedRollModel(
     string? DamageType,
     string? OnSuccess,
     string Text,
-    IReadOnlyList<ResolvedRollModel> Damage)
+    IReadOnlyList<ResolvedRollModel> Damage,
+    RollCircumstanceModel? Circumstance)
 {
     public static ResolvedRollModel From(RollDescriptionResponse roll) =>
         new(
@@ -29,5 +30,6 @@ public sealed record ResolvedRollModel(
             roll.DamageType,
             roll.OnSuccess,
             roll.Text,
-            [.. roll.Damage.Select(From)]);
+            [.. roll.Damage.Select(From)],
+            roll.Circumstance is { } circumstance ? RollCircumstanceModel.From(circumstance) : null);
 }

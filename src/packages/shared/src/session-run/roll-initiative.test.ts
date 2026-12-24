@@ -14,6 +14,7 @@ function fighter(id: string, groupKey: string, overrides: Partial<Fighter> = {})
     groupKey,
     initiative: null,
     initiativeBonus: 2,
+    initiativeDice: null,
     maximumHitPoints: null,
     damage: 0,
     conditions: [],
@@ -48,5 +49,35 @@ describe('rollInitiative', () => {
       ['owl', 3],
     ]);
     expect([...rollInitiative([typed], { dice: '1d20', withCharacters: false }, () => 1)]).toEqual([['vex', 1]]);
+  });
+
+  it('rolls the dice of a character instead of dice plus bonus', () => {
+    const hampered = fighter('mira', 'mira', {
+      characterId: 'character-1',
+      combatantId: null,
+      side: 'PARTY',
+      initiativeBonus: 3,
+      initiativeDice: '2d20kl1+3',
+    });
+    const roll = vi.fn().mockReturnValueOnce(15).mockReturnValueOnce(4);
+
+    expect([...rollInitiative([hampered], { dice: '1d20', withCharacters: true }, roll)]).toEqual([['mira', 7]]);
+    expect(roll).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['2d20kh1-1', 14],
+    ['2d20kl1', 4],
+  ])('reads %s', (initiativeDice, total) => {
+    const roll = vi.fn().mockReturnValueOnce(15).mockReturnValueOnce(4);
+    const own = fighter('vex', 'vex', { initiativeDice });
+
+    expect([...rollInitiative([own], { dice: '1d20', withCharacters: false }, roll)]).toEqual([['vex', total]]);
+  });
+
+  it('falls back to dice plus bonus for an expression it cannot read', () => {
+    const own = fighter('vex', 'vex', { initiativeDice: '1d20 with disadvantage' });
+
+    expect([...rollInitiative([own], { dice: '1d20', withCharacters: false }, () => 5)]).toEqual([['vex', 7]]);
   });
 });

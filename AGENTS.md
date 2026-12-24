@@ -54,7 +54,8 @@ Tool for game masters running tabletop RPG campaigns. Monorepo with npm workspac
   Book content never goes into this repository. Books are closed until an administrator assigns them (Administration > Books or People)
   and a game master unlocks them in a campaign, also locally.
 - `node tooling/extract-srd.ts --pack <folder> --names <file>`: writes the SRD 5.2.1 to `src/systems/dnd-2024/srd/`
-  (generated, never edit by hand). `npm run packs:check-options -- <folder>`: plays every class and subclass of
+  (generated, never edit by hand). The rules for armor and shield that it adds come from
+  `src/systems/dnd-2024/armor-rules.json`, the source to edit. `npm run packs:check-options -- <folder>`: plays every class and subclass of
   a content pack to level 20. See `docs/03-content-packs.md`, step 7.
 - `node tooling/lorewyrm.ts inspect <folder|zip>`: HTML report of what a plugin or content pack contains, its gaps, and the differences to a
   reference, another version or a server. Of a book pack it is private. See `docs/14-decision-log/adr-045-inspecting-packages-with-the-cli.md`.

@@ -41,7 +41,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         {
           "entries": [],
           "statblock": { "entryTypes": ["monster"], "fields": [] },
-          "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints" }
+          "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" }
         }
         """;
 
@@ -200,6 +200,26 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
             fight.Fighters.Select(fighter =>
                 (fighter.Name, fighter.Number, fighter.InitiativeBonus, fighter.MaximumHitPoints)));
         Assert.Equal(sheet.Id.Value, fight.Fighters[4].CharacterId);
+    }
+
+    [Theory]
+    [InlineData("""[{"id":"save-dex","dice":"1d20+1"},{"id":"initiative","dice":"2d20kl1+3"}]""", "2d20kl1+3")]
+    [InlineData("""[{"id":"initiative","text":"+3"}]""", null)]
+    [InlineData("""[{"id":"save-dex","dice":"1d20+1"}]""", null)]
+    [InlineData(null, null)]
+    public async Task ACharacterRollsTheStoredInitiativeRoll(string? rolls, string? expected)
+    {
+        var mira = CharacterFactory.InCampaign(_campaign.Id, "Mira");
+        mira.RecordCalculation(Calculation("""{"values":{"initiative":3}}""", rolls));
+        Add(mira);
+        var encounter = Ambush();
+
+        var fighters = Assert.Single((await StartAsync(encounter.Id)).Run!.Fights).Fighters;
+
+        Assert.Equal((3, expected), (fighters[0].InitiativeBonus, fighters[0].InitiativeDice));
+        Assert.All(fighters.Skip(1), monster => Assert.Null(monster.InitiativeDice));
+        await ChangeAsync(encounter.Id, fighter => fighter with { Initiative = 9 });
+        Assert.Equal(expected, Fight.Fighters[0].InitiativeDice);
     }
 
     [Fact]
@@ -399,8 +419,12 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         return character;
     }
 
-    private static CharacterCalculation Calculation(string stats) =>
-        new("1.0.0", WorldFactory.CreatedAt, stats, new Dictionary<string, string>());
+    private static CharacterCalculation Calculation(string stats, string? rolls = null) =>
+        new(
+            "1.0.0",
+            WorldFactory.CreatedAt,
+            stats,
+            rolls is null ? new Dictionary<string, string>() : new Dictionary<string, string> { ["en"] = rolls });
 
     private Character Add(Character character)
     {

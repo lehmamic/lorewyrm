@@ -4,6 +4,7 @@ import { PrintMark, PrintMarkFill } from '@lorewyrm/design-system';
 import type { PrintPart } from '@lorewyrm/plugin-api';
 
 import { boundNumber } from '../../character-sheet/bind-value';
+import { rollValue } from '../../character-sheet/roll-circumstance';
 import { signed } from '../../character-sheet/signed';
 import { useProficiencyNames } from '../../character-sheet/use-proficiency-names';
 import {
@@ -18,6 +19,7 @@ import {
   PrintAbilityScore,
   PrintAbilityValue,
 } from './print-ability.styled';
+import { PrintRollShort } from './print-circumstances';
 import type { PrintSheetContent } from './print-content';
 
 const fills = {
@@ -56,7 +58,10 @@ export function PrintAbility({ part, content }: { part: PrintPart; content: Prin
               <PrintAbilityMark>
                 <PrintMark fill={fills[level]} label={names[level]} />
               </PrintAbilityMark>
-              <PrintAbilityValue>{roll.modifier === undefined ? roll.text : signed(roll.modifier)}</PrintAbilityValue>
+              <PrintAbilityValue>
+                {rollValue(roll)}
+                <PrintRollShort circumstance={roll.circumstance} />
+              </PrintAbilityValue>
               <PrintAbilityName>{roll.type === 'save' ? t`Saving throw` : (roll.label ?? roll.id)}</PrintAbilityName>
             </PrintAbilityRoll>
           );

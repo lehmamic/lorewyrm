@@ -180,7 +180,9 @@ The content is then open for everyone in that campaign, and only there. Administ
 
 The plugin `src/systems/dnd-2024` ships the whole SRD 5.2.1, so characters work without a content pack
 ([ADR-019](14-decision-log/adr-019-compendium-entries-in-rule-plugins.md)). The files in `src/systems/dnd-2024/srd/` are
-generated from the pack of step 2. Never edit them by hand:
+generated from the pack of step 2. Never edit them by hand. The extraction also writes the rules of
+`src/systems/dnd-2024/armor-rules.json` into the entries with those ids (see below) and the weapon into the damage rolls
+of each weapon:
 
 ```bash
 node tooling/extract-srd.ts --pack <folder> --names <dnd-books>/content/compendium/srd-5.2.1-names.yaml
@@ -195,6 +197,47 @@ npm run packs:check-options -- <folder>
 ```
 
 This is `lorewyrm pack check-options`, which runs the script `check-options` of the plugin.
+
+### Rules for armor and shield
+
+A `dnd-2024` entry that needs a certain armor says so in `data.armorRules`, a list of rules. Each rule has a `kind`
+and a condition `while`:
+
+```json
+{
+  "id": "dnd-2024:feature:glass-scales",
+  "type": "feature",
+  "name": { "en": "Glass Scales" },
+  "data": {
+    "armorRules": [
+      { "kind": "armor-class", "base": 12, "abilities": ["con"], "while": { "armor": ["none", "light"] } },
+      { "kind": "bonus", "target": "speed.walk", "amount": 5, "while": { "shield": false } }
+    ]
+  }
+}
+```
+
+`while.armor` lists the armor that may be worn (`none`, `light`, `medium`, `heavy`) and `while.shield` says whether a
+shield has to be wielded (`true`) or must not be (`false`). What is left out does not matter.
+Rules of an item count only while it is equipped.
+
+| `kind` | Fields | Effect while the condition holds |
+|---|---|---|
+| `armor-class` | `base`, `abilities` | A base AC formula: `base` plus these modifiers. The best formula counts, they are never added. A shield and other bonuses come on top |
+| `bonus` | `target`, `amount` | Adds `amount` to a derived value. `amount` is a number or `{ "value": "<key>" }`, such as a value of the progression |
+| `grants` | `targets` | The `value` grants of this entry to these targets count only while the condition holds |
+| `weapon-style` | `weapons`, `ability`, `die` | For a weapon that matches one filter (`category`, `range` `melee` or `ranged`, optional `property`): `ability` for attack and damage if it is better, and the die with as many sides as the value `die` if it is better |
+| `feature` | | Nothing to calculate |
+
+The sheet names every entry with a rule whose condition does not hold. Ability scores cannot be a `target`. A rule
+with an unknown `kind` or condition is skipped. An entry with `armorRules`, also an empty list, decides for itself; an
+entry without it that has the id of one in `armor-rules.json` gets those rules, so that older packs keep working.
+
+Martial Arts is decided per weapon: the SRD ends it while any other weapon is wielded, but in the app an equipped
+weapon is one that is ready, not one in the hand.
+
+Training with armor (`dnd-2024:proficiency:light-armor`, `medium-armor`, `heavy-armor`, `shields`), the required
+`data.strength` and `data.stealthDisadvantage` of armor need no rules.
 
 ## 8. Retire a pack
 

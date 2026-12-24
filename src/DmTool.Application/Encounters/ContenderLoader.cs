@@ -50,7 +50,7 @@ public sealed partial class ContenderLoader(
 
     private static FighterValues ValuesOf(Character? character, InitiativeDefinition? initiative) =>
         initiative is not null && character?.Calculation is { } calculation
-            ? initiative.ReadCharacter(calculation.Stats)
+            ? initiative.ReadCharacter(calculation)
             : FighterValues.Unknown;
 
     private async Task<CombatantSources> LoadSourcesAsync(

@@ -1,6 +1,8 @@
 import type { RollDescription } from '@lorewyrm/plugin-api';
 
-import { RollList, RollRow, RollText } from '../sheet-field.styled';
+import { isImpossible } from '../roll-circumstance';
+import { RollMark } from '../roll-mark';
+import { RollList, RollOutcome, RollRow, RollText } from '../sheet-field.styled';
 import { Labelled } from './labelled';
 import { missingValue, type WidgetProps } from './widget-props';
 
@@ -8,7 +10,10 @@ function RollLine({ roll, label, isDense }: { roll: RollDescription; label: stri
   return (
     <RollRow $isDense={isDense}>
       <span>{label}</span>
-      <RollText>{roll.text}</RollText>
+      <RollOutcome>
+        <RollMark circumstance={roll.circumstance} />
+        <RollText>{isImpossible(roll.circumstance) ? missingValue : roll.text}</RollText>
+      </RollOutcome>
     </RollRow>
   );
 }

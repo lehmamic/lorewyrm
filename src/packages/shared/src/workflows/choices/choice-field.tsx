@@ -1,15 +1,19 @@
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import type { CharacterDraft, Choice, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Choice, ChoiceState, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
+import { useMeasures } from '../../measures/use-measures';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
+import { fixedOwned } from '../fixed-owned';
+import { useMeasuredState } from '../measured-state';
 import { originOfChoice } from '../origin-of-choice';
+import { OwnedList } from '../owned-list';
 import { AssignChoice } from './assign-choice';
 import { BudgetChoice } from './budget-choice';
-import { ChoiceError, ChoiceHint, ChoiceLegend, ChoiceRoot } from './choice-field.styled';
+import { ChoiceError, ChoiceExplanation, ChoiceHint, ChoiceLegend, ChoiceRoot } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 import { PickChoice } from './pick-choice';
 import { RollChoice } from './roll-choice';
@@ -17,6 +21,7 @@ import { TableChoice } from './table-choice';
 
 type ChoiceFieldProps = {
   open: OpenChoice;
+  state?: ChoiceState;
   error: string | undefined;
   character: CharacterDraft;
   pack: PluginPack;
@@ -40,24 +45,41 @@ function ChoiceInput({ choice, ...props }: Omit<ChoiceProps<'pick'>, 'choice'> &
   }
 }
 
-export function ChoiceField({ open: { key, choice }, error, character, ...props }: ChoiceFieldProps) {
+export function ChoiceField({
+  open: { key, choice },
+  state: shownState,
+  error,
+  character,
+  ...props
+}: ChoiceFieldProps) {
   const { t } = useLingui();
   const localize = useLocalize();
-  const owner = originOfChoice(key, useFindEntry(props.pack));
+  const measures = useMeasures();
+  const find = useFindEntry(props.pack);
+  const state = useMeasuredState(shownState);
+  const owner = originOfChoice(key, find);
   const origin = owner && localize(owner.name);
   const errorId = useId();
+  const explanationId = useId();
   const label = choice.label ? localize(choice.label) : choice.id;
+  const explanation = state?.description ?? (choice.description && measures.text(localize(choice.description)));
+  const owned = state?.owned ?? fixedOwned(choice, character, find, localize);
+  const describedBy = [explanation && explanationId, error && errorId].filter(Boolean).join(' ');
 
   return (
-    <ChoiceRoot aria-describedby={error ? errorId : undefined}>
+    <ChoiceRoot aria-describedby={describedBy || undefined}>
       <ChoiceLegend>{label}</ChoiceLegend>
       {origin && origin !== label && <ChoiceHint>{t`From ${origin}`}</ChoiceHint>}
+      {explanation && <ChoiceExplanation id={explanationId}>{explanation}</ChoiceExplanation>}
       {error && <ChoiceError id={errorId}>{error}</ChoiceError>}
+      <OwnedList owned={owned} sheet={props.sheet} />
       <ChoiceInput
         choiceKey={key}
         choice={choice}
         label={label}
         selection={character.choices[key]}
+        state={state}
+        owned={owned}
         character={character}
         {...props}
       />

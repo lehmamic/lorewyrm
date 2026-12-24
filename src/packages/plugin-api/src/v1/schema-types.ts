@@ -642,6 +642,7 @@ export interface EntryFilter {
 export interface ChoiceBase {
   id?: Slug;
   label?: LocalizedText;
+  description?: LocalizedText;
   /**
    * Step of the progression track where the choice is made.
    */
@@ -655,6 +656,7 @@ export interface ChoiceBase {
 export interface ChoiceOption {
   id: Slug;
   label?: LocalizedText;
+  description?: LocalizedText;
   grants?: Grant[];
 }
 /**
@@ -1980,6 +1982,13 @@ export interface StepOptions {
    * Entries the character receives in this step without choosing.
    */
   gains?: EntryId[];
+  /**
+   * What depends on the character, per choice shown in the step. offer is the entry list of select-entry and equipment.
+   */
+  states?: {
+    [k: string]: ChoiceState;
+  };
+  offer?: ChoiceState;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1988,6 +1997,79 @@ export interface StepOptions {
 export interface StepChoice {
   key: ChoiceKey;
   choice: Choice;
+}
+/**
+ * What a choice says about this character. The plugin localizes every text.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceState".
+ */
+export interface ChoiceState {
+  /**
+   * Explanation of the choice. Replaces the static one.
+   */
+  description?: string;
+  /**
+   * Keyed by option id, entry id or value key.
+   */
+  options?: {
+    [k: string]: OptionState;
+  };
+  limits?: OptionLimit[];
+  /**
+   * What the character already has from another source. It does not count for the choice.
+   */
+  owned?: OwnedOption[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OptionState".
+ */
+export interface OptionState {
+  description?: string;
+  group?: OptionGroup;
+  /**
+   * Asked before the option is chosen.
+   */
+  confirm?: {
+    title: string;
+    description?: string;
+  };
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OptionGroup".
+ */
+export interface OptionGroup {
+  order: number;
+  label: string;
+}
+/**
+ * At most max of these options may be picked. The server refuses to finish beyond it.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OptionLimit".
+ */
+export interface OptionLimit {
+  options: string[];
+  max: number;
+  /**
+   * A whole sentence, shown with a locked option and as the message of the server.
+   */
+  reason: string;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OwnedOption".
+ */
+export interface OwnedOption {
+  id: string;
+  label: string;
+  /**
+   * Where the character has it from.
+   */
+  origin: string;
+  description?: string;
 }
 /**
  * Why a step is not complete. The plugin localizes the message.
@@ -2141,14 +2223,6 @@ export interface OptionDescriptionRequest {
 export interface OptionFact {
   label: string;
   text: string;
-}
-/**
- * This interface was referenced by `SystemApiV1`'s JSON-Schema
- * via the `definition` "OptionGroup".
- */
-export interface OptionGroup {
-  order: number;
-  label: string;
 }
 /**
  * What a player sees of an entry before choosing it. The plugin localizes every text.

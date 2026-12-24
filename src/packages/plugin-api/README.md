@@ -70,6 +70,47 @@ that loses it is not saved. Throw when a state cannot be migrated: the old one s
 | `@lorewyrm/plugin-api/theme/theme-reference.json` | Neutral colors and contrast rules of the app |
 | `@lorewyrm/plugin-api/host/shim-v1.js`, `…/host/primitives.js` | Classic scripts for another JavaScript engine. Read them as text, do not import them |
 
+## Explain and lock options
+
+These fields need API `1.18`: name it in `manifest.json`. An older minor is not checked for limits, so its locks would hold in the app only.
+
+`description` on a choice or a fixed option is static text of a pack, also of a content pack. What depends on the character comes from the
+hook `options`: `states` per choice key of the step, and `offer` for the entry list of a `select-entry` or `equipment` step.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const options: NonNullable<PluginV1['options']> = (request, host) => ({
+  states: {
+    'demo:class:warden#training': {
+      description: host.localize({ en: 'Your class trains you.', de: 'Deine Klasse bildet dich aus.' }),
+      options: { stealth: { group: { order: 1, label: 'Body' }, confirm: { title: 'Walk the night?' } } },
+      limits: [{ options: ['stealth', 'climbing'], max: 1, reason: 'You can only learn one of these.' }],
+      owned: [{ id: 'demo:skill:lore', label: 'Lore', origin: 'Species' }],
+    },
+  },
+});
+```
+
+Options are keyed by option id, entry id or value key. The plugin localizes every text with `host.localize`. A text of the state wins over
+`describeOptions`, which wins over the pack.
+
+A lock is a limit: at most `max` of `options` may be picked, and `max: 0` locks them outright. The app applies it to the draft at once.
+Compute `max` in `options` when it depends on the character. `reason` is a whole sentence, because it is also the message of the server.
+
+What counts as picked, only for the ids the limit names:
+
+| Limit of | Picked |
+|---|---|
+| `states[<key>]` | `options` and `entries` of the selection of that key (also a table result, rolled or picked), the targets in `assign`, and the targets in `spend` with more than 0 |
+| `offer` | The top-level entries of the character |
+
+`pickedIds(selection)` returns the ids of a selection. A limit makes no sense for a roll `in-order`, where the player picks no target.
+
+`validateStep` of the host also checks the limits, for a plugin with or without that hook, and reports each broken one as `limit-exceeded`.
+A workflow cannot be finished while a limit is broken, also when the character broke it before. Saving a draft does not check them. An error
+in `options` fails the check.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
@@ -89,6 +130,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.17.x` describes API `1.17`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.18.x` describes API `1.18`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

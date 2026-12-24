@@ -1,53 +1,52 @@
 import { useLingui } from '@lingui/react/macro';
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { Heading, HeadingSize } from '@lorewyrm/design-system';
+import type { OptionGroup } from '@lorewyrm/plugin-api';
 
-import { ChoiceColumns, ChoiceHint } from './choices/choice-field.styled';
+import { ChoiceHint } from './choices/choice-field.styled';
 import { OptionGroupHeader, OptionGroupRoot } from './option-row.styled';
-import type { StepOption } from './step-option';
 
-type OptionGroupsProps = {
-  options: StepOption[];
+type OptionGroupsProps<TOption> = {
+  options: TOption[];
   label: string;
   picked: readonly string[];
-  children: (option: StepOption) => ReactNode;
+  children: (options: TOption[]) => ReactNode;
 };
 
-export function OptionGroups({ options, label, picked, children }: OptionGroupsProps) {
+export function OptionGroups<TOption extends { id: string; group?: OptionGroup }>({
+  options,
+  label,
+  picked,
+  children,
+}: OptionGroupsProps<TOption>) {
   const { t } = useLingui();
-  const columns = (shown: StepOption[]) => (
-    <ChoiceColumns>
-      {shown.map((option) => (
-        <Fragment key={option.id}>{children(option)}</Fragment>
-      ))}
-    </ChoiceColumns>
-  );
   const groups = [...new Map(options.flatMap(({ group }) => (group ? [[group.order, group] as const] : []))).values()];
-
-  if (groups.length < 2) {
-    return columns(options);
-  }
-  const sorted = groups.sort((left, right) => left.order - right.order);
   const ungrouped = options.filter(({ group }) => !group);
+
+  if (groups.length === 0 || (groups.length === 1 && ungrouped.length === 0)) {
+    return children(options);
+  }
   return (
     <>
-      {sorted.map(({ order, label: name }) => {
-        const shown = options.filter(({ group }) => group?.order === order);
-        const count = shown.filter(({ id }) => picked.includes(id)).length;
-        return (
-          <OptionGroupRoot key={order} aria-label={`${label}: ${name}`}>
-            <OptionGroupHeader>
-              <Heading level={3} size={HeadingSize.Small}>
-                {name}
-              </Heading>
-              <ChoiceHint>{t`${count} chosen`}</ChoiceHint>
-            </OptionGroupHeader>
-            {columns(shown)}
-          </OptionGroupRoot>
-        );
-      })}
-      {ungrouped.length > 0 && columns(ungrouped)}
+      {groups
+        .sort((left, right) => left.order - right.order)
+        .map(({ order, label: name }) => {
+          const shown = options.filter(({ group }) => group?.order === order);
+          const count = shown.filter(({ id }) => picked.includes(id)).length;
+          return (
+            <OptionGroupRoot key={order} aria-label={`${label}: ${name}`}>
+              <OptionGroupHeader>
+                <Heading level={3} size={HeadingSize.Small}>
+                  {name}
+                </Heading>
+                <ChoiceHint>{t`${count} chosen`}</ChoiceHint>
+              </OptionGroupHeader>
+              {children(shown)}
+            </OptionGroupRoot>
+          );
+        })}
+      {ungrouped.length > 0 && children(ungrouped)}
     </>
   );
 }

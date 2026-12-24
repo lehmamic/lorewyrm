@@ -242,6 +242,7 @@ export function FormsSection() {
             <Checkbox label="Secret" description="Only the DM sees this field." />
             <Checkbox label="Some selected" checked="indeterminate" />
             <Checkbox label="Disabled" disabled />
+            <Checkbox label="Locked" description="Stays focusable." lockedReason="At most two of these." />
           </Stack>
         </Example>
 
@@ -321,6 +322,7 @@ export function FormsSection() {
             icon={<BookOpen />}
           />
           <ChoiceCard value="planned" title="Mausritter" description="Planned" disabled />
+          <ChoiceCard value="locked" title="Sealed world" lockedReason="Not open to this campaign." />
         </ChoiceCardGroup>
       </Example>
 

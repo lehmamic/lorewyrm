@@ -355,11 +355,10 @@ describe('Creating a character with compendium entries', () => {
       entries: [{ id: 'dnd-2024:class:cleric' }, { id: 'dnd-2024:background:acolyte' }],
     });
 
-    const fixed = within((await screen.findAllByRole('group', { name: 'Already yours' }))[0]!);
-    const insight = fixed.getByRole('checkbox', { name: /Insight/ });
-    expect(insight).toBeChecked();
-    expect(insight).toBeDisabled();
-    expect(fixed.getAllByText('From Acolyte')).toHaveLength(2);
+    const fixed = within((await screen.findAllByRole('list', { name: 'Already yours' }))[0]!);
+    expect(fixed.getByText('Insight')).toBeInTheDocument();
+    expect(fixed.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(fixed.getAllByText('Origin: Acolyte')).toHaveLength(2);
 
     const medicine = await screen.findByRole('checkbox', { name: /Medicine/ });
     const row = within(medicine.closest('div')!.parentElement!);

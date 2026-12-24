@@ -41,3 +41,11 @@ export const OptionGroupHeader = styled.div`
   padding-bottom: var(--space-1);
   border-bottom: var(--border-width) solid var(--border);
 `;
+
+export const CardSections = styled.div`
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  gap: var(--space-4);
+  min-width: 0;
+`;

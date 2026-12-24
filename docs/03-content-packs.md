@@ -41,6 +41,17 @@ These parts of `pack.json` are optional:
 A source of the kind `srd` is open for everyone. With chapters in `books` it is on the shelf as a readable book, with its `license` and
 `attribution`.
 
+### Explain a choice
+
+A choice and each of its fixed options take a `description` next to the `label`, in every language of the pack. It shows without a click:
+
+```json
+{ "id": "bond", "type": "pick", "count": 1, "description": { "en": "Choose what ties you to the lantern." },
+  "options": [{ "id": "oath", "label": { "en": "Oath" }, "description": { "en": "You swore to keep it burning." } }] }
+```
+
+This needs plugin API 1.18. Locks and texts that depend on the character come from a rule plugin, not from a pack.
+
 ### Rename an entry
 
 An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:

@@ -4,9 +4,13 @@ import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { ChoiceList } from '../choice-list';
+import { ChoiceExplanation } from '../choices/choice-field.styled';
+import { useMeasuredState } from '../measured-state';
 import { OfferState } from '../offer-state';
 import { OptionCards } from '../option-cards';
+import { optionView, withoutOwned } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
+import { OwnedList } from '../owned-list';
 import { toStepOption } from '../to-step-option';
 import { SelectedEntry } from './selected-entry';
 import type { StepProps } from './step-props';
@@ -25,10 +29,18 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
     pluginId,
     open.map(({ entry }) => entry.id),
   );
-  const items = open.map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize));
+  const offer = useMeasuredState(options.offer);
+  const picked = character.entries.map(({ id }) => id);
+  const items = withoutOwned(
+    open.map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize)),
+    offer?.owned ?? [],
+    picked,
+  ).map((option) => optionView({ ...option, group: undefined }, { state: offer, picked, replaces: owned }));
 
   return (
     <>
+      {offer?.description && <ChoiceExplanation>{offer.description}</ChoiceExplanation>}
+      <OwnedList owned={offer?.owned ?? []} sheet={sheet} />
       <OfferState status={offered.status} isEmpty={items.length === 0} onRetry={offered.retry}>
         <OptionCards
           label={label}
@@ -40,6 +52,7 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
       {selected && <SelectedEntry entryId={selected} pack={pack} pluginId={pluginId} />}
       <ChoiceList
         choices={options.choices ?? []}
+        states={options.states}
         issues={issues}
         character={character}
         pack={pack}

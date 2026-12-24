@@ -31,12 +31,14 @@ using DmTool.Domain.Worlds;
 using DmTool.Testing;
 using Microsoft.Extensions.Logging.Abstractions;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
+using static DmTool.Testing.CompendiumEntryFactory;
 
 namespace DmTool.Application.Tests.Encounters;
 
 public sealed class EncounterHandlerTests : IAsyncLifetime
 {
     private const string CaveToad = "dnd-2024:monster:cave-toad";
+    private const string MarshToad = "dnd-2024:monster:marsh-toad";
     private const string TwigSpear = "mausritter:item:twig-spear";
 
     private const string StatblockPack =
@@ -72,7 +74,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
 
     private EncounterAccess Access => new(_context.Campaigns);
 
-    private EncounterResponses Responses => new(_context.Characters, _context.Articles, _sessions);
+    private EncounterResponses Responses => new(_context.Characters, _context.Articles, _sessions, _context.OpponentNames);
 
     private EncounterEditor Editor => new(_encounters, Access, Responses, _context.Clock);
 
@@ -351,6 +353,78 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         Assert.NotNull(ratings[fine.Value].Difficulty);
     }
 
+    [Theory]
+    [InlineData("Cave Toad", "Marsh Toad")]
+    [InlineData("Höhlenkröte", "Sumpfkröte")]
+    [InlineData("Old Croaker", "Old Croaker")]
+    public async Task ARenamedOpponentShowsTheNewNameUnlessSomebodyChoseOne(string stored, string shown)
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        await FillAsync(id, Entry() with { Name = stored });
+        _context.Compendium.Rename(CaveToad, MarshToad, Text("Marsh Toad", "Sumpfkröte"));
+
+        Assert.Equal(shown, Assert.Single((await GetAsync(id)).Combatants).Name);
+        Assert.Equal(shown, Assert.Single(Assert.Single(await ListAsync()).Combatants).Name);
+        Assert.Equal(stored, Assert.Single(_encounters.Stored(id.Value).Combatants).Name);
+
+        await FillAsync(id, Entry(MarshToad) with { Name = stored });
+        Assert.Equal(shown, Assert.Single((await GetAsync(id)).Combatants).Name);
+    }
+
+    [Fact]
+    public async Task ARenamedOpponentFollowsAChainAndFallsBackToTheUsualLanguage()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        await FillAsync(id, Entry() with { Name = "Höhlenkröte" });
+        _context.Compendium.Rename(CaveToad, MarshToad, Text("Marsh Toad", "Sumpfkröte"));
+        _context.Compendium.Rename(MarshToad, "dnd-2024:monster:bog-toad", Text("Bog Toad"));
+
+        Assert.Equal("Bog Toad", Assert.Single((await GetAsync(id)).Combatants).Name);
+    }
+
+    [Fact]
+    public async Task AnOpponentWhoseFormerEntryIsStillInAnotherPackKeepsItsName()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        await FillAsync(id, Entry());
+        var toad = _context.Compendium.All.Single(entry => entry.Id.Value == CaveToad);
+        _context.Compendium.Rename(CaveToad, MarshToad, Text("Marsh Toad"));
+        _context.Compendium.Seed(toad);
+
+        Assert.Equal("Cave Toad", Assert.Single((await GetAsync(id)).Combatants).Name);
+    }
+
+    [Fact]
+    public async Task TheRatingNamesARenamedOpponentLikeTheEncounter()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        await FillAsync(id, Entry());
+        _context.Compendium.Rename(CaveToad, MarshToad, Text("Marsh Toad"));
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        var rating = Assert.Single(await RateAsync(id));
+
+        Assert.Equal(EncounterRatingIssue.OpponentNotAvailable, rating.Issue);
+        Assert.Equal(["Marsh Toad"], rating.Opponents);
+    }
+
+    [Fact]
+    public async Task NamesAreReadInOneBatchAndOnlyWhenAnEntryWasReplaced()
+    {
+        for (var index = 0; index < 3; index++)
+        {
+            await FillAsync(EncounterId.From((await CreateAsync()).Id), Entry(), Entry());
+        }
+
+        var before = _context.Compendium.FindCount;
+        await ListAsync();
+        Assert.Equal(before, _context.Compendium.FindCount);
+
+        _context.Compendium.Rename(CaveToad, MarshToad, Text("Marsh Toad"));
+        await ListAsync();
+        Assert.Equal(before + 1, _context.Compendium.FindCount);
+    }
+
     private static CombatantData Entry(string entryId = CaveToad, int quantity = 1) =>
         new(null, "Cave Toad", entryId, null, null, CombatantSide.Enemy, quantity, null);
 
@@ -429,6 +503,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
                 _context.RulePluginSelection,
                 Access,
                 new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
+                _context.OpponentNames,
                 _context.CharacterRuleEngine(_engine),
                 _context.Policy,
                 NullLogger<RateEncountersQueryHandler>.Instance)

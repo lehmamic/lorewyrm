@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -60,6 +60,21 @@ beforeAll(async () => {
       sent.push({ method, path, type: headers['content-type'], person: headers.authorization ?? '', body });
       if (path === '/graphql') {
         response.end(JSON.stringify(answerGraphql(JSON.parse(body) as { query: string })));
+      } else if (path === '/realm/.well-known/openid-configuration') {
+        const address = `http://localhost:${(server.address() as AddressInfo).port}`;
+        response.end(JSON.stringify({ token_endpoint: `${address}/realm/token` }));
+      } else if (path === '/realm/token') {
+        const claims = Buffer.from(JSON.stringify({ realm_access: { roles: ['package-publisher'] } }));
+        response.end(JSON.stringify({ access_token: `header.${claims.toString('base64url')}.signature` }));
+      } else if (path.startsWith('/admin/packages')) {
+        const failed = body.includes('broken') ? 1 : 0;
+        const migration = {
+          characters: { ok: 1, failed, waitingForBook: 0 },
+          statblocks: { ok: 0, failed: 0 },
+          failures: [],
+        };
+        const answer = { kind: 'plugin', id: 'migrating', version: '1.1.0', status: 'imported' };
+        response.end(JSON.stringify({ ...answer, details: { migration } }));
       } else if (path === '/mcp') {
         response.end(`event: message\ndata: ${JSON.stringify(answerMcp(JSON.parse(body) as Rpc))}\n\n`);
       } else if (path === '/admin') {
@@ -72,7 +87,8 @@ beforeAll(async () => {
     });
   });
   await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
-  api = createApi(`http://localhost:${(server.address() as AddressInfo).port}`, (person) => `token-${person}`);
+  const address = `http://localhost:${(server.address() as AddressInfo).port}`;
+  api = createApi(address, (person) => `token-${person}`, `${address}/realm`);
 });
 
 afterAll(() => {
@@ -125,6 +141,33 @@ describe('calls', () => {
     const [file] = (last.data as { files: string[] }).files;
     expect(last.text!.length).toBeLessThan(3_500);
     expect(readFileSync(file!, 'utf8')).toContain('x'.repeat(4_000));
+  });
+});
+
+describe('the real command', () => {
+  const archive = (content: string) => {
+    const file = join(folder, `${content}.zip`);
+    writeFileSync(file, content);
+    return `cli upload ${file} --dry-run`;
+  };
+
+  it('signs in as the publisher and answers with its output and exit code', async () => {
+    const { last } = await run(archive('sound'), 'answer "exit code 0"');
+
+    expect(last.ok).toBe(true);
+    expect(sent.at(-1)).toMatchObject({ path: '/admin/packages?dryRun=true', body: 'sound' });
+    expect(sent.at(-2)!.body).toContain('grant_type=client_credentials');
+  });
+
+  it('counts an exit code other than 0 as a refusal', async () => {
+    const step = archive('broken');
+
+    expect((await run(step)).last).toMatchObject({ ok: false, error: expect.stringContaining('exit code 1') });
+    expect((await run(`refused "1 ok, 1 failed" ${step}`, 'answer "exit code 1"')).last.ok).toBe(true);
+  });
+
+  it.each(['cli plugin release .', 'cli upload'])('runs nothing but an upload, not "%s"', (step) => {
+    expect(() => parseSteps(step)).toThrow('Only "upload <folder|zip>"');
   });
 });
 

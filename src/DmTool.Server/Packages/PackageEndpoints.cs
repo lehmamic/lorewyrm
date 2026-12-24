@@ -57,10 +57,13 @@ internal static class PackageEndpoints
             return Results.Problem($"Send the package as {ArchiveContentType}.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
+        using var stoppingOrAborted = CancellationTokenSource.CreateLinkedTokenSource(
+            lifetime.ApplicationStopping, request.HttpContext.RequestAborted);
         try
         {
-            // Not RequestAborted: an import goes on when a proxy gives up on the long request.
-            return answer(await mediator.Send(command, lifetime.ApplicationStopping));
+            // Only a dry run stops with the request: an import goes on when a proxy gives up on the long request.
+            return answer(await mediator.Send(
+                command, command.DryRun ? stoppingOrAborted.Token : lifetime.ApplicationStopping));
         }
         catch (AccessDeniedException exception)
         {

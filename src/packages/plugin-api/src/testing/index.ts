@@ -1,4 +1,4 @@
-export { type PluginDirectory, readPluginDirectory } from './bundles.ts';
+export { type PluginDirectory, readCompendiumEntries, readPluginDirectory } from './bundles.ts';
 export { type ContractRun, verifyPluginContract } from './contract.ts';
 export {
   type CallOptions,

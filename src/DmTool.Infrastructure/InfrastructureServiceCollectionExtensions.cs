@@ -81,6 +81,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();
+        builder.Services.AddScoped<ICompendiumEntryReader>(services => services.GetRequiredService<ICompendiumRepository>());
         builder.Services.AddSingleton<ICollectionIndexes, CompendiumEntryIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, CompendiumLayerMigration>();
         builder.Services.AddScoped<IBookContentRepository, MongoBookContentRepository>();

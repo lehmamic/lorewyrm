@@ -64,7 +64,7 @@ public sealed class SessionHandlerTests
             CampaignMembers.StartedBy(_host).With(_mira, CampaignRole.Player).With(_tom, CampaignRole.Player)));
         _access = new SessionAccess(_context.Campaigns);
         _responses = new SessionResponses(
-            _context.Users, _context.Articles, _context.Worlds, _context.CurrentUser, _context.Policy);
+            _context.Users, _context.Articles, _context.Worlds, _context.OpponentNames, _context.CurrentUser, _context.Policy);
         _notifier = new SessionNotifier(
             _notifications, _context.CurrentUser, _context.Clock, NullLogger<SessionNotifier>.Instance);
         _editor = new SessionEditor(_sessions, _access, _responses, _notifier, _context.CurrentUser, _context.Clock);

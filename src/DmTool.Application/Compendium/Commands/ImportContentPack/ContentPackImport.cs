@@ -17,4 +17,9 @@ internal sealed record ContentPackImport(
     public IEnumerable<ReplacementEntry> ReplacementEntries =>
         Parsed.Entries.Select(entry => new ReplacementEntry(
             entry.Id, $"the content pack {Parsed.Pack.Id}", entry.LayerOf(Parsed.Pack.Id)!.Replaces));
+
+    public CompendiumEntry? LayerOnto(CompendiumEntryId id, CompendiumEntry? entry) =>
+        (Written.GetValueOrDefault(id) ?? Removed.GetValueOrDefault(id)) is { } layer
+            ? entry?.WithLayer(layer) ?? new CompendiumEntry(id, [layer])
+            : entry;
 }

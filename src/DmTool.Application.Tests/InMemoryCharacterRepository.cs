@@ -54,8 +54,11 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
         return Task.CompletedTask;
     }
 
+    public int UpdateCount { get; private set; }
+
     public Task UpdateAsync(Character character, CancellationToken cancellationToken)
     {
+        UpdateCount++;
         if (FailingSaves.TryDequeue(out var stored))
         {
             IsUnreadable = stored is null;

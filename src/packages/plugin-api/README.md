@@ -45,8 +45,8 @@ Every version has to migrate the characters of all earlier ones. Keep finished c
 ```ts
 import { readPluginDirectory, verifyPluginMigrations } from '@lorewyrm/plugin-api/testing';
 
-const { bundle, snapshots } = readPluginDirectory('.');
-const { failures, migrated } = verifyPluginMigrations(bundle, snapshots);
+const { bundle, compendium, snapshots } = readPluginDirectory('.');
+const { failures, migrated } = verifyPluginMigrations(bundle, snapshots, { compendium });
 ```
 
 Each character goes through `migrate`, then `validateStep` must find no issue in the workflows of the kind `create` and `deriveStats` must not
@@ -73,7 +73,8 @@ that loses it is not saved. Throw when a state cannot be migrated: the old one s
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.16). The app then leads every old id to the new entry and rewrites the
-stored references. Your plugin only sees the new id.
+stored references. Your plugin only sees the new id. `lorewyrm plugin test` and `verifyPluginMigrations` replace the old ids in the
+snapshots of `migrations/fixtures/` in the same way before `migrate`, so never edit those files.
 
 ```json
 { "id": "demo:feature:keen-sight", "type": "feature", "replaces": ["demo:feature:sharp-eyes"] }

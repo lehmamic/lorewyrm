@@ -61,6 +61,27 @@
         }
       ],
       "data": {}
+    },
+    {
+      "id": "daggerheart:adversary:ash-hound",
+      "type": "adversary",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Ash Hound",
+        "de": "Aschenhund"
+      },
+      "description": {
+        "en": "A hound that leaves warm prints.",
+        "de": "Ein Hund, der warme Spuren hinterlässt."
+      },
+      "sources": [
+        {
+          "source": "daggerheart-curios-srd"
+        }
+      ],
+      "data": {
+        "tier": 1
+      }
     }
   ]
 }

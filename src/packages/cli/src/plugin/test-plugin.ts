@@ -6,6 +6,7 @@ import {
   type MigratedSnapshot,
   type PluginDirectory,
   readCharacterSnapshots,
+  readCompendiumEntries,
   verifyPluginContract,
   verifyPluginMigrations,
 } from '@lorewyrm/plugin-api/testing';
@@ -29,13 +30,14 @@ export async function buildAndTestPlugin(
   const goldenPath = join(output, 'golden.json');
   const golden = existsSync(goldenPath) ? readJson<GoldenCase[]>(goldenPath) : [];
   const snapshots = readCharacterSnapshots(directory);
+  const compendium = readCompendiumEntries(output);
 
-  const { failures, migrated } = verifyPluginMigrations(bundle, snapshots, { schemaErrors });
+  const { failures, migrated } = verifyPluginMigrations(bundle, snapshots, { compendium, schemaErrors });
   const problems = [...verifyPluginContract(bundle, golden), ...failures];
   if (problems.length > 0) {
     throw new Error(`${id} ${version} failed:\n${problems.map((problem) => `- ${problem}`).join('\n')}`);
   }
-  return { directory, bundle, golden, snapshots, migrated };
+  return { directory, bundle, compendium, golden, snapshots, migrated };
 }
 
 export async function testPlugin(directory: string, options?: BuildOptions): Promise<string> {

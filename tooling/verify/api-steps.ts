@@ -126,7 +126,16 @@ function parseHttp(text: string): Call {
   };
 }
 
+function parseCli(text: string): Call {
+  const args = text.trim().split(/\s+/);
+  if (args[0] !== 'upload' || args.length < 2) {
+    throw new Error('Only "upload <folder|zip>" runs against the instance.');
+  }
+  return ({ api }) => api.cli(args);
+}
+
 const calls: Record<string, (text: string) => Call> = {
+  cli: parseCli,
   graphql: parseGraphql,
   http: parseHttp,
   mcp: parseTool(async ({ api, person }) => api.mcp(person)),

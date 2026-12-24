@@ -12,7 +12,6 @@ namespace DmTool.Application.RulePlugins;
 public sealed class CharacterRuleEngine(
     IRuleEngine engine,
     CompendiumEntryLookup lookup,
-    EntryReplacementCatalog replacements,
     ICompendiumSourceAccess sourceAccess)
 {
     public async Task<CharacterRuleSession> OpenAsync(
@@ -29,28 +28,35 @@ public sealed class CharacterRuleEngine(
             plugin,
             await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken));
 
-    public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access)
+    internal CompendiumEntryLookup StoredEntries => lookup;
+
+    public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
+        Open(system, plugin, access, lookup);
+
+    internal CharacterRuleSession Open(
+        (RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access, CompendiumEntryLookup entries)
     {
         var used = plugin ?? throw new RulePluginMissingException(system.Id, system.Major);
         return new CharacterRuleSession(
             engine,
             used,
-            (ids, cancellationToken) => LoadOpenAsync(ids, used, system.Id, access, cancellationToken),
-            cancellationToken => replacements.LoadAsync(system.Id, used, cancellationToken));
+            (ids, cancellationToken) => LoadOpenAsync(ids, used, system.Id, access, entries, cancellationToken),
+            cancellationToken => entries.LoadReplacementsAsync(system.Id, used, cancellationToken));
     }
 
-    private async Task<LoadedRuleEntries> LoadOpenAsync(
+    private static async Task<LoadedRuleEntries> LoadOpenAsync(
         IReadOnlyCollection<string> ids,
         RulePlugin plugin,
         RuleSystemId system,
         SourceAccess access,
+        CompendiumEntryLookup entries,
         CancellationToken cancellationToken)
     {
         CompendiumEntryId[] wanted =
         [
             .. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From).Where(id => id.SystemId == system),
         ];
-        var existing = (await lookup.FindAsync(wanted, cancellationToken, plugin))
+        var existing = (await entries.FindAsync(wanted, cancellationToken, plugin))
             .Where(found => !found.Value.IsRemoved)
             .Select(found => (Requested: found.Key.Value, Reading: found.Value.Read(access)))
             .ToLookup(found => found.Reading.Restricted);

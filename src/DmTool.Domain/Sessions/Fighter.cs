@@ -25,7 +25,9 @@ public sealed record Fighter(
     public const int MaxConditions = 50;
     public const int MaxConditionLevel = 20;
 
-    internal static Fighter Of(Contender contender, int number, int? initiative) =>
+    public CompendiumEntryId? EntryId => ReadGroupKey(GroupKey)?.EntryId;
+
+    internal static Fighter Of(Contender contender, string groupKey, int number, int? initiative) =>
         new(
             FighterId.New(),
             contender.CombatantId,
@@ -33,7 +35,7 @@ public sealed record Fighter(
             contender.Name,
             number,
             contender.Side,
-            contender.GroupKey,
+            groupKey,
             initiative,
             contender.Values.InitiativeBonus,
             contender.CharacterId is null ? contender.Values.MaximumHitPoints : null,
@@ -41,12 +43,17 @@ public sealed record Fighter(
             Conditions: [],
             IsOut: false);
 
-    internal string MapGroupKey(EntryReferenceMap map, string path)
+    internal string MapGroupKey(EntryReferenceMap map, string path) =>
+        ReadGroupKey(GroupKey) is var (side, entryId) ? $"{side}:{map.Entry(path, entryId)}" : GroupKey;
+
+    private static (FighterSide Side, CompendiumEntryId EntryId)? ReadGroupKey(string groupKey)
     {
-        var parts = GroupKey.Split(':', 2);
-        return Enum.TryParse<FighterSide>(parts[0], out _) && CompendiumEntryId.TryFrom(parts[1], out var entryId)
-            ? $"{parts[0]}:{map.Entry(path, entryId)}"
-            : GroupKey;
+        var parts = groupKey.Split(':', 2);
+        return parts.Length == 2
+               && Enum.TryParse<FighterSide>(parts[0], out var side)
+               && CompendiumEntryId.TryFrom(parts[1], out var entryId)
+            ? (side, entryId)
+            : null;
     }
 
     internal Fighter WithEntryReferences(EntryReferenceMap map, string path)

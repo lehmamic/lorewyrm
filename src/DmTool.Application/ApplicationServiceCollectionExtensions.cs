@@ -56,6 +56,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<MigrationRunReverter>();
         services.AddScoped<CharacterMigrator>();
         services.AddScoped<StatblockMigrator>();
+        services.AddScoped<MigrationTrial>();
         services.AddScoped<SessionAccess>();
         services.AddScoped<SessionNotifier>();
         services.AddScoped<SessionResponses>();
@@ -74,6 +75,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<EncounterAccess>();
         services.AddScoped<EncounterReferences>();
         services.AddScoped<EncounterResponses>();
+        services.AddScoped<OpponentNames>();
         services.AddScoped<EncounterEditor>();
         services.AddScoped<PlayedEncounters>();
         services.AddScoped<KnownPeople>();

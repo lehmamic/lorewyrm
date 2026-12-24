@@ -67,14 +67,15 @@ public sealed record SessionFight(
         foreach (var contender in contenders)
         {
             var known = fighters.Count(fighter => IsSame(fighter, contender));
-            var group = fighters.Where(fighter => fighter.GroupKey == contender.GroupKey).ToList();
+            var groupKey = contender.FindGroupKeyAmong(fighters.Select(fighter => fighter.GroupKey).ToHashSet());
+            var group = fighters.Where(fighter => fighter.GroupKey == groupKey).ToList();
             var number = group.Select(fighter => fighter.Number).DefaultIfEmpty(0).Max();
             var initiative = group.Select(fighter => fighter.Initiative).FirstOrDefault();
 
             for (var missing = contender.Quantity - known; missing > 0; missing--)
             {
                 EnsureRoom(fighters.Count + 1);
-                fighters.Add(Fighter.Of(contender, ++number, initiative));
+                fighters.Add(Fighter.Of(contender, groupKey, ++number, initiative));
             }
         }
 

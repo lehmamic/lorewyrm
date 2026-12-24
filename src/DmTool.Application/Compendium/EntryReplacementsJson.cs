@@ -74,6 +74,12 @@ internal static class EntryReplacementsJson
         string? In(string? json) => json is null ? null : replacements.InJson(json);
     }
 
+    public static CompendiumEntry InEntry(this EntryReplacements replacements, CompendiumEntry entry) =>
+        replacements.IsEmpty
+            ? entry
+            : new CompendiumEntry(
+                entry.Id, [.. entry.Layers.Select(layer => layer with { Rules = replacements.InJson(layer.Rules) })]);
+
     private static bool Write(EntryReplacements replacements, Utf8JsonWriter writer, JsonElement element)
     {
         switch (element.ValueKind)

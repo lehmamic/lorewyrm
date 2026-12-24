@@ -29,12 +29,15 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NodaTime;
 using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
+using static DmTool.Testing.CompendiumEntryFactory;
 
 namespace DmTool.Application.Tests.Sessions;
 
 public sealed class SessionRunHandlerTests : IAsyncLifetime
 {
     private const string CaveToad = "dnd-2024:monster:cave-toad";
+
+    private const string MarshToad = "dnd-2024:monster:marsh-toad";
 
     private const string InitiativePack =
         """
@@ -87,7 +90,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
             _context.Clock);
 
     private SessionResponses Responses =>
-        new(_context.Users, _context.Articles, _context.Worlds, _context.CurrentUser, _context.Policy);
+        new(_context.Users, _context.Articles, _context.Worlds, _context.OpponentNames, _context.CurrentUser, _context.Policy);
 
     private SessionFight Fight => Assert.Single(_sessions.Stored(_session.Id).Run.Value.Fights);
 
@@ -200,6 +203,43 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
             fight.Fighters.Select(fighter =>
                 (fighter.Name, fighter.Number, fighter.InitiativeBonus, fighter.MaximumHitPoints)));
         Assert.Equal(sheet.Id.Value, fight.Fighters[4].CharacterId);
+    }
+
+    [Fact]
+    public async Task FightersOfARenamedMonsterShowItsNewNameAndStayOneGroup()
+    {
+        var toads = CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad));
+        var encounter = Ambush(Row("Cave Toad", toads, 2), Row("Old Croaker", toads));
+        await StartAsync(encounter.Id);
+        _context.Compendium.Rename(CaveToad, MarshToad, Text("Marsh Toad"));
+
+        var before = Assert.Single((await GetAsync()).Run!.Fights).Fighters;
+        Assert.Equal(["Marsh Toad", "Marsh Toad", "Old Croaker"], before.Select(fighter => fighter.Name));
+        Assert.Equal("Cave Toad", Fight.Fighters[0].Name);
+
+        var marsh = CombatantSource.OfEntry(CompendiumEntryId.From(MarshToad));
+        encounter.ChangeCombatants([.. encounter.Combatants, Row("Marsh Toad", marsh)], WorldFactory.CreatedAt);
+        await _encounters.UpdateAsync(encounter, Token);
+        var after = Assert.Single((await StartAsync(encounter.Id)).Run!.Fights).Fighters;
+
+        Assert.Equal(
+            [("Marsh Toad", 1), ("Marsh Toad", 2), ("Old Croaker", 3), ("Marsh Toad", 4)],
+            after.Select(fighter => (fighter.Name, fighter.Number)));
+        Assert.Single(after.DistinctBy(fighter => fighter.GroupKey));
+    }
+
+    [Fact]
+    public async Task ANewFightPutsFormerAndNewIdsOfAMonsterIntoOneGroup()
+    {
+        var encounter = Ambush(
+            Row("Cave Toad", CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad))),
+            Row("Marsh Toad", CombatantSource.OfEntry(CompendiumEntryId.From(MarshToad))));
+        _context.Compendium.Rename(CaveToad, MarshToad, Text("Marsh Toad"));
+
+        var fighters = Assert.Single((await StartAsync(encounter.Id)).Run!.Fights).Fighters;
+
+        Assert.Equal([("Marsh Toad", 1), ("Marsh Toad", 2)], fighters.Select(fighter => (fighter.Name, fighter.Number)));
+        Assert.Single(fighters.DistinctBy(fighter => fighter.GroupKey));
     }
 
     [Fact]
@@ -453,6 +493,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
                     _context.RulePluginSelection,
                     new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
                     new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
+                    _context.EntryReplacementCatalog,
                     NullLogger<ContenderLoader>.Instance),
                 _context.Policy),
             new StartSessionFightCommand(_session.Id, id));

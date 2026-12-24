@@ -33,7 +33,8 @@ public sealed class ConfirmCharacterRuleSystemUpgradeCommandHandler(
 
         var upgrade = await rules.FindUpgradeAsync(character, cancellationToken)
             ?? throw new ConflictException("No newer major version of the rule system is installed.");
-        var migration = await migrator.PrepareAsync(character, campaign, upgrade, cancellationToken);
+        var migration = await migrator.PrepareAsync(
+            character, campaign, upgrade, migrator.StoredReading, cancellationToken);
         if (migration.Kind == MigrationResultKind.WaitingForBook)
         {
             throw new CharacterOptionLockedException(CharacterMigrator.NamesOf(migration.Locked ?? []));

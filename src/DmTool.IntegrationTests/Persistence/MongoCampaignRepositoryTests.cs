@@ -37,6 +37,29 @@ public sealed class MongoCampaignRepositoryTests(MongoFixture mongo) : IClassFix
     }
 
     [Fact]
+    public async Task ListsTheCampaignsOfOneMajorOrOfAll()
+    {
+        var repository = await CreateAsync();
+        var user = UserId.New();
+        var former = CampaignFactory.Start(WorldFactory.Own(user), user);
+        var current = CampaignFactory.Start(WorldFactory.Own(user), user);
+        var deleted = CampaignFactory.Start(WorldFactory.Own(user), user);
+        current.ConfirmRuleSystemUpgrade(2, WorldFactory.CreatedAt);
+        deleted.Delete(WorldFactory.CreatedAt);
+        foreach (var campaign in new[] { former, current, deleted })
+        {
+            await repository.AddAsync(campaign, Token);
+        }
+
+        var all = await repository.ListIdsByRuleSystemAsync(former.RuleSystemId, major: null, Token);
+        var second = await repository.ListIdsByRuleSystemAsync(former.RuleSystemId, major: 2, Token);
+
+        Assert.Equal(
+            new[] { former.Id, current.Id }.OrderBy(id => id.Value), all.OrderBy(id => id.Value));
+        Assert.Equal([current.Id], second);
+    }
+
+    [Fact]
     public async Task KeepsTheOrderOfTheBooks()
     {
         var repository = await CreateAsync();

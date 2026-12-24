@@ -3,14 +3,16 @@ import { join } from 'node:path';
 
 import { meetsPrerequisite } from '../prerequisites.ts';
 import type { PluginBundle } from '../v1/contract.ts';
-import type { CharacterDraft, MigrateRequest, PluginOperation, StepIssue } from '../v1/schema-types.ts';
+import type { CharacterDraft, Entry, MigrateRequest, PluginOperation, StepIssue } from '../v1/schema-types.ts';
 import { createFakeHost } from './fake-host.ts';
+import { replacedIdsOf, withoutReplacedIds } from './replaced-ids.ts';
 
 export type CharacterSnapshot = { version: string; name: string; character: CharacterDraft };
 
 export type MigratedSnapshot = CharacterSnapshot & { migrated: CharacterDraft };
 
 export type MigrationOptions = {
+  compendium?: readonly Entry[];
   call?: (operation: PluginOperation, input: unknown) => unknown;
   schemaErrors?: (definition: 'CharacterDraft' | 'StepIssues' | 'DerivedStats', data: unknown) => string[];
 };
@@ -70,6 +72,7 @@ export function verifyPluginMigrations(
   options: MigrationOptions = {},
 ): MigrationResult {
   const { manifest, pack } = bundle;
+  const replacedIds = replacedIdsOf([...pack.entries, ...(options.compendium ?? [])]);
   const call = options.call ?? callOnFakeHost(bundle);
   const schemaErrors = options.schemaErrors ?? (() => []);
 
@@ -80,7 +83,7 @@ export function verifyPluginMigrations(
     }
   }
 
-  function migrate({ version, character }: CharacterSnapshot): CharacterDraft {
+  function migrate({ version, character: stored }: CharacterSnapshot): CharacterDraft {
     if (!releaseVersion.test(version)) {
       throw new Error('the folder must be named like a release version (x.y.z).');
     }
@@ -88,10 +91,11 @@ export function verifyPluginMigrations(
     if (age > 0) {
       throw new Error(`the snapshot is newer than the plugin (${manifest.version}).`);
     }
-    requireSchema('CharacterDraft', character, 'the snapshot');
-    if (character.systemId !== manifest.id) {
-      throw new Error(`the snapshot belongs to ${character.systemId}.`);
+    requireSchema('CharacterDraft', stored, 'the snapshot');
+    if (stored.systemId !== manifest.id) {
+      throw new Error(`the snapshot belongs to ${stored.systemId}.`);
     }
+    const character = withoutReplacedIds(stored, replacedIds) as CharacterDraft;
     if (age === 0) {
       return character;
     }

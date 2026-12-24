@@ -7,7 +7,7 @@ using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Compendium;
 
-public sealed class EntryReplacementCatalog(ICompendiumRepository compendium, IRulePluginRepository plugins)
+public sealed class EntryReplacementCatalog(ICompendiumEntryReader compendium, IRulePluginRepository plugins)
 {
     private readonly ConcurrentDictionary<RuleSystemId, CompendiumReplacements> _stored = new();
     private readonly ConcurrentDictionary<(RuleSystemId, string?), EntryReplacements> _built = new();

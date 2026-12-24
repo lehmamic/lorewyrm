@@ -60,7 +60,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 21 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
 | 22 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
 | 23 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, steering the app | |
-| 24 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard | after 1 to 23 |
+| 24 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 23 |
 | 25 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 24 |
 | 26 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 6, last |
 
@@ -72,5 +72,6 @@ Not mapped, and why:
 - Offline notice, update of the Studio, menus and notifications of the system: no step reaches them. `verify.ts smoke` covers the first two.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".
-- Migration runs (`/admin/migrations`) and the confirmation of a new major: they need a second version of a plugin with a hook `migrate`, and no
-  journey installs one yet. The specs in `smoke/` contain handles for the pages.
+- Migration runs of a new plugin version and the confirmation of a new major: they need a second version of a plugin with a hook `migrate`, and
+  no journey installs one. `install-rule-system` only tries it in a dry run. It does drive `/admin/migrations` with a run for replaced ids. The
+  specs in `smoke/` contain handles for the pages.

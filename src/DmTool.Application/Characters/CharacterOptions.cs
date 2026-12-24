@@ -47,20 +47,25 @@ public sealed class CharacterOptions(
                 cancellationToken));
 
     internal async Task<SourceAccess> AccessForMigrationAsync(
-        Character character, Campaign? campaign, CancellationToken cancellationToken)
+        Character character, Campaign? campaign, bool withBooksOfCaller, CancellationToken cancellationToken)
     {
         var access = await sourceAccess.GetForOwnerAsync(
             character.OwnerId, CharacterRules.PlaysBy(character, campaign) ? campaign : null, cancellationToken);
 
-        return characterAccess.IsOwner(character)
+        return withBooksOfCaller && characterAccess.IsOwner(character)
             ? (await AccessAsync(character, campaign, cancellationToken)).FollowedBy(access)
             : access;
     }
 
-    internal async Task<IReadOnlyList<LockedEntry>> FindInLockedBooksAsync(
-        IReadOnlyCollection<string> ids, RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken) =>
+    internal static async Task<IReadOnlyList<LockedEntry>> FindInLockedBooksAsync(
+        IReadOnlyCollection<string> ids,
+        RuleSystemId systemId,
+        RulePlugin plugin,
+        SourceAccess access,
+        CompendiumEntryLookup entries,
+        CancellationToken cancellationToken) =>
     [
-        .. (await FindKnownAsync(ids, systemId, plugin: null, cancellationToken)).Values
+        .. (await FindKnownAsync(ids, systemId, plugin, entries, cancellationToken)).Values
             .DistinctBy(entry => entry.Id)
             .Where(entry => !entry.IsRemoved && entry.IsLocked(access))
             .Select(entry => new LockedEntry(entry.Id.Value, entry))
@@ -154,7 +159,7 @@ public sealed class CharacterOptions(
             return [];
         }
 
-        var known = await FindKnownAsync(ids, systemId, plugin, cancellationToken);
+        var known = await FindKnownAsync(ids, systemId, plugin, lookup, cancellationToken);
         var pack = plugin is null ? null : PluginPackEntrySource.Of(plugin);
         var renamed = await replacements.LoadAsync(systemId, plugin, cancellationToken);
 
@@ -169,9 +174,13 @@ public sealed class CharacterOptions(
         ];
     }
 
-    private async Task<Dictionary<string, CompendiumEntry>> FindKnownAsync(
-        IReadOnlyCollection<string> ids, RuleSystemId systemId, RulePlugin? plugin, CancellationToken cancellationToken) =>
-        (await lookup.FindAsync(
+    private static async Task<Dictionary<string, CompendiumEntry>> FindKnownAsync(
+        IReadOnlyCollection<string> ids,
+        RuleSystemId systemId,
+        RulePlugin? plugin,
+        CompendiumEntryLookup entries,
+        CancellationToken cancellationToken) =>
+        (await entries.FindAsync(
                 [.. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)], cancellationToken, plugin))
             .Where(found => found.Value.SystemId == systemId)
             .ToDictionary(found => found.Key.Value, found => found.Value, StringComparer.Ordinal);

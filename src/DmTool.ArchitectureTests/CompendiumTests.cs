@@ -14,6 +14,9 @@ namespace DmTool.ArchitectureTests;
 
 public sealed class CompendiumTests
 {
+    private const string UploadedCompendium = "DmTool.Application.Migrations.UploadedCompendium";
+    private const string MigrationReading = "DmTool.Application.Migrations.MigrationReading";
+
     [Fact]
     public void TheCompendiumModelDoesNotDependOnTheInfrastructure() =>
         Types().That().ResideInNamespaceMatching("^DmTool\\.(Domain|Application)\\.Compendium(\\..*)?$")
@@ -67,7 +70,9 @@ public sealed class CompendiumTests
                            && type != typeof(FacetRefresh)
                            && type != typeof(CompendiumEntryLookup)
                            && type != typeof(EntryReplacementCatalog))
+            .Where(type => type.FullName is not (UploadedCompendium or MigrationReading))
             .Where(type => Takes(type, typeof(ICompendiumRepository))
+                           || Takes(type, typeof(ICompendiumEntryReader))
                            || Takes(type, typeof(CompendiumEntryLookup))
                            || Takes(type, typeof(IBookContentRepository)))
             .Where(type => !Takes(type, typeof(ICompendiumSourceAccess)))
@@ -82,29 +87,31 @@ public sealed class CompendiumTests
     [Fact]
     public void CompendiumEntriesAreReadByIdOnlyThroughTheLookupThatFollowsReplacedIds()
     {
-        Type[] allowed = [typeof(CompendiumEntryLookup), typeof(ContentPackImporter)];
+        string[] allowed = [typeof(CompendiumEntryLookup).FullName!, typeof(ContentPackImporter).FullName!, UploadedCompendium];
+        string[] readers = [typeof(ICompendiumEntryReader).FullName!, typeof(ICompendiumRepository).FullName!];
         var callers = Instance.Types
             .Where(type => type.Dependencies
                 .OfType<MethodCallDependency>()
                 .Any(call => call.TargetMember.Name.StartsWith("FindByIdsAsync(", StringComparison.Ordinal)
-                             && call.Target.FullName == typeof(ICompendiumRepository).FullName))
+                             && readers.Contains(call.Target.FullName)))
             .Select(type => type.FullName)
             .ToArray();
 
-        Assert.Contains(callers, caller => IsOneOf(caller, allowed));
+        Assert.All(allowed, type => Assert.Contains(callers, caller => IsOneOf(caller, [type])));
         var violations = callers.Where(caller => !IsOneOf(caller, allowed)).ToArray();
         Assert.True(
             violations.Length == 0,
             $"Read entries by id through {nameof(CompendiumEntryLookup)}: {string.Join(", ", violations)}");
 
-        static bool IsOneOf(string caller, Type[] types) =>
-            types.Any(type => caller == type.FullName || caller.StartsWith($"{type.FullName}+", StringComparison.Ordinal));
+        static bool IsOneOf(string caller, string[] types) =>
+            types.Any(type => caller == type || caller.StartsWith($"{type}+", StringComparison.Ordinal));
     }
 
     [Fact]
     public void TheServerReadsTheCompendiumOnlyThroughUseCases() =>
         Types().That().ResideInAssembly(ServerAssembly)
-            .Should().NotDependOnAny(typeof(ICompendiumRepository), typeof(IBookContentRepository))
+            .Should().NotDependOnAny(
+                typeof(ICompendiumRepository), typeof(ICompendiumEntryReader), typeof(IBookContentRepository))
             .Because("the use cases check which books are open")
             .Check(Instance);
 

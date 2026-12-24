@@ -99,7 +99,8 @@ public sealed partial class MigrationRunExecutor(
         }
 
         (await replacements.LoadAsync(run.SystemId, plugin, cancellationToken)).ApplyTo(character);
-        var migration = await characterMigrator.PrepareAsync(character, campaign, plugin, cancellationToken);
+        var migration = await characterMigrator.PrepareAsync(
+            character, campaign, plugin, characterMigrator.StoredReading, cancellationToken);
         await characterMigrator.ApplyAsync(character, migration, run.Trigger, run, cancellationToken);
     }
 

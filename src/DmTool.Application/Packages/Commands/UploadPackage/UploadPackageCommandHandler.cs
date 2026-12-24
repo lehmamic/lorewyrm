@@ -12,6 +12,7 @@ using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using Mediator;
+using NodaTime;
 
 namespace DmTool.Application.Packages.Commands.UploadPackage;
 
@@ -24,6 +25,8 @@ public sealed class UploadPackageCommandHandler(
     GoldenCaseRunner goldenCases,
     IRulePluginRepository plugins,
     PluginUpdatePolicy updates,
+    MigrationTrial trial,
+    IClock clock,
     ContentPackWriteLock writeLock,
     MigrationRuns migrationRuns,
     ISender sender)
@@ -169,7 +172,14 @@ public sealed class UploadPackageCommandHandler(
 
         var warnings = Warnings(manifest, installed, golden.Cases, skippedPacks: prepared.Count - imports.Count);
 
-        if (!dryRun)
+        MigrationTrialResponse? migration = null;
+        if (dryRun)
+        {
+            var uploaded = RulePlugin.Install(
+                manifest, install.Manifest, install.Script, install.Pack, clock.GetCurrentInstant());
+            migration = await trial.RunAsync(uploaded, imports, cancellationToken);
+        }
+        else
         {
             await compendium.ApplyAsync(imports, cancellationToken);
             await sender.Send(install, cancellationToken);
@@ -181,7 +191,7 @@ public sealed class UploadPackageCommandHandler(
             manifest.Version.Value,
             StatusOf(plugin, imports),
             [.. warnings, .. imports.SelectMany(import => import.Response.Warnings), .. findings.Warnings],
-            new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)]));
+            new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)], migration));
     }
 
     private static string ReplacedWarning(RemovedRulePlugin removed, PackageContent content)

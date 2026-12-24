@@ -1,11 +1,18 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Compendium;
 
-public sealed class CompendiumEntryLookup(ICompendiumRepository compendium, EntryReplacementCatalog catalog)
+public sealed class CompendiumEntryLookup(ICompendiumEntryReader compendium, EntryReplacementCatalog catalog)
 {
+    internal ICompendiumEntryReader Stored => compendium;
+
+    internal Task<EntryReplacements> LoadReplacementsAsync(
+        RuleSystemId systemId, RulePlugin? plugin, CancellationToken cancellationToken) =>
+        catalog.LoadAsync(systemId, plugin, cancellationToken);
+
     internal async Task<IReadOnlyDictionary<CompendiumEntryId, CompendiumEntry>> FindAsync(
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken, RulePlugin? plugin = null)
     {
@@ -30,11 +37,44 @@ public sealed class CompendiumEntryLookup(ICompendiumRepository compendium, Entr
         {
             if (stored.TryGetValue(target.Id, out var entry) || stored.TryGetValue(id, out entry))
             {
-                found[id] = Rewrite(entry, target.Replacements);
+                found[id] = target.Replacements.InEntry(entry);
             }
         }
 
         return found;
+    }
+
+    internal async Task<IReadOnlyDictionary<CompendiumEntryId, RenamedEntry>> FindRenamedAsync(
+        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken)
+    {
+        var targets = new Dictionary<CompendiumEntryId, (CompendiumEntryId Id, CompendiumEntryId[] Former)>();
+        foreach (var id in ids)
+        {
+            var replacements = await catalog.LoadAsync(id.SystemId, plugin: null, cancellationToken);
+            var target = replacements.Resolve(id);
+            CompendiumEntryId[] former = [.. replacements.ReplacedBy(target).Select(CompendiumEntryId.From)];
+            if (former.Length > 0)
+            {
+                targets[id] = (target, former);
+            }
+        }
+
+        if (targets.Count == 0)
+        {
+            return new Dictionary<CompendiumEntryId, RenamedEntry>();
+        }
+
+        var stored = (await compendium.FindByIdsAsync(
+                [.. targets.Values.SelectMany(target => target.Former.Prepend(target.Id)).Distinct()], cancellationToken))
+            .ToDictionary(entry => entry.Id);
+
+        return targets
+            .Where(target => stored.ContainsKey(target.Value.Id))
+            .ToDictionary(
+                target => target.Key,
+                target => new RenamedEntry(
+                    stored[target.Value.Id],
+                    [.. target.Value.Former.Select(id => stored.GetValueOrDefault(id)).OfType<CompendiumEntry>()]));
     }
 
     internal async Task<IReadOnlyList<CompendiumEntry>> RewriteAsync(
@@ -43,15 +83,9 @@ public sealed class CompendiumEntryLookup(ICompendiumRepository compendium, Entr
         var rewritten = new List<CompendiumEntry>(entries.Count);
         foreach (var entry in entries)
         {
-            rewritten.Add(Rewrite(entry, await catalog.LoadAsync(entry.SystemId, plugin: null, cancellationToken)));
+            rewritten.Add((await catalog.LoadAsync(entry.SystemId, plugin: null, cancellationToken)).InEntry(entry));
         }
 
         return rewritten;
     }
-
-    private static CompendiumEntry Rewrite(CompendiumEntry entry, EntryReplacements replacements) =>
-        replacements.IsEmpty
-            ? entry
-            : new CompendiumEntry(
-                entry.Id, [.. entry.Layers.Select(layer => layer with { Rules = replacements.InJson(layer.Rules) })]);
 }

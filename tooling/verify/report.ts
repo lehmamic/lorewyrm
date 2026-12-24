@@ -3,6 +3,7 @@ export type StepResult = {
   ok: boolean;
   text?: string;
   data?: unknown;
+  url?: string;
   error?: string;
   next?: string;
 };
@@ -17,8 +18,8 @@ export type DriveReport = {
   pageErrors: string[];
 };
 
-export function renderReport({ person, surface, steps, pageErrors, url }: DriveReport): string {
-  const lines = steps.flatMap(({ step, ok, text, error, next }) =>
+export function renderReport({ person, surface, steps, pageErrors }: DriveReport): string {
+  const lines = steps.flatMap(({ step, ok, text, error, next, url }) =>
     ok
       ? [...(text ? [text] : []), `ok   ${step}`]
       : [`FAIL ${step}\n${error}${url ? `\n     at ${url}` : ''}\n→ ${next}`],

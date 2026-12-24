@@ -30,7 +30,7 @@ export function checkFeatureName(feature: string): string {
   return feature;
 }
 
-export type Drive = { feature: string; person: string; surface: SurfaceName; script: string };
+export type Drive = { feature: string; person: string; surface: SurfaceName; update?: string; script: string };
 
 export async function drive({ ports }: Instance, request: Drive): Promise<DriveReport> {
   checkFeatureName(request.feature);

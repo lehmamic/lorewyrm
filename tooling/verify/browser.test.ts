@@ -29,6 +29,31 @@ const html = `<!doctype html><title>Test page</title><h1>Camp</h1>
   <ol>${['One', 'Two', 'Three'].map((name) => `<li ondragover="event.preventDefault()" ondrop="const box = this.getBoundingClientRect(); result.textContent = event.dataTransfer.getData('text') + (event.clientY > box.top + box.height / 2 ? ' after ' : ' before ') + '${name}'"><span draggable="true" ondragstart="event.dataTransfer.setData('text', '${name}')">::</span> <button>${name}</button></li>`).join('')}</ol>
   <p id="result" role="status"></p>`;
 
+const printView = (
+  content: string,
+) => `<style>body { background: white } @media print { nav, button { display: none } }</style>
+  <nav>App</nav><button>Print</button><div data-print-paper>${content}</div>`;
+const paper = (content: string) => printView(`<section style="width: 300px; ${content}</section>`);
+
+const areas = '<nav aria-label="Areas">Campaigns</nav>';
+
+const pages: Record<string, string> = {
+  '/fine': `${areas}<main><h1>Fine</h1></main>`,
+  '/wide': `<style>@media (max-width: 400px) { .map { width: 500px } }</style>
+    ${areas}<main><h1>Wide</h1><div class="map">Map</div></main>`,
+  '/loud': `${areas}<main><h1>Loud</h1></main><script>console.error("the bell broke")</script>`,
+  '/untitled': `${areas}<main><p>No heading</p></main>`,
+  '/gone': `${areas}<main><h1>Not found</h1></main>`,
+  '/sign-in': '<main><h1>Lorewyrm</h1><button>Sign in</button></main>',
+  '/refused': `${areas}<main><h1>Administration</h1><p>Only administrators can open this area</p></main>`,
+  '/hidden-areas': `<style>@media (max-width: 1000px) { nav { display: none } }</style>
+    ${areas}<main><h1>Hidden areas</h1></main>`,
+  '/sheet': paper('height: 100px">Bruna Wick'),
+  '/cut-off': paper('height: 20px; overflow: hidden"><p>Strength</p><p>Dexterity</p><p>Wisdom</p>'),
+  '/stray-button': paper('height: 100px"><a role="button" href="#">Back</a>'),
+  '/bare': printView('<p>Bruna Wick</p>'),
+};
+
 let browser: Browser;
 let server: Server;
 let webUrl: string;
@@ -47,7 +72,8 @@ beforeAll(async () => {
     if (request.url === '/slow') {
       setTimeout(() => response.end('{}'), 700);
     } else {
-      response.writeHead(request.url === '/broken' ? 500 : 200, { 'content-type': 'text/html' }).end(html);
+      const body = pages[request.url ?? ''] ?? html;
+      response.writeHead(request.url === '/broken' ? 500 : 200, { 'content-type': 'text/html' }).end(body);
     }
   });
   await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
@@ -72,8 +98,12 @@ afterEach(async () => {
 });
 
 async function run(...lines: string[]) {
+  return runOn(surface, ...lines);
+}
+
+async function runOn(on: Surface, ...lines: string[]) {
   const context = {
-    surface,
+    surface: on,
     api: createApi(webUrl, () => ''),
     memory: { kept: new Map() },
     person: 'gm' as const,
@@ -102,6 +132,12 @@ describe('steps in a browser', () => {
     expect(isOk).toBe(true);
   });
 
+  it('takes the first or the last of several equal elements', async () => {
+    const { isOk, output } = await run('goto /', 'text first listitem "One"', 'text last listitem "Three"');
+    expect(output).not.toContain('FAIL');
+    expect(isOk).toBe(true);
+  }, 20_000);
+
   it('fails when a name matches several elements, and keeps a picture', async () => {
     const { isOk, output, steps } = await run('goto /', 'click button "Open"', 'info');
     expect(steps.at(-1)?.next).toMatch(/Several elements match/);
@@ -109,6 +145,16 @@ describe('steps in a browser', () => {
     expect(output).toContain('strict mode violation');
     expect(output).not.toContain('ok   info');
     expect(existsSync(join(folder, 'failure.png'))).toBe(true);
+  });
+
+  it.each([
+    ['see h1 "Camp"', "getByRole('heading', { name: 'Camp'"],
+    ['page /fine', 'closed'],
+  ])('reports the failure of "%s" when the window is gone', async (step, error) => {
+    await page.close();
+    const { steps } = await run(step);
+    expect(steps).toMatchObject([{ step, ok: false, error: expect.stringContaining(error) }]);
+    expect(steps[0]?.error).not.toContain('picture:');
   });
 
   it('drags a row by its handle to the far side of the other one', async () => {
@@ -209,5 +255,87 @@ describe('steps in a browser', () => {
     expect(output).not.toContain('FAIL');
     expect(readFileSync(join(folder, 'page.aria.txt'), 'utf8')).toContain('heading "Camp"');
     expect(existsSync(join(folder, 'flow.zip'))).toBe(true);
+  });
+
+  it('passes a page with a heading that fits every width, and leaves the window as it was', async () => {
+    const { isOk, output } = await run('page /fine', 'eval "innerWidth"');
+    expect(output).not.toContain('FAIL');
+    expect(output).toContain('\n1280\n');
+    expect(isOk).toBe(true);
+  }, 20_000);
+
+  it('names every broken page with its problem, goes on to the next and keeps a picture of each', async () => {
+    const { isOk, steps } = await run('page /wide', 'page /loud', 'page /gone', 'page /fine', 'eval "innerWidth"');
+    expect(steps.map(({ ok }) => ok)).toEqual([false, false, false, true, true]);
+    expect(isOk).toBe(false);
+    expect(steps[0]?.error).toMatch(/^\/wide\n- scrolls sideways at 375 px: \d+ px, <div class="map">/);
+    expect(steps[0]?.error).not.toContain('640 px');
+    expect(steps[1]?.error).toMatch(/^\/loud\n- Console error: the bell broke/);
+    expect(steps[2]?.error).toMatch(/^\/gone\n- shows "Not found"/);
+    expect(steps[4]?.text).toBe('1280');
+    for (const number of [1, 2, 3]) {
+      expect(steps[number - 1]?.error).toContain(`failure-${number}.png`);
+      expect(existsSync(join(folder, `failure-${number}.png`))).toBe(true);
+    }
+  }, 30_000);
+
+  it('fails a page without a heading', async () => {
+    const { steps } = await run('page /untitled');
+    expect(steps[0]).toMatchObject({ ok: false, error: expect.stringContaining('- no visible h1') });
+  }, 30_000);
+
+  it.each([
+    ['/sign-in', '- no navigation "Areas"'],
+    ['/refused', '- shows "Only administrators can open this area"'],
+  ])(
+    'fails the page %s that is not the one asked for',
+    async (path, problem) => {
+      const { steps } = await run(`page ${path}`);
+      expect(steps[0]).toMatchObject({ ok: false, error: expect.stringContaining(problem) });
+    },
+    30_000,
+  );
+
+  it('looks for the navigation only at the size the window has', async () => {
+    const { isOk, output } = await run('page /hidden-areas');
+    expect(output).not.toContain('FAIL');
+    expect(isOk).toBe(true);
+  }, 20_000);
+
+  it('reports an error that was there before the page', async () => {
+    const { steps } = await run('goto /', 'click button "Break"', 'settle', 'page /fine');
+    expect(steps.at(-1)?.error).toMatch(/- already there before this page: Console error: .*500/);
+  }, 20_000);
+
+  it('counts the pages of a print view and shows the screen again afterwards', async () => {
+    const { output } = await run('goto /sheet', 'paper', 'paper 1', 'see button "Print"');
+    expect(output).not.toContain('FAIL');
+  }, 20_000);
+
+  it.each([
+    ['/sheet', 'paper 2', /Pages on A4: 1, not 2/],
+    ['/cut-off', 'paper', /Cut off on the paper:[\s\S]*Wisdom/],
+    ['/stray-button', 'paper', /nothing to click is printed/],
+    ['/bare', 'paper', /Nothing was checked/],
+  ])(
+    'refuses the print view %s with "%s"',
+    async (path, step, error) => {
+      const { steps } = await run(`goto ${path}`, step);
+      expect(steps.at(-1)).toMatchObject({ ok: false, error: expect.stringMatching(error) });
+    },
+    20_000,
+  );
+
+  it('says that it did not count the pages where there is no PDF', async () => {
+    const studio: Surface = { ...surface, name: 'studio', countPrintedPages: undefined };
+    const { isOk, output } = await runOn(studio, 'goto /sheet', 'paper 2');
+    expect(output).toContain('pages not counted: there is no PDF with --on studio');
+    expect(isOk).toBe(true);
+  }, 20_000);
+
+  it('cuts the connection and gives it back', async () => {
+    const reach = `eval "fetch('/fast').then(() => 'reached', () => 'cut')"`;
+    const { steps } = await run('goto /', 'offline', 'eval "navigator.onLine"', reach, 'online', reach);
+    expect(steps.map(({ text }) => text)).toEqual([undefined, undefined, 'false', '"cut"', undefined, '"reached"']);
   });
 });

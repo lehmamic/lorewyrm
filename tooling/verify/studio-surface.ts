@@ -1,12 +1,22 @@
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 
 import { _electron as electron, type ElectronApplication } from '@playwright/test';
 
 import { createMcpClient, type McpClient } from './api.ts';
-import { repository, studioMain, studioRoot } from './instance.ts';
+import { studioMain, studioRoot } from './instance.ts';
 import type { Person } from './issuer.ts';
 import { createRecorder } from './recorder.ts';
 import type { Surface } from './surface.ts';
@@ -22,6 +32,7 @@ type StudioOptions = {
   userData: string;
   downloads: string;
   log: string;
+  update?: string;
 };
 type StudioEvent =
   | { kind: 'message'; text: string }
@@ -48,21 +59,37 @@ async function findAgent(userData: string): Promise<McpClient[]> {
   );
 }
 
-async function expectFreeSignInPort() {
-  await new Promise<void>((resolve, reject) => {
+function isPortFree(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
     const probe = createServer();
-    probe.once('error', () =>
-      reject(new Error(`Port ${signInPort} is in use: another Studio on this computer is signing in at the moment.`)),
-    );
-    probe.listen(signInPort, '127.0.0.1', () => probe.close(() => resolve()));
+    probe.once('error', () => resolve(false));
+    probe.listen(port, '127.0.0.1', () => probe.close(() => resolve(true)));
   });
+}
+
+export async function waitForFreeSignInPort({ port = signInPort, timeout = 120_000 } = {}) {
+  const deadline = Date.now() + timeout;
+  while (!(await isPortFree(port))) {
+    if (Date.now() >= deadline) {
+      throw new Error(`Port ${port} is in use: another Studio on this computer is signing in at the moment.`);
+    }
+    await setTimeout(500);
+  }
+}
+
+function switchOffAutomaticUpdates(userData: string): () => void {
+  const file = join(userData, 'updates.json');
+  const before = existsSync(file) ? readFileSync(file) : undefined;
+  writeFileSync(file, JSON.stringify({ isAutomatic: false, channel: 'stable' }));
+  return () => (before ? writeFileSync(file, before) : rmSync(file, { force: true }));
 }
 
 export async function openStudioSurface(
   options: StudioOptions,
 ): Promise<{ app: ElectronApplication; surface: Surface }> {
-  const { person, issuer, serverUrl, webUrl, userData, downloads, log } = options;
+  const { person, issuer, serverUrl, webUrl, userData, downloads, log, update } = options;
   mkdirSync(userData, { recursive: true });
+  const restoreUpdateSettings = update ? switchOffAutomaticUpdates(userData) : undefined;
   const { ELECTRON_RENDERER_URL: _, DM_STUDIO_UPDATE_FAKE: __, ...environment } = process.env;
   const app = await electron.launch({
     executablePath: createRequire(join(studioRoot, 'package.json'))('electron') as string,
@@ -80,14 +107,18 @@ export async function openStudioSurface(
       DMTOOL_API_URL: serverUrl,
       DMTOOL_WEB_URL: webUrl,
       DM_STUDIO_HIDDEN: '1',
+      ...(update ? { DM_STUDIO_UPDATE_FAKE: update } : {}),
       // Never the real agents of this computer or ~/.lorewyrm.
-      DM_STUDIO_AGENT_PATH: join(repository, 'smoke/fake-agents'),
+      DM_STUDIO_AGENT_PATH: join(import.meta.dirname, 'fake-agents'),
       DM_STUDIO_AGENT_WORKSPACE: join(userData, 'agent-workspace'),
-      VERIFY_STUDIO: JSON.stringify({ issuer, person, downloads }),
+      VERIFY_STUDIO: JSON.stringify({ issuer, serverUrl, person, downloads }),
     },
     timeout: 30_000,
   });
   app.process().stderr?.on('data', (chunk: Buffer) => appendFileSync(log, chunk));
+  if (restoreUpdateSettings) {
+    app.on('close', restoreUpdateSettings);
+  }
 
   const page = await app.firstWindow({ timeout: 30_000 });
   const recorder = createRecorder(page);
@@ -125,8 +156,15 @@ export async function openStudioSurface(
       await page.reload();
     },
     resize,
+    layoutWidths: [1024],
+    setOffline: async (isOffline) => {
+      await app.evaluate((_, value) => {
+        (globalThis as { verifyOffline?: boolean }).verifyOffline = value;
+      }, isOffline);
+      await page.context().setOffline(isOffline);
+    },
     agent: () => findAgent(userData),
-    prepareSignIn: expectFreeSignInPort,
+    prepareSignIn: () => waitForFreeSignInPort(),
     // Done by studio-stand-ins.cjs, when the Studio opens the browser.
     chooseIdentity: async () => undefined,
   };

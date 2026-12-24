@@ -8,7 +8,7 @@ Read the page before you work on its topic:
 | Topic | Page |
 |---|---|
 | Structure of the system | `docs/02-architecture.md` |
-| Commands, local setup, checks, smoke tests, npm packages, Studio skills | `docs/08-development.md` |
+| Commands, local setup, checks, smoke tests, journeys, npm packages, Studio skills | `docs/08-development.md` |
 | Content packs and upload | `docs/03-content-packs.md` |
 | Import of a wiki or prototype campaigns | `docs/04-import.md` |
 | Release of the Studio | `docs/05-studio-release.md` |
@@ -54,7 +54,7 @@ Read the page before you work on its topic:
 | `src/DmTool.AppHost/` | .NET Aspire: local start and deployment |
 | `src/DmTool.Testing/` | Fakers and test helpers |
 | `seed/` | Invented sample content |
-| `tooling/`, `smoke/` | Scripts and checks, smoke tests of the built apps |
+| `tooling/`, `smoke/` | Scripts and checks, smoke tests of the built packages |
 | `prototype/` | Throwaway prototype with rules of its own. Do not copy code from there |
 
 ## Content

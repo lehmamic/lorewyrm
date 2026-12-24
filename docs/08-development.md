@@ -39,7 +39,7 @@ Two optional settings of the local server, set with `dotnet user-secrets set <ke
 | `npm test` | All tests in TypeScript. One workspace: `npm test --workspace=@lorewyrm/shared` |
 | `npm run build:systems` | Builds the rule plugins and checks them. `dotnet test` and the server need it first |
 | `dotnet test src/DmTool.slnx` | All tests in .NET. The integration tests need Docker |
-| `npm run build`, then `npm run smoke` | The built web app and the built Studio without a backend |
+| `npm run build`, then `npm run smoke` | The built packages without a backend: the rule plugins in the built worker and the report of `lorewyrm inspect` |
 | `npm run packages:check` | Whether the npm packages need a new version |
 
 Pull requests run all of them except the smoke tests, in `.github/workflows/build.yml`.
@@ -61,14 +61,17 @@ A test or check fails when one of these is stale.
 
 ## Smoke tests
 
-They run without a window and fail on an empty page, an error in the console or an API call without a stub. `SMOKE_WEB_PORT` overrides the port.
+They check what no person can click through in the built packages, without a backend and without a window: every rule plugin with its golden cases in
+the built worker of the web app and of the Studio under its CSP, and the report of `lorewyrm inspect`. `SMOKE_WEB_PORT` overrides the port.
 
-- A new route is one line in `smoke/smoke-routes.ts`. A route that loads data also needs its stub in `smoke/stub-api.ts` (web) and in
-  `smoke/studio.smoke.ts` (Studio).
-- A page for printing goes into `smoke/print-views.ts`.
-- The flows in `smoke/flow.ts` and `smoke/character-flow.ts` run in both apps against `smoke/smoke-graphql-store.ts`. Keep that file free of imports,
-  because the Studio injects its source into `main`.
-- The agents are the fake CLIs in `smoke/fake-agents/`.
+## Journeys
+
+Everything else is proven against the real app by the journeys of the skill `verify`, see [its map](../.claude/skills/verify/features/README.md).
+The [verify tool](../tooling/verify/README.md) drives them, and `.claude/skills/verify/SKILL.md` says which ones a change needs.
+
+- A new route is one `page` line in [open-every-page](../.claude/skills/verify/features/open-every-page.md), a print view a `goto` and a `paper`
+  line. A test of `@lorewyrm/shared` fails without it.
+- The agent in the Studio is the fake CLI in `tooling/verify/fake-agents/`.
 
 ## Publish the npm packages
 

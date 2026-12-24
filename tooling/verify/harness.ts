@@ -12,10 +12,11 @@ import { createIssuer, parsePerson, type Person, readBody } from './issuer.ts';
 import { type DriveReport, renderReport } from './report.ts';
 import { parseSteps, runSteps } from './steps.ts';
 import { openStudioSurface } from './studio-surface.ts';
-import { parseSurface, type Surface, type SurfaceName } from './surface.ts';
+import { parseSurface, parseUpdate, type Surface, type SurfaceName } from './surface.ts';
 import { openWebSurface } from './web-surface.ts';
 
-type DriveRequest = { person: string; surface: string; feature: string; script: string };
+type DriveRequest = { person: string; surface: string; update?: string; feature: string; script: string };
+type OpenWindow = { surface: Surface; update?: string; close?: () => Promise<void> };
 
 const [port, webPort, mailPort, serverPort] = process.argv.slice(2, 6).map(Number) as [number, number, number, number];
 const evidence = process.argv[6]!;
@@ -24,7 +25,8 @@ const mailUrl = localUrl(mailPort);
 const issuer = createIssuer(localUrl(port));
 const api = createApi(localUrl(serverPort), issuer.accessToken, localUrl(port));
 const memories = new Map<string, Memory>();
-const surfaces = new Map<string, Promise<Surface>>();
+const windows = new Map<string, Promise<OpenWindow>>();
+const lastFeatures = new WeakMap<Surface, string>();
 const studios = new Set<ElectronApplication>();
 let browser: Promise<Browser> | undefined;
 
@@ -32,10 +34,10 @@ let browser: Promise<Browser> | undefined;
 const recordStudios = () =>
   writeFileSync(studioPids, JSON.stringify([...studios].map((studio) => studio.process().pid)));
 
-async function openSurface(name: SurfaceName, person: Person): Promise<Surface> {
+async function openWindow(name: SurfaceName, person: Person, update?: string): Promise<OpenWindow> {
   if (name === 'web') {
     browser ??= chromium.launch({ handleSIGTERM: true });
-    return openWebSurface(await browser, person, webUrl);
+    return { surface: await openWebSurface(await browser, person, webUrl) };
   }
   const { app, surface } = await openStudioSurface({
     person,
@@ -45,34 +47,50 @@ async function openSurface(name: SurfaceName, person: Person): Promise<Surface> 
     userData: join(runFolder, 'studio', person),
     downloads: join(evidence, 'studio-files'),
     log: join(evidence, 'logs', 'studio.log'),
+    update,
   });
   studios.add(app);
   recordStudios();
   app.on('close', () => {
     studios.delete(app);
-    surfaces.delete(`studio:${person}`);
+    windows.delete(`studio:${person}`);
     recordStudios();
   });
-  return surface;
+  return { surface, update, close: () => app.close() };
 }
 
 const closeStudios = () => Promise.all([...studios].map((studio) => studio.close()));
 
-async function findSurface(name: SurfaceName, person: Person): Promise<Surface> {
+async function findSurface(name: SurfaceName, person: Person, update?: string): Promise<Surface> {
   const key = `${name}:${person}`;
-  const opening = surfaces.get(key) ?? openSurface(name, person);
-  surfaces.set(key, opening);
-  return opening.catch((error: Error) => {
-    surfaces.delete(key);
-    throw error;
-  });
+  const existing = await windows.get(key);
+  if (existing && existing.update !== update) {
+    await existing.close?.();
+    windows.delete(key);
+  }
+  const opening = windows.get(key) ?? openWindow(name, person, update);
+  windows.set(key, opening);
+  return opening.then(
+    ({ surface }) => surface,
+    (error: Error) => {
+      windows.delete(key);
+      throw error;
+    },
+  );
 }
 
 async function drive(request: DriveRequest) {
   const person = parsePerson(request.person);
   const name = parseSurface(request.surface);
+  const update = parseUpdate(request.update, name);
   const steps = parseSteps(request.script, name);
-  const surface = steps.some(({ needsPage }) => needsPage) ? await findSurface(name, person) : undefined;
+  const surface = steps.some(({ needsPage }) => needsPage) ? await findSurface(name, person, update) : undefined;
+  if (surface) {
+    if (lastFeatures.get(surface) !== request.feature) {
+      await surface.setOffline(false);
+    }
+    lastFeatures.set(surface, request.feature);
+  }
   const memory = memories.get(request.feature) ?? { kept: new Map() };
   memories.set(request.feature, memory);
 
@@ -90,6 +108,9 @@ async function drive(request: DriveRequest) {
     steps: results,
     pageErrors,
   };
+  if (!report.ok) {
+    await surface?.setOffline(false).catch((error: Error) => console.error(error));
+  }
   appendFileSync(join(folder, 'transcript.txt'), `${new Date().toISOString()}\n${renderReport(report)}\n`);
   return report;
 }

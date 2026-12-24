@@ -653,6 +653,19 @@ describe('an NPC with a character sheet', () => {
     expect(router.state.location.pathname).toBe('/campaigns/campaign-1/characters/character-npc');
   });
 
+  it('leads to the flow while the sheet is not finished', async () => {
+    setUp(page, [npc({ statblock: sheetStatblock })], {
+      campaign: { characters: [npcCharacter({ status: 'DRAFT', state: null, calculation: null })] },
+    });
+
+    const sheet = await screen.findByRole('region', { name: 'Stat block' });
+    expect(await within(sheet).findByText('This character is not finished yet')).toBeInTheDocument();
+    expect(within(sheet).getByRole('link', { name: 'Vex' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/characters/character-npc/workflow',
+    );
+  });
+
   it('keeps the sheet when the article is saved and can take it away', async () => {
     const { user, calls } = setUp(page, [npc({ statblock: sheetStatblock })], {
       campaign: { characters: [npcCharacter()] },

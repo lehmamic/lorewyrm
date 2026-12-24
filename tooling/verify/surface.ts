@@ -14,6 +14,9 @@ export type Surface = {
   recorder: Recorder;
   open: (path: string) => Promise<void>;
   resize: (width: number, height: number) => Promise<void>;
+  layoutWidths: readonly number[];
+  setOffline: (isOffline: boolean) => Promise<void>;
+  countPrintedPages?: (format: 'A4' | 'Letter') => Promise<number>;
   // Before and after the click on "Sign in".
   prepareSignIn: () => Promise<void>;
   chooseIdentity: () => Promise<void>;
@@ -28,4 +31,23 @@ export function parseSurface(name: string): SurfaceName {
     });
   }
   return found;
+}
+
+export function parseUpdate(update: string | undefined, surface: SurfaceName): string | undefined {
+  if (update === undefined) {
+    return undefined;
+  }
+  if (surface !== 'studio') {
+    throw new CliError(
+      'Only the Studio has updates.',
+      'Use --on studio, or a block "on studio with update <version>".',
+      {
+        exitCode: 2,
+      },
+    );
+  }
+  if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(update)) {
+    throw new CliError(`"${update}" is not a version.`, 'Use a version such as 9.9.0.', { exitCode: 2 });
+  }
+  return update;
 }

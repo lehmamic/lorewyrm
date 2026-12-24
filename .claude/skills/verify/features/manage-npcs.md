@@ -6,7 +6,7 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 
 - `npc-create` creates an NPC and describes it.
 - `npc-statblock` gives it a stat block.
-- `npc-link` turns names in a text into links that open beside the page.
+- `npc-link` turns names in a text into links that show a preview on hover and open beside the page.
 - `npc-publish` shows it to the players.
 - `npc-secrets-hidden` keeps secret and stat block from them.
 
@@ -44,13 +44,17 @@ see h2 "Captain Brine"
 see in region "Behind the screen" text "Sells the stolen wicks."
 ```
 
-- **Give it a stat block and publish it.** The name of another NPC in the text is a link.
+- **Give it a stat block and publish it.** The name of another NPC in the text is a link, with a preview on hover.
 
 ```steps gm
 click button "Choose a stat block"
 fill combobox "Search a stat block" "Wax"
 click option /^Wax Guard/
 see in region ="Stat block" text /13 \(2d8/
+gone text ="NPC"
+hover link ="Tallow"
+see text ="NPC"
+shot preview
 click link ="Tallow"
 see in complementary "Tool: Details" h2 "Tallow"
 click in complementary "Tool: Details" button ="Close"

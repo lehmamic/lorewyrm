@@ -45,7 +45,7 @@ function hostile(id: string, file: string): Bundle {
   };
 }
 
-export function readBuiltPlugin(directory: string): Bundle {
+function readBuiltPlugin(directory: string): Bundle {
   return {
     manifest: readJson<Bundle['manifest']>(join(directory, 'dist/manifest.json')),
     script: readFileSync(join(directory, 'dist/system.js'), 'utf8'),
@@ -53,7 +53,7 @@ export function readBuiltPlugin(directory: string): Bundle {
   };
 }
 
-export function pluginWorkerRun(): WorkerRun & { expected: WorkerRun['cases'] } {
+function pluginWorkerRun(): WorkerRun & { expected: WorkerRun['cases'] } {
   const directories = pluginRoots.flatMap((root) =>
     readdirSync(join(repositoryRoot, root), { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && existsSync(join(repositoryRoot, root, entry.name, 'dist/system.js')))

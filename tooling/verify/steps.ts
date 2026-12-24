@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
@@ -30,12 +30,12 @@ type Name = { name?: string | RegExp; exact?: boolean };
 type Target = (page: Page) => Locator;
 type StepOutput = { text: string; data?: unknown };
 type Run = (context: PageContext) => Promise<StepOutput | void>;
-type Verb = { group: string; usage: string; summary: string } & (
+type Verb = { group: string; usage: string; summary: string; goesOn?: true } & (
   | { only?: SurfaceName; parse: (tokens: string[]) => Run }
   // Needs no page. Gets the rest of the line as it is, because GraphQL and JSON have quotes of their own.
   | { only?: SurfaceName; parseApi: (rest: string) => ApiRun }
 );
-export type Step = { line: string; needsPage: boolean; run: Run };
+export type Step = { line: string; needsPage: boolean; goesOn?: true; run: Run };
 
 const timeout = Number(process.env.VERIFY_STEP_TIMEOUT ?? 10_000);
 
@@ -66,7 +66,7 @@ function takeTarget(tokens: string[], values = 0): Target {
   for (;;) {
     const parent = scope;
     const isScope = tokens[0] === 'in' && tokens.shift() !== undefined;
-    const isFirst = tokens[0] === 'first' && tokens.shift() !== undefined;
+    const position = tokens[0] === 'first' || tokens[0] === 'last' ? (tokens.shift() as 'first' | 'last') : undefined;
     const role = tokens.shift();
     if (!role || isName(role)) {
       throw new Error('The step names no element with a role, such as button "Save".');
@@ -83,7 +83,7 @@ function takeTarget(tokens: string[], values = 0): Target {
           : level
             ? parent(page).getByRole('heading', { name, exact, level: Number(level) })
             : parent(page).getByRole(role as Role, { name, exact });
-      return isFirst ? found.first() : found;
+      return position ? found[position]() : found;
     };
     if (!isScope) {
       return find;
@@ -177,6 +177,169 @@ async function settle({ page, recorder }: PageContext) {
   await waitUntilLoaded(page);
   await recorder.waitUntilQuiet(timeout);
   await waitUntilLoaded(page);
+}
+
+function measureSidewaysScroll(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const root = document.documentElement;
+    const main = document.querySelector('main');
+    const right = main?.getBoundingClientRect().right ?? root.clientWidth;
+    const hidden = Math.max(root.scrollWidth - root.clientWidth, main ? main.scrollWidth - main.clientWidth : 0);
+    const culprit = [...(main ?? document.body).querySelectorAll('*')].find(
+      (element) => element.getBoundingClientRect().right > right + 1,
+    );
+    return hidden > 0 ? `${hidden} px, ${culprit?.outerHTML.slice(0, 160) ?? 'outside of main'}` : '';
+  });
+}
+
+async function findSidewaysScroll(page: Page): Promise<string> {
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await waitUntilLoaded(page);
+  const deadline = Date.now() + 2_000;
+  let found = await measureSidewaysScroll(page);
+  while (found && Date.now() < deadline) {
+    await page.waitForTimeout(50);
+    found = await measureSidewaysScroll(page);
+  }
+  return found;
+}
+
+const administratorsOnly = 'Only administrators can open this area';
+
+async function checkPage(context: PageContext, path: string) {
+  const { page, surface, recorder } = context;
+  const problems = recorder.takeErrors().map((error) => `already there before this page: ${error}`);
+  const attempt = async (check: () => Promise<void>) => {
+    try {
+      await check();
+    } catch (error) {
+      problems.push(stripVTControlCharacters((error as Error).message));
+    }
+  };
+  const { width, height } = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  try {
+    await attempt(() => surface.open(path));
+    await attempt(() => settle(context));
+    const heading = page.getByRole('heading', { level: 1 }).first();
+    await attempt(() =>
+      heading.waitFor({ timeout }).catch(() => {
+        throw new Error('no visible h1');
+      }),
+    );
+    await attempt(async () => {
+      if ((await page.getByRole('heading', { name: 'Not found' }).count()) > 0) {
+        problems.push('shows "Not found"');
+      }
+    });
+    await attempt(() =>
+      page
+        .getByRole('navigation', { name: 'Areas' })
+        .waitFor({ timeout })
+        .catch(() => {
+          throw new Error('no navigation "Areas": not signed in, or a page without the app around it');
+        }),
+    );
+    await attempt(async () => {
+      if (await page.getByText(administratorsOnly).isVisible()) {
+        problems.push(`shows "${administratorsOnly}"`);
+      }
+    });
+    for (const layoutWidth of surface.layoutWidths) {
+      await attempt(async () => {
+        await surface.resize(layoutWidth, height);
+        const scroll = await findSidewaysScroll(page);
+        if (scroll) {
+          problems.push(`scrolls sideways at ${layoutWidth} px: ${scroll}`);
+        }
+      });
+    }
+  } finally {
+    await surface.resize(width, height);
+  }
+  await attempt(() => recorder.waitUntilQuiet(timeout));
+  problems.push(...recorder.takeErrors());
+  if (problems.length > 0) {
+    throw new CliError(
+      `${path}\n${problems.map((problem) => `- ${problem}`).join('\n')}`,
+      'Look at the picture, at another width with "size <width> <height>" and "shot <name>".',
+    );
+  }
+}
+
+function findCutOffContent(page: Page): Promise<{ containers: number; cutOff: string[] }> {
+  return page.evaluate(() => {
+    const tolerance = 1.5;
+    const containers = [
+      ...document.querySelectorAll<HTMLElement>('[data-print-paper] section, [data-print-paper] article'),
+    ].filter((container) => container.querySelector('section') === null);
+    const cutOff = containers.flatMap((container) => {
+      const area = container.getBoundingClientRect();
+      return [...container.querySelectorAll<HTMLElement>('*')]
+        .filter((element) => !element.closest('svg') && element.textContent?.trim() && element.offsetParent)
+        .filter((element) => {
+          const { bottom, right } = element.getBoundingClientRect();
+          const { overflowY } = getComputedStyle(element);
+          const isClipped =
+            overflowY === 'hidden' &&
+            element.scrollHeight > element.clientHeight + tolerance + 1 &&
+            element.clientHeight > 0;
+          return bottom > area.bottom + tolerance || right > area.right + tolerance || isClipped;
+        })
+        .map((element) => `${container.innerText.slice(0, 24)}: ${element.innerText.slice(0, 40)}`);
+    });
+    return { containers: containers.length, cutOff };
+  });
+}
+
+async function checkPaper(context: PageContext, pages: number | undefined): Promise<StepOutput | void> {
+  const { page, surface } = context;
+  await settle(context);
+  await expect(page.locator('[data-print-paper]').first()).toBeVisible({ timeout });
+  await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeEnabled({ timeout });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.emulateMedia({ media: 'print' });
+  try {
+    await expect(page.getByRole('navigation').or(page.getByRole('button')), 'nothing to click is printed').toHaveCount(
+      0,
+      {
+        timeout,
+      },
+    );
+    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(background, 'the paper is white').toBe('rgb(255, 255, 255)');
+    const { containers, cutOff } = await findCutOffContent(page);
+    if (containers === 0) {
+      throw new Error('Nothing was checked: the paper has no section or article that could cut content off.');
+    }
+    if (cutOff.length > 0) {
+      throw new Error(`Cut off on the paper:\n${cutOff.map((entry) => `- ${entry}`).join('\n')}`);
+    }
+  } finally {
+    await page.emulateMedia({ media: null });
+  }
+  if (pages === undefined) {
+    return;
+  }
+  if (!surface.countPrintedPages) {
+    return { text: `     pages not counted: there is no PDF with --on ${surface.name}` };
+  }
+  for (const format of ['A4', 'Letter'] as const) {
+    const printed = await surface.countPrintedPages(format);
+    if (printed !== pages) {
+      throw new CliError(
+        `Pages on ${format}: ${printed}, not ${pages}.`,
+        'Look for what spills onto another page, or change the number when the layout changed on purpose.',
+      );
+    }
+  }
+}
+
+function parsePaper(tokens: string[]): Run {
+  const pages = tokens.length > 0 ? Number(takeValue(tokens)) : undefined;
+  if (pages !== undefined && !(Number.isInteger(pages) && pages > 0)) {
+    throw new Error('The number of pages is a whole number above 0.');
+  }
+  return (context) => checkPaper(context, pages);
 }
 
 async function describePage({ page, person }: PageContext): Promise<StepOutput> {
@@ -288,6 +451,24 @@ export const verbs: Record<string, Verb> = {
       return ({ surface }) => surface.resize(width, height);
     },
   },
+  offline: {
+    group: 'Go',
+    usage: 'offline',
+    summary: 'cuts the connection of this window',
+    parse:
+      () =>
+      ({ surface }) =>
+        surface.setOffline(true),
+  },
+  online: {
+    group: 'Go',
+    usage: 'online',
+    summary: 'gives the connection back',
+    parse:
+      () =>
+      ({ surface }) =>
+        surface.setOffline(false),
+  },
   click: {
     group: 'Act',
     usage: 'click <element>',
@@ -374,6 +555,19 @@ export const verbs: Record<string, Verb> = {
       const pattern = typeof expected === 'string' ? new RegExp(RegExp.escape(expected)) : expected;
       return ({ page }) => expect.poll(() => page.url(), { timeout }).toMatch(pattern);
     },
+  },
+  page: {
+    group: 'Check',
+    usage: 'page <path>',
+    summary: 'opens it: h1, "Areas", no "Not found", not refused, no errors, no sideways scroll',
+    goesOn: true,
+    parse: withValue((context, path) => checkPage(context, insertKept(context.memory, path))),
+  },
+  paper: {
+    group: 'Check',
+    usage: 'paper [<pages>]',
+    summary: 'the print view: nothing cut off, so many pages',
+    parse: parsePaper,
   },
   graphql: {
     group: 'Call the server',
@@ -553,10 +747,15 @@ export function describeSteps(): string {
 
 ${lines.join('\n\n')}
 
-Element     [in <role> <name>]… [first] <role> [<name>]
+Element     [in <role> <name>]… [first|last] <role> [<name>]
 Role        an ARIA role (button, link, textbox, dialog, …), h1 to h6, or text
 Name        "part of the name", ="the exact name" or /a regular expression/
 Expected    "part of the text" or /a regular expression/, always the last part of the step
+
+page        tries every width from 375 to 1920 px, the Studio only 1024 px. The steps after a failed one still run.
+paper       counts the pages of the PDF on A4 and Letter, only in the web app.
+offline     lasts until "online", a failed step, or a drive with another feature name. Do not reload meanwhile: the web
+            app cannot, the Studio stays offline and logs errors for what it cannot load.
 
 Examples    click in navigation "Campaign modes" link "Plan"
             text in region "I lead" link /The Sunken Crown/ "Aerthos"
@@ -586,7 +785,7 @@ export function parseStep(line: string, surface: SurfaceName = 'web'): Step {
     if (tokens.length > 0) {
       throw new Error(`Not understood at the end of the step: ${tokens.join(' ')}`);
     }
-    return { line, needsPage: true, run };
+    return { line, needsPage: true, goesOn: verb.goesOn, run };
   } catch (error) {
     throw new Error(`${(error as Error).message} Expected: ${usage}`, { cause: error });
   }
@@ -620,17 +819,25 @@ export function parseSteps(script: string, surface: SurfaceName = 'web'): Step[]
 const advice: [RegExp, string][] = [
   [
     /strict mode violation/,
-    'Several elements match. Narrow the element with in <role> "<name>", ="the exact name" or /a regular expression/, or take "first" when any of them is right.',
+    'Several elements match. Narrow the element with in <role> "<name>", ="the exact name" or /a regular expression/, or take "first" when any of them is right, "last" for the later of two equal ones.',
   ],
   [/still loads data|Loading/, 'Look at "network" and "console", and at: logs server'],
   [/start tracing|Tracing has/, 'Record with "trace start" first and end each recording with one "trace stop <name>".'],
   [/ERR_CONNECTION|ECONNREFUSED/, `The app does not answer. Run: ${cliScript} doctor`],
-  [/Port 47813/, 'Wait a few seconds and run it again. Close the other sign-in when it stays open.'],
+  [/Port 47813/, 'It stayed in use for two minutes. Close the other sign-in and run it again.'],
   [/filechooser/, 'The element opens no file dialog. Name the button that does.'],
   [/ENOENT/, 'The file does not exist. Paths are relative to the root of the repository.'],
   [/page\.evaluate/, 'The expression is not valid JavaScript or threw an error in the page.'],
   [/no mail to/, 'Look at "network" for the step that sends it, and at: logs server'],
 ];
+function freeFailureName(folder: string): string {
+  let number = 1;
+  while (existsSync(join(folder, `failure-${number}.png`))) {
+    number += 1;
+  }
+  return `failure-${number}`;
+}
+
 const apiOtherwise = `Not expected. Look at: ${cliScript} logs server, and: ${cliScript} help steps`;
 const otherwise =
   'Read failure.aria.txt in the evidence folder for the roles and names on the page, or run "aria". When the page was still changing, "see" what you wait for first.';
@@ -645,7 +852,7 @@ export async function runSteps(stepContext: StepContext, steps: Step[]): Promise
     recorder: surface?.recorder,
   } as PageContext;
   const results: StepResult[] = [];
-  for (const { line, needsPage, run } of steps) {
+  for (const { line, needsPage, goesOn, run } of steps) {
     try {
       results.push({ step: line, ok: true, ...(await run(context)) });
     } catch (failure) {
@@ -656,9 +863,20 @@ export async function runSteps(stepContext: StepContext, steps: Step[]): Promise
         (needsPage ? undefined : apiOtherwise) ??
         advice.find(([pattern]) => pattern.test(error))?.[1] ??
         otherwise;
-      const { data } = surface ? await capture(context, 'failure') : {};
-      results.push({ step: line, ok: false, error, next, data });
-      break;
+      const name = goesOn ? freeFailureName(context.folder) : 'failure';
+      const captured = surface && (await capture(context, name).catch(() => undefined));
+      const picture = goesOn && captured ? `\n     picture: ${join(context.folder, name)}.png` : '';
+      results.push({
+        step: line,
+        ok: false,
+        error: `${error}${picture}`,
+        next,
+        url: surface?.page.url(),
+        data: captured?.data,
+      });
+      if (!goesOn) {
+        break;
+      }
     }
   }
   return results;

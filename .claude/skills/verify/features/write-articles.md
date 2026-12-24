@@ -24,7 +24,7 @@ Preconditions: `journey invite-players` has passed on this launch, so `player` i
 - **A draft is hidden.** The player has no such article.
 
 ```steps player
-goto /
+signin
 click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Articles"
@@ -73,7 +73,7 @@ see h2 "The old sluice"
 see treeitem "The old sluice"
 ```
 
-- **Proof.** The player now reads the published article, cannot edit it, and still sees no draft.
+- **Proof.** The player now reads the published article in every width, cannot edit it, and still sees no draft.
 
 ```steps player
 reload
@@ -83,6 +83,10 @@ see text "leads to the sea."
 gone button ="Edit"
 gone treeitem "The old sluice"
 shot player-after
+graphql { myCampaigns { id name articles { articleId name } } }
+keep gid myCampaigns "The Dimming Lamps" id
+keep cellar myCampaigns "The Dimming Lamps" articles "The wax cellar" articleId
+page /campaigns/<gid>/articles/<cellar>
 ```
 
 - **Stored.** The API and MCP give the player the published article only.

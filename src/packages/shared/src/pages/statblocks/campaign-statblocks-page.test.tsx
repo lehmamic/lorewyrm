@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -376,6 +376,46 @@ describe('CampaignStatblocksPage', () => {
     await user.click(screen.getByRole('button', { name: /Undo/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe(page));
     expect(calls.map(({ name }) => name)).toEqual(['deleteStatblock', 'restoreStatblock']);
+  });
+
+  it('takes a deleted stat block off the list while the list is still loading', async () => {
+    const statblocks = [guard(), statblockFixture({ id: 'statblock-2', name: 'Cave Toad' })];
+    const answer = createFixtureApi({
+      campaigns: [campaignFixture({ rulePlugin: rulePluginFixture(dnd), statblocks })],
+      onMutation: (_, { id }) => {
+        statblocks.shift();
+        return { deleteStatblock: { id, errors: null } };
+      },
+    });
+    let release: (() => void) | undefined;
+    let isHeld = false;
+    const { router } = renderApp({
+      path: list,
+      createPluginHost: () => createTestPluginHost([]),
+      fetchGraphQL: async (request) => {
+        const response = structuredClone(await answer(request));
+        if (isHeld && request.query.startsWith('query campaignStatblocksPageQuery')) {
+          isHeld = false;
+          await new Promise<void>((resolve) => (release = resolve));
+        }
+        return response;
+      },
+    });
+    const user = userEvent.setup();
+    await screen.findByRole('link', { name: /Harbour Guard/ });
+    await act(() => router.navigate(`${page}/print`));
+    await screen.findByRole('link', { name: 'Back' });
+    isHeld = true;
+    await user.click(screen.getByRole('link', { name: 'Back' }));
+    await waitFor(() => expect(release).toBeDefined());
+
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(statblocks).toHaveLength(1));
+    release!();
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(list));
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Harbour Guard/ })).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: /Cave Toad/ })).toBeInTheDocument();
   });
 
   it('keeps the search after a delete', async () => {

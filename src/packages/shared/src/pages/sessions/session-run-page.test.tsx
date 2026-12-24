@@ -25,12 +25,12 @@ import { createCharacterMutations } from '../../test/character-api';
 import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
-import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
 import * as dice from '../../workflows/roll-dice';
 
 const path = '/campaigns/campaign-1/sessions/session-1/run';
-const dnd = testBundle('dnd-2024');
+const dnd = testBundleWithPackEntries('dnd-2024');
 const stats: DerivedStats = { values: { initiative: 2 }, resources: { hitPoints: { max: 28 } } };
 
 const scene = (id: string, name: string, overrides: Parameters<typeof articleFixture>[0] = {}) =>

@@ -28,8 +28,14 @@ signin
 click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Compendium"
-see text ="3 entries"
-gone link "Cave Toad"
+fill searchbox "Search the compendium" "Cave Toad"
+see text "No entries found"
+fill searchbox "Search the compendium" "Frost Veil"
+see link "Frost Veil"
+fill searchbox "Search the compendium" "Keen Caster"
+see text "No entries found"
+fill searchbox "Search the compendium" "Frost Veil"
+see link "Frost Veil"
 click link "Frost Veil"
 see h1 "Frost Veil"
 see text "Open wording."
@@ -98,12 +104,17 @@ see in region "Books" switch "Sample Handbook"
 shot unlocked
 ```
 
-- **Proof.** The player has two more entries, the text of the book for a third, and reads the book.
+- **Proof.** The player has the two entries of the book, the text of the book for a third, and reads the book.
 
 ```steps player
 click in navigation "Campaign modes" link "Compendium"
 reload
-see text ="5 entries"
+fill searchbox "Search the compendium" "Keen Caster"
+see link "Keen Caster"
+fill searchbox "Search the compendium" "Cave Toad"
+see link "Cave Toad"
+fill searchbox "Search the compendium" "Frost Veil"
+see link "Frost Veil"
 click link "Frost Veil"
 see text "Book wording."
 click in navigation "Campaign modes" link "Compendium"
@@ -125,6 +136,8 @@ shot reading
 
 ```steps player
 click in navigation "Campaign modes" link "Compendium"
+fill searchbox "Search the compendium" "Cave Toad"
+see link "Cave Toad"
 click link "Cave Toad"
 see h1 "Cave Toad"
 see button "Roll Attack: 1d20+3"

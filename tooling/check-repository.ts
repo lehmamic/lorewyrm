@@ -2,11 +2,14 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
+import { parse } from 'yaml';
+
+import { parsePins } from './fetch-plugins.ts';
+
 export type Repository = {
   files: string[];
   read: (file: string) => string;
   exists: (path: string) => boolean;
-  changedSinceMain: string[];
 };
 
 const repositoryRoot = join(import.meta.dirname, '..');
@@ -16,7 +19,7 @@ const maxAdrLines = 40;
 const maxDecisionSentences = 3;
 
 // Why: the prototype is throwaway, the other folders hold texts of others or generated ones.
-const foreignDocs = /^(prototype|seed|src\/studio\/skills|src\/systems\/[^/]+\/srd)\/|\/fixtures\//;
+const foreignDocs = /^(prototype|seed|src\/studio\/skills)\/|\/fixtures\//;
 
 function git(...parameters: string[]): string[] {
   const { stdout, status, stderr } = spawnSync('git', parameters, {
@@ -25,19 +28,17 @@ function git(...parameters: string[]): string[] {
     maxBuffer: 64 * 1024 * 1024,
   });
   if (status !== 0) {
-    throw new Error(`git ${parameters.join(' ')} failed. The check needs origin/main and its history. ${stderr}`);
+    throw new Error(`git ${parameters.join(' ')} failed. ${stderr}`);
   }
   return stdout.split('\n').filter((line) => line !== '');
 }
 
 function localRepository(): Repository {
-  const [base] = git('merge-base', 'origin/main', 'HEAD');
   const exists = (path: string) => existsSync(join(repositoryRoot, path));
   return {
     files: git('ls-files', '--cached', '--others', '--exclude-standard').filter(exists),
     read: (file) => readFileSync(join(repositoryRoot, file), 'utf8'),
     exists,
-    changedSinceMain: git('diff', '--name-only', '--no-renames', '--diff-filter=a', base!),
   };
 }
 
@@ -149,10 +150,51 @@ function decisionProblems({ files, read }: Repository): string[] {
     });
 }
 
-function snapshotProblems({ changedSinceMain }: Repository): string[] {
-  return changedSinceMain
-    .filter((file) => /^src\/systems\/[^/]+\/migrations\/fixtures\//.test(file))
-    .map((file) => `${file}: a released snapshot never changes. Restore it and release a new version of the plugin.`);
+const shippingFiles = ['src/DmTool.Server/DmTool.Server.csproj', '.github/workflows/deploy.yml', 'src/web/Dockerfile'];
+
+function shippedPluginProblems({ read }: Repository): string[] {
+  const forbidden = [
+    'src/systems',
+    '..\\systems',
+    '../systems',
+    ...parsePins(read('rule-plugins.json')).map(({ id }) => id),
+  ];
+  return shippingFiles.flatMap((file) => {
+    const text = read(file);
+    return forbidden
+      .filter((name) => text.includes(name))
+      .map((name) => `${file}: names ${name}. Plugins are uploaded to a running server, not shipped with the app.`);
+  });
+}
+
+const buildWorkflow = '.github/workflows/build.yml';
+
+type Workflow = { jobs?: Record<string, { steps?: { run?: string }[] } | undefined> } | null;
+
+function fetchesPinnedPlugins(command: string): boolean {
+  if (/plugins:fetch|fetch-plugins\.ts/.test(command)) {
+    return !/plugins:fetch\s.*--\s.*--production\b|fetch-plugins\.ts\s.*--production\b/.test(command);
+  }
+  const [npmCommand] = command.split(' -- ');
+  return /\bnpm\s(.*\s)?(test(:\S+)?|smoke)(\s|$)/.test(npmCommand!);
+}
+
+function compatibilityJobProblems({ read }: Repository): string[] {
+  const steps = (parse(read(buildWorkflow)) as Workflow)?.jobs?.['compatibility']?.steps;
+  if (!steps) {
+    return [
+      `${buildWorkflow}: has no job "compatibility" with steps. After a rename, change the name in this check too.`,
+    ];
+  }
+  return steps
+    .flatMap(({ run = '' }) => run.replace(/\\\n/g, ' ').split(/[\n;&|]+/))
+    .map((command) => command.trim())
+    .filter(fetchesPinnedPlugins)
+    .map(
+      (command) =>
+        `${buildWorkflow}: "${command}" in the job "compatibility" puts the pinned plugins in place of those of production. ` +
+        'Call the test runner directly, and fetch only with "npm run plugins:fetch -- --production".',
+    );
 }
 
 export function repositoryProblems(repository: Repository = localRepository()): string[] {
@@ -162,7 +204,8 @@ export function repositoryProblems(repository: Repository = localRepository()): 
     linkProblems,
     referenceProblems,
     decisionProblems,
-    snapshotProblems,
+    shippedPluginProblems,
+    compatibilityJobProblems,
   ].flatMap((check) => check(repository));
 }
 
@@ -172,5 +215,5 @@ if (process.argv[1] === import.meta.filename) {
     console.error(problems.join('\n'));
     process.exit(1);
   }
-  console.log('file names, links, decision log and released snapshots ok');
+  console.log('file names, links, decision log, shipped files and compatibility job ok');
 }

@@ -11,10 +11,15 @@ import { campaignFixture, type CharacterFixture, characterFixture, createFixture
 import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
 import { deferred } from '../../test/deferred';
 import { renderApp } from '../../test/render-app';
-import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import {
+  createTestPluginHost,
+  rulePluginFixture,
+  testBundle,
+  testBundleWithPackEntries,
+} from '../../test/test-plugin-host';
 
 const path = '/campaigns/campaign-1/characters/character-1/print';
-const dnd = testBundle('dnd-2024');
+const dnd = testBundleWithPackEntries('dnd-2024');
 const guild = 'dnd-2024:class:tide-singer';
 const spells = Array.from({ length: 32 }, (_, index) => `dnd-2024:spell:tide-${index}`);
 
@@ -158,7 +163,7 @@ describe('Printing a character sheet', () => {
 
   it.each([
     [path, 'Adamantine Armor (Uncommon) ×2'],
-    [`${path}?lang=de`, 'Adamantine Armor (Ungewöhnlich) ×2'],
+    [`${path}?lang=de`, 'Adamantrüstung (Ungewöhnlich) ×2'],
   ])('prints the rarity of an item as plain text at %s', async (at, text) => {
     const armor = { entry: 'dnd-2024:magic-item:adamantine-armor', quantity: 2 };
     setUp({ at, play: { inventory: { armor, coin: { name: 'Lucky coin', quantity: 1 } } } });

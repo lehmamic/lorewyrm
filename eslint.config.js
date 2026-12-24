@@ -103,7 +103,6 @@ export default defineConfig(
           'src/packages/plugin-host-worker/tsconfig.json',
           'src/packages/shared/tsconfig.json',
           'src/packages/plugin-api/tsconfig.json',
-          'src/systems/*/tsconfig.json',
           'smoke/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
@@ -168,7 +167,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/systems/**/*.ts'],
+    files: ['src/packages/plugin-api/fixtures/plugins/**/*.ts'],
     rules: {
       'no-restricted-properties': [
         'error',

@@ -99,6 +99,8 @@ signin
 goto /
 click link /^The Dimming Lamps/
 click in navigation "Campaign modes" link "Compendium"
+fill searchbox "Search the compendium" "Cave Toad"
+see link "Cave Toad"
 click link "Cave Toad"
 see h1 "Cave Toad"
 see text "A grown toad of the deep caves."

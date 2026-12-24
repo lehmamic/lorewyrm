@@ -1,26 +1,17 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import type { Entry } from '@lorewyrm/plugin-api';
-
 import { Locale } from '../i18n/locale';
 import { Providers } from '../test/render-app';
-import { testBundle } from '../test/test-plugin-host';
+import { testBundle, testEntries } from '../test/test-plugin-host';
 import { EntryValueFormat } from './read-entry-view';
 import { useAbilityNames } from './use-ability-names';
 import { type EntryContent, useEntryContent } from './use-entry-content';
 import { useEntryView } from './use-entry-view';
 
-const folder = join(import.meta.dirname, '../../../../systems/dnd-2024/srd');
 const { entryViews = {} } = testBundle('dnd-2024').pack;
-
-function entriesOf(type: string): Entry[] {
-  return JSON.parse(readFileSync(join(folder, `${type}.json`), 'utf8')) as Entry[];
-}
+const srd = testEntries('dnd-2024');
 
 async function readers(locale: Locale) {
   const { result } = renderHook(
@@ -35,7 +26,7 @@ describe.each([
   { type: 'spell', minimum: 300 },
   { type: 'monster', minimum: 90 },
 ])('the D&D view of a $type', ({ type, minimum }) => {
-  const entries = entriesOf(type);
+  const entries = srd.filter((entry) => entry.type === type);
 
   it.each([Locale.English, Locale.German])('shows the whole SRD like the parser in %s', async (locale) => {
     const { contentOf, names } = await readers(locale);

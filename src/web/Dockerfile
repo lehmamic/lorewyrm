@@ -9,7 +9,6 @@ COPY src/packages/shared/package.json src/packages/shared/
 COPY src/packages/plugin-api/package.json src/packages/plugin-api/
 COPY src/web/package.json src/web/
 COPY src/studio/package.json src/studio/
-COPY src/systems src/systems
 RUN --mount=type=cache,target=/root/.npm npm ci --workspace=@lorewyrm/web --include-workspace-root
 
 COPY relay.config.json lingui.config.ts ./

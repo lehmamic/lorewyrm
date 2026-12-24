@@ -39,16 +39,16 @@ const inputDefinition = {
   migrateStatblock: 'MigrateStatblockRequest',
 } as const;
 
-function readSource(directory: string, file: string): unknown {
-  return JSON.parse(readFileSync(`${directory}/${file}`, 'utf8'));
+function readBuilt(directory: string, file: string): unknown {
+  return JSON.parse(readFileSync(`${directory}/dist/${file}`, 'utf8'));
 }
 
 describe('the v1 schema', () => {
   it.each(plugins.map((plugin) => [plugin.bundle.manifest.id, plugin] as const))(
     'accepts manifest, pack and golden cases of %s',
     (_, plugin) => {
-      expect(schemaErrors('PluginManifest', readSource(plugin.directory, 'manifest.json'))).toEqual([]);
-      expect(schemaErrors('PluginPack', readSource(plugin.directory, 'pack.json'))).toEqual([]);
+      expect(schemaErrors('PluginManifest', readBuilt(plugin.directory, 'manifest.json'))).toEqual([]);
+      expect(schemaErrors('PluginPack', readBuilt(plugin.directory, 'pack.json'))).toEqual([]);
       expect(schemaErrors('GoldenCases', plugin.golden)).toEqual([]);
     },
   );
@@ -111,7 +111,7 @@ describe('the v1 schema', () => {
   });
 
   it('rejects a manifest without German or with a bad version', () => {
-    const manifest = readSource(plugins[0]!.directory, 'manifest.json') as Record<string, unknown>;
+    const manifest = readBuilt(plugins[0]!.directory, 'manifest.json') as Record<string, unknown>;
 
     expect(schemaErrors('PluginManifest', { ...manifest, languages: ['en'] })).not.toEqual([]);
     expect(schemaErrors('PluginManifest', { ...manifest, version: '1.0' })).not.toEqual([]);

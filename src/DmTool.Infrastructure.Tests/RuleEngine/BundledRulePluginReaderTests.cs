@@ -1,4 +1,5 @@
 using DmTool.Infrastructure.RuleEngine;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DmTool.Infrastructure.Tests.RuleEngine;
@@ -41,8 +42,30 @@ public sealed class BundledRulePluginReaderTests : IDisposable
     }
 
     [Fact]
-    public async Task ReturnsNothingWhenTheFolderIsMissing() =>
-        Assert.Empty(await Reader(Path.Combine(_root, "missing")).ListAsync(Token));
+    public async Task ReadsABuiltPluginFromItsDistFolder()
+    {
+        Write("alpha", ("manifest.json", "source manifest"), ("pack.json", "{\"entries\":[1]}"));
+        Write(Path.Combine("alpha", "dist"), ("manifest.json", "{}"), ("system.js", "definePlugin({});"), ("pack.json", "{\"entries\":[2]}"));
+        Write(Path.Combine("alpha", "dist", "compendium", "alpha-srd"), ("pack.json", "{\"entries\":[3]}"));
+
+        var bundle = Assert.Single(await Reader(_root).ListAsync(Token));
+
+        Assert.Equal(("alpha", "{}", "{\"entries\":[2]}"), (bundle.Name, bundle.Manifest, bundle.Pack));
+        Assert.Equal("alpha-srd", Assert.Single(bundle.Compendium).Name);
+    }
+
+    [Fact]
+    public async Task AMissingFolderHoldsNoBundlesAndIsNoWarning()
+    {
+        using var log = new RecordingLoggerProvider();
+        using var loggers = LoggerFactory.Create(logging => logging.AddProvider(log));
+        var reader = new BundledRulePluginReader(
+            new RulePluginOptions { BundlePath = Path.Combine(_root, "missing") },
+            loggers.CreateLogger<BundledRulePluginReader>());
+
+        Assert.Empty(await reader.ListAsync(Token));
+        Assert.DoesNotContain(log.Entries, entry => entry.Level >= LogLevel.Warning);
+    }
 
     [Fact]
     public void ResolvesARelativePathAgainstTheApplicationFolder() =>

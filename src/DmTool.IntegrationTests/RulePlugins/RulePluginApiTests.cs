@@ -21,7 +21,7 @@ public sealed class RulePluginApiTests(ApiFactory factory) : IClassFixture<ApiFa
 
         var plugin = result.GetProperty("data").GetProperty("rulePlugins").EnumerateArray()
             .Single(candidate => candidate.GetProperty("systemId").GetString() == "dnd-2024");
-        Assert.Equal("1.16", plugin.GetProperty("api").GetString());
+        Assert.Equal(ApiFactory.DndPluginApi, plugin.GetProperty("api").GetString());
         Assert.Equal($"dnd-2024@{plugin.GetProperty("version").GetString()}", plugin.GetProperty("id").GetString());
         Assert.Equal(["en", "de"], plugin.GetProperty("languages").EnumerateArray().Select(language => language.GetString()));
     }
@@ -66,7 +66,7 @@ public sealed class RulePluginApiTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal("dnd-2024", plugin.GetProperty("systemId").GetString());
         Assert.Contains("definePlugin", plugin.GetProperty("script").GetString(), StringComparison.Ordinal);
         Assert.Equal("dnd-2024", JsonDocument.Parse(plugin.GetProperty("manifest").GetString()!).RootElement.GetProperty("id").GetString());
-        Assert.True(JsonDocument.Parse(plugin.GetProperty("pack").GetString()!).RootElement.GetProperty("entries").GetArrayLength() > 0);
+        Assert.True(JsonDocument.Parse(plugin.GetProperty("pack").GetString()!).RootElement.GetProperty("workflows").GetArrayLength() > 0);
         Assert.Equal(JsonValueKind.Null, campaign.GetProperty("pendingRuleSystemUpgrade").ValueKind);
     }
 

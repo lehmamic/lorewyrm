@@ -128,8 +128,10 @@ export async function buildStudio(instance: Instance) {
   writeInstance(instance);
 }
 
-// The server copies the built rule plugins, so they come first.
-const buildSystems = (instance: Instance) => build(instance, 'systems', 'npm', ['run', 'build:systems']);
+async function preparePlugins(instance: Instance) {
+  await build(instance, 'plugins', 'npm', ['run', 'plugins:fetch']);
+  await build(instance, 'systems', 'npm', ['run', 'build:systems']);
+}
 
 async function startStack(instance: Instance) {
   const { ports } = instance;
@@ -263,7 +265,7 @@ async function startEverything(instance: Instance) {
 
   progress('Building …');
   await Promise.all([
-    buildSystems(instance),
+    preparePlugins(instance),
     buildWeb(instance),
     waitForProcess(instance, 'harness', 'The harness', answersOk(`${issuer}/.well-known/openid-configuration`)),
   ]);
@@ -296,7 +298,7 @@ async function startEverything(instance: Instance) {
 }
 
 export async function rebuildServer(instance: Instance) {
-  await buildSystems(instance);
+  await preparePlugins(instance);
   const startedAt = Date.now();
   await aspire(['resource', 'server', 'rebuild']).catch((error: Error) => {
     throw new CliError(

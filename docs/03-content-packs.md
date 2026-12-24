@@ -77,7 +77,7 @@ npm run packs:validate -- <folder>
 `inspect` writes an HTML report of what a pack contains, what is missing and what differs from another version:
 
 ```bash
-node tooling/lorewyrm.ts inspect <folder> --with src/systems/dnd-2024
+node tooling/lorewyrm.ts inspect <folder> --with src/systems/dnd-2024/dist
 node tooling/lorewyrm.ts inspect <folder> --compare production
 ```
 
@@ -163,23 +163,14 @@ The content is then open for everyone in that campaign. Revoking a book closes i
 
 ## 7. Free rules in the D&D 2024 plugin
 
-The plugin `src/systems/dnd-2024` ships the whole SRD 5.2.1, so characters work without a content pack. The files in `src/systems/dnd-2024/srd/` are
-generated from the pack of step 2. Never edit them by hand. The extraction also writes the rules of
-`src/systems/dnd-2024/armor-rules.json` into the entries with those ids (see below) and the weapon into the damage rolls
-of each weapon:
+The plugin `dnd-2024` ships the SRD 5.2.1 as a content pack of its own, so characters work without a book pack. It lives in
+[lehmamic/lorewyrm.plugins.dnd2024](https://github.com/lehmamic/lorewyrm.plugins.dnd2024), where its entries are maintained; `npm run plugins:fetch`
+gets the release that this repository is tested with. To check that every option of a content pack can be chosen and every class can be played to
+level 20, run in a clone of that repository after `npm ci`:
 
 ```bash
-node tooling/extract-srd.ts --pack <folder> --names <dnd-books>/content/compendium/srd-5.2.1-names.yaml
-npm run build:systems
+npx lorewyrm pack check-options <folder> --plugin .
 ```
-
-Then raise the version in `manifest.json`. To check that every option of a content pack can be chosen and every class can be played to level 20, run:
-
-```bash
-npm run packs:check-options -- <folder>
-```
-
-This is `lorewyrm pack check-options`, which runs the script `check-options` of the plugin.
 
 ### Rules for armor and shield
 
@@ -214,7 +205,7 @@ Rules of an item count only while it is equipped.
 
 The sheet names every entry with a rule whose condition does not hold. Ability scores cannot be a `target`. A rule
 with an unknown `kind` or condition is skipped. An entry with `armorRules`, also an empty list, decides for itself; an
-entry without it that has the id of one in `armor-rules.json` gets those rules, so that older packs keep working.
+entry without it that has the id of one in the `armor-rules.json` of the plugin gets those rules, so that older packs keep working.
 
 Martial Arts is decided per weapon: the SRD ends it while any other weapon is wielded, but in the app an equipped
 weapon is one that is ready, not one in the hand.

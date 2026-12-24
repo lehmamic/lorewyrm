@@ -21,7 +21,7 @@ public sealed class PluginHostApiTests(ApiFactory factory) : IClassFixture<ApiFa
             Assert.NotEmpty(host.GetProperty("buildId").GetString()!);
             var plugin = host.GetProperty("plugins").EnumerateArray()
                 .Single(candidate => candidate.GetProperty("systemId").GetString() == "dnd-2024");
-            Assert.Equal("1.16", plugin.GetProperty("api").GetString());
+            Assert.Equal(ApiFactory.DndPluginApi, plugin.GetProperty("api").GetString());
             Assert.NotEmpty(plugin.GetProperty("version").GetString()!);
             Assert.False(host.TryGetProperty("packs", out _));
         }

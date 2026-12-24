@@ -11,17 +11,15 @@ type PackageJson = {
 export type WorkspacePackage = { path: string; packageJson: PackageJson };
 
 const repositoryRoot = join(import.meta.dirname, '..');
-const workspaceRoots = ['src/packages', 'src/systems'];
+const workspaceRoot = 'src/packages';
 const workspaceFolders = ['src/web', 'src/studio'];
 const studioPackage = 'src/studio/package.json';
 const pluginPackage = /^@lorewyrm\/system-/;
 
 function packageFiles(): string[] {
-  const nested = workspaceRoots.flatMap((root) =>
-    readdirSync(join(repositoryRoot, root), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => join(repositoryRoot, root, entry.name, 'package.json')),
-  );
+  const nested = readdirSync(join(repositoryRoot, workspaceRoot), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(repositoryRoot, workspaceRoot, entry.name, 'package.json'));
   return [
     join(repositoryRoot, 'package.json'),
     ...nested,

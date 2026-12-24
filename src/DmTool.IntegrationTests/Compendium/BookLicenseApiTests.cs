@@ -496,10 +496,14 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
     [Fact]
     public async Task McpDeliversNothingOfALockedBookThroughStatblocksAndEncounters()
     {
-        using var gameMaster = NewUser();
-        using var player = NewUser();
-        var globalId = await Api.CreateCampaignWithBooksAsync(gameMaster, FirstBook);
-        await Api.JoinAsync(globalId, player);
+        // The finished character of the player needs the free rules of the plugin, the other tests count without them.
+        await using var books = new LicensedBooksFixture { Api = new() { PackPath = string.Empty } };
+        await books.InitializeAsync();
+        var api = books.Api;
+        using var gameMaster = api.CreateClientFor(Guid.NewGuid().ToString());
+        using var player = api.CreateClientFor(Guid.NewGuid().ToString());
+        var globalId = await api.CreateCampaignWithBooksAsync(gameMaster, FirstBook);
+        await api.JoinAsync(globalId, player);
         await player.CreateFinishedCharacterAsync(globalId);
         var campaignId = BookClient.ToGuid(globalId);
         async Task<Guid> Create(string tool, object arguments) =>
@@ -517,14 +521,19 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
         Assert.Equal(JsonValueKind.Object, rated.GetProperty("difficulty").ValueKind);
         Assert.Contains("pale toad", (await Entries(gameMaster)).ToString(), StringComparison.Ordinal);
 
+        Assert.Contains(InFirst, (await Toads(gameMaster)).ToString(), StringComparison.Ordinal);
+
         await gameMaster.SwitchCampaignBookAsync("lockCampaignBook", globalId, FirstBook);
         await AssertLocked();
         await gameMaster.SwitchCampaignBookAsync("unlockCampaignBook", globalId, FirstBook);
-        await Api.RevokeBookAsync(gameMaster, FirstBook);
+        await api.RevokeBookAsync(gameMaster, FirstBook);
         await AssertLocked();
 
         async Task<JsonElement> Entries(HttpClient client) =>
             await client.CallToolAsync("get_compendium_entries", new { ids = new[] { InFirst }, campaignId });
+
+        async Task<JsonElement> Toads(HttpClient client) =>
+            await client.CallToolAsync("search_compendium", new { systemId = "dnd-2024", search = "cave toad", campaignId });
 
         async Task AssertLocked()
         {
@@ -553,8 +562,7 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
             {
                 AssertOnlyTheName((await Entries(client))[0], "Cave Toad");
                 Assert.Empty((await client.CallToolAsync("search_content", new { campaignId, query = "toad" })).EnumerateArray());
-                Assert.Equal(3, (await client.CallToolAsync("search_compendium", new { systemId = "dnd-2024", campaignId }))
-                    .GetProperty("totalCount").GetInt32());
+                Assert.DoesNotContain(InFirst, (await Toads(client)).ToString(), StringComparison.Ordinal);
             }
         }
     }

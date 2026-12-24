@@ -24,7 +24,7 @@ import {
 import { clickOutsideAct } from '../../test/click-outside-act';
 import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
-import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
 import { autosaveDelay } from '../../workflows/use-workflow-draft';
 
@@ -52,7 +52,7 @@ function setUp(
   state: CharacterDraft,
   { path = inCampaign, character = {}, image, onQuery }: Options = {},
 ) {
-  const rulePlugin = rulePluginFixture(testBundle('dnd-2024'));
+  const rulePlugin = rulePluginFixture(testBundleWithPackEntries('dnd-2024'));
   const characters = [
     characterFixture({
       rulePlugin,

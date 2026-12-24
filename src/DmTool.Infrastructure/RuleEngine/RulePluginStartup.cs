@@ -21,11 +21,6 @@ internal sealed partial class RulePluginStartup(
         await using var scope = scopes.CreateAsyncScope();
         var sender = scope.ServiceProvider.GetRequiredService<ISender>();
         var installed = await sender.Send(new InstallBundledRulePluginsCommand(), cancellationToken);
-        if (installed.Bundles == 0)
-        {
-            return;
-        }
-
         var installedIn = watch.Elapsed;
         watch.Restart();
 

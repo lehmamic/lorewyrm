@@ -17,10 +17,10 @@ import {
 import { createCharacterMutations } from '../../test/character-api';
 import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
 import { renderApp } from '../../test/render-app';
-import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 
 const path = '/campaigns/campaign-1/characters/character-1';
-const dnd = testBundle('dnd-2024');
+const dnd = testBundleWithPackEntries('dnd-2024');
 const hero: CharacterDraft = {
   systemId: 'dnd-2024',
   level: 3,

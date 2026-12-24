@@ -11,8 +11,3 @@ src/studio/build/
 src/studio/skills/
 # Why: GraphQLSchemaTests compares the file byte by byte with the schema the server writes.
 src/schema.graphql
-# Why: generated, one entry per line.
-src/systems/*/srd/*.json
-src/systems/*/src/test/*.snap.json
-# Why: written by lorewyrm plugin release.
-src/systems/*/migrations/fixtures/

@@ -12,6 +12,7 @@ out/
 release/
 *.tsbuildinfo
 __generated__/
+src/systems/
 
 [Bb]in/
 [Oo]bj/

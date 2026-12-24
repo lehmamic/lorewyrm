@@ -1,13 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { describe, expect, it } from 'vitest';
 
 import { isLocale, Locale } from '../i18n/locale';
+import { testEntries } from '../test/test-plugin-host';
 import { convertText } from './convert-text';
 import { MeasurementSystem } from './measurement-system';
 
-const folder = join(import.meta.dirname, '../../../../systems/dnd-2024/srd');
 const { Metric, Imperial } = MeasurementSystem;
 
 const remaining = {
@@ -28,9 +25,7 @@ function textsOf(value: unknown, language: Locale): SrdText[] {
     : [];
 }
 
-const texts = readdirSync(folder)
-  .filter((file) => file.endsWith('.json'))
-  .flatMap((file) => textsOf(JSON.parse(readFileSync(join(folder, file), 'utf8')), Locale.English));
+const texts = textsOf(testEntries('dnd-2024'), Locale.English);
 
 describe.each([
   { system: Metric, source: Imperial, minimum: 400 },

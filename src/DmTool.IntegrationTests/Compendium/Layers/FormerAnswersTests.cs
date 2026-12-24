@@ -42,7 +42,7 @@ public sealed class FormerAnswersTests : IAsyncLifetime
     private static readonly JsonSerializerOptions Readable =
         new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    private readonly ApiFactory _factory = new() { PackPath = string.Empty };
+    private readonly ApiFactory _factory = new() { PackPath = string.Empty, BundlesBringTheirCompendium = false };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

@@ -58,6 +58,7 @@ export async function setup(isDryRun: boolean) {
     ...planTerminalBuild(isInstalled),
     // Does nothing when this version is already there.
     ['npx', 'playwright', 'install', '--only-shell', 'chromium'],
+    ['npm', 'run', 'plugins:fetch'],
   ];
   if (!isDryRun) {
     for (const [file, ...args] of commands) {

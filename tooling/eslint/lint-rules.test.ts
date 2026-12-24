@@ -10,7 +10,7 @@ const eslint = new ESLint({ cwd: repositoryRoot, overrideConfig: tseslint.config
 const component = 'src/packages/shared/src/app/app-root.tsx';
 const styled = 'src/packages/shared/src/app/app-root.styled.tsx';
 const mutationHook = 'src/packages/shared/src/preferences/use-update-my-preferences-mutation.ts';
-const plugin = 'src/systems/dnd-2024/src/system.ts';
+const plugin = 'src/packages/plugin-api/fixtures/plugins/mausritter/src/system.ts';
 const studioMain = 'src/studio/src/main/index.ts';
 
 async function messagesFor(file: string, code: string): Promise<string[]> {

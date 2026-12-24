@@ -9,8 +9,10 @@ using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.Compendium;
 
-public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class CompendiumApiTests(SamplePacksFixture fixture) : IClassFixture<SamplePacksFixture>
 {
+    private ApiFactory Api => fixture.Api;
+
     private const string Character =
         """{"systemId":"dnd-2024","values":{"int":12},"choices":{},"entries":[{"id":"dnd-2024:spell:ember-dart"}]}""";
 
@@ -19,7 +21,7 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task ImportsTheContentPacksAtStartAndListsOnlyTheRequestedSystem()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
 
         var result = await client.GraphQLAsync(
             """{ compendiumEntries(systemId: "mausritter") { totalCount nodes { id systemId type slug name sources { source kind } } } }""");
@@ -35,8 +37,8 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task PagesWithCursors()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
-        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await Api.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
         const string query =
             """
             query($after: String, $campaignId: ID) {
@@ -64,8 +66,8 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task ResolvesIdsAcrossSystemsWithTextImageAndRolls()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
-        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await Api.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
 
         var result = await client.GraphQLAsync(
             """
@@ -94,8 +96,8 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task ReturnsTheRarityOfAnOpenEntryOnly()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
-        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await Api.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
         const string query =
             """
             query($campaignId: ID) {
@@ -117,8 +119,8 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task ReturnsTheViewOfAnOpenEntryOnly()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
-        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await Api.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
         string[] ids = ["dnd-2024:monster:cave-toad", "mausritter:item:twig-spear"];
         const string query =
             """
@@ -139,7 +141,7 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task ReadsTheViewsOfTheLargestPage()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
 
         var result = await client.GraphQLAsync(
             """{ compendiumEntries(systemId: "dnd-2024", types: ["spell"], first: 200) { edges { node { id view } } } }""");
@@ -152,7 +154,7 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task AgentsGetNoViews()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
 
         var page = await client.CallToolAsync("search_compendium", new { systemId = "dnd-2024", types = new[] { "spell" } });
         var entries = await client.CallToolAsync("get_compendium_entries", new { ids = new[] { "dnd-2024:spell:ember-dart" } });
@@ -166,8 +168,8 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task ChecksPrerequisites()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
-        var campaignId = await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await Api.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
 
         var result = await client.GraphQLAsync(
             """
@@ -187,7 +189,7 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task RejectsAMalformedSystemIdWithAValidationError()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
 
         var result = await client.GraphQLAsync("""{ compendiumEntries(systemId: "Not A System") { totalCount } }""", allowErrors: true);
 
@@ -197,11 +199,11 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task ImportingTheSamePacksAgainChangesNothing()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
         await client.GraphQLAsync("""{ compendiumEntries(systemId: "dnd-2024") { totalCount } }""");
-        var entries = factory.Database.GetCollection<CompendiumEntryDocument>(CompendiumEntryDocument.CollectionName);
+        var entries = Api.Database.GetCollection<CompendiumEntryDocument>(CompendiumEntryDocument.CollectionName);
         var before = await entries.Find(_ => true).ToListAsync(Token);
-        var startup = factory.Services.GetServices<IHostedService>().OfType<CompendiumPackStartup>().Single();
+        var startup = Api.Services.GetServices<IHostedService>().OfType<CompendiumPackStartup>().Single();
 
         await startup.StartAsync(Token);
 
@@ -213,8 +215,8 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task McpSearchesTheCompendiumOfOneSystem()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
-        var campaignId = BookClient.ToGuid(await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook));
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = BookClient.ToGuid(await Api.CreateCampaignWithBooksAsync(client, BookClient.SampleBook));
 
         var result = await client.CallToolAsync("search_compendium", new { systemId = "dnd-2024", search = "frost", locale = "de", campaignId });
 
@@ -225,8 +227,8 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task McpResolvesEntriesAcrossSystems()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
-        var campaignId = BookClient.ToGuid(await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook));
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = BookClient.ToGuid(await Api.CreateCampaignWithBooksAsync(client, BookClient.SampleBook));
 
         var result = await client.CallToolAsync(
             "get_compendium_entries", new { ids = new[] { "dnd-2024:spell:ember-dart", "mausritter:item:twig-spear" }, campaignId });
@@ -237,8 +239,8 @@ public sealed class CompendiumApiTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task McpChecksPrerequisites()
     {
-        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
-        var campaignId = BookClient.ToGuid(await factory.CreateCampaignWithBooksAsync(client, BookClient.SampleBook));
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = BookClient.ToGuid(await Api.CreateCampaignWithBooksAsync(client, BookClient.SampleBook));
 
         var result = await client.CallToolAsync(
             "check_prerequisites",

@@ -53,7 +53,7 @@ public sealed class RuleSystemUpgradeTests(ApiFactory factory) : IClassFixture<A
 
     private async Task InstallMajorTwoAsync()
     {
-        var folder = Path.Combine(AppContext.BaseDirectory, "rule-plugins", "dnd-2024");
+        var folder = ApiFactory.DndPluginDist;
         var manifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(folder, "manifest.json"), Token))!;
         manifest["version"] = "2.0.0";
 

@@ -21,7 +21,7 @@ A game master copies a monster, changes it, prints it as a card and can undo a d
 
 Preconditions: `invite-players` has passed on this launch.
 
-- **Open the book with the monster.** Without it there is nothing to copy. `unlock-books` does the same in the app.
+- **Open the book with the monster.** Without it `Cave Toad` is not offered, only the monsters of the SRD. `unlock-books` does the same in the app.
 
 ```steps gm
 signin
@@ -133,7 +133,7 @@ graphql mutation { revokeBook(input: { userId: "<owner>", bookId: "dnd-2024:samp
 
 ## Gotchas
 
-- Only monsters of books that are unlocked in the campaign can be copied. The free rules have none in the compendium.
+- A copy offers the monsters of the SRD and of the books that are unlocked in the campaign.
 
 - Never click `Print`: it opens the dialog of the system.
 - The language of the print changes the headings. The copied text stays as it was copied.

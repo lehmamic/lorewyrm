@@ -30,8 +30,8 @@ Read the page before you work on its topic:
 - **MUST** prove that the check fails on a violation. Its message says what to do instead.
 - Only when no mechanism can decide it, because it needs judgment, it becomes a rule here. Say in the pull request why.
 - When a rule here can be checked by code, write the check and delete the rule.
-- Every check except the smoke tests runs in CI on each pull request. Locally run the one you need while you work (`docs/08-development.md`), not all of them before each
-  commit.
+- Every check runs in CI on each pull request, except the smoke tests of the Studio and of the inspect report. Locally run the one you need while you
+  work (`docs/08-development.md`), not all of them before each commit.
 - **NEVER** switch a check off or add to a list of exceptions to get a change through. Fix the code or ask.
 - **NEVER** use a throwaway script to check, generate or migrate something in this repository. Extend `tooling/` or a test, with a test of its own.
 
@@ -45,7 +45,7 @@ Read the page before you work on its topic:
 | `src/packages/cli/` | `lorewyrm` CLI, on npm. Knows no rule system and no rule of this repository |
 | `src/packages/browser-sign-in/` | Sign-in through the browser, bundled into the CLI and the Studio |
 | `src/packages/plugin-host-worker/` | Web worker that runs plugins |
-| `src/systems/<id>/` | Own rule plugins |
+| `src/systems/<id>/` | Fetched releases of rule plugins, not in git. Versions in `rule-plugins.json` |
 | `src/web/`, `src/studio/` | Thin shells around `@lorewyrm/shared`: routing, sign-in and, in the Studio (Electron), the local agents |
 | `src/DmTool.Domain/` | Aggregates, ids, rules |
 | `src/DmTool.Application/` | Use cases, ports, responses |
@@ -105,10 +105,12 @@ Read the page before you work on its topic:
 ## Rule plugins
 
 - Everything about one rule system is in its plugin, as data and a bundle. **NEVER** branch on a system id in the app.
+- The app ships no plugin. `dnd-2024` has a repository of its own, `lehmamic/lorewyrm.plugins.dnd2024`. Before the first local start or `dotnet test`
+  run `npm run plugins:fetch`.
 - Choices are structured (`pick`, `assign`, `roll`, `table`, `budget`), never text. Hooks return integers.
 - **NEVER** give a plugin a way to the network or the backend. A new network API of the browser goes into
   `src/packages/plugin-api/src/host/network-apis.ts` and the hostile fixture `network-access.js`.
-- After raising the version of a plugin run `node tooling/lorewyrm.ts plugin release <folder>`, with a character for every new
+- After raising the version of a fixture plugin run `node tooling/lorewyrm.ts plugin release <folder>`, with a character for every new
   part of the state.
 - Change the schema of the plugin API only additively within a major. Major and minor of the package are the API version, everything else is a patch.
 

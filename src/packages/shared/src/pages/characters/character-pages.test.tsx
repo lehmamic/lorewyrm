@@ -22,13 +22,18 @@ import {
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
 import { renderApp } from '../../test/render-app';
-import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import {
+  createTestPluginHost,
+  rulePluginFixture,
+  testBundle,
+  testBundleWithPackEntries,
+} from '../../test/test-plugin-host';
 import { autosaveDelay } from '../../workflows/use-workflow-draft';
 
 const list = '/campaigns/campaign-1/characters';
 const page = `${list}/character-1`;
 const workflow = `${page}/workflow`;
-const dnd = testBundle('dnd-2024');
+const dnd = testBundleWithPackEntries('dnd-2024');
 const mausritter = testBundle('mausritter');
 
 const empty: CharacterDraft = {

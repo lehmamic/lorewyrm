@@ -16,11 +16,16 @@ import {
 } from '../../test/api-fixtures';
 import { caveToad, entryFixture } from '../../test/compendium-fixtures';
 import { renderApp } from '../../test/render-app';
-import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import {
+  createTestPluginHost,
+  rulePluginFixture,
+  testBundle,
+  testBundleWithPackEntries,
+} from '../../test/test-plugin-host';
 
 const list = '/campaigns/campaign-1/statblocks';
 const page = `${list}/statblock-1`;
-const dnd = testBundle('dnd-2024');
+const dnd = testBundleWithPackEntries('dnd-2024');
 
 const guardData = {
   size: 'medium',

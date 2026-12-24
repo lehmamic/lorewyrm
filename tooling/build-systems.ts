@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
-const pluginRoots = ['src/systems', 'src/packages/plugin-api/fixtures/plugins'];
+const pluginRoot = 'src/packages/plugin-api/fixtures/plugins';
 
 export function repositoryRuleProblems(directory: string): string[] {
   const name = relative(repositoryRoot, directory);
@@ -22,11 +22,9 @@ export function repositoryRuleProblems(directory: string): string[] {
 }
 
 function pluginDirectories(): string[] {
-  return pluginRoots.flatMap((root) =>
-    readdirSync(join(repositoryRoot, root), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && existsSync(join(repositoryRoot, root, entry.name, 'manifest.json')))
-      .map((entry) => join(repositoryRoot, root, entry.name)),
-  );
+  return readdirSync(join(repositoryRoot, pluginRoot), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(repositoryRoot, pluginRoot, entry.name, 'manifest.json')))
+    .map((entry) => join(repositoryRoot, pluginRoot, entry.name));
 }
 
 if (process.argv[1] === import.meta.filename) {

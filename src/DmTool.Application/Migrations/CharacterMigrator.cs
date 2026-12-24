@@ -74,7 +74,7 @@ public sealed partial class CharacterMigrator(
             access = await options.AccessForMigrationAsync(
                 character, campaign, reading.WithBooksOfCaller, cancellationToken);
             var locked = await CharacterOptions.FindInLockedBooksAsync(
-                ReferencesOf(character), character.RuleSystemId, access, reading.Entries, cancellationToken);
+                ReferencesOf(character), character.RuleSystemId, plugin, access, reading.Entries, cancellationToken);
             if (locked.Count > 0)
             {
                 return Waiting(target, locked);
@@ -85,7 +85,7 @@ public sealed partial class CharacterMigrator(
             var migrated = await MigrateStatesAsync(character, before, session, target, cancellationToken);
             if (session.LockedEntries.Count > 0)
             {
-                return Waiting(target, await FindLockedAsync(character, session, access, reading, cancellationToken));
+                return Waiting(target, await FindLockedAsync(character, plugin, session, access, reading, cancellationToken));
             }
 
             if (migrated with { StateVersion = before.StateVersion } == before)
@@ -101,7 +101,7 @@ public sealed partial class CharacterMigrator(
         catch (Exception exception) when (exception is RuleEngineException or InvalidInputException or JsonException)
         {
             return session is { LockedEntries.Count: > 0 }
-                ? Waiting(target, await FindLockedAsync(character, session, access!, reading, cancellationToken))
+                ? Waiting(target, await FindLockedAsync(character, plugin, session, access!, reading, cancellationToken))
                 : Fail(character, target, exception);
         }
     }
@@ -317,12 +317,13 @@ public sealed partial class CharacterMigrator(
 
     private static Task<IReadOnlyList<LockedEntry>> FindLockedAsync(
         Character character,
+        RulePlugin plugin,
         CharacterRuleSession session,
         SourceAccess access,
         MigrationReading reading,
         CancellationToken cancellationToken) =>
         CharacterOptions.FindInLockedBooksAsync(
-            session.LockedEntries, character.RuleSystemId, access, reading.Entries, cancellationToken);
+            session.LockedEntries, character.RuleSystemId, plugin, access, reading.Entries, cancellationToken);
 
     private static HashSet<string> ReferencesOf(Character character)
     {

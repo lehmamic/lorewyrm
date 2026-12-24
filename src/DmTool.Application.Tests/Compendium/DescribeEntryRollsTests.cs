@@ -30,7 +30,7 @@ public sealed class DescribeEntryRollsTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var import = new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock);
+        var import = new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns);
         foreach (var name in new[] { SampleContentPack.Dnd, SampleContentPack.Mausritter })
         {
             var sample = SampleContentPack.Load(name);
@@ -186,5 +186,5 @@ public sealed class DescribeEntryRollsTests : IAsyncLifetime
     }
 
     private DescribeEntryRollsQueryHandler Handler() =>
-        new(_context.Compendium, _context.SourceAccess, _context.Campaigns, _context.RulePluginSelection, _context.CharacterRuleEngine(_engine), _context.Policy);
+        new(_context.CompendiumEntryLookup, _context.SourceAccess, _context.Campaigns, _context.RulePluginSelection, _context.CharacterRuleEngine(_engine), _context.Policy);
 }

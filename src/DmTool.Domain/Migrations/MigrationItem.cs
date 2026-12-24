@@ -13,7 +13,8 @@ public sealed record MigrationItem(
     CharacterBackup? Character = null,
     StatblockBackup? Statblock = null,
     string? Fingerprint = null,
-    Instant? ExpiresAt = null)
+    Instant? ExpiresAt = null,
+    ReferenceBackup? References = null)
 {
     public static MigrationItem Migrated(MigrationRunId runId, CharacterBackup backup, Character migrated) =>
         new(

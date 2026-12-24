@@ -42,8 +42,11 @@ export function remarkAutoLink({ match, rules }: AutoLinkOptions) {
 
       for (const { start, end, target } of match(text)) {
         const key = entryRefKey(target);
+        const isMentioned = [target.id, ...(target.replacedIds ?? [])].some((id) =>
+          mentioned.has(entryRefKey({ kind: target.kind, id })),
+        );
 
-        if (mentioned.has(key) || !canLink(target, rules)) {
+        if (isMentioned || !canLink(target, rules)) {
           continue;
         }
         mentioned.add(key);

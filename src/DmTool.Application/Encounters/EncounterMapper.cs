@@ -13,6 +13,7 @@ namespace DmTool.Application.Encounters;
 [Mapper]
 internal static partial class EncounterMapper
 {
+    [MapperIgnoreSource(nameof(Encounter.Combatants))]
     [MapperIgnoreSource(nameof(Encounter.Opponents))]
     [MapperIgnoreSource(nameof(Encounter.ParticipantIds))]
     [MapperIgnoreSource(nameof(Encounter.SceneId))]
@@ -22,6 +23,7 @@ internal static partial class EncounterMapper
     [MapperIgnoreSource(nameof(Encounter.Version))]
     public static partial EncounterResponse ToResponse(
         this Encounter encounter,
+        IReadOnlyList<CombatantResponse> combatants,
         IReadOnlyList<EncounterCharacterResponse> party,
         EncounterLinkResponse? scene,
         EncounterLinkResponse? session);
@@ -29,10 +31,11 @@ internal static partial class EncounterMapper
     public static EncounterCharacterResponse ToEncounterResponse(this Character character, bool takesPart) =>
         new(character.Id.Value, character.Name, CharacterState.LevelOf(character.State), character.Status, takesPart);
 
+    [MapperIgnoreSource(nameof(Combatant.Name))]
     [MapProperty([nameof(Combatant.Source), nameof(CombatantSource.EntryId)], [nameof(CombatantResponse.EntryId)])]
     [MapProperty([nameof(Combatant.Source), nameof(CombatantSource.StatblockId)], [nameof(CombatantResponse.StatblockId)])]
     [MapProperty([nameof(Combatant.Source), nameof(CombatantSource.NpcId)], [nameof(CombatantResponse.NpcId)])]
-    private static partial CombatantResponse ToResponse(Combatant combatant);
+    public static partial CombatantResponse ToResponse(this Combatant combatant, string name);
 
     private static partial LootItemResponse ToResponse(LootItem item);
 

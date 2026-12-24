@@ -1,3 +1,4 @@
+import { byEntryId } from '../compendium/by-entry-id';
 import { canLinkInScope, LinkScopeKind } from './can-link';
 import { type EntryRef, entryRefKey } from './entry-ref';
 import { createLinkMatcher, type LinkMatcher } from './link-matcher';
@@ -20,7 +21,10 @@ export type LinkIndexSource = {
 
 export function createLinkIndex({ campaignId, worldId, targets: source, types }: LinkIndexSource): LinkIndex {
   const targets = byPriority(source, types);
-  const byKey = new Map(targets.map((target) => [entryRefKey(target), target]));
+  const byKey = byEntryId(targets, (target) => ({
+    id: entryRefKey(target),
+    replacedIds: target.replacedIds?.map((id) => entryRefKey({ kind: target.kind, id })),
+  }));
   const matchers = new Map<LinkScopeKind, LinkMatcher>();
 
   return {

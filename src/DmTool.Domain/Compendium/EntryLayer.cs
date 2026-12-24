@@ -21,6 +21,8 @@ public sealed record EntryLayer(
     Instant? RemovedAt,
     Instant? RetiredAt = null)
 {
+    public IReadOnlyList<CompendiumEntryId> Replaces { get; init; } = [];
+
     public bool IsRemoved => RemovedAt is not null || RetiredAt is not null;
 
     public EntrySource PrimarySource => Sources[0];

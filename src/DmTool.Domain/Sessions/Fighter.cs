@@ -1,4 +1,6 @@
+using System.Text.Json;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 
 namespace DmTool.Domain.Sessions;
@@ -24,7 +26,9 @@ public sealed record Fighter(
     public const int MaxConditions = 50;
     public const int MaxConditionLevel = 20;
 
-    internal static Fighter Of(Contender contender, int number, int? initiative) =>
+    public CompendiumEntryId? EntryId => ReadGroupKey(GroupKey)?.EntryId;
+
+    internal static Fighter Of(Contender contender, string groupKey, int number, int? initiative) =>
         new(
             FighterId.New(),
             contender.CombatantId,
@@ -32,7 +36,7 @@ public sealed record Fighter(
             contender.Name,
             number,
             contender.Side,
-            contender.GroupKey,
+            groupKey,
             initiative,
             contender.Values.InitiativeBonus,
             contender.CharacterId is null ? null : contender.Values.InitiativeDice,
@@ -40,6 +44,42 @@ public sealed record Fighter(
             Damage: 0,
             Conditions: [],
             IsOut: false);
+
+    internal string MapGroupKey(EntryReferenceMap map, string path) =>
+        ReadGroupKey(GroupKey) is var (side, entryId) ? $"{side}:{map.Entry(path, entryId)}" : GroupKey;
+
+    private static (FighterSide Side, CompendiumEntryId EntryId)? ReadGroupKey(string groupKey)
+    {
+        var parts = groupKey.Split(':', 2);
+        return parts.Length == 2
+               && Enum.TryParse<FighterSide>(parts[0], out var side)
+               && CompendiumEntryId.TryFrom(parts[1], out var entryId)
+            ? (side, entryId)
+            : null;
+    }
+
+    internal Fighter WithEntryReferences(EntryReferenceMap map, string path)
+    {
+        if (Conditions.Count == 0)
+        {
+            return this;
+        }
+
+        var levels = JsonSerializer.Serialize(Conditions.ToDictionary(
+            condition => condition.EntryId.Value, condition => condition.Level, StringComparer.Ordinal));
+        var mapped = map($"{path}.conditions", EntryReferenceForm.Json, levels);
+
+        return mapped == levels
+            ? this
+            : this with
+            {
+                Conditions =
+                [
+                    .. JsonSerializer.Deserialize<Dictionary<string, int>>(mapped)!
+                        .Select(condition => new FighterCondition(CompendiumEntryId.From(condition.Key), condition.Value)),
+                ],
+            };
+    }
 
     internal Fighter With(FighterState state)
     {

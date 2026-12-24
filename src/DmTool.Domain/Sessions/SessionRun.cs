@@ -1,3 +1,4 @@
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 
 namespace DmTool.Domain.Sessions;
@@ -25,6 +26,12 @@ public sealed class SessionRun
 
     public SessionFight? FindFight(EncounterId encounterId) =>
         Fights.FirstOrDefault(fight => fight.EncounterId == encounterId);
+
+    internal SessionRun WithEntryReferences(EntryReferenceMap map) =>
+        new(
+            [.. Path.Select(step => step.WithEntryReferences(map))],
+            map("run.notes", EntryReferenceForm.Markdown, Notes, NotesMaxLength),
+            [.. Fights.Select(fight => fight.WithEntryReferences(map))]);
 
     internal SessionRun WithPath(IReadOnlyList<SessionPathStep> path)
     {

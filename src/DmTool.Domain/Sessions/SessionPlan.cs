@@ -1,4 +1,5 @@
 using DmTool.Domain.Articles;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Worlds;
 
 namespace DmTool.Domain.Sessions;
@@ -30,6 +31,18 @@ public sealed class SessionPlan
     public IReadOnlyList<PrepTask> PrepTasks { get; }
 
     public WorldId? GuestWorldId { get; }
+
+    internal SessionPlan WithEntryReferences(EntryReferenceMap map) =>
+        new(
+            StartSceneId,
+            ExpectedSceneIds,
+            [
+                .. PrepTasks.Select(task => task with
+                {
+                    Text = map($"plan.prepTasks.{task.Id.Value:N}", EntryReferenceForm.Markdown, task.Text, PrepTaskMaxLength),
+                }),
+            ],
+            GuestWorldId);
 
     internal SessionPlan WithScenes(ArticleId? startSceneId, IReadOnlyList<ArticleId> expectedSceneIds)
     {

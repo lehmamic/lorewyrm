@@ -88,3 +88,21 @@ describe('remarkAutoLink', () => {
     expect(container).toHaveTextContent('So Adrias ship, Port Lantern!');
   });
 });
+
+describe('remarkAutoLink with a replaced entry', () => {
+  const renamed = { ...compendiumTarget('x:item:lamp', 'Lamp'), replacedIds: ['x:item:candle'] };
+  const options = {
+    match: createLinkMatcher([renamed]),
+    rules: { scope: LinkScopeKind.Campaign, self: null },
+  };
+
+  it('counts a link by a former id as a mention', () => {
+    const { container } = render(
+      <MarkdownView remarkPlugins={[[remarkAutoLink, options]]} urlTransform={(url) => url}>
+        {'[Candle](entry:x:item:candle) and a Lamp'}
+      </MarkdownView>,
+    );
+
+    expect(container.querySelectorAll('a[data-quiet]')).toHaveLength(0);
+  });
+});

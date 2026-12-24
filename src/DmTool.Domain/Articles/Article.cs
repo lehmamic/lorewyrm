@@ -1,8 +1,9 @@
+using DmTool.Domain.Compendium;
 using NodaTime;
 
 namespace DmTool.Domain.Articles;
 
-public sealed class Article : Entity<ArticleId>
+public sealed class Article : Entity<ArticleId>, IReferencesEntries
 {
     public const int NameMaxLength = 200;
     public const int SummaryMaxLength = 300;
@@ -330,6 +331,22 @@ public sealed class Article : Entity<ArticleId>
 
         DeletedAt = null;
         UpdatedAt = now;
+    }
+
+    public void MapEntryReferences(EntryReferenceMap map)
+    {
+        Summary = map.Markdown("summary", Summary, SummaryMaxLength);
+        Content = map.Markdown("content", Content, ContentMaxLength);
+        Role = map.Markdown("role", Role, RoleMaxLength);
+        Transitions =
+        [
+            .. Transitions.Select(transition => transition with
+            {
+                Condition = map.Markdown(
+                    $"transitions.{transition.Target.Value:N}", transition.Condition, TransitionConditionMaxLength),
+            }),
+        ];
+        Npc = Npc?.WithEntryReferences(map);
     }
 
     public void MarkSaved(long version) => Version = version;

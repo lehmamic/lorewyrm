@@ -71,13 +71,13 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
 
     private StatblockRules Rules => new(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine));
 
-    private StatblockResolver Resolver => new(_context.Statblocks, _context.Compendium, _context.SourceAccess);
+    private StatblockResolver Resolver => new(_context.Statblocks, _context.CompendiumEntryLookup, _context.SourceAccess);
 
-    private StatblockBases Bases => new(_context.Statblocks, Resolver);
+    private StatblockBases Bases => new(_context.Statblocks, Resolver, _context.EntryReplacementCatalog);
 
     public async ValueTask InitializeAsync()
     {
-        var import = new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock);
+        var import = new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns);
         foreach (var name in new[] { SampleContentPack.Dnd, SampleContentPack.Mausritter })
         {
             var sample = SampleContentPack.Load(name);

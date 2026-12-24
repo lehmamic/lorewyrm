@@ -3,6 +3,7 @@ using DmTool.Application.Compendium;
 using DmTool.Application.Migrations;
 using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using Microsoft.Extensions.Logging;
 using NodaTime;
@@ -76,8 +77,10 @@ public sealed partial class RulePluginInstaller(
             throw new PackageConflictException([conflict]);
         }
 
+        var cause = new ReplacementCause(manifest.SystemId.Value, manifest.Version.Value);
         if (installation.Removed is { } removed)
         {
+            await migrationRuns.EnsureForReplacementsAsync(manifest.SystemId, cause, cancellationToken);
             await facets.RunAsync(manifest.SystemId, cancellationToken);
             return new InstallRulePluginResponse(removed.Id.Value, Plugin: null, Installed: false);
         }
@@ -95,6 +98,7 @@ public sealed partial class RulePluginInstaller(
             await plugins.AddAsync(plugin, cancellationToken);
         }
 
+        await migrationRuns.EnsureForReplacementsAsync(manifest.SystemId, cause, cancellationToken);
         await migrationRuns.EnsureForInstallAsync(plugin, cancellationToken);
         await RemoveSupersededAsync(plugin, cancellationToken);
         await facets.RunAsync(manifest.SystemId, cancellationToken);
@@ -122,7 +126,9 @@ public sealed partial class RulePluginInstaller(
     {
         try
         {
-            await plugins.RemoveAsync(RemovedRulePlugin.From(replacement, clock.GetCurrentInstant()), cancellationToken);
+            var claims = PluginPackEntrySource.Of(replacement.Plugin).Claims;
+            await plugins.RemoveAsync(
+                RemovedRulePlugin.From(replacement, claims, clock.GetCurrentInstant()), cancellationToken);
             LogRemoved(replacement.Plugin.Id.Value, replacement.By.Id.Value);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

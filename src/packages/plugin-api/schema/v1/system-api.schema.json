@@ -142,6 +142,13 @@
       "required": ["id", "type", "name"],
       "properties": {
         "id": { "$ref": "#/$defs/EntryId" },
+        "replaces": {
+          "description": "Former ids of this entry. They keep leading to it. Each has the rule system and the type of the entry and is no entry of the same pack.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
         "type": { "$ref": "#/$defs/Slug" },
         "name": { "$ref": "#/$defs/LocalizedText" },
         "description": { "$ref": "#/$defs/LocalizedText" },

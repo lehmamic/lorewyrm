@@ -1,13 +1,14 @@
 using DmTool.Application.Abstractions.Compendium;
-using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Domain.Compendium;
 using Mediator;
 
 namespace DmTool.Application.Compendium.Queries.GetCompendiumEntries;
 
 [AllowWithoutResourceAuthorization("The compendium is no user data; ICompendiumSourceAccess checks the campaign and decides which books are open.")]
 public sealed class GetCompendiumEntriesQueryHandler(
-    ICompendiumRepository compendium,
+    CompendiumEntryLookup lookup,
+    EntryReplacementCatalog replacements,
     ICompendiumSourceAccess sourceAccess,
     FacetCatalog facetCatalog,
     RarityCatalog rarityCatalog)
@@ -23,15 +24,19 @@ public sealed class GetCompendiumEntriesQueryHandler(
             return [];
         }
 
-        var found = (await compendium.FindByIdsAsync(ids, cancellationToken)).ToDictionary(entry => entry.Id);
+        var found = await lookup.FindAsync(ids, cancellationToken);
+        CompendiumEntry[] entries = [.. ids.Where(found.ContainsKey).Select(id => found[id]).DistinctBy(entry => entry.Id)];
 
-        var labels = await facetCatalog.LoadAsync(
-            found.Values.Select(entry => entry.SystemId), query.Locale, cancellationToken);
-        var rarities = await rarityCatalog.LoadAsync(found.Values, query.CampaignId, query.Locale, cancellationToken);
+        var labels = await facetCatalog.LoadAsync(entries.Select(entry => entry.SystemId), query.Locale, cancellationToken);
+        var rarities = await rarityCatalog.LoadAsync(entries, query.CampaignId, query.Locale, cancellationToken);
 
-        return
-        [
-            .. ids.Where(found.ContainsKey).Select(id => found[id].ToResponse(access, query.Locale, labels, rarities)),
-        ];
+        var responses = new List<CompendiumEntryResponse>(entries.Length);
+        foreach (var entry in entries)
+        {
+            var renamed = await replacements.LoadAsync(entry.SystemId, plugin: null, cancellationToken);
+            responses.Add(entry.ToResponse(access, query.Locale, labels, rarities, renamed.ReplacedBy(entry.Id)));
+        }
+
+        return responses;
     }
 }

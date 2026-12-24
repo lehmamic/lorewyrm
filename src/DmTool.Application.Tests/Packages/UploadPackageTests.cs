@@ -705,6 +705,256 @@ public sealed class UploadPackageTests
         Assert.Equal(ImportStatus.Imported, (await second).Status);
     }
 
+    private const string Dart = "dnd-2024:spell:ember-dart";
+    private const string Veil = "dnd-2024:spell:frost-veil";
+    private const string Former = "dnd-2024:spell:cinder-dart";
+
+    public static TheoryData<string, string, string[], string> RejectedReplacements => new()
+    {
+        { "an entry of the pack", Dart, [Veil], $"{Dart} replaces {Veil}, which is still an entry of this pack" },
+        { "itself", Dart, [Dart], $"{Dart} replaces {Dart}, which is still an entry of this pack" },
+        { "another type", Dart, ["dnd-2024:feat:old"], "which has another type or rule system" },
+        { "another system", Dart, ["chess:spell:old"], "which has another type or rule system" },
+    };
+
+    [Theory]
+    [MemberData(nameof(RejectedReplacements), DisableDiscoveryEnumeration = true)]
+    public async Task RejectsAReplacementThePackShowsToBeWrong(string name, string entry, string[] replaces, string problem)
+    {
+        foreach (var dryRun in new[] { true, false })
+        {
+            var exception = await Assert.ThrowsAsync<PackageRejectedException>(
+                async () => await Upload(ContentPack(Replacing(Sample(), entry, replaces)), dryRun));
+
+            Assert.True(exception.Problems.Any(found => found.Contains(problem, StringComparison.Ordinal)), $"{name}: {exception.Message}");
+        }
+
+        AssertNothingWritten();
+    }
+
+    [Fact]
+    public async Task ImportsAReplacementAndKeepsItWithTheLayer()
+    {
+        var response = await Upload(ContentPack(Replacing(Sample(), Dart, Former)));
+
+        Assert.Empty(response.Warnings);
+        Assert.Equal([Former], ReplacedBy(Dart));
+    }
+
+    [Fact]
+    public async Task ANewVersionThatAddsOnlyAReplacementChangesTheEntry()
+    {
+        await Upload(ContentPack(Sample()));
+
+        var response = await Upload(ContentPack(Versioned(Replacing(Sample(), Dart, Former), "1.1.0")));
+
+        Assert.Equal((ImportStatus.Updated, 1), (response.Status, Assert.Single(response.Details.ContentPacks).Changed));
+        Assert.Equal([Former], ReplacedBy(Dart));
+    }
+
+    [Fact]
+    public async Task ANewVersionMayRenameItsOwnEntry()
+    {
+        await Upload(ContentPack(Sample()));
+
+        var response = await Upload(ContentPack(Versioned(Renaming(Sample(), Dart, Former), "1.1.0")));
+
+        Assert.Empty(response.Warnings);
+        Assert.Equal([Dart], ReplacedBy(Former));
+    }
+
+    [Fact]
+    public async Task ANewVersionMayRenameBack()
+    {
+        await Upload(ContentPack(Sample()));
+        await Upload(ContentPack(Versioned(Renaming(Sample(), Dart, Former), "1.1.0")));
+
+        var response = await Upload(ContentPack(Versioned(Replacing(Sample(), Dart, Former), "1.2.0")));
+
+        Assert.Empty(response.Warnings);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RejectsTwoEntriesThatReplaceTheSameIdAcrossPacks(bool dryRun)
+    {
+        await Upload(ContentPack(Replacing(Sample(), Dart, Former)));
+
+        var exception = await Assert.ThrowsAsync<PackageRejectedException>(
+            async () => await Upload(ContentPack(Replacing(Other("second", Veil), Veil, Former)), dryRun));
+
+        var problem = Assert.Single(exception.Problems);
+        Assert.Contains($"{Former} is replaced by more than one entry", problem, StringComparison.Ordinal);
+        Assert.Contains(Dart, problem, StringComparison.Ordinal);
+        Assert.Contains(Veil, problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsTwoEntriesOfOnePackThatReplaceTheSameId()
+    {
+        var pack = Replacing(Replacing(Sample(), Dart, Former), Veil, Former);
+
+        var exception = await Assert.ThrowsAsync<PackageRejectedException>(async () => await Upload(ContentPack(pack)));
+
+        Assert.Contains("more than one entry", Assert.Single(exception.Problems), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsACircleAcrossPacks()
+    {
+        await Upload(ContentPack(Replacing(Sample(), Dart, Veil + "-old")));
+        await Upload(ContentPack(Replacing(Other("second", Veil), Veil, Dart)));
+
+        var exception = await Assert.ThrowsAsync<PackageRejectedException>(async () => await Upload(
+            ContentPack(Versioned(Replacing(Sample(), Dart, Veil), "1.1.0"))));
+
+        Assert.Contains(exception.Problems, problem => problem.StartsWith("the replacements form a circle", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WarnsWhenAnotherPackStillHasTheReplacedId(bool dryRun)
+    {
+        await Upload(ContentPack(Other("second", Veil)));
+
+        var response = await Upload(
+            ContentPack(Renaming(Replacing(Sample(), Dart, Veil), Veil, "dnd-2024:spell:rime-veil", keepsFormer: false)), dryRun);
+
+        var warning = Assert.Single(response.Warnings);
+        Assert.Contains($"{Veil} is still an entry of the content pack second", warning, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WarnsWhenAPackBringsAnIdThatAnotherPackReplaces()
+    {
+        await Upload(ContentPack(Replacing(Sample(), Dart, Former)));
+
+        var response = await Upload(ContentPack(Renaming(Other("second", Veil), Veil, Former, keepsFormer: false)));
+
+        Assert.Contains($"{Former} is still an entry of the content pack second", Assert.Single(response.Warnings), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WarnsWhenThePluginPackStillHasTheReplacedId()
+    {
+        await Upload(Plugin());
+
+        var response = await Upload(ContentPack(Replacing(
+            WithEntry(Sample(), "dnd-2024:class:warrior", "class"), "dnd-2024:class:warrior", "dnd-2024:class:fighter")));
+
+        Assert.Contains("is still an entry of the rule plugin dnd-2024", Assert.Single(response.Warnings), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ChecksTheCompendiumPacksOfAPluginTogether(bool dryRun)
+    {
+        var second = OpenSample();
+        second["manifest"]!["id"] = "second";
+        KeepOnly(second, Veil);
+        var plugin = Plugin(compendium:
+        [
+            Compendium(Replacing(Renaming(OpenSample(), Veil, "dnd-2024:spell:rime-veil", keepsFormer: false), Dart, Former)),
+            Compendium(Replacing(second, Veil, Former), "second"),
+        ]);
+
+        var exception = await Assert.ThrowsAsync<PackageRejectedException>(async () => await Upload(plugin, dryRun));
+
+        Assert.Contains("more than one entry", Assert.Single(exception.Problems), StringComparison.Ordinal);
+        AssertNothingWritten();
+    }
+
+    [Fact]
+    public async Task ChecksThePackOfAPluginTogetherWithItsCompendium()
+    {
+        var plugin = Plugin(compendium: [Compendium(Replacing(OpenSample(), Dart, Former))]) with
+        {
+            Pack = ReplacingFighter(Former),
+        };
+
+        var exception = await Assert.ThrowsAsync<PackageRejectedException>(async () => await Upload(plugin));
+
+        Assert.Contains(exception.Problems, problem => problem.Contains("another type or rule system", StringComparison.Ordinal));
+        Assert.Contains(exception.Problems, problem => problem.Contains("more than one entry", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task RejectsAPluginPackThatReplacesItsOwnEntry()
+    {
+        var plugin = Plugin() with { Pack = ReplacingFighter("dnd-2024:class:fighter") };
+
+        var exception = await Assert.ThrowsAsync<PackageRejectedException>(async () => await Upload(plugin));
+
+        Assert.Contains("still an entry of this pack", Assert.Single(exception.Problems), StringComparison.Ordinal);
+    }
+
+    private static string ReplacingFighter(string former)
+    {
+        var pack = JsonNode.Parse(Pack)!;
+        pack["entries"]![0]!["replaces"] = new JsonArray(former);
+        return pack.ToJsonString();
+    }
+
+    private IEnumerable<string> ReplacedBy(string id) =>
+        Assert.Single(_context.Compendium.All, entry => entry.Id.Value == id).Layers
+            .SelectMany(layer => layer.Replaces)
+            .Select(replaced => replaced.Value);
+
+    private static JsonNode Entry(JsonNode pack, string id) =>
+        pack["entries"]!.AsArray().Single(entry => entry!["id"]!.GetValue<string>() == id)!;
+
+    private static JsonNode Replacing(JsonNode pack, string id, params string[] former)
+    {
+        Entry(pack, id)["replaces"] = new JsonArray([.. former.Select(value => JsonValue.Create(value))]);
+        return pack;
+    }
+
+    private static JsonNode Renaming(JsonNode pack, string id, string renamed, bool keepsFormer = true)
+    {
+        if (keepsFormer)
+        {
+            Replacing(pack, id, id);
+        }
+
+        Entry(pack, id)["id"] = renamed;
+        return pack;
+    }
+
+    private static void KeepOnly(JsonNode pack, string id)
+    {
+        var entries = pack["entries"]!.AsArray();
+        for (var index = entries.Count - 1; index >= 0; index--)
+        {
+            if (entries[index]!["id"]!.GetValue<string>() != id)
+            {
+                entries.RemoveAt(index);
+            }
+        }
+
+        pack.AsObject().Remove("books");
+    }
+
+    private static JsonNode Other(string packId, string id)
+    {
+        var pack = Sample();
+        pack["manifest"]!["id"] = packId;
+        KeepOnly(pack, id);
+        return pack;
+    }
+
+    private static JsonNode WithEntry(JsonNode pack, string id, string type)
+    {
+        var entry = pack["entries"]![0]!.DeepClone();
+        entry["id"] = id;
+        entry["type"] = type;
+        entry.AsObject().Remove("data");
+        pack["entries"]!.AsArray().Add(entry);
+        return pack;
+    }
+
     private static PackageContent Empty => new(null, null, null, null, new Dictionary<string, byte[]>(), []);
 
     private static PackageContent Plugin(IReadOnlyList<ContentPackBundle>? compendium = null) =>
@@ -769,6 +1019,7 @@ public sealed class UploadPackageTests
         await new UploadPackageCommandHandler(
                 _context.Policy, _archives, _context.ContentPackImporter, _context.PluginCompendium,
                 _context.RulePluginInstaller, new GoldenCaseRunner(_engine), _context.RulePlugins,
-                _context.Updates, _context.MigrationTrial(_engine), _context.Clock, _context.WriteLock, _sender)
+                _context.Updates, _context.MigrationTrial(_engine), _context.Clock, _context.WriteLock,
+                _context.MigrationRuns, _sender)
             .Handle(command, Token);
 }

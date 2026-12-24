@@ -13,6 +13,7 @@ using DmTool.Application.Sessions.Commands.ReopenSessionFight;
 using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Sessions.Queries.GetSession;
 using DmTool.Application.Statblocks;
+using DmTool.Domain;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -29,12 +30,15 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NodaTime;
 using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
+using static DmTool.Testing.CompendiumEntryFactory;
 
 namespace DmTool.Application.Tests.Sessions;
 
 public sealed class SessionRunHandlerTests : IAsyncLifetime
 {
     private const string CaveToad = "dnd-2024:monster:cave-toad";
+
+    private const string MarshToad = "dnd-2024:monster:marsh-toad";
 
     private const string InitiativePack =
         """
@@ -87,14 +91,14 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
             _context.Clock);
 
     private SessionResponses Responses =>
-        new(_context.Users, _context.Articles, _context.Worlds, _context.CurrentUser, _context.Policy);
+        new(_context.Users, _context.Articles, _context.Worlds, _context.OpponentNames, _context.CurrentUser, _context.Policy);
 
     private SessionFight Fight => Assert.Single(_sessions.Stored(_session.Id).Run.Value.Fights);
 
     public async ValueTask InitializeAsync()
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
-        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock)
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns)
             .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
     }
 
@@ -223,6 +227,43 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task FightersOfARenamedMonsterShowItsNewNameAndStayOneGroup()
+    {
+        var toads = CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad));
+        var encounter = Ambush(Row("Cave Toad", toads, 2), Row("Old Croaker", toads));
+        await StartAsync(encounter.Id);
+        _context.Compendium.Rename(CaveToad, MarshToad, Text("Marsh Toad"));
+
+        var before = Assert.Single((await GetAsync()).Run!.Fights).Fighters;
+        Assert.Equal(["Marsh Toad", "Marsh Toad", "Old Croaker"], before.Select(fighter => fighter.Name));
+        Assert.Equal("Cave Toad", Fight.Fighters[0].Name);
+
+        var marsh = CombatantSource.OfEntry(CompendiumEntryId.From(MarshToad));
+        encounter.ChangeCombatants([.. encounter.Combatants, Row("Marsh Toad", marsh)], WorldFactory.CreatedAt);
+        await _encounters.UpdateAsync(encounter, Token);
+        var after = Assert.Single((await StartAsync(encounter.Id)).Run!.Fights).Fighters;
+
+        Assert.Equal(
+            [("Marsh Toad", 1), ("Marsh Toad", 2), ("Old Croaker", 3), ("Marsh Toad", 4)],
+            after.Select(fighter => (fighter.Name, fighter.Number)));
+        Assert.Single(after.DistinctBy(fighter => fighter.GroupKey));
+    }
+
+    [Fact]
+    public async Task ANewFightPutsFormerAndNewIdsOfAMonsterIntoOneGroup()
+    {
+        var encounter = Ambush(
+            Row("Cave Toad", CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad))),
+            Row("Marsh Toad", CombatantSource.OfEntry(CompendiumEntryId.From(MarshToad))));
+        _context.Compendium.Rename(CaveToad, MarshToad, Text("Marsh Toad"));
+
+        var fighters = Assert.Single((await StartAsync(encounter.Id)).Run!.Fights).Fighters;
+
+        Assert.Equal([("Marsh Toad", 1), ("Marsh Toad", 2)], fighters.Select(fighter => (fighter.Name, fighter.Number)));
+        Assert.Single(fighters.DistinctBy(fighter => fighter.GroupKey));
+    }
+
+    [Fact]
     public async Task ALockedBookOrABrokenPluginLeavesTheValuesOpen()
     {
         var encounter = Ambush();
@@ -271,6 +312,49 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         Assert.NotNull(Fight.EndedAt);
         await ReopenAsync(encounter.Id);
         Assert.Equal((null, 5), (Fight.EndedAt, Fight.Fighters[0].Damage));
+    }
+
+    [Fact]
+    public async Task AConditionRenamedInThePackOfThePluginIsStoredWithItsNewId()
+    {
+        const string pack =
+            """{"entries":[{"id":"dnd-2024:condition:dazed","type":"condition","name":{"en":"Dazed"},"replaces":["dnd-2024:condition:dizzy"]}]}""";
+        _context.Has(Plugin("1.1.0", pack: pack));
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await ChangeConditionsAsync(encounter.Id, ("dnd-2024:condition:dizzy", 2));
+
+        Assert.Equal([("dnd-2024:condition:dazed", 2)], ConditionsOfTheFirst());
+    }
+
+    [Theory]
+    [InlineData("a,b", "b2")]
+    [InlineData("b,a", "b1")]
+    [InlineData("a,c", "b1")]
+    public async Task MergedConditionsAreStoredOnceAndTheOneSentWithItsNewIdWins(string sent, string expected)
+    {
+        ReplaceConditions();
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await ChangeConditionsAsync(
+            encounter.Id, [.. sent.Split(',').Select((name, index) => ($"dnd-2024:condition:{name}", index + 1))]);
+
+        Assert.Equal([($"dnd-2024:condition:{expected[0]}", expected[1] - '0')], ConditionsOfTheFirst());
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("b")]
+    public async Task AConditionSentTwiceUnderTheSameIdIsRefused(string name)
+    {
+        ReplaceConditions();
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await Assert.ThrowsAsync<DomainException>(() => ChangeConditionsAsync(
+            encounter.Id, ($"dnd-2024:condition:{name}", 1), ($"dnd-2024:condition:{name}", 2)));
     }
 
     [Fact]
@@ -363,6 +447,20 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         Assert.Equal(("Trap", true), (Stored(encounter).Title, Stored(encounter).IsPlayed));
     }
 
+    private void ReplaceConditions() =>
+        _context.Compendium.Seed(new CompendiumEntry(
+            CompendiumEntryId.From("dnd-2024:condition:b"),
+            [Layer() with { Replaces = [CompendiumEntryId.From("dnd-2024:condition:a"), CompendiumEntryId.From("dnd-2024:condition:c")] }]));
+
+    private Task ChangeConditionsAsync(EncounterId id, params (string EntryId, int Level)[] conditions) =>
+        ChangeAsync(id, fighter => fighter with
+        {
+            Conditions = [.. conditions.Select(condition => new FighterConditionData(condition.EntryId, condition.Level))],
+        });
+
+    private IEnumerable<(string EntryId, int Level)> ConditionsOfTheFirst() =>
+        Fight.Fighters[0].Conditions.Select(condition => (condition.EntryId.Value, condition.Level));
+
     private PlayedEncounters PlayedEncounters => new(_encounters, _sessions, _context.Clock);
 
     private void SessionWithEndedFight(Encounter encounter, Instant endedAt, bool isDeleted)
@@ -450,7 +548,8 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         () => NotesAsync("x"),
         () => StartAsync(id),
         () => HandleAsync(
-            new ChangeSessionFightCommandHandler(Editor, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
+            new ChangeSessionFightCommandHandler(
+                Editor, _context.EntryReplacementCatalog, _context.RulePluginSelection, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
         () => EndAsync(id),
         () => ReopenAsync(id),
     ];
@@ -477,13 +576,15 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
                     _context.RulePluginSelection,
                     new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
                     new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
+                    _context.EntryReplacementCatalog,
                     NullLogger<ContenderLoader>.Instance),
                 _context.Policy),
             new StartSessionFightCommand(_session.Id, id));
 
     private Task<SessionResponse> ChangeAsync(EncounterId id, Func<FighterData, FighterData>? change = null) =>
         HandleAsync(
-            new ChangeSessionFightCommandHandler(Editor, _context.Policy),
+            new ChangeSessionFightCommandHandler(
+                Editor, _context.EntryReplacementCatalog, _context.RulePluginSelection, _context.Policy),
             new ChangeSessionFightCommand(
                 _session.Id,
                 id,

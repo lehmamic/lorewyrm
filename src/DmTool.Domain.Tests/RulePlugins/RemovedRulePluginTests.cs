@@ -13,7 +13,7 @@ public sealed class RemovedRulePluginTests
     {
         var plugin = Plugin("1.0.0");
 
-        var removed = RemovedRulePlugin.From(new RulePluginReplacement(plugin, Plugin("1.1.0")), Now);
+        var removed = RemovedRulePlugin.From(new RulePluginReplacement(plugin, Plugin("1.1.0")), [], Now);
 
         Assert.Equal((plugin.Id, plugin.ContentHash), (removed.Id, removed.ContentHash));
         Assert.Equal((RulePluginId.From("dnd-2024@1.1.0"), Now), (removed.ReplacedBy, removed.RemovedAt));
@@ -26,6 +26,6 @@ public sealed class RemovedRulePluginTests
     {
         var plugin = Plugin("1.0.0");
 
-        Assert.Throws<DomainException>(() => RemovedRulePlugin.From(new RulePluginReplacement(plugin, plugin), Now));
+        Assert.Throws<DomainException>(() => RemovedRulePlugin.From(new RulePluginReplacement(plugin, plugin), [], Now));
     }
 }

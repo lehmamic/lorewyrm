@@ -10,6 +10,7 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 - `pack-layers` adds a second content pack that shares an entry and a book with an installed one.
 - `plugin-compendium` brings the free rules of a plugin into the compendium, for everyone.
 - `plugin-book` puts the chapters of these rules on the shelf, with their attribution.
+- `package-rename` renames entries with `replaces`, also an opponent of an encounter and its fight, runs the rewriting of references and takes it back.
 - `package-rights` refuses everybody who is neither administrator nor package publisher.
 - `package-trial` says before an install whether a new version can migrate the stored characters and stat blocks, and writes nothing.
 
@@ -20,7 +21,7 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 - `lorewyrm plugin dev --target local` uploads after every change.
 - `lorewyrm upload <folder> --dry-run` before a release: it prints the trial migration and ends with exit code 1 on a failure.
 - The folder in `Compendium:PackPath`, which the server reads at its start. This is how the sample packs get in.
-- There is no page for it.
+- There is no page for it. A rename shows under `Administration` in `Areas`, then `Migrations`.
 
 ## Driving it with verify.ts
 
@@ -164,6 +165,106 @@ see h2 "Party"
 shot chosen
 ```
 
+- **Rename an entry.** A world names one in a link, an encounter and its running fight have another as an opponent. The next version of the pack gives it a new id, and the old one is refused while the entry
+  is still there.
+
+```steps admin
+http POST /admin/packages @tooling/verify/fixtures/content-packs/daggerheart-curios
+answer "\"status\": \"imported\""
+graphql mutation { createWorld(input: { world: { kind: OWN, name: "Rename Shore", description: "At the gate hangs a [whistle](entry:daggerheart:item:tin-whistle).", appearance: { color: AMBER } } }) { world { id updatedAt } errors { ... on Error { message } } } }
+keep shore createWorld world id
+answer "\"updatedAt\": null"
+graphql mutation { createCampaign(input: { newWorld: { kind: OWN, name: "Hound Hills", appearance: { color: TEAL } }, kind: CAMPAIGN, name: "Hunt of the hounds", ruleSystemId: "daggerheart", startLevel: 1, party: { plannedPlayers: [] }, rhythm: { kind: BY_ARRANGEMENT, slots: [] }, appearance: { color: AMBER } }) { campaign { id } errors { ... on Error { message } } } }
+keep hunt createCampaign campaign id
+graphql mutation { createSession(input: { campaignId: "<hunt>", title: "Night of the hounds" }) { session { id } errors { ... on Error { message } } } }
+keep night createSession session id
+graphql mutation { createEncounter(input: { campaignId: "<hunt>", title: "Kennel", sessionId: "<night>" }) { encounter { id } errors { ... on Error { message } } } }
+keep kennel createEncounter encounter id
+graphql mutation { changeEncounterCombatants(input: { id: "<kennel>", combatants: [{ name: "Ash Hound", entryId: "daggerheart:adversary:ash-hound", side: ENEMY, quantity: 2 }, { name: "Old Grey", entryId: "daggerheart:adversary:ash-hound", side: ENEMY, quantity: 1 }] }) { encounter { combatants { name } } errors { ... on Error { message } } } }
+answer "Ash Hound"
+graphql mutation { startSessionFight(input: { id: "<night>", encounterId: "<kennel>" }) { session { run { fights { fighters { name number } } } } errors { ... on Error { message } } } }
+answer "Ash Hound"
+http POST /admin/packages?dryRun=true @tooling/verify/fixtures/content-packs/daggerheart-curios-renamed
+answer "\"status\": \"updated\""
+graphql { compendiumEntriesByIds(ids: ["daggerheart:item:tin-whistle"]) { id name } }
+answer "Tin Whistle"
+http POST /admin/packages @tooling/verify/fixtures/content-packs/daggerheart-curios-renamed
+answer "\"status\": \"updated\""
+graphql { compendiumEntriesByIds(ids: ["daggerheart:item:tin-whistle"]) { id name replacedIds } }
+answer "\"id\": \"daggerheart:item:reed-flute\""
+answer "\"name\": \"Reed Flute\""
+signin
+goto /compendium/entries/daggerheart%3Aitem%3Atin-whistle
+see h1 "Reed Flute"
+shot old-id
+```
+
+- **The opponent** carries the new name in the encounter and in the fight. A name that somebody chose stays.
+
+```steps admin
+goto /campaigns/<hunt>/encounters/<kennel>
+see h2 "Kennel"
+see first text ="Cinder Hound"
+see first text ="Old Grey"
+gone text "Ash Hound"
+shot renamed-opponent
+goto /campaigns/<hunt>/sessions/<night>/run
+click button "Run initiative: Kennel"
+see listitem "Cinder Hound 1"
+see listitem "Cinder Hound 2"
+see listitem ="Old Grey"
+gone text "Ash Hound"
+shot renamed-fighters
+mcp list_campaigns
+keep hunting "Hunt of the hounds" id
+mcp list_encounters {"campaignId":"<hunting>"}
+answer "Cinder Hound"
+answer "Old Grey"
+lacks "Ash Hound"
+```
+
+- **The run** rewrites the link and the opponents and leaves the date of the world as it was.
+
+```steps admin
+goto /worlds
+click in navigation "Areas" link "Administration"
+click in navigation "Administration sections" link "Migrations"
+text row /daggerheart-curios 1\.1\.0/ "Entry ids replaced"
+text row /daggerheart-curios 1\.1\.0/ "Finished"
+click link "daggerheart-curios 1.1.0"
+see h2 "daggerheart-curios 1.1.0"
+text row /tin-whistle/ "daggerheart:item:reed-flute"
+text region "daggerheart-curios 1.1.0" "3 converted"
+shot run
+graphql { world(id: "<shore>") { description updatedAt } }
+answer "entry:daggerheart:item:reed-flute"
+answer "\"updatedAt\": null"
+```
+
+- **Take it back.** The old id is in the text again and still leads to the new entry.
+
+```steps admin
+click button "Take back"
+see in alertdialog text "3 documents get their old ids back."
+shot take-back
+click in alertdialog button "Take back the run"
+see first text ="Taken back"
+reload
+gone button "Take back"
+graphql { world(id: "<shore>") { description } }
+answer "entry:daggerheart:item:tin-whistle"
+graphql { compendiumEntriesByIds(ids: ["daggerheart:item:tin-whistle"]) { name } }
+answer "Reed Flute"
+graphql { node(id: "<kennel>") { ... on Encounter { combatants { name entryId } } } }
+answer "daggerheart:adversary:ash-hound"
+answer "Cinder Hound"
+lacks "Ash Hound"
+graphql { node(id: "<night>") { ... on Session { run { fights { fighters { name number groupKey } } } } } }
+answer "daggerheart:adversary:ash-hound"
+answer "Cinder Hound"
+lacks "Ash Hound"
+```
+
 - **A former version to try the next one against.** It has no hook `migrate`.
 
 ```steps admin
@@ -225,7 +326,7 @@ answer "\"migrationHold\": null"
 
 ```steps admin
 graphql { migrationRuns { ruleSystemId targetVersion } }
-lacks "1.1.0"
+lacks /"migrating",\s+"targetVersion": "1\.1\.0"/
 ```
 
 ## Gotchas
@@ -237,3 +338,4 @@ lacks "1.1.0"
   SRD the one of the plugin). The second pack is invented and lies in `tooling/verify/fixtures/content-packs/`, because the server imports
   everything in `src/packages/plugin-api/fixtures/content-packs/` at its start.
 - A newer version replaces the older ones of its major version. Uploading an old one again answers `unchanged` with a warning.
+- A rename starts its run once. A second launch is needed to drive it again, the pairs stay with the earlier run even after taking it back.

@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.Statblocks;
@@ -16,6 +17,7 @@ public sealed partial class ContenderLoader(
     RulePluginSelection plugins,
     CombatantSourceLoader sourceLoader,
     StatblockRules statblockRules,
+    EntryReplacementCatalog replacements,
     ILogger<ContenderLoader> logger)
 {
     internal async Task<IReadOnlyList<Contender>> LoadAsync(
@@ -25,6 +27,7 @@ public sealed partial class ContenderLoader(
         var initiative = plugin is null ? null : InitiativeDefinition.Find(plugin.Pack);
         var rules = initiative is null ? null : await statblockRules.FindAsync(campaign, cancellationToken);
         var sources = await LoadSourcesAsync(campaign, encounter, locale, cancellationToken);
+        var renamed = await replacements.LoadAsync(campaign.RuleSystemId, plugin: null, cancellationToken);
         var known = new Dictionary<CombatantSource, FighterValues>();
         var combatants = new List<Contender>();
 
@@ -38,7 +41,7 @@ public sealed partial class ContenderLoader(
                 known[combatant.Source] = values;
             }
 
-            combatants.Add(Contender.Of(combatant, sources.FindCharacterId(combatant), values));
+            combatants.Add(Contender.Of(combatant, sources.FindCharacterId(combatant), values, renamed));
         }
 
         var party = encounter.ParticipantsAmong(await characters.ListByCampaignAsync(campaign.Id, cancellationToken))

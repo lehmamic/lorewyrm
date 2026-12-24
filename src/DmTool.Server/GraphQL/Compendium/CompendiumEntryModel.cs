@@ -36,6 +36,7 @@ public sealed record CompendiumEntryModel(
     int SchemaVersion,
     IReadOnlyList<EntryFacetModel> Facets,
     EntryRarityModel? Rarity,
+    [property: GraphQLDescription("The former ids of this entry that still lead to it.")] IReadOnlyList<string> ReplacedIds,
     [property: GraphQLIgnore] CampaignId? CampaignId,
     [property: GraphQLIgnore] SourceScope Scope,
     [property: GraphQLIgnore] string? PreferredSource)
@@ -75,6 +76,7 @@ public sealed record CompendiumEntryModel(
             entry.SchemaVersion,
             [.. entry.Facets.Select(EntryFacetModel.From)],
             entry.Rarity is { } rarity ? EntryRarityModel.From(rarity) : null,
+            entry.ReplacedIds,
             campaignId,
             scope,
             preferredSource);

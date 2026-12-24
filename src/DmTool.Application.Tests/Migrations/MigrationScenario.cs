@@ -126,7 +126,7 @@ internal sealed class MigrationScenario
     }
 
     public async Task ExecuteAsync(MigrationRun run) =>
-        await new ExecuteMigrationRunCommandHandler(Context.MigrationRunRepository, Executor, Reverter)
+        await new ExecuteMigrationRunCommandHandler(Context.MigrationRunRepository, Executor, ReplacementExecutor, Reverter)
             .Handle(new ExecuteMigrationRunCommand(run.Id), Token);
 
     public async Task<MigrationRunResponse> RevertAsync(MigrationRun run)
@@ -193,8 +193,25 @@ internal sealed class MigrationScenario
             Context.CharacterMigrator(Engine),
             Context.StatblockMigrator(Engine),
             Context.MigrationRuns,
+            Context.EntryReplacementCatalog,
             NullLogger<MigrationRunExecutor>.Instance);
 
+    private ReplacementRunExecutor ReplacementExecutor =>
+        new(
+            Context.ReferencingDocuments,
+            Context.Campaigns,
+            Context.CharacterRules,
+            Context.RulePluginSelection,
+            Context.EntryReplacementCatalog,
+            Context.MigrationRuns,
+            NullLogger<ReplacementRunExecutor>.Instance);
+
     private MigrationRunReverter Reverter =>
-        new(Context.Characters, Context.Statblocks, Context.MigrationRunRepository, Context.MigrationRuns, Context.Clock);
+        new(
+            Context.Characters,
+            Context.Statblocks,
+            Context.MigrationRunRepository,
+            Context.MigrationRuns,
+            Context.ReferencingDocuments,
+            Context.Clock);
 }

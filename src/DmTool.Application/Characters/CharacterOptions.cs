@@ -1,7 +1,7 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.Compendium;
-using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Compendium;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -13,7 +13,8 @@ using DmTool.Domain.RuleSystems;
 namespace DmTool.Application.Characters;
 
 public sealed class CharacterOptions(
-    ICompendiumRepository compendium,
+    CompendiumEntryLookup lookup,
+    EntryReplacementCatalog replacements,
     ICompendiumSourceAccess sourceAccess,
     CharacterAccess characterAccess,
     IAuthorizationPolicy policy)
@@ -38,7 +39,7 @@ public sealed class CharacterOptions(
         Character character, Campaign? campaign, CharacterCalculation calculation, CancellationToken cancellationToken) =>
         calculation.UsedEntries is { Count: > 0 } used
         && calculation.UsesOtherLayersThan(
-            await compendium.FindByIdsAsync([.. used.Keys], cancellationToken),
+            (await lookup.FindAsync([.. used.Keys], cancellationToken)).Values,
             await AccessAsync(
                 character,
                 campaign,
@@ -59,11 +60,13 @@ public sealed class CharacterOptions(
     internal static async Task<IReadOnlyList<LockedEntry>> FindInLockedBooksAsync(
         IReadOnlyCollection<string> ids,
         RuleSystemId systemId,
+        RulePlugin plugin,
         SourceAccess access,
-        ICompendiumEntryReader entries,
+        CompendiumEntryLookup entries,
         CancellationToken cancellationToken) =>
     [
-        .. (await FindKnownAsync(ids, systemId, entries, cancellationToken)).Values
+        .. (await FindKnownAsync(ids, systemId, plugin, entries, cancellationToken)).Values
+            .DistinctBy(entry => entry.Id)
             .Where(entry => !entry.IsRemoved && entry.IsLocked(access))
             .Select(entry => new LockedEntry(entry.Id.Value, entry))
             .OrderBy(entry => entry.Id, StringComparer.Ordinal),
@@ -156,15 +159,16 @@ public sealed class CharacterOptions(
             return [];
         }
 
-        var known = await FindKnownAsync(ids, systemId, compendium, cancellationToken);
+        var known = await FindKnownAsync(ids, systemId, plugin, lookup, cancellationToken);
         var pack = plugin is null ? null : PluginPackEntrySource.Of(plugin);
+        var renamed = await replacements.LoadAsync(systemId, plugin, cancellationToken);
 
         return
         [
             .. ids
                 .Where(id => known.TryGetValue(id, out var entry) && !entry.IsRemoved
                     ? entry.IsLocked(access)
-                    : pack?.Find(id) is null)
+                    : pack?.Find(renamed.InId(id)) is null)
                 .Select(id => new LockedEntry(id, known.GetValueOrDefault(id)))
                 .OrderBy(entry => entry.Id, StringComparer.Ordinal),
         ];
@@ -173,12 +177,11 @@ public sealed class CharacterOptions(
     private static async Task<Dictionary<string, CompendiumEntry>> FindKnownAsync(
         IReadOnlyCollection<string> ids,
         RuleSystemId systemId,
-        ICompendiumEntryReader entries,
+        RulePlugin? plugin,
+        CompendiumEntryLookup entries,
         CancellationToken cancellationToken) =>
-        ids.Count == 0
-            ? []
-            : (await entries.FindByIdsAsync(
-                    [.. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)], cancellationToken))
-                .Where(entry => entry.SystemId == systemId)
-                .ToDictionary(entry => entry.Id.Value, StringComparer.Ordinal);
+        (await entries.FindAsync(
+                [.. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)], cancellationToken, plugin))
+            .Where(found => found.Value.SystemId == systemId)
+            .ToDictionary(found => found.Key.Value, found => found.Value, StringComparer.Ordinal);
 }

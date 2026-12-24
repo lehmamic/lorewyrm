@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Compendium;
 using DmTool.Application.Migrations;
 using Mediator;
 using NodaTime;
@@ -11,6 +12,7 @@ public sealed class SaveCharacterDraftCommandHandler(
     CharacterLoader loader,
     CharacterRules rules,
     CharacterOptions options,
+    EntryReplacementCatalog replacements,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -23,15 +25,17 @@ public sealed class SaveCharacterDraftCommandHandler(
 
         var draft = character.RequireDraft();
 
-        var state = CharacterState.Read(command.State, character.RuleSystemId);
         var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
+        var sent = (await replacements.LoadAsync(character.RuleSystemId, plugin, cancellationToken))
+            .InSentJson(command.State);
+        var state = CharacterState.Read(sent, character.RuleSystemId);
         var workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
         workflow.EnsureHasStep(command.StepId);
         CharacterState.EnsureFitsWorkflow(state, draft.State, character.State, workflow);
         await options.EnsureOpenAsync(
             character, state, plugin, await options.AccessAsync(character, campaign, cancellationToken), cancellationToken);
 
-        character.SaveDraft(command.StepId, command.State, command.Name, clock.GetCurrentInstant());
+        character.SaveDraft(command.StepId, sent, command.Name, clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);

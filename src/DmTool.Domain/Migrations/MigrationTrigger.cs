@@ -6,4 +6,5 @@ public enum MigrationTrigger
     CampaignUpgrade,
     CharacterUpgrade,
     Opened,
+    ReplacedEntries,
 }

@@ -2,11 +2,14 @@ using System.Diagnostics;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Mail;
+using DmTool.Application.Migrations;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.RulePlugins;
 using DmTool.Infrastructure.Compendium;
 using DmTool.Infrastructure.Images;
 using DmTool.Infrastructure.Persistence.Compendium;
+using DmTool.Infrastructure.Persistence.Migrations;
 using DmTool.Infrastructure.Persistence.RulePlugins;
 using DmTool.IntegrationTests.Persistence;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -31,9 +34,18 @@ public sealed class RealContentPackImportTests(MongoFixture mongo) : IClassFixtu
             new GridFsImageStore(database),
             new RuleSystemDirectory(
                 new MongoRulePluginRepository(database, new RulePluginCache()), new PluginUpdatePolicy(PreferPrereleases: false)),
+            new RulePluginSelection(
+                new MongoRulePluginRepository(database, new RulePluginCache()), new PluginUpdatePolicy(PreferPrereleases: false)),
             new PublicAddress("https://lorewyrm.example"),
             SystemClock.Instance),
-            new ContentPackWriteLock());
+            new ContentPackWriteLock(),
+            new MigrationRuns(
+                new MongoMigrationRunRepository(database, SystemClock.Instance),
+                new RulePluginSelection(
+                    new MongoRulePluginRepository(database, new RulePluginCache()), new PluginUpdatePolicy(PreferPrereleases: false)),
+                new EntryReplacementCatalog(
+                    new MongoCompendiumRepository(database), new MongoRulePluginRepository(database, new RulePluginCache())),
+                SystemClock.Instance));
         var reader = new ContentPackFolderReader(
             new CompendiumOptions { PackPath = path }, NullLogger<ContentPackFolderReader>.Instance);
         var packs = await reader.ListAsync(token);

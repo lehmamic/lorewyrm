@@ -237,7 +237,10 @@ internal sealed class ContentPackReader
                         .. variants.Select(variant => $"{variant.Source}={variant.Kind}"),
                         .. ownFacets.Facets.Select(facet => $"{facet.Key}={facet.Value}"),
                     ]),
-                    RemovedAt: null);
+                    RemovedAt: null)
+                {
+                    Replaces = [.. Strings(element, "replaces").Select(CompendiumEntryId.From)],
+                };
                 result.Add(new CompendiumEntry(entryId, [layer]));
             }
             catch (DomainException exception)

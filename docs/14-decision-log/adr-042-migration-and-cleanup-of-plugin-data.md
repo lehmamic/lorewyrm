@@ -25,7 +25,8 @@ We will make migration part of the plugin contract, replace entry ids through da
 - **Checked in the CI of the plugin.** `migrations/fixtures/<version>/` holds invented characters of every release. The test kit
   migrates them to the current version and checks `validateStep` and `deriveStats`.
 - **Trial before the release.** `lorewyrm upload --dry-run` migrates all affected characters and stat blocks in memory, with the code of
-  the run and the compendium as it would be after the install, and writes nothing. Affected are those of the system that are not deleted
+  the run and the compendium as it would be after the install, and writes nothing. Ids that the upload replaces are rewritten before the
+  hook runs, as after the install. Affected are those of the system that are not deleted
   and have a lower `stateVersion` than the uploaded version, in every lower major, whether confirmed or not. A version that was refused or
   taken back before is tried again. A character that needs a locked book is counted as waiting and is no failure. A failure stops the
   release: the command ends with exit code 1. The report has only ids, state versions, numbers and error messages, because the CI logs are
@@ -57,21 +58,42 @@ We will make migration part of the plugin contract, replace entry ids through da
 
 ### Replaced ids
 
-- An entry may name the ids it replaces in `replaces`. The old id resolves to the new entry at once, unless it is still an
-  entry (see below). A run, with the same backup, then rewrites the references:
+- An entry may name the ids it replaces in `replaces`: in a content pack, a compendium pack of a plugin or the plugin's `pack.json`
+  (API 1.17). The old id resolves to the new entry at once, unless it is still an entry (see below). A run, with the same backup, then
+  rewrites the references:
 
   | Where | What it refers to | Changed by |
   |---|---|---|
   | Character: `state`, `draft`, `play` | entry ids and keys of choices, values and resources | `migrate`, replaced ids |
-  | Character: `calculation` | plugin and pack versions, derived values | new calculation |
-  | Stat block of an NPC, loot | stat block data, entry ids | `migrateStatblock`, replaced ids |
-  | Encounter | ids of the opponents | replaced ids |
-  | Articles, session logs, notes | `entry:<id>` links | replaced ids |
+  | Character: `calculation` | plugin and pack versions, derived values, entry ids | new calculation, replaced ids |
+  | Stat block: data, base, origin of a copy, notes | stat block data, entry ids, `entry:<id>` links | `migrateStatblock`, replaced ids |
+  | NPC: stat block, loot, texts | entry ids, `entry:<id>` links | replaced ids |
+  | Encounter: opponents, loot | entry ids | replaced ids |
+  | Fight in a session: conditions and group keys of fighters | entry ids | replaced ids |
+  | Articles, session logs (also secret), session notes, notes on the path, prep tasks, world description and setting notes, campaign pitch | `entry:<id>` links | replaced ids |
   | Chapters of other packs | `entry:<id>` links | not rewritten, the old id keeps resolving |
 
-- Chains lead to the last entry. The import refuses circles, two entries that replace the same id and a change of the type.
+- **Derived, not stored.** What replaces what is read from the entries and layers, so retiring, restoring and new versions of a pack need
+  no second state. Removed layers keep their claims, and so does a deleted plugin version (`removedRulePlugins`), or a chain over it would
+  break.
+- Chains lead to the last entry. A merge is several ids in one `replaces`. The import refuses circles, two entries that replace the same id
+  and a change of the type or the rule system.
 - **An old id that is still an entry.** In the same pack the import refuses it. If another active pack still has the entry, that
   entry stays valid under its id, and the import warns.
+- **Names of opponents.** An encounter and a fight store a name for each opponent. If it is the name of a replaced entry, reading them answers
+  the name of the current entry in the same language. Any other name was chosen by somebody and stays. The run does not change names.
+- **The author keeps `replaces`** in every later version. Dropping it while the entry stays ends the alias for the ids that no run has
+  rewritten, which are those in chapters and packs.
+- **The run.** Import, plugin install, retiring and restoring start one run for the pairs that no earlier run of the system had, also a
+  taken back one. It does not change `updatedAt`, the editor, `stateVersion` or a hold, and notifies nobody. A document that would become
+  invalid or too long keeps its state and is listed as failed. The report names characters and stat blocks only.
+- **Its own collection.** The runs live in `replacementRuns`, not in `migrationRuns`, so a server of the previous version during a deploy
+  neither claims nor lists them.
+- **Order of taking back.** The run of replaced ids is created before the install run of the same upload, so each has its own backup and the
+  install run can be taken back alone. A later run of replaced ids changes the state of characters, so an earlier run of a plugin version
+  can no longer be taken back for them until the run of replaced ids is.
+- **Taking back** puts back every reference that has not changed since. The others stay and their documents are listed. The old ids keep
+  resolving, and the run does not start again.
 
 ### Cleanup
 
@@ -88,8 +110,8 @@ We will make migration part of the plugin contract, replace entry ids through da
 Accepted. Built: `stateVersion` of characters and stat blocks, and the migration fixtures in the test kit with
 `lorewyrm plugin release`, which writes the snapshots of a new version. Also built: the migration in the server with holds, runs,
 backups and taking back, `migrateStatblock`, the confirmation of a new major and the trial before the release. The release workflow of a
-plugin comes with its repository. Also built: retiring and restoring a content pack under Administration > Content packs. Not built:
-replaced ids and the cleanup of obsolete data.
+plugin comes with its repository. Also built: retiring and restoring a content pack under Administration > Content packs, and replaced
+ids. Not built: the cleanup of obsolete data.
 
 ## Consequences
 

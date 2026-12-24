@@ -345,7 +345,7 @@ Decision and reasons: [ADR-041](14-decision-log/adr-041-separate-versions-of-app
 - **Replaced versions.** After an install, and at every server start for the bundled plugins, `RulePluginInstaller` deletes the older
   versions of the same major line (`PluginUpdatePolicy.Superseded`). The highest version per older API minor stays, and a prerelease
   deletes no release. The collection `removedRulePlugins` keeps number and checksum, so a deleted version cannot come back; only a
-  `-dev` version takes other content again. A failed deletion is logged and tried again when this or a newer version is installed.
+  `-dev` version takes other content again. It also keeps the `replaces` of that version's `pack.json`. A failed deletion is logged and tried again when this or a newer version is installed.
 - **Asking for a deleted version.** `rulePlugin(systemId, version)` answers with the current version of the same major line that the
   client can run. Clients take the version from the answer, not from their request.
 - **`GET /api/plugin-host`** answers without sign-in with `apiVersions`, `buildId` (the commit) and `plugins`. Only
@@ -368,8 +368,8 @@ flowchart LR
 - **Repositories.** One repository per system and automatic releases through the upload endpoint, without a deploy of the app: [ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md).
 - **Versions.** App, plugin API, plugins and packs have versions of their own:
   [ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md).
-- **Migration and cleanup.** Every plugin version migrates the characters of all earlier ones (built). Obsolete entries, images and majors
-  are deleted only by an administrator:
+- **Migration and cleanup.** Every plugin version migrates the characters of all earlier ones, and replaced entry ids are resolved and
+  rewritten (built). Obsolete entries, images and majors are deleted only by an administrator:
   [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 
 ## Compendium
@@ -380,6 +380,12 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 
 - **Model.** Domain `Compendium`: `CompendiumEntry` (`<system>:<type>:<slug>`) with one `EntryLayer` per pack (localized text, sources,
   variants, image, raw rule data, facets, `schemaVersion`), `ContentPack`, `SourceAccess`, and the prerequisite specifications in `Compendium.Prerequisites`.
+- **Replaced ids.** `EntryReplacements` derives from the `replaces` of all layers which former id leads to which entry. Entries are read by
+  id only through `CompendiumEntryLookup`, which follows it and rewrites the rules of an entry (an architecture test keeps it so). The browser
+  rewrites the rules of all entries once more with `RulePlugin.replacedEntries`, because only these pairs include the `pack.json` of the
+  plugin. A run
+  rewrites the stored references, one traversal per aggregate (`IReferencesEntries`). See
+  [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 - **Reading.** `CompendiumEntry.Read(SourceAccess)` returns an `EntryReading`: text, image, tags, facets and rule data of the open layer that
   wins, or only the name. A book wins over the SRD, for the SRD the layer of a plugin wins, then the pack imported first. The document
   stores the same order as `searchViews`, one per source, and search, counts and link names use the first open one.
@@ -856,7 +862,7 @@ determines where the databases run:
 - Every document carries a `schemaVersion`.
 - Indexes are created idempotently, never renamed or replaced in a single step.
 - Renaming is always: add the new field, migrate, remove the old field later.
-- The state a plugin writes has the same promise through the hooks `migrate` and `migrateStatblock`. Planned: the ids of entries,
+- The state a plugin writes has the same promise through the hooks `migrate` and `migrateStatblock`, and the ids of entries have it
   through `replaces`. See
   [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 

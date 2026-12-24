@@ -195,6 +195,23 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         return [.. documents.Select(document => document.ToEntry())];
     }
 
+    public async Task<CompendiumReplacements> ListReplacementsAsync(
+        RuleSystemId systemId, IReadOnlyCollection<CompendiumEntryId> alsoReplaced, CancellationToken cancellationToken)
+    {
+        var system = systemId.Value;
+        var filter = Builders<CompendiumEntryDocument>.Filter;
+        var documents = await _entries
+            .Find(filter.Eq(entry => entry.SystemId, system) & filter.Exists("layers.replaces"))
+            .ToListAsync(cancellationToken);
+        CompendiumEntry[] claiming = [.. documents.Select(document => document.ToEntry())];
+        ReplacementClaim[] claims = [.. claiming.SelectMany(entry => entry.ReplacementClaims)];
+        var replaced = await FindByIdsAsync(
+            [.. claims.Select(claim => claim.Replaces).Union(alsoReplaced)], cancellationToken);
+
+        return new CompendiumReplacements(
+            claims, claiming.Concat(replaced).Where(entry => !entry.IsRemoved).Select(entry => entry.Id).ToHashSet());
+    }
+
     public async Task SaveAsync(IReadOnlyCollection<CompendiumEntry> entries, CancellationToken cancellationToken)
     {
         foreach (var batch in entries.Select(CompendiumEntryDocument.From).Chunk(WriteBatchSize))

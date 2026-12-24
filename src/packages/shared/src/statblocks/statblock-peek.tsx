@@ -55,8 +55,14 @@ export function StatblockPeek({ id, campaignId }: { id: string; campaignId: stri
           copiedFromEntryId={statblock.copiedFromEntryId ?? null}
         />
         <RulesBoundary plugin={campaign?.rulePlugin} needsClientUpdate={campaign?.rulePluginNeedsClientUpdate ?? false}>
-          {({ pack, pluginId, systemId }) => (
-            <RuleEntriesProvider systemId={systemId} campaignId={statblock.campaignId} onlyUnlocked pack={pack}>
+          {({ pack, replacedEntries, pluginId, systemId }) => (
+            <RuleEntriesProvider
+              systemId={systemId}
+              campaignId={statblock.campaignId}
+              onlyUnlocked
+              pack={pack}
+              replacedEntries={replacedEntries}
+            >
               <StatblockReading statblock={statblock} pluginId={pluginId} />
             </RuleEntriesProvider>
           )}

@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Encounters;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -14,6 +15,7 @@ public sealed class SessionResponses(
     IUserRepository users,
     IArticleRepository articles,
     IWorldRepository worlds,
+    OpponentNames opponentNames,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy)
 {
@@ -62,10 +64,15 @@ public sealed class SessionResponses(
                 .Where(world => !world.IsDeleted)
                 .ToDictionary(world => world.Id);
 
+        var names = await opponentNames.LoadAsync(
+            sessions.Zip(runs).SelectMany(pair => (pair.Second?.Fights ?? []).SelectMany(fight => fight.Fighters)
+                .Select(fighter => new StoredOpponent(campaignsById[pair.First.CampaignId], fighter.EntryId))),
+            cancellationToken);
+
         return
         [
             .. sessions.Select((session, index) => Create(
-                session, campaignsById[session.CampaignId], plans[index], runs[index], playersById, scenesById, worldsById)),
+                session, campaignsById[session.CampaignId], plans[index], runs[index], playersById, scenesById, worldsById, names)),
         ];
     }
 
@@ -79,7 +86,8 @@ public sealed class SessionResponses(
         SessionRun? run,
         Dictionary<UserId, User> playersById,
         Dictionary<ArticleId, Article> scenesById,
-        Dictionary<WorldId, World> worldsById)
+        Dictionary<WorldId, World> worldsById,
+        ShownOpponentNames names)
     {
         var voters = campaign.Members.Players
             .Select(player => new SessionVoterResponse(
@@ -108,14 +116,18 @@ public sealed class SessionResponses(
             viewerCanEdit: policy.Can(campaign.Members, CampaignPermission.EditContent),
             viewerCanVote: policy.RoleIn(campaign.Members) == CampaignRole.Player,
             plan is null ? null : ToResponse(plan, campaign, scenesById, worldsById),
-            run is null ? null : ToResponse(run, campaign, scenesById));
+            run is null ? null : ToResponse(run, campaign, scenesById, names));
     }
 
     private static SessionRunResponse ToResponse(
-        SessionRun run, Campaign campaign, Dictionary<ArticleId, Article> scenesById)
+        SessionRun run, Campaign campaign, Dictionary<ArticleId, Article> scenesById, ShownOpponentNames names)
     {
         return new SessionRunResponse(
-            [.. run.Path.Select(Step)], run.Notes, [.. run.Fights.Select(fight => fight.ToResponse())]);
+            [.. run.Path.Select(Step)], run.Notes, [.. run.Fights.Select(Fight)]);
+
+        SessionFightResponse Fight(SessionFight fight) =>
+            fight.ToResponse([.. fight.Fighters.Select(fighter =>
+                fighter.ToResponse(names.Of(campaign.Id, fighter.EntryId, fighter.Name)))]);
 
         SessionPathStepResponse Step(SessionPathStep step)
         {

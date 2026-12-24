@@ -154,6 +154,35 @@ public sealed class CharacterMigrationApiTests : IAsyncLifetime
         Assert.Equal(failure.GetProperty("id").GetString(), item.GetProperty("subjectId").GetString());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADryRunTriesACharacterWithTheIdsThatTheUploadReplaces(bool inCompendium)
+    {
+        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        var id = await CreateCharacterAsync(player, "Mira");
+        using var administrator = _factory.CreateAdministratorClient();
+        await WaitUntilIdleAsync(administrator);
+        var archive = await RenamedArchiveAsync(inCompendium);
+        var before = await SnapshotAsync();
+
+        var (status, body) = await administrator.UploadPackageAsync(archive, "?dryRun=true");
+
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
+        Assert.Equal(before, await SnapshotAsync());
+        Assert.Equal(
+            """{"ok":1,"failed":0,"waitingForBook":0}""",
+            body.GetProperty("details").GetProperty("migration").GetProperty("characters").GetRawText());
+
+        await UploadAsync(archive);
+        await WaitUntilIdleAsync(administrator);
+
+        var migrated = await ReadAsync(player, id);
+        Assert.Equal("1.2.0", migrated.GetProperty("stateVersion").GetString());
+        Assert.Contains("migrating:origin:highlands", migrated.GetProperty("state").GetString(), StringComparison.Ordinal);
+        Assert.Contains("\"origins\":1", migrated.GetProperty("state").GetString(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task ANewMajorWaitsForTheOwnerOfACharacterWithoutCampaign()
     {
@@ -313,12 +342,54 @@ public sealed class CharacterMigrationApiTests : IAsyncLifetime
             await File.ReadAllBytesAsync(Path.Combine(Fixture, "system.js"), Token),
             await File.ReadAllBytesAsync(Path.Combine(Fixture, "pack.json"), Token));
 
-    private static async Task<byte[]> ArchiveAsync(string version, string api, byte[] script, byte[] pack)
+    private static async Task<byte[]> RenamedArchiveAsync(bool inCompendium)
+    {
+        var sources = inCompendium ? """, "schemaVersion": 1, "sources": [{ "source": "migrating-free" }]""" : string.Empty;
+        var highlands =
+            $$"""
+            {
+              "id": "migrating:origin:highlands", "type": "origin", "name": { "en": "Highlands", "de": "Hochland" },
+              "data": { "bonus": 1 }, "replaces": ["migrating:origin:hills"]{{sources}}
+            }
+            """;
+        var pack = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(Fixture, "pack.json"), Token))!;
+        pack["entries"] = inCompendium ? new JsonArray() : new JsonArray(JsonNode.Parse(highlands));
+        (string, byte[])[] compendium = inCompendium
+            ?
+            [
+                ("compendium/migrating-free/pack.json", Encoding.UTF8.GetBytes($$"""
+                    {
+                      "manifest": {
+                        "id": "migrating-free", "system": "migrating", "version": "1.0.0", "schemaVersion": 1,
+                        "originalLanguage": "en", "languages": ["en", "de"],
+                        "sources": [{
+                          "id": "migrating-free", "kind": "srd", "name": { "en": "Free rules", "de": "Freie Regeln" },
+                          "license": "CC-BY-4.0", "attribution": "Invented rules of a test."
+                        }]
+                      },
+                      "entries": [{{highlands}}]
+                    }
+                    """)),
+            ]
+            : [];
+        return await ArchiveAsync(
+            "1.2.0",
+            "1.17",
+            await File.ReadAllBytesAsync(Path.Combine(Fixture, "system.js"), Token),
+            Encoding.UTF8.GetBytes(pack.ToJsonString()),
+            compendium);
+    }
+
+    private static async Task<byte[]> ArchiveAsync(
+        string version, string api, byte[] script, byte[] pack, params (string, byte[])[] compendium)
     {
         var manifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(Fixture, "manifest.json"), Token))!;
         (manifest["version"], manifest["api"]) = (version, api);
         return ContentPackArchive.Of(
-            ("manifest.json", Encoding.UTF8.GetBytes(manifest.ToJsonString())), ("system.js", script), ("pack.json", pack));
+        [
+            ("manifest.json", Encoding.UTF8.GetBytes(manifest.ToJsonString())), ("system.js", script), ("pack.json", pack),
+            .. compendium,
+        ]);
     }
 
     private async Task UploadAsync(byte[] archive)

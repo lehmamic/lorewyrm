@@ -127,7 +127,7 @@ public sealed class CampaignBookOrderTests : IAsyncLifetime
         _context.SignedIn = _player;
 
         var entry = Assert.Single(await new GetCompendiumEntriesQueryHandler(
-                _context.Compendium, Access, _context.FacetCatalog, _context.RarityCatalog)
+                _context.CompendiumEntryLookup, _context.EntryReplacementCatalog, Access, _context.FacetCatalog, _context.RarityCatalog)
             .Handle(new GetCompendiumEntriesQuery([Dart], CampaignId: _campaign.Id, PreferredSource: preferred), Token));
 
         Assert.Equal(shown, entry.TextSource);
@@ -180,6 +180,6 @@ public sealed class CampaignBookOrderTests : IAsyncLifetime
 
     private async Task<IReadOnlyList<BookConflictResponse>> ConflictsAsync() =>
         await new ListCampaignBookConflictsQueryHandler(
-                _context.Campaigns, _context.Compendium, Catalog, Access, _context.Policy)
+                _context.Campaigns, _context.Compendium, _context.CompendiumEntryLookup, Catalog, Access, _context.Policy)
             .Handle(new ListCampaignBookConflictsQuery(_campaign.Id, "de"), Token);
 }

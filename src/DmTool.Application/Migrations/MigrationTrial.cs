@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Characters;
@@ -13,6 +14,7 @@ public sealed partial class MigrationTrial(
     ICampaignRepository campaigns,
     ICharacterRepository characters,
     IStatblockRepository statblocks,
+    IRulePluginRepository plugins,
     CharacterRuleEngine ruleEngine,
     CharacterMigrator characterMigrator,
     StatblockMigrator statblockMigrator,
@@ -21,9 +23,10 @@ public sealed partial class MigrationTrial(
     internal async Task<MigrationTrialResponse> RunAsync(
         RulePlugin plugin, IReadOnlyList<ContentPackImport> imports, CancellationToken cancellationToken)
     {
+        var catalog = new EntryReplacementCatalog(new UploadedCompendium(ruleEngine.StoredEntries.Stored, imports), plugins);
         var failures = new List<MigrationTrialFailure>();
-        var triedCharacters = await TryCharactersAsync(plugin, imports, failures, cancellationToken);
-        var triedStatblocks = await TryStatblocksAsync(plugin, imports, failures, cancellationToken);
+        var triedCharacters = await TryCharactersAsync(plugin, imports, catalog, failures, cancellationToken);
+        var triedStatblocks = await TryStatblocksAsync(plugin, imports, catalog, failures, cancellationToken);
 
         return new MigrationTrialResponse(
             new CharacterTrialCounts(
@@ -41,6 +44,7 @@ public sealed partial class MigrationTrial(
     private async Task<List<MigrationResultKind>> TryCharactersAsync(
         RulePlugin plugin,
         IReadOnlyList<ContentPackImport> imports,
+        EntryReplacementCatalog catalog,
         List<MigrationTrialFailure> failures,
         CancellationToken cancellationToken)
     {
@@ -53,7 +57,7 @@ public sealed partial class MigrationTrial(
             await TryAsync(
                 MigrationSubject.Of(candidate.Id),
                 candidate.StateVersion,
-                () => TryCharacterAsync(candidate.Id, plugin, imports, cancellationToken),
+                () => TryCharacterAsync(candidate.Id, plugin, imports, catalog, cancellationToken),
                 tried,
                 failures,
                 cancellationToken);
@@ -65,6 +69,7 @@ public sealed partial class MigrationTrial(
     private async Task<List<MigrationResultKind>> TryStatblocksAsync(
         RulePlugin plugin,
         IReadOnlyList<ContentPackImport> imports,
+        EntryReplacementCatalog catalog,
         List<MigrationTrialFailure> failures,
         CancellationToken cancellationToken)
     {
@@ -78,7 +83,7 @@ public sealed partial class MigrationTrial(
             await TryAsync(
                 MigrationSubject.Of(candidate.Id),
                 candidate.StateVersion,
-                () => TryStatblockAsync(candidate.Id, plugin, imports, cancellationToken),
+                () => TryStatblockAsync(candidate.Id, plugin, imports, catalog, cancellationToken),
                 tried,
                 failures,
                 cancellationToken);
@@ -122,6 +127,7 @@ public sealed partial class MigrationTrial(
         CharacterId id,
         RulePlugin plugin,
         IReadOnlyList<ContentPackImport> imports,
+        EntryReplacementCatalog catalog,
         CancellationToken cancellationToken)
     {
         if (await characters.FindByIdAsync(id, cancellationToken) is not { IsDeleted: false } character
@@ -134,9 +140,12 @@ public sealed partial class MigrationTrial(
             && await campaigns.FindByIdAsync(campaignId, cancellationToken) is { IsDeleted: false } live
                 ? live
                 : null;
-        var entries = new UploadedCompendium(ruleEngine.StoredEntries, imports);
+        var entries = new UploadedCompendium(ruleEngine.StoredEntries.Stored, imports);
+        var lookup = new CompendiumEntryLookup(entries, catalog);
+        var replacements = await catalog.LoadAsync(plugin.Manifest.SystemId, plugin, cancellationToken);
+        replacements.ApplyTo(character);
         var migration = await characterMigrator.PrepareAsync(
-            character, campaign, plugin, new MigrationReading(entries, WithBooksOfCaller: false), cancellationToken);
+            character, campaign, plugin, new MigrationReading(lookup, WithBooksOfCaller: false), cancellationToken);
 
         return (
             migration.Kind,
@@ -149,7 +158,7 @@ public sealed partial class MigrationTrial(
                         (RulePluginSchemas.CharacterDraft, character.Draft?.State),
                         (RulePluginSchemas.CharacterPlay, character.Play),
                     ],
-                    entries.Returned.SelectMany(EntryTexts.FromContentPacks),
+                    entries.Returned.Select(replacements.InEntry).SelectMany(EntryTexts.FromContentPacks),
                     character.RuleSystemId)
                 : null);
     }
@@ -158,6 +167,7 @@ public sealed partial class MigrationTrial(
         StatblockId id,
         RulePlugin plugin,
         IReadOnlyList<ContentPackImport> imports,
+        EntryReplacementCatalog catalog,
         CancellationToken cancellationToken)
     {
         if (await statblocks.FindByIdAsync(id, cancellationToken) is not { IsDeleted: false } statblock
@@ -167,9 +177,12 @@ public sealed partial class MigrationTrial(
             return null;
         }
 
-        var entries = new UploadedCompendium(ruleEngine.StoredEntries, imports);
+        var entries = new UploadedCompendium(ruleEngine.StoredEntries.Stored, imports);
+        var lookup = new CompendiumEntryLookup(entries, catalog);
+        var replacements = await catalog.LoadAsync(plugin.Manifest.SystemId, plugin, cancellationToken);
+        replacements.ApplyTo(statblock);
         var migration = await statblockMigrator.PrepareAsync(
-            statblock, campaign, plugin, new MigrationReading(entries, WithBooksOfCaller: false), cancellationToken);
+            statblock, campaign, plugin, new MigrationReading(lookup, WithBooksOfCaller: false), cancellationToken);
 
         return (
             migration.Kind,
@@ -178,7 +191,7 @@ public sealed partial class MigrationTrial(
                     message,
                     statblock.Name,
                     [(RulePluginSchemas.StatblockData, statblock.Data)],
-                    entries.Returned.SelectMany(EntryTexts.FromContentPacks),
+                    entries.Returned.Select(replacements.InEntry).SelectMany(EntryTexts.FromContentPacks),
                     plugin.Manifest.SystemId)
                 : null);
     }

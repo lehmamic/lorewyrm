@@ -38,7 +38,7 @@ can run.
   the plugin in production.
 - **Replaced plugin versions.** After a successful install the server deletes the older versions of the same major line, when the
   new one needs no newer API. Otherwise the highest version per older API minor stays for clients that are not updated.
-  Other majors stay, and a prerelease deletes no release. Number and checksum of a deleted version are kept, so it cannot
+  Other majors stay, and a prerelease deletes no release. Number, checksum and replaced entry ids of a deleted version are kept, so it cannot
   come back, neither with the same nor with other content. Only a `-dev` version may be uploaded again with other content.
   Every deletion is logged.
 - **The calculation knows its versions.** The stored calculation of a character

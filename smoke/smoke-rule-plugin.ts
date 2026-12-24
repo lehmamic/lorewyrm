@@ -28,4 +28,5 @@ export const smokeRulePlugin = {
   script: readBundleFile('system.js'),
   pack,
   theme: JSON.stringify({ ...theme, tokens: { ...theme.tokens, 'surface-tint': ignoredTint } }),
+  replacedEntries: [],
 };

@@ -7,14 +7,21 @@ namespace DmTool.Application.Migrations.Commands.ExecuteMigrationRun;
 
 [AllowWithoutResourceAuthorization("Goes on with a stored run in the background and without a user; it returns no content.")]
 public sealed class ExecuteMigrationRunCommandHandler(
-    IMigrationRunRepository runs, MigrationRunExecutor executor, MigrationRunReverter reverter)
+    IMigrationRunRepository runs,
+    MigrationRunExecutor executor,
+    ReplacementRunExecutor replacementExecutor,
+    MigrationRunReverter reverter)
     : ICommandHandler<ExecuteMigrationRunCommand>
 {
     public async ValueTask<Unit> Handle(ExecuteMigrationRunCommand command, CancellationToken cancellationToken)
     {
         if (await runs.FindByIdAsync(command.RunId, cancellationToken) is { } run)
         {
-            if (run.IsMigrating)
+            if (run.IsMigrating && run.ReplacesEntries)
+            {
+                await replacementExecutor.ExecuteAsync(run, cancellationToken);
+            }
+            else if (run.IsMigrating)
             {
                 await executor.ExecuteAsync(run, cancellationToken);
             }

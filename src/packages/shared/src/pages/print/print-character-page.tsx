@@ -101,6 +101,7 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
           campaignId={openCampaignId}
           onlyAssigned={!character.viewerIsOwner}
           pack={rules.pack}
+          replacedEntries={rules.replacedEntries}
         >
           {isOfSpells ? (
             <PrintCharacterSpells {...rules} {...printed} campaignId={openCampaignId} />

@@ -1,3 +1,3 @@
 namespace DmTool.Application.Links;
 
-public sealed record CompendiumLinkTargetResponse(string EntryId, string Type, string Name);
+public sealed record CompendiumLinkTargetResponse(string EntryId, string Type, string Name, IReadOnlyList<string> ReplacedIds);

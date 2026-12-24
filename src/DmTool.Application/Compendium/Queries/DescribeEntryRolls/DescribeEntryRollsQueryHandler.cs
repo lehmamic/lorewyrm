@@ -16,7 +16,7 @@ using Mediator;
 namespace DmTool.Application.Compendium.Queries.DescribeEntryRolls;
 
 public sealed class DescribeEntryRollsQueryHandler(
-    ICompendiumRepository compendium,
+    CompendiumEntryLookup lookup,
     ICompendiumSourceAccess sourceAccess,
     ICampaignRepository campaigns,
     RulePluginSelection plugins,
@@ -28,7 +28,7 @@ public sealed class DescribeEntryRollsQueryHandler(
         DescribeEntryRollsQuery query, CancellationToken cancellationToken)
     {
         var id = CompendiumEntryIds.Parse([query.EntryId], 1)[0];
-        var entry = (await compendium.FindByIdsAsync([id], cancellationToken)).SingleOrDefault()
+        var entry = (await lookup.FindAsync([id], cancellationToken)).GetValueOrDefault(id)
             ?? throw new ResourceNotFoundException("compendium entry");
 
         var campaign = await LoadCampaignAsync(query, entry, cancellationToken);

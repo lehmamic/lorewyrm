@@ -81,7 +81,8 @@ describe('the v1 schema', () => {
       .filter((plugin) => plugin.snapshots.length > 0)
       .map((plugin) => [plugin.bundle.manifest.id, plugin] as const),
   )('accepts the character snapshots of %s, their migrated state, issues and stats', (_, plugin) => {
-    expect(verifyPluginMigrations(plugin.bundle, plugin.snapshots, { schemaErrors }).failures).toEqual([]);
+    const { bundle, compendium, snapshots } = plugin;
+    expect(verifyPluginMigrations(bundle, snapshots, { compendium, schemaErrors }).failures).toEqual([]);
   });
 
   it('rejects a choice written as text', () => {

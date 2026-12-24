@@ -4,6 +4,7 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'CompendiumEntry',
     id: 'dnd-2024:spell:ember-dart',
+    replacedIds: [] as string[],
     systemId: 'dnd-2024',
     type: 'spell',
     name: 'Ember Dart',
@@ -119,6 +120,7 @@ export const rulePluginFixture = {
   script: 'definePlugin({});',
   pack: '{"entries":[]}',
   theme: null,
+  replacedEntries: [] as { __typename: 'EntryReplacement'; from: string; to: string }[],
 };
 
 function facetValues(entry: EntryFixture, key: string): string[] {
@@ -146,7 +148,9 @@ export function compendiumQueries(entries: readonly EntryFixture[]) {
     const ofType = open.filter((entry) => entry.type === variables.type);
 
     return {
-      compendiumEntriesByIds: entries.filter((entry) => ids.includes(entry.id)),
+      compendiumEntriesByIds: entries.filter((entry) =>
+        [entry.id, ...entry.replacedIds].some((id) => ids.includes(id)),
+      ),
       compendiumEntries: {
         __typename: 'CompendiumEntriesConnection',
         totalCount: hits.length,

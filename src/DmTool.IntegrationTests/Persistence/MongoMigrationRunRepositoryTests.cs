@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
@@ -55,6 +56,37 @@ public sealed class MongoMigrationRunRepositoryTests : IClassFixture<MongoFixtur
 
         Assert.Equivalent(run, stored);
         Assert.Equal((run.Subject, run.CampaignId, run.RevertedBy), (stored.Subject, stored.CampaignId, stored.RevertedBy));
+    }
+
+    [Fact]
+    public async Task ARunOverReplacedIdsIsStoredApartAndClaimedBeforeAYoungerOne()
+    {
+        await new MigrationIndexes().CreateAsync(_database, Token);
+        var pair = new EntryReplacement(
+            CompendiumEntryId.From("dnd-2024:item:old"), CompendiumEntryId.From("dnd-2024:item:new"));
+        var run = MigrationRun.ForReplacements(
+            RuleSystemCatalog.DnD2024, [pair], new ReplacementCause("sample", "1.1.0"), Now);
+        var install = Install();
+
+        Assert.True(await _repository.AddIfMissingAsync(install, Token));
+        Assert.True(await _repository.AddIfMissingAsync(run, Token));
+        Assert.False(await _repository.AddIfMissingAsync(
+            MigrationRun.ForReplacements(RuleSystemCatalog.DnD2024, [pair], new ReplacementCause("other", "2"), Now), Token));
+
+        Assert.Equal(1, await _database.GetCollection<BsonDocument>("migrationRuns")
+            .CountDocumentsAsync(FilterDefinition<BsonDocument>.Empty, cancellationToken: Token));
+        var stored = Assert.Single(await _repository.ListReplacementRunsAsync(RuleSystemCatalog.DnD2024, Token));
+        Assert.Equivalent(run, stored);
+        Assert.Equal(2, (await _repository.ListNewestAsync(10, Token)).Count);
+
+        var first = (await _repository.ClaimDueAsync(Lease, Token))!;
+        var second = (await _repository.ClaimDueAsync(Lease, Token))!;
+        Assert.Equal((run.Id, install.Id), (first.Id, second.Id));
+        Assert.Null(await _repository.ClaimDueAsync(Lease, Token));
+
+        first.Finish(new MigrationCounts(Migrated: 1), Now);
+        await _repository.UpdateAsync(first, Token);
+        Assert.Equal(MigrationRunStatus.Completed, (await _repository.FindByIdAsync(run.Id, Token))!.Status);
     }
 
     [Fact]

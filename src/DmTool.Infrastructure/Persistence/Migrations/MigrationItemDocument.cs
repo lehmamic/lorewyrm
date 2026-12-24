@@ -13,7 +13,8 @@ internal sealed record MigrationItemDocument(
     CharacterBackupDocument? Character,
     StatblockBackupDocument? Statblock,
     string? Fingerprint,
-    Instant? ExpiresAt)
+    Instant? ExpiresAt,
+    ReferenceBackupDocument? References = null)
 {
     public const string CollectionName = "migrationItems";
 
@@ -31,7 +32,8 @@ internal sealed record MigrationItemDocument(
             item.Character is { } character ? CharacterBackupDocument.From(character) : null,
             item.Statblock is { } statblock ? StatblockBackupDocument.From(statblock) : null,
             item.Fingerprint,
-            item.ExpiresAt);
+            item.ExpiresAt,
+            item.References is { } references ? ReferenceBackupDocument.From(references) : null);
 
     public MigrationItem ToItem() =>
         new(
@@ -43,5 +45,6 @@ internal sealed record MigrationItemDocument(
             Character?.ToBackup(),
             Statblock?.ToBackup(),
             Fingerprint,
-            ExpiresAt);
+            ExpiresAt,
+            References?.ToBackup());
 }

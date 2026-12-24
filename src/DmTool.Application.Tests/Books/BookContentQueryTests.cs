@@ -27,7 +27,7 @@ public sealed class BookContentQueryTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
-        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock)
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns)
             .Handle(new ImportContentPackCommand(sample.Pack, sample.Images), Token);
         _campaign = _context.Has(CampaignFactory.Start(WorldFactory.Own(_context.SignedIn), _context.SignedIn));
     }
@@ -202,7 +202,7 @@ public sealed class BookContentQueryTests : IAsyncLifetime
         added["id"] = "only-second";
         added["text"]!["en"] = "A moonlit chapter.";
         sections.Insert(1, added);
-        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock)
+        await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns)
             .Handle(new ImportContentPackCommand(pack.ToJsonString(), sample.Images), Token);
     }
 

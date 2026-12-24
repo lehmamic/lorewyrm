@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Migrations;
+using DmTool.Domain.RuleSystems;
 using NodaTime;
 
 namespace DmTool.Application.Tests;
@@ -35,6 +36,11 @@ internal sealed class InMemoryMigrationRunRepository(IClock clock) : IMigrationR
     public Task<IReadOnlyList<MigrationRun>> ListNewestAsync(int limit, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<MigrationRun>>([.. _runs.OrderByDescending(run => run.CreatedAt).Take(limit)]);
 
+    public Task<IReadOnlyList<MigrationRun>> ListReplacementRunsAsync(
+        RuleSystemId systemId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<MigrationRun>>(
+            [.. _runs.Where(run => run.ReplacesEntries && run.SystemId == systemId)]);
+
     public Task UpdateAsync(MigrationRun run, CancellationToken cancellationToken)
     {
         BeforeUpdate?.Invoke(run);
@@ -44,8 +50,12 @@ internal sealed class InMemoryMigrationRunRepository(IClock clock) : IMigrationR
     public Task<MigrationRun?> ClaimDueAsync(Duration lease, CancellationToken cancellationToken)
     {
         var now = clock.GetCurrentInstant();
-        var due = _runs.Find(run => (run.IsMigrating || run.Status == MigrationRunStatus.Reverting)
-                                    && (run.LeasedUntil is null || run.LeasedUntil <= now));
+        var due = _runs
+            .Where(run => (run.IsMigrating || run.Status == MigrationRunStatus.Reverting)
+                          && (run.LeasedUntil is null || run.LeasedUntil <= now))
+            .OrderBy(run => run.CreatedAt)
+            .ThenByDescending(run => run.ReplacesEntries)
+            .FirstOrDefault();
         due?.ExtendLease(now + lease);
         return Task.FromResult(due);
     }
@@ -59,6 +69,12 @@ internal sealed class InMemoryMigrationRunRepository(IClock clock) : IMigrationR
     public Task<MigrationItem?> FindItemAsync(
         MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken) =>
         Task.FromResult(_items.GetValueOrDefault((runId, subject)));
+
+    public Task DeleteItemAsync(MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken)
+    {
+        _items.Remove((runId, subject));
+        return Task.CompletedTask;
+    }
 
     public Task<IReadOnlyList<MigrationItemSummary>> ListItemsAsync(
         MigrationRunId runId, CancellationToken cancellationToken) =>

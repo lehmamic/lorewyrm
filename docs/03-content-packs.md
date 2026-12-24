@@ -41,6 +41,33 @@ Both are optional, see [ADR-010](14-decision-log/adr-010-book-content-in-content
 
 A pack may have no `entries`, so a large book can be a pack of its own and stay below the limits in step 5.
 
+### Rename an entry
+
+An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:
+
+```json
+{ "id": "dnd-2024:item:lantern", "type": "item", "replaces": ["dnd-2024:item:lamp"] }
+```
+
+This needs plugin API 1.17 and works the same in a content pack, a compendium pack of a plugin and the plugin's `pack.json`.
+
+- The old id leads to the new entry at once, and a run under **Administration > Migrations** rewrites the stored references. An
+  administrator can take it back for 30 days. Chapters of books are not rewritten.
+- **Keep `replaces` in every later version of the pack.** Dropping it while the entry stays ends the alias for the ids that no run has
+  rewritten, such as links in chapters and in other packs.
+- A merge is several ids in one `replaces`. A chain (`a` replaced by `b`, later `b` by `c`) leads to the last entry.
+
+The import refuses, also in a dry run:
+
+1. a replaced id that is still an entry of the same pack,
+2. two entries that replace the same id, in one pack or across active packs,
+3. replacements that form a circle, also across active packs,
+4. an old and a new id of another type or rule system.
+
+If a replaced id is still an entry of **another** active pack, the upload succeeds with a warning that names the id and the pack. The entry
+stays valid there, and the replacement takes effect once it is gone. `lorewyrm pack validate` and `lorewyrm plugin build` report what one
+package alone shows.
+
 ## 3. Check
 
 ```bash
@@ -246,7 +273,8 @@ and chapters no other active pack has. All layers and book sections of the pack 
 
 - Another layer or pack that has an entry or a book takes over. An entry without one leaves the lists and still resolves by id.
 - A book that no active pack brings is in no list. Its licenses and unlocks stay.
-- **Restore** brings everything back. A layer that an import had removed before stays removed.
+- **Restore** brings everything back. A layer that an import had removed before stays removed. It is refused when its `replaces` conflicts
+  with a pack uploaded since ([Rename an entry](#rename-an-entry)).
 - No upload brings the pack back, also not with a new version and not as a dry run: it writes nothing and answers `unchanged` with a warning.
   The import at server start skips it and logs the warning. Restore the pack first, then upload.
 - A pack that came with a plugin cannot be retired.

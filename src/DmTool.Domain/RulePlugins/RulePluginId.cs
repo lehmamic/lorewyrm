@@ -7,6 +7,8 @@ namespace DmTool.Domain.RulePlugins;
 [ValueObject<string>]
 public readonly partial struct RulePluginId
 {
+    public PluginVersion Version => PluginVersion.From(Value[(Value.IndexOf('@', StringComparison.Ordinal) + 1)..]);
+
     public static RulePluginId For(RuleSystemId systemId, PluginVersion version) => From($"{systemId.Value}@{version.Value}");
 
     private static Validation Validate(string value) =>

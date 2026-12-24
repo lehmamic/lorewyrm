@@ -144,6 +144,7 @@ describe('Printing a character sheet', () => {
 
     const sheet = await findSheet();
     expect(within(sheet).getByText('Aria')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Marks' })).not.toBeInTheDocument();
     expect(frame('Speed')).toHaveTextContent('30 ft.');
     expect(frame('Strength')).toHaveTextContent('+3');
     expect(frame('Strength')).toHaveTextContent('16');
@@ -175,6 +176,79 @@ describe('Printing a character sheet', () => {
     expect(within(strength).getByRole('img', { name: 'proficient' })).toBeInTheDocument();
     expect(within(strength).getByRole('img', { name: 'expertise' })).toBeInTheDocument();
     expect(strength).toHaveTextContent('+7');
+  });
+
+  it('prints the short form at the value and the reason once', async () => {
+    const circumstance = {
+      tone: 'unfavorable' as const,
+      label: 'Disadvantage',
+      short: 'D',
+      reason: 'No training with Leather Armor',
+    };
+    const marked = rolls.map((roll, index) => (index < 4 ? { ...roll, circumstance } : roll));
+    const { container } = setUp({
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve(stats)),
+        describeRolls: vi.fn(() => Promise.resolve(marked)),
+      },
+      character: {
+        calculation: {
+          __typename: 'CharacterCalculation',
+          pluginVersion: dnd.manifest.version,
+          stats: JSON.stringify(stats),
+          rolls: JSON.stringify(marked),
+        },
+      },
+    });
+    await findSheet();
+
+    expect(frame('Strength')).toHaveTextContent('+5D');
+    const marks = screen.getByRole('list', { name: 'Marks' });
+    expect(marks).toHaveTextContent('D Disadvantage: No training with Leather Armor');
+    expect(within(marks).getAllByRole('listitem')).toHaveLength(1);
+    await expectNoAxeViolations(container);
+  });
+
+  it('prints neither the DC nor the separate damage of an impossible save', async () => {
+    const circumstance = {
+      tone: 'impossible' as const,
+      label: 'Not possible',
+      short: 'X',
+      reason: 'No training with Leather Armor',
+    };
+    const flame = { entry: 'dnd-2024:spell:flame', label: 'Flame', circumstance };
+    const marked: RollDescription[] = [
+      ...rolls.slice(0, 2),
+      { ...flame, id: 'flame-save', type: 'save', text: 'DC 13 DEX' },
+      { ...flame, id: 'flame-damage', type: 'damage', text: '1d8 Radiant' },
+    ];
+    setUp({
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve(stats)),
+        describeRolls: vi.fn(() => Promise.resolve(marked)),
+      },
+    });
+    const sheet = await findSheet();
+
+    expect(within(sheet).getByRole('row', { name: /^Flame/ })).toHaveTextContent('X');
+    expect(sheet).not.toHaveTextContent('DC 13 DEX');
+    expect(sheet).not.toHaveTextContent('1d8 Radiant');
+  });
+
+  it('labels a hint of the plugin only when it applies', async () => {
+    const texts = { ...stats.texts, inactiveFeatures: { en: 'Still Water (only without armor)' } };
+    setUp({
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve({ ...stats, texts })),
+        describeRolls: vi.fn(() => Promise.resolve(rolls)),
+      },
+    });
+
+    const sheet = await findSheet();
+
+    expect(within(sheet).getByText('Inactive Features')).toBeInTheDocument();
+    expect(within(sheet).getByText('Still Water (only without armor)')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Worn Armor')).not.toBeInTheDocument();
   });
 
   it('leaves what changes at the table blank', async () => {

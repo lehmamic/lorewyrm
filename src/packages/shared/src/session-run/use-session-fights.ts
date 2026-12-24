@@ -39,6 +39,7 @@ function toFight(fightRef: useSessionFights_fight$key): Fight {
           groupKey
           initiative
           initiativeBonus
+          initiativeDice
           maximumHitPoints
           damage
           conditions {
@@ -62,6 +63,7 @@ function toFight(fightRef: useSessionFights_fight$key): Fight {
       characterId: fighter.characterId ?? null,
       initiative: fighter.initiative ?? null,
       initiativeBonus: fighter.initiativeBonus ?? null,
+      initiativeDice: fighter.initiativeDice ?? null,
       maximumHitPoints: fighter.maximumHitPoints ?? null,
     })),
   };

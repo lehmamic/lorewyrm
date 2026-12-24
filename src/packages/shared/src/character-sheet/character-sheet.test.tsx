@@ -100,7 +100,7 @@ describe('CharacterSheet', () => {
       'not proficientSaving throw+2',
       'not proficientAcrobatics+2',
       'not proficientSleight of Hand+2',
-      'proficientStealth+4',
+      expect.stringMatching(/^proficientStealthDDisadvantage: .*Chain Mail.*\+4$/),
     ]);
     expect(rows('Constitution')).toEqual(['proficientSaving throw+4']);
     expect(rows('Intelligence')).toEqual([

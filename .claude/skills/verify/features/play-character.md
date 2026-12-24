@@ -8,6 +8,7 @@ A player plays from the sheet: hit points, resources, conditions and items are k
 - `play-resources` uses up a feature such as `Second Wind`.
 - `play-conditions` adds a condition.
 - `play-inventory` equips and adds items. Armor changes the armor class.
+- `play-armor` puts armor and a shield on and off: armor class, attacks, disadvantage, spells and inactive features follow, in print and over MCP too.
 - `play-rest` restores everything and can be undone.
 - `level-up` walks through hit points and new features.
 - `character-status` retires a character, with undo.
@@ -110,6 +111,124 @@ signin
 goto /characters/<bruna>
 see h1 "Not found"
 refused /[Nn]ot found/ mcp get_character {"characterId":"<brunaPlain>"}
+```
+
+- **Armor and shield on and off.** A level 1 monk (Strength +1, Dexterity +3, Wisdom +3, spear) has no training with armor. Without leather armor and shield: armor class 16, spear +5 and 1d6+3. With both: armor class 14, spear +3 and 1d6+1, disadvantage with its reason, no spells, two features off. Sheet, print view and MCP agree. It needs no other journey and uses a character of the game master without a campaign, built over GraphQL.
+
+```steps gm
+signin
+graphql mutation { startOwnCharacter(input: { ruleSystemId: "dnd-2024" }) { character { id } errors { ... on Error { message } } } }
+keep monk startOwnCharacter character id
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<monk>", stepId: "details", state: $state, name: "Sora Reed" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":1,\"values\":{\"str\":10,\"dex\":10,\"con\":10,\"int\":10,\"wis\":10,\"cha\":10},\"choices\":{\"dnd-2024:class:monk#skills\":{\"entries\":[\"dnd-2024:skill:acrobatics\",\"dnd-2024:skill:athletics\"]},\"dnd-2024:class:monk#tool\":{\"entries\":[\"dnd-2024:tool:alchemists-supplies\"]},\"create#languages\":{\"entries\":[\"dnd-2024:language:common-sign-language\",\"dnd-2024:language:draconic\"]},\"dnd-2024:feat:magic-initiate-cleric#cantrips\":{\"entries\":[\"dnd-2024:spell:guidance\",\"dnd-2024:spell:light\"]},\"dnd-2024:feat:magic-initiate-cleric#spellcasting-ability\":{\"options\":[\"int\"]},\"create#ability-method\":{\"options\":[\"roll\"]},\"create#rolled-scores\":{\"rolls\":[12,16,12,10,16,10],\"assign\":{\"str\":12,\"dex\":16,\"con\":12,\"int\":10,\"wis\":16,\"cha\":10}},\"dnd-2024:background:acolyte#ability-scores\":{\"assign\":{\"cha\":2,\"int\":1}},\"dnd-2024:feat:magic-initiate-cleric#level-1-spell\":{\"entries\":[\"dnd-2024:spell:guiding-bolt\"]},\"dnd-2024:class:monk#equipment\":{\"options\":[\"a\"]},\"dnd-2024:background:acolyte#equipment\":{\"options\":[\"b\"]}},\"entries\":[{\"id\":\"dnd-2024:class:monk\"},{\"id\":\"dnd-2024:background:acolyte\"},{\"id\":\"dnd-2024:species:dwarf\"}]}"}
+graphql mutation { completeCharacterWorkflow(input: { id: "<monk>" }) { errors { ... on Error { message } } } }
+mcp list_campaigns
+keep lamps "The Dimming Lamps" id
+mcp list_my_characters
+keep sora "Sora Reed" id
+goto /characters/<monk>
+see h1 "Sora Reed"
+click tab "Inventory"
+click button "Add an item"
+type "Leather Armor"
+click option /^Leather Armor/
+see button "Remove Leather Armor"
+click button "Add an item"
+type "Shield"
+click option ="Shield"
+see button "Remove Shield"
+click switch "Equip Leather Armor"
+click switch ="Equip Shield"
+text region "Overview" /Armor Class\s*14/
+text region "Overview" "No training with Leather Armor: Disadvantage on D20 Tests with Strength or Dexterity, and no spells can be cast."
+text region "Overview" "No training with Shield: no Armor Class bonus."
+shot armor-on-inventory
+click tab "Actions"
+text row /^Spear/ /2d20kl1\+3.*1d6\+1 piercing/
+text row /^Guiding Bolt/ /—/
+see first button "Disadvantage: No training with Leather Armor"
+see in table "Attacks" button "Not possible: No training with Leather Armor"
+click in group "Dexterity" first button "Disadvantage: No training with Leather Armor"
+see dialog "Disadvantage"
+shot armor-on-reason
+press "Escape"
+gone dialog "Disadvantage"
+shot armor-on-actions
+click tab "Spells"
+text region "Spellcasting" "no spells can be cast"
+shot armor-on-spells
+click tab "Features"
+text region "Features and Feats" "Martial Arts (only without armor and shield)"
+text region "Features and Feats" "Unarmored Defense (only without armor and shield)"
+shot armor-on-features
+settle
+reload
+see h1 "Sora Reed"
+text region "Overview" /Armor Class\s*14/
+size 390 844
+scroll region "Overview"
+shot armor-on-phone-overview
+scroll group "Dexterity"
+shot armor-on-phone-abilities
+click tab "Actions"
+scroll table "Attacks"
+shot armor-on-phone-attacks
+click tab "Inventory"
+scroll list "Items"
+shot armor-on-phone-inventory
+click tab "Features"
+scroll region "Features and Feats"
+shot armor-on-phone-features
+size 1440 900
+click button "Actions for Sora Reed"
+click menuitem "Print character sheet"
+see h1 "Print view"
+text region "Page 1" /Armor\s*Class\s*14/
+text region "Page 1" "No training with Leather Armor: Disadvantage"
+text region "Page 1" "No training with Shield: no Armor Class bonus."
+text region "Page 1" "Unarmored Defense (only without armor and shield)"
+text region "Page 1" /Spear\s*\+3\s*D\s*1d6\+1/
+see first text "No training with Leather Armor"
+gone region "Continuation"
+shot armor-on-print
+size 390 844
+shot armor-on-phone-print
+size 1440 900
+mcp get_character {"characterId":"<sora>"}
+answer /armorClass\\":14/
+answer /2d20kl1\+3/
+mcp describe_character_rolls {"campaignId":"<lamps>","character":{"systemId":"dnd-2024","level":1,"values":{"str":12,"dex":16,"con":12,"int":11,"wis":16,"cha":12},"choices":{},"entries":[{"id":"dnd-2024:class:monk"},{"id":"dnd-2024:weapon:spear","as":"equipped"},{"id":"dnd-2024:armor:leather","as":"equipped"},{"id":"dnd-2024:armor:shield","as":"equipped"}]}}
+answer /"2d20kl1\+3"/
+answer /1d6\+1 piercing/
+answer "No training with Leather Armor"
+click link "Back"
+see h1 "Sora Reed"
+click tab "Inventory"
+click switch "Equip Leather Armor"
+click switch ="Equip Shield"
+text region "Overview" /Armor Class\s*16/
+gone text "Armor Training"
+click tab "Actions"
+text row /^Spear/ /1d20\+5.*1d6\+3 piercing/
+text row /^Guiding Bolt/ /1d20\+2/
+gone button "Disadvantage: No training with Leather Armor"
+shot armor-off-actions
+click tab "Features"
+gone text "Inactive Features"
+click button "Actions for Sora Reed"
+click menuitem "Print character sheet"
+see h1 "Print view"
+text region "Page 1" /Armor\s*Class\s*16/
+text region "Page 1" /Spear\s*\+5\s*1d6\+3/
+gone text "No training with Leather Armor"
+gone text "Inactive Features"
+shot armor-off-print
+mcp get_character {"characterId":"<sora>"}
+answer /armorClass\\":16/
+lacks "No training with"
+mcp describe_character_rolls {"campaignId":"<lamps>","character":{"systemId":"dnd-2024","level":1,"values":{"str":12,"dex":16,"con":12,"int":11,"wis":16,"cha":12},"choices":{},"entries":[{"id":"dnd-2024:class:monk"},{"id":"dnd-2024:weapon:spear","as":"equipped"}]}}
+answer /"1d20\+5"/
+answer /1d6\+3 piercing/
+lacks "No training with"
 ```
 
 ## Gotchas

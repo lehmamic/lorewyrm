@@ -5,13 +5,22 @@ import { type SheetField, type SheetSection, sum } from '@lorewyrm/plugin-api';
 
 import { bindValue, boundKey, boundNumber } from '../../character-sheet/bind-value';
 import { isPlayerText } from '../../character-sheet/detail-text';
+import { rollValue } from '../../character-sheet/roll-circumstance';
 import { shownFields, shownResources, shownValues } from '../../character-sheet/sheet-content';
 import { signed } from '../../character-sheet/signed';
 import { valueLabel } from '../../rule-engine/value-label';
 import { PrintReady } from '../print-document-context';
 import { plainMarkdown } from '../print-markdown';
 import { PrintAttacks } from './print-attacks';
-import { entryItems, fieldText, inventoryItems, printedAttacks, type PrintSheetContent } from './print-content';
+import { PrintCircumstances } from './print-circumstances';
+import {
+  entryItems,
+  fieldText,
+  inventoryItems,
+  printedAttacks,
+  printedRolls,
+  type PrintSheetContent,
+} from './print-content';
 import { PrintListText } from './print-list';
 import {
   PrintFallbackFact,
@@ -98,7 +107,7 @@ function factsOf(field: SheetField, content: PrintSheetContent): Fact[] {
         ...rolls.map((roll) => ({
           key: roll.id,
           label: roll.label ?? roll.id,
-          text: roll.modifier === undefined ? roll.text : signed(roll.modifier),
+          text: [rollValue(roll), roll.circumstance?.short].filter(Boolean).join(' '),
         })),
       ];
     }
@@ -180,6 +189,12 @@ export function PrintSheetFallback({
           </PrintFallbackSection>
         );
       })}
+      <PrintCircumstances
+        rolls={printedRolls(
+          shown.flatMap(({ fields }) => fields.map(({ widget, rolls }) => ({ kind: widget, rolls }))),
+          content,
+        )}
+      />
       <PrintReady title={name} />
     </PrintFallbackRoot>
   );

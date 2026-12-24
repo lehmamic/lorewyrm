@@ -17,11 +17,11 @@ public sealed class PluginHostApiTests(ApiFactory factory) : IClassFixture<ApiFa
         {
             var host = await GetAsync(client);
 
-            Assert.Equal(["1.15"], host.GetProperty("apiVersions").EnumerateArray().Select(version => version.GetString()));
+            Assert.Equal(["1.16"], host.GetProperty("apiVersions").EnumerateArray().Select(version => version.GetString()));
             Assert.NotEmpty(host.GetProperty("buildId").GetString()!);
             var plugin = host.GetProperty("plugins").EnumerateArray()
                 .Single(candidate => candidate.GetProperty("systemId").GetString() == "dnd-2024");
-            Assert.Equal("1.13", plugin.GetProperty("api").GetString());
+            Assert.Equal("1.16", plugin.GetProperty("api").GetString());
             Assert.NotEmpty(plugin.GetProperty("version").GetString()!);
             Assert.False(host.TryGetProperty("packs", out _));
         }

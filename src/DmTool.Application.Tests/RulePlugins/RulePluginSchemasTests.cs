@@ -34,4 +34,43 @@ public sealed class RulePluginSchemasTests
     [InlineData("""{"roll":{"id":"athletics","type":"check","stat":"str","unknown":1}}""", false)]
     public void ValidatesRollRequestsWithUnevaluatedProperties(string json, bool valid) =>
         Assert.Equal(valid, RulePluginSchemas.Errors(RulePluginSchemas.RollRequest, ParseJson(json)).Count == 0);
+
+    [Theory]
+    [InlineData("""{"tone":"favorable","label":"Advantage","short":"A","reason":"Ember Focus"}""", true)]
+    [InlineData("""{"tone":"unfavorable","label":"Disadvantage","short":"D","reason":"No training with Ember Mail"}""", true)]
+    [InlineData("""{"tone":"impossible","label":"Not possible","short":"X","reason":"No training with Ember Mail"}""", true)]
+    [InlineData("""{"tone":"disadvantage","label":"Disadvantage","short":"D","reason":"Ember Mail"}""", false)]
+    [InlineData("""{"tone":"unfavorable","label":"","short":"D","reason":"Ember Mail"}""", false)]
+    [InlineData("""{"tone":"unfavorable","label":"Disadvantage","short":"Disadvantage","reason":"Ember Mail"}""", false)]
+    [InlineData("""{"tone":"unfavorable","label":"Disadvantage","short":"D"}""", false)]
+    public void ValidatesTheCircumstanceOfARoll(string circumstance, bool valid) =>
+        Assert.Equal(valid, DescriptionWith(circumstance).Count == 0);
+
+    [Theory]
+    [InlineData(1000, true)]
+    [InlineData(1001, false)]
+    public void LeavesRoomForSeveralLongEntryNamesInAReason(int length, bool valid) =>
+        Assert.Equal(
+            valid,
+            DescriptionWith($$"""{"tone":"unfavorable","label":"Disadvantage","short":"D","reason":"{{new string('x', length)}}"}""").Count == 0);
+
+    [Fact]
+    public void AllowsAnImpossibleRollToBeResolvedWithoutATotal() =>
+        Assert.Empty(RulePluginSchemas.Errors(
+            RulePluginSchemas.RollResult, ParseJson("""{"type":"attack","total":null,"dice":[],"outcome":null}""")));
+
+    [Theory]
+    [InlineData("initiative", true)]
+    [InlineData("Not a slug", false)]
+    public void LetsAPackNameTheInitiativeRollOfACharacter(string roll, bool valid) =>
+        Assert.Equal(
+            valid,
+            RulePluginSchemas.Errors(
+                RulePluginSchemas.PluginPack,
+                ParseJson($$$"""{"entries":[],"initiative":{"dice":"1d20","value":"initiative","roll":"{{{roll}}}"}}""")).Count == 0);
+
+    private static IReadOnlyList<string> DescriptionWith(string circumstance) =>
+        RulePluginSchemas.Errors(
+            RulePluginSchemas.RollDescriptions,
+            ParseJson($$"""[{"id":"strike","type":"attack","text":"2d20kl1+3","circumstance":{{circumstance}}}]"""));
 }

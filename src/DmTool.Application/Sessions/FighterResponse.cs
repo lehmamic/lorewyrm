@@ -12,6 +12,7 @@ public sealed record FighterResponse(
     string GroupKey,
     int? Initiative,
     int? InitiativeBonus,
+    string? InitiativeDice,
     int? MaximumHitPoints,
     int Damage,
     IReadOnlyList<FighterConditionResponse> Conditions,

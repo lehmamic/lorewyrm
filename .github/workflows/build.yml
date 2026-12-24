@@ -80,7 +80,6 @@ jobs:
       - name: Test
         run: dotnet test src/DmTool.slnx
 
-  # No step may run npm test or npm run smoke: they would put the pinned versions back.
   compatibility:
     name: Compatibility with the plugins in production
     runs-on: ubuntu-latest

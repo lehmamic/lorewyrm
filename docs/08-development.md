@@ -47,16 +47,17 @@ The app ships no rule plugin. `rule-plugins.json` pins a release of each plugin 
 
 | Command | What it checks |
 |---|---|
-| `npm run check` | Types, lint, dependency rules, format, translations, file names, links in the docs, the decision log and that no plugin is shipped |
+| `npm run check` | Types, lint, dependency rules, format, translations, file names, links in the docs, the decision log, that no plugin is shipped and that the compatibility job keeps the plugins of production |
 | `npm test` | All tests in TypeScript. One workspace: `npm test --workspace=@lorewyrm/shared` |
 | `npm run build:systems` | Builds the fixture plugins and checks them. `dotnet test` needs them and the fetched plugins first |
 | `dotnet test src/DmTool.slnx` | All tests in .NET. The integration tests need Docker |
 | `npm run build`, then `npm run smoke` | The built packages without a backend: the rule plugins in the built worker and the report of `lorewyrm inspect` |
 | `npm run packages:check` | Whether the npm packages need a new version |
 
-Pull requests run all of them except the smoke tests, in `.github/workflows/build.yml`.
+Pull requests run all of them in `.github/workflows/build.yml`, except the smoke tests of the Studio and of the inspect report. The one of the web app
+runs in the compatibility job.
 
-Its job **Compatibility with the plugins in production** reads the plugin versions from `GET /api/plugin-host` of production, fetches those releases
+The job **Compatibility with the plugins in production** reads the plugin versions from `GET /api/plugin-host` of production, fetches those releases
 and runs their golden cases on Jint, in the worker runtime and in the built worker of the web app. When production cannot be reached, it takes the
 pinned versions and shows a warning. It is the only check that asks production.
 
@@ -74,6 +75,7 @@ A test or check fails when one of these is stale.
 | The JSON Schema of the plugin API | `npm run schema:types` |
 | A GraphQL fragment or query | `npm run relay` (`dev`, `build`, `typecheck` and `test` do it themselves) |
 | The logo | `npm run build:brand` |
+| The pin of `dnd-2024`, when `HighestLevelTests` fails | Copy src/test/level-20-characters.snap.json of [lorewyrm.plugins.dnd2024](https://github.com/lehmamic/lorewyrm.plugins.dnd2024) at the tag of that release to `src/DmTool.IntegrationTests/RulePlugins/level-20-characters.json` |
 
 ## Smoke tests
 

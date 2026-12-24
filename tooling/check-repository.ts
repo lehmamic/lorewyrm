@@ -2,6 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
+import { parse } from 'yaml';
+
 import { parsePins } from './fetch-plugins.ts';
 
 export type Repository = {
@@ -151,13 +153,48 @@ function decisionProblems({ files, read }: Repository): string[] {
 const shippingFiles = ['src/DmTool.Server/DmTool.Server.csproj', '.github/workflows/deploy.yml', 'src/web/Dockerfile'];
 
 function shippedPluginProblems({ read }: Repository): string[] {
-  const forbidden = ['src/systems', '..\\systems', ...parsePins(read('rule-plugins.json')).map(({ id }) => id)];
+  const forbidden = [
+    'src/systems',
+    '..\\systems',
+    '../systems',
+    ...parsePins(read('rule-plugins.json')).map(({ id }) => id),
+  ];
   return shippingFiles.flatMap((file) => {
     const text = read(file);
     return forbidden
       .filter((name) => text.includes(name))
       .map((name) => `${file}: names ${name}. Plugins are uploaded to a running server, not shipped with the app.`);
   });
+}
+
+const buildWorkflow = '.github/workflows/build.yml';
+
+type Workflow = { jobs?: Record<string, { steps?: { run?: string }[] } | undefined> } | null;
+
+function fetchesPinnedPlugins(command: string): boolean {
+  if (/plugins:fetch|fetch-plugins\.ts/.test(command)) {
+    return !/plugins:fetch\s.*--\s.*--production\b|fetch-plugins\.ts\s.*--production\b/.test(command);
+  }
+  const [npmCommand] = command.split(' -- ');
+  return /\bnpm\s(.*\s)?(test(:\S+)?|smoke)(\s|$)/.test(npmCommand!);
+}
+
+function compatibilityJobProblems({ read }: Repository): string[] {
+  const steps = (parse(read(buildWorkflow)) as Workflow)?.jobs?.['compatibility']?.steps;
+  if (!steps) {
+    return [
+      `${buildWorkflow}: has no job "compatibility" with steps. After a rename, change the name in this check too.`,
+    ];
+  }
+  return steps
+    .flatMap(({ run = '' }) => run.replace(/\\\n/g, ' ').split(/[\n;&|]+/))
+    .map((command) => command.trim())
+    .filter(fetchesPinnedPlugins)
+    .map(
+      (command) =>
+        `${buildWorkflow}: "${command}" in the job "compatibility" puts the pinned plugins in place of those of production. ` +
+        'Call the test runner directly, and fetch only with "npm run plugins:fetch -- --production".',
+    );
 }
 
 export function repositoryProblems(repository: Repository = localRepository()): string[] {
@@ -168,6 +205,7 @@ export function repositoryProblems(repository: Repository = localRepository()): 
     referenceProblems,
     decisionProblems,
     shippedPluginProblems,
+    compatibilityJobProblems,
   ].flatMap((check) => check(repository));
 }
 
@@ -177,5 +215,5 @@ if (process.argv[1] === import.meta.filename) {
     console.error(problems.join('\n'));
     process.exit(1);
   }
-  console.log('file names, links, decision log and shipped files ok');
+  console.log('file names, links, decision log, shipped files and compatibility job ok');
 }

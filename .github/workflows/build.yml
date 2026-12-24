@@ -19,6 +19,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # The released snapshots of the plugins are compared with main
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -40,6 +43,9 @@ jobs:
 
       - name: Format
         run: npm run format:check
+
+      - name: Translations
+        run: npm run lingui:check
 
       - name: Headless browser for the tests of tooling/verify
         run: npx playwright install --with-deps --only-shell chromium

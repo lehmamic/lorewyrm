@@ -1,7 +1,7 @@
 import { ARTICLE_CATEGORIES, CAMPAIGN_ONLY_CATEGORIES } from '../lib';
 import { CATEGORY_ICONS, KindIcon } from '../components/Icon';
 
-/** world-builder Lucide icon names, shown next to each category so the two stay in sync */
+/** Lucide icon names, shown next to each category */
 const LUCIDE_NAME: Record<string, string> = {
   general: 'file-text', geography: 'mountain', settlement: 'castle', building: 'building-2', country: 'flag', person: 'user-round',
   organisation: 'network', species: 'paw-print', culture: 'users', religion: 'church', deity: 'flame', myth: 'moon-star', tradition: 'hand-heart',
@@ -27,15 +27,15 @@ function Grid({ cats, kind }: { cats: Record<string, string>; kind: 'world' | 'd
   );
 }
 
-/** demo page: every article category with its icon, as taken over from world-builder */
+/** demo page: every article category with its icon */
 export function Categories() {
   return (
     <div className="page wide" style={{ maxWidth: 1200 }}>
       <div className="page-head"><div><div className="muted small">Demo</div><h1>Artikel-Kategorien</h1></div></div>
-      <p className="muted small" style={{ marginTop: -8 }}>Schlüssel, Bezeichnungen, Reihenfolge und Icons wie in world-builder (<code>use-article-categories.ts</code>). Rechts das kleine Icon, wie es in Listen erscheint.</p>
-      <div className="section-title" style={{ margin: '16px 0 8px' }}>World-builder · {Object.keys(ARTICLE_CATEGORIES).length}</div>
+      <p className="muted small" style={{ marginTop: -8 }}>Schlüssel, Bezeichnungen, Reihenfolge und Icons. Rechts das kleine Icon, wie es in Listen erscheint.</p>
+      <div className="section-title" style={{ margin: '16px 0 8px' }}>Artikel · {Object.keys(ARTICLE_CATEGORIES).length}</div>
       <Grid cats={ARTICLE_CATEGORIES} kind="world" />
-      <div className="section-title" style={{ margin: '20px 0 8px' }}>Nur in Kampagnen · neu, nicht in world-builder</div>
+      <div className="section-title" style={{ margin: '20px 0 8px' }}>Nur in Kampagnen</div>
       <Grid cats={CAMPAIGN_ONLY_CATEGORIES} kind="doc" />
     </div>
   );

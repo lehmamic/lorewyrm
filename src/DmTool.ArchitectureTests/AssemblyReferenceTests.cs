@@ -18,7 +18,7 @@ public sealed class AssemblyReferenceTests
 
         Assert.True(
             unexpected.Length == 0,
-            $"The domain must stay free of dependencies (ADR-001), but references: {string.Join(", ", unexpected)}");
+            $"The domain must stay free of dependencies, but references: {string.Join(", ", unexpected)}");
     }
 
     [Fact]

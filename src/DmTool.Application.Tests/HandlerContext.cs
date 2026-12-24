@@ -166,7 +166,7 @@ internal sealed class HandlerContext
         new(
             Statblocks,
             new StatblockRules(RulePluginSelection, CharacterRuleEngine(Substitute.For<IRuleEngine>())),
-            new StatblockResolver(Statblocks, CompendiumEntryLookup, SourceAccess),
+            StatblockResolver(Substitute.For<IRuleEngine>()),
             Characters,
             LootReferences,
             EntryReplacementCatalog);
@@ -236,6 +236,9 @@ internal sealed class HandlerContext
             Clock,
             NullLogger<StatblockMigrator>.Instance);
 
+    public StatblockResolver StatblockResolver(IRuleEngine engine) =>
+        new(Statblocks, StatblockMigrator(engine), CompendiumEntryLookup, SourceAccess);
+
     public MigrationTrial MigrationTrial(IRuleEngine engine) =>
         new(
             Campaigns,
@@ -265,7 +268,7 @@ internal sealed class HandlerContext
             SourceAccess,
             Statblocks,
             new StatblockRules(RulePluginSelection, CharacterRuleEngine(engine)),
-            new StatblockResolver(Statblocks, CompendiumEntryLookup, SourceAccess));
+            StatblockResolver(engine));
 
     public User Has(User user)
     {

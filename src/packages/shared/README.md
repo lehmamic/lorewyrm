@@ -9,6 +9,8 @@ shell and the settings. The apps (`src/web`, `src/studio/src/renderer`) render `
   session={session}
   fetchGraphQL={fetchGraphQL}
   createRouter={(routes) => createBrowserRouter(routes)}
+  createPluginHost={createWorkerPluginHost}
+  platform={platform}
   settingsExtensions={[agentSettingsExtension]}
   loadMessages={loadStudioMessages}
 />
@@ -19,12 +21,11 @@ environment, the session (`useSession`) and the router with the app shell.
 
 ## Routes
 
-`createAppRoutes` in `src/routing/` holds the route tree: `/` Dashboard, `/campaigns`, `/worlds`,
-`/settings/:section` and a not-found page. A route sets the context bar through its `handle`
+`createAppRoutes` in `src/routing/` holds the route tree of both apps. A route sets the context bar through its `handle`
 (`{ context: ContextKind.Campaign }`). Paths live in `AppPath`.
 
 Every route below `/campaigns/:campaignId` renders inside `CampaignThemeScope`, which applies the accent and heading font
-of the campaign's rule plugin to the page. Background and surfaces are the same as everywhere else. Header, context bar, the campaign list and everything else stay neutral.
+of the campaign's rule plugin to the page. Everything else stays neutral.
 
 ## Rule system UI
 
@@ -42,7 +43,7 @@ the component by `npm run relay` (root `relay.config.json`, project `shared`; `w
 
 All visible texts go through Lingui macros. English is the source, German lives in `src/locales/de.po`
 (`npm run lingui:extract` updates it). The Studio has its own catalog for its texts and passes it as
-`loadMessages`. The language is chosen per device (`dm-tool-locale`), defaulting to the browser language.
+`loadMessages`. The language is saved for the account and on the device. Without a choice it follows the browser.
 
 ## Commands
 

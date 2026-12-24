@@ -183,7 +183,7 @@ and the sandbox of rule plugins.
 node tooling/verify/verify.ts smoke studio --only "agent"
 ```
 
-The specs live in `smoke/`, `AGENTS.md` says how to add a route. A new page needs its line there, a new feature needs its journey here.
+The specs live in `smoke/`, `docs/08-development.md` says how to add a route. A new page needs its line there, a new feature needs its journey here.
 
 ## Evidence
 

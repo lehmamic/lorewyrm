@@ -282,7 +282,7 @@ export async function removeWithUndo(ctx: { toast: (t: Toast) => void; bump: () 
 export const KIND_LABEL: Record<string, string> = { npc: 'NSC', doc: 'Kampagnen-Artikel', world: 'Welt-Artikel' };
 export const DOC_TYPES: Record<string, string> = { part: 'Plot', scene: 'Szene', quest: 'Plot', place: 'Ort', note: 'Notiz', article: 'Artikel', plot: 'Plot', overview: 'Übersicht', log: 'Stand', cast: 'Besetzung', secret: 'Geheimwissen' };
 
-/** article categories, same keys, labels and order as world-builder (`use-article-categories.ts`); icons in `components/Icon.tsx` */
+/** article categories; icons in `components/Icon.tsx` */
 export const ARTICLE_CATEGORIES: Record<string, string> = {
   general: 'Allgemein', geography: 'Geografie', settlement: 'Siedlung', building: 'Gebäude', country: 'Land', person: 'Person',
   organisation: 'Organisation', species: 'Spezies', culture: 'Kultur / Ethnie', religion: 'Religion', deity: 'Gottheit', myth: 'Mythos',
@@ -290,7 +290,7 @@ export const ARTICLE_CATEGORIES: Record<string, string> = {
   conflict: 'Konflikt', item: 'Gegenstand', material: 'Material', vehicle: 'Fahrzeug', technology: 'Technologie', spell: 'Zauber',
   'natural-law': 'Naturgesetz', condition: 'Zustand', document: 'Dokument', prose: 'Prosa', plot: 'Plot', 'session-report': 'Sitzungsbericht',
 };
-/** categories that only exist in campaigns, not in world-builder: «scene» and the session log */
+/** categories that only exist in campaigns: «scene» and the session log */
 export const CAMPAIGN_ONLY_CATEGORIES: Record<string, string> = { scene: 'Szene', log: 'Session-Log' };
 /** campaign articles use the same categories plus the campaign-only ones */
 export const DOC_CATEGORIES: Record<string, string> = { ...CAMPAIGN_ONLY_CATEGORIES, ...ARTICLE_CATEGORIES };

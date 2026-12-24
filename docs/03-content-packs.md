@@ -1,45 +1,45 @@
 # Content packs: build, check, upload
 
-A content pack brings compendium entries and their images for one rule system. The way is the same for every pack and
-every system. Model and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md).
+A content pack brings compendium entries, book text and images for one rule system. The steps are the same for every pack. Why content comes in
+packs is in [ADR-006](14-decision-log/adr-006-compendium-and-content-packs.md).
 
-Book content never goes into this repository or the container image. Locally the server can import packs from a folder at
-start (`Compendium:PackPath`, see `AGENTS.md`); a server in the cluster gets them by upload.
+Book content never goes into this repository or the container image. A server in the cluster gets it by upload. A local server can also
+import packs from a folder at start (`Compendium:PackPath`, see [08-development.md](08-development.md#run)).
 
 ## 1. Get the role (once)
 
-Uploading needs the Keycloak realm role `administrator` or `package-publisher`. The local test user is an administrator. In
-production assign the role as described in [infrastructure/README.md](../infrastructure/README.md#administrators).
-`package-publisher` is for CI, see [Package publisher](../infrastructure/README.md#package-publisher).
+Uploading needs the Keycloak realm role `administrator` or `package-publisher`. The local test user is an administrator. In production, assign
+the role as described under [Administrators](../infrastructure/README.md#administrators). CI uses the
+[package publisher](../infrastructure/README.md#package-publisher).
 
 ## 2. Build
 
-The D&D 2024 pack is built in the repository `dnd-books`:
+The D&D 2024 pack is built in the private repository `dnd-books`:
 
 ```bash
 uv run tools/compendium/build_pack.py
 ```
 
-The result is the folder `dist/compendium/dnd-2024-core` with `pack.json` and `images/`. Any other pack has the same
-layout; samples are in `src/packages/plugin-api/fixtures/content-packs/`.
+The result is a folder with `pack.json` and `images/`. Every pack has this layout. Samples are in
+`src/packages/plugin-api/fixtures/content-packs/`.
 
-### Filters and book text
+These parts of `pack.json` are optional:
 
-Both are optional, see [ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md).
-
-- `manifest.facets`: labels for values of a filter that the plugin does not name. Which `data` keys can be filtered is declared by the plugin
-  (`facets` in its `pack.json`), and its labels win. A key the plugin does not declare can be filtered for the entries of this pack only.
 - `manifest.sources[].published`: when a book was published, `YYYY-MM` or `YYYY-MM-DD`. When two open books define an entry differently, the
-  newest wins; without a date a book counts as the oldest. A server older than plugin API 1.15 rejects the field, so deploy first.
-- `books`: the text of a source of the pack, as chapters with sections in GitHub Markdown without HTML.
+  newest wins. A book without a date counts as the oldest.
+- `manifest.facets`: labels for filter values that the plugin does not name. A key that the plugin does not declare as a filter works only for the
+  entries of this pack.
+- `books`: the text of a source, as chapters with sections in GitHub Markdown without HTML.
+- `entries`: leave them out for a pack that is only a book.
 
-| Link in the text | Meaning |
+| Link in a section | Meaning |
 |---|---|
 | `![alt](images/<file>)` | Image of the pack |
 | `[Ember Dart](entry:<system>:<type>:<slug>)` | Opens the entry |
 | `[Resting](section:<chapter>/<section>)` | Another section of the same book |
 
-A pack may have no `entries`, so a large book can be a pack of its own and stay below the limits in step 5.
+A source of the kind `srd` is open for everyone. With chapters in `books` it is on the shelf as a readable book, with its `license` and
+`attribution`.
 
 ### Rename an entry
 
@@ -74,25 +74,19 @@ package alone shows.
 npm run packs:validate -- <folder>
 ```
 
-To see what a pack or plugin contains and what is missing, write an HTML report:
+`inspect` writes an HTML report of what a pack contains, what is missing and what differs from another version:
 
 ```bash
 node tooling/lorewyrm.ts inspect <folder> --with src/systems/dnd-2024
-node tooling/lorewyrm.ts inspect src/systems/dnd-2024 --reference <dnd-books>/content/compendium/srd-5.2.1-names.yaml
 node tooling/lorewyrm.ts inspect <folder> --compare production
 ```
 
-It lists the entries per type with source and languages, the relations (class, subclasses, features per level, spell lists), gaps, and the
-differences to a reference, another version or the server. The report of a book pack holds names from the book: never publish it. Reasons and options:
-[ADR-045](14-decision-log/adr-045-inspecting-packages-with-the-cli.md) and the [README of the CLI](../src/packages/cli/README.md#inspect-a-package).
-
-### Open rules as a book
-
-A source of the kind `srd` with chapters in `books` is a readable book for everyone, with and without a campaign. The shelf and the reader
-show its `license` (`CC-BY-4.0` and `CC-BY-SA-4.0` with a link) and its `attribution`, which may contain Markdown and is not translated. An
-`srd` source without chapters is not on the shelf. It is never assigned or unlocked, so it is not in the administration of the books.
+The report of a book pack holds names from the book. Never publish it. All options are in the
+[README of the CLI](../src/packages/cli/README.md#inspect-a-package).
 
 ## 4. Upload
+
+Raise `manifest.version` for every change, also for a small one. Finish a sign-in in the Studio first, because both use the port 47813.
 
 ```bash
 npm run packs:upload -- <folder> --target local
@@ -100,24 +94,27 @@ npm run packs:upload -- <folder> --target production --dry-run
 npm run packs:upload -- <folder> --target production
 ```
 
-The command checks the pack again, opens the browser for the sign-in, and sends the pack as a zip to `POST /admin/packages`. With
-`--dry-run` the server checks everything and writes nothing. The folder of a rule plugin or a finished zip works too. Every change of a pack needs a new
-`manifest.version`, also a small one. Close a Studio sign-in first: both use the port 47813. `LOREWYRM_ISSUER` and
-`LOREWYRM_API_URL` override the addresses of the target.
+The command checks the pack, opens the browser for the sign-in and uploads the pack. It also takes a zip or a rule plugin. With `--dry-run` the
+server checks everything and writes nothing.
 
-Outside this repository the same commands come from npm: `npx @lorewyrm/cli pack validate <folder>` and `npx @lorewyrm/cli upload <folder>`. In CI
-set `LOREWYRM_PUBLISHER_SECRET` ([Package publisher](../infrastructure/README.md#package-publisher)), then nobody has to sign in. See
-[`src/packages/cli/README.md`](../src/packages/cli/README.md).
+Do not upload while a new version of the server is being deployed. Uploads wait for each other only within one server, and two servers run
+during a deploy. If two uploads met, upload the packs again one after the other, each with a new version.
+
+Outside this repository use `npx @lorewyrm/cli`, see its [README](../src/packages/cli/README.md).
 
 ## 5. Read the result
 
 | Status | Meaning |
 |---|---|
 | `imported` | The pack is new |
-| `updated` | Only changed entries were written; entries left out of the pack are marked as removed. An entry that another pack still has stays |
-| `unchanged` | The server already has exactly this pack, had exactly this rule plugin until a newer version replaced it, or the pack is [retired](#8-retire-a-pack) (see `warnings`). The compendium packs of a replaced version are not imported |
+| `updated` | Changed entries were written. Entries that are no longer in the pack are marked as removed |
+| `unchanged` | The server already has this content, or the pack is [retired](#8-retire-a-pack). See `warnings` |
 
-`imported` and `updated` are also what a dry run answers: it runs every check and writes nothing.
+A pack never changes the content of another one. The result lists where they meet:
+
+- `extendedIds`: entries of other packs for which this pack brings its own version.
+- `ruleConflicts`: entries for which another book has other rule data, and which book wins by date. A game master can change the order of
+  the books in a campaign.
 
 A dry run of a rule plugin also tries to migrate every character and stat block of the system with an older `stateVersion`, with the code
 of the real run. The command prints how many are ok, failed and, for characters, waiting for a locked book, then each failed id with its
@@ -126,87 +123,47 @@ state version and message. With a failure it ends with exit code 1
 
 For a pack with books the result also counts the changed and removed sections.
 
-A pack may bring entries and chapters that another pack already has. It adds its own layer and never changes the other one. `extendedIds` in
-the result names the entries of other packs that got a layer with this import; the command prints the first ten. A book of several packs is
-shown once, with the chapters of the pack that was imported first (for an `srd` source the one of the plugin). So after uploading
-`dnd-2024-phb` next to `dnd-2024-core` the reader still shows the chapters of `dnd-2024-core`, until that pack is [retired](#8-retire-a-pack).
-
-When another book has other rule data for an entry of the pack, `ruleConflicts` in the result names both books, says which one wins by date and links
-both versions; the command prints the first ten. Other wording is no conflict. It is empty for an unchanged pack. In a campaign the order of the
-game master can turn the winner around ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
-
-Do not upload packs while a new version of the server is being deployed, for two reasons:
-
-- The old version does not know the layers of chapters.
-- Two servers run at that time, and uploads wait for each other only within one server. Two uploads at the same moment can drop the layer
-  of one pack from an entry or chapter that both packs have. Uploading that pack again without a new version answers `unchanged` and repairs nothing.
-
-If it happened, upload the packs that share the entries or the book once more, one after the other, each with a new version.
+A book that several packs bring is shown with the chapters of the pack that was imported first. To show those of a new pack,
+[retire](#8-retire-a-pack) the old one.
 
 | Error | What to do |
 |---|---|
 | 403, or "no realm role" | Assign the role, then run the command again |
-| 409 | The server has, or had until a newer version replaced it, this version with other content. Raise `manifest.version` and upload again. Only `-dev` versions such as `1.1.0-dev.1` may be overwritten |
-| 413 | The archive is larger than 90 MB |
-| 422 | The pack or the zip is invalid. Every problem is listed and nothing was written |
+| 409 | The server knows this version with other content. Raise `manifest.version`. Only `-dev` versions such as `1.1.0-dev.1` may be overwritten |
+| 413 | The archive is larger than 90 MB. Split the pack |
+| 422 | The pack is invalid. Every problem is listed and nothing was written |
 | 504, 524 or a lost connection | The import may still be running. Run the command again later, it should report `unchanged` |
 
-Further limits: 5,000 files and 256 MB unpacked, and 15 MB for the `manifest.json`, `system.js` and `pack.json` of a rule plugin
-together, because they are stored as one MongoDB document. The import uses no transaction: if the server stops in the middle, run
-the same upload again and it completes the rest. Uploading the previous version instead goes back to it. Uploads run one
-after the other: a second one waits until the first is done.
+A pack may have at most 5,000 files and 256 MB unpacked. If the server stops during an import, run the same upload again. It completes the rest.
 
-### The endpoint for packages
+### Rule plugins
 
-`POST /admin/packages` takes content packs and rule plugins as `application/zip` and recognizes the kind by the content:
+`POST /admin/packages` takes plugins and content packs as a zip and recognizes the kind by the files at its root:
 
-| Files at the root of the zip | Kind |
+| Files | Kind |
 |---|---|
-| `manifest.json` and `system.js`, optional `pack.json`, `golden.json` and `compendium/<pack-id>/` (each a content pack) | `plugin` |
-| `pack.json` with a `manifest`, optional `images/`, no `system.js` | `contentPack` |
+| `manifest.json` and `system.js`, optional `pack.json`, `golden.json` and `compendium/<pack-id>/` | plugin |
+| `pack.json` with a `manifest`, optional `images/` | content pack |
 
-Both kinds get the same answer. For a content pack `goldenCases` is 0 and `contentPacks` has one element. The alias answers with
-that element alone.
-
-```json
-{
-  "kind": "plugin",
-  "id": "dnd-2024",
-  "version": "1.4.0",
-  "status": "imported",
-  "warnings": [],
-  "details": { "goldenCases": 98, "contentPacks": [{ "packId": "dnd-2024-srd", "version": "1.0.0", "status": "imported", "added": 900 }] }
-}
-```
-
-The server checks every part first, runs the golden cases of a plugin and then writes, the plugin last. The errors are those of the table
-above, with all problems of all parts in `problems`. A plugin without golden cases is accepted with a warning. Its compendium packs
-belong to its system, have only sources of the kind `srd` and lie in a folder named like their id. Plugin and packs have versions of
-their own: a pack can get a new version while the plugin stays the same, the status is then `updated`.
-
-Only the highest installed version of a system brings its compendium packs, in any major. The packs of a lower version are checked but not
-imported, and `warnings` says so. The same goes for a prerelease, unless the server prefers prereleases (`RulePlugins:PreferPrereleases`).
-At start the server treats the plugins it ships with by the same rules. A pack with other content under the same version is then logged
-and not overwritten; only the folders in `Compendium:PackPath` overwrite. A higher version of a pack that was uploaded for a plugin stays:
-the start does not put the lower one it ships with over it.
+- The server runs the golden cases of a plugin before it writes anything. A plugin without golden cases is accepted with a warning.
+- `manifest.json`, `system.js` and `pack.json` of a plugin may have at most 15 MB together.
+- The packs in `compendium/` may have only sources of the kind `srd`. They are imported only from the highest installed version of the
+  system, and from a prerelease only when the server prefers prereleases (`RulePlugins:PreferPrereleases`).
 
 ## 6. Assign and unlock the books
 
-Uploading unlocks nothing: entries that are only in sources of the kind `book` do not appear in the search, and by id
-the API returns only their name. This applies locally too.
+After the upload a book is still closed, also locally. The search does not find its entries.
 
-1. As an administrator, open **Administration > People**, find the user and switch on their books, or open a book
-   under **Administration > Books** and switch on its people. Only people who have signed
-   in once are listed. Emails are not verified, so make sure you know who it is.
-2. As game master, open the settings of the campaign and switch on the books under **Books**. An administrator can switch on every book
-   there without step 1.
+1. As an administrator, open **Administration > People** and switch on the books of a person, or open a book under
+   **Administration > Books** and switch on its people. Only people who have signed in once are listed.
+2. As game master, open the settings of the campaign and switch on the books under **Books**. An administrator who is game master can do this without
+   step 1.
 
-The content is then open for everyone in that campaign, and only there. Administrators read every book without both steps. Revoking a book locks it at once.
+The content is then open for everyone in that campaign. Revoking a book closes it at once. Administrators can read every book without both steps.
 
 ## 7. Free rules in the D&D 2024 plugin
 
-The plugin `src/systems/dnd-2024` ships the whole SRD 5.2.1, so characters work without a content pack
-([ADR-019](14-decision-log/adr-019-compendium-entries-in-rule-plugins.md)). The files in `src/systems/dnd-2024/srd/` are
+The plugin `src/systems/dnd-2024` ships the whole SRD 5.2.1, so characters work without a content pack. The files in `src/systems/dnd-2024/srd/` are
 generated from the pack of step 2. Never edit them by hand. The extraction also writes the rules of
 `src/systems/dnd-2024/armor-rules.json` into the entries with those ids (see below) and the weapon into the damage rolls
 of each weapon:
@@ -216,8 +173,7 @@ node tooling/extract-srd.ts --pack <folder> --names <dnd-books>/content/compendi
 npm run build:systems
 ```
 
-Raise the version in `manifest.json` afterwards. Check that every option of a content pack can be chosen and every class
-and subclass played to level 20:
+Then raise the version in `manifest.json`. To check that every option of a content pack can be chosen and every class can be played to level 20, run:
 
 ```bash
 npm run packs:check-options -- <folder>
@@ -268,17 +224,14 @@ Training with armor (`dnd-2024:proficiency:light-armor`, `medium-armor`, `heavy-
 
 ## 8. Retire a pack
 
-An administrator retires a pack that others replace under **Administration > Content packs**. Before that, the page names how many entries
-and chapters no other active pack has. All layers and book sections of the pack are marked as removed, and nothing is deleted:
+Retire a pack when others replace it, under **Administration > Content packs**. The page first shows how many entries and chapters no other active
+pack has.
 
-- Another layer or pack that has an entry or a book takes over. An entry without one leaves the lists and still resolves by id.
-- A book that no active pack brings is in no list. Its licenses and unlocks stay.
-- **Restore** brings everything back. A layer that an import had removed before stays removed. It is refused when its `replaces` conflicts
-  with a pack uploaded since ([Rename an entry](#rename-an-entry)).
-- No upload brings the pack back, also not with a new version and not as a dry run: it writes nothing and answers `unchanged` with a warning.
-  The import at server start skips it and logs the warning. Restore the pack first, then upload.
+- Other packs take over the entries and books they also have. The rest leaves the lists and the shelf, but still resolves by id. Licenses and
+  unlocks stay.
+- Nothing is deleted. **Restore** brings the pack back. It is refused when its `replaces` conflicts with a pack uploaded since
+  ([Rename an entry](#rename-an-entry)).
+- Uploading a retired pack writes nothing and answers `unchanged` with a warning. Restore it first.
 - A pack that came with a plugin cannot be retired.
 
-Do not retire or restore a pack while a new version of the server is being deployed: the old version ignores the mark, still shows the
-sections and drops the mark when it saves. After a rollback to an older version, restore the retired packs and retire them again.
-If retiring stops in the middle, the pack is still listed as active: retire it again.
+Do not retire or restore a pack during a deploy. If retiring stops in the middle, the pack is still listed as active. Retire it again.

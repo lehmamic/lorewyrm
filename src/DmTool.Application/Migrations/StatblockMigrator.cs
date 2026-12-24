@@ -47,6 +47,26 @@ public sealed partial class StatblockMigrator(
         return statblock;
     }
 
+    internal async Task<IReadOnlyList<Statblock>> LoadMigratedAsync(
+        IReadOnlyCollection<Statblock> targets, Campaign campaign, CancellationToken cancellationToken)
+    {
+        if (targets.Count == 0)
+        {
+            return [];
+        }
+
+        var plugin = await plugins.ResolveMajorAsync(campaign.RuleSystemId, campaign.RuleSystemMajor, cancellationToken);
+        var migrated = new List<Statblock>(targets.Count);
+        foreach (var statblock in targets)
+        {
+            migrated.Add(plugin is not null && statblock.NeedsMigrationTo(plugin.Manifest.Version)
+                ? await LoadMigratedAsync(statblock, campaign, cancellationToken)
+                : statblock);
+        }
+
+        return migrated;
+    }
+
     internal async Task MigrateAsync(
         Statblock statblock, Campaign campaign, MigrationRun? run, CancellationToken cancellationToken)
     {

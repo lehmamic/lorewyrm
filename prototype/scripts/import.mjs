@@ -172,7 +172,7 @@ function md(src, file, resolve) {
 
 const worldId = f => { const r = path.relative(WORLD, f).replace(/(\.en)?\.md$/, '').replace(/\/index$/, ''); return 'world:' + (r === '' ? 'index' : r); };
 const world = new Map();
-/** Elarion still uses a few old category keys; the prototype uses the world-builder keys */
+/** Elarion still uses a few old category keys; the prototype uses the new ones */
 const CATEGORY_ALIAS = { generic: 'general', character: 'person', naturallaw: 'natural-law', report: 'session-report' };
 for (const f of walk(WORLD).filter(f => f.endsWith('.md') && !path.basename(f).startsWith('_'))) {
   const lang = f.endsWith('.en.md') ? 'en' : 'de';

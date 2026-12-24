@@ -15,7 +15,7 @@ as you through Keycloak and may do exactly what you may do in the app. An admini
    the sign-in in that agent yourself.**
 3. The agent gets its tokens and renews them itself.
 
-There are two ways to be known to Keycloak:
+Keycloak knows an agent in one of two ways:
 
 - **By its metadata document.** The agent identifies itself with a URL, and you enter nothing but the address. This works
   for Claude Code, Claude, VS Code, Codex and ChatGPT.
@@ -27,18 +27,8 @@ agents": after the first one, the next is not asked again.
 
 ## Agents
 
-No agent has been tried yet. The metadata documents were tested on 2026-12-22 with a script against a local Keycloak
-26.8.4: Claude Code, Claude, VS Code and Codex got a token, ChatGPT got an authorization code (the script cannot sign as
-ChatGPT to exchange it).
-
-| Agent | Way in | Status |
-|---|---|---|
-| Claude Code | metadata document, or `lorewyrm-mcp` | not yet tried |
-| Claude (web, desktop) | metadata document | not yet tried |
-| VS Code | metadata document | not yet tried |
-| Codex | metadata document, or `lorewyrm-mcp` | not yet tried |
-| ChatGPT | metadata document | not yet tried |
-| Gemini CLI | `lorewyrm-mcp` | not yet tried |
+None of these agents has been tried against production yet. A script tested the metadata documents against Keycloak 26.8.4.
+Claude Code, Claude, VS Code and Codex got a token. The test of ChatGPT ends at the authorization code.
 
 ### Claude Code
 
@@ -55,8 +45,7 @@ servers, so a local address does not work.
 
 ### VS Code
 
-Add an MCP server of the type HTTP with the address. VS Code uses its metadata document because Keycloak announces that it
-supports them.
+Add an MCP server of the type HTTP with the address.
 
 ### Codex
 

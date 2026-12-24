@@ -6,7 +6,68 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+import { noLongComments } from './tooling/eslint/no-long-comments.js';
+import { noRawDimensions } from './tooling/eslint/no-raw-dimensions.js';
+
+const local = { rules: { 'no-long-comments': noLongComments, 'no-raw-dimensions': noRawDimensions } };
+
 const dateMessage = 'Use js-joda instead of Date, see docs/14-decision-log/adr-002-js-joda-for-dates-and-times.md.';
+
+const restrictedDate = { name: 'Date', message: dateMessage };
+
+const restrictedDateProperties = [
+  { object: 'globalThis', property: 'Date', message: dateMessage },
+  { object: 'window', property: 'Date', message: dateMessage },
+];
+
+const restrictedSearchParams = {
+  name: 'react-router',
+  importNames: ['useSearchParams'],
+  message: 'Use useUrlState from routing/url-state in @lorewyrm/shared.',
+};
+
+const restrictedSyntax = [
+  {
+    selector:
+      "CallExpression[callee.name='useLazyLoadQuery'] Property[key.name='fetchPolicy'][value.value='network-only']",
+    message: 'Use useFreshQuery.',
+  },
+  {
+    selector: 'CallExpression[callee.name=/^(useQueryLoader|usePreloadedQuery)$/]',
+    message: 'Load the data of a view with useLazyLoadQuery, so that a refresh finds the query.',
+  },
+  {
+    selector: 'TSEnumDeclaration',
+    message: "Build an enum as `export const X = { A: 'a' as X }` with `export type X = 'a'`.",
+  },
+  {
+    selector: "JSXAttribute[name.name='style']",
+    message: 'No inline styles. Put a styled component into <name>.styled.tsx.',
+  },
+  {
+    selector: "JSXOpeningElement[name.name='select']",
+    message: 'Use Select or Combobox from @lorewyrm/design-system.',
+  },
+  {
+    selector:
+      "JSXOpeningElement[name.name=/^(input|Input)$/] JSXAttribute[name.name='type'][value.value=/^(date|time|datetime-local|month|week)$/]",
+    message: 'Use DatePicker, TimePicker or DateTimePicker from @lorewyrm/design-system.',
+  },
+  {
+    selector: 'VariableDeclarator[id.name=/^[A-Z].*(Btn|Img|Hdr|Lbl|Wrp|Cntr|Ctn)([A-Z]|$)/]',
+    message: 'Do not abbreviate the names of components.',
+  },
+];
+
+const mutationOutsideOfItsHook = {
+  selector: "CallExpression[callee.name='useMutation']",
+  message: 'Wrap a mutation in a use<Name>Mutation hook in use-<name>-mutation.ts.',
+};
+
+const rawColor = {
+  selector: 'TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}\\b|\\b(rgba?|hsla?|oklch)[(]/]',
+  message: 'Use a color token from @lorewyrm/design-system.',
+};
 
 export default defineConfig(
   globalIgnores([
@@ -89,35 +150,83 @@ export default defineConfig(
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/scripts/**', '**/*.config.ts'],
     rules: {
-      'no-restricted-globals': ['error', { name: 'Date', message: dateMessage }],
+      'no-restricted-globals': ['error', restrictedDate],
+      'no-restricted-properties': ['error', ...restrictedDateProperties],
+      '@typescript-eslint/no-restricted-types': ['error', { types: { Date: { message: dateMessage } } }],
+    },
+  },
+  {
+    files: ['src/packages/{shared,design-system}/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', '**/src/test/**'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        restrictedDate,
+        { name: 'fetch', message: 'Load API data through Relay. The app passes fetchGraphQL to AppRoot.' },
+        { name: 'confirm', message: 'Delete at once and offer undo with useUndoToast.' },
+      ],
+    },
+  },
+  {
+    files: ['src/systems/**/*.ts'],
+    rules: {
       'no-restricted-properties': [
         'error',
-        { object: 'globalThis', property: 'Date', message: dateMessage },
-        { object: 'window', property: 'Date', message: dateMessage },
+        ...restrictedDateProperties,
+        { object: 'Math', property: 'random', message: 'Use host.dice or host.random.' },
       ],
-      '@typescript-eslint/no-restricted-types': ['error', { types: { Date: { message: dateMessage } } }],
     },
   },
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: {
+      'no-restricted-imports': ['error', restrictedSearchParams],
+      'no-restricted-syntax': ['error', ...restrictedSyntax],
+    },
+  },
+  {
+    files: ['src/{packages/shared,packages/design-system,web,studio/src/renderer}/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', ...restrictedSyntax, mutationOutsideOfItsHook, rawColor] },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/*.styled.tsx'],
+    rules: {
       'no-restricted-imports': [
         'error',
-        {
-          name: 'react-router',
-          importNames: ['useSearchParams'],
-          message: 'Use useUrlState, see docs/14-decision-log/adr-032-view-state-in-the-url.md.',
-        },
+        restrictedSearchParams,
+        { name: 'next-yak', importNames: ['styled'], message: 'Styled components go into <name>.styled.tsx.' },
       ],
+    },
+  },
+  {
+    files: ['src/**/use-*-mutation.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...restrictedSyntax, rawColor] },
+  },
+  {
+    files: ['src/studio/src/main/**/*.ts'],
+    rules: {
       'no-restricted-syntax': [
         'error',
+        ...restrictedSyntax,
         {
           selector:
-            "CallExpression[callee.name='useLazyLoadQuery'] Property[key.name='fetchPolicy'][value.value='network-only']",
-          message: 'Use useFreshQuery, see docs/14-decision-log/adr-037-refreshing-data.md.',
+            "Property[key.name='contextIsolation'][value.value!=true], Property[key.name='nodeIntegration'][value.value!=false]",
+          message: 'Keep contextIsolation on and nodeIntegration off.',
         },
       ],
     },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}', 'tooling/**/*.ts', 'smoke/**/*.ts'],
+    ignores: ['src/packages/plugin-api/src/v1/schema-types.ts'],
+    plugins: { local },
+    rules: { 'local/no-long-comments': 'error' },
+  },
+  {
+    files: ['src/{packages/shared,packages/design-system,web,studio/src/renderer}/**/*.styled.tsx'],
+    plugins: { local },
+    rules: { 'local/no-raw-dimensions': 'error' },
   },
   {
     files: [

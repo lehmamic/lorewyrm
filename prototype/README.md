@@ -1,6 +1,6 @@
 # DM Tool – Prototyp
 
-Klickbarer Prototyp zum Verfeinern der Ideen aus `docs/01-brainstorming.md`. Wegwerfcode, kein Fundament.
+Klickbarer Prototyp zum Verfeinern der Ideen. Wegwerfcode, kein Fundament.
 
 ## Starten
 
@@ -73,4 +73,4 @@ Agent im Terminal statt im Browser: `cd workspace && claude` (nutzt `.mcp.json` 
 
 ## Nicht drin
 
-Charaktererschaffung und Charakterbogen (nur Name, Klasse, Stufe), Arcs und Phasen anlegen, Bilder und Karten, echte Logins und Einladungen, Druck nur rudimentär.
+Arcs und Phasen anlegen, Bilder und Karten, echte Logins und Einladungen, Druck nur rudimentär.

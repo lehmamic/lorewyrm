@@ -435,6 +435,17 @@
 - A character that needs a locked book waits and is not a failure ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 - The backups of a run are deleted 30 days after it, an exception to "never automatic" ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 
+2026-12-24 (compendium layers and migration, release 0.4.0; what is not built yet is noted in the entry or its ADR):
+
+- Entry views: the plugin describes the card and the stat block of an entry type as data and the app renders them, so that the app no longer knows the data of one rule system. An unknown format shows nothing, the former parsers stay as a fallback ([ADR-046](14-decision-log/adr-046-entry-views-from-the-plugin.md)).
+- SRD as a book: `srd` sources with chapters can be read by everyone, with attribution. They cannot be assigned or unlocked and are not in the book administration ([ADR-008](14-decision-log/adr-008-book-licenses-per-user-and-campaign.md), [ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Chapters belong to a pack, and a book is shown with the chapters of one pack, so that it never mixes two ([ADR-010](14-decision-log/adr-010-book-content-in-content-packs.md), [ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+- Retiring a content pack can be undone. Licenses and unlocks stay, no upload or server start brings the pack back, and packs that come with a plugin cannot be retired ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
+- A pack that a plugin brings is refused when uploaded on its own as a content pack, because that would make it possible to retire it. Not built yet.
+- Replaced entry ids (`replaces`): the old id resolves at once, and a run with a backup rewrites the references without marking texts as edited. Circles, two entries replacing one id and a change of type or rule system are refused ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
+- Trial migration: its report has only ids, numbers and cleaned error messages, because CI logs are public ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
+- Armor and shield: which armor a feature needs and its armor class formula are data on the entry (`armorRules`), not ids in the code, so that content packs can use them. The app shows the consequences and never refuses equipping ([content packs](03-content-packs.md), [ADR-005](14-decision-log/adr-005-generic-rule-systems-as-plugins.md)).
+
 ## Open questions
 
 - May a world have several rule systems (Elarion with D&D and Mausritter)? Campaigns already pick their own system; the question is about world content such as stat blocks.

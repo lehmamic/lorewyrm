@@ -75,6 +75,8 @@ Not mapped, and why:
 
 - Menus and notifications of the system: no step reaches them.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added.
+- Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it
+  with `mcp` and prove a refusal with `refused`.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".
 - What a migration run changes, and the confirmation of a new major: they need a second version of a plugin with a hook `migrate`, and no
   journey installs one yet. `install-rule-system` only tries it in a dry run. It does drive `/admin/migrations` with a run for replaced ids,

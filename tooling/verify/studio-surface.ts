@@ -84,10 +84,22 @@ function switchOffAutomaticUpdates(userData: string): () => void {
   return () => (before ? writeFileSync(file, before) : rmSync(file, { force: true }));
 }
 
+export function expectDisplay(
+  platform: NodeJS.Platform = process.platform,
+  { DISPLAY, WAYLAND_DISPLAY }: NodeJS.ProcessEnv = process.env,
+) {
+  if (platform === 'linux' && !DISPLAY && !WAYLAND_DISPLAY) {
+    throw new Error(
+      'The Studio needs a display on Linux, and "launch" found none. Run "Xvfb :99 &" and "export DISPLAY=:99", then "cleanup" and "launch".',
+    );
+  }
+}
+
 export async function openStudioSurface(
   options: StudioOptions,
 ): Promise<{ app: ElectronApplication; surface: Surface }> {
   const { person, issuer, serverUrl, webUrl, userData, downloads, log, update } = options;
+  expectDisplay();
   mkdirSync(userData, { recursive: true });
   const restoreUpdateSettings = update ? switchOffAutomaticUpdates(userData) : undefined;
   const { ELECTRON_RENDERER_URL: _, DM_STUDIO_UPDATE_FAKE: __, ...environment } = process.env;
@@ -106,7 +118,8 @@ export async function openStudioSurface(
       DMTOOL_ISSUER: issuer,
       DMTOOL_API_URL: serverUrl,
       DMTOOL_WEB_URL: webUrl,
-      DM_STUDIO_HIDDEN: '1',
+      // A hidden window paints nothing on Linux, so a screenshot would wait forever.
+      DM_STUDIO_HIDDEN: process.platform === 'linux' ? '0' : '1',
       ...(update ? { DM_STUDIO_UPDATE_FAKE: update } : {}),
       // Never the real agents of this computer or ~/.lorewyrm.
       DM_STUDIO_AGENT_PATH: join(import.meta.dirname, 'fake-agents'),

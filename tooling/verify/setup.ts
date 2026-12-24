@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import { findCliProblem } from './aspire.ts';
 import { CliError } from './cli.ts';
 import { repository } from './instance.ts';
 
@@ -22,6 +23,14 @@ function hasInstalledPackages(): boolean {
   );
 }
 
+const nodePty = 'node_modules/node-pty';
+
+// node-pty has no prebuild for Linux, and without it no agent starts in the Studio.
+export function planTerminalBuild(isInstalled: boolean, platform = process.platform, root = repository): string[][] {
+  const isBuilt = isInstalled && existsSync(join(root, nodePty, 'build/Release/pty.node'));
+  return platform !== 'linux' || isBuilt ? [] : [['npx', 'node-gyp', 'rebuild', `--directory=${nodePty}`]];
+}
+
 export async function setup(isDryRun: boolean) {
   const answers = async (file: string, args: string[], expected: RegExp) =>
     run(file, args).then(
@@ -37,14 +46,16 @@ export async function setup(isDryRun: boolean) {
     },
     { name: 'Docker', ok: await answers('docker', ['info'], /Server/), next: 'Start Docker.' },
     {
-      name: 'Aspire CLI',
-      ok: await answers('aspire', ['--version', '--nologo'], /^\d+\./m),
-      next: 'Install the Aspire CLI: dotnet tool install -g Aspire.Cli',
+      name: 'Aspire CLI 17 or newer',
+      ok: (await findCliProblem()) === null,
+      next: 'Install the Aspire CLI: dotnet tool update -g Aspire.Cli',
     },
   ];
+  const isInstalled = hasInstalledPackages();
   const commands = [
     // Replaces the whole folder, so only when a version differs.
-    ...(hasInstalledPackages() ? [] : [['npm', 'ci']]),
+    ...(isInstalled ? [] : [['npm', 'ci']]),
+    ...planTerminalBuild(isInstalled),
     // Does nothing when this version is already there.
     ['npx', 'playwright', 'install', '--only-shell', 'chromium'],
   ];

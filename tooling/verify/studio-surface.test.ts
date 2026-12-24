@@ -3,7 +3,7 @@ import { setTimeout } from 'node:timers/promises';
 
 import { describe, expect, it } from 'vitest';
 
-import { waitForFreeSignInPort } from './studio-surface.ts';
+import { expectDisplay, waitForFreeSignInPort } from './studio-surface.ts';
 
 async function occupyPort(): Promise<{ server: Server; port: number }> {
   const server = createServer();
@@ -14,6 +14,14 @@ async function occupyPort(): Promise<{ server: Server; port: number }> {
   }
   return { server, port: address.port };
 }
+
+describe('the display of the Studio', () => {
+  it('is asked for on Linux only', () => {
+    expect(() => expectDisplay('linux', {})).toThrow(/Xvfb :99/);
+    expect(() => expectDisplay('linux', { DISPLAY: ':99' })).not.toThrow();
+    expect(() => expectDisplay('darwin', {})).not.toThrow();
+  });
+});
 
 describe('the port of the Studio sign-in', () => {
   it('is waited for while another sign-in holds it', async () => {

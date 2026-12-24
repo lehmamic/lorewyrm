@@ -16,4 +16,6 @@ public sealed record ImportContentPackResponse(
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
     public IReadOnlyList<RuleConflictResponse> RuleConflicts { get; init; } = [];
+
+    public ImportContentPackResponse Warned(IReadOnlyList<string> warnings) => this with { Warnings = [.. Warnings, .. warnings] };
 }

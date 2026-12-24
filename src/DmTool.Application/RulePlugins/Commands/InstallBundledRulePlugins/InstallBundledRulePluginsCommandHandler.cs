@@ -57,7 +57,7 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
         RulePluginBundle bundle, InstallRulePluginCommand install, CancellationToken cancellationToken)
     {
         var plugin = await installer.PrepareAsync(install, cancellationToken);
-        if (bundle.Compendium.Count == 0 || plugin.Removed is not null)
+        if (plugin.Removed is not null)
         {
             return;
         }
@@ -70,14 +70,26 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
         }
 
         var installed = await plugins.ListBySystemAsync(manifest.SystemId, cancellationToken);
-        if (!updates.BringsCompendium(manifest.Version, installed))
+        var bringsCompendium = updates.BringsCompendium(manifest.Version, installed);
+        var kept = bringsCompendium ? prepared.Where(HasHigherPackInstalled).ToArray() : [];
+        ContentPackImport[] imports = [.. prepared.Except(kept)];
+
+        var findings = await compendium.CheckReplacementsAsync(
+            manifest, bundle.Pack, imports, bringsCompendium, cancellationToken);
+        if (findings.Problems.Count > 0)
         {
-            LogSkipped(manifest.SystemId.Value, manifest.Version.Value, prepared.Count);
-            return;
+            throw new PackageRejectedException(findings.Problems);
         }
 
-        var kept = prepared.Where(HasHigherPackInstalled).ToArray();
-        ContentPackImport[] imports = [.. prepared.Except(kept)];
+        if (!bringsCompendium)
+        {
+            if (prepared.Count > 0)
+            {
+                LogSkipped(manifest.SystemId.Value, manifest.Version.Value, prepared.Count);
+            }
+
+            return;
+        }
 
         string[] conflicts = [.. imports.Select(import => import.Conflict).Prepend(plugin.Conflict).OfType<string>()];
         if (conflicts.Length > 0)
@@ -91,6 +103,11 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
         }
 
         await compendium.ApplyAsync(imports, cancellationToken);
+        foreach (var warning in findings.Warnings)
+        {
+            LogWarned(manifest.SystemId.Value, warning);
+        }
+
         foreach (var import in imports.Select(import => import.Response))
         {
             LogImported(

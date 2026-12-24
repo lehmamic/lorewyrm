@@ -163,7 +163,7 @@ public sealed class LinkTargetTests
 
     private async Task<IEnumerable<string>> CompendiumNamesAsync(string locale = "en") =>
         (await new ListCompendiumLinkTargetsQueryHandler(
-                _context.Campaigns, _context.Compendium, _context.SourceAccess, _context.Policy)
+                _context.Campaigns, _context.Compendium, _context.SourceAccess, _context.EntryReplacementCatalog, _context.Policy)
             .Handle(new ListCompendiumLinkTargetsQuery(_campaign.Id, locale), Token))
         .Select(target => target.Name);
 

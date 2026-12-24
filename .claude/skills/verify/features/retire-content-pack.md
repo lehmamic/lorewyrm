@@ -8,6 +8,7 @@ An administrator takes a content pack out of use that others replace. Other pack
 - `pack-preview` says how many entries and chapters disappear.
 - `pack-retire` retires a pack, with undo.
 - `pack-restore` brings it back.
+- `pack-replacement` starts the rewriting of references once the pack that still had an old id is gone.
 - `pack-no-revival` keeps it retired when it is uploaded again.
 - `pack-book-gone` takes a book out of every list when no active pack brings it.
 - `pack-of-plugin` keeps a pack that came with a plugin.
@@ -244,6 +245,41 @@ graphql mutation { lockCampaignBook(input: { campaignId: "<campaign>", bookId: "
 
 ```steps admin
 graphql mutation { revokeBook(input: { userId: "<greta>", bookId: "dnd-2024:sample-book" }) { bookOwner { id } errors { ... on Error { message } } } }
+```
+
+- **A rename that waits for a retirement.** Another pack still has `brass-bell`, so the upload only warns, and the old id stays its own.
+  Retiring that pack makes the rename effective and starts the run.
+
+```steps admin
+graphql mutation { createWorld(input: { world: { kind: OWN, name: "Bell Harbour", description: "They ring a [bell](entry:daggerheart:item:brass-bell).", appearance: { color: AMBER } } }) { world { id } errors { ... on Error { message } } } }
+keep harbour createWorld world id
+http POST /admin/packages @tooling/verify/fixtures/content-packs/daggerheart-heirlooms
+answer "is still an entry of the content pack daggerheart-curios"
+graphql { compendiumEntriesByIds(ids: ["daggerheart:item:brass-bell"]) { name } }
+answer "Brass Bell"
+graphql { contentPacks { id packId } }
+keep curios contentPacks "daggerheart-curios" id
+click in navigation "Administration sections" link "Content packs"
+click button "Retire daggerheart-curios"
+click in alertdialog button "Retire pack"
+text row /daggerheart-curios/ "Retired"
+graphql { compendiumEntriesByIds(ids: ["daggerheart:item:brass-bell"]) { name } }
+answer "Silver Chime"
+click in navigation "Administration sections" link "Migrations"
+click first link "daggerheart-curios 1.1.0"
+see text "daggerheart:item:silver-chime"
+see first text ="Finished"
+shot rename-run
+graphql { world(id: "<harbour>") { description } }
+answer "entry:daggerheart:item:silver-chime"
+click button "Take back"
+click in alertdialog button "Take back the run"
+see first text ="Taken back"
+graphql { world(id: "<harbour>") { description } }
+answer "entry:daggerheart:item:brass-bell"
+graphql mutation { restoreContentPack(input: { id: "<curios>" }) { contentPack { id } errors { ... on Error { message } } } }
+graphql { compendiumEntriesByIds(ids: ["daggerheart:item:brass-bell"]) { name } }
+answer "Brass Bell"
 ```
 
 ## Gotchas

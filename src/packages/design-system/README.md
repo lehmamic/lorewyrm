@@ -36,7 +36,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Layout | `AppShell`, `ContentArea`, `ContextBar`, `DocumentLayout`, `Expandable`, `SettingRow`, `SettingsLayout`, `SettingsSection`, `ToolPanel`, `ToolRail`, `WorkspaceLayout` |
 | Navigation | `Accordion`, `Breadcrumb`, `NavList`, `Stepper`, `Tabs`, `Tree` |
 | Feedback | `ActivityPill`, `Alert`, `Banner`, `Toaster` with `toast()` |
-| Data display | `Card`, `Checklist`, `ConditionMonitor`, `Cover`, `DescriptionList`, `DicePool`, `EmptyState`, `HitPointBar`, `MarkdownView`, `MemberList`, `Pips`, `ProficiencyMark`, `Progress`, `RarityBadge`, `RarityName`, `SlotGrid`, `SortableList`, `Stat`, `Table`, `Tag` |
+| Data display | `Card`, `Checklist`, `ConditionMonitor`, `Cover`, `DescriptionList`, `DicePool`, `EmptyState`, `HintMark`, `HitPointBar`, `MarkdownView`, `MemberList`, `Pips`, `ProficiencyMark`, `Progress`, `RarityBadge`, `RarityName`, `SlotGrid`, `SortableList`, `Stat`, `Table`, `Tag` |
 | Print | `PrintPaper`, `PrintPage`, `PrintFrame`, `PrintMark`, `PrintCard`, `PrintCardGrid` |
 | Theme | `ThemeProvider`, `ThemeScope`, `ThemeToggle` |
 

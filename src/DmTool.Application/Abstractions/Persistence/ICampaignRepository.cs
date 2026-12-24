@@ -18,7 +18,7 @@ public interface ICampaignRepository
     Task<IReadOnlyList<Campaign>> ListByWorldAsync(WorldId worldId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CampaignId>> ListIdsByRuleSystemAsync(
-        RuleSystemId systemId, int major, CancellationToken cancellationToken);
+        RuleSystemId systemId, int? major, CancellationToken cancellationToken);
 
     Task<long> CountByWorldAsync(WorldId worldId, CancellationToken cancellationToken);
 

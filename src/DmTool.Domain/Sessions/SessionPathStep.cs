@@ -1,4 +1,5 @@
 using DmTool.Domain.Articles;
+using DmTool.Domain.Compendium;
 using NodaTime;
 
 namespace DmTool.Domain.Sessions;
@@ -27,4 +28,11 @@ public sealed record SessionPathStep
     public string? Note { get; }
 
     public Instant At { get; }
+
+    internal SessionPathStep WithEntryReferences(EntryReferenceMap map)
+    {
+        var note = map.Markdown($"run.path.{Id.Value:N}", Note, NoteMaxLength);
+
+        return note == Note ? this : new SessionPathStep(Id, SceneId, note, At);
+    }
 }

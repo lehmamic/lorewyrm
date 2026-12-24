@@ -731,5 +731,5 @@ public sealed class ImportContentPackTests
         _context.ContentPackImporter.PrepareAsync(Command(pack), rules: null, Token);
 
     private static ImportContentPackCommandHandler Handler(HandlerContext context) =>
-        new(context.ContentPackImporter, context.WriteLock);
+        new(context.ContentPackImporter, context.WriteLock, context.MigrationRuns);
 }

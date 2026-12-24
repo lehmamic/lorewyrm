@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.RulePlugins;
@@ -37,10 +38,29 @@ public sealed class PluginPackEntrySource : IRuleEntrySource
 
         return new PluginPackEntrySource(
             entries,
-            document.RootElement.TryGetProperty("theme", out var theme) ? theme.GetRawText() : null);
+            document.RootElement.TryGetProperty("theme", out var theme) ? theme.GetRawText() : null)
+        {
+            EntryIds = [.. entries.Keys.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)],
+            Claims = [.. entries.SelectMany(ClaimsOf)],
+        };
     }
 
+    private static IEnumerable<ReplacementClaim> ClaimsOf(KeyValuePair<string, JsonElement> entry) =>
+        CompendiumEntryId.IsValid(entry.Key)
+        && entry.Value.TryGetProperty("replaces", out var replaces)
+        && replaces.ValueKind == JsonValueKind.Array
+            ? replaces.EnumerateArray()
+                .Select(replaced => replaced.GetString()!)
+                .Where(CompendiumEntryId.IsValid)
+                .Select(replaced => new ReplacementClaim(
+                    CompendiumEntryId.From(entry.Key), CompendiumEntryId.From(replaced), IsActive: true))
+            : [];
+
     public IReadOnlyCollection<string> Ids => _entries.Keys;
+
+    public IReadOnlyCollection<CompendiumEntryId> EntryIds { get; private init; } = [];
+
+    public IReadOnlyList<ReplacementClaim> Claims { get; private init; } = [];
 
     public JsonElement? Find(string id) => _entries.TryGetValue(id, out var entry) ? entry : null;
 }

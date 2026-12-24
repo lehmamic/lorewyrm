@@ -49,6 +49,21 @@ public sealed class RulePluginSelection(IRulePluginRepository plugins, PluginUpd
         RuleSystemId systemId, int major, CancellationToken cancellationToken) =>
         updates.Resolve(await plugins.ListBySystemAsync(systemId, cancellationToken), major);
 
+    internal async Task<IReadOnlyList<RulePlugin>> ResolveEveryMajorAsync(
+        RuleSystemId systemId, CancellationToken cancellationToken)
+    {
+        var installed = await plugins.ListBySystemAsync(systemId, cancellationToken);
+
+        return
+        [
+            .. installed.Select(plugin => plugin.Manifest.Version.MajorLine)
+                .Distinct()
+                .Order()
+                .Select(major => updates.Resolve(installed, major))
+                .OfType<RulePlugin>(),
+        ];
+    }
+
     internal async Task<ClientRulePlugin> ResolveMajorForClientAsync(
         RuleSystemId systemId, int major, PluginCompatibility? client, CancellationToken cancellationToken) =>
         ClientRulePlugin.Resolve(updates, await plugins.ListBySystemAsync(systemId, cancellationToken), major, client);

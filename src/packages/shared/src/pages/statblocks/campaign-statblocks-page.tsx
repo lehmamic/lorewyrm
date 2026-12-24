@@ -54,9 +54,15 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
 
   return (
     <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
-      {({ pack, pluginId, systemId }) =>
+      {({ pack, replacedEntries, pluginId, systemId }) =>
         pack.statblock ? (
-          <RuleEntriesProvider systemId={systemId} campaignId={campaign.id} onlyUnlocked pack={pack}>
+          <RuleEntriesProvider
+            systemId={systemId}
+            campaignId={campaign.id}
+            onlyUnlocked
+            pack={pack}
+            replacedEntries={replacedEntries}
+          >
             <StatblocksWorkspace
               campaign={campaign}
               definition={pack.statblock}

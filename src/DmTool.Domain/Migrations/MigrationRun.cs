@@ -1,4 +1,7 @@
+using System.Security.Cryptography;
+using System.Text;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -14,7 +17,7 @@ public sealed class MigrationRun : Entity<MigrationRunId>
         MigrationRunId id,
         string key,
         RuleSystemId systemId,
-        PluginVersion target,
+        PluginVersion? target,
         MigrationTrigger trigger,
         CampaignId? campaignId,
         MigrationSubject? subject,
@@ -26,8 +29,17 @@ public sealed class MigrationRun : Entity<MigrationRunId>
         Instant? revertedAt = null,
         UserId? revertedBy = null,
         Instant? leasedUntil = null,
-        long? version = null)
+        long? version = null,
+        IReadOnlyList<EntryReplacement>? replacements = null,
+        ReplacementCause? cause = null)
     {
+        Replacements = replacements ?? [];
+        if (target is null == (Replacements.Count == 0) || (Replacements.Count > 0) != (cause is not null))
+        {
+            throw new DomainException("A migration run has either a target version or replaced entries with their cause.");
+        }
+
+        Cause = cause;
         Id = id;
         Key = key;
         SystemId = systemId;
@@ -50,7 +62,16 @@ public sealed class MigrationRun : Entity<MigrationRunId>
 
     public RuleSystemId SystemId { get; }
 
-    public PluginVersion Target { get; }
+    public PluginVersion? Target { get; }
+
+    public PluginVersion RequireTarget() =>
+        Target ?? throw new DomainException("This migration run replaces entries and has no target version.");
+
+    public IReadOnlyList<EntryReplacement> Replacements { get; }
+
+    public ReplacementCause? Cause { get; }
+
+    public bool ReplacesEntries => Replacements.Count > 0;
 
     public MigrationTrigger Trigger { get; }
 
@@ -82,6 +103,30 @@ public sealed class MigrationRun : Entity<MigrationRunId>
 
     public static string CampaignKey(CampaignId campaignId, PluginVersion target) =>
         $"campaign:{campaignId.Value:N}@{target}";
+
+    public static string ReplacementKey(RuleSystemId systemId, IEnumerable<EntryReplacement> replacements)
+    {
+        var pairs = string.Join('\n', replacements.Select(pair => $"{pair.From}>{pair.To}").Order(StringComparer.Ordinal));
+        return $"replace:{systemId}:{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(pairs)))}";
+    }
+
+    public static MigrationRun ForReplacements(
+        RuleSystemId systemId, IReadOnlyList<EntryReplacement> replacements, ReplacementCause cause, Instant now) =>
+        new(
+            MigrationRunId.New(),
+            ReplacementKey(systemId, replacements),
+            systemId,
+            target: null,
+            MigrationTrigger.ReplacedEntries,
+            campaignId: null,
+            subject: null,
+            MigrationRunStatus.Pending,
+            now,
+            replacements:
+            [
+                .. replacements.OrderBy(pair => pair.From.Value, StringComparer.Ordinal),
+            ],
+            cause: cause);
 
     public static MigrationRun ForInstall(RuleSystemId systemId, PluginVersion target, Instant now) =>
         new(

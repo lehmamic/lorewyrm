@@ -7,6 +7,7 @@ import type { BookContent, BookSection, ContentPack, Entry, LocalizedText } from
 
 import { displayPath } from '../read-json.ts';
 import { schemaErrors } from '../schema-errors.ts';
+import { replacementProblems } from './replacement-problems.ts';
 
 const maxImageBytes = 2 * 1024 * 1024;
 const entryId = /^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*){2}$/;
@@ -74,6 +75,8 @@ export function contentPackProblems(directory: string): string[] {
       problems.push(`the source ${id}: published '${published}' is no date`);
     }
   }
+
+  problems.push(...replacementProblems([{ name: manifest.id, entries }]));
 
   const facets = (manifest.facets ?? []).map((facet) => `${facet.type}.${facet.key}`);
   for (const facet of duplicates(facets)) {

@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.Statblocks;
@@ -11,6 +12,7 @@ public sealed class MigrationRunReverter(
     IStatblockRepository statblocks,
     IMigrationRunRepository repository,
     MigrationRuns runs,
+    IEnumerable<IReferencingDocuments> collections,
     IClock clock)
 {
     private const int MaxAttempts = 3;
@@ -46,6 +48,7 @@ public sealed class MigrationRunReverter(
                 {
                     { Character: { } backup } => await RevertCharacterAsync(run, item, backup, cancellationToken),
                     { Statblock: { } backup } => await RevertStatblockAsync(run, item, backup, cancellationToken),
+                    { References: { } backup } => await RevertReferencesAsync(item, backup, cancellationToken),
                     _ => false,
                 };
                 return isReverted ? MigrationOutcome.Reverted : MigrationOutcome.ChangedSince;
@@ -56,6 +59,27 @@ public sealed class MigrationRunReverter(
         }
 
         return MigrationOutcome.ChangedSince;
+    }
+
+    private async Task<bool> RevertReferencesAsync(
+        MigrationItem item, ReferenceBackup backup, CancellationToken cancellationToken)
+    {
+        var documents = collections.Single(documents => documents.Kind == item.Subject.Kind);
+        if (await documents.FindAsync(item.Subject.Id, cancellationToken) is not { } document)
+        {
+            return false;
+        }
+
+        try
+        {
+            var isComplete = backup.Restore(document);
+            await documents.UpdateAsync(document, cancellationToken);
+            return isComplete;
+        }
+        catch (DomainException)
+        {
+            return false;
+        }
     }
 
     private async Task<bool> RevertCharacterAsync(
@@ -70,7 +94,7 @@ public sealed class MigrationRunReverter(
         var current = CharacterBackup.Of(character).Fingerprint;
         if (current != item.Fingerprint)
         {
-            return IsAlreadyReverted(run, current, backup.Fingerprint, character.RefusedMigrations.Find(run.Target.MajorLine));
+            return IsAlreadyReverted(run, current, backup.Fingerprint, character.RefusedMigrations.Find(run.RequireTarget().MajorLine));
         }
 
         character.TakeMigrationBack(backup, TakenBack(run));
@@ -99,8 +123,8 @@ public sealed class MigrationRunReverter(
     }
 
     private static bool IsAlreadyReverted(MigrationRun run, string current, string backup, MigrationHold? hold) =>
-        current == backup && (hold?.HasTakenBack(run.Target) ?? false);
+        current == backup && (hold?.HasTakenBack(run.RequireTarget()) ?? false);
 
     private MigrationHold TakenBack(MigrationRun run) =>
-        new(run.Target, MigrationHoldReason.TakenBack, clock.GetCurrentInstant(), run.Id);
+        new(run.RequireTarget(), MigrationHoldReason.TakenBack, clock.GetCurrentInstant(), run.Id);
 }

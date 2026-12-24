@@ -1,12 +1,13 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Sessions;
 using NodaTime;
 
 namespace DmTool.Domain.Encounters;
 
-public sealed class Encounter : Entity<EncounterId>
+public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
 {
     public const int TitleMaxLength = 120;
     public const int MaxCombatants = 100;
@@ -206,6 +207,9 @@ public sealed class Encounter : Entity<EncounterId>
         DeletedAt = null;
         UpdatedAt = now;
     }
+
+    public void MapEntryReferences(EntryReferenceMap map) =>
+        Combatants = [.. Combatants.Select(combatant => combatant.WithEntryReferences(map))];
 
     public void MarkSaved(long version) => Version = version;
 

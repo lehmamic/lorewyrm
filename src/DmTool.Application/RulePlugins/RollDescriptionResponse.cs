@@ -11,4 +11,5 @@ public sealed record RollDescriptionResponse(
     string? DamageType,
     string? OnSuccess,
     string Text,
-    IReadOnlyList<RollDescriptionResponse> Damage);
+    IReadOnlyList<RollDescriptionResponse> Damage,
+    RollCircumstanceResponse? Circumstance = null);

@@ -7,6 +7,7 @@ import { ConditionList } from '../character-sheet/condition-list';
 import type { EntryRef } from '../links/entry-ref';
 import { EntryRefLink } from '../links/entry-ref-link';
 import { QueryBoundary } from '../relay/query-boundary';
+import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { CharacterVitals } from './character-vitals';
 import {
   FighterConditions,
@@ -32,6 +33,23 @@ type FighterRowProps = {
   onTakeOut: (fighter: Fighter, label: string) => void;
 };
 
+function currentConditions({ conditions }: Fighter, rules: FightRules): Fighter['conditions'] {
+  const idOf = rules.conditions?.idOf;
+  if (!idOf) {
+    return conditions;
+  }
+  const saved = new Set(conditions.map(({ entryId }) => entryId));
+  const shown = new Set<string>();
+  return conditions.flatMap(({ entryId, level }) => {
+    const id = idOf(entryId);
+    if (shown.has(id) || (id !== entryId && saved.has(id))) {
+      return [];
+    }
+    shown.add(id);
+    return [{ entryId: id, level }];
+  });
+}
+
 function withCondition(fighter: Fighter, entryId: string, level: number): Fighter {
   const isKnown = fighter.conditions.some((condition) => condition.entryId === entryId);
 
@@ -50,6 +68,7 @@ export function FighterRow({ fighter, label, reference, round, rules, onChange, 
   const { t } = useLingui();
   const { id, characterId, maximumHitPoints, damage, isOut } = fighter;
   const limitOf = (max: number | null) => max ?? Number.MAX_SAFE_INTEGER;
+  useLoadRuleEntries(fighter.conditions.map(({ entryId }) => entryId));
 
   return (
     <FighterRoot aria-label={label}>
@@ -122,11 +141,15 @@ export function FighterRow({ fighter, label, reference, round, rules, onChange, 
                 <ConditionList
                   isCompact
                   label={t`Conditions of ${label}`}
-                  active={fighter.conditions}
+                  active={currentConditions(fighter, rules)}
                   options={rules.conditions.options}
                   levels={rules.conditions.levels}
                   nameOf={rules.conditions.nameOf}
-                  onChange={(entryId, level) => onChange(id, (current) => withCondition(current, entryId, level))}
+                  onChange={(entryId, level) =>
+                    onChange(id, (current) =>
+                      withCondition({ ...current, conditions: currentConditions(current, rules) }, entryId, level),
+                    )
+                  }
                 />
               </FighterConditions>
             )}

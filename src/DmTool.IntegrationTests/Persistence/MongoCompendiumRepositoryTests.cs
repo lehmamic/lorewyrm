@@ -48,6 +48,51 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task ListsTheReplacementsOfASystemWithTheActiveIds()
+    {
+        var database = mongo.NewDatabase();
+        await new CompendiumEntryIndexes().CreateAsync(database, Token);
+        var repository = new MongoCompendiumRepository(database);
+        var former = CompendiumEntryId.From("dnd-2024:spell:former");
+        var removed = CompendiumEntryId.From("dnd-2024:spell:removed");
+        var renamed = CompendiumEntryId.From("dnd-2024:spell:renamed");
+        var other = CompendiumEntryId.From("chess:spell:renamed");
+        await repository.SaveAsync(
+            [
+                Layered(renamed.Value, Layer() with { Replaces = [removed, former] }),
+                Entry(removed.Value, removedAt: WorldFactory.CreatedAt),
+                Layered(other.Value, Layer() with { Replaces = [CompendiumEntryId.From("chess:spell:former")] }),
+                Entry(),
+            ],
+            Token);
+
+        var replacements = await repository.ListReplacementsAsync(Dnd, [], Token);
+
+        Assert.Equal(
+            [new ReplacementClaim(renamed, removed, true), new ReplacementClaim(renamed, former, true)], replacements.Claims);
+        Assert.Equal([renamed], replacements.Active);
+        Assert.Equal([removed, former], Assert.Single(await repository.FindByIdsAsync([renamed], Token)).Layers[0].Replaces);
+        var indexes = await (await database.GetCollection<BsonDocument>(CompendiumEntryDocument.CollectionName)
+            .Indexes.ListAsync(Token)).ToListAsync(Token);
+        Assert.Contains(indexes, index => index["name"] == "replacements");
+    }
+
+    [Fact]
+    public async Task ADocumentWithoutReplacementsHasNoneAndNoField()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCompendiumRepository(database);
+        var entry = Entry();
+        await repository.SaveAsync([entry], Token);
+
+        var stored = await database.GetCollection<BsonDocument>(CompendiumEntryDocument.CollectionName)
+            .Find(new BsonDocument()).SingleAsync(Token);
+
+        Assert.False(stored["layers"][0].AsBsonDocument.Contains("replaces"));
+        Assert.Empty(Assert.Single(await repository.FindByIdsAsync([entry.Id], Token)).Layers[0].Replaces);
+    }
+
+    [Fact]
     public async Task StoresAndLoadsAnEntryWithAllItsParts()
     {
         var (repository, _) = await CreateAsync();

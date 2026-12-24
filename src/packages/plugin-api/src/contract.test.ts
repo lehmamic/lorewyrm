@@ -34,6 +34,7 @@ describe('plugin contract on the script host', () => {
     );
 
     const migrations = verifyPluginMigrations(plugin.bundle, plugin.snapshots, {
+      compendium: plugin.compendium,
       call: (operation, input) => host.call(plugin.bundle.manifest.id, operation, input),
     });
 

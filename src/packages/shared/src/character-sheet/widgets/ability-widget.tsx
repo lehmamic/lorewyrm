@@ -4,6 +4,8 @@ import { type ProficiencyLevel, ProficiencyMark } from '@lorewyrm/design-system'
 import type { RollDescription } from '@lorewyrm/plugin-api';
 
 import { boundKey, boundNumber } from '../bind-value';
+import { rollValue } from '../roll-circumstance';
+import { RollMark } from '../roll-mark';
 import { RollText } from '../sheet-field.styled';
 import { signed } from '../signed';
 import { useProficiencyNames } from '../use-proficiency-names';
@@ -51,7 +53,8 @@ export function AbilityWidget({ field, label, source, character, data }: WidgetP
                 <ProficiencyMark level={roll.proficiency as ProficiencyLevel} label={levelNames[roll.proficiency]} />
               )}
               <AbilityRollName>{nameOf(roll)}</AbilityRollName>
-              <RollText>{roll.modifier === undefined ? roll.text : signed(roll.modifier)}</RollText>
+              <RollMark circumstance={roll.circumstance} />
+              <RollText>{rollValue(roll)}</RollText>
             </AbilityRoll>
           ))}
         </AbilityRolls>

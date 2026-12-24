@@ -11,6 +11,7 @@ export type ConditionCatalog = {
   options: readonly ConditionOption[];
   levels: { readonly [id: string]: number } | undefined;
   nameOf: (entryId: string) => string;
+  idOf: (entryId: string) => string;
 };
 
 export type FightRules = { initiative: Initiative | null; conditions: ConditionCatalog | null };
@@ -32,6 +33,7 @@ export function useFightRules(pack: PluginPack): FightRules {
       ? {
           options: items.map(({ entry }) => ({ value: entry.id, label: localize(entry.name) })),
           levels: field.levels,
+          idOf: (entryId) => find(entryId)?.id ?? entryId,
           nameOf: (entryId) => {
             const entry = find(entryId);
             return entry ? localize(entry.name) : entryId;

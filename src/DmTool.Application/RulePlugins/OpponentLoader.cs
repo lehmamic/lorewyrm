@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Application.Statblocks;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
@@ -8,7 +9,7 @@ using DmTool.Domain.Statblocks;
 namespace DmTool.Application.RulePlugins;
 
 public sealed class OpponentLoader(
-    ICompendiumRepository compendium,
+    CompendiumEntryLookup lookup,
     ICompendiumSourceAccess sourceAccess,
     IStatblockRepository statblocks,
     StatblockRules statblockRules,
@@ -22,17 +23,17 @@ public sealed class OpponentLoader(
             return new OpponentEntries(new Dictionary<CompendiumEntryId, EntryReading>(), [], [], []);
         }
 
-        var found = await compendium.FindByIdsAsync(ids, cancellationToken);
-        var own = found.Where(entry => entry.SystemId == campaign.RuleSystemId).ToArray();
+        var found = await lookup.FindAsync(ids, cancellationToken);
+        var own = found.Where(entry => entry.Value.SystemId == campaign.RuleSystemId).ToArray();
         var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
 
-        var read = own.Select(entry => entry.Read(access)).ToArray();
+        var read = own.Select(entry => (Requested: entry.Key, Reading: entry.Value.Read(access))).ToArray();
 
         return new OpponentEntries(
-            read.Where(entry => !entry.Restricted).ToDictionary(entry => entry.Id),
-            [.. ids.Except(found.Select(entry => entry.Id))],
-            [.. found.Except(own).Select(entry => entry.Id)],
-            [.. read.Where(entry => entry.Restricted).Select(entry => entry.Id)]);
+            read.Where(entry => !entry.Reading.Restricted).ToDictionary(entry => entry.Requested, entry => entry.Reading),
+            [.. ids.Except(found.Keys)],
+            [.. found.Keys.Except(own.Select(entry => entry.Key))],
+            [.. read.Where(entry => entry.Reading.Restricted).Select(entry => entry.Requested)]);
     }
 
     internal async Task<OpponentStatblocks> LoadStatblocksAsync(

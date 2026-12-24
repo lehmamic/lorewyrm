@@ -68,6 +68,16 @@ describe('content packs', () => {
     ]);
   });
 
+  it('reports what a replacement gets wrong', () => {
+    const directory = copyOf('dnd-2024-sample', (pack) => {
+      pack.entries[0]!['replaces'] = ['dnd-2024:spell:frost-veil'];
+    });
+
+    expect(contentPackProblems(directory)).toEqual([
+      'dnd-2024-sample: dnd-2024:spell:ember-dart replaces dnd-2024:spell:frost-veil, which is still an entry of this pack',
+    ]);
+  });
+
   it('accepts a pack that only brings a book', () => {
     const directory = copyOf('dnd-2024-sample', (pack) => {
       pack.entries = [];

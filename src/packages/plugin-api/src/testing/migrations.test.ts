@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
 import type { PluginBundle } from '../v1/contract.ts';
-import type { CharacterDraft, PluginPack } from '../v1/schema-types.ts';
+import type { CharacterDraft, Entry, PluginPack } from '../v1/schema-types.ts';
 import { scriptBundle } from './fixtures.ts';
 import { type CharacterSnapshot, readCharacterSnapshots, verifyPluginMigrations } from './migrations.ts';
 
@@ -123,6 +123,87 @@ describe('verifyPluginMigrations', () => {
       expect.stringMatching(/^mouse \/ 1\.0\.0\/two: deriveStats: .*unknown entry/),
     ]);
     expect(migrated.map(({ name }) => name)).toEqual(['three']);
+  });
+
+  describe('with replaced ids', () => {
+    const entry = (id: Entry['id'], replaces?: [Entry['id'], ...Entry['id'][]]): Entry => ({
+      id,
+      type: 'body',
+      name: label,
+      ...(replaces && { replaces }),
+    });
+    const seen = `
+      migrate: (character) => ({ ...character, data: { ...character.data, seen: character.entries.map(({ id }) => id) } }),
+    `;
+    const renaming = (entries: Entry[], hooks = seen): PluginBundle => {
+      const bundle = plugin(hooks);
+      return { ...bundle, pack: { ...bundle.pack, entries } };
+    };
+    const migrated = (bundle: PluginBundle, changes: Partial<CharacterDraft>, compendium: Entry[] = []) => {
+      const result = verifyPluginMigrations(bundle, [snapshot('1.0.0', 'pip', changes)], { compendium });
+      expect(result.failures).toEqual([]);
+      return result.migrated[0]!.migrated;
+    };
+
+    it('shows the hook the new ids of pack.json and of the compendium packs', () => {
+      const bundle = renaming([entry('mouse:body:vole', ['mouse:body:mouse'])]);
+      const entries = [{ id: 'mouse:body:mouse' }, { id: 'mouse:body:rat' }] as const;
+
+      const character = migrated(bundle, { entries: [...entries] }, [entry('mouse:body:shrew', ['mouse:body:rat'])]);
+
+      expect(character.data).toEqual({ seen: ['mouse:body:vole', 'mouse:body:shrew'] });
+      expect(entries.map(({ id }) => id)).toEqual(['mouse:body:mouse', 'mouse:body:rat']);
+    });
+
+    it('rewrites a snapshot of the current version and one without the hook migrate too', () => {
+      const bundle = renaming([entry('mouse:body:vole', ['mouse:body:mouse'])], '');
+      const changes = { entries: [{ id: 'mouse:body:mouse' as const }] };
+
+      const result = verifyPluginMigrations(bundle, [
+        snapshot('1.0.0', 'old', changes),
+        snapshot('1.2.0', 'current', changes),
+      ]);
+
+      expect(result.migrated.map(({ migrated: { entries } }) => entries)).toEqual([
+        [{ id: 'mouse:body:vole' }],
+        [{ id: 'mouse:body:vole' }],
+      ]);
+    });
+
+    it('follows the rules of the server for keys, arrays and links', () => {
+      const bundle = renaming([entry('mouse:body:vole', ['mouse:body:mouse', 'mouse:body:rat'])], '');
+
+      const { data, choices } = migrated(bundle, {
+        choices: { 'mouse:body:mouse#fur': { options: ['mouse:body:rat#grey'] } },
+        data: {
+          conditions: { 'mouse:body:mouse': 1, 'mouse:body:vole': 2 },
+          merged: { 'mouse:body:mouse': 1, 'mouse:body:rat': 2 },
+          list: ['mouse:body:mouse', 'mouse:body:vole', 'mouse:body:rat', 'other', 'other'],
+          text: '[a](entry:mouse:body:mouse), <entry:mouse:body:rat>, [b]: entry:mouse:body:mouse\nentry:mouse:body:mouse',
+          longer: ['mouse:body:mouse-king', 'a mouse:body:mouse', '[a](entry:mouse:body:mouse-king)'],
+          other: [1, true, null],
+        },
+      });
+
+      expect(choices).toEqual({ 'mouse:body:vole#fur': { options: ['mouse:body:vole#grey'] } });
+      expect(data).toEqual({
+        conditions: { 'mouse:body:vole': 2 },
+        merged: { 'mouse:body:vole': 1 },
+        list: ['mouse:body:vole', 'other', 'other'],
+        text: '[a](entry:mouse:body:vole), <entry:mouse:body:vole>, [b]: entry:mouse:body:vole\nentry:mouse:body:mouse',
+        longer: ['mouse:body:mouse-king', 'a mouse:body:mouse', '[a](entry:mouse:body:mouse-king)'],
+        other: [1, true, null],
+      });
+    });
+
+    it('stops at an entry that still exists', () => {
+      const bundle = renaming([entry('mouse:body:vole', ['mouse:body:mouse'])]);
+      const entries = [{ id: 'mouse:body:rat' }, { id: 'mouse:body:mouse' }] as CharacterDraft['entries'];
+
+      const character = migrated(bundle, { entries }, [entry('mouse:body:mouse', ['mouse:body:rat'])]);
+
+      expect(character.data).toEqual({ seen: ['mouse:body:mouse', 'mouse:body:mouse'] });
+    });
   });
 
   it('skips steps that do not apply and workflows that create no character', () => {

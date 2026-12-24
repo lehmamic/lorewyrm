@@ -431,6 +431,7 @@ const sceneTransitions = [
 const compendiumEntry = {
   __typename: 'CompendiumEntry',
   id: 'dnd-2024:monster:smoke-bandit',
+  replacedIds: [],
   systemId: 'dnd-2024',
   type: 'monster',
   name: 'Bandit',
@@ -535,6 +536,7 @@ const fighter = {
   __typename: 'Fighter',
   number: null,
   initiativeBonus: 1,
+  initiativeDice: null,
   conditions: [],
   isOut: false,
 };
@@ -719,6 +721,8 @@ const migrationRun = {
   backupsUntil: '2026-12-31T09:01:00Z',
   revertedAt: null,
   canBeTakenBack: true,
+  replacements: [],
+  causeName: null,
 };
 
 const compendiumTypes = [
@@ -834,6 +838,7 @@ export const smokeGraphQLData = {
       {
         __typename: 'CompendiumLinkTarget',
         entryId: compendiumEntry.id,
+        replacedIds: [],
         type: compendiumEntry.type,
         name: compendiumEntry.name,
       },

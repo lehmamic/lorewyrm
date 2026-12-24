@@ -105,8 +105,14 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
       </Text>
       {statblock.view?.isBaseAvailable === false && <BaseMissingAlert />}
       <RulesBoundary plugin={campaign?.rulePlugin} needsClientUpdate={campaign?.rulePluginNeedsClientUpdate ?? false}>
-        {({ pack, pluginId, systemId }) => (
-          <RuleEntriesProvider systemId={systemId} campaignId={campaignId} onlyUnlocked pack={pack}>
+        {({ pack, replacedEntries, pluginId, systemId }) => (
+          <RuleEntriesProvider
+            systemId={systemId}
+            campaignId={campaignId}
+            onlyUnlocked
+            pack={pack}
+            replacedEntries={replacedEntries}
+          >
             <OwnStatblockBody pluginId={pluginId} source={statblock.view?.data ?? statblock.data} />
           </RuleEntriesProvider>
         )}

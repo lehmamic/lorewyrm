@@ -20,15 +20,33 @@ type RevertMigrationRunDialogProps = {
   title: string;
   migrated: number;
   isProcessing: boolean;
+  replacesEntries: boolean;
   onConfirm: () => void;
 };
 
-export function RevertMigrationRunDialog({ title, migrated, isProcessing, onConfirm }: RevertMigrationRunDialogProps) {
+export function RevertMigrationRunDialog({
+  title,
+  migrated,
+  isProcessing,
+  replacesEntries,
+  onConfirm,
+}: RevertMigrationRunDialogProps) {
   const { t } = useLingui();
-  const effect = plural(migrated, {
-    one: '# character or stat block goes back to the state before the run.',
-    other: '# characters and stat blocks go back to the state before the run.',
-  });
+  const question = replacesEntries
+    ? t`Take back the replaced ids of ${title}?`
+    : t`Take back the conversion to ${title}?`;
+  const effect = replacesEntries
+    ? plural(migrated, {
+        one: '# document gets its old ids back.',
+        other: '# documents get their old ids back.',
+      })
+    : plural(migrated, {
+        one: '# character or stat block goes back to the state before the run.',
+        other: '# characters and stat blocks go back to the state before the run.',
+      });
+  const consequence = replacesEntries
+    ? t`References changed since stay as they are and are listed in the run. The old ids still lead to the new entries, and this run does not start again. This cannot be undone.`
+    : t`What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone.`;
 
   return (
     <AlertDialog>
@@ -39,10 +57,9 @@ export function RevertMigrationRunDialog({ title, migrated, isProcessing, onConf
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t`Take back the conversion to ${title}?`}</AlertDialogTitle>
+          <AlertDialogTitle>{question}</AlertDialogTitle>
           <AlertDialogDescription>
-            {effect}{' '}
-            {t`What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone.`}
+            {effect} {consequence}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

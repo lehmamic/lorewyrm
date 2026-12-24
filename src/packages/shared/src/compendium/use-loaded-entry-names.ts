@@ -3,12 +3,14 @@ import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
 import { useLocale } from '../i18n/locale-provider';
 import type { useLoadedEntryNamesQuery } from './__generated__/useLoadedEntryNamesQuery.graphql';
+import { byEntryId, type IdentifiedEntry } from './by-entry-id';
 import type { EntryLabel } from './use-entry-names';
 
 const query = graphql`
   query useLoadedEntryNamesQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
     compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
       id
+      replacedIds
       name
       rarity {
         level
@@ -18,7 +20,7 @@ const query = graphql`
   }
 `;
 
-type NamedEntry = EntryLabel & { readonly id: string };
+type NamedEntry = EntryLabel & IdentifiedEntry;
 
 export function useLoadedEntryNames(ids: readonly string[], campaignId: string) {
   const environment = useRelayEnvironment();
@@ -26,7 +28,7 @@ export function useLoadedEntryNames(ids: readonly string[], campaignId: string) 
   const [names, setNames] = useState<ReadonlyMap<string, EntryLabel>>(new Map());
   const remember = useCallback(
     (entries: readonly NamedEntry[]) =>
-      setNames((current) => new Map([...current, ...entries.map((entry) => [entry.id, entry] as const)])),
+      setNames((current) => new Map([...current, ...byEntryId(entries, (entry) => entry)])),
     [],
   );
   const missing = JSON.stringify([...new Set(ids)].filter((id) => !names.has(id)).sort());

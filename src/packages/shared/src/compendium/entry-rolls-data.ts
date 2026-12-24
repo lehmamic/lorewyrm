@@ -1,5 +1,6 @@
 import type { Roll } from '@lorewyrm/plugin-api';
 
+import type { Circumstance } from '../character-sheet/roll-circumstance';
 import { isJsonObject, parseJson } from './parse-json';
 
 export type EntryRoll = {
@@ -8,6 +9,7 @@ export type EntryRoll = {
   type: string;
   text: string;
   dice: string | null;
+  circumstance: Circumstance | null;
   request: Roll | null;
   damage: EntryRoll[];
 };
@@ -17,6 +19,7 @@ export type RollTexts = {
   readonly label?: string | null;
   readonly dice?: string | null;
   readonly text: string;
+  readonly circumstance?: Circumstance | null;
   readonly damage?: readonly RollTexts[];
 };
 
@@ -55,6 +58,7 @@ export function resolvedEntryRolls(resolved: readonly RollTexts[], raw: readonly
       type: roll.type,
       text: roll.text,
       dice: roll.dice ?? null,
+      circumstance: roll.circumstance ?? null,
       request,
       damage: resolvedEntryRolls(roll.damage ?? [], damageOf(request ?? undefined), `${prefix}${index}-`),
     };
@@ -71,6 +75,7 @@ export function rawEntryRolls(raw: readonly Roll[], locale: string, prefix = '')
       type: roll.type,
       text: dice ?? roll.type,
       dice,
+      circumstance: null,
       request: roll,
       damage: rawEntryRolls(damageOf(roll), locale, `${prefix}${index}-`),
     };

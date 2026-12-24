@@ -23,6 +23,7 @@ export function toRuleEntry(key: toRuleEntry_entry$key, locale: Locale): RuleEnt
     graphql`
       fragment toRuleEntry_entry on CompendiumEntry @inline {
         id
+        replacedIds
         type
         name
         description
@@ -64,6 +65,7 @@ export function toRuleEntry(key: toRuleEntry_entry$key, locale: Locale): RuleEnt
     } as Entry,
     isOpen: !node.restricted && !node.removed,
     isInCompendium: true,
+    replacedIds: node.replacedIds,
     ...(node.imageId || node.imageUrl
       ? {
           image: {

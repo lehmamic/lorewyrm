@@ -1,4 +1,5 @@
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 
 namespace DmTool.Domain.Sessions;
@@ -12,7 +13,8 @@ public sealed record Contender
         FighterSide side,
         string groupKey,
         int quantity,
-        FighterValues values)
+        FighterValues values,
+        IReadOnlyList<string> formerGroupKeys)
     {
         CombatantId = combatantId;
         CharacterId = characterId;
@@ -21,6 +23,7 @@ public sealed record Contender
         GroupKey = groupKey;
         Quantity = quantity;
         Values = values;
+        FormerGroupKeys = formerGroupKeys;
     }
 
     public CombatantId? CombatantId { get; }
@@ -37,22 +40,34 @@ public sealed record Contender
 
     public FighterValues Values { get; }
 
-    public static Contender Of(Combatant combatant, CharacterId? npcCharacterId, FighterValues values)
+    private IReadOnlyList<string> FormerGroupKeys { get; }
+
+    public static Contender Of(
+        Combatant combatant, CharacterId? npcCharacterId, FighterValues values, EntryReplacements? replacements = null)
     {
         var side = combatant.Side == CombatantSide.Ally ? FighterSide.Ally : FighterSide.Enemy;
+        var source = combatant.Source.EntryId is { } entryId && replacements is not null
+            ? CombatantSource.OfEntry(replacements.Resolve(entryId))
+            : combatant.Source;
 
         return new Contender(
             combatant.Id,
             npcCharacterId,
             combatant.Name,
             side,
-            GroupKeyOf(combatant.Source, side),
+            GroupKeyOf(source, side),
             combatant.Quantity,
-            values);
+            values,
+            source.EntryId is { } current && replacements is not null
+                ? [.. replacements.ReplacedBy(current).Select(former => $"{side}:{former}")]
+                : []);
     }
 
     public static Contender Of(Character character, FighterValues values) =>
-        new(null, character.Id, character.Name ?? string.Empty, FighterSide.Party, $"character:{character.Id}", 1, values);
+        new(null, character.Id, character.Name ?? string.Empty, FighterSide.Party, $"character:{character.Id}", 1, values, []);
+
+    internal string FindGroupKeyAmong(IReadOnlySet<string> groupKeys) =>
+        groupKeys.Contains(GroupKey) ? GroupKey : FormerGroupKeys.FirstOrDefault(groupKeys.Contains) ?? GroupKey;
 
     private static string GroupKeyOf(CombatantSource source, FighterSide side) =>
         source switch

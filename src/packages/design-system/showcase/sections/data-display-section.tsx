@@ -34,6 +34,7 @@ import { DicePool, type DicePoolDieData } from '../../src/components/data-displa
 import { EmptyState } from '../../src/components/data-display/empty-state';
 import { FlowGraph } from '../../src/components/data-display/flow-graph';
 import { FlowGraphNodeTone } from '../../src/components/data-display/flow-graph-node-tone';
+import { HintMark } from '../../src/components/data-display/hint-mark';
 import { HitPointBar } from '../../src/components/data-display/hit-point-bar';
 import { MarkdownView } from '../../src/components/data-display/markdown-view';
 import { MemberList, MemberRow } from '../../src/components/data-display/member-row';
@@ -259,6 +260,15 @@ export function DataDisplaySection() {
           <ProficiencyMark level={ProficiencyLevel.Half} label="Half proficiency" />
           <ProficiencyMark level={ProficiencyLevel.Proficient} label="Proficient" />
           <ProficiencyMark level={ProficiencyLevel.Expertise} label="Expertise" />
+        </Row>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Hint Mark</ExampleTitle>
+        <Row>
+          <HintMark short="A" label="Advantage" reason="The familiar helps." tone={Tone.Success} />
+          <HintMark short="D" label="Disadvantage" reason="No training with the armor." tone={Tone.Warning} />
+          <HintMark short="X" label="Impossible" reason="No spells in armor without training." tone={Tone.Danger} />
         </Row>
       </Example>
 

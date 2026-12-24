@@ -40,14 +40,19 @@ export function temporaryFolder(): string {
   return folder;
 }
 
-export function copyOfMausritter(): string {
+export const copyOfMausritter = () => copyOfPlugin('mausritter', ['manifest.json', 'pack.json', 'golden.json', 'src']);
+
+export const copyOfMigrating = () =>
+  copyOfPlugin('migrating', ['manifest.json', 'pack.json', 'golden.json', 'src', 'migrations']);
+
+function copyOfPlugin(name: string, parts: readonly string[]): string {
   const root = temporaryFolder();
   mkdirSync(join(root, 'node_modules/@lorewyrm'), { recursive: true });
   symlinkSync(pluginApi, join(root, 'node_modules/@lorewyrm/plugin-api'), 'junction');
 
   const folder = join(root, 'my-plugin');
-  for (const part of ['manifest.json', 'pack.json', 'golden.json', 'src']) {
-    cpSync(join(pluginApi, 'fixtures/plugins/mausritter', part), join(folder, part), { recursive: true });
+  for (const part of parts) {
+    cpSync(join(pluginApi, 'fixtures/plugins', name, part), join(folder, part), { recursive: true });
   }
   return folder;
 }

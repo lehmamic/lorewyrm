@@ -6,7 +6,7 @@ using NodaTime;
 
 namespace DmTool.Domain.Statblocks;
 
-public sealed class Statblock : Entity<StatblockId>
+public sealed class Statblock : Entity<StatblockId>, IReferencesEntries
 {
     public const int NameMaxLength = 120;
     public const int NotesMaxLength = 20_000;
@@ -59,7 +59,7 @@ public sealed class Statblock : Entity<StatblockId>
 
     public StatblockBase? Base { get; private set; }
 
-    public CompendiumEntryId? CopiedFromEntryId { get; }
+    public CompendiumEntryId? CopiedFromEntryId { get; private set; }
 
     public string? SourceKey { get; }
 
@@ -198,6 +198,14 @@ public sealed class Statblock : Entity<StatblockId>
 
         DeletedAt = null;
         UpdatedAt = now;
+    }
+
+    public void MapEntryReferences(EntryReferenceMap map)
+    {
+        Data = map("data", EntryReferenceForm.Json, Data, DataMaxLength);
+        Notes = map.Markdown("notes", Notes, NotesMaxLength);
+        Base = Base is { EntryId: { } based } ? StatblockBase.OfEntry(map.Entry("base", based)) : Base;
+        CopiedFromEntryId = CopiedFromEntryId is { } copied ? map.Entry("copiedFrom", copied) : null;
     }
 
     public void MarkSaved(long version) => Version = version;

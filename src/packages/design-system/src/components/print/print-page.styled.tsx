@@ -13,7 +13,7 @@ export const PrintPageRoot = styled.section<{ $width: number; $height: number }>
   line-height: var(--line-height-tight);
   break-inside: avoid;
 
-  & + & {
+  & ~ & {
     break-before: page;
   }
 

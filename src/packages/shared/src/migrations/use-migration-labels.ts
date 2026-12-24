@@ -16,6 +16,7 @@ export function useMigrationLabels() {
     CAMPAIGN_UPGRADE: t`Confirmed in a campaign`,
     CHARACTER_UPGRADE: t`Confirmed for a character`,
     OPENED: t`Character or stat block opened`,
+    REPLACED_ENTRIES: t`Entry ids replaced`,
   };
   const statuses: Record<string, string> = {
     PENDING: t`Queued`,
@@ -34,6 +35,12 @@ export function useMigrationLabels() {
   const kinds: Record<string, string> = {
     CHARACTER: t`Character`,
     STATBLOCK: t`Stat block`,
+    ARTICLE: t`Article`,
+    ENCOUNTER: t`Encounter`,
+    SESSION: t`Session`,
+    SESSION_LOG: t`Session log`,
+    WORLD: t`World`,
+    CAMPAIGN: t`Campaign`,
   };
 
   const resultLabel = ({ migrated, failed, waiting, reverted, changedSince }: MigrationCounts) =>

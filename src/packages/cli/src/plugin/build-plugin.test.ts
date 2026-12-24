@@ -120,6 +120,23 @@ describe('buildPlugin', () => {
     expect(existsSync(join(invalid.plugin, 'dist'))).toBe(false);
   });
 
+  it('refuses a replaced id that two entries of the package claim', async () => {
+    const { plugin, pack } = withCompendium();
+    type Pack = { entries: { id: string; replaces?: string[] }[] };
+    const former = (id: string) => `${id}-former`;
+    let claimed = '';
+    editJson<Pack>(join(pack, 'pack.json'), ({ entries }) => {
+      claimed = former(entries[0]!.id);
+      entries[0]!.replaces = [claimed];
+    });
+    editJson<Pack>(join(plugin, 'pack.json'), ({ entries }) => {
+      entries[0]!.replaces = [claimed];
+    });
+
+    await expect(buildPlugin(plugin)).rejects.toThrow(`${claimed} is replaced by more than one entry`);
+    expect(existsSync(join(plugin, 'dist'))).toBe(false);
+  });
+
   it('compares the version of the package only when it has one', async () => {
     const plugin = copyOfMausritter();
     const packageJson = join(plugin, 'package.json');

@@ -1,5 +1,6 @@
 using DmTool.Domain.Appearances;
 using DmTool.Domain.Authorization;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Invitations;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -7,7 +8,7 @@ using NodaTime;
 
 namespace DmTool.Domain.Worlds;
 
-public sealed class World : Entity<WorldId>
+public sealed class World : Entity<WorldId>, IReferencesEntries
 {
     public const int NameMaxLength = 120;
     public const int DescriptionMaxLength = 20_000;
@@ -262,6 +263,12 @@ public sealed class World : Entity<WorldId>
 
         DeletedAt = null;
         UpdatedAt = now;
+    }
+
+    public void MapEntryReferences(EntryReferenceMap map)
+    {
+        Description = map.Markdown("description", Description, DescriptionMaxLength);
+        SettingNotes = map.Markdown("settingNotes", SettingNotes, SettingNotesMaxLength);
     }
 
     public void MarkSaved(long version) => Version = version;

@@ -51,7 +51,7 @@ public sealed class GetRulePluginTests
 
     private Task RemoveAsync(string version, string by) =>
         _context.RulePlugins.RemoveAsync(
-            RemovedRulePlugin.From(new RulePluginReplacement(Plugin(version), Plugin(by)), _context.Clock.GetCurrentInstant()),
+            RemovedRulePlugin.From(new RulePluginReplacement(Plugin(version), Plugin(by)), [], _context.Clock.GetCurrentInstant()),
             TestContext.Current.CancellationToken);
 
     private async Task<string?> VersionFor(string version, string? client)

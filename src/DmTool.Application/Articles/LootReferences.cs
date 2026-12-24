@@ -6,7 +6,7 @@ using DmTool.Domain.Compendium;
 
 namespace DmTool.Application.Articles;
 
-public sealed class LootReferences(UsableEntries usableEntries)
+public sealed class LootReferences(UsableEntries usableEntries, EntryReplacementCatalog replacements)
 {
     internal async Task<IReadOnlyList<LootItem>> ResolveAsync(
         Campaign campaign,
@@ -25,14 +25,17 @@ public sealed class LootReferences(UsableEntries usableEntries)
             throw new InvalidInputException("A loot item is either a compendium entry or a text.");
         }
 
-        var entryIds = CompendiumEntryIds.Parse([.. sent.Select(item => item.EntryId).OfType<string>()], limit.MaxCount);
-        var known = current.Select(item => item.EntryId).OfType<CompendiumEntryId>().ToHashSet();
+        var renamed = await replacements.LoadAsync(campaign.RuleSystemId, plugin: null, cancellationToken);
+        var entryIds = CompendiumEntryIds.Parse([.. sent.Select(item => item.EntryId).OfType<string>()], limit.MaxCount)
+            .Select(renamed.Resolve)
+            .Distinct();
+        var known = current.Select(item => item.EntryId).OfType<CompendiumEntryId>().Select(renamed.Resolve).ToHashSet();
         await usableEntries.RequireAsync(campaign, [.. entryIds.Where(id => !known.Contains(id))], cancellationToken);
 
         return
         [
             .. sent.Select(item => item.EntryId is { } entryId
-                ? LootItem.OfEntry(CompendiumEntryId.From(entryId))
+                ? LootItem.OfEntry(renamed.Resolve(CompendiumEntryId.From(entryId)))
                 : LootItem.OfText(item.Text!)),
         ];
     }

@@ -11,11 +11,22 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
     public int SavedCount { get; private set; }
 
+    public int FindCount { get; private set; }
+
     public int? FailAfter { get; set; }
 
     public IReadOnlyCollection<CompendiumEntry> All => _entries.Values;
 
     public CompendiumEntry Seed(CompendiumEntry entry) => _entries[entry.Id] = entry;
+
+    public void Rename(string from, string to, LocalizedText name)
+    {
+        var former = _entries[CompendiumEntryId.From(from)];
+        Seed(new CompendiumEntry(former.Id, [.. former.Layers.Select(layer => layer with { RemovedAt = layer.FirstImportedAt })]));
+        Seed(new CompendiumEntry(
+            CompendiumEntryId.From(to),
+            [.. former.Layers.Select(layer => layer with { Name = name, Variants = [], Replaces = [former.Id] })]));
+    }
 
     public Task<CompendiumPage> SearchAsync(CompendiumSearch search, CancellationToken cancellationToken)
     {
@@ -55,8 +66,12 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         ]);
 
     public Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
-        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. ids.Where(_entries.ContainsKey).Select(id => _entries[id])]);
+        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken)
+    {
+        FindCount++;
+        return Task.FromResult<IReadOnlyList<CompendiumEntry>>(
+            [.. ids.Where(_entries.ContainsKey).Select(id => _entries[id])]);
+    }
 
     public Task<IReadOnlyList<CompendiumEntryId>> ListIdsInSeveralBooksAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken) =>
@@ -71,6 +86,16 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
     public Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.Layers.Any(layer => layer.Image?.ImageId == imageId))]);
+
+    public Task<CompendiumReplacements> ListReplacementsAsync(
+        RuleSystemId systemId, IReadOnlyCollection<CompendiumEntryId> alsoReplaced, CancellationToken cancellationToken)
+    {
+        var entries = _entries.Values.Where(entry => entry.SystemId == systemId).ToArray();
+        ReplacementClaim[] claims = [.. entries.SelectMany(entry => entry.ReplacementClaims)];
+        var named = claims.SelectMany(claim => new[] { claim.By, claim.Replaces }).Concat(alsoReplaced).ToHashSet();
+        return Task.FromResult(new CompendiumReplacements(
+            claims, entries.Where(entry => !entry.IsRemoved && named.Contains(entry.Id)).Select(entry => entry.Id).ToHashSet()));
+    }
 
     public Task SaveAsync(IReadOnlyCollection<CompendiumEntry> entries, CancellationToken cancellationToken)
     {

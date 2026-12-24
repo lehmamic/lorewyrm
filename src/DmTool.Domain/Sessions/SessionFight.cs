@@ -1,3 +1,4 @@
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using NodaTime;
 
@@ -15,6 +16,47 @@ public sealed record SessionFight(
 
     public bool IsEnded => EndedAt is not null;
 
+    internal SessionFight WithEntryReferences(EntryReferenceMap map)
+    {
+        var path = $"fights.{EncounterId.Value:N}";
+        var groupKeys = MapGroupKeys(map, path);
+
+        return this with
+        {
+            Fighters =
+            [
+                .. Fighters.Select(fighter => fighter.WithEntryReferences(map, $"{path}.{fighter.Id.Value:N}") with
+                {
+                    GroupKey = groupKeys[fighter.Id],
+                }),
+            ],
+        };
+    }
+
+    private Dictionary<FighterId, string> MapGroupKeys(EntryReferenceMap map, string path)
+    {
+        var taken = Fighters.Select(fighter => fighter.GroupKey).ToHashSet(StringComparer.Ordinal);
+        var claimed = new Dictionary<string, string>(StringComparer.Ordinal);
+        var keys = new Dictionary<FighterId, string>();
+
+        foreach (var fighter in Fighters)
+        {
+            var mapped = fighter.MapGroupKey(map, $"{path}.{fighter.Id.Value:N}.group");
+            var isFree = claimed.TryGetValue(mapped, out var by) ? by == fighter.GroupKey : !taken.Contains(mapped);
+            if (mapped != fighter.GroupKey && isFree)
+            {
+                claimed[mapped] = fighter.GroupKey;
+                keys[fighter.Id] = mapped;
+            }
+            else
+            {
+                keys[fighter.Id] = fighter.GroupKey;
+            }
+        }
+
+        return keys;
+    }
+
     internal static SessionFight Prepare(EncounterId encounterId, IReadOnlyList<Contender> contenders) =>
         new SessionFight(encounterId, 0, null, [], null).Join(contenders);
 
@@ -25,14 +67,15 @@ public sealed record SessionFight(
         foreach (var contender in contenders)
         {
             var known = fighters.Count(fighter => IsSame(fighter, contender));
-            var group = fighters.Where(fighter => fighter.GroupKey == contender.GroupKey).ToList();
+            var groupKey = contender.FindGroupKeyAmong(fighters.Select(fighter => fighter.GroupKey).ToHashSet());
+            var group = fighters.Where(fighter => fighter.GroupKey == groupKey).ToList();
             var number = group.Select(fighter => fighter.Number).DefaultIfEmpty(0).Max();
             var initiative = group.Select(fighter => fighter.Initiative).FirstOrDefault();
 
             for (var missing = contender.Quantity - known; missing > 0; missing--)
             {
                 EnsureRoom(fighters.Count + 1);
-                fighters.Add(Fighter.Of(contender, ++number, initiative));
+                fighters.Add(Fighter.Of(contender, groupKey, ++number, initiative));
             }
         }
 

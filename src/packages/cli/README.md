@@ -21,7 +21,7 @@ npx lorewyrm --help
 | `lorewyrm inspect <folder\|zip> [options]` | Writes an HTML report of what a plugin or a pack contains and what is missing |
 | `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing |
 
-A failed command prints the reason and ends with exit code 1.
+A failed command prints the reason and ends with exit code 1. So does a dry run of a plugin whose [trial migration](#trial-migration) failed.
 
 `plugin test`, `plugin release`, `plugin dev` and `inspect` (only for a plugin) run the code of the plugin with your rights. Use them only for code you trust.
 
@@ -61,6 +61,39 @@ every character in `migrations/fixtures/<version>/` to the current version and c
 4. Commit the snapshots, then upload. Do not change the snapshots of a released version any more.
 
 A prerelease such as `1.2.0-next.1` gets no snapshots. Use invented characters only, the files belong to your repository.
+
+## Trial migration
+
+Before you release a plugin, ask the server whether it can migrate what it stores:
+
+```sh
+npx lorewyrm upload . --target production --dry-run
+```
+
+The server migrates every affected character and NPC stat block in memory and writes nothing. Affected are those of the system that are
+not deleted and were written by a lower version, also those of a new major that nobody has confirmed yet. The command prints the number
+of characters that are ok, failed and waiting for a book, the number of stat blocks that are ok and failed, and every failed id with its
+state version and message.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Nothing failed. A character that waits for a locked book is no failure |
+| 1 | At least one character or stat block failed, the package was refused, or the server is too old to try a new version |
+
+A version that a higher one has replaced has nothing to try and ends with 0. A version that is already installed is tried again.
+A server that is too old for a trial ends with 1 for a new version. For a version it already has it answers `unchanged`, and the command
+ends with 0.
+
+Ok means that the state can be migrated or stays as it is. The trial does not calculate a character whose state does not change, so it does
+not find an error in `deriveStats` for that character. Golden cases and migration fixtures are for that.
+
+The log of a CI run may be public. The server replaces the name of a character or stat block and the content of its state in a message by `…`:
+texts, numbers and the names of properties. What stays are entry ids, the id of the rule system, `true`, `false` and `null`, and the
+property names that the plugin API itself fixes, such as `systemId`, `level` or `entries` of a character. The server also replaces the
+texts of entries from content packs that the migration read: names, tags and the texts in their rule data. Identifiers such as `pick` or
+`skill` stay, and so do the entries that a plugin brings itself. This is best effort: a value that
+the plugin changed, cut or calculated with first can slip through. Throw messages without content in `migrate` and `migrateStatblock`.
+The result is true for the moment of the trial: what changes afterwards is not covered.
 
 ## Check the options of a pack
 

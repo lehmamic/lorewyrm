@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Migrations;
 using DmTool.Domain.Campaigns;
@@ -12,7 +13,7 @@ namespace DmTool.Application.Statblocks;
 public sealed class StatblockResolver(
     IStatblockRepository statblocks,
     StatblockMigrator migrator,
-    ICompendiumRepository compendium,
+    CompendiumEntryLookup lookup,
     ICompendiumSourceAccess sourceAccess)
 {
     internal async Task<CompendiumEntry> LoadEntryAsync(
@@ -23,7 +24,8 @@ public sealed class StatblockResolver(
             throw new InvalidInputException($"'{entryId}' is no compendium entry id (<system>:<type>:<slug>).");
         }
 
-        var entry = (await compendium.FindByIdsAsync([CompendiumEntryId.From(entryId)], cancellationToken)).SingleOrDefault()
+        var id = CompendiumEntryId.From(entryId);
+        var entry = (await lookup.FindAsync([id], cancellationToken)).GetValueOrDefault(id)
             ?? throw new ReferenceNotFoundException($"The compendium entry {entryId} does not exist.");
         rules.EnsureUsable(entry);
 
@@ -107,10 +109,11 @@ public sealed class StatblockResolver(
         }
 
         var access = await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken);
-        foreach (var entry in (await compendium.FindByIdsAsync(ids, cancellationToken)).Select(found => found.Read(access)))
+        foreach (var (requested, found) in await lookup.FindAsync(ids, cancellationToken))
         {
+            var entry = found.Read(access);
             var isReadable = rules is not null && entry.SystemId == campaign.RuleSystemId && !entry.Restricted;
-            read[entry.Id] = (
+            read[requested] = (
                 entry.NameIn(locale),
                 isReadable ? await rules!.ReadAsync(entry, locale, cancellationToken) : null);
         }

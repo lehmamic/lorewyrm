@@ -17,6 +17,8 @@ public sealed record FighterModel(
     [property: GraphQLDescription("Fighters with the same key share one initiative.")] string GroupKey,
     int? Initiative,
     int? InitiativeBonus,
+    [property: GraphQLDescription("What a character rolls for initiative, modifier included, such as 2d20kl1+3. Rolled instead of dice and bonus.")]
+    string? InitiativeDice,
     int? MaximumHitPoints,
     int Damage,
     IReadOnlyList<FighterConditionModel> Conditions,
@@ -33,6 +35,7 @@ public sealed record FighterModel(
             fighter.GroupKey,
             fighter.Initiative,
             fighter.InitiativeBonus,
+            fighter.InitiativeDice,
             fighter.MaximumHitPoints,
             fighter.Damage,
             [.. fighter.Conditions.Select(condition => new FighterConditionModel(condition.EntryId, condition.Level))],

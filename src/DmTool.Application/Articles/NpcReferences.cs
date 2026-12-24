@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Statblocks;
 using DmTool.Domain.Articles;
@@ -12,7 +13,8 @@ public sealed class NpcReferences(
     StatblockRules rules,
     StatblockResolver resolver,
     ICharacterRepository characters,
-    LootReferences loot)
+    LootReferences loot,
+    EntryReplacementCatalog replacements)
 {
     internal async Task<NpcDetails> ResolveAsync(
         Campaign campaign, Article article, NpcDetailsData data, CancellationToken cancellationToken) =>
@@ -37,9 +39,13 @@ public sealed class NpcReferences(
                 return null;
 
             case { EntryId: { } entryId, StatblockId: null, CharacterId: null }:
-                if (current?.EntryId?.Value == entryId)
+                if (current?.EntryId is { } kept)
                 {
-                    return current;
+                    var renamed = await replacements.LoadAsync(campaign.RuleSystemId, plugin: null, cancellationToken);
+                    if (renamed.InId(entryId) == renamed.Resolve(kept).Value)
+                    {
+                        return NpcStatblock.OfEntry(renamed.Resolve(kept));
+                    }
                 }
 
                 var ruleSet = await rules.RequireAsync(campaign, cancellationToken);

@@ -347,7 +347,7 @@ public sealed class CharacterHandlerTests
     private async Task<CharacterResponse> SaveAsync(
         CharacterResponse character, string step, string state, string? name = "Mira") =>
         await new SaveCharacterDraftCommandHandler(
-                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.EntryReplacementCatalog, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new SaveCharacterDraftCommand(CharacterId.From(character.Id), step, state, name), Token);
 
     private async Task<CharacterResponse> StartWorkflowAsync(CharacterResponse character, string workflow) =>

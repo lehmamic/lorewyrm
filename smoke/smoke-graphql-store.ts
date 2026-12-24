@@ -146,12 +146,15 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
 
   const rulePluginOf = (systemId: string) => {
     const plugin = seed.rulePlugins.find((candidate) => candidate.systemId === systemId);
-    return plugin ? { __typename: 'RulePlugin', id: `${plugin.systemId}@${plugin.version}`, ...plugin } : null;
+    return plugin
+      ? { __typename: 'RulePlugin', id: `${plugin.systemId}@${plugin.version}`, replacedEntries: [], ...plugin }
+      : null;
   };
 
   const toEntry = (entry: SmokeCompendiumEntry) => ({
     __typename: 'CompendiumEntry',
     id: entry.id,
+    replacedIds: [],
     systemId: entry.systemId,
     type: entry.type,
     name: entry.name,
@@ -189,6 +192,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
           label,
           dice,
           text: dice,
+          circumstance: null,
           damage: [],
         })),
   });
@@ -324,7 +328,13 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       linkTargets: [],
       compendiumLinkTargets: seed.compendium
         .filter((entry) => !entry.isLocked && entry.systemId === ruleSystem.id)
-        .map(({ id, type, name }) => ({ __typename: 'CompendiumLinkTarget', entryId: id, type, name })),
+        .map(({ id, type, name }) => ({
+          __typename: 'CompendiumLinkTarget',
+          entryId: id,
+          replacedIds: [],
+          type,
+          name,
+        })),
     };
     campaigns.push(campaign);
     return campaign;
@@ -711,6 +721,7 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
       groupKey: fighterId,
       initiative: null,
       initiativeBonus: 0,
+      initiativeDice: null,
       maximumHitPoints: null,
       damage: 0,
       conditions: [],

@@ -72,7 +72,8 @@ export const PrintAbilityMark = styled.span`
 
 export const PrintAbilityValue = styled.span`
   flex: none;
-  width: calc(var(--print-unit) * 14);
+  min-width: calc(var(--print-unit) * 14);
+  white-space: nowrap;
   border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-line);
   font-weight: var(--font-weight-semibold);
   text-align: center;

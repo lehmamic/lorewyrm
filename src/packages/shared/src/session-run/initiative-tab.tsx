@@ -10,6 +10,7 @@ import type { PluginPack } from '@lorewyrm/plugin-api';
 import { campaignEncountersPath } from '../routing/app-path';
 import type { useRules_plugin$key } from '../rule-engine/__generated__/useRules_plugin.graphql';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
+import type { ReplacedEntry } from '../rule-engine/rule-entries/rule-entry';
 import { RulesNeedUpdate } from '../rule-engine/rules-need-update';
 import { RulesRequestBoundary } from '../rule-engine/rules-request-boundary';
 import { RulePluginStatus } from '../rule-engine/use-rule-plugin-bundle';
@@ -36,14 +37,18 @@ function WithFightRules({ pack, children }: { pack: PluginPack; children: (rules
 
 type WithRulePackProps = {
   plugin: useRules_plugin$key | null | undefined;
-  children: (pack: PluginPack | null) => ReactNode;
+  children: (pack: PluginPack | null, replacedEntries: readonly ReplacedEntry[]) => ReactNode;
 };
 
 function WithRulePack({ plugin, children }: WithRulePackProps) {
   const { t } = useLingui();
-  const { status, pack } = useRules(plugin);
+  const { status, pack, replacedEntries } = useRules(plugin);
 
-  return status === RulePluginStatus.Loading ? <Spinner label={t`Loading the rule system`} /> : children(pack);
+  return status === RulePluginStatus.Loading ? (
+    <Spinner label={t`Loading the rule system`} />
+  ) : (
+    children(pack, replacedEntries)
+  );
 }
 
 export function InitiativeTab({
@@ -183,9 +188,14 @@ export function InitiativeTab({
       {campaign.rulePluginNeedsClientUpdate && <RulesNeedUpdate />}
       <RulesRequestBoundary plugin={campaign.rulePlugin}>
         <WithRulePack plugin={campaign.rulePlugin}>
-          {(pack) =>
+          {(pack, replacedEntries) =>
             pack ? (
-              <RuleEntriesProvider systemId={campaign.ruleSystem.id} campaignId={campaign.id} pack={pack}>
+              <RuleEntriesProvider
+                systemId={campaign.ruleSystem.id}
+                campaignId={campaign.id}
+                pack={pack}
+                replacedEntries={replacedEntries}
+              >
                 <WithFightRules pack={pack}>{tracker}</WithFightRules>
               </RuleEntriesProvider>
             ) : (

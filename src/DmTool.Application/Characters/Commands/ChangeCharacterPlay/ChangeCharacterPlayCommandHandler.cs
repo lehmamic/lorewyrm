@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
 using Mediator;
 using NodaTime;
@@ -11,6 +12,7 @@ public sealed class ChangeCharacterPlayCommandHandler(
     CharacterLoader loader,
     CharacterRules rules,
     CharacterOptions options,
+    EntryReplacementCatalog replacements,
     CharacterCalculator calculator,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
@@ -39,9 +41,10 @@ public sealed class ChangeCharacterPlayCommandHandler(
         character.RequireFinishedState();
 
         var before = CharacterPlay.Read(character.Play);
-        var after = CharacterPlay.Patch(character.Play, command.Patch);
         var knownInventory = CharacterPlay.InventoryOf(character);
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
+        var renamed = await replacements.LoadAsync(character.RuleSystemId, ruleSet.Plugin, cancellationToken);
+        var after = CharacterPlay.Patch(character.Play, renamed.InSentJson(command.Patch));
         var bookAccess = await options.AccessAsync(character, campaign, cancellationToken);
 
         var added = CharacterPlay.ReferencesOf(after).ToHashSet(StringComparer.Ordinal);

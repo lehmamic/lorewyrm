@@ -41,6 +41,33 @@ These parts of `pack.json` are optional:
 A source of the kind `srd` is open for everyone. With chapters in `books` it is on the shelf as a readable book, with its `license` and
 `attribution`.
 
+### Rename an entry
+
+An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:
+
+```json
+{ "id": "dnd-2024:item:lantern", "type": "item", "replaces": ["dnd-2024:item:lamp"] }
+```
+
+This needs plugin API 1.17 and works the same in a content pack, a compendium pack of a plugin and the plugin's `pack.json`.
+
+- The old id leads to the new entry at once, and a run under **Administration > Migrations** rewrites the stored references. An
+  administrator can take it back for 30 days. Chapters of books are not rewritten.
+- **Keep `replaces` in every later version of the pack.** Dropping it while the entry stays ends the alias for the ids that no run has
+  rewritten, such as links in chapters and in other packs.
+- A merge is several ids in one `replaces`. A chain (`a` replaced by `b`, later `b` by `c`) leads to the last entry.
+
+The import refuses, also in a dry run:
+
+1. a replaced id that is still an entry of the same pack,
+2. two entries that replace the same id, in one pack or across active packs,
+3. replacements that form a circle, also across active packs,
+4. an old and a new id of another type or rule system.
+
+If a replaced id is still an entry of **another** active pack, the upload succeeds with a warning that names the id and the pack. The entry
+stays valid there, and the replacement takes effect once it is gone. `lorewyrm pack validate` and `lorewyrm plugin build` report what one
+package alone shows.
+
 ## 3. Check
 
 ```bash
@@ -89,6 +116,13 @@ A pack never changes the content of another one. The result lists where they mee
 - `ruleConflicts`: entries for which another book has other rule data, and which book wins by date. A game master can change the order of
   the books in a campaign.
 
+A dry run of a rule plugin also tries to migrate every character and stat block of the system with an older `stateVersion`, with the code
+of the real run. The command prints how many are ok, failed and, for characters, waiting for a locked book, then each failed id with its
+state version and message. With a failure it ends with exit code 1
+([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)). A content pack and a real upload run no trial.
+
+For a pack with books the result also counts the changed and removed sections.
+
 A book that several packs bring is shown with the chapters of the pack that was imported first. To show those of a new pack,
 [retire](#8-retire-a-pack) the old one.
 
@@ -129,8 +163,10 @@ The content is then open for everyone in that campaign. Revoking a book closes i
 
 ## 7. Free rules in the D&D 2024 plugin
 
-The plugin `src/systems/dnd-2024` ships the whole SRD 5.2.1, so characters work without a content pack. The files in
-`src/systems/dnd-2024/srd/` are generated from the pack of step 2. Never edit them by hand:
+The plugin `src/systems/dnd-2024` ships the whole SRD 5.2.1, so characters work without a content pack. The files in `src/systems/dnd-2024/srd/` are
+generated from the pack of step 2. Never edit them by hand. The extraction also writes the rules of
+`src/systems/dnd-2024/armor-rules.json` into the entries with those ids (see below) and the weapon into the damage rolls
+of each weapon:
 
 ```bash
 node tooling/extract-srd.ts --pack <folder> --names <dnd-books>/content/compendium/srd-5.2.1-names.yaml
@@ -143,13 +179,58 @@ Then raise the version in `manifest.json`. To check that every option of a conte
 npm run packs:check-options -- <folder>
 ```
 
+This is `lorewyrm pack check-options`, which runs the script `check-options` of the plugin.
+
+### Rules for armor and shield
+
+A `dnd-2024` entry that needs a certain armor says so in `data.armorRules`, a list of rules. Each rule has a `kind`
+and a condition `while`:
+
+```json
+{
+  "id": "dnd-2024:feature:glass-scales",
+  "type": "feature",
+  "name": { "en": "Glass Scales" },
+  "data": {
+    "armorRules": [
+      { "kind": "armor-class", "base": 12, "abilities": ["con"], "while": { "armor": ["none", "light"] } },
+      { "kind": "bonus", "target": "speed.walk", "amount": 5, "while": { "shield": false } }
+    ]
+  }
+}
+```
+
+`while.armor` lists the armor that may be worn (`none`, `light`, `medium`, `heavy`) and `while.shield` says whether a
+shield has to be wielded (`true`) or must not be (`false`). What is left out does not matter.
+Rules of an item count only while it is equipped.
+
+| `kind` | Fields | Effect while the condition holds |
+|---|---|---|
+| `armor-class` | `base`, `abilities` | A base AC formula: `base` plus these modifiers. The best formula counts, they are never added. A shield and other bonuses come on top |
+| `bonus` | `target`, `amount` | Adds `amount` to a derived value. `amount` is a number or `{ "value": "<key>" }`, such as a value of the progression |
+| `grants` | `targets` | The `value` grants of this entry to these targets count only while the condition holds |
+| `weapon-style` | `weapons`, `ability`, `die` | For a weapon that matches one filter (`category`, `range` `melee` or `ranged`, optional `property`): `ability` for attack and damage if it is better, and the die with as many sides as the value `die` if it is better |
+| `feature` | | Nothing to calculate |
+
+The sheet names every entry with a rule whose condition does not hold. Ability scores cannot be a `target`. A rule
+with an unknown `kind` or condition is skipped. An entry with `armorRules`, also an empty list, decides for itself; an
+entry without it that has the id of one in `armor-rules.json` gets those rules, so that older packs keep working.
+
+Martial Arts is decided per weapon: the SRD ends it while any other weapon is wielded, but in the app an equipped
+weapon is one that is ready, not one in the hand.
+
+Training with armor (`dnd-2024:proficiency:light-armor`, `medium-armor`, `heavy-armor`, `shields`), the required
+`data.strength` and `data.stealthDisadvantage` of armor need no rules.
+
 ## 8. Retire a pack
 
 Retire a pack when others replace it, under **Administration > Content packs**. The page first shows how many entries and chapters no other active
 pack has.
 
-- Other packs take over the entries and books they also have. The rest leaves the lists and the shelf. Licenses and unlocks stay.
-- Nothing is deleted. **Restore** brings the pack back.
+- Other packs take over the entries and books they also have. The rest leaves the lists and the shelf, but still resolves by id. Licenses and
+  unlocks stay.
+- Nothing is deleted. **Restore** brings the pack back. It is refused when its `replaces` conflicts with a pack uploaded since
+  ([Rename an entry](#rename-an-entry)).
 - Uploading a retired pack writes nothing and answers `unchanged` with a warning. Restore it first.
 - A pack that came with a plugin cannot be retired.
 

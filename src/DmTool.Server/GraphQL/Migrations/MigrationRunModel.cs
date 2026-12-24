@@ -19,7 +19,12 @@ public sealed record MigrationRunModel(
     [property: GraphQLDescription("The backups are deleted then, and the run can no longer be taken back.")]
     Instant? BackupsUntil,
     Instant? RevertedAt,
-    bool CanBeTakenBack)
+    bool CanBeTakenBack,
+    [property: GraphQLDescription("The replaced ids of a run that rewrites references, empty for other runs.")]
+    IReadOnlyList<EntryReplacementModel> Replacements,
+    [property: GraphQLDescription(
+        "The content pack or rule system whose entries replaced the ids, null for other runs. Its version is the target version.")]
+    string? CauseName)
 {
     public static MigrationRunModel From(MigrationRunResponse run) =>
         new(
@@ -35,5 +40,7 @@ public sealed record MigrationRunModel(
             run.FinishedAt,
             run.BackupsUntil,
             run.RevertedAt,
-            run.CanBeTakenBack);
+            run.CanBeTakenBack,
+            [.. run.Replacements.Select(pair => new EntryReplacementModel(pair.From, pair.To))],
+            run.CauseName);
 }

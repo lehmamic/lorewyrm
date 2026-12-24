@@ -142,6 +142,13 @@
       "required": ["id", "type", "name"],
       "properties": {
         "id": { "$ref": "#/$defs/EntryId" },
+        "replaces": {
+          "description": "Former ids of this entry. They keep leading to it. Each has the rule system and the type of the entry and is no entry of the same pack.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
         "type": { "$ref": "#/$defs/Slug" },
         "name": { "$ref": "#/$defs/LocalizedText" },
         "description": { "$ref": "#/$defs/LocalizedText" },
@@ -1108,7 +1115,30 @@
           "maxLength": 300,
           "description": "The expression as the user reads it."
         },
-        "damage": { "type": "array", "items": { "$ref": "#/$defs/RollDescription" } }
+        "damage": { "type": "array", "items": { "$ref": "#/$defs/RollDescription" } },
+        "circumstance": { "$ref": "#/$defs/RollCircumstance" }
+      }
+    },
+    "RollCircumstance": {
+      "description": "Why a roll is not made as usual, in the words of the rule system.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tone", "label", "short", "reason"],
+      "properties": {
+        "tone": { "enum": ["favorable", "unfavorable", "impossible"] },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "The localized name of the circumstance."
+        },
+        "short": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "The localized short form for where there is little space, such as on paper."
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "The localized reason." }
       }
     },
     "RollDescriptions": { "type": "array", "items": { "$ref": "#/$defs/RollDescription" } },
@@ -1798,6 +1828,10 @@
         "value": {
           "$ref": "#/$defs/ValueKey",
           "description": "The bonus, in the values of a stat block view and of the derived stats."
+        },
+        "roll": {
+          "$ref": "#/$defs/Slug",
+          "description": "The id of the character's own roll that decides the initiative. Its dice replace dice and value for a character."
         },
         "hitPoints": {
           "$ref": "#/$defs/ValueKey",

@@ -70,7 +70,7 @@ public sealed class LayeredEntryTests
         SwitchBook(isOpen);
 
         var entry = (await new GetCompendiumEntriesQueryHandler(
-                _context.Compendium, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
+                _context.CompendiumEntryLookup, _context.EntryReplacementCatalog, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
             .Handle(new GetCompendiumEntriesQuery([Toad], "en", _context.SourceAccess.CampaignWithBooks), Token)).Single();
 
         Assert.Equal((name, pack, source, data), (entry.Name, entry.PackId, entry.TextSource, entry.Data));
@@ -114,7 +114,7 @@ public sealed class LayeredEntryTests
         SwitchBook(isOpen);
         var character = ParseJson("""{"systemId":"dnd-2024","values":{"int":12},"choices":{},"entries":[]}""");
 
-        var check = (await new CheckPrerequisitesQueryHandler(_context.Compendium, _context.SourceAccess)
+        var check = (await new CheckPrerequisitesQueryHandler(_context.CompendiumEntryLookup, _context.EntryReplacementCatalog, _context.SourceAccess)
             .Handle(new CheckPrerequisitesQuery([Toad], character, _context.SourceAccess.CampaignWithBooks), Token)).Single();
 
         Assert.Equal((true, met), (check.Found, check.Met));
@@ -129,7 +129,7 @@ public sealed class LayeredEntryTests
         Returns(PluginOperation.DescribeRolls, "[]");
 
         await new DescribeEntryRollsQueryHandler(
-                _context.Compendium, _context.SourceAccess, _context.Campaigns, _context.RulePluginSelection,
+                _context.CompendiumEntryLookup, _context.SourceAccess, _context.Campaigns, _context.RulePluginSelection,
                 _context.CharacterRuleEngine(_engine), _context.Policy)
             .Handle(new DescribeEntryRollsQuery(Toad, CampaignId: _campaign.Id), Token);
 
@@ -185,7 +185,7 @@ public sealed class LayeredEntryTests
         SwitchBook(isOpen);
 
         var target = (await new ListCompendiumLinkTargetsQueryHandler(
-                _context.Campaigns, _context.Compendium, _context.SourceAccess, _context.Policy)
+                _context.Campaigns, _context.Compendium, _context.SourceAccess, _context.EntryReplacementCatalog, _context.Policy)
             .Handle(new ListCompendiumLinkTargetsQuery(_campaign.Id, "en"), Token)).Single();
 
         Assert.Equal(name, target.Name);

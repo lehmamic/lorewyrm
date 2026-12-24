@@ -1,11 +1,14 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Statblocks;
 
 namespace DmTool.Application.Statblocks;
 
-public sealed class StatblockBases(IStatblockRepository statblocks, StatblockResolver resolver)
+public sealed class StatblockBases(
+    IStatblockRepository statblocks, StatblockResolver resolver, EntryReplacementCatalog replacements)
 {
     internal async Task ChangeAsync(
         Statblock statblock,
@@ -19,7 +22,21 @@ public sealed class StatblockBases(IStatblockRepository statblocks, StatblockRes
             throw new InvalidInputException("A stat block is based either on a compendium entry or on another stat block.");
         }
 
-        if (@base.EntryId == statblock.Base?.EntryId?.Value && @base.StatblockId == statblock.Base?.StatblockId)
+        if (@base.EntryId is { } sent && statblock.Base?.EntryId is { } current)
+        {
+            var renamed = await replacements.LoadAsync(campaign.RuleSystemId, plugin: null, cancellationToken);
+            var target = renamed.Resolve(current);
+            if (renamed.InId(sent) == target.Value)
+            {
+                if (target != current)
+                {
+                    statblock.BaseOn(target, isUsedAsBase: false);
+                }
+
+                return;
+            }
+        }
+        else if (@base.EntryId == statblock.Base?.EntryId?.Value && @base.StatblockId == statblock.Base?.StatblockId)
         {
             return;
         }

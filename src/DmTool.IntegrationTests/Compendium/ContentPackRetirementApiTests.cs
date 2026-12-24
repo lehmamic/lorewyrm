@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.IntegrationTests.Api;
 using DmTool.Testing;
@@ -70,6 +71,31 @@ public sealed class ContentPackRetirementApiTests(ApiFactory factory) : IClassFi
 
         Assert.Equal(JsonValueKind.Null, restored.GetProperty("contentPack").GetProperty("retiredAt").ValueKind);
         Assert.Equal(before.ToString(), (await ReadAsync(administrator, Catalog)).ToString());
+    }
+
+    [Fact]
+    public async Task AReplacedIdAnswersWithTheNewEntry()
+    {
+        const string former = "dnd-2024:monster:marsh-toad";
+        using var administrator = factory.CreateAdministratorClient();
+        var sample = SampleContentPack.Load(SampleContentPack.Dnd);
+        var pack = JsonNode.Parse(sample.Pack)!;
+        pack["manifest"]!["version"] = "9.0.0";
+        pack["entries"]!.AsArray()
+            .Single(entry => entry!["id"]!.GetValue<string>() == "dnd-2024:monster:cave-toad")!["replaces"] = new JsonArray(former);
+        using var content = new ByteArrayContent(ContentPackArchive.Of(sample with { Pack = pack.ToJsonString() }));
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
+        using var upload = await administrator.PostAsync("/admin/content-packs", content, Token);
+        Assert.True(upload.IsSuccessStatusCode, await upload.Content.ReadAsStringAsync(Token));
+
+        var found = (await ReadAsync(
+                administrator,
+                "query($ids: [String!]!) { compendiumEntriesByIds(ids: $ids) { id replacedIds } }",
+                new { ids = new[] { former } }))
+            .GetProperty("compendiumEntriesByIds")[0];
+
+        Assert.Equal("dnd-2024:monster:cave-toad", found.GetProperty("id").GetString());
+        Assert.Equal(former, Assert.Single(found.GetProperty("replacedIds").EnumerateArray()).GetString());
     }
 
     [Theory]

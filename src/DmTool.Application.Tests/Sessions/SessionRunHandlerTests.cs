@@ -13,6 +13,7 @@ using DmTool.Application.Sessions.Commands.ReopenSessionFight;
 using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Sessions.Queries.GetSession;
 using DmTool.Application.Statblocks;
+using DmTool.Domain;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -294,6 +295,49 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AConditionRenamedInThePackOfThePluginIsStoredWithItsNewId()
+    {
+        const string pack =
+            """{"entries":[{"id":"dnd-2024:condition:dazed","type":"condition","name":{"en":"Dazed"},"replaces":["dnd-2024:condition:dizzy"]}]}""";
+        _context.Has(Plugin("1.1.0", pack: pack));
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await ChangeConditionsAsync(encounter.Id, ("dnd-2024:condition:dizzy", 2));
+
+        Assert.Equal([("dnd-2024:condition:dazed", 2)], ConditionsOfTheFirst());
+    }
+
+    [Theory]
+    [InlineData("a,b", "b2")]
+    [InlineData("b,a", "b1")]
+    [InlineData("a,c", "b1")]
+    public async Task MergedConditionsAreStoredOnceAndTheOneSentWithItsNewIdWins(string sent, string expected)
+    {
+        ReplaceConditions();
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await ChangeConditionsAsync(
+            encounter.Id, [.. sent.Split(',').Select((name, index) => ($"dnd-2024:condition:{name}", index + 1))]);
+
+        Assert.Equal([($"dnd-2024:condition:{expected[0]}", expected[1] - '0')], ConditionsOfTheFirst());
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("b")]
+    public async Task AConditionSentTwiceUnderTheSameIdIsRefused(string name)
+    {
+        ReplaceConditions();
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await Assert.ThrowsAsync<DomainException>(() => ChangeConditionsAsync(
+            encounter.Id, ($"dnd-2024:condition:{name}", 1), ($"dnd-2024:condition:{name}", 2)));
+    }
+
+    [Fact]
     public async Task EndingAFightMarksTheEncounterAsPlayedAndReopeningTakesItBack()
     {
         var encounter = Ambush();
@@ -383,6 +427,20 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         Assert.Equal(("Trap", true), (Stored(encounter).Title, Stored(encounter).IsPlayed));
     }
 
+    private void ReplaceConditions() =>
+        _context.Compendium.Seed(new CompendiumEntry(
+            CompendiumEntryId.From("dnd-2024:condition:b"),
+            [Layer() with { Replaces = [CompendiumEntryId.From("dnd-2024:condition:a"), CompendiumEntryId.From("dnd-2024:condition:c")] }]));
+
+    private Task ChangeConditionsAsync(EncounterId id, params (string EntryId, int Level)[] conditions) =>
+        ChangeAsync(id, fighter => fighter with
+        {
+            Conditions = [.. conditions.Select(condition => new FighterConditionData(condition.EntryId, condition.Level))],
+        });
+
+    private IEnumerable<(string EntryId, int Level)> ConditionsOfTheFirst() =>
+        Fight.Fighters[0].Conditions.Select(condition => (condition.EntryId.Value, condition.Level));
+
     private PlayedEncounters PlayedEncounters => new(_encounters, _sessions, _context.Clock);
 
     private void SessionWithEndedFight(Encounter encounter, Instant endedAt, bool isDeleted)
@@ -466,7 +524,8 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         () => NotesAsync("x"),
         () => StartAsync(id),
         () => HandleAsync(
-            new ChangeSessionFightCommandHandler(Editor, _context.EntryReplacementCatalog, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
+            new ChangeSessionFightCommandHandler(
+                Editor, _context.EntryReplacementCatalog, _context.RulePluginSelection, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
         () => EndAsync(id),
         () => ReopenAsync(id),
     ];
@@ -500,7 +559,8 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private Task<SessionResponse> ChangeAsync(EncounterId id, Func<FighterData, FighterData>? change = null) =>
         HandleAsync(
-            new ChangeSessionFightCommandHandler(Editor, _context.EntryReplacementCatalog, _context.Policy),
+            new ChangeSessionFightCommandHandler(
+                Editor, _context.EntryReplacementCatalog, _context.RulePluginSelection, _context.Policy),
             new ChangeSessionFightCommand(
                 _session.Id,
                 id,

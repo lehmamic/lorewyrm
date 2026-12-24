@@ -3,10 +3,12 @@ using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain;
+using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
+using DmTool.Domain.Sessions;
 using DmTool.Domain.Statblocks;
 using Microsoft.Extensions.Logging;
 
@@ -125,7 +127,8 @@ public sealed partial class ReplacementRunExecutor(
         {
             Character character when character.RuleSystemId == run.SystemId =>
                 await PluginOfAsync(character, cancellationToken),
-            Statblock statblock => await PluginOfAsync(run, statblock, cancellationToken),
+            Statblock statblock => await PluginOfAsync(run, statblock.CampaignId, cancellationToken),
+            Session session => await PluginOfAsync(run, session.CampaignId, cancellationToken),
             _ => null,
         };
 
@@ -142,8 +145,8 @@ public sealed partial class ReplacementRunExecutor(
     }
 
     private async Task<RulePlugin?> PluginOfAsync(
-        MigrationRun run, Statblock statblock, CancellationToken cancellationToken) =>
-        await campaigns.FindByIdAsync(statblock.CampaignId, cancellationToken) is { } campaign
+        MigrationRun run, CampaignId campaignId, CancellationToken cancellationToken) =>
+        await campaigns.FindByIdAsync(campaignId, cancellationToken) is { } campaign
         && campaign.RuleSystemId == run.SystemId
             ? await plugins.ResolveMajorAsync(campaign.RuleSystemId, campaign.RuleSystemMajor, cancellationToken)
             : null;

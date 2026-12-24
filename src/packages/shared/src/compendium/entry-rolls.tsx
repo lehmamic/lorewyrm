@@ -149,7 +149,7 @@ function CampaignRolls({ rolls, campaignId }: { rolls: readonly EntryRoll[]; cam
     { fetchPolicy: 'store-or-network' },
   );
   const plugin = campaign?.rulePlugin;
-  const { status, pluginId, pack } = useRules(plugin);
+  const { status, pluginId, pack, replacedEntries } = useRules(plugin);
   const hasEntries = useRuleEntries() !== null;
   const includeOwnBooks = useIncludeOwnBooks();
 
@@ -162,7 +162,13 @@ function CampaignRolls({ rolls, campaignId }: { rolls: readonly EntryRoll[]; cam
   return hasEntries ? (
     pluginRolls
   ) : (
-    <RuleEntriesProvider systemId={plugin.systemId} campaignId={campaignId} onlyUnlocked={!includeOwnBooks} pack={pack}>
+    <RuleEntriesProvider
+      systemId={plugin.systemId}
+      campaignId={campaignId}
+      onlyUnlocked={!includeOwnBooks}
+      pack={pack}
+      replacedEntries={replacedEntries}
+    >
       {pluginRolls}
     </RuleEntriesProvider>
   );

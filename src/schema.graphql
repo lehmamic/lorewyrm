@@ -1653,6 +1653,8 @@ type RulePlugin {
   pack: String!
   "The theme of the plugin as JSON, or null when it has none."
   theme: String
+  "The former ids of entries and the entries they lead to with this plugin, from its pack and the compendium."
+  replacedEntries: [EntryReplacement!]! @cost(weight: "10")
 }
 
 type RuleSystem {

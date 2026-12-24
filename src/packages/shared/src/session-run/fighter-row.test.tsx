@@ -14,7 +14,12 @@ import { FighterRow } from './fighter-row';
 
 const pack: PluginPack = {
   entries: [
-    { id: 'demo:condition:dazed', type: 'condition', name: { en: 'Dazed' }, replaces: ['demo:condition:dizzy'] },
+    {
+      id: 'demo:condition:dazed',
+      type: 'condition',
+      name: { en: 'Dazed' },
+      replaces: ['demo:condition:dizzy', 'demo:condition:woozy'],
+    },
   ],
 };
 
@@ -34,12 +39,12 @@ const goblin: Fighter = {
   isOut: false,
 };
 
-function Row({ onChange }: { onChange: (fighter: Fighter) => void }) {
+function Row({ onChange, fighter = goblin }: { onChange: (fighter: Fighter) => void; fighter?: Fighter }) {
   const find = useFindEntry(pack);
 
   return (
     <FighterRow
-      fighter={goblin}
+      fighter={fighter}
       label="Goblin"
       reference={null}
       round={1}
@@ -52,31 +57,55 @@ function Row({ onChange }: { onChange: (fighter: Fighter) => void }) {
           idOf: (id) => find(id)?.id ?? id,
         },
       }}
-      onChange={(_, change) => onChange(change(goblin))}
+      onChange={(_, change) => onChange(change(fighter))}
       onTakeOut={() => undefined}
     />
+  );
+}
+
+function renderRow(fighter: Fighter, onChange: (fighter: Fighter) => void) {
+  const entries = createRuleEntries(pack, {
+    byFilter: () => Promise.resolve([]),
+    byIds: () => Promise.resolve([]),
+  });
+  render(
+    <Providers>
+      <TooltipProvider>
+        <RuleEntriesContext value={entries}>
+          <Row fighter={fighter} onChange={onChange} />
+        </RuleEntriesContext>
+      </TooltipProvider>
+    </Providers>,
   );
 }
 
 describe('FighterRow', () => {
   it('shows and changes a condition that is saved with a former id', async () => {
     const onChange = vi.fn();
-    const entries = createRuleEntries(pack, {
-      byFilter: () => Promise.resolve([]),
-      byIds: () => Promise.resolve([]),
-    });
-    render(
-      <Providers>
-        <TooltipProvider>
-          <RuleEntriesContext value={entries}>
-            <Row onChange={onChange} />
-          </RuleEntriesContext>
-        </TooltipProvider>
-      </Providers>,
-    );
+    renderRow(goblin, onChange);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Raise Dazed' }));
 
     expect(onChange).toHaveBeenCalledWith({ ...goblin, conditions: [{ entryId: 'demo:condition:dazed', level: 2 }] });
+  });
+
+  it.each([
+    ['dizzy', 'dazed', 3],
+    ['dazed', 'dizzy', 2],
+    ['dizzy', 'woozy', 2],
+  ])('sends %s and %s once and keeps the level saved under the new id', async (first, second, level) => {
+    const onChange = vi.fn();
+    const conditions = [
+      { entryId: `demo:condition:${first}`, level: 1 },
+      { entryId: `demo:condition:${second}`, level: 2 },
+    ];
+    renderRow({ ...goblin, conditions }, onChange);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Raise Dazed' }));
+
+    expect(onChange.mock.calls[0]?.[0]).toEqual({
+      ...goblin,
+      conditions: [{ entryId: 'demo:condition:dazed', level }],
+    });
   });
 });

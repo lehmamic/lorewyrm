@@ -119,6 +119,7 @@ export const rulePluginFixture = {
   script: 'definePlugin({});',
   pack: '{"entries":[]}',
   theme: null,
+  replacedEntries: [] as { __typename: 'EntryReplacement'; from: string; to: string }[],
 };
 
 function facetValues(entry: EntryFixture, key: string): string[] {

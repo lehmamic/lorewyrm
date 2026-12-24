@@ -63,6 +63,14 @@ public sealed class ReplacementRunApiTests(ApiFactory factory) : IClassFixture<A
             [RenamedLink, RenamedLink, Renamed, RenamedLink, Renamed, RenamedLink, RenamedLink, RenamedLink],
             await ReadAsync(documents));
 
+        var plugins = (await administrator.GraphQLAsync("{ rulePlugins { systemId replacedEntries { from to } } }"))
+            .GetProperty("data").GetProperty("rulePlugins").EnumerateArray();
+        Assert.Contains(
+            (Former, Renamed),
+            plugins.Single(plugin => plugin.GetProperty("systemId").GetString() == "dnd-2024")
+                .GetProperty("replacedEntries").EnumerateArray()
+                .Select(pair => (pair.GetProperty("from").GetString(), pair.GetProperty("to").GetString())));
+
         using (var other = factory.CreateClientFor(Guid.NewGuid().ToString()))
         {
             foreach (var query in new[]

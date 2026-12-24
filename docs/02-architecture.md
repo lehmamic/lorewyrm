@@ -381,7 +381,9 @@ Decision and reasons: [ADR-006](14-decision-log/adr-006-compendium-and-content-p
 - **Model.** Domain `Compendium`: `CompendiumEntry` (`<system>:<type>:<slug>`) with one `EntryLayer` per pack (localized text, sources,
   variants, image, raw rule data, facets, `schemaVersion`), `ContentPack`, `SourceAccess`, and the prerequisite specifications in `Compendium.Prerequisites`.
 - **Replaced ids.** `EntryReplacements` derives from the `replaces` of all layers which former id leads to which entry. Entries are read by
-  id only through `CompendiumEntryLookup`, which follows it and rewrites the rules of an entry (an architecture test keeps it so). A run
+  id only through `CompendiumEntryLookup`, which follows it and rewrites the rules of an entry (an architecture test keeps it so). The browser
+  rewrites the rules of all entries once more with `RulePlugin.replacedEntries`, because only these pairs include the `pack.json` of the
+  plugin. A run
   rewrites the stored references, one traversal per aggregate (`IReferencesEntries`). See
   [ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md).
 - **Reading.** `CompendiumEntry.Read(SourceAccess)` returns an `EntryReading`: text, image, tags, facets and rule data of the open layer that

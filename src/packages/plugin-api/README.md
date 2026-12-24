@@ -82,6 +82,8 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 - Keep `replaces` in later versions. Dropping it while the entry stays ends the alias for ids that are not rewritten yet.
 - A merge is several ids in one `replaces`.
+- `plugin test` knows only the entries of the version it tests. When `a` became `b` and later `b` becomes `c`, let `c` name both, or a
+  snapshot that still has `a` fails. The server also knows the earlier versions.
 - Refused: a replaced id that is still an entry of the same package, two entries that replace the same id, a circle, and another type or rule
   system. A replaced id that another active package still has only warns.
 

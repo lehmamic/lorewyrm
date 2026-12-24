@@ -9,7 +9,10 @@ import { createFixtureApi } from '../../test/api-fixtures';
 import { entryFixture } from '../../test/compendium-fixtures';
 import { Providers } from '../../test/render-app';
 import { useFindEntry } from '../use-find-entry';
+import type { RuleEntries } from './create-rule-entries';
+import { useRuleEntries } from './rule-entries-context';
 import { RuleEntriesProvider } from './rule-entries-provider';
+import type { ReplacedEntry } from './rule-entry';
 import { useOfferedEntries } from './use-offered-entries';
 
 const pack: PluginPack = { entries: [{ id: 'demo:class:guard', type: 'class', name: { en: 'Guard' } }] };
@@ -48,7 +51,7 @@ describe('RuleEntriesProvider', () => {
     const tree = (campaignId: string | null) => (
       <Providers>
         <RelayEnvironmentProvider environment={environment}>
-          <RuleEntriesProvider systemId="demo" campaignId={campaignId} pack={pack}>
+          <RuleEntriesProvider systemId="demo" campaignId={campaignId} pack={pack} replacedEntries={[]}>
             <Classes />
           </RuleEntriesProvider>
         </RelayEnvironmentProvider>
@@ -61,5 +64,33 @@ describe('RuleEntriesProvider', () => {
 
     expect(screen.queryByText(/Ranger/)).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('ready: Guard / unknown')).toBeInTheDocument());
+  });
+
+  it('keeps its entries until the replaced ids are others', async () => {
+    const environment = createRelayEnvironment(createFixtureApi());
+    const seen = new Set<RuleEntries | null>();
+    const Entries = () => {
+      seen.add(useRuleEntries());
+      return <p>shown</p>;
+    };
+    const tree = (replacedEntries: ReplacedEntry[]) => (
+      <Providers>
+        <RelayEnvironmentProvider environment={environment}>
+          <RuleEntriesProvider systemId="demo" campaignId={null} pack={pack} replacedEntries={replacedEntries}>
+            <Entries />
+          </RuleEntriesProvider>
+        </RelayEnvironmentProvider>
+      </Providers>
+    );
+    const renamed = () => [{ from: 'demo:class:warden', to: 'demo:class:guard' }];
+
+    const { rerender } = render(tree(renamed()));
+    await screen.findByText('shown');
+    rerender(tree(renamed()));
+    expect(seen.size).toBe(1);
+    expect([...seen][0]?.find('demo:class:warden')?.entry.id).toBe('demo:class:guard');
+
+    rerender(tree([]));
+    expect(seen.size).toBe(2);
   });
 });

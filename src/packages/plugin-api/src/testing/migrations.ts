@@ -2,10 +2,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { meetsPrerequisite } from '../prerequisites.ts';
+import { type ReplacedIds, withoutReplacedIds } from '../replaced-ids.ts';
 import type { PluginBundle } from '../v1/contract.ts';
 import type { CharacterDraft, Entry, MigrateRequest, PluginOperation, StepIssue } from '../v1/schema-types.ts';
 import { createFakeHost } from './fake-host.ts';
-import { replacedIdsOf, withoutReplacedIds } from './replaced-ids.ts';
 
 export type CharacterSnapshot = { version: string; name: string; character: CharacterDraft };
 
@@ -63,6 +63,15 @@ export function readCharacterSnapshots(directory: string): CharacterSnapshot[] {
         name: file.slice(0, -'.json'.length),
         character: readCharacter(join(root, version, file)),
       })),
+  );
+}
+
+function replacedIdsOf(entries: readonly Entry[]): ReplacedIds {
+  const existing = new Set<string>(entries.map(({ id }) => id));
+  return new Map(
+    entries.flatMap(({ id, replaces = [] }) =>
+      replaces.filter((replaced) => !existing.has(replaced)).map((replaced) => [replaced, id] as const),
+    ),
   );
 }
 

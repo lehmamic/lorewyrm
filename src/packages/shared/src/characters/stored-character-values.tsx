@@ -167,6 +167,7 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
       campaign={currentCampaign}
       viewerIsOwner={viewerIsOwner}
       pack={pack ?? emptyPack}
+      replacedEntries={[]}
     >
       {notes && (
         <StoredSection title={t`Saved notes`}>

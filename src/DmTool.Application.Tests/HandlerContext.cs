@@ -28,6 +28,7 @@ using DmTool.Domain.Invitations;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
+using DmTool.Domain.Sessions;
 using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -107,6 +108,8 @@ internal sealed class HandlerContext
     public InMemoryCharacterRepository Characters { get; } = new();
 
     public InMemoryStatblockRepository Statblocks { get; } = new();
+
+    public InMemorySessionRepository Sessions { get; } = new();
 
     public InMemoryCompendiumRepository Compendium { get; } = new();
 
@@ -201,6 +204,8 @@ internal sealed class HandlerContext
             MigrationSubjectKind.Statblock, () => Statblocks.All, statblock => statblock.Id.Value, Statblocks.UpdateAsync),
         new InMemoryReferencingDocuments<Article>(
             MigrationSubjectKind.Article, () => Articles.All, article => article.Id.Value, Articles.UpdateAsync),
+        new InMemoryReferencingDocuments<Session>(
+            MigrationSubjectKind.Session, () => Sessions.All, session => session.Id.Value, Sessions.UpdateAsync),
     ];
 
     public MigrationRuns MigrationRuns => new(MigrationRunRepository, RulePluginSelection, EntryReplacementCatalog, Clock);

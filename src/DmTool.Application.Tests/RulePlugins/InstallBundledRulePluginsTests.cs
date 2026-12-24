@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins.Commands.InstallBundledRulePlugins;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
@@ -9,6 +10,7 @@ using DmTool.Testing;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
+using static DmTool.Testing.CompendiumEntryFactory;
 
 namespace DmTool.Application.Tests.RulePlugins;
 
@@ -155,6 +157,44 @@ public sealed class InstallBundledRulePluginsTests
         Assert.All(_context.Compendium.All, entry => Assert.True(entry.IsRemoved));
         Assert.Contains(_log.Entries, entry => entry.Level == LogLevel.Warning && entry.Message.Contains("is retired", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public async Task APluginWithoutCompendiumPacksIsRefusedWhenItsReplacementsAre()
+    {
+        await StartAsync(BundleReplacing("dnd-2024:spell:shocking-grasp"));
+
+        Assert.Empty(await InstalledAsync());
+        var failure = Assert.IsType<PackageRejectedException>(Assert.Single(_log.Exceptions));
+        Assert.Contains("dnd-2024:spell:shocking-grasp", Assert.Single(failure.Problems), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("1.1.0", false)]
+    public async Task APluginWithoutCompendiumPacksLogsTheWarningsOfItsReplacements(string? installed, bool isChecked)
+    {
+        _context.Compendium.Seed(new CompendiumEntry(CompendiumEntryId.From("dnd-2024:class:knight"), [Layer()]));
+        if (installed is not null)
+        {
+            await _context.RulePluginInstaller.InstallAsync(Install(installed), Token);
+        }
+
+        await StartAsync(BundleReplacing("dnd-2024:class:knight"));
+
+        Assert.Contains("dnd-2024@1.0.0", await InstalledAsync());
+        Assert.Equal(
+            isChecked,
+            _log.Entries.Any(entry => entry.Level == LogLevel.Warning
+                                      && entry.Message.Contains("dnd-2024:class:knight", StringComparison.Ordinal)));
+        Assert.DoesNotContain(_log.Entries, entry => entry.Message.Contains("not imported", StringComparison.Ordinal));
+    }
+
+    private static RulePluginBundle BundleReplacing(string former) =>
+        new(
+            "dnd-2024",
+            Manifest(),
+            Script,
+            $$$"""{"entries":[{"id":"dnd-2024:class:fighter","type":"class","name":{"en":"Fighter"},"replaces":["{{{former}}}"]}]}""");
 
     private static RulePluginBundle BundleWithPack(string version, string plugin = "1.0.0") =>
         Bundle(plugin, pack => pack["manifest"]!["version"] = version);

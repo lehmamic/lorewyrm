@@ -146,7 +146,9 @@ export function createSmokeGraphQLStore(seed: SmokeGraphQLSeed): SmokeGraphQLSto
 
   const rulePluginOf = (systemId: string) => {
     const plugin = seed.rulePlugins.find((candidate) => candidate.systemId === systemId);
-    return plugin ? { __typename: 'RulePlugin', id: `${plugin.systemId}@${plugin.version}`, ...plugin } : null;
+    return plugin
+      ? { __typename: 'RulePlugin', id: `${plugin.systemId}@${plugin.version}`, replacedEntries: [], ...plugin }
+      : null;
   };
 
   const toEntry = (entry: SmokeCompendiumEntry) => ({

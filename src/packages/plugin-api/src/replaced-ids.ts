@@ -1,17 +1,6 @@
-import type { Entry } from '../v1/schema-types.ts';
-
 export type ReplacedIds = ReadonlyMap<string, string>;
 
 const entryLink = /(?<=\]\(\s*<?|\]:[ \t]*<?|<)entry:([^)\s>]+)/g;
-
-export function replacedIdsOf(entries: readonly Entry[]): ReplacedIds {
-  const existing = new Set<string>(entries.map(({ id }) => id));
-  return new Map(
-    entries.flatMap(({ id, replaces = [] }) =>
-      replaces.filter((replaced) => !existing.has(replaced)).map((replaced) => [replaced, id] as const),
-    ),
-  );
-}
 
 export function withoutReplacedIds(value: unknown, ids: ReplacedIds): unknown {
   if (ids.size === 0) {

@@ -1,10 +1,14 @@
 using DmTool.Application.Migrations.Queries.GetMigrationRun;
 using DmTool.Domain.Articles;
+using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Encounters;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
+using DmTool.Domain.Sessions;
 using DmTool.Domain.Statblocks;
 using DmTool.Testing;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
@@ -52,6 +56,36 @@ public sealed class ReplacementRunTests
             _scenario.Items.OrderByDescending(item => item.Subject.Kind == MigrationSubjectKind.Statblock)
                 .ThenBy(item => item.Subject.Kind)
                 .Select(item => item.Name));
+    }
+
+    [Theory]
+    [InlineData("live", "dazed")]
+    [InlineData("deleted", "dazed")]
+    [InlineData("of another rule system", "dizzy")]
+    public async Task ConditionsRenamedInThePackOfThePluginAreRewrittenInSessionsOfItsCampaigns(string campaign, string expected)
+    {
+        const string pack =
+            """{"entries":[{"id":"dnd-2024:condition:dazed","type":"condition","name":{"en":"Dazed"},"replaces":["dnd-2024:condition:dizzy"]}]}""";
+        _scenario.Context.Has(Plugin("1.2.0", pack: pack));
+        _scenario.Context.Has(PluginOf("chess"));
+        var home = campaign == "of another rule system"
+            ? _scenario.Context.Has(CampaignFactory.With(
+                CampaignFactory.Start(_scenario.Context.Has(WorldFactory.Own(_scenario.User)), _scenario.User),
+                CampaignMembers.StartedBy(_scenario.User),
+                RuleSystemId.From("chess")))
+            : _scenario.Campaign;
+        if (campaign == "deleted")
+        {
+            home.Delete(WorldFactory.CreatedAt);
+        }
+
+        var session = SessionWithCondition(home.Id, "dnd-2024:condition:dizzy");
+
+        await RunAsync();
+
+        Assert.Equal(
+            $"dnd-2024:condition:{expected}",
+            Assert.Single(_scenario.Context.Sessions.Stored(session.Id).Run.Value.Fights[0].Fighters[0].Conditions).EntryId.Value);
     }
 
     [Fact]
@@ -186,6 +220,23 @@ public sealed class ReplacementRunTests
         var article = _scenario.Context.Articles.Seed(ArticleFactory.InCampaign(_scenario.Campaign, "Vex", ArticleCategory.Person));
         article.Update("Vex", ArticleCategory.Person, null, summary, content, WorldFactory.CreatedAt);
         return article;
+    }
+
+    private Session SessionWithCondition(CampaignId campaignId, string condition)
+    {
+        var session = Session.Create(campaignId, "One", null, WorldFactory.CreatedAt);
+        var encounterId = EncounterId.New();
+        var guard = new Combatant(
+            CombatantId.New(), "Guard", CombatantSource.OfStatblock(StatblockId.New()), CombatantSide.Enemy, 1, []);
+        session.StartFight(encounterId, [Contender.Of(guard, null, new FighterValues(null, null))], WorldFactory.CreatedAt);
+        var fighter = session.Run.Value.Fights[0].Fighters[0];
+        session.ChangeFight(
+            encounterId,
+            0,
+            null,
+            [new FighterState(fighter.Id, null, null, 0, [new FighterCondition(CompendiumEntryId.From(condition), 1)], IsOut: false)],
+            WorldFactory.CreatedAt);
+        return _scenario.Context.Sessions.Seed(session);
     }
 
     private Statblock Statblock()

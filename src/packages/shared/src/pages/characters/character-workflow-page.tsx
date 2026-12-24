@@ -81,6 +81,7 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
               campaign={character.currentCampaign}
               viewerIsOwner={character.viewerIsOwner}
               pack={rules.pack}
+              replacedEntries={rules.replacedEntries}
             >
               <DraftRunner character={character} draft={draft} {...rules} />
             </CharacterRulesScope>

@@ -82,6 +82,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
                     campaignId={character.currentCampaign?.viewerCanOpen ? character.currentCampaign.campaignId : null}
                     onlyAssigned={!character.viewerIsOwner}
                     pack={rules.pack}
+                    replacedEntries={rules.replacedEntries}
                   >
                     <OwnBooksContext value={true}>
                       <CharacterSheet {...rules} character={values} headingLevel={3} />

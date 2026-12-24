@@ -145,4 +145,52 @@ describe('createRuleEntries with replaced entry ids', () => {
     await entries.search({ types: ['class'] });
     expect(entries.find('demo:class:warden')?.entry.id).toBe('demo:class:warden');
   });
+
+  it('rewrites the rules of pack and compendium entries with the replacements of the plugin', async () => {
+    const dart: RuleEntry = {
+      entry: {
+        id: 'demo:spell:dart',
+        type: 'spell',
+        name: { en: 'Dart' },
+        grants: [
+          { type: 'entry', entry: 'demo:class:warden' },
+          { type: 'entry', entry: 'demo:class:warden-elite' },
+        ],
+        prerequisites: { has: 'demo:class:warden' },
+        data: { picks: { 'demo:class:warden#skill': 1 } },
+      },
+      isOpen: true,
+      isInCompendium: true,
+    };
+    const keeper: PluginPack['entries'][number] = {
+      id: 'demo:class:sentinel',
+      type: 'class',
+      name: { en: 'Sentinel' },
+      replaces: ['demo:class:guardian'],
+      prerequisites: { not: { has: 'demo:class:warden' } },
+    };
+    const loader = { byFilter: () => Promise.resolve([dart]), byIds: () => Promise.resolve([dart]) };
+    const replaced = new Map([
+      ['demo:class:warden', 'demo:class:sentinel'],
+      ['demo:class:guardian', 'demo:class:sentinel'],
+    ]);
+    const entries = createRuleEntries({ entries: [keeper] }, loader, replaced);
+
+    const resolved = await entries.resolve(['demo:spell:dart', 'demo:class:warden']);
+
+    expect(resolved['demo:spell:dart']).toMatchObject({
+      grants: [{ entry: 'demo:class:sentinel' }, { entry: 'demo:class:warden-elite' }],
+      prerequisites: { has: 'demo:class:sentinel' },
+      data: { picks: { 'demo:class:sentinel#skill': 1 } },
+    });
+    expect(resolved['demo:class:warden']).toEqual({
+      ...keeper,
+      prerequisites: { not: { has: 'demo:class:sentinel' } },
+    });
+    expect(entries.find('demo:class:warden')?.entry).toBe(resolved['demo:class:warden']);
+    expect((await entries.search({ types: ['spell'] })).map(({ entry }) => entry)).toEqual([
+      resolved['demo:spell:dart'],
+    ]);
+    expect((await entries.search({ ids: ['demo:class:warden'] })).map(({ entry }) => entry.id)).toEqual([keeper.id]);
+  });
 });

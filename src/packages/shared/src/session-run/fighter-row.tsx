@@ -35,7 +35,19 @@ type FighterRowProps = {
 
 function currentConditions({ conditions }: Fighter, rules: FightRules): Fighter['conditions'] {
   const idOf = rules.conditions?.idOf;
-  return idOf ? conditions.map(({ entryId, level }) => ({ entryId: idOf(entryId), level })) : conditions;
+  if (!idOf) {
+    return conditions;
+  }
+  const saved = new Set(conditions.map(({ entryId }) => entryId));
+  const shown = new Set<string>();
+  return conditions.flatMap(({ entryId, level }) => {
+    const id = idOf(entryId);
+    if (shown.has(id) || (id !== entryId && saved.has(id))) {
+      return [];
+    }
+    shown.add(id);
+    return [{ entryId: id, level }];
+  });
 }
 
 function withCondition(fighter: Fighter, entryId: string, level: number): Fighter {

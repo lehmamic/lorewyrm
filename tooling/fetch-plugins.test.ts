@@ -59,12 +59,15 @@ const sha256 = (content: Uint8Array) => createHash('sha256').update(content).dig
 const text = (content: string) => new TextEncoder().encode(content);
 
 function archive(version: string, extra: Zippable = {}, id = 'mausritter'): Uint8Array {
-  return zipSync({
-    'manifest.json': text(JSON.stringify({ id, version })),
-    'system.js': text(`// ${version}`),
-    'compendium/core/pack.json': text('{}'),
-    ...extra,
-  });
+  return zipSync(
+    {
+      'manifest.json': text(JSON.stringify({ id, version })),
+      'system.js': text(`// ${version}`),
+      'compendium/core/pack.json': text('{}'),
+      ...extra,
+    },
+    { mtime: new Date(2026, 0, 1) },
+  );
 }
 
 const assetPath = (version: string) =>

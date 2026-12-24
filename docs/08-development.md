@@ -2,7 +2,7 @@
 
 ## Set up
 
-You need Node 24, the .NET 10 SDK, Docker and the Aspire CLI.
+You need Node 24, the .NET 10 SDK, Docker and the Aspire CLI 17 or newer.
 
 ```bash
 npm install

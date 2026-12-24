@@ -4,7 +4,7 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
-import { aspire, findAppHost, readResourceLog, startAppHost, waitForResource } from './aspire.ts';
+import { aspire, findAppHost, findCliProblem, readResourceLog, startAppHost, waitForResource } from './aspire.ts';
 import { CliError, didYouMean, script } from './cli.ts';
 import { accessToken, closeStudios, drive } from './client.ts';
 import {
@@ -183,8 +183,10 @@ export async function launch(): Promise<Instance> {
         'Start Docker, then launch again.',
       );
     }),
-    run('aspire', ['--version']).catch(() => {
-      throw new CliError('The Aspire CLI is missing.', `Run: ${script} setup`);
+    findCliProblem().then((problem) => {
+      if (problem) {
+        throw new CliError(problem, `Run: ${script} setup`);
+      }
     }),
   ]);
   const running = await findAppHost();
@@ -222,12 +224,23 @@ export async function launch(): Promise<Instance> {
   try {
     await startEverything(instance);
   } catch (error) {
-    await cleanup(instance);
-    throw new CliError(
-      `${(error as Error).message}\nEverything was stopped again.`,
-      error instanceof CliError ? error.next : `Read the logs in ${join(evidence, 'logs')}, then launch again.`,
-      { data: { logs: join(evidence, 'logs') } },
+    const logs = join(evidence, 'logs');
+    const cleanupError = await cleanup(instance).then(
+      () => null,
+      (reason: Error) => reason,
     );
+    const { message } = error as Error;
+    if (cleanupError) {
+      throw new CliError(
+        `${message}\nStopping everything again failed too: ${cleanupError.message}`,
+        `Run: ${script} cleanup\nThe logs: ${logs}`,
+        { data: { logs } },
+      );
+    }
+    // Not the advice of the error: its commands need an instance, and there is none any more.
+    throw new CliError(`${message}\nEverything was stopped again.`, `Read the logs in ${logs}, then launch again.`, {
+      data: { logs },
+    });
   }
   instance.ready = true;
   writeInstance(instance);

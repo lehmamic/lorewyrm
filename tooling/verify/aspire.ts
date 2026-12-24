@@ -12,7 +12,12 @@ export type Resource = { displayName: string; state: string; healthStatus?: stri
 type RunningAppHost = { appHostPath: string; appHostPid: number };
 
 // The profile "http" needs no trusted certificate, neither for the dashboard nor for its telemetry.
-const environment = { ...process.env, ASPIRE_ALLOW_UNSECURED_TRANSPORT: 'true' };
+const environment = {
+  ...process.env,
+  ASPIRE_ALLOW_UNSECURED_TRANSPORT: 'true',
+  // Without a terminal some types give Aspire a width of 0, and it prints nothing.
+  TERM: 'dumb',
+};
 
 // Always names the AppHost of this checkout: the one of the person may run beside it.
 export async function aspire(command: string[], rest: string[] = []): Promise<string> {
@@ -36,6 +41,20 @@ export async function findAppHost(): Promise<number | undefined> {
   const { stdout } = await run('aspire', ['ps', '--format', 'Json', '--non-interactive', '--nologo']);
   const running = /^\[/m.test(stdout) ? parseJson<RunningAppHost[]>(stdout) : [];
   return running.find(({ appHostPath }) => appHostPath === appHost)?.appHostPid;
+}
+
+// Older ones have no "aspire stop --pid", which cleanup needs.
+const oldestCli = 17;
+
+export async function findCliProblem(): Promise<string | null> {
+  const version = await run('aspire', ['--version', '--nologo']).then(
+    ({ stdout }) => stdout.trim(),
+    () => '',
+  );
+  if (!version) {
+    return 'The Aspire CLI is missing.';
+  }
+  return Number.parseInt(version) >= oldestCli ? null : `The Aspire CLI ${version} is older than ${oldestCli}.`;
 }
 
 export async function startAppHost(settings: Record<string, string | number>) {

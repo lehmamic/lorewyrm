@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { createApi } from './api.ts';
@@ -14,8 +14,19 @@ const replace = `Run: ${script} cleanup, then: ${script} launch`;
 const followsServer = `Repair the FAIL above first. When there is none: ${replace}`;
 const serverLog = `Look at: ${script} logs server`;
 
-function findNewerFile(folder: string, builtAt: number): string | null {
-  const ignored = new Set(['bin', 'obj', 'dist', 'out', 'release', 'node_modules', '__generated__']);
+// The harness has loaded these at its start, with everything they import.
+export function findImports(file: string, found = new Set<string>()): Set<string> {
+  if (!found.has(file)) {
+    found.add(file);
+    for (const [, name] of readFileSync(join(import.meta.dirname, file), 'utf8').matchAll(/from '\.\/([\w-]+\.ts)'/g)) {
+      findImports(name!, found);
+    }
+  }
+  return found;
+}
+
+export function findNewerFile(folder: string, builtAt: number): string | null {
+  const ignored = new Set(['bin', 'obj', 'dist', 'out', 'release', 'node_modules', '__generated__', '.swc']);
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
     const path = join(folder, entry.name);
     if (entry.isDirectory()) {
@@ -112,16 +123,9 @@ export async function examine(instance: Instance): Promise<CheckResult[]> {
       'harness runs the current scripts',
       replace,
       async () => {
-        const changed = [
-          'api-steps.ts',
-          'api.ts',
-          'harness.ts',
-          'issuer.ts',
-          'recorder.ts',
-          'steps.ts',
-          'studio-surface.ts',
-          'web-surface.ts',
-        ].find((file) => statSync(join(import.meta.dirname, file)).mtimeMs > instance.launchedAt);
+        const changed = [...findImports('harness.ts')].find(
+          (file) => statSync(join(import.meta.dirname, file)).mtimeMs > instance.launchedAt,
+        );
         return changed ? `${changed} is newer than the instance` : null;
       },
     ],

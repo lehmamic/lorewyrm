@@ -74,7 +74,7 @@ export const commands: Record<string, Command> = {
     group: 'Instance',
     summary: 'installs what a fresh clone or worktree is missing',
     usage: 'setup [--dry-run]',
-    help: 'Installs the npm packages (npm ci, only when a version differs) and the headless Chromium, and checks Node, .NET, Docker and\nthe Aspire CLI. Safe to repeat.',
+    help: 'Installs the npm packages (npm ci, only when a version differs) and the headless Chromium, on Linux compiles the terminal of the\nStudio, and checks Node, .NET, Docker and the Aspire CLI. Safe to repeat.',
     args: [0, 0],
     options: ['dry-run'],
     run: async (_, { 'dry-run': isDryRun }) => {

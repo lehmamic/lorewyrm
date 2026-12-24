@@ -8,7 +8,7 @@ description: Drives the real Lorewyrm app (DM Tool) to prove that a change works
 One command line, `tooling/verify/verify.ts`, starts a complete app that belongs to this checkout only, and drives it the way people and
 agents do. Run everything from
 the root of the repository. In a fresh clone or worktree run `setup` first: it installs the npm packages and the headless Chromium and
-says what else is missing (Docker, the .NET 10 SDK, the Aspire CLI).
+says what else is missing (Docker, the .NET 10 SDK, the Aspire CLI 17 or newer). On Linux without a desktop see also [The Studio](#the-studio).
 
 **Use it, do not write your own.** Every click, look, wait and check has a step. When one is missing, add it to `tooling/verify/steps.ts`
 with a test, so that the next agent has it too.
@@ -99,7 +99,7 @@ fails, it stops everything again and names the log.
 | Part | Real or stand-in |
 |---|---|
 | Web app | The production build, served by `vite preview`, which passes API calls to the server |
-| Studio | The production build in Electron without a window, started by the first drive with `--on studio` |
+| Studio | The production build in Electron with a hidden window (on Linux a visible one), started by the first drive with `--on studio` |
 | Server | `DmTool.Server` unchanged, environment Development |
 | MongoDB, Mailpit | Containers of this instance, empty at the start, gone after `cleanup` |
 | Compendium | The two sample packs in `src/packages/plugin-api/fixtures/content-packs/` |
@@ -205,6 +205,8 @@ server from its main process. `network` shows those requests too, and `console` 
 
 - Kept away from this computer: the key chain, clipboard, browser, file dialog, notifications, `~/.lorewyrm` and the real agents. The agent
   in the panel is `tooling/verify/fake-agents/claude`, which prints what it hears. The step `agent <tool>` calls the tools with its access.
+- On Linux it needs a display, also for the journeys that have a block `on studio`. Without a desktop start one **before** `launch`:
+  `Xvfb :99 -screen 0 1920x1200x24 &`, then `export DISPLAY=:99`. Its window is visible on that display, because a hidden one paints nothing there.
 - `mail` works in the web app only.
 - `--update 9.9.0` for `do` and `drive`, or `with update 9.9.0` in the head of a block, starts the Studio with a stand-in for the update server
   that offers this version.

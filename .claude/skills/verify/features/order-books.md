@@ -235,4 +235,4 @@ answer /"hasBookOrder": false/
   `src/packages/plugin-api/fixtures/content-packs/` at its start.
 - A sheet is calculated again when it is opened, not while it is open.
 - An administrator sees every book. Never prove with `admin` that a version is closed.
-- `lorewyrm upload` itself is not driven: it signs in at Keycloak. Its output is tested in `src/packages/cli`.
+- `lorewyrm upload` is not driven here, `install-rule-system` does it.

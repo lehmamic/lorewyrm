@@ -2,8 +2,10 @@ import { useLingui } from '@lingui/react/macro';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
+import { Link } from 'react-router';
 
 import {
+  AvatarSize,
   Badge,
   Card,
   ControlSize,
@@ -16,16 +18,20 @@ import {
 } from '@lorewyrm/design-system';
 
 import { CampaignRole, useCampaignLabels } from '../campaigns/use-campaign-labels';
+import { CharacterAvatar } from '../characters/character-avatar';
+import { isFormerCharacter } from '../characters/character-status';
+import { useCharacterLabels } from '../characters/use-character-labels';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { PageSection } from '../pages/page';
+import { characterPath } from '../routing/app-path';
 import type {
   campaignMembers_campaign$data,
   campaignMembers_campaign$key,
 } from './__generated__/campaignMembers_campaign.graphql';
 import type { inviteForm_query$key } from './__generated__/inviteForm_query.graphql';
-import { MemberRoleSelect } from './campaign-members.styled';
+import { MemberCharacters, MemberRoleSelect } from './campaign-members.styled';
 import { InviteForm } from './invite-form';
 import { RoleField } from './invite-form.styled';
 import { AcceptedBadge, YouBadge } from './membership-badges';
@@ -50,6 +56,7 @@ export function CampaignMembers({ campaign: campaignRef, query }: CampaignMember
   const { locale } = useLocale();
   const { roleLabel } = useCampaignLabels();
   const personName = usePersonName();
+  const { characterName } = useCharacterLabels();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
   const invite = useInviteToCampaignMutation();
@@ -59,10 +66,19 @@ export function CampaignMembers({ campaign: campaignRef, query }: CampaignMember
   const withdraw = useWithdrawCampaignInvitationMutation();
   const restoreInvitation = useRestoreCampaignInvitationMutation();
   const [inviteRole, setInviteRole] = useState<CampaignRole>(CampaignRole.Player);
-  const { id, membership } = useFragment(
+  const { id, membership, characters } = useFragment(
     graphql`
       fragment campaignMembers_campaign on Campaign {
         id
+        characters {
+          id
+          name
+          status
+          owner {
+            userId
+          }
+          ...characterAvatar_character
+        }
         membership {
           viewerCanManage
           members {
@@ -165,6 +181,9 @@ export function CampaignMembers({ campaign: campaignRef, query }: CampaignMember
             {membership.members.map((member) => {
               const name = personName(member);
               const canChange = canManage && !member.isViewer;
+              const own = characters.filter(
+                (character) => character.owner?.userId === member.userId && !isFormerCharacter(character.status),
+              );
 
               return (
                 <MemberRow
@@ -200,7 +219,20 @@ export function CampaignMembers({ campaign: campaignRef, query }: CampaignMember
                       <Badge>{roleLabel(member.role)}</Badge>
                     )
                   }
-                />
+                >
+                  {own.length > 0 && (
+                    <MemberCharacters aria-label={t`Characters of ${name}`}>
+                      {own.map((character) => (
+                        <li key={character.id}>
+                          <Link to={characterPath(id, character.id)}>
+                            <CharacterAvatar character={character} size={AvatarSize.Small} />
+                            <span>{characterName(character.name)}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </MemberCharacters>
+                  )}
+                </MemberRow>
               );
             })}
           </MemberList>

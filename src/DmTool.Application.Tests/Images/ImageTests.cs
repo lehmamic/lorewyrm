@@ -160,6 +160,8 @@ public sealed class ImageTests
             _context.Images,
             _context.Worlds,
             _context.Campaigns,
+            _context.Characters,
+            _context.CharacterAccess,
             _context.Compendium,
             _context.BookContent,
             _context.SourceAccess,

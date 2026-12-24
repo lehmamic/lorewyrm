@@ -30,7 +30,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Group | Components |
 |---|---|
 | Core | `Avatar`, `AvatarGroup`, `Badge`, `Button`, `CountBadge`, `Heading`, `IconButton`, `IconTile`, `Kbd`, `Logo`, `Separator`, `Skeleton`, `Spinner`, `StatusDot`, `Text`, `VisuallyHidden` |
-| Forms | `Checkbox`, `ChoiceCard`, `ColorSwatchPicker`, `Combobox`, `Field`, `ImagePicker`, `Input`, `Label`, `MarkdownEditor`, `MarkdownField`, `NumberInput`, `RadioGroup`, `SearchInput`, `SegmentedControl`, `Select`, `Switch`, `TagInput`, `Textarea`, `ToggleChip`, `ToggleChipGroup` |
+| Forms | `Checkbox`, `ChoiceCard`, `ColorSwatchPicker`, `Combobox`, `Field`, `ImageCropper`, `ImagePicker`, `Input`, `Label`, `MarkdownEditor`, `MarkdownField`, `NumberInput`, `RadioGroup`, `SearchInput`, `SegmentedControl`, `Select`, `Switch`, `TagInput`, `Textarea`, `ToggleChip`, `ToggleChipGroup` |
 | Date and time | `Calendar`, `DatePicker`, `DateTimePicker`, `TimePicker` |
 | Overlays | `AlertDialog`, `Command`, `CommandDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip` |
 | Layout | `AppShell`, `ContentArea`, `ContextBar`, `DocumentLayout`, `Expandable`, `SettingRow`, `SettingsLayout`, `SettingsSection`, `ToolPanel`, `ToolRail`, `WorkspaceLayout` |
@@ -47,6 +47,8 @@ What the names do not say:
 - `ToolPanel` with `hidden` stays mounted.
 - `ActivityPill` shows what happens on its own right now and takes no clicks. `Banner` is a hint that can be closed for good.
 - `markdownReferenceCompletion` is an extension for `MarkdownEditor`: `@` and `[[` open a list of references.
+- `ImageCropper` chooses a square section of a picture. `cropAreaOf` turns its value into pixels for cutting it.
+- `Cover` with `hasStrongScrim` keeps white text readable on any picture, at any height of its content.
 - Never place `RarityBadge` on `--surface-3`.
 - `PrintPaper` goes around everything that is printed. It is black on white in both themes.
 - `highlightElement(element)` scrolls to an element and outlines it for a moment.

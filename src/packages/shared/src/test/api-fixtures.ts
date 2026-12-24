@@ -365,6 +365,10 @@ export function assignmentFixture(overrides: Partial<Record<string, unknown>> = 
   };
 }
 
+export function characterImagesFixture(avatarImageId: string | null = null, coverImageId: string | null = null) {
+  return { __typename: 'CharacterImages', avatarImageId, coverImageId };
+}
+
 export function characterFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Character',
@@ -391,6 +395,7 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     calculation: null as Record<string, unknown> | null,
     lockedOptions: [] as Record<string, unknown>[],
     npcArticleId: null as string | null,
+    images: characterImagesFixture(),
     viewerCanEdit: true,
     ...overrides,
   };

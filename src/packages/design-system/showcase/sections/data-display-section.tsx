@@ -1,6 +1,7 @@
 import { Heart, Map as MapIcon, ScrollText, Shield, Sparkles, Swords, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
+import { Avatar } from '../../src/components/core/avatar';
 import { Badge } from '../../src/components/core/badge';
 import { Button } from '../../src/components/core/button';
 import { ButtonVariant } from '../../src/components/core/button-variant';
@@ -326,6 +327,12 @@ export function DataDisplaySection() {
               detail="Invited as player"
               badges={<Badge tone={Tone.Warning}>Open</Badge>}
             />
+            <MemberRow name="Nadia Vell" detail="nadia@example.com">
+              <Row>
+                <Avatar name="Aria Thorn" alt="" />
+                <a href="#characters">Aria Thorn</a>
+              </Row>
+            </MemberRow>
           </MemberList>
         </Card>
       </Example>

@@ -25,6 +25,16 @@ describe('Cover', () => {
     expect(screen.getByRole('heading', { name: 'Aerthos' })).toBeInTheDocument();
   });
 
+  it('keeps the content when it asks for a stronger scrim', () => {
+    render(
+      <Cover color={CoverColor.Slate} imageUrl="/images/1" size={CoverSize.Banner} hasStrongScrim>
+        <h2>Aria</h2>
+      </Cover>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Aria' })).toBeInTheDocument();
+  });
+
   it('never shows an image as a dot', () => {
     const { container } = render(<Cover color={CoverColor.Sky} imageUrl="/images/1" size={CoverSize.Dot} />);
 

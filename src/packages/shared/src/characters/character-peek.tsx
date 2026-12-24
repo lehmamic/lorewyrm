@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
+import { AvatarSize } from '@lorewyrm/design-system';
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { CharacterSheet } from '../character-sheet/character-sheet';
@@ -12,8 +13,9 @@ import { characterPath } from '../routing/app-path';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import type { characterPeekQuery } from './__generated__/characterPeekQuery.graphql';
+import { CharacterAvatar } from './character-avatar';
 import { CharacterFacts } from './character-facts';
-import { PeekCharacter } from './character-peek.styled';
+import { PeekCharacter, PeekIdentity } from './character-peek.styled';
 import { CharacterStatusBadge } from './character-status-badge';
 import { RuleSystemChanged } from './rule-system-changed';
 import { useCharacterLabels } from './use-character-labels';
@@ -49,6 +51,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
           draft {
             state
           }
+          ...characterAvatar_character
           ...characterFacts_character
         }
       }
@@ -67,9 +70,10 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
     <PeekFrame title={characterName(character.name)} path={characterPath(campaignId, id)}>
       <LinkScope self={{ kind: LinkKind.Character, id }}>
         <PeekCharacter>
-          <span>
+          <PeekIdentity>
+            <CharacterAvatar character={character} size={AvatarSize.Large} />
             <CharacterStatusBadge status={character.status} />
-          </span>
+          </PeekIdentity>
           <CharacterFacts character={character} inCampaign={campaignId !== null} />
           {campaign && campaign.ruleSystem.id !== character.ruleSystem.id ? (
             <RuleSystemChanged />

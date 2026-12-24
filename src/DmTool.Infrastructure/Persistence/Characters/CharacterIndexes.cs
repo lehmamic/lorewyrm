@@ -17,6 +17,12 @@ internal sealed class CharacterIndexes : ICollectionIndexes
                 new CreateIndexModel<CharacterDocument>(
                     keys.Ascending(character => character.OwnerId), new CreateIndexOptions { Name = "owner" }),
                 new CreateIndexModel<CharacterDocument>(
+                    keys.Ascending(character => character.AvatarImageId),
+                    new CreateIndexOptions { Name = "avatar_image", Sparse = true }),
+                new CreateIndexModel<CharacterDocument>(
+                    keys.Ascending(character => character.CoverImageId),
+                    new CreateIndexOptions { Name = "cover_image", Sparse = true }),
+                new CreateIndexModel<CharacterDocument>(
                     keys.Ascending(character => character.DeletedAt),
                     new CreateIndexOptions { Name = "deleted_ttl", ExpireAfter = WorldIndexes.DeletedRetention }),
             ],

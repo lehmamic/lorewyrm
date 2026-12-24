@@ -8,6 +8,7 @@ using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Encounters;
+using DmTool.Application.Images;
 using DmTool.Application.Invitations;
 using DmTool.Application.Notifications;
 using DmTool.Application.Migrations;
@@ -31,6 +32,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<ContentPackWriteLock>();
 
         services.AddScoped<IAuthorizationPolicy, AuthorizationPolicy>();
+        services.AddScoped<UploadedImages>();
         services.AddScoped<CoverImages>();
         services.AddScoped<RuleSystemDirectory>();
         services.AddScoped<WorldDrafts>();

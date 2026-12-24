@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { CircleDot, Copy, DoorOpen, EllipsisVertical, Printer, Trash2, UserRoundCog } from 'lucide-react';
+import { CircleDot, Copy, DoorOpen, EllipsisVertical, Image, Printer, Trash2, UserRoundCog } from 'lucide-react';
 import { useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
@@ -21,6 +21,7 @@ import {
 import { characterPrintPath, characterSpellsPrintPath } from '../routing/app-path';
 import type { characterMenu_character$key } from './__generated__/characterMenu_character.graphql';
 import { ChangeOwnerDialog } from './change-owner-dialog';
+import { CharacterImagesDialog } from './character-images-dialog';
 import { CharacterStatus, settableCharacterStatuses } from './character-status';
 import { TransferCharacterDialog } from './transfer-character-dialog';
 import type { CharacterActions } from './use-character-actions';
@@ -29,8 +30,9 @@ import { useCharacterLabels } from './use-character-labels';
 const MenuDialog = {
   Transfer: 'transfer' as MenuDialog,
   Owner: 'owner' as MenuDialog,
+  Images: 'images' as MenuDialog,
 };
-type MenuDialog = 'transfer' | 'owner';
+type MenuDialog = 'transfer' | 'owner' | 'images';
 
 type CharacterMenuProps = {
   character: characterMenu_character$key;
@@ -63,6 +65,7 @@ export function CharacterMenu({ character: characterRef, campaignId, actions }: 
           name
           viewerCanOpen
         }
+        ...characterImagesDialog_character
       }
     `,
     characterRef,
@@ -103,6 +106,11 @@ export function CharacterMenu({ character: characterRef, campaignId, actions }: 
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           )}
+          {viewerCanEdit && (
+            <DropdownMenuItem icon={<Image aria-hidden />} onSelect={() => setDialog(MenuDialog.Images)}>
+              {t`Avatar and cover…`}
+            </DropdownMenuItem>
+          )}
           {viewerCanEdit && character.viewerCanChangeOwner && (
             <DropdownMenuItem icon={<UserRoundCog aria-hidden />} onSelect={() => setDialog(MenuDialog.Owner)}>
               {t`Change player…`}
@@ -138,16 +146,21 @@ export function CharacterMenu({ character: characterRef, campaignId, actions }: 
               </DropdownMenuItem>
             </>
           )}
-          {viewerCanEdit && (isFinished || (campaign && ownerId) || character.viewerCanChangeOwner) && (
-            <DropdownMenuSeparator />
-          )}
           {viewerCanEdit && (
-            <DropdownMenuItem icon={<Trash2 aria-hidden />} destructive onSelect={() => void actions.remove(id, name)}>
-              {t`Delete`}
-            </DropdownMenuItem>
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                icon={<Trash2 aria-hidden />}
+                destructive
+                onSelect={() => void actions.remove(id, name)}
+              >
+                {t`Delete`}
+              </DropdownMenuItem>
+            </>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {dialog === MenuDialog.Images && <CharacterImagesDialog character={character} onClose={close} />}
       {dialog === MenuDialog.Transfer && campaign && (
         <TransferCharacterDialog
           character={{

@@ -3,15 +3,17 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Alert, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
+import { Alert, AvatarSize, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
 import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 
 import { SheetSection } from '../character-sheet/sheet-section';
+import { CharacterAvatar } from '../characters/character-avatar';
 import { CharacterStatus } from '../characters/character-status';
 import { useCharacterLabels } from '../characters/use-character-labels';
 import { characterPath, characterWorkflowPath } from '../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../rule-engine/rules-boundary';
 import type { npcCharacterSummaryQuery } from './__generated__/npcCharacterSummaryQuery.graphql';
+import { CharacterIdentity } from './npc.styled';
 
 type KeyValuesProps = LoadedRules & { level: 4 | 5; state: string; play: string | null | undefined; stats: string };
 
@@ -65,6 +67,7 @@ export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: N
           calculation {
             stats
           }
+          ...characterAvatar_character
         }
       }
     `,
@@ -88,12 +91,15 @@ export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: N
 
   return (
     <>
-      <Text>
-        <Link to={isDraft ? characterWorkflowPath(campaignId, id) : characterPath(campaignId, id)}>
-          {characterName(character.name)}
-        </Link>
-        {level !== undefined && ` · ${t`Level ${level}`}`}
-      </Text>
+      <CharacterIdentity>
+        <CharacterAvatar character={character} size={AvatarSize.Medium} />
+        <Text>
+          <Link to={isDraft ? characterWorkflowPath(campaignId, id) : characterPath(campaignId, id)}>
+            {characterName(character.name)}
+          </Link>
+          {level !== undefined && ` · ${t`Level ${level}`}`}
+        </Text>
+      </CharacterIdentity>
       {isDraft && (
         <Text size={TextSize.Small} color={TextColor.Muted}>
           {t`This character is not finished yet`}

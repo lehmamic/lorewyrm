@@ -22,6 +22,7 @@ function fighter(id: string, groupKey: string, initiative: number | null, overri
     id,
     combatantId: `combatant-${groupKey}`,
     characterId: null,
+    avatarImageId: null,
     name: groupKey,
     number: 1,
     side: FighterSide.Enemy,

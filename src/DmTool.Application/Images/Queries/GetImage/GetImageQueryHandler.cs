@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Characters;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
@@ -15,6 +16,8 @@ public sealed class GetImageQueryHandler(
     IImageStore images,
     IWorldRepository worlds,
     ICampaignRepository campaigns,
+    ICharacterRepository characters,
+    CharacterAccess characterAccess,
     ICompendiumRepository compendium,
     IBookContentRepository books,
     ICompendiumSourceAccess sourceAccess,
@@ -70,6 +73,11 @@ public sealed class GetImageQueryHandler(
             return true;
         }
 
+        if (await IsShownByCharacterAsync(id, cancellationToken))
+        {
+            return true;
+        }
+
         foreach (var world in await worlds.ListByCoverImageAsync(id, cancellationToken))
         {
             if (policy.Can(world.Members, WorldPermission.View))
@@ -80,6 +88,23 @@ public sealed class GetImageQueryHandler(
             var inWorld = await campaigns.ListByWorldAsync(world.Id, cancellationToken);
 
             if (inWorld.Any(campaign => policy.Can(campaign.Members, CampaignPermission.View)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private async Task<bool> IsShownByCharacterAsync(ImageId id, CancellationToken cancellationToken)
+    {
+        foreach (var character in await characters.ListByImageAsync(id, cancellationToken))
+        {
+            var campaign = character.CampaignId is { } campaignId
+                ? await campaigns.FindByIdAsync(campaignId, cancellationToken)
+                : null;
+
+            if (characterAccess.CanAccess(character, campaign, policy))
             {
                 return true;
             }

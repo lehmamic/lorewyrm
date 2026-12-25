@@ -6,8 +6,10 @@ using DmTool.Application.Characters;
 using DmTool.Application.Characters.Commands.AddCharacterAddition;
 using DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
 using DmTool.Application.Characters.Commands.RemoveCharacterAddition;
+using DmTool.Application.Characters.Commands.RestoreCharacterAddition;
 using DmTool.Application.Characters.Commands.SaveCharacterDraft;
 using DmTool.Application.Characters.Commands.StartCharacterWorkflow;
+using DmTool.Application.Characters.Queries.GetCharacterRulePlugin;
 using DmTool.Application.Characters.Queries.ListLockedOptions;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Tests.Migrations;
@@ -16,9 +18,12 @@ using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Migrations;
+using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Testing;
+using NodaTime;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Characters;
@@ -171,7 +176,7 @@ public sealed class CharacterAdditionRulesTests
         Assert.Equal(InBook, Assert.Single(locked).Id);
         await Assert.ThrowsAsync<InvalidInputException>(() => AddAsync(character, Common));
 
-        _context.Clock.Advance(NodaTime.Duration.FromHours(1));
+        _context.Clock.Advance(Duration.FromHours(1));
         var removed = await RemoveAsync(character, InBook);
 
         Assert.Empty(removed.Additions);
@@ -188,12 +193,125 @@ public sealed class CharacterAdditionRulesTests
         await AddAsync(character, Common);
         var calculated = character.Calculation!.CalculatedAt;
         _context.SourceAccess.UnlockedBooks.Clear();
-        _context.Clock.Advance(NodaTime.Duration.FromHours(1));
+        _context.Clock.Advance(Duration.FromHours(1));
 
         var removed = await RemoveAsync(character, Common);
 
         Assert.Equal(InBook, Assert.Single(removed.Additions).EntryId);
         Assert.Equal(calculated, character.Calculation!.CalculatedAt);
+    }
+
+    [Fact]
+    public async Task ABookThatOpensAgainAfterARemovalBesideALockedAdditionLeavesOutdatedValues()
+    {
+        Install();
+        var character = Finished();
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+        await AddAsync(character, InBook);
+        await AddAsync(character, Common);
+        Assert.False(await IsOutdatedAsync(character));
+        _context.SourceAccess.UnlockedBooks.Clear();
+        await RemoveAsync(character, Common);
+
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+
+        Assert.True(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task ValuesThatThePluginFailedToCalculateAfterARemovalAreOutdated()
+    {
+        Install();
+        var character = Finished();
+        await AddAsync(character, Common);
+        var former = character.Calculation!;
+        _engine.FailsOn = PluginOperation.DeriveStats;
+
+        await RemoveAsync(character, Common);
+
+        Assert.Empty(character.Additions);
+        Assert.Equal((former.Stats, former.CalculatedAt), (character.Calculation!.Stats, character.Calculation.CalculatedAt));
+        Assert.True(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task ValuesThatThePluginFailedToCalculateForANewAdditionAreOutdated()
+    {
+        Install();
+        var character = Finished();
+        await AddAsync(character, Common);
+        var former = character.Calculation!;
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+        _engine.FailsOn = PluginOperation.DeriveStats;
+
+        await AddAsync(character, InBook);
+
+        Assert.Equal([Common, InBook], character.Additions.Select(addition => addition.EntryId.Value));
+        Assert.Equal((former.Stats, former.CalculatedAt), (character.Calculation!.Stats, character.Calculation.CalculatedAt));
+        Assert.True(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task ValuesOfARemovalWithoutAnInstalledPluginAreOutdatedOnceItIsBack()
+    {
+        Install();
+        var character = Finished();
+        await AddAsync(character, Common);
+        var former = character.Calculation!;
+        var plugin = Assert.Single(await _context.RulePlugins.ListAsync(Token));
+        await _context.RulePlugins.RemoveAsync(
+            new RemovedRulePlugin(
+                plugin.Id, plugin.ContentHash, RulePluginId.From("dnd-2024@1.0.1"), _context.Clock.GetCurrentInstant(), []),
+            Token);
+
+        await RemoveAsync(character, Common);
+        _context.Has(plugin);
+
+        Assert.Empty(character.Additions);
+        Assert.Equal((former.Stats, former.CalculatedAt), (character.Calculation!.Stats, character.Calculation.CalculatedAt));
+        Assert.True(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task UndoKeepsOriginRoleNoteAndTimeAlsoAfterTheCampaignChanged()
+    {
+        Install();
+        var character = Finished(inCampaign: false);
+        await AddAsync(character, Common, note: "Learned");
+        var before = character.Additions;
+        var fingerprint = CharacterBackup.Of(character).Fingerprint;
+        _context.Clock.Advance(Duration.FromHours(1));
+        character.AssignTo(_campaign.Id, RuleSystemCatalog.DnD2024, 1, _context.Clock.GetCurrentInstant());
+        await RemoveAsync(character, Common);
+
+        await UndoAsync(character, Common);
+
+        Assert.False(Assert.Single(before).IsFromGameMaster);
+        Assert.Equal(before, character.Additions);
+        Assert.Equal(fingerprint, CharacterBackup.Of(character).Fingerprint);
+        Assert.Equal(
+            """[{"id":"dnd-2024:tongue:marsh","as":"speaker"}]""", AdditionsSentTo(PluginOperation.DeriveStats));
+    }
+
+    [Theory]
+    [InlineData(Common)]
+    [InlineData(InBook)]
+    public async Task UndoWorksWhileAnOptionIsLockedAndForAnEntryOfAClosedBook(string removed)
+    {
+        Install();
+        var character = Finished();
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+        await AddAsync(character, InBook);
+        _context.Clock.Advance(Duration.FromMinutes(1));
+        await AddAsync(character, Common);
+        var before = character.Additions;
+        _context.SourceAccess.UnlockedBooks.Clear();
+        await RemoveAsync(character, removed);
+
+        await UndoAsync(character, removed);
+
+        Assert.Equal(before, character.Additions);
+        Assert.True(await IsOutdatedAsync(character));
     }
 
     [Fact]
@@ -230,7 +348,9 @@ public sealed class CharacterAdditionRulesTests
         await RemoveAsync(character, Common);
 
         Assert.Empty(character.Additions);
-        Assert.Same(former, character.Calculation);
+        Assert.Equal(
+            (former!.Stats, former.CalculatedAt), (character.Calculation!.Stats, character.Calculation.CalculatedAt));
+        Assert.True(await IsOutdatedAsync(character));
     }
 
     [Fact]
@@ -359,10 +479,17 @@ public sealed class CharacterAdditionRulesTests
                 _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new AddCharacterAdditionCommand(character.Id, kind, entry, note), Token);
 
+    private async Task<bool> IsOutdatedAsync(Character character) =>
+        (await new GetCharacterRulePluginQueryHandler(
+                _context.CharacterLoader(_engine), _context.ContentPacks, _context.CharacterOptions,
+                _context.CharacterRules, _context.CharacterAccess, _context.Policy)
+            .Handle(new GetCharacterRulePluginQuery(character.Id, null), Token)).IsCalculationOutdated;
+
+    private async Task<CharacterResponse> UndoAsync(Character character, string entry) =>
+        await new RestoreCharacterAdditionCommandHandler(_context.CharacterAdditionEditor(_engine), _context.Policy)
+            .Handle(new RestoreCharacterAdditionCommand(character.Id, entry), Token);
+
     private async Task<CharacterResponse> RemoveAsync(Character character, string entry) =>
-        await new RemoveCharacterAdditionCommandHandler(
-                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterAccess, _context.CharacterRules,
-                _context.CharacterOptions, _context.EntryReplacementCatalog, _context.CharacterCalculator(_engine),
-                _context.CharacterResponses, _context.Policy, _context.Clock)
+        await new RemoveCharacterAdditionCommandHandler(_context.CharacterAdditionEditor(_engine), _context.Policy)
             .Handle(new RemoveCharacterAdditionCommand(character.Id, entry), Token);
 }

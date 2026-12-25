@@ -14,6 +14,7 @@ using DmTool.Application.Characters.Commands.RefreshCharacterCalculation;
 using DmTool.Application.Characters.Commands.RemoveCharacterAddition;
 using DmTool.Application.Characters.Commands.RemoveCharacterFromCampaign;
 using DmTool.Application.Characters.Commands.RestoreCharacter;
+using DmTool.Application.Characters.Commands.RestoreCharacterAddition;
 using DmTool.Application.Characters.Commands.SaveCharacterDraft;
 using DmTool.Application.Characters.Commands.StartCampaignCharacter;
 using DmTool.Application.Characters.Commands.StartCharacter;
@@ -178,6 +179,15 @@ internal static partial class CharacterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         CharacterModel.From(await mediator.Send(new RemoveCharacterAdditionCommand(id, entryId), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Takes back a removal of the last minutes: note, role and origin are as before.")]
+    public static async Task<CharacterModel> RestoreCharacterAdditionAsync(
+        [ID("Character")] CharacterId id,
+        string entryId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new RestoreCharacterAdditionCommand(id, entryId), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> RefreshCharacterCalculationAsync(

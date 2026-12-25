@@ -39,6 +39,7 @@ internal static class MongoSerialization
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<WorldId>(WorldId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<ImageId>(ImageId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<CharacterId>(CharacterId.From, id => id.Value));
+            BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<CharacterAdditionId>(CharacterAdditionId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<StatblockId>(StatblockId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<ArticleId>(ArticleId.From, id => id.Value));
             BsonSerializer.TryRegisterSerializer(new GuidIdSerializer<InvitationId>(InvitationId.From, id => id.Value));

@@ -109,6 +109,13 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
         var removed = await MutateAsync(
             gameMaster, "removeCharacterAddition", "RemoveCharacterAdditionInput", Fields, new { id, entryId = Heron });
         Assert.Empty(removed.GetProperty("character").GetProperty("additions").EnumerateArray());
+
+        var restored = await RestoreAsync(gameMaster, new { id, entryId = Heron });
+        Assert.Equal(
+            Assert.Single(started.GetProperty("character").GetProperty("additions").EnumerateArray()).GetRawText(),
+            Assert.Single(restored.GetProperty("character").GetProperty("additions").EnumerateArray()).GetRawText());
+        Assert.Equal(
+            "This addition can no longer be restored.", Refusal(await RestoreAsync(gameMaster, new { id, entryId = Heron })));
     }
 
     [Fact]
@@ -178,6 +185,13 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
             gameMaster, "removeCharacterAddition", "RemoveCharacterAdditionInput", Fields, new { id, charm.entryId });
 
         Assert.Equal(1, await ReachAsync(player, id));
+        Assert.Equal(
+            JsonValueKind.Undefined,
+            (await RestoreAsync(player, new { id, charm.entryId }, allowErrors: true)).ValueKind);
+
+        Assert.Null(Refusal(await RestoreAsync(gameMaster, new { id, charm.entryId })));
+
+        Assert.Equal(3, await ReachAsync(player, id));
     }
 
     private static async Task<int> ReachAsync(HttpClient client, string id)
@@ -248,6 +262,9 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
 
     private static Task<JsonElement> AddAsync(HttpClient client, object input, bool allowErrors = false) =>
         MutateAsync(client, "addCharacterAddition", "AddCharacterAdditionInput", Fields, input, allowErrors);
+
+    private static Task<JsonElement> RestoreAsync(HttpClient client, object input, bool allowErrors = false) =>
+        MutateAsync(client, "restoreCharacterAddition", "RestoreCharacterAdditionInput", Fields, input, allowErrors);
 
     private static string? Refusal(JsonElement payload)
     {

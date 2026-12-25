@@ -14,7 +14,7 @@ import {
   TextColor,
   TextSize,
 } from '@lorewyrm/design-system';
-import { type DerivedStats, matchesFilter, type PluginPack, traceEntries } from '@lorewyrm/plugin-api';
+import { type DerivedStats, type PluginPack, traceEntries } from '@lorewyrm/plugin-api';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
@@ -25,18 +25,14 @@ import { useMeasures } from '../measures/use-measures';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
-import type {
-  characterAdditions_character$data,
-  characterAdditions_character$key,
-} from './__generated__/characterAdditions_character.graphql';
+import type { characterAdditions_character$key } from './__generated__/characterAdditions_character.graphql';
 import { AddEntryDialog, type NewAddition } from './add-entry-dialog';
 import { useAdditionOrigin } from './additions-context';
 import { AdditionHint } from './character-additions.styled';
 import { characterDraftOf } from './character-draft-of';
 import { useAddCharacterAdditionMutation } from './use-add-character-addition-mutation';
 import { useRemoveCharacterAdditionMutation } from './use-remove-character-addition-mutation';
-
-type Addition = characterAdditions_character$data['additions'][number];
+import { useRestoreCharacterAdditionMutation } from './use-restore-character-addition-mutation';
 
 type CharacterAdditionsProps = { character: characterAdditions_character$key; pack: PluginPack };
 
@@ -50,6 +46,7 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
   const showUndo = useUndoToast();
   const add = useAddCharacterAdditionMutation();
   const remove = useRemoveCharacterAdditionMutation();
+  const restore = useRestoreCharacterAdditionMutation();
   const { id, state, migrationHold, viewerCanChangeAdditions, additions, calculation } = useFragment(
     graphql`
       fragment characterAdditions_character on Character {
@@ -123,30 +120,21 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
     return entry ? measures.text(localize(entry.name)) : entryId;
   };
 
-  const kindIdOf = ({ entryId, role }: Addition): string => {
-    const entry = find(entryId);
-    const ofRole = kinds.filter((kind) => (kind.as ?? null) === (role ?? null));
-    const fitting = entry && ofRole.find((kind) => matchesFilter(entry, kind.from));
-    return (fitting ?? ofRole[0] ?? kinds[0])?.id ?? '';
-  };
-
-  const give = (addition: NewAddition) => add.execute({ input: { id, ...addition }, locale });
-
   const submit = (addition: NewAddition) => {
     setRefusal(null);
-    give(addition)
+    add
+      .execute({ input: { id, ...addition }, locale })
       .then(() => setIsAdding(false))
       .catch((error: unknown) => setRefusal(error instanceof Error ? error.message : t`Something went wrong.`));
   };
 
-  const take = async (addition: Addition) => {
-    const { entryId, note } = addition;
+  const take = async (entryId: string) => {
     const name = nameOf(entryId);
-    const restored = { kindId: kindIdOf(addition), entryId, note: note ?? null };
+    const variables = { input: { id, entryId }, locale };
     try {
-      await remove.execute({ input: { id, entryId }, locale });
+      await remove.execute(variables);
       addButtonRef.current?.focus();
-      showUndo({ title: t`Removed ${name}`, onUndo: () => void give(restored).catch(showError) });
+      showUndo({ title: t`Removed ${name}`, onUndo: () => void restore.execute(variables).catch(showError) });
     } catch (error) {
       showError(error);
     }
@@ -175,7 +163,7 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
                   label={t`Remove ${name}`}
                   icon={<Trash2 aria-hidden />}
                   disabled={remove.isProcessing}
-                  onClick={() => void take(addition)}
+                  onClick={() => void take(addition.entryId)}
                 />
               )}
             </SettingRow>

@@ -229,6 +229,11 @@ internal sealed class HandlerContext
     public CharacterLoader CharacterLoader(IRuleEngine engine) =>
         new(Characters, CharacterAccess, CharacterMigrator(engine), CharacterRules, EntryReplacementCatalog);
 
+    public CharacterAdditionEditor CharacterAdditionEditor(IRuleEngine engine) =>
+        new(
+            Characters, CharacterLoader(engine), CharacterAccess, CharacterRules, CharacterOptions,
+            EntryReplacementCatalog, CharacterCalculator(engine), CharacterResponses, Clock);
+
     public StatblockMigrator StatblockMigrator(IRuleEngine engine) =>
         new(
             Statblocks,

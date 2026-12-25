@@ -4,6 +4,7 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Characters;
 using DmTool.Application.Characters.Commands.AddCharacterAddition;
 using DmTool.Application.Characters.Commands.RemoveCharacterAddition;
+using DmTool.Application.Characters.Commands.RestoreCharacterAddition;
 using DmTool.Application.Characters.Queries.GetCharacter;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Tests.Migrations;
@@ -11,6 +12,7 @@ using DmTool.Domain;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Testing;
@@ -22,6 +24,7 @@ namespace DmTool.Application.Tests.Characters;
 public sealed class CharacterAdditionCommandTests
 {
     private const string Tongue = "dnd-2024:tongue:heron";
+    private const string Removed = "dnd-2024:tongue:owl";
 
     private const string Pack =
         """
@@ -67,7 +70,7 @@ public sealed class CharacterAdditionCommandTests
     [InlineData(Actor.GameMaster, true)]
     [InlineData(Actor.OwnerWithoutCampaign, false)]
     [InlineData(Actor.OwnerWhoIsGameMaster, true)]
-    public async Task WhoMayCorrectACharacterAddsAndRemoves(Actor actor, bool isFromGameMaster)
+    public async Task WhoMayCorrectACharacterAddsRemovesAndRestores(Actor actor, bool isFromGameMaster)
     {
         var character = Arrange(actor);
 
@@ -79,6 +82,7 @@ public sealed class CharacterAdditionCommandTests
             (addition.EntryId, addition.Role, addition.Note, addition.IsFromGameMaster));
         Assert.True(added.ViewerCanChangeAdditions);
         Assert.Empty((await RemoveAsync(character)).Additions);
+        Assert.Equal(addition, Assert.Single((await RestoreAsync(character)).Additions));
     }
 
     [Theory]
@@ -88,10 +92,14 @@ public sealed class CharacterAdditionCommandTests
     public async Task EverybodyElseIsRefused(Actor actor, Type refusal)
     {
         var character = Arrange(actor);
-        character.AddAddition(Domain.Compendium.CompendiumEntryId.From(Tongue), null, null, true, WorldFactory.CreatedAt);
+        var now = _context.Clock.GetCurrentInstant();
+        character.AddAddition(CompendiumEntryId.From(Tongue), null, null, true, now);
+        character.AddAddition(CompendiumEntryId.From(Removed), null, null, true, now);
+        character.RemoveAddition(CompendiumEntryId.From(Removed), now);
 
         await Assert.ThrowsAsync(refusal, () => AddAsync(character, "dnd-2024:tongue:eel"));
         await Assert.ThrowsAsync(refusal, () => RemoveAsync(character));
+        await Assert.ThrowsAsync(refusal, () => RestoreAsync(character, Removed));
         Assert.Single(character.Additions);
     }
 
@@ -138,6 +146,18 @@ public sealed class CharacterAdditionCommandTests
         await Assert.ThrowsAsync<ConcurrentChangeException>(() => AddAsync(character, "dnd-2024:tongue:eel"));
     }
 
+    [Fact]
+    public async Task ARestoreIsRepeatedAfterAnOverlappingSave()
+    {
+        var character = Arrange(Actor.GameMaster);
+        await AddAsync(character);
+        await RemoveAsync(character);
+        _context.Characters.CompetingSaves.Enqueue(Copy(character));
+
+        Assert.Equal(Tongue, Assert.Single((await RestoreAsync(character)).Additions).EntryId);
+        Assert.Empty(_context.Characters.CompetingSaves);
+    }
+
     private static Character Copy(Character character) =>
         new(
             character.Id,
@@ -153,7 +173,8 @@ public sealed class CharacterAdditionCommandTests
             character.CreatedForCampaignId,
             character.CreatedAt,
             character.UpdatedAt,
-            character.DeletedAt);
+            character.DeletedAt,
+            removedAdditions: character.RemovedAdditions);
 
     private Character Arrange(Actor actor)
     {
@@ -194,10 +215,10 @@ public sealed class CharacterAdditionCommandTests
     }
 
     private async Task<CharacterResponse> RemoveAsync(Character character, string entry = Tongue) =>
-        await new RemoveCharacterAdditionCommandHandler(
-                _context.Characters, _context.CharacterLoader(new MigratingRuleEngine()), _context.CharacterAccess,
-                _context.CharacterRules, _context.CharacterOptions, _context.EntryReplacementCatalog,
-                _context.CharacterCalculator(new MigratingRuleEngine()), _context.CharacterResponses, _context.Policy,
-                _context.Clock)
+        await new RemoveCharacterAdditionCommandHandler(_context.CharacterAdditionEditor(new MigratingRuleEngine()), _context.Policy)
             .Handle(new RemoveCharacterAdditionCommand(character.Id, entry), Token);
+
+    private async Task<CharacterResponse> RestoreAsync(Character character, string entry = Tongue) =>
+        await new RestoreCharacterAdditionCommandHandler(_context.CharacterAdditionEditor(new MigratingRuleEngine()), _context.Policy)
+            .Handle(new RestoreCharacterAdditionCommand(character.Id, entry), Token);
 }

@@ -45,7 +45,8 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         MigrationHold? migrationHold = null,
         IEnumerable<MigrationHold>? refusedMigrations = null,
         CharacterImages? images = null,
-        IEnumerable<CharacterAddition>? additions = null)
+        IEnumerable<CharacterAddition>? additions = null,
+        IEnumerable<RemovedCharacterAddition>? removedAdditions = null)
     {
         Id = id;
         OwnerId = ownerId;
@@ -70,6 +71,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         RefusedMigrations = RefusedMigrations.Of(refusedMigrations, migrationHold);
         Images = images ?? CharacterImages.None;
         RecordedAdditions = [.. additions ?? []];
+        RemovedAdditions = [.. removedAdditions ?? []];
     }
 
     public UserId? OwnerId { get; private set; }
@@ -104,6 +106,8 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
 
     // Replaced ids can give two records one entry, and both stay so that the replacement can be taken back
     public IReadOnlyList<CharacterAddition> RecordedAdditions { get; private set; }
+
+    public IReadOnlyList<RemovedCharacterAddition> RemovedAdditions { get; private set; }
 
     public IReadOnlyList<CampaignAssignment> Assignments => _assignments;
 
@@ -272,18 +276,14 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     {
         EnsureAdditionsCanChange();
 
-        if (RecordedAdditions.Any(addition => addition.EntryId == entryId))
-        {
-            throw new DomainException("This character already has this addition.");
-        }
-
-        if (Additions.Count >= MaxAdditions)
-        {
-            throw new DomainException($"A character has at most {MaxAdditions} additions.");
-        }
+        EnsureHasRoomFor(entryId);
 
         var text = Text.Optional(note, AdditionNoteMaxLength, "note of an addition");
-        RecordedAdditions = [.. RecordedAdditions, new CharacterAddition(entryId, role, text, isFromGameMaster, now)];
+        RecordedAdditions =
+        [
+            .. RecordedAdditions,
+            new CharacterAddition(CharacterAdditionId.New(), entryId, role, text, isFromGameMaster, now),
+        ];
         UpdatedAt = now;
     }
 
@@ -297,7 +297,39 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
             throw new DomainException("This character does not have this addition.");
         }
 
+        RemovedAdditions =
+        [
+            .. RemovedAdditions.Where(removed => now - removed.RemovedAt <= ReopenPeriod),
+            .. RecordedAdditions
+                .Where(addition => addition.EntryId == entryId)
+                .Select(addition => new RemovedCharacterAddition(addition, CampaignId, now)),
+        ];
         RecordedAdditions = kept;
+        UpdatedAt = now;
+    }
+
+    public void RestoreAddition(CompendiumEntryId entryId, Instant now)
+    {
+        EnsureAdditionsCanChange();
+
+        var last = RemovedAdditions.LastOrDefault(removed => removed.Addition.EntryId == entryId);
+        if (last is null || now - last.RemovedAt > ReopenPeriod || last.CampaignId != CampaignId)
+        {
+            throw new DomainException("This addition can no longer be restored.");
+        }
+
+        EnsureHasRoomFor(entryId);
+
+        var restored = RemovedAdditions
+            .Where(removed => removed.Addition.EntryId == entryId && removed.RemovedAt == last.RemovedAt)
+            .ToArray();
+        RecordedAdditions =
+        [
+            .. RecordedAdditions
+                .Concat(restored.Select(removed => removed.Addition))
+                .OrderBy(addition => addition.AddedAt),
+        ];
+        RemovedAdditions = [.. RemovedAdditions.Except(restored)];
         UpdatedAt = now;
     }
 
@@ -443,10 +475,11 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
             : null;
         Play = Play is { } play ? map("play", EntryReferenceForm.Json, play, PlayMaxLength) : null;
         Calculation = Calculation?.WithEntryReferences(map);
-        RecordedAdditions =
+        RecordedAdditions = [.. RecordedAdditions.Select(addition => addition.WithEntryReferences(map))];
+        RemovedAdditions =
         [
-            .. RecordedAdditions.Select((addition, index) =>
-                addition with { EntryId = map.Entry($"additions.{index}.entry", addition.EntryId) }),
+            .. RemovedAdditions.Select(removed =>
+                removed with { Addition = removed.Addition.WithEntryReferences(map) }),
         ];
     }
 
@@ -569,6 +602,19 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         EnsureNotDeleted();
         RequireFinishedState();
         EnsureNotOnHold();
+    }
+
+    private void EnsureHasRoomFor(CompendiumEntryId entryId)
+    {
+        if (RecordedAdditions.Any(addition => addition.EntryId == entryId))
+        {
+            throw new DomainException("This character already has this addition.");
+        }
+
+        if (Additions.Count >= MaxAdditions)
+        {
+            throw new DomainException($"A character has at most {MaxAdditions} additions.");
+        }
     }
 
     private void EnsureNotOnHold()

@@ -20,6 +20,7 @@ public sealed partial class CharacterCalculator(
     {
         if (ruleSet.Plugin is not { } plugin)
         {
+            MarkFormerAsOutdated(character);
             return [];
         }
 
@@ -36,6 +37,7 @@ public sealed partial class CharacterCalculator(
         catch (RuleEngineException exception)
         {
             LogFailed(logger, exception, character.Id.Value);
+            MarkFormerAsOutdated(character);
         }
 
         return session.RequestedEntries;
@@ -82,6 +84,14 @@ public sealed partial class CharacterCalculator(
                 pack => pack,
                 pack => installedPacks.GetValueOrDefault(pack, CharacterCalculation.MissingPackVersion)),
             session.UsedEntries);
+    }
+
+    private static void MarkFormerAsOutdated(Character character)
+    {
+        if (character.Calculation is { } former)
+        {
+            character.RecordCalculation(former.AsOutdated());
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The values of character {CharacterId} could not be calculated.")]

@@ -265,6 +265,9 @@ type Mutation {
     @cost(weight: "10")
   removeCharacterAddition(input: RemoveCharacterAdditionInput!): RemoveCharacterAdditionPayload!
     @cost(weight: "10")
+  "Takes back a removal of the last minutes: note, role and origin are as before."
+  restoreCharacterAddition(input: RestoreCharacterAdditionInput!): RestoreCharacterAdditionPayload!
+    @cost(weight: "10")
   refreshCharacterCalculation(input: RefreshCharacterCalculationInput!): RefreshCharacterCalculationPayload!
     @cost(weight: "10")
   "Moves a character without a campaign to the newest major version of its rule system. Only for its player."
@@ -1624,6 +1627,11 @@ type RestoreCampaignPayload {
   errors: [RestoreCampaignError!]
 }
 
+type RestoreCharacterAdditionPayload {
+  character: Character
+  errors: [RestoreCharacterAdditionError!]
+}
+
 type RestoreCharacterPayload {
   character: Character
   errors: [RestoreCharacterError!]
@@ -2316,6 +2324,8 @@ union RestoreCampaignInvitationError = ValidationError
 
 union RestoreCampaignMemberError = ValidationError
 
+union RestoreCharacterAdditionError = ValidationError
+
 union RestoreCharacterError = ValidationError
 
 union RestoreContentPackError = ValidationError
@@ -2890,6 +2900,11 @@ input RestoreCampaignInvitationInput {
 input RestoreCampaignMemberInput {
   id: ID!
   userId: ID!
+}
+
+input RestoreCharacterAdditionInput {
+  id: ID!
+  entryId: String!
 }
 
 input RestoreCharacterInput {

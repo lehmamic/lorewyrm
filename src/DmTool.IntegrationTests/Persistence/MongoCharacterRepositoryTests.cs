@@ -90,7 +90,7 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     [Fact]
-    public async Task StoresAdditionsAndLoadsDocumentsWithoutThem()
+    public async Task StoresAdditionsAndRemovedOnesAndLoadsDocumentsWithoutThem()
     {
         var database = mongo.NewDatabase();
         var repository = new MongoCharacterRepository(database);
@@ -99,16 +99,23 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
         character.CompleteWorkflow(Now);
         character.AddAddition(CompendiumEntryId.From("dnd-2024:tongue:heron"), "speaker", "Marsh", true, Now);
         character.AddAddition(CompendiumEntryId.From("dnd-2024:item:charm"), null, null, false, Now);
+        character.AddAddition(CompendiumEntryId.From("dnd-2024:item:oar"), null, "Lent", true, Now);
+        character.RemoveAddition(CompendiumEntryId.From("dnd-2024:item:oar"), Now);
         await repository.AddAsync(character, Token);
 
-        Assert.Equal(character.Additions, (await repository.FindByIdAsync(character.Id, Token))!.Additions);
+        var stored = (await repository.FindByIdAsync(character.Id, Token))!;
+        Assert.Equal(character.Additions, stored.Additions);
+        Assert.Equal(character.RemovedAdditions, stored.RemovedAdditions);
+        Assert.Single(stored.RemovedAdditions);
 
         await database.GetCollection<CharacterDocument>(CharacterDocument.CollectionName).UpdateOneAsync(
             document => document.Id == character.Id,
-            Builders<CharacterDocument>.Update.Unset(document => document.Additions),
+            Builders<CharacterDocument>.Update.Unset(document => document.Additions).Unset(document => document.RemovedAdditions),
             cancellationToken: Token);
 
-        Assert.Empty((await repository.FindByIdAsync(character.Id, Token))!.Additions);
+        var without = (await repository.FindByIdAsync(character.Id, Token))!;
+        Assert.Empty(without.Additions);
+        Assert.Empty(without.RemovedAdditions);
     }
 
     [Fact]

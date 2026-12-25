@@ -9,7 +9,7 @@ choices. The sheet says where they come from, and the server holds everybody to 
 - `option-effect` locks and unlocks choices when a character is created, levelled and changed, in the app and on the server.
 - `option-kept` lets a character keep what it chose before the option was switched off.
 - `addition-add` gives a released entry with a note, and the values that follow from it are calculated.
-- `addition-remove` takes it away at once, with undo.
+- `addition-remove` takes it away at once. Undo brings it back with its note and origin.
 - `addition-kept` keeps additions through a level up, a change of choices and a discarded workflow.
 - `addition-owner` lets the owner of a character without a campaign do the same.
 
@@ -333,6 +333,35 @@ text region "Added entries" "Added by the owner"
 refused "The character was not found." graphql mutation { addCharacterAddition(input: { id: "<loner>", kindId: "tongue", entryId: "reed-ferry:tongue:bargee-talk" }) { errors { ... on Error { message } } } }
 ```
 
+- **Undo keeps the origin.** The owner brings that character into the campaign. The game master removes the entry and takes that back: it still
+  comes from the owner, and nobody restores it twice.
+
+```steps player
+goto /campaigns/<delta>/characters
+click button "Assign my character"
+click in dialog "Assign my character" combobox "Character"
+click option "Ebb Alone"
+click in dialog "Assign my character" button "Assign character"
+see link ="Ebb Alone"
+```
+
+```steps gm
+goto /campaigns/<delta>/characters/<loner>
+see h1 "Ebb Alone"
+text region "Added entries" "Added by the owner"
+click button "Remove Reed signs"
+gone button "Remove Reed signs"
+click button "Undo"
+see button "Remove Reed signs"
+text region "Added entries" "Added by the owner"
+reload
+text region "Added entries" "Added by the owner"
+graphql { character(id: "<loner>") { additions { entryId role isFromGameMaster } } }
+answer /"role": "speaker"/
+answer /"isFromGameMaster": false/
+refused "This addition can no longer be restored." graphql mutation { restoreCharacterAddition(input: { id: "<loner>", entryId: "reed-ferry:tongue:reed-signs" }) { errors { ... on Error { message } } } }
+```
+
 - **In German,** also at the width of a phone.
 
 ```steps gm
@@ -372,6 +401,6 @@ settle
 ## Gotchas
 
 - A locked checkbox or radio is named by its label alone, an open one by label and text.
-- `Undo` is there for 10 seconds.
+- `Undo` is there for 10 seconds. The server restores a removed entry for 5 minutes, and only in the campaign it was removed in.
 - Not driven: the command `Add entry`, an entry of a closed book (`reed-ferry` has no book), a transfer into another campaign and a migration
   to a new plugin version. Tests of the server cover the last three.

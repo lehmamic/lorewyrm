@@ -77,6 +77,7 @@ function setUp({ character = {}, path: at = path, routes, locale, refusal, stats
     }),
   ];
   const drafts = createCharacterMutations(characters, hero, rulePlugin);
+  let removed: Addition[] = [];
   const sent: { name: string; input: Record<string, unknown> }[] = [];
   const onMutation = (name: string, variables: Record<string, unknown>) => {
     const input = variables.input as { entryId: string; kindId?: string; note?: string | null };
@@ -98,8 +99,14 @@ function setUp({ character = {}, path: at = path, routes, locale, refusal, stats
     }
     if (name === 'useRemoveCharacterAdditionMutation') {
       sent.push({ name: 'remove', input });
+      removed = additions.filter(({ entryId }) => entryId === input.entryId);
       characters[0] = { ...current, additions: additions.filter(({ entryId }) => entryId !== input.entryId) };
       return { removeCharacterAddition: { character: characters[0], errors: null } };
+    }
+    if (name === 'useRestoreCharacterAdditionMutation') {
+      sent.push({ name: 'restore', input });
+      characters[0] = { ...current, additions: [...additions, ...removed] };
+      return { restoreCharacterAddition: { character: characters[0], errors: null } };
     }
     return drafts.onMutation!(name, variables);
   };
@@ -212,18 +219,18 @@ describe('Added entries of a character', () => {
     expect(await within(dialog).findByText('The book of this entry is not open here.')).toBeInTheDocument();
   });
 
-  it('removes at once and gives the entry back with its note on undo', async () => {
-    const { user, sent } = setUp({ character: { additions: [addition(eel, { note: 'From the eels' })] } });
+  it('removes at once and restores the entry with its note and origin on undo', async () => {
+    const { user, sent } = setUp({
+      character: { additions: [addition(eel, { note: 'From the eels', isFromGameMaster: false })] },
+    });
 
     await user.click(await screen.findByRole('button', { name: 'Remove Eel murmur' }));
     expect(await screen.findByText('Nothing added yet.')).toBeInTheDocument();
     await clickOutsideAct(await screen.findByRole('button', { name: 'Undo' }));
 
     expect(await screen.findByRole('button', { name: 'Remove Eel murmur' })).toBeInTheDocument();
-    expect(sent.at(-1)).toEqual({
-      name: 'add',
-      input: { id: 'character-1', kindId: 'tongue', entryId: eel, note: 'From the eels' },
-    });
+    expect(await addedSection()).toHaveTextContent('Added by the owner · From the eels');
+    expect(sent.at(-1)).toEqual({ name: 'restore', input: { id: 'character-1', entryId: eel } });
   });
 
   it('shows a viewer without the right the entries and no buttons', async () => {

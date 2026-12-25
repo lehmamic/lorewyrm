@@ -114,37 +114,72 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
     }
 
     [Fact]
-    public async Task AnAdministratorReadsAllInTheirCampaignButPicksOnlyWhatIsUnlocked()
+    public async Task AnAdministratorReadsInTheirCampaignOnlyWhatIsUnlocked()
     {
         using var administrator = Api.CreateAdministratorClient();
         using var player = NewUser();
         var campaignId = await administrator.CreateCampaignAsync();
         await Api.JoinAsync(campaignId, player);
 
-        Assert.Equal(AllEntries, await Search(administrator, campaignId));
+        Assert.Equal(AllEntries, await Search(administrator, null));
+        foreach (var includeOwnBooks in new[] { false, true })
+        {
+            Assert.Equal(
+                includeOwnBooks ? AllEntries : SrdEntries,
+                await Search(administrator, campaignId, includeOwnBooks: includeOwnBooks));
+        }
+
         Assert.Equal(SrdEntries, await SearchUnlocked(administrator, campaignId));
         Assert.Equal(SrdEntries, await Search(player, campaignId));
         Assert.Equal(SrdEntries, await SearchUnlocked(administrator, null));
-        var read = (await administrator.GraphQLAsync(
-            """
-            query($ids: [String!]!, $campaignId: ID) {
-              all: compendiumEntriesByIds(ids: $ids, campaignId: $campaignId) { restricted }
-              unlocked: compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: true, onlyUnlocked: true) { restricted }
-            }
-            """,
-            new { ids = new[] { InFirst }, campaignId })).GetProperty("data");
-        Assert.False(read.GetProperty("all")[0].GetProperty("restricted").GetBoolean());
-        Assert.True(read.GetProperty("unlocked")[0].GetProperty("restricted").GetBoolean());
+        AssertOnlyTheName(await ById(administrator, campaignId, InFirst), "Cave Toad");
 
         var refused = await administrator.TryCallToolAsync(
             "create_statblock", new { campaignId = BookClient.ToGuid(campaignId), name = "Den mother", baseEntryId = InFirst });
         Assert.True(refused.IsError);
+
+        await administrator.SwitchCampaignBookAsync("unlockCampaignBook", campaignId, FirstBook);
+
+        Assert.Equal(
+            SrdEntries.Append(InFirst).Append(InBoth).Order(StringComparer.Ordinal), await Search(administrator, campaignId));
+        Assert.False((await ById(administrator, campaignId, InFirst)).GetProperty("restricted").GetBoolean());
+        AssertOnlyTheName(await ById(administrator, campaignId, InSecond));
     }
 
     [Fact]
-    public async Task ForTheCharacterOfSomeoneElseAnAdministratorGetsOnlyUnlockedAndAssignedBooks()
+    public async Task McpGivesAnAdministratorNothingLockedInACampaign()
     {
         using var administrator = Api.CreateAdministratorClient(Guid.NewGuid().ToString("N"));
+        var globalId = await administrator.CreateCampaignAsync();
+        var campaignId = BookClient.ToGuid(globalId);
+        var ids = new[] { InFirst };
+        async Task<(int Found, JsonElement Entry, int Rolls)> Read(Guid? campaign) => (
+            (await administrator.CallToolAsync("search_compendium", new { systemId = "dnd-2024", campaignId = campaign }))
+                .GetProperty("totalCount").GetInt32(),
+            (await administrator.CallToolAsync("get_compendium_entries", new { ids, campaignId = campaign }))[0],
+            (await administrator.CallToolAsync("describe_entry_rolls", new { entryId = InFirst, campaignId = campaign }))
+                .GetArrayLength());
+
+        var everywhere = await Read(null);
+        Assert.Equal((AllEntries.Length, 1), (everywhere.Found, everywhere.Rolls));
+        Assert.False(everywhere.Entry.GetProperty("restricted").GetBoolean());
+
+        var closed = await Read(campaignId);
+        Assert.Equal((SrdEntries.Length, 0), (closed.Found, closed.Rolls));
+        AssertOnlyTheName(closed.Entry);
+
+        await administrator.SwitchCampaignBookAsync("unlockCampaignBook", globalId, FirstBook);
+
+        var open = await Read(campaignId);
+        Assert.Equal((SrdEntries.Length + 2, 1), (open.Found, open.Rolls));
+        Assert.False(open.Entry.GetProperty("restricted").GetBoolean());
+    }
+
+    [Fact]
+    public async Task ForTheCharacterOfSomeoneElseOwnBooksCountOnlyWithoutACampaign()
+    {
+        using var administrator = Api.CreateAdministratorClient(Guid.NewGuid().ToString("N"));
+        var campaignId = await administrator.CreateCampaignAsync();
 
         var (found, byId) = await ForOthersCharacter(administrator);
         Assert.Equal(SrdEntries, found);
@@ -155,6 +190,10 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
         (found, byId) = await ForOthersCharacter(administrator);
         Assert.Equal([.. SrdEntries.Append(InFirst).Append(InBoth).Order(StringComparer.Ordinal)], found);
         Assert.False(byId);
+
+        (found, byId) = await ForOthersCharacter(administrator, campaignId);
+        Assert.Equal(SrdEntries, found);
+        Assert.True(byId);
     }
 
     [Fact]
@@ -594,16 +633,16 @@ public sealed class BookLicenseApiTests(LicensedBooksFixture fixture) : IClassFi
                 .Order(StringComparer.Ordinal),
         ];
 
-    private static async Task<(string[] Found, bool IsFirstRestricted)> ForOthersCharacter(HttpClient client)
+    private static async Task<(string[] Found, bool IsFirstRestricted)> ForOthersCharacter(HttpClient client, string? campaignId = null)
     {
         var data = (await client.GraphQLAsync(
             """
-            query($ids: [String!]!) {
-              compendiumEntries(systemId: "dnd-2024", includeOwnBooks: true, onlyAssigned: true) { nodes { id } }
-              compendiumEntriesByIds(ids: $ids, includeOwnBooks: true, onlyAssigned: true) { restricted }
+            query($ids: [String!]!, $campaignId: ID) {
+              compendiumEntries(systemId: "dnd-2024", campaignId: $campaignId, includeOwnBooks: true, onlyAssigned: true) { nodes { id } }
+              compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: true, onlyAssigned: true) { restricted }
             }
             """,
-            new { ids = new[] { InFirst } })).GetProperty("data");
+            new { ids = new[] { InFirst }, campaignId })).GetProperty("data");
 
         return (
             [

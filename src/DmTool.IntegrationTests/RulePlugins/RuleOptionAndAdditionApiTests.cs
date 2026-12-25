@@ -194,6 +194,47 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
         Assert.Equal(3, await ReachAsync(player, id));
     }
 
+    [Theory]
+    [MemberData(nameof(BookClient.GameMastersAndCharacters), MemberType = typeof(BookClient))]
+    public async Task OnlyAnOwnCharacterGetsAnAdditionOfALockedBook(bool isAdministrator, string whose)
+    {
+        const string book = "reed-ferry:sample-book";
+        const string chant = "reed-ferry:tongue:otter-chant";
+        await _factory.ImportBookAsync("reed-ferry", "sample-book", new
+        {
+            id = chant,
+            type = "tongue",
+            schemaVersion = 1,
+            name = new { en = "Otter Chant", de = "Ottergesang" },
+            description = new { en = "Invented test text.", de = "Erfundener Testtext." },
+            sources = new[] { new { source = "sample-book", page = 1 } },
+        });
+        using var gameMaster = await _factory.CreateGameMasterAsync(isAdministrator, book);
+        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaign = await gameMaster.CreateCampaignAsync("reed-ferry");
+        await _factory.JoinAsync(campaign, player);
+        var id = await BookClient.StartCharacterAsync(gameMaster, player, campaign, whose);
+        Assert.Null(await FinishAsync(gameMaster, id, "review", state => Join(state, "reed-ferry:tongue:marsh-cant")));
+        var addition = new { id, kindId = "tongue", entryId = chant };
+
+        if (whose != "own")
+        {
+            var before = await StoredAsync(gameMaster, id);
+            var refusal = Refusal(await AddAsync(gameMaster, addition));
+            Assert.Contains("not available", refusal, StringComparison.Ordinal);
+            Assert.Contains("Otter Chant", refusal, StringComparison.Ordinal);
+            Assert.Equal(before, await StoredAsync(gameMaster, id));
+            await gameMaster.SwitchCampaignBookAsync("unlockCampaignBook", campaign, book);
+        }
+
+        Assert.Null(Refusal(await AddAsync(gameMaster, addition)));
+    }
+
+    private static async Task<string> StoredAsync(HttpClient client, string id) =>
+        (await client.GraphQLAsync(
+            "query($id: ID!) { character(id: $id) { state additions { entryId } calculation { stats } } }", new { id }))
+        .GetProperty("data").GetProperty("character").ToString();
+
     private static async Task<int> ReachAsync(HttpClient client, string id)
     {
         var result = await client.GraphQLAsync("query($id: ID!) { character(id: $id) { calculation { stats } } }", new { id });

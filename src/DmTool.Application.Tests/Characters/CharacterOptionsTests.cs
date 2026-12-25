@@ -118,7 +118,34 @@ public sealed class CharacterOptionsTests
         Assert.Empty((await AccessAsync(DraftWithoutOwner(), null)).OpenBooks);
 
         _context.SourceAccess.OwnsBooks = true;
-        Assert.NotEmpty((await AccessAsync(Draft(), null)).OpenBooks);
+        Assert.Empty((await AccessAsync(Draft(), null)).OpenBooks);
+    }
+
+    [Fact]
+    public async Task InACampaignOnlyTheOwnerOfACharacterAddsTheirBooks()
+    {
+        _context.SourceAccess.OwnBooks = ["own-book"];
+        var campaign = CampaignOf(_gameMaster, _player);
+
+        Assert.Equal(2, (await AccessAsync(Draft(), campaign)).Tiers.Count);
+
+        _context.SignedIn = _gameMaster;
+        Assert.Single((await AccessAsync(Draft(), campaign)).Tiers);
+        Assert.Single((await AccessAsync(DraftWithoutOwner(), campaign)).Tiers);
+    }
+
+    [Fact]
+    public async Task ACampaignOfAnotherRuleSystemGivesSomeoneElseNoBooks()
+    {
+        _context.SourceAccess.OwnsBooks = true;
+        _context.SourceAccess.ReadsEverything = true;
+        var campaign = CampaignOf(_gameMaster, _player);
+        var character = Draft(RuleSystemId.From("mausritter"));
+
+        Assert.NotEmpty((await AccessAsync(character, campaign)).OpenBooks);
+
+        _context.SignedIn = _gameMaster;
+        Assert.Empty((await AccessAsync(character, campaign)).OpenBooks);
     }
 
     [Fact]

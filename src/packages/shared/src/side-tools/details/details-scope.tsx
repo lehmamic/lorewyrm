@@ -1,11 +1,11 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
 import { CompendiumPeekContext, useCompendiumPeek } from '../../compendium/compendium-peek-context';
-import { OwnBooksContext } from '../../compendium/own-books-context';
+import { OwnBooksContext, useIncludeOwnBooks } from '../../compendium/own-books-context';
 import type { RuleEntries } from '../../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext, useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 
-type DetailsScope = { campaignId: string | null; ruleEntries: RuleEntries | null };
+type DetailsScope = { campaignId: string | null; includeOwnBooks: boolean; ruleEntries: RuleEntries | null };
 
 const DetailsScopeContext = createContext<DetailsScope | null>(null);
 const PublishScopeContext = createContext<(change: (current: DetailsScope | null) => DetailsScope | null) => void>(
@@ -31,8 +31,12 @@ function CampaignPeek({ campaignId, children }: { campaignId: string | null; chi
 
 export function PublishDetailsScope({ campaignId, children }: { campaignId: string | null; children: ReactNode }) {
   const publish = useContext(PublishScopeContext);
+  const includeOwnBooks = useIncludeOwnBooks();
   const ruleEntries = useRuleEntries();
-  const scope = useMemo(() => ({ campaignId, ruleEntries }), [campaignId, ruleEntries]);
+  const scope = useMemo(
+    () => ({ campaignId, includeOwnBooks, ruleEntries }),
+    [campaignId, includeOwnBooks, ruleEntries],
+  );
 
   useEffect(() => {
     publish(() => scope);
@@ -57,7 +61,7 @@ export function ScopedDetails({ campaignId, children }: ScopedDetailsProps) {
 
   return (
     <RuleEntriesContext value={scope.ruleEntries}>
-      <OwnBooksContext value={true}>
+      <OwnBooksContext value={scope.includeOwnBooks}>
         <CampaignPeek campaignId={scope.campaignId}>{children(scope.campaignId)}</CampaignPeek>
       </OwnBooksContext>
     </RuleEntriesContext>

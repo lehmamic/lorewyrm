@@ -130,6 +130,42 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
             await ChangeAsync(gameMaster, id, Drills, Entries(Lance, Sling)));
     }
 
+    [Theory]
+    [MemberData(nameof(BookClient.GameMastersAndCharacters), MemberType = typeof(BookClient))]
+    public async Task OnlyAnOwnCharacterChangesAChoiceToAToolOfALockedBook(bool isAdministrator, string whose)
+    {
+        const string book = "cinder-watch:sample-book";
+        const string pike = "cinder-watch:tool:reed-pike";
+        await _factory.ImportBookAsync("cinder-watch", "sample-book", new
+        {
+            id = pike,
+            type = "tool",
+            schemaVersion = 1,
+            name = new { en = "Reed Pike", de = "Schilfspieß" },
+            description = new { en = "Invented test text.", de = "Erfundener Testtext." },
+            sources = new[] { new { source = "sample-book", page = 1 } },
+            data = new { kind = "strike", die = "1d6", damageType = "pierce" },
+        });
+        using var gameMaster = await _factory.CreateGameMasterAsync(isAdministrator, book);
+        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
+        await _factory.JoinAsync(campaign, player);
+        var id = await BookClient.StartCharacterAsync(gameMaster, player, campaign, whose);
+        await CompleteAsync(gameMaster, id);
+
+        if (whose != "own")
+        {
+            var before = (await ReadAsync(gameMaster, id)).ToString();
+            var refusal = await ChangeAsync(gameMaster, id, Drills, Entries(pike, Sling));
+            Assert.Contains("not available", refusal, StringComparison.Ordinal);
+            Assert.Contains("Reed Pike", refusal, StringComparison.Ordinal);
+            Assert.Equal(before, (await ReadAsync(gameMaster, id)).ToString());
+            await gameMaster.SwitchCampaignBookAsync("unlockCampaignBook", campaign, book);
+        }
+
+        Assert.Null(await ChangeAsync(gameMaster, id, Drills, Entries(pike, Sling)));
+    }
+
     private const string Mutation =
         "mutation($input: ChangeCharacterChoiceInput!) { changeCharacterChoice(input: $input) "
         + "{ character { id } errors { ... on Error { message } } } }";
@@ -163,11 +199,19 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
     private static async Task<string> FinishedAsync(HttpClient client, string campaign)
     {
         var started = await client.GraphQLAsync(
-            "mutation($input: StartCharacterInput!) { startCharacter(input: $input) { character { id draft { state } } } }",
+            "mutation($input: StartCharacterInput!) { startCharacter(input: $input) { character { id } } }",
             new { input = new { campaignId = campaign, workflowId = "create" } });
-        var character = started.GetProperty("data").GetProperty("startCharacter").GetProperty("character");
-        var id = character.GetProperty("id").GetString()!;
-        var state = JsonNode.Parse(character.GetProperty("draft").GetProperty("state").GetString()!)!;
+        var id = started.GetProperty("data").GetProperty("startCharacter").GetProperty("character").GetProperty("id").GetString()!;
+        await CompleteAsync(client, id);
+
+        return id;
+    }
+
+    private static async Task CompleteAsync(HttpClient client, string id)
+    {
+        var result = await client.GraphQLAsync("query($id: ID!) { character(id: $id) { draft { state } } }", new { id });
+        var state = JsonNode.Parse(
+            result.GetProperty("data").GetProperty("character").GetProperty("draft").GetProperty("state").GetString()!)!;
         state["entries"] = new JsonArray(new JsonObject { ["id"] = "cinder-watch:calling:warden" });
         state["choices"]![Drills] = JsonNode.Parse(Entries(Hook, Sling));
         state["choices"]![Watchword] = JsonNode.Parse(Options("steady"));
@@ -177,8 +221,6 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
             new { id, stepId = "review", state = state.ToJsonString(), name = "Mira" })));
         Assert.Null(Refusal(await MutateAsync(
             client, "completeCharacterWorkflow", "CompleteCharacterWorkflowInput", new { id })));
-
-        return id;
     }
 
     private static string? Refusal(JsonElement payload)

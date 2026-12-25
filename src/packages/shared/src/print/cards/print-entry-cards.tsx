@@ -85,6 +85,11 @@ export function PrintEntryCards({
   const open = [...entries.filter(({ restricted }) => !restricted), ...fromPack]
     .map((entry) => ({ entry, content: contentOf(entry), source: sourceText(entry.sources) }))
     .sort((left, right) => left.entry.name.localeCompare(right.entry.name, locale));
+  const lockedNames = entries
+    .filter(({ restricted }) => restricted)
+    .map(({ name }) => name)
+    .sort((left, right) => left.localeCompare(right, locale))
+    .join(', ');
 
   if (open.length === 0) {
     return (
@@ -92,9 +97,13 @@ export function PrintEntryCards({
         icon={<BookLock />}
         title={requestedCount > 1 ? t`All these entries are locked` : t`This entry is locked`}
         description={
-          requestedCount > 1
-            ? t`They come from books that are not unlocked for you here.`
-            : t`It comes from a book that is not unlocked in this campaign.`
+          <>
+            {requestedCount > 1
+              ? t`They come from books that are not unlocked for you here.`
+              : t`It comes from a book that is not unlocked in this campaign.`}
+            {lockedNames && <br />}
+            {lockedNames}
+          </>
         }
       />
     );
@@ -133,7 +142,7 @@ export function PrintEntryCards({
           {others.length > 0 && <PrintCardGrid size={PrintCardSize.Wide}>{others}</PrintCardGrid>}
           <CardsAttribution text={attribution} />
         </PrintCardsRoot>
-        <PrintReady title={title} lockedCount={requestedCount - open.length} />
+        <PrintReady title={title} lockedCount={requestedCount - open.length} lockedNames={lockedNames} />
       </PrintPaper>
     </PluginDisplay>
   );

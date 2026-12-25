@@ -21,29 +21,40 @@ type PrintCharacterSpellsProps = LoadedRules & {
   character: CharacterDraft;
   stored: CharacterSheetData | null;
   campaignId: string | null;
+  viewerIsOwner: boolean;
 };
 
 type SpellCardsProps = {
   ids: readonly string[];
   title: string;
   campaignId: string | null;
+  includeOwnBooks: boolean;
   attribution: LocalizedText | undefined;
   packEntries: readonly Entry[];
   packViews: EntryViews | undefined;
   theme: Theme | undefined;
 };
 
-function SpellCards({ ids, title, campaignId, attribution, packEntries, packViews, theme }: SpellCardsProps) {
+function SpellCards({
+  ids,
+  title,
+  campaignId,
+  includeOwnBooks,
+  attribution,
+  packEntries,
+  packViews,
+  theme,
+}: SpellCardsProps) {
   const { locale } = useLocale();
   const { compendiumEntriesByIds } = useFreshQuery<printCharacterSpellsQuery>(
     graphql`
-      query printCharacterSpellsQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
-        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: true, locale: $locale) {
+      query printCharacterSpellsQuery($ids: [String!]!, $campaignId: ID, $includeOwnBooks: Boolean!, $locale: String!) {
+        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: $includeOwnBooks, locale: $locale) {
           ...printEntryCards_entries
         }
       }
     `,
-    { ids, campaignId, locale },
+    { ids, campaignId, includeOwnBooks, locale },
   );
 
   return (
@@ -64,6 +75,7 @@ export function PrintCharacterSpells({
   character,
   stored,
   campaignId,
+  viewerIsOwner,
   pack,
   pluginId,
 }: PrintCharacterSpellsProps) {
@@ -95,6 +107,7 @@ export function PrintCharacterSpells({
       ids={ids}
       title={t`${name}: spells`}
       campaignId={campaignId}
+      includeOwnBooks={viewerIsOwner}
       attribution={pack.attribution}
       packEntries={pack.entries.filter(({ id }) => ids.includes(id))}
       packViews={pack.entryViews}

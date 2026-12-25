@@ -27,8 +27,17 @@ internal sealed class FixedSourceAccess : ICompendiumSourceAccess
         : new(UnlockedBooks.Select(source => BookId.Of(RuleSystemCatalog.DnD2024, source)).ToHashSet());
 
     public Task<SourceAccess> GetAsync(CampaignId? campaignId, SourceScope scope, CancellationToken cancellationToken) =>
-        Task.FromResult(campaignId == CampaignWithBooks || (scope is SourceScope.Character or SourceScope.OthersCharacter && OwnsBooks)
-            || (scope is SourceScope.Reader or SourceScope.Character && ReadsEverything) ? Open : SourceAccess.OnlyOpen);
+        Task.FromResult(campaignId == CampaignWithBooks || OpensBooksOfCaller(scope, isInCampaign: campaignId is not null)
+            ? Open
+            : SourceAccess.OnlyOpen);
+
+    private bool OpensBooksOfCaller(SourceScope scope, bool isInCampaign) => scope switch
+    {
+        SourceScope.Character => OwnsBooks || ReadsEverything,
+        SourceScope.OthersCharacter => !isInCampaign && OwnsBooks,
+        SourceScope.Reader => !isInCampaign && ReadsEverything,
+        _ => false,
+    };
 
     public Task<SourceAccess> GetForOwnerAsync(UserId? ownerId, Campaign? campaign, CancellationToken cancellationToken) =>
         Task.FromResult(Open);
@@ -36,7 +45,7 @@ internal sealed class FixedSourceAccess : ICompendiumSourceAccess
     public Task<SourceAccess> GetForAsync(Campaign campaign, SourceScope scope, CancellationToken cancellationToken)
     {
         CampaignScopes.Add(scope);
-        return Task.FromResult(scope is SourceScope.Campaign || OwnBooks.Count == 0
+        return Task.FromResult(scope is not SourceScope.Character || OwnBooks.Count == 0
             ? Open
             : new SourceAccess(
                 [.. Open.Tiers, OwnBooks.Select(source => BookId.Of(RuleSystemCatalog.DnD2024, source)).ToHashSet()]));

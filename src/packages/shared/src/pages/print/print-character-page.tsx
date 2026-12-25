@@ -111,7 +111,12 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
           replacedEntries={rules.replacedEntries}
         >
           {isOfSpells ? (
-            <PrintCharacterSpells {...rules} {...printed} campaignId={openCampaignId} />
+            <PrintCharacterSpells
+              {...rules}
+              {...printed}
+              campaignId={openCampaignId}
+              viewerIsOwner={character.viewerIsOwner}
+            />
           ) : (
             <PrintCharacterSheet {...rules} {...printed} />
           )}

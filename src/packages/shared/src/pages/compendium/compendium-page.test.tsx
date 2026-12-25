@@ -272,6 +272,27 @@ describe('CompendiumEntryPage', () => {
     expect(screen.getByText('This entry is locked')).toBeInTheDocument();
   });
 
+  it('tells an administrator that locked books are not searched', async () => {
+    renderApp({
+      path: `${path}?q=nothing`,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        isAdministrator: true,
+        onQuery: compendiumQueries([caveToad]),
+      }),
+    });
+
+    await screen.findByRole('link', { name: 'Administration' });
+    await screen.findByRole('button', { name: 'Reset the search' });
+    // Why: the empty state learns about the administrator in an effect after its first paint.
+    await act(() => Promise.resolve());
+    expect(
+      screen.getByText(
+        'Try another search or fewer filters. Books that are not unlocked in this campaign are not searched.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('shows not found for an unknown entry', async () => {
     renderCompendium('/entries/dnd-2024%3Aspell%3Anothing');
 
@@ -305,6 +326,12 @@ describe('CompendiumPage without a campaign', () => {
       }),
     );
     await expectNoAxeViolations(container);
+  });
+
+  it('does not name locked books to an administrator', async () => {
+    renderFull('?q=nothing');
+
+    expect(await screen.findByText('Try another search or fewer filters.')).toBeInTheDocument();
   });
 
   it('shows the free rules to a person without a campaign', async () => {

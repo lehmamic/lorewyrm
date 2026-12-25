@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using DmTool.IntegrationTests.Api;
 using DmTool.IntegrationTests.RulePlugins;
 using static DmTool.IntegrationTests.Compendium.CharacterOptionsFixture;
@@ -69,6 +70,11 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
         Assert.Null(await CompleteAsync(player, id));
 
         Assert.Empty(await LockedAsync(player, id));
+        Assert.Equal([("Reed Cutter", "Sample Handbook", true)], await LockedAsync(gameMaster, id));
+        Assert.Equal(9, await StoredValueAsync(gameMaster, id, "initiative"));
+
+        await Api.AssignBookAsync(gameMaster, BookClient.SampleBook);
+
         Assert.Equal([("Reed Cutter", "Sample Handbook", true)], await LockedAsync(gameMaster, id));
         Assert.Equal(9, await StoredValueAsync(gameMaster, id, "initiative"));
     }
@@ -275,19 +281,86 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
         Assert.Empty(await LockedAsync(player, ofPlayer));
     }
 
+    [Theory]
+    [MemberData(nameof(BookClient.GameMastersAndCharacters), MemberType = typeof(BookClient))]
+    public async Task OnlyAnOwnCharacterTakesALockedEntryIntoADraftAndALevelUp(bool isAdministrator, string whose)
+    {
+        using var gameMaster = await Api.CreateGameMasterAsync(isAdministrator, BookClient.SampleBook);
+        using var player = NewUser();
+        var campaignId = await gameMaster.CreateCampaignAsync();
+        await Api.JoinAsync(campaignId, player);
+        var isLockedOut = whose != "own";
+        var id = await BookClient.StartCharacterAsync(gameMaster, player, campaignId, whose);
+        Task Switch(string mutation) => gameMaster.SwitchCampaignBookAsync(mutation, campaignId, BookClient.SampleBook);
+
+        async Task AssertNeedsTheUnlockAsync(Func<Task<string?>> change, string option)
+        {
+            if (isLockedOut)
+            {
+                await Switch("lockCampaignBook");
+                var stored = await StoredCharacterAsync(gameMaster, id);
+                AssertRefused(await change(), option);
+                Assert.Equal(stored, await StoredCharacterAsync(gameMaster, id));
+                await Switch("unlockCampaignBook");
+            }
+
+            Assert.Null(await change());
+        }
+
+        Assert.Null(await SaveAsync(gameMaster, id, WithOpenBackground));
+
+        await AssertNeedsTheUnlockAsync(() => SaveAsync(gameMaster, id, WithBookBackground), "Reed Cutter");
+        await AssertNeedsTheUnlockAsync(() => CompleteAsync(gameMaster, id), "Reed Cutter");
+        await AssertNeedsTheUnlockAsync(() => StartWorkflowAsync(gameMaster, id, "level-up"), "Reed Cutter");
+
+        var levelUp = JsonNode.Parse(await DraftStateAsync(gameMaster, id))!;
+        levelUp["choices"]!["level-up#extra"] = new JsonObject { ["entries"] = new JsonArray(BookFeat) };
+        await AssertNeedsTheUnlockAsync(() => SaveAsync(gameMaster, id, levelUp.ToJsonString()), "Marsh Sense");
+    }
+
+    [Theory]
+    [MemberData(nameof(BookClient.GameMastersAndCharacters), MemberType = typeof(BookClient))]
+    public async Task OnlyAnOwnCharacterTakesALockedItemIntoItsInventory(bool isAdministrator, string whose)
+    {
+        using var gameMaster = await Api.CreateGameMasterAsync(isAdministrator, BookClient.SampleBook);
+        using var player = NewUser();
+        var campaignId = await gameMaster.CreateCampaignAsync();
+        await Api.JoinAsync(campaignId, player);
+        var id = await BookClient.StartCharacterAsync(gameMaster, player, campaignId, whose);
+        Assert.Null(await SaveAsync(gameMaster, id, WithOpenBackground));
+        Assert.Null(await CompleteAsync(gameMaster, id));
+
+        if (whose != "own")
+        {
+            var stored = await StoredCharacterAsync(gameMaster, id);
+            AssertRefused(await PatchAsync(gameMaster, id, WearsBookArmor), "Reed Mail");
+            Assert.Equal(stored, await StoredCharacterAsync(gameMaster, id));
+            await gameMaster.SwitchCampaignBookAsync("unlockCampaignBook", campaignId, BookClient.SampleBook);
+        }
+
+        Assert.Null(await PatchAsync(gameMaster, id, WearsBookArmor));
+        Assert.Equal(17, await StoredValueAsync(gameMaster, id, "armorClass"));
+    }
+
     [Fact]
-    public async Task AGameMasterUsesAnAssignedBookInTheCharacterOfAPlayer()
+    public async Task AHandedOverCharacterUsesTheBooksOfItsNewOwner()
     {
         using var gameMaster = NewUser();
         using var player = NewUser();
         var campaignId = await gameMaster.CreateCampaignAsync();
-        await Api.JoinAsync(campaignId, player);
-        var id = await FinishedInAsync(player, campaignId);
+        var playerId = await CharacterOwnershipApiTests.JoinAsync(gameMaster, player, campaignId);
+        await Api.AssignBookAsync(player, BookClient.SampleBook);
+        var id = await BookClient.StartCharacterAsync(gameMaster, player, campaignId, "without an owner");
+        Assert.Null(await SaveAsync(gameMaster, id, WithOpenBackground));
+        Assert.Null(await CompleteAsync(gameMaster, id));
         AssertRefused(await PatchAsync(gameMaster, id, WearsBookArmor), "Reed Mail");
 
-        await Api.AssignBookAsync(gameMaster, BookClient.SampleBook);
+        Assert.Null(ErrorOf(await MutateAsync(gameMaster, "changeCharacterOwner", new { id, ownerId = playerId })));
 
-        Assert.Null(await PatchAsync(gameMaster, id, WearsBookArmor));
+        Assert.Null(await PatchAsync(player, id, WearsBookArmor));
+        Assert.Empty(await LockedAsync(player, id));
+        Assert.Equal([("Reed Mail", "Sample Handbook", false)], await LockedAsync(gameMaster, id));
+        Assert.Equal(17, await StoredValueAsync(gameMaster, id, "armorClass"));
     }
 
     private static async Task<string> FinishedInAsync(HttpClient client, string campaignId)
@@ -395,6 +468,13 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
     private static async Task<string?> StoredDraftAsync(HttpClient client, string id) =>
         (await client.GraphQLAsync("query($id: ID!) { character(id: $id) { draft { state } } }", new { id }))
         .GetProperty("data").GetProperty("character").GetProperty("draft").GetProperty("state").GetString();
+
+    private static async Task<string> StoredCharacterAsync(HttpClient client, string id) =>
+        (await client.GraphQLAsync(
+            "query($id: ID!) { character(id: $id) { state play draft { workflowId state } calculation { stats } } }", new { id }))
+        .GetProperty("data").GetProperty("character").ToString();
+
+    private static async Task<string> DraftStateAsync(HttpClient client, string id) => (await StoredDraftAsync(client, id))!;
 
     private HttpClient NewUser() => Api.CreateClientFor(Guid.NewGuid().ToString("N"));
 }

@@ -21,4 +21,5 @@ layer, `ICompendiumSourceAccess`, decides which books are open for a request.
 - An unlock counts only while the game master holds the license. Nothing is cached on the server, so a revoke works with the next request.
 - The same entry has other content in another campaign. Clients must not share it between campaigns in their store.
 - Every request in a campaign costs a few more indexed reads.
-- Administrators read every book, and so do their agents. What they share with a campaign follows the unlocks.
+- Outside campaigns administrators read every book, and so do their agents. In a campaign they read what is unlocked there, like everybody
+  else. Only for an own character the books of its owner count as well.

@@ -194,6 +194,7 @@ export function InitiativeTab({
               <RuleEntriesProvider
                 systemId={campaign.ruleSystem.id}
                 campaignId={campaign.id}
+                onlyUnlocked
                 pack={pack}
                 replacedEntries={replacedEntries}
               >

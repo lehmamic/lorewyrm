@@ -236,5 +236,5 @@ answer /"hasBookOrder": false/
 - The two packs are invented and lie in `tooling/verify/fixtures/content-packs/`, because the server imports everything in
   `src/packages/plugin-api/fixtures/content-packs/` at its start.
 - A sheet is calculated again when it is opened, not while it is open.
-- An administrator sees every book. Never prove with `admin` that a version is closed.
+- An administrator sees every book outside a campaign. Never prove there with `admin` that a version is closed.
 - `lorewyrm upload` is not driven here, `install-rule-system` does it.

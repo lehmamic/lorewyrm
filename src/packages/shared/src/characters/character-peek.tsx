@@ -102,7 +102,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
                     pack={rules.pack}
                     replacedEntries={rules.replacedEntries}
                   >
-                    <OwnBooksContext value={true}>
+                    <OwnBooksContext value={character.viewerIsOwner}>
                       <AdditionsProvider value={character.additions}>
                         <CharacterSheet {...rules} character={values} headingLevel={3} />
                       </AdditionsProvider>

@@ -10,7 +10,7 @@ namespace DmTool.Server.GraphQL.Books;
 [ExtendObjectType<Query>]
 internal static partial class BookContentQueries
 {
-    [GraphQLDescription("The books the viewer may read, in the campaign or, without one, of the rule system, with their chapters and sections. Without a campaign only the SRD, for administrators every book.")]
+    [GraphQLDescription("The books the viewer may read, in the campaign or, without one, of the rule system, with their chapters and sections. With a campaign the SRD and its unlocked books. Without one only the SRD, for administrators every book.")]
     public static async Task<IReadOnlyList<ReadableBookModel>> GetReadableBooksAsync(
         [ID("Campaign")] CampaignId? campaignId,
         [GraphQLDescription("Required without a campaign.")] string? systemId,

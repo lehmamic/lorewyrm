@@ -159,6 +159,7 @@ describe('Printing compendium cards', () => {
     renderCards(`${print}?id=${lockedEntry.id}`, [{ ...lockedEntry, description: secret }]);
 
     expect(await screen.findByText('This entry is locked')).toBeInTheDocument();
+    expect(screen.getByText(/Deep Toad/)).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(secret);
     expect(screen.getByRole('button', { name: 'Print' })).toBeDisabled();
   });

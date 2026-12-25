@@ -121,7 +121,7 @@ export function BookSectionView({
         icon={<BookLock />}
         title={t`This section is not available`}
         description={
-          isAdministrator
+          isAdministrator && campaignId === null
             ? t`It does not exist, or its book is no longer imported.`
             : campaignId === null
               ? t`It does not exist, or its book can only be read in a campaign that unlocks it.`

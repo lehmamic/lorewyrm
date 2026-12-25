@@ -12,7 +12,7 @@ type Query {
   viewer: User! @cost(weight: "10")
   "The preferences of the viewer. A field is null as long as the viewer has not chosen a value."
   myPreferences: UserPreferences! @cost(weight: "10")
-  "The books the viewer may read, in the campaign or, without one, of the rule system, with their chapters and sections. Without a campaign only the SRD, for administrators every book."
+  "The books the viewer may read, in the campaign or, without one, of the rule system, with their chapters and sections. With a campaign the SRD and its unlocked books. Without one only the SRD, for administrators every book."
   readableBooks(
     campaignId: ID
     "Required without a campaign."
@@ -77,7 +77,7 @@ type Query {
   character(id: ID!): Character @cost(weight: "10")
   "The characters of the viewer, across all rule systems and campaigns."
   myCharacters: [Character!]! @cost(weight: "10")
-  "Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD. Administrators find every book."
+  "Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD. Without a campaign administrators find every book."
   compendiumEntries(
     systemId: String!
     types: [String!]
@@ -97,7 +97,7 @@ type Query {
     includeOwnBooks: Boolean! = false
     "Only what is open to everyone in the campaign, such as when picking an opponent. Leaves out what only the viewer may read; includeOwnBooks then has no effect."
     onlyUnlocked: Boolean! = false
-    "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. Without it administrators get every book. onlyUnlocked wins over it."
+    "For the character of someone else: in a campaign only the unlocked books, without one also the books assigned to the viewer. Without it administrators get every book outside a campaign. onlyUnlocked wins over it."
     onlyAssigned: Boolean! = false
   ): CompendiumEntriesConnection
     @listSize(
@@ -122,7 +122,7 @@ type Query {
     locale: String! = "en"
     "Includes the books assigned to the viewer, as for an own character."
     includeOwnBooks: Boolean! = false
-    "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. Without it administrators get every book. onlyUnlocked wins over it."
+    "For the character of someone else: in a campaign only the unlocked books, without one also the books assigned to the viewer. Without it administrators get every book outside a campaign. onlyUnlocked wins over it."
     onlyAssigned: Boolean! = false
     "Only what is open to everyone in the campaign, such as for a stat block. Leaves out what only the viewer may read; includeOwnBooks then has no effect."
     onlyUnlocked: Boolean! = false

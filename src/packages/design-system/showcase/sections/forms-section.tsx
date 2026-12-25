@@ -8,7 +8,9 @@ import { Checkbox } from '../../src/components/forms/checkbox';
 import { ChoiceCard, ChoiceCardGroup } from '../../src/components/forms/choice-card';
 import { ColorSwatchPicker } from '../../src/components/forms/color-swatch-picker';
 import { Combobox, type ComboboxOption } from '../../src/components/forms/combobox';
+import { initialCrop } from '../../src/components/forms/crop-area';
 import { Field } from '../../src/components/forms/field';
+import { ImageCropper } from '../../src/components/forms/image-cropper';
 import { ImagePicker } from '../../src/components/forms/image-picker';
 import { Input } from '../../src/components/forms/input';
 import { MarkdownField } from '../../src/components/forms/markdown-field';
@@ -68,6 +70,7 @@ export function FormsSection() {
   const [aliases, setAliases] = useState<string[]>(['Adri', 'The Captain']);
   const [color, setColor] = useState<CoverColor>(CoverColor.Indigo);
   const [preview, setPreview] = useState<string | null>(null);
+  const [crop, setCrop] = useState(initialCrop);
   const [name, setName] = useState('');
   const [lore, setLore] = useState(
     '## Aerthos\n\nA world of **floating islands** held by old *wyrm magic*.\n\n- Seven sky kingdoms\n- One drowned continent',
@@ -344,6 +347,16 @@ export function FormsSection() {
             onSelect={(file) => setPreview(URL.createObjectURL(file))}
             onRemove={() => setPreview(null)}
           />
+          {preview && (
+            <ImageCropper
+              src={preview}
+              value={crop}
+              onChange={setCrop}
+              zoomLabel="Zoom"
+              horizontalLabel="Horizontal position"
+              verticalLabel="Vertical position"
+            />
+          )}
         </Stack>
       </Example>
     </Section>

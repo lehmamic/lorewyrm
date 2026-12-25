@@ -29,4 +29,5 @@ public sealed record CharacterResponse(
     Instant CreatedAt,
     Instant? UpdatedAt,
     string StateVersion,
-    MigrationHoldResponse? MigrationHold);
+    MigrationHoldResponse? MigrationHold,
+    CharacterImagesResponse Images);

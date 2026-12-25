@@ -22,6 +22,7 @@ export type ImagePickerProps = {
   removeLabel: string;
   hint?: string;
   accept?: string;
+  isRound?: boolean;
   isBusy?: boolean;
   disabled?: boolean;
 };
@@ -35,6 +36,7 @@ export function ImagePicker({
   removeLabel,
   hint,
   accept = 'image/png,image/jpeg,image/webp',
+  isRound,
   isBusy,
   disabled,
 }: ImagePickerProps) {
@@ -52,7 +54,9 @@ export function ImagePicker({
 
   return (
     <ImagePickerRoot>
-      <ImagePreview>{previewUrl ? <img src={previewUrl} alt="" /> : <ImageIcon aria-hidden />}</ImagePreview>
+      <ImagePreview $isRound={isRound}>
+        {previewUrl ? <img src={previewUrl} alt="" /> : <ImageIcon aria-hidden />}
+      </ImagePreview>
       <ImagePickerBody>
         <ImagePickerActions>
           <Button

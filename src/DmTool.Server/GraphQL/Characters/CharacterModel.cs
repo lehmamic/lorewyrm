@@ -39,7 +39,8 @@ public sealed record CharacterModel(
     Instant? UpdatedAt,
     [property: GraphQLDescription("The version of the rule plugin the values belong to. Send it back when saving an edit.")]
     string StateVersion,
-    MigrationHoldModel? MigrationHold)
+    MigrationHoldModel? MigrationHold,
+    [property: GraphQLDescription("The pictures of the character, read at /images/<id>.")] CharacterImagesModel Images)
 {
     public static CharacterModel From(CharacterResponse character) =>
         new(
@@ -64,7 +65,8 @@ public sealed record CharacterModel(
             character.CreatedAt,
             character.UpdatedAt,
             character.StateVersion,
-            MigrationHoldModel.From(character.MigrationHold));
+            MigrationHoldModel.From(character.MigrationHold),
+            CharacterImagesModel.From(character.Images));
 
     [ID("Campaign")]
     [GraphQLDeprecated("Use currentCampaign. Fails for a character without a campaign.")]

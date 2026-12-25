@@ -47,6 +47,14 @@ export const AvatarRoot = styled(Avatar.Root)<{ $size: AvatarSize }>`
       height: var(--control-height-lg);
       font-size: var(--font-size-base);
     `}
+
+  ${({ $size }) =>
+    $size === AvatarSize.ExtraLarge &&
+    css`
+      width: var(--space-16);
+      height: var(--space-16);
+      font-size: var(--font-size-xl);
+    `}
 `;
 
 export const AvatarImage = styled(Avatar.Image)`

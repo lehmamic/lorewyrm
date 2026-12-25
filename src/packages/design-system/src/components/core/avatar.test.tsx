@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
 import { Avatar, AvatarGroup, initialsOf, toneOf } from './avatar';
+import { AvatarSize } from './avatar-size';
 
 describe('Avatar', () => {
   it('builds initials from the name', () => {
@@ -26,6 +27,12 @@ describe('Avatar', () => {
     render(<Avatar name="Mira Stonehand" alt="" />);
 
     expect(screen.queryByText('Mira Stonehand')).not.toBeInTheDocument();
+  });
+
+  it('shows initials in the largest size too', () => {
+    render(<Avatar name="Mira Stonehand" size={AvatarSize.ExtraLarge} />);
+
+    expect(screen.getByText('MS')).toBeInTheDocument();
   });
 
   it('collapses avatars beyond max into an overflow count', async () => {

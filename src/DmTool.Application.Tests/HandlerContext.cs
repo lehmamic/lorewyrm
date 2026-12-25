@@ -13,6 +13,7 @@ using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Encounters;
+using DmTool.Application.Images;
 using DmTool.Application.Invitations;
 using DmTool.Application.Mail;
 using DmTool.Application.Migrations;
@@ -51,7 +52,8 @@ internal sealed class HandlerContext
         CurrentUser.Id.Returns(_ => SignedIn);
         Policy = new AuthorizationPolicy(CurrentUser);
         EngineSourceAccess = SourceAccess;
-        CoverImages = new CoverImages(Images, CurrentUser);
+        UploadedImages = new UploadedImages(Images, CurrentUser);
+        CoverImages = new CoverImages(UploadedImages);
         Drafts = new WorldDrafts(Worlds, RuleSystems, CoverImages, CurrentUser, Clock);
         Scopes = new ArticleScopes(Worlds, Campaigns);
         CharacterAccess = new CharacterAccess(Campaigns, CurrentUser);
@@ -155,6 +157,8 @@ internal sealed class HandlerContext
     public MutableClock Clock { get; } = new(WorldFactory.CreatedAt);
 
     public IAuthorizationPolicy Policy { get; }
+
+    public UploadedImages UploadedImages { get; }
 
     public CoverImages CoverImages { get; }
 

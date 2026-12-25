@@ -22,7 +22,7 @@ and what the character already has. The rule plugin says all of it, and the serv
 
 ## Driving it with verify.ts
 
-Preconditions: a fresh launch, or the journeys 1 to 27 passed. The journey installs the invented rule system `lantern-guild`, which has every kind
+Preconditions: a fresh launch, or the journeys 1 to 28 passed. The journey installs the invented rule system `lantern-guild`, which has every kind
 of choice. `player` has no character.
 
 - **Install the rule system.**
@@ -124,6 +124,8 @@ click checkbox /^Nightwalking/
 see alertdialog "Walk without a flame?"
 click in alertdialog button "Choose"
 checked checkbox /^Nightwalking/
+gone alertdialog
+focused checkbox /^Nightwalking/
 description checkbox ="Ember tongue" "At level 1 the number of rare talents you can learn is 1."
 description checkbox ="Soot step" "At level 1 the number of rare talents you can learn is 1."
 focus checkbox ="Soot step"
@@ -136,6 +138,8 @@ click checkbox /^Nightwalking/
 gone text "At level 1 the number of rare talents you can learn is 1."
 click checkbox /^Nightwalking/
 click in alertdialog button "Choose"
+gone alertdialog
+focused checkbox /^Nightwalking/
 ```
 
 - **Entries, several.** `Climbing` stays unlearned, for the locks further on.

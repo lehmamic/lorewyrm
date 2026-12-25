@@ -9,6 +9,7 @@ export const CharacterHeader = styled.div`
 `;
 
 export const CharacterName = styled.div`
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 

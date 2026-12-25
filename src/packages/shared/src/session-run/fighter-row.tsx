@@ -1,9 +1,21 @@
 import { useLingui } from '@lingui/react/macro';
 import { LogOut, Undo2 } from 'lucide-react';
 
-import { Badge, ControlSize, IconButton, Spinner, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
+import {
+  Avatar,
+  AvatarSize,
+  Badge,
+  ControlSize,
+  IconButton,
+  Spinner,
+  Text,
+  TextColor,
+  TextSize,
+  Tone,
+} from '@lorewyrm/design-system';
 
 import { ConditionList } from '../character-sheet/condition-list';
+import { useCoverUrl } from '../images/image-url-context';
 import type { EntryRef } from '../links/entry-ref';
 import { EntryRefLink } from '../links/entry-ref-link';
 import { QueryBoundary } from '../relay/query-boundary';
@@ -67,12 +79,14 @@ function withCondition(fighter: Fighter, entryId: string, level: number): Fighte
 export function FighterRow({ fighter, label, reference, round, rules, onChange, onTakeOut }: FighterRowProps) {
   const { t } = useLingui();
   const { id, characterId, maximumHitPoints, damage, isOut } = fighter;
+  const avatarUrl = useCoverUrl(fighter.avatarImageId);
   const limitOf = (max: number | null) => max ?? Number.MAX_SAFE_INTEGER;
   useLoadRuleEntries(fighter.conditions.map(({ entryId }) => entryId));
 
   return (
     <FighterRoot aria-label={label}>
       <FighterHeader>
+        {characterId && <Avatar name={fighter.name} alt="" size={AvatarSize.Small} src={avatarUrl ?? undefined} />}
         <FighterName $isMuted={isOut}>
           {reference ? (
             <EntryRefLink reference={reference} isQuiet>

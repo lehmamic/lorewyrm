@@ -378,10 +378,53 @@ async function dragOnto(source: Locator, target: Locator) {
   await handle.dragTo(targetRow, { targetPosition: { x: to.width / 2, y }, timeout });
 }
 
+async function dragBy(source: Locator, x: number, y: number) {
+  await source.scrollIntoViewIfNeeded({ timeout });
+  const box = await source.boundingBox({ timeout });
+  if (!box) {
+    throw new Error('The element is not visible.');
+  }
+  const { mouse } = source.page();
+  const [fromX, fromY] = [box.x + box.width / 2, box.y + box.height / 2];
+  await mouse.move(fromX, fromY);
+  await mouse.down();
+  await mouse.move(fromX + x, fromY + y, { steps: 5 });
+  await mouse.up();
+}
+
+function describePictures(element: Locator): Promise<string[]> {
+  return element.locator('xpath=descendant-or-self::img').evaluateAll((images) =>
+    (images as HTMLImageElement[])
+      .filter((image) => image.complete && image.naturalWidth > 0)
+      .map((image) => {
+        const name = image.src.split('/').filter(Boolean).at(-1);
+        return `${image.naturalWidth}x${image.naturalHeight} ${name}`;
+      }),
+  );
+}
+
+function parsePicture(tokens: string[]): Run {
+  const target = takeTarget(tokens, 1);
+  const expected = takeExpected(tokens);
+  return async ({ page, memory }) => {
+    const wanted = typeof expected === 'string' ? insertKept(memory, expected) : expected;
+    const pictures = expect.poll(async () => (await describePictures(target(page))).join('\n'), { timeout });
+    await (typeof wanted === 'string' ? pictures.toContain(wanted) : pictures.toMatch(wanted));
+  };
+}
+
 function parseDrag(tokens: string[]): Run {
   const source = takeTarget(tokens);
-  if (tokens.shift() !== 'onto') {
-    throw new Error('The step needs "onto" between the two elements.');
+  const kind = tokens.shift();
+  if (kind === 'by') {
+    const [x, y] = [Number(takeValue(tokens)), Number(takeValue(tokens))];
+    if (!(Number.isFinite(x) && Number.isFinite(y))) {
+      throw new Error('"by" needs two numbers, the pixels to the right and down.');
+    }
+    return ({ page }) => dragBy(source(page), x, y);
+  }
+  if (kind !== 'onto') {
+    throw new Error('The step needs "onto" and a second element, or "by" and two numbers.');
   }
   const target = takeTarget(tokens);
   return ({ page }) => dragOnto(source(page), target(page));
@@ -495,8 +538,8 @@ export const verbs: Record<string, Verb> = {
   },
   drag: {
     group: 'Act',
-    usage: 'drag <element> onto <element>',
-    summary: 'drags the row of the first element by its handle to the place of the second one',
+    usage: 'drag <element> onto <element> | by <x> <y>',
+    summary: 'drags a row by its handle to the place of another, or from its middle by so many pixels',
     parse: parseDrag,
   },
   scroll: {
@@ -587,6 +630,12 @@ export const verbs: Record<string, Verb> = {
         { timeout },
       ),
     ),
+  },
+  picture: {
+    group: 'Check',
+    usage: 'picture <element> <expected>',
+    summary: 'waits until it shows a loaded picture, described as "<width>x<height> <last part of its address>"',
+    parse: parsePicture,
   },
   url: {
     group: 'Check',

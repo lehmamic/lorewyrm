@@ -1,6 +1,7 @@
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Characters;
 using DmTool.Application.Encounters;
 using DmTool.Application.Invitations;
 using DmTool.Application.Sessions.Commands.ChangeSessionFight;
@@ -56,6 +57,7 @@ public static class GraphQLServiceCollectionExtensions
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<FighterId>(id => id.Value, FighterId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<MigrationRunId>(id => id.Value, MigrationRunId.From))
             .AddInputObjectType<AppearanceData>(descriptor => descriptor.Name("AppearanceInput"))
+            .AddInputObjectType<CharacterImagesData>(descriptor => descriptor.Name("CharacterImagesInput"))
             .AddInputObjectType<WorldDraft>(descriptor => descriptor.Name("WorldDraftInput"))
             .AddInputObjectType<PartyData>(descriptor => descriptor.Name("PartyInput"))
             .AddInputObjectType<RhythmData>(descriptor => descriptor.Name("RhythmInput"))

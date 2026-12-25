@@ -43,6 +43,9 @@ internal static partial class CharacterMapper
 
     private static MigrationHoldResponse? MapHold(MigrationHold? hold) => MigrationHoldResponse.From(hold);
 
+    private static CharacterImagesResponse MapImages(CharacterImages images) =>
+        new(images.AvatarImageId?.Value, images.CoverImageId?.Value);
+
     private static Guid MapArticleId(ArticleId id) => id.Value;
 
     private static Guid MapCharacterId(CharacterId id) => id.Value;

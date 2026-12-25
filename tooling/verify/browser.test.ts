@@ -29,6 +29,8 @@ const html = `<!doctype html><title>Test page</title><h1>Camp</h1>
   <label><input type="checkbox" aria-disabled="true" aria-describedby="why" onclick="event.preventDefault(); result.textContent = 'refused'">Violet</label><span id="why">Reserved for the master.</span>
   <button onkeydown="this.held = true; setTimeout(() => { result.textContent = this.held ? 'held' : 'let go' })" onkeyup="this.held = false">Arrows</button>
   <ol>${['One', 'Two', 'Three'].map((name) => `<li ondragover="event.preventDefault()" ondrop="const box = this.getBoundingClientRect(); result.textContent = event.dataTransfer.getData('text') + (event.clientY > box.top + box.height / 2 ? ' after ' : ' before ') + '${name}'"><span draggable="true" ondragstart="event.dataTransfer.setData('text', '${name}')">::</span> <button>${name}</button></li>`).join('')}</ol>
+  <img alt="" width="40" height="40" style="background: gray; touch-action: none" draggable="false" onpointerdown="this.setPointerCapture(event.pointerId); this.from = [event.clientX, event.clientY]" onpointerup="result.textContent = 'moved ' + (event.clientX - this.from[0]) + ' ' + (event.clientY - this.from[1])">
+  <section aria-label="Gallery"><img alt="" src="/dot.svg"><img alt="" src="/missing.png"></section>
   <p id="result" role="status"></p>`;
 
 const printView = (
@@ -38,6 +40,8 @@ const printView = (
 const paper = (content: string) => printView(`<section style="width: 300px; ${content}</section>`);
 
 const areas = '<nav aria-label="Areas">Campaigns</nav>';
+
+const dot = '<svg xmlns="http://www.w3.org/2000/svg" width="7" height="5"/>';
 
 const pages: Record<string, string> = {
   '/fine': `${areas}<main><h1>Fine</h1></main>`,
@@ -71,7 +75,11 @@ beforeAll(async () => {
     if (request.url === '/save') {
       saves += 1;
     }
-    if (request.url === '/slow') {
+    if (request.url === '/dot.svg') {
+      response.writeHead(200, { 'content-type': 'image/svg+xml' }).end(dot);
+    } else if (request.url === '/missing.png') {
+      response.writeHead(200, { 'content-type': 'image/png' }).end();
+    } else if (request.url === '/slow') {
       setTimeout(() => response.end('{}'), 700);
     } else {
       const body = pages[request.url ?? ''] ?? html;
@@ -169,6 +177,28 @@ describe('steps in a browser', () => {
     );
     expect(output).not.toContain('FAIL');
   });
+
+  it('drags from the middle of an element by some pixels, also past the window', async () => {
+    const { output } = await run(
+      'goto /',
+      'drag first presentation by 30 -10',
+      'text status "moved 30 -10"',
+      'drag first presentation by -2000 0',
+      'text status "moved -2000 0"',
+    );
+    expect(output).not.toContain('FAIL');
+  });
+
+  it('finds a loaded picture by its size and name, and only a loaded one', async () => {
+    const { output, steps } = await run(
+      'goto /',
+      'picture region "Gallery" "7x5 dot.svg"',
+      'picture region "Gallery" /^7x5 /',
+      'picture region "Gallery" "missing.png"',
+    );
+    expect(steps.map((step) => step.ok)).toEqual([true, true, true, false]);
+    expect(output).toContain('7x5 dot.svg');
+  }, 30_000);
 
   it('fills, hovers and uploads', async () => {
     const path = join(folder, 'map.txt');

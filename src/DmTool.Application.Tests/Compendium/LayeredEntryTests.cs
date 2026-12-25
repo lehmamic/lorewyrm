@@ -218,7 +218,8 @@ public sealed class LayeredEntryTests
     {
         _context.Images.FindAsync(id, Token).Returns(new StoredImage(id, "image/png", [1], null, WorldFactory.CreatedAt));
         var handler = new GetImageQueryHandler(
-            _context.Images, _context.Worlds, _context.Campaigns, _context.Compendium, _context.BookContent, _context.SourceAccess,
+            _context.Images, _context.Worlds, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Compendium,
+            _context.BookContent, _context.SourceAccess,
             _context.CurrentUser, _context.Policy);
 
         try

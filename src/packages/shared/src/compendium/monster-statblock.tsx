@@ -1,8 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
-import { Text, TextColor } from '@lorewyrm/design-system';
-
+import { HeaderLineText } from '../plugin-display/header-line.styled';
 import type { EntryBadge } from './entry-badge';
 import { EntryCard } from './entry-card.styled';
 import type { EntryFact } from './entry-fact';
@@ -34,7 +33,7 @@ export function MonsterStatblock({ subtitle, facts, badges = [], abilities, chil
 
   return (
     <EntryCard>
-      {subtitle && <Text color={TextColor.Secondary}>{subtitle}</Text>}
+      {subtitle && <HeaderLineText>{subtitle}</HeaderLineText>}
       <EntryViewBadges badges={badges} />
       <EntryFacts facts={facts} />
       {abilities.length > 0 && (

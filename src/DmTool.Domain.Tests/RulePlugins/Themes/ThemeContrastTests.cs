@@ -45,16 +45,20 @@ public sealed class ThemeContrastTests
     {
         var neutral = new[]
             {
-                ThemeToken.Surface, ThemeToken.Text, ThemeToken.Accent, ThemeToken.AccentText, ThemeToken.Brand,
+                ThemeToken.Surface, ThemeToken.Border, ThemeToken.BorderStrong, ThemeToken.Text, ThemeToken.Accent,
+                ThemeToken.AccentText, ThemeToken.Brand,
             }
             .ToDictionary(token => token, _ => HexColor.Parse("#3b82f6"));
 
         return new ThemeReference(
             PerMode(neutral, neutral),
             White,
-            new ThemeMix(25, 12, new Dictionary<ThemeMode, int> { [ThemeMode.Dark] = 14, [ThemeMode.Light] = 8 }),
+            new ThemeMix(25, 12, Percent(14, 8), new Dictionary<ThemeMode, IReadOnlyDictionary<string, int>>(), Percent(20, 20), Percent(8, 10)),
             [new ContrastPair([ThemeToken.AccentContrast], [ThemeToken.Accent], 4.5, ThemeToken.Accent)]);
     }
+
+    private static Dictionary<ThemeMode, int> Percent(int dark, int light) =>
+        new() { [ThemeMode.Dark] = dark, [ThemeMode.Light] = light };
 
     private static Dictionary<ThemeMode, IReadOnlyDictionary<string, HexColor>> PerMode(
         Dictionary<string, HexColor> dark, Dictionary<string, HexColor> light) =>

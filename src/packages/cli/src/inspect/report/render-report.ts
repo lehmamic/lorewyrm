@@ -46,7 +46,7 @@ const icons = trusted(`<svg width="0" height="0" aria-hidden="true"><defs>
 <symbol id="icon-ok" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2" d="M2.5 8.5l3.5 3.5 7.5-8"/></symbol>
 </defs></svg>`);
 
-const lightTheme = /:root\[data-theme='light'\] \{([^}]*)\}/;
+const lightTheme = /:root\[data-theme='light'\][^{}]*\{([^}]*)\}/;
 
 function reportStyles(): string {
   const light = lightTheme.exec(colors)?.[1];

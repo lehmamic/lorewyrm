@@ -29,7 +29,7 @@ export const PrintCardAbilities = styled.ul`
   gap: var(--print-space-xs);
   margin: 0;
   padding: var(--print-space-sm) 0;
-  border-block: var(--border-width) solid var(--print-line);
+  border-block: var(--border-width) solid var(--print-divider);
   font-size: var(--print-font-size-xs);
   list-style: none;
   text-align: center;

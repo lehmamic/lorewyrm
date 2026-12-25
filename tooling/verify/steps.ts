@@ -378,6 +378,20 @@ async function dragOnto(source: Locator, target: Locator) {
   await handle.dragTo(targetRow, { targetPosition: { x: to.width / 2, y }, timeout });
 }
 
+function parseStyle(tokens: string[]): Run {
+  const target = takeTarget(tokens, 2);
+  const property = takeValue(tokens);
+  const expected = takeExpected(tokens);
+  return async ({ page }) => {
+    await expect
+      .poll(
+        () => target(page).evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property),
+        { timeout },
+      )
+      [typeof expected === 'string' ? 'toContain' : 'toMatch'](expected);
+  };
+}
+
 async function dragBy(source: Locator, x: number, y: number) {
   await source.scrollIntoViewIfNeeded({ timeout });
   const box = await source.boundingBox({ timeout });
@@ -604,6 +618,12 @@ export const verbs: Record<string, Verb> = {
       const pattern = typeof expected === 'string' ? new RegExp(RegExp.escape(expected)) : expected;
       return ({ page }) => expect.poll(() => page.url(), { timeout }).toMatch(pattern);
     },
+  },
+  style: {
+    group: 'Check',
+    usage: 'style <element> <property> <expected>',
+    summary: 'waits until the computed CSS property contains it, also a custom property such as --accent',
+    parse: parseStyle,
   },
   page: {
     group: 'Check',

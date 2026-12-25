@@ -1,14 +1,20 @@
-:root {
+:root,
+:root [data-app-theme] {
   --grad-brand: linear-gradient(135deg, var(--blue-600) 0%, var(--indigo-600) 50%, var(--purple-600) 100%);
   --grad-brand-hover: linear-gradient(135deg, var(--blue-500) 0%, var(--indigo-500) 50%, var(--purple-500) 100%);
   --on-accent: var(--white);
   --on-danger: var(--white);
   --knob: var(--white);
   --brand: var(--indigo-500);
+  --divider: var(--border);
+  --header-bg: initial;
+  --header-text: initial;
+  --header-padding: initial;
 }
 
 :root,
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+:root [data-app-theme] {
   color-scheme: dark;
 
   --bg: var(--ink-950);
@@ -93,7 +99,8 @@
     radial-gradient(ellipse 45% 35% at 85% 0%, rgb(59 130 246 / 0.07), transparent 70%);
 }
 
-:root[data-theme='light'] {
+:root[data-theme='light'],
+:root[data-theme='light'] [data-app-theme] {
   color-scheme: light;
 
   --bg: var(--slate-50);

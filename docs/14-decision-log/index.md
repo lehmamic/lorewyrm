@@ -6,7 +6,7 @@ What belongs here is defined in [AGENTS.md](../../AGENTS.md#decision-log).
 new ADR supersedes the old one, and the old one only gets the status `Superseded by ADR-NNN`. A change that leaves the decision as it is
 does not belong in the log.
 
-Numbers are never used again. Missing ones belong to removed records, and the next free number is ADR-047.
+Numbers are never used again. Missing ones belong to removed records, and the next free number is ADR-048.
 
 | ADR | Decision | Status |
 |---|---|---|
@@ -27,3 +27,4 @@ Numbers are never used again. Missing ones belong to removed records, and the ne
 | [ADR-040](adr-040-compendium-entries-with-layers.md) | Store compendium entries with one layer per content pack | Accepted |
 | [ADR-041](adr-041-separate-versions-of-app-api-plugins-and-packs.md) | Version app, plugin API, plugins and packs separately | Accepted |
 | [ADR-042](adr-042-migration-and-cleanup-of-plugin-data.md) | Make data migration part of the plugin contract | Accepted |
+| [ADR-047](adr-047-plugin-themes-only-in-plugin-displays.md) | Apply plugin themes only to plugin displays | Accepted |

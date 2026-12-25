@@ -7,6 +7,7 @@ import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import { campaignFixture, createFixtureApi } from '../../test/api-fixtures';
 import { caveToad } from '../../test/compendium-fixtures';
 import { renderApp } from '../../test/render-app';
+import { scopeOf, surfaceOf, testSurface, testTheme } from '../../test/themed-plugin';
 
 const rolls = JSON.stringify([{ id: 'bite', type: 'attack', stat: 'attack' }]);
 const versions: Record<string, object> = {
@@ -71,5 +72,32 @@ describe('CompendiumEntryPage', () => {
 
     expect(await screen.findByText('This entry is locked')).toBeInTheDocument();
     expect(screen.queryByText(/not available to you/)).not.toBeInTheDocument();
+  });
+});
+
+describe('CompendiumEntryPage of a rule system with a theme', () => {
+  const themedToad = { ...caveToad, description: 'A giant toad.', theme: JSON.stringify(testTheme) };
+
+  it.each([
+    ['in a campaign', '/campaigns/campaign-1'],
+    ['outside a campaign', ''],
+  ])('shows the entry in the theme %s', async (_, base) => {
+    renderApp({
+      path: `${base}/compendium/entries/${encodeURIComponent(caveToad.id)}`,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        onQuery: () => ({ applyingEntries: [themedToad], compendiumEntriesByIds: [themedToad] }),
+      }),
+    });
+
+    const text = await screen.findByText('A giant toad.');
+    expect(surfaceOf(text)).toBe(testSurface.dark);
+    expect(scopeOf(screen.getByRole('heading', { level: 1 }))).toBeNull();
+  });
+
+  it('has no scope without a theme', async () => {
+    renderEntry('');
+
+    expect(scopeOf(await screen.findByText('A giant toad.'))).toBeNull();
   });
 });

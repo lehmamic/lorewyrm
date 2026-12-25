@@ -3,12 +3,14 @@ import { BookLock } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
 import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@lorewyrm/design-system';
-import type { Entry, EntryViews, LocalizedText } from '@lorewyrm/plugin-api';
+import type { Entry, EntryViews, LocalizedText, Theme } from '@lorewyrm/plugin-api';
 
 import { EntryContentKind } from '../../compendium/entry-content-kind';
 import { useEntryContent } from '../../compendium/use-entry-content';
 import { useSourceText } from '../../compendium/use-source-text';
 import { useLocale } from '../../i18n/locale-provider';
+import { PluginDisplay } from '../../plugin-display/plugin-display';
+import { PluginDisplaySurface } from '../../plugin-display/plugin-display-surface';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { PrintReady } from '../print-document-context';
 import { PrintMessage } from '../print-message';
@@ -26,6 +28,7 @@ type PrintEntryCardsProps = {
   packEntries?: readonly Entry[];
   packViews?: EntryViews;
   attribution: LocalizedText | null | undefined;
+  theme: Theme | null | undefined;
 };
 
 export function PrintEntryCards({
@@ -35,13 +38,14 @@ export function PrintEntryCards({
   packEntries = [],
   packViews,
   attribution,
+  theme,
 }: PrintEntryCardsProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const localize = useLocalize();
   const contentOf = useEntryContent();
   const sourceText = useSourceText();
-  const areFontsReady = useFontsReady();
+  const areFontsReady = useFontsReady(theme?.headingFont);
   const entries = useFragment(
     graphql`
       fragment printEntryCards_entries on CompendiumEntry @relay(plural: true) {
@@ -122,13 +126,15 @@ export function PrintEntryCards({
   );
 
   return (
-    <PrintPaper>
-      <PrintCardsRoot>
-        {spells.length > 0 && <PrintCardGrid>{spells}</PrintCardGrid>}
-        {others.length > 0 && <PrintCardGrid size={PrintCardSize.Wide}>{others}</PrintCardGrid>}
-        <CardsAttribution text={attribution} />
-      </PrintCardsRoot>
-      <PrintReady title={title} lockedCount={requestedCount - open.length} />
-    </PrintPaper>
+    <PluginDisplay theme={theme} surface={PluginDisplaySurface.Print}>
+      <PrintPaper>
+        <PrintCardsRoot>
+          {spells.length > 0 && <PrintCardGrid>{spells}</PrintCardGrid>}
+          {others.length > 0 && <PrintCardGrid size={PrintCardSize.Wide}>{others}</PrintCardGrid>}
+          <CardsAttribution text={attribution} />
+        </PrintCardsRoot>
+        <PrintReady title={title} lockedCount={requestedCount - open.length} />
+      </PrintPaper>
+    </PluginDisplay>
   );
 }

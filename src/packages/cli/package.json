@@ -23,7 +23,7 @@
     "@lorewyrm/plugin-api": "^1.23.1",
     "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
-    "fflate": "^0.8.2",
+    "fflate": "^0.8.4",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
